@@ -60,12 +60,12 @@
             @click.stop
           >
             <YPopover
-              :data-testid="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
-              :options="getPopoverOptions(action)"
-              :is-show="state.openPopover[action.id]"
-              @close="() => (state.openPopover[action.id] = false)"
               class="table-action__popover"
               tooltip="Документы"
+              :data-testid="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
+              :is-show="state.openPopover[action.id]"
+              :options="getPopoverOptions(action)"
+              @close="() => (state.openPopover[action.id] = false)"
               :tooltip-position="idx ? 'top-left' : 'bottom-left'"
             />
           </YTableTd>
@@ -107,25 +107,25 @@
 
           <ModalChain
             @unmount="closeChainModal"
-            :open="state.openActionChain"
             :action-id="state.selectedActionId"
+            :open="state.openActionChain"
           />
 
           <ModalCbed
-            :open="state.isShowCbedModal"
             :id="state.entityId"
+            :open="state.isShowCbedModal"
             @unmount="unmountCloseModal"
           />
           <ModalDetal
-            :key="state.modalDetalKey"
             v-if="state.modalDetalKey"
             :id="state.entityId"
+            :key="state.modalDetalKey"
             @unmount="unmountCloseModal"
           />
 
           <ModalProduct
-            :open="state.isShowProductModal"
             :id="state.entityId"
+            :open="state.isShowProductModal"
             @unmount="unmountCloseModal"
           />
 
@@ -137,9 +137,9 @@
           />
 
           <ModalShipments
-            :open="Boolean(state.modalShipmentKey)"
             v-if="state.modalShipmentKey"
             :id-shipments="state.entityId"
+            :open="Boolean(state.modalShipmentKey)"
             @unmount-close="unmountCloseModal"
           />
 
@@ -150,17 +150,17 @@
           />
 
           <ModalShComlitUpdate
-            :open="state.isShowShComplitModal"
             :complit-id="state.entityId"
+            :open="state.isShowShComplitModal"
             @unmount-close="unmountCloseModal"
           />
 
           <ModalMark
             v-if="state.modalMarkKey"
             :key="state.modalMarkKey"
-            :update="true"
             :is-hide-complet="true"
             :markId="state.entityId"
+            :update="true"
             @close="unmountCloseModal"
           />
         </Teleport>

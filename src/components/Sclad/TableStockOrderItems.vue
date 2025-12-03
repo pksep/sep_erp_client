@@ -5,7 +5,7 @@
   >
     <template #colspan>
       <col style="width: 50px" />
-      <col style="width: 73px" class="table-stock-order-items__col" />
+      <col class="table-stock-order-items__col" style="width: 73px" />
       <col class="table-stock-order-items__col" style="width: 100px" />
       <col class="table-stock-order-items__col" style="width: 225px" />
       <col class="table-stock-order-items__col" style="width: 100px" />
@@ -24,11 +24,11 @@
         >
           <div class="table-stock-order-items__wrapper">
             <YCheckbox
-              size="small"
               v-model="state.isAllSelected"
-              :disabled="isAllSelectedDisable"
               class="table-stock-order-items__checkbox"
+              size="small"
               :data-testid="`${props.dataTestid}-TableStockOrderItems-SelectAll`"
+              :disabled="isAllSelectedDisable"
               @change="isSelected => handleAllSelect(isSelected)"
             />
           </div>
@@ -82,8 +82,8 @@
     <template #search>
       <YSearch
         v-model="state.searchString"
-        show-history
         placeholder="Поиск по номеру заказа"
+        show-history
         @enter="handleSearch"
         @choosed="handleSearch"
         :data-testid="`${props.dataTestid}-TableStockOrderItems-SearchInput`"
@@ -104,18 +104,18 @@
         >
           <div class="table-stock-order-items__wrapper">
             <YTooltip
-              :is-can-show="item.ban"
               class="table-stock-order-items__tooltip"
               position="top-left"
-              :hint="$t('stockOrder.complectTable.selectDiabled')"
               :data-testid="`${props.dataTestid}-TableStockOrderItems-Tooltip-${item.id}`"
+              :hint="$t('stockOrder.complectTable.selectDiabled')"
+              :is-can-show="item.ban"
             >
               <YCheckbox
-                :disabled="item.isDisabled"
                 v-model="item.isSelected"
-                size="small"
                 class="table-stock-order-items__checkbox"
+                size="small"
                 :data-testid="`${props.dataTestid}-TableStockOrderItems-Checkbox-${item.id}`"
+                :disabled="item.isDisabled"
                 @change="isSelected => handleSelect(item.id, isSelected)"
                 @click.stop
               />
@@ -185,9 +185,9 @@
         >
           <YBadges
             class="table-stock-order-items__badges"
+            disabled
             :text="$t(`stockOrder.status.${item.statusLabel}`)"
             :type="item.statusBadgesType"
-            disabled
           />
         </YTableTd>
 
@@ -204,11 +204,11 @@
         >
           <YInputNumber
             @click.stop
-            :model-value="item.count_shipments"
-            min="0"
             class="minor count-shipments"
+            min="0"
             size="small"
             :disabled="item.ban"
+            :model-value="item.count_shipments"
             @update:modelValue="val => handleCountShipmentsChange(item, +val)"
           />
         </YTableTd>

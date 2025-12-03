@@ -1,8 +1,8 @@
 <template>
   <div
+    ref="scroll"
     :class="`material-tables__table ${type}`"
     @scroll="e => nextTick(() => callPagination(e))"
-    ref="scroll"
   >
     <div class="material-tables__table__wrapper">
       <div class="table-yui-kit__border">

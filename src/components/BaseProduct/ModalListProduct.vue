@@ -1,9 +1,9 @@
 <template>
   <YModal
-    :open="state.openModal"
-    @close="closeModal"
     class="modal-products right-menu-modal"
     :data-testid="`${props.dataTestid}-Modal`"
+    :open="state.openModal"
+    @close="closeModal"
   >
     <div
       class="modal-products-content"
@@ -76,13 +76,13 @@
                 :data-testid="`${props.dataTestid}-SearchRow`"
               >
                 <td
-                  colspan="4"
                   class="table-yui-kit__td table-yui-kit__td-search"
+                  colspan="4"
                   :data-testid="`${props.dataTestid}-SearchCell`"
                 >
                   <YSearch
-                    placeholder="Поиск по обозначению, артикулу и наименованию"
                     v-model="state.searchData"
+                    placeholder="Поиск по обозначению, артикулу и наименованию"
                     @enter="keySearch"
                     show-history
                     :data-testid="`${props.dataTestid}-Search`"
@@ -150,8 +150,8 @@
                   {{ product.name }}
                   <AlertTriangle
                     v-if="product?.attention"
-                    :text="product?.description"
                     :data-testid="`${props.dataTestid}-AlertTriangle-${product.id}`"
+                    :text="product?.description"
                   />
                   <DiscontinuedIcon
                     v-if="product.discontinued"
@@ -184,8 +184,8 @@
             </YButton>
             <YButton
               @click="selectProduct"
-              :disabled="!state.selectedProducts"
               :data-testid="`${props.dataTestid}-AddButton`"
+              :disabled="!state.selectedProducts"
             >
               Добавить
             </YButton>

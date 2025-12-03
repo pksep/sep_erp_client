@@ -1,9 +1,9 @@
 <template>
   <ModalRight
     v-bind="props"
+    width="758px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
-    width="758px"
   >
     <template #title>Передача на сборку</template>
 
@@ -18,16 +18,16 @@
         <div data-testid="ModalComplectKit-Hiddens">
           <div class="head-block" data-testid="ModalComplectKit-ContentWrapper">
             <div data-testid="ModalComplectKit-AssemblyName">
-              <span data-testid="ModalComplectKit-Cbed-Name-Label" class="title"
+              <span class="title" data-testid="ModalComplectKit-Cbed-Name-Label"
                 >Наименование:
               </span>
               <span data-testid="ModalComplectKit-Cbed-Name">{{
                 state.assembly?.cbed?.name
               }}</span>
               <YCopyIcon
+                data-testid="ModalComplectKit-Cbed-Name-CopyIcon"
                 style="min-width: 24px"
                 :content="state.assembly?.cbed?.name"
-                data-testid="ModalComplectKit-Cbed-Name-CopyIcon"
               />
             </div>
             <div data-testid="ModalComplectKit-AssemblyDesignation">
@@ -40,9 +40,9 @@
                 state.assembly?.cbed?.designation
               }}</span>
               <YCopyIcon
+                data-testid="ModalComplectKit-Cbed-Designation-CopyIcon"
                 style="min-width: 24px"
                 :content="state.assembly?.cbed?.designation"
-                data-testid="ModalComplectKit-Cbed-Designation-CopyIcon"
               />
             </div>
             <div data-testid="ModalComplectKit-AssemblyRequired">
@@ -75,8 +75,8 @@
             style="width: 610px; font-size: 14px; margin-block: 20px"
           >
             <span
-              style="color: red; font-size: 18px"
               data-testid="ModalDeepDeficitForObject-DeficitExplanation-RedAsterisk"
+              style="color: red; font-size: 18px"
               >*</span
             >Кол-во наборов для передачи (не более, чем скомплектовано, по
             умолчанию кол-во, равное кол-ву наборов)
@@ -125,9 +125,9 @@
               </template>
               <template #body>
                 <YTableRow
-                  :data-testid="`ModalComplectKit-AssemblyTableRow${kit.id}`"
                   v-for="kit of state.assemblyKit"
                   :key="kit.id"
+                  :data-testid="`ModalComplectKit-AssemblyTableRow${kit.id}`"
                 >
                   <YTableTd
                     class="cetner"
@@ -156,17 +156,17 @@
                   >
                     <div class="center_block">
                       <span
-                        class="link left"
                         v-if="!!kit?.receiving_user_id"
+                        class="link left"
                         @click="handleOpenProfile(kit?.receiving_user_id)"
                       >
                         {{ showReceivingInitial(kit) }}
                       </span>
                       <YButton
                         v-else
-                        type="secondary"
-                        size="small"
                         class="select-button"
+                        size="small"
+                        type="secondary"
                         :disabled="!Number(kit.setValue)"
                         @click="selectUser(kit)"
                       >
@@ -174,15 +174,15 @@
                       </YButton>
 
                       <YButton
-                        size="small"
-                        class="reset-button"
-                        type="secondary"
                         v-if="
                           !!kit?.receiving_user_id && !!Number(kit.setValue)
                         "
+                        class="reset-button"
+                        size="small"
+                        type="secondary"
                         @click.stop="kit.receiving_user_id = null"
                       >
-                        <YIcon name="reset" width="18" height="18" />
+                        <YIcon height="18" name="reset" width="18" />
                       </YButton>
                     </div>
                   </YTableTd>
@@ -191,14 +191,14 @@
                     :data-testid="`ModalComplectKit-AssemblyTableKitInput${kit.id}`"
                   >
                     <YInputNumber
-                      size="small"
+                      v-model="kit.setValue"
                       class="minor"
-                      is-integer
+                      size="small"
                       style="width: 45px"
+                      is-integer
+                      :disabled="kit.kolvo_collected - kit.kolvo_submitted <= 0"
                       :max="kit.kolvo_collected - kit.kolvo_submitted"
                       :min="0"
-                      :disabled="kit.kolvo_collected - kit.kolvo_submitted <= 0"
-                      v-model="kit.setValue"
                       @update:model-value="
                         newVal => {
                           if (!Number(newVal)) {
@@ -236,11 +236,11 @@
 
           <YButton
             class="template-item-modal__button"
+            :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             :disabled="
               !state.hasAcess ||
               state.assemblyKit.every(ass => !Number(ass.setValue))
             "
-            :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             @click="startToWokring()"
           >
             Провести
@@ -252,12 +252,12 @@
 
   <ModalUsersList
     v-if="state.showModalUser"
+    :data-testid="`ModalComplectKit-ModalUsersList${state.keyModalUser}`"
+    :get-one="true"
     :open-modal="state.showModalUser"
     @close="state.showModalUser = false"
-    :get-one="true"
     :users-list="[state.selectKit?.receiving_user_id]"
     @unmount="unmountUser"
-    :data-testid="`ModalComplectKit-ModalUsersList${state.keyModalUser}`"
   />
 
   <Loader v-if="state.loader" data-testid="ModalComplectKit-Loader" />

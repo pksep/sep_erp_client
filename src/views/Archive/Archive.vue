@@ -5,24 +5,24 @@
     <template #default>
       <section class="archive__content" data-testid="Archive-Content">
         <CategoriesFilters
-          data-testid="Archive-Content-Category"
+          v-model="state.chooseOptions"
           class="archive__categories"
+          data-testid="Archive-Content-Category"
           i18n-name="archiveTable.categories"
           :include-category="includeCategory"
-          v-model="state.chooseOptions"
         />
 
         <ArchiveTable
-          data-testid="Archive-Content-Table"
-          class="archive__table"
           v-if="state.data !== null"
+          class="archive__table"
+          data-testid="Archive-Content-Table"
           :data="state.data"
           @unmount-scroll="callPagination"
           @unmount-search="handleSearch"
         />
       </section>
 
-      <Loader data-testid="Archive-Loader" v-if="state.loader" />
+      <Loader v-if="state.loader" data-testid="Archive-Loader" />
     </template>
   </BasePage>
 </template>

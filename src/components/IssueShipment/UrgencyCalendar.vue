@@ -6,9 +6,9 @@
   />
 
   <YDialog
-    :open="state.showModal"
-    width="492px"
     class="dialog-change-urgency"
+    width="492px"
+    :open="state.showModal"
     @close="cancel"
   >
     <h3 class="dialog-change-urgency__title">

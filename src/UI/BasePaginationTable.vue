@@ -1,8 +1,8 @@
 <template>
   <Loader v-if="state.loader" />
   <div
-    class="data-items"
     v-if="!props.light"
+    class="data-items"
     :data-testid="`BasePaginationTable-DataItems-${props.type}`"
   >
     <span :data-testid="`BasePaginationTable-Quantity-${props.type}`"
@@ -53,10 +53,10 @@
         </template>
         <template #search>
           <YSearch
-            :placeholder="props.placeholder"
-            show-history
-            data-testid="BasePaginationTable-Thead-SearchInput"
             v-model="state.searchData"
+            data-testid="BasePaginationTable-Thead-SearchInput"
+            show-history
+            :placeholder="props.placeholder"
             @enter="handleSearch"
           />
         </template>

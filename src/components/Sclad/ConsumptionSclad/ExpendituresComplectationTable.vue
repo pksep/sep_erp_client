@@ -45,8 +45,8 @@
     <template #body>
       <YTableRow
         v-for="(item, idx) in items"
-        class="expenditures-complectation-table__row"
         :key="idx"
+        class="expenditures-complectation-table__row"
         :data-testid="`${dataTestid}-Row${idx}`"
       >
         <YTableTd
@@ -89,8 +89,8 @@
 
               <AlertTriangle
                 v-if="item?.attention"
-                :text="item?.description"
                 :data-testid="`${dataTestid}-Row${idx}-Name-Wrapper-Icons-Attention`"
+                :text="item?.description"
               />
             </div>
           </div>

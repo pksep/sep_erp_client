@@ -1,63 +1,63 @@
 <template>
-  <BasePage data-testid="IssueToPull" id="issue-to-pull">
+  <BasePage id="issue-to-pull" data-testid="IssueToPull">
     <template #title> Склад: Задачи на отгрузку </template>
     <ShipmentsTableBlock
+      ref="shipmentsTableBlockRef"
       data-testid="IssueToPull-ShipmentsTableBlock-ShippingTasks"
       :is-sclad="true"
-      :is-show-plus="true"
       :is-show-kit-remnants="true"
-      ref="shipmentsTableBlockRef"
+      :is-show-plus="true"
       @unmount-select-shipment="unmountSelectShipment"
     />
     <div
+      id="action-buttons"
       class="action-btns"
       data-testid="IssueToPull-ActionsButtons"
-      id="action-buttons"
     >
       <YButton
-        :disabled="!state.selectShipments?.id"
-        type="primary"
-        @click="openShComplit"
         data-testid="IssueToPull-Button-Ship-Complit"
         size="small"
+        type="primary"
+        :disabled="!state.selectShipments?.id"
+        @click="openShComplit"
       >
         Открыть отгрузки
       </YButton>
 
       <YButton
         v-if="state.hasAccess"
-        :disabled="!state.selectShipments?.id"
-        type="primary"
-        @click="openShipment"
         data-testid="IssueToPull-Button-Ship"
         size="small"
+        type="primary"
+        :disabled="!state.selectShipments?.id"
+        @click="openShipment"
       >
         Отгрузить
       </YButton>
 
       <YButton
-        type="primary"
-        @click="printPage"
         data-testid="IssueToPull-Button-Print"
         size="small"
+        type="primary"
+        @click="printPage"
       >
         <template v-slot:left-icon>
-          <YIcon :width="16" :height="16" name="printer" />
+          <YIcon name="printer" :height="16" :width="16" />
         </template>
         Печать
       </YButton>
     </div>
-    <Loader data-testid="IssueToPull-Loader-Loading" v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="IssueToPull-Loader-Loading" />
     <ModalShComlit
+      :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments?.id}`"
       :open="state.showShipmentModal"
       @close="state.showShipmentModal = false"
       :shipments-id="state.selectShipments?.id"
-      :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments?.id}`"
     />
     <ModalShComplitList
+      :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments?.id}`"
       :open="state.showShComplitModal"
       :shipment-id="state.selectShipments?.id"
-      :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments?.id}`"
       @close="state.showShComplitModal = false"
     />
   </BasePage>

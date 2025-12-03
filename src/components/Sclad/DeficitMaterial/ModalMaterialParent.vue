@@ -1,15 +1,15 @@
 <template>
   <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
+      data-testid="ModalMaterialParent-LeftModalDestroy"
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalMaterialParent-LeftModalDestroy"
     ></div>
     <div
-      :class="destroyModalRight"
       data-testid="ModalMaterialParent-RightModalContent"
+      :class="destroyModalRight"
     >
-      <div :style="hiddens" data-testid="ModalMaterialParent-HiddenContent">
+      <div data-testid="ModalMaterialParent-HiddenContent" :style="hiddens">
         <h3 data-testid="ModalMaterialParent-Title">
           Принадлежность материала.
         </h3>
@@ -58,16 +58,16 @@
                   data-testid="ModalMaterialParent-ProductsTableRow1-TableHead"
                 >
                   <th
-                    data-testid="ModalMaterialParent-ProductsTableHead-Izd"
                     colspan="3"
+                    data-testid="ModalMaterialParent-ProductsTableHead-Izd"
                     rowspan="1"
                   >
                     Изделие
                   </th>
                   <th
                     class="tooltip"
-                    rowspan="2"
                     data-testid="ModalMaterialParent-ProductsTableHead-Material"
+                    rowspan="2"
                   >
                     Материал
                     <p
@@ -90,8 +90,8 @@
                     Дефицит
                   </th>
                   <th
-                    data-testid="ModalMaterialParent-ProductsTableHead2-DeficitByBuyers"
                     class="tooltip"
+                    data-testid="ModalMaterialParent-ProductsTableHead2-DeficitByBuyers"
                   >
                     Дефицит по заказам покупателя
                   </th>
@@ -104,16 +104,16 @@
               >
                 <tr data-testid="ModalMaterialParent-ProductsTableBody-Row">
                   <td
-                    :rowspan="product.materialList.length + 2"
                     class="center"
                     data-testid="ModalMaterialParent-ProductsTableBody-Name"
+                    :rowspan="product.materialList.length + 2"
                   >
                     {{ product.name }}
                   </td>
                   <td
-                    :rowspan="product.materialList.length + 2"
                     class="center"
                     data-testid="ModalMaterialParent-ProductsTableBody-Deficit"
+                    :rowspan="product.materialList.length + 2"
                   >
                     {{
                       -(
@@ -123,9 +123,9 @@
                     }}
                   </td>
                   <td
-                    :rowspan="product.materialList.length + 2"
                     class="center"
                     data-testid="ModalMaterialParent-ProductsTableBody-DeficitMaterial"
+                    :rowspan="product.materialList.length + 2"
                   >
                     {{ -Number(product.shipments_kolvo) }}
                   </td>
@@ -160,22 +160,22 @@
                 <tr data-testid="ModalMaterialParent-Cbed-TableRow">
                   <th
                     colspan="3"
-                    rowspan="1"
                     data-testid="ModalMaterialParent-TableHeadCbed-Cbed"
+                    rowspan="1"
                   >
                     Сборочная единица
                   </th>
                   <th
                     class="tooltip"
-                    rowspan="2"
                     data-testid="ModalMaterialParent-TableHeadCbed-Izd"
+                    rowspan="2"
                   >
                     Изделие
                   </th>
                   <th
                     class="tooltip"
-                    rowspan="2"
                     data-testid="ModalMaterialParent-TableHeadCbed-Material"
+                    rowspan="2"
                   >
                     Материал
                     <p
@@ -194,8 +194,8 @@
                     Дефицит
                   </th>
                   <th
-                    data-testid="ModalMaterialParent-TableHead-Deficit"
                     class="tooltip"
+                    data-testid="ModalMaterialParent-TableHead-Deficit"
                   >
                     Дефицит по заказам покупателя
                   </th>
@@ -208,16 +208,16 @@
               >
                 <tr data-testid="ModalMaterialParent-CbetTable-TbodyRow">
                   <td
+                    class="center"
                     data-testid="ModalMaterialParent-CbetTBody-Name"
                     :rowspan="cbed.materialList.length + 2"
-                    class="center"
                   >
                     {{ cbed.name }}
                   </td>
                   <td
-                    :rowspan="cbed.materialList.length + 2"
                     class="center"
                     data-testid="ModalMaterialParent-CbetTBody-Cbed"
+                    :rowspan="cbed.materialList.length + 2"
                   >
                     {{
                       -(
@@ -227,16 +227,16 @@
                     }}
                   </td>
                   <td
-                    :rowspan="cbed.materialList.length + 2"
                     class="center"
                     data-testid="ModalMaterialParent-CbetTBody-Colvo"
+                    :rowspan="cbed.materialList.length + 2"
                   >
                     {{ -Number(cbed.shipments_kolvo) }}
                   </td>
                   <td
-                    :rowspan="cbed.materialList.length + 2"
                     class="center type-issue tooltip"
                     data-testid="ModalMaterialParent-CbetTBody-Izd"
+                    :rowspan="cbed.materialList.length + 2"
                   >
                     Изделий: {{ cbed.products.length }}
                     <p
@@ -282,23 +282,23 @@
               <thead data-testid="ModalMaterialParent-DetalThead">
                 <tr data-testid="ModalMaterialParent-DetalThead-TableRow">
                   <th
-                    data-testid="ModalMaterialParent-DetalThead-Detal"
                     colspan="3"
+                    data-testid="ModalMaterialParent-DetalThead-Detal"
                     rowspan="1"
                   >
                     Деталь
                   </th>
                   <th
                     class="tooltip"
-                    rowspan="2"
                     data-testid="ModalMaterialParent-DetalThead-Izd"
+                    rowspan="2"
                   >
                     Изделие
                   </th>
                   <th
                     class="tooltip"
-                    rowspan="2"
                     data-testid="ModalMaterialParent-DetalThead-Material"
+                    rowspan="2"
                   >
                     Материал
                     <p
@@ -331,16 +331,16 @@
               >
                 <tr data-testid="ModalMaterialParent-DetalTbody-TableRow">
                   <td
+                    class="center"
                     data-testid="ModalMaterialParent-DetalTbody-Name"
                     :rowspan="detal.materialList.length + 2"
-                    class="center"
                   >
                     {{ detal.name }}
                   </td>
                   <td
-                    :rowspan="detal.materialList.length + 2"
                     class="center"
                     data-testid="ModalMaterialParent-DetalTbody-Detal"
+                    :rowspan="detal.materialList.length + 2"
                   >
                     {{
                       -(
@@ -350,16 +350,16 @@
                     }}
                   </td>
                   <td
-                    :rowspan="detal.materialList.length + 2"
                     class="center"
                     data-testid="ModalMaterialParent-DetalTbody-Kolvo"
+                    :rowspan="detal.materialList.length + 2"
                   >
                     {{ -Number(detal.shipments_kolvo) }}
                   </td>
                   <td
-                    :rowspan="detal.materialList.length + 2"
                     class="center type-issue tooltip"
                     data-testid="ModalMaterialParent-DetalTbody-Products"
+                    :rowspan="detal.materialList.length + 2"
                   >
                     Изделий: {{ detal.products.length }}
                     <p

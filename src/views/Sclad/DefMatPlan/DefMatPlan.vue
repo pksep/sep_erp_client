@@ -5,20 +5,20 @@
     </h3>
 
     <div
-      style="margin-top: 20px; display: flex; gap: 10px"
       data-testid="DefMatPlan-ShipmentList"
+      style="margin-top: 20px; display: flex; gap: 10px"
     >
       <button
+        data-testid="DefMatPlan-ShipmentList-ShipmentShow"
         style="width: 162px; font-size: 11px"
         @click="state.isShowShipments = !state.isShowShipments"
-        data-testid="DefMatPlan-ShipmentList-ShipmentShow"
       >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
+        data-testid="DefMatPlan-ShipmentList-ShipmentClear"
         style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
-        data-testid="DefMatPlan-ShipmentList-ShipmentClear"
       >
         Сбросить все фильтры
       </button>
@@ -27,19 +27,19 @@
       <ShipmentList
         v-if="state.isShowShipments"
         ref="shipmentListRef"
+        data-testid="DefMatPlan-ShipmentList-Table"
+        :byCustomer="['buyer']"
         :models-include="[IzdType.detal]"
         @unmount_set="toSetOrders"
         @unmount_clear="unmount_clear"
-        :byCustomer="['buyer']"
-        data-testid="DefMatPlan-ShipmentList-Table"
       />
 
       <div class="scroll-table table_material" data-testid="DefMatPlan-Scroll">
         <TableTypeMaterial data-testid="DefMatPlan-TableTypeMaterial" />
         <TableMaterial
-          :type_view="'def'"
-          :sortByWorkings="'metall'"
           data-testid="DefMatPlan-TableMaterial"
+          :sortByWorkings="'metall'"
+          :type_view="'def'"
         />
       </div>
     </div>

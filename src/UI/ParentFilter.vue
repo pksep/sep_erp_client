@@ -7,19 +7,19 @@
   >
     <template #header>
       <YButton
-        :data-testid="`${props.dataTestid}-Button-Choose`"
-        type="primary"
         size="little"
+        type="primary"
+        :data-testid="`${props.dataTestid}-Button-Choose`"
         @click.stop="handleBaseProduct"
       >
         {{ $tt('parentFilter.buttons.chooseObject') }}
       </YButton>
       <YButton
+        size="little"
         type="outline"
+        :data-testid="`${props.dataTestid}-Button-Clear`"
         :disabled="state.items?.length === 0"
         @click.stop="removeAllItems"
-        size="little"
-        :data-testid="`${props.dataTestid}-Button-Clear`"
       >
         {{ $tt('parentFilter.buttons.clear') }}
       </YButton>
@@ -30,9 +30,9 @@
         :data-testid="`${props.dataTestid}-ArrowUp`"
       />
       <YIcon
-        name="chevron-down"
-        class="parent-filter__close-icon"
         v-if="!state.isParentFilterOpened"
+        class="parent-filter__close-icon"
+        name="chevron-down"
         :data-testid="`${props.dataTestid}-ArrowDown`"
       />
     </template>
@@ -45,9 +45,9 @@
         :multiple="props.multiple"
       />
       <span
+        v-else
         class="parent-filter__description"
         :data-testid="`${props.dataTestid}-Empty`"
-        v-else
       >
         <span class="red">*</span>{{ $tt('parentFilter.description') }}
       </span>
@@ -55,12 +55,12 @@
   </YSelectList>
   <Teleport to="body">
     <ModalBaseProduct
-      :open="state.openBaseProduct"
-      :list="state.items"
+      :data-testid="`${props.dataTestid}Modal`"
       :is-show-detal="props.isShowDetal"
+      :list="state.items"
+      :open="state.openBaseProduct"
       @unmount="unmountBaseProduct"
       @close="state.openBaseProduct = false"
-      :data-testid="`${props.dataTestid}Modal`"
       :select-is-many="props.multiple"
     />
   </Teleport>

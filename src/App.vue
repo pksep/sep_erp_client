@@ -1,14 +1,14 @@
 <template>
   <PushNotification :is-not-app="state.renderApplication" />
-  <div id="nav" v-if="state.renderApplication">
+  <div v-if="state.renderApplication" id="nav">
     <HeadersNav @exit="unAuth" />
     <MenuItem :active-menu="activeMenu" />
     <UserActionNotificationsVue />
     <div :class="{ container: true, container__large: state.isCollapsed }">
       <YBreadCrumbs
         v-if="breadcrumbs"
-        :items="breadcrumbs"
         :key="route.path"
+        :items="breadcrumbs"
         @click="routesSelect"
       />
       <Suspense>

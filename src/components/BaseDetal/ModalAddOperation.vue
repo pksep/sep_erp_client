@@ -1,16 +1,16 @@
 <template>
   <ModalRight
+    class="modal-add-operation"
     width="1170px"
     :data-testid="`${dataTestid}-Modal`"
-    :open
     :loader="state.loader"
-    class="modal-add-operation"
+    :open
     @close="closeModal"
   >
     <template #default>
       <div
-        ref="content"
         id="modal-operation-content"
+        ref="content"
         class="modal-add-operation__content"
         :data-testid="`${dataTestid}-ModalContent`"
       >
@@ -27,15 +27,15 @@
           </h3>
 
           <div
-            :data-testid="`${dataTestid}-OperationHeader`"
             class="modal-add-operation__options"
+            :data-testid="`${dataTestid}-OperationHeader`"
           >
             <div :data-testid="`${dataTestid}-Operation`">
               <div
-                :data-testid="`${dataTestid}-OperationSelector`"
                 v-if="
                   operation?.idx !== 1 || props.entityType === IzdType.detal
                 "
+                :data-testid="`${dataTestid}-OperationSelector`"
               >
                 <div
                   class="modal-add-operation__filter-wrapper"
@@ -49,9 +49,9 @@
                     v-model="defaultOption"
                     class="modal-add-operation__select"
                     default-option="Не выбран"
+                    title="Вид операции:"
                     is-search
                     :options="unwrapTitle(getTypeOperations)"
-                    title="Вид операции:"
                     @change="handleSelect"
                   />
                 </div>
@@ -83,9 +83,9 @@
                   >Основное время, н.м.:</span
                 >
                 <YInputNumber
+                  v-model="state.mainTime"
                   class="initial"
                   min="0"
-                  v-model="state.mainTime"
                   :data-testid="`${dataTestid}-MainTimeInput`"
                 />
               </div>
@@ -172,13 +172,13 @@
               </YTable>
 
               <YButton
-                size="small"
                 class="modal-add-operation__recource-button"
+                size="small"
                 :data-testid="`${dataTestid}-AddEquipmentBtn`"
                 @click="addAttachment('eq')"
               >
                 <template #left-icon>
-                  <YIcon width="16" height="16" name="plus" />
+                  <YIcon height="16" name="plus" width="16" />
                 </template>
 
                 <template #default> Добавить </template>
@@ -252,13 +252,13 @@
               </YTable>
 
               <YButton
-                size="small"
                 class="modal-add-operation__recource-button"
+                size="small"
                 :data-testid="`${dataTestid}-AddToolsBtn`"
                 @click="addAttachment('instrument')"
               >
                 <template #left-icon>
-                  <YIcon width="16" height="16" name="plus" />
+                  <YIcon height="16" name="plus" width="16" />
                 </template>
 
                 <template #default> Добавить </template>
@@ -332,13 +332,13 @@
               </YTable>
 
               <YButton
-                size="small"
                 class="modal-add-operation__recource-button"
+                size="small"
                 :data-testid="`${dataTestid}-AddToolingBtn`"
                 @click="addAttachment('instrumentOsn')"
               >
                 <template #left-icon>
-                  <YIcon width="16" height="16" name="plus" />
+                  <YIcon height="16" name="plus" width="16" />
                 </template>
 
                 <template #default> Добавить </template>
@@ -412,13 +412,13 @@
               </YTable>
 
               <YButton
-                size="small"
                 class="modal-add-operation__recource-button"
+                size="small"
                 :data-testid="`${dataTestid}-AddResourcesBtn`"
                 @click="addAttachment('instrumentMer')"
               >
                 <template #left-icon>
-                  <YIcon width="16" height="16" name="plus" />
+                  <YIcon height="16" name="plus" width="16" />
                 </template>
 
                 <template #default> Добавить </template>
@@ -428,8 +428,8 @@
         </div>
 
         <div
-          :data-testid="`${dataTestid}-DescriptionSection`"
           class="modal-add-operation__decription-block"
+          :data-testid="`${dataTestid}-DescriptionSection`"
         >
           <div
             class="modal-add-operation__block-title"
@@ -441,7 +441,6 @@
           <YTextarea
             class="initial modal-add-operation__textarea"
             maxlength="250"
-            v-model="state.description"
             placeholder="Введите примечание"
             :data-testid="`${dataTestid}-DescriptionInput`"
           />
@@ -449,8 +448,10 @@
       </div>
 
       <SelectAttachmentModal
-        :open="Boolean(state.attachmentType)"
+        :data-testid="`${dataTestid}-SelectAttachmentModal`"
+        :filter-instance-type-index="instrumentTypeIndex"
         :list="tableData"
+        :open="Boolean(state.attachmentType)"
         @response="setAttachment"
         @unmount="state.attachmentType = null"
         :type-recource="
@@ -458,8 +459,6 @@
             ? RecourcesEntityEnum.equipment
             : RecourcesEntityEnum.instrument
         "
-        :filter-instance-type-index="instrumentTypeIndex"
-        :data-testid="`${dataTestid}-SelectAttachmentModal`"
       />
     </template>
 
@@ -471,9 +470,9 @@
           class="base-modal__section-button base-modal__section-button_return"
         >
           <YButton
+            type="outline"
             :data-testid="`${dataTestid}-CancelButton`"
             @click="closeModal"
-            type="outline"
           >
             Отменить
           </YButton>
@@ -495,11 +494,11 @@
           <YButton
             class="base-modal__button base-modal__button_print"
             @click="handlePrint"
-            :data-testid="`${dataTestid}-PrintButton`"
             type="outline"
+            :data-testid="`${dataTestid}-PrintButton`"
           >
             <template #left-icon>
-              <YIcon name="printer" width="16" height="16" />
+              <YIcon height="16" name="printer" width="16" />
             </template>
 
             <template #default>Печать</template>

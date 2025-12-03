@@ -1,10 +1,10 @@
 <template>
   <ModalRight
     class="modal-shipments-to-ized"
-    width="758px"
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
-    :open="state.openModal"
+    width="758px"
     :loader="state.loader"
+    :open="state.openModal"
     @close="destroyModalF"
   >
     <template #title> {{ $t('orderList.title') }} </template>
@@ -16,8 +16,8 @@
       >
         <div class="modal-shipments-to-ized__block">
           <div
-            class="modal-shipments-to-ized__info"
             v-if="state.izdels"
+            class="modal-shipments-to-ized__info"
             data-testid="ModalShipmentsToIzed-Type-Name"
           >
             <span class="modal-shipments-to-ized__info-designation">
@@ -53,8 +53,8 @@
           </p>
 
           <div
-            class="modal-shipments-to-ized__info"
             v-if="props.type !== EntityTypes.product"
+            class="modal-shipments-to-ized__info"
           >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t('orderList.info.demandByStorageOrder') }}:
@@ -213,8 +213,8 @@
           </template>
 
           <span
-            class="modal-shipments-to-ized__empty"
             v-else
+            class="modal-shipments-to-ized__empty"
             data-testid="ModalShipmentsToIzed-noOrders"
           >
             {{ $t('orderList.empty.order') }}
@@ -335,8 +335,8 @@
           </template>
 
           <span
-            class="modal-shipments-to-ized__empty"
             v-else
+            class="modal-shipments-to-ized__empty"
             data-testid="ModalShipmentsToIzed-noOrdersSclad"
           >
             {{ $t('orderList.empty.order') }}
@@ -439,35 +439,35 @@
         </div>
       </section>
       <ModalShipments
-        :open="state.isShowModalShipemnts"
-        :id-shipments="state.shipmentsId"
         :data-testid="`ModalShipmentsToIzed-ModalShipments${state.shipmentsId}`"
+        :id-shipments="state.shipmentsId"
+        :open="state.isShowModalShipemnts"
         @unmount-close="unmountCloseShipmentsModal"
       />
       <ModalWorker
-        :stock-order-id="state.selectScladOrderId"
-        :open="state.isShowModalScladOrder"
-        :acess="props.acess"
         data-testid="ModalShipmentsToIzed-ModalWorker"
+        :acess="props.acess"
+        :open="state.isShowModalScladOrder"
+        :stock-order-id="state.selectScladOrderId"
         @unmount-close="unmountCloseScladShipments"
         @unmount-delete-stock-order="unmountDeleteStockOrder"
         @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
         @unmount-change-stock-order-item="unnmountChangeStockOrderItem"
       />
       <ModalNeedShipmentsToSclad
-        :open="state.isShowBelongin"
         :id="props?.id"
-        :type="IzdType[props.type]"
         :acess="hasAcess"
         :data-testid="`ModalShipmentsToIzed-ModalNeedShipmentsToSclad${state.shipmentsId}`"
+        :open="state.isShowBelongin"
+        :type="IzdType[props.type]"
         @unmount-close="unmountCloseModal"
       />
 
       <ModalOneProductionTaskNew
         :id="state.selectProductionTaskId"
+        :data-testid="`ModalShipmentsToIzed-ModalOneProductionTask${state.selectProductionTaskId}`"
         :open="state.isShowProductionModal"
         @unmount-close="unmountCloseModal"
-        :data-testid="`ModalShipmentsToIzed-ModalOneProductionTask${state.selectProductionTaskId}`"
       />
     </template>
   </ModalRight>

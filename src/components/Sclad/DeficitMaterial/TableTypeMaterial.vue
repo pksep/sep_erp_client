@@ -45,9 +45,9 @@
       </thead>
       <tbody>
         <tr
-          class="td-row"
           v-for="typ of state.allTypeMaterials"
           :key="typ"
+          class="td-row"
           @click="e => clickMat(typ, 'type', e.target)"
           :data-testid="`TableTypeMaterial-Type-${typ.name}`"
         >
@@ -63,9 +63,9 @@
       </thead>
       <tbody>
         <tr
-          class="td-row"
           v-for="p_type of state.allSubTypeMaterial"
           :key="p_type"
+          class="td-row"
           @click="e => clickMat(p_type, undefined, e.target)"
           :data-testid="`TableTypeMaterial-Subtype-${p_type.id}`"
         >

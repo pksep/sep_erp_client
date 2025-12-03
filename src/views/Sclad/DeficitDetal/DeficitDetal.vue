@@ -18,29 +18,29 @@
         >
           <YFilterTag
             class="deficit-detal__filter-tag"
-            :options="state.statusWorkings"
+            data-testid="DeficitIzd-Main-Filters-Status"
             :multiply="false"
+            :options="state.statusWorkings"
             :selected-values="[stateDeficitDetalTable.selectEnumStatus]"
             :title="`${$t('deficit.izd.filters.titles.status')}:`"
-            data-testid="DeficitIzd-Main-Filters-Status"
             @change="value => unmountSelectFilter('selectEnumStatus', value)"
           />
 
           <YFilterTag
             class="deficit-detal__filter-tag"
-            :options="state.enumDeficit"
+            data-testid="DeficitIzd-Main-Filters-Deficit"
             :multiply="false"
+            :options="state.enumDeficit"
             :selected-values="[stateDeficitDetalTable.selectEnumDeficit]"
             :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
-            data-testid="DeficitIzd-Main-Filters-Deficit"
             @change="value => unmountSelectFilter('selectEnumDeficit', value)"
           />
         </div>
 
         <DeficitDetalTable
-          :detals="state.allDetal"
           class="deficit-detal__table"
           data-testid="DeficitIzd-Main-Table"
+          :detals="state.allDetal"
           @unmount-select="unmountSelect"
           @unmount-scroll="unmountScroll"
           @unmount-search="unmountSearch"
@@ -49,9 +49,9 @@
         <div class="deficit-detal__footer" data-testid="DeficitIzd-Main-Footer">
           <YButton
             class="deficit-detal__button"
+            data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
             size="small"
             :disabled="!isCanPutIntoProduction"
-            data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
             @click="handlePutIntoProduction"
           >
             {{ $t('deficit.detal.buttons.putIntoProduction') }}
@@ -61,9 +61,9 @@
 
       <ModalStartProduction
         :acess="state.hasAcess"
+        :data-testid="`DeficitIzd-ModalStartProduction`"
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
-        :data-testid="`DeficitIzd-ModalStartProduction`"
         @unmount-save="unmountStartProduction"
         @unmount-close="unmountCloseStartModal"
       />

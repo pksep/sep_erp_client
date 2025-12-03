@@ -9,25 +9,25 @@
           data-testid="OrderSuppliers-Main-Filters"
         >
           <YTooltip
+            data-testid="OrderSuppliers-Main-Filters-Tooltip"
             hint="Дата создания"
             position="top-center"
-            data-testid="OrderSuppliers-Main-Filters-Tooltip"
           >
             <YCalendar
-              is-range
-              :range
               class="order-suppliers__calendar"
               data-testid="OrderSuppliers-Main-Filters-Tooltip-Calendar"
+              is-range
+              :range
               @change="handleRange"
             />
           </YTooltip>
 
           <YFilterTag
             class="order-suppliers__filter"
+            data-testid="DeficitIzd-Main-Filters-Status"
             :options="stateOrderSuppliersTable.optionStatus"
             :selected-values="stateOrderSuppliersTable.status"
             :title="`Статус:`"
-            data-testid="DeficitIzd-Main-Filters-Status"
             @change="unmountChangeStatus"
           />
         </div>
@@ -40,8 +40,8 @@
             class="order-suppliers__switch"
             data-testid="OrderSuppliers-Main-Content-Switch"
             theme="contrast"
-            :items="switchType"
             :default-value="selecteSwitchLabel"
+            :items="switchType"
             @change="handleSwitch"
           />
 
@@ -49,8 +49,8 @@
             class="order-suppliers__table"
             data-testid="OrderSuppliers-Main-Content-TableWrapper-Table"
             is-show-vertical-scroll
-            :search-value="stateOrderSuppliersTable.searchString"
             :items="stateOrderSuppliersTable.items"
+            :search-value="stateOrderSuppliersTable.searchString"
             @unmount-scroll="callPaginationOrderSuppliers"
             @unmount-delete-stock-order="unmountArchiveStockOrder"
             @unmount-search="unmountSearch"
@@ -59,8 +59,8 @@
 
         <YTooltip
           class="order-suppliers__tooltip"
-          position="top-center"
           data-testid="OrderSuppliers-Main-Button-Tooltip"
+          position="top-center"
           :hint="createButtonHint"
           :is-can-show="isShowTooltipCreateButton"
         >
@@ -75,9 +75,9 @@
               <YIcon
                 class="order-suppliers__icon"
                 data-testid="OrderSuppliers-Main-Button-Icon"
+                height="16"
                 name="plus16"
                 width="16"
-                height="16"
               />
             </template>
 
@@ -87,8 +87,8 @@
       </div>
 
       <ModalAddOrder
-        :open="state.isShowModalCreate"
         data-testid="OrderSuppliers-Modal-AddOrder"
+        :open="state.isShowModalCreate"
         @unmount-close="unmountCloseModal"
         @unmount-create-stock-order="unmountCreateStockOrder"
         @unmount-create-delivery="unmountCreateDelivery"

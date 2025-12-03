@@ -8,22 +8,22 @@
           :hint="dateTooltip"
         >
           <YCalendar
-            :range="state.filterObject.range"
             is-range
-            @change="unmountDatepickerRange"
             :data-testid="`BoardFilters-Calendar`"
+            :range="state.filterObject.range"
+            @change="unmountDatepickerRange"
           />
         </YTooltip>
         <YBaseFilter
           v-model="state.filterObject.typeOperationIds"
-          default-option="Все"
-          title="Вид операции:"
-          :options="state.operations"
-          is-search
-          is-posible-to-clear
-          data-testid="ModalOperationTeh-Content-Block-3-Filter"
           class="modal-operation-teh__filter"
+          data-testid="ModalOperationTeh-Content-Block-3-Filter"
+          default-option="Все"
           style="width: max-content"
+          title="Вид операции:"
+          is-posible-to-clear
+          is-search
+          :options="state.operations"
           @change="unmountWorkingOperation"
         />
       </div>

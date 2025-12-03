@@ -1,28 +1,26 @@
 <template>
   <div class="resources-tables" :data-testid="`${props.dataTestid}`">
     <RecourcesTable
-      header-title="Тип"
       class="resources-tables__table resources-tables__table_type"
+      header-title="Тип"
       search-placeholder="Поиск по наименованию"
-      :type
+      :data-testid="`${props.dataTestid}-Table-Type`"
       :instance
       :items="typeItems"
       :selected-id="selectedTypeId"
-      :data-testid="`${props.dataTestid}-Table-Type`"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.type, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.type, value)"
       @unmount-select="id => unmountSelect(EnumRecourceTable.type, id)"
     />
 
     <RecourcesTable
-      header-title="Подтип"
       class="resources-tables__table resources-tables__table_subtype"
+      header-title="Подтип"
       search-placeholder="Поиск по наименованию"
-      :type
+      :data-testid="`${props.dataTestid}-Table-Subtype`"
       :instance
       :items="subtypeItems"
       :selected-id="selectedSubtypeId"
-      :data-testid="`${props.dataTestid}-Table-Subtype`"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.subtype, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.subtype, value)"
       @unmount-select="id => unmountSelect(EnumRecourceTable.subtype, id)"
@@ -30,14 +28,14 @@
 
     <RecourcesTable
       v-if="isShowEntity"
-      header-title="Наименование"
       class="resources-tables__table resources-tables__table_name"
+      header-title="Наименование"
       search-placeholder="Поиск по наименованию"
+      :data-testid="`${props.dataTestid}-Table-Entity`"
       :hiden-ids
-      :type
       :instance
       :items="entityItems"
-      :data-testid="`${props.dataTestid}-Table-Entity`"
+      :type
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.entity, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.entity, value)"
       @unmount-select="id => unmountSelect(EnumRecourceTable.entity, id)"
@@ -45,28 +43,28 @@
     />
 
     <ModalInstrumentInformation
-      :open="state.isShowInstrument"
       :id="state.selectedDoubleClickId"
       :data-testid="`${props.dataTestid}-ModalInstrumentInformation`"
+      :open="state.isShowInstrument"
       @unmount-close="unmountCloseModal"
     />
 
     <ModalEquipment
-      :open="state.isShowEquipment"
       :id="state.selectedDoubleClickId"
       :data-testid="`${props.dataTestid}-ModalEquipment`"
+      :open="state.isShowEquipment"
       @unmount-close="unmountCloseModal"
     />
 
     <ModalInventary
-      :open="state.isShowInventary"
       :id="state.selectedDoubleClickId"
+      :open="state.isShowInventary"
       @unmount-close="unmountCloseModal"
     />
 
     <ModalMaterialInformation
-      :open="state.isShowMaterial"
       :id="state.selectedDoubleClickId"
+      :open="state.isShowMaterial"
       @unmount-close="unmountCloseModal"
     />
   </div>

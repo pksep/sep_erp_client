@@ -1,5 +1,5 @@
 <template>
-  <div class="qr-table" :data-testid="props.dataTestid" id="qr-table">
+  <div id="qr-table" class="qr-table" :data-testid="props.dataTestid">
     <template v-for="yIndex in props.items.length" :key="`${yIndex}-y`">
       <template v-for="xIndex in getXIndex(props.items)" :key="`${xIndex}-x`">
         <div
@@ -8,15 +8,15 @@
           :data-testid="`QRTableRack-QrTable-Row${yIndex}`"
         >
           <qrcode-vue
-            :value="`/cell/${props.rackRouterId}/${props.items.length - (yIndex - 1)}/${xIndex - 1}`"
-            :size="100"
+            data-testid="QRTableRack-Qrcode-Component"
             level="H"
             render-as="svg"
-            data-testid="QRTableRack-Qrcode-Component"
+            :size="100"
+            :value="`/cell/${props.rackRouterId}/${props.items.length - (yIndex - 1)}/${xIndex - 1}`"
           />
           <span
-            data-testid="QRTableRack-Cell-Name"
             class="qr-table__block__cells"
+            data-testid="QRTableRack-Cell-Name"
           >
             {{ generateCellsNames(xIndex, yIndex) }}
           </span>

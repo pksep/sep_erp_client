@@ -2,44 +2,44 @@
   <div class="recources-represintation" :data-testid="`${props.dataTestid}`">
     <YSwitch
       class="recources-represintation__switch"
-      :items="switchTypesEntity"
       :data-testid="`${props.dataTestid}-SwitchTypesEntity`"
-      :theme="type"
       :default-value="selectedType"
+      :items="switchTypesEntity"
+      :theme="type"
       @change="unmountSwitchEntityType"
     />
 
     <YSwitch
       v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.material"
       class="recources-represintation__switch"
-      :items="switchMaterialTypes"
       :data-testid="`${props.dataTestid}-SwitchMaterialTypes`"
-      :theme="type"
       :default-value="selectedSubtype"
+      :items="switchMaterialTypes"
+      :theme="type"
       @change="unmountSwitchMaterialWithReset"
     />
 
     <YSwitch
       v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.instrument"
       class="recources-represintation__switch"
-      :items="switchInstrumentTypes"
       :data-testid="`${props.dataTestid}-SwitchInstrumentTypes`"
-      :theme="type"
       :default-value="selectedSubtype"
+      :items="switchInstrumentTypes"
+      :theme="type"
       @change="unmountSwitchInstrumentWithReset"
     />
     <RecourcesTables
       class="recources-represintation__table"
-      :instance
+      :data-testid="`${props.dataTestid}-RecourcesTables`"
+      :entity-items="stateEntity.items"
       :hiden-ids
+      :instance
       :is-show-entity
+      :selected-subtype-id="selectedSubtypeId"
+      :selected-type-id="selectedTypeId"
+      :subtype-items="stateSubtype.items"
       :type="stateRecourcesTable.type"
       :type-items="stateType.items"
-      :subtype-items="stateSubtype.items"
-      :entity-items="stateEntity.items"
-      :selected-type-id="selectedTypeId"
-      :selected-subtype-id="selectedSubtypeId"
-      :data-testid="`${props.dataTestid}-RecourcesTables`"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
       @unmount-select="unmountSelect"

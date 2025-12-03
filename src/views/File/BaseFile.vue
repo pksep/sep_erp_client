@@ -19,52 +19,52 @@
               />
             </div>
             <div
-              class="base-file-page__btns"
               v-if="state.hasAccess"
+              class="base-file-page__btns"
               data-testid="BaseFile-Buttons"
             >
               <YButton
                 @click="editFile"
-                :disabled="state.isDisabled"
-                size="small"
                 data-testid="BaseFile-Buttons-Edit"
+                size="small"
+                :disabled="state.isDisabled"
               >
                 <template v-slot:left-icon>
-                  <YIcon width="16" height="16" name="editing" />
+                  <YIcon height="16" name="editing" width="16" />
                 </template>
                 Редактировать
               </YButton>
 
               <YButton
                 @click="state.showMiniModal = !state.showMiniModal"
-                :disabled="state.isDisabled"
-                size="small"
                 data-testid="BaseFile-Buttons-Assign"
+                size="small"
+                :disabled="state.isDisabled"
               >
                 Присвоить
               </YButton>
               <template v-if="state.hasAccess">
                 <YButton
+                  v-if="state.isBanCategory === FileCategory.ban"
+                  data-testid="BaseFile-Buttons-ChangeBan"
                   size="small"
                   :disabled="state.isDisabled"
-                  v-if="state.isBanCategory === FileCategory.ban"
                   @click="changeBanned"
-                  data-testid="BaseFile-Buttons-ChangeBan"
                 >
                   <template v-slot:left-icon>
-                    <YIcon name="archive" width="16" height="16" />
+                    <YIcon height="16" name="archive" width="16" />
                   </template>
                   Вернуть из архива
                 </YButton>
                 <YButton
                   v-if="state.isBanCategory !== FileCategory.ban"
                   @click="changeBanned"
+                  data-testid="BaseFile-Buttons-Ban"
                   size="small"
                   :disabled="state.isDisabled"
-                  data-testid="BaseFile-Buttons-Ban"
                 >
                   <template v-slot:left-icon>
-                    <YIcon name="archive" width="18" height="18" />
+                    <YIcon height="18" name="archive" width="18" />
                   </template>
                   Архив
                 </YButton>
@@ -80,25 +80,25 @@
           </div>
         </div>
         <NodeTable
-          :key="state.nodeTableKey"
           v-if="state.itemFiles"
-          :file="state.itemFiles"
+          :key="state.nodeTableKey"
           :data-testid="`BaseFile-NodeTable${state.nodeTableKey}`"
+          :file="state.itemFiles"
         />
       </section>
       <ModalOpenFile
-        :open="state.showModalOpenFile"
-        :parametrs="state.itemFiles"
         data-testid="BaseFile-ModalOpenFile"
         editable
+        :open="state.showModalOpenFile"
+        :parametrs="state.itemFiles"
         @unmount-status="unmount"
         @unmount-close="unmountCloseModal"
       />
       <ModalConfirm
+        data-testid="BaseFile-BanDialog"
         :open="state.banDialogOpen"
         @unmount-confirm="banned"
         @unmount-close="state.banDialogOpen = false"
-        data-testid="BaseFile-BanDialog"
       >
         <template #title>Архив</template>
 

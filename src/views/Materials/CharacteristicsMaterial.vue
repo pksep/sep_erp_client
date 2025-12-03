@@ -9,7 +9,7 @@
     </thead>
     <tbody class="table-yui-kit__tbody">
       <template v-for="key in Object.keys(characteristics)" :key="key">
-        <tr class="table-yui-kit__tr" v-if="characteristics[key].used">
+        <tr v-if="characteristics[key].used" class="table-yui-kit__tr">
           <td class="table-yui-kit__td">
             {{ characteristicLabels[key]?.name || '-' }}
           </td>
@@ -18,10 +18,10 @@
           </td>
           <td class="table-yui-kit__td">
             <YInputNumber
-              size="small"
-              class="input initial"
-              :min="0"
               v-model="characteristics[key].znach"
+              class="input initial"
+              size="small"
+              :min="0"
             />
           </td>
         </tr>

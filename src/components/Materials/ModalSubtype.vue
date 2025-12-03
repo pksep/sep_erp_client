@@ -1,9 +1,9 @@
 <template>
   <ModalRight
     class="modal-subtype"
+    data-testid="ModalSubtype"
     width="639px"
     :open
-    data-testid="ModalSubtype"
     @unmount-close="handleCancel"
   >
     <template #title> <slot name="title" /> </template>
@@ -36,11 +36,11 @@
           </div>
 
           <YInput
+            v-model="state.nameType"
+            class="minor"
             data-testid="ModalSubtype-Content-NameInput"
             placeholder="Введите наименование"
-            class="minor"
             @change="checkNameExistingHandle"
-            v-model="state.nameType"
           />
         </div>
 
@@ -121,8 +121,8 @@
                 >
                   <YInputNumber
                     v-model="state.density"
-                    min="0"
                     class="minor modal-subtype__input"
+                    min="0"
                     size="small"
                   />
                 </YTableTd>
@@ -140,10 +140,10 @@
         data-testid="ModalSubtype-Content-Buttons"
       >
         <YButton
-          autofocus
-          type="outline"
-          @click="handleCancel"
           data-testid="ModalSubtype-Content-Button-1"
+          type="outline"
+          autofocus
+          @click="handleCancel"
         >
           Отменить
         </YButton>

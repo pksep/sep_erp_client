@@ -38,8 +38,8 @@
 
           <YButton
             class="template-modal-order-suppliers__button"
-            :disabled="actionDisabled"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
+            :disabled="actionDisabled"
             @click="unmountSave"
           >
             В производство
@@ -61,9 +61,9 @@
             <template #left-icon>
               <YIcon
                 class="template-modal-order-suppliers__icon"
+                height="16"
                 name="printer"
                 width="16"
-                height="16"
                 :data-testid="`${props.dataTestid}-Bottom-ButtonsRight-Print-Icon`"
               />
             </template>

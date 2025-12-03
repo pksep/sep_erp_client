@@ -1,7 +1,7 @@
 <template>
   <BasePage
-    class="metalloworking-sclad"
     id="metalloworking-sclad"
+    class="metalloworking-sclad"
     data-testid="MetalloworkingSclad"
   >
     <template #title>Заказ склада на металлообработку</template>
@@ -17,9 +17,9 @@
         >
           <YButton
             class="metalloworking-sclad__button"
-            type="outline"
-            size="small"
             data-testid="MetalloworkingSclad-Content-RowDetal-ButtonDetalByOperation"
+            size="small"
+            type="outline"
             @click="handleClickDetalByOperation"
           >
             Детали по операциям
@@ -51,14 +51,14 @@
             <YBaseFilter
               v-model="stateMetalloworkinTable.usersId"
               class="metalloworking-sclad__executor"
-              title="Исполнитель:"
+              data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ExecutorFilter"
               default-option="Все"
-              is-show-mini-options
+              title="Исполнитель:"
               is-posible-to-clear
               is-search
-              data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ExecutorFilter"
-              :options="stateMetalloworkinTable.usersOptions"
+              is-show-mini-options
               :is-opened="state.isShowExecuter"
+              :options="stateMetalloworkinTable.usersOptions"
               @click="unmountClickExecuterFilter"
             />
           </div>
@@ -68,11 +68,11 @@
             data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper"
           >
             <MetalloworkingScladTable
-              class="metalloworking-sclad__table"
               id="metalloworking-sclad-table"
+              class="metalloworking-sclad__table"
               data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-Table"
-              :selected-columns="stateMetalloworkinTable.selectColumns"
               :items="stateMetalloworkinTable.items"
+              :selected-columns="stateMetalloworkinTable.selectColumns"
               @unmount-scroll="unmountScroll"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectMetalloworking"
@@ -88,8 +88,8 @@
               data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-SelectTablePrint"
               translation-prefix="metalloworkingTable"
               is-unmount-print
-              :elements="stateMetalloworkinTable.items"
               :columns="stateMetalloworkinTable.optionsSelectColumn"
+              :elements="stateMetalloworkinTable.items"
               @unmount-cancel="unmountCloseSelectTablePrint"
               @unmount-select="unmountSelectColumn"
               @unmount-print="handlePrint('metalloworking-sclad')"
@@ -102,23 +102,23 @@
           >
             <YTooltip
               class="metalloworking-sclad__tooltip"
+              data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-Tooltip"
               hint="Сначала закончите настройку столбцов"
               position="top-center"
-              data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-Tooltip"
               :is-can-show="isOpenSelectTablePrint"
             >
               <YButton
                 class="metalloworking-sclad__button"
-                size="small"
                 data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ColumnButton"
+                size="small"
                 :disabled="isOpenSelectTablePrint"
                 @click="handleOpenSelectTablePrint"
               >
                 <template #left-icon>
                   <YIcon
                     class="metalloworking__icon"
-                    name="printer"
                     height="16"
+                    name="printer"
                     width="16"
                   />
                 </template>
@@ -129,25 +129,25 @@
 
             <YButton
               class="metalloworking-sclad__button"
+              data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ExcelButton"
               size="small"
               disabled
-              data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ExcelButton"
             >
               Экспорт в EXCEL
             </YButton>
 
             <YButton
               class="metalloworking-sclad__button"
-              size="small"
               data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ArchiveButton"
+              size="small"
               :disabled="!isCanToArchive"
               @click="handleClickArchive"
             >
               <template #left-icon>
                 <YIcon
                   class="metalloworking__icon"
-                  name="archive"
                   height="16"
+                  name="archive"
                   width="16"
                 />
               </template>
@@ -161,18 +161,18 @@
       <ModalUsersList
         v-if="state.isShowExecuter"
         get-one
-        :users-list="responsibleUserId"
-        :open-modal="state.isShowExecuter"
         :data-testid="`MetalloworkingSclad-PrintControls-ModalUsersList`"
+        :open-modal="state.isShowExecuter"
+        :users-list="responsibleUserId"
         @close="unmountCloseModal"
         @unmount="unmountSelectExecuters"
       />
 
       <ModalWorkingsOperations
-        :open="state.isShowDetalByOperation"
-        :is-type="ProductionOperationType.metalworking"
-        @unmount-close="state.isShowDetalByOperation = false"
         :data-testid="`MetalloworkingSclad-PrintControls-ModalWorkingsOperations`"
+        :is-type="ProductionOperationType.metalworking"
+        :open="state.isShowDetalByOperation"
+        @unmount-close="state.isShowDetalByOperation = false"
       />
 
       <ModalConfirm

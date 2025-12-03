@@ -1,5 +1,5 @@
 <template>
-  <BasePage class="order-complect" id="order-complect">
+  <BasePage id="order-complect" class="order-complect">
     <template #title>
       {{ $t('sclad.shipped') }}
     </template>
@@ -7,17 +7,17 @@
     <template #default>
       <main class="order-complect__main">
         <YCalendar
+          class="order-complect__calendar"
           is-range
           :range
-          class="order-complect__calendar"
           @change="handleRange"
         />
 
         <div class="order-complect__content">
           <div class="order-complect__table-wrapper">
             <OrderComplitTable
-              :sh-complits="stateOrderComplitTable.items"
               class="order-complect__table"
+              :sh-complits="stateOrderComplitTable.items"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
             />
@@ -31,9 +31,9 @@
             <template #left-icon>
               <YIcon
                 class="order-complect__icon"
+                height="16"
                 name="printer"
                 width="16"
-                height="16"
               />
             </template>
 
@@ -42,7 +42,7 @@
         </div>
       </main>
 
-      <Loader data-testid="OrderComplit-Loader-Loading" v-if="state.loader" />
+      <Loader v-if="state.loader" data-testid="OrderComplit-Loader-Loading" />
     </template>
   </BasePage>
 </template>

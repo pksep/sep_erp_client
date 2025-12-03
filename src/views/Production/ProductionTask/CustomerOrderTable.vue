@@ -31,8 +31,8 @@
     <template #body>
       <YTableRow
         v-for="(order, idx) in orders"
-        class="customer-order-table__row"
         :key="order.id"
+        class="customer-order-table__row"
         @click="handleClickRow(order.id)"
       >
         <!-- № -->
@@ -58,8 +58,8 @@
 
       <Teleport to="body">
         <ModalShipments
-          :open="state.isShowShipmentModal"
           :id-shipments="state.selectedId"
+          :open="state.isShowShipmentModal"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>

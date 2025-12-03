@@ -1,5 +1,5 @@
 <template>
-  <div :data-testid="props.dataTestid" class="revision__history">
+  <div class="revision__history" :data-testid="props.dataTestid">
     <h4 :data-testid="`${props.dataTestid}-TableRevision-History-Title`">
       {{ $tt('revision.historyTable.title') }}
     </h4>
@@ -43,11 +43,11 @@
       </template>
       <template #search>
         <YSearch
-          :placeholder="$tt('revision.historyTable.search')"
-          show-history
           v-model="state.searchString"
-          @enter="keySearch"
+          show-history
           :data-testid="`${props.dataTestid}-TableRevision-SearchInput`"
+          :placeholder="$tt('revision.historyTable.search')"
+          @enter="keySearch"
         />
       </template>
 
@@ -74,8 +74,8 @@
             {{ item.entity?.designation || '-' }}
           </YTableTd>
           <YTableTd
-            :data-testid="`${props.dataTestid}-TableRevision-TableData-Name`"
             class="table__revision-table-td__name"
+            :data-testid="`${props.dataTestid}-TableRevision-TableData-Name`"
             >{{ item.entity?.name
             }}<AlertTriangle
               v-if="item.entity?.attention"

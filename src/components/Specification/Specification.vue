@@ -7,37 +7,37 @@
       <YButton
         v-if="props.type !== ActionEntityTypes.detal"
         class="specification__btns-full"
+        data-testid="Specification-Buttons-openSpecification"
         size="small"
         type="outline"
-        data-testid="Specification-Buttons-openSpecification"
         @click="openModalComplect"
       >
         Полная спецификация
       </YButton>
       <YButton
-        class="specification__btns-adding"
         v-if="!props.isShortInformation"
+        class="specification__btns-adding"
+        data-testid="Specification-Buttons-addingSpecification"
         size="small"
         @click="handleClickAddButton"
-        data-testid="Specification-Buttons-addingSpecification"
       >
-        <YIcon width="16" height="16" name="plus16" />
+        <YIcon height="16" name="plus16" width="16" />
         Добавить
       </YButton>
     </div>
     <TableSpecification
       ref="refTableSpecification"
+      :data-testid="`${removeLastPart(props.dataTestid)}-TableSpecification-${toPascalCase(props.type)}`"
+      :disabled
       :table-specification="state.tableSpecification"
       :type="props.type"
-      :disabled
-      :data-testid="`${removeLastPart(props.dataTestid)}-TableSpecification-${toPascalCase(props.type)}`"
       @unmount-draggable="unmountDraggable"
     />
     <BaseModal
-      :open="state.specificationDialog"
       class="specification-dialog"
-      position="center"
       data-testid="Specification-DialogSpecification"
+      position="center"
+      :open="state.specificationDialog"
       @close="state.specificationDialog = false"
     >
       <div
@@ -54,6 +54,7 @@
             :data-testid="`Specification-Dialog-Card${element.icon}${inx}`"
           >
             <YIcon
+              color="#77A6FF"
               :class="[
                 'specification-dialog__icon',
                 {
@@ -63,7 +64,6 @@
               ]"
               :data-testid="`Specification-Dialog-Card${element.icon}${inx}`"
               :name="element.icon"
-              color="#77A6FF"
             />
             <span
               :data-testid="`Specification-Dialog-Text${element.icon}${inx}`"
@@ -95,20 +95,20 @@
     />
     <ModalBaseMaterial
       v-if="state.show.createMaterial"
+      light
       :data-testid="`Specification-ModalBaseMaterial`"
       @respons-material="unmountMaterial"
-      :instan-material="state.instanMaterial"
       :get-one-material="false"
+      :instan-material="state.instanMaterial"
       :list-material="state.listMaterial"
       :title="state.modalLabel"
       @unmount="state.show.createMaterial = false"
-      light
     />
     <ModalComplect
       v-if="state.showComplectModal && props.izd"
+      :id="props.izd.id"
       :data-testid="`Specification-ModalCbed`"
       :type="props.type"
-      :id="props.izd.id"
       @unmount="state.showComplectModal = false"
     />
   </div>

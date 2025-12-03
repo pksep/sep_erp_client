@@ -15,14 +15,14 @@
           data-testid="ComingToSclad-Main-Filters"
         >
           <YTooltip
+            data-testid="ComingToSclad-Main-Filters-Tooltip"
             hint="Дата прихода"
             position="top-center"
-            data-testid="ComingToSclad-Main-Filters-Tooltip"
           >
             <YCalendar
-              is-range
               class="coming-to-sclad__calendar"
               data-testid="ComingToSclad-Main-Filters-Tooltip-Calendar"
+              is-range
               :range
               @change="handleRange"
             />
@@ -41,8 +41,8 @@
               class="coming-to-sclad__switch"
               data-testid="ComingToSclad-Main-Content-TableWrapper-Switch"
               theme="contrast"
-              :items="switchType"
               :default-value="selecteSwitchLabel"
+              :items="switchType"
               @change="unmountSwitch"
             />
 
@@ -61,17 +61,17 @@
           >
             <YButton
               class="coming-to-sclad__button"
-              size="small"
               data-testid="ComingToSclad-Main-Content-Buttons-Print"
+              size="small"
               @click="handlePrint"
             >
               <template #left-icon>
                 <YIcon
                   class="coming-to-sclad__icon"
-                  width="16"
+                  data-testid="ComingToSclad-Main-Content-Buttons-Print-Icon"
                   height="16"
                   name="printer"
-                  data-testid="ComingToSclad-Main-Content-Buttons-Print-Icon"
+                  width="16"
                 />
               </template>
 
@@ -81,15 +81,15 @@
             </YButton>
 
             <YTooltip
-              position="top-center"
               data-testid="ComingToSclad-Main-Content-Tooltip"
-              :is-can-show="isShowTooltipCreateButton"
+              position="top-center"
               :hint="createButtonHint"
+              :is-can-show="isShowTooltipCreateButton"
             >
               <YButton
                 class="coming-to-sclad__button"
-                size="small"
                 data-testid="ComingToSclad-Main-Content-Tooltip-Buttons-Parish"
+                size="small"
                 :disabled="!hasAccess"
                 @click="handleComing"
               >
@@ -115,8 +115,8 @@
 
       <ModalComing
         data-testid="ComingToSclad-ModalComing"
-        :open="state.isShowComingModal"
         :loader="true"
+        :open="state.isShowComingModal"
         @unmount-close="unmountCloseComing"
       />
 

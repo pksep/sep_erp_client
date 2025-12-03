@@ -1,12 +1,12 @@
 <template>
   <div
+    id="buttons"
     :class="[
       `editor-buttons`,
       props.class,
       state.isCollapsed ? 'editor-buttons__large' : ''
     ]"
     :data-testid="props.dataTestid"
-    id="buttons"
   >
     <template v-if="!$slots['default']">
       <div
@@ -15,8 +15,8 @@
       >
         <YButton
           @click="exit"
-          type="outline"
           size="medium"
+          type="outline"
           :data-testid="`${props.dataTestid}-ButtonsCenter-Cancel`"
         >
           Отменить
@@ -30,36 +30,36 @@
         </YButton>
       </div>
       <div
-        class="editor-button__right"
         v-if="
           props.type === ActionEntityTypes.shipment ||
           props.type === ActionEntityTypes.rack
         "
+        class="editor-button__right"
         :data-testid="`${props.dataTestid}-ButtonsRight`"
       >
         <YButton
           v-if="props.action === ActionsEnum.update"
-          type="outline"
           class="editor-buttons__button"
-          @click="emits('print')"
           size="medium"
+          type="outline"
+          @click="emits('print')"
           :data-testid="`${props.dataTestid}-ButtonsRight-Print`"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="printer" />
+            <YIcon height="16" name="printer" width="16" />
           </template>
           Печать
         </YButton>
         <YButton
           v-if="props.action === ActionsEnum.update"
-          type="outline"
           class="editor-buttons__button"
-          @click="openBan"
           size="medium"
+          type="outline"
+          @click="openBan"
           :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="archive" />
+            <YIcon height="16" name="archive" width="16" />
           </template>
           Архив
         </YButton>
@@ -68,48 +68,48 @@
             props.action === ActionsEnum.update &&
             props.type === ActionEntityTypes.shipment
           "
-          type="outline"
           class="editor-buttons__button"
-          @click="addOrderInProduct"
           size="medium"
+          type="outline"
+          @click="addOrderInProduct"
           :data-testid="`${props.dataTestid}-ButtonsRight-AddNewIzd`"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus16" />
+            <YIcon height="16" name="plus16" width="16" />
           </template>
           Добавить новое изделие к заказу
         </YButton>
       </div>
       <div
-        class="editor-button__right"
         v-if="
           props.action === ActionsEnum.update &&
           props.type !== ActionEntityTypes.shipment &&
           props.type !== ActionEntityTypes.rack
         "
+        class="editor-button__right"
         :data-testid="`${props.dataTestid}-ButtonsRight`"
       >
         <YButton
+          class="editor-buttons__button"
+          size="medium"
           type="outline"
           @click="openBan"
-          size="medium"
           :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
-          class="editor-buttons__button"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="archive" />
+            <YIcon height="16" name="archive" width="16" />
           </template>
           Архив
         </YButton>
         <YButton
+          class="editor-buttons__button"
+          size="medium"
           type="outline"
           @click="createCopy"
-          size="medium"
           :data-testid="`${props.dataTestid}-ButtonsRight-CreateCopy`"
-          class="editor-buttons__button"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus16" />
+            <YIcon height="16" name="plus16" width="16" />
           </template>
           Создать копированием
         </YButton>

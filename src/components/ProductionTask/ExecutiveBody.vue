@@ -26,14 +26,14 @@
       </div>
 
       <YTextarea
-        class="executive-body__description minor"
         v-model="state.description"
+        class="executive-body__description minor"
         readonly
       />
     </div>
 
     <div class="executive-body__table-wrapper">
-      <ExecutiveTable :items="tasks" class="executive-body__table" />
+      <ExecutiveTable class="executive-body__table" :items="tasks" />
     </div>
   </div>
 </template>

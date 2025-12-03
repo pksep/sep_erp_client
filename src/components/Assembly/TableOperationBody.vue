@@ -1,8 +1,8 @@
 <template>
   <section
-    :data-testid="props.dataTestid"
-    class="assembly-operation"
     id="assemble-operation"
+    class="assembly-operation"
+    :data-testid="props.dataTestid"
   >
     <div
       class="order-filter__with-filters"
@@ -22,8 +22,8 @@
       >
         <ParentFilter
           is-one
-          :is-show-detal="false"
           :data-testid="`${props.dataTestid}-ParentFilter`"
+          :is-show-detal="false"
           @unmount-select="unmountParentFilter"
         />
 
@@ -40,11 +40,11 @@
       <div class="order-filter__section">
         <TableOperation
           class="order-filter__table"
-          is-assembly
           data-testid="TableOperationBody-TableOperation-TableOperation"
-          :table-header="operationTableHead"
-          :table-body="state.assemblyOperationBodyItems"
+          is-assembly
           :selected="state.checkColumns"
+          :table-body="state.assemblyOperationBodyItems"
+          :table-header="operationTableHead"
           @unmount-search="handleSearch"
           @unmount-pagination="callPagination"
         />
@@ -52,36 +52,36 @@
 
       <div class="assembly-operation__buttons no-print">
         <YTooltip
-          position="top-center"
           hint="Сначала закончите настройку столбцов"
+          position="top-center"
           :is-can-show="state.openPrint"
         >
           <YButton
             class="assembly__button"
             @click="handlePrint"
-            size="small"
             data-testid="TableOperationBody-Button-SelectTableColumns"
+            size="small"
             :disabled="state.openPrint"
           >
-            <YIcon width="16" height="16" name="printer" />
+            <YIcon height="16" name="printer" width="16" />
             Столбцы для печати
           </YButton>
         </YTooltip>
 
         <YButton
           @click="uploadToExcel"
+          data-testid="TableOperationBody-Button-ExportToExcel"
           size="small"
           disabled
-          data-testid="TableOperationBody-Button-ExportToExcel"
         >
           Экспорт в EXCEL
         </YButton>
 
         <YButton
           @click="shapeBid"
-          disabled
-          size="small"
           data-testid="TableOperationBody-Button-ShapeBid"
+          size="small"
+          disabled
         >
           Сформировать заявку
         </YButton>
@@ -91,10 +91,10 @@
     <ShiftTransition>
       <ExportTable
         v-if="state.openPrint"
-        translation-prefix="tableOperation"
         class="assembly__print-choose no-print"
-        :data-testid="`${props.dataTestid}`"
+        translation-prefix="tableOperation"
         :columns="assemblyOperationHeader"
+        :data-testid="`${props.dataTestid}`"
         @unmount-cancel="state.openPrint = false"
         @unmount-select="unmountChooseColumns"
         @unmount-print="unmountPrint"

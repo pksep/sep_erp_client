@@ -74,14 +74,14 @@
           @click="handleOpenComplit(shComplit)"
         >
           <YTableTd
-            :rowspan="shComplit.shipped_shipments?.length + 1"
             class="order-complit-table__td"
+            :rowspan="shComplit.shipped_shipments?.length + 1"
             @click.stop="togglePopoverComplit(shComplit.id, $event)"
           >
             <div class="order-complit-table__wrapper">
               <YPopover
-                :is-show="stateComplitPopover.popoverOpen[shComplit.id]"
                 class="order-complit-table__popover"
+                :is-show="stateComplitPopover.popoverOpen[shComplit.id]"
                 :options="shComplit.popovers"
                 :tooltip="$t('orderComplit.table.tooltip.note')"
                 @close="closePopoverComplit(shComplit.id)"
@@ -90,22 +90,22 @@
           </YTableTd>
 
           <YTableTd
-            :rowspan="shComplit.shipped_shipments?.length + 1"
             class="order-complit-table__td order-complit-table__td_center"
+            :rowspan="shComplit.shipped_shipments?.length + 1"
           >
             {{ idx + 1 }}
           </YTableTd>
 
           <YTableTd
-            :rowspan="shComplit.shipped_shipments?.length + 1"
             class="order-complit-table__td"
+            :rowspan="shComplit.shipped_shipments?.length + 1"
           >
             {{ dateToFormat(convertUTCToLocal(shComplit.date_shipments_fakt)) }}
           </YTableTd>
 
           <YTableTd
-            :rowspan="shComplit.shipped_shipments?.length + 1"
             class="order-complit-table__td"
+            :rowspan="shComplit.shipped_shipments?.length + 1"
           >
             {{ shComplit.number_complit }}
           </YTableTd>
@@ -127,12 +127,12 @@
           >
             <div class="order-complit-table__wrapper">
               <YPopover
+                class="order-complit-table__popover"
                 :is-show="
                   stateComplectationPopover.popoverOpen[
                     `${shComplit.id}-${shipment.id}`
                   ]
                 "
-                class="order-complit-table__popover"
                 :options="shipment.popovers"
                 :tooltip="$t('orderComplit.table.tooltip.complectation')"
                 @close="
@@ -175,30 +175,30 @@
 
       <teleport to="body">
         <ModalDescription
+          :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
           :open="state.isShowDescriptionModal"
           :parametrs="state.description"
-          :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalShipmentComplect
           v-if="state.isShowComplecationModal"
-          :shipment="state.selectedShipment"
           :key="state.keyComplectation"
           :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectedShipment?.id}`"
+          :shipment="state.selectedShipment"
         />
 
         <ModalShComlitUpdate
-          :open="state.isShowComplitModal"
           :complit-id="state.selectedComplit?.id"
           :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectedComplit?.id}`"
+          :open="state.isShowComplitModal"
           @unmount-close="unmountCloseModal"
           @unmount-comeback="unmountComebackShcomplit"
           @unmount-update="unmountUpdateShcomplit"
         />
         <ModalProduct
-          :open="state.isShowProductModal"
           :id="state.selectedProductId"
+          :open="state.isShowProductModal"
           @unmount="unmountCloseModal"
         />
       </teleport>

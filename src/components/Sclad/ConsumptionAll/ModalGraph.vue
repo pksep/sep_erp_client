@@ -1,12 +1,12 @@
 <template>
   <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
+      data-testid="ModalGraph-destroyModalLeft"
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalGraph-destroyModalLeft"
     ></div>
-    <div :class="destroyModalRight" data-testid="ModalGraph-destroyModalRight">
-      <div :style="hiddens" data-testid="ModalGraph-hiddens">
+    <div data-testid="ModalGraph-destroyModalRight" :class="destroyModalRight">
+      <div data-testid="ModalGraph-hiddens" :style="hiddens">
         <h3>График потребления</h3>
 
         <div class="head_block" data-testid="ModalGraph-head_block">
@@ -20,7 +20,7 @@
           class="block header_block"
           data-testid="ModalGraph-block-header_block"
         >
-          <YCalendar is-range data-testid="ModalGraph-DatePicterRange" />
+          <YCalendar data-testid="ModalGraph-DatePicterRange" is-range />
         </div>
       </div>
     </div>

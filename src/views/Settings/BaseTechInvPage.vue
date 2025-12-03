@@ -16,15 +16,15 @@
           >
             <PaginationTableNew
               ref="typeInventarRef"
-              :items="state.getTypeInventary"
-              :count="state.getTypeInventaryCount"
-              :subTypeId="state.subTypeId"
-              :typeId="state.typeId"
-              title="Тип"
-              isTypeTable
               class="base-tech-inv-page__table"
               data-testid="BaseTechInvPage-Content-Row-Column-1-Table"
+              title="Тип"
+              isTypeTable
+              :count="state.getTypeInventaryCount"
+              :items="state.getTypeInventary"
+              :subTypeId="state.subTypeId"
               :type="PaginationTableTypes.type"
+              :typeId="state.typeId"
               @pagination-function="inventaryStore.fetchInventaryTypePagination"
               @unmount-clear-items="clearInventaryType"
               @change="clickItem"
@@ -37,14 +37,14 @@
           >
             <PaginationTableNew
               ref="subtypeInventaryRef"
-              title="Подтип"
-              :items="state.getSubtypeInventary"
-              :count="state.getSubtypeInventaryCount"
-              :subTypeId="state.subTypeId"
-              :typeId="state.typeId"
-              data-testid="BaseTechInvPage-Content-Row-Column-2-Table"
-              :type="PaginationTableTypes.subtype"
               class="base-tech-inv-page__table"
+              data-testid="BaseTechInvPage-Content-Row-Column-2-Table"
+              title="Подтип"
+              :count="state.getSubtypeInventaryCount"
+              :items="state.getSubtypeInventary"
+              :subTypeId="state.subTypeId"
+              :type="PaginationTableTypes.subtype"
+              :typeId="state.typeId"
               @pagination-function="debounceSubtypeFetch"
               @unmount-clear-items="clearInventarySubtype"
               @change="clickItem"
@@ -53,9 +53,9 @@
         </div>
 
         <div
+          v-if="state.hasAcess"
           class="base-tech-inv-page__buttons"
           data-testid="BaseTechInvPage-Content-Buttons"
-          v-if="state.hasAcess"
         >
           <YButton
             class="base-tech-inv-page__button"
@@ -65,10 +65,10 @@
           >
             <template #left-icon>
               <YIcon
-                :width="16"
-                :height="16"
-                name="plus16"
                 data-testid="BaseTechInvPage-Content-Buttons-Button-1-Icon"
+                name="plus16"
+                :height="16"
+                :width="16"
               />
             </template>
 
@@ -76,24 +76,24 @@
           </YButton>
 
           <YTooltip
-            :is-can-show="!state.typeId"
-            position="top-center"
             data-testid="BaseTechInvPage-Content-Buttons-Tooltip"
             hint="Сначала выберите Тип"
+            position="top-center"
+            :is-can-show="!state.typeId"
           >
             <YButton
               class="base-tech-inv-page__button"
-              :disabled="!state.typeId"
-              @click="create(TypeSubTypeEntities.subtype)"
               data-testid="BaseTechInvPage-Content-Buttons-Button-2"
               size="small"
+              :disabled="!state.typeId"
+              @click="create(TypeSubTypeEntities.subtype)"
             >
               <template #left-icon>
                 <YIcon
-                  :width="16"
-                  :height="16"
-                  name="plus16"
                   data-testid="BaseTechInvPage-Content-Buttons-Button-2-Icon"
+                  name="plus16"
+                  :height="16"
+                  :width="16"
                 />
               </template>
 
@@ -103,17 +103,17 @@
 
           <YButton
             class="base-tech-inv-page__button"
-            :disabled="!state.typeId && !state.subTypeId"
             data-testid="BaseTechInvPage-Content-Buttons-Button-3"
-            @click="edit()"
             size="small"
+            :disabled="!state.typeId && !state.subTypeId"
+            @click="edit()"
           >
             <template #left-icon>
               <YIcon
-                :width="16"
-                :height="16"
-                name="editing"
                 data-testid="BaseTechInvPage-Content-Buttons-Button-3-Icon"
+                name="editing"
+                :height="16"
+                :width="16"
               />
             </template>
 
@@ -122,17 +122,17 @@
 
           <YButton
             class="base-tech-inv-page__button"
-            :disabled="!state.typeId && !state.subTypeId"
             data-testid="BaseTechInvPage-Content-Buttons-Button-4"
-            @click="showConfirmRemove"
             size="small"
+            :disabled="!state.typeId && !state.subTypeId"
+            @click="showConfirmRemove"
           >
             <template #left-icon>
               <YIcon
-                :width="16"
-                :height="16"
-                name="archive"
                 data-testid="BaseTechInvPage-Content-Buttons-Button-4-Icon"
+                name="archive"
+                :height="16"
+                :width="16"
               />
             </template>
 
@@ -142,11 +142,11 @@
       </div>
 
       <ModalAddEdit
+        :data-testid="`BaseTechInvPage-ModalAddEdit${state.keyModalInventary}`"
         :open="state.showModalInventary"
         :parametrs="state.parametrs"
         @unmount-action="unmount"
         @unmount-close="unmountsModal"
-        :data-testid="`BaseTechInvPage-ModalAddEdit${state.keyModalInventary}`"
       />
 
       <ModalConfirm

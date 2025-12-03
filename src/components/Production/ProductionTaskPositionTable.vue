@@ -111,10 +111,10 @@
 
     <template #body-group>
       <Draggable
-        :list="state.items"
+        handle=".production-task-position-table__td_draggable"
         item-key="id"
         tag="tbody"
-        handle=".production-task-position-table__td_draggable"
+        :list="state.items"
         @change="handleMovedPosition"
       >
         <template #item="{ element: entity, index: idx }">
@@ -124,7 +124,7 @@
               class="production-task-position-table__td production-task-position-table__td_draggable"
             >
               <div class="production-task-position-table__wrapper">
-                <YIcon name="move" color="var(--grey4)" />
+                <YIcon color="var(--grey4)" name="move" />
               </div>
             </YTableTd>
 
@@ -155,8 +155,8 @@
               <div class="production-task-position-table__wrapper">
                 <TableImage
                   class="production-task-position-table__image"
-                  :ava-path="entity.image"
                   :ava-alt="entity.name"
+                  :ava-path="entity.image"
                 />
               </div>
             </YTableTd>
@@ -230,8 +230,8 @@
               <div class="production-task-position-table__wrapper">
                 <div class="production-task-position-table__progress-wrapper">
                   <YCircularProgress
-                    :percent="entity.readness"
                     class="production-task-position-table__progress"
+                    :percent="entity.readness"
                   />
 
                   <div class="production-task-position-table__progress-value">
@@ -259,8 +259,8 @@
                   class="production-task-position-table__input minor"
                   size="small"
                   is-integer
-                  :min="1"
                   :max="entity.ordered"
+                  :min="1"
                   @keyup.enter="updateQuantity(entity)"
                 />
               </div>
@@ -288,52 +288,52 @@
       </ModalConfirm>
       <Teleport to="body">
         <ModalDetal
-          :open="state.isShowDetalModal"
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalDetal`"
+          :open="state.isShowDetalModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
-          :open="state.isShowProductModal"
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalProduct`"
+          :open="state.isShowProductModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
-          :open="state.isShowCbedModal"
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalCbed`"
+          :open="state.isShowCbedModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking
-          :open="state.isShowMetalloworkinOperationModal"
-          :metaloworking-id="state.selectedId"
           :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
+          :metaloworking-id="state.selectedId"
+          :open="state.isShowMetalloworkinOperationModal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPath
-          :open="state.isShowAssembleOperationModal"
           :assemble-id="state.selectedId"
           :data-testid="`${dataTestid}-ModalOperationPath`"
+          :open="state.isShowAssembleOperationModal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalShipmentsToIzed
-          :open="state.isShowOrdersModal"
           :id="state.selectedId"
-          :type="state.selectedEntityType"
           :data-testid="`${dataTestid}-ModalShipmentsToIzed`"
+          :open="state.isShowOrdersModal"
+          :type="state.selectedEntityType"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalAddWaybill
-          :open="state.isShowWaybillModal"
           :assembly-id="state.selectedId"
           :data-testid="`${dataTestid}-ModalAddWaybill`"
+          :open="state.isShowWaybillModal"
           @close="unmountCloseModal"
         />
       </Teleport>

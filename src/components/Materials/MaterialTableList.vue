@@ -1,17 +1,17 @@
 <template>
   <Filter
     @unmount="unmountFilterParams"
-    disable-sort-by-own
     v-if="!props.noFilter"
+    disable-sort-by-own
     :data-testid="`${props.dataTestid}-Filter`"
   />
   <div class="switch" :data-testid="`${props.dataTestid}-Switch-Wrapper`">
     <YSwitch
       class="switch__block"
+      :data-testid="`${props.dataTestid}-Switch`"
+      :defaultValue="switchDefaultValue"
       :items="state.materialCategory"
       @change="({ value }) => instansMaterial(value)"
-      :defaultValue="switchDefaultValue"
-      :data-testid="`${props.dataTestid}-Switch`"
     />
   </div>
   <div
@@ -19,63 +19,63 @@
     :data-testid="`${props.dataTestid}-Table-Wrapper`"
   >
     <PaginationTable
-      :type="PaginationTableTypes.type"
+      :count="state.getMaterialTypesCount"
+      :data-testid="`${props.dataTestid}-Table-Type`"
+      :filter-params="state.filterParams"
+      :instans="state.instansLet"
+      :item-id="state.selectEntities.materialId"
+      :items="state.allTypeMaterials"
+      :sub-type-id="state.selectEntities.subTypeId"
       :title="
         state.instansLet != 0 && state.instansLet != 1
           ? 'Тип (Категория)'
           : 'Тип (Тип профиля заготовки)'
       "
-      :instans="state.instansLet"
-      :count="state.getMaterialTypesCount"
-      :filter-params="state.filterParams"
-      :items="state.allTypeMaterials"
-      :sub-type-id="state.selectEntities.subTypeId"
+      :type="PaginationTableTypes.type"
       :type-id="state.selectEntities.typeId"
-      :item-id="state.selectEntities.materialId"
       @unmount-clear-items="clearTypeMaterial"
       @pagination-function="paginationFunction.type"
       @change="change"
-      :data-testid="`${props.dataTestid}-Table-Type`"
     />
     <PaginationTable
-      :type="PaginationTableTypes.subtype"
-      :items="state.allSubTypeMaterial"
       :count="state.getSubtypeMaterialsCount"
-      :sub-type-id="state.selectEntities.subTypeId"
-      :type-id="state.selectEntities.typeId"
+      :data-testid="`${props.dataTestid}-Table-SubType`"
       :filter-params="state.filterParams"
-      :item-id="state.selectEntities.materialId"
       :instans="state.instansLet"
+      :item-id="state.selectEntities.materialId"
+      :items="state.allSubTypeMaterial"
+      :sub-type-id="state.selectEntities.subTypeId"
       :title="
         state.instansLet != 0 && state.instansLet != 1
           ? 'Подтип (Материал)'
           : 'Подтип (Материал заготовки)'
       "
+      :type="PaginationTableTypes.subtype"
+      :type-id="state.selectEntities.typeId"
       @change="change"
       @pagination-function="paginationFunction.subType"
       @unmount-clear-items="clearSubtypeMaterial"
-      :data-testid="`${props.dataTestid}-Table-SubType`"
     />
     <PaginationTable
       title="Наименование (Марка / типоразмер)"
-      :type="PaginationTableTypes.item"
+      :count="state.getAllMaterialsCount"
+      :data-testid="`${props.dataTestid}-Table-Item`"
+      :filter-params="state.filterParams"
+      :instans="state.instansLet"
+      :item-id="state.selectEntities.materialId"
       :items="state.getAllMaterials"
       :sub-type-id="state.selectEntities.subTypeId"
+      :type="PaginationTableTypes.item"
       :type-id="state.selectEntities.typeId"
-      :item-id="state.selectEntities.materialId"
-      :filter-params="state.filterParams"
-      :count="state.getAllMaterialsCount"
-      :instans="state.instansLet"
       @unmount-clear-items="clearMaterial"
       @change="change"
       @dbchange="dbChange"
       @pagination-function="paginationFunction.material"
-      :data-testid="`${props.dataTestid}-Table-Item`"
     />
     <ModalMaterialInformation
-      :open="state.showModal"
       :id="state.materialModalId"
       :data-testid="`${props.dataTestid}-Table-Modal${state.selectEntities.materialId}`"
+      :open="state.showModal"
       @close="closeMaterialInformation"
     />
   </div>

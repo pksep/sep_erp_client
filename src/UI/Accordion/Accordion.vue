@@ -11,8 +11,8 @@
     >
       <AccordionButton
         class="accordion__summary-button"
-        :is-open="opened"
         :data-testid="`${props.dataTestid}-Accordion-Button`"
+        :is-open="opened"
       />
       <h3 v-if="title" :data-testid="`${props.dataTestid}-Title`">
         {{ props.title }}

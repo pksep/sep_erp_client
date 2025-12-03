@@ -1,16 +1,16 @@
 <template>
   <YTooltip
-    position="top-right"
     class="reset-button-component"
     hint="Сбросить всё"
+    position="top-right"
   >
     <YButton
+      class="reset-button-component__button"
       size="small"
       type="ghost"
-      class="reset-button-component__button"
       @click="emits('click')"
     >
-      <YIcon name="reset" width="16px" height="16px" />
+      <YIcon height="16px" name="reset" width="16px" />
     </YButton>
   </YTooltip>
 </template>

@@ -1,31 +1,31 @@
 <template>
   <ModalRight
+    width="1663px"
+    :data-testid="props.dataTestid"
     :open="props.open"
     @close="closeModal"
-    :data-testid="props.dataTestid"
-    width="1663px"
   >
     <template #title>Производственный путь</template>
     <div v-if="!state.loader" id="spec_table">
       <Information
-        :entity-type="state.typeIzd"
-        style="margin-bottom: 100px"
         v-if="!!state.fetchedAssemble?.cbed"
-        :entity="state.fetchedAssemble.cbed"
         data-testid="ModalOperationPath-InformationCbed"
+        style="margin-bottom: 100px"
+        :entity="state.fetchedAssemble.cbed"
+        :entity-type="state.typeIzd"
         :tech-process-id="state.fetchedAssembleTechProcess?.id"
       />
       <div
-        style="margin: 20px 0"
         data-testid="ModalOperationPath-OperationTable-Wrapper"
+        style="margin: 20px 0"
       >
         <OperationTable
           v-if="state.fetchedAssembleTechProcess"
           ref="refsOperationTable"
           data-testid="ModalOperationPath-OperationTable"
           :is-assembly="true"
-          :tp="state.fetchedAssembleTechProcess"
           :izdeles="state.fetchedAssemble"
+          :tp="state.fetchedAssembleTechProcess"
           @unmount-mark="unmountSelectMark"
           @unmount-operation="unmountSelectOperation"
           @unmount-change-operations="unmountChangeOperations"
@@ -36,51 +36,51 @@
       </div>
 
       <ComplectationTable
-        style="margin-bottom: 100px"
         v-if="state.fetchedAssemble?.cbed"
+        data-testid="ModalOperationPath-ComplectationTable"
+        style="margin-bottom: 100px"
         :collected="state.fetchedAssemble?.collected"
         :entity="state.fetchedAssemble?.cbed"
         :entity-type="state.fetchedAssemble?.type_izd"
-        data-testid="ModalOperationPath-ComplectationTable"
       />
       <div
-        class="action-buttons"
         id="button_control"
+        class="action-buttons"
         data-testid="ModalOperationPath-ContainerOutBtnControl"
       >
         <YButton
+          data-testid="ModalOperationPath-btn-Update"
           type="outline"
           @click="initialize()"
-          data-testid="ModalOperationPath-btn-Update"
         >
           Обновить
         </YButton>
         <YButton
+          data-testid="ModalOperationPath-btn-StatusPrint"
           type="outline"
           @click="printPage"
-          data-testid="ModalOperationPath-btn-StatusPrint"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="printer" />
+            <YIcon height="16" name="printer" width="16" />
           </template>
           Печать
         </YButton>
 
         <YTooltip
+          hint="Сначала выберите операцию"
+          hint-class="button-tooltip"
           position="top-right"
           :is-can-show="
             !state.selectedOperation?.id || state.selectedOperation?.idx === 1
           "
-          hint="Сначала выберите операцию"
-          hint-class="button-tooltip"
         >
           <YButton
+            data-testid="ModalOperationPath-btn-StatusAddMark"
             type="outline"
             :disabled="
               !state.selectedOperation?.id || state.selectedOperation?.idx === 1
             "
             @click="addMarkChild"
-            data-testid="ModalOperationPath-btn-StatusAddMark"
           >
             Добавить отметку
           </YButton>

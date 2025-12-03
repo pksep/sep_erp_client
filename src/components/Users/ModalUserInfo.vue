@@ -1,18 +1,18 @@
 <template>
   <ModalRight
     v-bind="props"
+    width="587px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
     :loader="state.loader"
-    width="587px"
   >
     <template #title> Информация о пользователе </template>
     <template #default v-if="state.user">
       <div class="modal-user-info-block">
         <AvatarBlock
-          :url="state.user.image"
           :alt="state.user.initial"
           :is-edit="false"
+          :url="state.user.image"
           :width="125"
         />
 

@@ -41,9 +41,9 @@
 
             <YTextarea
               v-model="state.description"
+              class="waybill-template-modal__description minor"
               :placeholder
               :readonly="!isEdit"
-              class="waybill-template-modal__description minor"
             />
           </div>
         </div>

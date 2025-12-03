@@ -37,9 +37,9 @@
 
       <template #body>
         <YTableRow
-          class="attach-contact-component__row"
           v-for="(contact, i) in state.entity.contacts"
           :key="i"
+          class="attach-contact-component__row"
           :data-testid="`${props.dataTestid}-Tbody-TableRow${i}`"
           @dblclick="openContactInfo(contact.id)"
         >
@@ -72,9 +72,9 @@
             <div class="attach-contact-component__wrapper">
               <YIcon
                 class="attach-contact-component__icon"
+                heigth="24"
                 name="trash-small"
                 width="24"
-                heigth="24"
                 @click="deleteContact(i)"
               />
             </div>
@@ -93,14 +93,14 @@
           >
             <div class="attach-contact-component__wrapper">
               <YButton
-                type="ghost"
-                size="small"
                 class="attach-contact-component__button_add"
+                size="small"
+                type="ghost"
                 :data-testid="`${props.dataTestid}-YButton-AddContact`"
                 @click="addContact"
               >
                 <template v-slot:left-icon>
-                  <YIcon width="16" height="16" name="plus" />
+                  <YIcon height="16" name="plus" width="16" />
                 </template>
                 Добавить
               </YButton>
@@ -112,21 +112,21 @@
 
     <YButton
       @click="state.showSelectContactModal = true"
+      v-if="state.isEdit"
       class="attach-contact-component__btn"
       size="small"
-      v-if="state.isEdit"
       :data-testid="`${props.dataTestid}-YButton-ShowModal`"
     >
       <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="plus" />
+        <YIcon height="16" name="plus" width="16" />
       </template>
       Добавить из базы
     </YButton>
 
     <ModalContact
-      :open="state.showModal"
       :id="state.selectedContactId"
       :data-testid="`${props.dataTestid}-ModalContact`"
+      :open="state.showModal"
       @close="closeModal"
       @update="handleUpdateData"
     />

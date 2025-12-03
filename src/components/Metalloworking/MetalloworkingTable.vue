@@ -194,8 +194,8 @@
     <template #search>
       <YSearch
         class="metalloworking-table__search"
-        show-history
         placeholder="Поиск по обозначению и наименованию"
+        show-history
         :data-testid="`${props.dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
@@ -220,9 +220,9 @@
             :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper`"
           >
             <YCheckbox
+              v-model="item.isSelected"
               class="metalloworking-table__checkbox"
               size="small"
-              v-model="item.isSelected"
               :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper-Checkbox`"
               @change="value => handleSelect(item, value)"
               @click.stop
@@ -243,9 +243,9 @@
             <YPopover
               class="metalloworking-table__popover"
               tooltip="Заказы и др."
+              :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
               :is-show="statePopovers.popoverOpen[item.id]"
               :options="item.popovers"
-              :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
               @close="closePopover(item.id)"
               @click.stop="togglePopover(item.id, $event)"
             />
@@ -267,8 +267,8 @@
         >
           <TableImage
             class="metalloworking-table__image"
-            :ava-path="item.image"
             :ava-alt="item.name"
+            :ava-path="item.image"
             :data-testid="`${props.dataTestid}-Row${idx}-Image-Image`"
           />
         </YTableTd>
@@ -311,8 +311,8 @@
 
               <AlertTriangle
                 v-if="item?.attention"
-                :text="item?.description"
                 :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Attention`"
+                :text="item?.description"
                 @click.stop
               />
             </div>
@@ -419,11 +419,11 @@
 
       <Teleport to="body">
         <ModalShipmentsToIzed
-          :open="state.isShowOrders"
           :id="state.selectedDetalId"
-          :type="EntityTypes.detal"
           :acess="hasAcess"
           :data-testid="`${props.dataTestid}-ModalShipmentsToIzed${state?.selectedDetalId}`"
+          :open="state.isShowOrders"
+          :type="EntityTypes.detal"
           @unmount-close="unmountCloseModal"
         />
 
@@ -434,38 +434,38 @@
         />
 
         <ModalOperationPathMetaloworking
-          :metaloworkingId="state.selectedMetalloworkingId"
-          :open="state.isShowOperations"
           :acess="hasAcess"
           :data-testid="`${props.dataTestid}-ModalOperationPathMetaloworking${state?.selectedMetalloworkingId}`"
+          :metaloworkingId="state.selectedMetalloworkingId"
+          :open="state.isShowOperations"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalNeedShipmentsToSclad
-          :open="state.isShowBelongin"
-          :acess="hasAcess"
-          :type="IzdType.detal"
           :id="state.selectedDetalId"
+          :acess="hasAcess"
+          :open="state.isShowBelongin"
+          :type="IzdType.detal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalDescription
-          :parametrs="state.selectDescription"
-          :open="state.isShowDescription"
           :data-testid="`${props.dataTestid}-ModalDescription`"
+          :open="state.isShowDescription"
+          :parametrs="state.selectDescription"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalAttachFileComponent
           v-model="state.selectedDocuments"
-          :open="state.isShowDocument"
           :data-testid="`${props.dataTestid}-ModalAttachFileComponent`"
+          :open="state.isShowDocument"
           @close="unmountCloseModal"
         />
 
         <ModalNeedShipmentsToSclad
-          :open="!!state.selectNeedShipmentDetalId"
           :id="state.selectNeedShipmentDetalId"
+          :open="!!state.selectNeedShipmentDetalId"
           :type="IzdType.detal"
           @unmount-close="state.selectNeedShipmentDetalId = null"
         />

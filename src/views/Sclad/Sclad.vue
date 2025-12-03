@@ -9,8 +9,8 @@
         <h3>Дефицит</h3>
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'deficitProduction', true)"
-          data-testid="Sclad-deficitProduction-deficitProduction"
           class="main-container-sclad__link"
+          data-testid="Sclad-deficitProduction-deficitProduction"
           :to="{ name: 'deficitizd' }"
         >
           {{ $tt('sclad.deficit') }}
@@ -18,9 +18,9 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'deficitCbed', true)"
-          style="padding-inline: 40px"
           class="main-container-sclad__link"
           data-testid="Sclad-deficitCbed-deficitCbed"
+          style="padding-inline: 40px"
           :to="{ name: 'deficitcbed' }"
         >
           {{ $tt('sclad.assemblies') }}
@@ -28,8 +28,8 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'deficitDetal', true)"
-          data-testid="Sclad-deficitDetal-deficitDetal"
           class="main-container-sclad__link"
+          data-testid="Sclad-deficitDetal-deficitDetal"
           :to="{ name: 'deficitdetal' }"
         >
           {{ $tt('sclad.partsDeficit') }}
@@ -37,8 +37,8 @@
 
         <router-link
           v-if="false && hasRoleAcess('sclad', 'read', 'deficitMaterial', true)"
-          data-testid="Sclad-deficitMaterial-deficitMaterial"
           class="main-container-sclad__link"
+          data-testid="Sclad-deficitMaterial-deficitMaterial"
           :to="{ name: 'deficitmaterial' }"
         >
           {{ $tt('sclad.materialdeficit') }}
@@ -49,9 +49,9 @@
             false &&
             hasRoleAcess('sclad', 'read', 'materialDeficitOnPlanMO', true)
           "
-          style="padding-inline: 0"
           class="main-container-sclad__link"
           data-testid="Sclad-materialDeficitOnPlanMO"
+          style="padding-inline: 0"
           :to="{ name: 'defmatplan' }"
         >
           {{ $tt('sclad.shortageOnPlan') }}
@@ -62,8 +62,8 @@
             false &&
             hasRoleAcess('sclad', 'read', 'materialDeficitOnPlanAssembly', true)
           "
-          data-testid="Sclad-materialDeficitOnPlanAssembly"
           class="main-container-sclad__link"
+          data-testid="Sclad-materialDeficitOnPlanAssembly"
           :to="{ name: 'defmatplanass' }"
         >
           {{ $tt('sclad.deficitPerPlan') }}
@@ -75,8 +75,8 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'orderingSuppliers', true)"
-          data-testid="Sclad-orderingSuppliers"
           class="main-container-sclad__link"
+          data-testid="Sclad-orderingSuppliers"
           :to="{ name: 'ordersuppliers' }"
         >
           {{ $tt('sclad.suppliers') }}
@@ -84,8 +84,8 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'orderedWay', true)"
-          data-testid="Sclad-orderedWay"
           class="main-container-sclad__link"
+          data-testid="Sclad-orderedWay"
           :to="{ name: 'ordertoway' }"
         >
           {{ $tt('sclad.transit') }}
@@ -100,9 +100,9 @@
               true
             )
           "
-          style="padding-inline: 20px"
           class="main-container-sclad__link"
           data-testid="Sclad-receiptsWarehouseForSuppliersAndProduction"
+          style="padding-inline: 20px"
           :to="{ name: 'comingsclad' }"
         >
           {{ $tt('sclad.warehouse') }}
@@ -123,8 +123,8 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'stockOrderMetalworking', true)"
-          data-testid="Sclad-stockOrderMetalworking"
           class="main-container-sclad__link"
+          data-testid="Sclad-stockOrderMetalworking"
           :to="{ name: 'metalloworkingsclad' }"
         >
           {{ $tt('sclad.metalworking') }}
@@ -132,8 +132,8 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'metalworkingPackage', true)"
-          data-testid="Sclad-metalworkingPackage"
           class="main-container-sclad__link"
+          data-testid="Sclad-metalworkingPackage"
           :to="{ name: 'complectmetall' }"
         >
           {{ $tt('sclad.assemblyMetalworking') }}
@@ -141,8 +141,8 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'circleProfileCutting', true)"
-          :to="{ name: 'cuttingcircle' }"
           data-testid="Sclad-circleProfileCutting"
+          :to="{ name: 'cuttingcircle' }"
         >
           {{ $tt('sclad.profileCutting') }}
         </router-link>
@@ -153,9 +153,9 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'completionCbedPlan', true)"
-          style="padding-inline: 0"
-          data-testid="Sclad-completionCbedPlan"
           class="main-container-sclad__link"
+          data-testid="Sclad-completionCbedPlan"
+          style="padding-inline: 0"
           :to="{ name: 'completcbed' }"
         >
           {{ $tt('sclad.kittingPerPlan') }}
@@ -179,9 +179,9 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'completionProductPlan', true)"
-          style="padding-inline: 40px"
-          data-testid="Sclad-completionProductPlan"
           class="main-container-sclad__link"
+          data-testid="Sclad-completionProductPlan"
+          style="padding-inline: 40px"
           :to="{ name: 'complectizd' }"
         >
           {{ $tt('sclad.kittingToPlan') }}
@@ -189,8 +189,8 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'stockOrderAssembly', true)"
-          data-testid="Sclad-stockOrderAssembly"
           class="main-container-sclad__link"
+          data-testid="Sclad-stockOrderAssembly"
           :to="{ name: 'assemblysclad' }"
         >
           {{ $tt('sclad.stockOrder') }}
@@ -202,9 +202,9 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'residualsMaterial', true)"
-          style="padding-inline: 50px; display: none"
-          data-testid="Sclad-residualsMaterial"
           class="main-container-sclad__link"
+          data-testid="Sclad-residualsMaterial"
+          style="padding-inline: 50px; display: none"
           :to="{ name: 'ostatolmat' }"
         >
           {{ $tt('sclad.balancesInStock') }}
@@ -212,8 +212,8 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'residuals', true)"
-          data-testid="Sclad-residuals-residuals"
           class="main-container-sclad__link"
+          data-testid="Sclad-residuals-residuals"
           :to="{ name: 'ostatokprod' }"
         >
           {{ $tt('sclad.balances') }}
@@ -225,9 +225,9 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'averageConsumption', true)"
-          style="padding-inline: 0"
-          data-testid="Sclad-averageConsumption"
           class="main-container-sclad__link"
+          data-testid="Sclad-averageConsumption"
+          style="padding-inline: 0"
           :to="{ name: 'consumptionall' }"
         >
           {{ $tt('sclad.consumption') }}
@@ -247,8 +247,8 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'shippingTasks', true)"
-          data-testid="Sclad-shippingTasks"
           class="main-container-sclad__link"
+          data-testid="Sclad-shippingTasks"
           :to="{ name: 'issuetopull' }"
         >
           {{ $tt('sclad.shipmentTasks') }}
@@ -256,8 +256,8 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'ordersShipped', true)"
-          data-testid="Sclad-ordersShipped"
           class="main-container-sclad__link"
+          data-testid="Sclad-ordersShipped"
           :to="{ name: 'ordercomplit' }"
         >
           {{ $tt('sclad.shipped') }}
@@ -284,8 +284,8 @@
 
         <router-link
           v-if="false && hasRoleAcess('sclad', 'read', 'wasteStorage', true)"
-          data-testid="Sclad-wasteStorage"
           class="main-container-sclad__link"
+          data-testid="Sclad-wasteStorage"
           :to="{ name: 'scladtrash' }"
         >
           {{ $tt('sclad.wasteWarehouse') }}
@@ -293,24 +293,24 @@
 
         <router-link
           v-if="false && hasRoleAcess('sclad', 'read', 'relocation', true)"
-          data-testid="Sclad-relocation"
           class="main-container-sclad__link"
+          data-testid="Sclad-relocation"
           :to="{ name: 'movingorder' }"
         >
           {{ $tt('sclad.office') }}
         </router-link>
 
         <router-link
-          data-testid="Sclad-onlineBoardLink"
           class="main-container-sclad__link"
+          data-testid="Sclad-onlineBoardLink"
           :to="{ name: 'sclad-online-board' }"
         >
           {{ $tt('sclad.onlineBoard') }}
         </router-link>
 
         <router-link
-          data-testid="Sclad-onlineBoardLink"
           class="main-container-sclad__link"
+          data-testid="Sclad-onlineBoardLink"
           :to="{ name: 'sclad-board-production' }"
         >
           {{ $tt('sclad.onlineBoardProduction') }}
@@ -318,8 +318,8 @@
 
         <router-link
           v-if="hasRoleAcess('sclad', 'read', 'movement', true)"
-          data-testid="Sclad-movement-movement"
           class="main-container-sclad__link"
+          data-testid="Sclad-movement-movement"
           :to="{ name: 'movement-object' }"
         >
           {{ $tt('sclad.movement') }}

@@ -1,10 +1,10 @@
 <template>
   <YFilterTag
-    :options="state.options"
     title="Статус: "
-    :multiply="false"
-    @change="handleChange"
     disallow-null
+    :multiply="false"
+    :options="state.options"
+    @change="handleChange"
   />
 </template>
 

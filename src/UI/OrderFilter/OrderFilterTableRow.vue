@@ -1,18 +1,18 @@
 <template>
   <OrderFilterTooltip
-    :product="item.productName"
-    :buyer="item.buyerName"
     ref="tooltip"
     data-testid="OrderFilterTooltip"
+    :buyer="item.buyerName"
+    :product="item.productName"
   >
     <template #default="{ handleMouseEnter, handleMouseLeave }">
       <YTableRowNew
         :key="item.id"
         class="order-filter-table-row"
         :data-testid="`OrderFilterTableRow-Row-${item.id}`"
+        v-bind="$attrs"
         @mouseenter="handleMouseEnter"
         @mouseleave="handleMouseLeave"
-        v-bind="$attrs"
         @click="handleSelect(item, !item.selected)"
       >
         <YTableTd
@@ -20,9 +20,9 @@
         >
           <div class="order-filter-table-row__cell-wrapper">
             <YCheckbox
-              size="small"
               v-model="item.selected"
               class="order-filter-table-row__checkbox"
+              size="small"
               :data-testid="`OrderFilterTableRow-Checkbox-${item.id}`"
               @click.stop
               @change="(isSelected: boolean) => handleSelect(item, isSelected)"

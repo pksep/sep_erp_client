@@ -1,14 +1,14 @@
 <template>
   <TemplateItemModal
     class="modal-add-provider-order-supply"
-    is-edit
     v-bind="props"
     width="1255px"
-    :loader="state.loader"
-    :is-action-disabled="!isCanSave"
+    is-edit
+    :data-testid="`${props.dataTestid}`"
     :description="stateForm.description"
     :documents="stateForm.documents"
-    :data-testid="`${props.dataTestid}`"
+    :is-action-disabled="!isCanSave"
+    :loader="state.loader"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-unmounted="unmountUnmounted"
@@ -98,19 +98,19 @@
 
           <YCalendar
             class="modal-add-provider-order-supply__calendar"
-            :set-date="date"
             :data-testid="`${props.dataTestid}-Header-Row2-LabelDate-Calendar`"
+            :set-date="date"
             @change="handleCalendar"
           />
         </div>
 
         <FilterSelect
           class="modal-add-provider-order-supply__provider-filter"
-          title="Поставщик:"
           default-value="Не выбрано"
-          :selected-label="stateForm.company?.name"
-          :is-open-modal="state.isShowProvidersModal"
+          title="Поставщик:"
           :data-testid="`${props.dataTestid}-Header-Row2-LabelProvider`"
+          :is-open-modal="state.isShowProvidersModal"
+          :selected-label="stateForm.company?.name"
           @click="handleClickProviders"
           @clear="unmountClearProvider"
         />
@@ -138,17 +138,17 @@
         >
           <RecourcesRepresintation
             class="modal-add-provider-order-supply__recources"
-            :switches-type
-            :hiden-ids="selectedItem"
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-Recources`"
+            :hiden-ids="selectedItem"
+            :switches-type
             @unmount-select="unmountSelectItem"
           />
 
           <YButton
             class="modal-add-provider-order-supply__button"
             size="small"
-            :disabled="!isCanChoose"
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-ButtonChoose`"
+            :disabled="!isCanChoose"
             @click="handleChoose"
           >
             Выбрать
@@ -168,8 +168,8 @@
           </div>
 
           <DeliveryChoosedTable
-            :items="stateDilveryTable.items"
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block2-DeliveryChoosedTable`"
+            :items="stateDilveryTable.items"
             @unmount-delete-item="unmountDeleteDeliver"
             @unmount-change-item="unmountReplacementDeliveryItem"
           />
@@ -179,9 +179,9 @@
 
     <ModalListBuyer
       v-if="state.isShowProvidersModal"
+      :data-testid="`${props.dataTestid}-ModalListBuyer`"
       :default-buyer="stateForm.company"
       :type-company="EnumCompanyType.provider"
-      :data-testid="`${props.dataTestid}-ModalListBuyer`"
       @unmount="unmountCloseModal"
       @change="unmountChangeProvider"
     />

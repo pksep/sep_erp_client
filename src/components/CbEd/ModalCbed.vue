@@ -1,14 +1,14 @@
 <template>
   <YModal
-    :open="props.open"
-    @close="closeModal"
     class="short-information__modal"
     :data-testid="props.dataTestid"
+    :open="props.open"
+    @close="closeModal"
   >
     <ModalLoader v-if="state.loader" data-testid="ModalCbed-Loader" />
     <section
-      class="short-information"
       v-else-if="state.selectedCbEd"
+      class="short-information"
       :data-testid="`${props.dataTestid}-Section`"
     >
       <h3
@@ -35,9 +35,9 @@
           }}</span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
             :data-testid="`${props.dataTestid}-Name-CopyIconTooltip`"
           >
             <YCopyIcon
@@ -67,9 +67,9 @@
 
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
             :data-testid="`${props.dataTestid}-Designation-CopyIconTooltip`"
           >
             <YCopyIcon
@@ -95,7 +95,7 @@
           class="short-information__information-text"
           :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
         >
-          <YCheckbox disabled v-model="state.selectedCbEd.discontinued" />
+          <YCheckbox v-model="state.selectedCbEd.discontinued" disabled />
         </div>
       </div>
 
@@ -108,19 +108,19 @@
 
       <div class="short-information__btns">
         <YButton
-          :data-testid="`${props.dataTestid}-FullInfoButton`"
           v-if="state.selectedCbEd"
           type="outline"
+          :data-testid="`${props.dataTestid}-FullInfoButton`"
           @click="openInNewTabHandle"
         >
           Полная информация
         </YButton>
 
         <YButton
+          v-if="state.selectedCbEd?.techProcesses"
+          type="outline"
           :data-testid="`${props.dataTestid}-TechProcessButton`"
           @click="showTechProcess"
-          type="outline"
-          v-if="state.selectedCbEd?.techProcesses"
         >
           Технологический процесс ({{ countOperation }})
         </YButton>
@@ -135,8 +135,8 @@
         </YButton>
 
         <YButton
-          type="outline"
           class="short-information__btns-icon"
+          type="outline"
           disabled
           @click="openDrafts"
         >
@@ -145,29 +145,29 @@
       </div>
 
       <MediaSlider
-        :data-testid="`${props.dataTestid}-MediaSlider`"
-        :data="state.selectedCbEd.documents || []"
-        class="short-information__slider"
         ref="mediaSliderRef"
+        class="short-information__slider"
+        :data="state.selectedCbEd.documents || []"
+        :data-testid="`${props.dataTestid}-MediaSlider`"
       />
 
       <TableDocument
-        :data-testid="`${props.dataTestid}-TableDocument`"
-        :documents="state.selectedCbEd.documents"
         :key="state.selectedCbEd.id"
         class="short-information__document"
         :change-slide="changeSlide"
+        :data-testid="`${props.dataTestid}-TableDocument`"
+        :documents="state.selectedCbEd.documents"
       />
 
       <Specification
-        :data-testid="`${props.dataTestid}-Specification`"
+        :key="state.selectedCbEd.id"
+        class="short-information__specification"
         title="Спецификация"
         disabled
-        class="short-information__specification"
+        :data-testid="`${props.dataTestid}-Specification`"
         :is-short-information="true"
-        :key="state.selectedCbEd.id"
-        :table-specification="state.tableSpecification"
         :izd="state.selectedCbEd"
+        :table-specification="state.tableSpecification"
         :type="ActionEntityTypes.cbed"
       />
 
@@ -207,9 +207,9 @@
             </span>
           </div>
           <div
-            class="short-information__characteristic-scoped short-information__characteristic_har"
             v-for="har in state.selectedCbEd.characteristic"
             :key="har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
@@ -332,9 +332,9 @@
           :data-testid="`${props.dataTestid}-Parameters-Border`"
         >
           <div
-            class="short-information__characteristic"
             v-for="par in state.selectedCbEd.parametrs"
             :key="par"
+            class="short-information__characteristic"
             :data-testid="`${props.dataTestid}-Parameters-Table`"
           >
             <span
@@ -361,26 +361,26 @@
           Описание / Примечание
         </h4>
         <YTextarea
-          :data-testid="`${props.dataTestid}-DescriptionTextarea`"
-          maxlength="250"
-          readonly
-          title="Описание"
-          placeholder="Отсутствует"
           v-model="state.selectedCbEd.description"
+          maxlength="250"
+          placeholder="Отсутствует"
+          title="Описание"
+          readonly
+          :data-testid="`${props.dataTestid}-DescriptionTextarea`"
         />
       </div>
       <Accessory
+        v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
         :data-testid="`${props.dataTestid}-Accessory`"
         :items="state.getAccessoryFields"
-        v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
       />
       <div class="center_block">
         <YButton
           class="short-information__btn-last w-full"
           size="small"
           type="outline"
-          :data-testid="`${props.dataTestid}-CostButton`"
           disabled
+          :data-testid="`${props.dataTestid}-CostButton`"
           >Себестоимость</YButton
         >
         <YButton
@@ -397,22 +397,22 @@
   <ModalTechProcess
     v-if="state.techProcessIsShow"
     :key="state.techProcessKey"
-    :tech-process-id="state.selectedCbEd?.techProcesses?.id"
+    :data-testid="`ModalCbed-ModalTechProcess${state.selectedCbEd?.id}`"
+    :documents="state.selectedCbEd.documents"
     :entity-id="state.selectedCbEd?.id"
     :entity-type="IzdType.cbed"
-    :documents="state.selectedCbEd.documents"
+    :tech-process-id="state.selectedCbEd?.techProcesses?.id"
     @unmount="unmountTechProcess"
-    :data-testid="`ModalCbed-ModalTechProcess${state.selectedCbEd?.id}`"
   />
 
   <ModalHistoryAction
     v-if="!!state.selectedCbEd"
-    :open="state.historyShow"
+    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     :entity-id="state.selectedCbEd.id"
+    :name="state.historyActionName"
+    :open="state.historyShow"
     @close="state.historyShow = false"
     :type="ActionEntityTypes.cbed"
-    :name="state.historyActionName"
-    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
   />
 </template>
 <script setup lang="ts">

@@ -15,20 +15,20 @@
 
           <YBaseFilter
             v-model="state.choosenUser"
-            title="Сотрудники:"
+            class="actions__select"
             default-option="Все"
-            is-show-mini-options
+            title="Сотрудники:"
             is-posible-to-clear
             is-search
-            class="actions__select"
+            is-show-mini-options
             :options="state.optionsUser"
             @click="unmountClickUserFilter"
           />
 
           <YButton
-            :disabled="state.isDefaultValue"
             class="actions__button"
             size="small"
+            :disabled="state.isDefaultValue"
             @click="resetFilters"
           >
             Сбросить
@@ -38,23 +38,23 @@
         <div class="actions__row">
           <CategoriesFilters
             ref="categoriesRef"
-            class="actions__categories"
             v-model="state.choosenCategory"
+            class="actions__categories"
           />
 
           <TableAction
-            :actions="stataActions.actions"
             class="actions__table"
+            :actions="stataActions.actions"
             @unmount-scroll="formatedCallPagination"
           />
         </div>
       </div>
 
-      <Loader data-testid="Actions-Component-Loader" v-if="state.loader" />
+      <Loader v-if="state.loader" data-testid="Actions-Component-Loader" />
 
       <ModalUsersList
-        :open-modal="state.isShowUserChose"
         :get_one="false"
+        :open-modal="state.isShowUserChose"
         :users-list="choosenIdUser"
         @unmount="unmountChooseUser"
         @close="unmountCloseChooseUserModal"

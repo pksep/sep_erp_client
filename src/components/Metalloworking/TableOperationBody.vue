@@ -1,7 +1,7 @@
 <template>
   <div
-    class="table-operation-body"
     id="metalloworking-operation"
+    class="table-operation-body"
     :data-testid="`${props.dataTestid}-TableOperationBody`"
   >
     <div
@@ -29,12 +29,12 @@
 
         <FilterType
           v-model="stateOperations.status"
+          class="table-operation-body__filter-type"
           title="Статус:"
           show-clear-button
-          :options="stateOperations.typeOptions"
-          :multiply="false"
-          class="table-operation-body__filter-type"
           :data-testid="`${props.dataTestid}-FilterType`"
+          :multiply="false"
+          :options="stateOperations.typeOptions"
         />
       </div>
 
@@ -43,10 +43,10 @@
         :data-testid="`${props.dataTestid}-TableWrapper`"
       >
         <TableOperation
-          :selected-columns="stateOperations.selectedColumns"
-          :items="stateOperations.items"
           class="table-operation-body__table"
           :data-testid="`${props.dataTestid}-TableOperation`"
+          :items="stateOperations.items"
+          :selected-columns="stateOperations.selectedColumns"
           @unmount-scroll="callPagination"
           @unmount-search="unmountSearch"
         />
@@ -57,15 +57,15 @@
         :data-testid="`${props.dataTestid}-Buttons`"
       >
         <YTooltip
+          class="table-operation-body__tooltip"
           hint="Сначала закончите настройку столбцов"
           position="top-center"
-          class="table-operation-body__tooltip"
           :data-testid="`${props.dataTestid}-Tooltip`"
           :is-can-show="state.isShowColumnsSelect"
         >
           <YButton
-            size="small"
             class="table-operation-body__button"
+            size="small"
             :data-testid="`${props.dataTestid}-Button-Columns`"
             :disabled="state.isShowColumnsSelect"
             @click="handleClickShowColumnsSelect"
@@ -73,10 +73,10 @@
             <template #left-icon>
               <YIcon
                 class="table-operation-body__icon"
-                :data-testid="`${props.dataTestid}-Icon-Printer`"
+                height="16"
                 name="printer"
                 width="16"
-                height="16"
+                :data-testid="`${props.dataTestid}-Icon-Printer`"
               />
             </template>
 
@@ -85,19 +85,19 @@
         </YTooltip>
 
         <YButton
-          size="small"
           class="table-operation-body__button"
-          :data-testid="`${props.dataTestid}-Button-Export`"
+          size="small"
           disabled
+          :data-testid="`${props.dataTestid}-Button-Export`"
         >
           Экспорт в EXCEL
         </YButton>
 
         <YButton
-          size="small"
           class="table-operation-body__button"
-          :data-testid="`${props.dataTestid}-Button-Request`"
+          size="small"
           disabled
+          :data-testid="`${props.dataTestid}-Button-Request`"
         >
           Сформировать заявку
         </YButton>
@@ -106,10 +106,10 @@
       <ShiftTransition>
         <ExportTable
           v-if="state.isShowColumnsSelect"
-          translation-prefix="operation"
           class="table-operation-body__select-сolumn no-print"
-          :data-testid="`${props.dataTestid}-ExportTable`"
+          translation-prefix="operation"
           :columns="stateOperations.optionsSelectedColumns"
+          :data-testid="`${props.dataTestid}-ExportTable`"
           @unmount-cancel="unmountCloseSelectColumn"
           @unmount-select="unmountSelectColumns"
           @unmount-print="unmountPrint"

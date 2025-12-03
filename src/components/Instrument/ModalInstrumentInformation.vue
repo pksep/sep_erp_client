@@ -5,8 +5,8 @@
     class="short-information__modal"
   >
     <section
-      class="short-information"
       v-if="state.getOneNameInstrument && state.getOneNameInstrument.name"
+      class="short-information"
     >
       <h3 class="short-information__headings">
         Краткая информация об инструменте или оснастке
@@ -19,9 +19,9 @@
           <span>{{ state.getOneNameInstrument.name }}</span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
           >
             <YCopyIcon :content="state.getOneNameInstrument.name" />
           </YTooltip>
@@ -35,9 +35,9 @@
           </span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
           >
             <YCopyIcon
               :content="state.getOneNameInstrument.instrumentType?.name"
@@ -53,9 +53,9 @@
           </span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
           >
             <YCopyIcon :content="state.getOneNameInstrument.parent?.name" />
           </YTooltip>
@@ -79,8 +79,8 @@
         </YButton>
       </div>
       <MediaSlider
-        class="short-information__slider"
         ref="mediaSliderRef"
+        class="short-information__slider"
         :data="state.getOneNameInstrument.documents || []"
       />
       <TableDocument
@@ -90,8 +90,8 @@
         :documents="state.getOneNameInstrument.documents"
       />
       <div
-        class="short-information__category"
         v-if="state.getOneNameInstrument?.companies?.length"
+        class="short-information__category"
       >
         <h4 class="short-information__category-title">Поставщики</h4>
         <GeneralTableProvider
@@ -104,9 +104,9 @@
         <YTextarea
           class="short-information__textarea"
           maxlength="250"
-          readonly
-          title="Описание"
           placeholder="Отсутствует"
+          title="Описание"
+          readonly
           :value="state.getOneNameInstrument.description"
         />
       </div>
@@ -123,12 +123,12 @@
 
     <ModalHistoryAction
       v-if="!!state.getOneNameInstrument"
-      :open="state.historyShow"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :entity-id="state.getOneNameInstrument.id"
+      :name="state.historyActionName"
+      :open="state.historyShow"
       @close="state.historyShow = false"
       :type="ActionEntityTypes.detal"
-      :name="state.historyActionName"
-      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     />
   </ModalRight>
 </template>
