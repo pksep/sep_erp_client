@@ -411,15 +411,12 @@ import {
 } from '@/components/Sclad/DeficitIzd/interface/interface';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
-import {
-  dateToFormat,
-  ModelProductDeficit,
-  statusWorkingsDeficit
-} from '@pksep/zod-shared';
+import { ModelProductDeficit, statusWorkingsDeficit } from '@pksep/zod-shared';
 
 import { computed, onMounted, reactive, watch } from 'vue';
 import { getTimeFromHour } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 defineOptions({
   name: 'DeficitIzdTable'
@@ -565,10 +562,10 @@ const setProducts = (): void => {
     const popoverOptions = getPopoverOption(product);
 
     const dateByUrgency = product?.shipment?.date_by_urgency
-      ? dateToFormat(product.shipment.date_by_urgency)
+      ? getLocalDate(product.shipment.date_by_urgency)
       : '-';
     const datePlane = product?.shipment?.date_shipments
-      ? dateToFormat(product.shipment.date_shipments)
+      ? getLocalDate(product.shipment.date_shipments)
       : '-';
 
     let statusColor: TProductDeficitStatus = 'red';
