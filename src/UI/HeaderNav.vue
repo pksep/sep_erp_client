@@ -42,7 +42,7 @@
     >
       <!-- eslint-disable-next-line vue/html-self-closing-->
       <chat-container
-        :user.prop="getUser"
+        :token.prop="state.getAuth.token"
         :baseUrl.prop="baseUrl"
         class="chat-button__container"
         @unmount-notification-count="updateNotificationCount"
@@ -77,16 +77,6 @@ const state = reactive({
   getAuth: computed(() => authStore.getAuth),
   notificationCount: null
 });
-
-const getUser = computed(() => ({
-  id: String(state.getAuth?.id),
-  nickname: state.getAuth?.login || '',
-  ex: JSON.stringify({
-    tabel: state.getAuth?.tabel || '',
-    initial: state.getAuth?.initial || ''
-  }),
-  faceURL: state.getAuth.avatar
-}));
 
 const baseUrl = computed(
   () => import.meta.env.VITE_CHAT_MASTRA_URL ?? 'http://localhost:4111'
