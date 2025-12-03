@@ -18,8 +18,8 @@ importers:
         specifier: ^25.12.0
         version: 25.12.0(@pksep/yui@0.1.143(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.11.1(@tiptap/core@3.11.1(@tiptap/pm@3.11.1))(@tiptap/pm@3.11.1))(@tiptap/pm@3.11.1)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3)))(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.1.13)
       '@pksep/reqi':
-        specifier: ^0.0.22
-        version: 0.0.22
+        specifier: ^0.0.25
+        version: 0.0.25
       '@pksep/yui':
         specifier: ^0.1.143
         version: 0.1.143(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.11.1(@tiptap/core@3.11.1(@tiptap/pm@3.11.1))(@tiptap/pm@3.11.1))(@tiptap/pm@3.11.1)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))
@@ -1185,8 +1185,8 @@ packages:
   '@pksep/reqi@0.0.21':
     resolution: {integrity: sha512-SBvS7SshBF23GmDp6ZmLYCo/Gb1cMGod78VRSFflmar4VxnbgWcM1Q/re+HOehib4wyWVeN40OTwupWN4w4qZw==}
 
-  '@pksep/reqi@0.0.22':
-    resolution: {integrity: sha512-nHXMJPhETl7vG0zFYAB5f94Ei3B1XS3EWvKVMPJkazsN0ekTCgvHmh48lE8J60cXQds40fAzHx+BayTo/1IhiA==}
+  '@pksep/reqi@0.0.25':
+    resolution: {integrity: sha512-sSed6Susoh0CZfBFcNRit5SruksP+S+uEZKLz2qkY97hsSbOVc8GvWoGY3O1X6b/APWNFwFq4e2jJyVP6zEGlw==}
 
   '@pksep/yui@0.1.143':
     resolution: {integrity: sha512-ovWJTVByoa59KmOnUu5HxF41Ph09oTDk8UtKiHfaQsNKBikMbXNdqsvfz+BiOmC7hlACFKlzEnV+JKK+xQ5vAA==}
@@ -6535,10 +6535,10 @@ snapshots:
       '@sep-erp-server/zod-shared': 0.0.462
       content-type: 1.0.5
 
-  '@pksep/reqi@0.0.22':
+  '@pksep/reqi@0.0.25':
     dependencies:
-      '@sep-erp-server/zod-shared': 0.0.462
       content-type: 1.0.5
+      lz-string: 1.5.0
 
   '@pksep/yui@0.1.143(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.11.1(@tiptap/core@3.11.1(@tiptap/pm@3.11.1))(@tiptap/pm@3.11.1))(@tiptap/pm@3.11.1)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))':
     dependencies:
