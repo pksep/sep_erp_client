@@ -30,11 +30,13 @@
         </YButton>
 
         <div v-if="!state.loader" class="task-by-equipment__list">
-          <ExecutiveBody
+          <!-- <ExecutiveBody
             v-for="(task, idx) in state.positions"
             :key="idx"
             v-bind="task"
-          />
+          /> -->
+
+          <ExecutiveTableNew />
         </div>
 
         <Loader v-else data-testid="TaskByEquipment-Loader" />
@@ -49,7 +51,6 @@ import { onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ExecutiveBody from '@/components/ProductionTask/ExecutiveBody.vue';
 import {
   IExecutiveBodyProps,
   IExecutiveMark,
@@ -68,6 +69,7 @@ import {
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
+import ExecutiveTableNew from '@/components/ProductionTask/ExecutiveTableNew.vue';
 
 const route = useRoute();
 const router = useRouter();

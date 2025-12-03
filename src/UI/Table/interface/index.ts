@@ -13,3 +13,8 @@ export interface ITableUserCellEmit {
   (e: 'unmount-click-label'): void;
   (e: 'unmount-reset'): void;
 }
+
+export interface ITableTdOperationProps extends IDataTestidProp {
+  count: number;
+  finishedCount: number;
+}
