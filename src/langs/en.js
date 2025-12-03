@@ -547,7 +547,8 @@ export default {
     totals: {
       total: 'Total',
       totalByOrders: 'Total by orders',
-      remaining: 'Remaining to do'
+      remaining: 'Remaining to do',
+      onTheWay: 'On the way'
     },
 
     empty: {

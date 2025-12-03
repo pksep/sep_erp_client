@@ -540,12 +540,22 @@
               </template>
             </YTable>
 
-            <p
-              class="modal-shipments-to-ized__count"
-              data-testid="ModalShipmentsToIzed-TotalLabel"
-            >
-              {{ $t('orderList.totals.total') }}: {{ deliveriesCount }}
-            </p>
+            <div class="modal-shipments-to-ized__results">
+              <p
+                class="modal-shipments-to-ized__count"
+                data-testid="ModalShipmentsToIzed-TotalLabel"
+              >
+                {{ $t('orderList.totals.total') }}: {{ deliveriesCount }}
+              </p>
+
+              <p
+                class="modal-shipments-to-ized__count"
+                data-testid="ModalShipmentsToIzed-TotalLabel"
+              >
+                {{ $t('orderList.totals.onTheWay') }}:
+                {{ deliveriesCount - deliveriesShippedCount }}
+              </p>
+            </div>
           </template>
 
           <span
@@ -687,6 +697,12 @@ const hasAcess = computed(() =>
 const deliveriesCount = computed(() => {
   return state.deliveriesList.reduce((acc, item) => {
     return acc + item.countEntityInDelivery;
+  }, 0);
+});
+
+const deliveriesShippedCount = computed(() => {
+  return state.deliveriesList.reduce((acc, item) => {
+    return acc + item.shippedEntityInDelivery;
   }, 0);
 });
 
@@ -911,7 +927,8 @@ p {
 
 .modal-shipments-to-ized__section,
 .modal-shipments-to-ized__block,
-.modal-shipments-to-ized__counts {
+.modal-shipments-to-ized__counts,
+.modal-shipments-to-ized__results {
   display: flex;
   flex-direction: column;
 }
@@ -922,6 +939,10 @@ p {
 
 .modal-shipments-to-ized__block {
   gap: 15px;
+}
+
+.modal-shipments-to-ized__results {
+  gap: 10px;
 }
 
 .modal-shipments-to-ized__info {

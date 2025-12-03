@@ -791,7 +791,8 @@ export default {
     totals: {
       total: 'Всего',
       totalByOrders: 'Всего по заказам',
-      remaining: 'Осталось сделать'
+      remaining: 'Осталось сделать',
+      onTheWay: 'В пути'
     },
 
     empty: {
