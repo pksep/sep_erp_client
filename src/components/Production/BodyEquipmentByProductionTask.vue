@@ -50,7 +50,7 @@
         class="body-equipment-by-production-task__title"
         :data-testid="`${dataTestid}-Block-Title`"
       >
-        Производственные задания по оборудованию 11
+        Производственные задания по оборудованию
       </div>
 
       <TableTaskByEntity
