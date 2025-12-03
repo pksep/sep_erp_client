@@ -3,7 +3,7 @@
     <template #title> Производственные задания по оборудованию </template>
 
     <template #default>
-      <div class="task-by-equipment__content" id="task-by-equipment-content">
+      <div id="task-by-equipment-content" class="task-by-equipment__content">
         <div class="task-by-equipment__label">
           <div class="task-by-equipment__label-title">Оборудование:</div>
           <div class="task-by-equipment__equipment">
@@ -12,17 +12,17 @@
         </div>
 
         <YButton
-          class="task-by-equipment__button"
           id="task-by-equipment-print"
+          class="task-by-equipment__button"
           size="small"
           @click="handlePrint"
         >
           <template #left-icon>
             <YIcon
               class="task-by-equipment__icon"
+              height="16"
               name="printer"
               width="16"
-              height="16"
             />
           </template>
 

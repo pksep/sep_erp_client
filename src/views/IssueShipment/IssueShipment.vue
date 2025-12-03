@@ -1,38 +1,39 @@
 <template>
-  <BasePage data-testid="IssueShipment" id="issue-shipment">
+  <BasePage id="issue-shipment" data-testid="IssueShipment">
     <template #title> Задачи на отгрузку </template>
     <ShipmentsTableBlock
       data-testid="IssueShipment-ShipmentsTableBlock-Main"
-      :is-show-plus="false"
-      :is-sclad="false"
       is-show-kit-remnants
+      :is-sclad="false"
+      :is-show-plus="false"
       @unmount-select-shipment="unmountSelectShipment"
     />
 
     <div
-      class="action-btns"
       v-if="state.hasAcess"
+      class="action-btns"
       data-testid="IssueShipment-ActionsButtons"
     >
       <YButton
+        class="action-btns__btn"
+        data-testid="IssueShipment-ActionsButtons-AddOrder"
         size="small"
         type="primary"
-        class="action-btns__btn"
         @click="
           router.push({
             name: 'issueshipment-add-order',
             params: { edit: 'false', parent: 'null', id: 'null' }
           })
         "
-        data-testid="IssueShipment-ActionsButtons-AddOrder"
       >
         <template v-slot:left-icon>
-          <YIcon :width="16" :height="16" name="plus" />
+          <YIcon name="plus" :height="16" :width="16" />
         </template>
         Создать заказ
       </YButton>
 
       <YButton
+        data-testid="IssueShipment-ActionsButtons-EditOrder"
         size="small"
         type="primary"
         @click="
@@ -46,44 +47,43 @@
           })
         "
         :disabled="!state.selectShipments"
-        data-testid="IssueShipment-ActionsButtons-EditOrder"
       >
         <template v-slot:left-icon>
-          <YIcon :width="16" :height="16" name="editing" />
+          <YIcon name="editing" :height="16" :width="16" />
         </template>
         Редактировать
       </YButton>
 
       <YButton
+        data-testid="IssueShipment-ActionsButtons-Print"
         size="small"
         type="primary"
         @click="printPage"
-        data-testid="IssueShipment-ActionsButtons-Print"
       >
         <template v-slot:left-icon>
-          <YIcon :width="16" :height="16" name="printer" />
+          <YIcon name="printer" :height="16" :width="16" />
         </template>
         Печать
       </YButton>
 
       <YButton
+        data-testid="IssueShipment-ActionsButtons-Archive"
         size="small"
         type="primary"
         @click="state.banDialog = true"
         :disabled="!state.selectShipments"
-        data-testid="IssueShipment-ActionsButtons-Archive"
       >
         <template v-slot:left-icon>
-          <YIcon :width="16" :height="16" name="archive" />
+          <YIcon name="archive" :height="16" :width="16" />
         </template>
         Архив
       </YButton>
     </div>
     <ModalPromptMini
-      :data-testid="`IssueShipment-ModalPromptMini-Archive${state.selectShipments.id}`"
       v-if="state.promtKeys"
-      :text="'Перенести в архив?'"
       :key="state.promtKeys"
+      :data-testid="`IssueShipment-ModalPromptMini-Archive${state.selectShipments.id}`"
+      :text="'Перенести в архив?'"
       @unmount="unmount_promt"
     />
 

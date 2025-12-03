@@ -3,7 +3,7 @@
     <h3 data-testid="ScladTrash-Heading-Title">Склад отходов</h3>
     <div data-testid="ScladTrash-Div-DatePicterContainer">
       <div class="block header_block" data-testid="ScladTrash-Div-HeaderBlock">
-        <YCalendar is-range data-testid="ScladTrash-DatePicterRange" />
+        <YCalendar data-testid="ScladTrash-DatePicterRange" is-range />
       </div>
     </div>
 

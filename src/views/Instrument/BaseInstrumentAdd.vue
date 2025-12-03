@@ -1,7 +1,7 @@
 <template>
   <CreatorInstrument
-    title="Создание инструмента или оснастки"
     :is="ActionEntityTypes.instrument"
+    title="Создание инструмента или оснастки"
     :action="ActionsEnum.create"
     @save="saveInstrument"
   />

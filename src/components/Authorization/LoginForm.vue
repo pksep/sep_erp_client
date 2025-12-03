@@ -8,10 +8,10 @@
       >
         <picture data-testid="LoginForm-HeaderFigure-HeaderPicture">
           <img
-            src="@/assets/icons/Logotype.png"
             alt="логотип sep-erp"
-            loading="lazy"
             data-testid="LoginForm-HeaderPicture-HeaderImg"
+            loading="lazy"
+            src="@/assets/icons/Logotype.png"
           />
         </picture>
       </figure>
@@ -26,18 +26,18 @@
       >
         <label
           class="authorization__label authorization__label_darken"
-          for="tabel"
           data-testid="LoginForm-TabelNumber-Label"
+          for="tabel"
           >Табельный номер</label
         >
         <YCombobox
+          id="tabel"
           class="authorization__combobox"
           data-testid="LoginForm-TabelNumber-Combobox"
-          id="tabel"
-          :options="state.data.tabels"
-          :disable-open="state.data.tabels?.length == 0"
-          :default-option="state.data.tabel"
           placeholder="Введите табельный номер"
+          :default-option="state.data.tabel"
+          :disable-open="state.data.tabels?.length == 0"
+          :options="state.data.tabels"
           @keyup.enter="login"
           @change="getTabel"
           @error="findData"
@@ -47,15 +47,15 @@
       <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
         <label
           class="authorization__label authorization__label_darken"
-          for="initial"
           data-testid="LoginForm-Login-Label"
+          for="initial"
           >Логин</label
         >
         <YCombobox
+          id="initial"
           class="authorization__combobox"
           data-testid="LoginForm-Login-Combobox"
           name="initial"
-          id="initial"
           placeholder="Введите логин"
           :default-option="state.data.login"
           :disable-open="state.data.logins?.length == 0"
@@ -76,16 +76,16 @@
         data-testid="LoginForm-SaveAccount"
       >
         <YCheckbox
-          size="big"
           id="save"
           v-model="state.isSaveSession"
-          data-testid="LoginForm-SaveAccount-Checkbox"
           class="authorization__save-account__checkbox"
+          data-testid="LoginForm-SaveAccount-Checkbox"
+          size="big"
         />
         <label
-          for="save"
           class="authorization__label authorization__label_checkbox"
           data-testid="LoginForm-Checkbox-Label"
+          for="save"
         >
           Запомнить аккаунт
         </label>
@@ -93,11 +93,11 @@
       <YButton
         ref="buttonLoginRef"
         class="authorization__login"
+        data-testid="LoginForm-Login-Button"
+        size="small"
         type="submit"
         :aria-hidden="state.isDisabledLogin"
         :disabled="state.isDisabledLogin"
-        size="small"
-        data-testid="LoginForm-Login-Button"
         @click="login"
         @keyup.enter="login"
         >Войти</YButton

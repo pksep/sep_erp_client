@@ -53,9 +53,9 @@
           <YInputNumber
             v-if="model"
             v-model="model.value"
+            class="price-hors-table__input"
             min="0"
             size="small"
-            class="price-hors-table__input"
             :date-testId="`PriceHorsTable-${state.id}-Row-Td-3-Input`"
           />
         </YTableTd>

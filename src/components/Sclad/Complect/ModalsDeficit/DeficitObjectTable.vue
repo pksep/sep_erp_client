@@ -104,9 +104,9 @@
         >
           <TableNameCell
             :attention="item.attention"
+            :data-testid="`${dataTestid}-Row-Name-NameCell`"
             :description="item.description"
             :discontinued="item.discontinued"
-            :data-testid="`${dataTestid}-Row-Name-NameCell`"
           >
             {{ item.name }}
           </TableNameCell>
@@ -173,16 +173,16 @@
 
       <Teleport to="body">
         <ModalProduct
-          :open="state.isShowProductModal"
           :id="item?.id"
           :data-testid="`${dataTestid}-ModalProduct`"
+          :open="state.isShowProductModal"
           @unmount="unmountCloseModals"
         />
 
         <ModalCbed
-          :open="state.isShowCbedModal"
           :id="item?.id"
           :data-testid="`${dataTestid}-ModalCbed`"
+          :open="state.isShowCbedModal"
           @unmount="unmountCloseModals"
         />
       </Teleport>

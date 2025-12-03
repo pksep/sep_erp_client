@@ -25,11 +25,11 @@
         >
           <BaseCropper
             ref="cropper"
+            class="modal-cropped-avatar__cropper"
             :image
             :max="maxScale"
             :min="minScale"
             :step="stepScale"
-            class="modal-cropped-avatar__cropper"
             @unmount-scale="handleScaleCropped"
           />
 
@@ -38,23 +38,23 @@
             :data-testid="`ModalCroppedAvatar-${id}-content-tools`"
           >
             <YIcon
-              name="minus"
               class="modal-cropped-avatar__icon"
+              name="minus"
               :data-testid="`ModalCroppedAvatar-${id}-content-iconMinus`"
               @click="handleMinusScale"
             />
 
             <YRange
+              v-model="scale"
+              :data-testid="`ModalCroppedAvatar-${id}-content-Range`"
               :max="maxScale"
               :min="minScale"
               :step="stepScale"
-              v-model="scale"
-              :data-testid="`ModalCroppedAvatar-${id}-content-Range`"
             />
 
             <YIcon
-              name="plus"
               class="modal-cropped-avatar__icon"
+              name="plus"
               :data-testid="`ModalCroppedAvatar-${id}-content-IconPlus`"
               @click="handlePlusScale"
             />
@@ -66,8 +66,8 @@
           :data-testid="`ModalCroppedAvatar-${id}-content-buttons`"
         >
           <YButton
-            type="outline"
             class="modal-cropped-avatar__button"
+            type="outline"
             :data-testid="`ModalCroppedAvatar-${id}-content-ButtonCancel`"
             @click="closeModal"
           >

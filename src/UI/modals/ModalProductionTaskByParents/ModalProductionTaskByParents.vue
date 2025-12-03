@@ -1,10 +1,10 @@
 <template>
   <ModalRight
-    width="953px"
     class="modal-production-task-by-parents"
-    :open
+    width="953px"
     :data-testid
     :loader="state.loader"
+    :open
     @unmount-close="unmountClose"
     @unmount-end-animation="$emit('unmount-end-animation')"
     @unmount-unmounted="$emit('unmount-unmounted')"
@@ -145,8 +145,8 @@
 
           <TablePTByEntity
             class="modal-production-task-by-parents__table"
-            :tasks="state.tasks"
             :data-testid="`${dataTestid}-Content-BlockTable-Table`"
+            :tasks="state.tasks"
           />
         </div>
       </div>

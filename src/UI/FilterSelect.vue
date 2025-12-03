@@ -9,34 +9,34 @@
       :data-testid="`${props.dataTestid}-Wrapper`"
     >
       <span
-        :data-testid="`${props.dataTestid}-Title`"
         :class="{ active: props.isOpenModal }"
+        :data-testid="`${props.dataTestid}-Title`"
         >{{ props.title }}</span
       >
       <YTooltip
         class="filter__header-tooltip"
+        position="top-center"
         type="blue"
+        :data-testid="`${props.dataTestid}-Tooltip`"
         :hint="props.selectedLabel"
         :hint-gap="28"
-        position="top-center"
-        :data-testid="`${props.dataTestid}-Tooltip`"
         :is-can-show="!!props.selectedLabel"
       >
         <YBadges
-          :type="props.selectedLabel ? 'blue' : 'default'"
-          disabled
-          :text="props.selectedLabel || defaultValue"
           class="filter_select_component__wrapper__badge"
+          disabled
           :data-testid="`${props.dataTestid}-Tooltip-Badge`"
+          :text="props.selectedLabel || defaultValue"
+          :type="props.selectedLabel ? 'blue' : 'default'"
         />
       </YTooltip>
       <YButton
         v-if="!!props.selectedLabel"
+        class="filter_select_component__wrapper__button"
         size="small"
         type="ghost"
         @click.stop="emits('clear')"
         :data-testid="`${props.dataTestid}-Button-Clear`"
-        class="filter_select_component__wrapper__button"
       >
         <YIcon
           name="cross-large"

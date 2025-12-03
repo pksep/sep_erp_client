@@ -1,7 +1,7 @@
 <template>
   <CreatorEquipment
-    title="Создание оборудования"
     :is="ActionEntityTypes.equipment"
+    title="Создание оборудования"
     :action="ActionsEnum.create"
     @save="saveEquipment"
   />

@@ -1,8 +1,8 @@
 <template>
   <div
+    id="body-user-by-production-task"
     class="body-user-by-production-task"
     :data-testid
-    id="body-user-by-production-task"
   >
     <div
       class="body-user-by-production-task__table-wrapper"
@@ -38,9 +38,9 @@
       <template #left-icon>
         <YIcon
           class="body-user-by-production-task__icon"
+          height="16"
           name="printer"
           width="16"
-          height="16"
           :data-testid="`${dataTestid}-ButtonPrint-Icon`"
         />
       </template>

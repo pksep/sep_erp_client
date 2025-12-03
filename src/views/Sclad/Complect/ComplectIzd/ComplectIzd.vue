@@ -22,23 +22,23 @@
           >
             <Chip
               v-model="stateTable.type"
-              name="kits"
-              value="all"
-              type="radio"
               class="complect-idz__chip"
               data-testid="CompletIzd-Content-Table-Chips-All"
+              name="kits"
+              type="radio"
+              value="all"
             >
               Все наборы
             </Chip>
 
             <Chip
               v-model="stateTable.type"
-              name="kits"
-              value="changed"
-              type="radio"
               class="complect-idz__chip"
-              variant="danger"
               data-testid="CompletIzd-Content-Table-Chips-Changed"
+              name="kits"
+              type="radio"
+              value="changed"
+              variant="danger"
             >
               Измененные наборы ({{ stateTable.countDisactiveKit }})
             </Chip>
@@ -55,7 +55,7 @@
         </div>
       </div>
 
-      <Loader data-testid="CompletIzd-Loader-Main" v-if="state.loader" />
+      <Loader v-if="state.loader" data-testid="CompletIzd-Loader-Main" />
     </template>
   </BasePage>
 </template>

@@ -1,8 +1,8 @@
 <template>
   <BaseTooltip
     ref="tooltip"
-    :is-teleport="Boolean(product) && Boolean(buyer)"
     data-testid="OrderFilterTooltip-Tooltip"
+    :is-teleport="Boolean(product) && Boolean(buyer)"
   >
     <template #default="{ handleMouseEnter, handleMouseLeave }">
       <slot

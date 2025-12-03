@@ -6,11 +6,11 @@
     width="600px"
   >
     <template #title>Комментарии</template>
-    <div data-testid="Comments" class="comments-container">
+    <div class="comments-container" data-testid="Comments">
       <div class="modal-comment__input">
         <YContentEditor
-          class="modal-comment__input__editor"
           v-model="commentText"
+          class="modal-comment__input__editor"
           @unmount-send="handleSend"
         />
       </div>

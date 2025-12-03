@@ -29,8 +29,8 @@
 
       <template #search>
         <YSearch
-          placeholder="Поиск по наименованию"
           v-model="state.searchString"
+          placeholder="Поиск по наименованию"
           show-history
           @input="scrollToTop"
           @choosed="handleSearch"
@@ -44,11 +44,11 @@
           v-for="mat in items"
           :key="mat.id"
           class="base-pagination-table__row"
-          :type="isActiveRow(mat).value && 'selected'"
           :class="['table-yui-kit__tr', { passive: isPassiveRow(mat).value }]"
+          :data-testid="`${props.dataTestid}-Tbody-TableRow`"
+          :type="isActiveRow(mat).value && 'selected'"
           @click="() => handleClick(mat, type)"
           @dblclick="dbHandle(mat?.id)"
-          :data-testid="`${props.dataTestid}-Tbody-TableRow`"
         >
           <YTableTd
             class="table-yui-kit__td"

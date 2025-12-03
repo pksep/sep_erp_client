@@ -27,9 +27,9 @@
 
             <YIcon
               class="modal-shipments-to-ized__copy"
+              height="24"
               name="copy"
               width="24"
-              height="24"
               @click="copyToClipboard(state.date_order)"
             />
           </p>
@@ -45,9 +45,9 @@
 
             <YIcon
               class="modal-shipments-to-ized__copy"
+              height="24"
               name="copy"
               width="24"
-              height="24"
               @click="copyToClipboard(state.number_order)"
             />
           </p>
@@ -159,11 +159,11 @@
                   data-testid="ModalStartProduction-ComplectationTable-ShipmentsCenter"
                 >
                   <YInputNumber
-                    size="small"
-                    class="modal-start-production__input minor"
                     v-model="izd.myQuantity"
-                    is-integer
+                    class="modal-start-production__input minor"
                     data-testid="ModalStartProduction-ComplectationTable-ShipmentsCenterInput"
+                    size="small"
+                    is-integer
                     @change="
                       e =>
                         changeKolvo(idx, (e.target as HTMLInputElement).value)
@@ -187,18 +187,18 @@
           </h3>
 
           <YTextarea
-            class="modal-start-production__textarea minor"
             v-model="state.description"
-            :placeholder="$t('startProduction.textarea.placeholder')"
+            class="modal-start-production__textarea minor"
             data-testid="ModalStartProduction-NoteTextarea"
+            :placeholder="$t('startProduction.textarea.placeholder')"
           />
         </div>
       </section>
       <Loader
         v-if="state.loader"
         :key="state.description_loader"
-        :description="state.description_loader"
         data-testid="ModalStartProduction-Loader"
+        :description="state.description_loader"
       />
     </template>
 
@@ -209,9 +209,9 @@
       >
         <YButton
           class="modal-start-production__button"
+          data-testid="ModalStartProduction-ComplectationTable-CancelButton"
           type="outline"
           autofocus
-          data-testid="ModalStartProduction-ComplectationTable-CancelButton"
           @click="unmountCloseModal"
         >
           {{ $t('startProduction.buttons.cancel') }}
@@ -220,8 +220,8 @@
         <YButton
           class="modal-start-production__button"
           @click="start"
-          :disabled="state.loader"
           data-testid="ModalStartProduction-ComplectationTable-InProduction"
+          :disabled="state.loader"
         >
           {{ $t('startProduction.buttons.intoProduction') }}
         </YButton>

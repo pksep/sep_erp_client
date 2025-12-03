@@ -11,8 +11,8 @@
       >
         <YTableNew
           class="operation-teh-page__table"
-          :is-show-vertical-scroll="true"
           data-testid="OperationTeh-Content-Table"
+          :is-show-vertical-scroll="true"
         >
           <template #colspan>
             <col
@@ -68,16 +68,16 @@
             >
               <YTableTh
                 class="operation-teh-page__th"
-                rowspan="2"
                 data-testid="OperationTeh-Content-Table-HeadRow-1-th-1"
+                rowspan="2"
               >
                 №</YTableTh
               >
 
               <YTableTh
                 class="operation-teh-page__th"
-                rowspan="2"
                 data-testid="OperationTeh-Content-Table-HeadRow-1-th-2"
+                rowspan="2"
               >
                 {{
                   $tt(
@@ -229,8 +229,8 @@
                 >
                   <YCheckbox
                     v-model="operation.auxiliary"
-                    disabled
                     class="operation-teh-page__checkbox"
+                    disabled
                     :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-4-checkbox`"
                   />
                 </div>
@@ -263,8 +263,8 @@
                 >
                   <YCheckbox
                     v-model="operation.CNC"
-                    disabled
                     class="operation-teh-page__checkbox"
+                    disabled
                     :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-6-checkbox`"
                   />
                 </div>
@@ -280,10 +280,10 @@
                 >
                   <YRadio
                     v-model="operation.cut"
-                    :name="`patametr-${operation.name}`"
                     disabled
-                    :value="OperationTehCutType.square"
                     :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-7-radio`"
+                    :name="`patametr-${operation.name}`"
+                    :value="OperationTehCutType.square"
                   />
                 </div>
               </YTableTd>
@@ -298,10 +298,10 @@
                 >
                   <YRadio
                     v-model="operation.cut"
-                    :name="`patametr-${operation.name}`"
                     disabled
-                    :value="OperationTehCutType.list"
                     :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-8-radio`"
+                    :name="`patametr-${operation.name}`"
+                    :value="OperationTehCutType.list"
                   />
                 </div>
               </YTableTd>
@@ -317,10 +317,10 @@
                   <YBadges
                     v-for="(login, idy) in returnUsersLogin(operation.usersId)"
                     :key="idy"
-                    :text="login"
                     type="blue"
                     disabled
                     :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-9-badges-${idy}`"
+                    :text="login"
                   />
                 </div>
               </YTableTd>
@@ -334,17 +334,17 @@
         >
           <YButton
             class="operation-teh-page__button"
+            data-testid="OperationTeh-Content-Buttons-Button-1"
             size="small"
             @click="showCreate"
-            data-testid="OperationTeh-Content-Buttons-Button-1"
           >
             <template #left-icon>
               <YIcon
-                name="plus16"
-                :width="16"
-                :height="16"
                 class="operation-teh-page__icon"
                 data-testid="OperationTeh-Content-Buttons-Button-1-Icon"
+                name="plus16"
+                :height="16"
+                :width="16"
               />
             </template>
 
@@ -352,20 +352,20 @@
           </YButton>
 
           <YButton
-            :disabled="!isChoosenOperation"
-            size="small"
             class="operation-teh-page__button"
             data-testid="OperationTeh-Content-Buttons-Button-2"
+            size="small"
+            :disabled="!isChoosenOperation"
             @click="showEdit"
           >
             <template #left-icon>
               <YIcon
-                name="editing"
-                size="small"
-                :width="16"
-                :height="16"
                 class="operation-teh-page__icon"
                 data-testid="OperationTeh-Content-Buttons-Button-2-Icon"
+                name="editing"
+                size="small"
+                :height="16"
+                :width="16"
               />
             </template>
 
@@ -373,20 +373,20 @@
           </YButton>
 
           <YButton
-            :disabled="!isChoosenOperation"
-            size="small"
             class="operation-teh-page__button"
             data-testid="OperationTeh-Content-Buttons-Button-3"
+            size="small"
+            :disabled="!isChoosenOperation"
             @click="showConfirm"
           >
             <template #left-icon>
               <YIcon
-                name="archive"
-                size="small"
-                :width="16"
-                :height="16"
                 class="operation-teh-page__icon"
                 data-testid="OperationTeh-Content-Buttons-Button-3-Icon"
+                name="archive"
+                size="small"
+                :height="16"
+                :width="16"
               />
             </template>
 
@@ -396,10 +396,10 @@
       </div>
 
       <ModalOperationTeh
-        :users="state.getUsers"
+        :open="state.isShowModal"
         :type-entity="state.typeEntity"
         :type-operation="state.currentOperation"
-        :open="state.isShowModal"
+        :users="state.getUsers"
         @unmount-close="handleClose"
         @unmount-save="handleSave"
       >

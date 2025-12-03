@@ -1,18 +1,18 @@
 <template>
   <ModalRight
     v-bind="props"
+    class="modal-description"
     width="587px"
     @close="closeModal"
-    class="modal-description"
   >
     <template #title>Примечание</template>
     <YTextarea
-      readonly
+      v-model="state.description"
       autofocus="off"
       class="modal-description__textarea"
       maxlength="250"
+      readonly
       :data-testid="`${props.dataTestid}-Textarea`"
-      v-model="state.description"
     />
   </ModalRight>
 </template>

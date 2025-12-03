@@ -20,8 +20,8 @@
             v-model="state.isAllSelected"
             class="deficit-material-table__checkbox"
             size="small"
-            :disabled="isAllSelectDiabled"
             :data-testid="`${dataTestid}-HeadRow-CheckboxTh-Checkbox`"
+            :disabled="isAllSelectDiabled"
             @change="(isSelect: boolean) => handleChangeAllSelect(isSelect)"
           />
         </YTableTh>
@@ -269,8 +269,8 @@
 
         <YTableRow
           v-for="unit of item.unitItems"
-          class="deficit-material-table__row deficit-material-table__row_unit"
           :key="`${item.id}-${unit.measurement}`"
+          class="deficit-material-table__row deficit-material-table__row_unit"
           @click="handleChangeSelectItem(!item.isSelected, item)"
         >
           <!-- ЕИ -->
@@ -329,9 +329,9 @@
           <!-- СВОЕ -->
           <YTableTd class="deficit-material-table__td" @click.stop>
             <YInputNumber
+              v-model="unit.myQuantity"
               class="deficit-material-table__input minor"
               size="small"
-              v-model="unit.myQuantity"
               @update:modelValue="value => handleInputCount(unit, value)"
             />
           </YTableTd>
@@ -380,8 +380,8 @@
 
         <ModalShipmentsToIzed
           :id="state.selectedId"
-          :type="EntityTypes.material"
           :open="state.isShowOrderModal"
+          :type="EntityTypes.material"
           @unmount-close="unmountCloseModal"
         />
 

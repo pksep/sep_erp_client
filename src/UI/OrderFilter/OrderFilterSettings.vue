@@ -11,24 +11,24 @@
     >
       <Chip
         v-if="isBuyerActive"
+        v-model="orderType"
+        class="order-filter-settings__chip"
         name="order"
         type="radio"
-        v-model="orderType"
-        :value="OrderTypeEnum.buyer"
-        class="order-filter-settings__chip"
         :data-testid="`${props.dataTestid}-Chip-Buyer`"
+        :value="OrderTypeEnum.buyer"
       >
         {{ $t('orderFilter.chips.shipment') }}
       </Chip>
 
       <Chip
         v-if="isStorageActive"
+        v-model="orderType"
+        class="order-filter-settings__chip"
         name="order"
         type="radio"
-        v-model="orderType"
-        :value="OrderTypeEnum.sclad"
-        class="order-filter-settings__chip"
         :data-testid="`${props.dataTestid}-Chip-Storage`"
+        :value="OrderTypeEnum.sclad"
       >
         {{ $t('orderFilter.chips.storage') }}
       </Chip>
@@ -36,29 +36,29 @@
 
     <OrderFilterTable
       class="order-filter-settings__table"
-      :selected-ids="state.selectedIds"
+      :data-testid="`${props.dataTestid}-Table`"
       :is-show-vertical-scroll
-      :items
       :is-single
+      :items
+      :selected-ids="state.selectedIds"
       :type-entity="orderType"
       @unmount-click="unmountClick"
       @unmount-select="unmountSelect"
       @unmount-search="unmountSearch"
       @unmount-scroll="unmountScroll"
-      :data-testid="`${props.dataTestid}-Table`"
     />
 
     <ModalWorker
-      :stock-order-id="state.enityId"
-      :open="state.isShowStorageModal"
       :data-testid="`${props.dataTestid}-ModalWorker`"
+      :open="state.isShowStorageModal"
+      :stock-order-id="state.enityId"
       @unmount-close="unmountCloseStorageModal"
     />
 
     <ModalShipments
-      :open="state.isShowShipemntModal"
-      :id-shipments="state.enityId"
       :data-testid="`${props.dataTestid}-ModalShipments`"
+      :id-shipments="state.enityId"
+      :open="state.isShowShipemntModal"
       @unmount-close="unmountCloseShipemntModal"
     />
   </div>

@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="EmptyCommentsContent" class="center_block">
+  <div class="center_block" data-testid="EmptyCommentsContent">
     <MiniLoader v-if="state.isLoading" />
     <span v-else>Здесь пока ничего нет...</span>
   </div>

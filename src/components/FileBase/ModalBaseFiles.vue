@@ -1,9 +1,9 @@
 <template>
   <YModal
-    :open="state.openModal"
-    @close="handleClose"
     class="modal-files"
     :data-testid="props.dataTestid"
+    :open="state.openModal"
+    @close="handleClose"
   >
     <div
       class="modal-files-content"
@@ -16,13 +16,13 @@
           @getFilesToClick="getFilesToClick"
           @dbPushFile="dbPushFile"
           in-modal
+          :data-testid="`${props.dataTestid}-FileWindow`"
           :selected-documents="state.modalArrFiles"
           @setFiles="setFiles"
-          :data-testid="`${props.dataTestid}-FileWindow`"
         />
         <YTableSimple
-          class="table-yui-kit"
           v-if="state.modalArrFiles.length > 0"
+          class="table-yui-kit"
           :data-testid="`${props.dataTestid}-Table`"
         >
           <thead
@@ -66,9 +66,9 @@
             :data-testid="`${props.dataTestid}-Tbody`"
           >
             <tr
-              class="table-yui-kit__tr"
               v-for="(file, i) of state.modalArrFiles"
               :key="file.id"
+              class="table-yui-kit__tr"
               :data-testid="`${props.dataTestid}-Tbody-TableRow${file.id}`"
             >
               <td
@@ -98,9 +98,9 @@
                 :data-testid="`${props.dataTestid}-Tbody-Remove${file.id}`"
               >
                 <YButton
+                  size="small"
                   type="ghost"
                   @click="deleteFile(file.id)"
-                  size="small"
                   :data-testid="`${props.dataTestid}-ButtonRemove${file.id}`"
                 >
                   <YIcon
@@ -130,11 +130,11 @@
           >
           <YButton
             @click="returnFileSelectList"
+            :data-testid="`${props.dataTestid}-FooterButtons-AddButton`"
             :disabled="
               JSON.stringify(props.fileArrModal) ===
               JSON.stringify(state.modalArrFiles)
             "
-            :data-testid="`${props.dataTestid}-FooterButtons-AddButton`"
           >
             Добавить</YButton
           >
@@ -142,10 +142,10 @@
       </div>
     </div>
     <ModalOpenFile
+      :data-testid="`${props.dataTestid}-ModalOpenFile`"
       :open="state.WhenModalGenerateFileOpenShow"
       :parametrs="state.itemFile"
       @unmount="closeModal"
-      :data-testid="`${props.dataTestid}-ModalOpenFile`"
     />
   </YModal>
 </template>

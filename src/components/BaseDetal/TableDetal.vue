@@ -4,15 +4,15 @@
       ref="basePaginationTable"
       title="Деталь (Тип Д)"
       @unmount-pagination="unmountPagination"
+      type="detal"
       :is-show-responsible-filter="false"
       :items-length="state.allDetal?.length || 0"
-      type="detal"
       @clear-all-items-mutation="detalStore.clearDetal()"
-      :total-items-count="detalStore.allDetalCount"
-      :with-operations-items-count="state.detalsWithOperations"
-      :loader="state.loader"
       :light="props.light"
       :list-detal="props.listDetal"
+      :loader="state.loader"
+      :total-items-count="detalStore.allDetalCount"
+      :with-operations-items-count="state.detalsWithOperations"
     >
       <template v-slot:header>
         <tr
@@ -21,15 +21,15 @@
         >
           <th
             class="table-yui-kit__th colored"
-            width="36%"
             data-testid="TableDetal-TableHead-Designation"
+            width="36%"
           >
             Обозначение
           </th>
           <th
             class="table-yui-kit__th colored"
-            width="66%"
             data-testid="TableDetal-TableHead-Name"
+            width="66%"
           >
             Наименование
           </th>

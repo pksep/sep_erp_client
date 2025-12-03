@@ -2,8 +2,8 @@
   <ModalRight
     class="modal-type"
     data-testid="ModalType"
-    :open
     width="639px"
+    :open
     @unmount-close="handleCancel"
   >
     <template #title> <slot name="title" /> </template>
@@ -19,10 +19,10 @@
           </div>
 
           <YInput
-            placeholder="Введите наименование"
-            class="minor"
-            @change="checkNameExistingHandle"
             v-model="state.nameType"
+            class="minor"
+            placeholder="Введите наименование"
+            @change="checkNameExistingHandle"
           />
         </div>
 
@@ -92,10 +92,10 @@
                 v-for="(row, idx) in state.characters"
                 :key="idx"
                 class="modal-type__row"
-                :data-testid="`ModalType-Content-Characters-Table-Row-${idx}`"
                 :class="{
                   'modal-type__row_disabled': !row.isActive
                 }"
+                :data-testid="`ModalType-Content-Characters-Table-Row-${idx}`"
               >
                 <YTableTd
                   class="modal-type__col"
@@ -147,10 +147,10 @@
                       <YRadio
                         v-model="row.type"
                         class="modal-type__radio"
+                        :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-4-Radios-RadioLabel-1-Radio`"
                         :disabled="!row.isActive"
                         :name="row.name"
                         :value="MaterialCharacterTypeEnum.permanent"
-                        :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-4-Radios-RadioLabel-1-Radio`"
                       />
                     </label>
 
@@ -166,11 +166,11 @@
                       </div>
                       <YRadio
                         v-model="row.type"
-                        :disabled="!row.isActive"
                         class="modal-type__radio"
+                        :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-4-Radios-RadioLabel-2-Radio`"
+                        :disabled="!row.isActive"
                         :name="row.name"
                         :value="MaterialCharacterTypeEnum.variable"
-                        :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-4-Radios-RadioLabel-2-Radio`"
                       />
                     </label>
                   </div>
@@ -189,10 +189,10 @@
         data-testid="ModalType-Content-Buttons"
       >
         <YButton
-          autofocus
-          type="outline"
-          @click="handleCancel"
           data-testid="ModalType-Content-Buttons-Button-1"
+          type="outline"
+          autofocus
+          @click="handleCancel"
           >Отменить</YButton
         >
         <YButton

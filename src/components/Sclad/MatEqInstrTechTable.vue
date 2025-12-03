@@ -5,8 +5,8 @@
       data-testid="MatEqInstrTechTable-scrollTable"
     >
       <table
-        style="width: 200px"
         data-testid="MatEqInstrTechTable-CategoryTable"
+        style="width: 200px"
       >
         <thead data-testid="MatEqInstrTechTable-Header">
           <tr data-testid="MatEqInstrTechTable-Category-Header">
@@ -17,50 +17,50 @@
         </thead>
         <tbody>
           <tr
+            data-testid="MatEqInstrTechTable-Category-All"
             :class="`td-row ${state.select_type == 'all' ? 'td-row-all' : ''}`"
             @click="e => getCategory('all')"
-            data-testid="MatEqInstrTechTable-Category-All"
           >
             <td data-testid="MatEqInstrTechTable-Category-AllData">Все</td>
           </tr>
           <tr
+            data-testid="MatEqInstrTechTable-Category-Material"
             :class="`td-row ${state.select_type == 'material' ? 'td-row-all' : ''}`"
             @click="e => getCategory('material')"
-            data-testid="MatEqInstrTechTable-Category-Material"
           >
             <td data-testid="MatEqInstrTechTable-Category-MaterialData">
               Материалы
             </td>
           </tr>
           <tr
+            data-testid="MatEqInstrTechTable-Category-Instrument"
             :class="`td-row ${state.select_type == 'instrument' ? 'td-row-all' : ''}`"
             @click="e => getCategory('instrument')"
-            data-testid="MatEqInstrTechTable-Category-Instrument"
           >
             <td data-testid="MatEqInstrTechTable-Category-InstrumentData">
               Инструмент
             </td>
           </tr>
           <tr
+            data-testid="MatEqInstrTechTable-Category-Equipment"
             :class="`td-row ${state.select_type == 'equipment' ? 'td-row-all' : ''}`"
             @click="e => getCategory('equipment')"
-            data-testid="MatEqInstrTechTable-Category-Equipment"
           >
             <td data-testid="MatEqInstrTechTable-Category-EquipmentData">
               Оборудование
             </td>
           </tr>
           <tr
+            data-testid="MatEqInstrTechTable-Category-Tech"
             :class="`td-row ${state.select_type == 'tech' ? 'td-row-all' : ''}`"
             @click="e => getCategory('tech')"
-            data-testid="MatEqInstrTechTable-Category-Tech"
           >
             <td>Техника и Инвенарь</td>
           </tr>
         </tbody>
       </table>
 
-      <table style="width: 150px" data-testid="MatEqInstrTechTable-TypeTable">
+      <table data-testid="MatEqInstrTechTable-TypeTable" style="width: 150px">
         <thead data-testid="MatEqInstrTechTable-TypeTable-Thead">
           <tr data-testid="MatEqInstrTechTable-TypeTable-TableRow">
             <th data-testid="MatEqInstrTechTable-TypeHeader">Тип</th>
@@ -68,36 +68,36 @@
         </thead>
         <tbody>
           <tr
-            class="td-row"
             v-for="typ of state.allTypeMaterials"
             :key="typ.id"
+            class="td-row"
             @click="e => clickToSort(e.target, typ, 'type', 'material')"
             :data-testid="`MatEqInstrTechTable-TypeMaterial${typ.id}`"
           >
             <td>{{ typ.name }}</td>
           </tr>
           <tr
-            class="td-row"
             v-for="typ of state.allEquipmentType"
             :key="typ.id"
+            class="td-row"
             @click="e => clickToSort(e.target, typ, 'type', 'equipment')"
             :data-testid="`MatEqInstrTechTable-TypeEquipment${typ.id}`"
           >
             <td>{{ typ.name }}</td>
           </tr>
           <tr
-            class="td-row"
             v-for="typ of state.allTypeInstrument"
             :key="typ.id"
+            class="td-row"
             @click="e => clickToSort(e.target, typ, 'type', 'instrument')"
             :data-testid="`MatEqInstrTechTable-TypeInstrument${typ.id}`"
           >
             <td>{{ typ.name }}</td>
           </tr>
           <tr
-            class="td-row"
             v-for="typ of state.getTypeInventary"
             :key="typ.id"
+            class="td-row"
             @click="e => clickToSort(e.target, typ, 'type', 'tech')"
             :data-testid="`MatEqInstrTechTable-TypeTech${typ.id}`"
           >
@@ -107,8 +107,8 @@
       </table>
 
       <table
-        style="width: 150px"
         data-testid="MatEqInstrTechTable-Subtype-Table"
+        style="width: 150px"
       >
         <thead>
           <tr data-testid="MatEqInstrTechTable-Subtype-HeaderRow">
@@ -117,36 +117,36 @@
         </thead>
         <tbody>
           <tr
-            class="td-row"
             v-for="p_type of state.allSubTypeMaterial"
             :key="p_type.id"
+            class="td-row"
             @click="e => clickToSort(e.target, p_type, 'podM', 'material')"
             :data-testid="`MatEqInstrTechTable-SubtypeMaterial-${p_type.id}`"
           >
             <td>{{ p_type.name }}</td>
           </tr>
           <tr
-            class="td-row"
             v-for="p_type of state.allEquipmentSubtype"
             :key="p_type.id"
+            class="td-row"
             @click="e => clickToSort(e.target, p_type, 'podT', 'equipment')"
             :data-testid="`MatEqInstrTechTable-SubtypeEquipment-${p_type.id}`"
           >
             <td>{{ p_type.name }}</td>
           </tr>
           <tr
-            class="td-row"
             v-for="p_type of state.allSubtypeInstrument"
             :key="p_type.id"
+            class="td-row"
             @click="e => clickToSort(e.target, p_type, 'podT', 'instrument')"
             :data-testid="`MatEqInstrTechTable-SubtypeInstrument-${p_type.id}`"
           >
             <td>{{ p_type.name }}</td>
           </tr>
           <tr
-            class="td-row"
             v-for="p_type of state.getSubtypeInventary"
             :key="p_type.id"
+            class="td-row"
             @click="e => clickToSort(e.target, p_type, 'podT', 'tech')"
             :data-testid="`MatEqInstrTechTable-SubtypeTech-${p_type.id}`"
           >
@@ -162,9 +162,9 @@
           </tr>
           <tr data-testid="MatEqInstrTechTable-Thead-SearchRow">
             <Search
+              data-testid="MatEqInstrTechTable-SearchInput"
               :placeholder="`Поиск по наименованиям`"
               @unmount="keySearch"
-              data-testid="MatEqInstrTechTable-SearchInput"
             />
           </tr>
         </thead>

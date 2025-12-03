@@ -1,9 +1,9 @@
 <template>
   <YModal
-    :open="state.openModal"
-    @close="destroyModalF"
     class="old-modals"
     :data-testid="props.dataTestid"
+    :open="state.openModal"
+    @close="destroyModalF"
   >
     <h3 data-testid="ModalAddRoles-RightMenuModal-Headings">
       {{ state.titleapp }} должности
@@ -12,10 +12,10 @@
       <span data-testid="ModalAddRoles-RightMenuModal-NameSpan"
         >Наименование: </span
       ><input
-        type="text"
         v-model.trim="state.inputs"
-        placeholder="Пример: Слесарь"
         data-testid="ModalAddRoles-RoleNameInput"
+        placeholder="Пример: Слесарь"
+        type="text"
       />
     </p>
     <p
@@ -30,8 +30,8 @@
       ></textarea>
     </p>
     <div
-      class="container__out-btn-control"
       v-if="state.hasAcess"
+      class="container__out-btn-control"
       data-testid="ModalAddRoles-RightMenuModal-BtnControl"
     >
       <div

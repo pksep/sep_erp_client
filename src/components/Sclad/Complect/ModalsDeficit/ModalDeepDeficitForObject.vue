@@ -12,14 +12,14 @@
 
     <template #default>
       <div
-        class="modal-deep-deficit-for-object__content"
         id="modal-deep-deficit-for-object-content"
+        class="modal-deep-deficit-for-object__content"
       >
         <div class="modal-deep-deficit-for-object__row">
           <DeficitObjectTable
             class="modal-deep-deficit-for-object__table"
-            :item="state.izd"
             :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
+            :item="state.izd"
           />
 
           <TableAssemblyOrdes
@@ -53,9 +53,9 @@
           >
             <DeficitComplectationTable
               ref="tableComplectation"
+              class="modal-deep-deficit-for-object__table"
               is-full
               is-select
-              class="modal-deep-deficit-for-object__table"
               :items="stateComplectation.complectations"
               @unmount-select="unmountSelectComplectation"
             />
@@ -84,9 +84,9 @@
           <template #left-icon>
             <YIcon
               class="modal-deep-deficit-for-object__icon"
+              height="16"
               name="printer"
               width="16"
-              height="16"
             />
           </template>
 
@@ -101,9 +101,9 @@
           <template #left-icon>
             <YIcon
               class="modal-deep-deficit-for-object__icon"
+              height="16"
               name="printer"
               width="16"
-              height="16"
             />
           </template>
 

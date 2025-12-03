@@ -16,14 +16,14 @@
         :data-testid="`${props.dataTestid}-comment-modal-button`"
         @click="state.openModal = true"
       >
-        <YIcon name="external-link" color="var(--grey4)" />
+        <YIcon color="var(--grey4)" name="external-link" />
       </YButton>
     </div>
 
     <div
       v-if="state.comment"
-      class="comment-item-html"
       v-html="state.comment.content"
+      class="comment-item-html"
     />
   </div>
 

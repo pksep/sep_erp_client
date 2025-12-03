@@ -1,17 +1,17 @@
 <template>
-  <Loader data-testid="EditDetal-Loader" v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="EditDetal-Loader" />
   <Creator
+    :is="ActionEntityTypes.detal"
     v-else
     v-model="state.entity"
     data-testid="EditDetal"
     route-name="detal-edit"
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} детали`"
-    :is="ActionEntityTypes.detal"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
-    @save="saveDetal"
     :store="detalStore"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} детали`"
+    @save="saveDetal"
   />
 </template>
 

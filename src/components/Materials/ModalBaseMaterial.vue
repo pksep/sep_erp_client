@@ -1,25 +1,25 @@
 <template>
   <BaseModal
+    v-model="state.material"
     data-testid="ModalBaseMaterial"
     is-designation-possible-to-edit
-    v-model="state.material"
-    :open-modal="state.openModal"
-    :title
+    :get-one="props.getOneMaterial"
     :is-disabled="state.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
     :list="getListMaterial"
-    :get-one="props.getOneMaterial"
+    :open-modal="state.openModal"
+    :title
     @response-add="response"
     @response="response"
     @unmount="closeModal"
     @setIgnoreIds="setIgnoreIds"
   >
     <MaterialTableList
-      no-filter
       data-testid="ModalBaseMaterial-TableList"
+      no-filter
       :default-instans="props.instanMaterial"
-      :light="props.light"
       :hidden-ids="state.idsToIgnore"
+      :light="props.light"
       @unmount-set="unmountSetMaterial"
     />
   </BaseModal>

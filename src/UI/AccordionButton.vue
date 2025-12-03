@@ -5,10 +5,10 @@
     :data-testId="`${props.dataTestid}`"
   >
     <YIcon
+      class="accordion-button__arrow"
+      height="18px"
       name="chevron-right"
       width="18px"
-      height="18px"
-      class="accordion-button__arrow"
       :data-testId="`${props.dataTestid}-Arrow`"
     />
   </div>

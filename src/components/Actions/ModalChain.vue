@@ -1,15 +1,15 @@
 <template>
   <YModal
-    :open="state.openModal"
-    @close="closeModal"
     class="modal-chain"
     :data-testid="props.dataTestid"
+    :open="state.openModal"
+    @close="closeModal"
   >
     <ModalLoader v-if="state.loader" data-testid="ModalDetal-Loader" />
     <section
+      v-else-if="!isEmptyF(state.selectedAction)"
       class="short-information"
       :data-testid="`${props.dataTestid}-SectionInformation`"
-      v-else-if="!isEmptyF(state.selectedAction)"
     >
       <h3
         class="short-information__headings"
@@ -32,11 +32,11 @@
       </div>
 
       <VueFlow
-        :nodes="nodes"
-        :edges="edges"
-        :node-types="nodeTypes"
         class="interaction-flow"
         fit-view-on-init
+        :edges="edges"
+        :node-types="nodeTypes"
+        :nodes="nodes"
       />
     </section>
   </YModal>

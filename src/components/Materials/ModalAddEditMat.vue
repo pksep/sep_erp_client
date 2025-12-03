@@ -1,15 +1,15 @@
 <template>
   <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
+      data-testid="ModalAddEditMat-DestroyModalLeft"
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalAddEditMat-DestroyModalLeft"
     ></div>
     <div
-      :class="destroyModalRight"
       data-testid="ModalAddEditMat-DestroyModalRight"
+      :class="destroyModalRight"
     >
-      <div :style="hiddens" data-testid="ModalAddEditMat-Hiddens">
+      <div data-testid="ModalAddEditMat-Hiddens" :style="hiddens">
         <div v-if="typeObject === 'TYPE'">
           <h3 data-testid="ModalAddEditMat-typeObject-TYPE">
             {{ props.typeMaterial ? 'Редактирование' : 'Создание' }} типа
@@ -22,9 +22,9 @@
             >
               <span>Наименование: </span>
               <input
-                type="text"
                 v-model.trim="state.objectName"
                 data-testid="ModalAddEditMat-ObjectName"
+                type="text"
               />
             </p>
           </div>
@@ -34,8 +34,8 @@
               Характеристики
             </h4>
             <table
-              style="width: 100%"
               data-testid="ModalAddEditMat-Characteristics-Table"
+              style="width: 100%"
             >
               <thead>
                 <tr>
@@ -66,17 +66,17 @@
                     <p>
                       <span> Постоянное </span>
                       <input
+                        v-model="state.characteristics['length'].znach"
                         type="radio"
                         value="permanent"
-                        v-model="state.characteristics['length'].znach"
                       />
                     </p>
                     <p>
                       <span> Переменное </span>
                       <input
+                        v-model="state.characteristics['length'].znach"
                         type="radio"
                         value="variable"
-                        v-model="state.characteristics['length'].znach"
                       />
                     </p>
                   </td>
@@ -104,10 +104,10 @@
                         Постоянное
                       </span>
                       <input
-                        type="radio"
-                        value="permanent"
                         v-model="state.characteristics.width.znach"
                         data-testid="ModalAddEditMat-WidthZnach-ConstantInput"
+                        type="radio"
+                        value="permanent"
                       />
                     </p>
                     <p
@@ -119,10 +119,10 @@
                         Переменное
                       </span>
                       <input
-                        type="radio"
-                        value="variable"
                         v-model="state.characteristics.width.znach"
                         data-testid="ModalAddEditMat-WidthZnach-VariableInput"
+                        type="radio"
+                        value="variable"
                       />
                     </p>
                   </td>
@@ -144,10 +144,10 @@
                         Постоянное
                       </span>
                       <input
-                        type="radio"
-                        value="permanent"
                         v-model="state.characteristics.height.znach"
                         data-testid="ModalAddEditMat-Constant-HeightInput"
+                        type="radio"
+                        value="permanent"
                       />
                     </p>
                     <p data-testid="ModalAddEditMat-Variable-HeightParagraph">
@@ -157,10 +157,10 @@
                         Переменное
                       </span>
                       <input
-                        type="radio"
-                        value="variable"
                         v-model="state.characteristics.height.znach"
                         data-testid="ModalAddEditMat-Variable-HeightInput"
+                        type="radio"
+                        value="variable"
                       />
                     </p>
                   </td>
@@ -192,10 +192,10 @@
                         Постоянное
                       </span>
                       <input
-                        type="radio"
-                        value="permanent"
                         v-model="state.characteristics.wallThickness.znach"
                         data-testid="ModalAddEditMat-ConstantInput-WallThickness"
+                        type="radio"
+                        value="permanent"
                       />
                     </p>
                     <p
@@ -203,10 +203,10 @@
                     >
                       <span> Переменное </span>
                       <input
-                        type="radio"
-                        value="variable"
                         v-model="state.characteristics.wallThickness.znach"
                         data-testid="ModalAddEditMat-VariableInput-WallThickness"
+                        type="radio"
+                        value="variable"
                       />
                     </p>
                   </td>
@@ -238,10 +238,10 @@
                         Постоянное
                       </span>
                       <input
-                        type="radio"
-                        value="permanent"
                         v-model="state.characteristics.outsideDiameter.znach"
                         data-testid="ModalAddEditMat-ConstantInput-OutsideDiameter"
+                        type="radio"
+                        value="permanent"
                       />
                     </p>
                     <p
@@ -253,10 +253,10 @@
                         Переменное
                       </span>
                       <input
-                        type="radio"
-                        value="variable"
                         v-model="state.characteristics.outsideDiameter.znach"
                         data-testid="ModalAddEditMat-VariableInput-OutsideDiameter"
+                        type="radio"
+                        value="variable"
                       />
                     </p>
                   </td>
@@ -283,10 +283,10 @@
                         Постоянное
                       </span>
                       <input
-                        type="radio"
-                        value="permanent"
                         v-model="state.characteristics.thickness.znach"
                         data-testid="ModalAddEditMat-ConstantInput-Thickness"
+                        type="radio"
+                        value="permanent"
                       />
                     </p>
                     <p
@@ -298,10 +298,10 @@
                         Переменное
                       </span>
                       <input
-                        type="radio"
-                        value="variable"
                         v-model="state.characteristics.thickness.znach"
                         data-testid="ModalAddEditMat-VariableInput-Thickness"
+                        type="radio"
+                        value="variable"
                       />
                     </p>
                   </td>
@@ -333,10 +333,10 @@
                         Постоянное
                       </span>
                       <input
-                        type="radio"
-                        value="permanent"
                         v-model="state.characteristics.areaCrossSectional.znach"
                         data-testid="ModalAddEditMat-ConstantInput-AreaCrossSectional"
+                        type="radio"
+                        value="permanent"
                       />
                     </p>
                     <p
@@ -348,10 +348,10 @@
                         Переменное
                       </span>
                       <input
-                        type="radio"
-                        value="variable"
                         v-model="state.characteristics.areaCrossSectional.znach"
                         data-testid="ModalAddEditMat-VariableInput-AreaCrossSectional"
+                        type="radio"
+                        value="variable"
                       />
                     </p>
                   </td>
@@ -384,9 +384,9 @@
                 >Наименование:
               </span>
               <input
-                type="text"
                 v-model.trim="state.objectName"
                 data-testid="ModalAddEditMat-ObjectName-Input"
+                type="text"
               />
             </p>
           </div>
@@ -398,8 +398,8 @@
               Характеристики
             </h4>
             <table
-              style="width: 100%"
               data-testid="ModalAddEditMat-Characteristics-Table"
+              style="width: 100%"
             >
               <thead>
                 <tr>
@@ -425,11 +425,11 @@
                     data-testid="ModalAddEditMat-InputZnach-Density"
                   >
                     <input
+                      v-model="state.density"
+                      data-testid="ModalAddEditMat-DensityInput"
                       style="border: none; width: 97%; height: 100%"
                       type="number"
                       :min="0"
-                      v-model="state.density"
-                      data-testid="ModalAddEditMat-DensityInput"
                     />
                   </td>
                 </tr>
@@ -442,8 +442,8 @@
         </div>
 
         <div
-          class="btn-control out-btn-control"
           v-if="state.hasAcess"
+          class="btn-control out-btn-control"
           data-testid="ModalAddEditMat-Button-Control"
         >
           <button

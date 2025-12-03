@@ -17,15 +17,15 @@
         }
       "
       @my_object="emit('sortToMyObject')"
-      :hide_filter_responsibil="props.hide_filter_responsibil"
       data-testid="TableBuyer-QuickFilter"
+      :hide_filter_responsibil="props.hide_filter_responsibil"
     />
     <Loader v-if="state.loader" data-testid="TableBuyer-Loader" />
     <table class="provider_table" data-testid="TableBuyer-ProviderTable">
       <thead data-testid="TableBuyer-Thead">
         <tr data-testid="TableBuyer-Thead-Tr">
           <th data-testid="TableBuyer-thead-Inn">ИНН</th>
-          <th style="width: 440px" data-testid="TableBuyer-Thead-Name">
+          <th data-testid="TableBuyer-Thead-Name" style="width: 440px">
             Наименование покупателя
           </th>
         </tr>
@@ -34,9 +34,9 @@
         <tr data-testid="TableBuyer-Tbody-SearchRow">
           <td colspan="2">
             <Search
+              data-testid="TableBuyer-Tbody-Search"
               :placeholder="`Поиск по наименованиям и ИНН`"
               @unmount="keySearch"
-              data-testid="TableBuyer-Tbody-Search"
             />
           </td>
         </tr>

@@ -1,8 +1,8 @@
 <template>
   <YModal v-bind="props" @close="closeModal" class="short-information__modal">
     <section
-      class="short-information"
       v-if="state.inventary && state.inventary.name"
+      class="short-information"
     >
       <h3 class="short-information__headings">
         Краткая информация о технике и инвентаре
@@ -15,9 +15,9 @@
           <span>{{ state.inventary.name }}</span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
           >
             <YCopyIcon :content="state.inventary.name" />
           </YTooltip>
@@ -31,9 +31,9 @@
           </span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
           >
             <YCopyIcon :content="state.inventary.parent_type.name" />
           </YTooltip>
@@ -47,9 +47,9 @@
           </span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
           >
             <YCopyIcon :content="state.inventary.parent_pt.name" />
           </YTooltip>
@@ -74,18 +74,18 @@
         </YButton>
       </div>
       <MediaSlider
+        ref="mediaSliderRef"
         class="short-information__slider"
         :data="state.inventary.documents"
-        ref="mediaSliderRef"
       />
       <TableDocument
-        :documents="state.inventary.documents"
         class="short-information__document"
         :change-slide="changeSlide"
+        :documents="state.inventary.documents"
       />
       <div
-        class="short-information__category"
         v-if="state.inventary?.companies?.length"
+        class="short-information__category"
       >
         <h4 class="short-information__category-title">Поставщики</h4>
         <GeneralTableProvider :all-provider="state.inventary.companies" />
@@ -96,9 +96,9 @@
         <YTextarea
           class="short-information__textarea"
           maxlength="250"
+          placeholder="Отсутствует"
           title="Описание"
           readonly
-          placeholder="Отсутствует"
           :value="state.inventary.description"
         />
       </div>
@@ -114,12 +114,12 @@
 
     <ModalHistoryAction
       v-if="!!state.inventary"
-      :open="state.historyShow"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :entity-id="state.inventary.id"
+      :name="state.historyActionName"
+      :open="state.historyShow"
       @close="state.historyShow = false"
       :type="ActionEntityTypes.inventary"
-      :name="state.historyActionName"
-      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     />
   </YModal>
 </template>

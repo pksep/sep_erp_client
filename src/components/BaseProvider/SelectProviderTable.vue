@@ -17,10 +17,10 @@
             </th>
           </tr>
           <tr class="table-yui-kit__tr">
-            <td colspan="3" class="table-yui-kit__td table-yui-kit__td-search">
+            <td class="table-yui-kit__td table-yui-kit__td-search" colspan="3">
               <YSearch
-                placeholder="Поиск по ИНН и наименованию"
                 v-model="state.searchData"
+                placeholder="Поиск по ИНН и наименованию"
                 @enter="keySearch"
                 show-history
               />
@@ -60,13 +60,13 @@
     </div>
 
     <YButton
-      size="small"
       class="add_button"
+      size="small"
       @click="setSelected"
       :disabled="!state.checkedProviders.length"
     >
       <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="plus" />
+        <YIcon height="16" name="plus" width="16" />
       </template>
       Добавить
     </YButton>

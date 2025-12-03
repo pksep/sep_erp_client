@@ -1,5 +1,5 @@
 <template>
-  <BasePage data-testid="OnlineBoard-main" class="main" id="online-tablo">
+  <BasePage id="online-tablo" class="main" data-testid="OnlineBoard-main">
     <template #title>Онлайн табло</template>
     <div class="header-block">
       <BoardFilters
@@ -17,41 +17,41 @@
     >
       <YSwitch
         class="switch"
-        :items="types"
         :default-value="state.switchDefaulValue"
+        :items="types"
         @change="filterTypeWorkers"
       />
       <OperationTable
+        :key="state.keyOperationTable"
         data-testid="OnlineBoard-operationTable"
         :items="state.getOnlineBoardItems"
-        :key="state.keyOperationTable"
-        :working-type="state.workingType"
         :page="state.page"
         :search-string="state.searchString"
-        :type-operation-ids="state.filters?.typeOperationIds"
-        :total-time-per-item="state.totalTimePerItem"
         :total-remaining-time="state.totalRemainingTime"
         :total-time="state.totalTime"
+        :total-time-per-item="state.totalTimePerItem"
+        :type-operation-ids="state.filters?.typeOperationIds"
+        :working-type="state.workingType"
         @unmount-search="handleSearch"
         @unmount-pagination="handlePaginate"
         @unmount-change-operations="unmountChangeOperations"
       />
     </div>
 
-    <div data-testid="OnlineBoard-btnControl" class="action-buttons no-print">
+    <div class="action-buttons no-print" data-testid="OnlineBoard-btnControl">
       <YButton
         data-testid="OnlineBoard-PrintButton"
         size="small"
         @click="printPage"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="printer" />
+          <YIcon height="16" name="printer" width="16" />
         </template>
         Печать
       </YButton>
     </div>
   </BasePage>
-  <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="OnlineBoard-Loader" />
 </template>
 
 <script setup lang="ts">

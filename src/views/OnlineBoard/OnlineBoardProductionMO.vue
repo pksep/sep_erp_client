@@ -1,5 +1,5 @@
 <template>
-  <BasePage data-testid="OnlineBoard-main" class="main" id="online-tablo">
+  <BasePage id="online-tablo" class="main" data-testid="OnlineBoard-main">
     <template #title>Онлайн табло для МО по ПЗ Сборки</template>
     <div class="header-block">
       <BoardFilters
@@ -15,38 +15,38 @@
       :class="{ 'content-block-small': state.openOrderFilter }"
     >
       <OperationTableProductionMO
+        :key="state.keyOperationTable"
         data-testid="OnlineBoard-operationTable"
         :items="state.getOnlineBoardItems"
-        :key="state.keyOperationTable"
         :page="state.page"
         :search-string="state.searchString"
-        :type-operation-id="state.filters?.typeOperationId"
-        :total-time-per-item="state.totalTimePerItem"
         :total-remaining-time="state.totalRemainingTime"
         :total-time="state.totalTime"
+        :total-time-per-item="state.totalTimePerItem"
+        :type-operation-id="state.filters?.typeOperationId"
         @unmount-search="handleSearch"
         @unmount-pagination="handlePaginate"
         @unmount-change-operations="unmountChangeOperations"
       />
     </div>
 
-    <div data-testid="OnlineBoard-btnControl" class="action-buttons">
+    <div class="action-buttons" data-testid="OnlineBoard-btnControl">
       <YButton
         data-testid="OnlineBoard-PrintButton"
         @click="printPage"
         size="small"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="printer" />
+          <YIcon height="16" name="printer" width="16" />
         </template>
         Печать
       </YButton>
     </div>
 
     <Loader
+      v-if="state.loader"
       class="no-print"
       data-testid="OnlineBoard-Loader"
-      v-if="state.loader"
     />
   </BasePage>
 </template>

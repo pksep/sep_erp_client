@@ -26,8 +26,10 @@
             Статус заказа:</span
           >
           <YBadges
-            class="badge"
             v-if="!!state.getOneShipments.status"
+            class="badge"
+            disabled
+            readonly
             :data-testid="`${props.dataTestid}-StatusOrder-Badges`"
             :text="state.getOneShipments.status"
             :type="
@@ -38,8 +40,6 @@
                 Просрочено: 'red'
               }[state.getOneShipments.status]
             "
-            readonly
-            disabled
           />
         </div>
       </div>
@@ -75,8 +75,8 @@
         </div>
         <div :data-testid="`${props.dataTestid}-DateByUrgency-Wrapper`">
           <span
-            :data-testid="`${props.dataTestid}-DateByUrgency-Title`"
             class="shipments_header_component__content__additional__title"
+            :data-testid="`${props.dataTestid}-DateByUrgency-Title`"
             >Дата по срочности:</span
           >
           <span :data-testid="`${props.dataTestid}-DateByUrgency-Date`">{{

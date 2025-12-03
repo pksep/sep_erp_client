@@ -2,15 +2,15 @@
   <div class="company_orders" :data-testid="props.dataTestid">
     <h4 :data-testid="`${props.dataTestid}-Title`">Поставки/покупки</h4>
     <FilterOrders
-      :type="props.type"
       :data-testid="`${props.dataTestid}-FilterOrders`"
+      :type="props.type"
     />
     <FilterType
+      is="statusType"
       label=""
       title="Статус:"
-      is="statusType"
-      :max-show-count="1"
       :data-testid="`${props.dataTestid}-FilterType`"
+      :max-show-count="1"
     />
     <div :data-testid="`${props.dataTestid}-Wrapper`">
       <div
@@ -95,8 +95,8 @@
               :data-testid="`${props.dataTestid}-Search-TableRow`"
             >
               <td
-                colspan="9"
                 class="table-yui-kit__td table-yui-kit__td-search"
+                colspan="9"
                 :data-testid="`${props.dataTestid}-TableCell-Search`"
               >
                 <YSearch
@@ -109,8 +109,8 @@
           </thead>
 
           <tbody
-            class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
             ref="tbodyRef"
+            class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
             :data-testid="`${props.dataTestid}-Tbody`"
           ></tbody>
         </table>

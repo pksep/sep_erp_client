@@ -1,13 +1,13 @@
 <template>
   <Loader v-if="state.loader" />
   <CreatorInstrument
-    v-else
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирвание'} инструмента или оснастки`"
-    v-model="state.entity"
     :is="ActionEntityTypes.instrument"
+    v-else
+    v-model="state.entity"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирвание'} инструмента или оснастки`"
     @save="saveInstrument"
   />
 </template>

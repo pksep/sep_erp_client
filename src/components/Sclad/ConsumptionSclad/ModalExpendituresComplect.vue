@@ -1,10 +1,10 @@
 <template>
   <ModalRight
     v-bind="props"
-    width="758px"
     class="modal-expenditures-complect"
-    :loader="state.loader"
+    width="758px"
     :data-testid="`${props.dataTestid}`"
+    :loader="state.loader"
     @close="unmountClose"
   >
     <template #title>Расход со склада, заказ</template>
@@ -20,8 +20,8 @@
           <ExpendituresComplectationTable
             v-if="state.cbeds.length"
             class="modal-expenditures-complect__table"
-            :items="state.cbeds"
             :data-testid="`${props.dataTestid}-AccordtionCbed-Table`"
+            :items="state.cbeds"
           />
 
           <div
@@ -44,8 +44,8 @@
         <template #default>
           <ExpendituresComplectationTable
             v-if="state.datals.length"
-            :items="state.datals"
             class="modal-expenditures-complect__table"
+            :items="state.datals"
           />
 
           <div
@@ -68,8 +68,8 @@
         <template #default>
           <ExpendituresComplectationTable
             v-if="state.materials.length"
-            :items="state.materials"
             class="modal-expenditures-complect__table"
+            :items="state.materials"
           />
 
           <div

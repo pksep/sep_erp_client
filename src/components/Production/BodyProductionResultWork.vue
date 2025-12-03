@@ -1,14 +1,14 @@
 <template>
   <div
-    class="body-production-result-work"
     id="body-production-result-work"
+    class="body-production-result-work"
     :data-testid
   >
     <YCalendar
-      is-range
       class="body-production-result-work__calendar"
-      :range
+      is-range
       :data-testid="`${dataTestid}-Calendar`"
+      :range
       @change="handleChange"
     />
 
@@ -18,8 +18,8 @@
     >
       <YSwitch
         class="body-production-result-work__switch"
-        :items="switchTypes"
         :data-testid="`${dataTestid}-TableWrapper-Switch`"
+        :items="switchTypes"
         @change="unmountSwitch"
       />
 
@@ -45,9 +45,9 @@
       <template #left-icon>
         <YIcon
           class="body-production-result-work__icon"
+          height="16"
           name="printer"
           width="16"
-          height="16"
           :data-testid="`${dataTestid}-ButtonPrint-Icon`"
         />
       </template>

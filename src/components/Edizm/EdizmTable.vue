@@ -14,8 +14,8 @@
         <YTableTh
           v-for="(header, idh) in headers"
           :key="idh"
-          :data-testid="`EdizmTable-HeadRow-th-${idh}`"
           class="edizm-table__th"
+          :data-testid="`EdizmTable-HeadRow-th-${idh}`"
         >
           {{ header }}
         </YTableTh>

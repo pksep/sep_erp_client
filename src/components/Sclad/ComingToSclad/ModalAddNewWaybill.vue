@@ -1,8 +1,8 @@
 <template>
   <WaybillTemplateModal
     v-bind="props"
-    width="1255px"
     height="auto"
+    width="1255px"
     is-edit
     :description="state.description"
     :documents="state.documents"
@@ -41,11 +41,11 @@
         <FilterSelect
           v-else
           class="modal-add-new-waybill__provider-filter"
-          title="Поставщик:"
           default-value="Не выбрано"
+          title="Поставщик:"
           :data-testid="`${dataTestid}-Main-ProviderFilter`"
-          :selected-label="stateProvider.selectedProvider?.name"
           :is-open-modal="state.isShowProvidersModal"
+          :selected-label="stateProvider.selectedProvider?.name"
           @click="state.isShowProvidersModal = true"
           @clear="unmountClearProvider"
         />
@@ -73,8 +73,8 @@
               <Chip
                 v-model="stateMetalloworking.filters"
                 name="available"
-                value="all"
                 type="radio"
+                value="all"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Available-All`"
               >
                 Все
@@ -83,8 +83,8 @@
               <Chip
                 v-model="stateMetalloworking.filters"
                 name="available"
-                value="available"
                 type="radio"
+                value="available"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Available-Available`"
               >
                 Доступные на приход
@@ -99,8 +99,8 @@
               <Chip
                 v-model="stateAssemble.filters"
                 name="available"
-                value="all"
                 type="radio"
+                value="all"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Available-All`"
               >
                 Все
@@ -109,8 +109,8 @@
               <Chip
                 v-model="stateAssemble.filters"
                 name="available"
-                value="available"
                 type="radio"
+                value="available"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Available-Available`"
               >
                 Доступные на приход
@@ -121,9 +121,9 @@
               v-if="props.type !== WaybilTypeComingEnums.provider"
               class="modal-add-new-waybill__table"
               :comings="state.allComing"
+              :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Table`"
               :hide-ids="choosedIdsComing"
               :type="props.type"
-              :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Table`"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectComing"
@@ -133,24 +133,24 @@
             <template v-else>
               <YSwitch
                 class="modal-add-new-waybill__switch"
-                :items="switchTypeEntityItems"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Switch`"
+                :items="switchTypeEntityItems"
                 @change="unmountSwitchTypeEntity"
               />
 
               <YSwitch
                 class="modal-add-new-waybill__switch"
-                :items="switchTypeDirectionItems"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Switch`"
+                :items="switchTypeDirectionItems"
                 @change="unmountSwitchTypeDirection"
               />
 
               <ComingProviderTable
                 class="modal-add-new-waybill__table"
+                :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Table`"
+                :hide-ids="choosedIdsProviderItems"
                 :items="state.allProviderItems"
                 :provider="stateProvider?.selectedProvider?.id"
-                :hide-ids="choosedIdsProviderItems"
-                :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Table`"
                 @unmount-select="unmountSelectProbiveComing"
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
@@ -161,17 +161,17 @@
           <div class="modal-add-new-waybill__actions-buttons">
             <YButton
               v-if="isProvider"
-              size="small"
               class="modal-add-new-waybill__button"
+              size="small"
               :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Button-AddedFromBase`"
               @click="handleAddedFromBase"
             >
               <template #left-icon>
                 <YIcon
                   class="modal-add-new-waybill__icon"
+                  height="16"
                   name="plus16"
                   width="16"
-                  height="16"
                   :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Button-AddedFromBase-Icon`"
                 />
               </template>
@@ -182,16 +182,16 @@
             <YButton
               class="modal-add-new-waybill__button"
               size="small"
-              :disabled="!isDisabled"
               :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Button-Add`"
+              :disabled="!isDisabled"
               @click="handleChoseComings"
             >
               <template #left-icon>
                 <YIcon
                   class="modal-add-new-waybill__icon"
+                  height="16"
                   name="plus16"
                   width="16"
-                  height="16"
                   :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Button-Add-Icon`"
                 />
               </template>
@@ -217,8 +217,8 @@
             v-if="!isProvider"
             class="modal-add-new-waybill__selected-table"
             :comings="state.choosedComing"
-            :type="props.type"
             :data-testid="`${dataTestid}-Main-TableWrapper-Block-SelectedTable`"
+            :type="props.type"
             @unmount-delete="unmountDeleteChoosed"
             @unmount-select-kits="unmountSelecteKits"
           />
@@ -250,8 +250,8 @@
 
         <YButton
           class="modal-add-new-waybill__button"
-          :disabled="!hasAccess || !isExitsChoosedItems"
           :data-testid="`${dataTestid}-Buttons-Create`"
+          :disabled="!hasAccess || !isExitsChoosedItems"
           @click="handleCreateWaybill"
         >
           Создать
@@ -260,19 +260,19 @@
 
       <ModalKitsList
         :assembly-id="state.selectedAssembleId"
+        :data-testid="`${dataTestid}-KitsList`"
+        :kits="state.assembleKits[state.selectedAssembleId]"
         :max-create-quantity="state.selectedMaxCreateKol"
         :open="state.isShowKitsAssembled"
-        :kits="state.assembleKits[state.selectedAssembleId]"
-        :data-testid="`${dataTestid}-KitsList`"
         @unmount-close="unmountCloseModal"
         @unmount-save="unmountSaveKits"
       />
 
       <ModalListBuyer
         v-if="state.isShowProvidersModal"
+        :data-testid="`${dataTestid}-ModalListBuyer`"
         :default-buyer="stateProvider.selectedProvider"
         :type-company="EnumCompanyType.provider"
-        :data-testid="`${dataTestid}-ModalListBuyer`"
         @unmount="unmountCloseModal"
         @change="unmountChangeProvider"
       />

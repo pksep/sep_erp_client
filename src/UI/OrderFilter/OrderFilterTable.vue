@@ -19,22 +19,22 @@
           <div class="order-filter-table__cell-wrapper">
             <YTooltip
               position="top-right"
-              :is-can-show="disabledReset"
               :hint="$t('orderFilter.tooltip.resetLabel')"
+              :is-can-show="disabledReset"
             >
               <YButton
-                type="minor"
-                :disabled="disabledReset"
                 class="order-filter-table__button"
+                type="minor"
                 :data-testid="`${props.dataTestid}-Button-Reset`"
+                :disabled="disabledReset"
                 @click="handleResetSelected"
               >
                 <YIcon
-                  name="reset"
-                  :width="20"
-                  :height="20"
                   class="order-filter-table__icon"
+                  name="reset"
                   :data-testid="`${props.dataTestid}-Icon-Reset`"
+                  :height="20"
+                  :width="20"
                 />
               </YButton>
             </YTooltip>
@@ -73,10 +73,10 @@
     <template #search>
       <YSearch
         v-model="state.searchString"
-        show-history
-        :placeholder="$t('orderFilter.table.placeholder.search')"
         class="order-filter-table__search"
+        show-history
         :data-testid="`${props.dataTestid}-Search`"
+        :placeholder="$t('orderFilter.table.placeholder.search')"
         @enter="unmountSearch"
         @choosed="unmountSearch"
       />
@@ -89,8 +89,8 @@
         :data-testid="`${props.dataTestid}-Row-Selected`"
       >
         <YTableTd
-          colspan="4"
           class="order-filter-table__td order-filter-table__td-selected order-filter-table__td_non-padding"
+          colspan="4"
           :data-testid="`${props.dataTestid}-Td-Selected`"
         >
           <div class="order-filter-table__scroll-wrapper">
@@ -102,8 +102,8 @@
                 <OrderFilterTableRow
                   v-for="item in selectedItems"
                   :key="item.id"
-                  :item="item"
                   :data-testid="`${props.dataTestid}-Row-${item.id}`"
+                  :item="item"
                   @unmount-select="unmountSelect"
                   @unmount-click="unmountDblclick(item.id)"
                 />
@@ -116,8 +116,8 @@
       <OrderFilterTableRow
         v-for="item in unSelecteItems"
         :key="item.id"
-        :item="item"
         :data-testid="`${props.dataTestid}-Row-${item.id}`"
+        :item="item"
         @unmount-select="unmountSelect"
         @unmount-click="unmountDblclick(item.id)"
       />

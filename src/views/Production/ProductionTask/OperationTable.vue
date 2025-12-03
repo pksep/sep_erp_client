@@ -4,7 +4,7 @@
     class="operations"
     :data-testid="props.dataTestid"
   >
-    <h3 data-testid="OperationTable-Title" v-if="!props.inModal">
+    <h3 v-if="!props.inModal" data-testid="OperationTable-Title">
       {{ props.title }}
     </h3>
     <div class="content" data-testid="OperationTable-Block">
@@ -17,12 +17,12 @@
       >
         <YCard
           @click="openModalOperation(item)"
-          :data-testid="`OperationTable-OperationItem${item.tOperationId}`"
           :class="{
             'type-operation': true,
             'no-users': isNotSelectedUsers(item),
             'in-modal': props.inModal
           }"
+          :data-testid="`OperationTable-OperationItem${item.tOperationId}`"
         >
           {{ item.full_name }} ({{ item.counts }})
         </YCard>
@@ -34,11 +34,11 @@
   </div>
 
   <ModalOperation
+    data-testid="OperationTable-ModalOperation"
     :open="!!state.selectOperation"
     :operation="state.selectOperation"
     :work-type="props.workType"
     @unmount-close="state.selectOperation = null"
-    data-testid="OperationTable-ModalOperation"
   />
 </template>
 
