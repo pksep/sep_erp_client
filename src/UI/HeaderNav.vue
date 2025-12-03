@@ -128,7 +128,10 @@ const transitions = (options: string): void => {
       router.push({ name: 'profile', params: { id: state.getAuth.id } });
       break;
     case 'help':
-      router.push('https://pksep.github.io/erp_docs');
+      window.open(
+        import.meta.env.VITE_LINK_DOCS ?? 'https://pksep.github.io/erp_docs',
+        '_blank'
+      );
       break;
     case 'options':
       router.push({ name: 'settings' });

@@ -706,6 +706,7 @@ const rejectSave = () => {
 
 onMounted(async () => {
   state.roles = await useRoles.fetchRoles();
+  setStageData();
 });
 </script>
 
