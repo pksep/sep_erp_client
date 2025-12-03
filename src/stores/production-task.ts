@@ -32,7 +32,8 @@ import {
   IUnicalEquipments,
   CreateProductionOperationPosZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
-  IGetDeficitsDetalByProductionTask
+  IGetDeficitsDetalByProductionTask,
+  IgetProductionTaskWithOperations
 } from '@pksep/zod-shared';
 
 export const useProductionTaskStore = defineStore('production_task', {
@@ -264,7 +265,7 @@ export const useProductionTaskStore = defineStore('production_task', {
 
     async fetchGetProductionTaskWithOperationsPagination(
       data: GetProductionTaskDtoZodType
-    ): Promise<IPaginationReturnData<ModelProductionTask>> {
+    ): Promise<IgetProductionTaskWithOperations[]> {
       const result = await Reqi(`api/production-task/list-with-operations`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -275,7 +276,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
 
       if (!result) return null;
-      this.refreshProductionTask(result);
+      this.setProductionTasl(result);
       return result;
     },
 
@@ -615,6 +616,10 @@ export const useProductionTaskStore = defineStore('production_task', {
       this._countProductionTask = result.rows.length
         ? result.count
         : this._countProductionTask.length;
+    },
+
+    setProductionTasl(result: any) {
+      this._productionTask = result;
     },
     refreshStatusProductionTask(
       result: UpdateStatusProductionTaskEnumDtoZodType

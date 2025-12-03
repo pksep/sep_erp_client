@@ -103,13 +103,13 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
     }
   ): ITableTaskByEntityItem => {
     return {
-      id: item.id,
+      id: item.productionTaskId,
       dateCreate: dateToFormat(item.createdAt),
-      type: getType(item.working_type),
-      timeExecution: getTimeMinutes(item.commonTimeExecution),
-      totalPercent: 0,
-      dateExecution: dateToFormat(item.due_data),
-      description: item.description
+      type: getType(item.type),
+      timeExecution: getTimeMinutes(item.createTimeMinutes),
+      totalPercent: item.totalPercent,
+      dateExecution: dateToFormat(item.dueData),
+      description: item.producitonTaskDescription
     };
   };
 
