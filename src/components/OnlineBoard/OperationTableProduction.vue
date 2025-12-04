@@ -151,7 +151,7 @@
             rowspan="2"
             style="padding-inline: 5px; height: 30px"
           >
-            Заказано по ПЗ всего
+            Заказано по всем ПЗ
           </YTableTh>
           <YTableTh
             data-testid="OperationTableProduction-thOrdered"
