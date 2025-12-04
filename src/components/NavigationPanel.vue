@@ -9,7 +9,7 @@
       <span class="tooltiptext" data-testid="NavigationPanel-homeLink-Tooltip"
         >Кликните 2 раза чтобы очистить все вкладки</span
       >
-      <unicon name="house-user" fill="black" icon-style="monochrome" />
+      <unicon fill="black" icon-style="monochrome" name="house-user" />
     </span>
 
     <div
@@ -19,17 +19,17 @@
       :data-testid="`NavigationPanel-navLink${nav.id}`"
     >
       <span
-        class="span_name active-span first_span"
         v-if="inx == 0"
         ref="firstSpan"
+        class="span_name active-span first_span"
         @click="e => pushNavigate(nav.path, inx)"
         data-testid="NavigationPanel-navLink-navigateToPath"
       >
         {{ nav.name }}
       </span>
       <span
-        class="span_name"
         v-if="inx != 0"
+        class="span_name"
         @click="e => pushNavigate(nav.path, inx)"
         data-testid="NavigationPanel-navLink-navigateToPath"
         >{{ nav.name }}</span
@@ -39,7 +39,7 @@
         @click="delPuth(nav)"
         data-testid="NavigationPanel-navLink-deletePath"
       >
-        <unicon name="minus-square-full" fill="red" width="16" />
+        <unicon fill="red" name="minus-square-full" width="16" />
       </span>
     </div>
   </div>

@@ -1,10 +1,10 @@
 <template>
-  <div class="users-block" :class="blockClass" data-testid="UsersBlock">
+  <div class="users-block" data-testid="UsersBlock" :class="blockClass">
     <div class="users-block__block" data-testid="UsersBlock-Block-1">
       <AvatarBlock
-        :url="state.imageSrc"
         :alt="user.initial"
         :is-edit="isCreated || isEdit"
+        :url="state.imageSrc"
         @unmount-edit="unmountsEditAvatar"
       />
 
@@ -25,11 +25,11 @@
             v-if="(isCreated || isEdit) && hasAccess"
             v-model="user.initial"
             class="users-block__input minor"
-            :class="errorClass.initial"
+            data-testid="UsersBlock-Block-1-Header-Head-input"
             placeholder="Введите ФИО"
             required
+            :class="errorClass.initial"
             :inputMessage="state.inputMessage"
-            data-testid="UsersBlock-Block-1-Header-Head-input"
             @update:model-value="unmountsInputName"
           />
 
@@ -48,10 +48,10 @@
           data-testid="UsersBlock-Block-1-Header-Attr"
         >
           <YButton
-            type="outline"
             class="users-block__button"
-            size="small"
             data-testid="UsersBlock-Block-1-Header-Attr-Button"
+            size="small"
+            type="outline"
             @click="unmountsShowHistoryModal"
           >
             История изменений
@@ -68,12 +68,12 @@
             >
 
             <YCheckbox
-              :disabled="
-                !hasAccess || (!isEdit && !isCreated) || authUser.rolesId !== 1
-              "
               v-model="user.remote_work"
               class="users-block__checkbox"
               data-testid="UsersBlock-Block-1-Header-Attr-Label-Checkbox"
+              :disabled="
+                !hasAccess || (!isEdit && !isCreated) || authUser.rolesId !== 1
+              "
             />
           </label>
         </div>
@@ -82,19 +82,19 @@
 
     <div class="users-block__block" data-testid="UsersBlock-Block-2">
       <StableContactInfo
-        :user
-        :is-show
-        :is-edit
-        :is-created
-        :error-class
-        :password-name
         :birthday
-        :has-access
-        :date-work-up
-        :options-role
         :current-role="currentRole"
-        :options-subdivision="optionsSubdivision"
         :current-subdivision="currentSubdivision"
+        :date-work-up
+        :error-class
+        :has-access
+        :is-created
+        :is-edit
+        :is-show
+        :options-role
+        :options-subdivision="optionsSubdivision"
+        :password-name
+        :user
         @unmount-change-role="unmountsChangeRole"
         @unmount-change-birthday="handleChangeBirthday"
         @unmount-change-date-work-up="handleChangedateWorkUp"
@@ -102,11 +102,11 @@
       />
 
       <RequisitsContactInfo
-        :user
-        :is-show
-        :is-edit
-        :is-created
         :has-access
+        :is-created
+        :is-edit
+        :is-show
+        :user
         @unmount-change-requisit-type="unmountsChangeRequisitType"
         @unmount-create-additional-info="unmountsCreateAdditionalInfo"
         @unmount-delete-additional-info="unmountsDeleteAdditionalInfo"
@@ -126,13 +126,13 @@
         </div>
 
         <YTextarea
-          :readonly="isShow || !hasAccess"
           v-model="user.primetch"
-          type="minor"
-          placeholder="Введите примечание"
           class="users-block__textarea"
-          :class="errorClass.primetch"
           data-testid="UsersBlock-Block-3-Info-Textarea"
+          placeholder="Введите примечание"
+          type="minor"
+          :class="errorClass.primetch"
+          :readonly="isShow || !hasAccess"
         />
       </div>
 
@@ -145,13 +145,13 @@
         </div>
 
         <YTextarea
-          :readonly="isShow || !hasAccess"
           v-model="user.haracteristic"
-          type="minor"
-          placeholder="Введите характеристики"
           class="users-block__textarea"
-          :class="errorClass.haracteristic"
           data-testid="UsersBlock-Block-3-Info-2-textarea"
+          placeholder="Введите характеристики"
+          type="minor"
+          :class="errorClass.haracteristic"
+          :readonly="isShow || !hasAccess"
         />
       </div>
     </div>
@@ -170,8 +170,8 @@
 
       <AttachFileComponent
         v-model="state.files"
-        :editable="(isEdit || isCreated) && hasAccess"
         horizontal
+        :editable="(isEdit || isCreated) && hasAccess"
       />
     </div>
 
@@ -188,17 +188,17 @@
       </div>
 
       <YCalendar
+        class="users-block__calendar users-block__calendar_results"
+        data-testid="UsersBlock-Block-5-Calendar"
         is-range
         :range="rangeDateJobs"
-        class="users-block__calendar users-block__calendar_results"
         @change="handleChangeRange"
-        data-testid="UsersBlock-Block-5-Calendar"
       />
 
       <UsersWorkTable
+        data-testid="UsersBlock-Block-5-WorkTable"
         :results="sortedMarkByDate"
         @unmount-scroll="unmountsScrollWorks"
-        data-testid="UsersBlock-Block-5-WorkTable"
       />
     </div>
 
@@ -208,8 +208,8 @@
       data-testid="UsersBlock-Bottom"
     >
       <YButton
-        type="outline"
         data-testid="UsersBlock-Bottom-Cancel"
+        type="outline"
         @click="rejectSave"
       >
         Отменить
@@ -221,18 +221,18 @@
     </div>
 
     <ModalCroppedAvatar
-      :open="state.isShowCroppedAvatarModal"
       :image="state.imageFile"
+      :open="state.isShowCroppedAvatarModal"
       @unmount-close="unmountsModal"
       @unmount-save="unmountsCroppedImage"
     />
 
     <ModalHistoryAction
       v-if="!isCreated"
-      :open="state.isShowHistoryModal"
-      :name="[{ key: 'Сотрудник:', value: user.initial }]"
-      :type="ActionEntityTypes.user"
       :entity-id="props?.user?.id || 0"
+      :name="[{ key: 'Сотрудник:', value: user.initial }]"
+      :open="state.isShowHistoryModal"
+      :type="ActionEntityTypes.user"
       @close="unmountsModal"
     />
 

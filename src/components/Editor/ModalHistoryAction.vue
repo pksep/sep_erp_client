@@ -1,9 +1,9 @@
 <template>
   <ModalRight
     class="modal-history-action"
-    :open="props.open"
     width="760px"
     :data-testid="props.dataTestid"
+    :open="props.open"
     @unmount-close="handleClose"
   >
     <template #title> История изменений </template>
@@ -22,10 +22,10 @@
           </span>
         </div>
         <div
-          class="modal-history-action__information"
-          v-else-if="Boolean(props.name)"
           v-for="(name, inx) of props.name"
+          v-else-if="Boolean(props.name)"
           :key="name.key"
+          class="modal-history-action__information"
           :data-testid="`${props.dataTestid}-Information${inx}`"
         >
           <span
@@ -54,24 +54,24 @@
             >
               <YTableTh
                 class="modal-history-action__th modal-history-action__th_date"
-                :data-testid="`${props.dataTestid}-Thead-Date`"
                 width="185"
+                :data-testid="`${props.dataTestid}-Thead-Date`"
               >
                 Дата
               </YTableTh>
 
               <YTableTh
                 class="modal-history-action__th modal-history-action__th_user"
-                :data-testid="`${props.dataTestid}-Thead-User`"
                 width="210"
+                :data-testid="`${props.dataTestid}-Thead-User`"
               >
                 Пользователь
               </YTableTh>
 
               <YTableTh
                 class="modal-history-action__th modal-history-action__th_job"
-                :data-testid="`${props.dataTestid}-Thead-Action`"
                 width="303"
+                :data-testid="`${props.dataTestid}-Thead-Action`"
               >
                 Действие
               </YTableTh>
@@ -80,9 +80,9 @@
 
           <template #body>
             <YTableRow
-              class="modal-history-action__row"
               v-for="action in getActions"
               :key="action.id"
+              class="modal-history-action__row"
               :data-testid="`${props.dataTestid}-Tbody-TableRow${action.id}`"
             >
               <YTableTd class="modal-history-action__td">
@@ -98,7 +98,7 @@
                   v-for="(text, idx) in action.parsedActionsText"
                   :key="idx"
                 >
-                  <div class="modal-history-action__text" v-html="text" />
+                  <div v-html="text" class="modal-history-action__text" />
 
                   <template v-if="idx !== action.parsedActionsText.length - 1"
                     >, <br
@@ -115,8 +115,8 @@
 
         <ModalCompany
           v-if="state.isShowCompanyModal"
-          view-only
           :id="state.selectedEntityId"
+          view-only
           @close="unmountCloseModal"
         />
 
@@ -127,44 +127,44 @@
         />
 
         <ModalDetal
-          :open="state.isShowDetalModal"
           :id="state.selectedEntityId"
+          :open="state.isShowDetalModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
-          :open="state.isShowProductModal"
           :id="state.selectedEntityId"
+          :open="state.isShowProductModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
-          :open="state.isShowCbedModal"
           :id="state.selectedEntityId"
+          :open="state.isShowCbedModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalMaterialInformation
-          :open="state.isShowMaterialModal"
           :id="state.selectedEntityId"
+          :open="state.isShowMaterialModal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalInventary
-          :open="state.isShowInventaryModal"
           :id="state.selectedEntityId"
+          :open="state.isShowInventaryModal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalEquipment
-          :open="state.isShowEquipmentModal"
           :id="state.selectedEntityId"
+          :open="state.isShowEquipmentModal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalInstrumentInformation
-          :open="state.isShowInstrumentModal"
           :id="state.selectedEntityId"
+          :open="state.isShowInstrumentModal"
           @unmount-close="unmountCloseModal"
         />
 

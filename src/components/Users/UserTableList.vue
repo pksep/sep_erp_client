@@ -22,9 +22,9 @@
         >
           <YCheckbox
             v-if="!props.getOne"
+            data-testid="UserTableList-Thead-InputCheckbox"
             size="small"
             @change="checkAll"
-            data-testid="UserTableList-Thead-InputCheckbox"
             :model-value="state.checkUserList.size === state.getUsers.length"
           />
         </YTableTh>
@@ -54,9 +54,9 @@
 
     <template #search>
       <YSearch
-        placeholder="Поиск по инициалам и табелю"
         v-model="state.searchStr"
         data-testid="UserTableList-Thead-SearchInput"
+        placeholder="Поиск по инициалам и табелю"
         show-history
         @enter="handleSearch"
         @choosed="handleSearch"
@@ -64,9 +64,9 @@
     </template>
     <template #body>
       <YTableRow
-        class="table-yui-kit__tr"
         v-for="user in state.getUsers"
         :key="user.id"
+        class="table-yui-kit__tr"
         :data-testid="`UserTableList-Tbody-TableRow${user.id}`"
         @click="getCheckUser(user)"
       >
@@ -75,8 +75,8 @@
           data-testid="UserTableList-Tbody-Checkbox"
         >
           <YCheckbox
-            size="small"
             data-testid="UserTableList-Tbody-CheckboxInput"
+            size="small"
             :model-value="state.checkUserList.has(user.id)"
             @update:model-value="() => getCheckUser(user)"
             @click.stop
@@ -109,17 +109,17 @@
   <Loader v-if="state.loader" data-testid="UserTableList-Loader" />
   <YButton
     v-if="!props.getOne"
-    size="small"
     class="modal-list-user__section-button-add"
+    data-testid="ModalListUser-Section-AddButton"
+    size="small"
     @click="returnUsers"
     :disabled="!state.checkUserList.size"
-    data-testid="ModalListUser-Section-AddButton"
   >
     <YIcon
+      data-testid="ModalListUser-AddButton-Icon"
+      height="16"
       name="plus16"
       width="16"
-      height="16"
-      data-testid="ModalListUser-AddButton-Icon"
     />
     Добавить
   </YButton>

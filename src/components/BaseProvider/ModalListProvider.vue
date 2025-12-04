@@ -1,5 +1,5 @@
 <template>
-  <YModal :open="state.openModal" @close="closeModal" class="modal-providers">
+  <YModal class="modal-providers" :open="state.openModal" @close="closeModal">
     <div class="modal-providers-content">
       <h3>Добавить поставщика</h3>
       <h4>База поставщиков</h4>
@@ -9,8 +9,8 @@
       />
 
       <YTableSimple
-        class="table-yui-kit"
         v-if="state.selectedProviders.length > 0"
+        class="table-yui-kit"
       >
         <thead class="table-yui-kit__thead">
           <tr class="table-yui-kit__tr">
@@ -22,9 +22,9 @@
         </thead>
         <tbody class="table-yui-kit__tbody">
           <tr
-            class="table-yui-kit__tr"
             v-for="(provider, i) of state.selectedProviders"
             :key="provider.id"
+            class="table-yui-kit__tr"
           >
             <td class="table-yui-kit__td">{{ i + 1 }}</td>
             <td class="table-yui-kit__td table-yui-kit__td-left">
@@ -34,7 +34,7 @@
               {{ provider.name }}
             </td>
             <td class="table-yui-kit__td center" @click="unselect(provider.id)">
-              <YButton type="ghost" size="small">
+              <YButton size="small" type="ghost">
                 <YIcon name="delete-small" />
               </YButton>
             </td>

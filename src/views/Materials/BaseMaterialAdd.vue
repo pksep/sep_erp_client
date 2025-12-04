@@ -1,8 +1,8 @@
 <template>
   <CreatorMaterial
-    title="Создание материала"
-    v-model="state.entity"
     :is="ActionEntityTypes.material"
+    v-model="state.entity"
+    title="Создание материала"
     :action="ActionsEnum.create"
     @save="saveMaterial"
   />

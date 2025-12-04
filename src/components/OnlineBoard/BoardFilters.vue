@@ -3,9 +3,9 @@
     <div class="filter">
       <div>
         <YTooltip
-          :hint="tooltipTextDate"
           position="top-center"
           style="z-index: 999"
+          :hint="tooltipTextDate"
         >
           <YCalendar
             is-range
@@ -15,22 +15,22 @@
         </YTooltip>
         <YBaseFilter
           v-model="state.defaultOption"
+          default-option="Все"
           style="min-width: 146px; width: fit-content"
           title="Сотрудники:"
-          is-search
           is-posible-to-clear
-          default-option="Все"
+          is-search
           :options="unwrapTitle(getUsers as ModelUser[])"
           @change="handleSelectUser"
         />
         <YBaseFilter
           v-model="state.defaultSelectedOperations"
-          title="Вид операции:"
-          no-option-text="Все"
+          class="board-filters__operation-filter"
           default-option="Все"
+          no-option-text="Все"
+          title="Вид операции:"
           is-posible-to-clear
           is-search
-          class="board-filters__operation-filter"
           :options="state.operations"
           @change="unmountWorkingOperation"
         />
@@ -38,9 +38,9 @@
         <Chip
           v-if="props.workingType === StockOrderType.ass"
           v-model="state.filterObject.isReadnessToComplectation"
-          :value="true"
-          name="rendess"
           class="board-filters__redness"
+          name="rendess"
+          :value="true"
         >
           Готовность к комплектации ({{
             props.type === OnlineBoardEnum.onlineBoard

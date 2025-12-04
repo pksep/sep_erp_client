@@ -1,9 +1,9 @@
 <template>
   <YTable
+    class="task-table"
     data-testid="TaskTable-Table"
     @unmount-scroll="$emit('unmount-scroll', $event)"
     @unmount-paginate="unmountPaginate"
-    class="task-table"
   >
     <template #colspan>
       <col v-if="props.inModal" style="width: 50px" />
@@ -54,10 +54,10 @@
 
     <template v-if="isSearch" #search>
       <YSearch
-        class="task-table__search"
-        show-history
-        placeholder="Поиск по обозначению, наименованию и номеру ПЗ"
         v-model="state.searchValue"
+        class="task-table__search"
+        placeholder="Поиск по обозначению, наименованию и номеру ПЗ"
+        show-history
         @enter="handleSearch"
         @choosed="handleSearch"
       />
@@ -67,6 +67,7 @@
       <YTableRow
         v-for="(item, inx) of state.getProductionTask"
         :key="inx"
+        data-testid="TaskTable-Tbody-Tr"
         :class="{
           'td-row': true,
           'td-row-all': item.id === state.selectItem?.id,
@@ -74,7 +75,6 @@
         }"
         @dblclick="dbClick(item)"
         @click="click(item)"
-        data-testid="TaskTable-Tbody-Tr"
       >
         <YTableTd
           v-if="props.inModal"
@@ -109,10 +109,10 @@
         <YTableTd data-testid="TaskTable-Td-TaskType">
           <div class="center_block">
             <YBadges
-              :text="item.working_type === StockOrderType.metall ? 'МО' : 'СБ'"
               type="contrast-blue"
-              readonly
               disabled
+              readonly
+              :text="item.working_type === StockOrderType.metall ? 'МО' : 'СБ'"
             />
           </div>
         </YTableTd>
@@ -127,9 +127,9 @@
           >
           <DueCalendar
             v-else
+            data-testid="TaskTable-Td-DueCalendar"
             :date="item.due_data"
             :production-task-id="item.id"
-            data-testid="TaskTable-Td-DueCalendar"
           />
         </YTableTd>
 
@@ -138,8 +138,8 @@
         }}</YTableTd>
 
         <YTableTd
-          class="center"
           v-if="props.showStatus"
+          class="center"
           data-testid="TaskTable-Td-Status"
           @dblclick.stop
           @click.stop
@@ -152,6 +152,7 @@
           >
             <YBadges
               disabled
+              :text="assigneStatus[item.status]"
               :type="
                 item.status === StatusProductionTaskEnum.active
                   ? 'green'
@@ -159,14 +160,13 @@
                     ? 'red'
                     : 'pink'
               "
-              :text="assigneStatus[item.status]"
             />
           </div>
           <div v-else class="task-table__wrapper">
             <SelectStatus
+              v-model="item.status"
               data-testid="TaskTable-Td-StatusSelect"
               @change="newVal => changeStatus(item, newVal)"
-              v-model="item.status"
             />
           </div>
         </YTableTd>

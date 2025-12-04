@@ -1,15 +1,15 @@
 <template>
   <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
+      data-testid="ModalNormTimeOperation-DestroyModalLeft"
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalNormTimeOperation-DestroyModalLeft"
     ></div>
     <div
-      :class="destroyModalRight"
       data-testid="ModalNormTimeOperation-DestroyModalRight"
+      :class="destroyModalRight"
     >
-      <div :style="hiddens" data-testid="ModalNormTimeOperation-Hiddens">
+      <div data-testid="ModalNormTimeOperation-Hiddens" :style="hiddens">
         <h3 data-testid="ModalNormTimeOperation-Title">
           Норма времени по операциям
         </h3>

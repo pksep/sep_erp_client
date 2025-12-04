@@ -73,6 +73,18 @@ export interface IModalNormTimeOperationProps extends IDataTestidProp {
   izdelie: any;
 }
 
+export interface IDeliverieToIzed {
+  id: number;
+  numberOrder: string;
+  dateCreated: string;
+  countEntityInDelivery: number;
+  shippedEntityInDelivery: number;
+  company: {
+    id: number;
+    name: string;
+  };
+}
+
 export interface IModalShComplitList extends IDataTestidProp, IYModal {
   shipmentId?: number;
   dataTestid?: string;

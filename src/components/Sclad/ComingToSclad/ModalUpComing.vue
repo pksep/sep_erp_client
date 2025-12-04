@@ -1,9 +1,9 @@
 <template>
   <WaybillTemplateModal
     v-bind="props"
-    width="1255px"
-    class="modal-up-coming"
     id="modal-up-coming"
+    class="modal-up-coming"
+    width="1255px"
     is-edit
     :description="state.description"
     :documents="state.documents"
@@ -56,9 +56,9 @@
 
             <UpComingTable
               class="modal-up-coming__table"
-              :type="state.waybill?.type_сoming"
-              :items="state.waybill?.waybill_product || []"
               :data-testid="`${props.dataTestid}-Content-Block-Block-Table`"
+              :items="state.waybill?.waybill_product || []"
+              :type="state.waybill?.type_сoming"
             />
           </div>
         </div>
@@ -111,9 +111,9 @@
             <template #left-icon>
               <YIcon
                 class="modal-up-coming__icon"
+                height="16"
                 name="printer"
                 width="16"
-                height="16"
                 :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockRight-Print-Icon`"
               />
             </template>

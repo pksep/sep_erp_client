@@ -11,9 +11,9 @@
         <OrderFilter
           class="deficit-cbed__order-filter"
           data-testid="DeficitCbed-Filters-OrderFilter"
+          :selected-ids="staticOrderIds"
           :subtype-entity="[IzdType.cbed]"
           :type-entity="stateTable.typeEntity"
-          :selected-ids="staticOrderIds"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
         />
@@ -29,8 +29,8 @@
           <YFilterTag
             data-testid="DeficitCbed-Filters-Deficits"
             title="Дефициты: "
-            :options="stateTable.optionsDeficit"
             :multiply="false"
+            :options="stateTable.optionsDeficit"
             :selected-values="[stateTable.statusDeficit]"
             @change="unmountChangeStatusDeficit"
           />
@@ -53,9 +53,9 @@
 
         <YButton
           class="deficit-cbed__start-button"
+          data-testid="DeficitCbed-StartButton"
           size="small"
           :disabled="isDisabledPutIntoProductin"
-          data-testid="DeficitCbed-StartButton"
           @click="handlePutIntoProduction"
         >
           Запустить в производство
@@ -63,10 +63,10 @@
       </div>
 
       <ModalStartProduction
-        :open="state.isShowStartModal"
-        :parametrs="state.parametrs"
         :acess="hasAccess"
         :data-testid="`DeficitCbed-StartProductionModal`"
+        :open="state.isShowStartModal"
+        :parametrs="state.parametrs"
         @unmount-save="unmountStartProduction"
         @unmount-close="unmountCloseModal"
       />

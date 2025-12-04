@@ -1,15 +1,15 @@
 <template>
   <div
+    ref="rootElement"
     class="table-container"
     data-testid="CommonTable-Container"
-    ref="rootElement"
   >
     <table data-testid="CommonTable-Table">
       <thead class="fixed_table">
         <tr data-testid="CommonTable-Header-TitleRow">
           <th
-            :colspan="props.typeWorking === StockOrderType.metall ? 14 : 15"
             data-testid="CommonTable-Header-Title"
+            :colspan="props.typeWorking === StockOrderType.metall ? 14 : 15"
           >
             {{
               props.typeWorking === StockOrderType.metall
@@ -20,20 +20,20 @@
         </tr>
         <tr data-testid="CommonTable-Header-Columns">
           <th
-            style="cursor: pointer"
             v-if="props.delitePosition"
-            @click="selectAllItem"
             data-testid="CommonTable-Header-Delete"
+            style="cursor: pointer"
+            @click="selectAllItem"
           >
-            <unicon name="glass-tea" fill="#ee0942d0" width="20" />
+            <unicon fill="#ee0942d0" name="glass-tea" width="20" />
           </th>
           <th
-            style="cursor: pointer"
             v-else
             data-testid="CommonTable-Header-Select"
+            style="cursor: pointer"
             @click="selectAllItem"
           >
-            <unicon name="check" fill="royalblue" />
+            <unicon fill="royalblue" name="check" />
           </th>
           <th data-testid="CommonTable-Header-Number">№</th>
           <th data-testid="CommonTable-Header-Image">Изображение</th>
@@ -79,24 +79,24 @@
           v-for="(item, inx) of state.items"
           :key="item.id"
           class="td-row"
+          :data-testid="`CommonTable-Row${item.id}`"
           :draggable="props.changePrioryIdx ? true : false"
           @dragstart="e => dragstartPriory(e)"
           @dragleave="e => dragleavePriory(e, inx)"
-          :data-testid="`CommonTable-Row${item.id}`"
         >
           <td class="center" data-testid="CommonTable-Row-Select">
             <div
               class="center_block checkbox_parent"
-              style="border: none; border-bottom: 1px solid #e4e4e4ce"
               data-testid="CommonTable-Row-Select-Container"
+              style="border: none; border-bottom: 1px solid #e4e4e4ce"
             >
               <p
+                data-testid="CommonTable-Row-Select-Checkbox"
                 :class="{
                   checkbox_block: true,
                   checkbox_block_del: props.delitePosition
                 }"
                 @click="e => toggleEntity(item)"
-                data-testid="CommonTable-Row-Select-Checkbox"
               ></p>
             </div>
           </td>
@@ -108,8 +108,8 @@
           </td>
           <!-- Изображение -->
           <td
-            class="center"
             v-if="props.typeWorking === StockOrderType.ass"
+            class="center"
             data-testid="CommonTable-Row-Path"
           >
             {{ item.type_izd === IzdType.cbed ? 'Сб.' : 'Изд.' }}
@@ -146,10 +146,10 @@
           <!-- № Заказа покупателя -->
           <td class="center" data-testid="CommonTable-Row-Shipments">
             <img
+              atl="Показать"
+              class="link_img"
               src="@/assets/img/link.jpg"
               @click="openShipments(item)"
-              class="link_img"
-              atl="Показать"
             />
           </td>
           <!--Заказы-->
@@ -176,16 +176,16 @@
             {{ item.maxAvailable || 0 }}
           </td>
           <!-- Доступно к планированию по ПЗ -->
-          <td class="center" id="th10" data-testid="CommonTable-Row-Operations">
+          <td id="th10" class="center" data-testid="CommonTable-Row-Operations">
             <p data-testid="CommonTable-Row-Operations-Count">
               {{ showOperationLength(item.entity) }}
             </p>
             <img
+              atl="Показать"
+              class="link_img"
+              data-testid="CommonTable-Row-Operations-Link"
               src="@/assets/img/link.jpg"
               @click="openOperationPath(item)"
-              class="link_img"
-              atl="Показать"
-              data-testid="CommonTable-Row-Operations-Link"
             />
           </td>
           <!-- Операции -->
@@ -219,42 +219,42 @@
     </table>
   </div>
   <ModalOperationPathMetaloworking
-    :metaloworking-id="state.metalloworkingId"
     v-if="state.metalloworkingId"
     :key="state.operationMetalloworkingKey"
     :data-testid="`CommonTable-ModalOperationPathMetaloworking${state.metalloworkingId}`"
+    :metaloworking-id="state.metalloworkingId"
   />
   <ModalOperationPath
-    :open="state.isShowAssembleOpearationModal"
     :assemble-id="state.assemblyId"
     :data-testid="`CommonTable-ModalOperationPath${state.assemblyId}`"
+    :open="state.isShowAssembleOpearationModal"
     @unmount-close="unmountCloseModal"
   />
 
   <ModalCbed
+    v-if="state.randomKeyCbedModal"
     :id="state.selectEntityId"
     :key="state.randomKeyCbedModal"
-    v-if="state.randomKeyCbedModal"
     :data-testid="`CommonTable-ModalCbed${state.selectEntityId}`"
   />
   <ModalProduct
+    v-if="state.randomKeyProductModal"
     :id="state.selectEntityId"
     :key="state.randomKeyProductModal"
-    v-if="state.randomKeyProductModal"
     :data-testid="`CommonTable-ModalProduct${state.selectEntityId}`"
   />
   <ModalDetal
+    v-if="state.randomKeyDetalModal"
     :id="state.selectEntityId"
     :key="state.randomKeyDetalModal"
-    v-if="state.randomKeyDetalModal"
     :data-testid="`CommonTable-ModalDetal${state.selectEntityId}`"
   />
   <ModalShipmentsToIzed
     v-if="state.shipmentKey"
-    :key="state.shipmentKey"
     :id="state.idForSchipment"
-    :type="state.typeForShipment"
+    :key="state.shipmentKey"
     :data-testid="`CommonTable-ModalShipmentsToIzed${state.idForSchipment}`"
+    :type="state.typeForShipment"
   />
 </template>
 

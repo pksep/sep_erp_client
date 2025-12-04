@@ -6,11 +6,11 @@
       data-testid="Pagination-LeftArrow-Container"
     >
       <unicon
-        name="angle-left-b"
-        fill="blue"
-        width="20"
-        height="15"
         data-testid="Pagination-LeftArrow-Unicon"
+        fill="blue"
+        height="15"
+        name="angle-left-b"
+        width="20"
       />
     </div>
 
@@ -37,11 +37,11 @@
       data-testid="Pagination-RightArrow-Container"
     >
       <unicon
-        name="angle-right-b"
-        fill="blue"
-        width="20"
-        height="15"
         data-testid="Pagination-RightArrow-Unicon"
+        fill="blue"
+        height="15"
+        name="angle-right-b"
+        width="20"
       />
     </div>
   </div>

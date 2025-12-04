@@ -1,11 +1,11 @@
 <template>
   <slot
+    :handle-mouse-down="handleMouseDown"
     :handle-mouse-enter="handleMouseEnter"
     :handle-mouse-leave="handleMouseLeave"
-    :handle-mouse-down="handleMouseDown"
   />
 
-  <Teleport ref="teleport" v-if="isTeleport" to="body">
+  <Teleport v-if="isTeleport" ref="teleport" to="body">
     <Transition name="base-tooltip" @enter="handleOnEnterAnimate">
       <YScrollWrapperNew
         v-if="state.isShow"

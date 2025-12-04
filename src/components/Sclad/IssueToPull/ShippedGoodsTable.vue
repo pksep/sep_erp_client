@@ -123,8 +123,8 @@
           <!-- ФИО сборщика -->
           <YTableTd class="shipped-goods-table__td">
             <TableUserCell
-              :login="item.nameCollector"
               class="shipped-goods-table__user"
+              :login="item.nameCollector"
               @unmount-reset="handleClickResetUser(item.productId, 'collector')"
               @unmount-choose="handleClickUser(item, 'collector')"
             />
@@ -133,8 +133,8 @@
           <!-- ФИО контроль -->
           <YTableTd class="shipped-goods-table__td">
             <TableUserCell
-              :login="item.nameController"
               class="shipped-goods-table__user"
+              :login="item.nameController"
               @unmount-reset="
                 handleClickResetUser(item.productId, 'controller')
               "
@@ -152,8 +152,8 @@
 
       <Teleport to="body">
         <ModalProduct
-          :open="state.isShowProductModal"
           :id="state.selectedProductId"
+          :open="state.isShowProductModal"
           @unmount="unmountCloseModal"
         />
 

@@ -21,10 +21,10 @@
               </div>
 
               <YInputNumber
-                min="0"
                 v-model="state.model.minRemainder"
                 class="diff-sclad__input"
                 data-testid="diffSclad-Content-Column-Main-Attr-1-Input"
+                min="0"
               />
             </div>
 
@@ -40,19 +40,19 @@
               </div>
 
               <YInputNumber
-                min="0"
                 v-model="state.model.recommendedRemainder"
                 class="diff-sclad__input"
                 data-testid="diffSclad-Content-Column-Main-Attr-2-Input"
+                min="0"
               />
             </div>
           </div>
 
           <YButton
-            :disabled="isOldValues || !state.hasAcess"
             class="diff-sclad__button"
-            size="small"
             data-testid="diffSclad-Content-Column-Main-Button"
+            size="small"
+            :disabled="isOldValues || !state.hasAcess"
             @click="unmountsSetUpdate"
           >
             Обновить

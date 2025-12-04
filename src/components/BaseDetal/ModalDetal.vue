@@ -1,15 +1,15 @@
 <template>
   <YModal
-    :open="state.openModal"
-    @close="closeModal"
     class="short-information__modal"
     :data-testid="props.dataTestid"
+    :open="state.openModal"
+    @close="closeModal"
   >
     <ModalLoader v-if="state.loader" data-testid="ModalDetal-Loader" />
     <section
+      v-else-if="!isEmptyF(state.getOneSelectDetal)"
       class="short-information"
       :data-testid="`${props.dataTestid}-SectionInformation`"
-      v-else-if="!isEmptyF(state.getOneSelectDetal)"
     >
       <h3
         class="short-information__headings"
@@ -35,9 +35,9 @@
           }}</span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
             :data-testid="`${props.dataTestid}-InformationName-CopyTooltip`"
           >
             <YCopyIcon
@@ -68,9 +68,9 @@
           >
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
             :data-testid="`${props.dataTestid}-DesignationInformation-CopyIconTooltip`"
           >
             <YCopyIcon
@@ -94,7 +94,7 @@
           class="short-information__information-text"
           :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
         >
-          <YCheckbox disabled v-model="state.getOneSelectDetal.discontinued" />
+          <YCheckbox v-model="state.getOneSelectDetal.discontinued" disabled />
         </div>
       </div>
       <h4
@@ -119,8 +119,8 @@
 
         <YButton
           @click="showTechProcess"
-          type="outline"
           v-if="state.getOneSelectDetal?.techProcesses"
+          type="outline"
           :data-testid="`${props.dataTestid}-Buttons-ShowTechProcessButton`"
         >
           Технологический процесс
@@ -136,8 +136,8 @@
         </YButton>
 
         <YButton
-          type="outline"
           class="short-information__btns-icon"
+          type="outline"
           disabled
           :data-testid="`${props.dataTestid}-Buttons-Icon`"
           @click="open3dGNodes"
@@ -148,16 +148,16 @@
 
       <MediaSlider
         v-if="state.selectedDetal"
-        :data="state.selectedDetal.documents || []"
-        class="short-information__slider"
         ref="mediaSliderRef"
+        class="short-information__slider"
+        :data="state.selectedDetal.documents || []"
         :data-testid="`${props.dataTestid}-MediaSlider`"
       />
       <TableDocument
-        :documents="state.getOneSelectDetal.documents"
         class="short-information__document"
         :change-slide="changeSlide"
         :data-testid="`${props.dataTestid}-TableDocument`"
+        :documents="state.getOneSelectDetal.documents"
       />
       <div
         class="short-information__category"
@@ -225,8 +225,8 @@
             </span>
           </div>
           <div
-            class="short-information__characteristic short-information__characteristic_har"
             v-if="state.getCharacteristics"
+            class="short-information__characteristic short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristics-Zag`"
           >
             <div
@@ -258,26 +258,26 @@
           Описание / Примечание
         </h4>
         <YTextarea
-          maxlength="250"
-          readonly
-          title="Описание"
-          placeholder="Отсутствует"
           v-model="state.getOneSelectDetal.description"
+          maxlength="250"
+          placeholder="Отсутствует"
+          title="Описание"
+          readonly
           :data-testid="`${props.dataTestid}-Description-Textarea`"
         />
       </div>
       <Accessory
-        :items="state.getAccessoryFields"
-        :data-testid="`${props.dataTestid}-Accessory`"
         v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
+        :data-testid="`${props.dataTestid}-Accessory`"
+        :items="state.getAccessoryFields"
       />
       <div class="center_block">
         <YButton
           class="short-information__btn-last w-full"
           size="small"
           type="outline"
-          :data-testid="`${props.dataTestid}-CostPrice`"
           disabled
+          :data-testid="`${props.dataTestid}-CostPrice`"
           >Себестоимость</YButton
         >
         <YButton
@@ -294,22 +294,22 @@
   <ModalTechProcess
     v-if="state.techProcessIsShow"
     :key="state.techProcessKey"
+    :data-testid="`${props.dataTestid}-ModalTechProcess${state.techProcessKey}`"
+    :documents="state.getOneSelectDetal.documents"
     :entity-id="state.getOneSelectDetal.id"
     :entity-type="IzdType.detal"
-    :documents="state.getOneSelectDetal.documents"
     @unmount="unmountTechProcess"
     :tech-process-id="state.techProcess?.id"
-    :data-testid="`${props.dataTestid}-ModalTechProcess${state.techProcessKey}`"
   />
 
   <ModalHistoryAction
     v-if="!!state.getOneSelectDetal"
-    :open="state.historyShow"
+    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     :entity-id="state.getOneSelectDetal.id"
+    :name="state.historyActionName"
+    :open="state.historyShow"
     @close="state.historyShow = false"
     :type="ActionEntityTypes.detal"
-    :name="state.historyActionName"
-    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
   />
 </template>
 <script setup lang="ts">

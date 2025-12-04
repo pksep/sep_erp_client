@@ -68,6 +68,26 @@ module.exports = {
         svg: 'always',
         math: 'always'
       }
+    ],
+    'vue/attributes-order': [
+      'warn',
+      {
+        order: [
+          'DEFINITION',
+          'LIST_RENDERING',
+          'CONDITIONALS',
+          'RENDER_MODIFIERS',
+          'CONTENT',
+          'GLOBAL',
+          'UNIQUE',
+          'TWO_WAY_BINDING',
+          'OTHER_DIRECTIVES',
+          'ATTR_STATIC',
+          'ATTR_SHORTHAND_BOOL',
+          'ATTR_DYNAMIC'
+        ],
+        alphabetical: true
+      }
     ]
   }
 };

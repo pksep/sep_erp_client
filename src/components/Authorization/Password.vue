@@ -6,38 +6,38 @@
     >
       <label
         class="authorization__label"
-        for="password"
         data-testid="Password-Inputs-Title"
+        for="password"
         >Пароль</label
       >
       <YIcon
+        v-if="state.typePassword === 'text'"
+        data-testid="Password-Inputs-OpenEye"
         name="eye"
         @click="changeType"
         @keyup.enter="changeType"
         tabindex="0"
-        v-if="state.typePassword === 'text'"
-        data-testid="Password-Inputs-OpenEye"
       />
       <YIcon
+        v-if="state.typePassword === 'password'"
+        data-testid="Password-Inputs-CloseEye"
         name="eye-off"
         @click="changeType"
         @keyup.enter="changeType"
         tabindex="0"
-        v-if="state.typePassword === 'password'"
-        data-testid="Password-Inputs-CloseEye"
       />
     </div>
     <YInput
-      class="authorization__input"
-      :type="state.typePassword"
+      id="password"
+      v-model="password"
       autocomplete="off"
-      @focusout="onInputChange"
-      @keyup.enter="onInputChange"
+      class="authorization__input"
       data-testid="Password-Inputs-Input"
       name="password"
-      id="password"
       placeholder="Введите пароль"
-      v-model="password"
+      :type="state.typePassword"
+      @focusout="onInputChange"
+      @keyup.enter="onInputChange"
     />
   </div>
 </template>

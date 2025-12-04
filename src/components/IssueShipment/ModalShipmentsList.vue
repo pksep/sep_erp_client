@@ -1,27 +1,28 @@
 <template>
   <div class="right-menu-modal informat" :data-testid="props.dataTestid">
     <div
+      data-testid="MyComponent-ShipmentModal-CloseOverlay"
       :class="destroyModalLeft"
       @click="closeModal()"
-      data-testid="MyComponent-ShipmentModal-CloseOverlay"
     ></div>
     <div
-      :class="destroyModalRight"
       data-testid="MyComponent-ShipmentModal-Content"
+      :class="destroyModalRight"
     >
       <div
-        :style="hiddens"
         data-testid="MyComponent-ShipmentModal-HiddenDiv"
+        :style="hiddens"
       ></div>
       <ShipmentList
         v-if="!state.isCloseModal"
-        :models-include="props.modelsInclude"
+        data-testid="MyComponent-ShipmentModal-ShipmentList"
         :by-customer="props.byCustomer"
-        :show-product-name="props.showProductName"
-        :show-buyer-name="props.showBuyerName"
-        :width="'100%'"
-        :show-tooltip="props.showTooltip"
+        :models-include="props.modelsInclude"
         :musilti-select="props.musiltiSelect"
+        :show-buyer-name="props.showBuyerName"
+        :show-product-name="props.showProductName"
+        :show-tooltip="props.showTooltip"
+        :width="'100%'"
         @unmount_set="
           data => {
             unmount('unmount_set', data);
@@ -30,7 +31,6 @@
         @update_data="data => unmount('update_data', data)"
         @unmount_set_work="data => unmount('unmount_set_work', data)"
         @unmountMultiselect="data => unmount('unmountMultiselect', data)"
-        data-testid="MyComponent-ShipmentModal-ShipmentList"
       />
     </div>
   </div>

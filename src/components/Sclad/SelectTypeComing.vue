@@ -1,7 +1,7 @@
 <template>
   <div
-    class="select_type_coming"
     v-if="!state.tc"
+    class="select_type_coming"
     :data-testid="props.dataTestid"
   >
     <div
@@ -10,10 +10,10 @@
       :data-testid="SelectTypeComing - Type - OperationProvider"
     >
       <img
-        src="@/assets/icons/SuppliersBase.png"
         alt=""
         class="icon-li"
         data-testid="SelectTypeComing-Type-OperationProviderImage"
+        src="@/assets/icons/SuppliersBase.png"
       />
       Поставщик
     </div>
@@ -24,10 +24,10 @@
         data-testid="SelectTypeComing-Type-OperationMetalloworking"
       >
         <img
-          src="@/assets/icons/Production.png"
           alt=""
           class="icon-li"
           data-testid="SelectTypeComing-Type-OperationMetalloworkingImage"
+          src="@/assets/icons/Production.png"
         />
         Металлообработка
       </div>
@@ -37,10 +37,10 @@
         data-testid="SelectTypeComing-TypeOperation-Assembly"
       >
         <img
-          src="@/assets/icons/Аssembly.png"
           alt=""
           class="icon-li"
           data-testid="SelectTypeComing-TypeOperationAssembly-Image"
+          src="@/assets/icons/Аssembly.png"
         />
         Сборка
       </div>

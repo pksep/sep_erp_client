@@ -4,14 +4,14 @@
 
     <template #default>
       <TableInventaryList />
-      <div class="action-btns" v-if="state.hasAcess">
+      <div v-if="state.hasAcess" class="action-btns">
         <YButton
           size="small"
           type="primary"
           @click="$router.push({ name: 'inventary-create' })"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus" />
+            <YIcon height="16" name="plus" width="16" />
           </template>
           Создать
         </YButton>
@@ -27,7 +27,7 @@
           "
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus" />
+            <YIcon height="16" name="plus" width="16" />
           </template>
           Создать копированием
         </YButton>
@@ -43,7 +43,7 @@
           "
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="editing" />
+            <YIcon height="16" name="editing" width="16" />
           </template>
           Редактировать
         </YButton>
@@ -54,7 +54,7 @@
           @click="openBan"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="archive" />
+            <YIcon height="16" name="archive" width="16" />
           </template>
           Архив
         </YButton>

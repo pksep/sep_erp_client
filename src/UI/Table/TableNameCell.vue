@@ -14,8 +14,8 @@
     >
       <AlertTriangle
         v-if="attention"
-        :text="description"
         :data-testid="`${dataTestid}-Wrapper-States-Attention`"
+        :text="description"
         @click.stop
       />
 

@@ -14,8 +14,8 @@
         <YInput
           @change="checkNameExistingHandle"
           v-model="state.form.name"
-          placeholder="Например: Слесарь"
           class="modal-roles__input minor"
+          placeholder="Например: Слесарь"
         />
       </div>
 
@@ -24,8 +24,8 @@
 
         <YTextarea
           v-model="state.form.description"
-          placeholder="Введите описание"
           class="modal-roles__textarea minor"
+          placeholder="Введите описание"
         />
       </div>
     </template>
@@ -36,10 +36,10 @@
         data-testid="modalRoles-Content-Buttons"
       >
         <YButton
-          autofocus
-          type="outline"
-          @click="handleCancel"
           data-testid="modalRoles-Content-Button-1"
+          type="outline"
+          autofocus
+          @click="handleCancel"
         >
           Отменить
         </YButton>

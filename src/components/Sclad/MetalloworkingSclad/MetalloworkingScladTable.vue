@@ -21,8 +21,8 @@
               v-model="state.isTotalSelect"
               class="metalloworking-sclad-table__checkbox"
               size="small"
-              :disabled="isDisabledTotalCheckbox"
               :data-testid="`${props.dataTestid}-HeadRow-TotalCheckbox-Wrapper-Checkbox`"
+              :disabled="isDisabledTotalCheckbox"
               @change="handleTotalSelect"
             />
           </div>
@@ -207,8 +207,8 @@
     <template #search>
       <YSearch
         class="metalloworking-sclad-table__search"
-        show-history
         placeholder="Поиск по обозначению и наименованию"
+        show-history
         :data-testid="`${props.dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
@@ -233,9 +233,9 @@
             :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper`"
           >
             <YCheckbox
+              v-model="item.isSelected"
               class="metalloworking-sclad-table__checkbox"
               size="small"
-              v-model="item.isSelected"
               :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper-Checkbox`"
               @change="value => handleSelect(item, value)"
               @click.stop
@@ -256,9 +256,9 @@
             <YPopover
               class="metalloworking-sclad-table__popover"
               tooltip="Заказы и др."
+              :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
               :is-show="statePopovers.popoverOpen[item.id]"
               :options="item.popovers"
-              :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
               @close="closePopover(item.id)"
               @click.stop="togglePopover(item.id, $event)"
             />
@@ -290,9 +290,9 @@
         >
           <TableImage
             class="metalloworking-sclad-table__image"
-            :data-testid="`${props.dataTestid}-Row${idx}-Image-Image`"
-            :ava-path="item.image"
             :ava-alt="item.name"
+            :ava-path="item.image"
+            :data-testid="`${props.dataTestid}-Row${idx}-Image-Image`"
           />
         </YTableTd>
 
@@ -343,8 +343,8 @@
 
               <AlertTriangle
                 v-if="item?.attention"
-                :text="item?.description"
                 :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Attention`"
+                :text="item?.description"
                 @click.stop
               />
             </div>
@@ -491,44 +491,44 @@
         <ModalShipmentsToIzed
           v-if="state.isShowOrders"
           :id="state.selectedDetalId"
-          :type="EntityTypes.detal"
           :acess="hasAcess"
           :data-testid="`${props.dataTestid}-ModalShipmentsToIzed`"
+          :type="EntityTypes.detal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalDetal
           :id="state.selectedDetalId"
-          :open="state.isShowDetal"
           :data-testid="`${props.dataTestid}-ModalDetal`"
+          :open="state.isShowDetal"
           @unmount="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking
-          :open="state.isShowOperations"
-          :metaloworkingId="state.selectedMetalloworkingId"
           :acess="hasAcess"
           :data-testid="`${props.dataTestid}-ModalOperationPathMetaloworking`"
+          :metaloworkingId="state.selectedMetalloworkingId"
+          :open="state.isShowOperations"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalWorkersForIzd
-          :open="state.isShowEdit"
-          :type="IzdType.detal"
-          :izd="state.selectedDetal"
           :access="hasAcess"
           :data-testid="`${props.dataTestid}-ModalWorkersForIzd`"
+          :izd="state.selectedDetal"
+          :open="state.isShowEdit"
+          :type="IzdType.detal"
           @unmount-close="unmountCloseModal"
           @unmount-update="unmountUpdate"
           @unmount-delete-all="unmountDeleteAll"
         />
 
         <ModalNeedShipmentsToSclad
-          :open="state.isShowBelongin"
-          :acess="hasAcess"
-          :type="IzdType.detal"
           :id="state.selectedDetalId"
+          :acess="hasAcess"
           :data-testid="`${props.dataTestid}-ModalNeedShipmentsToSclad`"
+          :open="state.isShowBelongin"
+          :type="IzdType.detal"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>

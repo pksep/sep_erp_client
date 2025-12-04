@@ -3,18 +3,18 @@
     <div>
       <p v-if="props.label">{{ props.label }}</p>
       <YButton
+        class="filters_by_company__button"
+        size="small"
         type="outline"
         @click="() => (state.showSelectCompanyModal = true)"
-        size="small"
         pill
-        class="filters_by_company__button"
       >
         Выбрать
       </YButton>
     </div>
     <YAccordion
-      class="filters_by_company__accordion"
       v-if="state.entity.companies.length"
+      class="filters_by_company__accordion"
       open
     >
       <template v-slot:summary>
@@ -29,16 +29,16 @@
     </YAccordion>
   </div>
   <ModalCompany
-    :open="state.showModal"
     :id="state.selectedCompanyId"
+    :open="state.showModal"
     @close="closeModal"
   />
 
   <ModalListCompany
+    :default-companies="state.entity.companies"
     :open="state.showSelectCompanyModal"
     @unmount="handleUnmount"
     @change="unmountCompaniesModal"
-    :default-companies="state.entity.companies"
   />
 </template>
 

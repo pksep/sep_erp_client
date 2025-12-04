@@ -1,7 +1,7 @@
 <template>
   <YTable
-    :data-testid="`${props.dataTestid}-Table`"
     class="workers-for-izd-table"
+    :data-testid="`${props.dataTestid}-Table`"
   >
     <template #head>
       <YHeadTableRow
@@ -80,8 +80,8 @@
           >
             <YCheckbox
               size="small"
-              :model-value="order.isSelected"
               :data-testid="`${props.dataTestid}-Row-TdCheckbox-Wrapper-Checkbox-${order.id}`"
+              :model-value="order.isSelected"
               @change="isSelect => handleChangeSelect(isSelect, order)"
               @mousedown.stop
             />
@@ -129,8 +129,8 @@
             class="workers-for-izd-table__input minor"
             size="small"
             is-integer
-            :min="order.countCreate"
             :data-testid="`${props.dataTestid}-Row-TdShipment-Input-${order.id}`"
+            :min="order.countCreate"
             @update:modelValue="value => unmountChange(order.id, value)"
             @mousedown.stop
           />

@@ -10,10 +10,10 @@
       :data-testid="`${props.dataTestid}-Header`"
     >
       <YIcon
-        name="filter"
-        :width="24"
-        :height="24"
         class="order-filter__icon"
+        name="filter"
+        :height="24"
+        :width="24"
       />
 
       <div
@@ -24,10 +24,10 @@
       </div>
 
       <YIcon
-        name="chevronDown"
-        :width="16"
-        :height="16"
         class="order-filter__icon order-filter__arrow"
+        name="chevronDown"
+        :height="16"
+        :width="16"
       />
     </div>
 
@@ -39,14 +39,14 @@
 
     <OrderFilterSettings
       v-show="state.isOpen"
-      :selected-ids
-      :is-show-vertical-scroll
-      :access-type-entity
-      :is-single
-      :subtype-entity
-      data-testid="OrderFilterSettings"
       v-model="state.typeEnity"
       class="order-filter__settings"
+      data-testid="OrderFilterSettings"
+      :access-type-entity
+      :is-show-vertical-scroll
+      :is-single
+      :selected-ids
+      :subtype-entity
       @unmount-select="unmountSelect"
     />
   </div>

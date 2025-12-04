@@ -8,9 +8,9 @@
     >
       <span data-testid="ModalPromptMini-Span-Text">{{ props.text }}</span>
       <unicon
-        name="times"
-        fill="gray"
         data-testid="ModalPromptMini-Unicon-Close"
+        fill="gray"
+        name="times"
       />
     </div>
     <div class="btn-control" data-testid="ModalPromptMini-BtnControl-Container">

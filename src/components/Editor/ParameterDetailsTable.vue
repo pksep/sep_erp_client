@@ -4,8 +4,8 @@
     :data-testid="props.dataTestid"
   >
     <h3
-      :data-testid="`${props.dataTestid}-Title`"
       class="editor__specification-headings"
+      :data-testid="`${props.dataTestid}-Title`"
     >
       {{ props.title }}
     </h3>
@@ -45,9 +45,9 @@
         </thead>
         <tbody :data-testid="`${props.dataTestid}-Tbody`">
           <tr
-            class="table-yui-kit__tr"
             v-for="(har, inx) in Object.values(state.characteristic)"
             :key="inx"
+            class="table-yui-kit__tr"
             :data-testid="`${props.dataTestid}-Tbody-TableRow${inx}`"
           >
             <td

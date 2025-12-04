@@ -12,9 +12,9 @@
           <template #left-icon>
             <YIcon
               class="task-by-operation__icon"
+              height="16"
               name="printer"
               width="16"
-              height="16"
             />
           </template>
 
@@ -23,8 +23,8 @@
 
         <div
           v-if="!state.loader"
-          class="task-by-operation__list"
           id="task-by-operation-list"
+          class="task-by-operation__list"
         >
           <ExecutiveBody
             v-for="(task, idx) in state.positions"

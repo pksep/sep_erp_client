@@ -89,10 +89,10 @@
           <div class="production__accordions">
             <Accordion
               class="production__accordion"
-              title="Пользователи по производственным заданиям"
-              :type="AccordionTypeEnum.white"
               data-testid="Production-Container-Row-Accordion-UserByProductionTask"
+              title="Пользователи по производственным заданиям"
               :open="state.isProductionOpen"
+              :type="AccordionTypeEnum.white"
               @unmount-toggle="
                 isOpen => unmountToggleAccordion(isOpen, 'isProductionOpen')
               "
@@ -105,10 +105,10 @@
 
             <Accordion
               class="production__accordion"
-              title="Оборудование по производственным заданиям металлообработки"
               data-testid="Production-Container-Row-Accordion-EquipmentByProductionTask"
-              :type="AccordionTypeEnum.white"
+              title="Оборудование по производственным заданиям металлообработки"
               :open="state.isEquipmentsOpen"
+              :type="AccordionTypeEnum.white"
               @unmount-toggle="
                 isOpen => unmountToggleAccordion(isOpen, 'isEquipmentsOpen')
               "
@@ -123,10 +123,10 @@
           <div class="production__accordions">
             <Accordion
               class="production__accordion"
-              title="Результаты работ"
               data-testid="Production-Container-Row-Accordion-ResultWork"
-              :type="AccordionTypeEnum.white"
+              title="Результаты работ"
               :open="state.isResultOpen"
+              :type="AccordionTypeEnum.white"
               @unmount-toggle="
                 isOpen => unmountToggleAccordion(isOpen, 'isResultOpen')
               "

@@ -90,12 +90,6 @@ export const routes: RouteRecordRaw[] = [
   },
 
   {
-    path: '/solidworks-oidc',
-    name: 'solidworks-oidc',
-    component: () => import('@/views/SolidWorks/SuccessAuthorization.vue'),
-    meta: { title: 'SolidWorks Синхронизация' }
-  },
-  {
     path: '/actions',
     name: 'actions',
     component: () => import('@/views/Settings/Actions.vue'),

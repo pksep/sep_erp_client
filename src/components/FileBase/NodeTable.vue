@@ -12,8 +12,8 @@
         "
       >
         <Accessory
-          :items="props.file"
           :data-testid="`${props.dataTestid}-Accessory`"
+          :items="props.file"
         />
       </template>
       <div
@@ -27,17 +27,17 @@
       </div>
     </div>
     <div
-      class="node-table__btns"
       v-if="flags.saveToExcel"
+      class="node-table__btns"
       :data-testid="`${props.dataTestid}-NodeTable-Buttons`"
     >
       <YButton
-        type="outline"
         size="small"
+        type="outline"
         :data-testid="`${props.dataTestid}-NodeTable-SaveToExcel`"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="upload-cloud" />
+          <YIcon height="16" name="upload-cloud" width="16" />
         </template>
         Сохранить в виде отчета EXEL
       </YButton>

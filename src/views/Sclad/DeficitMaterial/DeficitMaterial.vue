@@ -14,10 +14,10 @@
           <OrderFilter
             class="deficit-material__order"
             data-testid="DeficitMaterial-Content-Body-OrderFilter"
-            :selected-ids="staticOrderIds"
-            :type-entity="stateTable.selectedTypeOrder"
-            :subtype-entity="[IzdType.material]"
             :access-type-entity="[OrderTypeEnum.buyer]"
+            :selected-ids="staticOrderIds"
+            :subtype-entity="[IzdType.material]"
+            :type-entity="stateTable.selectedTypeOrder"
             @unmount-select="unmountSelectOrderFilter"
             @unmount-type="unmountChangeTypeOrderFilter"
           />
@@ -64,14 +64,14 @@
 
               <RecourcesRepresintation
                 class="deficit-material__recources"
-                type="contrast"
                 data-testid="DeficitMaterial-Content-Body-Main-TypeFilter-Recources"
+                type="contrast"
                 :is-show-entity="false"
-                :switches-type="[EnumEntityDeliveryItem.material]"
-                :selected-type="typeEntityLabel"
                 :selected-subtype="subtypeEntityLabel"
-                :selected-type-id="stateTable.entityTypeId"
                 :selected-subtype-id="stateTable.entitySubtypeId"
+                :selected-type="typeEntityLabel"
+                :selected-type-id="stateTable.entityTypeId"
+                :switches-type="[EnumEntityDeliveryItem.material]"
                 @unmount-change-entity-type="unmountChangeEntityType"
                 @unmount-change-entity-subtype="unmountChangeEntitySubType"
                 @unmount-select-subtype="unmountSelectEntitySubtype"
@@ -98,18 +98,18 @@
 
         <YButton
           class="deficit-material__button"
-          size="small"
           data-testid="DeficitMaterial-Content-Button-IntoProduction"
+          size="small"
           :disabled="isDisabledToCreateOrder"
           @click="handleClickOnCreateOrder"
         >
           <template #left-icon>
             <YIcon
               class="deficit-material__icon"
+              data-testid="DeficitMaterial-Content-Button-IntoProduction-Icon"
+              height="16"
               name="plus"
               width="16"
-              height="16"
-              data-testid="DeficitMaterial-Content-Button-IntoProduction-Icon"
             />
           </template>
 

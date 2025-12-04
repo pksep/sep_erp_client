@@ -3,15 +3,15 @@
     class="modal-operation__create"
     @unmount-close="unmountCancel"
     v-bind="props"
-    :data-testid="props.dataTestid"
     width="1255px"
+    :data-testid="props.dataTestid"
   >
     <template #title> Операция: {{ props.operation?.full_name }}</template>
     <template #default>
       <POTableByTypeOperation
+        data-testid="ModalOperation-POTableByTypeOperation"
         :items="props.operation.productionOperatioins"
         :type-operation-id="props.operation.tOperationId"
-        data-testid="ModalOperation-POTableByTypeOperation"
       />
     </template>
     <template #bottom>

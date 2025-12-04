@@ -5,9 +5,9 @@
     <template #default>
       <div class="settings-block" data-testid="SettingsPage">
         <router-link
-          :to="{ name: 'employee' }"
           v-if="state.hasRoleAcess('settings', 'read', 'employees', true)"
           data-testid="SettingsPage-Link-Emploee"
+          :to="{ name: 'employee' }"
         >
           <Card class="setting-card" data-testid="SettingsPage-Card-Staff">
             <template #default>{{ $tt('settings.staff') }}</template>
@@ -15,8 +15,8 @@
         </router-link>
 
         <router-link
-          :to="{ name: 'edizm' }"
           data-testid="SettingsPage-Link-Edizm"
+          :to="{ name: 'edizm' }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.measurement') }}</template>
@@ -24,9 +24,9 @@
         </router-link>
 
         <router-link
-          :to="{ name: 'materials', params: { instance: 1 } }"
           v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
           data-testid="SettingsPage-Link-Materials1"
+          :to="{ name: 'materials', params: { instance: 1 } }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.blanks') }}</template>
@@ -34,8 +34,8 @@
         </router-link>
         <router-link
           v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
-          :to="{ name: 'materials', params: { instance: 2 } }"
           data-testid="SettingsPage-Link-Materials2"
+          :to="{ name: 'materials', params: { instance: 2 } }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.purchased') }}</template>
@@ -43,9 +43,9 @@
         </router-link>
 
         <router-link
-          :to="{ name: 'materials', params: { instance: 3 } }"
           v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
           data-testid="SettingsPage-Link-Materials3"
+          :to="{ name: 'materials', params: { instance: 3 } }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.consumables') }}</template>
@@ -53,9 +53,9 @@
         </router-link>
 
         <router-link
-          :to="{ name: 'opertechproc' }"
           v-if="state.hasRoleAcess('settings', 'read', 'operations', true)"
           data-testid="SettingsPage-Link-Opertechproc"
+          :to="{ name: 'opertechproc' }"
         >
           <Card class="setting-card">
             <template #default>{{
@@ -68,8 +68,8 @@
           v-if="
             state.hasRoleAcess('settings', 'read', 'toolsAndAccessories', true)
           "
-          :to="{ name: 'instrosn' }"
           data-testid="SettingsPage-Link-Instrosn"
+          :to="{ name: 'instrosn' }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.equipment') }}</template>
@@ -78,8 +78,8 @@
 
         <router-link
           v-if="state.hasRoleAcess('settings', 'read', 'equipment', true)"
-          :to="{ name: 'baseoborud' }"
           data-testid="SettingsPage-Link-Baseoborud"
+          :to="{ name: 'baseoborud' }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.equipmentBase') }}</template>
@@ -87,7 +87,6 @@
         </router-link>
 
         <router-link
-          :to="{ name: 'basetech' }"
           v-if="
             state.hasRoleAcess(
               'settings',
@@ -97,6 +96,7 @@
             )
           "
           data-testid="SettingsPage-Link-Basetech"
+          :to="{ name: 'basetech' }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.nonProduction') }}</template>
@@ -104,9 +104,9 @@
         </router-link>
 
         <router-link
-          :to="{ name: 'diffsklad' }"
           v-if="state.hasRoleAcess('settings', 'read', 'deficit', true)"
           data-testid="SettingsPage-Link-Diffsklad"
+          :to="{ name: 'diffsklad' }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.shortage') }}</template>
@@ -114,9 +114,9 @@
         </router-link>
 
         <router-link
-          :to="{ name: 'uthetwtime' }"
           v-if="state.hasRoleAcess('settings', 'read', 'timeTracking', true)"
           data-testid="SettingsPage-Link-Uthetwtime"
+          :to="{ name: 'uthetwtime' }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.workingTime') }}</template>
@@ -124,9 +124,9 @@
         </router-link>
 
         <router-link
-          :to="{ name: 'rolesuser' }"
           v-if="state.hasRoleAcess('settings', 'read', 'roles', true)"
           data-testid="SettingsPage-Link-Rolesuser"
+          :to="{ name: 'rolesuser' }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.roles') }}</template>
@@ -134,11 +134,11 @@
         </router-link>
 
         <router-link
-          :to="{ name: 'dolznuser' }"
           v-if="
             state.hasRoleAcess('settings', 'read', 'positionEmployees', true)
           "
           data-testid="SettingsPage-Link-Dolznuser"
+          :to="{ name: 'dolznuser' }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.positions') }}</template>
@@ -146,9 +146,9 @@
         </router-link>
 
         <router-link
-          :to="{ name: 'pricehors' }"
           v-if="state.hasRoleAcess('settings', 'read', 'normHours', true)"
           data-testid="SettingsPage-Link-Pricehors"
+          :to="{ name: 'pricehors' }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.hourlyRate') }}</template>
@@ -156,8 +156,8 @@
         </router-link>
 
         <router-link
-          :to="{ name: 'savebasedata' }"
           data-testid="SettingsPage-Link-Savebasedata"
+          :to="{ name: 'savebasedata' }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.settings') }}</template>
@@ -165,8 +165,8 @@
         </router-link>
 
         <router-link
-          :to="{ name: 'actions' }"
           data-testid="SettingsPage-Link-Actions"
+          :to="{ name: 'actions' }"
         >
           <Card class="setting-card">
             <template #default>{{ $tt('settings.action') }}</template>

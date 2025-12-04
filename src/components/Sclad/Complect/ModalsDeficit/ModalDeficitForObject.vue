@@ -13,8 +13,8 @@
     <template #default>
       <YButton
         class="modal-deficit-for-object__button modal-deficit-for-object__button_full"
-        type="outline"
         size="small"
+        type="outline"
         :data-testid="`${props.dataTestid}-ButtonFullDeficit`"
         @click="handleClickOnDeepDeficit"
       >
@@ -22,27 +22,27 @@
       </YButton>
 
       <div
-        class="modal-deficit-for-object__content"
         ref="content"
+        class="modal-deficit-for-object__content"
         :data-testid="`${props.dataTestid}-Content`"
       >
         <DeficitObjectTable
           class="modal-deficit-for-object__table"
           is-full
-          :item="state.izd"
           :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
+          :item="state.izd"
         />
 
         <Accordion
-          title="Комплектация"
           class="modal-deficit-for-object__accordion"
+          title="Комплектация"
           type="minor"
           open
           :data-testid="`${props.dataTestid}-Content-AccordionComplectation`"
         >
           <DeficitComplectationTable
-            :items="stateComplectation.complectations"
             :data-testid="`${props.dataTestid}-Content-AccordionComplectation-DeficitComplectationTable`"
+            :items="stateComplectation.complectations"
           />
         </Accordion>
       </div>
@@ -77,9 +77,9 @@
           <template #left-icon>
             <YIcon
               class="modal-deficit-for-object__icon"
-              width="16"
               height="16"
               name="printer"
+              width="16"
               :data-testid="`${props.dataTestid}-ButtonPrintDeficit-Icon`"
             />
           </template>

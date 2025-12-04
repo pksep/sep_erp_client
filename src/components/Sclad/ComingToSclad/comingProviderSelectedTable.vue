@@ -57,8 +57,8 @@
     <template #body>
       <YTableRow
         v-for="coming in comings"
-        class="coming-provider-selected-table__row"
         :key="coming.id"
+        class="coming-provider-selected-table__row"
         :data-testid="`${dataTestid}-Row${coming.id}`"
       >
         <!-- Наименование -->
@@ -76,10 +76,10 @@
         >
           <YBadges
             class="coming-provider-selected-table__badges"
-            disabled
             type="contrast-blue"
-            :text="$t(`recources.${coming.type}`)"
+            disabled
             :data-testid="`${dataTestid}-Row${coming.id}-TdType-Badges`"
+            :text="$t(`recources.${coming.type}`)"
           />
         </YTableTd>
 
@@ -91,9 +91,9 @@
           <YDropdown
             v-if="coming.type === RecourcesEntityEnum.material"
             class="coming-provider-selected-table__dropdown minor"
+            :data-testid="`${dataTestid}-Row${coming.id}-TdUnit-Dropdown`"
             :default-option="coming.unitType"
             :options="state.unitsOptions"
-            :data-testid="`${dataTestid}-Row${coming.id}-TdUnit-Dropdown`"
           />
 
           <template v-else>
@@ -108,11 +108,11 @@
         >
           <YInputNumber
             v-model="coming.countParish"
-            is-integer
-            size="small"
             class="coming-provider-selected-table__number-input minor"
-            :min="0"
+            size="small"
+            is-integer
             :data-testid="`${dataTestid}-Row${coming.id}-TdCount-Input`"
+            :min="0"
           />
         </YTableTd>
 
@@ -125,8 +125,8 @@
             v-model="coming.sum"
             class="coming-provider-selected-table__number-input minor"
             size="small"
-            :min="0"
             :data-testid="`${dataTestid}-Row${coming.id}-TdSum-Input`"
+            :min="0"
           />
         </YTableTd>
 
@@ -137,8 +137,8 @@
         >
           <YInput
             v-model="coming.note"
-            placeholder="Введите примечание"
             class="coming-provider-selected-table__input minor"
+            placeholder="Введите примечание"
             :data-testid="`${dataTestid}-Row${coming.id}-TdNote-Input`"
           />
         </YTableTd>
@@ -154,9 +154,9 @@
           >
             <YIcon
               class="coming-provider-selected-table__icon"
+              height="24"
               name="trashSmall"
               width="24"
-              height="24"
               :data-testid="`${dataTestid}-Row${coming.id}-TdDelete-Wrapper-Icon`"
             />
           </div>

@@ -2,27 +2,27 @@
   <ModalRight
     v-bind="props"
     class="right-menu-modal"
+    width="1121px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
-    width="1121px"
   >
     <div
-      class="company-modal"
       v-if="state.entity"
+      class="company-modal"
       :data-testid="`${props.dataTestid}-Company`"
     >
       <div
+        id="company-content"
         class="company-modal-content"
         :data-testid="`${props.dataTestid}-ModalContent`"
-        id="company-content"
       >
         <div
           class="company-modal-content__heading"
           :data-testid="`${props.dataTestid}-Content-Heading`"
         >
           <h3
-            :data-testid="`${props.dataTestid}-ContentHeading-Title`"
             v-if="!state.isEdit"
+            :data-testid="`${props.dataTestid}-ContentHeading-Title`"
           >
             Подробная информация о компании
           </h3>
@@ -51,28 +51,28 @@
             >
               <YButton
                 class="company-modal-content__info__left__history-button no-print"
-                type="outline"
                 size="small"
+                type="outline"
                 :data-testid="`${props.dataTestid}-ModalCompany-Button`"
                 @click="state.historyModal = true"
                 >История изменений</YButton
               >
 
               <div
-                class="company-modal-content__inputs__attention"
                 v-if="state.isEdit"
+                class="company-modal-content__inputs__attention"
                 :data-testid="`${props.dataTestid}-ModalCompany-Attention`"
               >
                 <label
                   class="company-modal-content__inputs__attention__label"
-                  :data-testid="`${props.dataTestid}-Attention-Label`"
                   for="attention"
+                  :data-testid="`${props.dataTestid}-Attention-Label`"
                   >Выделить в поиске
                 </label>
                 <YCheckbox
                   id="attention"
-                  size="big"
                   v-model="state.entity.attention"
+                  size="big"
                   :data-testid="`${props.dataTestid}-Attention-Checkbox`"
                 />
               </div>
@@ -85,11 +85,11 @@
               Примечание
             </h4>
             <YTextarea
-              class="company-modal-content__info__left__textarea initial"
               v-model="state.entity.description"
-              :readonly="!state.isEdit"
+              class="company-modal-content__info__left__textarea initial"
               placeholder="Введите примечание"
               :data-testid="`${props.dataTestid}-Textarea`"
+              :readonly="!state.isEdit"
             />
 
             <section :data-testid="`${props.dataTestid}-MediaSlider`">
@@ -97,8 +97,8 @@
                 Медиа файлы
               </h4>
               <AttachFileComponent
-                :data-testid="`${props.dataTestid}-AttachFileComponent`"
                 v-model="state.entity.documents"
+                :data-testid="`${props.dataTestid}-AttachFileComponent`"
                 :editable="state.isEdit"
               />
             </section>
@@ -120,12 +120,12 @@
                 </label>
                 <YCheckbox
                   id="provider"
+                  :data-testid="`${props.dataTestid}-Provider-Checkbox`"
+                  :disabled="!state.isEdit"
                   :model-value="
                     state.entity.type.includes(EnumCompanyType.provider)
                   "
                   @update:model-value="toggleType(EnumCompanyType.provider)"
-                  :disabled="!state.isEdit"
-                  :data-testid="`${props.dataTestid}-Provider-Checkbox`"
                 />
               </div>
               <div :data-testid="`${props.dataTestid}-Buyer`">
@@ -137,12 +137,12 @@
                 </label>
                 <YCheckbox
                   id="buyer"
+                  :data-testid="`${props.dataTestid}-Buyer-Checkbox`"
+                  :disabled="!state.isEdit"
                   :model-value="
                     state.entity.type.includes(EnumCompanyType.buyer)
                   "
                   @update:model-value="toggleType(EnumCompanyType.buyer)"
-                  :disabled="!state.isEdit"
-                  :data-testid="`${props.dataTestid}-Buyer-Checkbox`"
                 />
               </div>
               <div :data-testid="`${props.dataTestid}-Diler`">
@@ -154,12 +154,12 @@
                 </label>
                 <YCheckbox
                   id="dealer"
+                  :data-testid="`${props.dataTestid}-Diler-Checkbox`"
+                  :disabled="!state.isEdit"
                   :model-value="
                     state.entity.type.includes(EnumCompanyType.dealer)
                   "
                   @update:model-value="toggleType(EnumCompanyType.dealer)"
-                  :disabled="!state.isEdit"
-                  :data-testid="`${props.dataTestid}-Diler-Checkbox`"
                 />
               </div>
             </div>
@@ -247,9 +247,9 @@
                 Реквизиты
               </h4>
               <RequisiteTable
-                :editable="state.isEdit"
-                :data-testid="`${props.dataTestid}-Requistes-Table`"
                 v-model="state.entity.requisites"
+                :data-testid="`${props.dataTestid}-Requistes-Table`"
+                :editable="state.isEdit"
               />
             </div>
 
@@ -258,22 +258,22 @@
                 Контакты
               </h4>
               <AttachContactComponent
-                :editable="state.isEdit"
-                :data-testid="`${props.dataTestid}-AttachContactComponent`"
                 v-model="state.entity.contacts"
+                :data-testid="`${props.dataTestid}-AttachContactComponent`"
+                :editable="state.isEdit"
               />
             </div>
           </div>
         </div>
 
         <div
-          class="company-modal-content__orders"
           v-if="state.entity.type.length > 0"
+          class="company-modal-content__orders"
           :data-testid="`${props.dataTestid}-CompanyOrders-Wrapper`"
         >
           <CompanyOrders
-            :type="state.entity.type"
             :data-testid="`${props.dataTestid}-CompanyOrders`"
+            :type="state.entity.type"
           />
         </div>
 
@@ -284,14 +284,14 @@
           <SelectAttachment
             @unmount="unmountAttachment"
             v-model="state.entity"
-            :editable="state.isEdit"
             :data-testid="`${props.dataTestid}-SelectAttachment`"
+            :editable="state.isEdit"
           />
         </div>
       </div>
       <div
-        class="company-modal__buttons no-print"
         v-if="!state.isEdit"
+        class="company-modal__buttons no-print"
         :data-testid="`${props.dataTestid}-Company-Buttons`"
       >
         <YButton
@@ -305,27 +305,27 @@
           @click="handlePrint"
         >
           <template #left-icon>
-            <YIcon width="16" height="16" name="printer" />
+            <YIcon height="16" name="printer" width="16" />
           </template>
           Печать
         </YButton>
         <YButton
+          v-if="!props.viewOnly"
           class="position-right"
           type="outline"
-          v-if="!props.viewOnly"
           @click="state.isEdit = true"
           :data-testid="`${props.dataTestid}-Buttons-Edit`"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="editing" />
+            <YIcon height="16" name="editing" width="16" />
           </template>
           Редактировать
         </YButton>
       </div>
 
       <div
-        class="company-modal__buttons"
         v-else
+        class="company-modal__buttons"
         :data-testid="`${props.dataTestid}-Companies-Buttons`"
       >
         <YButton
@@ -348,7 +348,7 @@
           :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
         >
           <template v-slot:left-icon>
-            <YIcon name="archive" width="18" height="18" /> </template
+            <YIcon height="18" name="archive" width="18" /> </template
           >Архив</YButton
         >
       </div>
@@ -367,11 +367,11 @@
     </ModalConfirm>
 
     <ModalHistoryAction
-      :type="ActionEntityTypes.company"
-      :open="state.historyModal"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :entity-id="state?.entity?.id"
       :name="state.historyActionName"
-      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+      :open="state.historyModal"
+      :type="ActionEntityTypes.company"
       @unmount-close="state.historyModal = false"
     />
   </ModalRight>

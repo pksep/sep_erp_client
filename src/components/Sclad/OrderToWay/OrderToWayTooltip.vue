@@ -1,16 +1,16 @@
 <template>
   <BaseTooltip
     ref="tooltip"
-    :is-teleport="Boolean(items.length)"
     class="order-to-way-tooltip"
+    :is-teleport="Boolean(items.length)"
   >
     <template
       #default="{ handleMouseEnter, handleMouseLeave, handleMouseDown }"
     >
       <slot
+        :handle-mouse-down="handleMouseDown"
         :handle-mouse-enter="handleMouseEnter"
         :handle-mouse-leave="handleMouseLeave"
-        :handle-mouse-down="handleMouseDown"
       />
     </template>
 

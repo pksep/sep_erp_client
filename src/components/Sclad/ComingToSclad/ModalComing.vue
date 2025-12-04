@@ -33,11 +33,11 @@
     </Transition>
 
     <ModalAddNewWaybill
-      :kol-need
-      :parent-data
-      :open="state.isShowWaybill"
-      :type="state.typeOpenedModal"
       :data-testid="`${dataTestid}-ModalAddNewWaybill`"
+      :kol-need
+      :open="state.isShowWaybill"
+      :parent-data
+      :type="state.typeOpenedModal"
       @unmount-close="unmountCloseWaybill"
       @unmount-end-animation="unmountEndAnimationModal"
       @unmount-create="unmountCreate"

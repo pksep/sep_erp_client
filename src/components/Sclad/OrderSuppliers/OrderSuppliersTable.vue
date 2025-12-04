@@ -62,10 +62,10 @@
 
     <template #search>
       <YSearch
+        v-model="state.searchValue"
         class="order-suppliers-table__search"
         placeholder="Поиск по обозначению, наименованию и номеру заказа"
         show-history
-        v-model="state.searchValue"
         :data-testid="`${props.dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
@@ -76,9 +76,9 @@
       <OrderTooltip
         v-for="item in items"
         :key="item.id"
+        :data-testid="`${props.dataTestid}-Tooltip${item.id}`"
         :items="item.tooltips"
         :type="item.tooltipType"
-        :data-testid="`${props.dataTestid}-Tooltip${item.id}`"
       >
         <template #default="{ handleMouseLeave, handleMouseEnter }">
           <YTableRow
@@ -158,9 +158,9 @@
               <YBadges
                 class="order-suppliers-table__badges"
                 disabled
-                :type="item.badgesStatus"
-                :text="item.status"
                 :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdStatus-Badges`"
+                :text="item.status"
+                :type="item.badgesStatus"
               />
             </YTableTd>
           </YTableRow>
@@ -169,18 +169,18 @@
 
       <Teleport to="body">
         <ModalWorker
+          :data-testid="`${props.dataTestid}-Modal-Worker`"
           :open="state.isShowOrdersModal"
           :stock-order-id="state.selectedId"
-          :data-testid="`${props.dataTestid}-Modal-Worker`"
           @unmount-close="unmountCloseModal"
           @unmount-delete-stock-order="unmountDeleteStockOrder"
         />
 
         <ModalCompany
-          :open="state.isShowCompanyModal"
           :id="state.selectedId"
-          :data-testid="`${props.dataTestid}-Modal-Company`"
           view-only
+          :data-testid="`${props.dataTestid}-Modal-Company`"
+          :open="state.isShowCompanyModal"
           @close="unmountCloseModal"
         />
       </Teleport>

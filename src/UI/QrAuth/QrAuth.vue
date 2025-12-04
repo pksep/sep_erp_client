@@ -8,12 +8,12 @@
   >
     <div class="qr-auth__container">
       <QrcodeVue
-        :value="value"
-        foreground="#fff"
-        :size="218"
         background="transparent"
         class="qr-auth__qr"
+        foreground="#fff"
         :data-testid="`${props.dataTestid}-QR`"
+        :size="218"
+        :value="value"
       />
     </div>
     <h3 class="qr-auth__title" :data-testid="`${props.dataTestid}-Title`">

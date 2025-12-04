@@ -2,9 +2,9 @@
   <div class="base-accordion" data-testId="BaseAccordion">
     <div class="base-accordion__header" data-testId="BaseAccordion-Header">
       <AccordionButton
-        :is-open="state.isOpen"
-        type="white"
         class="base-accordion__accordion-button"
+        type="white"
+        :is-open="state.isOpen"
         @click="handleToggle"
       />
 

@@ -50,8 +50,8 @@
     <template #body>
       <YTableRow
         v-for="coming in comings"
-        class="coming-selected-table__row"
         :key="coming.id"
+        class="coming-selected-table__row"
         :data-testid="`${dataTestid}-Row${coming.id}`"
       >
         <YTableTd
@@ -79,9 +79,9 @@
             class="coming-selected-table__input minor"
             size="small"
             is-integer
+            :data-testid="`${dataTestid}-Row${coming.id}-TdInput-Input`"
             :max="coming.maxCreateKol"
             :min="coming.maxCreateKol ? 1 : 0"
-            :data-testid="`${dataTestid}-Row${coming.id}-TdInput-Input`"
             @click.stop
           />
         </YTableTd>
@@ -120,9 +120,9 @@
           >
             <YIcon
               class="coming-selected-table__icon"
+              height="24"
               name="trashSmall"
               width="24"
-              height="24"
               :data-testid="`${dataTestid}-Row${coming.id}-TdDelete-Wrapper-Icon`"
             />
           </div>
@@ -138,16 +138,16 @@
         />
 
         <ModalProduct
-          :open="state.isShowProduct"
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalProduct`"
+          :open="state.isShowProduct"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
-          :open="state.isShowCbed"
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalCbed`"
+          :open="state.isShowCbed"
           @unmount="unmountCloseModal"
         />
       </Teleport>

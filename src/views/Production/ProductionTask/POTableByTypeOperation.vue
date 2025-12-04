@@ -15,8 +15,8 @@
       </template>
       <template #head>
         <YHeadTableRow
-          style="height: 66px"
           data-testid="POTableByTypeOperation-TableHeadRow"
+          style="height: 66px"
         >
           <YTableTh data-testid="POTableByTypeOperation-TableHeadNumber"
             >№</YTableTh
@@ -59,17 +59,17 @@
           >
             <TableImage
               class="table-by-type-operation__image"
+              data-testid="POTableByTypeOperation-TableImageAvailable"
               :ava-alt="'Enitity Image'"
               :ava-path="item.entity.ava_path"
-              data-testid="POTableByTypeOperation-TableImageAvailable"
             />
           </YTableTd>
           <YTableTd data-testid="POTableByTypeOperation-TableDesignation">
             {{ item.entity.designation }}
           </YTableTd>
           <YTableTd
-            data-testid="POTableByTypeOperation-TableName"
             class="link"
+            data-testid="POTableByTypeOperation-TableName"
             @click="handleOpenEntityModal(item)"
           >
             {{ item.entity.name
@@ -90,10 +90,10 @@
             data-testid="POTableByTypeOperation-TableExecutors"
           >
             <YBaseFilter
-              default-option="Не выбран"
-              style="width: max-content; margin: auto"
               class="editor__information-responsible"
               data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
+              default-option="Не выбран"
+              style="width: max-content; margin: auto"
               is-search
               :model-value="defaultUser?.[inx]?.login || ''"
               :options="state.getUsersForMultiselect"
@@ -105,15 +105,15 @@
             data-testid="POTableByTypeOperation-EquipmentSelect"
           >
             <YBaseFilter
+              data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
               default-option="Не выбран"
               style="width: max-content; margin: auto"
-              data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
+              tooltip-position="top-right"
+              is-posible-to-clear
               is-search
               :model-value="defaultEquipment?.[inx]?.name || ''"
               :options="state.getEquipmentsForMultiselect"
-              tooltip-position="top-right"
               @change="val => handleSelectEquipment(val, item)"
-              is-posible-to-clear
             />
           </YTableTd>
         </YTableRow>
@@ -121,15 +121,15 @@
     </YTable>
 
     <ModalProduct
-      :open="state.isShowProductModal"
       :id="state.entityId"
       :data-testid="`CommonTable-ModalProduct${state.entityId}`"
+      :open="state.isShowProductModal"
       @unmount="unmountCloseModal"
     />
     <ModalCbed
-      :open="state.isShowCbedModal"
       :id="state.entityId"
       :data-testid="`CommonTable-ModalCbed${state.entityId}`"
+      :open="state.isShowCbedModal"
       @unmount="unmountCloseModal"
     />
     <ModalDetal

@@ -1,9 +1,9 @@
 <template>
   <YModal
-    :open="state.openModal"
-    @close="closeModal"
     class="modal-buyers"
     :data-testid="props.dataTestid"
+    :open="state.openModal"
+    @close="closeModal"
   >
     <div
       class="modal-buyers-content"
@@ -11,13 +11,13 @@
     >
       <h3 :data-testid="`${props.dataTestid}-Content-Title`">Компании</h3>
       <FilterType
-        placeholder="Тип:"
         is="companyType"
-        @change="unmountFilterTypes"
-        :selected-values="[props.typeCompany]"
         label="По типу:"
+        placeholder="Тип:"
+        @change="unmountFilterTypes"
         show-clear-button
         :data-testid="`${props.dataTestid}-FilterType`"
+        :selected-values="[props.typeCompany]"
       />
 
       <FilterByFeatures
@@ -79,26 +79,26 @@
                 :data-testid="`${props.dataTestid}-Thead-TableRowSearch`"
               >
                 <td
-                  colspan="3"
                   class="table-yui-kit__td table-yui-kit__td-search"
+                  colspan="3"
                   :data-testid="`${props.dataTestid}-TableRowSearch-Search`"
                 >
                   <YSearch
-                    placeholder="Поиск по наименованию"
                     v-model="state.searchData"
+                    placeholder="Поиск по наименованию"
+                    show-history
                     :data-testid="`${props.dataTestid}-TableRowSearch-SearchInput`"
                     @enter="keySearch"
-                    show-history
                   />
                 </td>
               </tr>
             </thead>
 
             <tbody
+              ref="tbodyRef"
               class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
               :data-testid="`${props.dataTestid}-Tbody`"
               @scroll="e => nextTick(() => callPagination(e))"
-              ref="tbodyRef"
             >
               <tr
                 v-for="buyer in state.allBuyers"
@@ -119,8 +119,8 @@
                 >
                   <YCheckbox
                     size="small"
-                    :model-value="state.selectedBuyer?.id === buyer.id"
                     :data-testid="`${props.dataTestid}-Checkbox`"
+                    :model-value="state.selectedBuyer?.id === buyer.id"
                     @update:model-value="
                       () =>
                         (state.selectedBuyer =
@@ -152,32 +152,32 @@
                       v-if="buyer.type.includes(EnumCompanyType.buyer)"
                       text="Покупатель"
                       type="green"
-                      readonly
                       disabled
+                      readonly
                       :data-testid="`${props.dataTestid}-TbodyTypeBadges-Buyer`"
                     />
                     <YBadges
                       v-if="buyer.type.includes(EnumCompanyType.provider)"
                       text="Поставщик"
                       type="blue"
-                      readonly
                       disabled
+                      readonly
                       :data-testid="`${props.dataTestid}-TbodyTypeBadges-Provider`"
                     />
                     <YBadges
                       v-if="buyer.type.includes(EnumCompanyType.dealer)"
                       text="Дилер"
                       type="violet"
-                      readonly
                       disabled
+                      readonly
                       :data-testid="`${props.dataTestid}-TbodyTypeBadges-Dealer`"
                     />
                     <YBadges
                       v-if="buyer.type.length === 0"
                       text="Не выбрано"
                       type="orange"
-                      :data-testid="`${props.dataTestid}-TbodyTypeBadges-NotSelected`"
                       readonly
+                      :data-testid="`${props.dataTestid}-TbodyTypeBadges-NotSelected`"
                     />
                   </div>
                 </td>
@@ -207,8 +207,8 @@
             </YButton>
             <YButton
               @click="selectBuyer"
-              :disabled="!state.selectedBuyer"
               :data-testid="`${props.dataTestid}-ButtonsReturn-Add`"
+              :disabled="!state.selectedBuyer"
             >
               Добавить
             </YButton>
