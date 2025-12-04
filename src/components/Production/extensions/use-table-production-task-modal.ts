@@ -7,6 +7,7 @@ import {
   ModelCbed,
   ModelDetal,
   ModelMetaloworking,
+  ModelOperation,
   ModelProduct,
   ModelProductionTaskAssembly,
   ModelProductionTaskMetalloworking,
@@ -24,6 +25,7 @@ const useTableProductionTaskModal = () => {
       myQuantity: number;
       idx: number;
       operationExecutionTime: number;
+      techProcessesOperations: ModelOperation[];
       ProductionTaskAssembly?: ModelProductionTaskAssembly;
       ProductionTaskMetalloworking?: ModelProductionTaskMetalloworking;
     },
@@ -71,6 +73,7 @@ const useTableProductionTaskModal = () => {
         ? dateToFormat(item.shipment.date_shipments)
         : '-',
       myQuantity: item.myQuantity,
+      techProcessesOperations: entity?.techProcesses?.operations || [],
       operations: entity?.techProcesses?.operations?.length || 0,
       ordered: moreMinusNum(item.kolvo_shipments - item.kolvo_create),
       readness,

@@ -1,7 +1,11 @@
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
 import { IStateEntity } from '@/utils/interface';
 import { IDataTestidProp } from '@/utils/types/types';
-import { StockOrderType, WorkingItemType } from '@pksep/zod-shared';
+import {
+  ModelOperation,
+  StockOrderType,
+  WorkingItemType
+} from '@pksep/zod-shared';
 import { IRangeForDatePicker } from '@pksep/yui';
 
 export interface ITableUserByProductionEmployee {
@@ -103,6 +107,7 @@ export interface IProductionTaskPosition extends IStateEntity {
   entityType: WorkingItemType;
   stockOrderType: StockOrderType;
   stockOrderId: number;
+  techProcessesOperations: ModelOperation[];
   name: string;
   image: string;
   designation: string;
