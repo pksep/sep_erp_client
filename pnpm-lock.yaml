@@ -24,8 +24,8 @@ importers:
         specifier: ^0.0.25
         version: 0.0.25
       '@pksep/yui':
-        specifier: ^0.1.143
-        version: 0.1.144(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.12.0(@tiptap/core@3.12.0(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))
+        specifier: ^0.1.145
+        version: 0.1.145(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.12.0(@tiptap/core@3.12.0(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))
       '@pksep/zod-shared':
         specifier: ^0.0.501
         version: 0.0.501
@@ -598,8 +598,8 @@ packages:
   '@pksep/reqi@0.0.25':
     resolution: {integrity: sha512-sSed6Susoh0CZfBFcNRit5SruksP+S+uEZKLz2qkY97hsSbOVc8GvWoGY3O1X6b/APWNFwFq4e2jJyVP6zEGlw==}
 
-  '@pksep/yui@0.1.144':
-    resolution: {integrity: sha512-Kh0lUaJ+LWBDSn8NVQY6A0+oncrLQYIrMyO850qosbI37CZyEQ6OQE+qXCd6UIEp2ITdcNl3ibhffy0If/6rrw==}
+  '@pksep/yui@0.1.145':
+    resolution: {integrity: sha512-w7E1g8A9GikQVlYAfMh3ikhuTJXNY9o3SkHm3e8kcY6HTjNUFntzVb4lp6oc4Soz8R8j+4ZvwTBJnJ+IGp1Tzw==}
     peerDependencies:
       vue: '>=3'
 
@@ -931,8 +931,8 @@ packages:
   '@types/q@1.5.8':
     resolution: {integrity: sha512-hroOstUScF6zhIi+5+x0dzqrHA1EJi+Irri6b1fxolMTqqHIV/Cg77EtnQcZqZCu8hR3mX2BzIxN4/GzI68Kfw==}
 
-  '@types/react@19.2.2':
-    resolution: {integrity: sha512-6mDvHUFSjyT2B2yeNx2nUgMxh9LtOWvkhIU3uePn2I2oyNymUAX1NIsdgviM4CH+JSrp2D2hsMvJOkxY+0wNRA==}
+  '@types/react@19.2.7':
+    resolution: {integrity: sha512-MWtvHrGZLFttgeEj28VXHxpmwYbor/ATPYbBfSFZEIRK0ecCFLl2Qo55z52Hss+UV9CRN7trSeq1zbgx7YDWWg==}
 
   '@types/resize-observer-browser@0.1.11':
     resolution: {integrity: sha512-cNw5iH8JkMkb3QkCoe7DaZiawbDQEUX8t7iuQaRTyLOyQCR2h+ibBD4GJt7p5yhUHrlOeL7ZtbxNHeipqNsBzQ==}
@@ -3916,11 +3916,11 @@ snapshots:
       '@jridgewell/gen-mapping': 0.3.13
       '@jridgewell/trace-mapping': 0.3.31
 
-  '@awesome.me/webawesome@3.0.0(@floating-ui/utils@0.2.10)(@types/react@19.2.2)':
+  '@awesome.me/webawesome@3.0.0(@floating-ui/utils@0.2.10)(@types/react@19.2.7)':
     dependencies:
       '@ctrl/tinycolor': 4.1.0
       '@floating-ui/dom': 1.7.4
-      '@lit/react': 1.0.8(@types/react@19.2.2)
+      '@lit/react': 1.0.8(@types/react@19.2.7)
       '@shoelace-style/animations': 1.2.0
       '@shoelace-style/localize': 3.2.1
       composed-offset-position: 0.0.6(@floating-ui/utils@0.2.10)
@@ -4314,9 +4314,9 @@ snapshots:
 
   '@lit-labs/ssr-dom-shim@1.4.0': {}
 
-  '@lit/react@1.0.8(@types/react@19.2.2)':
+  '@lit/react@1.0.8(@types/react@19.2.7)':
     dependencies:
-      '@types/react': 19.2.2
+      '@types/react': 19.2.7
 
   '@lit/reactive-element@2.1.1':
     dependencies:
@@ -4357,7 +4357,7 @@ snapshots:
       content-type: 1.0.5
       lz-string: 1.5.0
 
-  '@pksep/yui@0.1.144(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.12.0(@tiptap/core@3.12.0(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))':
+  '@pksep/yui@0.1.145(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.12.0(@tiptap/core@3.12.0(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))':
     dependencies:
       '@floating-ui/vue': 1.1.9(vue@3.5.25(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.8
@@ -4370,7 +4370,7 @@ snapshots:
       '@tiptap/vue-3': 3.12.0(@floating-ui/dom@1.7.4)(@tiptap/core@3.12.0(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0)(vue@3.5.25(typescript@5.6.3))
       '@vueuse/components': 11.3.0(vue@3.5.25(typescript@5.6.3))
       '@vueuse/core': 11.3.0(vue@3.5.25(typescript@5.6.3))
-      col-cal: 2.0.0-alpha.1(@floating-ui/utils@0.2.10)(@types/react@19.2.2)
+      col-cal: 2.0.0-alpha.1(@floating-ui/utils@0.2.10)(@types/react@19.2.7)
       vue: 3.5.25(typescript@5.6.3)
       vue3-emoji-picker: 1.1.8(typescript@5.6.3)
       vue3-perfect-scrollbar: 2.0.0(vue@3.5.25(typescript@5.6.3))
@@ -4683,7 +4683,7 @@ snapshots:
 
   '@types/q@1.5.8': {}
 
-  '@types/react@19.2.2':
+  '@types/react@19.2.7':
     dependencies:
       csstype: 3.2.3
 
@@ -5388,9 +5388,9 @@ snapshots:
 
   codepage@1.15.0: {}
 
-  col-cal@2.0.0-alpha.1(@floating-ui/utils@0.2.10)(@types/react@19.2.2):
+  col-cal@2.0.0-alpha.1(@floating-ui/utils@0.2.10)(@types/react@19.2.7):
     dependencies:
-      '@awesome.me/webawesome': 3.0.0(@floating-ui/utils@0.2.10)(@types/react@19.2.2)
+      '@awesome.me/webawesome': 3.0.0(@floating-ui/utils@0.2.10)(@types/react@19.2.7)
       date-fns: 4.1.0
       lit: 3.3.1
     transitivePeerDependencies:
