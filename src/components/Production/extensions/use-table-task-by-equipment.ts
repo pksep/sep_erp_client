@@ -5,6 +5,7 @@ import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
   dateToFormat,
+  IgetProductionTaskWithOperations,
   ModelProductionTask,
   StatusProductionTaskEnum,
   StockOrderType
@@ -96,11 +97,7 @@ const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
   };
 
   const getTableItem = (
-    item: ModelProductionTask & {
-      createdAt: string;
-      commonTimeExecution: number;
-      description: string;
-    }
+    item: IgetProductionTaskWithOperations
   ): ITableTaskByEquipmentItem => {
     return {
       id: item.productionTaskId,
