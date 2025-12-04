@@ -355,6 +355,12 @@ const unmountResetExecuter = async (idTask: number): Promise<void> => {
   unmountChangeExecuter(idTask);
 };
 
+/**
+ * Обрабатывает выбор оборудования
+ *
+ * Заменяет значение исполнителя (оборудование) в задаче
+ * @param value
+ */
 const unmountSelectEquipment = (value: ModelEquipment | null): void => {
   if (!value) return;
 
@@ -373,6 +379,9 @@ const unmountSelectEquipment = (value: ModelEquipment | null): void => {
   };
 };
 
+/**
+ * Показывает модальное окно выбора оборудования
+ */
 const showEquipmentSelect = (): void => {
   state.isShowEquipmentChooseModal = true;
 };
