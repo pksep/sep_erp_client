@@ -99,6 +99,7 @@ export interface IExecutiveTableProps {
 
 export interface IExecutiveTableNewProps extends IDataTestidProp {
   items: IExecutiveTableItemNew[];
+  type: ExecutiveTypeEnum;
 }
 
 export interface IExecutiveTableEmit {

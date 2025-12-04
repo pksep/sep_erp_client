@@ -56,6 +56,13 @@ const state = reactive({
 });
 
 const unmountSetAttachment = (eq: ModelEquipment): void => {
+  if (state.equipments?.id === eq.id) {
+    state.isDisabled = true;
+    state.isDisabledAdd = true;
+    state.equipments = null;
+    return;
+  }
+
   if (!props.getOne) {
     state.isDisabled = false;
   } else {

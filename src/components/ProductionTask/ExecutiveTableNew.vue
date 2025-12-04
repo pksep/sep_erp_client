@@ -106,7 +106,7 @@
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
-          Оборудование
+          {{ executerThLabel }}
         </YTableTh>
 
         <YTableTh class="executive-table__th" colspan="3" rowspan="1">
@@ -407,7 +407,7 @@ import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { IzdType } from '@pksep/zod-shared';
-import { reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import draggableComponent from 'vuedraggable';
 
 defineOptions({
@@ -440,6 +440,10 @@ const state = reactive<{
   selectedId: null,
   positons: JSON.parse(JSON.stringify(props.items))
 });
+
+const executerThLabel = computed(() =>
+  props.type === ExecutiveTypeEnum.user ? 'Исполнитель' : 'Оборудование'
+);
 
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;

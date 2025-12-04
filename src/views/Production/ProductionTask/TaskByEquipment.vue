@@ -33,6 +33,7 @@
           <ExecutiveTableNew
             ref="table"
             :items="state.positionsNew"
+            :type="ExecutiveTypeEnum.equipment"
             @unmount-change-idx="unmountChangePosition"
             @unmount-reset-executer="unmountResetExecuter"
             @unmount-change-executer="unmountChangeExecuter"
