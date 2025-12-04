@@ -276,7 +276,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
 
       if (!result) return null;
-      this.setProductionTasl(result);
+      this.setProductionTask(result);
       return result;
     },
 
@@ -618,7 +618,7 @@ export const useProductionTaskStore = defineStore('production_task', {
         : this._countProductionTask.length;
     },
 
-    setProductionTasl(result: any) {
+    setProductionTask(result: any) {
       this._productionTask = result;
     },
     refreshStatusProductionTask(
