@@ -6,7 +6,6 @@ import { handleScroll } from '@/utils/pagination';
 import {
   dateToFormat,
   IgetProductionTaskWithOperations,
-  ModelProductionTask,
   StatusProductionTaskEnum,
   StockOrderType
 } from '@pksep/zod-shared';
