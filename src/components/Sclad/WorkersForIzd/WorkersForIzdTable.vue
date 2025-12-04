@@ -247,10 +247,22 @@ const init = (): void => {
     JSON.stringify(selectedIds.value)
   );
 
-  state.orders = props.orders.map(order => ({
-    ...order,
-    isSelected: oldSelectedIds.includes(order.id)
-  }));
+  state.orders = props.orders
+    .map(order => ({
+      ...order,
+      isSelected: oldSelectedIds.includes(order.id)
+    }))
+    .sort((a, b) => {
+      const aDate = a.stockOrder.date_order
+        ? new Date(a.stockOrder.date_order).getTime()
+        : Infinity;
+
+      const bDate = b.stockOrder.date_order
+        ? new Date(b.stockOrder.date_order).getTime()
+        : Infinity;
+
+      return aDate - bDate;
+    });
 
   checkAndSetTotalSelect();
 };
