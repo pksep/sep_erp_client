@@ -128,9 +128,10 @@
         class="executive-table__body"
         group="tasks"
         handle=".executive-table__td_drag"
-        item-key="id"
+        item-key="idx"
         tag="tbody"
         :list="state.positons"
+        @change="handleChangeOrder"
       >
         <template #item="{ element: position, index: pIdx }">
           <YTableRow class="executive-table__row">
@@ -231,7 +232,10 @@
             </YTableTd>
 
             <!-- Операции -->
-            <YTableTd class="executive-table__td center link">
+            <YTableTd
+              class="executive-table__td center link"
+              @click="handleClickOnOperation(position)"
+            >
               {{ position.operations }}
             </YTableTd>
 
@@ -264,19 +268,77 @@
 
             <!-- Сущность (Оборудование / пользователь) -->
             <YTableTd class="executive-table__td">
-              <div class="executive-table__executer link">
-                {{ position?.executerEntity?.label }}
+              <div
+                v-if="position.executerEntity"
+                class="executive-table__executer-wrapper"
+              >
+                <div
+                  class="executive-table__executer link"
+                  @click="handleClickOnExecuter(position)"
+                >
+                  {{ position?.executerEntity?.label }}
+                </div>
+
+                <YButton
+                  class="executive-table__executer-button"
+                  size="little"
+                  type="secondary"
+                  @click="handleResetExecuter(position.id)"
+                >
+                  <YIcon
+                    class="executive-table__executer-icon"
+                    height="16"
+                    name="reset"
+                    width="16"
+                  />
+                </YButton>
+              </div>
+
+              <div v-else class="executive-table__executer-empty">
+                <YButton
+                  class="executive-table__executer-button"
+                  size="little"
+                  type="secondary"
+                  @click="handleChangeExecuter(position.id)"
+                >
+                  Выбрать
+                </YButton>
               </div>
             </YTableTd>
 
             <!-- Дата исполнения -->
-            <YTableTd class="executive-table__td center">1</YTableTd>
+            <YTableTd
+              class="executive-table__td executive-table__td_mark center"
+              colspan="3"
+            >
+              <div v-if="position.marks.length" class="executive-table__marks">
+                <div
+                  v-for="(mark, idx) in position.marks"
+                  :key="idx"
+                  class="executive-table__mark"
+                >
+                  <div class="executive-table__cell">
+                    {{ mark.dateExecution }}
+                  </div>
 
-            <!-- Вреия ч/мин -->
-            <YTableTd class="executive-table__td center">1</YTableTd>
+                  <div class="executive-table__cell">
+                    {{ mark.timeExecution }}
+                  </div>
 
-            <!-- кол-во, собрано -->
-            <YTableTd class="executive-table__td center">1</YTableTd>
+                  <div class="executive-table__cell">
+                    {{ mark.countComplited }}
+                  </div>
+                </div>
+              </div>
+
+              <div v-else class="executive-table__mark">
+                <div class="executive-table__cell">-</div>
+
+                <div class="executive-table__cell">-</div>
+
+                <div class="executive-table__cell">-</div>
+              </div>
+            </YTableTd>
           </YTableRow>
         </template>
       </draggableComponent>
@@ -299,215 +361,106 @@
           :open="state.isShowDetalModal"
           @unmount="unmountCloseModal"
         />
+
+        <ModalOperationPath
+          :assemble-id="state.selectedId"
+          :open="state.isShowOperationPathModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalOperationPathMetaloworking
+          :metaloworking-id="state.selectedId"
+          :open="state.isShowOperationMetalloworkingModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalInformation
+          :id="state.selectedId"
+          :open="state.isShowEquipmentModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalUserInfo
+          :id="state.selectedId"
+          :open="state.isShowUserModal"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalInformation from '@/components/Equipment/ModalInformation.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
-import { IExecutiveTableItemNew } from '@/components/ProductionTask/interface';
+import {
+  IExecutiveTableEmit,
+  IExecutiveTableItemNew,
+  IExecutiveTableNewProps
+} from '@/components/ProductionTask/interface';
+import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { ProductTypeEnum } from '@/utils/enums';
 import { IzdType } from '@pksep/zod-shared';
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import draggableComponent from 'vuedraggable';
 
 defineOptions({
   name: 'ExecutiveTable'
 });
 
+const props = withDefaults(defineProps<IExecutiveTableNewProps>(), {
+  dataTestid: 'ExecutiveTable'
+});
+const emit = defineEmits<IExecutiveTableEmit>();
+
 const state = reactive<{
   positons: IExecutiveTableItemNew[];
   isShowProductModal: boolean;
   isShowCbedModal: boolean;
   isShowDetalModal: boolean;
+  isShowOperationPathModal: boolean;
+  isShowOperationMetalloworkingModal: boolean;
+  isShowEquipmentModal: boolean;
+  isShowUserModal: boolean;
   selectedId: null | number;
 }>({
   isShowCbedModal: false,
   isShowProductModal: false,
   isShowDetalModal: false,
+  isShowOperationPathModal: false,
+  isShowOperationMetalloworkingModal: false,
+  isShowEquipmentModal: false,
+  isShowUserModal: false,
   selectedId: null,
-  positons: [
-    {
-      id: 1,
-      executerEntity: {
-        id: 1,
-        label: 'Турель'
-      },
-      executerType: ExecutiveTypeEnum.equipment,
-      calculatedTimeToPrepare: '1 / 1',
-      dateExecution: '1',
-      designation: '1',
-      entityId: 2,
-      marks: [
-        {
-          countComplited: 1,
-          dateExecution: '1',
-          id: 1,
-          timeExecution: '1'
-        }
-      ],
-      nameEntity: 'Траверса',
-      operations: 5,
-      prevOperation: {
-        id: 1,
-        name: 'Туту',
-        typeOperationId: 1,
-        complited: 2,
-        total: 2
-      },
-      currentOperation: {
-        id: 2,
-        name: 'Тете',
-        typeOperationId: 2,
-        complited: 1,
-        total: 2
-      },
-      nextOperation: {
-        id: 3,
-        name: 'рере',
-        typeOperationId: 3,
-        complited: 0,
-        total: 2
-      },
-      quantityByPt: 2,
-      remaining: 2,
-      startTime: 'start',
-      timeToPrepare: '1/ 1',
-      timeToPrepareDeficit: '1/1',
-      type: IzdType.detal,
-      typeLabel: ProductTypeEnum.detal,
-      attention: true,
-      description: 'test',
-      discontinued: true,
-      imageName: '',
-      imageUrl: ''
-    },
-    {
-      id: 3,
-      executerEntity: {
-        id: 1,
-        label: 'Турель'
-      },
-      executerType: ExecutiveTypeEnum.equipment,
-      calculatedTimeToPrepare: '1 / 1',
-      dateExecution: '1',
-      designation: '1',
-      entityId: 5,
-      marks: [
-        {
-          countComplited: 1,
-          dateExecution: '1',
-          id: 1,
-          timeExecution: '1'
-        }
-      ],
-      nameEntity: 'Шток',
-      operations: 5,
-      prevOperation: {
-        id: 1,
-        name: 'Туту',
-        typeOperationId: 1,
-        complited: 2,
-        total: 2
-      },
-      currentOperation: {
-        id: 2,
-        name: 'Тете',
-        typeOperationId: 2,
-        complited: 1,
-        total: 2
-      },
-      nextOperation: {
-        id: 3,
-        name: 'рере',
-        typeOperationId: 3,
-        complited: 0,
-        total: 2
-      },
-      quantityByPt: 2,
-      remaining: 2,
-      startTime: 'start',
-      timeToPrepare: '1/ 1',
-      timeToPrepareDeficit: '1/1',
-      type: IzdType.product,
-      typeLabel: ProductTypeEnum.product,
-      attention: true,
-      description: 'test',
-      discontinued: true,
-      imageName: '',
-      imageUrl: ''
-    },
-
-    {
-      id: 2,
-      executerEntity: {
-        id: 1,
-        label: 'Квартель'
-      },
-      executerType: ExecutiveTypeEnum.equipment,
-      calculatedTimeToPrepare: '1 / 1',
-      dateExecution: '1',
-      designation: '1',
-      entityId: 3,
-      marks: [
-        {
-          countComplited: 1,
-          dateExecution: '1',
-          id: 1,
-          timeExecution: '1'
-        }
-      ],
-      nameEntity: 'Лонеса',
-      operations: 5,
-      prevOperation: {
-        id: 1,
-        name: 'Туту',
-        typeOperationId: 1,
-        complited: 2,
-        total: 2
-      },
-      currentOperation: {
-        id: 2,
-        name: 'Тете',
-        typeOperationId: 2,
-        complited: 1,
-        total: 2
-      },
-      nextOperation: {
-        id: 3,
-        name: 'рере',
-        typeOperationId: 3,
-        complited: 0,
-        total: 2
-      },
-      quantityByPt: 2,
-      remaining: 2,
-      startTime: 'start',
-      timeToPrepare: '1/ 1',
-      timeToPrepareDeficit: '1/1',
-      type: IzdType.cbed,
-      typeLabel: ProductTypeEnum.cbed,
-      attention: true,
-      description: 'test',
-      discontinued: true,
-      imageName: '',
-      imageUrl: ''
-    }
-  ]
+  positons: JSON.parse(JSON.stringify(props.items))
 });
 
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
   state.isShowDetalModal = false;
+  state.isShowOperationMetalloworkingModal = false;
+  state.isShowOperationPathModal = false;
+  state.isShowEquipmentModal = false;
+  state.isShowUserModal = false;
   state.selectedId = null;
 };
+
+watch(
+  () => props.items,
+  () => {
+    refreshPositions();
+  },
+  {
+    deep: true
+  }
+);
 
 /**
  * Обрабатывает клик по наименованию
@@ -532,13 +485,90 @@ const handleClickOnName = (position: IExecutiveTableItemNew): void => {
       break;
   }
 };
+
+/**
+ * Обрабатывает клик по операциям
+ *
+ * Открывает модальное окно операций
+ * @param position
+ */
+const handleClickOnOperation = (position: IExecutiveTableItemNew): void => {
+  if (position.type === IzdType.detal) {
+    state.selectedId = position.metalloworkinId;
+    state.isShowOperationMetalloworkingModal = true;
+  } else {
+    state.selectedId = position.assembleId;
+    state.isShowOperationPathModal = true;
+  }
+};
+
+/**
+ * Обрабатывает клик по исполнителю
+ *
+ * Открывает модально окно исполнителя (пользователя / оборудования)
+ * @param position
+ */
+const handleClickOnExecuter = (position: IExecutiveTableItemNew): void => {
+  if (!position.executerEntity) return;
+
+  state.selectedId = position.executerEntity.id;
+
+  if (position.executerType === ExecutiveTypeEnum.user) {
+    state.isShowUserModal = true;
+  }
+
+  if (position.executerType === ExecutiveTypeEnum.equipment) {
+    state.isShowEquipmentModal = true;
+  }
+};
+
+/**
+ * Обрабатывает изменени позиции в таблице
+ *
+ * отправляет событие родителю
+ * @param val
+ */
+const handleChangeOrder = (val: {
+  moved: {
+    oldIndex: number;
+    newIndex: number;
+    element: IExecutiveTableItemNew;
+  };
+}): void => {
+  emit('unmount-change-idx', val.moved.element.id, val.moved.newIndex);
+};
+
+/**
+ * Обрабатывает событие клика на кнопку "Выбрать"
+ *
+ * Отправляет событие родителю на изменение исполнителя
+ * @param idTask
+ */
+const handleChangeExecuter = (idTask: number): void => {
+  emit('unmount-change-executer', idTask);
+};
+
+/**
+ * Обрабатывает особый клик на кнопку "Сбросить"
+ *
+ * Отправляет событие родителю на сброс исполнителя
+ * @param idTask
+ */
+const handleResetExecuter = (idTask: number): void => {
+  emit('unmount-reset-executer', idTask);
+};
+
+/**
+ * Сбрасывает очердь позиций
+ */
+const refreshPositions = (): void => {
+  state.positons = JSON.parse(JSON.stringify(props.items));
+};
+
+defineExpose({ refreshPositions });
 </script>
 
 <style scoped>
-.executive-table {
-}
-.executive-table__col {
-}
 .executive-table__col_draggable {
   width: 32px;
 }
@@ -552,7 +582,8 @@ const handleClickOnName = (position: IExecutiveTableItemNew): void => {
 }
 
 .executive-table__col_execute-date,
-.executive-table__col_date-finished {
+.executive-table__col_date-finished,
+.executive-table__cell:first-child {
   width: 110px;
 }
 
@@ -587,7 +618,8 @@ const handleClickOnName = (position: IExecutiveTableItemNew): void => {
 .executive-table__col_start-time,
 .executive-table__col_remaining,
 .executive-table__col_operation,
-.executive-table__col_count-finished {
+.executive-table__col_count-finished,
+.executive-table__cell:last-child {
   width: 100px;
 }
 
@@ -601,11 +633,9 @@ const handleClickOnName = (position: IExecutiveTableItemNew): void => {
 
 .executive-table__col_time,
 .executive-table__col_current-operation,
-.executive-table__col_next-operation {
+.executive-table__col_next-operation,
+.executive-table__cell:nth-child(2) {
   width: 130px;
-}
-
-.executive-table__head-row {
 }
 
 th.executive-table__th {
@@ -627,21 +657,78 @@ th.executive-table__th {
   border-left: 0.5px solid var(--border-grey);
 }
 
-.executive-table__row {
-}
-
 .executive-table__td {
+  --td-min-height: 136px;
   /* Размеры изображения в строке */
   --width: 85px;
   --height: 76px;
+
+  height: var(--td-min-height);
+}
+
+.executive-table__td:is(.executive-table__td_drag, .executive-table__td_mark) {
+  --td-horizontal-padding: 0px;
+  --td-vertical-padding: 0px;
 }
 
 .executive-table__td.executive-table__td_drag {
-  --td-horizontal-padding: 0px;
   cursor: move;
 }
 
 .executive-table__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.executive-table__marks {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--td-min-height, 136px);
+}
+.executive-table__mark {
+  display: flex;
+  flex-grow: 1;
+  height: 100%;
+}
+
+.executive-table__mark:not(:first-child) {
+  border-top: 0.5px solid var(--border-grey);
+}
+
+.executive-table__cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 30px;
+
+  flex-grow: 0;
+  flex-shrink: 0;
+}
+
+.executive-table__cell:nth-child(1),
+.executive-table__cell:nth-child(2) {
+  border-right: 0.5px solid var(--border-grey);
+}
+
+.executive-table__executer-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.executive-table__executer {
+  flex-grow: 1;
+  text-align: center;
+}
+
+.executive-table__executer-button {
+}
+
+.executive-table__executer-icon {
+}
+
+.executive-table__executer-empty {
   display: flex;
   justify-content: center;
 }

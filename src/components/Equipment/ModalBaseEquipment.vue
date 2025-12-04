@@ -1,15 +1,18 @@
 <template>
   <BaseModal
-    v-model="state.equipmentList"
+    v-model="state.equipments"
     class="modal-base-equipment"
     title="Добавление Оборудования"
+    :box-fields="['remove', 'name']"
     :data-testid="props.dataTestid"
     :enable-data-check="false"
     :get-one="props.getOne"
-    :is-disabled-add="state.isDisabled"
-    :list="state.equipmentList"
+    :is-disabled="state.isDisabled"
+    :is-disabled-add="state.isDisabledAdd"
+    :list="state.selectedEquipments"
     :open-modal="props.open"
     @response="response"
+    @response-add="unmountAddSelectItem"
     @unmount="closeModal"
   >
     <template #default>
@@ -37,20 +40,37 @@ import { ModelEquipment } from '@pksep/zod-shared';
 
 const emits = defineEmits(['unmount-close', 'unmount-response']);
 
-const props = withDefaults(defineProps<IModalBaseEquipmentProps>(), {});
+const props = withDefaults(defineProps<IModalBaseEquipmentProps>(), {
+  getOne: false
+});
 
 const state = reactive({
   loader: false,
   openInformation: false,
   isDisabled: true,
+  isDisabledAdd: true,
   eqModalId: null,
-  equipmentList: [],
+  equipments: null,
+  selectedEquipments: [],
   equipmentListId: []
 });
 
 const unmountSetAttachment = (eq: ModelEquipment): void => {
-  state.isDisabled = false;
-  state.equipmentList = [...state.equipmentList, eq];
+  if (!props.getOne) {
+    state.isDisabled = false;
+  } else {
+    state.isDisabledAdd = false;
+  }
+
+  state.equipments = eq;
+};
+
+const unmountAddSelectItem = (eq: ModelEquipment[]): void => {
+  state.selectedEquipments = eq;
+
+  if (state.selectedEquipments.length > 0) {
+    state.isDisabledAdd = false;
+  }
 };
 
 const response = (list: unknown[]): void => {
@@ -65,6 +85,8 @@ const response = (list: unknown[]): void => {
 const closeModal = (): void => {
   state.eqModalId = null;
   state.isDisabled = true;
+  state.isDisabledAdd = true;
+
   emits('unmount-close');
 };
 
@@ -72,7 +94,7 @@ watch(
   () => props.open,
   () => {
     if (props.listEquipment) {
-      state.equipmentList = props.listEquipment;
+      state.equipments = props.listEquipment;
       props.listEquipment.forEach(el => state.equipmentListId.push(el.id));
     }
   }

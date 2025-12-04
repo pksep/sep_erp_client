@@ -67,6 +67,9 @@ export interface IExecutiveTableItemAbstact {
 
 export interface IExecutiveTableItemNew extends IStateEntity {
   id: number;
+  idx: number;
+  assembleId?: number;
+  metalloworkinId?: number;
   type: IzdType;
   typeLabel: ProductTypeEnum;
   entityId: number;
@@ -92,6 +95,16 @@ export interface IExecutiveTableItemNew extends IStateEntity {
 
 export interface IExecutiveTableProps {
   items: IExecutiveTableItem[];
+}
+
+export interface IExecutiveTableNewProps extends IDataTestidProp {
+  items: IExecutiveTableItemNew[];
+}
+
+export interface IExecutiveTableEmit {
+  (e: 'unmount-change-idx', idTask: number, idx: number): void;
+  (e: 'unmount-change-executer', idTask: number): void;
+  (e: 'unmount-reset-executer', idTask: number): void;
 }
 
 export interface IExecutiveBodyProps {
