@@ -4,6 +4,7 @@ import { ModelStockOrder } from '@pksep/zod-shared';
 export interface IWorkersForIzdTableItem {
   id: number;
   countCreate: number;
+  ordered: number;
   countShipments: number;
   stockOrder: ModelStockOrder;
 }

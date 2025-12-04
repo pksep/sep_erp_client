@@ -119,6 +119,7 @@ const useWorkersForIzdTable = (options?: {
   ): IWorkersForIzdTableItem => ({
     id: item.id,
     countCreate: item.count_create,
+    ordered: item.count_shipments - item.count_create,
     countShipments: item.count_shipments,
     stockOrder: item.stock_order
   });
