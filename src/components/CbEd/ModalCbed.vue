@@ -95,7 +95,11 @@
           class="short-information__information-text"
           :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
         >
-          <YCheckbox v-model="state.selectedCbEd.discontinued" disabled />
+          <YCheckbox
+            v-model="state.selectedCbEd.discontinued"
+            color="red"
+            disabled
+          />
         </div>
       </div>
 
