@@ -239,7 +239,7 @@
 
               <!-- Дата исполнения -->
               <YTableTd data-testid="OperationPathInfo-TbodyData-Build">
-                {{ dateToFormat(mark.date_build) }}
+                {{ getLocalDate(mark.date_build, '-') }}
               </YTableTd>
 
               <!-- Кол-во сделано, шт. -->
@@ -327,6 +327,7 @@ import {
 import { useTechProcess } from '@/stores/techprocess';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { getTimeFromMinute } from '@/utils/time';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
