@@ -15,6 +15,7 @@
         <ParentFilter
           class="complect-cbed__filter"
           data-testid="CompletCbed-Content-ParentFilter"
+          multiple
           :is-show-detal="false"
           @unmount-select="unmountParent"
         />

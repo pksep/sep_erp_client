@@ -30,8 +30,9 @@
         >
           <ParentFilter
             class="assembly_parent-filter"
-            @unmount-select="unmountParentFilter"
             is-one
+            multiple
+            @unmount-select="unmountParentFilter"
             :data-testid="`${props.dataTestid}-ParentFilter`"
             :is-show-detal="false"
           />
@@ -874,13 +875,16 @@ const unmountChooseColumns = (columns: Set<string | number>): void => {
 };
 
 const unmountParentFilter = async (
-  data: IParentItems | null
+  data: IParentItems[] | null
 ): Promise<void> => {
-  if (!data) {
+  console.log(data);
+
+  if (!data || data.length === 0) {
     state.parentData = null;
     return;
   }
-  state.parentData = { parentId: data.id, parentType: data.type };
+
+  state.parentData = { parentId: data[0].id, parentType: data[0].type };
 };
 
 const openBuildOperation = (): void => {
