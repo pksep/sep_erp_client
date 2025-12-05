@@ -166,21 +166,21 @@
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-DateOrder"
                   >
-                    {{ dateToFormat(shipment.date_order) }}
+                    {{ getLocalDate(shipment.date_order) }}
                   </YTableTd>
 
                   <YTableTd
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-DateByUrgency"
                   >
-                    {{ dateToFormat(shipment?.date_by_urgency) }}
+                    {{ getLocalDate(shipment?.date_by_urgency) }}
                   </YTableTd>
 
                   <YTableTd
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-DateShipments"
                   >
-                    {{ dateToFormat(shipment?.date_shipments) }}
+                    {{ getLocalDate(shipment?.date_shipments) }}
                   </YTableTd>
 
                   <YTableTd
@@ -290,7 +290,7 @@
                   >
                     {{
                       work?.stock_order?.date_order
-                        ? dateToFormat(work?.stock_order?.date_order)
+                        ? getLocalDate(work?.stock_order?.date_order)
                         : '-'
                     }}
                   </YTableTd>
@@ -410,7 +410,7 @@
                   class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                   data-testid="ModalShipmentsToIzed-TbodyProductionTask-DateOrder"
                 >
-                  {{ dateToFormat(task.due_data) }}
+                  {{ getLocalDate(task.due_data) }}
                 </YTableTd>
 
                 <YTableTd
@@ -637,8 +637,7 @@ import {
   IzdType,
   ModelDeliveries,
   ModelStockOrder,
-  ModelStockOrderItem,
-  dateToFormat
+  ModelStockOrderItem
 } from '@pksep/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -648,6 +647,7 @@ import useMaterials from '@/api/materials';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 
 const productStore = useProductStore();

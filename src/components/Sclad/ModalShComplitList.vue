@@ -89,7 +89,7 @@
                 data-testid="ModalShComplitList-Tbody-DateShipmentsFakt"
                 :rowspan="shComplit.rowSpan"
               >
-                {{ dateToFormat(shComplit.dateShipmentsFakt) }}
+                {{ getLocalDate(shComplit.dateShipmentsFakt) }}
               </YTableTd>
               <YTableTd
                 v-if="!shComplit.rowSpan"
@@ -144,10 +144,10 @@ import {
   ITableShipmentsList
 } from '@/components/Sclad/interfaces/interfaces';
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@pksep/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 
