@@ -86,7 +86,7 @@
       <col style="width: 120px" />
 
       <!-- Свободное кол-во -->
-      <col v-if="typeWorking === StockOrderType.metall" style="width: 120px" />
+      <col style="width: 120px" />
 
       <!-- СВОЕ кол-во -->
       <col style="width: 100px" />
@@ -281,7 +281,6 @@
         </YTableTh>
 
         <YTableTh
-          v-if="typeWorking === StockOrderType.metall"
           class="common-table__th"
           data-testid="CommonTable-Header-FreeQauntity"
         >
@@ -591,7 +590,6 @@
 
               <!-- Свободное кол-во -->
               <YTableTd
-                v-if="typeWorking === StockOrderType.metall"
                 class="center"
                 data-testid="CommonTable-Row-FreeQuantity"
               >
