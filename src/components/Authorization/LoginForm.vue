@@ -3,7 +3,7 @@
     <header class="authorization__block__header" data-testid="LoginForm-Header">
       <slot name="header" />
       <figure
-        class="authorization__block__figure"
+        class="authorization__block__figure relative"
         data-testid="LoginForm-Header-Figure"
       >
         <picture data-testid="LoginForm-HeaderFigure-HeaderPicture">
@@ -12,7 +12,9 @@
             data-testid="LoginForm-HeaderPicture-HeaderImg"
             loading="lazy"
             src="@/assets/icons/Logotype.png"
+            class="authorization__block__figure__logo"
           />
+          <SantaHat />
         </picture>
       </figure>
     </header>
@@ -111,6 +113,7 @@ import { reactive, watch, onMounted, ref } from 'vue';
 import Password from '@/components/Authorization/Password';
 import type { IDataTestIdProp } from './interfaces/interfaces';
 import { showMessage } from '@/utils/';
+import SantaHat from '@/UI/Holidays/SantaHat.vue';
 
 const props = withDefaults(defineProps<IDataTestIdProp>(), {
   dataTestid: 'LoginForm'
@@ -340,7 +343,7 @@ header.authorization__block__header {
   padding: 0 40px;
   width: 100%;
   & .authorization__block__figure {
-    & img {
+    & .authorization__block__figure__logo {
       width: 60px;
       height: 60px;
     }

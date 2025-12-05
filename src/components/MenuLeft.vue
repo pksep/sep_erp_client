@@ -5,7 +5,8 @@
   >
     <div class="menu__top" data-testid="Header-Logotype">
       <div class="logo__cont" data-testid="Header-Logotype-Click">
-        <router-link to="/">
+        <router-link to="/" class="relative">
+          <SantaHat is-small />
           <img
             v-if="state.isCollapsed"
             alt="logo"
@@ -84,6 +85,7 @@ import { useAuthStore } from '@/stores/auth';
 import { computed, reactive } from 'vue';
 import { useMenuItems } from '@/extensions/items/use-menu-items';
 import { useGlobalStore } from '@/stores/global';
+import SantaHat from '@/UI/Holidays/SantaHat.vue';
 
 const storeAuth = useAuthStore();
 
