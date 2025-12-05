@@ -22,6 +22,8 @@
           v-if="props.workingType === StockOrderType.ass"
           style="width: 50px"
         />
+
+        <col style="width: 100px" />
         <col style="width: 100px" />
         <col
           v-if="props.workingType === StockOrderType.ass"
@@ -35,6 +37,7 @@
           style="width: 135px"
         />
         <col style="width: 90px" />
+
         <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
         <col style="width: 90px" />
         <col style="width: 90px" />
@@ -143,7 +146,13 @@
           >
             Заказано по ПЗ
           </YTableTh>
-
+          <YTableTh
+            data-testid="OperationTableProduction-thOrdered"
+            rowspan="2"
+            style="padding-inline: 5px; height: 30px"
+          >
+            Заказано по всем ПЗ
+          </YTableTh>
           <YTableTh
             data-testid="OperationTableProduction-thOrdered"
             rowspan="2"
@@ -421,6 +430,14 @@
             >
               {{ productionItem.actualCountByProduction }}
             </YTableTd>
+            <!-- Заказано по ПЗ всего-->
+            <YTableTd
+              class="center"
+              data-testid="OperationTableProduction-ActualCountByProduction"
+              :rowspan="1"
+            >
+              {{ productionItem.actualCountByProductionTotal }}
+            </YTableTd>
 
             <!-- Заказано -->
             <YTableTd
@@ -660,7 +677,7 @@ const props = withDefaults(defineProps<IOperationTableProduction>(), {
 const emit = defineEmits<IOperationTableProductionEmit>();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 13;
+  let count = 14;
   if (props.workingType === StockOrderType.ass) count += 3;
 
   let countOperation = 1;

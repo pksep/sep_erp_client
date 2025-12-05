@@ -17,7 +17,7 @@
     "@pksep/chat-core": "^25.12.0",
     "@pksep/reqi": "^0.0.25",
     "@pksep/yui": "^0.1.143",
-    "@pksep/zod-shared": "^0.0.501",
+    "@pksep/zod-shared": "^0.0.504",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.15.0",
     "@tiptap/core": "^3.11.1",

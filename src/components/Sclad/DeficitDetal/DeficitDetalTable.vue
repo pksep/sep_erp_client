@@ -497,7 +497,6 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { showMessage } from '@/utils';
 import {
-  dateToFormat,
   EntityTypes,
   IzdType,
   lessPlusNum,
@@ -509,6 +508,7 @@ import { random } from 'lodash';
 
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 import { getTimeFromHour } from '@/utils/time';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 defineOptions({
   name: 'DeficitIzdTable'
@@ -753,11 +753,11 @@ const setDetals = (): void => {
     );
 
     const dateUrgency = detal.shipment?.date_by_urgency
-      ? dateToFormat(detal.shipment.date_by_urgency)
+      ? getLocalDate(detal.shipment.date_by_urgency)
       : '-';
 
     const datePlane = detal.shipment?.date_shipments
-      ? dateToFormat(detal.shipment.date_shipments)
+      ? getLocalDate(detal.shipment.date_shipments)
       : '-';
 
     if (
