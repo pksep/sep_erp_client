@@ -49,7 +49,7 @@
                     v-model="defaultOption"
                     class="modal-add-operation__select"
                     default-option="Не выбран"
-                    title="Вид операции:"
+                    title="Тип операции:"
                     is-search
                     :options="unwrapTitle(getTypeOperations)"
                     @change="handleSelect"
@@ -642,7 +642,7 @@ const handlePrint = (): void => {
       style: `
         ${styles}`,
 
-      documentTitle: 'Операции технологического процесса'
+      documentTitle: 'Типы операций'
     });
   }
 };
@@ -670,7 +670,7 @@ const saveOperation = async (): Promise<void> => {
   if (!state.formData) state.formData = new FormData();
 
   if (state.name === null) {
-    showMessage('', 'Выберите вид операции', 'w');
+    showMessage('', 'Выберите тип операции', 'w');
     return;
   }
 
