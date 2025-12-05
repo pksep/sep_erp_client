@@ -439,6 +439,7 @@
           </div>
 
           <YTextarea
+            v-model="state.description"
             class="initial modal-add-operation__textarea"
             maxlength="250"
             placeholder="Введите примечание"
