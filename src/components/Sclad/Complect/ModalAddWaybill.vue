@@ -269,13 +269,13 @@
                     class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-UrgencyDateCell`"
                   >
-                    {{ dateToFormat(item?.date_by_urgency) }}
+                    {{ getLocalDate(item?.date_by_urgency) || '-' }}
                   </YTableTd>
                   <YTableTd
                     class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-PlannedShipmentDateCell`"
                   >
-                    {{ dateToFormat(item.date_shipments) }}
+                    {{ getLocalDate(item.date_shipments) || '-' }}
                   </YTableTd>
                   <YTableTd
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-CustomerCell`"
@@ -1883,7 +1883,6 @@ import {
   ActionEntityTypes,
   compareShipmentWorkingDate,
   compressJson,
-  dateToFormat,
   EntityTypes,
   lessPlusNum,
   ModelCbed,
@@ -1908,6 +1907,7 @@ import MiniLoader from '@/UI/MiniLoader.vue';
 import { useRouter } from 'vue-router';
 import CommentItemView from '@/components/Comments/CommentItemView.vue';
 import TableImage from '@/UI/TableImage.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
