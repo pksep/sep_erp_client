@@ -42,7 +42,7 @@
                   :data-testid="`${dataTestid}-Operation-Wrapper`"
                 >
                   <span :data-testid="`${dataTestid}-OperationTypeLabel`">
-                    Выбор операции:
+                    Выбор типа операции:
                   </span>
 
                   <YBaseFilter
