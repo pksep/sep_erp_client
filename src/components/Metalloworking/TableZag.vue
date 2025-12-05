@@ -1,27 +1,27 @@
 <template>
-  <div class="table-yui-kit__border" v-if="isSomeExistValue">
+  <div v-if="isSomeExistValue" class="table-yui-kit__border">
     <table class="table-yui-kit">
       <tbody>
-        <tr class="table-yui-kit__tr" v-if="props.characteristics?.length">
+        <tr v-if="props.characteristics?.length" class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored left" width="30%">Д</th>
           <td class="table-yui-kit__td left" width="30%">мм</td>
           <td class="table-yui-kit__td" width="60%">
             {{ props.characteristics.length }}
           </td>
         </tr>
-        <tr class="table-yui-kit__tr" v-if="props.characteristics?.width">
+        <tr v-if="props.characteristics?.width" class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored left">Ш</th>
           <td class="table-yui-kit__td left">мм</td>
           <td class="table-yui-kit__td">{{ props.characteristics.width }}</td>
         </tr>
-        <tr class="table-yui-kit__tr" v-if="props.characteristics?.height">
+        <tr v-if="props.characteristics?.height" class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored left">В</th>
           <td class="table-yui-kit__td left">мм</td>
           <td class="table-yui-kit__td">{{ props.characteristics.height }}</td>
         </tr>
         <tr
-          class="table-yui-kit__tr"
           v-if="props.characteristics?.wallThickness"
+          class="table-yui-kit__tr"
         >
           <th class="table-yui-kit__th colored left">ТС</th>
           <td class="table-yui-kit__td left">мм</td>
@@ -30,8 +30,8 @@
           </td>
         </tr>
         <tr
-          class="table-yui-kit__tr"
           v-if="props.characteristics?.outsideDiameter"
+          class="table-yui-kit__tr"
         >
           <th class="table-yui-kit__th colored left">НД</th>
           <td class="table-yui-kit__td left">мм</td>
@@ -39,7 +39,7 @@
             {{ props.characteristics.outsideDiameter }}
           </td>
         </tr>
-        <tr class="table-yui-kit__tr" v-if="props.characteristics?.thickness">
+        <tr v-if="props.characteristics?.thickness" class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored left">Т</th>
           <td class="table-yui-kit__td left">мм</td>
           <td class="table-yui-kit__td">
@@ -47,8 +47,8 @@
           </td>
         </tr>
         <tr
-          class="table-yui-kit__tr"
           v-if="props.characteristics?.areaCrossSectional"
+          class="table-yui-kit__tr"
         >
           <th class="table-yui-kit__th colored left">ПС</th>
           <td class="table-yui-kit__td left">м.кв</td>

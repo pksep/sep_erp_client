@@ -1,21 +1,26 @@
 <template>
   <main class="authorization" data-testid="Authorization">
-    <section class="authorization__block" data-testid="Authorization-Section">
+    <section
+      class="authorization__block relative"
+      data-testid="Authorization-Section"
+    >
+      <NewYearLights />
       <article
+        v-if="state.sessions?.length && state.isNotLogin"
         class="authorization__block-sessions"
         data-testid="Authorization-Section-Sessions"
-        v-if="state.sessions?.length && state.isNotLogin"
       >
         <figure
-          class="authorization__block-session__figure"
+          class="authorization__block-session__figure relative"
           data-testid="Authorization-Section-SessionsFigure"
         >
           <picture data-testid="Authorization-SessionsFigure-Picture">
             <img
-              src="@/assets/icons/LogotypeWhite.png"
               alt="логотип sep-erp"
               data-testid="Authorization-SessionsFigure-PictureImage"
+              src="@/assets/icons/LogotypeWhite.png"
             />
+            <SantaHat />
           </picture>
         </figure>
         <h1
@@ -29,14 +34,14 @@
           data-testid="Authorization-Sessions-Subtitle"
         >
           C возвращением!
-          <YIcon name="hand-sign-emoji" width="40" height="40" />
+          <YIcon height="40" name="hand-sign-emoji" width="40" />
         </h2>
         <div
           class="authorization__block-sessions__account authorization__block-sessions__account_create"
           @click="addAccount"
           @keyup.enter="addAccount"
-          tabindex="0"
           data-testid="Authorization-Sessions-AccountCreate"
+          tabindex="0"
         >
           <div
             class="authorization__block-sessions__account__create-icon"
@@ -44,9 +49,9 @@
           >
             <YIcon
               data-testid="Authorization-Sessions-CreateIconSvg"
+              height="32"
               name="plus"
               width="32"
-              height="32"
             />
           </div>
           <h3
@@ -69,10 +74,10 @@
             >
               <template #header>
                 <Avatar
+                  class="authorization__block-sessions__account__picture"
+                  data-testid="sessions__account__picture__image"
                   :src="session.image"
                   :width="60"
-                  data-testid="sessions__account__picture__image"
-                  class="authorization__block-sessions__account__picture"
                 />
                 <h3
                   class="authorization__block-sessions__account__title"
@@ -105,10 +110,10 @@
                 />
                 <YButton
                   class="authorization-options__login"
-                  type="submit"
                   data-testid="Authorization-SelectList-Login"
-                  :disabled="state.isDisabledLogin"
                   size="small"
+                  type="submit"
+                  :disabled="state.isDisabledLogin"
                   @click="
                     login({
                       tabel: session.tabel,
@@ -131,18 +136,18 @@
         >
           <template #header>
             <YButton
+              v-if="!state.isNotLogin"
               class="authorization__active-btn authorization__active-exit"
-              type="ghost"
+              data-testid="Authorization-Login-ButtonExit"
               size="large"
               tabindex="0"
+              type="ghost"
               @click="state.isNotLogin = true"
-              v-if="!state.isNotLogin"
-              data-testid="Authorization-Login-ButtonExit"
             >
               <template #left-icon>
                 <YIcon
-                  name="chevron-left"
                   data-testid="Authorization-ButtonExit-Icon"
+                  name="chevron-left"
                 />
               </template>
               <span
@@ -156,23 +161,23 @@
         </LoginForm>
       </template>
       <div
-        class="authorization__active-toolbar"
         v-if="state.sessions?.length"
+        class="authorization__active-toolbar"
         data-testid="Authorization-ToolbarActive"
       >
         <span
+          data-testid="Authorization-ToolbarActive-CircleLeft"
           :class="[
             `authorization__active-toolbar__circle`,
             { active: state.isNotLogin }
           ]"
-          data-testid="Authorization-ToolbarActive-CircleLeft"
         ></span>
         <span
+          data-testid="Authorization-ToolbarActive-CircleRight"
           :class="[
             `authorization__active-toolbar__circle`,
             { active: !state.isNotLogin }
           ]"
-          data-testid="Authorization-ToolbarActive-CircleRight"
         ></span>
       </div>
     </section>
@@ -181,22 +186,21 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeMount, reactive } from 'vue';
 import { showMessage } from '@/utils';
-import { type NavigationFailure, useRoute, useRouter } from 'vue-router';
+import { type NavigationFailure, useRouter } from 'vue-router';
 
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import { useSolidworksStore } from '@/stores/solidworks';
 
 import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
 import Avatar from '@/UI/Avatar/Avatar.vue';
+import SantaHat from '@/UI/Holidays/SantaHat.vue';
+import NewYearLights from '@/UI/Holidays/NewYearLights.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
-const solidworksStore = useSolidworksStore();
 
 const router = useRouter();
-const route = useRoute();
 
 const emits = defineEmits(['exit']);
 
@@ -234,11 +238,6 @@ const login = async (data: {
     unAuth();
     emits('exit');
     return router.push('/');
-  }
-
-  if (route.redirectedFrom?.path === '/solidworks-oidc') {
-    solidworksStore.redirectToSolidWorks(state.getAuth.token);
-    return router.push({ name: 'solidworks-oidc' });
   }
 
   setTimeout(() => {
@@ -299,6 +298,7 @@ section.authorization__block {
   padding-block: 44px;
   min-height: calc(100vh - 2 * 55px);
   background: var(--white);
+  overflow: hidden;
 }
 
 section.authorization__block:has(.authorization__active-toolbar) {
@@ -311,8 +311,8 @@ article.authorization__block-sessions {
   --background: rgba(255, 255, 255, 0.5);
   --radius: 20px;
   display: grid;
-  height: 100%;
-  margin: 0 auto;
+  height: calc(100% - 25px);
+  margin: 25px auto 0;
   justify-content: center;
   justify-items: center;
   align-content: start;

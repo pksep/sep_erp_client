@@ -1,6 +1,6 @@
 import { IOption } from '@/components/interface';
 import { IDataTestidProp } from '@/utils/types/types';
-import { EnumEntityDeliveryItem, UnitsEnum } from '@pksep/zod-shared';
+import { EnumEntityDeliveryItem } from '@pksep/zod-shared';
 
 export interface IDeliveryItem {
   entityId: number;
@@ -8,7 +8,7 @@ export interface IDeliveryItem {
   type: EnumEntityDeliveryItem;
   quantity: number;
   sum: number;
-  ezType: UnitsEnum;
+  ezType: string;
   unitId: number;
   availableUnits: IOption<number>[];
   description?: string;

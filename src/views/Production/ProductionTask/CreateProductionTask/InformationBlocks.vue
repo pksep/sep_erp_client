@@ -48,9 +48,9 @@
       </tbody>
     </table>
     <ModalShipments
-      :open="state.isShowShipmentModal"
-      :id-shipments="state.shipId"
       :data-testid="`PZInformationBlock-ModalShipments${state.shipId}`"
+      :id-shipments="state.shipId"
+      :open="state.isShowShipmentModal"
       @unmount-close="unmountCloseShipmentsModal"
     />
   </div>

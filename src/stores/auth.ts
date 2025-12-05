@@ -1,4 +1,4 @@
-import Req from '@/utils/req';
+import serverApi from '@/utils/api/server-api';
 import { defineStore } from 'pinia';
 import Cookies from 'universal-cookie';
 
@@ -49,13 +49,8 @@ export const useAuthStore = defineStore('auth', {
      * @returns
      */
     async loginAuth(data: ILoginAuthData): Promise<IMessageType> {
-      const res = await Req(`api/auth/login`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify({ ...data })
+      const res = await serverApi.post(`/auth/login`, data, {
+        parsed: true
       });
 
       if (!res.id && res.status !== 201) {
@@ -97,7 +92,9 @@ export const useAuthStore = defineStore('auth', {
     },
     async loadRoleAccesses(): Promise<void> {
       if (this._auth && this._auth.role && this._auth.role.id) {
-        const result = await Req(`api/roles/one/${this._auth.role.id}`);
+        const result = await serverApi.get(`/roles/one/${this._auth.role.id}`, {
+          parsed: true
+        });
 
         this.setRoleAccesses(result);
       }

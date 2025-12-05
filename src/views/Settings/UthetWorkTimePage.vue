@@ -5,7 +5,7 @@
     <template #default>
       <div class="uthet-work-time__content">
         <div class="uthet-work-time__column">
-          <YCalendar is-range :range class="uthet-work-time__calendar" />
+          <YCalendar class="uthet-work-time__calendar" is-range :range />
 
           <UthetWorkTimeTable class="uthet-work-time__table" />
         </div>

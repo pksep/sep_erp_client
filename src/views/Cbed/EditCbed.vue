@@ -1,16 +1,16 @@
 <template>
   <Loader v-if="state.loader" />
   <Creator
+    :is="ActionEntityTypes.cbed"
     v-else
     v-model="state.entity"
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} сборочной единицы`"
     route-name="cbed-edit"
-    :is="ActionEntityTypes.cbed"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
-    @save="saveCbed"
     :store="cbedStore"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} сборочной единицы`"
+    @save="saveCbed"
   />
   <ModalConfirm
     v-if="state.isOpenConfirm"
@@ -187,6 +187,10 @@ const saveCbed = async (
       const res = await cbedStore.updateCbed(formData);
       if (res) {
         done();
+      } else {
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
       }
     }
   } else {

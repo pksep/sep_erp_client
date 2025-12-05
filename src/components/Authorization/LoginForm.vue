@@ -3,16 +3,18 @@
     <header class="authorization__block__header" data-testid="LoginForm-Header">
       <slot name="header" />
       <figure
-        class="authorization__block__figure"
+        class="authorization__block__figure relative"
         data-testid="LoginForm-Header-Figure"
       >
         <picture data-testid="LoginForm-HeaderFigure-HeaderPicture">
           <img
-            src="@/assets/icons/Logotype.png"
             alt="логотип sep-erp"
-            loading="lazy"
+            class="authorization__block__figure__logo"
             data-testid="LoginForm-HeaderPicture-HeaderImg"
+            loading="lazy"
+            src="@/assets/icons/Logotype.png"
           />
+          <SantaHat />
         </picture>
       </figure>
     </header>
@@ -26,18 +28,18 @@
       >
         <label
           class="authorization__label authorization__label_darken"
-          for="tabel"
           data-testid="LoginForm-TabelNumber-Label"
+          for="tabel"
           >Табельный номер</label
         >
         <YCombobox
+          id="tabel"
           class="authorization__combobox"
           data-testid="LoginForm-TabelNumber-Combobox"
-          id="tabel"
-          :options="loginState.data.tabels"
-          :disable-open="loginState.data.tabels?.length == 0"
-          :default-option="loginState.data.tabel"
           placeholder="Введите табельный номер"
+          :default-option="loginState.data.tabel"
+          :disable-open="loginState.data.tabels?.length == 0"
+          :options="loginState.data.tabels"
           @keyup.enter="login"
           @change="getTabel"
           @error="findData"
@@ -47,15 +49,15 @@
       <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
         <label
           class="authorization__label authorization__label_darken"
-          for="initial"
           data-testid="LoginForm-Login-Label"
+          for="initial"
           >Логин</label
         >
         <YCombobox
+          id="initial"
           class="authorization__combobox"
           data-testid="LoginForm-Login-Combobox"
           name="initial"
-          id="initial"
           placeholder="Введите логин"
           :default-option="loginState.data.login"
           :disable-open="loginState.data.logins?.length == 0"
@@ -76,16 +78,16 @@
         data-testid="LoginForm-SaveAccount"
       >
         <YCheckbox
-          size="big"
           id="save"
           v-model="loginState.isSaveSession"
-          data-testid="LoginForm-SaveAccount-Checkbox"
           class="authorization__save-account__checkbox"
+          data-testid="LoginForm-SaveAccount-Checkbox"
+          size="big"
         />
         <label
-          for="save"
           class="authorization__label authorization__label_checkbox"
           data-testid="LoginForm-Checkbox-Label"
+          for="save"
         >
           Запомнить аккаунт
         </label>
@@ -93,11 +95,11 @@
       <YButton
         ref="buttonLoginRef"
         class="authorization__login"
+        data-testid="LoginForm-Login-Button"
+        size="small"
         type="submit"
         :aria-hidden="loginState.isDisabledLogin"
         :disabled="loginState.isDisabledLogin"
-        size="small"
-        data-testid="LoginForm-Login-Button"
         @click="login"
         @keyup.enter="login"
         >Войти</YButton
@@ -111,9 +113,10 @@ import { reactive, watch, onMounted, ref } from 'vue';
 import Password from '@/components/Authorization/Password';
 import type { IDataTestIdProp } from './interfaces/interfaces';
 import { showMessage } from '@/utils/';
+import SantaHat from '@/UI/Holidays/SantaHat.vue';
 
 interface Profile {
-  id: number;
+  id?: number;
   login: string;
   tabel: string;
 }
@@ -392,7 +395,7 @@ header.authorization__block__header {
   padding: 0 40px;
   width: 100%;
   & .authorization__block__figure {
-    & img {
+    & .authorization__block__figure__logo {
       width: 60px;
       height: 60px;
     }

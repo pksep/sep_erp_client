@@ -26,8 +26,10 @@
             Статус заказа:</span
           >
           <YBadges
-            class="badge"
             v-if="!!state.getOneShipments.status"
+            class="badge"
+            disabled
+            readonly
             :data-testid="`${props.dataTestid}-StatusOrder-Badges`"
             :text="state.getOneShipments.status"
             :type="
@@ -38,8 +40,6 @@
                 Просрочено: 'red'
               }[state.getOneShipments.status]
             "
-            readonly
-            disabled
           />
         </div>
       </div>
@@ -60,7 +60,7 @@
             >Дата заказа:</span
           >
           <span :data-testid="`${props.dataTestid}-OneShipments-Date`">{{
-            dateToFormat(state.getOneShipments?.date_order)
+            getLocalDate(state.getOneShipments?.date_order)
           }}</span>
         </div>
         <div :data-testid="`${props.dataTestid}-DateShipments-Wrapper`">
@@ -70,17 +70,17 @@
             >Дата плановой отгрузки:</span
           >
           <span :data-testid="`${props.dataTestid}-DateShipments-Date`">{{
-            dateToFormat(state.getOneShipments?.date_shipments)
+            getLocalDate(state.getOneShipments?.date_shipments)
           }}</span>
         </div>
         <div :data-testid="`${props.dataTestid}-DateByUrgency-Wrapper`">
           <span
-            :data-testid="`${props.dataTestid}-DateByUrgency-Title`"
             class="shipments_header_component__content__additional__title"
+            :data-testid="`${props.dataTestid}-DateByUrgency-Title`"
             >Дата по срочности:</span
           >
           <span :data-testid="`${props.dataTestid}-DateByUrgency-Date`">{{
-            dateToFormat(state.getOneShipments?.date_by_urgency)
+            getLocalDate(state.getOneShipments?.date_by_urgency)
           }}</span>
         </div>
         <div :data-testid="`${props.dataTestid}-DateShipments-Wrapper`">
@@ -96,7 +96,7 @@
             {{
               state.getOneShipments.sh_complits?.[0]?.date_shipments_fakt &&
               state.getOneShipments.status === 'Отгружено'
-                ? dateToFormat(
+                ? getLocalDate(
                     state.getOneShipments.sh_complits[0].date_shipments_fakt
                   )
                 : '-'
@@ -110,13 +110,13 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { dateToFormat } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { useCompanyStore } from '@/stores/company';
 
 import type { IShipmentsHeaderProps } from './interfaces/interfaces';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const props = withDefaults(defineProps<IShipmentsHeaderProps>(), {
   dataTestid: 'ShipmentsHeader'

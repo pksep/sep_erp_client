@@ -1,5 +1,5 @@
 <template>
-  <BasePage class="editor" v-if="Boolean(state.entity)">
+  <BasePage v-if="Boolean(state.entity)" class="editor">
     <template #title>{{ props.title }}</template>
     <template #default>
       <div class="editor__layout">
@@ -9,21 +9,21 @@
               <div class="editor__information-inputs">
                 <span>Наименование: </span>
                 <YInput
-                  class="initial editor__information-input"
                   v-model="state.entity.name"
+                  class="initial editor__information-input"
                   placeholder="Введите наименование"
                 />
               </div>
               <YButton
-                :disabled="props.action !== ActionsEnum.update"
                 type="outline"
+                :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.accessoryModal = true"
               >
                 Принадлежность
               </YButton>
               <YButton
-                :disabled="props.action !== ActionsEnum.update"
                 type="outline"
+                :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.historyModal = true"
               >
                 История изменений
@@ -35,9 +35,9 @@
                   >Выделить в поиске
                 </label>
                 <YCheckbox
-                  size="big"
-                  v-model="state.entity.attention"
                   id="attention"
+                  v-model="state.entity.attention"
+                  size="big"
                 />
               </div>
             </div>
@@ -62,10 +62,6 @@
             <div>
               <SelectMaterialTypeTable
                 title="Тип (Тип профиля заготовки)"
-                :type="PaginationTableTypes.type"
-                :parent-id="state.entity.parentId"
-                :root-parent-id="state.entity.rootParentId"
-                @change="clickMaterialType"
                 :default-selected="
                   state.subtypeMaterial
                     ? state.typeMaterial
@@ -73,28 +69,32 @@
                       ? state.getOneMaterial?.typeMaterial
                       : null
                 "
+                :parent-id="state.entity.parentId"
+                :root-parent-id="state.entity.rootParentId"
+                :type="PaginationTableTypes.type"
+                @change="clickMaterialType"
               />
 
               <SelectMaterialTypeTable
                 title="Подтип (Материал заготовки)"
-                :type="PaginationTableTypes.subtype"
-                :parent-id="state.entity.parentId"
-                :root-parent-id="state.entity.rootParentId"
-                @change="clickMaterialSubtype"
                 :default-selected="
                   state.subtypeMaterial ||
                   (!state.editedParent && props.action !== ActionsEnum.create
                     ? state.getOneMaterial?.subtypeMaterial
                     : null)
                 "
+                :parent-id="state.entity.parentId"
+                :root-parent-id="state.entity.rootParentId"
+                :type="PaginationTableTypes.subtype"
+                @change="clickMaterialSubtype"
               />
             </div>
           </section>
 
           <section class="editor__additional">
             <div
-              class="editor__characteristic"
               v-if="state.showCharacteristics"
+              class="editor__characteristic"
             >
               <h3 class="editor__headings">Характеристики</h3>
 
@@ -110,8 +110,8 @@
 
                   <YDropdown
                     class="editor__edizm-dropdown minor"
-                    :options="edizmOptions"
                     :default-option="state.selectedUnitName"
+                    :options="edizmOptions"
                     @change="handleChangeUnit"
                   />
                 </div>
@@ -144,20 +144,20 @@
 
                     <td class="table-yui-kit__td">
                       <YInputNumber
+                        v-model="state.entity.deliveryTime"
                         class="editor__parameters__input initial"
+                        min="0"
                         size="small"
                         is-integer
-                        v-model="state.entity.deliveryTime"
-                        min="0"
                       />
                     </td>
 
                     <td class="table-yui-kit__td small">
                       <div class="center">
                         <YButton
-                          type="ghost"
-                          size="small"
                           class="editor__button editor__button_delete"
+                          size="small"
+                          type="ghost"
                           disabled
                         >
                           <YIcon name="delete-small" />
@@ -179,9 +179,9 @@
                       <td class="table-yui-kit__td">
                         <YDropdown
                           class="editor__units-dropdown minor"
-                          :options="unitOptions"
                           :default-option="unit.shortName"
                           :disabled="disbledUnitIds.includes(unit.id)"
+                          :options="unitOptions"
                           @change="value => unmountChangeUnit(unit, value)"
                         />
                       </td>
@@ -193,9 +193,9 @@
                           :hint="`Значение=1шт`"
                         >
                           <YInputNumber
+                            v-model="unit.convertRate"
                             class="editor__parameters__input initial"
                             size="small"
-                            v-model="unit.convertRate"
                             :min="unit.id === 3 ? 0.001 : 0"
                           />
                         </YTooltip>
@@ -204,9 +204,9 @@
                       <td class="table-yui-kit__td small">
                         <div class="center">
                           <YButton
-                            type="ghost"
-                            size="small"
                             class="editor__button editor__button_delete"
+                            size="small"
+                            type="ghost"
                             :disabled="disbledUnitIds.includes(unit.id)"
                             @click="handleDeleteUnit(unit)"
                           >
@@ -223,16 +223,16 @@
                         <div class="center">
                           <YButton
                             class="editor__button editor__button_add"
-                            type="ghost"
                             size="small"
+                            type="ghost"
                             @click="handleAddUnit"
                           >
                             <template #left-icon>
                               <YIcon
                                 class="editor__icon"
+                                height="16"
                                 name="plus"
                                 width="16"
-                                height="16"
                               />
                             </template>
 
@@ -250,8 +250,8 @@
               <h3 class="editor__headings">Поставщики</h3>
 
               <YTableSimple
-                class="table-yui-kit"
                 v-if="state.entity.providers.length > 0"
+                class="table-yui-kit"
               >
                 <thead class="table-yui-kit__thead">
                   <tr class="table-yui-kit__tr">
@@ -267,9 +267,9 @@
 
                 <tbody class="table-yui-kit__tbody">
                   <tr
-                    class="table-yui-kit__tr"
                     v-for="provider of state.entity.providers"
                     :key="provider.id"
+                    class="table-yui-kit__tr"
                   >
                     <td class="table-yui-kit__td">{{ provider.inn }}</td>
 
@@ -278,9 +278,9 @@
                     <td class="table-yui-kit__td small">
                       <div class="center">
                         <YButton
-                          type="ghost"
-                          size="small"
                           class="editor__button editor__button_delete"
+                          size="small"
+                          type="ghost"
                           @click="removeProvider(provider.id)"
                         >
                           <YIcon name="delete-small" />
@@ -297,7 +297,7 @@
               >
                 <YButton @click="addProvider" size="small">
                   <template v-slot:left-icon>
-                    <YIcon width="16" height="16" name="plus" />
+                    <YIcon height="16" name="plus" width="16" />
                   </template>
                   Добавить из базы
                 </YButton>
@@ -310,10 +310,10 @@
           <section class="editor__description">
             <h3 class="editor__description-headings">Описание / Примечание</h3>
             <YTextarea
-              class="initial editor__description-textarea"
-              placeholder="Введите описание / примечание"
-              maxlength="250"
               v-model.trim="state.entity.description"
+              class="initial editor__description-textarea"
+              maxlength="250"
+              placeholder="Введите описание / примечание"
             />
           </section>
 
@@ -327,9 +327,9 @@
         @save="save"
         exit-path="basematerial"
         route-name="material-edit"
-        :type="props.is"
         :action="props.action"
         :name="state.entity.name"
+        :type="props.is"
       />
       <ModalBaseFiles
         v-if="state.modals.fileModal"
@@ -347,18 +347,18 @@
       />
 
       <ModalHistoryAction
-        :open="state.modals.historyModal"
-        :type="props.is"
         :entity-id="state.entity.id"
         :name="state.historyActionName"
+        :open="state.modals.historyModal"
+        :type="props.is"
         @unmount-close="state.modals.historyModal = false"
       />
 
       <YModal
         v-if="state.modals.accessoryModal"
-        width="655px"
-        height="649px"
         class="editor__information-accessory"
+        height="649px"
+        width="655px"
         :open="state.modals.accessoryModal"
         @close="state.modals.accessoryModal = false"
       >
@@ -914,7 +914,7 @@ const getUnitsForRequest = (): IUnitsMeasurement[] => {
   if (pscUnit) {
     requestUnits.push({
       unitTypeId: pscUnit.unitTypeId,
-      convertRate: pscUnit.convertRate,
+      convertRate: Number(pscUnit.convertRate),
       isBase: pscUnit.id === state.selectedUnitId
     });
     // если нет, то добавляем в ручную
@@ -931,7 +931,7 @@ const getUnitsForRequest = (): IUnitsMeasurement[] => {
     ...state.units.map(unit => {
       return {
         unitTypeId: unit.id,
-        convertRate: unit.convertRate,
+        convertRate: Number(unit.convertRate),
         isBase: state.selectedUnitId === unit.id
       };
     })
@@ -1008,7 +1008,7 @@ const setUnitsMeasurement = (): void => {
         id: edizm.id,
         name: $tt('unitDefignation', edizm.name),
         shortName: $tt('unitDefignation', edizm.short_name),
-        convertRate: unit.convertRate,
+        convertRate: Number(unit.convertRate),
         isBase: unit.isBase
       };
     });

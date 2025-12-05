@@ -24,6 +24,12 @@ body {
   overflow-x: auto;
 }
 
+@media (min-width:1025px) {
+  body {
+    overflow-x: hidden;
+  }
+}
+
 label {
   cursor: pointer;
 }
@@ -108,6 +114,10 @@ input[type='range'] {
 
 .w-full {
   width: 100%;
+}
+
+.relative {
+  position: relative;
 }
 
 .btn-change-type {

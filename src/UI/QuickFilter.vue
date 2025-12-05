@@ -6,9 +6,9 @@
       data-testid="QuickFilter-AttentionTooltip-Container"
     >
       <unicon
-        name="exclamation"
-        fill="red"
         data-testid="QuickFilter-AttentionTooltip-Icon"
+        fill="red"
+        name="exclamation"
       />
       <span class="tooltiptext" data-testid="QuickFilter-AttentionTooltip-Text"
         >Соритировать по отметке</span
@@ -20,26 +20,26 @@
       data-testid="QuickFilter-Tooltip-DateFirst"
     >
       <unicon
-        name="align-center-v"
-        fill="blue"
-        width="20"
         data-testid="QuickFilter-Tooltip-Icon"
+        fill="blue"
+        name="align-center-v"
+        width="20"
       />
       <span class="tooltiptext" data-testid="QuickFilter-Tooltip-Text"
         >Соритировать по дате создания</span
       >
     </span>
     <span
+      v-if="!props.hide_filter_responsibil"
       class="tooltip"
       @click="emits('my_object')"
-      v-if="!props.hide_filter_responsibil"
       data-testid="QuickFilter-Tooltip-Responsibl"
     >
       <unicon
-        name="okta"
-        fill="black"
-        width="20"
         data-testid="QuickFilter-Tooltip-Icon"
+        fill="black"
+        name="okta"
+        width="20"
       />
       <span class="tooltiptext" data-testid="QuickFilter-Tooltip-Text"
         >Показать мои</span

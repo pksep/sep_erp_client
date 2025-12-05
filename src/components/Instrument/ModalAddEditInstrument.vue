@@ -1,9 +1,9 @@
 <template>
   <ModalRight
     class="modal-instrument"
+    width="589px"
     :data-testid="dataTestid"
     :open
-    width="589px"
     @unmount-close="handleCancel"
   >
     <template #title>
@@ -41,10 +41,10 @@
           </div>
 
           <YInput
-            placeholder="Введите наименование"
-            class="minor"
-            @change="checkNameExistingHandle"
             v-model="state.nameInstrument"
+            class="minor"
+            placeholder="Введите наименование"
+            @change="checkNameExistingHandle"
           />
         </div>
 
@@ -53,9 +53,9 @@
             <div class="modal-instrument__name">Инструмент</div>
 
             <YRadio
+              v-model="state.instanceType"
               class="modal-instrument__radio"
               name="instance"
-              v-model="state.instanceType"
               :value="InstansTypeInstrument.tools"
             />
           </div>
@@ -64,9 +64,9 @@
             <div class="modal-instrument__name">Оснастка</div>
 
             <YRadio
-              name="instance"
-              class="modal-instrument__radio"
               v-model="state.instanceType"
+              class="modal-instrument__radio"
+              name="instance"
               :value="InstansTypeInstrument.accessories"
             />
           </div>
@@ -75,9 +75,9 @@
             <div class="modal-instrument__name">Мерительный инструмент</div>
 
             <YRadio
-              name="instance"
-              class="modal-instrument__radio"
               v-model="state.instanceType"
+              class="modal-instrument__radio"
+              name="instance"
               :value="InstansTypeInstrument.measuringTools"
             />
           </div>
@@ -92,10 +92,10 @@
         data-testid="ModalAddEditInstrument-Content-Buttons"
       >
         <YButton
-          autofocus
-          type="outline"
-          @click="handleCancel"
           data-testid="ModalAddEditInstrument-Content-Buttons-Button-1"
+          type="outline"
+          autofocus
+          @click="handleCancel"
           >Отменить</YButton
         >
         <YButton

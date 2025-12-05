@@ -1,3 +1,4 @@
+import { TRecourceEntity } from '@/components/Recources/interface/interface';
 import {
   IOrderTooltip,
   TOrderTypeTooltip
@@ -6,17 +7,18 @@ import { EnumOrderSuppliers } from '@/components/Sclad/OrderSuppliers/enum';
 import {
   IModalActionEmit,
   ITableEmit,
+  ITableItemPopover,
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
   EntityTypes,
+  EnumEntityDeliveryItem,
   ModelDeliveries,
   ModelStockOrder,
   StockOrderType
 } from '@pksep/zod-shared';
-import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 export interface IModalAddOrderProps extends IDataTestidProp {
   orderParametr: any;
   only_view?: boolean;
@@ -92,9 +94,10 @@ export interface IStockOrderSupplyItem {
   quantity: number;
 }
 
-export interface IStockOrderSupplyTableItem extends IStockOrderSupplyItem {
+export interface IStockOrderSupplyTableItem
+  extends IStockOrderSupplyItem,
+    ITableItemPopover {
   isSelected: boolean;
-  popover: IPopoverOption[];
 }
 
 export interface IStockOrderSupplyChoosedItem extends IStockOrderSupplyItem {
@@ -123,4 +126,11 @@ export interface IStockChoosedOrderSupplyTableEmit {
 
 export interface IModelAddProviderOrderSupplyEmit extends IYModalEmit {
   (e: 'unmount-create', delivery: ModelDeliveries): void;
+}
+
+export interface IModalAddProviderOrderSupplyProps
+  extends IYModal,
+    IDataTestidProp {
+  switchesType?: EnumEntityDeliveryItem[];
+  selectedItems?: (TRecourceEntity & { myQuantity?: number })[];
 }

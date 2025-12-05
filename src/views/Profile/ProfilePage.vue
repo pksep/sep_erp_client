@@ -5,13 +5,13 @@
     <template #default>
       <UsersBlock
         class="profile-page__user-block"
+        data-testid="ProfilePage-UserBlock"
         type="edit"
         :user="state.userData"
-        data-testid="ProfilePage-UserBlock"
         @unmount-save="unmountsSaveUser"
       />
 
-      <Loader data-testid="ProfilePage-Component-Loader" v-if="state.loader" />
+      <Loader v-if="state.loader" data-testid="ProfilePage-Component-Loader" />
     </template>
   </BasePage>
 </template>

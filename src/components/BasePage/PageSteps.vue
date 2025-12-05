@@ -18,21 +18,21 @@
     <div class="page-steps__buttons" :style="{ left: `${props.translateX}px` }">
       <YButton
         class="page-steps__button center_block"
-        type="ghost"
         size="small"
+        type="ghost"
         :disabled="activeStep === 1 || disabledPrevComputed"
         @click="prevStep"
       >
-        <YIcon width="24" height="24" name="step-arrow-up" />
+        <YIcon height="24" name="step-arrow-up" width="24" />
       </YButton>
       <YButton
         class="page-steps__button center_block"
-        type="ghost"
         size="small"
+        type="ghost"
         :disabled="activeStep === stepsCount || disabledNextComputed"
         @click="nextStep"
       >
-        <YIcon width="24" height="24" name="step-arrow-down" />
+        <YIcon height="24" name="step-arrow-down" width="24" />
       </YButton>
     </div>
   </div>

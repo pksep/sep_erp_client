@@ -1,12 +1,12 @@
 <template>
   <Loader v-if="state.loader" />
   <CreatorMaterial
-    ref="materialRef"
-    v-else
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирование'} материала`"
-    v-model="state.entity"
     :is="ActionEntityTypes.material"
+    v-else
+    ref="materialRef"
+    v-model="state.entity"
     :action
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирование'} материала`"
     @save="saveMaterial"
   />
 </template>

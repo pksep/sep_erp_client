@@ -1,8 +1,8 @@
 <template>
   <TemplateRightModal
     v-bind="props"
-    width="758px"
     class="modal-workers-for-izd"
+    width="758px"
     :data-testid="`${props.dataTestid}`"
     :is-active-action="isCanSave"
     :loader="state.loader"
@@ -39,8 +39,8 @@
             </div>
 
             <CopyIcon
-              :content="props.izd?.designation"
               class="modal-workers-for-izd__tooltip"
+              :content="props.izd?.designation"
             />
           </div>
 
@@ -63,8 +63,8 @@
             </div>
 
             <CopyIcon
-              :content="props.izd?.name"
               class="modal-workers-for-izd__tooltip"
+              :content="props.izd?.name"
             />
           </div>
 
@@ -95,7 +95,7 @@
               class="modal-workers-for-izd__label-title"
               :data-testid="`${props.dataTestid}-Content-Info-CreateCount-Title`"
             >
-              Всего сделано:
+              Всего отгружено:
             </div>
 
             <div
@@ -107,30 +107,13 @@
           </div>
         </div>
 
-        <div
-          class="modal-workers-for-izd__block"
-          :data-testid="`${props.dataTestid}-Content-Block`"
-        >
-          <div
-            class="modal-workers-for-izd__warning"
-            :data-testid="`${props.dataTestid}-Content-Block-Warning`"
-          >
-            <span
-              class="modal-workers-for-izd__attention"
-              :data-testid="`${props.dataTestid}-Content-Block-Warning-Attention`"
-              >*</span
-            >
-            Число заказанных не должно быть меньше сделанного по заказу
-          </div>
-
-          <WorkersForIzdTable
-            class="modal-workers-for-izd__table"
-            :orders="stateTable.items"
-            :data-testid="`${props.dataTestid}-Content-Block-Table`"
-            @unmount-select="unmountSelect"
-            @unmount-change="unmountChange"
-          />
-        </div>
+        <WorkersForIzdTable
+          class="modal-workers-for-izd__table"
+          :data-testid="`${props.dataTestid}-Content-Block-Table`"
+          :orders="stateTable.items"
+          @unmount-select="unmountSelect"
+          @unmount-change="unmountChange"
+        />
       </div>
     </template>
 
@@ -142,16 +125,16 @@
         <YButton
           class="modal-workers-for-izd__button"
           type="outline"
-          :disabled="!isCanArchive"
           :data-testid="`${props.dataTestid}-RightButtons-Archive`"
+          :disabled="!isCanArchive"
           @click="unmountOpenDialog"
         >
           <template #left-icon>
             <YIcon
               class="modal-workers-for-izd__icon"
+              height="16"
               name="archive"
               width="16"
-              height="16"
               :data-testid="`${props.dataTestid}-RightButtons-Archive-Icon`"
             />
           </template>
@@ -297,7 +280,7 @@ const init = async (): Promise<void> => {
   });
 
   for (const item of complect) {
-    state.shipmentsCount += item.count_shipments;
+    state.shipmentsCount += item.count_shipments - item.count_create;
     state.createCount += item.count_create;
   }
 };
@@ -326,7 +309,6 @@ onMounted(async () => {
   color: var(--black3);
 }
 
-.modal-workers-for-izd__block,
 .modal-workers-for-izd__content,
 .modal-workers-for-izd__info {
   display: flex;
@@ -335,10 +317,6 @@ onMounted(async () => {
 
 .modal-workers-for-izd__content {
   gap: 20px;
-}
-
-.modal-workers-for-izd__block {
-  gap: 10px;
 }
 
 .modal-workers-for-izd__info {
@@ -360,23 +338,6 @@ onMounted(async () => {
   overflow-wrap: anywhere;
 }
 
-.modal-workers-for-izd__tooltip {
-}
-
-.modal-workers-for-izd__block-title {
-  font-size: 18px;
-}
-
-.modal-workers-for-izd__warning {
-  font-size: 14px;
-}
-
-.modal-workers-for-izd__attention {
-  color: var(--red6);
-}
-
-.modal-workers-for-izd__table {
-}
 .modal-workers-for-izd__copy {
   cursor: pointer;
 }

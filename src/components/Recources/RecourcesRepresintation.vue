@@ -2,36 +2,44 @@
   <div class="recources-represintation" :data-testid="`${props.dataTestid}`">
     <YSwitch
       class="recources-represintation__switch"
-      :items="switchTypesEntity"
       :data-testid="`${props.dataTestid}-SwitchTypesEntity`"
-      @change="unmountSwitchEntity"
+      :default-value="selectedType"
+      :items="switchTypesEntity"
+      :theme="type"
+      @change="unmountSwitchEntityType"
     />
 
     <YSwitch
       v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.material"
       class="recources-represintation__switch"
-      :items="switchMaterialTypes"
       :data-testid="`${props.dataTestid}-SwitchMaterialTypes`"
+      :default-value="selectedSubtype"
+      :items="switchMaterialTypes"
+      :theme="type"
       @change="unmountSwitchMaterialWithReset"
     />
 
     <YSwitch
       v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.instrument"
       class="recources-represintation__switch"
-      :items="switchInstrumentTypes"
       :data-testid="`${props.dataTestid}-SwitchInstrumentTypes`"
+      :default-value="selectedSubtype"
+      :items="switchInstrumentTypes"
+      :theme="type"
       @change="unmountSwitchInstrumentWithReset"
     />
-
     <RecourcesTables
       class="recources-represintation__table"
-      :type="stateRecourcesTable.type"
-      :instance
-      :type-items="stateType.items"
-      :subtype-items="stateSubtype.items"
+      :data-testid="`${props.dataTestid}-RecourcesTables`"
       :entity-items="stateEntity.items"
       :hiden-ids
-      :data-testid="`${props.dataTestid}-RecourcesTables`"
+      :instance
+      :is-show-entity
+      :selected-subtype-id="selectedSubtypeId"
+      :selected-type-id="selectedTypeId"
+      :subtype-items="stateSubtype.items"
+      :type="stateRecourcesTable.type"
+      :type-items="stateType.items"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
       @unmount-select="unmountSelect"
@@ -59,7 +67,9 @@ defineOptions({
   name: 'RecourcesRepresintation'
 });
 const props = withDefaults(defineProps<IRecourcesRepresintationProps>(), {
-  dataTestid: 'RecourcesRepresintation'
+  dataTestid: 'RecourcesRepresintation',
+  isShowEntity: true,
+  type: 'default'
 });
 const emit = defineEmits<IRecourcesRepresintationEmit>();
 
@@ -96,7 +106,13 @@ const {
   unmountSearchSubtype,
   unmountSearchType,
   unmountSearchEntity
-} = useRecourcesTables();
+} = useRecourcesTables(
+  {
+    switches: props.switchesType,
+    filters: { selectedTypeId: props.selectedTypeId }
+  },
+  props.isShowEntity
+);
 
 const unmountScroll = (type: EnumRecourceTable, event: Event): void => {
   switch (type) {
@@ -143,10 +159,24 @@ const unmountSelect = (type: EnumRecourceTable, id: number | null): void => {
       stateSubtype.selectedTypeId = id;
 
       stateEntity.selectedSubtypeId = null;
+
+      if (id) {
+        const item = stateType.items.find(item => item.id === id);
+        emit('unmount-select-type', item);
+      } else {
+        emit('unmount-select-type', null);
+      }
       break;
 
     case EnumRecourceTable.subtype:
       stateEntity.selectedSubtypeId = id;
+
+      if (id) {
+        const item = stateSubtype.items.find(item => item.id === id);
+        emit('unmount-select-subtype', item);
+      } else {
+        emit('unmount-select-subtype', null);
+      }
       break;
 
     case EnumRecourceTable.entity:
@@ -168,14 +198,31 @@ const unmountSwitchMaterialWithReset = (
   filter: ISwitchEmitItem<InstansMaterial>
 ): void => {
   emit('unmount-select', null);
-  unmountSwitchMaterial(filter);
+  const key = unmountSwitchMaterial(filter);
+
+  emit('unmount-change-entity-subtype', key);
 };
 
 const unmountSwitchInstrumentWithReset = (
   filter: ISwitchEmitItem<InstansTypeInstrument>
 ): void => {
   emit('unmount-select', null);
-  unmountSwitchInstrument(filter);
+  const key = unmountSwitchInstrument(filter);
+
+  emit('unmount-change-entity-subtype', key);
+};
+
+/**
+ * Обрабатывает изменение типа сущнсоти (материал, инструмент, оборудование, техника и инвентарь)
+ *
+ * Отдает выбаранный тип родительскому компоненту
+ * @param filter
+ */
+const unmountSwitchEntityType = (
+  filter: ISwitchEmitItem<EnumEntityDeliveryItem>
+): void => {
+  const key = unmountSwitchEntity(filter);
+  emit('unmount-change-entity-type', key);
 };
 
 onMounted(async () => {

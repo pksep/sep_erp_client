@@ -1,9 +1,9 @@
 <template>
   <ModalRight
     class="modal-operation-teh"
+    data-testid="ModalOperationTeh"
     width="587px"
     :open
-    data-testid="ModalOperationTeh"
     @unmount-close="handleCancel"
   >
     <template #title><slot /></template>
@@ -24,11 +24,11 @@
             Наименование:
           </div>
           <YInput
+            v-model="state.form.name"
             class="minor modal-operation-teh__input"
             data-testid="ModalOperationTeh-Content-Block-1-Input"
             placeholder="Введите наименование"
             @change="checkNameExistingHandle"
-            v-model="state.form.name"
             hide-clear-button
           />
         </div>
@@ -61,8 +61,8 @@
 
               <YCheckbox
                 v-model="state.form.preparatory"
-                data-testid="ModalOperationTeh-Content-Block-2-box-Label-1-checkbox"
                 class="modal-operation-teh__checkbox"
+                data-testid="ModalOperationTeh-Content-Block-2-box-Label-1-checkbox"
               />
             </label>
 
@@ -97,8 +97,8 @@
 
               <YCheckbox
                 v-model="state.form.main"
-                data-testid="ModalOperationTeh-Content-Block-2-box-Label-3-checkbox"
                 class="modal-operation-teh__checkbox"
+                data-testid="ModalOperationTeh-Content-Block-2-box-Label-3-checkbox"
               />
             </label>
           </div>
@@ -154,9 +154,9 @@
 
                 <YRadio
                   v-model="state.form.cut"
-                  name="cat"
                   class="modal-operation-teh__radio"
                   data-testid="ModalOperationTeh-Content-Block-3-Box-row-label-1-radio"
+                  name="cat"
                   :value="OperationTehCutType.square"
                   @click="handleClickRadio(OperationTehCutType.square)"
                 />
@@ -175,9 +175,9 @@
 
                 <YRadio
                   v-model="state.form.cut"
-                  name="cat"
                   class="modal-operation-teh__radio"
                   data-testid="ModalOperationTeh-Content-Block-3-Box-row-label-2-radio"
+                  name="cat"
                   :value="OperationTehCutType.list"
                   @click="handleClickRadio(OperationTehCutType.list)"
                 />
@@ -186,13 +186,13 @@
 
             <YBaseFilter
               v-model="state.form.usersId"
+              class="modal-operation-teh__filter"
+              data-testid="ModalOperationTeh-Content-Block-3-Filter"
               default-option="Не выбран"
               title="Ответственные:"
-              :options="usersOptions"
-              is-search
               is-posible-to-clear
-              data-testid="ModalOperationTeh-Content-Block-3-Filter"
-              class="modal-operation-teh__filter"
+              is-search
+              :options="usersOptions"
             />
           </div>
         </div>
@@ -260,9 +260,9 @@
       >
         <YButton
           class="modal-operation-teh__button"
-          autofocus
-          type="outline"
           data-testid="ModalOperationTeh-BOttom-Button-Cancle"
+          type="outline"
+          autofocus
           @click="handleCancel"
         >
           Отменить

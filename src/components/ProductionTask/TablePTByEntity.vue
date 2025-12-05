@@ -79,8 +79,8 @@
           <!-- № -->
           <YTableTd
             class="table-pt-by-entity__td center"
-            :rowspan="task.items.length + 1 || 2"
             :data-testid="`${dataTestid}-Row${task.id}-Number`"
+            :rowspan="task.items.length + 1 || 2"
           >
             {{ idx + 1 }}
           </YTableTd>
@@ -88,8 +88,8 @@
           <!-- Номер ПЗ -->
           <YTableTd
             class="table-pt-by-entity__td center"
-            :rowspan="task.items.length + 1 || 2"
             :data-testid="`${dataTestid}-Row${task.id}-PTNumber`"
+            :rowspan="task.items.length + 1 || 2"
           >
             {{ task.id }}
           </YTableTd>
@@ -97,8 +97,8 @@
           <!-- Начало работ -->
           <YTableTd
             class="table-pt-by-entity__td center"
-            :rowspan="task.items.length + 1 || 2"
             :data-testid="`${dataTestid}-Row${task.id}-StartTime`"
+            :rowspan="task.items.length + 1 || 2"
           >
             {{ getLocalDateAndTime(task.startTime, true) }}
           </YTableTd>
@@ -106,8 +106,8 @@
           <!-- Дата выполнения -->
           <YTableTd
             class="table-pt-by-entity__td center"
-            :rowspan="task.items.length + 1 || 2"
             :data-testid="`${dataTestid}-Row${task.id}-ExecutionDate`"
+            :rowspan="task.items.length + 1 || 2"
           >
             {{ dateToFormat(task.dateExecution) }}
           </YTableTd>
@@ -115,8 +115,8 @@
 
         <YTableRow
           v-for="item in task.items"
-          class="table-pt-by-entity__row table-pt-by-entity__row_entity"
           :key="`${task.id}-${item.id}`"
+          class="table-pt-by-entity__row table-pt-by-entity__row_entity"
           :data-testid="`${dataTestid}-Row${task.id}+${item.id}`"
         >
           <!-- Тип -->
@@ -129,11 +129,11 @@
               :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Type-Wrapper`"
             >
               <YBadges
-                disabled
                 class="table-pt-by-entity__badges"
                 type="contrast-blue"
-                :text="item.typeLabel"
+                disabled
                 :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Type-Wrapper-Badges`"
+                :text="item.typeLabel"
               />
             </div>
           </YTableTd>
@@ -147,9 +147,9 @@
             <TableNameCell
               class="table-pt-by-entity__name-cell"
               :attention="item.attention"
-              :discontinued="item.discontinued"
-              :description="item.description"
               :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Name-Cell`"
+              :description="item.description"
+              :discontinued="item.discontinued"
             >
               {{ item.name }}
             </TableNameCell>
@@ -186,16 +186,16 @@
 
       <Teleport to="body">
         <ModalCbed
-          :open="state.isShowCbedModal"
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalCbed`"
+          :open="state.isShowCbedModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
-          :open="state.isShowProductModal"
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalProduct`"
+          :open="state.isShowProductModal"
           @unmount="unmountCloseModal"
         />
       </Teleport>

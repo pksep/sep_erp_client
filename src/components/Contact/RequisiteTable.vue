@@ -23,12 +23,12 @@
             >
               <YDropdown
                 v-if="!requisite.disabled && editable"
-                :options="Object.values(requisiteLabel)"
-                :default-option="requisiteLabel[requisite.title.type]"
-                @change="item => selectTypeRequisite(item, i)"
                 :data-testid="`${props.dataTestid}-TypeDropdown`"
+                :default-option="requisiteLabel[requisite.title.type]"
+                :options="Object.values(requisiteLabel)"
+                @change="item => selectTypeRequisite(item, i)"
               />
-              <span :data-testid="`${props.dataTestid}-TitleType${i}`" v-else>{{
+              <span v-else :data-testid="`${props.dataTestid}-TitleType${i}`">{{
                 requisiteLabel[requisite.title.type]
               }}</span>
             </th>
@@ -39,33 +39,33 @@
               <YInput
                 v-if="state.isEdit"
                 v-model="state.entity.requisites[i].value"
-                :placeholder="requisitePlaceholders[requisite.title.type]"
                 class="initial"
                 :data-testid="`${props.dataTestid}-ValueInput${i}`"
+                :placeholder="requisitePlaceholders[requisite.title.type]"
               />
               <span v-else>{{ state.entity.requisites[i].value }}</span>
             </td>
             <td
-              class="table-yui-kit__td"
               v-if="state.isEdit"
+              class="table-yui-kit__td"
               width="50"
               :data-testid="`${props.dataTestid}-Thead-Delete${i}`"
             >
               <YTooltip
-                :is-can-show="requisite.disabled"
-                position="top-right"
-                type="white"
                 class="contact-modal-content__tooltip"
                 hint="Обязательное поле, удаление невозможно"
+                position="top-right"
+                type="white"
                 :data-testid="`${props.dataTestid}-Tooltip-DeleteNo`"
+                :is-can-show="requisite.disabled"
               >
                 <YButton
                   class="table-yui-kit__td__delete-button"
-                  type="ghost"
                   size="small"
+                  type="ghost"
+                  :data-testid="`${props.dataTestid}-DeleteButton`"
                   :disabled="requisite.disabled"
                   @click="deleteRequisite(i)"
-                  :data-testid="`${props.dataTestid}-DeleteButton`"
                 >
                   <YIcon name="delete-small" />
                 </YButton>
@@ -74,8 +74,8 @@
           </tr>
         </template>
         <tr
-          class="table-yui-kit__tr"
           v-if="state.isEdit"
+          class="table-yui-kit__tr"
           :data-testid="`${props.dataTestid}-TableRow-Add`"
         >
           <td
@@ -86,13 +86,13 @@
             <div :data-testid="`${props.dataTestid}-AddButton-Wrapper`">
               <YButton
                 class="table-yui-kit__button"
+                size="small"
                 type="ghost"
                 @click="addRequisite"
-                size="small"
                 :data-testid="`${props.dataTestid}-AddButton`"
               >
                 <template v-slot:left-icon>
-                  <YIcon width="16" height="16" name="plus16" />
+                  <YIcon height="16" name="plus16" width="16" />
                 </template>
                 Добавить
               </YButton>

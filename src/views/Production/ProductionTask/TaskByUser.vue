@@ -3,7 +3,7 @@
     <template #title> Производственные задания для пользователя </template>
 
     <template #default>
-      <div class="task-by-user__content" id="task-by-user-content">
+      <div id="task-by-user-content" class="task-by-user__content">
         <div class="task-by-user__label">
           <div class="task-by-user__label-title">Сотрудник:</div>
           <div class="task-by-user__employee">{{ state.data.user?.login }}</div>
@@ -16,9 +16,9 @@
           <div class="task-by-user__label-title">Время:</div>
 
           <YTimePicker
+            hide-clear-button
             :model-value="date"
             @update:model-value="handleChangeTime"
-            hide-clear-button
           />
         </div>
         <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />

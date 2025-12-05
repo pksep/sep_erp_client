@@ -128,8 +128,8 @@
                 class="table-equipment-by-production-task__popover"
                 tooltip="Редактор оборудования и др."
                 :data-testid="`${dataTestid}-Row${item.id}-Popover-Popover`"
-                :options="item.popover"
                 :is-show="statePopover.popoverOpen[item.id]"
+                :options="item.popover"
                 @close="closePopover(item.id)"
                 @click.stop="togglePopover(item.id, $event)"
               />
@@ -184,9 +184,9 @@
         <template v-if="item.currentEmployee.length !== 0">
           <YTableRow
             v-for="(operation, idx) in item.currentEmployee"
-            :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}`"
             :key="idx"
             class="table-equipment-by-production-task__row table-equipment-by-production-task__row_operation"
+            :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}`"
           >
             <!-- Кол-во позиций на данный момент -->
             <YTableTd

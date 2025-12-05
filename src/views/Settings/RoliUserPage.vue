@@ -14,9 +14,9 @@
             @change="changeRole"
           />
           <YButton
-            :disabled="!hasAcess"
             class="roli-user-page__button"
             size="small"
+            :disabled="!hasAcess"
             @click="update"
           >
             Обновить
@@ -26,9 +26,9 @@
         <div class="roli-user-page__accordions">
           <template v-for="(accesses, idx) in state.currentAccesses" :key="idx">
             <AbilityAccordion
+              :access="state.currentAccesses[idx]"
               :first-open="idx === 'others'"
               :isChangeAll="idx !== 'others'"
-              :access="state.currentAccesses[idx]"
               @unmount-change="value => handleChange(idx, value)"
             />
           </template>

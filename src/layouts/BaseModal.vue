@@ -1,9 +1,9 @@
 <template>
   <YModal
-    :open="state.openModal"
-    @close="closeModal"
     class="base-modal"
     :data-testid="props.dataTestid"
+    :open="state.openModal"
+    @close="closeModal"
   >
     <section
       class="base-modal__section"
@@ -22,14 +22,14 @@
         <slot />
       </div>
       <YButton
+        v-if="!props.getOne"
         class="base-modal__section-select__button"
         size="small"
-        :disabled="state.isDisabled"
-        v-if="!props.getOne"
-        @click="respons"
         :data-testid="`${props.dataTestid}-Select-Button`"
+        :disabled="state.isDisabled"
+        @click="respons"
       >
-        <YIcon name="plus16" width="16" height="16" />
+        <YIcon height="16" name="plus16" width="16" />
         {{ $tt('baseModal.add') }}
       </YButton>
 
@@ -38,8 +38,8 @@
       </template>
       <template v-else>
         <div
-          class="table-yui-kit__border"
           v-if="state.list.length > 0 && !props.getOne"
+          class="table-yui-kit__border"
           :data-testid="`${props.dataTestid}-Table-Box`"
         >
           <table
@@ -70,9 +70,9 @@
             </thead>
             <tbody class="table-yui-kit__tbody">
               <tr
-                class="table-yui-kit__tr"
                 v-for="item of state.list"
                 :key="item.id"
+                class="table-yui-kit__tr"
                 :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
               >
                 <td
@@ -86,16 +86,16 @@
 
                   <YInput
                     v-if="props.isDesignationPossibleToEdit"
-                    type="text"
                     v-model="item.designation"
                     class="table-input initial"
-                    :data-testid="`${props.dataTestid}-Designation-Input`"
                     placeholder="Введите обозначение"
+                    type="text"
+                    :data-testid="`${props.dataTestid}-Designation-Input`"
                   />
                 </td>
                 <td
-                  class="table-yui-kit__td"
                   v-if="boxFileds('name')"
+                  class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-Name`"
                 >
                   {{ item.name }}
@@ -106,34 +106,34 @@
                   <DiscontinuedIcon v-if="item.discontinued" />
                 </td>
                 <td
+                  v-if="boxFileds('ez')"
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-Unit`"
-                  v-if="boxFileds('ez')"
                 >
                   <YDropdown
                     v-if="item.availableUnits?.length"
                     class="base-modal__dropdown"
+                    :data-testid="`${props.dataTestid}-Unit-Dropdown`"
+                    :defaultOption="getUnitShorName(item.measureId || 1)"
                     :options="item.availableUnits"
                     @change="value => handleChangeUnit(item, value)"
-                    :defaultOption="getUnitShorName(item.measureId || 1)"
-                    :data-testid="`${props.dataTestid}-Unit-Dropdown`"
                   />
 
                   <span v-else>{{ getUnitShorName(item.measureId || 1) }}</span>
                 </td>
                 <td
+                  v-if="boxFileds('number')"
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-Number`"
-                  v-if="boxFileds('number')"
                 >
                   <YInputNumber
+                    class="table-input active"
                     size="small"
+                    :data-testid="`${props.dataTestid}-Quantity-Input`"
+                    :is-integer="item.measureId === 1"
+                    :min="item.measureId === 1 ? 1 : 0"
                     :model-value="item.quantity"
                     @update:model-value="value => changeKolvo(value, item)"
-                    :is-integer="item.measureId === 1"
-                    class="table-input active"
-                    :min="item.measureId === 1 ? 1 : 0"
-                    :data-testid="`${props.dataTestid}-Quantity-Input`"
                   />
                 </td>
                 <td
@@ -142,9 +142,9 @@
                   :data-testid="`${props.dataTestid}-Tbody-Remove`"
                 >
                   <YButton
+                    size="small"
                     type="ghost"
                     @click="deleteItem(item.id)"
-                    size="small"
                     :data-testid="`${props.dataTestid}-Remove-Button`"
                   >
                     <YIcon name="delete-small" />

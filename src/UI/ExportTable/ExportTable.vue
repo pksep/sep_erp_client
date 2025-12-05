@@ -16,8 +16,8 @@
     </p>
     <div class="export-table__table-wrapper">
       <YTable
-        :data-testid="`${props.dataTestid}-Table`"
         class="export-table__table"
+        :data-testid="`${props.dataTestid}-Table`"
       >
         <template #head>
           <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-Row`">
@@ -31,13 +31,13 @@
               >
                 <YCheckbox
                   @change="handleCheckAll"
+                  data-testid="Checkbox-AllItems"
+                  size="small"
                   :disabled="state.columns.length === 0"
                   :model-value="
                     state.checkColumns.size === state.columns.length &&
                     state.columns.length > 0
                   "
-                  size="small"
-                  data-testid="Checkbox-AllItems"
                 />
               </div>
             </YTableTh>
@@ -53,8 +53,8 @@
         <template #search>
           <YSearch
             v-model="state.searchString"
-            :placeholder="$tt('exportTable.searchPlaceholder')"
             :data-testid="`${props.dataTestid}-Search`"
+            :placeholder="$tt('exportTable.searchPlaceholder')"
           />
         </template>
         <template #body>
@@ -70,11 +70,11 @@
             >
               <div class="export-table__wrapper" data-testid="Checkbox-Wrapper">
                 <YCheckbox
+                  data-testid="Checkbox-Element"
+                  size="small"
                   :model-value="state.checkColumns.has(col.field)"
                   @update:model-value="() => handleSelect(col.field)"
                   @click.stop
-                  size="small"
-                  data-testid="Checkbox-Element"
                 />
               </div>
             </YTableTd>
@@ -94,9 +94,9 @@
     >
       <YButton
         class="export-table__table-button export-table__table-button_cancel"
-        :data-testid="`${props.dataTestid}-Buttons-Cancel`"
-        type="outline"
         size="medium"
+        type="outline"
+        :data-testid="`${props.dataTestid}-Buttons-Cancel`"
         @click="handleCancel"
       >
         {{ $tt('exportTable.buttons.cancel') }}
@@ -105,12 +105,12 @@
       <YButton
         class="export-table__table-button export-table__table-button_print"
         size="medium"
-        :disabled="!isCanPrint"
         :data-testid="`${props.dataTestid}-Buttons-Print`"
+        :disabled="!isCanPrint"
         @click="handlePrint"
       >
         <template #left-icon>
-          <YIcon name="printer" width="16" height="16" />
+          <YIcon height="16" name="printer" width="16" />
         </template>
 
         {{ $tt('exportTable.buttons.print') }}

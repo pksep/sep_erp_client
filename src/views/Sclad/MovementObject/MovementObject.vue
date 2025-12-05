@@ -1,8 +1,8 @@
 <template>
   <BasePage
-    data-testid="MovementObject"
-    class="movement-object"
     id="movement-object"
+    class="movement-object"
+    data-testid="MovementObject"
   >
     <template #title>
       {{ $tt('views.movement.title') }}
@@ -15,10 +15,10 @@
       />
 
       <YCalendar
+        class="movement-object__calendar"
         data-testid="MovementObject-MovementObject-DatePicterRange"
         is-range
         :range="state.range"
-        class="movement-object__calendar"
         @change="unmountDate"
       />
     </div>
@@ -31,12 +31,12 @@
       >
         <template #head>
           <YHeadTableRowNew
-            data-testid="MovementObject-MovementObject-TableHeaderRow"
             class="movement-object__table-row"
+            data-testid="MovementObject-MovementObject-TableHeaderRow"
           >
             <YTableTh
-              data-testid="MovementObject-MovementObject-TableHeaderNumber"
               class="movement-object-table__th-number"
+              data-testid="MovementObject-MovementObject-TableHeaderNumber"
             >
               №
             </YTableTh>
@@ -91,7 +91,7 @@
                   ]"
                 >
                   {{ hist.coming }}
-                  <YIcon name="arrow-up" width="16" height="16" />
+                  <YIcon height="16" name="arrow-up" width="16" />
                 </span>
               </template>
 
@@ -104,11 +104,11 @@
               :data-testid="`MovementObject-TableCell-Outgoing${hist.id}`"
             >
               <span
-                class="movement-object__table__td-consumption"
                 v-if="hist.consumption && hist.consumption > 0"
+                class="movement-object__table__td-consumption"
               >
                 {{ hist.consumption }}
-                <YIcon name="arrow-down" width="16" height="16" />
+                <YIcon height="16" name="arrow-down" width="16" />
               </span>
 
               <template v-else> 0 </template>
@@ -188,35 +188,35 @@
 
     <div class="movement-object__buttons">
       <YButton
-        type="primary"
         class="editor-buttons__button"
-        @click="printPage"
         size="small"
+        type="primary"
+        @click="printPage"
         :data-testid="`MovementObject-ButtonsRight-Print`"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="printer" />
+          <YIcon height="16" name="printer" width="16" />
         </template>
         Печать
       </YButton>
     </div>
 
     <ModalUpComing
+      :data-testid="`MovementObject-MovementObject-ModalUpComing-UpComingModal${state.waybillId}`"
       :open="state.isShowWaybillModal"
       :waybill-id="state.waybillId"
-      :data-testid="`MovementObject-MovementObject-ModalUpComing-UpComingModal${state.waybillId}`"
       @unmount-close="unmountCloseModal"
     />
 
     <ModalShComlitUpdate
-      :open="state.isShowShComplitModal"
       :complit-id="state.shComplitId"
+      :open="state.isShowShComplitModal"
       @unmount-close="unmountCloseModal"
     />
 
     <YLoader
-      data-testid="MovementObject-MovementObject-Loader-Loading"
       v-if="state.loader"
+      data-testid="MovementObject-MovementObject-Loader-Loading"
     />
   </BasePage>
 </template>

@@ -1,46 +1,46 @@
 <template>
   <BaseModal
-    :openModal="props.open"
+    v-model="state.selected"
     title="База продукции"
-    :list="state.list"
+    :data-testid="props.dataTestid"
+    :enable-data-check="false"
+    :is-custom-table-update="state.isCustomTableUpdate"
     :is-disabled="state.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
-    :is-custom-table-update="state.isCustomTableUpdate"
-    :enable-data-check="false"
-    :data-testid="props.dataTestid"
-    v-model="state.selected"
+    :list="state.list"
+    :openModal="props.open"
     @response="response"
     @response-add="responseAdd"
     @unmount="closeModal"
   >
     <TableProduct
       enable-discontinued-view
-      :status="state.status.product"
       :ids-to-ignore="state.idsToIgnore"
+      :status="state.status.product"
       @unmount-set="setProduct"
       @unmount-dbl-set="infoModalProduct"
     />
     <TableCbed
       enable-discontinued-view
-      :status="state.status.cbed"
-      :list-cbed="state.oneProductListCbed"
       :ids-to-ignore="state.idsToIgnore"
+      :list-cbed="state.oneProductListCbed"
+      :status="state.status.cbed"
       @unmount-set="setCbed"
       @unmount-dbl-set="infoModalCbed"
     />
     <TableDetal
       v-if="props.isShowDetal"
       enable-discontinued-view
-      :status="state.status.detal"
-      :list-detal="state.oneProductListDetal"
       :ids-to-ignore="state.idsToIgnore"
+      :list-detal="state.oneProductListDetal"
+      :status="state.status.detal"
       @unmount-set="setDetals"
       @unmount-dbl-set="infoDetal"
     />
     <template v-slot:add-table>
       <ParentFilterTable
-        class="base-product__filter-table"
         v-if="state.list?.length"
+        class="base-product__filter-table"
         :items="state.list"
         @unmount-remove="deleteList"
         :multiple="props.selectIsMany"

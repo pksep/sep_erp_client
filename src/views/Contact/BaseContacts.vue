@@ -8,9 +8,9 @@
           <h3>Фильтрация</h3>
           <div>
             <FilterType
+              is="companyType"
               label="По типу:"
               placeholder="Тип:"
-              is="companyType"
               @change="unmountFilterTypes"
             />
             <FilterByFeatures
@@ -36,13 +36,13 @@
           </div>
           <div class="base_contact__content__buttons">
             <YButton
+              class="base_contact__content__button"
               size="small"
               type="primary"
-              class="base_contact__content__button"
               @click="state.showModal = true"
             >
               <template v-slot:left-icon>
-                <YIcon width="16" height="16" name="plus16" />
+                <YIcon height="16" name="plus16" width="16" />
               </template>
               Создать
             </YButton>
@@ -53,7 +53,7 @@
               @click="state.banDialogOpen = true"
             >
               <template v-slot:left-icon>
-                <YIcon width="16" height="16" name="archive" />
+                <YIcon height="16" name="archive" width="16" />
               </template>
               Архив
             </YButton>

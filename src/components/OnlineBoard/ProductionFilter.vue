@@ -2,25 +2,25 @@
   <div class="production-filter" :class="filterClass">
     <div class="production-filter__header" @click="handleClick">
       <YIcon
-        name="filter"
-        :width="24"
-        :height="24"
         class="production-filter__icon"
+        name="filter"
+        :height="24"
+        :width="24"
       />
 
       <div class="production-filter__label">Фильтр по ПЗ</div>
 
       <YIcon
-        name="chevronDown"
-        :width="16"
-        :height="16"
         class="production-filter__icon production-filter__arrow"
+        name="chevronDown"
+        :height="16"
+        :width="16"
       />
     </div>
 
     <div v-show="state.isOpen" class="production-filter__delimitr"></div>
 
-    <div class="production-filter__content" v-show="state.isOpen">
+    <div v-show="state.isOpen" class="production-filter__content">
       <div class="buttons">
         <YButton size="small" @click="state.productionTaskModal = true"
           >Выбрать</YButton
@@ -34,8 +34,8 @@
         >
       </div>
       <SmalProductionTable
-        style="margin-top: 7px"
         v-if="state.selectProductionTasks?.length"
+        style="margin-top: 7px"
         :items="state.selectProductionTasks"
         @unmount-remove="handleRemoveTask"
       />

@@ -4,13 +4,13 @@
       {{ props.label }}
     </p>
     <YFilterTag
-      :options
-      :title
-      :selected-values="model"
-      :multiply
-      :max-show-count
-      :show-clear-button
       :data-testid="`${props.dataTestid}-FilterTag`"
+      :max-show-count
+      :multiply
+      :options
+      :selected-values="model"
+      :show-clear-button
+      :title
       @change="handleChange"
     />
   </div>

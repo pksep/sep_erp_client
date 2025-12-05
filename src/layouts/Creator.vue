@@ -31,10 +31,10 @@
                   >Артикул:
                 </span>
                 <YInput
-                  :data-testid="`${props.dataTestid}-Article-Input`"
-                  class="initial editor__information-input"
                   v-model="state.entity.articl"
+                  class="initial editor__information-input"
                   placeholder="Введите артикул"
+                  :data-testid="`${props.dataTestid}-Article-Input`"
                 />
               </div>
               <div
@@ -45,10 +45,10 @@
                   >Обозначение:
                 </span>
                 <YInput
-                  :data-testid="`${props.dataTestid}-Designation-Input`"
-                  class="initial editor__information-input"
                   v-model="state.entity.designation"
+                  class="initial editor__information-input"
                   placeholder="Введите обозначение"
+                  :data-testid="`${props.dataTestid}-Designation-Input`"
                 />
               </div>
               <div
@@ -59,10 +59,10 @@
                   >Наименование:
                 </span>
                 <YInput
-                  :data-testid="`${props.dataTestid}-Information-Input`"
-                  class="initial editor__information-input"
                   v-model="state.entity.name"
+                  class="initial editor__information-input"
                   placeholder="Введите наименование"
+                  :data-testid="`${props.dataTestid}-Information-Input`"
                 />
               </div>
             </div>
@@ -77,9 +77,9 @@
               >
                 <YButton
                   v-if="!item.isHide"
-                  :disabled="item.isDisabled"
                   type="outline"
                   :data-testid="`${props.dataTestid}-Buttons-${toPascalCase(item.label)}`"
+                  :disabled="item.isDisabled"
                   @click="item.clickFn"
                 >
                   {{ $tt(item.label) }}
@@ -149,8 +149,8 @@
                   default-option="Не выбран"
                   title="Ответственный:"
                   is-search
-                  :options="unwrapTitle(state.getUsers)"
                   :data-testid="`${props.dataTestid}-SelectFilter-Responsible`"
+                  :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
                 />
               </div>
@@ -161,12 +161,12 @@
             :data-testid="`${props.dataTestid}-Specification`"
           >
             <Specification
-              :table-specification="state.tableSpecification"
-              :type="props.is"
-              :disabled="props.action !== ActionsEnum.update"
-              :izd="state.entity"
               :key="state.entity.id"
               data-testid="Editor-Specification"
+              :disabled="props.action !== ActionsEnum.update"
+              :izd="state.entity"
+              :table-specification="state.tableSpecification"
+              :type="props.is"
               @unmount-response-list="responseList"
               @unmount-draggable-list="unmountDraggable"
             />
@@ -176,30 +176,30 @@
             :data-testid="`${props.dataTestid}-Characteristic-Section`"
           >
             <CharacteristicTable
+              v-model="state.entity.characteristic"
+              :data-testid="`${props.dataTestid}-Characteristic`"
+              :entity-type="props.is"
+              :style="props.style?.characteristics"
               :title="
                 props.is === ActionEntityTypes.detal
                   ? 'Характеристики детали'
                   : 'Характеристики'
               "
-              :entity-type="props.is"
-              :data-testid="`${props.dataTestid}-Characteristic`"
-              v-model="state.entity.characteristic"
-              :style="props.style?.characteristics"
             />
 
             <CharacteristicBlanksTable
-              title="Характеристики заготовки"
               v-if="props.is === ActionEntityTypes.detal"
+              title="Характеристики заготовки"
+              :data-testid="`${props.dataTestid}-CharacteristicBlanks`"
+              :mass-detal="+state.entity.characteristic?.[0]?.znach || 0"
+              :mat-zag="state.entity.matZag"
+              :mat-zag-zam="state.entity.matZagZam"
               :model-value="state.entity.workpieceCharacterization"
               @change="val => (state.entity.workpieceCharacterization = val)"
               :style="props.style?.characteristicsZag"
-              :mat-zag="state.entity.matZag"
-              :mat-zag-zam="state.entity.matZagZam"
-              :data-testid="`${props.dataTestid}-CharacteristicBlanks`"
               @change-mat-zag="val => (state.entity.matZag = val)"
               @change-mat-zag-zam="val => (state.entity.matZagZam = val)"
               @check-variables-records="val => checkedDetalValues(val)"
-              :mass-detal="+state.entity.characteristic?.[0]?.znach || 0"
             />
 
             <ParameterDetailsTable
@@ -211,10 +211,10 @@
 
             <CharacteristicTable
               v-else
-              title="Параметры"
               v-model="state.entity.parametrs"
-              :style="props.style?.parametrs"
+              title="Параметры"
               :data-testid="`${props.dataTestid}-Detail-Characteristics`"
+              :style="props.style?.parametrs"
             />
           </section>
         </aside>
@@ -234,11 +234,11 @@
               Описание / Примечание
             </h3>
             <YTextarea
-              class="initial editor__specification-textarea"
-              placeholder="Введите описание / примечание"
-              maxlength="250"
-              :data-testid="`${props.dataTestid}-Description-Textarea`"
               v-model.trim="state.entity.description"
+              class="initial editor__specification-textarea"
+              maxlength="250"
+              placeholder="Введите описание / примечание"
+              :data-testid="`${props.dataTestid}-Description-Textarea`"
             />
           </section>
           <section
@@ -254,8 +254,8 @@
 
             <AttachFileComponent
               v-model="state.entity.documents"
-              :ava-path="state.entity.avaPath"
               editable
+              :ava-path="state.entity.avaPath"
               :data-testid="`${props.dataTestid}-FileComponent`"
             />
           </section>
@@ -264,51 +264,51 @@
       <ButtonSaveAndCancel
         @save="save"
         exit-path="baseproduct"
+        :action="props.action"
+        :data-testid="`${props.dataTestid}-ButtonSaveAndCancel`"
+        :name="state.entity.name"
         :route-name
         :type="props.is"
-        :action="props.action"
-        :name="state.entity.name"
-        :data-testid="`${props.dataTestid}-ButtonSaveAndCancel`"
       />
       <YModal
         v-if="state.parametrs.accessoryModal"
-        width="655px"
-        height="649px"
-        class="editor__information-accessory"
-        :open="state.parametrs.accessoryModal"
         :key="state.parametrs.accessoryKey"
+        class="editor__information-accessory"
+        height="649px"
+        width="655px"
         :data-testid="`${props.dataTestid}-Dialog`"
+        :open="state.parametrs.accessoryModal"
         @close="hideAccessory"
       >
         <NodeTable
-          :file="state.entity.accessory"
           :data-testid="`${props.dataTestid}-NodeTable`"
+          :file="state.entity.accessory"
         />
       </YModal>
       <ModalBaseFiles
         v-if="state.parametrs.fileModal"
         :key="state.parametrs.fileKey"
+        :data-testid="`${props.dataTestid}-ModalBaseFiles`"
         :file-arr-modal="state.entity.documents"
         @unmount="unmountFileModal"
         :search="state.entity.designation"
-        :data-testid="`${props.dataTestid}-ModalBaseFiles`"
       />
       <ModalTechProcess
         v-if="state.parametrs.techProcessesModal"
+        :data-testid="`${props.dataTestid}-ModalTechProcess`"
+        :documents="state.entity.documents"
+        :entity-id="state.entity.id"
         :entity-type="props.is"
         @unmount="unmountTechProcess"
         @close="state.parametrs.techProcessesModal = false"
-        :documents="state.entity.documents"
         :tech-process-id="state.entity.techProcesses?.id"
-        :entity-id="state.entity.id"
-        :data-testid="`${props.dataTestid}-ModalTechProcess`"
       />
       <ModalHistoryAction
-        :type="props.is"
-        :open="state.parametrs.historyModal"
+        :data-testid="`${props.dataTestid}-ModalHistoryAction`"
         :entity-id="state.entity.id"
         :name="state.parametrs.historyActionName"
-        :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+        :open="state.parametrs.historyModal"
+        :type="props.is"
         @unmount-close="state.parametrs.historyModal = false"
       />
       <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />

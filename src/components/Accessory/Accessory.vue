@@ -1,6 +1,6 @@
 <template>
   <section class="accessory" :data-testid="props.dataTestid">
-    <h3 :data-testid="`${props.dataTestid}-Title`" class="accessory__headings">
+    <h3 class="accessory__headings" :data-testid="`${props.dataTestid}-Title`">
       Принадлежность
     </h3>
     <template
@@ -112,52 +112,52 @@
     </template>
   </section>
   <ModalDetal
-    :open="state.show.detal"
     :id="state.parametrs.detal"
-    @unmount="closeModal(ActionEntityTypes.detal)"
     :data-testid="`${props.dataTestid}-ModalDetal`"
+    :open="state.show.detal"
+    @unmount="closeModal(ActionEntityTypes.detal)"
   />
   <ModalEquipment
-    :open="state.show.equipment"
     :id="state.parametrs.equipment"
     :data-testid="`${props.dataTestid}-ModalEquipment`"
+    :open="state.show.equipment"
     @unmount-close="closeModal(ActionEntityTypes.equipment)"
   />
   <ModalCompany
-    :open="state.show.company"
     :id="state.parametrs.company"
-    @close="closeModal(ActionEntityTypes.company)"
     :data-testid="`${props.dataTestid}-ModalProvider`"
+    :open="state.show.company"
+    @close="closeModal(ActionEntityTypes.company)"
   />
   <ModalCbed
-    :open="state.show.cbed"
-    @unmount="closeModal(ActionEntityTypes.cbed)"
     :id="state.parametrs.cbed"
     :data-testid="`${props.dataTestid}-ModalCbed`"
+    :open="state.show.cbed"
+    @unmount="closeModal(ActionEntityTypes.cbed)"
   />
   <ModalProduct
-    :open="state.show.product"
     :id="state.parametrs.product"
-    @unmount="closeModal(ActionEntityTypes.product)"
     :data-testid="`${props.dataTestid}-ModalProduct`"
+    :open="state.show.product"
+    @unmount="closeModal(ActionEntityTypes.product)"
   />
   <ModalMaterialInformation
-    :open="state.show.material"
     :id="state.parametrs.material"
-    @unmount-close="closeModal(ActionEntityTypes.material)"
     :data-testid="`${props.dataTestid}-ModalMaterial`"
+    :open="state.show.material"
+    @unmount-close="closeModal(ActionEntityTypes.material)"
   />
   <ModalInstrumentInformation
-    :open="state.show.instrument"
     :id="state.parametrs.instrument"
-    @unmount-close="closeModal(ActionEntityTypes.instrument)"
     :data-testid="`${props.dataTestid}-ModalEquipment`"
+    :open="state.show.instrument"
+    @unmount-close="closeModal(ActionEntityTypes.instrument)"
   />
   <ModalInventaryInformation
-    :open="state.show.inventary"
     :id="state.parametrs.inventary"
-    @unmount-close="closeModal(ActionEntityTypes.inventary)"
     :data-testid="`${props.dataTestid}-ModalEquipment`"
+    :open="state.show.inventary"
+    @unmount-close="closeModal(ActionEntityTypes.inventary)"
   />
 </template>
 

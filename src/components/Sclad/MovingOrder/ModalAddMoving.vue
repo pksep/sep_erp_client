@@ -1,23 +1,23 @@
 <template>
   <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
+      data-testid="ModalAddMoving-LeftCloseButton"
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalAddMoving-LeftCloseButton"
     ></div>
-    <div :class="destroyModalRight" data-testid="ModalAddMoving-RightContent">
+    <div data-testid="ModalAddMoving-RightContent" :class="destroyModalRight">
       <div :style="hiddens">
         <h3 data-testid="ModalAddMoving-Title">
           Создание Перемещение от
           {{ new Date().toLocaleString('ru-RU').split(',')[0] }}
         </h3>
-        <div class="block header_block" v-if="state.hasAcess">
+        <div v-if="state.hasAcess" class="block header_block">
           <p data-testid="ModalAddMoving-SenderSelection">
             <span>Выбор отправителя:</span>
             <input
+              data-testid="ModalAddMoving-SenderInput"
               type="text"
               :value="state.to_user ? state.to_user.login : ''"
-              data-testid="ModalAddMoving-SenderInput"
             />
             <button
               class="btn-small"
@@ -30,9 +30,9 @@
           <p data-testid="ModalAddMoving-ReceiverSelection">
             <span>Выбор получаеля:</span>
             <input
+              data-testid="ModalAddMoving-ReceiverInput"
               type="text"
               :value="state.from_user ? state.from_user.login : ''"
-              data-testid="ModalAddMoving-ReceiverInput"
             />
             <button
               class="btn-small"
@@ -43,36 +43,36 @@
             </button>
           </p>
           <p>
-            <label for="cause" data-testid="ModalAddMoving-ReasonLabel"
+            <label data-testid="ModalAddMoving-ReasonLabel" for="cause"
               >Причина перемещения
             </label>
             <select
               id="cause"
-              class="select-small btn-add"
               v-model="state.cause"
+              class="select-small btn-add"
               data-testid="ModalAddMoving-ReasonSelect"
             >
               <option
-                value="Возврат на склад (товар в годном сосотоянии)"
                 data-testid="ModalAddMoving-ReasonOption-Return"
+                value="Возврат на склад (товар в годном сосотоянии)"
               >
                 Возврат на склад (товар в годном сосотоянии)
               </option>
               <option
-                value="Износ (естественный износ или плохой товар)"
                 data-testid="ModalAddMoving-ReasonOption-Wear"
+                value="Износ (естественный износ или плохой товар)"
               >
                 Износ (естественный износ или плохой товар)
               </option>
               <option
-                value="Поломка (виноват сотрудник)"
                 data-testid="ModalAddMoving-ReasonOption-Breakage"
+                value="Поломка (виноват сотрудник)"
               >
                 Поломка (виноват сотрудник)
               </option>
               <option
-                value="Брак (виноват сотрудник)"
                 data-testid="ModalAddMoving-ReasonOption-Defect"
+                value="Брак (виноват сотрудник)"
               >
                 Брак (виноват сотрудник)
               </option>
@@ -85,7 +85,7 @@
             <thead data-testid="ModalAddMoving-ProductThead">
               <tr data-testid="ModalAddMoving-ProductTableHeader">
                 <th data-testid="ModalAddMoving-ProductTableHeader-Select">
-                  <unicon name="check" fill="royalblue" />
+                  <unicon fill="royalblue" name="check" />
                 </th>
                 <th data-testid="ModalAddMoving-ProductTableHeader-Category">
                   Категория
@@ -118,8 +118,8 @@
               >
                 <td
                   class="center_block checkbox_parent"
-                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
                   data-testid="ModalAddMoving-ProductTableSelectCell"
+                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
                 >
                   <p
                     class="checkbox_block"
@@ -166,10 +166,10 @@
             Причина перемещения
           </h3>
           <textarea
-            maxlength="250"
-            class="textarea"
             v-model="state.description"
+            class="textarea"
             data-testid="ModalAddMoving-ReasonDescriptionTextarea"
+            maxlength="250"
           ></textarea>
         </div>
 
@@ -221,12 +221,12 @@
     </div>
     <ModalUsersList
       v-if="state.showModalUser"
+      data-testid="ModalAddMoving-ModalUsersList"
+      :get-one="true"
       :open-modal="state.showModalUser"
       :users-list="returnUsers()"
-      :get-one="true"
       @close="state.showModalUser = false"
       @unmount="response_user_list"
-      data-testid="ModalAddMoving-ModalUsersList"
     />
   </div>
 </template>

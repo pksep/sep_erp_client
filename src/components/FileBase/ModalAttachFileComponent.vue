@@ -1,12 +1,12 @@
 <template>
   <YModal
+    class="modal-files right-menu-modal"
     :open="state.openModal"
     @close="handleClose"
-    class="modal-files right-menu-modal"
   >
     <div class="modal-files-content">
       <h3 class="modal-files-title">Библиотека документов</h3>
-      <AttachFileComponent :editable="props.editable" v-model="entity" />
+      <AttachFileComponent v-model="entity" :editable="props.editable" />
     </div>
   </YModal>
 </template>

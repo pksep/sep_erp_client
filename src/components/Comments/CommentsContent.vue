@@ -1,7 +1,7 @@
 <template>
   <EmptyCommentsContent v-if="state.comments.length === 0" />
 
-  <div v-else class="comment-content" ref="scroll" @scroll="callPagination">
+  <div v-else ref="scroll" class="comment-content" @scroll="callPagination">
     <CommentItem
       v-for="comment in state.comments"
       :key="comment.id"

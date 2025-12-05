@@ -1,22 +1,23 @@
 <template>
   <nav
-    :class="{ menu: true, menu__collapsed: state.isCollapsed }"
     data-testid="LeftMenu"
+    :class="{ menu: true, menu__collapsed: state.isCollapsed }"
   >
     <div class="menu__top" data-testid="Header-Logotype">
       <div class="logo__cont" data-testid="Header-Logotype-Click">
-        <router-link to="/">
+        <router-link class="relative" to="/">
+          <SantaHat is-small />
           <img
             v-if="state.isCollapsed"
+            alt="logo"
             data-testid="Header-Logotype-Image"
             src="@/assets/img/logo-mini.svg"
-            alt="logo"
           />
           <img
             v-else
+            alt="logo"
             data-testid="Header-Logotype-Image"
             src="@/assets/img/logo.svg"
-            alt="logo"
           />
         </router-link>
       </div>
@@ -42,22 +43,22 @@
       >
         <router-link
           v-if="!!item.name"
-          :to="{ name: item.name }"
           active-class="menu__list-item_active"
+          :to="{ name: item.name }"
         >
           <li class="menu__list-item" :data-testid="`LeftMenu-List-Item${inx}`">
             <YTooltip
-              :hint="$tt(item.label)"
-              :is-can-show="state.isCollapsed"
-              position="left-center"
-              type="white"
               class="center_block"
               hint-class="menu__list-item__tooltip"
+              position="left-center"
+              type="white"
+              :hint="$tt(item.label)"
+              :is-can-show="state.isCollapsed"
             >
               <YIcon
+                data-testid="LeftMenu-List-ItemIcon"
                 :class="['menu__list-icon']"
                 :name="item.icon"
-                data-testid="LeftMenu-List-ItemIcon"
               />
             </YTooltip>
 
@@ -66,10 +67,10 @@
             </span>
           </li>
         </router-link>
-        <div class="menu__list-group-label" v-else-if="!state.isCollapsed">
+        <div v-else-if="!state.isCollapsed" class="menu__list-group-label">
           {{ $tt(item.label) }}
         </div>
-        <div class="menu__list-group-circle" v-else />
+        <div v-else class="menu__list-group-circle" />
       </template>
     </ul>
   </nav>
@@ -84,6 +85,7 @@ import { useAuthStore } from '@/stores/auth';
 import { computed, reactive } from 'vue';
 import { useMenuItems } from '@/extensions/items/use-menu-items';
 import { useGlobalStore } from '@/stores/global';
+import SantaHat from '@/UI/Holidays/SantaHat.vue';
 
 const storeAuth = useAuthStore();
 

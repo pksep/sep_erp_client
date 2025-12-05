@@ -13,17 +13,17 @@
 
           <div class="save-base-data__wrapper">
             <BaseTable
-              :attrs="sortedDbByDateDesc"
               class="save-base-data__table"
+              :attrs="sortedDbByDateDesc"
               @unmount-choose="handleChooseDb"
             />
 
             <div class="save-base-data__bottom">
               <YButton
-                :disalbed="!hasAccess"
-                type="outline"
-                size="small"
                 class="save-base-data__button save-base-data__button_long save-base-data__button_color"
+                size="small"
+                type="outline"
+                :disalbed="!hasAccess"
                 @click="unmountsPushNewDB"
               >
                 Генерировать новую
@@ -31,31 +31,31 @@
 
               <div class="save-base-data__buttons">
                 <YButton
+                  class="save-base-data__button"
                   size="small"
                   :disabled="!choosedDb"
-                  class="save-base-data__button"
                   @click="unmountsLoadDb"
                 >
                   Запустить
                 </YButton>
 
                 <YButton
-                  :disabled="!choosedDb"
                   class="save-base-data__button"
                   size="small"
+                  :disabled="!choosedDb"
                   @click="unmountsDropDB"
                 >
                   Удалить
                 </YButton>
 
                 <YButton
-                  :disabled="!choosedDb"
                   class="save-base-data__button"
                   size="small"
+                  :disabled="!choosedDb"
                   @click="unmountsDownloadDb"
                 >
                   <template #left-icon>
-                    <YIcon name="uploadCloud" :width="16" :height="16" />
+                    <YIcon name="uploadCloud" :height="16" :width="16" />
                   </template>
 
                   <template #default> Скачать </template>
@@ -73,15 +73,15 @@
           <div class="save-base-data__row">
             <YInputNumber
               v-model="inaction"
-              :min="0"
               class="save-base-data__input minor"
+              :min="0"
             />
 
             <YButton
-              :disabled="!hasAccess || !isCanChange"
               class="save-base-data__button"
               size="small"
               style="height: 44px"
+              :disabled="!hasAccess || !isCanChange"
               @click="unmountsSaveInaction"
             >
               Сохранить

@@ -767,7 +767,10 @@ export default {
         deficit: 'Дефицит на заказ',
         arrivedOnOrder: 'Оприходавано по заказу',
         pz: 'Сделано в ПЗ',
-        dateCreate: 'Дата создания'
+        dateCreate: 'Дата создания',
+        countDelivery: 'Кол-во материалов на заказ',
+        shippedDelivery: 'Оприходавано по заказу',
+        provider: 'Поставщик'
       }
     },
     info: {
@@ -782,17 +785,20 @@ export default {
     blockTitle: {
       customerOrder: 'Заказы покупателей',
       storageOrder: 'Заказы склада',
-      productionTasks: 'Производственные задания'
+      productionTasks: 'Производственные задания',
+      deliveries: 'Поставки'
     },
     totals: {
       total: 'Всего',
       totalByOrders: 'Всего по заказам',
-      remaining: 'Осталось сделать'
+      remaining: 'Осталось сделать',
+      onTheWay: 'В пути'
     },
 
     empty: {
       order: 'Заказов нет',
-      tasks: 'Производственных заданий нет'
+      tasks: 'Производственных заданий нет',
+      delivery: 'Поставок нет'
     }
   },
   exportTable: {

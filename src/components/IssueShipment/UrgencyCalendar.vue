@@ -6,9 +6,9 @@
   />
 
   <YDialog
-    :open="state.showModal"
-    width="492px"
     class="dialog-change-urgency"
+    width="492px"
+    :open="state.showModal"
     @close="cancel"
   >
     <h3 class="dialog-change-urgency__title">
@@ -16,7 +16,7 @@
     </h3>
     <span v-if="state.changedValue" class="dialog-change-urgency__text">
       Вы уверены, что хотите изменить дату по срочности заказа на "{{
-        dateToFormat(state.changedValue)
+        getLocalDate(state.changedValue)
       }}"?
     </span>
     <span v-else class="dialog-change-urgency__text">
@@ -31,9 +31,9 @@
 <script setup lang="ts">
 import { IUrgencyCalendar } from '@/components/IssueShipment/interfaces/interfaces';
 import { reactive } from 'vue';
-import { dateToFormat } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import { useShipmentStore } from '@/stores/shipments';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const props = withDefaults(defineProps<IUrgencyCalendar>(), {});
 
@@ -66,7 +66,7 @@ const cancel = (): void => {
 const change = async (): Promise<void> => {
   const result = await shipmentsStore.fetchUpdateDateUrgency({
     shipmentId: props.shipmentId,
-    newDateUrgency: state.changedValue ? dateToFormat(state.changedValue) : ''
+    newDateUrgency: getLocalDate(state.changedValue)
   });
   if (result) {
     if (state.changedValue) {

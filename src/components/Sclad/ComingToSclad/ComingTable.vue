@@ -14,11 +14,11 @@
             :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper`"
           >
             <YCheckbox
-              class="coming-table__checkbox"
               v-model="state.isAllSelected"
+              class="coming-table__checkbox"
               size="small"
-              :disabled="!isTotalAvailable"
               :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper-Checkbox`"
+              :disabled="!isTotalAvailable"
               @change="handleChangeAllSelected"
             />
           </div>
@@ -98,8 +98,8 @@
     <template #search>
       <YSearch
         class="coming-table__search"
-        show-history
         placeholder="Поиск по обозначению и наименованию"
+        show-history
         :data-testid="`${dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
@@ -109,8 +109,8 @@
     <template #body>
       <YTableRowNew
         v-for="coming in state.comings"
-        class="coming-table__row"
         :key="coming.id"
+        class="coming-table__row"
         :class="{ 'coming-table__row_disabled': !coming.maxCreateKol }"
         :data-testid="`${dataTestid}-Row${coming.id}`"
         @mousedown="handleChangeSelected(coming, !coming.isSelected)"
@@ -127,8 +127,8 @@
               v-model="coming.isSelected"
               class="coming-table__checkbox"
               size="small"
-              :disabled="!coming.maxCreateKol"
               :data-testid="`${dataTestid}-Row${coming.id}-TdCheckbox-Wrapper-Checkbox`"
+              :disabled="!coming.maxCreateKol"
               @change="isSelected => handleChangeSelected(coming, isSelected)"
               @mousedown.stop
             />
@@ -146,11 +146,11 @@
             :data-testid="`${dataTestid}-Row${coming.id}-TdPopover-Wrapper`"
           >
             <YPopover
+              class="coming-table__popver"
+              tooltip="Заказы, операции"
+              :data-testid="`${dataTestid}-Row${coming.id}-TdPopover-Wrapper-Popover`"
               :is-show="statePopover.popoverOpen[coming.id]"
               :options="coming.popover"
-              tooltip="Заказы, операции"
-              class="coming-table__popver"
-              :data-testid="`${dataTestid}-Row${coming.id}-TdPopover-Wrapper-Popover`"
               @close="closePopover(coming.id)"
             />
           </div>
@@ -171,8 +171,8 @@
         >
           <TableImage
             class="coming-table__image"
-            :ava-path="coming?.avaPath"
             :ava-alt="coming.name"
+            :ava-path="coming?.avaPath"
             :data-testid="`${dataTestid}-Row${coming.id}-TdImage-Image`"
           />
         </YTableTd>
@@ -201,8 +201,8 @@
 
               <AlertTriangle
                 v-if="returnComintEntity(coming)?.attention"
-                :text="returnComintEntity(coming)?.description"
                 :data-testid="`${dataTestid}-Row${coming.id}-TdName-Label-Icons-AlertTriangle`"
+                :text="returnComintEntity(coming)?.description"
               />
             </div>
           </div>
@@ -217,8 +217,8 @@
           <YBadges
             type="contrast-blue"
             disabled
-            :text="$t(`entityType.${coming.type}`)"
             :data-testid="`${dataTestid}-Row${coming.id}-TdType-Badges`"
+            :text="$t(`entityType.${coming.type}`)"
           />
         </YTableTd>
 
@@ -241,10 +241,10 @@
             class="coming-table__input minor"
             size="small"
             is-integer
+            :data-testid="`${dataTestid}-Row${coming.id}-TdInput-Input`"
             :disabled="isCbed"
             :max="coming.maxCreateKol"
             :min="coming.maxCreateKol ? 1 : 0"
-            :data-testid="`${dataTestid}-Row${coming.id}-TdInput-Input`"
             @mousedown.stop
           />
         </YTableTd>
@@ -277,8 +277,8 @@
             :data-testid="`${dataTestid}-Row${coming.id}-TdPercent-Wrapper`"
           >
             <YCircularProgress
-              :percent="precentWorksAsOperation(coming)"
               :data-testid="`${dataTestid}-Row${coming.id}-TdPercent-Wrapper-CircularProgress`"
+              :percent="precentWorksAsOperation(coming)"
             />
 
             <div
@@ -304,21 +304,21 @@
           v-if="state.keyOrders"
           :id="state.selectedId"
           :key="state.keyOrders"
-          :type="state.selectedType"
           :data-testid="`${dataTestid}-ModalShipmentsToIzed`"
+          :type="state.selectedType"
         />
 
         <ModalOperationPath
-          :open="state.isShowAssembleOperation"
           :assemble-id="state.selectedId"
           :data-testid="`${dataTestid}-ModalOperationPath`"
+          :open="state.isShowAssembleOperation"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking
-          :open="state.isShowMetalloworkingOperation"
-          :metaloworking-id="state.selectedId"
           :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
+          :metaloworking-id="state.selectedId"
+          :open="state.isShowMetalloworkingOperation"
           @unmount-close="unmountCloseModal"
         />
 
@@ -330,16 +330,16 @@
         />
 
         <ModalProduct
-          :open="state.isShowProduct"
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalProduct`"
+          :open="state.isShowProduct"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
-          :open="state.isShowCbed"
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalCbed`"
+          :open="state.isShowCbed"
           @unmount="unmountCloseModal"
         />
       </Teleport>

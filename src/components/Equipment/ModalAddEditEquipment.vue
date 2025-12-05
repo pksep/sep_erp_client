@@ -1,9 +1,9 @@
 <template>
   <ModalRight
     class="modal-equipment"
+    width="589px"
     :data-testid="dataTestid"
     :open
-    width="589px"
     @unmount-close="handleCancel"
   >
     <template #title>
@@ -41,10 +41,10 @@
           </div>
 
           <YInput
-            placeholder="Введите наименование"
-            class="minor"
-            @change="checkNameExistingHandle"
             v-model="state.nameEquipment"
+            class="minor"
+            placeholder="Введите наименование"
+            @change="checkNameExistingHandle"
           />
         </div>
       </div>
@@ -57,10 +57,10 @@
         data-testid="ModalAddEditEquipment-Content-Buttons"
       >
         <YButton
-          autofocus
-          type="outline"
-          @click="handleCancel"
           data-testid="ModalAddEditEquipment-Content-Buttons-Button-1"
+          type="outline"
+          autofocus
+          @click="handleCancel"
           >Отменить</YButton
         >
         <YButton

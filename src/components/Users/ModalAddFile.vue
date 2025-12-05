@@ -1,8 +1,8 @@
 <template>
   <YModal
+    class="basefile__modal"
     :open="state.openModal"
     @close="handleClode()"
-    class="basefile__modal"
   >
     <h3 class="basefile__modal-title">Добавление документа</h3>
 
@@ -13,12 +13,12 @@
             <h4>Файл <span>№</span>{{ index + 1 }}</h4>
 
             <YTooltip
-              hint="Удалить файл"
               class="basefile__tooltip basefile__tooltip_delete"
+              hint="Удалить файл"
               position="top-right"
             >
-              <YButton type="ghost" size="small" @click="removeFile(index)">
-                <YIcon name="delete-small" width="28" height="30" />
+              <YButton size="small" type="ghost" @click="removeFile(index)">
+                <YIcon height="30" name="delete-small" width="28" />
               </YButton>
             </YTooltip>
           </div>
@@ -28,22 +28,22 @@
             <template v-else>
               <BaseImage
                 class=""
-                :src="file.url"
                 :alt="file.typename"
                 :data-testid="`${props.dataTestid}-FilePreview`"
+                :src="file.url"
               />
             </template>
           </div>
 
           <div class="basefile__modal-inputs">
             <YTextarea
-              placeholder="Введите примечание"
-              class="initial"
               v-model="state.arrItemsData[index].DescriptionDocument"
+              class="initial"
+              placeholder="Введите примечание"
             />
 
             <span class="basefile__modal-inputs__span">
-              <label for="base" class="basefile__modal-inputs__label"
+              <label class="basefile__modal-inputs__label" for="base"
                 >Главный:
               </label>
 
@@ -51,15 +51,15 @@
             </span>
 
             <span class="basefile__modal-inputs__span">
-              <label for="type" class="basefile__modal-inputs__label">
+              <label class="basefile__modal-inputs__label" for="type">
                 Тип:
               </label>
 
               <YDropdown
                 id="type"
                 class="basefile__dropdown"
-                :options="Object.values(state.fileTypeMap)"
                 :default-option="state.fileTypeMap['']"
+                :options="Object.values(state.fileTypeMap)"
                 @change="
                   item => (state.arrItemsData[index].TypeDocument = item)
                 "
@@ -73,9 +73,11 @@
 
               <YInput
                 id="file"
-                type="text"
+                v-model="state.arrItemsData[index].NameDocument"
                 placeholder="Введите наименование"
+                type="text"
                 hide-clear-button
+                required
                 :class="
                   state.arrItemsData[index].noUnique
                     ? 'warning pressed'
@@ -86,21 +88,19 @@
                     ? 'Такое наименование уже существует'
                     : 'Введите наименование'
                 "
-                v-model="state.arrItemsData[index].NameDocument"
                 @update:model-value="checkUniqueName(index)"
-                required
               />
             </span>
 
             <span class="basefile__modal-inputs__span">
-              <label for="version" class="basefile__modal-inputs__label"
+              <label class="basefile__modal-inputs__label" for="version"
                 >Версия:
               </label>
 
               <YInputNumber
                 id="version"
-                class="initial basefile__modal-inputs__number"
                 v-model="state.arrItemsData[index].VersionDocument"
+                class="initial basefile__modal-inputs__number"
                 min="1"
               />
             </span>
@@ -108,8 +108,8 @@
         </div>
       </template>
     </section>
-    <div class="basefile__modal-btns" v-if="state.hasAcess">
-      <YButton @click="handleClode()" type="outline" class="cancel-btn">
+    <div v-if="state.hasAcess" class="basefile__modal-btns">
+      <YButton @click="handleClode()" class="cancel-btn" type="outline">
         Отменить
       </YButton>
       <YButton

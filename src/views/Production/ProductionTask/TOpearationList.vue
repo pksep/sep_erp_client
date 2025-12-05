@@ -4,8 +4,8 @@
       <div
         v-for="item of state.operations"
         :key="item.tOperationId"
-        data-testid="TOperationList-OperationItem"
         class="type-operation"
+        data-testid="TOperationList-OperationItem"
         @click="selectTypeOperation(item.tOperationId)"
       >
         <p data-testid="TOperationList-OperationName">

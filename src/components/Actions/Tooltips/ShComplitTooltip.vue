@@ -17,10 +17,10 @@
             {{ state.entity.number_order }}
           </td>
           <td data-testid="ShComplitTooltip-Tbody-DateOrder">
-            {{ dateToFormat(state.entity.date_order) }}
+            {{ getLocalDate(state.entity.date_order) || '-' }}
           </td>
           <td data-testid="ShComplitTooltip-Tbody-DateShipmentsFakt">
-            {{ dateToFormat(state.entity.date_shipments_fakt) }}
+            {{ getLocalDate(state.entity.date_shipments_fakt) || '-' }}
           </td>
         </tr>
       </tbody>
@@ -32,7 +32,7 @@
 import { useShipmentStore } from '@/stores/shipments';
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { dateToFormat } from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 

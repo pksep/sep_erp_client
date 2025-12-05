@@ -24,27 +24,27 @@
             <thead data-testid="ConsumptionAll-Thead-Main">
               <tr data-testid="ConsumptionAll-Tr-Headers">
                 <th
-                  rowspan="2"
                   v-if="state.activeIssue === 0"
                   data-testid="ConsumptionAll-Th-Designation"
+                  rowspan="2"
                 >
                   Обозначение
                 </th>
                 <th
-                  rowspan="2"
                   v-if="state.activeIssue === 0"
                   data-testid="ConsumptionAll-Th-Article"
+                  rowspan="2"
                 >
                   Артикул
                 </th>
                 <th
-                  rowspan="2"
                   v-else
                   data-testid="ConsumptionAll-Th-Designation"
+                  rowspan="2"
                 >
                   Обозначение
                 </th>
-                <th rowspan="2" data-testid="ConsumptionAll-Th-Name">
+                <th data-testid="ConsumptionAll-Th-Name" rowspan="2">
                   Наименование
                 </th>
                 <th
@@ -59,14 +59,14 @@
               <tr data-testid="ConsumptionAll-Tr-Unit">
                 <th data-testid="ConsumptionAll-Th-Unit">ЕИ</th>
                 <th
-                  style="width: 50px"
                   data-testid="ConsumptionAll-Th-MinStock1Month"
+                  style="width: 50px"
                 >
                   Минимальный остаток - 1 мес. потребления.
                 </th>
                 <th
-                  style="width: 50px"
                   data-testid="ConsumptionAll-Th-MinStock3Months"
+                  style="width: 50px"
                 >
                   Минимальный остаток - 3 мес. потребления.
                 </th>

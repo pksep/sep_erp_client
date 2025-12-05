@@ -6,11 +6,11 @@ import { IDeficitCbedItem } from '@/components/Sclad/DeficitCbed/interface/inter
 import useFilters from '@/extensions/filters/use-filter';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { getTimeFromHour } from '@/utils/time';
 import {
-  dateToFormat,
   enumDeficit,
   IResponseRowsPagination,
   ModelCbed,
@@ -169,10 +169,7 @@ const useDeficitCbedTable = (
         state.shipmentsIds.forEach(id => {
           promises.push(
             (async () => {
-              const shipments = await fetchAllShipmentsById({
-                id,
-                light: true
-              });
+              const shipments = await fetchAllShipmentsById(id);
 
               if (shipments) {
                 shipmentsList.push(shipments);
@@ -299,9 +296,7 @@ const useDeficitCbedTable = (
     });
   };
 
-  const getDeficiCbedItem = (
-    cbed: ModelCbed & { myQuantity: number }
-  ): IDeficitCbedItem => {
+  const getDeficiCbedItem = (cbed: ModelCbed): IDeficitCbedItem => {
     const statusType: 'green' | 'red' =
       cbed.production_ordered > 0 &&
       cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad >=
@@ -318,10 +313,10 @@ const useDeficitCbedTable = (
       name: cbed.name,
       designation: cbed.designation,
       dateByShipment: cbed.actual_shipment?.date_shipments
-        ? dateToFormat(cbed.actual_shipment.date_shipments)
+        ? getLocalDate(cbed.actual_shipment.date_shipments)
         : '-',
       dateByUrgency: cbed?.actual_shipment?.date_by_urgency
-        ? dateToFormat(cbed.actual_shipment.date_by_urgency)
+        ? getLocalDate(cbed.actual_shipment.date_by_urgency)
         : '-',
       attention: cbed.attention,
       discontinued: cbed.discontinued,
@@ -334,7 +329,7 @@ const useDeficitCbedTable = (
       timeNorm: cbed.parametrs[0]?.znach
         ? getTimeFromHour(+cbed.parametrs[0]?.znach)
         : '0 / 0',
-      myQuantity: Number(cbed.myQuantity),
+      myQuantity: moreMinusNum(cbed.deficit_by_sclad - cbed.production_ordered),
       orderedByProduction: cbed.production_ordered,
       realRemaining:
         cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad,

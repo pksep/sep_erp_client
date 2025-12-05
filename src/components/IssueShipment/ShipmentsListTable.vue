@@ -3,8 +3,8 @@
     <div class="main" data-testid="ShipmentsListTable-main">
       <div
         class="main_container"
-        :style="`width: ${props.width};`"
         data-testid="ShipmentsListTable-mainContainer"
+        :style="`width: ${props.width};`"
       >
         <div
           ref="scrollRef"
@@ -12,9 +12,9 @@
           data-testid="ShipmentsListTable-mainContainer-Scroll"
         >
           <div
-            style="width: 333px"
             v-if="state.loader"
             data-testid="ShipmentsListTable-mainContainer-Loader"
+            style="width: 333px"
           >
             <MiniLoader />
           </div>
@@ -22,7 +22,7 @@
             <thead>
               <tr data-testid="ShipmentsListTable-TableRow-Header">
                 <th data-testid="ShipmentsListTable-TableRow-HeaderIcon">
-                  <unicon name="check" fill="royalblue" />
+                  <unicon fill="royalblue" name="check" />
                 </th>
                 <th data-testid="ShipmentsListTable-TableRow-HeaderOrder">
                   Заказ покупателя из задач на отгрузку
@@ -56,9 +56,9 @@
                   data-testid="ShipmentsListTable-TableRow-SearchHeader"
                 >
                   <Search
+                    data-testid="ShipmentsListTable-SearchInput"
                     :placeholder="'Поиск по номеру заказа'"
                     @unmount="keySearch"
-                    data-testid="ShipmentsListTable-SearchInput"
                   />
                 </th>
               </tr>
@@ -84,11 +84,11 @@
                     :data-testid="`ShipmentsListTable-TableRow-OrderCheckboxWrapper${order.id}`"
                   >
                     <p
-                      :data-testid="`ShipmentsListTable-OrderCheckboxBlock${order.id}`"
                       :class="{
                         checkbox_block: true,
                         checkbox_block_select: isSelectShipment(order.id)
                       }"
+                      :data-testid="`ShipmentsListTable-OrderCheckboxBlock${order.id}`"
                       @click="e => toSetOrders(order)"
                     ></p>
                   </div>
@@ -138,9 +138,9 @@
                 data-testid="ShipmentsListTable-MetalloWroking"
               >
                 <td
-                  data-testid="ShipmentsListTable-MetalloWroking-TableCell"
-                  colspan="3"
                   class="center"
+                  colspan="3"
+                  data-testid="ShipmentsListTable-MetalloWroking-TableCell"
                 >
                   <strong data-testid="ShipmentsListTable-MetalloWroking-Title">
                     Заказ склада Металообработка
@@ -176,20 +176,20 @@
                   </div>
                 </td>
                 <td
-                  :data-testid="`ShipmentsListTable-StockOrder-Number${stockOrder.id}`"
                   class="td-row"
+                  :data-testid="`ShipmentsListTable-StockOrder-Number${stockOrder.id}`"
                 >
                   {{ stockOrder.number_order }}
                 </td>
                 <td
-                  :data-testid="`ShipmentsListTable-StockOrder-UrgencyDate${stockOrder.id}`"
                   class="td-row"
+                  :data-testid="`ShipmentsListTable-StockOrder-UrgencyDate${stockOrder.id}`"
                 >
                   {{ '-' }}
                 </td>
                 <td
-                  :data-testid="`ShipmentsListTable-StockOrder-PlanDate${stockOrder.id}`"
                   class="td-row"
+                  :data-testid="`ShipmentsListTable-StockOrder-PlanDate${stockOrder.id}`"
                 >
                   {{ '-' }}
                 </td>
@@ -200,8 +200,8 @@
       </div>
     </div>
     <td
-      class="tooltiptext"
       v-if="state.miniData"
+      class="tooltiptext"
       data-testid="ShipmentsListTable-miniData-Tooltip"
     >
       <MiniLoader
@@ -230,25 +230,25 @@
       </table>
     </td>
     <ModalShipments
-      :open="state.keyModalShipments"
-      :id-shipments="state.shipId"
-      @unmount-close="unmountCloseShipmentsModal"
       :data-testid="`ShipmentsListTable-ModalShipments${state.shipId}`"
+      :id-shipments="state.shipId"
+      :open="state.keyModalShipments"
+      @unmount-close="unmountCloseShipmentsModal"
     />
     <ModalWorker
-      :stock-order-id="state.stockOrderId"
-      :open="state.isShowWorkerModal"
       data-testid="ShipmentsListTable-ModalWorker"
+      :open="state.isShowWorkerModal"
+      :stock-order-id="state.stockOrderId"
       @unmount-close="unmountCloseWorkerModal"
     />
     <div
-      class="container__out-btn-control"
-      data-testid="ShipmentsListTable-ContainerControl"
       v-if="
         props.musiltiSelect &&
         (state.multiSelectShipments.length ||
           state.multiSelectStockOrders?.length)
       "
+      class="container__out-btn-control"
+      data-testid="ShipmentsListTable-ContainerControl"
     >
       <div
         class="btn-control out-btn-control wh_20p"

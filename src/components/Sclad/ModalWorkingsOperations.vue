@@ -1,8 +1,8 @@
 <template>
   <ModalRight
     v-bind="props"
-    width="1105px"
     class="modal-working-operations"
+    width="1105px"
     :data-testid="props.dataTestid"
     @unmount-close="handleClose"
   >
@@ -19,9 +19,9 @@
       data-testid="ModalWorkingsOperations-OperationBlock"
     >
       <Card
-        class="modal-working-operations__cards--card"
         v-for="oper of state.getTypeOperations"
         :key="oper.id"
+        class="modal-working-operations__cards--card"
         @click="showOperation(oper)"
         :data-testid="`ModalWorkingsOperations-Type-Operation${oper.id}`"
       >

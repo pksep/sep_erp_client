@@ -1,19 +1,19 @@
 <template>
   <BaseModal
-    :open-modal="props.open"
+    v-model="state.instrumentList"
     title="Добавление Инструмента"
+    :data-testid="props.dataTestid"
+    :get-one="props.getOne"
     :is-disabled-add="state.isDisabled"
     :list="state.instrumentList"
-    v-model="state.instrumentList"
-    :get-one="props.getOne"
-    :data-testid="props.dataTestid"
+    :open-modal="props.open"
     @response="response"
     @unmount="closeModal"
   >
     <TableInstrumentList
+      no-filter
       :instance-type-index="props.typeInstrument"
       @unmount-set="unmountSetAttachment"
-      no-filter
     />
   </BaseModal>
 </template>

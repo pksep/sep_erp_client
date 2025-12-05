@@ -1,7 +1,7 @@
+import useDelivery from '@/api/delivery';
 import useDeliverChoosedTable from '@/components/Delivery/extensions/use-delivery-choosed-table';
 import { IDeliveryItem } from '@/components/Delivery/interface';
 import useCalendar from '@/extensions/use-calendar';
-import { useDeliveriesStore } from '@/stores/deliveries';
 import { useEdizmStore } from '@/stores/edizm';
 import { showMessage } from '@/utils';
 import { getUTCDate } from '@/utils/date/get-utc-date';
@@ -19,8 +19,7 @@ const useDeliverySupplyForm = () => {
   const edizmStore = useEdizmStore();
 
   const { allTypeEdizm } = storeToRefs(edizmStore);
-  const useDelivery = useDeliveriesStore();
-
+  const { fetchNewDeliveries } = useDelivery();
   const { date, handleChange: handleCalendar } = useCalendar({
     defaultDate: new Date()
   });
@@ -94,7 +93,7 @@ const useDeliverySupplyForm = () => {
     const documentsIds = state.documents.map(document => document.id);
 
     try {
-      const delivery = await useDelivery.fetchNewDeliveries({
+      const delivery = await fetchNewDeliveries({
         count: Number(state.sum),
         dateShipments: getUTCDate(date.value).toString(),
         deliveryPositionList,
@@ -104,6 +103,8 @@ const useDeliverySupplyForm = () => {
         companyId: state.company.id,
         documentsIds
       });
+
+      showMessage('', 'Доставка создана', 's');
 
       return delivery;
     } catch (error) {
@@ -178,7 +179,7 @@ const useDeliverySupplyForm = () => {
 
   const checkAccounts = (): boolean => {
     if (!state.numberAccount) {
-      stateErrors.numberAccount = 'Необходимо ввести норме счета';
+      stateErrors.numberAccount = 'Необходимо ввести номер счета';
     }
 
     return Boolean(state.numberAccount);
@@ -194,7 +195,6 @@ const useDeliverySupplyForm = () => {
     state.sum = 0;
     state.nds = 20;
     state.company = null;
-    stateDilveryTable.items = [];
     clearErrors();
   };
 

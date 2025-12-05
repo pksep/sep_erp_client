@@ -1,9 +1,9 @@
 <template>
   <ModalRight
-    :open="state.openModal"
-    :data-testid="props.dataTestid"
-    width="1150px"
     class="modal-companies right-menu-modal"
+    width="1150px"
+    :data-testid="props.dataTestid"
+    :open="state.openModal"
     @unmount-close="closeModal"
   >
     <template #title>Компании</template>
@@ -15,13 +15,13 @@
       >
         <SelectCompanyTable
           @select="selectCompany"
-          :selected-companies="state.selectedCompanies"
           :data-testid="`${props.dataTestid}-SelectCompanyTable`"
+          :selected-companies="state.selectedCompanies"
         />
 
         <YTable
-          class="modal-companies__table"
           v-if="state.selectedCompanies.length > 0"
+          class="modal-companies__table"
           :data-testid="`${props.dataTestid}-Table`"
         >
           <template #head>
@@ -67,10 +67,10 @@
               >
                 <div class="modal-companies__wrapper center">
                   <YIcon
-                    name="trash-small"
                     class="modal-companies__trash"
-                    width="24"
                     height="24"
+                    name="trash-small"
+                    width="24"
                   />
                 </div>
               </YTableTd>

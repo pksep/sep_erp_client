@@ -2,17 +2,17 @@
   <div style="margin-bottom: 15px">
     <YButton
       @click="state.historyShow = true"
-      type="outline"
       size="small"
+      type="outline"
       :data-testid="`${props.dataTestid}-ButtonHistory`"
       >История изменений</YButton
     >
   </div>
   <MiniLoader v-if="state.loadingShipments" />
   <div
+    v-else
     class="header-waybill"
     data-testid="ModalAddWaybill-WaybillDetails-WaybillHeader"
-    v-else
   >
     <div>
       <h3>Информация по {{ state.title }}</h3>
@@ -41,8 +41,8 @@
         </template>
         <template #head>
           <YHeadTableRow
-            style="height: 66px"
             data-testid="ModalAddWaybill-WaybillDetails-AssemblyTableHeaderRow"
+            style="height: 66px"
           >
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-DesignationColumn"
@@ -115,9 +115,9 @@
     >
       <h3 data-testid="ModalAddWaybilld-Title">Медиа</h3>
       <MediaSlider
-        :data="state.izd?.documents || []"
-        style="width: 411px"
         data-testid="ModalAddWaybilld-MediaSlider"
+        style="width: 411px"
+        :data="state.izd?.documents || []"
       />
     </div>
   </div>
@@ -146,27 +146,27 @@
   />
 
   <ModalShipments
-    :open="!!state.showedModalShipmentId"
-    :id-shipments="state.showedModalShipmentId"
     :data-testid="`ModalShipmentsToIzed-ModalShipments${state.showedModalShipmentId}`"
+    :id-shipments="state.showedModalShipmentId"
+    :open="!!state.showedModalShipmentId"
     @unmount-close="state.showedModalShipmentId = null"
   />
 
   <ModalWorker
+    :data-testid="`ModalShipmentsToIzed-ModalWorker${state.showedScladOrderId}`"
     :open="!!state.showedScladOrderId"
     :stock-order-id="state.showedScladOrderId"
-    :data-testid="`ModalShipmentsToIzed-ModalWorker${state.showedScladOrderId}`"
     @unmount-close="state.showedScladOrderId = null"
   />
 
   <ModalHistoryAction
     v-if="!!state.entityType"
-    :open="state.historyShow"
+    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     :entity-id="state.izd?.id"
+    :name="state.historyActionName"
+    :open="state.historyShow"
     @close="state.historyShow = false"
     :type="state.entityType"
-    :name="state.historyActionName"
-    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
   />
 </template>
 <script setup lang="ts">

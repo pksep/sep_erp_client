@@ -1,18 +1,18 @@
 <template>
   <YDragAndDrop
     @file-dropped="fileDropped"
-    :title="props.title || undefined"
     class="drag-and-drop"
     :data-testid="props.dataTestid"
+    :title="props.title || undefined"
   />
 
   <ModalAddFile
     v-if="state.openAddFile"
+    :data-testid="`${props.dataTestid}-ModalAddFile`"
     :open="state.openAddFile"
     :parametrs="state.docFiles"
     @unmount="unmount"
     @close="closeModal"
-    :data-testid="`${props.dataTestid}-ModalAddFile`"
   />
 
   <DropZone

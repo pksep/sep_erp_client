@@ -135,8 +135,8 @@
 
     <template #search>
       <YSearch
-        placeholder="Поиск по обозначению и наименованию"
         class="consumption-sclad-table__search"
+        placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
         @enter="unmountSearch"
@@ -154,27 +154,27 @@
         >
           <!-- № -->
           <YTableTd
-            :rowspan="order.items.length + 1 || 1"
             class="consumption-sclad-table__td center"
             :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdNumber`"
+            :rowspan="order.items.length + 1 || 1"
           >
             {{ idx + 1 }}
           </YTableTd>
 
           <!-- Дата -->
           <YTableTd
-            :rowspan="order.items.length + 1 || 1"
             class="consumption-sclad-table__td"
             :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdDate`"
+            :rowspan="order.items.length + 1 || 1"
           >
             {{ order.date }}
           </YTableTd>
 
           <!-- Основание -->
           <YTableTd
-            :rowspan="order.items.length + 1 || 1"
             class="consumption-sclad-table__td link"
             :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdBase`"
+            :rowspan="order.items.length + 1 || 1"
             @click="handleClickBase(order?.baseId)"
             @dblclick.stop
           >
@@ -204,11 +204,11 @@
               <YPopover
                 class="consumption-sclad-table__popover"
                 tooltip="Комплектация"
-                :options="item.popover"
+                :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdPopoverPopover`"
                 :is-show="
                   statePopover.popoverOpen[`${item.entityId}-${order.id}`]
                 "
-                :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdPopoverPopover`"
+                :options="item.popover"
                 @close="closePopover(`${item.entityId}-${order.id}`)"
                 @click.stop="
                   togglePopover(`${item.entityId}-${order.id}`, $event)
@@ -269,8 +269,8 @@
 
                 <AlertTriangle
                   v-if="item?.attention"
-                  :text="item?.description"
                   :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNameIconsAttention`"
+                  :text="item?.description"
                 />
               </div>
             </div>
@@ -303,81 +303,81 @@
         />
 
         <ModalCbed
-          :open="state.isShowCbed"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalCbed`"
+          :open="state.isShowCbed"
           @unmount="unmountCloseModal"
         />
 
         <ModalEquipment
-          :open="state.isShowEquipment"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalEquipment`"
+          :open="state.isShowEquipment"
           @unmount="unmountCloseModal"
         />
 
         <ModalInventary
-          :open="state.isShowInventary"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalInventary`"
+          :open="state.isShowInventary"
           @unmount="unmountCloseModal"
         />
 
         <ModalMaterialInformation
-          :open="state.isShowMaterial"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalMaterialInformation`"
+          :open="state.isShowMaterial"
           @close="unmountCloseModal"
         />
 
         <ModalProduct
-          :open="state.isShowProduct"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalProduct`"
+          :open="state.isShowProduct"
           @unmount="unmountCloseModal"
         />
 
         <ModalInstrumentInformation
-          :open="state.isShowInstrument"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalInstrumentInformation`"
+          :open="state.isShowInstrument"
           @unmount="unmountCloseModal"
         />
 
         <ModalOpenFile
+          :data-testid="`${props.dataTestid}-ModalOpenFile`"
           :open="state.isShowDocument"
           :parametrs="state.documentParametrs"
-          :data-testid="`${props.dataTestid}-ModalOpenFile`"
           @unmount="unmountCloseModal"
         />
 
         <ModalUpComing
+          :data-testid="`${props.dataTestid}-ModalUpComing`"
           :open="state.isShowWaybill"
           :waybill-id="state.selectedWaybill"
-          :data-testid="`${props.dataTestid}-ModalUpComing`"
           @unmount-save="unmountSaveWaybill"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalShipments
-          :open="state.isShowShipmentModal"
-          :id-shipments="state?.selectedShipmentId"
           :data-testid="`${props.dataTestid}-ModalShipments`"
+          :id-shipments="state?.selectedShipmentId"
+          :open="state.isShowShipmentModal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalShComlitUpdate
-          :open="state.isShowShComplit"
           :complit-id="state.selectedShComplitId"
           :data-testid="`${props.dataTestid}-ModalShComlitUpdate`"
+          :open="state.isShowShComplit"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalExpendituresComplect
-          :open="state.isShowComplectation"
+          :data-testid="`${props.dataTestid}-ModalExpendituresComplect`"
           :entity-id="state.selectedId"
           :entity-type="state.selectedType"
-          :data-testid="`${props.dataTestid}-ModalExpendituresComplect`"
+          :open="state.isShowComplectation"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>

@@ -4,8 +4,8 @@
     :data-testid="props.dataTestid"
   >
     <h3
-      :data-testid="`${props.dataTestid}-Title`"
       class="editor__specification-headings"
+      :data-testid="`${props.dataTestid}-Title`"
     >
       {{ props.title }}
     </h3>
@@ -78,9 +78,9 @@
               </span>
               <YButton
                 v-else
-                type="secondary"
-                size="small"
                 class="characteristic__table-td__button"
+                size="small"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-SelectedMaterialName-Set`"
                 @click="state.showMaterialListModal = true"
               >
@@ -92,12 +92,12 @@
               :data-testid="`${props.dataTestid}-Selected-Reset`"
             >
               <YButton
-                size="small"
                 class="characteristic__button-choose-modal"
+                size="small"
                 type="secondary"
                 @click="getClearMaterial('main')"
-                :disabled="!state.selectedMaterial"
                 :data-testid="`${props.dataTestid}-SelectedMaterialName-Reset`"
+                :disabled="!state.selectedMaterial"
               >
                 <YIcon name="reset" />
               </YButton>
@@ -133,9 +133,9 @@
               </span>
               <YButton
                 v-else
-                type="secondary"
-                size="small"
                 class="characteristic__table-td__button"
+                size="small"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-MaterialZagZamName-Set`"
                 @click="state.showZamMaterialListModal = true"
               >
@@ -147,8 +147,8 @@
               :data-testid="`${props.dataTestid}-MaterialZagZam-Recycle`"
             >
               <YButton
-                size="small"
                 class="characteristic__button-choose-modal"
+                size="small"
                 type="secondary"
                 :data-testid="`${props.dataTestid}-MaterialZagZam-RecycleButton`"
                 @click="getClearMaterial('zam')"
@@ -163,9 +163,9 @@
           </tr>
 
           <tr
-            class="table-yui-kit__tr"
             v-for="(har, inx) in state.workpieceCharacterization"
             :key="inx"
+            class="table-yui-kit__tr"
             :data-testid="`${props.dataTestid}-TbodyRow-Workpiece${inx}`"
           >
             <td
@@ -193,10 +193,10 @@
               </template>
               <template v-else>
                 <YInputNumber
-                  size="small"
-                  class="initial table-input input-number"
-                  :data-testid="`${props.dataTestid}-Tbody-InputNumber${inx}`"
                   v-model="har.znach"
+                  class="initial table-input input-number"
+                  size="small"
+                  :data-testid="`${props.dataTestid}-Tbody-InputNumber${inx}`"
                   @update:model-value="updateCharacteristic()"
                   :min="0"
                 />
@@ -204,11 +204,11 @@
             </td>
             <td :class="['table-yui-kit__td', 'table-yui-kit__td_button']">
               <YButton
-                size="small"
                 class="characteristic__button-choose-modal"
+                size="small"
+                type="secondary"
                 :data-testid="`${props.dataTestid}-Tbody-Reset${inx}`"
                 :disabled="!har.znach?.name"
-                type="secondary"
                 @click="har.znach?.openChooseModal"
               >
                 <YIcon name="reset" />
@@ -224,25 +224,25 @@
     v-if="state.showMaterialListModal"
     @respons-material="unmountMaterial"
     @unmount="state.showMaterialListModal = false"
-    :instan-material="1"
     get-one-material
-    :data-testid="`${props.dataTestid}-ModalBaseMaterial`"
     light
+    :data-testid="`${props.dataTestid}-ModalBaseMaterial`"
+    :instan-material="1"
   />
 
   <ModalBaseMaterial
     v-if="state.showZamMaterialListModal"
     @respons-material="unmountZamMaterial"
     @unmount="state.showZamMaterialListModal = false"
-    :instan-material="1"
     get-one-material
     :data-testid="`${props.dataTestid}-ModalBaseZamMaterial`"
+    :instan-material="1"
   />
 
   <ModalMaterialInformation
-    :open="state.selectedMaterialShow"
     :id="state.selectedMaterialIdForInfo"
     :data-testid="`${props.dataTestid}-ModalBaseMaterialInformation`"
+    :open="state.selectedMaterialShow"
     @unmount-close="closeMaterialInformation"
   />
   <ModalConfirm

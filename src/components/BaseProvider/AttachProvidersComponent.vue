@@ -1,8 +1,8 @@
 <template>
   <div class="attach-provider-component">
     <YTableSimple
-      class="table-yui-kit"
       v-if="state.entity.providers.length > 0"
+      class="table-yui-kit"
     >
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
@@ -13,17 +13,17 @@
       </thead>
       <tbody class="table-yui-kit__tbody">
         <tr
-          class="table-yui-kit__tr"
           v-for="(provider, i) of state.entity.providers"
           :key="provider.id"
+          class="table-yui-kit__tr"
         >
           <td class="table-yui-kit__td">{{ provider.inn }}</td>
           <td class="table-yui-kit__td">{{ provider.name }}</td>
           <td class="table-yui-kit__td small center">
             <YButton
               class="table-yui-kit__td__delete-button"
-              type="ghost"
               size="small"
+              type="ghost"
               @click="deleteProvider(i)"
             >
               <YIcon name="delete-small" />
@@ -36,14 +36,14 @@
     <YButton
       v-if="state.isEdit"
       @click="state.showSelectProviderModal = true"
+      size="small"
       :class="{
         'attach-provider-component__btn': true,
         'no-empty': state.entity.providers?.length
       }"
-      size="small"
     >
       <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="plus" />
+        <YIcon height="16" name="plus" width="16" />
       </template>
       Добавить из базы
     </YButton>

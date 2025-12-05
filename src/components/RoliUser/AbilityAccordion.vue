@@ -2,15 +2,15 @@
   <div class="ability-accordion" :class="accordionClass">
     <div class="ability-accordion__header">
       <AccordionButton
-        :is-open="state.isOpen"
         class="ability-accordion__button"
+        :is-open="state.isOpen"
         @click="toggle"
       />
 
       <AbilityCell
         class="ability-accordion__cell"
-        :is-change-all
         :ability="access"
+        :is-change-all
         @unmount-change="handleChangeParent"
       />
     </div>
@@ -20,9 +20,9 @@
       class="ability-accordion__accordion"
     >
       <AbilityCell
-        class="ability-accordion__cell"
         v-for="(ability, idx) in access.childrens"
         :key="idx"
+        class="ability-accordion__cell"
         :ability
         @unmount-change="access => handleChangeAccess(access, String(idx))"
       />

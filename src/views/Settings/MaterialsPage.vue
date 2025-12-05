@@ -16,14 +16,14 @@
           >
             <PaginationTableNew
               class="materials-page__table"
+              data-testid="MaterialsPage-Content-Row-Column-1-Table"
               title="Тип (Тип профиля заготовки)"
-              :items="state.allTypeMaterials"
-              :type="PaginationTableTypes.type"
-              :sub-type-id="state.subtypeId"
-              :type-id="state.typeMaterialId"
               :count="state.getMaterialTypesCount"
               :instans="Number(route.params.instance)"
-              data-testid="MaterialsPage-Content-Row-Column-1-Table"
+              :items="state.allTypeMaterials"
+              :sub-type-id="state.subtypeId"
+              :type="PaginationTableTypes.type"
+              :type-id="state.typeMaterialId"
               @pagination-function="paginationFunction.type"
               @unmount-clear-items="clearTypeMaterial"
               @change="clickMat"
@@ -35,16 +35,16 @@
             data-testid="MaterialsPage-Content-Row-Column-2"
           >
             <PaginationTableNew
-              class="materials-page__table"
               ref="selectedObjectRef"
+              class="materials-page__table"
+              data-testid="MaterialsPage-Content-Row-Column-2-Table"
               title="Подтип (Материал заготовки)"
-              :type="PaginationTableTypes.subtype"
+              :count="state.getSubtypeMaterialsCount"
               :instans="Number(route.params.instance)"
               :items="state.allSubTypeMaterial"
               :sub-type-id="state.subtypeId"
+              :type="PaginationTableTypes.subtype"
               :type-id="state.typeMaterialId"
-              :count="state.getSubtypeMaterialsCount"
-              data-testid="MaterialsPage-Content-Row-Column-2-Table"
               @change="clickMat"
               @pagination-function="paginationFunction.subType"
               @unmount-clear-items="clearSubtypeMaterial"
@@ -53,22 +53,22 @@
         </div>
 
         <div
+          v-if="state.hasAcess"
           class="materials-page__buttons"
           data-testid="MaterialsPage-Content-Buttons"
-          v-if="state.hasAcess"
         >
           <YButton
             class="materials-page__button"
-            size="small"
             data-testid="MaterialsPage-Content-Buttons-Button-1"
+            size="small"
             @click="createMat(MaterialTypeEnity.TYPE)"
           >
             <template #left-icon>
               <YIcon
-                :width="13"
-                :height="13"
-                name="plus"
                 data-testid="MaterialsPage-Content-Buttons-Button-1-Icon"
+                name="plus"
+                :height="13"
+                :width="13"
               />
             </template>
 
@@ -76,24 +76,24 @@
           </YButton>
 
           <YTooltip
-            :is-can-show="isTypeMaterialId"
-            position="top-center"
             data-testid="MaterialsPage-Content-Buttons-Tooltip-2"
             hint="Сначала выберите Тип"
+            position="top-center"
+            :is-can-show="isTypeMaterialId"
           >
             <YButton
               class="materials-page__button"
+              data-testid="MaterialsPage-Content-Buttons-Button-2"
               size="small"
               :disabled="isTypeMaterialId"
               @click="createMat(MaterialTypeEnity.SUBTYPE)"
-              data-testid="MaterialsPage-Content-Buttons-Button-2"
             >
               <template #left-icon>
                 <YIcon
-                  :width="13"
-                  :height="13"
-                  name="plus"
                   data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+                  name="plus"
+                  :height="13"
+                  :width="13"
                 />
               </template>
 
@@ -103,17 +103,17 @@
 
           <YButton
             class="materials-page__button"
+            data-testid="MaterialsPage-Content-Buttons-Button-3"
             size="small"
             :disabled="isTypeMaterialId && isSubtypeId"
-            data-testid="MaterialsPage-Content-Buttons-Button-3"
             @click="editMat()"
           >
             <template #left-icon>
               <YIcon
-                :width="13"
-                :height="13"
-                name="editing"
                 data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+                name="editing"
+                :height="13"
+                :width="13"
               />
             </template>
 
@@ -122,17 +122,17 @@
 
           <YButton
             class="materials-page__button"
+            data-testid="MaterialsPage-Content-Buttons-Button-4"
             size="small"
             :disabled="isTypeMaterialId && isSubtypeId"
-            data-testid="MaterialsPage-Content-Buttons-Button-4"
             @click="showConfirmRemove"
           >
             <template #left-icon>
               <YIcon
-                :width="16"
-                :height="16"
-                name="archive"
                 data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+                name="archive"
+                :height="16"
+                :width="16"
               />
             </template>
 
@@ -142,9 +142,9 @@
       </div>
 
       <ModalType
-        :type-material="state.selectInstance"
         :instance="Number(route.params.instance)"
         :open="Boolean(state.keyModals)"
+        :type-material="state.selectInstance"
         @unmount-close="closeModal"
         @unmount="unmount"
       >
@@ -152,18 +152,18 @@
       </ModalType>
 
       <ModalSubtype
-        :subtype-material="state.selectInstance"
-        :type-material="state.type"
         :instance="Number(route.params.instance)"
         :open="Boolean(state.keyModalSubtype)"
+        :subtype-material="state.selectInstance"
+        :type-material="state.type"
         @unmount-close="closeModal"
         @unmount="unmount"
       >
         <template #title> {{ state.modalTitle }}</template>
       </ModalSubtype>
       <ModalConfirm
-        :open="state.isShowConfirmEdit"
         v-if="state.isShowConfirmEdit"
+        :open="state.isShowConfirmEdit"
         @unmount-confirm="unmountUpdate"
         @unmount-close="closeModalEdit"
       >
