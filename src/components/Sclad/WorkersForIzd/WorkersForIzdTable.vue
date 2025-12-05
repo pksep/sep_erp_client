@@ -122,7 +122,7 @@
           class="workers-for-izd-table__td center"
           :data-testid="`${props.dataTestid}-Row-TdCount-${order.id}`"
         >
-          {{ order.ordered }}
+          {{ order.countShipments - order.countCreate }}
         </YTableTd>
 
         <YTableTd
