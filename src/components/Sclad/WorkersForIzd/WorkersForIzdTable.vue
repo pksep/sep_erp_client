@@ -51,7 +51,7 @@
           class="workers-for-izd-table__th workers-for-izd-table__th_count-made"
           :data-testid="`${props.dataTestid}-HeadRow-CountMade`"
         >
-          Кол-во сделанных по заказам
+          Заказано
         </YTableTh>
 
         <YTableTh
@@ -70,6 +70,7 @@
         :data-testid="`${props.dataTestid}-Row-${order.id}`"
         @mousedown="handleChangeSelect(!order.isSelected, order)"
       >
+        <!-- Чекбокс -->
         <YTableTd
           class="workers-for-izd-table__td"
           :data-testid="`${props.dataTestid}-Row-TdCheckbox-${order.id}`"
@@ -88,6 +89,7 @@
           </div>
         </YTableTd>
 
+        <!-- № -->
         <YTableTd
           class="workers-for-izd-table__td center"
           :data-testid="`${props.dataTestid}-Row-TdNumber-${order.id}`"
@@ -95,6 +97,7 @@
           {{ idx + 1 }}
         </YTableTd>
 
+        <!-- № заказа -->
         <YTableTd
           class="workers-for-izd-table__td"
           :data-testid="`${props.dataTestid}-Row-TdOrder-${order.id}`"
@@ -102,6 +105,7 @@
           {{ order.stockOrder.number_order }}
         </YTableTd>
 
+        <!-- Дата заказа -->
         <YTableTd
           class="workers-for-izd-table__td center"
           :data-testid="`${props.dataTestid}-Row-TdDate-${order.id}`"
@@ -113,11 +117,12 @@
           }}
         </YTableTd>
 
+        <!-- Заказано -->
         <YTableTd
           class="workers-for-izd-table__td center"
           :data-testid="`${props.dataTestid}-Row-TdCount-${order.id}`"
         >
-          {{ order.countCreate }}
+          {{ order.countShipments - order.countCreate }}
         </YTableTd>
 
         <YTableTd
@@ -125,12 +130,12 @@
           :data-testid="`${props.dataTestid}-Row-TdShipment-${order.id}`"
         >
           <YInputNumber
-            v-model="order.countShipments"
+            v-model="order.ordered"
             class="workers-for-izd-table__input minor"
             size="small"
             is-integer
             :data-testid="`${props.dataTestid}-Row-TdShipment-Input-${order.id}`"
-            :min="order.countCreate"
+            :min="1"
             @update:modelValue="value => unmountChange(order.id, value)"
             @mousedown.stop
           />
@@ -176,16 +181,6 @@ const unmountSelect = (): void => emit('unmount-select', selectedIds.value);
 const unmountChange = (id: number, value: string): void => {
   const newValue = Number(value);
   if (isNaN(newValue)) return showMessage('', 'Должно быть числом', 'w');
-
-  const order = state.orders.find(order => order.id === id);
-
-  if (newValue < order.countCreate) {
-    return showMessage(
-      '',
-      'Число не может быть меньше уже сделанных по заказу',
-      'w'
-    );
-  }
 
   emit('unmount-change', id, newValue);
 };
@@ -252,10 +247,22 @@ const init = (): void => {
     JSON.stringify(selectedIds.value)
   );
 
-  state.orders = props.orders.map(order => ({
-    ...order,
-    isSelected: oldSelectedIds.includes(order.id)
-  }));
+  state.orders = props.orders
+    .map(order => ({
+      ...order,
+      isSelected: oldSelectedIds.includes(order.id)
+    }))
+    .sort((a, b) => {
+      const aDate = a.stockOrder.date_order
+        ? new Date(a.stockOrder.date_order).getTime()
+        : Infinity;
+
+      const bDate = b.stockOrder.date_order
+        ? new Date(b.stockOrder.date_order).getTime()
+        : Infinity;
+
+      return aDate - bDate;
+    });
 
   checkAndSetTotalSelect();
 };
@@ -293,7 +300,7 @@ th.workers-for-izd-table__th {
 }
 
 th.workers-for-izd-table__th {
-  --th-horizontal-padding: 2px;
+  --th-horizontal-padding: 6px;
   line-height: 120%;
 }
 
