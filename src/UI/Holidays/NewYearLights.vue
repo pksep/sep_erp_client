@@ -2,8 +2,8 @@
   <div
     v-if="isNewYear"
     alt="new-year-lights"
-    data-testid="Header-New-Year-Lights"
     class="new-year-lights"
+    data-testid="Header-New-Year-Lights"
   />
 </template>
 <script setup lang="ts">

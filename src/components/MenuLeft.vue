@@ -5,7 +5,7 @@
   >
     <div class="menu__top" data-testid="Header-Logotype">
       <div class="logo__cont" data-testid="Header-Logotype-Click">
-        <router-link to="/" class="relative">
+        <router-link class="relative" to="/">
           <SantaHat is-small />
           <img
             v-if="state.isCollapsed"

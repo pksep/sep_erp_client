@@ -9,10 +9,10 @@
         <picture data-testid="LoginForm-HeaderFigure-HeaderPicture">
           <img
             alt="логотип sep-erp"
+            class="authorization__block__figure__logo"
             data-testid="LoginForm-HeaderPicture-HeaderImg"
             loading="lazy"
             src="@/assets/icons/Logotype.png"
-            class="authorization__block__figure__logo"
           />
           <SantaHat />
         </picture>
