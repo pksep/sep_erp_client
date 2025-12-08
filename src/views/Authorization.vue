@@ -530,12 +530,21 @@ article.authorization__block-sessions {
 @media (width <= 40rem) {
   main.authorization {
     --padding-block: 10.95rem;
-    align-content: center;
     padding: 0;
     padding-inline: 1rem;
+    grid-template-rows: auto;
     padding-block: var(--padding-block);
     overflow: hidden;
     transform: --remove-padding-zoom 0.4s ease-out forwards;
+  }
+  main.authorization:has(.authorization__active-toolbar) {
+    height: 100dvh;
+    padding-inline: 0;
+    background-color: var(--white);
+    --padding-block: 0;
+    & .authorization-logo__mobile {
+      display: none;
+    }
   }
   :deep(.authorization__block__figure--login) {
     display: none;
@@ -546,14 +555,16 @@ article.authorization__block-sessions {
     align-self: start;
     margin-top: -8rem;
   }
-
   section.authorization__block {
-    /*height: calc(100dvh - 2 * var(--padding-block));*/
     min-height: auto;
-    padding: 0;
     & h2.authorization__block-sessions__subheading {
       font-size: 2rem;
     }
+  }
+
+  section.authorization__block:not(.authorization__active-toolbar) {
+    padding: 0;
+    /*height: calc(100dvh - 2 * var(--padding-block));*/
     & :deep(.authroziation__block__login) {
       margin-bottom: 0.95rem;
     }
@@ -564,10 +575,15 @@ article.authorization__block-sessions {
   .authorization__block-sessions__account-info__section {
     --width: 21.75rem;
   }
-  section.authorization__block:has(.authorization__active-toolbar)
-    :deep(.authorization__block__login) {
-    margin-top: 63px;
-    margin-bottom: 93px;
+  article.authorization__block-sessions {
+    height: calc(100% - 150px);
+  }
+  section.authorization__block:has(.authorization__active-toolbar) {
+    padding: 45px 10px;
+    &:deep(.authorization__block__login) {
+      margin-top: 63px;
+      margin-bottom: 93px;
+    }
   }
 }
 </style>
