@@ -763,12 +763,14 @@ const fetchSave = async (child = [], shId = state.shipments.id) => {
 
 const openDocuments = async shipments => {
   if (!shipments.id || !shipments.base) return;
-  const ships = await shipmentsStore.fetchDocumentsShipments(shipments.id);
 
-  if (ships.documents && ships.documents.length) {
-    for (const doc of ships.documents) {
+  console.log(shipments);
+
+  if (shipments.documents && shipments.documents.length) {
+    for (const doc of shipments.documents) {
       if (doc.name == shipments.base) {
         state.selectedDocumentId = doc.id;
+        state.isShowFileModal = true;
         return;
       }
     }
