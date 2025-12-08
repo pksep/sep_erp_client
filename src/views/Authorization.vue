@@ -228,9 +228,9 @@ const login = async (data: {
   saveSession: boolean;
 }): Promise<void | NavigationFailure> => {
   const res = await authStore.loginAuth(data);
+  showMessage('', res.message, res.status !== 201 ? 'e' : 's');
 
   if (res.status !== 201) {
-    showMessage('', res.message, 'e');
     return;
   }
 

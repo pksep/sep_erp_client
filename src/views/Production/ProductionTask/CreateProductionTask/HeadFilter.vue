@@ -20,7 +20,7 @@
           data-testid="ModalOperationTeh-Content-Block-3-Filter"
           default-option="Все"
           style="width: max-content"
-          title="Вид операции:"
+          title="Тип операции:"
           is-posible-to-clear
           is-search
           :options="state.operations"

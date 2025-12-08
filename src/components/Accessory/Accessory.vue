@@ -100,7 +100,7 @@
                       class="table-yui-kit__td"
                       :data-testid="`${props.dataTestid}-Tbody-Cell${index}`"
                     >
-                      {{ dateToFormat(product[column.data]) }}
+                      {{ getLocalDate(product[column.data], '-') }}
                     </td>
                   </template>
                 </tr>
@@ -165,7 +165,6 @@
 import { onMounted, reactive, watch } from 'vue';
 import {
   ActionEntityTypes,
-  dateToFormat,
   eSelectSpan,
   ModelCbed,
   ModelDetal,
@@ -189,6 +188,7 @@ import ModalInventaryInformation from '@/components/Inventary/ModalInformation.v
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import type { IAccessoryProps } from './interface/interface';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const specificationStore = useSpecificationStore();
 

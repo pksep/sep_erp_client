@@ -518,7 +518,7 @@
     <ModalHistoryAction
       :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
       :entity-id="props.markId"
-      :name="`Отметка о выполнении от ${dateToFormat(state.date)}`"
+      :name="`Отметка о выполнении от ${getLocalDate(state.date, '-')}`"
       :open="state.isShowHistory"
       :type="ActionEntityTypes.mark"
       @unmount-close="state.isShowHistory = false"
@@ -543,7 +543,6 @@ import { useUsersStore } from '@/stores/users';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
 import {
   ActionEntityTypes,
-  dateToFormat,
   leftToDoByMarks,
   moreMinusNum,
   openInNewTab,
@@ -556,6 +555,7 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { getFirstTime } from '@pksep/yui';
 import { useRouter } from 'vue-router';
 import { isHttpError } from '@pksep/reqi';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -574,7 +574,7 @@ const defaultOptionResponsible = ref(null);
 
 const dateCreatedMark = computed(() => {
   if (props.update && props.markId) {
-    if (state?.izd?.createdAt) return dateToFormat(state.izd.createdAt);
+    if (state?.izd?.createdAt) return getLocalDate(state.izd.createdAt);
   }
 
   return new Date().toLocaleString('ru-RU').split(',')[0];

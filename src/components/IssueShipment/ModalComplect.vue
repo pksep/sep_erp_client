@@ -1,5 +1,5 @@
 <template>
-  <ModalRight width="758px" v-bind="props" @close="closeModal">
+  <ModalRight v-bind="props" width="758px" @close="closeModal">
     <template #title
       >Комплектация заказа {{ props.shipments?.number_order }}</template
     >
@@ -8,7 +8,7 @@
         <div v-if="state.komplect.length">
           <YTable data-testid="ModalKomplect-Komplect-Table">
             <template #colspan>
-              <col style="width: 30px" />
+              <col style="width: 50px" />
               <col style="width: 115px" />
               <col style="width: 300px" />
               <col />

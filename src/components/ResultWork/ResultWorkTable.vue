@@ -131,7 +131,7 @@
         </YTableTd>
 
         <YTableTd data-testid="ResultWork-TbodyRow-Date">
-          {{ dateToFormat(mark.date_build) }}
+          {{ getLocalDate(mark.date_build) }}
         </YTableTd>
 
         <YTableTd data-testid="ResultWork-TbodyRow-actionDescription">
@@ -291,7 +291,6 @@ import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
 import {
   ActionEntityTypes,
-  dateToFormat,
   ModelMarks,
   OperationTime
 } from '@pksep/zod-shared';
@@ -309,6 +308,7 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { resultWorkItems } from '@/components/ResultWork/result-work-items';
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const props = defineProps<IResultWorkTableProps>();
 const emit = defineEmits<IResultWorkTableEmit>();

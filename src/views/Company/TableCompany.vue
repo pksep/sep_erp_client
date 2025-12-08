@@ -110,7 +110,7 @@
         </YTableTd>
 
         <YTableTd class="table-company__td">
-          {{ dateToFormat(company.createdAt) }}
+          {{ getLocalDate(company?.createdAt, '-') }}
         </YTableTd>
       </YTableRow>
 
@@ -130,10 +130,11 @@ import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useCompanyStore } from '@/stores/company';
-import { dateToFormat, EnumCompanyType } from '@pksep/zod-shared';
+import { EnumCompanyType } from '@pksep/zod-shared';
 import { ITableCompanyProps } from '@/views/Company/interfaces/interface';
 import { TableNew } from '@pksep/yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const companyStore = useCompanyStore();
 

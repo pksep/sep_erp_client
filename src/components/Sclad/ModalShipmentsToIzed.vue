@@ -512,7 +512,7 @@
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyDeliveryList-DateOrder"
                   >
-                    {{ dateToFormat(delivery.dateCreated) }}
+                    {{ getLocalDate(delivery.dateCreated, '-') }}
                   </YTableTd>
 
                   <YTableTd

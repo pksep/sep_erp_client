@@ -29,7 +29,7 @@
             <span class="info-title" data-testid="ModalShComlit-Label-OrderDate"
               >Дата заказа:
             </span>
-            <span>{{ dateToFormat(state.dateOrder) }}</span>
+            <span>{{ getLocalDate(state.dateOrder, '-') }}</span>
           </div>
 
           <div>
@@ -38,7 +38,7 @@
               data-testid="ModalShComlit-Label-ActualShipmentDate"
               >Дата плановой отгрузки:
             </span>
-            <span>{{ dateToFormat(state.dateShipments) }}</span>
+            <span>{{ getLocalDate(state.dateShipments, '-') }}</span>
           </div>
         </div>
 
@@ -335,7 +335,7 @@
                   class="center"
                   data-testid="ModalShComlit-TableBodyChild-ShipmentDate"
                 >
-                  {{ dateToFormat(shipmentShildren.date_shipments) }}
+                  {{ getLocalDate(shipmentShildren.date_shipments, '-') }}
                 </YTableTd>
 
                 <!-- ФИО сборщик -->
@@ -555,7 +555,6 @@ import { computed, reactive, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import {
-  dateToFormat,
   dateToTimestampFormat,
   ModelCompany,
   openInNewTab
@@ -572,6 +571,7 @@ import { useRouter } from 'vue-router';
 import ModalComplect from '@/components/IssueShipment/ModalComplect.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
