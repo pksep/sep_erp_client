@@ -107,4 +107,15 @@ fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
 .authorization__label {
   color: var(--text-grey);
 }
+
+@media (max-width: 768px) {
+  fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
+    width: 100%;
+    padding: 15px;
+  }
+
+  .authorization__inputs__password {
+    justify-content: space-between;
+  }
+}
 </style>

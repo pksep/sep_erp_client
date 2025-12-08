@@ -351,4 +351,13 @@ header.authorization__block__header {
     justify-self: end;
   }
 }
+
+@media (width <= 40rem) {
+  .authorization__block__login {
+    margin-bottom: 0.95rem;
+  }
+  .authorization__combobox {
+    --width: 20rem;
+  }
+}
 </style>
