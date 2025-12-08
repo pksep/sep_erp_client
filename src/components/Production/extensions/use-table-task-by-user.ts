@@ -5,7 +5,7 @@ import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
   dateToFormat,
-  ModelProductionTask,
+  IgetProductionTaskWithOperations,
   StatusProductionTaskEnum,
   StockOrderType
 } from '@pksep/zod-shared';
@@ -96,20 +96,16 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
   };
 
   const getTableItem = (
-    item: ModelProductionTask & {
-      createdAt: string;
-      commonTimeExecution: number;
-      description: string;
-    }
+    item: IgetProductionTaskWithOperations
   ): ITableTaskByEntityItem => {
     return {
-      id: item.id,
-      dateCreate: dateToFormat(item.createdAt),
-      type: getType(item.working_type),
-      timeExecution: getTimeMinutes(item.commonTimeExecution),
-      totalPercent: 0,
-      dateExecution: dateToFormat(item.due_data),
-      description: item.description
+      id: item.productionTaskId,
+      dateCreate: dateToFormat(item.productionTaskCreatedAt),
+      type: getType(item.type),
+      timeExecution: getTimeMinutes(item.createTimeMinutes),
+      totalPercent: item.totalPercent,
+      dateExecution: dateToFormat(item.dueData),
+      description: item.producitonTaskDescription
     };
   };
 

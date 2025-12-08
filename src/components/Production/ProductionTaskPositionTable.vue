@@ -268,7 +268,14 @@
 
             <!-- Время изготовления СВОЕго ч/мин -->
             <YTableTd class="production-task-position-table__td center">
-              {{ entity.timeToProductionMyQuantity }}
+              {{
+                getTimeMinutes(
+                  timeComplitedForOperations(
+                    entity.techProcessesOperations,
+                    entity.myQuantity
+                  )
+                )
+              }}
             </YTableTd>
           </YTableRow>
         </template>
@@ -361,9 +368,11 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import TableImage from '@/UI/TableImage.vue';
+import { getTimeMinutes } from '@/utils/date/default-date';
 import {
   EntityTypes,
   StockOrderType,
+  timeComplitedForOperations,
   WorkingItemType
 } from '@pksep/zod-shared';
 import { onMounted, reactive, watch } from 'vue';

@@ -15,21 +15,13 @@ export const useFormatPosition = (
               ops => ops.tOperationId === operation.tOperationId
             );
 
-            return currentOperation.map(curOperation => ({
-              id: curOperation.id,
-              full_name: operation.full_name,
-              tOperationId: operation.tOperationId,
-              employeeIds: el.selectedUsers,
-              equipmentIds: el.selectedEquipments,
-              employeePositions: el.selectedUsers.map((userId: number) => ({
-                userId
-              })),
-              equipmentPositions: el.selectedEquipments.map(
-                (equipmentId: number) => ({
-                  equipmentId
-                })
-              )
-            }));
+            return currentOperation.map(curOperation => {
+              return {
+                operationId: curOperation.id,
+                equipmentId: el.selectedEquipments?.[0] || null,
+                employeeId: el.selectedUsers?.[0] || null
+              };
+            });
           })
           .flat();
       })
