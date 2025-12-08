@@ -1,5 +1,5 @@
 <template>
-  <ModalRight width="758px" v-bind="props" @close="closeModal">
+  <ModalRight v-bind="props" width="758px" @close="closeModal">
     <template #title
       >Комплектация заказа {{ props.shipments?.number_order }}</template
     >
