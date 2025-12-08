@@ -764,8 +764,6 @@ const fetchSave = async (child = [], shId = state.shipments.id) => {
 const openDocuments = async shipments => {
   if (!shipments.id || !shipments.base) return;
 
-  console.log(shipments);
-
   if (shipments.documents && shipments.documents.length) {
     for (const doc of shipments.documents) {
       if (doc.name == shipments.base) {
