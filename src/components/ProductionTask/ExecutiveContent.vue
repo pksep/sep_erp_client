@@ -128,7 +128,7 @@
                 {{ position.numberTask }}
               </YTableTd>
               <YTableTd class="executive-table__td center">
-                {{ dateToFormat(position.dateExecution) }}
+                {{ getLocalDate(position.dateExecution, '-') }}
               </YTableTd>
               <YTableTd class="executive-table__td">
                 {{ position.descripiton }}
@@ -440,7 +440,6 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import TableImage from '@/UI/TableImage.vue';
 import {
-  dateToFormat,
   IzdType,
   ModelUser,
   openInNewTab,
@@ -449,7 +448,7 @@ import {
 import printJS from 'print-js';
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import Draggable from 'vuedraggable';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useRouter } from 'vue-router';

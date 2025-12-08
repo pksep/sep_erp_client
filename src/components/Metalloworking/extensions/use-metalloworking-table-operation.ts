@@ -9,12 +9,12 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { IFilterTypeOption } from '@/UI/Filters/interface';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { handleCalculateTime } from '@/utils/date/operation-time';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { getTimeFromMinute } from '@/utils/time';
 import {
-  dateToFormat,
   leftToDoByMarks,
   MetalloworkingStatus,
   ModelMarks,
@@ -325,12 +325,8 @@ const useMetalloworkingTableOperation = (
       dataExecution: getDateExecuter(item),
       currentId: item.current.id,
       currentTypeId: item.current.tOperationId,
-      dateShipment: item?.shipment?.date_shipments
-        ? dateToFormat(item.shipment.date_shipments)
-        : '-',
-      dateUrgency: item?.shipment?.date_by_urgency
-        ? dateToFormat(item.shipment.date_by_urgency)
-        : '-',
+      dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
+      dateUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
       designation: item.entity.designation,
       executer: getUser(item),
       documents: item.entity?.documents || [],
@@ -414,7 +410,7 @@ const useMetalloworkingTableOperation = (
     const mark = findMark(item.current.id, item.current.marks);
     if (!mark || !mark.date_build) return '-';
 
-    return dateToFormat(mark.date_build);
+    return getLocalDate(mark.date_build, '-');
   };
 
   const unmountChangePrantData = (

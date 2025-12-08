@@ -659,7 +659,6 @@ import { random } from 'lodash';
 import {
   ActionEntityTypes,
   calculateEndDate,
-  dateToFormat,
   IzdType,
   ModelAssemble,
   ModelComment,
@@ -692,7 +691,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -960,9 +959,7 @@ const selectUser = (type_open = 'set_for_kits', inx = null) => {
 };
 
 const returnFirstDate = (ass, key: string): string => {
-  return ass?.shipment && ass?.shipment?.[key]
-    ? dateToFormat(ass?.shipment?.[key])
-    : '-';
+  return getLocalDate(ass?.shipment?.[key], '-');
 };
 
 const openDescription = (description: string) => {

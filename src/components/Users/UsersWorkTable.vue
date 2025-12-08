@@ -41,7 +41,7 @@
         class="users-work-table__row"
       >
         <YTableTd class="users-work-table__td">
-          {{ dateToFormat(result.date_build) }}
+          {{ getLocalDate(result.date_build, '-') }}
         </YTableTd>
 
         <YTableTd class="users-work-table__td">
@@ -78,7 +78,7 @@ import {
   IUsersWorkTableProps
 } from '@/components/Users/interfaces/interfaces';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
-import { dateToFormat } from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 defineOptions({
   name: 'UsersWorkTable'

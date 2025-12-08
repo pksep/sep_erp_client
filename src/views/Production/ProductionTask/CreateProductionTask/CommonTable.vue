@@ -440,7 +440,7 @@
 
               <!-- Дата по срочности -->
               <YTableTd class="center">
-                {{ dateToFormat(item?.shipment?.date_by_urgency) }}
+                {{ getLocalDate(item?.shipment?.date_by_urgency, '-') }}
               </YTableTd>
 
               <!-- Дата плановой отгрузки -->
@@ -448,11 +448,7 @@
                 class="center"
                 data-testid="CommonTable-Row-PlannedShipmentDate"
               >
-                {{
-                  item?.shipment
-                    ? dateToFormat(item?.shipment.date_shipments)
-                    : '-'
-                }}
+                {{ getLocalDate(item?.shipment?.date_shipments, '-') }}
               </YTableTd>
 
               <!-- Заказано -->
@@ -639,7 +635,6 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import {
-  dateToFormat,
   EntityTypes,
   IzdType,
   ModuleInclude,
@@ -660,7 +655,7 @@ import Draggable from 'vuedraggable';
 import ResetButton from '@/UI/ResetButton.vue';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
