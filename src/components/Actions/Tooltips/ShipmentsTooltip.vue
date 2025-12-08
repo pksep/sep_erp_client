@@ -21,10 +21,10 @@
             {{ state.entity?.product?.articl }}
           </td>
           <td data-testid="ShipmentsTooltip-Tbody-DateByUrgency">
-            {{ dateToFormat(state.entity?.date_by_urgency) }}
+            {{ getLocalDate(state.entity?.date_by_urgency) }}
           </td>
           <td data-testid="ShipmentsTooltip-Tbody-DateShipments">
-            {{ dateToFormat(state.entity?.date_shipments) }}
+            {{ getLocalDate(state.entity?.date_shipments) }}
           </td>
           <td data-testid="ShipmentsTooltip-Tbody-Status">
             {{ state.entity?.status }}
@@ -42,7 +42,7 @@
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 

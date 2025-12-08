@@ -6,11 +6,11 @@ import { IDeficitCbedItem } from '@/components/Sclad/DeficitCbed/interface/inter
 import useFilters from '@/extensions/filters/use-filter';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { getTimeFromHour } from '@/utils/time';
 import {
-  dateToFormat,
   enumDeficit,
   IResponseRowsPagination,
   ModelCbed,
@@ -313,10 +313,10 @@ const useDeficitCbedTable = (
       name: cbed.name,
       designation: cbed.designation,
       dateByShipment: cbed.actual_shipment?.date_shipments
-        ? dateToFormat(cbed.actual_shipment.date_shipments)
+        ? getLocalDate(cbed.actual_shipment.date_shipments)
         : '-',
       dateByUrgency: cbed?.actual_shipment?.date_by_urgency
-        ? dateToFormat(cbed.actual_shipment.date_by_urgency)
+        ? getLocalDate(cbed.actual_shipment.date_by_urgency)
         : '-',
       attention: cbed.attention,
       discontinued: cbed.discontinued,
