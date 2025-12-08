@@ -1,5 +1,10 @@
 <template>
   <main class="authorization" data-testid="Authorization">
+    <AuthorizationFigure
+      class="authorization-logo__mobile"
+      data-testid="Authorization-Figure"
+      variant="login"
+    />
     <section
       class="authorization__block relative"
       data-testid="Authorization-Section"
@@ -10,19 +15,11 @@
         class="authorization__block-sessions"
         data-testid="Authorization-Section-Sessions"
       >
-        <figure
-          class="authorization__block-session__figure relative"
-          data-testid="Authorization-Section-SessionsFigure"
-        >
-          <picture data-testid="Authorization-SessionsFigure-Picture">
-            <img
-              alt="логотип sep-erp"
-              data-testid="Authorization-SessionsFigure-PictureImage"
-              src="@/assets/icons/LogotypeWhite.png"
-            />
-            <SantaHat />
-          </picture>
-        </figure>
+        <AuthorizationFigure
+          class="authorization-logo session-variant"
+          data-testid="Authorization-Figure"
+          variant="session"
+        />
         <h1
           class="authorization__block-sessions__heading"
           data-testid="Authorization-Sessions-Title"
@@ -191,10 +188,10 @@ import { type NavigationFailure, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 
+import AuthorizationFigure from '@/components/Authorization/AuthorizationFigure.vue';
 import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
 import Avatar from '@/UI/Avatar/Avatar.vue';
-import SantaHat from '@/UI/Holidays/SantaHat.vue';
 import NewYearLights from '@/UI/Holidays/NewYearLights.vue';
 
 const usersStore = useUsersStore();
@@ -417,10 +414,6 @@ article.authorization__block-sessions {
   align-self: start;
 }
 
-figure.authorization__block-session__figure {
-  margin: 0;
-}
-
 .authorization__block-sessions__account__create-icon {
   display: grid;
   place-items: center;
@@ -508,10 +501,19 @@ figure.authorization__block-session__figure {
   }
 }
 
+:deep(.authorization__block__figure.session-variant) {
+  position: relative;
+  margin: 0;
+}
+
 .button-yui-kit.authorization__active-exit {
   color: var(--black2);
   padding: 11.5px 13px;
   gap: 10px;
+}
+
+.authorization-logo__mobile {
+  display: none;
 }
 
 @keyframes --remove-padding-zoom {
@@ -535,6 +537,15 @@ figure.authorization__block-session__figure {
     overflow: hidden;
     transform: --remove-padding-zoom 0.4s ease-out forwards;
   }
+  :deep(.authorization__block__figure--login) {
+    display: none;
+  }
+  :deep(.authorization__block__figure.authorization-logo__mobile) {
+    display: block;
+    justify-self: end;
+    align-self: start;
+    margin-top: -8rem;
+  }
 
   section.authorization__block {
     /*height: calc(100dvh - 2 * var(--padding-block));*/
@@ -546,11 +557,6 @@ figure.authorization__block-session__figure {
     & :deep(.authroziation__block__login) {
       margin-bottom: 0.95rem;
     }
-  }
-  :deep(
-      header.authorization__block__header figure.authorization__block__figure
-    ) {
-    display: none;
   }
   .authorization__block-sessions__account {
     --width: 21.75rem;
