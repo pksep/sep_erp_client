@@ -564,7 +564,6 @@ article.authorization__block-sessions {
 
   section.authorization__block:not(.authorization__active-toolbar) {
     padding: 0;
-    /*height: calc(100dvh - 2 * var(--padding-block));*/
     & :deep(.authroziation__block__login) {
       margin-bottom: 0.95rem;
     }
