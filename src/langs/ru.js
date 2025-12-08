@@ -16,7 +16,7 @@ export default {
   views: {
     settings: {
       unitsOfMeasurement: 'Единицы измерения (изменено)',
-      technologicalProcessOperations: 'Операции технологического процесса',
+      technologicalProcessOperations: 'Типы операций',
       priceHors: 'Стоимость норма-час',
       uthetWorkTime: 'Учёт рабочего времени'
     },
@@ -209,7 +209,7 @@ export default {
     blanks: 'Базы материалов. мат. для заготовок',
     purchased: 'База материалов. покупные детали',
     consumables: 'Базы материалов. расходные материалы',
-    processOperations: 'Операции технологического процесса',
+    processOperations: 'Типы операций',
     equipment: 'База инструмента и оснастки',
     equipmentBase: 'База оборудования',
     nonProduction: 'База непроизв. техники и инвентаря',
