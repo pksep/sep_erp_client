@@ -14,11 +14,11 @@ import useFilters from '@/extensions/filters/use-filter';
 import { ISwtichItem } from '@/extensions/interface/interface';
 import { useEdizmStore } from '@/stores/edizm';
 import { useShipmentStore } from '@/stores/shipments';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { $tt } from '@/utils/translate';
 import {
-  dateToFormat,
   enumDeficit,
   EnumEntityDeliveryItem,
   InstansMaterial,
@@ -408,12 +408,8 @@ const useDeficitMaterialTable = (
       id: material.id,
       name: material.name,
       attention: material.attention,
-      dateShipment: material?.shipment?.date_shipments
-        ? dateToFormat(material?.shipment?.date_shipments)
-        : '-',
-      dateUrgency: material?.shipment?.date_by_urgency
-        ? dateToFormat(material?.shipment?.date_by_urgency)
-        : '-',
+      dateShipment: getLocalDate(material?.shipment?.date_shipments, '-'),
+      dateUrgency: getLocalDate(material?.shipment?.date_by_urgency, '-'),
       description: material.description,
       primaryUnitId: unit.unitTypeId,
       unitItems: units,

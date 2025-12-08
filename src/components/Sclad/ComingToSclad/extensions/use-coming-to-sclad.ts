@@ -8,7 +8,6 @@ import { useWaybillsStore } from '@/stores/waybills';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
-  dateToFormat,
   ModelWaybill,
   StockOrderType,
   WaybilTypeComingEnums
@@ -22,6 +21,7 @@ import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { IRangeForDatePicker } from '@pksep/yui';
 import { TOrderTypeTooltip } from '@/components/Sclad/Order/interface';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const useComingToSclad = (
   options?: IExtenstionOptions & {
@@ -171,9 +171,7 @@ const useComingToSclad = (
   // Получаем все накладные в форматированном виде
   const getWaybills = (waybills: ModelWaybill[]): IComingToScladWaybill[] => {
     const result: IComingToScladWaybill[] = waybills.map(waybill => {
-      const arrivalDate = waybill.createdAt
-        ? dateToFormat(waybill.createdAt)
-        : '-';
+      const arrivalDate = getLocalDate(waybill.createdAt, '-');
 
       const titleFile = waybill.documents.length ? waybill.documents[0] : null;
 

@@ -139,9 +139,7 @@
                 class="order-to-way-table__td center"
                 :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdDateCreate`"
               >
-                {{
-                  material.createdAt ? dateToFormat(material.createdAt) : '-'
-                }}
+                {{ getLocalDate(material.createdAt, '-') }}
               </YTableTd>
 
               <!-- Тип поставщика -->
@@ -178,7 +176,7 @@
                   material.numberBill
                     ? material.numberBill
                     : material.createdAt
-                      ? dateToFormat(material.createdAt)
+                      ? getLocalDate(material.createdAt)
                       : '-'
                 }}
               </YTableTd>
@@ -216,7 +214,7 @@ import {
   IOrderToWayTableOrder,
   IOrderToWayTableProps
 } from '@/components/Sclad/OrderToWay/interface';
-import { dateToFormat } from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({

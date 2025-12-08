@@ -109,7 +109,7 @@
             :data-testid="`${dataTestid}-Row${task.id}-ExecutionDate`"
             :rowspan="task.items.length + 1 || 2"
           >
-            {{ dateToFormat(task.dateExecution) }}
+            {{ getLocalDate(task.dateExecution, '-') }}
           </YTableTd>
         </YTableRow>
 
@@ -211,8 +211,8 @@ import {
   ITablePTByEntityProps
 } from '@/components/ProductionTask/interface';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { dateToFormat, IzdType } from '@pksep/zod-shared';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { IzdType } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 defineOptions({

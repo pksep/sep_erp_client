@@ -1,9 +1,9 @@
 import { ITableTaskByEquipmentItem } from '@/components/Production/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
-  dateToFormat,
   ModelProductionTask,
   StatusProductionTaskEnum,
   StockOrderType
@@ -103,11 +103,11 @@ const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
   ): ITableTaskByEquipmentItem => {
     return {
       id: item.id,
-      dateCreate: dateToFormat(item.createdAt),
+      dateCreate: getLocalDate(item.createdAt, '-'),
       type: getType(item.working_type),
       timeExecution: getTime(item.commonTimeExecution),
       totalPercent: 0,
-      dateExecution: dateToFormat(item.due_data),
+      dateExecution: getLocalDate(item.due_data),
       description: item.description
     };
   };

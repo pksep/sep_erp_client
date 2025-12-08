@@ -18,7 +18,6 @@ import { handleScroll } from '@/utils/pagination';
 import {
   AllDeliveryPaginationDtoZodType,
   AllStockOrderPaginationDtoZodType,
-  dateToFormat,
   EnumStatusDelivery,
   EnumStatusOrder,
   ModelDeliveries,
@@ -33,6 +32,7 @@ import { IRangeForDatePicker } from '@pksep/yui';
 import { ITagOption } from '@/components/interface';
 import { TOrderTypeTooltip } from '@/components/Sclad/Order/interface';
 import useOrderTooltip from '@/components/Sclad/Order/extension/use-order-tooltip';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const useOrderSuppliersTable = (
   options?: IExtenstionOptions & {
@@ -297,12 +297,12 @@ const useOrderSuppliersTable = (
     return {
       badgesStatus,
       dateArrival: '-',
-      dateCreation: dateToFormat(stock.createdAt),
+      dateCreation: getLocalDate(stock.createdAt, '-'),
       id: stock.id,
       name,
       nameBadgesStatus,
       stockType: stock.type,
-      numberBill: dateToFormat(stock.date_order),
+      numberBill: getLocalDate(stock.date_order, '-'),
       numberOrder: stock.number_order,
       sum: 0,
       type: EnumOrderSuppliers.stock,
@@ -360,15 +360,15 @@ const useOrderSuppliersTable = (
     const name = delivery?.company?.name;
 
     const nameCheck =
-      delivery.number_check + ' от ' + dateToFormat(delivery.createdAt);
+      delivery.number_check + ' от ' + getLocalDate(delivery.createdAt, '-');
 
     const tooltips = getTooltipItemsByDelivery(delivery);
 
-    const createdAt = dateToFormat(delivery.createdAt);
+    const createdAt = getLocalDate(delivery.createdAt, '-');
 
     return {
       badgesStatus,
-      dateArrival: dateToFormat(delivery.date_shipments),
+      dateArrival: getLocalDate(delivery.date_shipments, '-'),
       dateCreation: createdAt,
       id: delivery.id,
       companyId: delivery?.company_id,

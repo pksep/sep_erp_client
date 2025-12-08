@@ -144,7 +144,7 @@
         </YTableTd>
 
         <YTableTd class="table-contacts__td">
-          {{ dateToFormat(contact.createdAt) }}
+          {{ getLocalDate(contact.createdAt, '-') }}
         </YTableTd>
       </YTableRow>
 
@@ -174,10 +174,11 @@ import ModalContact from '@/components/Contact/ModalContact.vue';
 import { ITableContactProps } from '@/views/Contact/interfaces/interface';
 import { getEmails } from '@/utils/requisites';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import { dateToFormat, EnumCompanyType } from '@pksep/zod-shared';
+import { EnumCompanyType } from '@pksep/zod-shared';
 import { IContactWithCompany } from '@/stores/interfaces/contacts';
 import { TableNew } from '@pksep/yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const contactStore = useContactsStore();
 

@@ -13,7 +13,6 @@ import { IExtensionDecorators } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import numword from '@/utils/word/numword';
 import {
-  dateToFormat,
   ModelMetaloworking,
   ModelTechProcess,
   moreMinusNum,
@@ -27,6 +26,7 @@ import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import printJS from 'print-js';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const useMetalloworkinScladTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -312,12 +312,8 @@ const useMetalloworkinScladTable = (options?: {
     const orderedByProduction = productionOperationTas?.quantity || 0;
     return {
       countOnWarehouse: item?.detal?.quantity || 0,
-      dateByUrgency: item?.shipment?.date_by_urgency
-        ? dateToFormat(item?.shipment.date_by_urgency)
-        : '-',
-      dateShipment: item?.shipment?.date_shipments
-        ? dateToFormat(item?.shipment.date_shipments)
-        : '-',
+      dateByUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
+      dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       discontinued: item?.detal?.discontinued || false,
       attention: item?.detal?.attention || false,
       description: item?.detal?.description || '',

@@ -169,6 +169,7 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import TemplateRightModal from '@/UI/Modal/TemplateRightModal.vue';
 import { showMessage } from '@/utils';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import CustomerOrderTable from '@/views/Production/ProductionTask/CustomerOrderTable.vue';
 import {
   IModalProductionTaskOneEmit,
@@ -179,7 +180,6 @@ import ModalPTSort from '@/views/Production/ProductionTask/ModalPTSort.vue';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
 import {
   DateMethods,
-  dateToFormat,
   ModelProductionTask,
   ModelUser,
   StockOrderType
@@ -405,8 +405,8 @@ const setOrders = async (): Promise<void> => {
   state.orders = shipments.map(shipment => ({
     id: shipment.id,
     name: shipment.number_order,
-    dateShipment: dateToFormat(shipment.date_by_urgency),
-    dateUrgency: dateToFormat(shipment.date_shipments)
+    dateShipment: getLocalDate(shipment.date_by_urgency, '-'),
+    dateUrgency: getLocalDate(shipment.date_shipments, '-')
   }));
 };
 
