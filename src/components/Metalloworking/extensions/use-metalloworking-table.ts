@@ -4,8 +4,6 @@ import {
   IMetalloworkingTableItem
 } from '@/components/Metalloworking/interfaces/interfaces';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { useShipmentStore } from '@/stores/shipments';
-import { useStockOrderStore } from '@/stores/stock-order';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
@@ -36,8 +34,6 @@ const useMetalloworkinTable = (options?: {
   };
 }) => {
   const metalWorkingStore = useMetalworkingStore();
-  const shipmentStore = useShipmentStore();
-  const stockOrderStore = useStockOrderStore();
 
   const {
     isOpen: isOpenSelectTablePrint,
