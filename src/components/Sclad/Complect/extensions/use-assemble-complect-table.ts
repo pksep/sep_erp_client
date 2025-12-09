@@ -56,7 +56,7 @@ const useAssembleComplectTable = (
   }>({
     items: [],
     isScrolling: false,
-    page: 1,
+    page: 0,
     searchString: '',
     type: 'all',
     isShowDeactivate: false,
@@ -151,7 +151,7 @@ const useAssembleComplectTable = (
 
   const clearPagination = async (): Promise<void> => {
     const func = async (): Promise<void> => {
-      state.page = 1;
+      state.page = 0;
       assembleStore.clearAssemble();
     };
 
