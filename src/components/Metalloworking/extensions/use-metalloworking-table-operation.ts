@@ -207,9 +207,9 @@ const useMetalloworkingTableOperation = (
       orderIds = state.stockIds;
     }
 
-    let byOrders: IFiltersByByOrder | undefined;
+    let byOrder: IFiltersByByOrder | undefined;
     if (orderIds.length) {
-      byOrders = {
+      byOrder = {
         orderId: orderIds,
         customer: state.orderTypeEntity
       };
@@ -221,7 +221,7 @@ const useMetalloworkingTableOperation = (
         await metalloworkinStore.fetchAllMetalloworkingOperationPagination({
           page: state.page,
           byParents: state.byParents,
-          byOrders,
+          byOrder,
           searchString: state.searchString,
           operationId: toValue(typeOperationId),
           status: state.status[0] || MetalloworkingStatus.all
