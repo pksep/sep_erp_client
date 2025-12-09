@@ -16,7 +16,7 @@
         data-testid="Authorization-Section-Sessions"
       >
         <AuthorizationFigure
-          class="authorization-logo session-variant"
+          class="authorization-logo__session-figure"
           data-testid="Authorization-Figure"
           variant="session"
         />
@@ -542,12 +542,17 @@ article.authorization__block-sessions {
     padding-inline: 0;
     background-color: var(--white);
     --padding-block: 0;
-    & .authorization-logo__mobile {
+    .authorization-logo__session-figure {
+      display: block;
+    }
+    & figure.authorization-logo__mobile {
       display: none;
     }
   }
-  :deep(.authorization__block__figure--login) {
-    display: none;
+  main.authorization:not(:has(.authorization__active-toolbar)) {
+    & :deep(figure.authorization-logo__login) {
+      display: none;
+    }
   }
   :deep(.authorization__block__figure.authorization-logo__mobile) {
     display: block;
@@ -558,7 +563,7 @@ article.authorization__block-sessions {
   section.authorization__block {
     min-height: auto;
     & h2.authorization__block-sessions__subheading {
-      font-size: 2rem;
+      font-size: 1.9rem;
     }
   }
 
@@ -569,10 +574,10 @@ article.authorization__block-sessions {
     }
   }
   .authorization__block-sessions__account {
-    --width: 21.75rem;
+    --width: 20.75rem;
   }
   .authorization__block-sessions__account-info__section {
-    --width: 21.75rem;
+    --width: 20.75rem;
   }
   article.authorization__block-sessions {
     height: calc(100% - 150px);

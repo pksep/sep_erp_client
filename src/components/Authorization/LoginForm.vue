@@ -2,7 +2,11 @@
   <section :data-testid="props.dataTestid">
     <header class="authorization__block__header" data-testid="LoginForm-Header">
       <slot name="header" />
-      <AuthorizationFigure data-testid="LoginForm-Figure" variant="login" />
+      <AuthorizationFigure
+        class="authorization-logo__login"
+        data-testid="LoginForm-Figure"
+        variant="login"
+      />
     </header>
     <div class="authorization__block__login" data-testid="LoginForm-Block">
       <h1 class="authorization__title" data-testid="LoginForm-Block-Title">
@@ -343,6 +347,9 @@ header.authorization__block__header {
 @media (width <= 40rem) {
   .authorization__block__login {
     margin-bottom: 0.95rem;
+  }
+  header.authorization__block__header {
+    padding-inline: 0.375rem;
   }
   .authorization__combobox {
     --width: 20rem;
