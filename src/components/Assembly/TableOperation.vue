@@ -122,24 +122,32 @@
             class="table-operation__td-popover no-print"
             :data-testid="`${props.dataTestid}-TableBody-Popover`"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-            @click.stop="togglePopover(assemble.id + assemble.number, $event)"
+            @click.stop="
+              togglePopover(`${assemble.id} + ${assemble.entityId}`, $event)
+            "
           >
             <div class="table-operation__wrapper">
               <YPopover
                 tooltip="Заказы"
                 :data-testid="`${props.dataTestid}-MainPopover-${assemble.id}`"
                 :is-show="
-                  statePopovers.popoverOpen[assemble.id + assemble.number]
+                  statePopovers.popoverOpen[
+                    `${assemble.id} + ${assemble.entityId}`
+                  ]
                 "
                 :options="[
                   {
                     value: 'Заказ',
-                    function: () => openShipmentsModal(assemble)
+                    function: () => {
+                      openShipmentsModal(assemble);
+
+                      console.log(assemble);
+                    }
                   }
                 ]"
                 @close="closePopover"
                 @click.stop="
-                  togglePopover(assemble.id + assemble.number, $event)
+                  togglePopover(`${assemble.id} + ${assemble.entityId}`, $event)
                 "
               />
             </div>
