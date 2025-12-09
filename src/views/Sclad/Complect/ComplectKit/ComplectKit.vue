@@ -1044,8 +1044,6 @@ const updateData = async () => {
     isShowDeactivate: state.isShowDeactivate
   });
 
-  console.log(state.getAssembles);
-
   state.loader = false;
 };
 

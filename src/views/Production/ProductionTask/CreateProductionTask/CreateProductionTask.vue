@@ -405,8 +405,6 @@ const saveProductionTask = async (isNew = true) => {
     state.selectedPositionPO.map((el, idx) => ({ ...el, idx })),
     state.operations
   ).map(({ id, idx, myQuantity, operationPositions }) => {
-    console.log(operationPositions);
-
     const formatedOperations = operationPositions.map(operPos => {
       return {
         ...operPos,

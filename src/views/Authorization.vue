@@ -229,7 +229,6 @@ const login = async (data: {
 }): Promise<void | NavigationFailure> => {
   const res = await authStore.loginAuth(data);
   showMessage('', res.message, res.status !== 201 ? 'e' : 's');
-  console.log(res);
 
   if (res.status !== 201) {
     return;

@@ -498,8 +498,6 @@ const unmountChangeStockOrderItem = (
   newItem: ModelStockOrderItem,
   oldItem: ModelStockOrderItem
 ): void => {
-  console.log(newItem, oldItem);
-
   emit('unmount-change-stock-order-item', newItem, oldItem);
 };
 
