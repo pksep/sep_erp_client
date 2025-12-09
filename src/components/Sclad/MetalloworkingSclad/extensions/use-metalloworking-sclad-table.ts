@@ -4,8 +4,6 @@ import {
   IMetalloworkingScladTableItem
 } from '@/components/Sclad/MetalloworkingSclad/interface';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { useShipmentStore } from '@/stores/shipments';
-import { useStockOrderStore } from '@/stores/stock-order';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { showMessage } from '@/utils';
@@ -21,8 +19,6 @@ import {
   ModelTechProcess,
   moreMinusNum,
   OrderTypeEnum,
-  ParentType,
-  ParentTypeEnum,
   precentWorksAsOperation,
   returnDificit
 } from '@pksep/zod-shared';
@@ -37,8 +33,6 @@ const useMetalloworkinScladTable = (options?: {
   };
 }) => {
   const metalWorkingStore = useMetalworkingStore();
-  const shipmentStore = useShipmentStore();
-  const stockOrderStore = useStockOrderStore();
 
   const {
     isOpen: isOpenSelectTablePrint,
