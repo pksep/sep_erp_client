@@ -711,7 +711,8 @@ import {
   ProductionOperationType,
   precentWorksAsOperation,
   ModelAssemble,
-  calculateEndDate
+  calculateEndDate,
+  IFiltersByByOrder
 } from '@pksep/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
@@ -778,6 +779,7 @@ const state = reactive({
 
   filteringType: OrderTypeEnum.buyer,
   shipmentIds: null,
+  stockIds: null,
   cbedIds: [],
   productIds: [],
 
@@ -827,7 +829,11 @@ const state = reactive({
   chooseExcel: false,
   openPopover: {},
   checkAss: new Set<number>(),
-  parentData: null,
+  byParents: {
+    productIds: [],
+    cbedIds: [],
+    detalIds: []
+  },
 
   getAssembles: computed(() => assembleStore.getAssembles),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
@@ -875,16 +881,42 @@ const unmountChooseColumns = (columns: Set<string | number>): void => {
 };
 
 const unmountParentFilter = async (
-  data: IParentItems[] | null
+  value: IParentItems | IParentItems[] | null
 ): Promise<void> => {
-  console.log(data);
+  state.byParents = {
+    cbedIds: [],
+    detalIds: [],
+    productIds: []
+  };
 
-  if (!data || data.length === 0) {
-    state.parentData = null;
-    return;
+  if (!value) return;
+
+  const addToFilter = (value: IParentItems): void => {
+    switch (value.type) {
+      case EntityTypes.cbed:
+        state.byParents.cbedIds.push(value.id);
+        break;
+
+      case EntityTypes.product:
+        state.byParents.productIds.push(value.id);
+        break;
+
+      case EntityTypes.detal:
+        state.byParents.detalIds.push(value.id);
+        break;
+
+      default:
+        break;
+    }
+  };
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      addToFilter(item);
+    }
+  } else {
+    addToFilter(value);
   }
-
-  state.parentData = { parentId: data[0].id, parentType: data[0].type };
 };
 
 const openBuildOperation = (): void => {
@@ -1001,6 +1033,8 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
 
   if (state.filteringType === OrderTypeEnum.buyer) {
     state.shipmentIds = ids;
+  } else if (state.filteringType === OrderTypeEnum.sclad) {
+    state.stockIds = ids;
   }
   state.loader = true;
   for (const id of ids) {
@@ -1208,7 +1242,7 @@ watch(
     () => state.sortTypeValue,
     () => state.userIds,
     () => state.sortReadiness,
-    () => state.parentData,
+    () => state.byParents,
     () => state.isReadnessToComplectation
   ],
   async () => {
@@ -1216,6 +1250,9 @@ watch(
     clearPaginationData();
     await updateData();
     state.loader = false;
+  },
+  {
+    deep: true
   }
 );
 
@@ -1251,16 +1288,31 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
 
 const updateData = async () => {
   state.loader = true;
+  let orderIds = [];
+
+  if (state.filteringType === OrderTypeEnum.buyer) {
+    orderIds = state.shipmentIds;
+  } else if (state.filteringType === OrderTypeEnum.sclad) {
+    orderIds = state.stockIds;
+  }
+
+  let byOrder: IFiltersByByOrder | undefined = undefined;
+
+  if (orderIds && orderIds.length) {
+    byOrder = {
+      orderId: orderIds,
+      customer: state.filteringType
+    };
+  }
+
   if (props.type === AssemblyTableTypeEnum.assembly) {
     await assembleStore.fetchAssemblePagination({
       page: state.currentPage,
       isBan: state.isArchive,
-      productIds: state.productIds,
-      cbedIds: state.cbedIds,
-      shipmentIds: state.shipmentIds,
       searchString: state.searchString,
       type: state.sortTypeValue,
-      parentData: state.parentData,
+      byParents: state.byParents,
+      byOrder,
       sortReadines: state.sortReadiness,
       responsibleUserId: state.userIds,
       onlyCanComplect: state.isReadnessToComplectation
@@ -1268,10 +1320,8 @@ const updateData = async () => {
   } else if (props.type === AssemblyTableTypeEnum.assemblySclad) {
     await assembleStore.fetchAssembleScladPagination({
       page: state.currentPage,
-      parentData: state.parentData,
-      productIds: state.productIds,
-      cbedIds: state.cbedIds,
-      shipmentIds: state.shipmentIds,
+      byParents: state.byParents,
+      byOrder,
       type: state.sortTypeValue,
       responsibleUserId: state.userIds,
       searchString: state.searchString

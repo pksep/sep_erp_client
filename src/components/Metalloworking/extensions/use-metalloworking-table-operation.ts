@@ -23,7 +23,6 @@ import {
   ModelOperation,
   moreMinusNum,
   OrderTypeEnum,
-  ParentTypeEnum,
   workingForMarks
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
@@ -200,7 +199,7 @@ const useMetalloworkingTableOperation = (
   );
 
   const fetchOperations = async (): Promise<any | null> => {
-    let orderIds;
+    let orderIds = [];
 
     if (state.orderTypeEntity === OrderTypeEnum.buyer) {
       orderIds = state.shipmentsIds;
