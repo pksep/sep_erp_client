@@ -11,7 +11,7 @@
         ]"
         @click="openModal"
       >
-        <div class="badge-count" v-if="state.notificationCount > 0">
+        <div v-if="state.notificationCount > 0" class="badge-count">
           {{ state.notificationCount > 9 ? '9+' : state.notificationCount }}
         </div>
 
@@ -42,9 +42,9 @@
     >
       <!-- eslint-disable-next-line vue/html-self-closing-->
       <chat-container
-        :token.prop="state.getAuth.token"
-        :baseUrl.prop="baseUrl"
         class="chat-button__container"
+        :config.prop="config"
+        :token.prop="state.getAuth.token"
         @unmount-notification-count="updateNotificationCount"
       ></chat-container>
     </YDialog>
@@ -78,9 +78,20 @@ const state = reactive({
   notificationCount: null
 });
 
-const baseUrl = computed(
-  () => import.meta.env.VITE_CHAT_MASTRA_URL ?? 'http://localhost:4111'
-);
+const config = computed(() => {
+  const env = import.meta.env;
+  const chatConfig: Record<string, string | undefined> = {};
+
+  for (const key in env) {
+    if (key.startsWith('VITE_CHAT_')) {
+      const cleanKey = key.replace(/^VITE_/, '');
+
+      chatConfig[cleanKey] = env[key];
+    }
+  }
+
+  return chatConfig;
+});
 
 const openModal = () => {
   state.open = true;
