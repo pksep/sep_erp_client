@@ -53,11 +53,14 @@ export const useAuthStore = defineStore('auth', {
         parsed: true
       });
 
-      if (!res)
+      if (!res.id && res.status !== 201) {
         return {
           status: 401,
-          message: 'Пользователь не авторизирован'
+          message:
+            res.message ||
+            'Введены неверные данные или удаленное подключение отсутствует'
         };
+      }
 
       const auth = res;
 
@@ -65,6 +68,13 @@ export const useAuthStore = defineStore('auth', {
         return {
           status: res.status,
           message: auth.message
+        };
+      }
+
+      if (!auth.remote_work) {
+        return {
+          status: 403,
+          message: 'Удаленное подключение отсутствует'
         };
       }
 

@@ -106,14 +106,14 @@
                   class="td-row"
                   :data-testid="`ShipmentsListTable-OrderUrgencyDate${order.id}`"
                 >
-                  {{ dateToFormat(order.date_by_urgency) }}
+                  {{ getLocalDate(order.date_by_urgency, '-') }}
                 </td>
                 <td
                   @click="openShipments(order.id)"
                   class="td-row"
                   :data-testid="`ShipmentsListTable-OrderPlanDate${order.id}`"
                 >
-                  {{ dateToFormat(order.date_shipments) }}
+                  {{ getLocalDate(order.date_shipments, '-') }}
                 </td>
                 <td
                   v-if="props.showProductName"
@@ -267,7 +267,7 @@
 </template>
 <script setup lang="ts">
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
-import { dateToFormat, ModelShipments } from '@pksep/zod-shared';
+import { ModelShipments } from '@pksep/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { handleScroll } from '@/utils/pagination';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
@@ -277,6 +277,7 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import { IShipmentsListTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const stockOrderStore = useStockOrderStore();
 const shipmentsStore = useShipmentStore();

@@ -14,7 +14,7 @@
         <YCalendar
           data-testid="PrintComplect-DateOrder-Picker"
           is-small
-          :model-value="dateToFormat(state.getOneShipments?.date_order)"
+          :model-value="getLocalDate(state.getOneShipments?.date_order, '-')"
         />
         <span data-testid="PrintComplect-SelectedProduct-Label"
           >Выбранное изделие:
@@ -50,7 +50,9 @@
         <YCalendar
           data-testid="PrintComplect-planned-shipping-DatePicker"
           is-small
-          :model-value="dateToFormat(state.getOneShipments?.date_shipments)"
+          :model-value="
+            getLocalDate(state.getOneShipments?.date_shipments, '-')
+          "
         />
         <label data-testid="PrintComplect-Reservation-Label" for="bran"
           >Бронь:</label
@@ -220,10 +222,10 @@ import { IPrintComplectProps } from '@/components/IssueShipment/interfaces/inter
 import {
   sliceName,
   shipmentsNullOne,
-  dateToFormat,
   ActionEntityTypes
 } from '@pksep/zod-shared';
 import { useCompanyStore } from '@/stores/company';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();

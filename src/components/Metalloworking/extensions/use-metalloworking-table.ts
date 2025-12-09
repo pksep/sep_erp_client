@@ -14,7 +14,6 @@ import { IExtensionDecorators } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import numword from '@/utils/word/numword';
 import {
-  dateToFormat,
   ModelMetaloworking,
   ModelTechProcess,
   moreMinusNum,
@@ -29,6 +28,7 @@ import printJS from 'print-js';
 import { $tt } from '@/utils/translate';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -335,13 +335,9 @@ const useMetalloworkinTable = (options?: {
       attention: item.detal?.attention || false,
       discontinued: item?.detal?.discontinued || false,
       workpieceParameters: workpieceParameters,
-      dateByUrgency: item?.shipment?.date_by_urgency
-        ? dateToFormat(item?.shipment.date_by_urgency)
-        : '-',
+      dateByUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
       operations: item?.tech_process?.operations?.length || 0,
-      dateShipment: item?.shipment?.date_shipments
-        ? dateToFormat(item?.shipment.date_shipments)
-        : '-',
+      dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       designation: item?.detal?.designation || '-',
       name: item?.detal?.name || '-',
       entityId: item?.detal_id,
