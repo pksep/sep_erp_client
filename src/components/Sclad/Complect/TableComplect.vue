@@ -521,8 +521,8 @@
         <!-- Наборы -->
         <template v-if="item.kits.length">
           <YTableRow
-            v-for="(kit, idx) in item.kits"
-            :key="idx"
+            v-for="(kit, idy) in item.kits"
+            :key="idy"
             class="table-complect__row table-complect__row_kit"
             :class="{
               'table-complect__row_danger': !kit.isActualSpecification
@@ -533,7 +533,9 @@
             <YTableTd
               class="table-complect__td center"
               :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit`"
-              @click.stop="toggleKitPopover(kit.id, $event)"
+              @click.stop="
+                toggleKitPopover(`${item.id}-${kit.id}-${idx}`, $event)
+              "
               @dblclick.stop
             >
               <div
@@ -545,10 +547,14 @@
                   position="top-right"
                   tooltip="Примечание и др."
                   :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit-wrapper-Popover`"
-                  :is-show="stateKitPopover.popoverOpen[kit.id]"
+                  :is-show="
+                    stateKitPopover.popoverOpen[`${item.id}-${kit.id}-${idx}`]
+                  "
                   :options="kit.kitPopover"
-                  @close="closeKitPopover(kit.id)"
-                  @click.stop="toggleKitPopover(kit.id, $event)"
+                  @close="closeKitPopover(`${item.id}-${kit.id}-${idx}`)"
+                  @click.stop="
+                    toggleKitPopover(`${item.id}-${kit.id}-${idx}`, $event)
+                  "
                 />
               </div>
             </YTableTd>
