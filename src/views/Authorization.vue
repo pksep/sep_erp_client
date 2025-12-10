@@ -129,6 +129,7 @@
         <LoginForm
           @unmount="login"
           v-model="state.loginData"
+          class="authorization__block-sessions-login"
           data-testid="Authorization-LoginForm"
         >
           <template #header>
@@ -541,14 +542,16 @@ article.authorization__block-sessions {
     padding-inline: 0;
     background-color: var(--white);
     --padding-block: 0;
-    .new-year-lights {
-      display: none;
-    }
     .authorization-logo__session-figure {
       display: block;
     }
     & figure.authorization-logo__mobile {
       display: none;
+    }
+    & section.authorization__block:has(.authorization__block-sessions-login) {
+      .new-year-lights {
+        display: none;
+      }
     }
   }
   main.authorization:not(:has(.authorization__active-toolbar)) {
@@ -564,6 +567,7 @@ article.authorization__block-sessions {
   }
   section.authorization__block {
     min-height: auto;
+    position: initial;
     & h2.authorization__block-sessions__subheading {
       font-size: 1.9rem;
     }

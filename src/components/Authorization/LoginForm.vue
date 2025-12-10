@@ -355,4 +355,10 @@ header.authorization__block__header {
     --width: 21.75rem;
   }
 }
+
+@media (width <= 24rem) {
+  .authorization__combobox {
+    --width: 20.75rem;
+  }
+}
 </style>
