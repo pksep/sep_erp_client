@@ -208,7 +208,7 @@ export const useProductStore = defineStore('product', {
     },
 
     async fetchAllProductOperation(
-      dto?: ProductPaginationDtoZodType
+      dto: ProductPaginationDtoZodType
     ): Promise<ModelProduct[]> {
       const res = await serverApi.post('/product/operation/include', dto, {
         parsed: true

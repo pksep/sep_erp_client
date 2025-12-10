@@ -133,12 +133,20 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 
   state.withOperationsDetalCount =
     await detalStore.fetchAllDetalOperation(parametrs);
-  await detalStore.getAllDetalPagination(parametrs, deleteOlds);
+  detalStore.getAllDetalPagination(parametrs, deleteOlds);
 };
 
 onMounted(async () => {
   state.loader = true;
-  await detalStore.fetchAllDetalOperation();
+  await detalStore.fetchAllDetalOperation({
+    ...state.unmountPaginationData,
+    isSortedByAttention: props.filterParams?.isSortedByAttention,
+    isSortedByDate: props.filterParams?.isSortedByDate,
+    isSortedByOwn: props.filterParams?.isSortedByOwn,
+    isDiscontinued: props.filterParams?.isDiscontinued,
+    idsToIgnore: props.idsToIgnore || [],
+    enableIsDiscontinuedView: props.enableDiscontinuedView
+  });
   state.loader = false;
 });
 </script>

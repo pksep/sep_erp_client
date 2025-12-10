@@ -240,9 +240,9 @@ export const useCbedStore = defineStore('cbed', {
       return result;
     },
     async getCbEdOperations(
-      dto?: CbedPaginationDtoZodType
+      dto: CbedPaginationDtoZodType
     ): Promise<ModelCbed[]> {
-      const res = await serverApi.post('/detal/operation/include', dto, {
+      const res = await serverApi.post('/cbed/operation/include', dto, {
         parsed: true
       });
 

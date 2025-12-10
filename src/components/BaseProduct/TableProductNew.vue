@@ -151,7 +151,15 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 onMounted(async () => {
   state.loader = true;
   state.withOperationsProductsCount =
-    await productStore.fetchAllProductOperation();
+    await productStore.fetchAllProductOperation({
+      ...state.unmountPaginationData,
+      isSortedByAttention: props.filterParams?.isSortedByAttention,
+      isSortedByDate: props.filterParams?.isSortedByDate,
+      isSortedByOwn: props.filterParams?.isSortedByOwn,
+      isDiscontinued: props.filterParams?.isDiscontinued,
+      idsToIgnore: props.idsToIgnore || [],
+      enableIsDiscontinuedView: props.enableDiscontinuedView
+    });
   state.loader = false;
 });
 </script>

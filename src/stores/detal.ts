@@ -221,7 +221,7 @@ export const useDetalStore = defineStore('detal', {
       return res;
     },
     async fetchAllDetalOperation(
-      dto?: DetalPaginationDtoType
+      dto: DetalPaginationDtoType
     ): Promise<ModelDetal[]> {
       const res = await serverApi.post('/detal/operation/include', dto, {
         parsed: true

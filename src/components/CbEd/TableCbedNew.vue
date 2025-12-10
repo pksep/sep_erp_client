@@ -133,7 +133,15 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
-  state.withOperationsCbedCount = await cbedStore.getCbEdOperations();
+  state.withOperationsCbedCount = await cbedStore.getCbEdOperations({
+    ...state.unmountPaginationData,
+    isSortedByAttention: props.filterParams?.isSortedByAttention,
+    isSortedByDate: props.filterParams?.isSortedByDate,
+    isSortedByOwn: props.filterParams?.isSortedByOwn,
+    isDiscontinued: props.filterParams?.isDiscontinued,
+    idsToIgnore: props.idsToIgnore || [],
+    enableIsDiscontinuedView: props.enableDiscontinuedView
+  });
   state.loader = false;
 });
 </script>
