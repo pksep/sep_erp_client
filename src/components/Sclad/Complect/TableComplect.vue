@@ -239,7 +239,7 @@
     </template>
 
     <template #body>
-      <template v-for="(item, idx) in state.items" :key="item.id">
+      <template v-for="(item, idx) in state.items" :key="idx">
         <YTableRow
           class="table-complect__row table-complect__row_cbed"
           :data-testid="`${props.dataTestid}-TableRow${item.id}`"
@@ -250,7 +250,7 @@
             class="table-complect__td"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            @click.stop="toggleShipmentPopover(item.id, $event)"
+            @click.stop="toggleShipmentPopover(`${item.id}-${idx}`, $event)"
             @dblclick.stop
           >
             <div
@@ -261,10 +261,10 @@
                 class="table-complect__popover"
                 tooltip="Заказы и др."
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper-Popover`"
-                :is-show="stateShipmentPopover.popoverOpen[item.id]"
+                :is-show="stateShipmentPopover.popoverOpen[`${item.id}-${idx}`]"
                 :options="item.shipmentPopover"
-                @close="closeShipmentPopover(item.id)"
-                @click.stop="toggleShipmentPopover(item.id, $event)"
+                @close="closeShipmentPopover(`${item.id}-${idx}`)"
+                @click.stop="toggleShipmentPopover(`${item.id}-${idx}`, $event)"
               />
             </div>
           </YTableTd>
