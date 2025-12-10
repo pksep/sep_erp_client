@@ -49,46 +49,48 @@ export const useAuthStore = defineStore('auth', {
      * @returns
      */
     async loginAuth(data: ILoginAuthData): Promise<IMessageType> {
-      const res = await serverApi.post(`/auth/login`, data, {
-        parsed: true
-      });
+      try {
+        const res = await serverApi.post(`/auth/login`, data, {
+          parsed: true
+        });
 
-      if (!res.id && res.status !== 201) {
-        return {
-          status: 401,
-          message:
-            res.message ||
-            'Введены неверные данные или удаленное подключение отсутствует'
-        };
-      }
+        if (!res.id && res.status !== 201) {
+          return {
+            status: 401,
+            message:
+              res.message ||
+              'Введены неверные данные или удаленное подключение отсутствует'
+          };
+        }
 
-      const auth = res;
+        const auth = res;
 
-      if (auth && !auth.id) {
+        if (auth && !auth.id) {
+          return {
+            status: res.status,
+            message: auth.message
+          };
+        }
+
+        if (auth.id) {
+          this.updateAuth({ auth }, data.saveSession);
+          return {
+            status: 201,
+            message: 'Пользователь авторизован'
+          };
+        }
         return {
           status: res.status,
-          message: auth.message
+          message: 'Произошла ошибка при авторизации'
         };
-      }
-
-      if (!auth.remote_work) {
+      } catch (error) {
+        const prefixRegex = new RegExp(`^('Error:')\\s*`, 'i');
+        const message = error.message.replace(prefixRegex, '');
         return {
-          status: 403,
-          message: 'Удаленное подключение отсутствует'
+          status: 500,
+          message: message
         };
       }
-
-      if (auth.id) {
-        this.updateAuth({ auth }, data.saveSession);
-        return {
-          status: 201,
-          message: 'Пользователь авторизован'
-        };
-      }
-      return {
-        status: res.status,
-        message: 'Произошла ошибка при авторизации'
-      };
     },
     async loadRoleAccesses(): Promise<void> {
       if (this._auth && this._auth.role && this._auth.role.id) {
