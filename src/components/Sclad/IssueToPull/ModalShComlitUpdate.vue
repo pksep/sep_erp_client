@@ -1,8 +1,8 @@
 <template>
   <ModalRight
     v-bind="props"
-    width="1536px"
     class="modal-sh-complit-list"
+    width="1536px"
     :loader="stateNew.loader"
     @unmount-close="closeModal"
     @unmount-end-animation="$emit('unmount-end-animation')"
@@ -77,8 +77,8 @@
             <div class="modal-sh-complit-list__block-title">Медиа файлы</div>
 
             <AttachFileComponent
-              class="modal-sh-complit-list__attachment"
               v-model="stateNew.documents"
+              class="modal-sh-complit-list__attachment"
               editable
             />
           </ContrastBlock>
@@ -99,10 +99,10 @@
       <Teleport to="body">
         <ModalListBuyer
           v-if="stateNew.isShowCompanyModal"
+          :data-testid="`${props.dataTestid}-ModalListCompany`"
           :default-buyer="stateNew.company"
           @unmount="unmountCloseModal"
           @change="unmountChangeCompany"
-          :data-testid="`${props.dataTestid}-ModalListCompany`"
         />
       </Teleport>
     </template>
@@ -114,8 +114,8 @@
         <div class="modal-sh-complit-list__buttons">
           <YButton
             class="modal-sh-complit-list__button"
-            autofocus
             type="outline"
+            autofocus
             @click="closeModal"
           >
             Отменить
@@ -162,7 +162,6 @@ import {
   TShippedItemUser
 } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
 import {
-  dateToFormat,
   IShippedShipment,
   ModelCompany,
   ModelDocuments,
@@ -177,6 +176,7 @@ import ShippedGoodsTable from '@/components/Sclad/IssueToPull/ShippedGoodsTable.
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import { showMessage } from '@/utils';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -331,7 +331,7 @@ const getGoodsItem = (
   return {
     id: shipment.id,
     productId: shipment.productId,
-    dateFactShipment: dateToFormat(shipment.date_order),
+    dateFactShipment: getLocalDate(shipment.date_order, '-'),
     designation: shipment?.product?.articl || '-',
     collectorUser: shipment?.builder || null,
     nameController: shipment.controller?.login || null,

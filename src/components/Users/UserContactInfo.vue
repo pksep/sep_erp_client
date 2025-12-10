@@ -9,26 +9,26 @@
     >
       <td
         class="user-contact-info__td"
-        :data-testid="`UserContactInfo-${id}-rowAdd-td`"
         colspan="3"
+        :data-testid="`UserContactInfo-${id}-rowAdd-td`"
       >
         <div
           class="user-contact-info__wrapper"
           :data-testid="`UserContactInfo-${id}-rowAdd-wrapper`"
         >
           <YButton
-            :disabled="!canCreate"
             class="user-contact-info__button"
             type="ghost"
             :data-testid="`UserContactInfo-${id}-rowAdd-td-button`"
+            :disabled="!canCreate"
             @click="unmountsCreate"
           >
             <template #left-icon>
               <YIcon
                 name="plus16"
-                :width="16"
-                :height="16"
                 :data-testid="`UserContactInfo-${id}-rowAdd-td-button-icon`"
+                :height="16"
+                :width="16"
               />
             </template>
 

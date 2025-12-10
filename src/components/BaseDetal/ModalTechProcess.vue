@@ -1,9 +1,9 @@
 <template>
   <YModal
-    :open="state.openModal"
-    @close="closeModal"
     class="modal-tech-process"
     :data-tesid="props.dataTestid"
+    :open="state.openModal"
+    @close="closeModal"
   >
     <h3
       class="modal-tech-process__title"
@@ -20,8 +20,8 @@
         :data-testid="`${props.dataTestid}-Table-Wrapper`"
       >
         <table
-          class="table-yui-kit"
           id="operation-table"
+          class="table-yui-kit"
           :data-testid="`${props.dataTestid}-Table`"
         >
           <thead :data-testid="`${props.dataTestid}-Table-Thead`">
@@ -101,13 +101,13 @@
           </thead>
 
           <Draggable
-            :list="state.operations"
+            class="table-yui-kit__body"
             group="operations"
+            handle=".drag-handle"
             item-key="id"
             tag="tbody"
-            handle=".drag-handle"
-            class="table-yui-kit__body"
             :data-testid="`${props.dataTestid}-Tbody`"
+            :list="state.operations"
             :move="checkMove"
           >
             <template #item="{ element: operation, index: inx }">
@@ -123,7 +123,7 @@
                   class="table-yui-kit__td table-yui-kit__td-center drag-handle"
                   :data-testid="`${props.dataTestid}-Tbody-DragAndDrop${operation.id}`"
                 >
-                  <YIcon name="move" color="var(--grey4)" />
+                  <YIcon color="var(--grey4)" name="move" />
                 </td>
                 <td
                   class="table-yui-kit__td table-yui-kit__td-center"
@@ -165,9 +165,9 @@
                     :data-testid="`${props.dataTestid}-RequiredEquipment-List${operation.id}`"
                   >
                     <p
-                      class="attachment_link"
                       v-for="attachment in JSON.parse(operation.eqList)"
                       :key="attachment.id"
+                      class="attachment_link"
                       :data-testid="`${props.dataTestid}-RequiredEquipment${operation.id}-Paragraph${attachment.id}`"
                       @click.stop="
                         openItemModal(
@@ -190,9 +190,9 @@
                     :data-testid="`${props.dataTestid}-RequiredInstrument${operation.id}-List`"
                   >
                     <p
-                      class="attachment_link"
                       v-for="attachment in JSON.parse(operation.instrumentList)"
                       :key="attachment.id"
+                      class="attachment_link"
                       :data-testid="`${props.dataTestid}-RequiredEquipment${operation.id}-Paragraph${attachment.id}`"
                       @click.stop="
                         openItemModal(
@@ -215,12 +215,12 @@
                     :data-testid="`${props.dataTestid}-InstrumentOsn${operation.id}-List`"
                   >
                     <p
-                      class="attachment_link"
-                      :data-testid="`${props.dataTestid}-InstrumentOsn${operation.id}-Paragraph${attachment.id}`"
                       v-for="attachment in JSON.parse(
                         operation.instrumentOsnList
                       )"
                       :key="attachment.id"
+                      class="attachment_link"
+                      :data-testid="`${props.dataTestid}-InstrumentOsn${operation.id}-Paragraph${attachment.id}`"
                       @click.stop="
                         openItemModal(
                           attachment.id,
@@ -245,8 +245,8 @@
                       v-for="attachment in JSON.parse(
                         operation.instrumentMerList
                       )"
-                      :data-testid="`${props.dataTestid}-InstrumentMer${operation.id}-Paragraph${attachment.id}`"
                       :key="attachment.id"
+                      :data-testid="`${props.dataTestid}-InstrumentMer${operation.id}-Paragraph${attachment.id}`"
                       @click.stop="
                         openItemModal(
                           attachment.id,
@@ -273,33 +273,33 @@
           :data-testid="`${props.dataTestid}-Buttons-ButtonCreate`"
         >
           <template #left-icon>
-            <YIcon width="16" height="16" name="plus" />
+            <YIcon height="16" name="plus" width="16" />
           </template>
           Добавить операцию
         </YButton>
         <YButton
           @click="openUpdateInformation"
-          :disabled="!state.selectedOperation?.id"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-ButtonUpdate`"
+          :disabled="!state.selectedOperation?.id"
         >
           <template #left-icon>
-            <YIcon width="16" height="16" name="editing" />
+            <YIcon height="16" name="editing" width="16" />
           </template>
           Редактировать
         </YButton>
         <YButton
+          size="small"
+          :data-testid="`${props.dataTestid}-Buttons-ButtonUpdate`"
           :disabled="
             !state.selectedOperation?.id ||
             (state.selectedOperation?.idx === 1 &&
               props.entityType !== IzdType.detal)
           "
-          size="small"
           @click="state.banDialogOpen = true"
-          :data-testid="`${props.dataTestid}-Buttons-ButtonUpdate`"
         >
           <template #left-icon>
-            <YIcon width="16" height="16" name="archive" />
+            <YIcon height="16" name="archive" width="16" />
           </template>
           Архив
         </YButton>
@@ -311,8 +311,8 @@
       :data-testid="`${props.dataTestid}-Documents-Section`"
     >
       <div
-        class="modal-tech-process__documents-media"
         v-if="state.documents?.length"
+        class="modal-tech-process__documents-media"
         :data-testid="`${props.dataTestid}-Documents-Media`"
       >
         <h4
@@ -337,16 +337,16 @@
           Описание / примечание
         </h4>
         <YTextarea
+          v-model="state.description"
           class="initial"
           maxlength="250"
-          v-model="state.description"
           placeholder="Введите примечание"
           :data-testid="`${props.dataTestid}-Textarea`"
         />
         <YButton
           @click="openHistory"
-          type="outline"
           size="small"
+          type="outline"
           :data-testid="`${props.dataTestid}-ButtonHistory`"
           >История изменений</YButton
         >
@@ -364,13 +364,13 @@
         >Отменить</YButton
       >
       <YButton
-        type="outline"
         class="print-button"
+        type="outline"
         @click="printPage"
         :data-testid="`${props.dataTestid}-Button-Print`"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="printer" />
+          <YIcon height="16" name="printer" width="16" />
         </template>
         Печать
       </YButton>
@@ -384,9 +384,9 @@
     </div>
 
     <ModalInstrumentInformation
-      :open="state.isShowInstrumentInformation"
       :id="state.showItemId"
       :data-testid="`${props.dataTestid}-ModalInstrumentInformation`"
+      :open="state.isShowInstrumentInformation"
       @unmount-close="closeItemModal"
     />
 
@@ -400,20 +400,20 @@
     />
 
     <ModalAddOperation
-      v-if="state.operationShow"
-      :operation="state.selectedOperation"
-      :entity-type="props.entityType"
       :data-testid="`${props.dataTestid}-ModalAddOperation`"
+      :entity-type="props.entityType"
+      :open="state.operationShow"
+      :operation="state.selectedOperation"
       @unmount-close="state.operationShow = false"
       @unmount-save="unmountSaveOperation"
     />
     <ModalHistoryAction
-      :open="state.historyShow"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :entity-id="props.techProcessId"
+      :name="[]"
+      :open="state.historyShow"
       @unmount-close="state.historyShow = false"
       :type="ActionEntityTypes.tech_process"
-      :name="[]"
-      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     />
 
     <ModalConfirm

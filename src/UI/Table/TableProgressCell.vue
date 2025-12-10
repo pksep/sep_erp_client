@@ -5,8 +5,8 @@
   >
     <YCircularProgress
       class="table-progress-cell__progress"
-      :percent="percent"
       :data-testid="`${dataTestid}--Status-wrapper-Percent-Progress`"
+      :percent="percent"
     />
 
     {{ percent }}%

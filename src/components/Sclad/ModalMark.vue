@@ -1,9 +1,9 @@
 <template>
   <ModalRight
+    width="758px"
+    :data-testid="`${props.dataTestid}-ModalRight`"
     :open="state.openModal"
     @close="closeModal"
-    :data-testid="`${props.dataTestid}-ModalRight`"
-    width="758px"
   >
     <template #title>Отметка о выполнении</template>
 
@@ -24,8 +24,8 @@
             >Наименование:</span
           >
           <span
-            data-testid="ModalMark-ObjNameValue"
             class="link"
+            data-testid="ModalMark-ObjNameValue"
             @click="openChangeEntityPage"
             >{{ state.objName }}</span
           >
@@ -35,14 +35,14 @@
             >Обозначение:</span
           >
           <span
-            data-testid="ModalMark-DesignationValue"
             class="link"
+            data-testid="ModalMark-DesignationValue"
             @click="openChangeEntityPage"
             >{{ state.objDesignation }}</span
           >
         </div>
         <div data-testid="ModalMark-HeadBlock-Date">
-          <span data-testid="ModalMark-DateLabel" class="title">
+          <span class="title" data-testid="ModalMark-DateLabel">
             Дата отметки:</span
           >
           <span data-testid="ModalMark-DateValue">
@@ -64,8 +64,8 @@
             </span>
             <span
               v-if="!!state.izd?.current"
-              data-testid="ModalMark-OperationCurrent"
               class="current"
+              data-testid="ModalMark-OperationCurrent"
             >
               {{
                 `${state.izd?.current?.name}. ${state.izd?.current?.full_name} ${!!state.izd?.after ? '>' : ''}`
@@ -114,10 +114,10 @@
         <div class="field" data-testid="ModalMark-Fields-Flex">
           <span data-testid="ModalMark-FieldsDateLabel">Дата исполнения:</span>
           <YCalendar
-            is-small
             v-model="state.date"
-            @change="changeDatePicter"
             data-testid="ModalMark-DatePicterCustom"
+            is-small
+            @change="changeDatePicter"
           />
         </div>
         <div class="field" data-testid="ModalMark-ExecutiveField">
@@ -125,10 +125,10 @@
           <YBaseFilter
             v-model="defaultOptionResponsible"
             class="editor__information-responsible"
+            data-testid="ModalMark-ExecutiveSelect"
             default-option="Не выбран"
             title="Исполнители:"
             is-search
-            data-testid="ModalMark-ExecutiveSelect"
             :options="state.userOptaions"
             @change="filterUsers"
           />
@@ -136,8 +136,8 @@
         <div class="block" data-testid="ModalMark-FieldsBlock">
           <div
             class="field"
-            style="margin-top: 0"
             data-testid="ModalMark-ExecutiveCountParagraph"
+            style="margin-top: 0"
           >
             <span data-testid="ModalMark-ExecutiveCountText"
               >Кол-во выполненных
@@ -148,12 +148,12 @@
               }}:</span
             >
             <YInputNumber
-              style="width: 97px"
-              :min="state.minDet"
-              :max="state.objMaxDet"
               v-model="state.actualKol"
-              is-integer
               data-testid="ModalMark-ExecutiveCountInput"
+              style="width: 97px"
+              is-integer
+              :max="state.objMaxDet"
+              :min="state.minDet"
               @update:model-value="handleChangeActualKol"
             />
           </div>
@@ -163,10 +163,10 @@
               <span data-testid="ModalMark-FlawTitle">Брак:</span>
               <span data-testid="ModalMark-FlawTitleInput">
                 <YCheckbox
-                  style="vertical-align: middle; margin-left: 10px"
                   v-model="state.brak"
-                  @update:model-value="updateObjMaxKolvo"
                   data-testid="ModalMark-FlawInput"
+                  style="vertical-align: middle; margin-left: 10px"
+                  @update:model-value="updateObjMaxKolvo"
                 />
               </span>
             </label>
@@ -182,11 +182,11 @@
         </div>
       </div>
       <Accordion
-        data-testid="ModalMark"
         class="accordion"
+        data-testid="ModalMark"
         style="margin-top: 20px"
-        open
         title="Распределение времени"
+        open
       >
         <div data-testid="ModalMark-FactParagraph">
           <div class="fields-2" data-testid="ModalMark-Time1Operation">
@@ -230,26 +230,26 @@
                     >На 1 шт</YTableTh
                   >
                   <YTableTd
-                    style="padding: 4px 10px"
                     data-testid="ModalMark-Time1TableData-preTime"
+                    style="padding: 4px 10px"
                   >
                     {{ state.operationExecutionTime.preTime }}
                   </YTableTd>
                   <YTableTd
-                    style="padding: 4px 10px"
                     data-testid="ModalMark-Time1TableData-helperTime"
+                    style="padding: 4px 10px"
                   >
                     {{ state.operationExecutionTime.helperTime }}
                   </YTableTd>
                   <YTableTd
-                    style="padding: 4px 10px"
                     data-testid="ModalMark-Time2TableData-helperTime"
+                    style="padding: 4px 10px"
                   >
                     {{ Number(state.oldMainTime.toFixed(1)) }}
                   </YTableTd>
                   <YTableTd
-                    style="padding: 4px 10px"
                     data-testid="ModalMark-Time1TableData-mainTime"
+                    style="padding: 4px 10px"
                   >
                     {{
                       state.operationExecutionTime.preTime +
@@ -263,16 +263,16 @@
                     >На партию</YTableTh
                   >
                   <YTableTd
-                    style="padding: 4px 10px"
                     data-testid="ModalMark-Time2TableData-preTime"
+                    style="padding: 4px 10px"
                   >
                     {{
                       Number(state.operationExecutionTime.preTime.toFixed(1))
                     }}
                   </YTableTd>
                   <YTableTd
-                    style="padding: 4px 10px"
                     data-testid="ModalMark-Time2TableData-helperTime"
+                    style="padding: 4px 10px"
                   >
                     {{
                       Number(
@@ -284,15 +284,15 @@
                     }}
                   </YTableTd>
                   <YTableTd
-                    style="padding: 4px 10px"
                     data-testid="ModalMark-Time3TableData-mainTime"
+                    style="padding: 4px 10px"
                     >{{
                       Number((state.oldMainTime * state.actualKol).toFixed(1))
                     }}</YTableTd
                   >
                   <YTableTd
-                    style="padding: 4px 10px"
                     data-testid="ModalMark-Time2TableData-mainTime"
+                    style="padding: 4px 10px"
                     >{{
                       Number(
                         (
@@ -310,21 +310,21 @@
           </div>
           <div
             class="field"
-            style="margin-top: 15px"
             data-testid="ModalMark-FactSection"
+            style="margin-top: 15px"
           >
             <span data-testid="ModalMark-FactTitle"
               >Фактическое время выполнения (мин)</span
             >
 
             <YInputNumber
+              v-model="state.executionTime"
+              data-testid="ModalMark-FactInput"
+              style="width: 97px"
               :min="
                 state.operationExecutionTime.preTime +
                 state.operationExecutionTime.helperTime * state.actualKol
               "
-              style="width: 97px"
-              data-testid="ModalMark-FactInput"
-              v-model="state.executionTime"
               @update:model-value="handleChangeExecutionTime"
             />
           </div>
@@ -332,8 +332,8 @@
 
         <div
           class="fields-2"
-          style="margin-top: 15px"
           data-testid="ModalMark-Time3Operation"
+          style="margin-top: 15px"
         >
           <YTable
             data-testid="ModalMark-Time3Operation-Table"
@@ -369,31 +369,31 @@
             <template #body>
               <YTableRow data-testid="ModalMark-Time3TableBody-TableRow">
                 <YTableTh
-                  style="height: 40px"
                   data-testid="ModalMark-TableTh-Na1Sht2"
+                  style="height: 40px"
                 >
                   На 1 шт
                 </YTableTh>
                 <YTableTd
-                  style="padding: 4px 10px"
                   data-testid="ModalMark-Time3TableData-preTime"
+                  style="padding: 4px 10px"
                 >
                   {{ state.operationExecutionTime.preTime }}
                 </YTableTd>
                 <YTableTd
-                  style="padding: 4px 10px"
                   data-testid="ModalMark-Time3TableData-helperTime"
+                  style="padding: 4px 10px"
                 >
                   {{ state.operationExecutionTime.helperTime }}
                 </YTableTd>
                 <YTableTd
-                  style="padding: 4px 10px"
                   data-testid="ModalMark-Time3TableData-mainTime"
+                  style="padding: 4px 10px"
                   >{{ state.operationExecutionTime.mainTime }}</YTableTd
                 >
                 <YTableTd
-                  style="padding: 4px 10px"
                   data-testid="ModalMark-Time3TableData-mainTime"
+                  style="padding: 4px 10px"
                   >{{
                     Number(
                       (
@@ -407,20 +407,20 @@
               </YTableRow>
               <YTableRow data-testid="ModalMark-Time4TableBody-TableRow">
                 <YTableTh
-                  style="height: 40px"
                   data-testid="ModalMark-TableTh-NaPartiyu2"
+                  style="height: 40px"
                 >
                   На партию
                 </YTableTh>
                 <YTableTd
-                  style="padding: 4px 10px"
                   data-testid="ModalMark-Time4TableData-preTime"
+                  style="padding: 4px 10px"
                 >
                   {{ state.operationExecutionTime.preTime }}
                 </YTableTd>
                 <YTableTd
-                  style="padding: 4px 10px"
                   data-testid="ModalMark-Time4TableData-helperTime"
+                  style="padding: 4px 10px"
                 >
                   {{
                     Number(
@@ -432,8 +432,8 @@
                   }}
                 </YTableTd>
                 <YTableTd
-                  style="padding: 4px 10px"
                   data-testid="ModalMark-Time4TableData-mainTime"
+                  style="padding: 4px 10px"
                 >
                   {{
                     Number(
@@ -447,8 +447,8 @@
                   }}
                 </YTableTd>
                 <YTableTd
-                  style="padding: 4px 10px"
                   data-testid="ModalMark-Time4TableData-mainTime"
+                  style="padding: 4px 10px"
                 >
                   {{ Number((+state.executionTime || 0).toFixed(1)) }}
                 </YTableTd>
@@ -460,29 +460,29 @@
 
       <div
         class="fields-2"
-        style="margin-top: 20px"
         data-testid="ModalMark-Textarea-Section"
+        style="margin-top: 20px"
       >
         <span data-testid="ModalMark-Note-Title">Описание/Примечание</span>
         <YTextarea
+          v-model="state.description"
           class="description-textarea"
           data-testid="ModalMark-Note-TextArea"
+          maxlength="250"
           placeholder="Введите описание / примечание"
           type="minor"
-          maxlength="250"
-          v-model="state.description"
         />
       </div>
       <div
-        data-testid="ModalMark-History-Section"
-        class="fields-2"
         v-if="props.update"
+        class="fields-2"
+        data-testid="ModalMark-History-Section"
       >
         <YButton
-          type="outline"
-          @click="historyActions"
           data-testid="ModalMark-Button-History"
           size="small"
+          type="outline"
+          @click="historyActions"
         >
           История изменений
         </YButton>
@@ -490,25 +490,25 @@
 
       <div class="btn-control" data-testid="ModalMark-Button-Control">
         <YButton
+          data-testid="ModalMark-Button-Cancel"
           type="outline"
           @click="closeModal"
-          data-testid="ModalMark-Button-Cancel"
         >
           Отменить
         </YButton>
         <YButton
           @click="save"
-          :disabled="!state.userId || !state.date || !state.actualKol"
           v-if="!props.update"
           data-testid="ModalMark-Button-Save"
+          :disabled="!state.userId || !state.date || !state.actualKol"
         >
           Сохранить
         </YButton>
         <YButton
           v-else
+          data-testid="ModalMark-Button-Update"
           :disabled="!state.userId || !state.date || !state.actualKol"
           @click="fethUpdate"
-          data-testid="ModalMark-Button-Update"
         >
           Обновить
         </YButton>
@@ -516,11 +516,11 @@
     </div>
     <Loader v-if="state.loader" />
     <ModalHistoryAction
+      :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
+      :entity-id="props.markId"
+      :name="`Отметка о выполнении от ${getLocalDate(state.date, '-')}`"
       :open="state.isShowHistory"
       :type="ActionEntityTypes.mark"
-      :entity-id="props.markId"
-      :name="`Отметка о выполнении от ${dateToFormat(state.date)}`"
-      :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
       @unmount-close="state.isShowHistory = false"
     />
   </ModalRight>
@@ -543,7 +543,6 @@ import { useUsersStore } from '@/stores/users';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
 import {
   ActionEntityTypes,
-  dateToFormat,
   leftToDoByMarks,
   moreMinusNum,
   openInNewTab,
@@ -556,6 +555,7 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { getFirstTime } from '@pksep/yui';
 import { useRouter } from 'vue-router';
 import { isHttpError } from '@pksep/reqi';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -574,7 +574,7 @@ const defaultOptionResponsible = ref(null);
 
 const dateCreatedMark = computed(() => {
   if (props.update && props.markId) {
-    if (state?.izd?.createdAt) return dateToFormat(state.izd.createdAt);
+    if (state?.izd?.createdAt) return getLocalDate(state.izd.createdAt);
   }
 
   return new Date().toLocaleString('ru-RU').split(',')[0];

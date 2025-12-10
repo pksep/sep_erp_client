@@ -4,15 +4,15 @@
       ref="basePaginationTable"
       title="Деталь (Тип Д)"
       @unmount-pagination="unmountPagination"
+      type="detal"
       :is-show-responsible-filter="false"
       :items-length="state.allDetal?.length || 0"
-      type="detal"
       @clear-all-items-mutation="detalStore.clearDetal()"
-      :total-items-count="detalStore.allDetalCount"
-      :with-operations-items-count="state.withOperationsDetalCount.length"
-      :loader="state.loader"
       :light="props.light"
       :list-detal="props.listDetal"
+      :loader="state.loader"
+      :total-items-count="detalStore.allDetalCount"
+      :with-operations-items-count="state.withOperationsDetalCount.length"
     >
       <template v-slot:header>
         <YTableTh

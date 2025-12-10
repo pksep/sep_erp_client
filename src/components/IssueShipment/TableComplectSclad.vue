@@ -4,14 +4,14 @@
       <thead data-testid="TableComplectSclad-Thead">
         <tr class="fixed_table_85" data-testid="TableComplectSclad-TableRow">
           <th
-            style="cursor: pointer"
             id="check"
             data-testid="TableComplectSclad-Header-Check"
+            style="cursor: pointer"
           >
             <unicon
-              name="check"
-              fill="royalblue"
               data-testid="TableComplectSclad-HeaderCheck-Icon"
+              fill="royalblue"
+              name="check"
             />
           </th>
           <th data-testid="TableComplectSclad-Header-Order">Заказ</th>
@@ -22,9 +22,9 @@
             Наименование изделия
           </th>
           <th
-            style="width: 100px; word-break: break-all"
             id="complect"
             data-testid="TableComplectSclad-Header-Complect"
+            style="width: 100px; word-break: break-all"
           >
             Комплектация/особенности заказа
           </th>
@@ -33,7 +33,7 @@
           <th data-testid="TableComplectSclad-Header-DaysLeft">
             Осталось дней
           </th>
-          <th style="width: 50px" data-testid="TableComplectSclad-Header-Base">
+          <th data-testid="TableComplectSclad-Header-Base" style="width: 50px">
             Основание
           </th>
           <th data-testid="TableComplectSclad-Header-Buyer">Покупатель</th>
@@ -58,12 +58,12 @@
         <tr data-testid="TableComplectSclad-Header-SearchRow">
           <th colspan="4" data-testid="TableComplectSclad-Header-TableHeader">
             <Search
+              data-testid="TableComplectSclad-Header-Search"
               :placeholder="'Поиск по номеру заказа, артиклу или наименованию'"
               @unmount="keySearch"
-              data-testid="TableComplectSclad-Header-Search"
             />
           </th>
-          <th data-testid="TableComplectSclad-Header-Empty" colspan="13"></th>
+          <th colspan="13" data-testid="TableComplectSclad-Header-Empty"></th>
         </tr>
       </thead>
       <tbody data-testid="TableComplectSclad-TableBody">
@@ -108,15 +108,12 @@
             <DiscontinuedIcon v-if="shipments.product.discontinued" />
           </td>
           <td
+            id="complect"
             class="center"
             @click="openComplectation(shipments)"
-            id="complect"
             :data-testid="`TableComplectSclad-CellComplect${shipments.id}`"
           >
             <img
-              src="@/assets/img/link.jpg"
-              class="link_img"
-              atl="Показать"
               v-if="
                 organiseListToFormat({
                   quantity: shipments.kol,
@@ -124,11 +121,14 @@
                   listDetal: shipments?.product?.listDetal
                 }).length
               "
+              atl="Показать"
+              class="link_img"
+              src="@/assets/img/link.jpg"
               :data-testid="`TableComplectSclad-CellComplect-Image${shipments.id}`"
             />
             <p
-              :data-testid="`TableComplectSclad-Cell-NotComplect${shipments.id}`"
               v-else
+              :data-testid="`TableComplectSclad-Cell-NotComplect${shipments.id}`"
             >
               Нет комплектации
             </p>
@@ -157,8 +157,8 @@
             {{ shipments.difference }}
           </td>
           <td
-            style="width: 50px; word-break: break-all"
             class="center active"
+            style="width: 50px; word-break: break-all"
             @click="openDocuments(shipments)"
             :data-testid="`TableComplectSclad-Cell-Base${shipments.id}`"
           >
@@ -182,11 +182,11 @@
             :data-testid="`TableComplectSclad-Cell-CompletionByStock${shipments.id}`"
           >
             <img
+              atl="Показать"
+              class="link_img"
               src="@/assets/img/link.jpg"
               @click="openWaybillModal(shipments)"
-              class="link_img"
               :data-testid="`TableComplectSclad-Cell-CompletionByStockImage${shipments.id}`"
-              atl="Показать"
             />
           </td>
           <td
@@ -226,7 +226,7 @@
           <td
             :data-testid="`TableComplectSclad-Cell-PlannedShipmentDate${shipments.id}`"
           >
-            {{ dateToFormat(shipments.date_shipments) }}
+            {{ getLocalDate(shipments.date_shipments, '-') }}
           </td>
           <td
             :data-testid="`TableComplectSclad-Cell-ActualShipmentDate${shipments.id}`"
@@ -234,16 +234,16 @@
             {{ shipments?.sh_complit?.date_shipments_fakt }}
           </td>
           <td
-            class="center fix_size"
             v-if="!state.descriptionShow"
+            class="center fix_size"
             :data-testid="`TableComplectSclad-Cell-Note${shipments.id}`"
           >
             <img
+              atl="Показать"
+              class="link_img"
               src="@/assets/img/link.jpg"
               @click="openDescription(shipments.description)"
-              class="link_img"
               :data-testid="`TableComplectSclad-Cell-NoteImage${shipments.id}`"
-              atl="Показать"
             />
           </td>
           <td
@@ -256,36 +256,36 @@
       </tbody>
     </table>
     <ModalDescription
+      :data-testid="`TableComplectSclad-Modal-Description`"
       :open="state.showDescriptionModal"
       :parametrs="state.description"
-      :data-testid="`TableComplectSclad-Modal-Description`"
       @unmount-close="state.showDescriptionModal = false"
     />
     <ModalOpenFile
+      :data-testid="`TableComplectSclad-Modal-OpenFile`"
       :open="state.isShowFileModal"
       :parametrs="state.itemFiles"
-      :data-testid="`TableComplectSclad-Modal-OpenFile`"
       @unmount-close="unmountCloseModal"
     />
     <ModalComplect
+      :data-testid="`TableComplectSclad-Modal-Komplect${state.selectShipments?.id}`"
       :open="state.showComplectModal"
       @close="state.showComplectModal = false"
       :shipment-id="state.selectShipments?.id"
-      :data-testid="`TableComplectSclad-Modal-Komplect${state.selectShipments?.id}`"
     />
     <ModalShipments
       v-if="state.selectShipments?.id"
-      :open="state.showModalShipments"
+      :data-testid="`TableComplectSclad-Modal-Shipments${state.selectShipments.id}`"
       :id-shipments="state.selectShipments.id"
+      :open="state.showModalShipments"
       :shipment-sclad="props.shipmentSclad"
       @unmount-close="unmountCloseModal"
-      :data-testid="`TableComplectSclad-Modal-Shipments${state.selectShipments.id}`"
     />
     <ModalAddWaybill
-      :open="state.showWaybill"
       :assembly-id="state.selectedAss?.id"
-      :type-open="'see'"
       :data-testid="`${props.dataTestid}-ModalAddWaybill`"
+      :open="state.showWaybill"
+      :type-open="'see'"
       @close="state.showWaybill = false"
     />
   </div>
@@ -297,7 +297,6 @@ import { showMessage } from '@/utils/';
 import {
   eSelectSpan,
   shipmentsNullOne,
-  dateToFormat,
   IzdType,
   organiseListToFormat
 } from '@pksep/zod-shared';
@@ -312,6 +311,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import ModalComplect from '@/components/IssueShipment/ModalComplect.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();

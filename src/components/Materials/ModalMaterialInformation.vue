@@ -2,8 +2,8 @@
   <YModal v-bind="props" @close="closeModal" class="short-information__modal">
     <ModalLoader v-if="state.loader" />
     <section
-      class="short-information"
       v-else-if="state.getOneMaterial && state.getOneMaterial?.name"
+      class="short-information"
     >
       <h3 class="short-information__headings">
         Краткая информация о материале
@@ -18,9 +18,9 @@
           </span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
           >
             <YCopyIcon :content="state.getOneMaterial.name" />
           </YTooltip>
@@ -35,9 +35,9 @@
           </span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
           >
             <YCopyIcon :content="state.getOneMaterial.typeMaterial.name" />
           </YTooltip>
@@ -51,9 +51,9 @@
           </span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
           >
             <YCopyIcon :content="state.getOneMaterial.subtypeMaterial.name" />
           </YTooltip>
@@ -62,7 +62,7 @@
       <h4 class="short-information__category-title short-information__media">
         Медиа файлы
       </h4>
-      <div class="short-information__btns" v-if="state.getOneMaterial">
+      <div v-if="state.getOneMaterial" class="short-information__btns">
         <YButton
           @click="
             router.push({
@@ -76,19 +76,19 @@
         </YButton>
       </div>
       <MediaSlider
+        ref="mediaSliderRef"
         class="short-information__slider"
         :data="state.getOneMaterial.documents || []"
-        ref="mediaSliderRef"
       />
       <TableDocument
         v-if="state.getOneMaterial.documents?.length"
-        :documents="state.getOneMaterial.documents"
-        :change-slide="changeSlide"
         class="short-information__document"
+        :change-slide="changeSlide"
+        :documents="state.getOneMaterial.documents"
       />
       <div
-        class="short-information__category"
         v-if="state.getOneMaterial.companies?.length"
+        class="short-information__category"
       >
         <h4 class="short-information__category-title">Поставщики</h4>
         <GeneralTableProvider :all-provider="state.getOneMaterial.companies" />
@@ -96,17 +96,17 @@
       <div class="short-information__category">
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
+          v-model="state.getOneMaterial.description"
           class="short-information__textarea"
           maxlength="250"
+          placeholder="Отсутствует"
           title="Описание"
           readonly
-          placeholder="Отсутствует"
-          v-model="state.getOneMaterial.description"
         />
       </div>
       <Accessory
-        :items="state.getAccessoryFields"
         v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
+        :items="state.getAccessoryFields"
       />
 
       <YButton
@@ -121,12 +121,12 @@
 
     <ModalHistoryAction
       v-if="!!state.getOneMaterial"
-      :open="state.historyShow"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :entity-id="state.getOneMaterial.id"
+      :name="state.historyActionName"
+      :open="state.historyShow"
       @close="state.historyShow = false"
       :type="ActionEntityTypes.material"
-      :name="state.historyActionName"
-      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     />
   </YModal>
 </template>

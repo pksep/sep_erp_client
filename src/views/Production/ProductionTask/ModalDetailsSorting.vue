@@ -1,15 +1,15 @@
 <template>
   <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
+      data-testid="ModalDetailsSorting-LeftDestroyModal"
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalDetailsSorting-LeftDestroyModal"
     ></div>
     <div
-      :class="destroyModalRight"
       data-testid="ModalDetailsSorting-RightDestroyModal"
+      :class="destroyModalRight"
     >
-      <div :style="hiddens" data-testid="ModalDetailsSorting-Hiddens">
+      <div data-testid="ModalDetailsSorting-Hiddens" :style="hiddens">
         <h3 data-testid="ModalDetailsSorting-Title">Детали сортировки</h3>
 
         <div

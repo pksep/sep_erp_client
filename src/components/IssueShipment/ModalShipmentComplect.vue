@@ -2,10 +2,10 @@
   <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
 
   <YModal
-    :open="state.openModal"
-    @close="closeModal"
     class="short-information__modal right-menu-modal modal-yui-kit shipment-short-information"
     :data-testid="props.dataTestid"
+    :open="state.openModal"
+    @close="closeModal"
   >
     <div :data-testid="`${props.dataTestid}-WrapperComplect1`">
       <div :data-testid="`${props.dataTestid}-WrapperComplect2`">
@@ -28,9 +28,9 @@
         >
           <TableSpecification
             ref="refTableSpecification"
+            :data-testid="`${props.dataTestid}-TableSpecification`"
             :table-specification="state.tableSpecification"
             :type="ActionEntityTypes.cbed"
-            :data-testid="`${props.dataTestid}-TableSpecification`"
           />
         </div>
         <YButton
@@ -40,7 +40,7 @@
           :data-testid="`${props.dataTestid}-PrintComplit`"
         >
           <template #left-icon>
-            <YIcon width="16" height="16" name="printer" />
+            <YIcon height="16" name="printer" width="16" />
           </template>
           Печать
         </YButton>
@@ -48,10 +48,10 @@
     </div>
     <ModalComplect
       v-if="state.showComplectModal"
-      :type="ActionEntityTypes.product"
       :id="props.shipment.productId"
-      @unmount="state.showComplectModal = false"
       :data-testid="`${props.dataTestid}-ModalComplect`"
+      :type="ActionEntityTypes.product"
+      @unmount="state.showComplectModal = false"
     />
   </YModal>
 </template>

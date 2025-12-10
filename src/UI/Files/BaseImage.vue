@@ -2,15 +2,15 @@
   <img
     v-if="state.src"
     class="base-image"
-    :src="state.src"
     :alt="alt"
     :data-testid="`${props.dataTestid}`"
+    :src="state.src"
   />
 
   <img
     v-else
-    src="@/assets/img/not_fount_img.jpg"
     class="base-image"
+    src="@/assets/img/not_fount_img.jpg"
     :alt="alt"
     :data-testid="`${props.dataTestid}`"
   />

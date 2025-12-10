@@ -3,8 +3,8 @@
     <table id="tableshipments" data-testid="TableKomplect-Table">
       <thead data-testid="TableKomplect-Header">
         <tr
-          :class="props.fixed_table"
           data-testid="TableKomplect-Header-TableRow"
+          :class="props.fixed_table"
         >
           <th
             v-if="props.cheked_show"
@@ -12,9 +12,9 @@
             data-testid="TableKomplect-Header-Check"
           >
             <unicon
-              name="check"
-              fill="royalblue"
               data-testid="TableKomplect-Header-CheckIcon"
+              fill="royalblue"
+              name="check"
             />
           </th>
           <th
@@ -23,10 +23,10 @@
             data-testid="TableKomplect-Header-Remove"
           >
             <unicon
-              name="glass-tea"
-              fill="#ee0942d0"
-              width="20"
               data-testid="TableKomplect-Header-RemoveIcon"
+              fill="#ee0942d0"
+              name="glass-tea"
+              width="20"
             />
           </th>
           <th data-testid="TableKomplect-Header-Number">№</th>
@@ -38,8 +38,8 @@
             Наименование изделия
           </th>
           <th
-            class="fix_size"
             id="complect"
+            class="fix_size"
             data-testid="TableKomplect-Header-Complect"
           >
             Комплектация/особенности заказа
@@ -83,8 +83,8 @@
           </th>
           <th data-testid="TableKomplect-Header-HoursLeft">Н/Ч осталось</th>
           <th
-            class="fix_size"
             id="description"
+            class="fix_size"
             data-testid="TableKomplect-Header-Note"
           >
             Примечание
@@ -93,12 +93,12 @@
         <tr v-if="props.is_search" data-testid="TableKomplect-Header-SearchRow">
           <th colspan="4" data-testid="TableKomplect-TableRow-SearchHeader">
             <Search
+              data-testid="TableKomplect-TableRow-SearchInput"
               :placeholder="'Поиск по номеру заказа, артиклу или наименованию'"
               @unmount="keySearch"
-              data-testid="TableKomplect-TableRow-SearchInput"
             />
           </th>
-          <th data-testid="TableKomplect-TableRow-Empty" colspan="15"></th>
+          <th colspan="15" data-testid="TableKomplect-TableRow-Empty"></th>
         </tr>
       </thead>
       <tbody data-testid="TableKomplect-Tbody">
@@ -174,16 +174,12 @@
           </td>
           <!-- Наименование Изделия -->
           <td
+            id="complect"
             class="center"
             @click="openComplectation(shipments)"
-            id="complect"
             :data-testid="`TableKomplect-Cell-Complectation${shipments.id}`"
           >
             <img
-              src="@/assets/img/link.jpg"
-              class="link_img"
-              atl="Показать"
-              :data-testid="`TableKomplect-Cell-ComplectationImage${shipments.id}`"
               v-if="
                 getList({
                   quantity: shipments.kol,
@@ -191,6 +187,10 @@
                   listDetal: shipments.product?.listDetal
                 }).length
               "
+              atl="Показать"
+              class="link_img"
+              src="@/assets/img/link.jpg"
+              :data-testid="`TableKomplect-Cell-ComplectationImage${shipments.id}`"
             />
             <p
               v-else
@@ -201,8 +201,8 @@
           </td>
           <!-- Комплектация -->
           <td
-            :data-testid="`TableKomplect-Cell-Complectation${shipments.id}`"
             class="center"
+            :data-testid="`TableKomplect-Cell-Complectation${shipments.id}`"
           >
             {{ shipments.kol }}
           </td>
@@ -220,18 +220,18 @@
           </td>
           <!-- Кол-во Дней -->
           <td
-            :data-testid="`TableKomplect-Cell-Difference${shipments.id}`"
             :class="{
               center: true,
               color_red: daysToGo(shipments.date_shipments) < 0
             }"
+            :data-testid="`TableKomplect-Cell-Difference${shipments.id}`"
           >
             {{ daysToGo(shipments.date_shipments) }}
           </td>
           <!-- Осталось дней -->
           <td
-            style="width: 50px; word-break: break-all"
             class="center active"
+            style="width: 50px; word-break: break-all"
             @click="openDocuments(shipments)"
             :data-testid="`TableKomplect-Cell-Base${shipments.id}`"
           >
@@ -289,16 +289,16 @@
           </td>
           <!-- Статус -->
           <td
-            :data-testid="`TableKomplect-Cell-DateByUrgency${shipments.id}`"
             class="center"
+            :data-testid="`TableKomplect-Cell-DateByUrgency${shipments.id}`"
           >
-            {{ dateToFormat(shipments.date_by_urgency) }}
+            {{ getLocalDate(shipments.date_by_urgency, '-') }}
           </td>
           <td
             class="center"
             :data-testid="`TableKomplect-Cell-DateShipments${shipments.id}`"
           >
-            {{ dateToFormat(shipments.date_shipments) }}
+            {{ getLocalDate(shipments.date_shipments, '-') }}
           </td>
           <!-- Дата отгрузки -->
           <td
@@ -307,7 +307,7 @@
           >
             {{
               shipments?.sh_complit?.date_shipments_fakt
-                ? dateToFormat(shipments?.sh_complit?.date_shipments_fakt)
+                ? getLocalDate(shipments?.sh_complit?.date_shipments_fakt)
                 : '-'
             }}
           </td>
@@ -316,14 +316,14 @@
           <td :data-testid="`TableKomplect-Cell-Empty1${shipments.id}`"></td>
           <td :data-testid="`TableKomplect-Cell-Empty2${shipments.id}`"></td>
           <td
-            class="center fix_size attemtion_spetification_td"
             v-if="!state.description_show"
             id="description"
+            class="center fix_size attemtion_spetification_td"
             :data-testid="`TableKomplect-Cell-DescriptionShow${shipments.id}`"
           >
             <p
-              class="attemtion_spetification"
               v-if="shipments.CHANGE_SPETIFICATION"
+              class="attemtion_spetification"
               :data-testid="`TableKomplect-Cell-DescriptionShowParagraph${shipments.id}`"
             >
               <span
@@ -334,17 +334,17 @@
               Комплектация изделия изменена
             </p>
             <img
+              atl="Показать"
+              class="link_img"
               src="@/assets/img/link.jpg"
               @click="openDescription(shipments.description)"
-              class="link_img"
               :data-testid="`TableKomplect-Cell-ExclamationImage${shipments.id}`"
-              atl="Показать"
             />
           </td>
           <td
             v-else
-            :data-testid="`TableKomplect-Cell-Description${shipments.id}`"
             id="description"
+            :data-testid="`TableKomplect-Cell-Description${shipments.id}`"
           >
             {{ shipments.description }}
           </td>
@@ -352,28 +352,28 @@
       </tbody>
     </table>
     <ModalDescription
+      :data-testid="`TableKomplect-ModalDescription`"
       :open="state.showDescriptionModal"
       :parametrs="state.description"
-      :data-testid="`TableKomplect-ModalDescription`"
       @unmount-close="state.showDescriptionModal = false"
     />
     <ModalOpenFile
-      :parametrs="state.itemFiles"
-      :open="state.isShowFileModal"
       :data-testid="`TableKomplect-ModalOpenFile`"
+      :open="state.isShowFileModal"
+      :parametrs="state.itemFiles"
       @unmount-close="unmountCloseModal"
     />
     <ModalComplect
+      :data-testid="`TableKomplect-ModalKomplect${state.selectShipments?.id}`"
       :open="state.showComplectModal"
       @close="state.showComplectModal = false"
       :shipment-id="state.selectShipments?.id"
-      :data-testid="`TableKomplect-ModalKomplect${state.selectShipments?.id}`"
     />
     <ModalShipments
       v-if="state.selectShipments?.id"
-      :open="state.showModalShipments"
-      :id-shipments="state.selectShipments.id"
       :data-testid="`TableKomplect-ModalShipments${state.selectShipments.id}`"
+      :id-shipments="state.selectShipments.id"
+      :open="state.showModalShipments"
       @unmount-close="unmountCloseModal"
     />
   </div>
@@ -386,7 +386,6 @@ import {
   eSelectSpan,
   dateDifference,
   shipmentsNullOne,
-  dateToFormat,
   organiseListToFormat,
   SPETIFICATION_FOR_OBJECT
 } from '@pksep/zod-shared';
@@ -399,6 +398,7 @@ import { ITableKomplectProps } from '@/components/IssueShipment/interfaces/inter
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import ModalComplect from '@/components/IssueShipment/ModalComplect.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 

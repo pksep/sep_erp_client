@@ -12,9 +12,9 @@
           <template #left-icon>
             <YIcon
               class="task-by-operation__icon"
+              height="16"
               name="printer"
               width="16"
-              height="16"
             />
           </template>
 
@@ -23,8 +23,8 @@
 
         <div
           v-if="!state.loader"
-          class="task-by-operation__list"
           id="task-by-operation-list"
+          class="task-by-operation__list"
         >
           <ExecutiveBody
             v-for="(task, idx) in state.positions"
@@ -45,7 +45,6 @@ import { onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import {
-  dateToFormat,
   IzdType,
   ModelMarks,
   ModelOperation,
@@ -63,6 +62,7 @@ import {
   IShortOperationItem
 } from '@/components/ProductionTask/interface';
 import printJS from 'print-js';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const route = useRoute();
 const router = useRouter();
@@ -144,7 +144,7 @@ const getType = (item: any): [IzdType, string] => {
 const returnFirstDate = (entity: any): string => {
   const { shipment } = entity;
 
-  return shipment?.date_shipments ? dateToFormat(shipment.date_shipments) : '-';
+  return getLocalDate(shipment?.date_shipments, '-');
 };
 
 const leftToDo = (item: any, productionTaskId: number): number => {
@@ -179,7 +179,7 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
   return {
     id: mark.id,
     countComplited: mark.kol,
-    dateExecution: dateToFormat(mark.date_build),
+    dateExecution: getLocalDate(mark.date_build, '-'),
     timeExecution: getTime(mark.execution_time)
   };
 };
@@ -209,7 +209,7 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
 
   return {
     tasks,
-    numberTask: `№ ${position.id} от ${dateToFormat(position.createdAt)}`,
+    numberTask: `№ ${position.id} от ${getLocalDate(position.createdAt, '-')}`,
     dateExecution: new Date(position.due_data),
     descripiton: position.description,
     executer: position?.user?.login

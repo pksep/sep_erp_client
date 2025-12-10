@@ -10,11 +10,11 @@
       "
     >
       <template #colspan>
-        <col style="width: 28px" class="no-print" />
+        <col class="no-print" style="width: 28px" />
         <col style="width: 60px" />
         <col style="width: 65px" />
         <col style="width: 100px" />
-        <col style="width: 28px" class="no-print" />
+        <col class="no-print" style="width: 28px" />
         <col style="width: 145px" />
         <col style="width: 130px" />
         <col style="width: 160px" />
@@ -22,6 +22,8 @@
           v-if="props.workingType === StockOrderType.ass"
           style="width: 50px"
         />
+
+        <col style="width: 100px" />
         <col style="width: 100px" />
         <col
           v-if="props.workingType === StockOrderType.ass"
@@ -35,6 +37,7 @@
           style="width: 135px"
         />
         <col style="width: 90px" />
+
         <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
         <col style="width: 90px" />
         <col style="width: 90px" />
@@ -45,182 +48,188 @@
           <YTableTh
             class="no-print"
             data-testid="OperationTableProduction-Popover"
-            style="height: 30px"
             rowspan="2"
+            style="height: 30px"
           />
 
           <YTableTh
             data-testid="OperationTableProduction-thNumber"
-            style="height: 30px"
             rowspan="2"
+            style="height: 30px"
             >№</YTableTh
           >
 
           <YTableTh
             data-testid="OperationTableProduction-th-number-order"
-            style="height: 30px"
             rowspan="2"
+            style="height: 30px"
           >
             Номер ПЗ
           </YTableTh>
 
           <YTableTh
             data-testid="OperationTableProduction-th-date"
-            style="height: 30px"
             rowspan="2"
+            style="height: 30px"
           >
             Дата выполнения
           </YTableTh>
 
           <YTableTh
-            data-testid="OperationTableProduction-Prodoction-Popover"
-            style="height: 30px"
-            rowspan="2"
             class="no-print"
+            data-testid="OperationTableProduction-Prodoction-Popover"
+            rowspan="2"
+            style="height: 30px"
           />
 
           <YTableTh
             id="th8"
             data-testid="OperationTableProduction-thImage"
-            style="height: 30px"
             rowspan="2"
+            style="height: 30px"
           >
             <p>Изображение</p>
           </YTableTh>
 
           <YTableTh
             data-testid="OperationTableProduction-thDesignation"
-            style="height: 30px"
             rowspan="2"
+            style="height: 30px"
           >
             Обозначение
           </YTableTh>
           <YTableTh
             data-testid="OperationTableProduction-thName"
-            style="height: 30px"
             rowspan="2"
+            style="height: 30px"
             >Наименование</YTableTh
           >
 
           <YTableTh
-            data-testid="OperationTableProduction-thType"
-            style="height: 30px"
-            rowspan="2"
             v-if="props.workingType === StockOrderType.ass"
+            data-testid="OperationTableProduction-thType"
+            rowspan="2"
+            style="height: 30px"
           >
             Тип
           </YTableTh>
 
           <YTableTh
             data-testid="OperationTableProduction-thUrgencyDate"
-            style="height: 30px"
             rowspan="2"
+            style="height: 30px"
           >
             Дата по срочности
           </YTableTh>
 
           <YTableTh
-            data-testid="OperationTableProduction-startTime"
-            style="height: 30px"
-            rowspan="2"
             v-if="props.workingType === StockOrderType.ass"
+            data-testid="OperationTableProduction-startTime"
+            rowspan="2"
+            style="height: 30px"
           >
             Начало работ
           </YTableTh>
 
           <YTableTh
             data-testid="OperationTableProduction-thPlanDate"
-            style="height: 30px"
             rowspan="2"
+            style="height: 30px"
           >
             Дата плановой отгрузки
           </YTableTh>
 
           <YTableTh
-            style="padding-inline: 5px; height: 30px"
-            rowspan="2"
             data-testid="OperationTableProduction-thOrdered"
+            rowspan="2"
+            style="padding-inline: 5px; height: 30px"
           >
             Заказано по ПЗ
           </YTableTh>
-
           <YTableTh
             data-testid="OperationTableProduction-thOrdered"
-            style="height: 30px"
             rowspan="2"
+            style="padding-inline: 5px; height: 30px"
+          >
+            Заказано по всем ПЗ
+          </YTableTh>
+          <YTableTh
+            data-testid="OperationTableProduction-thOrdered"
+            rowspan="2"
+            style="height: 30px"
             >Заказано</YTableTh
           >
 
           <YTableTh
             v-if="props.workingType === StockOrderType.ass"
             data-testid="OperationTableProduction-thRendessToComplectation"
-            style="height: 30px"
             rowspan="2"
+            style="height: 30px"
           >
             Готово к комплектации
           </YTableTh>
 
           <YTableTh
             data-testid="OperationTableProduction-thOperations-count"
-            style="height: 30px"
             rowspan="2"
+            style="height: 30px"
             >Операции</YTableTh
           >
 
           <YTableTh
             data-testid="OperationTableProduction-thOperations"
-            style="height: 30px"
             rowspan="2"
+            style="height: 30px"
             :colspan="getMaxLengthOperation"
           >
             Операции
           </YTableTh>
 
           <YTableTh
+            class="operation-table__th operation-table__th_time"
+            colspan="3"
             data-testid="OperationTableProduction-thExecutionTime"
             style="height: 30px"
-            colspan="3"
-            class="operation-table__th operation-table__th_time"
             >Время выполнения ч.</YTableTh
           >
         </YHeadTableRow>
 
         <YHeadTableRow
-          data-testid="OperationTableProduction-theadRow-2"
           class="operation-table__head-row operation-table__head-row_time"
+          data-testid="OperationTableProduction-theadRow-2"
         >
           <YTableTh
+            class="operation-table__th operation-table__cell_per-item"
+            data-testid="OperationTableProduction-thItemTime"
             style="
               color: var(--text-blue);
               height: 50px;
               border-left: 1px solid var(--border-grey);
             "
-            data-testid="OperationTableProduction-thItemTime"
-            class="operation-table__th operation-table__cell_per-item"
           >
             1 шт
           </YTableTh>
 
           <YTableTh
+            class="operation-table__th operation-table__cell_total"
+            data-testid="OperationTableProduction-thAllTime"
             style="
               color: var(--text-blue);
               height: 50px;
               padding-inline: 22px !important;
             "
-            data-testid="OperationTableProduction-thAllTime"
-            class="operation-table__th operation-table__cell_total"
           >
             Все по ПЗ
           </YTableTh>
 
           <YTableTh
+            class="operation-table__th operation-table__cell_left"
+            data-testid="OperationTableProduction-thLeftTime"
             style="
               color: var(--text-blue);
               height: 50px;
               padding-inline: 15px !important;
             "
-            data-testid="OperationTableProduction-thLeftTime"
-            class="operation-table__th operation-table__cell_left"
           >
             Осталось на ПЗ
           </YTableTh>
@@ -229,29 +238,29 @@
 
       <template #search>
         <YSearch
-          style="width: 590px"
-          placeholder="Поиск по обозначению и наименованию"
-          show-history
           v-model="state.searchString"
+          data-testid="OperationTable-SearchInput"
+          placeholder="Поиск по обозначению и наименованию"
+          style="width: 590px"
+          show-history
           @enter="handleSearch"
           @choosed="handleSearch"
-          data-testid="OperationTable-SearchInput"
         />
       </template>
 
       <template v-if="items?.length" #body>
         <YTableRow
           v-for="(productionItem, inx) of props.items"
-          data-testid="OperationTableProduction-tbodyRow"
-          class="td-row operation-table__row"
           :key="`${productionItem.id}_${inx}`"
+          class="td-row operation-table__row"
+          data-testid="OperationTableProduction-tbodyRow"
         >
           <template v-if="productionItem.productionCount">
             <!-- Действия -->
             <YTableTd
+              class="center no-print"
               data-testid="OperationTable-Popover"
               :rowspan="productionItem.productionCount + 1"
-              class="center no-print"
               @click="openPopover(`${productionItem.id}-${inx}`)"
               @click.stop
             >
@@ -275,26 +284,26 @@
 
             <!-- № -->
             <YTableTd
-              :rowspan="productionItem.productionCount + 1"
-              data-testid="OperationTableProduction-tdNumber"
               class="center"
+              data-testid="OperationTableProduction-tdNumber"
+              :rowspan="productionItem.productionCount + 1"
             >
               {{ productionItem.number }}
             </YTableTd>
 
             <!-- Номер по ПЗ -->
             <YTableTd
-              :rowspan="productionItem.productionCount + 1"
-              data-testid="OperationTableProduction-tdDesignation"
               class="center"
+              data-testid="OperationTableProduction-tdDesignation"
+              :rowspan="productionItem.productionCount + 1"
             >
               {{ productionItem.id }}
             </YTableTd>
 
             <!-- Дата выполнения -->
             <YTableTd
-              :rowspan="productionItem.productionCount + 1"
               data-testid="OperationTableProduction-tdDesignation"
+              :rowspan="productionItem.productionCount + 1"
             >
               {{ dateToFormat(convertUTCToLocal(productionItem.dueData)) }}
             </YTableTd>
@@ -302,9 +311,9 @@
           <template v-else-if="!!productionItem.id">
             <!-- Действия -->
             <YTableTd
+              class="center border-left no-print"
               data-testid="OperationTable-Popover"
               :rowspan="1"
-              class="center border-left no-print"
               @click.stop="togglePopover(inx, $event)"
             >
               <div class="center_block">
@@ -325,30 +334,30 @@
 
             <!-- Изображение -->
             <YTableTd
-              rowspan="1"
-              data-testid="OperationTableProduction-tdImage"
               class="center"
+              data-testid="OperationTableProduction-tdImage"
+              rowspan="1"
             >
               <TableImage
                 class="operation-table__image"
-                :ava-path="productionItem.entity?.ava_path"
                 :ava-alt="productionItem.entity?.name"
+                :ava-path="productionItem.entity?.ava_path"
               />
             </YTableTd>
 
             <!-- Обозначение -->
             <YTableTd
-              :rowspan="1"
               data-testid="OperationTableProduction-tdDesignation"
+              :rowspan="1"
             >
               {{ productionItem.entity?.designation }}
             </YTableTd>
 
             <!-- Наименование -->
             <YTableTd
-              :rowspan="1"
-              data-testid="OperationTableProduction-tdName"
               class="link"
+              data-testid="OperationTableProduction-tdName"
+              :rowspan="1"
               @click="openModal(productionItem)"
             >
               {{ productionItem.entity?.name }}
@@ -362,40 +371,40 @@
 
             <!-- Тип -->
             <YTableTd
+              v-if="props.workingType === StockOrderType.ass"
+              data-testid="OperationTableProduction-tdType"
               style="padding: 0"
               :rowspan="1"
-              data-testid="OperationTableProduction-tdType"
-              v-if="props.workingType === StockOrderType.ass"
             >
               <div class="center_block">
                 <YBadges
+                  type="contrast-blue"
+                  disabled
+                  readonly
                   :text="
                     productionItem?.type_izd === ActionEntityTypes.cbed
                       ? 'СБ'
                       : 'ИЗД'
                   "
-                  type="contrast-blue"
-                  readonly
-                  disabled
                 />
               </div>
             </YTableTd>
 
             <!-- Дата по срочности -->
             <YTableTd
-              :rowspan="1"
-              data-testid="OperationTableProduction-tdUrgencyDate"
               class="center"
+              data-testid="OperationTableProduction-tdUrgencyDate"
+              :rowspan="1"
             >
               {{ returnUrgencyDate(productionItem) }}
             </YTableTd>
 
             <!-- Начало работ -->
             <YTableTd
-              :rowspan="1"
-              data-testid="OperationTableProduction-tdUrgencyDate"
-              class="center"
               v-if="props.workingType === StockOrderType.ass"
+              class="center"
+              data-testid="OperationTableProduction-tdUrgencyDate"
+              :rowspan="1"
             >
               {{
                 productionItem.startTime
@@ -406,20 +415,28 @@
 
             <!-- Дата плановой отгрузки -->
             <YTableTd
-              :rowspan="1"
-              data-testid="OperationTableProduction-tdPlanDate"
               class="center"
+              data-testid="OperationTableProduction-tdPlanDate"
+              :rowspan="1"
             >
               {{ returnFirstDate(productionItem) }}
             </YTableTd>
 
             <!-- Заказано по ПЗ -->
             <YTableTd
-              :rowspan="1"
-              data-testid="OperationTableProduction-ActualCountByProduction"
               class="center"
+              data-testid="OperationTableProduction-ActualCountByProduction"
+              :rowspan="1"
             >
               {{ productionItem.actualCountByProduction }}
+            </YTableTd>
+            <!-- Заказано по ПЗ всего-->
+            <YTableTd
+              class="center"
+              data-testid="OperationTableProduction-ActualCountByProduction"
+              :rowspan="1"
+            >
+              {{ productionItem.actualCountByProductionTotal }}
             </YTableTd>
 
             <!-- Заказано -->
@@ -433,9 +450,9 @@
             <!-- Готово к комплектации -->
             <YTableTd
               v-if="props.workingType === StockOrderType.ass"
-              :rowspan="1"
-              data-testid="OperationTableProduction-rendessToComplectation"
               class="center"
+              data-testid="OperationTableProduction-rendessToComplectation"
+              :rowspan="1"
             >
               {{ productionItem.quantityToComplect || 0 }}
             </YTableTd>
@@ -451,10 +468,9 @@
 
             <!-- Операции -->
             <YTableTd
-              :rowspan="1"
-              data-testid="OperationTableProduction-tdOperations"
               v-for="operInx of [...Array(getMaxLengthOperation).keys()]"
               :key="`oper_${operInx}`"
+              data-testid="OperationTableProduction-tdOperations"
               :class="{
                 center: true,
                 operation: true,
@@ -466,6 +482,7 @@
                   productionItem.actualCount
                 )]: true
               }"
+              :rowspan="1"
               :style="{
                 hyphens: 'auto',
                 background:
@@ -489,11 +506,11 @@
                 >
                 <div class="center_block">
                   <YTooltip
-                    position="bottom-left"
                     hint="Время выполнения 1 шт ч/мин"
+                    position="bottom-left"
                   >
                     <div class="center_block" style="margin-top: 0">
-                      <YIcon width="13" height="13" name="time" />
+                      <YIcon height="13" name="time" width="13" />
                     </div>
                   </YTooltip>
                   ({{
@@ -509,24 +526,24 @@
 
             <!-- 1 шт -->
             <YTableTd
-              data-testid="OperationTableProduction-tdItemTime"
               class="center operation-table__cell_per-item"
+              data-testid="OperationTableProduction-tdItemTime"
             >
               {{ getTimeFromMinute(getExecutionTime(productionItem)) }}
             </YTableTd>
 
             <!-- Все по ПЗ -->
             <YTableTd
-              data-testid="OperationTableProduction-tdAllTime"
               class="center operation-table__cell_total"
+              data-testid="OperationTableProduction-tdAllTime"
             >
               {{ getTimeFromMinute(getExecutionTime(productionItem, true)) }}
             </YTableTd>
 
             <!-- Осталось на ПЗ -->
             <YTableTd
-              data-testid="OperationTableProduction-tdLeftTime"
               class="center operation-table__cell_left"
+              data-testid="OperationTableProduction-tdLeftTime"
             >
               {{ getTimeFromMinute(getLeftTime(productionItem)) }}
             </YTableTd>
@@ -534,9 +551,9 @@
         </YTableRow>
 
         <YTableRow
-          data-testid="OperationTable-tbodyRow"
-          class="td-row operation-table__row operation-table__row_result result-row"
           id="result-row"
+          class="td-row operation-table__row operation-table__row_result result-row"
+          data-testid="OperationTable-tbodyRow"
         >
           <!-- Итого -->
           <YTableTd
@@ -571,15 +588,15 @@
     </YTable>
 
     <ModalCbed
-      :open="state.openCbed"
       :id="state.selectCbed?.id"
       :data-testid="`OperationTableProduction-ModalCbed${state.selectCbed?.id}`"
+      :open="state.openCbed"
       @unmount="state.openCbed = false"
     />
     <ModalProduct
-      :open="state.openProduct"
       :id="state.selectProduct?.id"
       :data-testid="`OperationTableProduction-ModalProduct${state.selectProduct?.id}`"
+      :open="state.openProduct"
       @unmount="state.openProduct = false"
     />
     <ModalDetal
@@ -591,24 +608,24 @@
 
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
-      :key="state.shipmentKey"
       :id="state.entityIdForShipment"
+      :key="state.shipmentKey"
       :type="state.entityTypeForShipment"
     />
 
     <ModalOperationPathMetaloworking
+      :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
       :metaloworking-id="state.metaloworkingId"
       :open="state.showOperationPathModal"
-      :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
       @unmount-close="closeOperationModal"
       @unmount-mark-ban="unmountBanMark"
       @unmount-change-operations="unmountChangeOperations"
     />
 
     <ModalOperationPath
-      :open="state.isShowAssembleOperationModal"
       :assembleId="state.assembleId"
       :data-testid="`OperationTable-PrintControls-ModalOperationPath${state.assembleId}`"
+      :open="state.isShowAssembleOperationModal"
       @unmount-close="closeOperationModal"
       @unmount-change-options="unmountChangeOperations"
     />
@@ -660,7 +677,7 @@ const props = withDefaults(defineProps<IOperationTableProduction>(), {
 const emit = defineEmits<IOperationTableProductionEmit>();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 13;
+  let count = 14;
   if (props.workingType === StockOrderType.ass) count += 3;
 
   let countOperation = 1;

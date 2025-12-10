@@ -8,14 +8,14 @@
           <div class="instr-osnast-page__column">
             <PaginationTableNew
               ref="typeInstrumentRef"
+              class="instr-osnast-page__table"
               title="Тип (Инструмента или оснастки)"
               is-type-table
-              :items="state.allTypeInstrument"
               :count="state.allTypeInstrumentCount"
+              :items="state.allTypeInstrument"
               :sub-type-id="state.subTypeId"
-              :type-id="state.typeId"
               :type="PaginationTableTypes.type"
-              class="instr-osnast-page__table"
+              :type-id="state.typeId"
               @pagination-function="
                 instrumentStore.fetchAllTypeInstrumentPagination
               "
@@ -27,13 +27,13 @@
           <div class="instr-osnast-page__column">
             <PaginationTableNew
               ref="subtypeInstrumentRef"
-              :items="state.allSubtypeInstrument"
-              :count="state.allSubtypeInstrumentCount"
-              :sub-type-id="state.subTypeId"
-              :type-id="state.typeId"
-              title="Подтип"
-              :type="PaginationTableTypes.subtype"
               class="instr-osnast-page__table"
+              title="Подтип"
+              :count="state.allSubtypeInstrumentCount"
+              :items="state.allSubtypeInstrument"
+              :sub-type-id="state.subTypeId"
+              :type="PaginationTableTypes.subtype"
+              :type-id="state.typeId"
               @pagination-function="unmountsDebounceSubtypeFetch"
               @unmount-clear-items="unmountsClearSubtypeInstrument"
               @change="clickItem"
@@ -42,22 +42,22 @@
         </div>
 
         <div
+          v-if="state.hasAcess"
           class="instr-osnast-page__buttons"
           data-testid="InstOsnastPage-Content-Buttons"
-          v-if="state.hasAcess"
         >
           <YButton
             class="instr-osnast-page__button"
-            size="small"
             data-testid="InstOsnastPage-Content-Buttons-Button-1"
+            size="small"
             @click="create(TypeSubTypeEntities.type)"
           >
             <template #left-icon>
               <YIcon
-                :width="16"
-                :height="16"
-                name="plus16"
                 data-testid="InstOsnastPage-Content-Buttons-Button-1-Icon"
+                name="plus16"
+                :height="16"
+                :width="16"
               />
             </template>
 
@@ -65,24 +65,24 @@
           </YButton>
 
           <YTooltip
-            :is-can-show="!state.typeId"
-            position="top-center"
             data-testid="InstOsnastPage-Content-Buttons-Tooltip-2"
             hint="Сначала выберите Тип"
+            position="top-center"
+            :is-can-show="!state.typeId"
           >
             <YButton
               class="instr-osnast-page__button"
+              data-testid="InstOsnastPage-Content-Buttons-Button-2"
               size="small"
               :disabled="!state.typeId"
               @click="create(TypeSubTypeEntities.subtype)"
-              data-testid="InstOsnastPage-Content-Buttons-Button-2"
             >
               <template #left-icon>
                 <YIcon
-                  :width="16"
-                  :height="16"
-                  name="plus16"
                   data-testid="InstOsnastPage-Content-Buttons-Button-2-Icon"
+                  name="plus16"
+                  :height="16"
+                  :width="16"
                 />
               </template>
 
@@ -92,17 +92,17 @@
 
           <YButton
             class="instr-osnast-page__button"
+            data-testid="InstOsnastPage-Content-Buttons-Button-3"
             size="small"
             :disabled="!state.typeId && !state.subTypeId"
-            data-testid="InstOsnastPage-Content-Buttons-Button-3"
             @click="edit()"
           >
             <template #left-icon>
               <YIcon
-                :width="16"
-                :height="16"
-                name="editing"
                 data-testid="InstOsnastPage-Content-Buttons-Button-2-Icon"
+                name="editing"
+                :height="16"
+                :width="16"
               />
             </template>
 
@@ -111,17 +111,17 @@
 
           <YButton
             class="instr-osnast-page__button"
+            data-testid="InstOsnastPage-Content-Buttons-Button-4"
             size="small"
             :disabled="!state.typeId && !state.subTypeId"
-            data-testid="InstOsnastPage-Content-Buttons-Button-4"
             @click="unmountsShowConfirmRemove"
           >
             <template #left-icon>
               <YIcon
-                :width="16"
-                :height="16"
-                name="archive"
                 data-testid="InstOsnastPage-Content-Buttons-Button-2-Icon"
+                name="archive"
+                :height="16"
+                :width="16"
               />
             </template>
 
@@ -131,8 +131,8 @@
       </div>
 
       <ModalAddEditInstrument
-        :parametrs="state.parametrs"
         :open="state.showIs"
+        :parametrs="state.parametrs"
         @unmount-close="unmountsModal"
         @unmount-action="unmount"
       />

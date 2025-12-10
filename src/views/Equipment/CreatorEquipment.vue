@@ -11,14 +11,14 @@
               <div class="editor__information-inputs">
                 <span>Наименование: </span>
                 <YInput
-                  class="initial editor__information-input"
                   v-model="state.entity.name"
+                  class="initial editor__information-input"
                   placeholder="Введите наименование"
                 />
               </div>
               <YButton
-                :disabled="props.action !== ActionsEnum.update"
                 type="outline"
+                :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.historyModal = true"
               >
                 История изменений
@@ -30,9 +30,9 @@
                   >Выделить в поиске
                 </label>
                 <YCheckbox
-                  size="big"
-                  v-model="state.entity.attention"
                   id="attention"
+                  v-model="state.entity.attention"
+                  size="big"
                 />
               </div>
             </div>
@@ -51,18 +51,18 @@
             </div>
             <div>
               <DynamicComponentTableNew
-                :title="'Тип (инструмента или оснастки)'"
                 :items="getRootParentItems"
+                :selected-item-id="state.entity.rootParentId"
+                :title="'Тип (инструмента или оснастки)'"
                 @search="serhType"
                 @clickMat="clickType"
-                :selected-item-id="state.entity.rootParentId"
               />
               <DynamicComponentTableNew
-                :title="'Подтип'"
                 :items="getParentItems"
+                :selected-item-id="state.entity.parentId"
+                :title="'Подтип'"
                 @search="serhPType"
                 @clickMat="clickSubType"
-                :selected-item-id="state.entity.parentId"
               />
             </div>
           </section>
@@ -76,8 +76,8 @@
                   class="editor__information-responsible"
                   default-option="Не выбран"
                   title="Ответственный:"
-                  is-search
                   is-posible-to-clear
+                  is-search
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
                 />
@@ -89,8 +89,8 @@
                   class="editor__information-responsible"
                   default-option="Все"
                   title="Тип операции:"
-                  is-search
                   is-posible-to-clear
+                  is-search
                   :options="unwrapTitleOperations(state.getTypeOperations)"
                   @change="handleSelect"
                 />
@@ -98,16 +98,16 @@
               <div>
                 <span>Срок поставки в днях:</span>
                 <YInputNumber
-                  class="editor__parameters__input initial"
                   v-model="state.entity.deliveryTime"
+                  class="editor__parameters__input initial"
                   :min="0"
                 />
               </div>
               <div>
                 <span>Инвентарный номер: </span>
                 <YInputNumber
-                  class="editor__parameters__input initial"
                   v-model="state.entity.invNymber"
+                  class="editor__parameters__input initial"
                   :min="0"
                 />
               </div>
@@ -116,8 +116,8 @@
             <div class="editor__providers">
               <h3 class="editor__headings">Поставщики</h3>
               <AttachProvidersComponent
-                editable
                 v-model="state.entity.providers"
+                editable
               />
             </div>
 
@@ -126,8 +126,8 @@
                 Привязанный инструмент или оснастка
               </h3>
               <AttachInstrumentComponent
-                editable
                 v-model="state.entity.nameInstrument"
+                editable
               />
             </div>
           </section>
@@ -137,10 +137,10 @@
           <section class="editor__description">
             <h3 class="editor__description-headings">Описание / Примечание</h3>
             <YTextarea
-              class="initial editor__description-textarea"
-              placeholder="Введите описание / примечание"
-              maxlength="250"
               v-model.trim="state.entity.description"
+              class="initial editor__description-textarea"
+              maxlength="250"
+              placeholder="Введите описание / примечание"
             />
           </section>
           <section class="editor__media">
@@ -153,9 +153,9 @@
         @save="save"
         exit-path="baseequipment"
         route-name="equipment-edit"
-        :type="props.is"
         :action="props.action"
         :name="state.entity.name"
+        :type="props.is"
       />
       <ModalBaseFiles
         v-if="state.modals.fileModal"
@@ -167,10 +167,10 @@
 
       <Loader v-if="state.loader" />
       <ModalHistoryAction
-        :open="state.modals.historyModal"
-        :type="props.is"
         :entity-id="state.entity.id"
         :name="state.historyActionName"
+        :open="state.modals.historyModal"
+        :type="props.is"
         @unmount-close="state.modals.historyModal = false"
       />
     </template>

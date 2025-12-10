@@ -1,8 +1,8 @@
 <template>
   <CreatorRack
+    data-testid="EditRack"
     :title="$tt('views.racks.editTitle')"
     :type="ActionsEnum.update"
-    data-testid="EditRack"
   />
 </template>
 

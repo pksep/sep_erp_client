@@ -15,11 +15,11 @@
         />
 
         <FilterSelect
+          data-testid="ComplectKit-Filters-FilterResponsible"
           title="Сборщик: "
           :selected-label="state.responsible_user?.login"
           @click="selectUser('filter_responsible')"
           @clear="unmount_user(null)"
-          data-testid="ComplectKit-Filters-FilterResponsible"
         />
 
         <YFilterTag
@@ -44,34 +44,34 @@
       </div>
 
       <div
-        :style="state.openOrderFilter ? { paddingLeft: '390px' } : {}"
         class="complect-kit__content"
         data-testid="ComplectKit-SelectList-TableBlock"
+        :style="state.openOrderFilter ? { paddingLeft: '390px' } : {}"
       >
         <div
-          data-testid="ComplectKit-SelectList-Shipments"
           class="center_align"
+          data-testid="ComplectKit-SelectList-Shipments"
           style="gap: 10px; margin-bottom: 10px"
         >
           <Chip
+            v-model="state.listType"
+            class="order-filter-settings__chip"
             name="order"
             type="radio"
-            v-model="state.listType"
             @click="cleanSelectedShipments"
             value="all"
-            class="order-filter-settings__chip"
           >
             {{ 'Все наборы' }}
           </Chip>
           <Chip
+            v-model="state.listType"
+            class="order-filter-settings__chip"
             name="order"
             type="radio"
-            v-model="state.listType"
+            value="edited"
+            variant="danger"
             :disabled="!Boolean(state.disactiveCount)"
             @click="showDesactiveKits"
-            value="edited"
-            class="order-filter-settings__chip"
-            variant="danger"
           >
             Измененные наборы ({{ state.disactiveCount }})
           </Chip>
@@ -79,8 +79,8 @@
 
         <div data-testid="ComplectKit-TableScroll">
           <YTable
-            data-testid="ComplectKit-Table-Main"
             class="complect-table"
+            data-testid="ComplectKit-Table-Main"
             :column-count="22"
             @unmount-scroll="callPaginationAssmeble"
           >
@@ -154,16 +154,16 @@
                   Заказано
                 </YTableTh>
                 <YTableTh
+                  class="p-5"
                   data-testid="ComplectKit-TableHeader-StartTime"
                   rowspan="3"
-                  class="p-5"
                 >
                   Начало работ
                 </YTableTh>
                 <YTableTh
+                  class="p-5"
                   data-testid="ComplectKit-TableHeader-EstimateDate"
                   rowspan="3"
-                  class="p-5"
                 >
                   Расчётная дата изготовления
                 </YTableTh>
@@ -196,8 +196,8 @@
                   rowspan="3"
                 />
                 <YTableTh
-                  data-testid="ComplectKit-TableHeader-Kits"
                   colspan="8"
+                  data-testid="ComplectKit-TableHeader-Kits"
                 >
                   Наборы
                 </YTableTh>
@@ -207,9 +207,9 @@
                 style="height: 50px; color: var(--black3)"
               >
                 <YTableTh
-                  data-testid="ComplectKit-TableHeader-AssemblyInfo"
-                  colspan="4"
                   class="border-left"
+                  colspan="4"
+                  data-testid="ComplectKit-TableHeader-AssemblyInfo"
                 >
                   Информация о сборке набора
                 </YTableTh>
@@ -243,8 +243,8 @@
                 style="height: 50px; color: var(--text-blue)"
               >
                 <YTableTh
-                  data-testid="ComplectKit-MovementTable-QuantityColumn"
                   class="border-left"
+                  data-testid="ComplectKit-MovementTable-QuantityColumn"
                 >
                   Кол-во
                 </YTableTh>
@@ -268,18 +268,18 @@
             <template #search>
               <YSearch
                 class="complect-table__search"
+                data-testid="DeficitCbed-SearchInput"
                 placeholder="Поиск по обозначению и наименованию"
                 show-history
                 @enter="keySearch"
                 @choosed="keySearch"
-                data-testid="DeficitCbed-SearchInput"
               />
             </template>
             <template #body>
               <template v-for="(ass, inx) of state.getAssembles" :key="ass.id">
                 <YTableRow
-                  :data-testid="`ComplectKit-TableBody-Row${ass.id}`"
                   class="td-row"
+                  :data-testid="`ComplectKit-TableBody-Row${ass.id}`"
                   @click="toProduction(ass)"
                 >
                   <!-- checkbox -->
@@ -298,18 +298,18 @@
 
                   <!-- № -->
                   <YTableTd
+                    class="center"
                     data-testid="ComplectKit-TableCell-Number"
                     :rowspan="kitsLength(ass) + 1"
-                    class="center"
                   >
                     {{ returnOffsetInx(inx) }}
                   </YTableTd>
 
                   <!-- Изображение -->
                   <YTableTd
+                    class="center"
                     data-testid="ComplectKit-TableCell-Image"
                     :rowspan="kitsLength(ass) + 1"
-                    class="center"
                   >
                     <TableImage
                       class="complect-kit__image"
@@ -321,9 +321,9 @@
 
                   <!-- Тип -->
                   <YTableTd
+                    class="center"
                     data-testid="ComplectKit-TableCell-Type"
                     :rowspan="kitsLength(ass) + 1"
-                    class="center"
                   >
                     <div class="center_block">
                       <YBadges
@@ -347,9 +347,9 @@
 
                   <!-- Наименование -->
                   <YTableTd
+                    class="link"
                     data-testid="ComplectKit-TableCell-Name"
                     :rowspan="kitsLength(ass) + 1"
-                    class="link"
                     @click.stop="showInformIzdel(ass)"
                   >
                     {{ ass.cbed?.name }}
@@ -362,26 +362,26 @@
 
                   <!-- Заказано -->
                   <YTableTd
+                    class="center"
                     data-testid="ComplectKit-TableCell-Ordered"
                     :rowspan="kitsLength(ass) + 1"
-                    class="center"
                   >
                     {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
                   </YTableTd>
 
                   <!-- Начало работ -->
                   <YTableTd
+                    class="center"
                     data-testid="ComplectKit-TableCell-StartTime"
                     :rowspan="kitsLength(ass) + 1"
-                    class="center"
                   >
                     {{ getLocalDateAndTime(ass.startTime, true) || '-' }}
                   </YTableTd>
 
                   <!-- Расчетная дата изготовления -->
                   <YTableTd
-                    data-testid="ComplectKit-TableCell-DueDate"
                     class="center"
+                    data-testid="ComplectKit-TableCell-DueDate"
                     :rowspan="kitsLength(ass) + 1"
                   >
                     {{
@@ -391,8 +391,8 @@
 
                   <!-- Дата по срочности -->
                   <YTableTd
-                    data-testid="ComplectKit-TableCell-DueDate"
                     class="center"
+                    data-testid="ComplectKit-TableCell-DueDate"
                     :rowspan="kitsLength(ass) + 1"
                   >
                     {{ returnFirstDate(ass, 'date_by_urgency') }}
@@ -400,8 +400,8 @@
 
                   <!-- Дата плановой отгрузки -->
                   <YTableTd
-                    data-testid="ComplectKit-TableCell-PlannedShipmentDate"
                     class="center"
+                    data-testid="ComplectKit-TableCell-PlannedShipmentDate"
                     :rowspan="kitsLength(ass) + 1"
                   >
                     {{ returnFirstDate(ass, 'date_shipments') }}
@@ -409,9 +409,9 @@
 
                   <!-- Собрано -->
                   <YTableTd
+                    class="center"
                     data-testid="ComplectKit-TableCell-Assembled"
                     :rowspan="kitsLength(ass) + 1"
-                    class="center"
                   >
                     {{ ass?.collected }}
                   </YTableTd>
@@ -423,30 +423,30 @@
                     @dblclick="handleSelectEntityId(ass.id)"
                   >
                     <div
-                      class="comment-content link"
                       v-html="
                         ass.comment?.content || '<p>Оставьте комментарий</p>'
                       "
+                      class="comment-content link"
                     />
                   </YTableTd>
                 </YTableRow>
 
                 <YTableRow
+                  v-for="(kit, inx) of ass.assembly_kits"
+                  :key="kit.id"
+                  style="height: 57px"
                   :class="{
                     red_back: !kit.actual_spetificatoin,
                     'td-row': true
                   }"
-                  style="height: 57px"
-                  v-for="(kit, inx) of ass.assembly_kits"
-                  :key="kit.id"
                   :data-testid="`ComplectKit-TableRow-Kit${kit.id}`"
                   @click="() => selectAssemblyKit(kit)"
                 >
                   <!-- popover -->
                   <YTableTd
+                    class="border-left"
                     data-testid="ComplectKit-TableCell-Popover"
                     @click.stop="openPopover(kit.id)"
-                    class="border-left"
                   >
                     <div class="center_block">
                       <YPopover
@@ -478,8 +478,8 @@
 
                   <!-- Кол-во -->
                   <YTableTd
-                    data-testid="ComplectKit-TableCell-Quantity"
                     class="center"
+                    data-testid="ComplectKit-TableCell-Quantity"
                   >
                     {{ kit?.kolvo_collected }}
                   </YTableTd>
@@ -499,8 +499,8 @@
 
                   <!-- Сотрудники -->
                   <YTableTd
-                    data-testid="ComplectKit-TableCell-Employee"
                     class="link"
+                    data-testid="ComplectKit-TableCell-Employee"
                     @click="handleOpenProfile(kit?.responsible_id)"
                   >
                     {{ showUserInitial(kit?.responsible_id) }}
@@ -508,9 +508,9 @@
 
                   <!-- Осталось собрать -->
                   <YTableTd
-                    data-testid="ComplectKit-TableCell-RemainingToAssemble"
-                    class="center"
                     v-if="inx === 0"
+                    class="center"
+                    data-testid="ComplectKit-TableCell-RemainingToAssemble"
                     :rowspan="kitsLength(ass) + 1"
                   >
                     {{ needCollect(ass) }}
@@ -518,9 +518,9 @@
 
                   <!-- На складе -->
                   <YTableTd
-                    data-testid="ComplectKit-TableCell-InStock"
-                    class="center"
                     v-if="inx === 0"
+                    class="center"
+                    data-testid="ComplectKit-TableCell-InStock"
                     :rowspan="kitsLength(ass) + 1"
                   >
                     {{ collectedInSclad(ass) }}
@@ -528,9 +528,9 @@
 
                   <!-- Передано на сборку -->
                   <YTableTd
-                    data-testid="ComplectKit-TableCell-TransferredToAssembly"
-                    class="center"
                     v-if="inx === 0"
+                    class="center"
+                    data-testid="ComplectKit-TableCell-TransferredToAssembly"
                     :rowspan="kitsLength(ass) + 1"
                   >
                     {{ ass.submitted }}
@@ -538,9 +538,9 @@
 
                   <!-- Осталось передать -->
                   <YTableTd
-                    data-testid="ComplectKit-TableCell-RemainingToTransfer"
-                    class="center"
                     v-if="inx === 0"
+                    class="center"
+                    data-testid="ComplectKit-TableCell-RemainingToTransfer"
                     :rowspan="kitsLength(ass) + 1"
                   >
                     {{ leftSubmitted(ass) }}
@@ -551,7 +551,7 @@
           </YTable>
         </div>
       </div>
-      <div class="action-buttons" v-if="state.hasAcess">
+      <div v-if="state.hasAcess" class="action-buttons">
         <YButton
           v-if="routerAssemblyId()"
           data-testid="ComplectKit-Button-ShowAllKits"
@@ -578,28 +578,28 @@
       </div>
       <ModalShipmentsToIzed
         v-if="state.shipmentKey"
-        :key="state.shipmentKey"
         :id="state.idForSchipment"
-        :type="state.typeForShipment"
+        :key="state.shipmentKey"
         :acess="state.hasAcess"
         :data-testid="`ComplectKit-Modal-ShipmentsToProduct${state.idForSchipment}`"
+        :type="state.typeForShipment"
       />
       <ModalDescription
+        :data-testid="`ComplectKit-Modal-Description`"
         :open="state.showDescription"
         :parametrs="state.description"
         @unmount-close="state.showDescription = false"
-        :data-testid="`ComplectKit-Modal-Description`"
       />
       <ModalCbed
         :id="state.parametrsCbed"
-        :open="state.isShowCbedModal"
         :data-testid="`ComplectKit-Modal-Cbed${state.parametrsCbed}`"
+        :open="state.isShowCbedModal"
         @unmount="unmountCloseModal"
       />
       <ModalProduct
         :id="state.parametrsProduct"
-        :open="state.isShowProductModal"
         :data-testid="`ComplectKit-Modal-Product${state.parametrsProduct}`"
+        :open="state.isShowProductModal"
         @unmount="unmountCloseModal"
       />
       <ModalComplectKit
@@ -610,23 +610,23 @@
       />
       <ModalUsersList
         v-if="state.showModalUser"
+        data-testid="ComplectKit-Modal-UsersList"
+        :get-one="true"
         :open-modal="state.showModalUser"
         @close="state.showModalUser = false"
         :users-list="[state.selectUserIndex]"
-        :get-one="true"
         @unmount="unmount_user"
-        data-testid="ComplectKit-Modal-UsersList"
       />
       <ModalUncomplectKit
+        :data-testid="`ComplectKit-Modal-UncomplectKit`"
         :open="state.showModalUncomplect"
         :select-kit="state.selectedAssembly"
-        :data-testid="`ComplectKit-Modal-UncomplectKit`"
         @unmount="unmountUncomplect"
       />
       <ModalListWaybillForStock
+        :data-testid="`ComplectKit-Modal-WaybillListForStock${state.selectedAssembly?.id}`"
         :open="state.listWaybillOpen"
         :stock-id="state.selectedAssembly?.id"
-        :data-testid="`ComplectKit-Modal-WaybillListForStock${state.selectedAssembly?.id}`"
         @unmount-close="handleCloseListModal"
       />
       <ModalComments
@@ -648,7 +648,7 @@
           Вы уверены, что хотите перенести позицию в архив?
         </template>
       </ModalConfirm>
-      <Loader data-testid="ComplectKit-Loader-Main" v-if="state.loader" />
+      <Loader v-if="state.loader" data-testid="ComplectKit-Loader-Main" />
     </template>
   </BasePage>
 </template>
@@ -659,7 +659,6 @@ import { random } from 'lodash';
 import {
   ActionEntityTypes,
   calculateEndDate,
-  dateToFormat,
   IzdType,
   ModelAssemble,
   ModelComment,
@@ -692,7 +691,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -960,9 +959,7 @@ const selectUser = (type_open = 'set_for_kits', inx = null) => {
 };
 
 const returnFirstDate = (ass, key: string): string => {
-  return ass?.shipment && ass?.shipment?.[key]
-    ? dateToFormat(ass?.shipment?.[key])
-    : '-';
+  return getLocalDate(ass?.shipment?.[key], '-');
 };
 
 const openDescription = (description: string) => {
@@ -1046,8 +1043,6 @@ const updateData = async () => {
     productIds: state.productIds,
     isShowDeactivate: state.isShowDeactivate
   });
-
-  console.log(state.getAssembles);
 
   state.loader = false;
 };

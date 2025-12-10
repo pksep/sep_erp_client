@@ -1,396 +1,513 @@
 <template>
-  <YModal
-    :data-testid="`${props.dataTestid}-Modal`"
-    :open="state.openModal"
-    class="modal-operation"
+  <ModalRight
+    class="modal-add-operation"
+    width="1170px"
+    :data-testid="`${dataTestid}-Modal`"
+    :loader="state.loader"
+    :open
     @close="closeModal"
   >
-    <div
-      ref="content"
-      id="modal-operation-content"
-      class="modal-operation__content"
-      :data-testid="`${props.dataTestid}-ModalContent`"
-    >
-      <h3
-        class="modal-operation__title"
-        :data-testid="`${props.dataTestid}-OperationTitle`"
-      >
-        {{ props.operation?.id ? 'Изменение' : 'Добавление' }} операции
-        технологического процесса
-      </h3>
+    <template #default>
       <div
-        :data-testid="`${props.dataTestid}-OperationHeader`"
-        class="modal-operation__header"
+        id="modal-operation-content"
+        ref="content"
+        class="modal-add-operation__content"
+        :data-testid="`${dataTestid}-ModalContent`"
       >
-        <div :data-testid="`${props.dataTestid}-Operation`">
-          <div
-            :data-testid="`${props.dataTestid}-OperationSelector`"
-            v-if="operation?.idx !== 1 || props.entityType === IzdType.detal"
+        <div
+          class="modal-add-operation__header"
+          :data-testid="`${dataTestid}-Header`"
+        >
+          <h3
+            class="modal-add-operation__title"
+            :data-testid="`${dataTestid}-OperationTitle`"
           >
-            <div :data-testid="`${props.dataTestid}-Operation-Wrapper`">
-              <span :data-testid="`${props.dataTestid}-OperationTypeLabel`"
-                >Выбор операции:</span
+            {{ props.operation?.id ? 'Изменение' : 'Добавление' }} операции
+            технологического процесса
+          </h3>
+
+          <div
+            class="modal-add-operation__options"
+            :data-testid="`${dataTestid}-OperationHeader`"
+          >
+            <div :data-testid="`${dataTestid}-Operation`">
+              <div
+                v-if="
+                  operation?.idx !== 1 || props.entityType === IzdType.detal
+                "
+                :data-testid="`${dataTestid}-OperationSelector`"
               >
-              <YBaseFilter
-                v-model="defaultOption"
-                class="modal-operation__select"
-                default-option="Не выбран"
-                is-search
-                :options="unwrapTitle(state.getTypeOperations)"
-                title="Вид операции:"
-                @change="handleSelect"
-              />
+                <div
+                  class="modal-add-operation__filter-wrapper"
+                  :data-testid="`${dataTestid}-Operation-Wrapper`"
+                >
+                  <span :data-testid="`${dataTestid}-OperationTypeLabel`">
+                    Выбор типа операции:
+                  </span>
+
+                  <YBaseFilter
+                    v-model="defaultOption"
+                    class="modal-add-operation__select"
+                    default-option="Не выбран"
+                    title="Тип операции:"
+                    is-search
+                    :options="unwrapTitle(getTypeOperations)"
+                    @change="handleSelect"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="modal-add-operation__time-fields"
+              :data-testid="`${dataTestid}-TimeFieldsSection`"
+            >
+              <div :data-testid="`${dataTestid}-PreTime`">
+                <span :data-testid="`${dataTestid}-PreTimeLabel`"
+                  >Подготовительное время, н.м.:</span
+                >
+                <span :data-testid="`${dataTestid}-PreTimeDisplay`">{{
+                  state.preTime
+                }}</span>
+              </div>
+              <div :data-testid="`${dataTestid}-HelperTime`">
+                <span :data-testid="`${dataTestid}-HelperTimeLabel`"
+                  >Вспомогательное время, н.м.:</span
+                >
+                <span :data-testid="`${dataTestid}-HelperTimeDisplay`">{{
+                  state.helperTime
+                }}</span>
+              </div>
+              <div :data-testid="`${dataTestid}-MainTime-Wrapper`">
+                <span :data-testid="`${dataTestid}-MainTimeLabel`"
+                  >Основное время, н.м.:</span
+                >
+                <YInputNumber
+                  v-model="state.mainTime"
+                  class="initial"
+                  min="0"
+                  :data-testid="`${dataTestid}-MainTimeInput`"
+                />
+              </div>
+              <div :data-testid="`${dataTestid}-TotalTime-Wrapper`">
+                <span :data-testid="`${dataTestid}-TotalTimeLabel`"
+                  >Общее число время, м.:</span
+                >
+                <span :data-testid="`${dataTestid}-TotalTimeDisplay`">
+                  {{
+                    Number(state.preTime) +
+                    Number(state.helperTime) +
+                    Number(state.mainTime)
+                  }}
+                </span>
+              </div>
             </div>
           </div>
         </div>
 
         <div
-          :data-testid="`${props.dataTestid}-TimeFieldsSection`"
-          class="modal-operation__time-fields"
+          class="modal-add-operation__recources"
+          :data-testid="`${dataTestid}-recources`"
         >
-          <div :data-testid="`${props.dataTestid}-PreTime`">
-            <span :data-testid="`${props.dataTestid}-PreTimeLabel`"
-              >Подготовительное время, н.м.:</span
-            >
-            <span :data-testid="`${props.dataTestid}-PreTimeDisplay`">{{
-              state.preTime
-            }}</span>
-          </div>
-          <div :data-testid="`${props.dataTestid}-HelperTime`">
-            <span :data-testid="`${props.dataTestid}-HelperTimeLabel`"
-              >Вспомогательное время, н.м.:</span
-            >
-            <span :data-testid="`${props.dataTestid}-HelperTimeDisplay`">{{
-              state.helperTime
-            }}</span>
-          </div>
-          <div :data-testid="`${props.dataTestid}-MainTime-Wrapper`">
-            <span :data-testid="`${props.dataTestid}-MainTimeLabel`"
-              >Основное время, н.м.:</span
-            >
-            <YInputNumber
-              class="initial"
-              min="0"
-              v-model="state.mainTime"
-              :data-testid="`${props.dataTestid}-MainTimeInput`"
-            />
-          </div>
-          <div :data-testid="`${props.dataTestid}-TotalTime-Wrapper`">
-            <span :data-testid="`${props.dataTestid}-TotalTimeLabel`"
-              >Общее число время, м.:</span
-            >
-            <span :data-testid="`${props.dataTestid}-TotalTimeDisplay`">
-              {{
-                Number(state.preTime) +
-                Number(state.helperTime) +
-                Number(state.mainTime)
-              }}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div
-        :data-testid="`${props.dataTestid}-EquipmentSection`"
-        class="table-yui-kit__border"
-      >
-        <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
-          <thead :data-testid="`${props.dataTestid}-Table-Thead`">
-            <tr :data-testid="`${props.dataTestid}-TableHeader-TableRow`">
-              <th
-                class="table-yui-kit__th colored"
-                :data-testid="`${props.dataTestid}-EquipmentHeader`"
-              >
-                Выбранное оборудование
-              </th>
-            </tr>
-          </thead>
-          <tbody :data-testid="`${props.dataTestid}-Table-Tbody`">
-            <tr
-              v-for="item of state.eqList"
-              :key="item.id"
-              :data-testid="`${props.dataTestid}-TableBody-TableRow`"
-            >
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-TableBody-Name`"
-              >
-                {{ item.name }}
-              </td>
-            </tr>
-            <tr
-              v-if="state.eqList.length === 0"
-              :data-testid="`${props.dataTestid}-TableBody-Empty`"
-            >
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-TableBody-Empty`"
-              >
-                -
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div
-          :data-testid="`${props.dataTestid}-AddEquipmentButton`"
-          class="btn-control btn-control_add"
-        >
-          <YButton
-            size="small"
-            @click="addAttachment('eq')"
-            :data-testid="`${props.dataTestid}-AddEquipmentBtn`"
+          <div
+            class="modal-add-operation__recource-block"
+            :data-testid="`${dataTestid}-EquipmentSection`"
           >
-            <template v-slot:left-icon>
-              <YIcon name="plus16" />
-            </template>
-            Добавить
-          </YButton>
-        </div>
-      </div>
+            <div
+              class="modal-add-operation__block-title"
+              :data-testid="`${dataTestid}-EquipmentTitle`"
+            >
+              Выбор оборудования
+            </div>
 
-      <div
-        class="table-yui-kit__border"
-        :data-testid="`${props.dataTestid}-ToolsSection`"
-      >
-        <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
-          <thead :data-testid="`${props.dataTestid}-TableTools-Thead`">
-            <tr :data-testid="`${props.dataTestid}-TheadTools-TableRow`">
-              <th
-                class="table-yui-kit__th colored"
-                :data-testid="`${props.dataTestid}-TheadTools-Tools`"
-              >
-                Выбранный инструмент
-              </th>
-            </tr>
-          </thead>
-          <tbody :data-testid="`${props.dataTestid}-TBodyTools-Tools`">
-            <tr
-              v-for="item of state.instrumentList"
-              :key="item.id"
-              :data-testid="`${props.dataTestid}-ToolItem`"
+            <div
+              class="modal-add-operation__recource-content"
+              :data-testid="`${dataTestid}-EquipmentContent`"
             >
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-ToolItemName`"
+              <YTable
+                class="modal-add-operation__recource-table"
+                :data-testid="`${dataTestid}-EquipmentTable`"
               >
-                {{ item.name }}
-              </td>
-            </tr>
-            <tr
-              v-if="state.instrumentList.length === 0"
-              :data-testid="`${props.dataTestid}-EmptyToolsRow`"
-            >
-              <td class="table-yui-kit__td">-</td>
-            </tr>
-          </tbody>
-        </table>
-        <div
-          :data-testid="`${props.dataTestid}-AddToolsButton`"
-          class="btn-control btn-control_add"
-        >
-          <YButton
-            size="small"
-            @click="addAttachment('instrument')"
-            :data-testid="`${props.dataTestid}-AddToolsBtn`"
+                <template #head>
+                  <YHeadTableRow
+                    class="modal-add-operation__head-row"
+                    :data-testid="`${dataTestid}-HeadRow`"
+                  >
+                    <YTableTh class="modal-add-operation__th">
+                      Выбранное оборудование
+                    </YTableTh>
+                  </YHeadTableRow>
+                </template>
+
+                <template #body>
+                  <template v-if="state.eqList.length !== 0">
+                    <YTableRow
+                      v-for="item of state.eqList"
+                      :key="item.id"
+                      class="modal-add-operation__row"
+                      :data-testid="`${dataTestid}-EquipmentRow`"
+                    >
+                      <YTableTd
+                        class="modal-add-operation__td"
+                        :data-testid="`${dataTestid}-EquipmentName`"
+                      >
+                        {{ item.name }}
+                      </YTableTd>
+                    </YTableRow>
+                  </template>
+
+                  <YTableRow
+                    v-else
+                    class="modal-add-operation__row"
+                    :data-testid="`${dataTestid}-EmptyRow`"
+                  >
+                    <YTableTd
+                      class="modal-add-operation__td"
+                      :data-testid="`${dataTestid}-EmptyTd`"
+                    >
+                      -
+                    </YTableTd>
+                  </YTableRow>
+                </template>
+              </YTable>
+
+              <YButton
+                class="modal-add-operation__recource-button"
+                size="small"
+                :data-testid="`${dataTestid}-AddEquipmentBtn`"
+                @click="addAttachment('eq')"
+              >
+                <template #left-icon>
+                  <YIcon height="16" name="plus" width="16" />
+                </template>
+
+                <template #default> Добавить </template>
+              </YButton>
+            </div>
+          </div>
+
+          <div
+            class="modal-add-operation__recource-block"
+            :data-testid="`${dataTestid}-ToolsSection`"
           >
-            <template v-slot:left-icon>
-              <YIcon name="plus16" />
-            </template>
-            Добавить
-          </YButton>
-        </div>
-      </div>
+            <div
+              class="modal-add-operation__block-title"
+              :data-testid="`${dataTestid}-ToolsTitle`"
+            >
+              Выбор инструмента
+            </div>
 
-      <div
-        class="table-yui-kit__border"
-        :data-testid="`${props.dataTestid}-EquipmentSection`"
-      >
-        <table
-          class="table-yui-kit"
-          :data-testid="`${props.dataTestid}-Table-Equipment`"
-        >
-          <thead :data-testid="`${props.dataTestid}-Equipment-Thead`">
-            <tr :data-testid="`${props.dataTestid}-Equipment-TableRow`">
-              <th
-                class="table-yui-kit__th colored"
-                :data-testid="`${props.dataTestid}-Equipment-TableHead`"
-              >
-                Выбранная оснастка
-              </th>
-            </tr>
-          </thead>
-          <tbody :data-testid="`${props.dataTestid}-Equipment-Tbody`">
-            <tr
-              v-for="item of state.instrumentOsnList"
-              :key="item.id"
-              :data-testid="`${props.dataTestid}-Equipment-TableRow`"
+            <div
+              class="modal-add-operation__recource-content"
+              :data-testid="`${dataTestid}-ToolsContent`"
             >
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Equipment-Name`"
+              <YTable
+                class="modal-add-operation__recource-table"
+                :data-testid="`${dataTestid}-ToolsTable`"
               >
-                {{ item.name }}
-              </td>
-            </tr>
-            <tr
-              v-if="state.instrumentOsnList.length === 0"
-              :data-testid="`${props.dataTestid}-Equipment-EmptyToolingRow`"
-            >
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Equipment-TableData`"
+                <template #head>
+                  <YHeadTableRow
+                    class="modal-add-operation__head-row"
+                    :data-testid="`${dataTestid}-HeadRow`"
+                  >
+                    <YTableTh
+                      class="modal-add-operation__th"
+                      :data-testid="`${dataTestid}-ThToolsName`"
+                    >
+                      Выбранный инструмент
+                    </YTableTh>
+                  </YHeadTableRow>
+                </template>
+
+                <template #body>
+                  <template v-if="state.instrumentList.length !== 0">
+                    <YTableRow
+                      v-for="item of state.instrumentList"
+                      :key="item.id"
+                      class="modal-add-operation__row"
+                      :data-testid="`${dataTestid}-ToolsRow`"
+                    >
+                      <YTableTd
+                        class="modal-add-operation__td"
+                        :data-testid="`${dataTestid}-ToolsName`"
+                      >
+                        {{ item.name }}
+                      </YTableTd>
+                    </YTableRow>
+                  </template>
+
+                  <YTableRow
+                    v-else
+                    class="modal-add-operation__row"
+                    :data-testid="`${dataTestid}-EmptyRow`"
+                  >
+                    <YTableTd
+                      class="modal-add-operation__td"
+                      :data-testid="`${dataTestid}-EmptyTd`"
+                    >
+                      -
+                    </YTableTd>
+                  </YTableRow>
+                </template>
+              </YTable>
+
+              <YButton
+                class="modal-add-operation__recource-button"
+                size="small"
+                :data-testid="`${dataTestid}-AddToolsBtn`"
+                @click="addAttachment('instrument')"
               >
-                -
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div
-          :data-testid="`${props.dataTestid}-AddToolingButton`"
-          class="btn-control btn-control_add"
-        >
-          <YButton
-            size="small"
-            @click="addAttachment('instrumentOsn')"
-            :data-testid="`${props.dataTestid}-AddToolingBtn`"
+                <template #left-icon>
+                  <YIcon height="16" name="plus" width="16" />
+                </template>
+
+                <template #default> Добавить </template>
+              </YButton>
+            </div>
+          </div>
+
+          <div
+            class="modal-add-operation__recource-block"
+            :data-testid="`${dataTestid}-EquipmentSection`"
           >
-            <template v-slot:left-icon>
-              <YIcon name="plus16" />
-            </template>
-            Добавить
-          </YButton>
-        </div>
-      </div>
+            <div
+              class="modal-add-operation__block-title"
+              :data-testid="`${dataTestid}-EquipmentTitle`"
+            >
+              Выбор оснастки
+            </div>
 
-      <div
-        class="table-yui-kit__border"
-        :data-testid="`${props.dataTestid}-ResourcesSection`"
-      >
-        <table
-          class="table-yui-kit"
-          :data-testid="`${props.dataTestid}-Resources-Table`"
-        >
-          <thead :data-testid="`${props.dataTestid}-Resources-Thead`">
-            <tr :data-testid="`${props.dataTestid}-Resources-TableRow`">
-              <th
-                class="table-yui-kit__th colored"
-                :data-testid="`${props.dataTestid}-ResourcesHeader`"
-              >
-                Выбранный мерительный инструмент
-              </th>
-            </tr>
-          </thead>
-          <tbody :data-testid="`${props.dataTestid}-Tbody-Resource`">
-            <tr
-              v-for="item of state.instrumentMerList"
-              :key="item.id"
-              :data-testid="`${props.dataTestid}-TbodyRow-Resource`"
+            <div
+              class="modal-add-operation__recource-content"
+              :data-testid="`${dataTestid}-EquipmentContent`"
             >
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Tbody-ResourceName`"
+              <YTable
+                class="modal-add-operation__recource-table"
+                :data-testid="`${dataTestid}-EquipmentTable`"
               >
-                {{ item.name }}
-              </td>
-            </tr>
-            <tr
-              v-if="state.instrumentMerList.length === 0"
-              :data-testid="`${props.dataTestid}-Resoource-EmptyRow`"
-            >
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Resoource-Empty`"
+                <template #head>
+                  <YHeadTableRow
+                    class="modal-add-operation__head-row"
+                    :data-testid="`${dataTestid}-HeadRow`"
+                  >
+                    <YTableTh
+                      class="modal-add-operation__th"
+                      :data-testid="`${dataTestid}-ThEquipmentName`"
+                    >
+                      Выбранный оснастки
+                    </YTableTh>
+                  </YHeadTableRow>
+                </template>
+
+                <template #body>
+                  <template v-if="state.instrumentOsnList.length !== 0">
+                    <YTableRow
+                      v-for="item of state.instrumentOsnList"
+                      :key="item.id"
+                      class="modal-add-operation__row"
+                      :data-testid="`${dataTestid}-EquipmentRow`"
+                    >
+                      <YTableTd
+                        class="modal-add-operation__td"
+                        :data-testid="`${dataTestid}-EquipmentName`"
+                      >
+                        {{ item.name }}
+                      </YTableTd>
+                    </YTableRow>
+                  </template>
+
+                  <YTableRow
+                    v-else
+                    class="modal-add-operation__row"
+                    :data-testid="`${dataTestid}-EmptyRow`"
+                  >
+                    <YTableTd
+                      class="modal-add-operation__td"
+                      :data-testid="`${dataTestid}-EmptyTd`"
+                    >
+                      -
+                    </YTableTd>
+                  </YTableRow>
+                </template>
+              </YTable>
+
+              <YButton
+                class="modal-add-operation__recource-button"
+                size="small"
+                :data-testid="`${dataTestid}-AddToolingBtn`"
+                @click="addAttachment('instrumentOsn')"
               >
-                -
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div
-          :data-testid="`${props.dataTestid}-AddResourcesButton`"
-          class="btn-control btn-control_add"
-        >
-          <YButton
-            size="small"
-            @click="addAttachment('instrumentMer')"
-            :data-testid="`${props.dataTestid}-AddResourcesBtn`"
+                <template #left-icon>
+                  <YIcon height="16" name="plus" width="16" />
+                </template>
+
+                <template #default> Добавить </template>
+              </YButton>
+            </div>
+          </div>
+
+          <div
+            class="modal-add-operation__recource-block"
+            :data-testid="`${dataTestid}-ResourcesSection`"
           >
-            <template v-slot:left-icon>
-              <YIcon name="plus16" />
-            </template>
-            Добавить
-          </YButton>
-        </div>
-      </div>
+            <div
+              class="modal-add-operation__block-title"
+              :data-testid="`${dataTestid}-ResourcesTitle`"
+            >
+              Выбор мерительного инструмента
+            </div>
 
-      <div
-        :data-testid="`${props.dataTestid}-DescriptionSection`"
-        class="desctiption_block"
-      >
-        <div>
-          <h3 :data-testid="`${props.dataTestid}-DescriptionLabel`">
+            <div
+              class="modal-add-operation__recource-content"
+              :data-testid="`${dataTestid}-ResourcesContent`"
+            >
+              <YTable
+                class="modal-add-operation__recource-table"
+                :data-testid="`${dataTestid}-ResourcesTable`"
+              >
+                <template #head>
+                  <YHeadTableRow
+                    class="modal-add-operation__head-row"
+                    :data-testid="`${dataTestid}-HeadRow`"
+                  >
+                    <YTableTh
+                      class="modal-add-operation__th"
+                      :data-testid="`${dataTestid}-ThInstrumentMerName`"
+                    >
+                      Выбранный мерительный инструмент
+                    </YTableTh>
+                  </YHeadTableRow>
+                </template>
+
+                <template #body>
+                  <template v-if="state.instrumentMerList.length !== 0">
+                    <YTableRow
+                      v-for="item of state.instrumentMerList"
+                      :key="item.id"
+                      class="modal-add-operation__row"
+                      :data-testid="`${dataTestid}-InstrumentMerRow`"
+                    >
+                      <YTableTd
+                        class="modal-add-operation__td"
+                        :data-testid="`${dataTestid}-InstrumentMerName`"
+                      >
+                        {{ item.name }}
+                      </YTableTd>
+                    </YTableRow>
+                  </template>
+
+                  <YTableRow
+                    v-else
+                    class="modal-add-operation__row"
+                    :data-testid="`${dataTestid}-EmptyRow`"
+                  >
+                    <YTableTd
+                      class="modal-add-operation__td"
+                      :data-testid="`${dataTestid}-EmptyTd`"
+                    >
+                      -
+                    </YTableTd>
+                  </YTableRow>
+                </template>
+              </YTable>
+
+              <YButton
+                class="modal-add-operation__recource-button"
+                size="small"
+                :data-testid="`${dataTestid}-AddResourcesBtn`"
+                @click="addAttachment('instrumentMer')"
+              >
+                <template #left-icon>
+                  <YIcon height="16" name="plus" width="16" />
+                </template>
+
+                <template #default> Добавить </template>
+              </YButton>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="modal-add-operation__decription-block"
+          :data-testid="`${dataTestid}-DescriptionSection`"
+        >
+          <div
+            class="modal-add-operation__block-title"
+            :data-testid="`${dataTestid}-DescriptionLabel`"
+          >
             Описание/Примечание
-          </h3>
+          </div>
+
           <YTextarea
-            class="initial modal-operation__textarea"
-            maxlength="250"
             v-model="state.description"
+            class="initial modal-add-operation__textarea"
+            maxlength="250"
             placeholder="Введите примечание"
-            :data-testid="`${props.dataTestid}-DescriptionInput`"
+            :data-testid="`${dataTestid}-DescriptionInput`"
           />
         </div>
       </div>
-    </div>
 
-    <div class="base-modal__footer">
-      <div class="base-modal__section-button-return">
-        <YButton
-          :data-testid="`${props.dataTestid}-CancelButton`"
-          @click="closeModal"
-          type="outline"
-          >Отменить</YButton
-        >
+      <SelectAttachmentModal
+        :data-testid="`${dataTestid}-SelectAttachmentModal`"
+        :filter-instance-type-index="instrumentTypeIndex"
+        :list="tableData"
+        :open="Boolean(state.attachmentType)"
+        @response="setAttachment"
+        @unmount="state.attachmentType = null"
+        :type-recource="
+          state.attachmentType === 'eq'
+            ? RecourcesEntityEnum.equipment
+            : RecourcesEntityEnum.instrument
+        "
+      />
+    </template>
 
-        <YButton
-          :data-testid="`${props.dataTestid}-SaveButton`"
-          @click="saveOperation"
-          type="outline"
-          >Сохранить</YButton
+    <template #bottom>
+      <div class="base-modal__footer">
+        <div class="base-modal__section-button"></div>
+
+        <div
+          class="base-modal__section-button base-modal__section-button_return"
         >
+          <YButton
+            type="outline"
+            :data-testid="`${dataTestid}-CancelButton`"
+            @click="closeModal"
+          >
+            Отменить
+          </YButton>
+
+          <YButton
+            type="outline"
+            :data-testid="`${dataTestid}-SaveButton`"
+            :disabled="isDisabledSave"
+            @click="saveOperation"
+          >
+            Сохранить
+          </YButton>
+        </div>
+
+        <div
+          class="base-modal__section-button"
+          :data-testid="`${dataTestid}-PrintButton-Wrapper`"
+        >
+          <YButton
+            class="base-modal__button base-modal__button_print"
+            @click="handlePrint"
+            type="outline"
+            :data-testid="`${dataTestid}-PrintButton`"
+          >
+            <template #left-icon>
+              <YIcon height="16" name="printer" width="16" />
+            </template>
+
+            <template #default>Печать</template>
+          </YButton>
+        </div>
       </div>
-    </div>
-    <div
-      class="base-modal__section-button"
-      :data-testid="`${props.dataTestid}-PrintButton-Wrapper`"
-    >
-      <YButton
-        class="base-modal__button base-modal__button_print"
-        @click="handlePrint"
-        :data-testid="`${props.dataTestid}-PrintButton`"
-        type="outline"
-      >
-        <template #left-icon>
-          <YIcon name="printer" width="16" height="16" />
-        </template>
-
-        <template #default>Печать</template>
-      </YButton>
-    </div>
-
-    <SelectAttachmentModal
-      :open="Boolean(state.attachmentType)"
-      :list="tableData"
-      @response="setAttachment"
-      @unmount="state.attachmentType = null"
-      :type-recource="
-        state.attachmentType === 'eq'
-          ? RecourcesEntityEnum.equipment
-          : RecourcesEntityEnum.instrument
-      "
-      :filter-instance-type-index="instrumentTypeIndex"
-      :data-testid="`${props.dataTestid}-SelectAttachmentModal`"
-    />
-  </YModal>
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -402,11 +519,11 @@
 
 import {
   computed,
-  onMounted,
   onUnmounted,
   reactive,
   ref,
-  useTemplateRef
+  useTemplateRef,
+  watch
 } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
@@ -420,8 +537,13 @@ import { OptionsObject } from '@/utils/types/types';
 import printJS from 'print-js';
 import { showMessage } from '@/utils';
 import { RecourcesEntityEnum } from '@/utils/enums';
+import ModalRight from '@/UI/ModalRight.vue';
+import { storeToRefs } from 'pinia';
+import useOperation from '@/api/operation';
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
+const { fetchOneOperationById, createOperation, updateOperation } =
+  useOperation();
 const props = withDefaults(defineProps<IModalAddOperationProps>(), {});
 const emits = defineEmits<IModalAddOperationEmit>();
 const defaultOption = ref(null);
@@ -434,9 +556,9 @@ type typeOfAttachment =
   | null;
 
 const state = reactive({
-  openModal: false,
   attachmentType: null as typeOfAttachment,
   formData: null,
+  loader: false,
   instrumentList: [],
   instrumentMerList: [],
   instrumentOsnList: [],
@@ -447,11 +569,19 @@ const state = reactive({
   generalCountTime: 0,
   name: null,
   description: '',
-  id: null,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseProduct', 'changeEverything')
-  ),
-  getTypeOperations: computed(() => operationStore.getTypeOperations)
+  id: null
+});
+
+const { getTypeOperations } = storeToRefs(operationStore);
+
+const hasAccess = computed(() =>
+  authStore.hasRoleAccess('baseProduct', 'changeEverything')
+);
+
+const isDisabledSave = computed(() => {
+  if (!hasAccess.value) return true;
+
+  return false;
 });
 
 const tableData = computed(() => {
@@ -476,7 +606,7 @@ const unwrapTitle = (objectItems: ModelOperation[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.name + '', value: item.name + '' }));
 
 const handleSelect = selectedName => {
-  const typeOperation = state.getTypeOperations.find(
+  const typeOperation = getTypeOperations.value.find(
     t => t.name === selectedName
   );
   state.name = typeOperation.id;
@@ -497,13 +627,22 @@ const instrumentTypeIndex = computed(() => {
 
 const handlePrint = (): void => {
   if (contentRef.value) {
+    // Получаем все исппользуемые стили
+    const styles = Array.from(
+      document.querySelectorAll('link[rel="stylesheet"], style')
+    )
+      .map(node => node.outerHTML)
+      .join('\n');
+
     printJS({
       printable: contentRef.value,
       type: 'html',
       targetStyles: ['*'],
       font_size: '14pt',
+      style: `
+        ${styles}`,
 
-      documentTitle: 'Операции технологического процесса'
+      documentTitle: 'Типы операций'
     });
   }
 };
@@ -531,7 +670,7 @@ const saveOperation = async (): Promise<void> => {
   if (!state.formData) state.formData = new FormData();
 
   if (state.name === null) {
-    showMessage('', 'Выберите вид операции', 'w');
+    showMessage('', 'Выберите тип операции', 'w');
     return;
   }
 
@@ -567,9 +706,9 @@ const saveOperation = async (): Promise<void> => {
   let res;
   if (props.operation?.id && state.id) {
     state.formData.append('id', state.id);
-    res = await operationStore.updateOperation(state.formData);
+    res = await updateOperation(state.formData);
   } else {
-    res = await operationStore.createOperation(state.formData);
+    res = await createOperation(state.formData);
   }
   state.formData = new FormData();
 
@@ -583,59 +722,116 @@ const addAttachment = (type: typeOfAttachment) => {
   state.attachmentType = type;
 };
 
-onUnmounted(() => {
-  closeModal();
-});
-
 const closeModal = () => {
-  state.openModal = false;
-
   emits('unmount-close');
 };
 
-onMounted(async () => {
-  await operationStore.getAllTypeOperations();
+const init = async (): Promise<void> => {
+  try {
+    state.loader = true;
+    const promises = [];
+    const promiseFuncGetType = async (): Promise<void> => {
+      // Если уже подгрузили операции, то не грузим снова
+      if (getTypeOperations.value.length) return;
 
-  if (props.operation?.id) {
-    const op = await operationStore.fetchOneOperationById(props.operation.id);
+      await operationStore.getAllTypeOperations();
+    };
 
-    state.id = op.id;
-    state.name = op.name;
-    state.preTime = op.preTime;
-    state.helperTime = op.helperTime;
-    state.mainTime = op.mainTime;
-    state.generalCountTime =
-      Number(state.preTime) + Number(state.helperTime) + Number(state.mainTime);
-    state.description = op.description;
+    const promiseFunctGetOperation = async (): Promise<void> => {
+      if (props.operation?.id) {
+        const op = await fetchOneOperationById(props.operation.id);
 
-    if (op.instrumentList) state.instrumentList = JSON.parse(op.instrumentList);
-    if (op.instrumentMerList)
-      state.instrumentMerList = JSON.parse(op.instrumentMerList);
+        state.id = op.id;
+        state.name = op.name;
+        state.preTime = op.preTime;
+        state.helperTime = op.helperTime;
+        state.mainTime = op.mainTime;
+        state.generalCountTime =
+          Number(state.preTime) +
+          Number(state.helperTime) +
+          Number(state.mainTime);
+        state.description = op.description;
 
-    if (op.instrumentOsnList)
-      state.instrumentOsnList = JSON.parse(op.instrumentOsnList);
-    if (op.eqList) state.eqList = JSON.parse(op.eqList);
-    defaultOption.value = op.typeOperation.name;
+        if (op.instrumentList)
+          state.instrumentList = JSON.parse(op.instrumentList);
+        if (op.instrumentMerList)
+          state.instrumentMerList = JSON.parse(op.instrumentMerList);
+
+        if (op.instrumentOsnList)
+          state.instrumentOsnList = JSON.parse(op.instrumentOsnList);
+        if (op.eqList) state.eqList = JSON.parse(op.eqList);
+        defaultOption.value = op.typeOperation.name;
+      }
+    };
+
+    promises.push(promiseFuncGetType(), promiseFunctGetOperation());
+
+    await Promise.all(promises);
+  } catch (error) {
+    console.error(error);
+  } finally {
+    state.loader = false;
   }
+};
 
-  state.openModal = true;
+const reset = (): void => {
+  defaultOption.value = null;
+  state.description = '';
+  state.instrumentList = [];
+  state.instrumentMerList = [];
+  state.instrumentOsnList = [];
+  state.eqList = [];
+  state.name = null;
+  state.formData = null;
+
+  state.id = null;
+  state.attachmentType = null;
+  state.preTime = 0;
+  state.helperTime = 0;
+  state.mainTime = 0;
+};
+
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) {
+      init();
+    } else {
+      reset();
+    }
+  },
+  {
+    immediate: true
+  }
+);
+
+onUnmounted(() => {
+  closeModal();
+  reset();
 });
 </script>
 
 <style scoped>
-.modal-yui-kit.modal-operation {
-  width: 62%;
-  overflow-x: hidden;
-  padding: 30px 30px 30px;
+.modal-add-operation__content,
+.modal-add-operation__recource-block,
+.modal-add-operation__recource-content,
+.modal-add-operation__filter-wrapper,
+.modal-add-operation__decription-block {
+  display: flex;
+  flex-direction: column;
 }
 
-.modal-operation__title {
+.modal-add-operation__content {
+  gap: 20px;
+}
+
+.modal-add-operation__title {
   margin: 0;
   font-size: 20px;
   font-weight: bold;
 }
 
-.modal-operation__header {
+.modal-add-operation__options {
   margin-top: 15px;
   border-radius: 10px;
   padding: 30px;
@@ -665,6 +861,10 @@ h3 {
   font-weight: 400;
   font-size: 18px;
   line-height: 100%;
+}
+
+.modal-add-operation__filter-wrapper {
+  gap: 10px;
 }
 
 .content_block {
@@ -707,7 +907,7 @@ table.table-yui-kit {
   display: inline-flex;
 }
 
-.modal-operation__select {
+.modal-add-operation__select {
   & :deep(.filter__header) {
     max-height: 44px;
     max-width: max-content;
@@ -726,30 +926,32 @@ table.table-yui-kit {
   gap: 30px;
 }
 
-.modal-operation__textarea {
+.modal-add-operation__textarea {
   --background: var(--blue15) !important;
-  min-width: 527px;
-  width: 50%;
+}
+
+.modal-add-operation__recources {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr 1fr;
 }
 
 .base-modal__footer {
-  position: sticky;
-
   bottom: 0;
 
   display: flex;
   justify-content: space-between;
   align-items: center;
 
-  padding: 15px;
-  gap: 20px;
   width: 100%;
   z-index: 10;
-  background-color: var(--white);
-  box-shadow: 0 0 22px 0 #00000012;
 }
 
-.base-modal__section-button-return {
+.base-modal__section-button {
+  flex: 1 1 0;
+}
+
+.base-modal__section-button_return {
   display: grid;
   place-content: center;
   position: relative;
@@ -758,12 +960,9 @@ table.table-yui-kit {
   width: 100%;
 }
 
-.desctiption_block {
-  margin-bottom: 30px;
-}
-
-.desctiption_block h3 {
-  margin: 0 0 10px;
+.modal-add-operation__decription-block {
+  gap: 10px;
+  width: calc(50% - 10px);
 }
 
 .base-modal__section-button :deep(.button-yui-kit span) {
@@ -776,5 +975,27 @@ table.table-yui-kit {
 .base-modal__section-button:last-child {
   display: flex;
   justify-content: flex-end;
+}
+
+.modal-add-operation__recource-block {
+  gap: 15px;
+}
+
+.modal-add-operation__recource-content {
+  gap: 10px;
+}
+
+.modal-add-operation__block-title {
+  font-size: 18px;
+}
+
+.modal-add-operation__recource-button {
+  align-self: flex-end;
+}
+
+th.modal-add-operation__th {
+  height: 40px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 </style>

@@ -9,9 +9,9 @@
         <YSwitch
           @change="switchProductionOperationType"
           data-testid="ProductionTask-FilterByProductTask"
+          :default-item="false"
           :disabled="state.loader"
           :items="['Все', 'Сборка', 'Металлообработка']"
-          :default-item="false"
         />
       </div>
     </div>
@@ -39,13 +39,13 @@
             <TaskTable
               v-else
               data-testid="ProductionTask-TaskTable"
-              show-status
               is-search
-              :search-value="stateTaskTable.searchValue"
-              :status="stateTaskTable.status"
+              show-status
               :production-operation-type="
                 stateTaskTable.productionOperationType
               "
+              :search-value="stateTaskTable.searchValue"
+              :status="stateTaskTable.status"
               :style="'width: 100%'"
               @change-status="changeStatus"
               @update-data="filterByProductionTask"
@@ -61,8 +61,8 @@
         <div data-testid="ProductionTask-ButtonControl-Right">
           <YButton
             @click="toGoCreateProductionPage"
-            size="small"
             data-testid="ProductionTask-CreateButton"
+            size="small"
             style="margin-left: auto; margin-top: 15px"
           >
             Создание ПЗ
@@ -74,52 +74,52 @@
         data-testid="ProductionTask-TaskByUsersTableContainer"
       >
         <Accordion
+          class="accordion"
+          data-testid="ProductionTask-MetalloworkingTOperation-Container"
+          title="Операции по металлообработке"
           open
           :type="AccordionTypeEnum.white"
-          class="accordion"
-          title="Операции по металлообработке"
-          data-testid="ProductionTask-MetalloworkingTOperation-Container"
         >
           <TOperationList
             v-if="
               state.tOperationMetallList?.length &&
               stateTaskTable.productionOperationType !== StockOrderType.ass
             "
+            data-testid="ProductionTask-Metalloworking-TOperationList"
             :operations="state.tOperationMetallList"
             :production-type="StockOrderType.metall"
             :select-production-task-id="state.selectProductionTaskId"
-            data-testid="ProductionTask-Metalloworking-TOperationList"
           />
         </Accordion>
         <Accordion
-          open
           class="accordion"
-          :type="AccordionTypeEnum.white"
-          title="Операции по сборке"
           data-testid="ProductionTask-AssemblyTOperation-Container"
+          title="Операции по сборке"
+          open
+          :type="AccordionTypeEnum.white"
         >
           <TOperationList
             v-if="
               state.tOpeartionAssemblyList.length &&
               stateTaskTable.productionOperationType !== StockOrderType.metall
             "
+            data-testid="ProductionTask-Assembly-TOperationList"
             :operations="state.tOpeartionAssemblyList"
             :production-type="StockOrderType.ass"
             :select-production-task-id="state.selectProductionTaskId"
-            data-testid="ProductionTask-Assembly-TOperationList"
           />
         </Accordion>
         <Accordion
-          open
           class="accordion"
-          :type="AccordionTypeEnum.white"
-          title="Исполнители"
           data-testid="ProductionTask-Empl-Container"
+          title="Исполнители"
+          open
+          :type="AccordionTypeEnum.white"
         >
           <TaskByUsersTable
+            data-testid="ProductionTask-TaskByUsersTable"
             :production-task-id="state.selectProductionTaskId"
             :user-positions="state.userPositions"
-            data-testid="ProductionTask-TaskByUsersTable"
           />
         </Accordion>
       </div>

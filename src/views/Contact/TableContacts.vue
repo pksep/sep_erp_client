@@ -36,9 +36,9 @@
       <YSearch
         v-model="state.searchString"
         class="table-contacts__search"
+        show-history
         :placeholder="`Поиск по ФИО`"
         @enter="keySearch"
-        show-history
       />
     </template>
 
@@ -52,8 +52,8 @@
         <YTableTd class="table-contacts__td">
           <div class="table-contacts__wrapper">
             <YCheckbox
-              size="small"
               class="table-contacts__checkbox"
+              size="small"
               :model-value="isChecked(contact.id)"
               @update:model-value="checkContact(contact.id)"
               @click.stop
@@ -81,9 +81,9 @@
         >
           <ol v-if="contact.companies.length > 1">
             <li
-              class="link"
               v-for="company in contact.companies"
               :key="company.id"
+              class="link"
               @click.stop="viewCompany(company.id)"
             >
               <div class="company">
@@ -117,22 +117,22 @@
               v-if="contact.type?.includes(EnumCompanyType.buyer)"
               text="Покупатель"
               type="green"
-              readonly
               disabled
+              readonly
             />
             <YBadges
               v-if="contact.type?.includes(EnumCompanyType.provider)"
               text="Поставщик"
               type="blue"
-              readonly
               disabled
+              readonly
             />
             <YBadges
               v-if="contact.type?.includes(EnumCompanyType.dealer)"
               text="Дилер"
               type="violet"
-              readonly
               disabled
+              readonly
             />
             <YBadges
               v-if="!contact.type || contact.type?.length === 0"
@@ -144,21 +144,21 @@
         </YTableTd>
 
         <YTableTd class="table-contacts__td">
-          {{ dateToFormat(contact.createdAt) }}
+          {{ getLocalDate(contact.createdAt, '-') }}
         </YTableTd>
       </YTableRow>
 
       <Teleport to="body">
         <ModalContact
-          :open="state.showModal"
           :id="state.selectedContactId"
+          :open="state.showModal"
           @close="closeModal"
           @update="unmountUpdateContact"
         />
 
         <ModalCompany
-          :open="state.showCompanyModal"
           :id="state.selectedCompanyId"
+          :open="state.showCompanyModal"
           @close="closeCompanyModal"
         />
         <Loader v-if="state.loader" />
@@ -174,10 +174,11 @@ import ModalContact from '@/components/Contact/ModalContact.vue';
 import { ITableContactProps } from '@/views/Contact/interfaces/interface';
 import { getEmails } from '@/utils/requisites';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import { dateToFormat, EnumCompanyType } from '@pksep/zod-shared';
+import { EnumCompanyType } from '@pksep/zod-shared';
 import { IContactWithCompany } from '@/stores/interfaces/contacts';
 import { TableNew } from '@pksep/yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const contactStore = useContactsStore();
 

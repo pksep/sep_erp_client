@@ -2,9 +2,9 @@
   <div>
     <div class="select_contact_filters">
       <FilterType
+        is="companyType"
         label="По типу:"
         placeholder="Тип:"
-        is="companyType"
         @change="unmountFilterTypes"
       />
       <Filter
@@ -17,8 +17,8 @@
 
     <div class="select_contact_table">
       <YTable
-        class="select_contact_table__table"
         ref="tableRef"
+        class="select_contact_table__table"
         @unmount-scroll="
           (event: Event) => nextTick(() => callPagination(event))
         "
@@ -48,8 +48,8 @@
         </template>
         <template #search>
           <YSearch
-            placeholder="Поиск по наименованию"
             v-model="state.searchString"
+            placeholder="Поиск по наименованию"
             @enter="keySearch"
             show-history
           />
@@ -80,22 +80,22 @@
                   v-if="contact.type?.includes(EnumCompanyType.buyer)"
                   text="Покупатель"
                   type="green"
-                  readonly
                   disabled
+                  readonly
                 />
                 <YBadges
                   v-if="contact.type?.includes(EnumCompanyType.provider)"
                   text="Поставщик"
                   type="blue"
-                  readonly
                   disabled
+                  readonly
                 />
                 <YBadges
                   v-if="contact.type?.includes(EnumCompanyType.dealer)"
                   text="Дилер"
                   type="violet"
-                  readonly
                   disabled
+                  readonly
                 />
                 <YBadges
                   v-if="!contact.type || contact.type?.length === 0"
@@ -111,13 +111,13 @@
     </div>
 
     <YButton
-      size="small"
       class="add_button"
+      size="small"
       @click="setSelected"
       :disabled="!state.checkedContacts.length"
     >
       <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="plus" />
+        <YIcon height="16" name="plus" width="16" />
       </template>
       Добавить
     </YButton>

@@ -11,15 +11,15 @@
           >
             <PaginationTableNew
               ref="typeEquipmentRef"
-              title="Тип"
-              isTypeTable
               class="base-oborud__table"
               data-testid="BaseOborud-Content-Column-1-Table"
-              :items="state.allEquipmentType"
+              title="Тип"
+              isTypeTable
               :count="state.allEquipmentTypeCount"
+              :items="state.allEquipmentType"
               :sub-type-id="state.subTypeId"
-              :type-id="state.typeId"
               :type="PaginationTableTypes.type"
+              :type-id="state.typeId"
               @pagination-function="equipmentStore.fetchEquipmentTypePagination"
               @unmount-clear-items="unmountsClearEquipmentType"
               @change="unmountsChange"
@@ -32,14 +32,14 @@
           >
             <PaginationTableNew
               ref="subtypeEquipmentRef"
-              title="Подтип"
-              :items="state.allEquipmentSubtype"
-              :count="state.allEquipmentSubtypeCount"
-              :sub-type-id="state.subTypeId"
               class="base-oborud__table"
               data-testid="BaseOborud-Content-Column-2-Table"
-              :type-id="state.typeId"
+              title="Подтип"
+              :count="state.allEquipmentSubtypeCount"
+              :items="state.allEquipmentSubtype"
+              :sub-type-id="state.subTypeId"
               :type="PaginationTableTypes.subtype"
+              :type-id="state.typeId"
               @pagination-function="unmountsDebounceSubtypeFetch"
               @unmount-clear-items="unmountsClearEquipmentSubtype"
               @change="unmountsChange"
@@ -48,22 +48,22 @@
         </div>
 
         <div
+          v-if="state.hasAcess"
           class="base-oborud__buttons"
           data-testid="BaseOborud-Content-Buttons"
-          v-if="state.hasAcess"
         >
           <YButton
             class="base-oborud__button"
-            size="small"
             data-testid="BaseOborud-Content-Buttons-Button-1"
+            size="small"
             @click="create(TypeSubTypeEntities.type)"
           >
             <template #left-icon>
               <YIcon
-                :width="16"
-                :height="16"
-                name="plus16"
                 data-testid="BaseOborud-Content-Buttons-Button-1-Icon"
+                name="plus16"
+                :height="16"
+                :width="16"
               />
             </template>
 
@@ -71,24 +71,24 @@
           </YButton>
 
           <YTooltip
-            :is-can-show="!state.typeId"
-            position="top-center"
             data-testid="BaseOborud-Content-Buttons-Tooltip-2"
             hint="Сначала выберите Тип"
+            position="top-center"
+            :is-can-show="!state.typeId"
           >
             <YButton
               class="base-oborud__button"
+              data-testid="BaseOborud-Content-Buttons-Button-2"
               size="small"
               :disabled="!state.typeId"
               @click="create(TypeSubTypeEntities.subtype)"
-              data-testid="BaseOborud-Content-Buttons-Button-2"
             >
               <template #left-icon>
                 <YIcon
-                  :width="16"
-                  :height="16"
-                  name="plus16"
                   data-testid="BaseOborud-Content-Buttons-Button-2-Icon"
+                  name="plus16"
+                  :height="16"
+                  :width="16"
                 />
               </template>
 
@@ -98,17 +98,17 @@
 
           <YButton
             class="base-oborud__button"
+            data-testid="BaseOborud-Content-Buttons-Button-3"
             size="small"
             :disabled="!state.typeId && !state.subTypeId"
-            data-testid="BaseOborud-Content-Buttons-Button-3"
             @click="edit()"
           >
             <template #left-icon>
               <YIcon
-                :width="16"
-                :height="16"
-                name="editing"
                 data-testid="BaseOborud-Content-Buttons-Button-2-Icon"
+                name="editing"
+                :height="16"
+                :width="16"
               />
             </template>
 
@@ -117,17 +117,17 @@
 
           <YButton
             class="base-oborud__button"
+            data-testid="BaseOborud-Content-Buttons-Button-4"
             size="small"
             :disabled="!state.typeId && !state.subTypeId"
-            data-testid="BaseOborud-Content-Buttons-Button-4"
             @click="showConfirmRemove"
           >
             <template #left-icon>
               <YIcon
-                :width="16"
-                :height="16"
-                name="archive"
                 data-testid="BaseOborud-Content-Buttons-Button-2-Icon"
+                name="archive"
+                :height="16"
+                :width="16"
               />
             </template>
 
@@ -139,9 +139,9 @@
       <ModalAddEditEquipment
         @unmount-action="unmount"
         @unmount-close="unmountsModal"
-        :parametrs="state.parametrs"
-        :open="state.showIs"
         :data-testid="`BaseOborud-ModalAddEditEquipment${state.keyModals}`"
+        :open="state.showIs"
+        :parametrs="state.parametrs"
       />
 
       <ModalConfirm

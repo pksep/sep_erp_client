@@ -9,13 +9,13 @@
     <div class="select_attachment__accordion">
       <div class="accordion_summary">
         <YButton
-          type="ghost"
           class="accordion_summary_button"
+          type="ghost"
           @click.prevent="state.openedAccordion = !state.openedAccordion"
         >
           <YIcon
-            width="24"
             height="24"
+            width="24"
             :name="state.openedAccordion ? 'chevron-down' : 'chevron-right'"
           />
         </YButton>
@@ -27,11 +27,11 @@
 
         <YSwitch
           class="switch__block"
-          :items="state.attachmentDialogElements.map(a => a.title)"
-          @change="handleSwitch"
           :defaultValue="
             state.attachmentDialogElements.find(a => a.is === state.is).title
           "
+          :items="state.attachmentDialogElements.map(a => a.title)"
+          @change="handleSwitch"
         />
 
         <YTable class="select-attachment__table">
@@ -47,17 +47,17 @@
 
           <template #search>
             <YSearch
+              v-model="state.searchData"
               placeholder="Поиск"
               show-history
-              v-model="state.searchData"
             />
           </template>
 
           <template #body>
             <YTableRow
               v-for="(attachment, idx) in providedPostions"
-              class="select-attachment__row"
               :key="idx"
+              class="select-attachment__row"
             >
               <!-- № -->
               <YTableTd class="select-attachment__td center">
@@ -74,12 +74,12 @@
 
         <YButton
           @click="state.showDialog = true"
+          v-if="state.isEdit"
           class="attach-contact-component__btn"
           size="small"
-          v-if="state.isEdit"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus" />
+            <YIcon height="16" name="plus" width="16" />
           </template>
           Добавить из базы
         </YButton>
@@ -87,10 +87,10 @@
     </div>
 
     <YDialog
-      :open="state.showDialog"
       class="attachment-dialog"
-      width="540px"
       height="420px"
+      width="540px"
+      :open="state.showDialog"
       @close="state.showDialog = false"
     >
       <div class="attachment-dialog__wrapper">
@@ -104,8 +104,8 @@
           >
             <YIcon
               class="attachment-dialog__icon"
-              :name="element.icon"
               color="#77A6FF"
+              :name="element.icon"
             />
             <span class="attachment-dialog__span">
               {{ element.title }}
@@ -117,8 +117,8 @@
   </div>
 
   <SelectAttachmentModal
-    :open="state.showAttachmentModal"
     :list="tableData"
+    :open="state.showAttachmentModal"
     @response="setAttachment"
     @unmount="state.showAttachmentModal = false"
     :type-recource="state.is"

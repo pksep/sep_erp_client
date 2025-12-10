@@ -1,9 +1,9 @@
 <template>
   <ModalRight
     v-bind="props"
+    class="modal-sh-complit-list"
     width="758px"
     @close="closeModal"
-    class="modal-sh-complit-list"
   >
     <template #title>Список отгрузок</template>
     <div data-testid="ModalShComplitList-Hiddens">
@@ -38,26 +38,26 @@
                 № отгрузки
               </YTableTh>
               <YTableTh
+                data-testid="ModalShComplitList-TableHeader-DateShipmentFakt"
                 rowspan="2"
                 style="padding-inline: 50px; line-height: 18px"
-                data-testid="ModalShComplitList-TableHeader-DateShipmentFakt"
               >
                 Дата отгрузки
               </YTableTh>
-              <YTableTh rowspan="1" colspan="2">Отгруженные заказы</YTableTh>
+              <YTableTh colspan="2" rowspan="1">Отгруженные заказы</YTableTh>
             </YHeadTableRowNew>
             <YHeadTableRowNew>
               <YTableTh
+                class="border-left blue-title"
                 data-testid="ModalShComplitList-TableHeader-NumberOrder"
                 rowspan="2"
-                class="border-left blue-title"
               >
                 № заказа
               </YTableTh>
               <YTableTh
-                data-testid="ModalShComplitList-TableHeader-Shipped"
-                colspan="1"
                 class="blue-title"
+                colspan="1"
+                data-testid="ModalShComplitList-TableHeader-Shipped"
               >
                 Отгружено по заказу
               </YTableTh>
@@ -77,19 +77,19 @@
             >
               <YTableTd
                 v-if="shComplit.rowSpan"
-                :rowspan="shComplit.rowSpan"
-                data-testid="ModalShComplitList-Tbody-NumberComplit"
                 class="border-top"
+                data-testid="ModalShComplitList-Tbody-NumberComplit"
+                :rowspan="shComplit.rowSpan"
               >
                 {{ shComplit.numberComplit }}
               </YTableTd>
               <YTableTd
                 v-if="shComplit.rowSpan"
-                :rowspan="shComplit.rowSpan"
-                data-testid="ModalShComplitList-Tbody-DateShipmentsFakt"
                 class="border-top"
+                data-testid="ModalShComplitList-Tbody-DateShipmentsFakt"
+                :rowspan="shComplit.rowSpan"
               >
-                {{ dateToFormat(shComplit.dateShipmentsFakt) }}
+                {{ getLocalDate(shComplit.dateShipmentsFakt) }}
               </YTableTd>
               <YTableTd
                 v-if="!shComplit.rowSpan"
@@ -116,17 +116,17 @@
   </ModalRight>
 
   <ModalShComlitUpdate
-    :open="!!state.selectShComplitId"
     :complit-id="state.selectShComplitId"
     :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectShComplitId}`"
+    :open="!!state.selectShComplitId"
     @unmount-close="handleCloseShComlit"
     @unmount-comeback="handleComebackShComplit"
   />
 
   <ModalShipments
-    :open="state.shipmentModal"
-    :id-shipments="state.selectShipmentId"
     :data-testid="`ModalShComplitList-modal-Shipments${state.selectShipmentId}`"
+    :id-shipments="state.selectShipmentId"
+    :open="state.shipmentModal"
     @unmount-close="state.shipmentModal = false"
   />
 </template>
@@ -144,10 +144,10 @@ import {
   ITableShipmentsList
 } from '@/components/Sclad/interfaces/interfaces';
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@pksep/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 

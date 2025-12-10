@@ -69,8 +69,8 @@
       <YSearch
         class="coming-to-sclad-table__search"
         show-history
-        :placeholder="$t('comingToSclad.table.search.placeholder')"
         :data-testid="`${dataTestid}-Search`"
+        :placeholder="$t('comingToSclad.table.search.placeholder')"
         @enter="unmountSearch"
         @choosed="unmountSearch"
       />
@@ -79,10 +79,10 @@
     <template #body>
       <template v-for="(waybill, idx) in state.waybills" :key="waybill.id">
         <OrderTooltip
-          :items="waybill.tooltips"
-          :type="waybill.tooltipType"
-          :total-sum="waybill.tooltipTotalSum"
           :data-testid="`${dataTestid}-Table-Body-Tooltip${idx}`"
+          :items="waybill.tooltips"
+          :total-sum="waybill.tooltipTotalSum"
+          :type="waybill.tooltipType"
         >
           <template #default="{ handleMouseEnter, handleMouseLeave }">
             <YTableRow
@@ -106,8 +106,8 @@
                     class="coming-to-sclad-table__popover"
                     :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdPopover-Wrapper-Popover`"
                     :is-show="statePopover.popoverOpen[waybill.id]"
-                    :tooltip="$t('comingToSclad.table.tooltips.popover')"
                     :options="waybill.popover"
+                    :tooltip="$t('comingToSclad.table.tooltips.popover')"
                     @close="closePopover(waybill.id)"
                   />
                 </div>
@@ -193,29 +193,29 @@
 
       <Teleport to="body">
         <ModalDescription
+          :data-testid="`${dataTestid}-Modal-Description`"
           :open="state.isShowDescrtiptionModal"
           :parametrs="state.description"
-          :data-testid="`${dataTestid}-Modal-Description`"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalUpComing
+          :data-testid="`${dataTestid}-Modal-UpdateComing`"
           :open="state.isShowUpComingModal"
           :order="state.dblclickWaybill"
-          :data-testid="`${dataTestid}-Modal-UpdateComing`"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalOpenFile
+          :data-testid="`${dataTestid}-Modal-OpenFile`"
           :open="state.isShowFileModal"
           :parametrs="state.itemFiles"
-          :data-testid="`${dataTestid}-Modal-OpenFile`"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalCompany
-          :open="state.isShowCompanyModal"
           :id="state.selectedCompanyId"
+          :open="state.isShowCompanyModal"
           @close="unmountCloseModal"
         />
       </Teleport>

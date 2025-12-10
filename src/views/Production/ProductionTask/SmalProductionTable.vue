@@ -19,6 +19,7 @@
         <YTableRow
           v-for="(item, inx) of props.items"
           :key="inx"
+          data-testid="TaskTable-Tbody-Tr"
           :class="{
             'td-row': true,
             'td-row-all': item === state.selectItem,
@@ -26,29 +27,28 @@
           }"
           @dblclick="dbClick(item)"
           @click="click(item)"
-          data-testid="TaskTable-Tbody-Tr"
         >
           <YTableTd data-testid="TaskTable-Td-Number">
             {{ item?.id }}
           </YTableTd>
           <YTableTd data-testid="TaskTable-Td-NumberPZ">
-            {{ item?.due_data ? dateToFormat(item?.due_data) : '-' }}
+            {{ getLocalDate(item?.due_data, '-') }}
           </YTableTd>
           <YTableTd data-testid="TaskTable-Td-due_data">
             {{ item?.description }}
           </YTableTd>
           <YTableTd
             class="center"
-            style="padding: 0"
             data-testid="TaskTable-Td-description"
+            style="padding: 0"
           >
             <YButton
               class="delete-button"
-              type="ghost"
               size="small"
+              type="ghost"
               @click="emits('unmount-remove', item)"
             >
-              <YIcon :width="20" :height="20" name="delete-small" />
+              <YIcon name="delete-small" :height="20" :width="20" />
             </YButton>
           </YTableTd>
         </YTableRow>
@@ -58,7 +58,8 @@
 </template>
 
 <script setup lang="ts">
-import { dateToFormat, ModelProductionTask } from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
+import { ModelProductionTask } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 interface ISmallTaskTableProps {

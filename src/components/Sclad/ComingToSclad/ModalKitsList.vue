@@ -1,11 +1,11 @@
 <template>
   <ModalRight
+    class="modal-kits-list"
+    width="785px"
+    :data-testid
+    :height
     :open
     :position
-    :height
-    :data-testid
-    width="785px"
-    class="modal-kits-list"
     @unmount-close="unmountClose"
   >
     <template #title> Скомплектованные наборы </template>
@@ -14,9 +14,9 @@
       <div class="modal-kits-list__main" :data-testid="`${dataTestid}-Main`">
         <KitsListTable
           class="modal-kits-list__table"
+          :data-testid="`${dataTestid}-Main-Table`"
           :kits="state.kits"
           :max-create-quantity
-          :data-testid="`${dataTestid}-Main-Table`"
           @unmount-change="umountChangeKits"
         />
 

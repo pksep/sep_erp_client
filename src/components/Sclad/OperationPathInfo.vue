@@ -4,7 +4,7 @@
       v-if="state.loader"
       data-testid="OperationPathInfo-MiniLoader"
     />
-    <YTable style="width: auto" v-else data-testid="OperationPathInfo-Table">
+    <YTable v-else data-testid="OperationPathInfo-Table" style="width: auto">
       <template #colspan>
         <col style="width: 66px" />
         <col style="width: 415px" />
@@ -22,8 +22,8 @@
 
       <template #head>
         <YHeadTableRow
-          style="height: 50px"
           data-testid="OperationPathInfo-TableRow"
+          style="height: 50px"
         >
           <YTableTh
             colspan="8"
@@ -37,8 +37,8 @@
         </YHeadTableRow>
 
         <YHeadTableRow
-          style="height: 56px; color: var(--blue1)"
           data-testid="OperationPathInfo-TheadTableRow"
+          style="height: 56px; color: var(--blue1)"
         >
           <YTableTh data-testid="OperationPathInfo-TheadTableRow-Number">
             №
@@ -56,22 +56,22 @@
           </YTableTh>
 
           <YTableTh
-            style="padding-inline: 10px"
             data-testid="OperationPathInfo-Thead-Complete"
+            style="padding-inline: 10px"
           >
             Выполнено в нормо ч/мин
           </YTableTh>
 
           <YTableTh
-            style="padding-inline: 10px"
             data-testid="OperationPathInfo-Thead-Status"
+            style="padding-inline: 10px"
           >
             Готовность в %
           </YTableTh>
 
           <YTableTh
-            style="padding-inline: 10px"
             data-testid="OperationPathInfo-Thead-Maked"
+            style="padding-inline: 10px"
           >
             Сделано, шт
           </YTableTh>
@@ -109,34 +109,34 @@
               <!-- № -->
               <YTableTd
                 class="center"
-                :rowspan="obj.operation.rowSpan"
                 data-testid="OperationPathInfo-Tbody-Number"
+                :rowspan="obj.operation.rowSpan"
               >
                 {{ obj.operation.idx }}
               </YTableTd>
 
               <!-- Операции -->
               <YTableTd
-                :rowspan="obj.operation.rowSpan"
                 data-testid="OperationPathInfo-Tbody-FullName"
+                :rowspan="obj.operation.rowSpan"
               >
                 {{ obj.operation.full_name }}
               </YTableTd>
 
               <!-- Норма времени на 1 шт.,час -->
               <YTableTd
-                :rowspan="obj.operation.rowSpan"
                 class="center"
                 data-testid="OperationPathInfo-Tbody-worksHorsHandle"
+                :rowspan="obj.operation.rowSpan"
               >
                 {{ getTimeFromMinute(worksHorsHandle(obj.operation)) }}
               </YTableTd>
 
               <!-- Норма времени, итого -->
               <YTableTd
-                :rowspan="obj.operation.rowSpan"
                 class="center"
                 data-testid="OperationPathInfo-Tbody-Izdeles"
+                :rowspan="obj.operation.rowSpan"
               >
                 {{
                   getTimeFromMinute(
@@ -152,9 +152,9 @@
 
               <!-- Выполнено в нормо ч/мин -->
               <YTableTd
-                :rowspan="obj.operation.rowSpan"
                 class="center"
                 data-testid="OperationPathInfo-Tbody-Marks"
+                :rowspan="obj.operation.rowSpan"
               >
                 {{
                   getTimeFromMinute(
@@ -166,16 +166,16 @@
 
               <!-- Готовность в % -->
               <YTableTd
-                :rowspan="obj.operation.rowSpan"
                 data-testid="OperationPathInfo-Tbody-Status"
+                :rowspan="obj.operation.rowSpan"
               >
                 <div
                   class="td-flex"
                   :data-testid="`${props.dataTestid}-CircleProgress-Wrapper`"
                 >
                   <YCircularProgress
-                    :percent="returnStatus(obj.operation)"
                     :data-testid="`${props.dataTestid}-CircleProgress`"
+                    :percent="returnStatus(obj.operation)"
                   />
                   {{ returnStatus(obj.operation) + '%' }}
                 </div>
@@ -183,18 +183,18 @@
 
               <!-- Сделано, шт. -->
               <YTableTd
-                :rowspan="obj.operation.rowSpan"
                 class="center"
                 data-testid="OperationPathInfo-tbodysdelano-sh"
+                :rowspan="obj.operation.rowSpan"
               >
                 {{ returnKolvoCreateMark(obj.operation, false) }}
               </YTableTd>
 
               <!-- Осталось сделать, шт -->
               <YTableTd
-                :rowspan="obj.operation.rowSpan"
                 class="center"
                 data-testid="OperationPathInfo-Tbody-MakeSh"
+                :rowspan="obj.operation.rowSpan"
               >
                 {{ returnLeftToDoByMarks(obj.operation, props.izdeles) }}
               </YTableTd>
@@ -239,7 +239,7 @@
 
               <!-- Дата исполнения -->
               <YTableTd data-testid="OperationPathInfo-TbodyData-Build">
-                {{ dateToFormat(mark.date_build) }}
+                {{ getLocalDate(mark.date_build, '-') }}
               </YTableTd>
 
               <!-- Кол-во сделано, шт. -->
@@ -262,31 +262,31 @@
       </template>
     </YTable>
     <ModalDescription
+      :data-testid="`OperationPathInfo-Modal-Description${state.description.id}`"
       :open="state.isShowDescription"
       :parametrs="state.description"
-      :data-testid="`OperationPathInfo-Modal-Description${state.description.id}`"
       @unmount-close="state.isShowDescription = false"
     />
 
     <ModalMark
       v-if="state.mark_key && state.markId && state.isUpdate"
       :key="state.mark_key"
-      :update="true"
-      :max-by-complect="state.complectOperation ? state.maxByComplect : null"
-      :markId="state.markId"
-      @unmount="unmountMarksUpdate"
       :data-testid="`OperationPathInfo-Modal-MarkUpdate${state.markId}`"
+      :markId="state.markId"
+      :max-by-complect="state.complectOperation ? state.maxByComplect : null"
+      :update="true"
+      @unmount="unmountMarksUpdate"
     />
     <ModalMark
       v-if="state.mark_key && state.mark_data && !state.isUpdate"
+      :id="props.izdeles.id || props.metaloworkingId"
       :key="state.mark_key"
+      :data-testid="`OperationPathInfo-ModalMark-Create${state.objId}`"
       :max-by-complect="state.complectOperation ? state.maxByComplect : null"
       :operation-id="state.operationId"
-      :id="props.izdeles.id || props.metaloworkingId"
       :tOperationId="state.objOperationId"
       :typeIzd="state.typeIzd"
       @unmount="unmountMarksCreate"
-      :data-testid="`OperationPathInfo-ModalMark-Create${state.objId}`"
     />
   </div>
 
@@ -311,7 +311,6 @@ import {
   worksHors,
   returnKolvoCreateWorking,
   leftToDoByMarks,
-  dateToFormat,
   ModelOperation,
   ModelMarks
 } from '@pksep/zod-shared';
@@ -327,6 +326,7 @@ import {
 import { useTechProcess } from '@/stores/techprocess';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { getTimeFromMinute } from '@/utils/time';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();

@@ -3,7 +3,7 @@
     <template #title> Производственные задания для пользователя </template>
 
     <template #default>
-      <div class="task-by-user__content" id="task-by-user-content">
+      <div id="task-by-user-content" class="task-by-user__content">
         <div class="task-by-user__label">
           <div class="task-by-user__label-title">Сотрудник:</div>
           <div class="task-by-user__employee">{{ state.data.user?.login }}</div>
@@ -16,9 +16,9 @@
           <div class="task-by-user__label-title">Время:</div>
 
           <YTimePicker
+            hide-clear-button
             :model-value="date"
             @update:model-value="handleChangeTime"
-            hide-clear-button
           />
         </div>
         <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />
@@ -49,7 +49,6 @@ import {
   IShortOperationItem
 } from '@/components/ProductionTask/interface';
 import {
-  dateToFormat,
   IzdType,
   ModelMarks,
   ModelOperation,
@@ -63,6 +62,7 @@ import useCalendar from '@/extensions/use-calendar';
 import Loader from '@/UI/Loader.vue';
 import { isClientError } from '@pksep/reqi';
 import { getTimeMinutes } from '@/utils/date/default-date';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const route = useRoute();
 const router = useRouter();
@@ -185,7 +185,7 @@ const getType = (item: any): [IzdType, string] => {
 const returnFirstDate = (entity: any): string => {
   const { shipment } = entity;
 
-  return shipment?.date_shipments ? dateToFormat(shipment.date_shipments) : '-';
+  return getLocalDate(shipment?.date_shipments, '-');
 };
 
 const leftToDo = (item: any, productionTaskId: number): number => {
@@ -228,7 +228,7 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
   return {
     id: mark.id,
     countComplited: mark.kol,
-    dateExecution: dateToFormat(mark.date_build),
+    dateExecution: getLocalDate(mark.date_build),
     timeExecution: getTimeMinutes(mark.execution_time)
   };
 };
@@ -243,7 +243,7 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
   return {
     id: position.id,
     task: task,
-    numberTask: `№ ${position.id} от ${dateToFormat(position.createdAt)}`,
+    numberTask: `№ ${position.id} от ${getLocalDate(position.createdAt, '-')}`,
     dateExecution: new Date(position.due_data),
     fabricationTime:
       position.workingPosition.metalloworkingTime +

@@ -1,7 +1,7 @@
 <template>
   <div class="ostatkipcbd-table" :data-testid="props.dataTestid">
     <Loader v-if="state.loader" data-testid="OstatkiPCBDTable-Loader" />
-    <h3 data-testid="OstatkiPCBDTable-Title" class="ostatkipcbd-table__title">
+    <h3 class="ostatkipcbd-table__title" data-testid="OstatkiPCBDTable-Title">
       {{ props.title }}
     </h3>
     <YTableNew
@@ -29,9 +29,9 @@
       <template #search>
         <YSearch
           v-model="state.searchString"
-          :placeholder="props.keySearchText"
-          show-history
           data-testid="OstatkiPCBDTable-SearchInput"
+          show-history
+          :placeholder="props.keySearchText"
           @enter="search"
           @choosed="search"
         />
@@ -42,13 +42,13 @@
           :key="item.id"
           @click="setItem({ item })"
           @dblclick="emits('dblclickItem', item.id)"
+          :class="{
+            passive: props.entity?.id === item.id && props.entity?.isPassive
+          }"
           :data-testid="`OstatkiPCBDTable-Row${item.id}`"
           :type="
             props.entity?.id === item.id && props.entity?.isActive && 'selected'
           "
-          :class="{
-            passive: props.entity?.id === item.id && props.entity?.isPassive
-          }"
         >
           <YTableTd
             v-if="!props.isShowInKit"
@@ -71,21 +71,21 @@
             <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
           <YTableTd
-            data-testid="OstatkiPCBDTable-Row-Stock"
             class="ostatkipcbd-table__body-center"
+            data-testid="OstatkiPCBDTable-Row-Stock"
           >
             {{ item.quantity }}
           </YTableTd>
           <YTableTd
-            data-testid="OstatkiPCBDTable-Row-PlannedArrival"
             class="ostatkipcbd-table__body-center"
+            data-testid="OstatkiPCBDTable-Row-PlannedArrival"
           >
             {{ item.production_ordered }}
           </YTableTd>
           <YTableTd
             v-if="props.isShowInKit"
-            data-testid="OstatkiPCBDTable-Row-InKits"
             class="ostatkipcbd-table__body-center"
+            data-testid="OstatkiPCBDTable-Row-InKits"
           >
             {{ item.in_kit }}
           </YTableTd>

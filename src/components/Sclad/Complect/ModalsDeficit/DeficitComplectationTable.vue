@@ -201,9 +201,9 @@
       <template v-if="state.items.length">
         <template v-for="(items, idx) in state.items" :key="idx">
           <YTableRow
+            :id="`${items.label}`"
             class="deficit-complectation-table__row deficit-complectation-table__row_title"
             :data-testid="`${dataTestid}-RowTitle${idx}`"
-            :id="`${items.label}`"
           >
             <YTableTd
               class="YTableTd deficit-complectation-table__td deficit-complectation-table__td_title"
@@ -221,9 +221,9 @@
 
           <YTableRow
             v-for="(item, idy) in items.items"
-            class="deficit-complectation-table__row deficit-complectation-table__row_item"
             :id="`${items.label}-${item.id}`"
             :key="`${idx}-${idy}-${item.id}`"
+            class="deficit-complectation-table__row deficit-complectation-table__row_item"
             :data-testid="`${dataTestid}-TableRow${idx}${item.id}`"
           >
             <!-- checkbox -->
@@ -265,9 +265,9 @@
                 <YPopover
                   class="deficit-complectation-table__popover"
                   tooltip="Операции"
+                  :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover-WrapperPopover-Popover`"
                   :is-show="statePopover.popoverOpen[`${idx}-${item.id}`]"
                   :options="item.popover"
-                  :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover-WrapperPopover-Popover`"
                   @close="closePopover(`${idx}-${item.id}`)"
                   @click.stop="togglePopover(`${idx}-${item.id}`, $event)"
                 />
@@ -299,9 +299,9 @@
               <TableNameCell
                 class="deficit-complectation-table"
                 :attention="item?.parent?.attention"
-                :discontinued="item?.parent?.discontinued"
-                :description="item?.parent?.description"
                 :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SubName-NameCell`"
+                :description="item?.parent?.description"
+                :discontinued="item?.parent?.discontinued"
               >
                 {{ item?.parent?.name }}
               </TableNameCell>
@@ -324,9 +324,9 @@
               <TableNameCell
                 class="deficit-complectation-table"
                 :attention="item.attention"
-                :discontinued="item.discontinued"
-                :description="item.description"
                 :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Name-NameCell`"
+                :description="item.description"
+                :discontinued="item.discontinued"
               >
                 {{ item.name }}
               </TableNameCell>
@@ -492,53 +492,53 @@
 
       <Teleport to="body">
         <ModalCbed
-          :open="state.isShowCbedModal"
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalCbed`"
+          :open="state.isShowCbedModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalDetal
-          :open="state.isShowDetalModal"
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalDetal`"
+          :open="state.isShowDetalModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalMaterialInformation
-          :open="state.isShowMatertialModal"
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalMaterialInformation`"
+          :open="state.isShowMatertialModal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking
+          :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
           :metaloworking-id="state.selectedId"
           :open="state.isShowMetalloworkinOperationModal"
-          :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPath
-          :open="state.isShowAssembleOperationModal"
           :assemble-id="state.selectedId"
           :data-testid="`${dataTestid}-ModalOperationPath`"
+          :open="state.isShowAssembleOperationModal"
           @unmount-close="unmountCloseModal"
         />
 
         <AssemblyKitByParent
-          :open="state.isShowKitsByParents"
+          :data-testid="`${dataTestid}-AssemblyKitByParent`"
           :entity-id="state.selectedId"
           :entity-type="state.selectedType"
-          :data-testid="`${dataTestid}-AssemblyKitByParent`"
+          :open="state.isShowKitsByParents"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalNeedShipmentsToSclad
           :id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalNeedShipmentsToSclad`"
           :open="state.isShowBelongin"
           :type="IzdType[state.selectedType]"
-          :data-testid="`${dataTestid}-ModalNeedShipmentsToSclad`"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>

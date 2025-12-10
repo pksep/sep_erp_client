@@ -10,8 +10,8 @@
       <div data-testid="ModalListWaybillForStock-DestroyModalRight">
         <div data-testid="ModalListWaybillForStock-Hiddens">
           <YTable
-            data-testid="ModalListWaybillForStock-Table"
             class="list-waybill-table"
+            data-testid="ModalListWaybillForStock-Table"
           >
             <template #colspan>
               <col style="width: 60px" />

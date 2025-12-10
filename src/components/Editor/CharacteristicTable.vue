@@ -21,54 +21,54 @@
           >
             <th
               class="table-yui-kit__th colored"
+              :data-testid="`${props.dataTestid}-Thead-Name`"
               :width="
                 (props.style?.thWidth?.name &&
                   `${props.style?.thWidth?.name}%`) ||
                 '45%'
               "
-              :data-testid="`${props.dataTestid}-Thead-Name`"
             >
               Наименование
             </th>
             <th
               class="table-yui-kit__th colored"
+              :data-testid="`${props.dataTestid}-Thead-Ez`"
               :width="
                 (props.style?.thWidth?.ez && `${props.style?.thWidth?.ez}%`) ||
                 '20%'
               "
-              :data-testid="`${props.dataTestid}-Thead-Ez`"
             >
               ЕИ
             </th>
             <th
               class="table-yui-kit__th colored"
+              :data-testid="`${props.dataTestid}-Thead-Znach`"
               :width="
                 (props.style?.thWidth?.znach &&
                   `${props.style?.thWidth?.znach}%`) ||
                 '25%'
               "
-              :data-testid="`${props.dataTestid}-Thead-Znach`"
             >
               Значение
             </th>
             <th
+              v-if="!props.noDeletedBtn"
               class="table-yui-kit__th colored"
+              :data-testid="`${props.dataTestid}-Thead-DeleteBtn`"
               :width="
                 (props.style?.thWidth?.deleteBtn &&
                   `${props.style?.thWidth?.deleteBtn}%`) ||
                 '10%'
               "
-              v-if="!props.noDeletedBtn"
-              :data-testid="`${props.dataTestid}-Thead-DeleteBtn`"
             ></th>
           </tr>
         </thead>
 
         <tbody :data-testid="`${props.dataTestid}-Table-Tbody`">
           <tr
-            class="table-yui-kit__tr"
             v-for="(har, inx) in state.characteristic"
             :key="inx"
+            class="table-yui-kit__tr"
             :data-testid="`${props.dataTestid}-Tbody-Row${inx}`"
           >
             <td
@@ -83,10 +83,10 @@
               </span>
               <YInput
                 v-else
-                size="small"
-                class="minor table-input"
                 v-model="har.name"
+                class="minor table-input"
                 placeholder="Введите наименование"
+                size="small"
                 :data-testid="`${props.dataTestid}-NameInput${inx}`"
               />
             </td>
@@ -104,6 +104,8 @@
               <YDropdown
                 v-else
                 class="characteristic__dropdown"
+                :data-testid="`${props.dataTestid}-EzDropdown${inx}`"
+                :default-option="har.ez"
                 :options="state.units"
                 @change="
                   val => {
@@ -111,8 +113,6 @@
                     har.znach = 0;
                   }
                 "
-                :default-option="har.ez"
-                :data-testid="`${props.dataTestid}-EzDropdown${inx}`"
               />
             </td>
 
@@ -127,23 +127,23 @@
               </template>
               <template v-else>
                 <YInputNumber
-                  size="small"
-                  class="minor table-input"
                   v-model="har.znach"
+                  class="minor table-input"
+                  size="small"
                   @update:model-value="() => (model = state.characteristic)"
-                  :min="0"
                   :data-testid="`${props.dataTestid}-ZnachInput${inx}`"
+                  :min="0"
                 />
               </template>
             </td>
 
             <td
+              v-if="!props.noDeletedBtn"
               :class="[
                 'table-yui-kit__td',
                 'table-yui-kit__td_button',
                 props.style?.tdStyle?.deleteBtn
               ]"
-              v-if="!props.noDeletedBtn"
               :data-testid="`${props.dataTestid}-Tbody-DeleteBtn${inx}`"
             >
               <YButton
@@ -152,12 +152,12 @@
                     item => item.isCharacteristic == true
                   )
                 "
-                size="small"
                 class="characteristic__button-choose-modal"
-                :disabled="!har.znach?.name"
+                size="small"
                 type="secondary"
-                @click="har.znach?.openChooseModal"
                 :data-testid="`${props.dataTestid}-ResetBtn${inx}`"
+                :disabled="!har.znach?.name"
+                @click="har.znach?.openChooseModal"
               >
                 <YIcon
                   name="reset"
@@ -167,12 +167,12 @@
 
               <YButton
                 v-else
+                class="delete-button"
+                size="small"
                 type="ghost"
                 @click="removeCharacteristic(inx)"
-                size="small"
-                :disabled="har.disabled"
-                class="delete-button"
                 :data-testid="`${props.dataTestid}-DeleteBtn${inx}`"
+                :disabled="har.disabled"
               >
                 <YIcon
                   name="delete-small"
@@ -183,8 +183,8 @@
           </tr>
 
           <tr
-            class="table-yui-kit__tr"
             v-if="!props.noAddedBtn"
+            class="table-yui-kit__tr"
             :data-testid="`${props.dataTestid}-AddButtonRow`"
           >
             <td
@@ -197,12 +197,12 @@
                 :data-testid="`${props.dataTestid}-CharacteresticsTable-Buttons`"
               >
                 <YButton
+                  size="small"
                   type="ghost"
                   @click="addHaracteristic"
-                  size="small"
                   :data-testid="`${props.dataTestid}-AddButton`"
                 >
-                  <YIcon width="16" height="16" name="plus16" />
+                  <YIcon height="16" name="plus16" width="16" />
                   Добавить
                 </YButton>
               </div>

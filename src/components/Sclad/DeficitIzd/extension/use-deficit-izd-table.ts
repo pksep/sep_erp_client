@@ -119,10 +119,7 @@ export const useDeficitIzdTable = (
           state.shipmentsIds.forEach(id => {
             promises.push(
               (async () => {
-                const shipments = await fetchAllShipmentsById({
-                  id,
-                  light: true
-                });
+                const shipments = await fetchAllShipmentsById(id);
 
                 if (shipments) {
                   shipmentsList.push(shipments);

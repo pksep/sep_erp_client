@@ -48,9 +48,9 @@
       </tbody>
     </table>
     <ModalShipments
-      :open="state.isShowShipmentModal"
-      :id-shipments="state.shipId"
       :data-testid="`PZInformationBlock-ModalShipments${state.shipId}`"
+      :id-shipments="state.shipId"
+      :open="state.isShowShipmentModal"
       @unmount-close="unmountCloseShipmentsModal"
     />
   </div>
@@ -58,9 +58,9 @@
 
 <script lang="ts" setup>
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@pksep/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 export interface IPropsInformationBlocks {
   shipmentIds: number[];
@@ -105,8 +105,8 @@ const fetchData = async (shipmentIds: number[]): Promise<void> => {
   if (shipments) {
     state.shipments = shipments.map(ship => ({
       ...ship,
-      dateByUrgency: dateToFormat(ship.date_by_urgency),
-      dateShipments: dateToFormat(ship.date_shipments)
+      dateByUrgency: getLocalDate(ship.date_by_urgency, '-'),
+      dateShipments: getLocalDate(ship.date_shipments, '-')
     }));
   }
 };

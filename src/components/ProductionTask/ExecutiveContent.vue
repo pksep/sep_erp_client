@@ -102,23 +102,23 @@
 
       <template #body>
         <Draggable
-          :list="state.positions"
-          group="positions"
-          tag="tbody"
-          handle=".drag-handle"
           class="table-yui-kit__body"
-          style="display: contents"
+          group="positions"
+          handle=".drag-handle"
           item-key="idxByCurrentUser"
+          style="display: contents"
+          tag="tbody"
+          :list="state.positions"
           @change="handleChangeOrder"
         >
           <template #item="{ element: position, index: pIdx }">
-            <YTableRow class="executive-table__row" v-if="position.task">
+            <YTableRow v-if="position.task" class="executive-table__row">
               <YTableTd
                 class="executive-table__td drag-handle"
                 data-testid="CommonTable-Row-Select"
               >
                 <div class="center_block" style="height: 100%">
-                  <YIcon name="move" color="var(--grey4)" />
+                  <YIcon color="var(--grey4)" name="move" />
                 </div>
               </YTableTd>
               <YTableTd class="executive-table__td center">
@@ -128,15 +128,15 @@
                 {{ position.numberTask }}
               </YTableTd>
               <YTableTd class="executive-table__td center">
-                {{ dateToFormat(position.dateExecution) }}
+                {{ getLocalDate(position.dateExecution, '-') }}
               </YTableTd>
               <YTableTd class="executive-table__td">
                 {{ position.descripiton }}
               </YTableTd>
               <!-- Создать отметку -->
               <YTableTd
-                class="executive-table__td"
                 id="executive-table__td_mark"
+                class="executive-table__td"
               >
                 <div class="center_block">
                   <YButton
@@ -146,9 +146,9 @@
                   >
                     <YIcon
                       class="executive-table__icon"
+                      height="16"
                       name="open-document"
                       width="16"
-                      height="16"
                     />
                   </YButton>
                 </div>
@@ -169,9 +169,9 @@
               <!-- Изображение -->
               <YTableTd class="executive-table__td">
                 <TableImage
-                  :ava-path="position.task.image"
-                  :ava-alt="position.task.name"
                   class="executive-table__table-image"
+                  :ava-alt="position.task.name"
+                  :ava-path="position.task.image"
                 />
               </YTableTd>
 
@@ -302,8 +302,8 @@
               <YTableTd class="executive-table__td">
                 <div class="center_block">
                   <span
-                    class="link left"
                     v-if="!!position.task.responsibleUser?.login"
+                    class="link left"
                     @click="
                       handleOpenProfile(position.task.responsibleUser?.id)
                     "
@@ -313,28 +313,28 @@
 
                   <YButton
                     v-else
-                    type="secondary"
-                    size="small"
                     class="select-button no-print"
+                    size="small"
+                    type="secondary"
                     @click.stop="selectUser(position)"
                   >
                     Выбрать
                   </YButton>
 
                   <YButton
-                    size="small"
-                    class="reset-button no-print"
-                    type="secondary"
                     v-if="!!position.task.responsibleUser?.login"
+                    class="reset-button no-print"
+                    size="small"
+                    type="secondary"
                     @click.stop="selectUser(position)"
                   >
-                    <YIcon name="reset" width="18" height="18" />
+                    <YIcon height="18" name="reset" width="18" />
                   </YButton>
                 </div>
               </YTableTd>
               <!-- marks -->
               <YTableTd class="executive-table__td center p-0" colspan="3">
-                <div class="marks" v-if="position.task.marks.length">
+                <div v-if="position.task.marks.length" class="marks">
                   <div
                     v-for="(mark, idx) in position.task.marks"
                     :key="idx"
@@ -345,7 +345,7 @@
                     <div class="center_block">{{ mark.countComplited }}</div>
                   </div>
                 </div>
-                <div class="marks" v-else>
+                <div v-else class="marks">
                   <div>
                     <div class="center_block">-</div>
                     <div class="center_block">-</div>
@@ -360,13 +360,13 @@
     </YTable>
   </div>
   <YButton
-    class="task-by-user__button"
     id="task-by-user-print"
+    class="task-by-user__button"
     size="small"
     @click="handlePrint"
   >
     <template #left-icon>
-      <YIcon class="task-by-user__icon" name="printer" width="16" height="16" />
+      <YIcon class="task-by-user__icon" height="16" name="printer" width="16" />
     </template>
 
     <template #default> Печать </template>
@@ -375,46 +375,46 @@
   <!-- Modals -->
   <Teleport to="body">
     <ModalCbed
-      :open="state.isShowCbedModal"
       :id="state.selectedId"
+      :open="state.isShowCbedModal"
       @unmount="unmountCloseModal"
     />
     <ModalProduct
-      :open="state.isShowProductModal"
       :id="state.selectedId"
+      :open="state.isShowProductModal"
       @unmount="unmountCloseModal"
     />
     <ModalDetal
       v-if="state.isShowDetalModal"
-      :key="state.keyModal"
       :id="state.selectedId"
+      :key="state.keyModal"
       @unmount="unmountCloseModal"
     />
     <ModalOperationPathMetaloworking
-      :open="state.isShowMetalloworkingOperationModal"
       :metaloworking-id="state.selectedId"
+      :open="state.isShowMetalloworkingOperationModal"
       @unmount-close="unmountCloseModal"
     />
     <ModalOperationPath
-      :open="state.isShowAssembleOperationModal"
       :assemble-id="state.selectedId"
+      :open="state.isShowAssembleOperationModal"
       @unmount-close="unmountCloseModal"
     />
     <ModalMark
       v-if="state.isShowMarkModal && state.selectedMarkItem"
-      :type-izd="state.selectedMarkItem.productionOperationType"
       :id="state.selectedMarkItem.id"
-      :operation-id="state.selectedMarkItem.currentOperation.id"
-      :t-operation-id="state.selectedMarkItem.currentOperation.typeOperationId"
-      :update="!!state.selectedMarkId"
       :mark-id="state.selectedMarkId"
+      :operation-id="state.selectedMarkItem.currentOperation.id"
       :production-taks-id="state.selectedMarkItem.productionTaskId"
+      :t-operation-id="state.selectedMarkItem.currentOperation.typeOperationId"
+      :type-izd="state.selectedMarkItem.productionOperationType"
+      :update="!!state.selectedMarkId"
       @close="unmountCloseModal"
     />
 
     <ModalListUser
-      :open-modal="state.showModalUser"
       :get-one="true"
+      :open-modal="state.showModalUser"
       @close="state.showModalUser = false"
       @unmount="unmountUserModal"
     />
@@ -440,7 +440,6 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import TableImage from '@/UI/TableImage.vue';
 import {
-  dateToFormat,
   IzdType,
   ModelUser,
   openInNewTab,
@@ -449,7 +448,7 @@ import {
 import printJS from 'print-js';
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import Draggable from 'vuedraggable';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useRouter } from 'vue-router';

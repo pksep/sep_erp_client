@@ -1,15 +1,15 @@
 <template>
   <YModal
-    :open="state.openModal"
-    @close="closeModal"
     class="modal-chain"
     :data-testid="props.dataTestid"
+    :open="state.openModal"
+    @close="closeModal"
   >
     <ModalLoader v-if="state.loader" data-testid="ModalDetal-Loader" />
     <section
+      v-else-if="!isEmptyF(state.selectedAction)"
       class="short-information"
       :data-testid="`${props.dataTestid}-SectionInformation`"
-      v-else-if="!isEmptyF(state.selectedAction)"
     >
       <h3
         class="short-information__headings"
@@ -28,15 +28,15 @@
         <span class="modal-chain-action__information-title">
           Дата создания:
         </span>
-        {{ dateToFormat(state.selectedAction?.createdAt) }}
+        {{ getLocalDate(state.selectedAction?.createdAt, '-') }}
       </div>
 
       <VueFlow
-        :nodes="nodes"
-        :edges="edges"
-        :node-types="nodeTypes"
         class="interaction-flow"
         fit-view-on-init
+        :edges="edges"
+        :node-types="nodeTypes"
+        :nodes="nodes"
       />
     </section>
   </YModal>
@@ -56,7 +56,7 @@ import ModalLoader from '@/UI/ModalLoader.vue';
 import { useActionsStore } from '@/stores/actions';
 import { IModalChainProps } from './interfaces/interfaces';
 import BlockNumberNode from './BlockNumberNode.vue';
-import { dateToFormat } from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const actionStore = useActionsStore();
 

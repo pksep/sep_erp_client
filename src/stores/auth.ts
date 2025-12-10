@@ -1,4 +1,4 @@
-import Req from '@/utils/req';
+import serverApi from '@/utils/api/server-api';
 import { defineStore } from 'pinia';
 import Cookies from 'universal-cookie';
 
@@ -49,45 +49,54 @@ export const useAuthStore = defineStore('auth', {
      * @returns
      */
     async loginAuth(data: ILoginAuthData): Promise<IMessageType> {
-      const res = await Req(`api/auth/login`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify({ ...data })
-      });
+      try {
+        const res = await serverApi.post(`/auth/login`, data, {
+          parsed: true
+        });
 
-      if (!res)
-        return {
-          status: 401,
-          message: 'Пользователь не авторизирован'
-        };
+        if (!res.id && res.status !== 201) {
+          return {
+            status: 401,
+            message:
+              res.message ||
+              'Введены неверные данные или удаленное подключение отсутствует'
+          };
+        }
 
-      const auth = res;
+        const auth = res;
 
-      if (auth && !auth.id) {
+        if (auth && !auth.id) {
+          return {
+            status: res.status,
+            message: auth.message
+          };
+        }
+
+        if (auth.id) {
+          this.updateAuth({ auth }, data.saveSession);
+          return {
+            status: 201,
+            message: 'Пользователь авторизован'
+          };
+        }
         return {
           status: res.status,
-          message: auth.message
+          message: 'Произошла ошибка при авторизации'
         };
-      }
-
-      if (auth.id) {
-        this.updateAuth({ auth }, data.saveSession);
+      } catch (error) {
+        const prefixRegex = new RegExp(`^('Error:')\\s*`, 'i');
+        const message = error.message.replace(prefixRegex, '');
         return {
-          status: 201,
-          message: 'Пользователь авторизован'
+          status: 500,
+          message: message
         };
       }
-      return {
-        status: res.status,
-        message: 'Произошла ошибка при авторизации'
-      };
     },
     async loadRoleAccesses(): Promise<void> {
       if (this._auth && this._auth.role && this._auth.role.id) {
-        const result = await Req(`api/roles/one/${this._auth.role.id}`);
+        const result = await serverApi.get(`/roles/one/${this._auth.role.id}`, {
+          parsed: true
+        });
 
         this.setRoleAccesses(result);
       }

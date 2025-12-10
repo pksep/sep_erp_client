@@ -1,7 +1,7 @@
 import { IProductionTaskPosition } from '@/components/Production/interface';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import {
-  dateToFormat,
   IProductionOperationPos,
   ModelAssemble,
   ModelCbed,
@@ -64,12 +64,8 @@ const useTableProductionTaskModal = () => {
       description: entity.description,
       deficit: entity.deficit,
       numberOrder: item?.shipment?.number_order || '-',
-      dateUrgency: item?.shipment?.date_by_urgency
-        ? dateToFormat(item.shipment.date_by_urgency)
-        : '-',
-      dateShipment: item?.shipment?.date_shipments
-        ? dateToFormat(item.shipment.date_shipments)
-        : '-',
+      dateUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
+      dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       myQuantity: item.myQuantity,
       operations: entity?.techProcesses?.operations?.length || 0,
       ordered: moreMinusNum(item.kolvo_shipments - item.kolvo_create),

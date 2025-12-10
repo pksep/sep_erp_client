@@ -3,8 +3,8 @@
     v-bind="props"
     class="assembly-kit-by-parent"
     width="758px"
-    :loader="stateNew.loader"
     :data-testid
+    :loader="stateNew.loader"
     @unmount-close="closeModal"
     @unmount-end-animation="$emit('unmount-end-animation')"
     @unmount-unmounted="$emit('unmount-unmounted')"
@@ -82,8 +82,8 @@
 
         <TableAssemblyKits
           class="assembly-kit-by-parent__table"
-          :items="stateNew.itemsWithKits"
           :data-testid="`${dataTestid}-TableKits`"
+          :items="stateNew.itemsWithKits"
         />
       </div>
     </template>

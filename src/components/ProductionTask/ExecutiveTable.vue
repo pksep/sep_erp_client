@@ -10,93 +10,93 @@
         </YTableTh>
 
         <YTableTh
-          rowspan="2"
-          class="executive-table__th executive-table__th_mark"
           id="executive-table__th_mark"
+          class="executive-table__th executive-table__th_mark"
+          rowspan="2"
         >
           Создать отметку
         </YTableTh>
 
         <YTableTh
-          rowspan="2"
           class="executive-table__th executive-table__th_type"
+          rowspan="2"
         >
           Тип
         </YTableTh>
 
         <YTableTh
-          rowspan="2"
           class="executive-table__th executive-table__th_image"
+          rowspan="2"
         >
           Изображение
         </YTableTh>
 
         <YTableTh
-          rowspan="2"
           class="executive-table__th executive-table__th_designation"
+          rowspan="2"
         >
           Обозначение
         </YTableTh>
 
         <YTableTh
-          rowspan="2"
           class="executive-table__th executive-table__th_name"
+          rowspan="2"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
-          rowspan="2"
           class="executive-table__th executive-table__th_date-shipment"
+          rowspan="2"
         >
           Дата плановой отгрузки
         </YTableTh>
 
         <YTableTh
-          rowspan="2"
           class="executive-table__th executive-table__th_count-by-production-task"
+          rowspan="2"
         >
           Кол-во заказанное по ПЗ
         </YTableTh>
 
         <YTableTh
-          rowspan="2"
           class="executive-table__th executive-table__th_remaining"
+          rowspan="2"
         >
           Осталось сделать
         </YTableTh>
 
         <YTableTh
-          rowspan="2"
           class="executive-table__th executive-table__th_time-to-prepare"
+          rowspan="2"
         >
           Время на изготовление ч/мин
         </YTableTh>
 
         <YTableTh
-          rowspan="2"
           class="executive-table__th executive-table__th_operation"
+          rowspan="2"
         >
           Операции
         </YTableTh>
 
         <YTableTh
-          rowspan="2"
           class="executive-table__th executive-table__th_prev-operation"
+          rowspan="2"
         >
           Предыдущая операция
         </YTableTh>
 
         <YTableTh
-          rowspan="2"
           class="executive-table__th executive-table__th_current-operation"
+          rowspan="2"
         >
           Текущая операция
         </YTableTh>
 
         <YTableTh
-          rowspan="2"
           class="executive-table__th executive-table__th_next-operation"
+          rowspan="2"
         >
           Следующая операция
         </YTableTh>
@@ -144,8 +144,8 @@
           <!-- Создать отметку -->
 
           <YTableTd
-            class="executive-table__td"
             id="executive-table__td_mark"
+            class="executive-table__td"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
             <div class="executive-table__wrapper">
@@ -156,9 +156,9 @@
               >
                 <YIcon
                   class="executive-table__icon"
+                  height="16"
                   name="open-document"
                   width="16"
-                  height="16"
                 />
               </YButton>
             </div>
@@ -186,9 +186,9 @@
           >
             <div class="executive-table__wrapper">
               <TableImage
-                :ava-path="item.image"
-                :ava-alt="item.name"
                 class="executive-table__table-image"
+                :ava-alt="item.name"
+                :ava-path="item.image"
               />
             </div>
           </YTableTd>
@@ -374,8 +374,8 @@
         <template v-if="item.marks.length">
           <YTableRow
             v-for="(mark, idx) in item.marks"
-            class="executive-table__row executive-table__row_mark"
             :key="idx"
+            class="executive-table__row executive-table__row_mark"
             @click="handleClickMark(item, mark)"
           >
             <!-- Дата исполнения -->
@@ -412,47 +412,47 @@
 
       <Teleport to="body">
         <ModalCbed
-          :open="state.isShowCbedModal"
           :id="state.selectedId"
+          :open="state.isShowCbedModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
-          :open="state.isShowProductModal"
           :id="state.selectedId"
+          :open="state.isShowProductModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalDetal
           v-if="state.isShowDetalModal"
-          :key="state.keyModal"
           :id="state.selectedId"
+          :key="state.keyModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking
-          :open="state.isShowMetalloworkingOperationModal"
           :metaloworking-id="state.selectedId"
+          :open="state.isShowMetalloworkingOperationModal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPath
-          :open="state.isShowAssembleOperationModal"
           :assemble-id="state.selectedId"
+          :open="state.isShowAssembleOperationModal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalMark
           v-if="state.isShowMarkModal && state.selectedMarkItem"
-          :type-izd="state.selectedMarkItem.productionOperationType"
           :id="state.selectedMarkItem.id"
+          :mark-id="state.selectedMarkId"
           :operation-id="state.selectedMarkItem.currentOperation.id"
+          :production-taks-id="state.selectedMarkItem.productionTaskId"
           :t-operation-id="
             state.selectedMarkItem.currentOperation.typeOperationId
           "
+          :type-izd="state.selectedMarkItem.productionOperationType"
           :update="isMarkModalUpdate"
-          :mark-id="state.selectedMarkId"
-          :production-taks-id="state.selectedMarkItem.productionTaskId"
           @close="unmountCloseModal"
         />
       </Teleport>

@@ -2,13 +2,13 @@
   <YFilterTag
     class="select-status"
     data-testid="TaskTable-Td-StatusSelect"
-    :options="state.options"
-    :selected-values="[modelValue]"
     title=""
-    :multiply="false"
-    @change="handleChange"
     disallow-null
     :icon-name="null"
+    :multiply="false"
+    :options="state.options"
+    :selected-values="[modelValue]"
+    @change="handleChange"
   />
 </template>
 

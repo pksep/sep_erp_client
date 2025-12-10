@@ -1,8 +1,8 @@
 <template>
   <div>
     <div
-      :data-testid="`${props.dataTestid}-Element-Modifier`"
       class="table-yui-kit__border"
+      :data-testid="`${props.dataTestid}-Element-Modifier`"
     >
       <table class="table-yui-kit">
         <thead class="table-yui-kit__thead">
@@ -14,8 +14,8 @@
           <tr class="table-yui-kit__tr">
             <td class="table-yui-kit__td table-yui-kit__td-search">
               <YSearch
-                :placeholder="`Поиск по наименованию`"
                 show-history
+                :placeholder="`Поиск по наименованию`"
                 @enter="keySearch"
               />
             </td>
@@ -26,11 +26,11 @@
         >
           <tr
             v-for="mat in props.items"
+            :key="mat?.id"
             :class="[
               'table-yui-kit__tr',
               { active: props.selectedItemId === mat?.id }
             ]"
-            :key="mat?.id"
             @click="emit('clickMat', mat, props.type ? props.type : '')"
           >
             <td class="table-yui-kit__td">

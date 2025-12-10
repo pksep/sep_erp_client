@@ -5,22 +5,22 @@
   >
     <template #head>
       <YHeadTableRowNew
-        :data-testid="`${props.dataTestid}-Thead-TableRow`"
         class="parent-filter-table__header-row"
+        :data-testid="`${props.dataTestid}-Thead-TableRow`"
       >
         <YTableTh
-          :data-testid="`${props.dataTestid}-Thead-Designation`"
           class="parent-filter-table__header-designation"
+          :data-testid="`${props.dataTestid}-Thead-Designation`"
           >{{ $tt('parentFilter.table.designation') }}
         </YTableTh>
         <YTableTh
-          :data-testid="`${props.dataTestid}-Thead-Name`"
           class="parent-filter-table__header-name"
+          :data-testid="`${props.dataTestid}-Thead-Name`"
           >{{ $tt('parentFilter.table.name') }}</YTableTh
         >
         <YTableTh
-          :data-testid="`${props.dataTestid}-Thead-Remove`"
           class="parent-filter-table__header-remove"
+          :data-testid="`${props.dataTestid}-Thead-Remove`"
         />
       </YHeadTableRowNew>
     </template>
@@ -33,8 +33,8 @@
         >
           <YTableTd
             class="parent-filter-table__sub-header-title"
-            :data-testid="`${props.dataTestid}-TableRow-TitleProduct`"
             colspan="3"
+            :data-testid="`${props.dataTestid}-TableRow-TitleProduct`"
           >
             {{ $tt(title) }}
           </YTableTd>
@@ -59,19 +59,19 @@
               class="parent-filter__table-td__name-attention"
             />
             <DiscontinuedIcon
-              class="parent-filter__table-td__name-discontuned"
               v-if="item.discontinued"
+              class="parent-filter__table-td__name-discontuned"
             />
           </YTableTd>
           <YTableTd :data-testid="`${props.dataTestid}-Tbody-RemoveProduct`">
             <YButton
-              type="ghost"
               class="remove-button"
               size="little"
+              type="ghost"
               :data-testid="`${props.dataTestid}-Remove-Button`"
               @click="deleteItem(item.id, item.type)"
             >
-              <YIcon width="24" height="24" name="delete-small" />
+              <YIcon height="24" name="delete-small" width="24" />
             </YButton>
           </YTableTd>
         </YTableRowNew>

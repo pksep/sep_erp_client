@@ -34,8 +34,8 @@
                 :data-testid="`${props.dataTestid}-Search`"
               >
                 <YSearch
-                  placeholder="Поиск по наименованию"
                   v-model="state.searchString"
+                  placeholder="Поиск по наименованию"
                   show-history
                   :data-testid="`${props.dataTestid}-SearchInput`"
                   @enter="handleSearch"
@@ -44,9 +44,9 @@
             </tr>
           </thead>
           <tbody
+            ref="scroll"
             class="table-yui-kit__tbody"
             @scroll="e => nextTick(() => callPagination(e))"
-            ref="scroll"
             :data-testid="`${props.dataTestid}-Tbody`"
           >
             <tr

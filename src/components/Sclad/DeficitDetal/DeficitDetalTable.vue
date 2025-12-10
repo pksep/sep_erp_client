@@ -14,10 +14,10 @@
             data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper"
           >
             <YCheckbox
-              size="small"
               v-model="state.isAllSelect"
               class="deficit-detal-table__checkbox"
               data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper-Checkbox"
+              size="small"
               @change="handleChangeAllSelect"
             />
           </div>
@@ -76,9 +76,9 @@
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-OrderDemand-Tooltip"
             position="top-left"
             :hint="$t('deficit.detal.table.tooltip.orderDemand')"
-            data-testid="DeficitIzdTable-HeadRow-OrderDemand-Tooltip"
           >
             {{ $t('deficit.detal.table.headers.orderDemand') }}
           </YTooltip>
@@ -113,9 +113,9 @@
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-MinBalance-Tooltip"
             position="top-left"
             :hint="$t('deficit.detal.table.tooltip.minBalance')"
-            data-testid="DeficitIzdTable-HeadRow-MinBalance-Tooltip"
           >
             {{ $t('deficit.detal.table.headers.minBalance') }}
           </YTooltip>
@@ -127,9 +127,9 @@
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-recommendendBalance-Tooltip"
             position="top-left"
             :hint="$t('deficit.detal.table.tooltip.recommendedBalance')"
-            data-testid="DeficitIzdTable-HeadRow-recommendendBalance-Tooltip"
           >
             {{ $t('deficit.detal.table.headers.recommendedBalance') }}
           </YTooltip>
@@ -155,9 +155,9 @@
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-Count-Tooltip"
             position="top-left"
             :hint="$t('deficit.detal.table.tooltip.count')"
-            data-testid="DeficitIzdTable-HeadRow-Count-Tooltip"
           >
             {{ $t('deficit.detal.table.headers.count') }}
           </YTooltip>
@@ -183,9 +183,9 @@
         >
           <YTooltip
             class="deficit-detal-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-RealBalance-Tooltip"
             position="top-right"
             :hint="$t('deficit.detal.table.tooltip.realBalance')"
-            data-testid="DeficitIzdTable-HeadRow-RealBalance-Tooltip"
           >
             {{ $t('deficit.detal.table.headers.realBalance') }}
           </YTooltip>
@@ -195,11 +195,11 @@
 
     <template #search>
       <YSearch
-        :placeholder="$t('deficit.detal.table.search.placeholder')"
-        class="deficit-detal-table__search"
         v-model="state.seartchString"
-        show-history
+        class="deficit-detal-table__search"
         data-testid="DeficitIzdTable-Search"
+        show-history
+        :placeholder="$t('deficit.detal.table.search.placeholder')"
         @enter="handleSearch"
         @choosed="handleSearch"
       />
@@ -222,10 +222,10 @@
             data-testid="DeficitIzdTable-Row-Checkbox-Wrapper"
           >
             <YCheckbox
-              size="small"
               v-model="detal.isSelect"
               class="deficit-detal-table__chekbox"
               data-testid="DeficitIzdTable-Row-Checkbox-Wrapper-Checkbox"
+              size="small"
               @change="isSelect => handleChangeSelectProduct(isSelect, detal)"
               @mousedown.stop
             />
@@ -240,11 +240,11 @@
         >
           <div class="deficit-detal-table__wrapper">
             <YPopover
-              :is-show="statePopovers.popoverOpen[detal.id]"
               class="deficit-detal-table__popover"
-              :tooltip="$t('deficit.detal.table.tooltip.orderNote')"
-              :options="detal.popoverOptions"
               data-testid="DeficitIzdTable-Row-Actions-Popover"
+              :is-show="statePopovers.popoverOpen[detal.id]"
+              :options="detal.popoverOptions"
+              :tooltip="$t('deficit.detal.table.tooltip.orderNote')"
               @close="closePopover(detal.id)"
               @click.stop="togglePopover(detal.id, $event)"
             />
@@ -280,8 +280,8 @@
             {{ detal.name }}
             <AlertTriangle v-if="detal?.attention" :text="detal?.description" />
             <DiscontinuedIcon
-              class="deficit-detal-table__discontinued"
               v-if="detal.discontinued"
+              class="deficit-detal-table__discontinued"
             />
           </div>
         </YTableTd>
@@ -350,10 +350,10 @@
           <YBadges
             v-if="detal.status"
             class="deficit-detal-table__badges"
-            :type="detal.statusColor"
-            :text="detal.status"
             disabled
             :data-testid="`DeficitIzdTable-Row-Status-Badges-${detal.id}`"
+            :text="detal.status"
+            :type="detal.statusColor"
           />
         </YTableTd>
 
@@ -396,9 +396,9 @@
         >
           <YInputNumber
             v-model="detal.myQuantity"
-            size="small"
             class="deficit-detal-table__input minor"
             data-testid="DeficitIzdTable-Row-MyQuantity-Input"
+            size="small"
             @mousedown.stop
             @update:modelValue="value => handleInputCount(detal, value)"
           />
@@ -429,7 +429,7 @@
           :data-testid="`DeficitIzdTable-Row-RealBalance-${detal.id}`"
         >
           {{
-            detal.production_ordered + detal.quantity - detal.shipments_kolvo
+            detal.production_ordered + detal.quantity - detal.deficit_by_sclad
           }}
         </YTableTd>
       </YTableRowNew>
@@ -437,9 +437,9 @@
       <Teleport to="body">
         <ModalDescription
           @close="state.showDescriptionModal = false"
+          :data-testid="`DeficitIzd-ModalDescription`"
           :open="state.showDescriptionModal"
           :parametrs="state.description"
-          :data-testid="`DeficitIzd-ModalDescription`"
         />
         <ModalDetal
           v-if="state.parametrsDetal"
@@ -448,29 +448,29 @@
           :data-testid="`DeficitDetal-ModalDetal${state.parametrsDetal}`"
         />
         <ModalShipmentsToIzed
-          :id="state.idForSchipment"
-          :type="EntityTypes[state.typeForShipment]"
           v-if="state.shipmentKey"
+          :id="state.idForSchipment"
           :key="state.shipmentKey"
           :acess="hasAcess"
           :data-testid="`DeficitDetal-ModalShipmentsToIzed${state.shipmentKey}`"
+          :type="EntityTypes[state.typeForShipment]"
         />
         <ModalTechProcess
           v-if="state.techProcessID"
           :key="state.techProcessKey"
+          :data-testid="`DeficitDetal-ModalTechProcess${state.techProcessID}`"
+          :documents="state.detalDocuments"
           :entity-id="state.selectIzd?.id"
           :entity-type="IzdType.detal"
-          :documents="state.detalDocuments"
           @unmount="unmountTechProcess"
           :tech-process-id="state.techProcessID"
-          :data-testid="`DeficitDetal-ModalTechProcess${state.techProcessID}`"
         />
         <ModalNeedShipmentsToSclad
           :id="state.selectIzd?.id"
-          :open="state.isShowBelongin"
-          :type="IzdType.detal"
           :acess="hasAcess"
           :data-testid="`DeficitDetal-ModalTechProcess${state.selectIzd?.id}`"
+          :open="state.isShowBelongin"
+          :type="IzdType.detal"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>
@@ -497,7 +497,6 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { showMessage } from '@/utils';
 import {
-  dateToFormat,
   EntityTypes,
   IzdType,
   lessPlusNum,
@@ -509,6 +508,7 @@ import { random } from 'lodash';
 
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 import { getTimeFromHour } from '@/utils/time';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 defineOptions({
   name: 'DeficitIzdTable'
@@ -738,7 +738,7 @@ const setDetals = (): void => {
   state.detals = props.detals.map(detal => {
     const isDeficit = detal.deficit < 0;
     const isActualDeficit =
-      detal.production_ordered + detal.quantity - detal.shipments_kolvo < 0;
+      detal.production_ordered + detal.quantity - detal.deficit_by_sclad < 0;
     const popoverOptions = getPopoverOption(detal);
 
     let statusColor: TDetalDeficitStatus = 'red';
@@ -753,11 +753,11 @@ const setDetals = (): void => {
     );
 
     const dateUrgency = detal.shipment?.date_by_urgency
-      ? dateToFormat(detal.shipment.date_by_urgency)
+      ? getLocalDate(detal.shipment.date_by_urgency)
       : '-';
 
     const datePlane = detal.shipment?.date_shipments
-      ? dateToFormat(detal.shipment.date_shipments)
+      ? getLocalDate(detal.shipment.date_shipments)
       : '-';
 
     if (

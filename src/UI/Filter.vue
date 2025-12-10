@@ -32,8 +32,8 @@
           state.isSortedByOwn = !state.isSortedByOwn;
         }
       "
-      :disabled="props.disableSortByOwn"
       :data-testid="`${props.dataTestid}-SortByOwn`"
+      :disabled="props.disableSortByOwn"
     >
       Показать мои
     </button>

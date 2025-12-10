@@ -1,8 +1,8 @@
 <template>
   <BaseTooltip
-    :isTeleport="isHideTooltip"
     class="order-suppliers-tooltip"
     :data-testid="`${props.dataTestid}`"
+    :isTeleport="isHideTooltip"
   >
     <template #default="{ handleMouseLeave, handleMouseEnter }">
       <slot :handle-mouse-enter :handle-mouse-leave />

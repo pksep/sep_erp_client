@@ -1,5 +1,5 @@
 <template>
-  <ModalRight width="758px" v-bind="props" @close="closeModal">
+  <ModalRight v-bind="props" width="758px" @close="closeModal">
     <template #title
       >Комплектация заказа {{ props.shipments?.number_order }}</template
     >
@@ -8,7 +8,7 @@
         <div v-if="state.komplect.length">
           <YTable data-testid="ModalKomplect-Komplect-Table">
             <template #colspan>
-              <col style="width: 30px" />
+              <col style="width: 50px" />
               <col style="width: 115px" />
               <col style="width: 300px" />
               <col />
@@ -23,10 +23,10 @@
                   data-testid="ModalKomplect-TableHead-Action"
                 >
                   <unicon
-                    name="glass-tea"
-                    fill="#ee0942d0"
-                    width="20"
                     data-testid="ModalKomplect-TableHead-ActionIcon"
+                    fill="#ee0942d0"
+                    name="glass-tea"
+                    width="20"
                   />
                 </YTableTh>
                 <YTableTh data-testid="ModalKomplect-TableHead-Designation">
@@ -59,8 +59,8 @@
                 >
                   <div
                     class="center_block checkbox_parent"
-                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
                     data-testid="ModalKomplect-TableBody-RowActionCheckbox"
+                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
                   >
                     <p
                       class="checkbox_block_del"
@@ -94,11 +94,11 @@
                 >
                   <input
                     v-if="props.change_complect || props.is_change_komplit"
-                    type="number"
-                    style="width: 35px"
-                    @change="e => changeKolIzd(inx, e.target)"
                     v-model="izd.quantity"
                     min="1"
+                    style="width: 35px"
+                    type="number"
+                    @change="e => changeKolIzd(inx, e.target)"
                     :data-testid="`ModalKomplect-TableBody-RowQuantityInput${izd.id}`"
                   />
                   <span
@@ -114,12 +114,12 @@
           <div class="btn-control" data-testid="ModalKomplect-Button-Control">
             <YButton
               class="no-print"
+              data-testid="ModalKomplect-Button-Print"
               size="small"
               @click="printComplit"
-              data-testid="ModalKomplect-Button-Print"
             >
               <template v-slot:left-icon>
-                <YIcon width="16" height="16" name="printer" />
+                <YIcon height="16" name="printer" width="16" />
               </template>
               Печать
             </YButton>
@@ -132,14 +132,14 @@
     </div>
     <ModalDetal
       v-if="state.parametrsDetal"
-      :key="state.detalModalKey"
       :id="state.parametrsDetal"
+      :key="state.detalModalKey"
       :data-testid="`ModalKomplect-Modal-Detal${state.parametrsDetal}`"
     />
     <ModalCbed
       :id="state.parametrsCbed"
-      :open="state.isShowCbedModal"
       :data-testid="`ModalKomplect-Modal-Cbed${state.parametrsCbed}`"
+      :open="state.isShowCbedModal"
     />
   </ModalRight>
 </template>
@@ -226,10 +226,9 @@ watchEffect(async () => {
     closeModal();
     return;
   }
-  const result: any = await shipmentStore.fetchAllShipmentsById({
-    id: props.shipmentId,
-    light: true
-  });
+  const result: any = await shipmentStore.fetchAllShipmentsById(
+    props.shipmentId
+  );
 
   if (props.change_complect) return (state.komplect = props.change_complect);
 

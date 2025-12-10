@@ -47,8 +47,8 @@
 
             <YTextarea
               v-if="state.task"
-              class="modal-one-product-task__description minor"
               v-model="state.task.description"
+              class="modal-one-product-task__description minor"
             />
             <YButton
               class="modal-one-product-task__button"
@@ -78,8 +78,8 @@
             <div class="modal-one-product-task__cards">
               <router-link
                 v-for="type in state.typeOperations"
-                class="modal-one-product-task__link"
                 :key="type.tOperationId"
+                class="modal-one-product-task__link"
                 :to="{
                   name: 'production-task-by-toperation',
                   query: {
@@ -121,9 +121,9 @@
           <template #left-icon>
             <YIcon
               class="modal-one-product-task__icon"
+              height="16"
               name="printer"
               width="16"
-              height="16"
             />
           </template>
 
@@ -141,10 +141,10 @@
 
       <Teleport to="body">
         <ModalPTSort
-          :open="state.isShowCreateProductionModal"
-          :production-task-id="state.task?.id"
-          :production-operation-type="state.task?.working_type"
           :exclude-ids="choosedAssembleOrMetalloworkingIds"
+          :open="state.isShowCreateProductionModal"
+          :production-operation-type="state.task?.working_type"
+          :production-task-id="state.task?.id"
           @unmount-close="unmountCloseModal"
           @unmount-add-position="unmountAddPosition"
         />
@@ -169,6 +169,7 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import TemplateRightModal from '@/UI/Modal/TemplateRightModal.vue';
 import { showMessage } from '@/utils';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import CustomerOrderTable from '@/views/Production/ProductionTask/CustomerOrderTable.vue';
 import {
   IModalProductionTaskOneEmit,
@@ -179,7 +180,6 @@ import ModalPTSort from '@/views/Production/ProductionTask/ModalPTSort.vue';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
 import {
   DateMethods,
-  dateToFormat,
   ModelProductionTask,
   ModelUser,
   StockOrderType
@@ -405,8 +405,8 @@ const setOrders = async (): Promise<void> => {
   state.orders = shipments.map(shipment => ({
     id: shipment.id,
     name: shipment.number_order,
-    dateShipment: dateToFormat(shipment.date_by_urgency),
-    dateUrgency: dateToFormat(shipment.date_shipments)
+    dateShipment: getLocalDate(shipment.date_by_urgency, '-'),
+    dateUrgency: getLocalDate(shipment.date_shipments, '-')
   }));
 };
 

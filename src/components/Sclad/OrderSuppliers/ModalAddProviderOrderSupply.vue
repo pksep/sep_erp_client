@@ -1,14 +1,14 @@
 <template>
   <TemplateItemModal
     class="modal-add-provider-order-supply"
-    is-edit
     v-bind="props"
     width="1255px"
-    :loader="state.loader"
-    :is-action-disabled="!isCanSave"
+    is-edit
+    :data-testid="`${props.dataTestid}`"
     :description="stateForm.description"
     :documents="stateForm.documents"
-    :data-testid="`${props.dataTestid}`"
+    :is-action-disabled="!isCanSave"
+    :loader="state.loader"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-unmounted="unmountUnmounted"
@@ -98,19 +98,19 @@
 
           <YCalendar
             class="modal-add-provider-order-supply__calendar"
-            :set-date="date"
             :data-testid="`${props.dataTestid}-Header-Row2-LabelDate-Calendar`"
+            :set-date="date"
             @change="handleCalendar"
           />
         </div>
 
         <FilterSelect
           class="modal-add-provider-order-supply__provider-filter"
-          title="Поставщик:"
           default-value="Не выбрано"
-          :selected-label="stateForm.company?.name"
-          :is-open-modal="state.isShowProvidersModal"
+          title="Поставщик:"
           :data-testid="`${props.dataTestid}-Header-Row2-LabelProvider`"
+          :is-open-modal="state.isShowProvidersModal"
+          :selected-label="stateForm.company?.name"
           @click="handleClickProviders"
           @clear="unmountClearProvider"
         />
@@ -138,16 +138,17 @@
         >
           <RecourcesRepresintation
             class="modal-add-provider-order-supply__recources"
-            :hiden-ids="selectedItem"
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-Recources`"
+            :hiden-ids="selectedItem"
+            :switches-type
             @unmount-select="unmountSelectItem"
           />
 
           <YButton
             class="modal-add-provider-order-supply__button"
             size="small"
-            :disabled="!isCanChoose"
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-ButtonChoose`"
+            :disabled="!isCanChoose"
             @click="handleChoose"
           >
             Выбрать
@@ -167,8 +168,8 @@
           </div>
 
           <DeliveryChoosedTable
-            :items="stateDilveryTable.items"
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block2-DeliveryChoosedTable`"
+            :items="stateDilveryTable.items"
             @unmount-delete-item="unmountDeleteDeliver"
             @unmount-change-item="unmountReplacementDeliveryItem"
           />
@@ -178,9 +179,9 @@
 
     <ModalListBuyer
       v-if="state.isShowProvidersModal"
+      :data-testid="`${props.dataTestid}-ModalListBuyer`"
       :default-buyer="stateForm.company"
       :type-company="EnumCompanyType.provider"
-      :data-testid="`${props.dataTestid}-ModalListBuyer`"
       @unmount="unmountCloseModal"
       @change="unmountChangeProvider"
     />
@@ -193,12 +194,13 @@ import DeliveryChoosedTable from '@/components/Delivery/DeliveryChoosedTable.vue
 import { TRecourceEntity } from '@/components/Recources/interface/interface';
 import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
 import useDeliverySupplyForm from '@/components/Sclad/OrderSuppliers/extensions/use-delivery-supply-form';
-import { IModelAddProviderOrderSupplyEmit } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
+import {
+  IModalAddProviderOrderSupplyProps,
+  IModelAddProviderOrderSupplyEmit
+} from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
-import { IYModal } from '@/UI/interfaces/interfaces';
 import TemplateItemModal from '@/UI/Modal/TemplateItemModal.vue';
-import { IDataTestidProp } from '@/utils/types/types';
 import { EnumCompanyType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
@@ -222,7 +224,7 @@ const {
   createDelivery
 } = useDeliverySupplyForm();
 
-const props = withDefaults(defineProps<IYModal & IDataTestidProp>(), {
+const props = withDefaults(defineProps<IModalAddProviderOrderSupplyProps>(), {
   dataTestid: 'ModalAddProviderOrderSupply'
 });
 const emit = defineEmits<IModelAddProviderOrderSupplyEmit>();
@@ -269,6 +271,14 @@ const unmountSelectItem = (item: TRecourceEntity): void => {
   state.selectedItem = item;
 };
 
+watch(
+  () => props.selectedItems,
+  () => {
+    initParentSelectedItems();
+  },
+  { deep: true }
+);
+
 const handleChoose = (): void => {
   if (state.selectedItem) addDeliveryItem(state.selectedItem);
   state.selectedItem = null;
@@ -294,12 +304,30 @@ const handleCreateSupply = async (): Promise<void> => {
   }
 };
 
+/**
+ * Инициализирует выбранные позиции в родительском компоненте
+ *
+ * Стирает уже выбранные позиции и добавляет новый из родителя
+ */
+const initParentSelectedItems = (): void => {
+  if (props?.selectedItems?.length) {
+    stateDilveryTable.items = [];
+    props.selectedItems.forEach(item => addDeliveryItem(item));
+  }
+};
+
 watch(
   () => props.open,
   () => {
     state.isShowProvidersModal = false;
     state.selectedItem = null;
     resetForm();
+
+    if (props?.selectedItems?.length) {
+      stateDilveryTable.items = stateDilveryTable.items.filter(item =>
+        props.selectedItems.find(i => i.id === item.entityId)
+      );
+    }
   },
   {
     immediate: true

@@ -1,9 +1,9 @@
 <template>
   <YModal
+    class="base-modal"
     :open
     @close="closeModal"
     @end-animation="unmountEndAnimation"
-    class="base-modal"
   >
     <section class="base-modal__section">
       <h3 class="base-modal__section-heading">
@@ -30,9 +30,9 @@
         <TableInstrumentList
           v-if="props.typeRecource === RecourcesEntityEnum.instrument"
           @unmount-set="unmountSetAttachment"
-          :instance-type-index="props.filterInstanceTypeIndex"
           no-filter
           :hidden-ids="state.list.map(item => item.id)"
+          :instance-type-index="props.filterInstanceTypeIndex"
         />
         <TableInventaryList
           v-if="props.typeRecource === RecourcesEntityEnum.inventary"
@@ -48,7 +48,7 @@
       >
         Выбрать
       </YButton>
-      <div class="table-yui-kit__border" v-if="state.list.length > 0">
+      <div v-if="state.list.length > 0" class="table-yui-kit__border">
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
@@ -59,17 +59,17 @@
           </thead>
           <tbody class="table-yui-kit__tbody">
             <tr
-              class="table-yui-kit__tr"
               v-for="item of state.list"
               :key="item.id"
+              class="table-yui-kit__tr"
             >
               <td class="table-yui-kit__td" width="765">{{ item.name }}</td>
               <td class="table-yui-kit__td" width="50">
                 <YButton
+                  class="delete-button"
+                  size="small"
                   type="ghost"
                   @click="deleteItem(item.id)"
-                  size="small"
-                  class="delete-button"
                 >
                   <YIcon name="delete-small" />
                 </YButton>

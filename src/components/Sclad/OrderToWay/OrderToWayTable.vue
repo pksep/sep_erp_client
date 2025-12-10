@@ -74,8 +74,8 @@
     <template #search>
       <YSearch
         v-model="state.searchString"
-        show-history
         class="order-to-way-table__search"
+        show-history
         :data-testid="`${dataTestid}-Search`"
         :placeholder="$t('orderToWay.table.search.placeholder')"
         @enter="handleSearch"
@@ -86,10 +86,10 @@
     <template #body>
       <template v-for="(material, idx) in state.orders" :key="material.id">
         <OrderTooltip
-          :items="material.tooltips"
-          :type="material.tooltipType"
-          :total-sum="0"
           :data-testid="`${dataTestid}-Tooltip${material.id}`"
+          :items="material.tooltips"
+          :total-sum="0"
+          :type="material.tooltipType"
         >
           <template #default="{ handleMouseLeave, handleMouseEnter }">
             <YTableRowNew
@@ -110,8 +110,8 @@
                 >
                   <YCheckbox
                     v-model="material.isSelected"
-                    size="small"
                     class="order-to-way-table__checkbox"
+                    size="small"
                     :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdCheckbox-Wrapper-Checkbox`"
                     @change="isSelected => handleCheckout(isSelected, material)"
                   />
@@ -139,9 +139,7 @@
                 class="order-to-way-table__td center"
                 :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdDateCreate`"
               >
-                {{
-                  material.createdAt ? dateToFormat(material.createdAt) : '-'
-                }}
+                {{ getLocalDate(material.createdAt, '-') }}
               </YTableTd>
 
               <!-- Тип поставщика -->
@@ -152,11 +150,11 @@
               >
                 <YBadges
                   disabled
+                  :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdProviderType-Badge`"
                   :text="
                     $t(`orderToWay.table.body.providerType.${material.type}`)
                   "
                   :type="material.typeColor"
-                  :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdProviderType-Badge`"
                 />
               </YTableTd>
 
@@ -178,7 +176,7 @@
                   material.numberBill
                     ? material.numberBill
                     : material.createdAt
-                      ? dateToFormat(material.createdAt)
+                      ? getLocalDate(material.createdAt)
                       : '-'
                 }}
               </YTableTd>
@@ -197,10 +195,10 @@
 
       <Teleport to="body">
         <ModalCompany
-          view-only
-          :open="state.isShowCompanyModal"
           :id="state.selectedId"
+          view-only
           :data-testid="`${props.dataTestid}-ModalCompany`"
+          :open="state.isShowCompanyModal"
           @close="unmountCloseModal"
         />
       </Teleport>
@@ -216,7 +214,7 @@ import {
   IOrderToWayTableOrder,
   IOrderToWayTableProps
 } from '@/components/Sclad/OrderToWay/interface';
-import { dateToFormat } from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({

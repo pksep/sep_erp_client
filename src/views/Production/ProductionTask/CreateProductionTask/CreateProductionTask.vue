@@ -3,10 +3,10 @@
     <template #default>
       <Loader v-if="state.loader" data-testid="CreateProductionTask-Loader" />
       <PageSteps
-        :translate-x="state.inModal ? -20 : state.isCollapsedMenu ? 40 : 220"
-        :class="{ 'in-modal': state.inModal }"
         ref="stepsRef"
+        :class="{ 'in-modal': state.inModal }"
         :disabled-next="!state.selectedPositionPO.length"
+        :translate-x="state.inModal ? -20 : state.isCollapsedMenu ? 40 : 220"
       >
         <template #1>
           <h3
@@ -29,9 +29,9 @@
             </h3>
             <div class="header-block">
               <HeadFilter
+                data-testid="CreateProductionTask-HeadFilter"
                 :type="state.productionOperationType"
                 @unmount="unmountRefreshFilter"
-                data-testid="CreateProductionTask-HeadFilter"
                 @unmount-open-order-filter="unmountOpenOrderFilter"
               />
             </div>
@@ -47,6 +47,7 @@
               />
               <div class="create-production-task__table">
                 <CommonTable
+                  :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
                   :items="
                     state.items.filter(
                       item =>
@@ -57,7 +58,6 @@
                   "
                   :type-working="state.productionOperationType"
                   @unmount-change-position="items => unmountPosition(items)"
-                  :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
                   @scroll="callPagination"
                   @search="handleSearch"
                 />
@@ -75,7 +75,7 @@
               @click="handleAddPositions"
             >
               <template v-slot:left-icon>
-                <YIcon width="16" height="16" name="plus" />
+                <YIcon height="16" name="plus" width="16" />
               </template>
               Добавить
             </YButton>
@@ -103,12 +103,12 @@
               </h3>
               <div class="create-production-task__table">
                 <CommonTable
-                  :items="state.selectedPositionPO"
-                  :type-working="state.productionOperationType"
+                  data-testid="CreateProductionTask-CommonTable-SelectedPositions"
                   :change-priory-idx="true"
                   :delete-position="true"
+                  :items="state.selectedPositionPO"
+                  :type-working="state.productionOperationType"
                   @unmount-change-position="items => deletePosition(items)"
-                  data-testid="CreateProductionTask-CommonTable-SelectedPositions"
                 />
               </div>
             </div>
@@ -133,11 +133,11 @@
             >
               <div>
                 <OperationTable
-                  :in-modal="state.inModal"
-                  :work-type="state.productionOperationType"
                   title="Операции"
-                  :operations="state.operations"
                   :data-testid="`CreateProductionTask-OperationTable-${state.productionOperationType}`"
+                  :in-modal="state.inModal"
+                  :operations="state.operations"
+                  :work-type="state.productionOperationType"
                 />
               </div>
               <div v-if="!state.inModal">
@@ -146,35 +146,35 @@
                     >Дата выполнения ПЗ:
                   </span>
                   <YCalendar
+                    v-model="state.dueDate"
                     class="create-production-task__content__calendar"
+                    data-testid="CreateProductionTask-DatePicter"
+                    size="small"
                     from-today-time
                     is-small
-                    v-model="state.dueDate"
-                    size="small"
-                    data-testid="CreateProductionTask-DatePicter"
                   />
                 </div>
                 <span data-testid="CreateProductionTask-TextareaLabel"
                   >Описание/Примечание:
                 </span>
                 <YTextarea
-                  class="create-production-task__content__textarea"
-                  placeholder="Введите описание"
-                  maxlength="250"
                   v-model="state.description"
-                  type="minor"
+                  class="create-production-task__content__textarea"
                   data-testid="CreateProductionTask-Textarea"
+                  maxlength="250"
+                  placeholder="Введите описание"
+                  type="minor"
                 />
               </div>
             </div>
 
             <YButton
               v-if="!state.inModal"
-              :disabled="!state.isOperationsWithUsers"
-              @click="createProductionTask"
-              size="small"
               class="create-production-task__button"
               data-testid="CreateProductionTaskFooter-SaveButton"
+              size="small"
+              :disabled="!state.isOperationsWithUsers"
+              @click="createProductionTask"
             >
               Сохранить ПЗ
             </YButton>
@@ -183,26 +183,26 @@
               class="create-production-task__action-buttons center_block"
             >
               <YButton
-                type="outline"
-                @click="() => stepsRef.prevStep()"
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
+                type="outline"
+                @click="() => stepsRef.prevStep()"
               >
                 Отменить
               </YButton>
               <YButton
-                :disabled="!state.isOperationsWithUsers"
-                @click="addingProductionTask"
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
+                :disabled="!state.isOperationsWithUsers"
+                @click="addingProductionTask"
               >
                 Сохранить ПЗ
               </YButton>
             </div>
             <TaskByUsersTable
               v-if="state.userPositions.length"
-              :user-positions="state.userPositions"
               data-testid="CreateProductionTask-TaskByUsersTable"
+              :user-positions="state.userPositions"
             />
           </div>
         </template>
@@ -405,8 +405,6 @@ const saveProductionTask = async (isNew = true) => {
     state.selectedPositionPO.map((el, idx) => ({ ...el, idx })),
     state.operations
   ).map(({ id, idx, myQuantity, operationPositions }) => {
-    console.log(operationPositions);
-
     const formatedOperations = operationPositions.map(operPos => {
       return {
         ...operPos,

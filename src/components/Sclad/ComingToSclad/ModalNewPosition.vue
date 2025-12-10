@@ -1,12 +1,12 @@
 <template>
   <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
+      data-testid="ModalNewPosition-LeftClose"
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalNewPosition-LeftClose"
     ></div>
-    <div :class="destroyModalRight" data-testid="ModalNewPosition-RightContent">
-      <div :style="hiddens" data-testid="ModalNewPosition-HiddenContent">
+    <div data-testid="ModalNewPosition-RightContent" :class="destroyModalRight">
+      <div data-testid="ModalNewPosition-HiddenContent" :style="hiddens">
         <h3 data-testid="ModalNewPosition-Title">Добавить поставку</h3>
         <TableObjects
           @unmount="unmount_table"
@@ -17,7 +17,7 @@
           v-if="state.position_list.length"
           data-testid="ModalNewPosition-PositionList"
         >
-          <table style="width: 90%" data-testid="ModalNewPosition-Table">
+          <table data-testid="ModalNewPosition-Table" style="width: 90%">
             <thead data-testid="ModalNewPosition-TableHeader">
               <tr data-testid="ModalNewPosition-TableHeaderRow">
                 <th data-testid="ModalNewPosition-TableHeader-Selected">
@@ -28,15 +28,15 @@
                   Кол-во, м
                 </th>
                 <th
+                  data-testid="ModalNewPosition-TableHeader-DeleteAll"
                   style="cursor: pointer"
                   @click="allItemsDel"
-                  data-testid="ModalNewPosition-TableHeader-DeleteAll"
                 >
                   <unicon
-                    name="glass-tea"
-                    fill="#ee0942d0"
-                    width="20"
                     data-testid="ModalNewPosition-TableHeader-DeleteAllIcon"
+                    fill="#ee0942d0"
+                    name="glass-tea"
+                    width="20"
                   />
                 </th>
               </tr>
@@ -80,8 +80,8 @@
           data-testid="ModalNewPosition-ButtonControlContainer"
         >
           <div
-            class="btn-control out-btn-control"
             v-if="state.hasAcess"
+            class="btn-control out-btn-control"
             data-testid="ModalNewPosition-ButtonControl"
           >
             <button

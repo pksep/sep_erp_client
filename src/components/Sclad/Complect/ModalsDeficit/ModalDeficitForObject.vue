@@ -13,8 +13,8 @@
     <template #default>
       <YButton
         class="modal-deficit-for-object__button modal-deficit-for-object__button_full"
-        type="outline"
         size="small"
+        type="outline"
         :data-testid="`${props.dataTestid}-ButtonFullDeficit`"
         @click="handleClickOnDeepDeficit"
       >
@@ -22,27 +22,27 @@
       </YButton>
 
       <div
-        class="modal-deficit-for-object__content"
         ref="content"
+        class="modal-deficit-for-object__content"
         :data-testid="`${props.dataTestid}-Content`"
       >
         <DeficitObjectTable
           class="modal-deficit-for-object__table"
           is-full
-          :item="state.izd"
           :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
+          :item="state.izd"
         />
 
         <Accordion
-          title="Комплектация"
           class="modal-deficit-for-object__accordion"
+          title="Комплектация"
           type="minor"
           open
           :data-testid="`${props.dataTestid}-Content-AccordionComplectation`"
         >
           <DeficitComplectationTable
-            :items="stateComplectation.complectations"
             :data-testid="`${props.dataTestid}-Content-AccordionComplectation-DeficitComplectationTable`"
+            :items="stateComplectation.complectations"
           />
         </Accordion>
       </div>
@@ -77,9 +77,9 @@
           <template #left-icon>
             <YIcon
               class="modal-deficit-for-object__icon"
-              width="16"
               height="16"
               name="printer"
+              width="16"
               :data-testid="`${props.dataTestid}-ButtonPrintDeficit-Icon`"
             />
           </template>
@@ -105,12 +105,8 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
-import {
-  dateToFormat,
-  IzdType,
-  ModelAssemble,
-  moreMinusNum
-} from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
+import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
 import printJS from 'print-js';
 import { reactive, useTemplateRef, watch } from 'vue';
 
@@ -205,12 +201,8 @@ const setIzd = (): void => {
   const cbed = assembly.cbed;
 
   // получаем даты
-  const dateShipment = assembly?.shipment?.date_shipments
-    ? dateToFormat(assembly.shipment.date_shipments)
-    : '-';
-  const dateUrgency = assembly?.shipment?.date_by_urgency
-    ? dateToFormat(assembly.shipment.date_by_urgency)
-    : '-';
+  const dateShipment = getLocalDate(assembly?.shipment?.date_shipments, '-');
+  const dateUrgency = getLocalDate(assembly?.shipment?.date_by_urgency, '-');
 
   // получаем тип
   const type: IzdType = assembly.product ? IzdType.product : IzdType.cbed;

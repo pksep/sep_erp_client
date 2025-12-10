@@ -39,11 +39,11 @@
           />
           <YTooltip v-else hint="Отменить" position="top-right">
             <YIcon
+              class="cursor"
+              color="var(--red5)"
+              height="20"
               name="exit-circle"
               width="20"
-              height="20"
-              color="var(--red5)"
-              class="cursor"
               @click="isEditing = false"
             />
           </YTooltip>
@@ -51,24 +51,24 @@
 
         <YIcon
           v-if="!!comment.replies?.length"
-          :name="!isShowedReplies ? 'chevron-up' : 'chevron-down'"
-          width="24"
-          height="24"
-          color="var(--grey4)"
           class="cursor"
+          color="var(--grey4)"
+          height="24"
+          width="24"
+          :name="!isShowedReplies ? 'chevron-up' : 'chevron-down'"
           @click="isShowedReplies = !isShowedReplies"
         />
       </div>
 
       <template v-if="!isEditing">
-        <div class="comment-item-html" v-html="comment.content"></div>
+        <div v-html="comment.content" class="comment-item-html"></div>
         <p class="comment-item-reply" @click="toggleReply">Ответить</p>
       </template>
 
       <YContentEditor
         v-else
-        class="comment-item-edit"
         v-model="editedText"
+        class="comment-item-edit"
         @unmount-send="() => handleUpdateComment(editedText)"
       />
     </div>

@@ -30,15 +30,15 @@
     <template #head>
       <YHeadTableRow data-testid="ResultWork-Thead-Row1">
         <YTableTh
+          class="result-work__table-description"
           data-testid="ResultWork-TheadRow1-More"
           rowspan="2"
-          class="result-work__table-description"
         />
 
         <YTableTh
-          rowspan="2"
-          data-testid="ResultWork-TheadRow1-Number"
           class="result-work__table-number"
+          data-testid="ResultWork-TheadRow1-Number"
+          rowspan="2"
         >
           №
         </YTableTh>
@@ -47,9 +47,9 @@
           v-for="(item, inx) in resultWorkItems.header"
           :key="inx"
           :class="[`result-work__table-${item.label}`]"
-          :rowspan="item.rowspan || 1"
           :colspan="item?.colspan"
           :data-testid="`ResultWork-TheadRow1-${toPascalCase(item.label)}`"
+          :rowspan="item.rowspan || 1"
         >
           {{ $tt(`resultWork.table.${item.label}`) }}
         </YTableTh>
@@ -61,16 +61,16 @@
       >
         <YTableTh
           v-for="(item, inx) in resultWorkItems.subHeader"
-          scope="col"
           :key="inx"
+          scope="col"
           :class="`result-work__table-${item.label}`"
           :data-testid="`ResultWork-TheadRow2-${toPascalCase(item.label)}`"
         >
           <AbbreviatedText
             v-if="item.tooltip"
-            :short="$tt(`resultWork.table.${item.label}`)"
             :full="$tt(`resultWork.table.${item.tooltip?.label}`)"
             :position="item.tooltip?.position"
+            :short="$tt(`resultWork.table.${item.label}`)"
           />
 
           <template v-else>
@@ -123,22 +123,22 @@
         </YTableTd>
 
         <YTableTd
-          data-testid="ResultWork-TbodyRow-Login"
           class="link"
+          data-testid="ResultWork-TbodyRow-Login"
           @click="handleOpenUserModal(mark?.user?.id)"
         >
           {{ mark?.user?.login || '-' }}
         </YTableTd>
 
         <YTableTd data-testid="ResultWork-TbodyRow-Date">
-          {{ dateToFormat(mark.date_build) }}
+          {{ getLocalDate(mark.date_build) }}
         </YTableTd>
 
         <YTableTd data-testid="ResultWork-TbodyRow-actionDescription">
           {{ mark.operation?.full_name }}
         </YTableTd>
 
-        <YTableTd data-testid="ResultWork-TbodyRow-Image" class="center">
+        <YTableTd class="center" data-testid="ResultWork-TbodyRow-Image">
           <TableImage
             class="result-work__table-image"
             data-testid="ResultWork-TbodyRow-Image"
@@ -175,11 +175,11 @@
           </TableNameCell>
         </YTableTd>
 
-        <YTableTd data-testid="ResultWork-TbodyRow-NumberOrder" class="center">
+        <YTableTd class="center" data-testid="ResultWork-TbodyRow-NumberOrder">
           {{ mark.kol }}
         </YTableTd>
 
-        <YTableTd data-testid="ResultWork-TbodyRow-PreTime" class="center">
+        <YTableTd class="center" data-testid="ResultWork-TbodyRow-PreTime">
           {{
             getTimeFromMinute(
               getTime(mark.operation_execution_time).count * mark.kol
@@ -187,36 +187,36 @@
           }}
         </YTableTd>
 
-        <YTableTd data-testid="ResultWork-TbodyRow-HelperTime" class="center">
+        <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
           {{ getTimeFromMinute(getTime(mark.operation).preTime) }}
         </YTableTd>
 
-        <YTableTd data-testid="ResultWork-TbodyRow-HelperTime" class="center">
+        <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
           {{ getTimeFromMinute(getTime(mark.operation).helperTime) }}
         </YTableTd>
 
-        <YTableTd data-testid="ResultWork-TbodyRow-MainTime" class="center">
+        <YTableTd class="center" data-testid="ResultWork-TbodyRow-MainTime">
           {{ getTimeFromMinute(getTime(mark.operation).mainTime) }}
         </YTableTd>
 
         <YTableTd
-          data-testid="ResultWork-TbodyRow-preparationTime"
           class="center"
+          data-testid="ResultWork-TbodyRow-preparationTime"
         >
           {{ getTimeFromMinute(getTime(mark.operation).preTime) }}
         </YTableTd>
 
-        <YTableTd data-testid="ResultWork-TbodyRow-helperTime" class="center">
+        <YTableTd class="center" data-testid="ResultWork-TbodyRow-helperTime">
           {{ getTimeFromMinute(getTime(mark.operation).helperTime * mark.kol) }}
         </YTableTd>
 
-        <YTableTd data-testid="ResultWork-TbodyRow-machineTime" class="center">
+        <YTableTd class="center" data-testid="ResultWork-TbodyRow-machineTime">
           {{ getTimeFromMinute(getTime(mark.operation).mainTime * mark.kol) }}
         </YTableTd>
 
         <YTableTd
-          data-testid="ResultWork-TbodyRow-allTime"
           class="center result-work__td_all-time"
+          data-testid="ResultWork-TbodyRow-allTime"
         >
           {{ getTimeFromMinute(calculateTotalTimeMinutes(mark)) }}
         </YTableTd>
@@ -228,8 +228,8 @@
       >
         <YTableTd
           class="result-work__td result-work__td_result"
-          data-testid="ResultWork-TbodyRowTotal-Result"
           colspan="18"
+          data-testid="ResultWork-TbodyRowTotal-Result"
         >
           Итого:
         </YTableTd>
@@ -244,23 +244,23 @@
 
       <Teleport to="body">
         <ModalDescription
+          :data-testid="`ResultWork-ModalDescription`"
           :open="stateNew.isShowDescriptionModal"
           :parametrs="stateNew.description"
-          :data-testid="`ResultWork-ModalDescription`"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalProduct
-          :open="stateNew.isShowProductModal"
           :id="stateNew.selectEntityId"
           :data-testid="`TableDetal-Modal${ActionEntityTypes.product}`"
+          :open="stateNew.isShowProductModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
-          :open="stateNew.isShowCbedModal"
           :id="stateNew.selectEntityId"
           :data-testid="`TableDetal-Modal${ActionEntityTypes.cbed}`"
+          :open="stateNew.isShowCbedModal"
           @unmount="unmountCloseModal"
         />
 
@@ -272,8 +272,8 @@
         />
 
         <ModalUserInfo
-          :open="stateNew.isShowUserModal"
           :id="stateNew.selectedUserId"
+          :open="stateNew.isShowUserModal"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>
@@ -291,7 +291,6 @@ import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
 import {
   ActionEntityTypes,
-  dateToFormat,
   ModelMarks,
   OperationTime
 } from '@pksep/zod-shared';
@@ -309,6 +308,7 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { resultWorkItems } from '@/components/ResultWork/result-work-items';
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const props = defineProps<IResultWorkTableProps>();
 const emit = defineEmits<IResultWorkTableEmit>();

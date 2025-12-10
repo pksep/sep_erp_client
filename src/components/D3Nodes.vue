@@ -1,3 +1,3 @@
 <template>
-  <svg ref="svgRef" id="d3graphly" class="dark" />
+  <svg id="d3graphly" ref="svgRef" class="dark" />
 </template>

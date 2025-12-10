@@ -5,23 +5,23 @@
         {{ props.label }}
       </p>
       <YButton
+        class="filters_by_company__button"
         data-testid="FiltersByCompany-Button"
+        size="small"
         type="outline"
         @click="() => (state.showDialog = true)"
-        size="small"
         pill
-        class="filters_by_company__button"
       >
         Выбрать
       </YButton>
     </div>
     <template v-for="attachment in state.attachmentDialogElements">
       <YAccordion
+        v-if="state.obj[attachment.is].length"
         :key="attachment.is"
         class="filters_by_company__accordion"
-        v-if="state.obj[attachment.is].length"
-        open
         data-testid="FiltersByCompany-Accordion"
+        open
       >
         <template v-slot:summary>
           <p data-testid="FiltersByCompany-Accordion-Title">
@@ -38,12 +38,12 @@
             :data-testid="`FiltersByCompany-Accordion-Attachments${item.id}`"
           >
             <YIcon
+              class="filters-by-company__exit"
+              data-testid="`FiltersByCompany-Accordion-Icon${item.id}`"
+              height="22"
               name="exit-small"
               width="22"
-              height="22"
-              class="filters-by-company__exit"
               @click="deleteAttachment(i, attachment.is)"
-              data-testid="`FiltersByCompany-Accordion-Icon${item.id}`"
             />
             <p
               class="filters_by_company__accordion__content__paragraph"

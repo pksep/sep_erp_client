@@ -2,17 +2,17 @@
   <div>
     <BasePaginationTable
       ref="basePaginationTable"
-      :title="$tt('tables.product.title')"
       type="product"
-      :placeholder="$tt('tables.product.placeholder')"
       :is-show-responsible-filter="false"
       :items-length="state.allProduct?.length || 0"
+      :light="props.light"
+      :loader="state.loader"
+      :placeholder="$tt('tables.product.placeholder')"
+      :title="$tt('tables.product.title')"
       :total-items-count="productStore.allProductsCount"
       :with-operations-items-count="state.productsWithOperations"
-      :loader="state.loader"
       @unmount-pagination="unmountPagination"
       @clear-all-items-mutation="productStore.clearProduct"
-      :light="props.light"
     >
       <template v-slot:header>
         <tr
@@ -20,23 +20,23 @@
           data-testid="TableProduct-TableHead-TableRow"
         >
           <th
-            data-testid="TableProduct-TableHead-Designation"
             class="table-yui-kit__th colored"
+            data-testid="TableProduct-TableHead-Designation"
             width="25%"
           >
             Обозначение
           </th>
           <th
             class="table-yui-kit__th colored"
-            width="20%"
             data-testid="TableProduct-TableHead-Article"
+            width="20%"
           >
             Артикул
           </th>
           <th
             class="table-yui-kit__th colored"
-            width="55%"
             data-testid="TableProduct-TableHead-Name"
+            width="55%"
           >
             Наименование
           </th>

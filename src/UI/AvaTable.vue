@@ -1,10 +1,10 @@
 <template>
   <div :data-testid="props.dataTestid">
     <BaseImage
-      style="width: 100px; height: 100px"
-      :src="props.documentPath"
       alt=""
       data-testid="AvaTable-Images-documents"
+      style="width: 100px; height: 100px"
+      :src="props.documentPath"
     />
   </div>
 </template>

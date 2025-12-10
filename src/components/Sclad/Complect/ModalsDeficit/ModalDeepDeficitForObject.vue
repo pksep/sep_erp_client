@@ -12,14 +12,14 @@
 
     <template #default>
       <div
-        class="modal-deep-deficit-for-object__content"
         id="modal-deep-deficit-for-object-content"
+        class="modal-deep-deficit-for-object__content"
       >
         <div class="modal-deep-deficit-for-object__row">
           <DeficitObjectTable
             class="modal-deep-deficit-for-object__table"
-            :item="state.izd"
             :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
+            :item="state.izd"
           />
 
           <TableAssemblyOrdes
@@ -53,9 +53,9 @@
           >
             <DeficitComplectationTable
               ref="tableComplectation"
+              class="modal-deep-deficit-for-object__table"
               is-full
               is-select
-              class="modal-deep-deficit-for-object__table"
               :items="stateComplectation.complectations"
               @unmount-select="unmountSelectComplectation"
             />
@@ -84,9 +84,9 @@
           <template #left-icon>
             <YIcon
               class="modal-deep-deficit-for-object__icon"
+              height="16"
               name="printer"
               width="16"
-              height="16"
             />
           </template>
 
@@ -101,9 +101,9 @@
           <template #left-icon>
             <YIcon
               class="modal-deep-deficit-for-object__icon"
+              height="16"
               name="printer"
               width="16"
-              height="16"
             />
           </template>
 
@@ -129,12 +129,8 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
-import {
-  dateToFormat,
-  IzdType,
-  ModelAssemble,
-  moreMinusNum
-} from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
+import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
 import printJS from 'print-js';
 import { computed, reactive, useTemplateRef, watch } from 'vue';
 
@@ -325,12 +321,8 @@ const setIzd = (): void => {
   const cbed = assembly.cbed;
 
   // получаем даты
-  const dateShipment = assembly?.shipment?.date_shipments
-    ? dateToFormat(assembly.shipment.date_shipments)
-    : '-';
-  const dateUrgency = assembly?.shipment?.date_by_urgency
-    ? dateToFormat(assembly.shipment.date_by_urgency)
-    : '-';
+  const dateShipment = getLocalDate(assembly?.shipment?.date_shipments, '-');
+  const dateUrgency = getLocalDate(assembly?.shipment?.date_by_urgency, '-');
 
   // получаем тип
   const type: IzdType = assembly.product ? IzdType.product : IzdType.cbed;

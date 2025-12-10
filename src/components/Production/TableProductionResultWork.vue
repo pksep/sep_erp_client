@@ -60,8 +60,8 @@
     <template #body>
       <YTableRow
         v-for="(item, idx) in props.items"
-        class="table-production-result-work__row"
         :key="item.id"
+        class="table-production-result-work__row"
         :data-testid="`${dataTestid}-Row${item.id}`"
         @dblclick="handleDoubleClickRow(item.id)"
       >
@@ -114,11 +114,11 @@
           {{ getTimeFromMinute(item.executionTime) }}
         </YTableTd>
       </YTableRow>
-      <YTableRow :data-testid="`${dataTestid}-Row-Result`" class="result-row">
+      <YTableRow class="result-row" :data-testid="`${dataTestid}-Row-Result`">
         <YTableTd
-          :data-testid="`${dataTestid}-Row-Result`"
           class="result-row-title"
           colspan="5"
+          :data-testid="`${dataTestid}-Row-Result`"
           >Итого:</YTableTd
         >
 
@@ -172,8 +172,6 @@ watch(
 );
 
 const handleDoubleClickRow = (userId: number): void => {
-  console.log(props.range);
-
   const startDate =
     props?.range?.start === null ? null : props?.range?.start?.toString();
   const endDate =

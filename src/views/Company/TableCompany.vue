@@ -34,9 +34,9 @@
       <YSearch
         v-model="state.searchString"
         class="table-company__search"
+        show-history
         :placeholder="`Поиск по ИНН и наименованию`"
         @enter="keySearch"
-        show-history
       />
     </template>
 
@@ -50,8 +50,8 @@
         <YTableTd class="table-company__td">
           <div class="table-company__wrapper">
             <YCheckbox
-              size="small"
               class="table-company__checkbox"
+              size="small"
               :model-value="isChecked(company.id)"
               @update:model-value="checkCompany(company.id)"
               @click.stop
@@ -83,22 +83,22 @@
               v-if="company.type.includes(EnumCompanyType.buyer)"
               text="Покупатель"
               type="green"
-              readonly
               disabled
+              readonly
             />
             <YBadges
               v-if="company.type.includes(EnumCompanyType.provider)"
               text="Поставщик"
               type="blue"
-              readonly
               disabled
+              readonly
             />
             <YBadges
               v-if="company.type.includes(EnumCompanyType.dealer)"
               text="Дилер"
               type="violet"
-              readonly
               disabled
+              readonly
             />
             <YBadges
               v-if="company.type.length === 0"
@@ -110,14 +110,14 @@
         </YTableTd>
 
         <YTableTd class="table-company__td">
-          {{ dateToFormat(company.createdAt) }}
+          {{ getLocalDate(company?.createdAt, '-') }}
         </YTableTd>
       </YTableRow>
 
       <Teleport to="body">
         <ModalCompany
-          :open="state.showModal"
           :id="state.selectedCompanyId"
+          :open="state.showModal"
           @close="closeModal"
         />
         <Loader v-if="state.loader" />
@@ -130,10 +130,11 @@ import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useCompanyStore } from '@/stores/company';
-import { dateToFormat, EnumCompanyType } from '@pksep/zod-shared';
+import { EnumCompanyType } from '@pksep/zod-shared';
 import { ITableCompanyProps } from '@/views/Company/interfaces/interface';
 import { TableNew } from '@pksep/yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const companyStore = useCompanyStore();
 

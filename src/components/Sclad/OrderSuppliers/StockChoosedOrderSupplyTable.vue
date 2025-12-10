@@ -91,11 +91,11 @@
           :data-testid="`${props.dataTestid}-Row${item.id}-TdQuantity`"
         >
           <YInputNumber
-            class="stock-choosed-order-supply-table__input minor"
-            is-integer
-            size="small"
-            :data-testid="`${props.dataTestid}-Row${item.id}-TdQuantity-InputNumber`"
             v-model="item.myQuantity"
+            class="stock-choosed-order-supply-table__input minor"
+            size="small"
+            is-integer
+            :data-testid="`${props.dataTestid}-Row${item.id}-TdQuantity-InputNumber`"
             @update:modelValue="handleChangeItem(item.id)"
           />
         </YTableTd>
@@ -111,10 +111,10 @@
           >
             <YIcon
               class="stock-choosed-order-supply-table__icon"
-              :data-testid="`${props.dataTestid}-Row${item.id}-TdDelete-Wrapper-Icon`"
+              height="24"
               name="trash-small"
               width="24"
-              height="24"
+              :data-testid="`${props.dataTestid}-Row${item.id}-TdDelete-Wrapper-Icon`"
             />
           </div>
         </YTableTd>
@@ -122,16 +122,16 @@
 
       <Teleport to="body">
         <ModalProduct
-          :open="state.isShowProduct"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-Modal-Product`"
+          :open="state.isShowProduct"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
-          :open="state.isShowCbed"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-Modal-Cbed`"
+          :open="state.isShowCbed"
           @unmount="unmountCloseModal"
         />
 

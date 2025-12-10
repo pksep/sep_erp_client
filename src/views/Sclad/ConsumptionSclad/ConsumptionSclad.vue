@@ -1,8 +1,8 @@
 <template>
   <BasePage
+    id="consumption-sclad"
     class="consumption-sclad"
     data-testid="ConsumptionSclad"
-    id="consumption-sclad"
   >
     <template #title>Расход со склада</template>
 
@@ -16,21 +16,21 @@
           data-testid="ConsumptionSclad-Content-Filters"
         >
           <YCalendar
-            is-range
-            :range
             class="consumption-sclad__calendar"
             data-testid="ConsumptionSclad-Content-Filters-Calendar"
+            is-range
+            :range
             @change="handleRange"
           />
 
           <FilterType
             v-model="stateTable.type"
-            title="Заказчик:"
             class="consumption-sclad__customer"
-            show-clear-button
-            :options="stateTable.optionsType"
-            :multipy="false"
             data-testid="ConsumptionSclad-Content-Filters-Type"
+            title="Заказчик:"
+            show-clear-button
+            :multipy="false"
+            :options="stateTable.optionsType"
           />
         </div>
 
@@ -40,8 +40,8 @@
         >
           <ConsumptionScladTable
             class="consumption-sclad__table"
-            :orders="stateTable.items"
             data-testid="ConsumptionSclad-Content-Table"
+            :orders="stateTable.items"
             @unmount-scroll="callPagination"
             @unmount-save-waybill="unmountChangeWaybill"
             @unmount-search="unmountSearch"
@@ -50,17 +50,17 @@
 
         <YButton
           class="consumption-sclad__button"
-          size="small"
           data-testid="ConsumptionSclad-Content-Print"
+          size="small"
           @click="printPage"
         >
           <template #left-icon>
             <YIcon
               class="consumption-sclad__icon"
+              data-testid="ConsumptionSclad-Content-Print-Icon"
+              height="16"
               name="printer"
               width="16"
-              height="16"
-              data-testid="ConsumptionSclad-Content-Print-Icon"
             />
           </template>
 

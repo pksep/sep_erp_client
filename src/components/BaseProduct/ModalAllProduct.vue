@@ -2,8 +2,8 @@
   <ModalRight
     class="modal-all-product"
     v-bind="props"
-    :loader="state.loader"
     :data-testid="props.dataTestid"
+    :loader="state.loader"
     @close="closeModal"
   >
     <template #title>Выбрать изделие</template>
@@ -25,26 +25,26 @@
         data-testid="ModalAllProduct-Buttons"
       >
         <YButton
+          data-testid="ModalAllProducts-Button-Cancel"
           type="outline"
           @click="closeModal"
-          data-testid="ModalAllProducts-Button-Cancel"
         >
           Отменить
         </YButton>
         <YButton
           @click="responseProduct"
-          :disabled="state.status !== 'active'"
           data-testid="ModalAllProducts-Button-Select"
+          :disabled="state.status !== 'active'"
         >
           Выбрать
         </YButton>
       </div>
 
       <ModalProduct
-        :open="state.showProduct"
         :id="state.productId"
-        @unmount="state.showProduct = false"
         :data-testid="`ModalAllProducts-ModalProduct${state.productId}`"
+        :open="state.showProduct"
+        @unmount="state.showProduct = false"
       />
     </template>
   </ModalRight>

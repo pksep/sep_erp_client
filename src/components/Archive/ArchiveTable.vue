@@ -1,7 +1,7 @@
 <template>
   <div
-    :data-testid="`${props.dataTestid}`"
     :class="`archive-table archive-table__${props.data.type}`"
+    :data-testid="`${props.dataTestid}`"
   >
     <div
       class="archive-table__data-items"
@@ -13,57 +13,57 @@
       </span>
     </div>
     <UniTable
+      class="archive-table__table"
+      translation-prefix="archiveTable"
       :data="{
         ...state,
         type: props.data.type,
         placeholder: props.data.placeholder
       }"
-      translation-prefix="archiveTable"
       @unmount-click="openModal"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
-      class="archive-table__table"
     />
     <Teleport to="body">
       <template v-if="props.data.type === ActionEntityTypes.detal">
         <ModalDetal
-          :open="state.open"
           :id="state.parameter"
+          :open="state.open"
           @unmount="closeModal"
         />
       </template>
       <template v-if="props.data.type === ActionEntityTypes.product">
         <ModalProduct
-          :open="state.open"
           :id="state.parameter"
+          :open="state.open"
           @unmount="closeModal"
         />
       </template>
       <template v-if="props.data.type === ActionEntityTypes.cbed">
         <ModalCbed
-          :open="state.open"
           :id="state.parameter"
+          :open="state.open"
           @unmount="closeModal"
         />
       </template>
       <template v-if="props.data.type === ActionEntityTypes.material">
         <ModalMaterialInformation
-          :open="state.open"
           :id="state.parameter"
+          :open="state.open"
           @unmount-close="closeModal"
         />
       </template>
       <template v-if="props.data.type === ActionEntityTypes.equipment">
         <ModalEquipmentInformation
-          :open="state.open"
           :id="state.parameter"
+          :open="state.open"
           @unmount-close="closeModal"
         />
       </template>
       <template v-if="props.data.type === ActionEntityTypes.inventary">
         <ModalInventaryInformation
-          :open="state.open"
           :id="state.parameter"
+          :open="state.open"
           @unmount-close="closeModal"
         />
       </template>

@@ -32,17 +32,17 @@
           >
             <YButton
               class="template-right-modal__button"
-              :data-testid="`${props.dataTestid}-Bottom-CenterButtons-Cancel`"
               type="outline"
+              :data-testid="`${props.dataTestid}-Bottom-CenterButtons-Cancel`"
               @click="unmountClose"
             >
               Отменить
             </YButton>
 
             <YButton
-              :disabled="!isActiveAction"
               class="template-right-modal__button"
               :data-testid="`${props.dataTestid}-Bottom-CenterButtons-Save`"
+              :disabled="!isActiveAction"
               @click="unmountAction"
             >
               {{ props.actionLable }}
@@ -57,18 +57,18 @@
           >
             <YButton
               v-if="isShowPrint"
-              :disabled="!isActivePrint"
               class="template-right-modal__button"
               :data-testid="`${props.dataTestid}-Bottom-RightButtons-Print`"
+              :disabled="!isActivePrint"
               @click="unmountPrint"
             >
               <template #left-icon>
                 <YIcon
                   class="template-right-modal__icon"
-                  :data-testid="`${props.dataTestid}-Bottom-RightButtons-Print-Icon`"
+                  height="16"
                   name="printer"
                   width="16"
-                  height="16"
+                  :data-testid="`${props.dataTestid}-Bottom-RightButtons-Print-Icon`"
                 />
               </template>
 

@@ -6,9 +6,9 @@ import shipmentForIzd from '@/extensions/use-shipments-for-Izd';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import {
   ActionEntityTypes,
-  dateToFormat,
   IzdType,
   ModelAssemble,
   ModelShipments,
@@ -51,8 +51,8 @@ const useAssemblyOrders = () => {
     return {
       id: data.id,
       companyName: data?.company?.name || '',
-      dateShipments: dateToFormat(data.date_shipments),
-      dateUrgency: dateToFormat(data.date_by_urgency),
+      dateShipments: getLocalDate(data.date_shipments, '-'),
+      dateUrgency: getLocalDate(data.date_by_urgency, '-'),
       numberOrder: data.number_order,
       quantity: data.kol
     };
