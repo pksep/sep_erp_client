@@ -1,6 +1,8 @@
+import useFilters from '@/extensions/filters/use-filter';
 import { useDetalStore } from '@/stores/detal';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
   enumDeficit,
@@ -10,19 +12,25 @@ import {
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
+import { nextTick } from 'process';
 import { reactive, watch } from 'vue';
 
-export const useDeficitDetalTable = (options?: {
-  decorators?: {
-    fetch?: <T extends (...args: any[]) => Promise<any>>(
-      calle: T
-    ) => (...args: Parameters<T>) => Promise<ReturnType<T>>;
-    clearPagination?: <T extends () => any>(calle: T) => () => void;
-  };
-}) => {
+export const useDeficitDetalTable = (
+  options?: IExtenstionOptions & {
+    filters?: {
+      searchString?: string;
+      statusWorking?: statusWorkingsDeficit;
+      statusDeficit?: enumDeficit;
+      ordersIds?: number[];
+      orderType?: OrderTypeEnum;
+    };
+  }
+) => {
   const detalStore = useDetalStore();
   const shipmentStore = useShipmentStore();
   const stockStore = useStockOrderStore();
+
+  const { setQueries } = useFilters();
 
   const state = reactive<{
     isScrolling: boolean;
@@ -33,15 +41,24 @@ export const useDeficitDetalTable = (options?: {
     searchString: string;
     page: number;
     typeEntity: OrderTypeEnum;
+    isCanFetch: boolean;
   }>({
     isScrolling: false,
     page: 0,
-    searchString: '',
-    selectEnumDeficit: enumDeficit.all,
-    selectEnumStatus: statusWorkingsDeficit.all,
-    stockIds: [],
-    shipmentsIds: [],
-    typeEntity: OrderTypeEnum.buyer
+    searchString: options?.filters?.searchString || '',
+    selectEnumDeficit: options?.filters?.statusDeficit || enumDeficit.all,
+    selectEnumStatus:
+      options?.filters?.statusWorking || statusWorkingsDeficit.all,
+    stockIds:
+      options?.filters?.orderType === OrderTypeEnum.sclad
+        ? options?.filters?.ordersIds || []
+        : [],
+    shipmentsIds:
+      options?.filters?.orderType === OrderTypeEnum.buyer
+        ? options?.filters?.ordersIds || []
+        : [],
+    typeEntity: options?.filters?.orderType || OrderTypeEnum.buyer,
+    isCanFetch: true
   });
 
   const { allDetal, allDetalCount } = storeToRefs(detalStore);
@@ -55,6 +72,8 @@ export const useDeficitDetalTable = (options?: {
       () => state.shipmentsIds
     ],
     async () => {
+      setPath();
+      if (!state.isCanFetch) return;
       clearPagination();
       await fetchProductDeficit();
     }
@@ -63,10 +82,16 @@ export const useDeficitDetalTable = (options?: {
   watch(
     () => state.typeEntity,
     async () => {
-      clearPagination();
-      state.stockIds = [];
+      // Если не были выбраны фильтро до, то ставим флаг на то, чтобы не грузить новый набор дефицитов
+      if (!state.shipmentsIds.length && !state.stockIds.length) {
+        state.isCanFetch = false;
+        nextTick(() => {
+          state.isCanFetch = true;
+        });
+      }
+
       state.shipmentsIds = [];
-      await fetchProductDeficit();
+      state.stockIds = [];
     }
   );
 
@@ -115,6 +140,10 @@ export const useDeficitDetalTable = (options?: {
             detalIds: detalIds,
             searchString: state.searchString,
             page: state.page
+          });
+
+          nextTick(() => {
+            state.isCanFetch = true;
           });
 
           return res;
@@ -172,6 +201,21 @@ export const useDeficitDetalTable = (options?: {
     state.selectEnumStatus = statusWorkingsDeficit.all;
     state.shipmentsIds = [];
     state.stockIds = [];
+  };
+
+  const setPath = (): void => {
+    const ordersIds =
+      state.typeEntity === OrderTypeEnum.buyer
+        ? state.shipmentsIds
+        : state.stockIds;
+
+    setQueries({
+      q: state.searchString,
+      statusDeficit: state.selectEnumDeficit,
+      statusWorking: state.selectEnumStatus,
+      ordersIds: ordersIds.map(order => order.toString()),
+      orderType: state.typeEntity
+    });
   };
 
   return {

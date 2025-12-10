@@ -885,12 +885,10 @@ div.deficit-detal-table__tooltip {
 }
 
 div.deficit-detal-table__search {
+  position: sticky !important;
+  left: var(--th-horizontal-padding);
   max-width: 590px;
   height: 40px !important;
-}
-
-.deficit-detal-table__row:nth-child(2n) {
-  background-color: var(--blue15);
 }
 
 .deficit-detal-table__row:hover {

@@ -74,7 +74,6 @@
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import { reactive, computed, onMounted, onUnmounted } from 'vue';
@@ -95,6 +94,14 @@ import { useDeficitDetalTable } from '@/components/Sclad/DeficitDetal/extension/
 import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
+
+const props = defineProps<{
+  q?: string;
+  statusWorking?: statusWorkingsDeficit;
+  statusDeficit?: enumDeficit;
+  ordersIds?: string | string[];
+  orderType?: OrderTypeEnum;
+}>();
 
 const {
   fetchProductDeficit,
@@ -121,6 +128,17 @@ const {
         state.toProductionArr = [];
       };
     }
+  },
+  filters: {
+    searchString: props.q,
+    statusWorking: props.statusWorking,
+    statusDeficit: props.statusDeficit,
+    ordersIds: props.ordersIds
+      ? Array.isArray(props.ordersIds)
+        ? props.ordersIds.map(order => Number(order))
+        : [Number(props.ordersIds)]
+      : undefined,
+    orderType: props.orderType
   }
 });
 
@@ -129,7 +147,6 @@ const isCanPutIntoProduction = computed(
 );
 
 const state = reactive({
-  searchString: '',
   isShowStartModal: false,
   showDescriptionModal: false,
 
@@ -138,18 +155,7 @@ const state = reactive({
 
   toProductionArr: [],
 
-  select_izd: null,
-  detalDocuments: [],
-
-  detalModalKey: random(1, 999),
-  parametrs_detal: null as number | null,
-
   loader: false,
-  idForSchipment: null,
-  typeForShipment: null,
-
-  selectEnumStatus: statusWorkingsDeficit.all,
-  selectEnumDeficit: enumDeficit.all,
   statusWorkings: [
     {
       label: 'Заказано',
@@ -175,11 +181,6 @@ const state = reactive({
     }
   ],
 
-  techProcessKey: random(1, 999),
-  techProcessID: null,
-
-  shipmentKey: null,
-  modal_need_ship_key: null,
   allDetal: computed(() => detalStore.allDetal),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
