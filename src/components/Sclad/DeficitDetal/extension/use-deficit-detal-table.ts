@@ -1,12 +1,21 @@
+import useDetal from '@/api/detal';
+import useShipments from '@/api/shipments';
+import useStockOrder from '@/api/stock-order';
+import {
+  IDeficitDetalTableItem,
+  TDetalDeficitStatus
+} from '@/components/Sclad/DeficitDetal/interface/interface';
 import useFilters from '@/extensions/filters/use-filter';
 import { useDetalStore } from '@/stores/detal';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
   enumDeficit,
   IResponseRowsPagination,
+  lessPlusNum,
   ModelDetalDeficit,
   OrderTypeEnum,
   statusWorkingsDeficit
@@ -27,8 +36,11 @@ export const useDeficitDetalTable = (
   }
 ) => {
   const detalStore = useDetalStore();
+  const { fetchDetalDeficit } = useDetal();
   const shipmentStore = useShipmentStore();
+  const { fetchAllShipmentsById } = useShipments();
   const stockStore = useStockOrderStore();
+  const { fetchOneStockOrder } = useStockOrder();
 
   const { setQueries } = useFilters();
 
@@ -42,6 +54,7 @@ export const useDeficitDetalTable = (
     page: number;
     typeEntity: OrderTypeEnum;
     isCanFetch: boolean;
+    items: IDeficitDetalTableItem[];
   }>({
     isScrolling: false,
     page: 0,
@@ -58,7 +71,8 @@ export const useDeficitDetalTable = (
         ? options?.filters?.ordersIds || []
         : [],
     typeEntity: options?.filters?.orderType || OrderTypeEnum.buyer,
-    isCanFetch: true
+    isCanFetch: true,
+    items: []
   });
 
   const { allDetal, allDetalCount } = storeToRefs(detalStore);
@@ -101,7 +115,29 @@ export const useDeficitDetalTable = (
       let shipmentsIds = null;
 
       if (state.typeEntity === OrderTypeEnum.buyer) {
-        detalIds = shipmentStore.getShipments.flatMap(shipment =>
+        const shipmentsList = shipmentStore.getShipments;
+
+        // Если данные не подгружены, но фильтры переданы, то подгружаем значения для фильтров отдельно
+        // Для ситуаций с сохраненными фильтрами
+        if (!shipmentsList.length && state.shipmentsIds.length) {
+          const promises = [];
+
+          state.shipmentsIds.forEach(id => {
+            promises.push(
+              (async () => {
+                const shipments = await fetchAllShipmentsById(id);
+
+                if (shipments) {
+                  shipmentsList.push(shipments);
+                }
+              })()
+            );
+          });
+
+          await Promise.all(promises);
+        }
+
+        detalIds = shipmentsList.flatMap(shipment =>
           state.shipmentsIds.includes(shipment.id) && shipment.detals
             ? shipment.detals.map(detal => detal.id)
             : []
@@ -114,7 +150,31 @@ export const useDeficitDetalTable = (
           return null;
         }
       } else if (state.typeEntity === OrderTypeEnum.sclad) {
-        detalIds = stockStore.getStockOrders
+        const stockOrderList = stockStore.getStockOrders;
+        // Если данные не подгружены, но фильтры переданы, то подгружаем значения для фильтров отдельно
+        // Для ситуаций с сохраненными фильтрами
+        if (!stockOrderList.length && state.stockIds.length) {
+          const promises = [];
+
+          state.stockIds.forEach(id => {
+            promises.push(
+              (async () => {
+                const stockOrder = await fetchOneStockOrder({
+                  id,
+                  light: true
+                });
+
+                if (stockOrder) {
+                  stockOrderList.push(stockOrder);
+                }
+              })()
+            );
+          });
+
+          await Promise.all(promises);
+        }
+
+        detalIds = stockOrderList
           .filter(
             stock =>
               state.stockIds.includes(stock.id) &&
@@ -133,7 +193,7 @@ export const useDeficitDetalTable = (
       // функция запроса данных
       const func =
         async (): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> => {
-          const res = await detalStore.fetchDeficit({
+          await detalStore.fetchDeficit({
             statusWorking: state.selectEnumStatus,
             statusDeficit: state.selectEnumDeficit,
             shipmentIds: shipmentsIds,
@@ -141,6 +201,17 @@ export const useDeficitDetalTable = (
             searchString: state.searchString,
             page: state.page
           });
+
+          const res = await fetchDetalDeficit({
+            statusWorking: state.selectEnumStatus,
+            statusDeficit: state.selectEnumDeficit,
+            shipmentIds: shipmentsIds,
+            detalIds: detalIds,
+            searchString: state.searchString,
+            page: state.page
+          });
+
+          state.items = state.items.concat(res.rows.map(getDeficitDetal));
 
           nextTick(() => {
             state.isCanFetch = true;
@@ -194,6 +265,107 @@ export const useDeficitDetalTable = (
     return func();
   };
 
+  const getDeficitDetal = (
+    originDetal: ModelDetalDeficit
+  ): IDeficitDetalTableItem => {
+    const isDeficit = originDetal.deficit < 0;
+    const isActualDeficit =
+      originDetal.production_ordered +
+        originDetal.quantity -
+        originDetal.deficit_by_sclad <
+      0;
+
+    let statusColor: TDetalDeficitStatus = 'red';
+    let status = statusWorkingsDeficit.notOrder;
+
+    const cnc = isCnc(originDetal) ? 'yes' : 'no';
+
+    const normalTime = getNormalTime(originDetal);
+
+    const deficitTakeIntoAccount = lessPlusNum(
+      originDetal.deficit + originDetal.production_ordered
+    );
+
+    const dateUrgency = originDetal.shipment?.date_by_urgency
+      ? getLocalDate(originDetal.shipment.date_by_urgency)
+      : '-';
+
+    const datePlane = originDetal.shipment?.date_shipments
+      ? getLocalDate(originDetal.shipment.date_shipments)
+      : '-';
+
+    if (
+      originDetal.production_ordered +
+        originDetal.quantity -
+        originDetal.deficit_by_sclad >=
+      originDetal.min_remaining
+    ) {
+      status = statusWorkingsDeficit.order;
+      statusColor = 'green';
+    } else {
+      status = statusWorkingsDeficit.notOrder;
+      statusColor = 'red';
+    }
+
+    return {
+      id: originDetal.id,
+      cnc,
+      isDeficit,
+      isActualDeficit,
+      datePlane,
+      dateUrgency,
+      deficitTakeIntoAccount,
+      normalTime,
+      status,
+      statusType: statusColor,
+      deficit: originDetal.deficit,
+      demand: originDetal.deficit_by_sclad,
+      designation: originDetal.designation,
+      description: originDetal.description,
+      document: originDetal.documents,
+      minRemaining: originDetal.min_remaining,
+      recommendedRemaining: originDetal.min_remaining * 3,
+      myQuantity: originDetal.myQuantity,
+      name: originDetal.name,
+      parametrs: originDetal.parametrs,
+      productionOrdered: originDetal.production_ordered,
+      quantity: originDetal.quantity,
+      quantityWithCbedAndProduct:
+        originDetal.remainder_after_coming - originDetal.min_remaining,
+      realRemaining: deficitTakeIntoAccount,
+      techProcess: originDetal.techProcesses,
+      attention: originDetal.attention,
+      discontinued: originDetal.discontinued
+    };
+  };
+
+  const isCnc = (detal: ModelDetalDeficit): boolean => {
+    if (!detal?.techProcesses?.operations?.length) return false;
+    const op = detal.techProcesses.operations;
+    for (const item of op) {
+      if (item?.typeOperation?.cpu) return true;
+    }
+    return false;
+  };
+
+  const getNormalTime = (detal: ModelDetalDeficit): string => {
+    if (!detal.parametrs) return '0';
+    try {
+      const calculate =
+        Number(detal.parametrs.preTime.znach) +
+        (Number(detal.parametrs.helperTime.znach) +
+          Number(detal.parametrs.mainTime.znach));
+
+      const base = Math.round(calculate);
+
+      if (calculate - base <= 0.011 && calculate - base >= -0.011)
+        return base.toString();
+      return calculate.toFixed(2);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   const resetFilters = (): void => {
     clearPagination();
     state.searchString = '';
@@ -224,6 +396,7 @@ export const useDeficitDetalTable = (
     callPagination,
     clearPagination,
     resetFilters,
+    getDeficitDetal,
     allDetal
   };
 };

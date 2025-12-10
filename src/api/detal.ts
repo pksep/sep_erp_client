@@ -1,4 +1,9 @@
 import serverApi from '@/utils/api/server-api';
+import {
+  GetDetalDeficitDtoType,
+  IResponseRowsPagination,
+  ModelDetalDeficit
+} from '@pksep/zod-shared';
 
 const useDetal = () => {
   /**
@@ -13,7 +18,22 @@ const useDetal = () => {
     return res;
   };
 
-  return { fetchGetRelativesProductionTask };
+  /**
+   * Возвращает список дефицитов деталей
+   * @param data
+   * @returns
+   */
+  const fetchDetalDeficit = async (
+    data: GetDetalDeficitDtoType
+  ): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> => {
+    const res = await serverApi.post(`api/detal/deficits`, data, {
+      parsed: true
+    });
+
+    return res;
+  };
+
+  return { fetchGetRelativesProductionTask, fetchDetalDeficit };
 };
 
 export default useDetal;
