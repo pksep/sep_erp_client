@@ -276,7 +276,14 @@ const useAssembleComplectTable = (
 
   const getTableComplectItem = (
     assemble: ModelAssemble &
-      IComment & { precentCreated: string; startTime: string }
+      IComment & {
+        precentCreated: string;
+        startTime: string;
+        totalNeedsByProductionTask: number;
+        quantityToComplect: number;
+        deficitByProductionTask: number;
+        productionTaskId?: number;
+      }
   ): ITableComplectItem => {
     let readness = 0;
 
@@ -306,6 +313,9 @@ const useAssembleComplectTable = (
       designation: assemble.cbed?.designation,
       description: assemble.cbed?.description,
       quantityToComplect: assemble?.quantityToComplect || 0,
+      orderedByProductionTask: assemble.totalNeedsByProductionTask,
+      productionTaskNumber: assemble.productionTaskId || '-',
+      remainingByProductionTask: assemble.deficitByProductionTask,
       name: assemble.cbed?.name.trim(),
       discontinued: assemble?.cbed?.discontinued || false,
       ordred: assemble.cbed?.production_ordered,
@@ -319,7 +329,7 @@ const useAssembleComplectTable = (
       remaining: moreMinusNum(
         assemble.kolvo_shipments - assemble.kolvo_create - assemble.collected
       ),
-      deficits: assemble?.cbed?.deficit || undefined,
+      deficits: assemble?.cbed?.deficit || 0,
       id: assemble.id,
       attention: assemble?.cbed?.attention || false,
       kits,

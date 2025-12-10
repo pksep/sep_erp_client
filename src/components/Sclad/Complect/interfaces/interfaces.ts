@@ -43,6 +43,9 @@ export interface ITableCompletKit {
 export interface ITableComplectItem extends IComment {
   id: number;
   quantityToComplect: number;
+  productionTaskNumber: number | string;
+  orderedByProductionTask: number;
+  remainingByProductionTask: number;
   entityId: number;
   image: string;
   discontinued: boolean;
