@@ -18,6 +18,7 @@ import {
 } from '@pksep/zod-shared';
 import { debounce } from 'lodash';
 import { myQuantityForDeficit } from '@/utils/deficits';
+import serverApi from '@/utils/api/server-api';
 
 const defaultState = {
   _cbed: [],
@@ -238,8 +239,13 @@ export const useCbedStore = defineStore('cbed', {
       this.setOneCbed(result);
       return result;
     },
-    async getCbEdOperations(): Promise<ModelCbed[]> {
-      const res = await Req(`api/cbed/operation`);
+    async getCbEdOperations(
+      dto?: CbedPaginationDtoZodType
+    ): Promise<ModelCbed[]> {
+      const res = await serverApi.post('/detal/operation/include', dto, {
+        parsed: true
+      });
+
       if (!res) {
         this.setCbedWithOperationCount(0);
         return [];

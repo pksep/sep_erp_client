@@ -131,7 +131,8 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     enableIsDiscontinuedView: props.enableDiscontinuedView
   };
 
-  state.withOperationsDetalCount = await detalStore.fetchAllDetalOperation();
+  state.withOperationsDetalCount =
+    await detalStore.fetchAllDetalOperation(parametrs);
   await detalStore.getAllDetalPagination(parametrs, deleteOlds);
 };
 

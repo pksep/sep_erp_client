@@ -20,6 +20,7 @@ import {
   sortProductionItems
 } from '@pksep/zod-shared';
 import { debounce } from 'lodash';
+import serverApi from '@/utils/api/server-api';
 
 const defaultState = {
   _product: [],
@@ -206,8 +207,13 @@ export const useProductStore = defineStore('product', {
       return res;
     },
 
-    async fetchAllProductOperation(): Promise<ModelProduct[]> {
-      const res = await Req(`api/product/operation`);
+    async fetchAllProductOperation(
+      dto?: ProductPaginationDtoZodType
+    ): Promise<ModelProduct[]> {
+      const res = await serverApi.post('/product/operation/include', dto, {
+        parsed: true
+      });
+
       if (!res) {
         this.setProductWithOperationCount(0);
         return [];

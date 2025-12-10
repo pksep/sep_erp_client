@@ -142,6 +142,9 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     isDiscontinued: props.filterParams?.isDiscontinued,
     enableIsDiscontinuedView: props.enableDiscontinuedView
   };
+
+  state.withOperationsProductsCount =
+    await productStore.fetchAllProductOperation(parametrs);
   productStore.getAllProductPagination(parametrs, deleteOlds);
 };
 

@@ -127,6 +127,7 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     idsToIgnore: props.idsToIgnore || [],
     enableIsDiscontinuedView: props.enableDiscontinuedView
   };
+  state.withOperationsCbedCount = await cbedStore.getCbEdOperations(parametrs);
   cbedStore.getAllCbedPagination(parametrs, deleteOlds);
 };
 
