@@ -283,7 +283,6 @@ onMounted(async () => {
 
 <style scoped>
 main.authorization {
-  --scale-factor: min(1, 100vw / 1920);
   --max-padding: 55px;
   padding: var(--max-padding);
   display: grid;
@@ -542,6 +541,9 @@ article.authorization__block-sessions {
     padding-inline: 0;
     background-color: var(--white);
     --padding-block: 0;
+    .new-year-lights {
+      display: none;
+    }
     .authorization-logo__session-figure {
       display: block;
     }
@@ -573,6 +575,10 @@ article.authorization__block-sessions {
       margin-bottom: 0.95rem;
     }
   }
+
+  :deep(button.authorization__active-btn) {
+    margin-top: -1.5rem;
+  }
   .authorization__block-sessions__account {
     --width: 20.75rem;
   }
@@ -584,10 +590,17 @@ article.authorization__block-sessions {
   }
   section.authorization__block:has(.authorization__active-toolbar) {
     padding: 45px 10px;
+    padding-top: 30px;
     &:deep(.authorization__block__login) {
       margin-top: 63px;
       margin-bottom: 93px;
     }
+  }
+}
+
+@media (width <= 24rem) {
+  article.authorization__block-sessions {
+    height: 100%;
   }
 }
 </style>

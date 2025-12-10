@@ -349,10 +349,10 @@ header.authorization__block__header {
     margin-bottom: 0.95rem;
   }
   header.authorization__block__header {
-    padding-inline: 0.375rem;
+    padding: 0;
   }
   .authorization__combobox {
-    --width: 20rem;
+    --width: 21.75rem;
   }
 }
 </style>
