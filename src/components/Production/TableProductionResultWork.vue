@@ -172,8 +172,6 @@ watch(
 );
 
 const handleDoubleClickRow = (userId: number): void => {
-  console.log(props.range);
-
   const startDate =
     props?.range?.start === null ? null : props?.range?.start?.toString();
   const endDate =

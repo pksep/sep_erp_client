@@ -28,7 +28,7 @@
         <span class="modal-chain-action__information-title">
           Дата создания:
         </span>
-        {{ dateToFormat(state.selectedAction?.createdAt) }}
+        {{ getLocalDate(state.selectedAction?.createdAt, '-') }}
       </div>
 
       <VueFlow
@@ -56,7 +56,7 @@ import ModalLoader from '@/UI/ModalLoader.vue';
 import { useActionsStore } from '@/stores/actions';
 import { IModalChainProps } from './interfaces/interfaces';
 import BlockNumberNode from './BlockNumberNode.vue';
-import { dateToFormat } from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const actionStore = useActionsStore();
 

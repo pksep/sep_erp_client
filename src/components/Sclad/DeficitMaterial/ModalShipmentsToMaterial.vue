@@ -71,7 +71,7 @@
                   class="center"
                   data-testid="ModalShipmentsToMaterial-TableDataShipment-DateShipments"
                 >
-                  {{ dateToFormat(shipment?.date_shipments) }}
+                  {{ getLocalDate(shipment?.date_shipments, '-') }}
                 </td>
                 <td
                   class="center"
@@ -115,7 +115,7 @@ import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalShipmentsToMaterialProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
-import { dateToFormat } from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();

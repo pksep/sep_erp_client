@@ -6,12 +6,12 @@ import {
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
   compareShipmentWorkingDate,
-  dateToFormat,
   EntityTypes,
   IFiltersByByOrder,
   IFiltersByParents,
@@ -220,7 +220,7 @@ const useAssembleComplectTable = (
       name: assemble.cbed?.name.trim(),
       discontinued: assemble?.cbed?.discontinued || false,
       ordred: assemble.cbed?.production_ordered,
-      dateUrgency: dateToFormat(assemble?.shipment?.date_by_urgency),
+      dateUrgency: getLocalDate(assemble?.shipment?.date_by_urgency, '-'),
       dataShipment: compareShipmentWorkingDate(assemble),
       operations: assemble?.cbed?.techProcesses?.operations?.length || 0,
       status: Number(assemble.precentCreated),

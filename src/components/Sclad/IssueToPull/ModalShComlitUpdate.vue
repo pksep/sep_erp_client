@@ -162,7 +162,6 @@ import {
   TShippedItemUser
 } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
 import {
-  dateToFormat,
   IShippedShipment,
   ModelCompany,
   ModelDocuments,
@@ -177,6 +176,7 @@ import ShippedGoodsTable from '@/components/Sclad/IssueToPull/ShippedGoodsTable.
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import { showMessage } from '@/utils';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -331,7 +331,7 @@ const getGoodsItem = (
   return {
     id: shipment.id,
     productId: shipment.productId,
-    dateFactShipment: dateToFormat(shipment.date_order),
+    dateFactShipment: getLocalDate(shipment.date_order, '-'),
     designation: shipment?.product?.articl || '-',
     collectorUser: shipment?.builder || null,
     nameController: shipment.controller?.login || null,

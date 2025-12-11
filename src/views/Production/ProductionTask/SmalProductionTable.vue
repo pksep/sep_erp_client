@@ -32,7 +32,7 @@
             {{ item?.id }}
           </YTableTd>
           <YTableTd data-testid="TaskTable-Td-NumberPZ">
-            {{ item?.due_data ? dateToFormat(item?.due_data) : '-' }}
+            {{ getLocalDate(item?.due_data, '-') }}
           </YTableTd>
           <YTableTd data-testid="TaskTable-Td-due_data">
             {{ item?.description }}
@@ -58,7 +58,8 @@
 </template>
 
 <script setup lang="ts">
-import { dateToFormat, ModelProductionTask } from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
+import { ModelProductionTask } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 interface ISmallTaskTableProps {

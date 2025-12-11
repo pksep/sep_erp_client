@@ -226,7 +226,7 @@
           <td
             :data-testid="`TableComplectSclad-Cell-PlannedShipmentDate${shipments.id}`"
           >
-            {{ dateToFormat(shipments.date_shipments) }}
+            {{ getLocalDate(shipments.date_shipments, '-') }}
           </td>
           <td
             :data-testid="`TableComplectSclad-Cell-ActualShipmentDate${shipments.id}`"
@@ -297,7 +297,6 @@ import { showMessage } from '@/utils/';
 import {
   eSelectSpan,
   shipmentsNullOne,
-  dateToFormat,
   IzdType,
   organiseListToFormat
 } from '@pksep/zod-shared';
@@ -312,6 +311,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import ModalComplect from '@/components/IssueShipment/ModalComplect.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();

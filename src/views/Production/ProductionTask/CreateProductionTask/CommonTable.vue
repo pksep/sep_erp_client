@@ -28,7 +28,7 @@
       <!-- Тип -->
       <col
         v-if="props.typeWorking === StockOrderType.ass"
-        style="width: 55px"
+        style="width: 60px"
       />
 
       <!-- Обозначение -->
@@ -70,6 +70,9 @@
       <!-- Дефицит -->
       <col style="width: 100px" />
 
+      <!-- Дефицит по ЗО -->
+      <col style="width: 100px" />
+
       <!-- Дефицит по ПЗ -->
       <col v-if="typeWorking === StockOrderType.metall" style="width: 100px" />
 
@@ -77,6 +80,12 @@
       <col v-if="typeWorking === StockOrderType.metall" style="width: 100px" />
 
       <!-- Время изгтовления 1 шт ч/мин -->
+      <col style="width: 120px" />
+
+      <!-- Потребность по ЗО -->
+      <col style="width: 120px" />
+
+      <!-- Свободное кол-во -->
       <col style="width: 120px" />
 
       <!-- СВОЕ кол-во -->
@@ -224,8 +233,22 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-Deficit"
-          >Дефицит</YTableTh
         >
+          Дефицит
+        </YTableTh>
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-DeficitBySO"
+        >
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Дефицит по заказам на отгрузку"
+            position="top-center"
+          >
+            Дефицит по ЗО
+          </YTooltip>
+        </YTableTh>
 
         <YTableTh
           v-if="typeWorking === StockOrderType.metall"
@@ -248,6 +271,20 @@
           data-testid="CommonTable-Header-ProductionTime"
         >
           Время изготовления 1 шт ч/мин
+        </YTableTh>
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-DemandBySO"
+        >
+          Потребность по ЗО
+        </YTableTh>
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-FreeQauntity"
+        >
+          Свободное кол-во
         </YTableTh>
 
         <YTableTh
@@ -440,7 +477,7 @@
 
               <!-- Дата по срочности -->
               <YTableTd class="center">
-                {{ dateToFormat(item?.shipment?.date_by_urgency) }}
+                {{ getLocalDate(item?.shipment?.date_by_urgency, '-') }}
               </YTableTd>
 
               <!-- Дата плановой отгрузки -->
@@ -448,11 +485,7 @@
                 class="center"
                 data-testid="CommonTable-Row-PlannedShipmentDate"
               >
-                {{
-                  item?.shipment
-                    ? dateToFormat(item?.shipment.date_shipments)
-                    : '-'
-                }}
+                {{ getLocalDate(item?.shipment?.date_shipments, '-') }}
               </YTableTd>
 
               <!-- Заказано -->
@@ -505,6 +538,14 @@
                 {{ item.entity?.deficit }}
               </YTableTd>
 
+              <!-- Дефицит по заказам склада-->
+              <YTableTd
+                class="center"
+                data-testid="CommonTable-Row-DeficitBySO"
+              >
+                {{ item.shipmentDeficit }}
+              </YTableTd>
+
               <!-- Дефицит по ПЗ-->
               <YTableTd
                 v-if="typeWorking === StockOrderType.metall"
@@ -536,6 +577,19 @@
                 data-testid="CommonTable-Row-ProductionTime"
               >
                 {{ getTimeMinutes(item.operationExecutionTime) }}
+              </YTableTd>
+
+              <!-- Потребность по заказам склада -->
+              <YTableTd class="center" data-testid="CommonTable-Row-DemandBySO">
+                {{ item.shipmentNeedsTotal || 0 }}
+              </YTableTd>
+
+              <!-- Свободное кол-во -->
+              <YTableTd
+                class="center"
+                data-testid="CommonTable-Row-FreeQuantity"
+              >
+                {{ item.freeQuantity }}
               </YTableTd>
 
               <!-- Свое кол-во -->
@@ -639,7 +693,6 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import {
-  dateToFormat,
   EntityTypes,
   IzdType,
   ModuleInclude,
@@ -660,7 +713,7 @@ import Draggable from 'vuedraggable';
 import ResetButton from '@/UI/ResetButton.vue';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -901,5 +954,9 @@ th.common-table__th {
 
 .common-table__td_deficit {
   color: var(--red6);
+}
+
+.common-table__tooltip {
+  width: 100%;
 }
 </style>

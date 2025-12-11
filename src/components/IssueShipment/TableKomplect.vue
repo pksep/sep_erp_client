@@ -292,13 +292,13 @@
             class="center"
             :data-testid="`TableKomplect-Cell-DateByUrgency${shipments.id}`"
           >
-            {{ dateToFormat(shipments.date_by_urgency) }}
+            {{ getLocalDate(shipments.date_by_urgency, '-') }}
           </td>
           <td
             class="center"
             :data-testid="`TableKomplect-Cell-DateShipments${shipments.id}`"
           >
-            {{ dateToFormat(shipments.date_shipments) }}
+            {{ getLocalDate(shipments.date_shipments, '-') }}
           </td>
           <!-- Дата отгрузки -->
           <td
@@ -307,7 +307,7 @@
           >
             {{
               shipments?.sh_complit?.date_shipments_fakt
-                ? dateToFormat(shipments?.sh_complit?.date_shipments_fakt)
+                ? getLocalDate(shipments?.sh_complit?.date_shipments_fakt)
                 : '-'
             }}
           </td>
@@ -386,7 +386,6 @@ import {
   eSelectSpan,
   dateDifference,
   shipmentsNullOne,
-  dateToFormat,
   organiseListToFormat,
   SPETIFICATION_FOR_OBJECT
 } from '@pksep/zod-shared';
@@ -399,6 +398,7 @@ import { ITableKomplectProps } from '@/components/IssueShipment/interfaces/inter
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import ModalComplect from '@/components/IssueShipment/ModalComplect.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 
