@@ -200,8 +200,8 @@
         data-testid="DeficitIzdTable-Search"
         show-history
         :placeholder="$t('deficit.detal.table.search.placeholder')"
-        @enter="handleSearch"
         @choosed="handleSearch"
+        @enter="handleSearch"
       />
     </template>
 
@@ -211,7 +211,7 @@
         :key="detal.id"
         class="deficit-detal-table__row"
         :data-testid="`DeficitIzdTable-Row-${detal.id}`"
-        @mousedown="handleChangeSelectProduct(!detal.isSelect, detal)"
+        @mousedown="handleChangeSelectProduct(!detal.isSelected, detal)"
       >
         <YTableTd
           class="deficit-detal-table__td"
@@ -222,7 +222,7 @@
             data-testid="DeficitIzdTable-Row-Checkbox-Wrapper"
           >
             <YCheckbox
-              v-model="detal.isSelect"
+              v-model="detal.isSelected"
               class="deficit-detal-table__chekbox"
               data-testid="DeficitIzdTable-Row-Checkbox-Wrapper-Checkbox"
               size="small"
@@ -235,18 +235,18 @@
         <YTableTd
           class="deficit-detal-table__td"
           :data-testid="`DeficitIzdTable-Row-Actions-${detal.id}`"
-          @mousedown.stop
           @click.stop="togglePopover(detal.id, $event)"
+          @mousedown.stop
         >
           <div class="deficit-detal-table__wrapper">
             <YPopover
               class="deficit-detal-table__popover"
               data-testid="DeficitIzdTable-Row-Actions-Popover"
               :is-show="statePopovers.popoverOpen[detal.id]"
-              :options="detal.popoverOptions"
+              :options="detal.popover"
               :tooltip="$t('deficit.detal.table.tooltip.orderNote')"
-              @close="closePopover(detal.id)"
               @click.stop="togglePopover(detal.id, $event)"
+              @close="closePopover(detal.id)"
             />
           </div>
         </YTableTd>
@@ -273,17 +273,14 @@
           @click="handleClickOnName(detal.id)"
           @mousedown.stop
         >
-          <div
+          <TableNameCell
             class="deficit-detal-table__name"
-            data-testid="DeficitIzdTable-Row-Name-Link"
+            :attention="detal.attention"
+            :description="detal.description"
+            :discontinued="detal.discontinued"
           >
             {{ detal.name }}
-            <AlertTriangle v-if="detal?.attention" :text="detal?.description" />
-            <DiscontinuedIcon
-              v-if="detal.discontinued"
-              class="deficit-detal-table__discontinued"
-            />
-          </div>
+          </TableNameCell>
         </YTableTd>
 
         <!-- Дата по срочности -->
@@ -322,7 +319,7 @@
             class="deficit-detal-table__link"
             data-testid="DeficitIzdTable-Row-Demand-Link"
           >
-            {{ detal.deficit_by_sclad }}
+            {{ detal.demand }}
           </span>
         </YTableTd>
 
@@ -339,7 +336,7 @@
           class="deficit-detal-table__td deficit-detal-table__td_center"
           :data-testid="`DeficitIzdTable-Row-Quantity-${detal.id}`"
         >
-          {{ detal.remainder_after_coming - detal.min_remaining }}
+          {{ detal.quantityWithCbedAndProduct }}
         </YTableTd>
 
         <!-- Статус -->
@@ -353,7 +350,7 @@
             disabled
             :data-testid="`DeficitIzdTable-Row-Status-Badges-${detal.id}`"
             :text="detal.status"
-            :type="detal.statusColor"
+            :type="detal.statusType"
           />
         </YTableTd>
 
@@ -362,7 +359,7 @@
           class="deficit-detal-table__td deficit-detal-table__td_center"
           :data-testid="`DeficitIzdTable-Row-MinBalance-${detal.id}`"
         >
-          {{ detal.min_remaining }}
+          {{ detal.minRemaining }}
         </YTableTd>
 
         <!-- Рек. остаток -->
@@ -370,7 +367,7 @@
           class="deficit-detal-table__td deficit-detal-table__td_center"
           :data-testid="`DeficitIzdTable-Row-RecBalance-${detal.id}`"
         >
-          {{ detal.min_remaining * 3 }}
+          {{ detal.recommendedRemaining }}
         </YTableTd>
 
         <!-- ЧПУ -->
@@ -386,7 +383,7 @@
           class="deficit-detal-table__td deficit-detal-table__td_center"
           :data-testid="`DeficitIzdTable-Row-Norm-${detal.id}`"
         >
-          {{ getTimeFromHour(detal.normalTime) }}
+          {{ detal.normalTime }}
         </YTableTd>
 
         <!-- СВОЕ -->
@@ -409,7 +406,7 @@
           class="deficit-detal-table__td deficit-detal-table__td_center"
           :data-testid="`DeficitIzdTable-Row-ProductionOrdered-${detal.id}`"
         >
-          {{ detal.production_ordered }}
+          {{ detal.productionOrdered }}
         </YTableTd>
 
         <!-- Дефицит с учетом произв. -->
@@ -428,33 +425,33 @@
           }"
           :data-testid="`DeficitIzdTable-Row-RealBalance-${detal.id}`"
         >
-          {{
-            detal.production_ordered + detal.quantity - detal.deficit_by_sclad
-          }}
+          {{ detal.realRemaining }}
         </YTableTd>
       </YTableRowNew>
 
       <Teleport to="body">
         <ModalDescription
-          @close="state.showDescriptionModal = false"
           :data-testid="`DeficitIzd-ModalDescription`"
           :open="state.showDescriptionModal"
           :parametrs="state.description"
+          @unmount-close="unmountCloseModal"
         />
+
         <ModalDetal
-          v-if="state.parametrsDetal"
-          @unmount="state.parametrsDetal = null"
           :id="state.parametrsDetal"
           :data-testid="`DeficitDetal-ModalDetal${state.parametrsDetal}`"
+          :open="state.isShowDetalModal"
+          @unmount="unmountCloseModal"
         />
+
         <ModalShipmentsToIzed
-          v-if="state.shipmentKey"
           :id="state.idForSchipment"
-          :key="state.shipmentKey"
           :acess="hasAcess"
-          :data-testid="`DeficitDetal-ModalShipmentsToIzed${state.shipmentKey}`"
-          :type="EntityTypes[state.typeForShipment]"
+          :data-testid="`DeficitDetal-ModalShipmentsToIzed`"
+          :open="state.isShowShipmentOrderModal"
+          :type="EntityTypes[EntityTypes.detal]"
         />
+
         <ModalTechProcess
           v-if="state.techProcessID"
           :key="state.techProcessKey"
@@ -462,9 +459,10 @@
           :documents="state.detalDocuments"
           :entity-id="state.selectIzd?.id"
           :entity-type="IzdType.detal"
-          @unmount="unmountTechProcess"
           :tech-process-id="state.techProcessID"
+          @unmount="unmountTechProcess"
         />
+
         <ModalNeedShipmentsToSclad
           :id="state.selectIzd?.id"
           :acess="hasAcess"
@@ -483,32 +481,28 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 import {
   IDeficitDetalTableEmit,
-  IDeficitDetalTableProps,
-  IDetalDeficitWithProps,
-  TDetalDeficitStatus
+  IDeficitDetalTableItem,
+  IDeficitDetalTableItemWithAction,
+  IDeficitDetalTableProps
 } from '@/components/Sclad/DeficitDetal/interface/interface';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
 import { useAuthStore } from '@/stores/auth';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { showMessage } from '@/utils';
 import {
   EntityTypes,
   IzdType,
-  lessPlusNum,
   ModelDetalDeficit,
-  ModelDocuments,
-  statusWorkingsDeficit
+  ModelDocuments
 } from '@pksep/zod-shared';
 import { random } from 'lodash';
 
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
-import { getTimeFromHour } from '@/utils/time';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { ITableItemPopoverOption } from '@/UI/interfaces/interfaces';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 defineOptions({
   name: 'DeficitIzdTable'
@@ -528,41 +522,44 @@ const { $tt } = useTransate();
 
 const state = reactive<{
   seartchString: string;
-  detals: IDetalDeficitWithProps[];
-  selectedItems: IDetalDeficitWithProps[];
+  selectedItems: IDeficitDetalTableItemWithAction[];
+  detals: IDeficitDetalTableItemWithAction[];
   isAllSelect: boolean;
   showDescriptionModal: boolean;
   parametrs: null | any;
   parametrsDetal: number | null;
-  detalModalKey: number | null;
   description: string;
   idForSchipment: number | null;
-  typeForShipment: EntityTypes | null;
-  shipmentKey: number | null;
+  isShowShipmentOrderModal: boolean;
+  isShowDetalModal: boolean;
   isShowBelongin: boolean;
   techProcessKey: number | null;
   techProcessID: number | null;
-  selectIzd: ModelDetalDeficit | null;
+  selectIzd: IDeficitDetalTableItem | null;
   detalDocuments: ModelDocuments[];
 }>({
-  seartchString: '',
+  seartchString: props.searchValue || '',
   detals: [],
   selectedItems: [],
   isAllSelect: false,
   showDescriptionModal: false,
   parametrs: null,
-  detalModalKey: null,
   parametrsDetal: null,
   description: '',
   idForSchipment: null,
-  typeForShipment: EntityTypes.detal,
-  shipmentKey: null,
   isShowBelongin: false,
   techProcessKey: random(1, 999),
   techProcessID: null,
   selectIzd: null,
-  detalDocuments: []
+  detalDocuments: [],
+  isShowShipmentOrderModal: false,
+  isShowDetalModal: false
 });
+
+const selectedIds = computed(() =>
+  state.detals.filter(detal => detal.isSelected).map(detal => detal.id)
+);
+
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
 };
@@ -574,30 +571,22 @@ const unmountTechProcess = (): void => {
 
 const unmountCloseModal = (): void => {
   state.isShowBelongin = false;
+  state.isShowShipmentOrderModal = false;
+  state.isShowDetalModal = false;
+  state.showDescriptionModal = false;
 };
+
+watch(
+  () => props.searchValue,
+  () => {
+    state.seartchString = props.searchValue || '';
+  }
+);
 
 watch(
   () => props.detals,
   () => {
-    // получаем id выбранных элементов
-    const selectedIds = state.detals
-      .filter(detal => detal.isSelect)
-      .map(detal => detal.id);
-
-    // форматируем новые детали
-    setDetals();
-
-    // если среди них есть старые, то выставляем и статус выбора
-    state.detals = state.detals.map(detal => ({
-      ...detal,
-      isSelect: selectedIds.includes(detal.id)
-    }));
-
-    setSelectedItems();
-    setAllSelect();
-  },
-  {
-    deep: true
+    initDetails();
   }
 );
 
@@ -607,9 +596,9 @@ const handleSearch = (value: string) => {
 
 const handleChangeSelectProduct = (
   isSelected: boolean,
-  detal: IDetalDeficitWithProps
+  detal: IDeficitDetalTableItemWithAction
 ): void => {
-  detal.isSelect = isSelected;
+  detal.isSelected = isSelected;
 
   setSelectedItems();
 
@@ -620,7 +609,7 @@ const handleChangeSelectProduct = (
 
 const handleChangeAllSelect = (isSelect: boolean): void => {
   state.detals.forEach(detal => {
-    detal.isSelect = isSelect;
+    detal.isSelected = isSelect;
   });
 
   setSelectedItems();
@@ -628,7 +617,7 @@ const handleChangeAllSelect = (isSelect: boolean): void => {
   emit('unmount-select', state.selectedItems);
 };
 
-const handleClickOnDemand = (detal: IDetalDeficitWithProps): void => {
+const handleClickOnDemand = (detal: IDeficitDetalTableItemWithAction): void => {
   state.selectIzd = detal;
 
   state.isShowBelongin = true;
@@ -636,33 +625,34 @@ const handleClickOnDemand = (detal: IDetalDeficitWithProps): void => {
 
 const handleClickOnName = (id: number): void => {
   state.parametrsDetal = id;
-  state.detalModalKey = random(1, 999);
+  state.isShowDetalModal = true;
 
   emit('unmount-open-detal', id);
 };
 
 const handleInputCount = (
-  detal: IDetalDeficitWithProps,
+  detal: IDeficitDetalTableItemWithAction,
   value: string | number
 ): void => {
   detal.myQuantity = Number(value);
 
-  if (detal.isSelect) emit('unmount-select', state.selectedItems);
+  if (detal.isSelected) emit('unmount-select', state.selectedItems);
 };
 
 /**
  * Открывает модальное окно заказа
  * @param detal
  */
-const emitOpenOrder = (detal: ModelDetalDeficit): void => {
-  state.typeForShipment = EntityTypes.detal;
+const emitOpenOrder = (
+  detal: ModelDetalDeficit | IDeficitDetalTableItem
+): void => {
   state.idForSchipment = detal.id;
-  state.shipmentKey = random(1, 999);
+  state.isShowShipmentOrderModal = true;
   emit('unmount-open-order', detal.id);
 };
 
 const setSelectedItems = (): void => {
-  state.selectedItems = state.detals.filter(detal => detal.isSelect);
+  state.selectedItems = state.detals.filter(detal => detal.isSelected);
 };
 
 const setAllSelect = (): void => {
@@ -670,10 +660,12 @@ const setAllSelect = (): void => {
     state.isAllSelect = false;
     return;
   }
-  state.isAllSelect = state.detals.every(detal => detal.isSelect);
+  state.isAllSelect = state.detals.every(detal => detal.isSelected);
 };
 
-const getPopoverOption = (detal: ModelDetalDeficit) => {
+const getPopoverOptions = (
+  detal: IDeficitDetalTableItem
+): ITableItemPopoverOption[] => {
   const options = [
     {
       value: $tt('deficit.detal.table.actions.order'),
@@ -692,12 +684,12 @@ const getPopoverOption = (detal: ModelDetalDeficit) => {
     {
       value: $tt('deficit.detal.table.actions.techProcess'),
       function: () => {
-        if (!detal.techProcesses)
+        if (!detal.techProcess)
           return showMessage('', 'Нет Технологического процесса', 'w');
 
         state.selectIzd = detal;
-        state.detalDocuments = detal.documents;
-        state.techProcessID = detal.techProcesses.id;
+        state.detalDocuments = detal.document;
+        state.techProcessID = detal.techProcess.id;
         state.techProcessKey = random(1, 999);
         emit('unmount-open-tech-process', detal);
       }
@@ -707,89 +699,23 @@ const getPopoverOption = (detal: ModelDetalDeficit) => {
   return options;
 };
 
-const isCnc = (detal: ModelDetalDeficit): boolean => {
-  if (!detal?.techProcesses?.operations?.length) return false;
-  const op = detal.techProcesses.operations;
-  for (const item of op) {
-    if (item?.typeOperation?.cpu) return true;
-  }
-  return false;
-};
+const initDetails = (): void => {
+  const copyOriginDetails: IDeficitDetalTableItem[] = JSON.parse(
+    JSON.stringify(props.detals)
+  );
 
-const getNormalTime = (detal: ModelDetalDeficit): string => {
-  if (!detal.parametrs) return '0';
-  try {
-    const calculate =
-      Number(detal.parametrs.preTime.znach) +
-      (Number(detal.parametrs.helperTime.znach) +
-        Number(detal.parametrs.mainTime.znach));
+  state.detals = copyOriginDetails.map(detal => ({
+    ...detal,
+    isSelected: selectedIds.value.includes(detal.id),
+    popover: getPopoverOptions(detal)
+  }));
 
-    const base = Math.round(calculate);
-
-    if (calculate - base <= 0.011 && calculate - base >= -0.011)
-      return base.toString();
-    return calculate.toFixed(2);
-  } catch (e) {
-    console.error(e);
-  }
-};
-
-const setDetals = (): void => {
-  state.detals = props.detals.map(detal => {
-    const isDeficit = detal.deficit < 0;
-    const isActualDeficit =
-      detal.production_ordered + detal.quantity - detal.deficit_by_sclad < 0;
-    const popoverOptions = getPopoverOption(detal);
-
-    let statusColor: TDetalDeficitStatus = 'red';
-    let status = statusWorkingsDeficit.notOrder;
-
-    const cnc = isCnc(detal) ? 'yes' : 'no';
-
-    const normalTime = getNormalTime(detal);
-
-    const deficitTakeIntoAccount = lessPlusNum(
-      detal.deficit + detal.production_ordered
-    );
-
-    const dateUrgency = detal.shipment?.date_by_urgency
-      ? getLocalDate(detal.shipment.date_by_urgency)
-      : '-';
-
-    const datePlane = detal.shipment?.date_shipments
-      ? getLocalDate(detal.shipment.date_shipments)
-      : '-';
-
-    if (
-      detal.production_ordered + detal.quantity - detal.deficit_by_sclad >=
-      detal.min_remaining
-    ) {
-      status = statusWorkingsDeficit.order;
-      statusColor = 'green';
-    } else {
-      status = statusWorkingsDeficit.notOrder;
-      statusColor = 'red';
-    }
-
-    return {
-      isSelect: false,
-      isDeficit,
-      isActualDeficit,
-      statusColor,
-      status,
-      cnc,
-      popoverOptions,
-      normalTime,
-      dateUrgency,
-      datePlane,
-      deficitTakeIntoAccount,
-      ...detal
-    };
-  });
+  setSelectedItems();
+  setAllSelect();
 };
 
 onMounted(() => {
-  setDetals();
+  initDetails();
 });
 
 onUnmounted(() => {

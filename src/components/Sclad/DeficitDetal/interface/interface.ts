@@ -1,14 +1,13 @@
 import {
   ITableItemPopover,
   ITableItemSelected,
-  ITableItemState
+  ITableItemState,
+  ITableProps
 } from '@/UI/interfaces/interfaces';
 import {
   detalParametrsField,
-  ModelDetalDeficit,
   ModelDocuments,
-  ModelTechProcess,
-  statusWorkingsDeficit
+  ModelTechProcess
 } from '@pksep/zod-shared';
 
 export interface IDeficitDetalTableItem extends ITableItemState {
@@ -36,39 +35,27 @@ export interface IDeficitDetalTableItem extends ITableItemState {
   techProcess: ModelTechProcess;
   document: ModelDocuments[];
   parametrs: detalParametrsField;
+  shipmentsCount: number;
 }
 
 export interface IDeficitDetalTableItemWithAction
-  extends ITableItemPopover,
+  extends IDeficitDetalTableItem,
+    ITableItemPopover,
     ITableItemSelected {}
 
-export interface IDeficitDetalTableProps {
-  detals: ModelDetalDeficit[];
+export interface IDeficitDetalTableProps extends ITableProps {
+  detals: IDeficitDetalTableItem[];
 }
 
 export interface IDeficitDetalTableEmit {
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-click', id: number): void;
   (e: 'unmount-scroll', event: Event): void;
-  (e: 'unmount-select', items: ModelDetalDeficit[]): void;
+  (e: 'unmount-select', items: IDeficitDetalTableItemWithAction[]): void;
   (e: 'unmount-open-description', description: string): void;
   (e: 'unmount-open-order', id: number): void;
   (e: 'unmount-open-detal', id: number): void;
-  (e: 'unmount-open-tech-process', detal: ModelDetalDeficit): void;
+  (e: 'unmount-open-tech-process', detal: IDeficitDetalTableItem): void;
 }
 
 export type TDetalDeficitStatus = 'green' | 'red';
-
-export interface IDetalDeficitWithProps extends ModelDetalDeficit {
-  isSelect: boolean;
-  isDeficit: boolean;
-  isActualDeficit: boolean;
-  status: statusWorkingsDeficit.notOrder | statusWorkingsDeficit.order;
-  statusColor: TDetalDeficitStatus;
-  cnc: string;
-  normalTime: string;
-  deficitTakeIntoAccount: number;
-  dateUrgency: string;
-  datePlane: string;
-  popoverOptions: { value: string; function: () => void }[];
-}

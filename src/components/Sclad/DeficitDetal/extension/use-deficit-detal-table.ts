@@ -6,12 +6,12 @@ import {
   TDetalDeficitStatus
 } from '@/components/Sclad/DeficitDetal/interface/interface';
 import useFilters from '@/extensions/filters/use-filter';
-import { useDetalStore } from '@/stores/detal';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
+import { getTimeFromHour } from '@/utils/time';
 import {
   enumDeficit,
   IResponseRowsPagination,
@@ -20,7 +20,6 @@ import {
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
 import { nextTick } from 'process';
 import { reactive, watch } from 'vue';
 
@@ -35,7 +34,6 @@ export const useDeficitDetalTable = (
     };
   }
 ) => {
-  const detalStore = useDetalStore();
   const { fetchDetalDeficit } = useDetal();
   const shipmentStore = useShipmentStore();
   const { fetchAllShipmentsById } = useShipments();
@@ -55,6 +53,7 @@ export const useDeficitDetalTable = (
     typeEntity: OrderTypeEnum;
     isCanFetch: boolean;
     items: IDeficitDetalTableItem[];
+    countTotalItems: number;
   }>({
     isScrolling: false,
     page: 0,
@@ -72,10 +71,9 @@ export const useDeficitDetalTable = (
         : [],
     typeEntity: options?.filters?.orderType || OrderTypeEnum.buyer,
     isCanFetch: true,
-    items: []
+    items: [],
+    countTotalItems: 0
   });
-
-  const { allDetal, allDetalCount } = storeToRefs(detalStore);
 
   watch(
     [
@@ -193,15 +191,6 @@ export const useDeficitDetalTable = (
       // функция запроса данных
       const func =
         async (): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> => {
-          await detalStore.fetchDeficit({
-            statusWorking: state.selectEnumStatus,
-            statusDeficit: state.selectEnumDeficit,
-            shipmentIds: shipmentsIds,
-            detalIds: detalIds,
-            searchString: state.searchString,
-            page: state.page
-          });
-
           const res = await fetchDetalDeficit({
             statusWorking: state.selectEnumStatus,
             statusDeficit: state.selectEnumDeficit,
@@ -212,6 +201,7 @@ export const useDeficitDetalTable = (
           });
 
           state.items = state.items.concat(res.rows.map(getDeficitDetal));
+          state.countTotalItems = res.count;
 
           nextTick(() => {
             state.isCanFetch = true;
@@ -243,8 +233,8 @@ export const useDeficitDetalTable = (
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      itemsCount: allDetalCount.value,
-      itemsLength: allDetal.value.length,
+      itemsCount: state.countTotalItems,
+      itemsLength: state.items.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
@@ -253,7 +243,7 @@ export const useDeficitDetalTable = (
   const clearPagination = (): void => {
     const func = () => {
       state.page = 0;
-      detalStore.clearDetal();
+      state.items = [];
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее
@@ -280,7 +270,7 @@ export const useDeficitDetalTable = (
 
     const cnc = isCnc(originDetal) ? 'yes' : 'no';
 
-    const normalTime = getNormalTime(originDetal);
+    const normalTime = getTimeFromHour(+getNormalTime(originDetal));
 
     const deficitTakeIntoAccount = lessPlusNum(
       originDetal.deficit + originDetal.production_ordered
@@ -335,7 +325,8 @@ export const useDeficitDetalTable = (
       realRemaining: deficitTakeIntoAccount,
       techProcess: originDetal.techProcesses,
       attention: originDetal.attention,
-      discontinued: originDetal.discontinued
+      discontinued: originDetal.discontinued,
+      shipmentsCount: originDetal.shipments_kolvo || 0
     };
   };
 
@@ -390,6 +381,26 @@ export const useDeficitDetalTable = (
     });
   };
 
+  // Получение id выбранных заказов в фильтре заказа
+  const unmountSelectOrderFilter = (ids: number[]): void => {
+    switch (state.typeEntity) {
+      case OrderTypeEnum.buyer:
+        state.shipmentsIds = ids;
+
+        break;
+
+      case OrderTypeEnum.sclad:
+        state.stockIds = ids;
+
+        break;
+    }
+  };
+
+  // Смена типа в фильтре заказов
+  const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {
+    state.typeEntity = type;
+  };
+
   return {
     state,
     fetchProductDeficit,
@@ -397,6 +408,7 @@ export const useDeficitDetalTable = (
     clearPagination,
     resetFilters,
     getDeficitDetal,
-    allDetal
+    unmountSelectOrderFilter,
+    unmountChangeTypeOrderFilter
   };
 };

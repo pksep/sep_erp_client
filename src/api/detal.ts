@@ -26,7 +26,7 @@ const useDetal = () => {
   const fetchDetalDeficit = async (
     data: GetDetalDeficitDtoType
   ): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> => {
-    const res = await serverApi.post(`api/detal/deficits`, data, {
+    const res = await serverApi.post(`/detal/deficits`, data, {
       parsed: true
     });
 
