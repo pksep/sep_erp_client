@@ -48,6 +48,8 @@ app.config.errorHandler = (err, instance, trace) => {
   if (import.meta.env.DEV) {
     // Отладочный лог
     console.error(instance?.$options?.__name, '|', trace, '\n', err);
+  } else {
+    console.error(err);
   }
 };
 
