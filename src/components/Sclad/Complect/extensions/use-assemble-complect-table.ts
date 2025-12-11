@@ -17,6 +17,7 @@ import {
   IFiltersByParents,
   IzdType,
   ModelAssemble,
+  ModelAssembleKit,
   moreMinusNum,
   OrderTypeEnum
 } from '@pksep/zod-shared';
@@ -187,7 +188,15 @@ const useAssembleComplectTable = (
 
   const getTableComplectItem = (
     assemble: ModelAssemble &
-      IComment & { precentCreated: string; startTime: string }
+      IComment & {
+        precentCreated: string;
+        startTime: string;
+        totalNeedsByProductionTask: number;
+        quantityToComplect: number;
+        deficitByProductionTask: number;
+        productionTaskId?: number;
+        assemblyKits?: ModelAssembleKit[];
+      }
   ): ITableComplectItem => {
     let readness = 0;
 
@@ -198,8 +207,8 @@ const useAssembleComplectTable = (
 
     let kits = null;
 
-    if (assemble.assembly_kits && assemble.assembly_kits.length) {
-      kits = assemble.assembly_kits
+    if (assemble.assemblyKits && assemble.assemblyKits.length) {
+      kits = assemble.assemblyKits
         .filter(kit => !kit.ban)
         .map<ITableCompletKit>(kit => ({
           count: kit.kolvo_collected,
@@ -217,6 +226,9 @@ const useAssembleComplectTable = (
       designation: assemble.cbed?.designation,
       description: assemble.cbed?.description,
       quantityToComplect: assemble?.quantityToComplect || 0,
+      orderedByProductionTask: assemble.totalNeedsByProductionTask,
+      productionTaskNumber: assemble.productionTaskId || '-',
+      remainingByProductionTask: assemble.deficitByProductionTask,
       name: assemble.cbed?.name.trim(),
       discontinued: assemble?.cbed?.discontinued || false,
       ordred: assemble.cbed?.production_ordered,
@@ -230,7 +242,7 @@ const useAssembleComplectTable = (
       remaining: moreMinusNum(
         assemble.kolvo_shipments - assemble.kolvo_create - assemble.collected
       ),
-      deficits: assemble?.cbed?.deficit || undefined,
+      deficits: assemble?.cbed?.deficit || 0,
       id: assemble.id,
       attention: assemble?.cbed?.attention || false,
       kits,
