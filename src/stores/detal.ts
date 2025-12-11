@@ -3,7 +3,6 @@ import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import {
   DetalPaginationDtoType,
-  GetDetalDeficitDtoType,
   GetIncludeDetalDtoType,
   GetOneDetalDtoType,
   GetRemainsDetalDtoType,
@@ -12,8 +11,7 @@ import {
   IResponseRowsPagination,
   ModelDetalDeficit,
   ModelDetal,
-  UpCreateDetalDtoType,
-  sortProductionItems
+  UpCreateDetalDtoType
 } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import { debounce } from 'lodash';
@@ -231,38 +229,7 @@ export const useDetalStore = defineStore('detal', {
 
       return res;
     },
-    /**
-     * Получаем все дефицитные позиции для Сборок
-     * @returns
-     */
-    async fetchDeficit(
-      data: GetDetalDeficitDtoType
-    ): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> {
-      try {
-        const res = await Req(`api/detal/deficits`, {
-          method: 'POST',
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(data)
-        });
 
-        if (!res) return null;
-
-        this.addDeficit(res);
-
-        this._detal = sortProductionItems<ModelDetal>({
-          itemToSort: this._detal,
-          shipmentPath: [['shipment']],
-          entityPath: []
-        });
-
-        return res;
-      } catch (error) {
-        console.error(error);
-      }
-    },
     clearDetal() {
       this._detalCount = 0;
       this._detal = [];

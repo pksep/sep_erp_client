@@ -75,6 +75,9 @@ export const useDeficitDetalTable = (
     countTotalItems: 0
   });
 
+  // используется для первой иницилизации фильтра по заказам, при переходе на страницу с сохраненными query параметрами
+  const staticOrderIds = options?.filters?.ordersIds || [];
+
   watch(
     [
       () => state.searchString,
@@ -401,14 +404,32 @@ export const useDeficitDetalTable = (
     state.typeEntity = type;
   };
 
+  // выбор в фильтре тега
+  const unmountSelectFilter = (
+    select: string,
+    value: statusWorkingsDeficit | enumDeficit
+  ): void => {
+    if (value.length > 0) {
+      state[select] = value[0];
+    } else {
+      if (Object.values(enumDeficit).some(val => val === value)) {
+        state[select] = enumDeficit.all;
+      } else {
+        state[select] = statusWorkingsDeficit.all;
+      }
+    }
+  };
+
   return {
     state,
     fetchProductDeficit,
     callPagination,
+    staticOrderIds,
     clearPagination,
     resetFilters,
     getDeficitDetal,
     unmountSelectOrderFilter,
-    unmountChangeTypeOrderFilter
+    unmountChangeTypeOrderFilter,
+    unmountSelectFilter
   };
 };

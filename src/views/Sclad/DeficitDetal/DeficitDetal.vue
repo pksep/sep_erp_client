@@ -7,7 +7,9 @@
         <OrderFilter
           class="deficit-detal__order-filter"
           data-testid="DeficitIzd-Main-OrderFilter"
+          :selected-ids="staticOrderIds"
           :subtype-entity="[IzdType.detal]"
+          :type-entity="stateDeficitDetalTable.typeEntity"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
         />
@@ -108,6 +110,7 @@ const {
   fetchProductDeficit,
   callPagination,
   resetFilters,
+  staticOrderIds,
   state: stateDeficitDetalTable,
   clearPagination,
   unmountChangeTypeOrderFilter,
