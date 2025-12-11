@@ -209,22 +209,19 @@ export const useProductStore = defineStore('product', {
 
     async fetchAllProductOperation(
       dto: ProductPaginationDtoZodType
-    ): Promise<ModelProduct[] | Error> {
+    ): Promise<ModelProduct[]> {
       try {
         const res = await serverApi.post('/product/operation/include', dto, {
           parsed: true
         });
 
-        if (!res) {
-          this.setProductWithOperationCount(0);
-          return [];
-        }
-
         this.setProductWithOperationCount(res?.length || 0);
 
         return res;
       } catch (error) {
-        throw new Error('Ошибка при получении данных', error.message);
+        this.setProductWithOperationCount(0);
+        console.error('Ошибка при получении данных', error);
+        throw error;
       }
     },
     /**

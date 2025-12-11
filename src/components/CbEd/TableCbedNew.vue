@@ -148,9 +148,10 @@ onMounted(async () => {
       idsToIgnore: props.idsToIgnore || [],
       enableIsDiscontinuedView: props.enableDiscontinuedView
     });
-    state.loader = false;
   } catch (error) {
-    throw new Error('Ошибка при получении данных', error.message);
+    console.error('Ошибка при получении данных', error.message);
+  } finally {
+    state.loader = false;
   }
 });
 </script>

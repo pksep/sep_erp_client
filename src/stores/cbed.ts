@@ -241,23 +241,19 @@ export const useCbedStore = defineStore('cbed', {
     },
     async getCbEdOperations(
       dto: CbedPaginationDtoZodType
-    ): Promise<ModelCbed[] | Error> {
+    ): Promise<ModelCbed[]> {
       try {
         const res = await serverApi.post('/cbed/operation/include', dto, {
           parsed: true
         });
-
-        if (!res) {
-          this.setCbedWithOperationCount(0);
-          return [];
-        }
 
         this.setCbedWithOperationCount(res?.length || 0);
 
         return res;
       } catch (error) {
         this.setCbedWithOperationCount(0);
-        throw new Error('Ошибка при получении данных', error.message);
+        console.error('Ошибка при получении данных', error);
+        throw error;
       }
     },
 

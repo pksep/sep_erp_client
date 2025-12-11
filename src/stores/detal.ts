@@ -222,23 +222,19 @@ export const useDetalStore = defineStore('detal', {
     },
     async fetchAllDetalOperation(
       dto: DetalPaginationDtoType
-    ): Promise<ModelDetal[] | Error> {
+    ): Promise<ModelDetal[]> {
       try {
         const res = await serverApi.post('/detal/operation/include', dto, {
           parsed: true
         });
-
-        if (!res) {
-          this.setDetalsWithOperationCount(0);
-          return [];
-        }
 
         this.setDetalsWithOperationCount(res?.length || 0);
 
         return res;
       } catch (error) {
         this.setDetalsWithOperationCount(0);
-        throw new Error('Ошибка при получении данных', error.message);
+        console.error('Ошибка при получении данных', error);
+        throw error;
       }
     },
     /**
