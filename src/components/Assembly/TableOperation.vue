@@ -140,8 +140,6 @@
                     value: 'Заказ',
                     function: () => {
                       openShipmentsModal(assemble);
-
-                      console.log(assemble);
                     }
                   }
                 ]"
