@@ -149,7 +149,11 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     state.withOperationsProductsCount =
       await productStore.fetchAllProductOperation(parametrs);
   } catch (error) {
-    throw new Error('Ошибка при получении данных', error.message);
+    if (isClientError(error)) {
+      console.error('Ошибка при получении данных на клиенте', error);
+      showMessage('', 'Ошибка при получении данных на клиенте', 'e');
+    }
+    throw error;
   }
   productStore.getAllProductPagination(parametrs, deleteOlds);
 };
