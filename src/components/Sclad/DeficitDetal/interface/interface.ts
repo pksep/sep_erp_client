@@ -1,3 +1,4 @@
+import { IModalStockOrderSubEmit } from '@/components/Sclad/interfaces/interfaces';
 import {
   ITableItemPopover,
   ITableItemSelected,
@@ -45,7 +46,7 @@ export interface IDeficitDetalTableProps extends ITableProps {
   detals: IDeficitDetalTableItem[];
 }
 
-export interface IDeficitDetalTableEmit {
+export interface IDeficitDetalTableEmit extends IModalStockOrderSubEmit {
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-click', id: number): void;
   (e: 'unmount-scroll', event: Event): void;

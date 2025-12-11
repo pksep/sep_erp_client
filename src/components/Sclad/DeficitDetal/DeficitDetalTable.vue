@@ -453,6 +453,10 @@
           :data-testid="`DeficitDetal-ModalShipmentsToIzed`"
           :open="state.isShowShipmentOrderModal"
           :type="EntityTypes[EntityTypes.detal]"
+          @unmount-change-stock-order-item="unmountChangeStockOrderItem"
+          @unmount-close="unmountCloseModal"
+          @unmount-delete-stock-order="unmountDeleteStockOrder"
+          @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
         />
 
         <ModalTechProcess
@@ -499,7 +503,9 @@ import {
   EntityTypes,
   IzdType,
   ModelDetalDeficit,
-  ModelDocuments
+  ModelDocuments,
+  ModelStockOrder,
+  ModelStockOrderItem
 } from '@pksep/zod-shared';
 import { random } from 'lodash';
 
@@ -577,6 +583,23 @@ const unmountCloseModal = (): void => {
   state.isShowShipmentOrderModal = false;
   state.isShowDetalModal = false;
   state.showDescriptionModal = false;
+};
+
+const unmountDeleteStockOrder = (stockOrder: ModelStockOrder): void => {
+  emit('unmount-delete-stock-order', stockOrder);
+};
+
+const unmountDeleteStockOrderItem = (
+  stockOrderItem: ModelStockOrderItem
+): void => {
+  emit('unmount-delete-stock-order-item', stockOrderItem);
+};
+
+const unmountChangeStockOrderItem = (
+  newItem: ModelStockOrderItem,
+  oldItem: ModelStockOrderItem
+): void => {
+  emit('unmount-change-stock-order-item', newItem, oldItem);
 };
 
 watch(

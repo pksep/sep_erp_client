@@ -43,6 +43,9 @@
           class="deficit-detal__table"
           data-testid="DeficitIzd-Main-Table"
           :detals="stateDeficitDetalTable.items"
+          @unmount-change-stock-order-item="unmountChangeStockOrderItem"
+          @unmount-delete-stock-order="unmountDeleteStockOrder"
+          @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
           @unmount-scroll="unmountScroll"
           @unmount-search="unmountSearch"
           @unmount-select="unmountSelect"
@@ -84,7 +87,6 @@ import {
   enumDeficit,
   IzdType,
   ModelDetal,
-  moreMinusNum,
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
@@ -93,10 +95,7 @@ import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useDeficitDetalTable } from '@/components/Sclad/DeficitDetal/extension/use-deficit-detal-table';
 import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
-import {
-  IDeficitDetalTableItem,
-  TDetalDeficitStatus
-} from '@/components/Sclad/DeficitDetal/interface/interface';
+import { IDeficitDetalTableItem } from '@/components/Sclad/DeficitDetal/interface/interface';
 const authStore = useAuthStore();
 
 const props = defineProps<{
@@ -116,7 +115,11 @@ const {
   clearPagination,
   unmountChangeTypeOrderFilter,
   unmountSelectFilter,
-  unmountSelectOrderFilter
+  unmountSelectOrderFilter,
+  changeMyQuantity,
+  unmountChangeStockOrderItem,
+  unmountDeleteStockOrder,
+  unmountDeleteStockOrderItem
 } = useDeficitDetalTable({
   decorators: {
     fetch: <T extends (...args: any[]) => Promise<any>>(calle: T) => {
@@ -233,31 +236,6 @@ const handlePutIntoProduction = (): void => {
     type: IzdType.detal
   };
   state.isShowStartModal = true;
-};
-
-const changeMyQuantity = (id: number, minusValue: number): void => {
-  const item = stateDeficitDetalTable.items.find(item => item.id === id);
-
-  item.myQuantity = moreMinusNum(item.myQuantity - minusValue);
-  item.productionOrdered = item.productionOrdered + minusValue;
-  item.realRemaining = item.realRemaining + minusValue;
-  item.deficitTakeIntoAccount = item.deficitTakeIntoAccount + minusValue;
-
-  let status = statusWorkingsDeficit.order;
-  let statusColor: TDetalDeficitStatus = 'green';
-  if (
-    item.productionOrdered + item.quantity - item.demand >=
-    item.minRemaining
-  ) {
-    status = statusWorkingsDeficit.order;
-    statusColor = 'green';
-  } else {
-    status = statusWorkingsDeficit.notOrder;
-    statusColor = 'red';
-  }
-
-  item.status = status;
-  item.statusType = statusColor;
 };
 
 onMounted(async () => {

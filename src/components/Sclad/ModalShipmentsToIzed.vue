@@ -31,7 +31,7 @@
               {{ state.izdels?.name }}
             </span>
 
-            <CopyIcon :content="state.izdels.name" />
+            <CopyIcon :content="state.izdels.name || ''" />
           </div>
 
           <p
@@ -49,7 +49,7 @@
               {{ state.izdels?.designation }}
             </span>
 
-            <CopyIcon :content="state.izdels?.designation" />
+            <CopyIcon :content="state.izdels?.designation || ''" />
           </p>
 
           <div

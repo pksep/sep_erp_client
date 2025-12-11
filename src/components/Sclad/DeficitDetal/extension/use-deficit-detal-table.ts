@@ -8,15 +8,20 @@ import {
 import useFilters from '@/extensions/filters/use-filter';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { getTimeFromHour } from '@/utils/time';
+import { isClientError } from '@pksep/reqi';
 import {
   enumDeficit,
   IResponseRowsPagination,
   lessPlusNum,
   ModelDetalDeficit,
+  ModelStockOrder,
+  ModelStockOrderItem,
+  moreMinusNum,
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
@@ -208,6 +213,12 @@ export const useDeficitDetalTable = (
             state.countTotalItems = res.count;
 
             return res;
+          } catch (error) {
+            if (isClientError(error)) {
+              showMessage('', error.message, 'e');
+            }
+
+            throw error;
           } finally {
             nextTick(() => {
               state.isCanFetch = true;
@@ -413,6 +424,71 @@ export const useDeficitDetalTable = (
     }
   };
 
+  /**
+   * Обрабатывает перенос заказа склада в архив
+   * @param item
+   */
+  const unmountDeleteStockOrder = (item: ModelStockOrder): void => {
+    const unfinishedStockOrderItems = item.items.filter(item => !item.ban);
+
+    unfinishedStockOrderItems.forEach(orderItem => {
+      unmountDeleteStockOrderItem(orderItem);
+    });
+  };
+
+  /**
+   * Обрабатывает перенос в архив элемента заказа склада
+   * @param stockOrderItem
+   */
+  const unmountDeleteStockOrderItem = (
+    stockOrderItem: ModelStockOrderItem
+  ): void => {
+    const value = -stockOrderItem.count_shipments;
+
+    console.log('stockOrderItem', stockOrderItem);
+
+    changeMyQuantity(stockOrderItem.detal_id, value);
+  };
+
+  /**
+   * Обрабатывает изменения элемента заказа склада
+   * @param newItem
+   * @param oldItem
+   */
+  const unmountChangeStockOrderItem = (
+    newItem: ModelStockOrderItem,
+    oldItem: ModelStockOrderItem
+  ): void => {
+    const value = newItem.count_shipments - oldItem.count_shipments;
+    changeMyQuantity(newItem.detal_id, value);
+  };
+
+  const changeMyQuantity = (id: number, minusValue: number): void => {
+    const item = state.items.find(item => item.id === id);
+    if (!item) return;
+
+    item.myQuantity = moreMinusNum(item.myQuantity - minusValue);
+    item.productionOrdered = item.productionOrdered + minusValue;
+    item.realRemaining = item.realRemaining + minusValue;
+    item.deficitTakeIntoAccount = item.deficitTakeIntoAccount + minusValue;
+
+    let status = statusWorkingsDeficit.order;
+    let statusColor: TDetalDeficitStatus = 'green';
+    if (
+      item.productionOrdered + item.quantity - item.demand >=
+      item.minRemaining
+    ) {
+      status = statusWorkingsDeficit.order;
+      statusColor = 'green';
+    } else {
+      status = statusWorkingsDeficit.notOrder;
+      statusColor = 'red';
+    }
+
+    item.status = status;
+    item.statusType = statusColor;
+  };
+
   return {
     state,
     fetchProductDeficit,
@@ -423,6 +499,10 @@ export const useDeficitDetalTable = (
     getDeficitDetal,
     unmountSelectOrderFilter,
     unmountChangeTypeOrderFilter,
-    unmountSelectFilter
+    unmountSelectFilter,
+    changeMyQuantity,
+    unmountChangeStockOrderItem,
+    unmountDeleteStockOrderItem,
+    unmountDeleteStockOrder
   };
 };
