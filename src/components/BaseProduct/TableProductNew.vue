@@ -77,6 +77,7 @@
 </template>
 <script setup lang="ts">
 import { computed, onMounted, reactive, watch, ref } from 'vue';
+import { isClientError } from '@pksep/reqi';
 import { useProductStore } from '@/stores/product';
 import { useActiveElements } from '@/extensions/use-active-elements';
 import BasePaginationTable from '@/UI/BasePaginationTable.vue';
@@ -86,6 +87,7 @@ import type { ModelProduct } from '@pksep/zod-shared';
 import type { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import type { ITableProductNewProps } from '@/components/BaseProduct/interfaces/interfaces';
 import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
+import { showMessage } from '@/utils';
 
 const productStore = useProductStore();
 
@@ -166,7 +168,11 @@ onMounted(async () => {
         enableIsDiscontinuedView: props.enableDiscontinuedView
       });
   } catch (error) {
-    console.error('Ошибка при получении данных', error.message);
+    if (isClientError(error)) {
+      console.error('Ошибка при получении данных на клиенте', error);
+      showMessage('', 'Ошибка при получении данных на клиенте', 'e');
+    }
+    throw error;
   } finally {
     state.loader = false;
   }

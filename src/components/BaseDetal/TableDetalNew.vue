@@ -61,6 +61,7 @@
 </template>
 <script setup lang="ts">
 import { computed, onMounted, reactive, watch, ref } from 'vue';
+import { isClientError } from '@pksep/reqi';
 import { useDetalStore } from '@/stores/detal';
 import { useActiveElements } from '@/extensions/use-active-elements';
 import BasePaginationTable from '@/UI/BasePaginationTable.vue';
@@ -71,6 +72,7 @@ import type { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import type { ModelDetal } from '@pksep/zod-shared';
 import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { showMessage } from '@/utils';
 
 const detalStore = useDetalStore();
 
@@ -154,7 +156,11 @@ onMounted(async () => {
       enableIsDiscontinuedView: props.enableDiscontinuedView
     });
   } catch (error) {
-    console.error('Ошибка при получении данных', error);
+    if (isClientError(error)) {
+      console.error('Ошибка при получении данных на клиенте', error);
+      showMessage('', 'Ошибка при получении данных на клиенте', 'e');
+    }
+    throw error;
   } finally {
     state.loader = false;
   }
