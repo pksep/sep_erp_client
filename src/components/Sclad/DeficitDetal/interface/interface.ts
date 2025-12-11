@@ -19,8 +19,6 @@ export interface IDeficitDetalTableItem extends ITableItemState {
   deficit: number;
   demand: number;
   quantity: number;
-  isActualDeficit: boolean;
-  isDeficit: boolean;
   quantityWithCbedAndProduct: number;
   status: string;
   statusType: TDetalDeficitStatus;

@@ -302,7 +302,7 @@
         <!-- Дефицит -->
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_center"
-          :class="{ 'deficit-detal-table__td_deficit': detal.isDeficit }"
+          :class="{ 'deficit-detal-table__td_deficit': detal.deficit < 0 }"
           :data-testid="`DeficitIzdTable-Row-Deficit-${detal.id}`"
         >
           {{ detal.deficit }}
@@ -412,6 +412,9 @@
         <!-- Дефицит с учетом произв. -->
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_center"
+          :class="{
+            'deficit-detal-table__td_deficit': detal.deficitTakeIntoAccount < 0
+          }"
           :data-testid="`DeficitIzdTable-Row-DeficitTakeIntoAccount-${detal.id}`"
         >
           {{ detal.deficitTakeIntoAccount }}
@@ -421,7 +424,7 @@
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_center"
           :class="{
-            'deficit-detal-table__td_deficit': detal.isActualDeficit
+            'deficit-detal-table__td_deficit': detal.realRemaining < 0
           }"
           :data-testid="`DeficitIzdTable-Row-RealBalance-${detal.id}`"
         >
@@ -587,6 +590,9 @@ watch(
   () => props.detals,
   () => {
     initDetails();
+  },
+  {
+    deep: true
   }
 );
 
@@ -823,6 +829,7 @@ div.deficit-detal-table__search {
 
 .deficit-detal-table__td {
   --td-vertical-padding: 5px;
+  color: var(--black3);
   hyphens: auto;
 }
 

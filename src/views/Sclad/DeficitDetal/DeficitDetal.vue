@@ -80,7 +80,6 @@ import { showMessage } from '@/utils';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import { reactive, computed, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useDetalStore } from '@/stores/detal';
 import {
   enumDeficit,
   IzdType,
@@ -94,8 +93,10 @@ import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useDeficitDetalTable } from '@/components/Sclad/DeficitDetal/extension/use-deficit-detal-table';
 import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
-import { IDeficitDetalTableItem } from '@/components/Sclad/DeficitDetal/interface/interface';
-const detalStore = useDetalStore();
+import {
+  IDeficitDetalTableItem,
+  TDetalDeficitStatus
+} from '@/components/Sclad/DeficitDetal/interface/interface';
 const authStore = useAuthStore();
 
 const props = defineProps<{
@@ -188,7 +189,6 @@ const state = reactive({
     }
   ],
 
-  allDetal: computed(() => detalStore.allDetal),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
   )
@@ -236,12 +236,28 @@ const handlePutIntoProduction = (): void => {
 };
 
 const changeMyQuantity = (id: number, minusValue: number): void => {
-  const item = state.allDetal.find(item => item.id === id);
+  const item = stateDeficitDetalTable.items.find(item => item.id === id);
 
   item.myQuantity = moreMinusNum(item.myQuantity - minusValue);
-  item.production_ordered = item.production_ordered + minusValue;
+  item.productionOrdered = item.productionOrdered + minusValue;
+  item.realRemaining = item.realRemaining + minusValue;
+  item.deficitTakeIntoAccount = item.deficitTakeIntoAccount + minusValue;
 
-  detalStore.setProductById(item.id, item);
+  let status = statusWorkingsDeficit.order;
+  let statusColor: TDetalDeficitStatus = 'green';
+  if (
+    item.productionOrdered + item.quantity - item.demand >=
+    item.minRemaining
+  ) {
+    status = statusWorkingsDeficit.order;
+    statusColor = 'green';
+  } else {
+    status = statusWorkingsDeficit.notOrder;
+    statusColor = 'red';
+  }
+
+  item.status = status;
+  item.statusType = statusColor;
 };
 
 onMounted(async () => {

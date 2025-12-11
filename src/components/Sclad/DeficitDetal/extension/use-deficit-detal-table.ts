@@ -261,13 +261,6 @@ export const useDeficitDetalTable = (
   const getDeficitDetal = (
     originDetal: ModelDetalDeficit
   ): IDeficitDetalTableItem => {
-    const isDeficit = originDetal.deficit < 0;
-    const isActualDeficit =
-      originDetal.production_ordered +
-        originDetal.quantity -
-        originDetal.deficit_by_sclad <
-      0;
-
     let statusColor: TDetalDeficitStatus = 'red';
     let status = statusWorkingsDeficit.notOrder;
 
@@ -303,8 +296,6 @@ export const useDeficitDetalTable = (
     return {
       id: originDetal.id,
       cnc,
-      isDeficit,
-      isActualDeficit,
       datePlane,
       dateUrgency,
       deficitTakeIntoAccount,
