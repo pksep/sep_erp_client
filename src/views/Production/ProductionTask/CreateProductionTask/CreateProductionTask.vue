@@ -19,67 +19,15 @@
           <h3 v-else class="create-production-task__title-modal">
             Выбрать позиции для ПЗ
           </h3>
-          <div class="create-production-task">
-            <h3
-              v-if="!state.inModal"
-              class="create-production-task__title"
-              data-testid="CreateProductionTask-title"
-            >
-              Формирование списка сборок/деталей
-            </h3>
-            <div class="header-block">
-              <HeadFilter
-                data-testid="CreateProductionTask-HeadFilter"
-                :type="state.productionOperationType"
-                @unmount="unmountRefreshFilter"
-                @unmount-open-order-filter="unmountOpenOrderFilter"
-              />
-            </div>
-            <div
-              class="create-production-task__content"
-              data-testid="CreateProductionTask-Content"
-              :style="state.openOrderFilter ? { marginLeft: '390px' } : {}"
-            >
-              <YSwitch
-                class="create-production-task__switch"
-                :items="['Все', 'Дефициты']"
-                @change="handleSwitch"
-              />
-              <div class="create-production-task__table">
-                <CommonTable
-                  :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
-                  :items="
-                    state.items.filter(
-                      item =>
-                        !state.selectedPositionPO.some(
-                          selectedItem => selectedItem.id === item.id
-                        )
-                    )
-                  "
-                  :type-working="state.productionOperationType"
-                  @unmount-change-position="items => unmountPosition(items)"
-                  @scroll="callPagination"
-                  @search="handleSearch"
-                />
-                <MiniLoader
-                  v-if="state.loader && state.items.length === 0"
-                  data-testid="CreateProductionTask-ModalLoader"
-                />
-              </div>
-            </div>
-
-            <YButton
-              class="create-production-task__button"
-              size="small"
-              :disabled="!state.items.filter(item => item.isSelected).length"
-              @click="handleAddPositions"
-            >
-              <template v-slot:left-icon>
-                <YIcon height="16" name="plus" width="16" />
-              </template>
-              Добавить
-            </YButton>
-          </div>
+          <CreateProductionTaskSection
+            v-model="state"
+            @unmount-position="unmountPosition"
+            @handle-add-positions="handleAddPositions"
+            @handle-search="handleSearch"
+            @unmount-refresh-filter="unmountRefreshFilter"
+            @unmount-open-order-filter="unmountOpenOrderFilter"
+            @handle-switch="handleSwitch"
+          />
         </template>
         <template #2>
           <div class="create-production-task step-2" style="margin-top: 10px">
@@ -213,8 +161,8 @@
 
 <script setup lang="ts">
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
+import CreateProductionTaskSection from './CreateProductionTaskSection.vue';
 import { computed, reactive, ref } from 'vue';
-import HeadFilter from '@/views/Production/ProductionTask/CreateProductionTask/HeadFilter.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
 import {
@@ -228,9 +176,7 @@ import { StockOrderType, copyObject, EntityTypes } from '@pksep/zod-shared';
 import { useRoute } from 'vue-router';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import { handleScroll } from '@/utils/pagination';
 import PageSteps from '@/components/BasePage/PageSteps.vue';
-import MiniLoader from '@/UI/MiniLoader.vue';
 import { useGlobalStore } from '@/stores/global';
 
 const route = useRoute();
@@ -375,25 +321,6 @@ const unmountRefreshFilter = async (
   }));
   state.allCount = state.getProductionTaskCount;
   state.loader = false;
-};
-
-const paginationFetch = async () => {
-  state.loader = true;
-  state.currentPage++;
-  const res = await unmountRefreshFilter(state.filterObject, state.currentPage);
-  state.loader = false;
-  return res;
-};
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.allCount,
-    itemsLength: state.items.length,
-    state: state,
-    scrollElement: '.scroll-wrapper__slot',
-    doc: document
-  });
 };
 
 const handleSearch = async (searchStr: string): Promise<void> => {
