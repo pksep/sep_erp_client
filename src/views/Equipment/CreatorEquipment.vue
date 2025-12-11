@@ -54,15 +54,15 @@
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
                 :title="'Тип (инструмента или оснастки)'"
-                @search="serhType"
                 @clickMat="clickType"
+                @search="serhType"
               />
               <DynamicComponentTableNew
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
                 :title="'Подтип'"
-                @search="serhPType"
                 @clickMat="clickSubType"
+                @search="serhPType"
               />
             </div>
           </section>
@@ -150,19 +150,19 @@
         </div>
       </div>
       <ButtonSaveAndCancel
-        @save="save"
         exit-path="baseequipment"
         route-name="equipment-edit"
         :action="props.action"
         :name="state.entity.name"
         :type="props.is"
+        @save="save"
       />
       <ModalBaseFiles
         v-if="state.modals.fileModal"
         :fileArrModal="state.entity.documents"
-        @unmount="unmountFileModal"
-        @close="closeFileModal"
         :search="state.entity.designation"
+        @close="closeFileModal"
+        @unmount="unmountFileModal"
       />
 
       <Loader v-if="state.loader" />

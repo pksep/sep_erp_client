@@ -71,11 +71,11 @@
           v-for="shipments of props.shipmentsArr"
           :key="shipments.id"
           class="td-row"
+          :data-testid="`TableComplectSclad-TableRow${shipments.id}`"
           @click="
             e => toSelect(shipments, (e.target as HTMLElement).parentElement)
           "
           @dblclick="shipmentsModal"
-          :data-testid="`TableComplectSclad-TableRow${shipments.id}`"
         >
           <td
             id="check"
@@ -110,8 +110,8 @@
           <td
             id="complect"
             class="center"
-            @click="openComplectation(shipments)"
             :data-testid="`TableComplectSclad-CellComplect${shipments.id}`"
+            @click="openComplectation(shipments)"
           >
             <img
               v-if="
@@ -159,8 +159,8 @@
           <td
             class="center active"
             style="width: 50px; word-break: break-all"
-            @click="openDocuments(shipments)"
             :data-testid="`TableComplectSclad-Cell-Base${shipments.id}`"
+            @click="openDocuments(shipments)"
           >
             {{ shipments.base }}
           </td>
@@ -185,8 +185,8 @@
               atl="Показать"
               class="link_img"
               src="@/assets/img/link.jpg"
-              @click="openWaybillModal(shipments)"
               :data-testid="`TableComplectSclad-Cell-CompletionByStockImage${shipments.id}`"
+              @click="openWaybillModal(shipments)"
             />
           </td>
           <td
@@ -242,8 +242,8 @@
               atl="Показать"
               class="link_img"
               src="@/assets/img/link.jpg"
-              @click="openDescription(shipments.description)"
               :data-testid="`TableComplectSclad-Cell-NoteImage${shipments.id}`"
+              @click="openDescription(shipments.description)"
             />
           </td>
           <td
@@ -270,8 +270,8 @@
     <ModalComplect
       :data-testid="`TableComplectSclad-Modal-Komplect${state.selectShipments?.id}`"
       :open="state.showComplectModal"
-      @close="state.showComplectModal = false"
       :shipment-id="state.selectShipments?.id"
+      @close="state.showComplectModal = false"
     />
     <ModalShipments
       v-if="state.selectShipments?.id"

@@ -95,9 +95,9 @@
         :options-subdivision="optionsSubdivision"
         :password-name
         :user
-        @unmount-change-role="unmountsChangeRole"
         @unmount-change-birthday="handleChangeBirthday"
         @unmount-change-date-work-up="handleChangedateWorkUp"
+        @unmount-change-role="unmountsChangeRole"
         @unmount-change-subdivision="unmountsChangeSubdivision"
       />
 

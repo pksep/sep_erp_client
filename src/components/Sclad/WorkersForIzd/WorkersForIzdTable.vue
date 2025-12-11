@@ -132,8 +132,8 @@
             is-integer
             :data-testid="`${props.dataTestid}-Row-TdShipment-Input-${order.id}`"
             :min="1"
-            @update:modelValue="value => unmountChange(order.id, value)"
             @mousedown.stop
+            @update:modelValue="value => unmountChange(order.id, value)"
           />
         </YTableTd>
       </YTableRow>

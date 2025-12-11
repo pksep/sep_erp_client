@@ -9,10 +9,10 @@
     :list="getListMaterial"
     :open-modal="state.openModal"
     :title
-    @response-add="response"
     @response="response"
-    @unmount="closeModal"
+    @response-add="response"
     @setIgnoreIds="setIgnoreIds"
+    @unmount="closeModal"
   >
     <MaterialTableList
       data-testid="ModalBaseMaterial-TableList"

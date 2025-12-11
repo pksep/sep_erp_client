@@ -12,8 +12,8 @@
         class="table-operation-body__order-filter"
         :data-testid="`${props.dataTestid}-OrderFilter`"
         :subtype-entity="[IzdType.detal]"
-        @unmount-type="unmountChangeTypeOrderFilter"
         @unmount-select="unmountSelectOrderFilter"
+        @unmount-type="unmountChangeTypeOrderFilter"
       />
 
       <div
@@ -111,8 +111,8 @@
           :columns="stateOperations.optionsSelectedColumns"
           :data-testid="`${props.dataTestid}-ExportTable`"
           @unmount-cancel="unmountCloseSelectColumn"
-          @unmount-select="unmountSelectColumns"
           @unmount-print="unmountPrint"
+          @unmount-select="unmountSelectColumns"
         />
       </ShiftTransition>
     </div>

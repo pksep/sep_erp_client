@@ -145,8 +145,8 @@
           :open="state.isShowCreateProductionModal"
           :production-operation-type="state.task?.working_type"
           :production-task-id="state.task?.id"
-          @unmount-close="unmountCloseModal"
           @unmount-add-position="unmountAddPosition"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>

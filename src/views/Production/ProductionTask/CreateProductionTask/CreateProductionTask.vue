@@ -57,9 +57,9 @@
                     )
                   "
                   :type-working="state.productionOperationType"
-                  @unmount-change-position="items => unmountPosition(items)"
                   @scroll="callPagination"
                   @search="handleSearch"
+                  @unmount-change-position="items => unmountPosition(items)"
                 />
                 <MiniLoader
                   v-if="state.loader && state.items.length === 0"

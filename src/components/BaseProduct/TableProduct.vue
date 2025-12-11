@@ -11,8 +11,8 @@
       :title="$tt('tables.product.title')"
       :total-items-count="productStore.allProductsCount"
       :with-operations-items-count="state.productsWithOperations"
-      @unmount-pagination="unmountPagination"
       @clear-all-items-mutation="productStore.clearProduct"
+      @unmount-pagination="unmountPagination"
     >
       <template v-slot:header>
         <tr
@@ -47,13 +47,13 @@
           v-for="product in state.allProduct"
           :key="product.id"
           class="table-yui-kit__tr"
+          :data-testid="`TableProduct-TableBody-TableRow${product.id}`"
           @click="e => umountSetElements(product, e.target as HTMLElement)"
           @dblclick="
             () => {
               emit('unmount_db_set_product', product);
             }
           "
-          :data-testid="`TableProduct-TableBody-TableRow${product.id}`"
         >
           <td
             class="table-yui-kit__td"

@@ -2,8 +2,8 @@
   <YTable
     class="result-work-table"
     data-testid="ResultWork-TableSection-ScrollTable"
-    @unmount-scroll="emit('unmount-scroll', $event)"
     @unmount-paginate="unmountPaginate"
+    @unmount-scroll="emit('unmount-scroll', $event)"
   >
     <template #colspan>
       <col class="result-work__col_popover" />
@@ -86,8 +86,8 @@
             class="table-yui-kit__td-search__input"
             placeholder="Поиск по детали, сборке и изделию"
             show-history
-            @enter="handleSearch"
             @choosed="handleSearch"
+            @enter="handleSearch"
           />
         </YTableTh>
       </YHeadTableRow>

@@ -21,9 +21,9 @@
                 v-if="item.label === 'checkbox'"
                 v-model="allCheckedValue"
                 size="small"
-                @change="handleCheckAll"
                 :data-testid="`${props.dataTestid}-Thead-Checkbox`"
                 :disabled="props.data.body.length === 0"
+                @change="handleCheckAll"
               />
               <template v-else>
                 {{ $tt(`${props.translationPrefix}.${item.label}`) }}
@@ -64,9 +64,9 @@
               >
                 <YCheckbox
                   size="small"
-                  @change="() => handleSelect(item['id'] as number)"
                   :data-testid="`${props.dataTestid}-Tbody-Checkbox`"
                   :model-value="state.checked.has(item['id'])"
+                  @change="() => handleSelect(item['id'] as number)"
                   @click.stop
                 />
               </div>

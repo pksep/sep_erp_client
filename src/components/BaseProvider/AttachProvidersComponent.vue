@@ -35,12 +35,12 @@
 
     <YButton
       v-if="state.isEdit"
-      @click="state.showSelectProviderModal = true"
       size="small"
       :class="{
         'attach-provider-component__btn': true,
         'no-empty': state.entity.providers?.length
       }"
+      @click="state.showSelectProviderModal = true"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />
@@ -50,9 +50,9 @@
 
     <ModalListProvider
       v-if="state.showSelectProviderModal"
-      @unmount="state.showSelectProviderModal = false"
       :default-providers="state.entity.providers"
       @change="unmountProvidersModal"
+      @unmount="state.showSelectProviderModal = false"
     />
   </div>
 </template>

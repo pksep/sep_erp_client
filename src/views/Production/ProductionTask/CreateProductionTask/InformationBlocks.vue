@@ -21,8 +21,8 @@
           v-for="(shipment, inx) of state.shipments"
           :key="shipment.id"
           class="td-row"
-          @click="openShipments(shipment.id)"
           :data-testid="`PZInformationBlock-Table-Tr${shipment.id}`"
+          @click="openShipments(shipment.id)"
         >
           <td
             :data-testid="`PZInformationBlock-Table-Td-Number-${shipment.id}`"

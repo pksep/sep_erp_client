@@ -101,8 +101,8 @@
           v-if="stateNew.isShowCompanyModal"
           :data-testid="`${props.dataTestid}-ModalListCompany`"
           :default-buyer="stateNew.company"
-          @unmount="unmountCloseModal"
           @change="unmountChangeCompany"
+          @unmount="unmountCloseModal"
         />
       </Teleport>
     </template>

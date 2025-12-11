@@ -14,17 +14,17 @@
         v-if="state.typePassword === 'text'"
         data-testid="Password-Inputs-OpenEye"
         name="eye"
+        tabindex="0"
         @click="changeType"
         @keyup.enter="changeType"
-        tabindex="0"
       />
       <YIcon
         v-if="state.typePassword === 'password'"
         data-testid="Password-Inputs-CloseEye"
         name="eye-off"
+        tabindex="0"
         @click="changeType"
         @keyup.enter="changeType"
-        tabindex="0"
       />
     </div>
     <YInput

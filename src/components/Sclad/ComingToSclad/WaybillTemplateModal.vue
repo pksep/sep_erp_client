@@ -3,8 +3,8 @@
     v-bind="props"
     class="waybill-template-modal"
     @unmount-close="unmountClose"
-    @unmount-unmounted="unmountUnmounted"
     @unmount-end-animation="unmountEndAnimation"
+    @unmount-unmounted="unmountUnmounted"
   >
     <template #title>
       <slot name="title"> Создать приход. {{ titleLable }} </slot>

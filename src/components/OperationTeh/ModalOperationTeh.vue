@@ -28,8 +28,8 @@
             class="minor modal-operation-teh__input"
             data-testid="ModalOperationTeh-Content-Block-1-Input"
             placeholder="Введите наименование"
-            @change="checkNameExistingHandle"
             hide-clear-button
+            @change="checkNameExistingHandle"
           />
         </div>
 

@@ -24,9 +24,9 @@
               :sub-type-id="state.subtypeId"
               :type="PaginationTableTypes.type"
               :type-id="state.typeMaterialId"
+              @change="clickMat"
               @pagination-function="paginationFunction.type"
               @unmount-clear-items="clearTypeMaterial"
-              @change="clickMat"
             />
           </div>
 
@@ -145,8 +145,8 @@
         :instance="Number(route.params.instance)"
         :open="Boolean(state.keyModals)"
         :type-material="state.selectInstance"
-        @unmount-close="closeModal"
         @unmount="unmount"
+        @unmount-close="closeModal"
       >
         <template #title> {{ state.modalTitle }} </template>
       </ModalType>
@@ -156,16 +156,16 @@
         :open="Boolean(state.keyModalSubtype)"
         :subtype-material="state.selectInstance"
         :type-material="state.type"
-        @unmount-close="closeModal"
         @unmount="unmount"
+        @unmount-close="closeModal"
       >
         <template #title> {{ state.modalTitle }}</template>
       </ModalSubtype>
       <ModalConfirm
         v-if="state.isShowConfirmEdit"
         :open="state.isShowConfirmEdit"
-        @unmount-confirm="unmountUpdate"
         @unmount-close="closeModalEdit"
+        @unmount-confirm="unmountUpdate"
       >
         <template #title>Изменение характеристик</template>
 
@@ -176,8 +176,8 @@
       </ModalConfirm>
       <ModalConfirm
         :open="state.isShowConfirm"
-        @unmount-confirm="removeItem"
         @unmount-close="closeModal"
+        @unmount-confirm="removeItem"
       >
         <template #title>Архив</template>
 

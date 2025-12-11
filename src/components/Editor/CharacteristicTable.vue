@@ -130,9 +130,9 @@
                   v-model="har.znach"
                   class="minor table-input"
                   size="small"
-                  @update:model-value="() => (model = state.characteristic)"
                   :data-testid="`${props.dataTestid}-ZnachInput${inx}`"
                   :min="0"
+                  @update:model-value="() => (model = state.characteristic)"
                 />
               </template>
             </td>
@@ -170,9 +170,9 @@
                 class="delete-button"
                 size="small"
                 type="ghost"
-                @click="removeCharacteristic(inx)"
                 :data-testid="`${props.dataTestid}-DeleteBtn${inx}`"
                 :disabled="har.disabled"
+                @click="removeCharacteristic(inx)"
               >
                 <YIcon
                   name="delete-small"
@@ -199,8 +199,8 @@
                 <YButton
                   size="small"
                   type="ghost"
-                  @click="addHaracteristic"
                   :data-testid="`${props.dataTestid}-AddButton`"
+                  @click="addHaracteristic"
                 >
                   <YIcon height="16" name="plus16" width="16" />
                   Добавить

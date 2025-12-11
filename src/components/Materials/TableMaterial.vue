@@ -17,8 +17,8 @@
               <td class="table-yui-kit__td table-yui-kit__td-search">
                 <YSearch
                   placeholder="Поиск по наименованиям"
-                  @enter="keySearch"
                   show-history
+                  @enter="keySearch"
                 />
               </td>
             </tr>

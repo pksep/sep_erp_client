@@ -52,16 +52,16 @@
               <button
                 v-if="!state.showParentsTable"
                 class="btn-small"
-                @click="toggleParentTable"
                 data-testid="SelectObject-Object-InformationButton"
+                @click="toggleParentTable"
               >
                 Отобразить выбранные позиции
               </button>
               <button
                 v-else
                 class="btn-small"
-                @click="toggleParentTable"
                 data-testid="SelectObject-Object-InformationButton"
+                @click="toggleParentTable"
               >
                 Скрыть выбранные позиции
               </button>
@@ -156,8 +156,8 @@
     <YTooltip hint="Выбрать Объект (СБ, Изд, Д)" position="top-center">
       <button
         class="btn btn-add"
-        @click="openBaseProduct"
         data-testid="SelectObject-Button-Choose"
+        @click="openBaseProduct"
       >
         Выбрать Объект (СБ, Изд, Д):
       </button>
@@ -165,8 +165,8 @@
     <button
       v-if="state.setObject"
       class="btn btn-del"
-      @click="clear"
       data-testid="SelectObject-Button-Clear"
+      @click="clear"
     >
       X
     </button>
@@ -177,9 +177,9 @@
     :key="state.showBaseProductKey"
     :enum="'three'"
     :is-show-detal="props.isShowDetal"
-    @unmount="unmountObjectModal"
     :select-is-many="props.selectIsMany"
     @close="state.showBaseProductKey = false"
+    @unmount="unmountObjectModal"
   />
 </template>
 

@@ -4,15 +4,15 @@
       ref="basePaginationTable"
       title="Сборочная единица (Тип СБ)"
       type="cbed"
-      @unmount-pagination="unmountPagination"
       :is-show-responsibleFilter="false"
       :items-length="state.allCbed?.length || 0"
-      @clear-all-items-mutation="cbedStore.clearAllCbed()"
       :light="props.light"
       :list-cbed="props.listCbed"
       :loader="state.loader"
       :total-items-count="cbedStore.totalCbedCount"
       :with-operations-items-count="state.cbedsWithOperations"
+      @clear-all-items-mutation="cbedStore.clearAllCbed()"
+      @unmount-pagination="unmountPagination"
     >
       <template v-slot:header>
         <tr
@@ -40,6 +40,7 @@
           v-for="cb in state.allCbed"
           :key="cb"
           class="table-yui-kit__tr"
+          :data-testid="`TableCbed-TableBody-TableRow${cb.id}`"
           @click="
             e =>
               emit('unmount_set_cbed', {
@@ -52,7 +53,6 @@
               emit('unmount_db_set_cbed', { cb });
             }
           "
-          :data-testid="`TableCbed-TableBody-TableRow${cb.id}`"
         >
           <td
             class="table-yui-kit__td"

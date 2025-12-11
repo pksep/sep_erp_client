@@ -1,8 +1,8 @@
 <template>
   <Filter
-    @unmount="unmountFilterParams"
     v-if="!props.noFilter"
     disable-sort-by-own
+    @unmount="unmountFilterParams"
   />
   <div class="switch">
     <YSwitch
@@ -24,9 +24,9 @@
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.type"
       :type-id="state.selectEntities.typeId"
+      @change="clickItem"
       @pagination-function="paginationFunction.type"
       @unmount-clear-items="clearTypeInstrument"
-      @change="clickItem"
     />
 
     <PaginationTable
@@ -40,9 +40,9 @@
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.subtype"
       :type-id="state.selectEntities.typeId"
+      @change="clickItem"
       @pagination-function="paginationFunction.subType"
       @unmount-clear-items="clearSubtypeInstrument"
-      @change="clickItem"
     />
 
     <PaginationTable
@@ -56,10 +56,10 @@
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.item"
       :type-id="state.selectEntities.typeId"
-      @pagination-function="paginationFunction.instrument"
-      @unmount-clear-items="clearInstrument"
       @change="clickItem"
       @dbchange="dbClickItem"
+      @pagination-function="paginationFunction.instrument"
+      @unmount-clear-items="clearInstrument"
     />
     <ModalInstrumentInformation
       :id="state.selectEntities.itemId"

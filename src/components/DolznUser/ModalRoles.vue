@@ -12,10 +12,10 @@
         <div class="modal-roles__label">Наименование:</div>
 
         <YInput
-          @change="checkNameExistingHandle"
           v-model="state.form.name"
           class="modal-roles__input minor"
           placeholder="Например: Слесарь"
+          @change="checkNameExistingHandle"
         />
       </div>
 
@@ -44,8 +44,8 @@
           Отменить
         </YButton>
         <YButton
-          @click="handleAction"
           data-testid="modalRoles-Content-Button-2"
+          @click="handleAction"
         >
           Сохранить
         </YButton>

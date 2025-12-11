@@ -5,17 +5,17 @@
         >Дата выполнения ПЗ:
       </span>
       <YCalendar
-        @change="changeDatePicter"
         v-model="state.dueDate"
         data-testid="CreateProductionTaskFooter-DatePicter"
         from-today-time
         is-small
+        @change="changeDatePicter"
       />
     </div>
     <button
       class="btn-small btn-add btn"
-      @click="saveEvent"
       data-testid="CreateProductionTaskFooter-SaveButton"
+      @click="saveEvent"
     >
       Создать ПЗ
     </button>

@@ -238,8 +238,8 @@
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper-Popover`"
                 :is-show="stateShipmentPopover.popoverOpen[item.id]"
                 :options="item.shipmentPopover"
-                @close="closeShipmentPopover(item.id)"
                 @click.stop="toggleShipmentPopover(item.id, $event)"
+                @close="closeShipmentPopover(item.id)"
               />
             </div>
           </YTableTd>
@@ -494,8 +494,8 @@
                   :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit-wrapper-Popover`"
                   :is-show="stateKitPopover.popoverOpen[kit.id]"
                   :options="kit.kitPopover"
-                  @close="closeKitPopover(kit.id)"
                   @click.stop="toggleKitPopover(kit.id, $event)"
+                  @close="closeKitPopover(kit.id)"
                 />
               </div>
             </YTableTd>
@@ -607,8 +607,8 @@
           :entity-id="state.selectedCommentEntity?.id || 0"
           :entity-type="ActionEntityTypes.ass"
           :open="Boolean(state.selectedCommentEntity)"
-          @unmount-close="unmountCloseModal"
           @unmount-change-first-comment="handleUpdateComment"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>

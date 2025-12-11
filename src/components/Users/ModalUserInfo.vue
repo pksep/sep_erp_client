@@ -3,8 +3,8 @@
     v-bind="props"
     width="587px"
     :data-testid="props.dataTestid"
-    @unmount-close="closeModal"
     :loader="state.loader"
+    @unmount-close="closeModal"
   >
     <template #title> Информация о пользователе </template>
     <template #default v-if="state.user">

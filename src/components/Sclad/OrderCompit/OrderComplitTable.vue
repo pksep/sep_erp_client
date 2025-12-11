@@ -59,8 +59,8 @@
         class="order-complit-table__search"
         show-history
         :placeholder="$t('orderComplit.table.search.placeholder')"
-        @enter="unmountSearch"
         @choosed="unmountSearch"
+        @enter="unmountSearch"
       />
     </template>
 

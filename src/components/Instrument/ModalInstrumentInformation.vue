@@ -1,8 +1,8 @@
 <template>
   <ModalRight
     v-bind="props"
-    @unmount-close="closeModal"
     class="short-information__modal"
+    @unmount-close="closeModal"
   >
     <section
       v-if="state.getOneNameInstrument && state.getOneNameInstrument.name"
@@ -127,8 +127,8 @@
       :entity-id="state.getOneNameInstrument.id"
       :name="state.historyActionName"
       :open="state.historyShow"
-      @close="state.historyShow = false"
       :type="ActionEntityTypes.detal"
+      @close="state.historyShow = false"
     />
   </ModalRight>
 </template>

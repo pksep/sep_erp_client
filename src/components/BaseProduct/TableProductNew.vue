@@ -11,8 +11,8 @@
       :title="$tt('tables.product.title')"
       :total-items-count="productStore.allProductsCount"
       :with-operations-items-count="state.withOperationsProductsCount.length"
-      @unmount-pagination="unmountPagination"
       @clear-all-items-mutation="productStore.clearProduct"
+      @unmount-pagination="unmountPagination"
     >
       <template v-slot:header>
         <YTableTh
@@ -39,9 +39,9 @@
           v-for="product in state.allProduct"
           :key="product.id"
           :class="['table-yui-kit__tr', activateElement(product.id)]"
+          :data-testid="`TableProduct-TableBody-TableRow${product.id}`"
           @click="umountSetElements(product)"
           @dblclick="unmountDbClick(product)"
-          :data-testid="`TableProduct-TableBody-TableRow${product.id}`"
         >
           <YTableTd
             width="25%"

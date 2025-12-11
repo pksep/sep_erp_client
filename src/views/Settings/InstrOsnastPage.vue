@@ -16,11 +16,11 @@
               :sub-type-id="state.subTypeId"
               :type="PaginationTableTypes.type"
               :type-id="state.typeId"
+              @change="clickItem"
               @pagination-function="
                 instrumentStore.fetchAllTypeInstrumentPagination
               "
               @unmount-clear-items="unmountsClearTypeInstrument"
-              @change="clickItem"
             />
           </div>
 
@@ -34,9 +34,9 @@
               :sub-type-id="state.subTypeId"
               :type="PaginationTableTypes.subtype"
               :type-id="state.typeId"
+              @change="clickItem"
               @pagination-function="unmountsDebounceSubtypeFetch"
               @unmount-clear-items="unmountsClearSubtypeInstrument"
-              @change="clickItem"
             />
           </div>
         </div>
@@ -133,14 +133,14 @@
       <ModalAddEditInstrument
         :open="state.showIs"
         :parametrs="state.parametrs"
-        @unmount-close="unmountsModal"
         @unmount-action="unmount"
+        @unmount-close="unmountsModal"
       />
 
       <ModalConfirm
         :open="state.isShowConfirm"
-        @unmount-confirm="remove"
         @unmount-close="unmountsModal"
+        @unmount-confirm="remove"
       >
         <template #title>Архив</template>
 

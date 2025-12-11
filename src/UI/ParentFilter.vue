@@ -41,8 +41,8 @@
       <ParentFilterTable
         v-if="state.items?.length"
         :items="state.items"
-        @unmount-remove="deleteItem"
         :multiple="props.multiple"
+        @unmount-remove="deleteItem"
       />
       <span
         v-else
@@ -59,9 +59,9 @@
       :is-show-detal="props.isShowDetal"
       :list="state.items"
       :open="state.openBaseProduct"
-      @unmount="unmountBaseProduct"
-      @close="state.openBaseProduct = false"
       :select-is-many="props.multiple"
+      @close="state.openBaseProduct = false"
+      @unmount="unmountBaseProduct"
     />
   </Teleport>
 </template>

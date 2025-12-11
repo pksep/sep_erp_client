@@ -81,8 +81,8 @@
               :columns="stateMetalloworkinTable.optionsSelectColumn"
               :elements="stateMetalloworkinTable.items"
               @unmount-cancel="unmountCloseSelectTablePrint"
-              @unmount-select="unmountSelectColumn"
               @unmount-print="handlePrint"
+              @unmount-select="unmountSelectColumn"
             />
           </ShiftTransition>
 

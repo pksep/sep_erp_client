@@ -18,9 +18,9 @@
             Сотрудники
           </h3>
           <UserTableList
-            @unmount-user-to-show="setUser"
             :get-one="props.getOne"
             :ids="state.userListArr.map(user => user.id) || []"
+            @unmount-user-to-show="setUser"
           />
           <div
             v-if="state.userListArr.length && !props.getOne"
@@ -124,10 +124,10 @@
         data-testid="ModalListUser-ActionButtons"
       >
         <YButton
-          @click="closeModal"
           data-testid="ModalListUser-ActionButtons-Cancel"
           size="medium"
           type="outline"
+          @click="closeModal"
           >Отменить</YButton
         >
         <YButton

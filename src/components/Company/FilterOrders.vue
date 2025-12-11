@@ -9,12 +9,12 @@
         { active: state.selected === EnumCompanyType.provider }
       ]"
       :data-testid="`${props.dataTestid}-ProviderFilter`"
+      :disabled="!props.type.includes(EnumCompanyType.provider)"
       @click="
         () => {
           state.selected = EnumCompanyType.provider;
         }
       "
-      :disabled="!props.type.includes(EnumCompanyType.provider)"
     >
       Поставки компании
     </button>
@@ -24,12 +24,12 @@
         { active: state.selected === EnumCompanyType.buyer }
       ]"
       :data-testid="`${props.dataTestid}-BuyerFilter`"
+      :disabled="!props.type.includes(EnumCompanyType.buyer)"
       @click="
         () => {
           state.selected = EnumCompanyType.buyer;
         }
       "
-      :disabled="!props.type.includes(EnumCompanyType.buyer)"
     >
       Покупки у компании
     </button>

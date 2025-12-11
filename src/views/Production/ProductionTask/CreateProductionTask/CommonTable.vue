@@ -365,11 +365,11 @@
 
                   <YIcon
                     v-else
-                    @click="toggleEntity(inx)"
                     height="20px"
                     name="delete-small"
                     style="color: red"
                     width="20px"
+                    @click="toggleEntity(inx)"
                   />
                 </div>
               </YTableTd>
@@ -384,8 +384,8 @@
                     tooltip="Заказы и др."
                     :is-show="statePopovers.popoverOpen[item.id]"
                     :options="getItemPopovers(item)"
-                    @close="closePopover(item.id)"
                     @click.stop="togglePopover(item.id, $event)"
+                    @close="closePopover(item.id)"
                   />
                 </div>
               </YTableTd>
@@ -430,8 +430,8 @@
 
               <!-- Обозначение -->
               <YTableTd
-                @dblclick="openInformationModal(item)"
                 data-testid="CommonTable-Row-Article"
+                @dblclick="openInformationModal(item)"
               >
                 {{
                   item.type_izd === IzdType.product
@@ -443,8 +443,8 @@
               <!-- Наименование -->
               <YTableTd
                 class="link"
-                @click="openInformationModal(item)"
                 data-testid="CommonTable-Row-Name"
+                @click="openInformationModal(item)"
               >
                 <TableNameCell
                   :attention="item.entity?.attention"

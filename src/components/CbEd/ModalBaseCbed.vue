@@ -16,18 +16,18 @@
     <TableProduct
       light
       :data-testid="`${props.dataTestid}-TableProduct`"
-      @unmount-set="setProduct"
-      @unmount-db-set="handleModalProduct"
       :status="stateSelect.status.product"
+      @unmount-db-set="handleModalProduct"
+      @unmount-set="setProduct"
     />
     <TableCbed
       light
       :data-testid="`${props.dataTestid}-TableCbed`"
-      @unmount-set="setCbed"
-      @unmount-db-set="handleModalCbed"
       :ids-to-ignore="state.idsToIgnore"
       :list-cbed="stateSelect.oneProductListCbed"
       :status="stateSelect.status.cbed"
+      @unmount-db-set="handleModalCbed"
+      @unmount-set="setCbed"
     />
   </BaseModal>
   <ModalCbed

@@ -12,9 +12,9 @@
     >
       <div data-testid="ModalBaseProductAll-product-TableContainer">
         <TableProduct
-          @unmount_set_product="setProduct"
-          @unmount_db_set_product="infoModalProduct"
           data-testid="ModalBaseProductAll-TableProduct"
+          @unmount_db_set_product="infoModalProduct"
+          @unmount_set_product="setProduct"
         />
         <p
           v-if="props.enum == 'three'"
@@ -22,9 +22,9 @@
           data-testid="ModalBaseProductAll-SelectProduct-Buttons"
         >
           <YButton
-            @click="selectElement(IzdType.product)"
             data-testid="ModalBaseProductAll-SelectProductsButtons-Button"
             :disabled="state.isDisabledProduct"
+            @click="selectElement(IzdType.product)"
           >
             Выбрать
           </YButton>
@@ -32,10 +32,10 @@
       </div>
       <div data-testid="ModalBaseProductAll-Cbed-TableContainer">
         <TableCbed
-          @unmount_set_cbed="setCbed"
-          @unmount_db_set_cbed="infoModalCbed"
           data-testid="ModalBaseProductAll-TableCbed"
           :list-cbed="state.oneProductListCbed"
+          @unmount_db_set_cbed="infoModalCbed"
+          @unmount_set_cbed="setCbed"
         />
         <p
           v-if="props.enum === 'two' || props.enum === 'three'"
@@ -43,9 +43,9 @@
           data-testid="ModalBaseProductAll-SelectCbed-Buttons"
         >
           <YButton
-            @click="selectElement(IzdType.cbed)"
             data-testid="ModalBaseProductAll-SelectCbed-Buttons"
             :disabled="state.isDisabledCbed"
+            @click="selectElement(IzdType.cbed)"
           >
             Выбрать
           </YButton>
@@ -53,10 +53,10 @@
       </div>
       <div data-testid="ModalBaseProductAll-Detal-TableContainer">
         <TableDetal
-          @unmount_set_detal="setDetals"
-          @unmount_db_set_detal="infoDetal"
           data-testid="ModalBaseProductAll-TableDetal"
           :listDetal="state.oneProductListDetal"
+          @unmount_db_set_detal="infoDetal"
+          @unmount_set_detal="setDetals"
         />
         <p
           v-if="props.isShowDetal"
@@ -64,9 +64,9 @@
           data-testid="ModalBaseProductAll-selectDetal-Buttons"
         >
           <YButton
-            @click="selectElement(IzdType.detal)"
             data-testid="ModalBaseProductAll-SelectDetal-button"
             :disabled="state.isDisabledDetal"
+            @click="selectElement(IzdType.detal)"
           >
             Выбрать
           </YButton>
@@ -217,8 +217,8 @@
         >
           <button
             class="btn-status btn-black"
-            @click="emitToManyElements"
             data-testid="ModalBaseProductAll-ButtonsControl-Button"
+            @click="emitToManyElements"
           >
             Выбрать
           </button>
@@ -227,9 +227,9 @@
     </div>
     <ModalDetal
       v-if="state.parametrsDetal"
-      @unmount="state.parametrsDetal = null"
       :id="state.parametrsDetal"
       :data-testid="`ModalBaseProductAll-ModalDetal${state.parametrsDetal}`"
+      @unmount="state.parametrsDetal = null"
     />
     <ModalCbed
       :id="state.parametrsCbed"

@@ -1,10 +1,10 @@
 <template>
   <div style="margin-bottom: 15px">
     <YButton
-      @click="state.historyShow = true"
       size="small"
       type="outline"
       :data-testid="`${props.dataTestid}-ButtonHistory`"
+      @click="state.historyShow = true"
       >История изменений</YButton
     >
   </div>
@@ -125,15 +125,15 @@
   <ModalCbed
     v-if="!!state.openEntityId && state.entityType === ActionEntityTypes.cbed"
     :id="state.openEntityId"
-    @unmount="state.openEntityId = null"
     data-testid="TableCbed-Modal"
+    @unmount="state.openEntityId = null"
   />
 
   <ModalDetal
     v-if="!!state.openEntityId && state.entityType === ActionEntityTypes.detal"
     :id="state.openEntityId"
-    @unmount="state.openEntityId = null"
     data-testid="TableDetal-Modal"
+    @unmount="state.openEntityId = null"
   />
 
   <ModalProduct
@@ -141,8 +141,8 @@
       !!state.openEntityId && state.entityType === ActionEntityTypes.product
     "
     :id="state.openEntityId"
-    @unmount="state.openEntityId = null"
     data-testid="TableProduct-Modal"
+    @unmount="state.openEntityId = null"
   />
 
   <ModalShipments
@@ -165,8 +165,8 @@
     :entity-id="state.izd?.id"
     :name="state.historyActionName"
     :open="state.historyShow"
-    @close="state.historyShow = false"
     :type="state.entityType"
+    @close="state.historyShow = false"
   />
 </template>
 <script setup lang="ts">

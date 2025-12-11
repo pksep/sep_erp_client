@@ -38,10 +38,10 @@
         </h2>
         <div
           class="authorization__block-sessions__account authorization__block-sessions__account_create"
-          @click="addAccount"
-          @keyup.enter="addAccount"
           data-testid="Authorization-Sessions-AccountCreate"
           tabindex="0"
+          @click="addAccount"
+          @keyup.enter="addAccount"
         >
           <div
             class="authorization__block-sessions__account__create-icon"
@@ -99,6 +99,7 @@
                 />
                 <Password
                   v-model="state.loginData.password"
+                  data-testid="Authorization-SelectList-Password"
                   @keyup.enter="
                     login({
                       login: session.login,
@@ -106,7 +107,6 @@
                       saveSession: true
                     })
                   "
-                  data-testid="Authorization-SelectList-Password"
                 />
                 <YButton
                   class="authorization-options__login"
@@ -130,9 +130,9 @@
       </article>
       <template v-else>
         <LoginForm
-          @unmount="login"
           v-model="state.loginData"
           data-testid="Authorization-LoginForm"
+          @unmount="login"
         >
           <template #header>
             <YButton

@@ -152,8 +152,8 @@
                     'modal-shipments-to-ized__row_not-deficit':
                       shipment?.deficitByShipments === 0
                   }"
-                  @click="openShipments(shipment.id)"
                   :data-testid="`ModalShipmentsToIzed-Tbody-List${shipment.id}`"
+                  @click="openShipments(shipment.id)"
                 >
                   <YTableTd
                     class="modal-shipments-to-ized__td"
@@ -274,8 +274,8 @@
                   v-for="work of state.stockOrders"
                   :key="work.id"
                   class="modal-shipments-to-ized__row"
-                  @click="openScladShipments(work)"
                   :data-testid="`ModalShipmentsToIzed-TbodySclad-StockOrder${work.id}`"
+                  @click="openScladShipments(work)"
                 >
                   <YTableTd
                     class="modal-shipments-to-ized__td"
@@ -397,8 +397,8 @@
                 v-for="task of state.productionTasks"
                 :key="task.id"
                 class="modal-shipments-to-ized__row"
-                @click="openProductionTask(task.id)"
                 :data-testid="`ModalShipmentsToIzed-TbodyProductionTask-ProductionTask${task.id}`"
+                @click="openProductionTask(task.id)"
               >
                 <YTableTd
                   class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
@@ -580,10 +580,10 @@
         :acess="props.acess"
         :open="state.isShowModalScladOrder"
         :stock-order-id="state.selectScladOrderId"
+        @unmount-change-stock-order-item="unnmountChangeStockOrderItem"
         @unmount-close="unmountCloseScladShipments"
         @unmount-delete-stock-order="unmountDeleteStockOrder"
         @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
-        @unmount-change-stock-order-item="unnmountChangeStockOrderItem"
       />
 
       <ModalNeedShipmentsToSclad

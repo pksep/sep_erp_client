@@ -8,13 +8,13 @@
         <span
           v-for="(entity, index) in state.activeIssueList"
           :key="entity"
+          :class="state.activeIssue === index ? 'active' : ''"
+          :data-testid="`ConsumptionAll-Span-${entity}`"
           @click="
             () => {
               state.activeIssue = index;
             }
           "
-          :class="state.activeIssue === index ? 'active' : ''"
-          :data-testid="`ConsumptionAll-Span-${entity}`"
           >{{ entity }}</span
         >
       </div>
@@ -95,8 +95,8 @@
         <div class="btn-control" data-testid="ConsumptionAll-Div-ButtonControl">
           <button
             class="btn-small btn-add"
-            @click="openGraph"
             data-testid="ConsumptionAll-Button-ConsumptionChart"
+            @click="openGraph"
           >
             График потребления
           </button>

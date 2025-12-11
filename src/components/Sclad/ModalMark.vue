@@ -497,10 +497,10 @@
           Отменить
         </YButton>
         <YButton
-          @click="save"
           v-if="!props.update"
           data-testid="ModalMark-Button-Save"
           :disabled="!state.userId || !state.date || !state.actualKol"
+          @click="save"
         >
           Сохранить
         </YButton>

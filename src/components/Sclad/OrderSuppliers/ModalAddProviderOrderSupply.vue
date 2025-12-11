@@ -10,11 +10,11 @@
     :is-action-disabled="!isCanSave"
     :loader="state.loader"
     @unmount-close="unmountClose"
-    @unmount-end-animation="unmountEndAnimation"
-    @unmount-unmounted="unmountUnmounted"
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
+    @unmount-end-animation="unmountEndAnimation"
     @unmount-save="handleCreateSupply"
+    @unmount-unmounted="unmountUnmounted"
   >
     <template #title> Создание заказа поставщика </template>
 
@@ -111,8 +111,8 @@
           :data-testid="`${props.dataTestid}-Header-Row2-LabelProvider`"
           :is-open-modal="state.isShowProvidersModal"
           :selected-label="stateForm.company?.name"
-          @click="handleClickProviders"
           @clear="unmountClearProvider"
+          @click="handleClickProviders"
         />
       </div>
     </ContrastBlock>
@@ -170,8 +170,8 @@
           <DeliveryChoosedTable
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block2-DeliveryChoosedTable`"
             :items="stateDilveryTable.items"
-            @unmount-delete-item="unmountDeleteDeliver"
             @unmount-change-item="unmountReplacementDeliveryItem"
+            @unmount-delete-item="unmountDeleteDeliver"
           />
         </div>
       </ContrastBlock>
@@ -182,8 +182,8 @@
       :data-testid="`${props.dataTestid}-ModalListBuyer`"
       :default-buyer="stateForm.company"
       :type-company="EnumCompanyType.provider"
-      @unmount="unmountCloseModal"
       @change="unmountChangeProvider"
+      @unmount="unmountCloseModal"
     />
   </TemplateItemModal>
 </template>

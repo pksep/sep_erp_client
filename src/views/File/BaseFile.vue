@@ -6,16 +6,16 @@
       <section class="base-file-page" data-testid="BaseFile-Section">
         <div data-testid="BaseFile-Section-Wrapper">
           <FileWindow
-            @get-files-to-click="getFilesToClick"
-            @db-push-file="dbPushFile"
-            @change-category-filter="changeBannedFilterType"
             data-testid="BaseFile-FileWindow"
+            @change-category-filter="changeBannedFilterType"
+            @db-push-file="dbPushFile"
+            @get-files-to-click="getFilesToClick"
           />
           <div data-testid="BaseFile-DnD">
             <div class="base-file-page__dnd" data-testid="BaseFile-FileLoader">
               <FileLoader
-                @unmount="unmount"
                 data-testid="BaseFile-FileLoader-Component"
+                @unmount="unmount"
               />
             </div>
             <div
@@ -24,10 +24,10 @@
               data-testid="BaseFile-Buttons"
             >
               <YButton
-                @click="editFile"
                 data-testid="BaseFile-Buttons-Edit"
                 size="small"
                 :disabled="state.isDisabled"
+                @click="editFile"
               >
                 <template v-slot:left-icon>
                   <YIcon height="16" name="editing" width="16" />
@@ -36,10 +36,10 @@
               </YButton>
 
               <YButton
-                @click="state.showMiniModal = !state.showMiniModal"
                 data-testid="BaseFile-Buttons-Assign"
                 size="small"
                 :disabled="state.isDisabled"
+                @click="state.showMiniModal = !state.showMiniModal"
               >
                 Присвоить
               </YButton>
@@ -58,10 +58,10 @@
                 </YButton>
                 <YButton
                   v-if="state.isBanCategory !== FileCategory.ban"
-                  @click="changeBanned"
                   data-testid="BaseFile-Buttons-Ban"
                   size="small"
                   :disabled="state.isDisabled"
+                  @click="changeBanned"
                 >
                   <template v-slot:left-icon>
                     <YIcon height="18" name="archive" width="18" />
@@ -74,8 +74,8 @@
             <Assign
               v-if="state.showMiniModal && state.itemFiles"
               v-model="state.itemFiles"
-              @close="exitModalAttach"
               data-testid="BaseFile-Assign"
+              @close="exitModalAttach"
             />
           </div>
         </div>
@@ -91,14 +91,14 @@
         editable
         :open="state.showModalOpenFile"
         :parametrs="state.itemFiles"
-        @unmount-status="unmount"
         @unmount-close="unmountCloseModal"
+        @unmount-status="unmount"
       />
       <ModalConfirm
         data-testid="BaseFile-BanDialog"
         :open="state.banDialogOpen"
-        @unmount-confirm="banned"
         @unmount-close="state.banDialogOpen = false"
+        @unmount-confirm="banned"
       >
         <template #title>Архив</template>
 
