@@ -41,16 +41,10 @@ app.config.errorHandler = (err, instance, trace) => {
   // Если это ошибка с сервера 500 кода, то показываем сообщение
   if (isServerError(err)) {
     showMessage('', 'Произошла непредвиденная ошибка на сервере', 'e');
-    console.error(err.message);
   }
 
-  // В дев режиме
-  if (import.meta.env.DEV) {
-    // Отладочный лог
-    console.error(instance?.$options?.__name, '|', trace, '\n', err);
-  } else {
-    console.error(err);
-  }
+  // Отладочный лог
+  console.error(instance?.$options?.__name, '|', trace, '\n', err);
 };
 
 app
