@@ -194,23 +194,25 @@ export const useDeficitDetalTable = (
       // функция запроса данных
       const func =
         async (): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> => {
-          const res = await fetchDetalDeficit({
-            statusWorking: state.selectEnumStatus,
-            statusDeficit: state.selectEnumDeficit,
-            shipmentIds: shipmentsIds,
-            detalIds: detalIds,
-            searchString: state.searchString,
-            page: state.page
-          });
+          try {
+            const res = await fetchDetalDeficit({
+              statusWorking: state.selectEnumStatus,
+              statusDeficit: state.selectEnumDeficit,
+              shipmentIds: shipmentsIds,
+              detalIds: detalIds,
+              searchString: state.searchString,
+              page: state.page
+            });
 
-          state.items = state.items.concat(res.rows.map(getDeficitDetal));
-          state.countTotalItems = res.count;
+            state.items = state.items.concat(res.rows.map(getDeficitDetal));
+            state.countTotalItems = res.count;
 
-          nextTick(() => {
-            state.isCanFetch = true;
-          });
-
-          return res;
+            return res;
+          } finally {
+            nextTick(() => {
+              state.isCanFetch = true;
+            });
+          }
         };
 
       // если передан декоратор, то оборачиваем функию запрос в нее
