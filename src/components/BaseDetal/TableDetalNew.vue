@@ -131,23 +131,32 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     enableIsDiscontinuedView: props.enableDiscontinuedView
   };
 
-  state.withOperationsDetalCount =
-    await detalStore.fetchAllDetalOperation(parametrs);
+  try {
+    state.withOperationsDetalCount =
+      await detalStore.fetchAllDetalOperation(parametrs);
+  } catch (error) {
+    throw new Error('Ошибка при получении данных', error.message);
+  }
+
   detalStore.getAllDetalPagination(parametrs, deleteOlds);
 };
 
 onMounted(async () => {
-  state.loader = true;
-  await detalStore.fetchAllDetalOperation({
-    ...state.unmountPaginationData,
-    isSortedByAttention: props.filterParams?.isSortedByAttention,
-    isSortedByDate: props.filterParams?.isSortedByDate,
-    isSortedByOwn: props.filterParams?.isSortedByOwn,
-    isDiscontinued: props.filterParams?.isDiscontinued,
-    idsToIgnore: props.idsToIgnore || [],
-    enableIsDiscontinuedView: props.enableDiscontinuedView
-  });
-  state.loader = false;
+  try {
+    state.loader = true;
+    await detalStore.fetchAllDetalOperation({
+      ...state.unmountPaginationData,
+      isSortedByAttention: props.filterParams?.isSortedByAttention,
+      isSortedByDate: props.filterParams?.isSortedByDate,
+      isSortedByOwn: props.filterParams?.isSortedByOwn,
+      isDiscontinued: props.filterParams?.isDiscontinued,
+      idsToIgnore: props.idsToIgnore || [],
+      enableIsDiscontinuedView: props.enableDiscontinuedView
+    });
+    state.loader = false;
+  } catch (error) {
+    throw new Error('Ошибка при получении данных', error.message);
+  }
 });
 </script>
 

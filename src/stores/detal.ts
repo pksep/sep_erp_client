@@ -222,19 +222,24 @@ export const useDetalStore = defineStore('detal', {
     },
     async fetchAllDetalOperation(
       dto: DetalPaginationDtoType
-    ): Promise<ModelDetal[]> {
-      const res = await serverApi.post('/detal/operation/include', dto, {
-        parsed: true
-      });
+    ): Promise<ModelDetal[] | Error> {
+      try {
+        const res = await serverApi.post('/detal/operation/include', dto, {
+          parsed: true
+        });
 
-      if (!res) {
+        if (!res) {
+          this.setDetalsWithOperationCount(0);
+          return [];
+        }
+
+        this.setDetalsWithOperationCount(res?.length || 0);
+
+        return res;
+      } catch (error) {
         this.setDetalsWithOperationCount(0);
-        return [];
+        throw new Error('Ошибка при получении данных', error.message);
       }
-
-      this.setDetalsWithOperationCount(res?.length || 0);
-
-      return res;
     },
     /**
      * Получаем все дефицитные позиции для Сборок

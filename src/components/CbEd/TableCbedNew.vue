@@ -127,22 +127,31 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     idsToIgnore: props.idsToIgnore || [],
     enableIsDiscontinuedView: props.enableDiscontinuedView
   };
-  state.withOperationsCbedCount = await cbedStore.getCbEdOperations(parametrs);
+  try {
+    state.withOperationsCbedCount =
+      await cbedStore.getCbEdOperations(parametrs);
+  } catch (error) {
+    throw new Error('Ошибка при получении данных', error.message);
+  }
   cbedStore.getAllCbedPagination(parametrs, deleteOlds);
 };
 
 onMounted(async () => {
-  state.loader = true;
-  state.withOperationsCbedCount = await cbedStore.getCbEdOperations({
-    ...state.unmountPaginationData,
-    isSortedByAttention: props.filterParams?.isSortedByAttention,
-    isSortedByDate: props.filterParams?.isSortedByDate,
-    isSortedByOwn: props.filterParams?.isSortedByOwn,
-    isDiscontinued: props.filterParams?.isDiscontinued,
-    idsToIgnore: props.idsToIgnore || [],
-    enableIsDiscontinuedView: props.enableDiscontinuedView
-  });
-  state.loader = false;
+  try {
+    state.loader = true;
+    state.withOperationsCbedCount = await cbedStore.getCbEdOperations({
+      ...state.unmountPaginationData,
+      isSortedByAttention: props.filterParams?.isSortedByAttention,
+      isSortedByDate: props.filterParams?.isSortedByDate,
+      isSortedByOwn: props.filterParams?.isSortedByOwn,
+      isDiscontinued: props.filterParams?.isDiscontinued,
+      idsToIgnore: props.idsToIgnore || [],
+      enableIsDiscontinuedView: props.enableDiscontinuedView
+    });
+    state.loader = false;
+  } catch (error) {
+    throw new Error('Ошибка при получении данных', error.message);
+  }
 });
 </script>
 
