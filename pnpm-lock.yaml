@@ -18,8 +18,8 @@ importers:
         specifier: 3.8.3-patch.10
         version: 3.8.3-patch.10
       '@pksep/chat-core':
-        specifier: 25.12.5
-        version: 25.12.5(@pksep/yui@0.1.146(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.12.0(@tiptap/core@3.12.0(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3)))(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.1)(zod@4.1.13)
+        specifier: 25.11.9
+        version: 25.11.9(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.12.0(@tiptap/core@3.12.0(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0)(@types/react@19.2.7)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.1)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))(zod@4.1.13)
       '@pksep/reqi':
         specifier: ^0.0.25
         version: 0.0.25
@@ -1179,11 +1179,14 @@ packages:
     resolution: {integrity: sha512-QNqXyfVS2wm9hweSYD2O7F0G06uurj9kZ96TRQE5Y9hU7+tgdZwIkbAKc5Ocy1HxEY2kuDQa6cQ1WRs/O5LFKA==}
     engines: {node: ^12.20.0 || ^14.18.0 || >=16.0.0}
 
-  '@pksep/chat-core@25.12.5':
-    resolution: {integrity: sha512-7HsP+CtacEngpq9tDX2CYOd4L56FqaJhxtSrmwv1w0RYpOIxfVONGOOfKWs79rdJuV8ETJTVwb3yaHbbV5N4QA==}
+  '@pksep/chat-core@25.11.9':
+    resolution: {integrity: sha512-Fn78GFxQW6a4cs2s4+XdeAzVKGCtEOLCqPjKOhDFFShR+xAsqeR9JmWVgg6v3x2ql8hXznFv9sYES20gzEBu1g==}
     peerDependencies:
-      '@pksep/yui': 0.1.x
       zod: '3'
+
+  '@pksep/reqi@0.0.21':
+    resolution: {integrity: sha512-SBvS7SshBF23GmDp6ZmLYCo/Gb1cMGod78VRSFflmar4VxnbgWcM1Q/re+HOehib4wyWVeN40OTwupWN4w4qZw==}
+    deprecated: The packages is not longer support, please using next version
 
   '@pksep/reqi@0.0.25':
     resolution: {integrity: sha512-sSed6Susoh0CZfBFcNRit5SruksP+S+uEZKLz2qkY97hsSbOVc8GvWoGY3O1X6b/APWNFwFq4e2jJyVP6zEGlw==}
@@ -1347,6 +1350,9 @@ packages:
 
   '@rushstack/eslint-patch@1.15.0':
     resolution: {integrity: sha512-ojSshQPKwVvSMR8yT2L/QtUkV5SXi/IfDiJ4/8d6UbTPjiHVmxZzUAzGD8Tzks1b9+qQkZa0isUOvYObedITaw==}
+
+  '@sep-erp-server/zod-shared@0.0.462':
+    resolution: {integrity: sha512-J/w0FxyGvl3s3BVGlCREmEJu22a9skM9i9bQ4U6heGlZ8SNz97hWQyc25MeJQmqivWqf/hWtrcyIHz6zxkBhEg==}
 
   '@shoelace-style/animations@1.2.0':
     resolution: {integrity: sha512-avvo1xxkLbv2dgtabdewBbqcJfV0e0zCwFqkPMnHFGbJbBHorRFfMAHh1NG9ymmXn0jW95ibUVH03E1NYXD6Gw==}
@@ -6511,30 +6517,43 @@ snapshots:
 
   '@pkgr/core@0.2.9': {}
 
-  '@pksep/chat-core@25.12.5(@pksep/yui@0.1.146(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.12.0(@tiptap/core@3.12.0(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3)))(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.1)(zod@4.1.13)':
+  '@pksep/chat-core@25.11.9(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.12.0(@tiptap/core@3.12.0(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0)(@types/react@19.2.7)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.1)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))(zod@4.1.13)':
     dependencies:
       '@fontsource-variable/inter': 5.2.8
       '@mastra/client-js': 0.12.3(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.1)(zod@4.1.13)
       '@openim/wasm-client-sdk': 3.8.3-patch.10
-      '@pksep/reqi': 0.0.25
+      '@pksep/reqi': 0.0.21
       '@pksep/yui': 0.1.146(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.12.0(@tiptap/core@3.12.0(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0))(@tiptap/pm@3.12.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))
       zod: 4.1.13
     transitivePeerDependencies:
+      - '@floating-ui/dom'
+      - '@floating-ui/utils'
       - '@hono/arktype-validator'
       - '@hono/effect-validator'
       - '@hono/typebox-validator'
       - '@hono/valibot-validator'
       - '@hono/zod-validator'
       - '@sinclair/typebox'
+      - '@tiptap/extensions'
+      - '@tiptap/pm'
+      - '@types/react'
       - '@valibot/to-json-schema'
+      - '@vue/composition-api'
       - arktype
       - effect
       - encoding
       - openapi-types
       - react
       - supports-color
+      - typescript
       - valibot
+      - vue
       - zod-openapi
+
+  '@pksep/reqi@0.0.21':
+    dependencies:
+      '@sep-erp-server/zod-shared': 0.0.462
+      content-type: 1.0.5
 
   '@pksep/reqi@0.0.25':
     dependencies:
@@ -6670,6 +6689,13 @@ snapshots:
   '@rtsao/scc@1.1.0': {}
 
   '@rushstack/eslint-patch@1.15.0': {}
+
+  '@sep-erp-server/zod-shared@0.0.462':
+    dependencies:
+      '@types/lodash': 4.17.21
+      lodash: 4.17.21
+      lz-string: 1.5.0
+      zod: 3.25.76
 
   '@shoelace-style/animations@1.2.0': {}
 
