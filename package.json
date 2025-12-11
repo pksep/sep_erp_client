@@ -75,6 +75,13 @@
     "vite": "^5.4.21",
     "vue-tsc": "^2.2.12"
   },
+  "overrides": {
+    "@pksep/chat-core": {
+      "@pksep/yui": "$@pksep/yui",
+      "@pksep/reqi": "$@pksep/reqi",
+      "@pksep/zod-shared": "$@pksep/zod-shared"
+    }
+  },
   "babel": {
     "plugins": [
       "@babel/plugin-transform-private-methods"
