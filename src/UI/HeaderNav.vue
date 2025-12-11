@@ -12,7 +12,7 @@
         @click="openModal"
       >
         <div v-if="state.notificationCount > 0" class="badge-count">
-          {{ state.notificationCount >= 10 ? '9+' : state.notificationCount }}
+          {{ state.notificationCount > 9 ? '9+' : state.notificationCount }}
         </div>
 
         <YIcon name="message" />
