@@ -24,7 +24,7 @@ export interface ICreateProductionTaskState {
   onlyDeficit: boolean;
   currentPage: number;
   dueDate: Date;
-  isOperationsWithUsers: boolean;
+  // isOperationsWithUsers computed property will be handled separately
   inModal: boolean;
   isCollapsedMenu: boolean;
 }
@@ -69,11 +69,6 @@ export const useCreateProductionTaskState = (options: ICreateProductionTaskState
     onlyDeficit: false,
     currentPage: 0,
     dueDate: new Date(),
-    isOperationsWithUsers: computed(() =>
-      state.operations.every(item =>
-        item.productionOperatioins.every(item => item.selectedUsers.length > 0)
-      )
-    ),
     inModal: !!options.props.productionTaskId,
     isCollapsedMenu: computed(() => globalStore.getCollapsedMenu)
   });
