@@ -49,7 +49,7 @@ const setFiles = async () => {
             if (loadFile) {
               const newItem = {
                 id: file.id,
-                path: loadFile.url,
+                path: loadFile,
                 type: res.type,
                 name: file.name
               };

@@ -573,7 +573,7 @@ const loadFile = async (): Promise<void> => {
   if (response === null) {
     state.urlImg = '';
   } else {
-    state.urlImg = response.url;
+    state.urlImg = response;
   }
 };
 
