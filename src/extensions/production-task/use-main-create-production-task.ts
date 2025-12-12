@@ -19,7 +19,7 @@ export interface IStepsRef {
 export const useMainCreateProductionTask = (
   options: IMainCreateProductionTaskOptions
 ) => {
-  const { state } = useCreateProductionTaskState({
+  const { state, operations } = useCreateProductionTaskState({
     props: options.props,
     productionOperationType: options.productionOperationType
   });
@@ -61,6 +61,7 @@ export const useMainCreateProductionTask = (
 
   return {
     state,
+    operations,
     unmountPosition,
     handleAddPositions: enhancedHandleAddPositions,
     deletePosition: enhancedDeletePosition,

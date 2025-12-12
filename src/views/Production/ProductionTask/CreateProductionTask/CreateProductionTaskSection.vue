@@ -6,7 +6,7 @@
       data-testid="CreateProductionTask-title"
     >
       {{
-        props.productionOperationType === StockOrderType.ass
+        state.productionOperationType === StockOrderType.ass
           ? 'Формирование списка сборок'
           : 'Формирование списка металлобработки'
       }}
@@ -74,15 +74,12 @@ import { handleScroll } from '@/utils/pagination';
 import { StockOrderType } from '@pksep/zod-shared';
 import MiniLoader from '@/UI/MiniLoader.vue';
 
-import { useProductionTaskStore } from '@/stores/production-task';
 import { useCreateProductionTaskFunctions } from '@/extensions/production-task/use-create-production-task-functions';
 import { ICreateProductionTaskState } from '@/extensions/production-task/use-create-production-task-state';
 
 const state = defineModel<ICreateProductionTaskState>();
 
 const props = defineProps<ICreateProductionTask>();
-
-const productionTaskStore = useProductionTaskStore();
 
 const dummyEmits = () => {};
 
@@ -95,7 +92,6 @@ const {
   handleSwitch
 } = useCreateProductionTaskFunctions({
   state: state.value,
-  productionTaskStore,
   props,
   emits: dummyEmits
 });

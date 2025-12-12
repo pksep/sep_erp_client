@@ -84,7 +84,7 @@
                   title="Операции"
                   :data-testid="`CreateProductionTask-OperationTable-${state.productionOperationType}`"
                   :in-modal="state.inModal"
-                  :operations="state.operations"
+                  :operations="operations"
                   :work-type="state.productionOperationType"
                 />
               </div>
@@ -121,7 +121,7 @@
               class="create-production-task__button"
               data-testid="CreateProductionTaskFooter-SaveButton"
               size="small"
-              :disabled="!isOperationsWithUsers"
+              :disabled="!state.isOperationsWithUsers"
               @click="createProductionTask"
             >
               Сохранить ПЗ
@@ -141,7 +141,7 @@
               <YButton
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
-                :disabled="!isOperationsWithUsers"
+                :disabled="!state.isOperationsWithUsers"
                 @click="addingProductionTask"
               >
                 Сохранить ПЗ
@@ -181,7 +181,7 @@ const stepsRef =
 
 const {
   state,
-  isOperationsWithUsers,
+  operations,
   deletePosition,
   createProductionTask,
   addingProductionTask,

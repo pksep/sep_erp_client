@@ -84,15 +84,14 @@ export const useCreateProductionTaskState = (
       : productionTaskStore.getProductionTaskAssCount
   );
 
-  (state as any).operations = computed(() =>
+  const operations = computed(() =>
     state.productionOperationType === StockOrderType.metall
       ? state.uniqueOperationsMo
       : state.uniqueOperationsAss
   );
 
   (state as any).isOperationsWithUsers = computed(() => {
-    const fullState = state as ICreateProductionTaskState;
-    return fullState.operations.value.every(item =>
+    return operations.value.every(item =>
       item.productionOperatioins?.every(op => op.selectedUsers?.length > 0)
     );
   });
@@ -100,6 +99,7 @@ export const useCreateProductionTaskState = (
   (state as any).isCollapsedMenu = computed(() => globalStore.getCollapsedMenu);
 
   return {
-    state: state as ICreateProductionTaskState
+    state: state as ICreateProductionTaskState,
+    operations
   };
 };
