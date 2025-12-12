@@ -216,6 +216,7 @@ export const useDeficitDetalTable = (
           } catch (error) {
             if (isClientError(error)) {
               showMessage('', error.message, 'e');
+              return;
             }
 
             throw error;
