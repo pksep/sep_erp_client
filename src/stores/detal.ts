@@ -17,6 +17,7 @@ import {
 } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import { debounce } from 'lodash';
+import serverApi from '@/utils/api/server-api';
 
 let debouncedFetch = null;
 
@@ -219,17 +220,22 @@ export const useDetalStore = defineStore('detal', {
 
       return res;
     },
-    async fetchAllDetalOperation(): Promise<ModelDetal[]> {
-      const res = await Req(`api/detal/operation/include`);
+    async fetchAllDetalOperation(
+      dto: DetalPaginationDtoType
+    ): Promise<ModelDetal[]> {
+      try {
+        const res = await serverApi.post('/detal/operation/include', dto, {
+          parsed: true
+        });
 
-      if (!res) {
+        this.setDetalsWithOperationCount(res?.length || 0);
+
+        return res;
+      } catch (error) {
         this.setDetalsWithOperationCount(0);
-        return [];
+        console.error('Ошибка при получении данных', error);
+        throw error;
       }
-
-      this.setDetalsWithOperationCount(res?.length || 0);
-
-      return res;
     },
     /**
      * Получаем все дефицитные позиции для Сборок

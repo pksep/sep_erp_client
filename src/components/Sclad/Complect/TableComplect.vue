@@ -24,6 +24,14 @@
         </YTableTh>
 
         <YTableTh
+          class="table-complect__th table-complect__th_number-pt"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-NumberPT`"
+        >
+          Номер ПЗ
+        </YTableTh>
+
+        <YTableTh
           class="table-complect__th table-complect__th_image"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Image`"
@@ -53,6 +61,14 @@
           :data-testid="`${props.dataTestid}-Thead-Ordered`"
         >
           Заказано
+        </YTableTh>
+
+        <YTableTh
+          class="table-complect__th table-complect__th_ordered-pt"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-OrderedPT`"
+        >
+          Заказано по ПЗ
         </YTableTh>
 
         <YTableTh
@@ -102,6 +118,7 @@
         >
           Готово к комплектации
         </YTableTh>
+
         <YTableTh
           class="table-complect__th table-complect__th_status"
           rowspan="2"
@@ -141,6 +158,14 @@
           :data-testid="`${props.dataTestid}-Thead-Remaining`"
         >
           Осталось, шт
+        </YTableTh>
+
+        <YTableTh
+          class="table-complect__th table-complect__th_remaining-pt"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-RemainingPT`"
+        >
+          Осталось сделать по ПЗ
         </YTableTh>
 
         <YTableTh
@@ -214,7 +239,7 @@
     </template>
 
     <template #body>
-      <template v-for="(item, idx) in state.items" :key="item.id">
+      <template v-for="(item, idx) in state.items" :key="idx">
         <YTableRow
           class="table-complect__row table-complect__row_cbed"
           :data-testid="`${props.dataTestid}-TableRow${item.id}`"
@@ -225,7 +250,7 @@
             class="table-complect__td"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            @click.stop="toggleShipmentPopover(item.id, $event)"
+            @click.stop="toggleShipmentPopover(`${item.id}-${idx}`, $event)"
             @dblclick.stop
           >
             <div
@@ -236,10 +261,10 @@
                 class="table-complect__popover"
                 tooltip="Заказы и др."
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper-Popover`"
-                :is-show="stateShipmentPopover.popoverOpen[item.id]"
+                :is-show="stateShipmentPopover.popoverOpen[`${item.id}-${idx}`]"
                 :options="item.shipmentPopover"
-                @close="closeShipmentPopover(item.id)"
-                @click.stop="toggleShipmentPopover(item.id, $event)"
+                @close="closeShipmentPopover(`${item.id}-${idx}`)"
+                @click.stop="toggleShipmentPopover(`${item.id}-${idx}`, $event)"
               />
             </div>
           </YTableTd>
@@ -251,6 +276,15 @@
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
             {{ idx + 1 }}
+          </YTableTd>
+
+          <!-- Номер ПЗ -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-NumberPT`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.productionTaskNumber }}
           </YTableTd>
 
           <!-- Изображение -->
@@ -312,6 +346,15 @@
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
             {{ item.ordred }}
+          </YTableTd>
+
+          <!-- Заказано по ПЗ -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-OrdredPT`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.orderedByProductionTask }}
           </YTableTd>
 
           <!-- Начало работ -->
@@ -452,6 +495,16 @@
             {{ item.remaining }}
           </YTableTd>
 
+          <!-- Осталось сделать по ПЗ -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-LeftPT`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.remainingByProductionTask }}
+          </YTableTd>
+
+          <!-- Комментарии -->
           <YTableTd
             class="table-complect__td"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Comment`"
@@ -468,8 +521,8 @@
         <!-- Наборы -->
         <template v-if="item.kits.length">
           <YTableRow
-            v-for="(kit, idx) in item.kits"
-            :key="idx"
+            v-for="(kit, idy) in item.kits"
+            :key="idy"
             class="table-complect__row table-complect__row_kit"
             :class="{
               'table-complect__row_danger': !kit.isActualSpecification
@@ -480,7 +533,9 @@
             <YTableTd
               class="table-complect__td center"
               :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit`"
-              @click.stop="toggleKitPopover(kit.id, $event)"
+              @click.stop="
+                toggleKitPopover(`${item.id}-${kit.id}-${idx}`, $event)
+              "
               @dblclick.stop
             >
               <div
@@ -492,10 +547,14 @@
                   position="top-right"
                   tooltip="Примечание и др."
                   :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit-wrapper-Popover`"
-                  :is-show="stateKitPopover.popoverOpen[kit.id]"
+                  :is-show="
+                    stateKitPopover.popoverOpen[`${item.id}-${kit.id}-${idx}`]
+                  "
                   :options="kit.kitPopover"
-                  @close="closeKitPopover(kit.id)"
-                  @click.stop="toggleKitPopover(kit.id, $event)"
+                  @close="closeKitPopover(`${item.id}-${kit.id}-${idx}`)"
+                  @click.stop="
+                    toggleKitPopover(`${item.id}-${kit.id}-${idx}`, $event)
+                  "
                 />
               </div>
             </YTableTd>
@@ -669,7 +728,7 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
-const countCol = computed(() => (props.type === IzdType.cbed ? 22 : 21));
+const countCol = computed(() => (props.type === IzdType.cbed ? 25 : 24));
 
 const state = reactive<{
   isShowCbed: boolean;
@@ -852,6 +911,9 @@ th.table-complect__th {
 .table-complect__th_popover {
   width: 28px;
 }
+.table-complect__th_number-pt {
+  width: 70px;
+}
 
 .table-complect__th_number {
   width: 45px;
@@ -868,7 +930,8 @@ th.table-complect__th {
 
 .table-complect__th_ordered,
 .table-complect__th_date-urgency,
-.table-complect__th_date-shipment {
+.table-complect__th_date-shipment,
+.table-complect__th_ordered-pt {
   width: 100px;
 }
 
@@ -876,7 +939,8 @@ th.table-complect__th {
   width: 120px;
 }
 
-.table-complect__th_operation {
+.table-complect__th_operation,
+.table-complect__th_remaining-pt {
   width: 95px;
 }
 

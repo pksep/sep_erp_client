@@ -45,6 +45,7 @@
             <ParentFilter
               class="metalloworking-sclad__objects"
               data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ParentFilter"
+              multiple
               @unmount-select="unmountChangePrantData"
             />
 

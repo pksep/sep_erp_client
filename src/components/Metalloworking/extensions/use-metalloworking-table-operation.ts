@@ -4,8 +4,6 @@ import {
   IShortOperationItem
 } from '@/components/Metalloworking/interfaces/interfaces';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { useShipmentStore } from '@/stores/shipments';
-import { useStockOrderStore } from '@/stores/stock-order';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { IFilterTypeOption } from '@/UI/Filters/interface';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
@@ -15,6 +13,9 @@ import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { getTimeFromMinute } from '@/utils/time';
 import {
+  EntityTypes,
+  IFiltersByByOrder,
+  IFiltersByParents,
   leftToDoByMarks,
   MetalloworkingStatus,
   ModelMarks,
@@ -22,8 +23,6 @@ import {
   ModelOperation,
   moreMinusNum,
   OrderTypeEnum,
-  ParentType,
-  ParentTypeEnum,
   workingForMarks
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
@@ -35,8 +34,6 @@ const useMetalloworkingTableOperation = (
   options?: IExtenstionOptions
 ) => {
   const metalloworkinStore = useMetalworkingStore();
-  const stockStore = useStockOrderStore();
-  const shipmentStore = useShipmentStore();
 
   const { getMetaloworkings, getMetaloworkingsCount } =
     storeToRefs(metalloworkinStore);
@@ -48,10 +45,7 @@ const useMetalloworkingTableOperation = (
     searchString: string;
     status: MetalloworkingStatus[];
     isCanWatch: boolean;
-    parentData: {
-      parentId: number | null;
-      parentType: ParentType | null;
-    };
+    byParents: IFiltersByParents;
     typeOptions: IFilterTypeOption<MetalloworkingStatus>[];
     orderTypeEntity: OrderTypeEnum;
     shipmentsIds: number[];
@@ -67,9 +61,10 @@ const useMetalloworkingTableOperation = (
     isCanWatch: true,
     items: [],
     status: [MetalloworkingStatus.all],
-    parentData: {
-      parentId: null,
-      parentType: null
+    byParents: {
+      cbedIds: [],
+      detalIds: [],
+      productIds: []
     },
     shipmentsIds: [],
     stockIds: [],
@@ -178,7 +173,7 @@ const useMetalloworkingTableOperation = (
   );
 
   watch(
-    [() => state.parentData, () => state.status],
+    [() => state.byParents, () => state.status],
     async () => {
       if (state.isCanWatch) {
         clearPagination();
@@ -204,37 +199,20 @@ const useMetalloworkingTableOperation = (
   );
 
   const fetchOperations = async (): Promise<any | null> => {
-    let detalIds = [];
-    let shipmentsIds = null;
+    let orderIds = [];
 
     if (state.orderTypeEntity === OrderTypeEnum.buyer) {
-      detalIds = shipmentStore.getShipments.flatMap(shipment =>
-        state.shipmentsIds.includes(shipment.id) && shipment.detals
-          ? shipment.detals.map(detal => detal.id)
-          : []
-      );
-
-      shipmentsIds = state.shipmentsIds;
-
-      if (state.shipmentsIds.length && !detalIds.length) {
-        clearPagination();
-        return null;
-      }
+      orderIds = state.shipmentsIds;
     } else if (state.orderTypeEntity === OrderTypeEnum.sclad) {
-      detalIds = stockStore.getStockOrders
-        .filter(
-          stock =>
-            state.stockIds.includes(stock.id) &&
-            stock.items.some(item => item.detal_id)
-        )
-        .flatMap(stock => stock.items.map(item => item.detal_id));
+      orderIds = state.stockIds;
+    }
 
-      detalIds = detalIds.flat();
-
-      if (state.stockIds.length && !detalIds.length) {
-        clearPagination();
-        return null;
-      }
+    let byOrder: IFiltersByByOrder | undefined;
+    if (orderIds.length) {
+      byOrder = {
+        orderId: orderIds,
+        customer: state.orderTypeEntity
+      };
     }
 
     // функция запроса данных
@@ -242,9 +220,8 @@ const useMetalloworkingTableOperation = (
       const res =
         await metalloworkinStore.fetchAllMetalloworkingOperationPagination({
           page: state.page,
-          parentData: state.parentData,
-          detalIds: detalIds,
-          shipmentIds: shipmentsIds,
+          byParents: state.byParents,
+          byOrder,
           searchString: state.searchString,
           operationId: toValue(typeOperationId),
           status: state.status[0] || MetalloworkingStatus.all
@@ -416,32 +393,39 @@ const useMetalloworkingTableOperation = (
   const unmountChangePrantData = (
     value: IParentItems | IParentItems[] | null
   ): void => {
-    if (!value) {
-      state.parentData = {
-        parentId: null,
-        parentType: null
-      };
+    state.byParents = {
+      cbedIds: [],
+      detalIds: [],
+      productIds: []
+    };
 
-      return;
-    }
+    if (!value) return;
+
+    const addToFilter = (value: IParentItems): void => {
+      switch (value.type) {
+        case EntityTypes.cbed:
+          state.byParents.cbedIds.push(value.id);
+          break;
+
+        case EntityTypes.product:
+          state.byParents.productIds.push(value.id);
+          break;
+
+        case EntityTypes.detal:
+          state.byParents.detalIds.push(value.id);
+          break;
+
+        default:
+          break;
+      }
+    };
 
     if (Array.isArray(value)) {
-      if (value.length === 0) {
-        state.parentData = {
-          parentId: null,
-          parentType: null
-        };
-      } else {
-        state.parentData = {
-          parentId: value[0].id,
-          parentType: ParentTypeEnum[value[0].type]
-        };
+      for (const item of value) {
+        addToFilter(item);
       }
     } else {
-      state.parentData = {
-        parentId: value.id,
-        parentType: ParentTypeEnum[value.type]
-      };
+      addToFilter(value);
     }
   };
 
