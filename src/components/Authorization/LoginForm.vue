@@ -3,16 +3,18 @@
     <header class="authorization__block__header" data-testid="LoginForm-Header">
       <slot name="header" />
       <figure
-        class="authorization__block__figure"
+        class="authorization__block__figure relative"
         data-testid="LoginForm-Header-Figure"
       >
         <picture data-testid="LoginForm-HeaderFigure-HeaderPicture">
           <img
             alt="логотип sep-erp"
+            class="authorization__block__figure__logo"
             data-testid="LoginForm-HeaderPicture-HeaderImg"
             loading="lazy"
             src="@/assets/icons/Logotype.png"
           />
+          <SantaHat />
         </picture>
       </figure>
     </header>
@@ -35,9 +37,9 @@
           class="authorization__combobox"
           data-testid="LoginForm-TabelNumber-Combobox"
           placeholder="Введите табельный номер"
-          :default-option="state.data.tabel"
-          :disable-open="state.data.tabels?.length == 0"
-          :options="state.data.tabels"
+          :default-option="loginState.data.tabel"
+          :disable-open="loginState.data.tabels?.length == 0"
+          :options="loginState.data.tabels"
           @keyup.enter="login"
           @change="getTabel"
           @error="findData"
@@ -57,9 +59,9 @@
           data-testid="LoginForm-Login-Combobox"
           name="initial"
           placeholder="Введите логин"
-          :default-option="state.data.login"
-          :disable-open="state.data.logins?.length == 0"
-          :options="state.data.logins"
+          :default-option="loginState.data.login"
+          :disable-open="loginState.data.logins?.length == 0"
+          :options="loginState.data.logins"
           @keyup.enter="login"
           @change="getLogin"
           @error="findData"
@@ -67,7 +69,7 @@
         />
       </div>
       <Password
-        v-model="state.data.password"
+        v-model="loginState.data.password"
         data-testid="LoginForm-Password"
         @keyup.enter="login"
       />
@@ -77,7 +79,7 @@
       >
         <YCheckbox
           id="save"
-          v-model="state.isSaveSession"
+          v-model="loginState.isSaveSession"
           class="authorization__save-account__checkbox"
           data-testid="LoginForm-SaveAccount-Checkbox"
           size="big"
@@ -96,8 +98,8 @@
         data-testid="LoginForm-Login-Button"
         size="small"
         type="submit"
-        :aria-hidden="state.isDisabledLogin"
-        :disabled="state.isDisabledLogin"
+        :aria-hidden="loginState.isDisabledLogin"
+        :disabled="loginState.isDisabledLogin"
         @click="login"
         @keyup.enter="login"
         >Войти</YButton
@@ -111,17 +113,49 @@ import { reactive, watch, onMounted, ref } from 'vue';
 import Password from '@/components/Authorization/Password';
 import type { IDataTestIdProp } from './interfaces/interfaces';
 import { showMessage } from '@/utils/';
+import SantaHat from '@/UI/Holidays/SantaHat.vue';
+
+interface Profile {
+  id?: number;
+  login: string;
+  tabel: string;
+}
+
+interface LoginData extends Profile {
+  password: string | null;
+  logins: string[];
+  profiles: Profile[];
+  tabels: string[];
+}
+
+interface State {
+  data: LoginData;
+  isSaveSession: boolean;
+  isDisabledLogin: boolean;
+}
 
 const props = withDefaults(defineProps<IDataTestIdProp>(), {
   dataTestid: 'LoginForm'
 });
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits<
+  (
+    e: 'unmount',
+    payload: {
+      id: number;
+      tabel: string;
+      login: string;
+      password: string;
+      saveSession: boolean;
+    }
+  ) => true
+>();
 
-const state = reactive({
+const loginState = reactive<State>({
   data: {
     login: null,
     password: null,
+    tabel: null,
     logins: [],
     profiles: [],
     tabels: []
@@ -132,13 +166,17 @@ const state = reactive({
 
 const buttonLoginRef = ref(null);
 
-const loginData = defineModel();
+const loginData = defineModel<LoginData | null>();
 
 const findData = (): void => {
-  const arrLogins = state.data.logins;
-  const arrTabels = state.data.tabels;
-  const arrLoginsFilter = arrLogins.includes(state.data.login);
-  const arrTabelsFilter = arrTabels.includes(state.data.tabel);
+  const arrLogins = loginState.data.logins;
+  const arrTabels = loginState.data.tabels;
+  const arrLoginsFilter = loginState.data.login
+    ? arrLogins.includes(loginState.data.login)
+    : false;
+  const arrTabelsFilter = loginState.data.tabel
+    ? arrTabels.includes(loginState.data.tabel)
+    : false;
   if (!(arrLoginsFilter || arrTabelsFilter)) {
     showMessage(
       '',
@@ -150,39 +188,45 @@ const findData = (): void => {
 };
 
 const getLogin = (login: string): void => {
-  state.data.login = login;
-  state.data.tabel =
-    state.data.profiles.find(profile => profile.login === login)?.tabel || '';
+  loginState.data.login = login;
+  loginState.data.tabel =
+    loginState.data.profiles.find(profile => profile.login === login)?.tabel ||
+    '';
 };
 
 const getTabel = (tabel: string): void => {
-  state.data.tabel = tabel;
-  state.data.login =
-    state.data.profiles.find(profile => profile.tabel === tabel)?.login || '';
+  loginState.data.tabel = tabel;
+  loginState.data.login =
+    loginState.data.profiles.find(profile => profile.tabel === tabel)?.login ||
+    '';
 };
 
 watch(
-  () => state.data.tabel,
+  () => loginState.data.tabel,
   newValue => {
-    getTabel(newValue);
+    if (newValue) {
+      getTabel(newValue);
+    }
   },
   { once: true }
 );
 
 watch(
-  () => state.data.login,
+  () => loginState.data.login,
   newValue => {
-    getLogin(newValue);
+    if (newValue) {
+      getLogin(newValue);
+    }
   },
   { once: true }
 );
 
 const login = (): void => {
-  const profile = state.data.profiles.find(
-    item => item.tabel === state.data?.tabel
+  const profile = loginState.data.profiles.find(
+    item => item.tabel === loginState.data?.tabel
   );
 
-  if (!profile?.id) {
+  if (!profile.id) {
     showMessage(
       '',
       'Пользователь не найден или данные введены неправильно',
@@ -193,43 +237,54 @@ const login = (): void => {
   }
 
   emits('unmount', {
-    id: profile?.id,
-    tabel: state.data.tabel,
-    login: state.data.login,
-    password: state.data.password,
-    saveSession: state.isSaveSession
+    id: profile.id,
+    tabel: loginState.data.tabel ?? '',
+    login: loginState.data.login ?? '',
+    password: loginState.data.password ?? '',
+    saveSession: loginState.isSaveSession
   });
 };
 
 watch(
   loginData,
   () => {
-    state.data = loginData.value;
+    if (loginData.value) {
+      loginState.data = loginData.value;
+    }
   },
   { deep: true }
 );
 
 watch(
-  [() => state.data.login, () => state.data.tabel, () => state.data.password],
+  [
+    () => loginState.data.login,
+    () => loginState.data.tabel,
+    () => loginState.data.password
+  ],
   () => {
-    state.isDisabledLogin = !(
-      state.data.login &&
-      state.data.tabel &&
-      state.data?.login != '' &&
-      state.data?.tabel != '' &&
-      state.data.password?.length > 2
+    loginState.isDisabledLogin = !(
+      loginState.data.login &&
+      loginState.data.tabel &&
+      loginState.data?.login != '' &&
+      loginState.data?.tabel != '' &&
+      loginState.data.password?.length > 2
     );
   }
 );
 
 const changeCombobox = (): void => {
-  if (!state.isDisabledLogin && document.activeElement.tagName !== 'INPUT') {
+  if (
+    !loginState.isDisabledLogin &&
+    document.activeElement.tagName !== 'INPUT'
+  ) {
     buttonLoginRef.value?.$el?.focus();
   }
 };
 
 onMounted(async () => {
-  state.data = loginData.value;
+  if (loginData.value) {
+    loginState.data = loginData.value;
+  }
 });
 </script>
 
@@ -340,7 +395,7 @@ header.authorization__block__header {
   padding: 0 40px;
   width: 100%;
   & .authorization__block__figure {
-    & img {
+    & .authorization__block__figure__logo {
       width: 60px;
       height: 60px;
     }

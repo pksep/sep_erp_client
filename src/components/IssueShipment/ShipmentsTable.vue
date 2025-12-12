@@ -453,7 +453,7 @@
                 :width="props.inModal ? '157' : '181'"
               >
                 <span v-if="props.inModal || props.isSclad">{{
-                  dateToFormat(shipments.date_by_urgency)
+                  getLocalDate(shipments.date_by_urgency)
                 }}</span>
                 <UrgencyCalendar
                   v-else
@@ -469,7 +469,7 @@
                 width="119"
                 :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
               >
-                {{ dateToFormat(shipments.date_shipments) }}
+                {{ getLocalDate(shipments.date_shipments) }}
               </YTableTd>
 
               <!-- Дата фактической отгрузки -->
@@ -481,7 +481,7 @@
                 {{
                   shipments.sh_complits?.[0]?.date_shipments_fakt &&
                   shipments.status === 'Отгружено'
-                    ? dateToFormat(shipments.sh_complits[0].date_shipments_fakt)
+                    ? getLocalDate(shipments.sh_complits[0].date_shipments_fakt)
                     : '-'
                 }}
               </YTableTd>
@@ -639,7 +639,6 @@
 <script setup lang="ts">
 import { showMessage, toShortText } from '@/utils/';
 import {
-  dateToFormat,
   IzdType,
   ModelShipments,
   ProductionTimeType,
@@ -666,6 +665,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getTimeFromMinute } from '@/utils/time';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();

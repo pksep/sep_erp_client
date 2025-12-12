@@ -28,7 +28,7 @@
           class="board-filters__operation-filter"
           default-option="Все"
           no-option-text="Все"
-          title="Вид операции:"
+          title="Тип операции:"
           is-posible-to-clear
           is-search
           :options="state.operations"

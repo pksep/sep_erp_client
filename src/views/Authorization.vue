@@ -1,13 +1,17 @@
 <template>
   <main class="authorization" data-testid="Authorization">
-    <section class="authorization__block" data-testid="Authorization-Section">
+    <section
+      class="authorization__block relative"
+      data-testid="Authorization-Section"
+    >
+      <NewYearLights />
       <article
         v-if="state.sessions?.length && state.isNotLogin"
         class="authorization__block-sessions"
         data-testid="Authorization-Section-Sessions"
       >
         <figure
-          class="authorization__block-session__figure"
+          class="authorization__block-session__figure relative"
           data-testid="Authorization-Section-SessionsFigure"
         >
           <picture data-testid="Authorization-SessionsFigure-Picture">
@@ -16,6 +20,7 @@
               data-testid="Authorization-SessionsFigure-PictureImage"
               src="@/assets/icons/LogotypeWhite.png"
             />
+            <SantaHat />
           </picture>
         </figure>
         <h1
@@ -189,6 +194,8 @@ import { useUsersStore } from '@/stores/users';
 import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
 import Avatar from '@/UI/Avatar/Avatar.vue';
+import SantaHat from '@/UI/Holidays/SantaHat.vue';
+import NewYearLights from '@/UI/Holidays/NewYearLights.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -221,9 +228,9 @@ const login = async (data: {
   saveSession: boolean;
 }): Promise<void | NavigationFailure> => {
   const res = await authStore.loginAuth(data);
+  showMessage('', res.message, res.status !== 201 ? 'e' : 's');
 
   if (res.status !== 201) {
-    showMessage('', res.message, 'e');
     return;
   }
 
@@ -291,6 +298,7 @@ section.authorization__block {
   padding-block: 44px;
   min-height: calc(100vh - 2 * 55px);
   background: var(--white);
+  overflow: hidden;
 }
 
 section.authorization__block:has(.authorization__active-toolbar) {
@@ -303,8 +311,8 @@ article.authorization__block-sessions {
   --background: rgba(255, 255, 255, 0.5);
   --radius: 20px;
   display: grid;
-  height: 100%;
-  margin: 0 auto;
+  height: calc(100% - 25px);
+  margin: 25px auto 0;
   justify-content: center;
   justify-items: center;
   align-content: start;

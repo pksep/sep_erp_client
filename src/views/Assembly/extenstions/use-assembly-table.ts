@@ -1,7 +1,6 @@
 import {
   ActionEntityTypes,
   compareShipmentWorkingDate,
-  dateToFormat,
   ModelAssemble,
   moreMinusNum
 } from '@pksep/zod-shared';
@@ -13,6 +12,7 @@ import {
 } from '../interfaces/interfaces';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 type ModifiedAssemble = ModelAssemble & {
   cbed: { orderedByPz: number };
@@ -118,9 +118,7 @@ export const useAssembleTable = ({
       ordered: item?.cbed?.production_ordered,
       startTime: item.startTime,
       estimateDate: new Date(),
-      dateByUrgency: item?.shipment?.date_by_urgency
-        ? dateToFormat(item?.shipment.date_by_urgency)
-        : '-',
+      dateByUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
       datePlanOrdered: compareShipmentWorkingDate(item),
       operations: item?.cbed?.techProcesses?.operations?.length || 0,
       completionPercent: Number(item?.precentCreated) || 0,

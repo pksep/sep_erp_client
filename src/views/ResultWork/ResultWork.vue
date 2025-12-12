@@ -33,7 +33,7 @@
             class="result-work__responsible-select-list"
             data-testid="ResultWork-ResponsibleBlock-SelectOperation"
             default-option="Все"
-            title="Вид операции:"
+            title="Тип операции:"
             is-posible-to-clear
             is-search
             :options="stateTable.allTypeOperations"

@@ -33,8 +33,8 @@ const getLocalTime = (date?: string | Date): string => {
   });
 };
 
-const getLocalDate = (date?: string | Date): string => {
-  if (!date) return '';
+const getLocalDate = (date?: string | Date, defaultValue = ''): string => {
+  if (!date) return defaultValue;
 
   const dateObj = typeof date === 'string' ? new Date(date) : date;
 

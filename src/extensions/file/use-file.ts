@@ -1,4 +1,5 @@
-import PATH_TO_SERVER, { PATH_TO_FILE_CDN } from '@/utils/path';
+import imageApi from '@/utils/api/image-api';
+import { isClientError, isNotFoundError } from '@pksep/reqi';
 
 const useFile = () => {
   /**
@@ -6,14 +7,6 @@ const useFile = () => {
    * @param filePath
    * @returns
    */
-  const getFilePath = (filePath: string): string => {
-    let pathToCdn = PATH_TO_FILE_CDN;
-
-    if (window.location.hostname === 'localhost')
-      pathToCdn = PATH_TO_SERVER + 'api/documents/cdn/';
-
-    return pathToCdn + filePath;
-  };
 
   /**
    * Вызывает скачивание файла
@@ -21,63 +14,48 @@ const useFile = () => {
    * @returns
    */
   const downloadFile = async (filePath: string): Promise<void> => {
-    if (filePath === '') {
-      return;
+    try {
+      if (filePath === '') {
+        return;
+      }
+
+      const response = await imageApi.get(filePath);
+
+      const blob = await response.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filePath || 'downloaded-file';
+      a.click();
+
+      URL.revokeObjectURL(filePath); // Освобождаем память
+    } catch (error) {
+      if (isClientError(error)) {
+        return;
+      }
+
+      throw error;
     }
-
-    const fullFilePath = getFilePath(filePath);
-
-    if (fullFilePath === '') {
-      return;
-    }
-
-    const response = await fetch(fullFilePath, { credentials: 'include' });
-
-    if (!response.ok)
-      throw new Error(`Failed to fetch file: ${response.statusText}`);
-
-    const getJson = await response.json();
-
-    const name = getJson.filename;
-    const url = getJson.url;
-
-    const responseImage = await fetch(url);
-
-    if (!responseImage.ok) {
-      throw new Error(`Failed to fetch image: ${responseImage.statusText}`);
-    }
-
-    const blob = await responseImage.blob();
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name || 'downloaded-file';
-    a.click();
-
-    URL.revokeObjectURL(url); // Освобождаем память
   };
 
   // Возвращает путь до файла в minio
-  const getLoadFile = async (
-    url: string
-  ): Promise<{
-    url: string;
-    filename: string;
-  } | null> => {
-    const requestUrl = getFilePath(url);
+  const getLoadFile = async (url: string): Promise<string | null> => {
+    try {
+      const isExist = await imageApi.head(url);
+      if (!isExist.ok) {
+        return null;
+      }
 
-    // Получаем файл
-    const response = await fetch(requestUrl, { credentials: 'include' });
+      return isExist.url;
+    } catch (error) {
+      if (isNotFoundError(error)) {
+        return null;
+      }
 
-    // если нет, то ставим пустой путь
-    if (!response.ok) {
-      return null;
+      throw error;
     }
-
-    const getJson = await response.json();
-    return getJson;
   };
 
-  return { getFilePath, downloadFile, getLoadFile };
+  return { downloadFile, getLoadFile };
 };
 
 export default useFile;

@@ -139,6 +139,7 @@
                 <YCheckbox
                   id="discontinued"
                   v-model="state.entity.discontinued"
+                  color="red"
                   :data-testid="`${props.dataTestid}-discontinued-Checkbox`"
                 />
               </div>
