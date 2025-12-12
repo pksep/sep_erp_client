@@ -11,12 +11,8 @@
       <HeadFilter
         data-testid="CreateProductionTask-HeadFilter"
         :type="state.productionOperationType"
-        @unmount="
-          (filters, newPage) => emit('unmount-refresh-filter', filters, newPage)
-        "
-        @unmount-open-order-filter="
-          open => emit('unmount-open-order-filter', open)
-        "
+        @unmount="(filters, newPage) => unmountRefreshFilter(filters, newPage)"
+        @unmount-open-order-filter="open => unmountOpenOrderFilter(open)"
       />
     </div>
     <div
@@ -27,7 +23,7 @@
       <YSwitch
         class="create-production-task__switch"
         :items="['Все', 'Дефициты']"
-        @change="({ index }) => emit('handle-switch', { index })"
+        @change="({ index }) => handleSwitch({ index })"
       />
       <div class="create-production-task__table">
         <CommonTable
@@ -41,9 +37,9 @@
             )
           "
           :type-working="state.productionOperationType"
-          @unmount-change-position="items => emit('unmount-position', items)"
+          @unmount-change-position="items => unmountPosition(items)"
           @scroll="callPagination"
-          @search="searchStr => emit('handle-search', searchStr)"
+          @search="searchStr => handleSearch(searchStr)"
         />
         <MiniLoader
           v-if="state.loader && state.items.length === 0"
@@ -56,7 +52,7 @@
       class="create-production-task__button"
       size="small"
       :disabled="!state.items.filter(item => item.isSelected).length"
-      @click="emit('handle-add-positions')"
+      @click="handleAddPositions"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />
@@ -69,28 +65,35 @@
 <script setup lang="ts">
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
 import HeadFilter from '@/views/Production/ProductionTask/CreateProductionTask/HeadFilter.vue';
-import {
-  IFilterObjectProdTask,
-  IDescriptionFilters
-} from './interfaces/interface';
-import { StockOrderType, EntityTypes } from '@pksep/zod-shared';
+import { ICreateProductionTask } from './interfaces/interface';
 import { handleScroll } from '@/utils/pagination';
 import MiniLoader from '@/UI/MiniLoader.vue';
 
-const state = defineModel<any>('state', { required: true });
+import { useProductionTaskStore } from '@/stores/production-task';
+import { useCreateProductionTaskFunctions } from '@/extensions/production-task/use-create-production-task-functions';
+import { ICreateProductionTaskState } from '@/extensions/production-task/use-create-production-task-state';
 
-const emit = defineEmits<{
-  (e: 'unmount-position', selectedItems: any[]): void;
-  (e: 'handle-add-positions'): void;
-  (e: 'handle-search', searchStr: string): void;
-  (
-    e: 'unmount-refresh-filter',
-    filters: IFilterObjectProdTask,
-    newPage?: number
-  ): void;
-  (e: 'unmount-open-order-filter', open: boolean): void;
-  (e: 'handle-switch', { index }: { index: number }): void;
-}>();
+const state = defineModel<ICreateProductionTaskState>();
+
+const props = defineProps<ICreateProductionTask>();
+
+const productionTaskStore = useProductionTaskStore();
+
+const dummyEmits = () => {};
+
+const {
+  unmountPosition,
+  handleAddPositions,
+  unmountOpenOrderFilter,
+  unmountRefreshFilter,
+  handleSearch,
+  handleSwitch
+} = useCreateProductionTaskFunctions({
+  state: state.value,
+  productionTaskStore,
+  props,
+  emits: dummyEmits
+});
 
 const paginationFetch = async () => {
   state.value.loader = true;
@@ -107,8 +110,8 @@ const callPagination = (event: any) => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    itemsCount: state.allCount,
-    itemsLength: state.items.length,
+    itemsCount: state.value.allCount,
+    itemsLength: state.value.items.length,
     state: state,
     scrollElement: '.scroll-wrapper__slot',
     doc: document

@@ -1,4 +1,8 @@
-import { IFilterObjectProdTask, IDescriptionFilters, ICreateProductionTask } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
+import {
+  IFilterObjectProdTask,
+  IDescriptionFilters,
+  ICreateProductionTask
+} from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import { ICreateProductionTaskState } from './use-create-production-task-state';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { showMessage } from '@/utils/';
@@ -12,7 +16,9 @@ export interface ICreateProductionTaskFunctionsOptions {
   emits: (event: 'unmount-add-position') => void;
 }
 
-export const useCreateProductionTaskFunctions = (options: ICreateProductionTaskFunctionsOptions) => {
+export const useCreateProductionTaskFunctions = (
+  options: ICreateProductionTaskFunctionsOptions
+) => {
   const { state, productionTaskStore, props, emits } = options;
 
   const arrayByWorkType = (typeWork: StockOrderType) =>
@@ -33,9 +39,6 @@ export const useCreateProductionTaskFunctions = (options: ICreateProductionTaskF
 
   const deletePosition = (selectedItems: any[]): void => {
     state.selectedPositionPO = selectedItems.filter(item => item.isSelected);
-
-    // Note: We can't directly access stepsRef from here, 
-    // so this logic will need to be handled in the component
   };
 
   const unmountOpenOrderFilter = (open: boolean): void => {
@@ -137,7 +140,7 @@ export const useCreateProductionTaskFunctions = (options: ICreateProductionTaskF
     state.loader = true;
 
     let result = false;
-    
+
     if (isNew) {
       result = await productionTaskStore.fetchCreateProductionTask(data);
 
@@ -171,7 +174,7 @@ export const useCreateProductionTaskFunctions = (options: ICreateProductionTaskF
     }
 
     setTimeout(() => (state.loader = false), 1000);
-    
+
     return result;
   };
 

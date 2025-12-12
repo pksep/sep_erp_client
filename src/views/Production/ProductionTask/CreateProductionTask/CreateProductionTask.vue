@@ -19,18 +19,7 @@
           <h3 v-else class="create-production-task__title-modal">
             Выбрать позиции для ПЗ
           </h3>
-          <CreateProductionTaskSection
-            v-model="state"
-            @unmount-position="unmountPosition"
-            @handle-add-positions="() => {
-              handleAddPositions();
-              stepsRef.value?.nextStep();
-            }"
-            @handle-search="handleSearch"
-            @unmount-refresh-filter="unmountRefreshFilter"
-            @unmount-open-order-filter="unmountOpenOrderFilter"
-            @handle-switch="handleSwitch"
-          />
+          <CreateProductionTaskSection v-model="state" />
         </template>
         <template #2>
           <div class="create-production-task step-2" style="margin-top: 10px">
@@ -59,12 +48,11 @@
                   :delete-position="true"
                   :items="state.selectedPositionPO"
                   :type-working="state.productionOperationType"
-                  @unmount-change-position="items => {
-                    deletePosition(items);
-                    if (stepsRef.value?.activeStep === 2 && state.selectedPositionPO.length === 0) {
-                      stepsRef.value?.prevStep();
+                  @unmount-change-position="
+                    items => {
+                      deletePosition(items);
                     }
-                  }"
+                  "
                 />
               </div>
             </div>
@@ -72,10 +60,11 @@
               class="create-production-task__button"
               size="small"
               :disabled="!state.selectedPositionPO.length"
-              @click="() => {
-                updateOperationList();
-                stepsRef.value?.nextStep();
-              }"
+              @click="
+                () => {
+                  updateOperationListWithSteps();
+                }
+              "
             >
               Сформировать операции
             </YButton>
@@ -132,7 +121,7 @@
               class="create-production-task__button"
               data-testid="CreateProductionTaskFooter-SaveButton"
               size="small"
-              :disabled="!state.isOperationsWithUsers"
+              :disabled="!isOperationsWithUsers"
               @click="createProductionTask"
             >
               Сохранить ПЗ
@@ -152,7 +141,7 @@
               <YButton
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
-                :disabled="!state.isOperationsWithUsers"
+                :disabled="!isOperationsWithUsers"
                 @click="addingProductionTask"
               >
                 Сохранить ПЗ
@@ -171,7 +160,10 @@
 </template>
 
 <script setup lang="ts">
+import { useTemplateRef } from 'vue';
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
+import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
+import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
 import CreateProductionTaskSection from './CreateProductionTaskSection.vue';
 import { useRoute } from 'vue-router';
 import { ICreateProductionTask } from './interfaces/interface';
@@ -184,7 +176,9 @@ const route = useRoute();
 const emits = defineEmits(['unmount-add-position']);
 const props = defineProps<ICreateProductionTask>();
 
-// Using the composable to manage all state and logic
+const stepsRef =
+  useTemplateRef<InstanceType<(typeof PageSteps)['default']>>('stepsRef');
+
 const {
   state,
   isOperationsWithUsers,
@@ -198,13 +192,17 @@ const {
   addingProductionTask,
   updateOperationList,
   clearAllState,
-  handleSwitch,
-  stepsRef
+  handleSwitch
 } = useMainCreateProductionTask({
   props,
   productionOperationType: route.params.productionType as any,
   emits
 });
+
+const updateOperationListWithSteps = () => {
+  updateOperationList();
+  stepsRef.value?.updateOperationList();
+};
 </script>
 
 <style scoped>
