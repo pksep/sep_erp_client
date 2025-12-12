@@ -32,7 +32,6 @@
             class="assembly_parent-filter"
             is-one
             multiple
-            @unmount-select="unmountParentFilter"
             :data-testid="`${props.dataTestid}-ParentFilter`"
             :is-show-detal="false"
             @unmount-select="unmountParentFilter"
