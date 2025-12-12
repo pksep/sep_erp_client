@@ -19,7 +19,7 @@
           <h3 v-else class="create-production-task__title-modal">
             Выбрать позиции для ПЗ
           </h3>
-          <CreateProductionTaskSection v-model="state" />
+          <CreateProductionTaskSection v-model="state" v-bind="props" />
         </template>
         <template #2>
           <div class="create-production-task step-2" style="margin-top: 10px">
@@ -182,17 +182,10 @@ const stepsRef =
 const {
   state,
   isOperationsWithUsers,
-  unmountPosition,
-  handleAddPositions,
   deletePosition,
-  unmountOpenOrderFilter,
-  unmountRefreshFilter,
-  handleSearch,
   createProductionTask,
   addingProductionTask,
-  updateOperationList,
-  clearAllState,
-  handleSwitch
+  updateOperationList
 } = useMainCreateProductionTask({
   props,
   productionOperationType: route.params.productionType as any,

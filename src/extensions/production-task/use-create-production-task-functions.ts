@@ -11,7 +11,6 @@ import { useFormatPosition } from '@/extensions/production-task/use-format-posit
 
 export interface ICreateProductionTaskFunctionsOptions {
   state: ICreateProductionTaskState;
-  productionTaskStore: ReturnType<typeof useProductionTaskStore>;
   props: ICreateProductionTask;
   emits: (event: 'unmount-add-position') => void;
 }
@@ -19,7 +18,9 @@ export interface ICreateProductionTaskFunctionsOptions {
 export const useCreateProductionTaskFunctions = (
   options: ICreateProductionTaskFunctionsOptions
 ) => {
-  const { state, productionTaskStore, props, emits } = options;
+  const { state, props, emits } = options;
+
+  const productionTaskStore = useProductionTaskStore();
 
   const arrayByWorkType = (typeWork: StockOrderType) =>
     typeWork === StockOrderType.ass

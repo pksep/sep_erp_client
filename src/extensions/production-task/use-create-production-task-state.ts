@@ -100,8 +100,6 @@ export const useCreateProductionTaskState = (
   (state as any).isCollapsedMenu = computed(() => globalStore.getCollapsedMenu);
 
   return {
-    state: state as ICreateProductionTaskState,
-    productionTaskStore,
-    globalStore
+    state: state as ICreateProductionTaskState
   };
 };

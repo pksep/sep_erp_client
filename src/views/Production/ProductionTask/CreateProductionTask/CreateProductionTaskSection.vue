@@ -5,7 +5,11 @@
       class="create-production-task__title"
       data-testid="CreateProductionTask-title"
     >
-      Формирование списка сборок/деталей
+      {{
+        props.productionOperationType === StockOrderType.ass
+          ? 'Формирование списка сборок'
+          : 'Формирование списка металлобработки'
+      }}
     </h3>
     <div class="header-block">
       <HeadFilter
@@ -67,6 +71,7 @@ import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/
 import HeadFilter from '@/views/Production/ProductionTask/CreateProductionTask/HeadFilter.vue';
 import { ICreateProductionTask } from './interfaces/interface';
 import { handleScroll } from '@/utils/pagination';
+import { StockOrderType } from '@pksep/zod-shared';
 import MiniLoader from '@/UI/MiniLoader.vue';
 
 import { useProductionTaskStore } from '@/stores/production-task';
