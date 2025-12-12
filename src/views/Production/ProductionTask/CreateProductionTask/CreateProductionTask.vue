@@ -59,7 +59,7 @@
                   :type-working="state.productionOperationType"
                   @unmount-change-position="items => unmountPosition(items)"
                   @scroll="callPagination"
-                  @search="handleSearch"
+                  @unmount-search="handleSearch"
                 />
                 <MiniLoader
                   v-if="state.loader && state.items.length === 0"
@@ -109,6 +109,7 @@
                   :items="state.selectedPositionPO"
                   :type-working="state.productionOperationType"
                   @unmount-change-position="items => deletePosition(items)"
+                  @unmount-search="handleSearch"
                 />
               </div>
             </div>
@@ -283,7 +284,8 @@ const state = reactive({
     )
   ),
   inModal: !!props.productionTaskId,
-  isCollapsedMenu: computed(() => globalStore.getCollapsedMenu)
+  isCollapsedMenu: computed(() => globalStore.getCollapsedMenu),
+  searchStr: ''
 });
 
 const stepsRef = ref<InstanceType<(typeof PageSteps)['default']>>();
@@ -346,7 +348,7 @@ const unmountRefreshFilter = async (
     page: newPage,
     workingType: state.productionOperationType,
     childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
-    searchStr: filters.searchStr,
+    searchStr: state.searchStr,
     range: filters.range,
     sortReadiness: filters.sortReadiness,
     typeOperationIds: filters.typeOperationIds,
@@ -397,6 +399,7 @@ const callPagination = event => {
 };
 
 const handleSearch = async (searchStr: string): Promise<void> => {
+  state.searchStr = searchStr;
   await unmountRefreshFilter({ ...state.filterObject, searchStr });
 };
 
