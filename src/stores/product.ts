@@ -17,6 +17,7 @@ import {
   IPaginationReturnData
 } from '@pksep/zod-shared';
 import { debounce } from 'lodash';
+import serverApi from '@/utils/api/server-api';
 
 const defaultState = {
   _product: [],
@@ -203,16 +204,22 @@ export const useProductStore = defineStore('product', {
       return res;
     },
 
-    async fetchAllProductOperation(): Promise<ModelProduct[]> {
-      const res = await Req(`api/product/operation`);
-      if (!res) {
+    async fetchAllProductOperation(
+      dto: ProductPaginationDtoZodType
+    ): Promise<ModelProduct[]> {
+      try {
+        const res = await serverApi.post('/product/operation/include', dto, {
+          parsed: true
+        });
+
+        this.setProductWithOperationCount(res?.length || 0);
+
+        return res;
+      } catch (error) {
         this.setProductWithOperationCount(0);
-        return [];
+        console.error('Ошибка при получении данных', error);
+        throw error;
       }
-
-      this.setProductWithOperationCount(res?.length || 0);
-
-      return res;
     },
     /**
      *

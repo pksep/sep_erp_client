@@ -443,7 +443,9 @@ defineOptions({
   name: 'DeficitCbedTable'
 });
 
-const props = defineProps<IDeficitCbedTableProps>();
+const props = withDefaults(defineProps<IDeficitCbedTableProps>(), {
+  dataTestid: 'DeficitCbedTable'
+});
 const emit = defineEmits<IDeficitCbedTableEmit>();
 
 const { closePopover, state: statePopover, togglePopover } = usePopover();

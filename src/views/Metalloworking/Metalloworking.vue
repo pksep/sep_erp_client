@@ -38,6 +38,7 @@
             <ParentFilter
               class="metalloworking__objects"
               data-testid="Metalloworking-Content-WithFilters-Filters-ParentFilter"
+              multiple
               @unmount-select="unmountChangePrantData"
             />
 

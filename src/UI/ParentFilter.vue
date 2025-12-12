@@ -35,6 +35,18 @@
         name="chevron-down"
         :data-testid="`${props.dataTestid}-ArrowDown`"
       />
+
+      <Teleport to="body">
+        <ModalBaseProduct
+          :data-testid="`${props.dataTestid}Modal`"
+          :is-show-detal="props.isShowDetal"
+          :list="state.items"
+          :open="state.openBaseProduct"
+          :select-is-many="props.multiple"
+          @close="state.openBaseProduct = false"
+          @unmount="unmountBaseProduct"
+        />
+      </Teleport>
     </template>
     <template #options>
       <hr class="parent-filter__hr" />
@@ -53,17 +65,6 @@
       </span>
     </template>
   </YSelectList>
-  <Teleport to="body">
-    <ModalBaseProduct
-      :data-testid="`${props.dataTestid}Modal`"
-      :is-show-detal="props.isShowDetal"
-      :list="state.items"
-      :open="state.openBaseProduct"
-      :select-is-many="props.multiple"
-      @close="state.openBaseProduct = false"
-      @unmount="unmountBaseProduct"
-    />
-  </Teleport>
 </template>
 
 <script setup lang="ts">

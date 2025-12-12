@@ -35,10 +35,14 @@
             @change="unmountChangeStatusDeficit"
           />
         </div>
-        <section class="deficit-cbed__section">
+        <section
+          class="deficit-cbed__section"
+          data-testid="DeficitCbed-Section"
+        >
           <DeficitCbedTable
             ref="deficitTable"
             class="deficit-cbed__table"
+            data-testid="DeficitCbed-Section-Table"
             :items="stateTable.items"
             :search-value="stateTable.searchValue"
             @unmount-change-stock-order-item="unmountChangeStockOrderItem"
