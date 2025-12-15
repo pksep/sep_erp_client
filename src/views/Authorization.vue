@@ -77,7 +77,6 @@
                   class="authorization__block-sessions__account__picture"
                   data-testid="sessions__account__picture__image"
                   :src="session.image"
-                  :width="60"
                 />
                 <h3
                   class="authorization__block-sessions__account__title"
@@ -427,6 +426,7 @@ figure.authorization__block-session__figure {
 }
 
 .authorization__block-sessions__account__picture {
+  --size-avatar: 30px;
   grid-area: a;
   margin-bottom: -3px;
 }

@@ -1,7 +1,11 @@
 <template>
   <div class="avatar-block" data-testid="AvatarBlock">
     <div class="avatar-block__content" data-testid="AvatarBlock-Content">
-      <Avatar editable :src="state.formatedUrl" :width="props.width" />
+      <Avatar
+        editable
+        :src="state.formatedUrl"
+        :style="{ '--size-avatar': props.width / 2 + 'px' }"
+      />
     </div>
 
     <div
