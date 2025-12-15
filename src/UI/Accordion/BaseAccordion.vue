@@ -77,6 +77,6 @@ const handleToggle = (): void => {
 .base-accordion__delimetr {
   width: 100%;
   height: 1px;
-  background-color: var(--grey13);
+  background-color: var(--border-color);
 }
 </style>

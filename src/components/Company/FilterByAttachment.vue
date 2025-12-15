@@ -196,7 +196,7 @@ p {
         }
 
         & svg {
-          color: var(--grey4);
+          color: var(--text-light-color);
           flex-shrink: 0;
 
           &:hover {

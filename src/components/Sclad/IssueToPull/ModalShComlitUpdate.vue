@@ -504,7 +504,7 @@ watch(
   flex-shrink: 0;
 }
 .modal-sh-complit-list__label-title_grey {
-  color: var(--grey6);
+  color: var(--text-neutral-color);
 }
 
 .modal-sh-complit-list__number {

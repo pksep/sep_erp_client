@@ -288,14 +288,14 @@ const setData = () => {
 }
 
 .modal-subtype__row_disabled {
-  --text-color: var(--grey6);
+  --text-color: var(--text-neutral-color);
 }
 
 .modal-subtype__row_disabled .modal-subtype__td {
   background-color: var(--table-background-color);
 }
 .modal-subtype__row_disabled .modal-subtype__td {
-  background-color: var(--grey1);
+  background-color: var(--button-neutral-color);
 }
 .modal-subtype .modal-subtype__th {
   --th-horizontal-padding: 8px;

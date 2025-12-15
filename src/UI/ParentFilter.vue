@@ -168,7 +168,7 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
 }
 
 .parent-filter__hr {
-  border: 0.5px solid var(--grey1);
+  border: 0.5px solid var(--button-neutral-color);
   margin: 0;
   margin-top: 2px;
   margin-bottom: 7px;

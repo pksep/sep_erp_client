@@ -82,8 +82,8 @@ button.filters__btn {
   font-size: 14px;
   padding: 8px 10px;
   &:disabled {
-    background-color: var(--disabled-background, var(--grey1));
-    color: var(--disabled-color, #a6a3ad);
+    background-color: var(--disabled-background, var(--button-neutral-color));
+    color: var(--disabled-color, var(--text-light-color));
     cursor: default;
   }
   &:not(:disabled) {

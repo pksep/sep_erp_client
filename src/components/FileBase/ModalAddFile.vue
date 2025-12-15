@@ -492,7 +492,7 @@ onMounted(mountAddFile);
     transform: translateY(-5px);
     min-height: 24px;
     & .icon-yui-kit {
-      color: var(--grey4);
+      color: var(--text-light-color);
     }
     &:hover {
       background-color: transparent;

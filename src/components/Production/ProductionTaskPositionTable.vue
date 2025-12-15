@@ -124,7 +124,7 @@
               class="production-task-position-table__td production-task-position-table__td_draggable"
             >
               <div class="production-task-position-table__wrapper">
-                <YIcon color="var(--grey4)" name="move" />
+                <YIcon color="var(--text-light-color)" name="move" />
               </div>
             </YTableTd>
 

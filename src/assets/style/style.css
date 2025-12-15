@@ -1383,7 +1383,7 @@ button.button-yui-kit.small {
 td.table-yui-kit__td-search {
   padding: 5px !important;
   overflow: visible !important;
-  border-bottom: 0.5px solid #e0e0e0;
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 table.table-yui-kit tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {

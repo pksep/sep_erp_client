@@ -142,7 +142,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
     &.disabled-yui-kit {
       &:hover .icon-yui-kit,
       & .icon-yui-kit {
-        color: var(--grey2);
+        color: var(--border-color);
       }
     }
   }

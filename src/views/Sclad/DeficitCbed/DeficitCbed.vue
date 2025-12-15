@@ -325,7 +325,7 @@ td.deficit-cbed__checkbox {
 
   & :deep(.popover-yui-kit__wrapper) {
     height: 100%;
-    color: var(--grey4);
+    color: var(--text-light-color);
 
     &:hover,
     &.active-yui-kit {

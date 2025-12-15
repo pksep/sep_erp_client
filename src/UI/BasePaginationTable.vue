@@ -200,7 +200,7 @@ defineExpose({
   }
 
   & span {
-    color: #757d8a;
+    color: var(--text-neutral-color);
     font-size: 16px;
   }
 }

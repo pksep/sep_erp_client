@@ -124,7 +124,7 @@ const deleteProvider = (index: number): void => {
         &.disabled-yui-kit {
           &:hover .icon-yui-kit,
           & .icon-yui-kit {
-            color: var(--grey2);
+            color: var(--border-color);
           }
         }
       }

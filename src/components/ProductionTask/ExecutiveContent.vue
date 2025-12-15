@@ -118,7 +118,7 @@
                 data-testid="CommonTable-Row-Select"
               >
                 <div class="center_block" style="height: 100%">
-                  <YIcon color="var(--grey4)" name="move" />
+                  <YIcon color="var(--text-light-color)" name="move" />
                 </div>
               </YTableTd>
               <YTableTd class="executive-table__td center">
@@ -749,7 +749,7 @@ button.executive-table__button {
 }
 
 .executive-table__td-operation.center {
-  background-color: var(--grey1);
+  background-color: var(--button-neutral-color);
 }
 
 .executive-table__table-image {

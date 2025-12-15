@@ -74,7 +74,7 @@ const emits = defineEmits<{
     align-items: center;
     width: fit-content;
     border: 1px solid var(--border-grey);
-    color: #757d8a;
+    color: var(--text-neutral-color);
     background-color: var(--white);
     transition: 0.3s ease-in-out;
     padding: 0 10px;
@@ -109,7 +109,7 @@ const emits = defineEmits<{
   }
 
   & .filter_select_component__wrapper__button {
-    color: #757d8a;
+    color: var(--text-neutral-color);
     cursor: pointer;
     background-color: transparent;
     border: 1px solid transparent;

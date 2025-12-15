@@ -401,8 +401,10 @@
           }"
           :style="{
             hyphens: 'auto',
-            background: !operation && 'var(--grey1)',
-            borderColor: operation ? 'var(--grey13)' : 'var(--grey3)'
+            background: !operation && 'var(--button-neutral-color)',
+            borderColor: operation
+              ? 'var(--border-color)'
+              : 'var(--border-color)'
           }"
         >
           <p v-if="!operation">-</p>

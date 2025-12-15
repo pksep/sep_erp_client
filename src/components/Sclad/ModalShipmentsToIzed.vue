@@ -1081,7 +1081,7 @@ th.modal-shipments-to-ized__th {
 }
 
 .modal-shipments-to-ized__row_not-deficit {
-  background-color: var(--grey1);
+  background-color: var(--button-neutral-color);
 }
 
 .modal-shipments-to-ized__td_deficit {

@@ -1075,8 +1075,8 @@ onMounted(async () => {
             font-weight: 700;
             font-size: 12px;
             line-height: 0;
-            color: var(--grey6);
-            background-color: var(--grey2);
+            color: var(--text-neutral-color);
+            background-color: var(--border-color);
             width: 24px;
             height: 22px;
             border-radius: 5px;

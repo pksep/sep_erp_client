@@ -483,7 +483,7 @@ figure.authorization__block-session__figure {
     border-radius: 50%;
     width: 11px;
     height: 11px;
-    background: var(--grey1);
+    background: var(--button-neutral-color);
     &.active {
       background: var(--primary-color);
     }

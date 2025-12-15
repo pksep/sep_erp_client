@@ -234,7 +234,7 @@ onMounted(async () => {
         background-color: transparent;
 
         & .icon-yui-kit {
-          color: var(--grey4);
+          color: var(--text-light-color);
         }
 
         & .icon-yui-kit {
@@ -246,7 +246,7 @@ onMounted(async () => {
 
           &:hover .icon-yui-kit,
           & .icon-yui-kit {
-            color: var(--grey2);
+            color: var(--border-color);
           }
         }
       }

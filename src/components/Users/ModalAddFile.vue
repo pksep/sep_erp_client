@@ -343,7 +343,7 @@ onMounted(async () => {
 }
 
 .basefile__modal-file__header .button-yui-kit .icon-yui-kit {
-  color: var(--grey4);
+  color: var(--text-light-color);
 }
 .basefile__modal-file__header .button-yui-kit .icon-yui-kit:hover {
   background-color: transparent;

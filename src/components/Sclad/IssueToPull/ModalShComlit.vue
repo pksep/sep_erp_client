@@ -873,7 +873,7 @@ const printModal = (): void => {
 
 .row1 {
   align-items: end;
-  border-bottom: 1px solid var(--grey13);
+  border-bottom: 1px solid var(--border-color);
 
   & span {
     color: var(--black3);
@@ -881,7 +881,7 @@ const printModal = (): void => {
     display: inline-block;
 
     &.info-title {
-      color: var(--grey6);
+      color: var(--text-neutral-color);
       margin-right: 10px;
     }
   }

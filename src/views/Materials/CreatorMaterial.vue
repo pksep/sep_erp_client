@@ -1367,7 +1367,7 @@ button.editor__button_delete {
 
 button.editor__button_delete:disabled {
   background: transparent;
-  --color: var(--grey7);
+  --color: var(--text-light-color);
 }
 
 button.editor__button_add {

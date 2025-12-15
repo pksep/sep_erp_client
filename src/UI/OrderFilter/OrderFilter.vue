@@ -131,7 +131,7 @@ watch(
   gap: 5px;
   align-items: center;
 
-  color: var(--grey6);
+  color: var(--text-neutral-color);
 
   cursor: pointer;
 
@@ -142,7 +142,7 @@ watch(
   font-size: 14px;
 }
 .order-filter_open .order-filter__header {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .order-filter__label {
@@ -164,7 +164,7 @@ watch(
 .order-filter__delimitr {
   margin: 0 10px;
   height: 1px;
-  background-color: var(--grey13);
+  background-color: var(--border-color);
 }
 
 .order-filter__settings {

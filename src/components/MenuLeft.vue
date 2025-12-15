@@ -214,7 +214,7 @@ ul.menu__list {
   margin-block: 7px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--grey7);
+  background-color: var(--text-light-color);
 }
 
 .menu__collapsed {

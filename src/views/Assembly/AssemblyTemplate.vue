@@ -1671,7 +1671,7 @@ td.assembly__td-type {
 
 .filter-yui-kit.assembly__readines {
   & :deep(.filter-yui-kit__wrapper.active-yui-kit) {
-    border-color: #e7e7e7;
+    border-color: var(--border-color);
   }
 }
 

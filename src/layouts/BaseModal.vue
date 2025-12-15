@@ -630,7 +630,7 @@ table.table-yui-kit td.table-yui-kit__td {
   & .disabled-yui-kit {
     background-color: transparent;
     & .icon-yui-kit {
-      --color: #d5d5d6;
+      --color: var(--text-light-color);
     }
   }
 }

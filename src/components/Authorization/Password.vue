@@ -88,7 +88,7 @@ fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
   font-size: 16px;
   border-radius: 12px;
   &::placeholder {
-    color: var(--grey4);
+    color: var(--text-light-color);
   }
 }
 
@@ -98,7 +98,7 @@ fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
   justify-content: space-between;
   color: #666666;
   & svg.icon-yui-kit {
-    color: var(--grey6);
+    color: var(--text-neutral-color);
     cursor: pointer;
     margin-right: 3px;
   }

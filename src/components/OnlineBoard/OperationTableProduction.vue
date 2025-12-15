@@ -486,10 +486,11 @@
               :style="{
                 hyphens: 'auto',
                 background:
-                  !productionItem.operations?.[operInx] && 'var(--grey1)',
+                  !productionItem.operations?.[operInx] &&
+                  'var(--button-neutral-color)',
                 borderColor: productionItem.operations?.[operInx]
-                  ? 'var(--grey13)'
-                  : 'var(--grey3)'
+                  ? 'var(--border-color)'
+                  : 'var(--border-color)'
               }"
             >
               <p v-if="!productionItem.operations?.[operInx]">-</p>

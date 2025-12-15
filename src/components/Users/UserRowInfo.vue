@@ -121,7 +121,7 @@ defineExpose({
 }
 
 .user-row-info__del {
-  color: var(--grey2);
+  color: var(--border-color);
   width: 10.3%;
 }
 

@@ -101,7 +101,7 @@ const handleEdit = (event: Event) => {
   border-radius: 50%;
   overflow: hidden;
   border: 3px solid var(--primary-color);
-  background-color: var(--grey1);
+  background-color: var(--button-neutral-color);
 }
 .avatar-block__picture {
   margin: 0;
@@ -110,7 +110,7 @@ const handleEdit = (event: Event) => {
 }
 
 .avatar-block__icon {
-  color: var(--grey6);
+  color: var(--text-neutral-color);
 }
 
 .avatar-block__edit {
@@ -124,7 +124,7 @@ const handleEdit = (event: Event) => {
 
   border-radius: 50%;
   background-color: var(--background-light-color);
-  color: var(--grey6);
+  color: var(--text-neutral-color);
 
   cursor: pointer;
   overflow: hidden;

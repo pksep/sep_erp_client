@@ -296,7 +296,7 @@ td.ostatkipcbd-table__body-center {
     width: 85px;
   }
   & td.table-yui-kit__td-search {
-    border-bottom: 0.5px solid var(--grey13);
+    border-bottom: 0.5px solid var(--border-color);
   }
 }
 

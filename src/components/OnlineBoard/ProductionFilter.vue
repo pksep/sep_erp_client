@@ -135,7 +135,7 @@ watch(
   display: flex;
   gap: 5px;
   align-items: center;
-  color: var(--grey6);
+  color: var(--text-neutral-color);
   cursor: pointer;
   transition: all 0.2s ease;
   user-select: none;
@@ -164,7 +164,7 @@ watch(
 .production-filter__delimitr {
   margin: 0 10px;
   height: 1px;
-  background-color: var(--grey13);
+  background-color: var(--border-color);
 }
 
 .production-filter__settings {

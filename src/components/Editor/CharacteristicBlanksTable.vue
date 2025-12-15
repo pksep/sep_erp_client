@@ -511,7 +511,7 @@ table.table-yui-kit td.table-yui-kit__td {
   & .disabled-yui-kit {
     background-color: transparent;
     & .icon-yui-kit {
-      --color: #d5d5d6;
+      --color: var(--text-light-color);
     }
   }
 }
@@ -595,9 +595,9 @@ span.characteristic__table-span {
     --color: var(--primary-color);
   }
   &.disabled-yui-kit {
-    background-color: #f5f5f5 !important;
+    background-color: var(--button-neutral-color) !important;
     & .icon-yui-kit {
-      --color: var(--grey6) !important;
+      --color: var(--text-neutral-color) !important;
     }
   }
 }

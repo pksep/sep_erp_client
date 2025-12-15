@@ -73,8 +73,8 @@ const model = defineModel();
 }
 
 .chip:has(.chip__input:checked) {
-  border: 1px solid var(--blue1);
-  color: var(--blue1);
+  border: 1px solid var(--primary-color);
+  color: var(--primary-color);
 }
 
 .chip_danger:has(.chip__input:checked) {
@@ -85,7 +85,7 @@ const model = defineModel();
 
 .chip_disabled {
   pointer-events: none;
-  background-color: var(--grey1);
-  color: var(--grey4);
+  background-color: var(--button-neutral-color);
+  color: var(--text-light-color);
 }
 </style>

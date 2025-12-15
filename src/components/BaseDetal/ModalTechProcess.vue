@@ -123,7 +123,7 @@
                   class="table-yui-kit__td table-yui-kit__td-center drag-handle"
                   :data-testid="`${props.dataTestid}-Tbody-DragAndDrop${operation.id}`"
                 >
-                  <YIcon color="var(--grey4)" name="move" />
+                  <YIcon color="var(--text-light-color)" name="move" />
                 </td>
                 <td
                   class="table-yui-kit__td table-yui-kit__td-center"

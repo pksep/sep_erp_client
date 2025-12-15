@@ -66,7 +66,7 @@
 }
 
 .short-information__characteristic-border {
-  border: 0.5px solid var(--grey3);
+  border: 0.5px solid var(--border-color);
   border-radius: 15px;
   overflow: hidden;
 }
@@ -89,7 +89,7 @@
     padding: 11.5px 8px;
     background: var(--primary-hover-light-color);
     font-size: 14px;
-    border-right: 0.5px solid var(--grey3);
+    border-right: 0.5px solid var(--border-color);
     font-weight: bold;
     color: #1d2433;
   }

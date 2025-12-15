@@ -224,7 +224,7 @@ watch(
 }
 
 .header__icon {
-  color: var(--grey4);
+  color: var(--text-light-color);
   &.notification {
     margin-right: 5px;
   }

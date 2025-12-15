@@ -112,7 +112,7 @@ onMounted(() => {
 .accordion_white {
   background-color: var(--white);
   --accordion-button-background-color: var(--background-light-color);
-  --accordion-delimetr-color: var(--grey13);
+  --accordion-delimetr-color: var(--border-color);
 }
 
 .accordion_minor {
@@ -133,7 +133,7 @@ onMounted(() => {
   height: 1px;
   width: 100%;
   margin: 0;
-  background-color: var(--accordion-delimetr-color, var(--grey3));
+  background-color: var(--accordion-delimetr-color, var(--border-color));
   border: none;
 }
 

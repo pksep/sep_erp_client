@@ -143,7 +143,7 @@ p {
         font-size: 14px;
 
         & svg {
-          color: var(--grey4);
+          color: var(--text-light-color);
           flex-shrink: 0;
 
           opacity: 0;

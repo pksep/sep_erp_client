@@ -16,7 +16,7 @@
         :data-testid="`${props.dataTestid}-comment-modal-button`"
         @click="state.openModal = true"
       >
-        <YIcon color="var(--grey4)" name="external-link" />
+        <YIcon color="var(--text-light-color)" name="external-link" />
       </YButton>
     </div>
 
@@ -87,7 +87,7 @@ const handleChangeLast = (comment: ModelComment) => {
 
 .comment-item-time {
   font-weight: 400;
-  color: var(--grey6);
+  color: var(--text-neutral-color);
 }
 
 .comment-item-html {

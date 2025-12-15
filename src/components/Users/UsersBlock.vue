@@ -802,13 +802,13 @@ onMounted(async () => {
 }
 
 .users-block__name {
-  color: var(--blue1);
+  color: var(--primary-color);
   font-size: 20px;
   font-weight: 700;
 }
 
 .users-block__online {
-  color: var(--grey6);
+  color: var(--text-neutral-color);
 }
 
 .users-block__input {

@@ -657,7 +657,7 @@ section.file-modal__content {
   justify-content: start;
 
   & .file-modal__content__file-name__title {
-    color: var(--grey6);
+    color: var(--text-neutral-color);
     font-size: 18px;
   }
 

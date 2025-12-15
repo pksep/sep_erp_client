@@ -494,7 +494,7 @@ onMounted(async () => {
         font-size: 16px;
         font-weight: 400;
         line-height: 19.36px;
-        color: var(--grey6);
+        color: var(--text-neutral-color);
       }
 
       & .editor__parameters__input {
