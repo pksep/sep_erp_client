@@ -30,13 +30,10 @@ export interface ICreateProductionTaskState {
   loader: boolean;
   items: IProductionTaskItem[];
   openOrderFilter: boolean;
-  getProductionTask: ComputedRef<any>;
-  getProductionTaskCount: ComputedRef<number>;
   allCount: number;
   userPositions: IProductionTaskItem[];
   uniqueOperationsMo: IUniqueOperation[];
   uniqueOperationsAss: IUniqueOperation[];
-  operations: ComputedRef<IUniqueOperation[]>;
   selectedPositionPO: IProductionTaskItem[];
   productionOperationType: StockOrderType;
   historySearch: IDescriptionFilters | null;
@@ -46,8 +43,6 @@ export interface ICreateProductionTaskState {
   currentPage: number;
   dueDate: Date;
   inModal: boolean;
-  isCollapsedMenu: ComputedRef<boolean>;
-  isOperationsWithUsers: ComputedRef<boolean>;
   searchStr: string;
 }
 
@@ -66,6 +61,32 @@ export interface IMainCreateProductionTaskOptions {
   props: ICreateProductionTask;
   productionOperationType?: StockOrderType;
   emits: (event: 'unmount-add-position') => void;
+}
+
+export interface IMainCreateProductionTaskReturn {
+  state: ICreateProductionTaskState;
+  getProductionTask: ComputedRef<any>;
+  getProductionTaskCount: ComputedRef<number>;
+  operations: ComputedRef<IUniqueOperation[]>;
+  isOperationsWithUsers: ComputedRef<boolean>;
+  isCollapsedMenu: ComputedRef<boolean>;
+  unmountPosition: (selectedItems: IProductionTaskItem[]) => void;
+  handleAddPositions: () => void;
+  deletePosition: (selectedItems: IProductionTaskItem[]) => void;
+  unmountOpenOrderFilter: (open: boolean) => void;
+  unmountRefreshFilter: (
+    filters: IFilterObjectProdTask,
+    newPage?: number
+  ) => Promise<void>;
+  handleSearch: (searchStr: string) => Promise<void>;
+  saveProductionTask: (isNew?: boolean) => Promise<boolean>;
+  createProductionTask: () => Promise<boolean>;
+  addingProductionTask: () => Promise<boolean>;
+  updateOperationList: () => void;
+  clearAllState: () => void;
+  handleSwitch: ({ index }: { index: number }) => Promise<void>;
+  arrayByWorkType: (typeWork: StockOrderType) => IUniqueOperation[];
+  stepsRef: any;
 }
 
 export interface IStepsRef {

@@ -1,21 +1,38 @@
+import { ComputedRef } from 'vue';
 import {
   IFilterObjectProdTask,
   IDescriptionFilters
 } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import {
   IProductionTaskItem,
-  IUniqueOperation,
-  ICreateProductionTaskFunctionsOptions
+  IUniqueOperation
 } from '../interfaces/production-task-extenstions';
+import { ICreateProductionTask } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { showMessage } from '@/utils/';
 import { StockOrderType, copyObject, EntityTypes } from '@pksep/zod-shared';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 
+export interface ICreateProductionTaskFunctionsOptions {
+  state: any;
+  getProductionTask: ComputedRef<any>;
+  getProductionTaskCount: ComputedRef<number>;
+  operations: ComputedRef<IUniqueOperation[]>;
+  props: ICreateProductionTask;
+  emits: (event: 'unmount-add-position') => void;
+}
+
 export const useCreateProductionTaskFunctions = (
   options: ICreateProductionTaskFunctionsOptions
 ) => {
-  const { state, props, emits } = options;
+  const {
+    state,
+    getProductionTask,
+    getProductionTaskCount,
+    operations,
+    props,
+    emits
+  } = options;
 
   const productionTaskStore = useProductionTaskStore();
 
@@ -91,12 +108,12 @@ export const useCreateProductionTaskFunctions = (
 
     await productionTaskStore.fetchPlanForProductionTask(state.filterObject);
 
-    state.items = state.getProductionTask.value.map((item, index) => ({
+    state.items = getProductionTask.value.map((item, index) => ({
       ...item,
       isSelected: state.items[index]?.isSelected || false,
       typeIzd: item.type_izd || EntityTypes.detal
     }));
-    state.allCount = state.getProductionTaskCount;
+    state.allCount = getProductionTaskCount;
     state.loader = false;
   };
 
@@ -108,7 +125,7 @@ export const useCreateProductionTaskFunctions = (
   const saveProductionTask = async (isNew = true): Promise<boolean> => {
     const productionOperationPos = useFormatPosition(
       state.selectedPositionPO.map((el, idx) => ({ ...el, idx })),
-      state.operations
+      operations
     ).map(({ id, idx, myQuantity, operationPositions }) => {
       const formatedOperations = operationPositions.map(operPos => {
         return {
@@ -138,7 +155,7 @@ export const useCreateProductionTaskFunctions = (
 
     state.loader = true;
 
-    let result = false;
+    let result: any = false;
 
     if (isNew) {
       result = await productionTaskStore.fetchCreateProductionTask(data);

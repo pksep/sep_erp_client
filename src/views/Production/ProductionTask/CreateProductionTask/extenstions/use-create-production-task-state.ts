@@ -12,21 +12,16 @@ export const useCreateProductionTaskState = (
   options: ICreateProductionTaskStateOptions
 ): {
   state: ICreateProductionTaskState;
+  getProductionTask: ComputedRef<any>;
+  getProductionTaskCount: ComputedRef<number>;
   operations: ComputedRef<IUniqueOperation[]>;
+  isOperationsWithUsers: ComputedRef<boolean>;
+  isCollapsedMenu: ComputedRef<boolean>;
 } => {
   const productionTaskStore = useProductionTaskStore();
   const globalStore = useGlobalStore();
 
-  const state = reactive<
-    Omit<
-      ICreateProductionTaskState,
-      | 'getProductionTask'
-      | 'getProductionTaskCount'
-      | 'operations'
-      | 'isOperationsWithUsers'
-      | 'isCollapsedMenu'
-    >
-  >({
+  const state = reactive<ICreateProductionTaskState>({
     loader: true,
     items: [],
     openOrderFilter: false,
@@ -45,51 +40,19 @@ export const useCreateProductionTaskState = (
     dueDate: new Date(),
     inModal: !!options.props.productionTaskId,
     searchStr: ''
-  }) as ICreateProductionTaskState;
-
-  // Properly type the computed properties
-  Object.defineProperties(state, {
-    getProductionTask: {
-      value: computed(() =>
-        state.productionOperationType === StockOrderType.metall
-          ? productionTaskStore.getProductionTaskMo
-          : productionTaskStore.getProductionTaskAss
-      ),
-      writable: false,
-      enumerable: true,
-      configurable: true
-    },
-    getProductionTaskCount: {
-      value: computed(() =>
-        state.productionOperationType === StockOrderType.metall
-          ? productionTaskStore.getProductionTaskMoCount
-          : productionTaskStore.getProductionTaskAssCount
-      ),
-      writable: false,
-      enumerable: true,
-      configurable: true
-    },
-    isOperationsWithUsers: {
-      value: computed(() => {
-        const ops =
-          state.productionOperationType === StockOrderType.metall
-            ? state.uniqueOperationsMo
-            : state.uniqueOperationsAss;
-        return ops.every(item =>
-          item.productionOperatioins?.every(op => op.selectedUsers?.length > 0)
-        );
-      }),
-      writable: false,
-      enumerable: true,
-      configurable: true
-    },
-    isCollapsedMenu: {
-      value: computed(() => globalStore.getCollapsedMenu),
-      writable: false,
-      enumerable: true,
-      configurable: true
-    }
   });
+
+  const getProductionTask = computed(() =>
+    state.productionOperationType === StockOrderType.metall
+      ? productionTaskStore.getProductionTaskMo
+      : productionTaskStore.getProductionTaskAss
+  );
+
+  const getProductionTaskCount = computed(() =>
+    state.productionOperationType === StockOrderType.metall
+      ? productionTaskStore.getProductionTaskMoCount
+      : productionTaskStore.getProductionTaskAssCount
+  );
 
   const operations = computed(() =>
     state.productionOperationType === StockOrderType.metall
@@ -97,8 +60,24 @@ export const useCreateProductionTaskState = (
       : state.uniqueOperationsAss
   );
 
+  const isOperationsWithUsers = computed(() => {
+    const ops =
+      state.productionOperationType === StockOrderType.metall
+        ? state.uniqueOperationsMo
+        : state.uniqueOperationsAss;
+    return ops.every(item =>
+      item.productionOperatioins?.every(op => op.selectedUsers?.length > 0)
+    );
+  });
+
+  const isCollapsedMenu = computed(() => globalStore.getCollapsedMenu);
+
   return {
     state,
-    operations
+    getProductionTask,
+    getProductionTaskCount,
+    operations,
+    isOperationsWithUsers,
+    isCollapsedMenu
   };
 };

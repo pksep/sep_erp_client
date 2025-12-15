@@ -3,14 +3,22 @@ import { useCreateProductionTaskState } from './use-create-production-task-state
 import { useCreateProductionTaskFunctions } from './use-create-production-task-functions';
 import {
   IMainCreateProductionTaskOptions,
+  IMainCreateProductionTaskReturn,
   IStepsRef,
   IProductionTaskItem
 } from '../interfaces/production-task-extenstions';
 
 export const useMainCreateProductionTask = (
   options: IMainCreateProductionTaskOptions
-) => {
-  const { state, operations } = useCreateProductionTaskState({
+): IMainCreateProductionTaskReturn => {
+  const {
+    state,
+    getProductionTask,
+    getProductionTaskCount,
+    operations,
+    isOperationsWithUsers,
+    isCollapsedMenu
+  } = useCreateProductionTaskState({
     props: options.props,
     productionOperationType: options.productionOperationType
   });
@@ -29,6 +37,9 @@ export const useMainCreateProductionTask = (
     arrayByWorkType
   } = useCreateProductionTaskFunctions({
     state,
+    getProductionTask,
+    getProductionTaskCount,
+    operations,
     props: options.props,
     emits: options.emits
   });
@@ -55,6 +66,10 @@ export const useMainCreateProductionTask = (
   return {
     state,
     operations,
+    getProductionTask,
+    getProductionTaskCount,
+    isOperationsWithUsers,
+    isCollapsedMenu,
     unmountPosition,
     handleAddPositions: enhancedHandleAddPositions,
     deletePosition: enhancedDeletePosition,
