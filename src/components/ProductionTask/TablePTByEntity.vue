@@ -313,7 +313,7 @@ th.table-pt-by-entity__th {
 }
 
 .table-pt-by-entity__td_deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .table-pt-by-entity__wrapper {

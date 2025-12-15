@@ -79,7 +79,7 @@ const model = defineModel();
 
 .chip_danger:has(.chip__input:checked) {
   border: 1px solid var(--red5);
-  background-color: var(--red3);
+  background-color: var(--ban-color);
   color: var(--red5);
 }
 

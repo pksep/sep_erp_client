@@ -276,7 +276,7 @@ h4.export-table__title {
 p.export-table__description {
   font-size: 14px;
   & span {
-    --red1: #f42c2b;
+    --red1: var(--error-dark-color);
     color: var(--red1);
   }
 }

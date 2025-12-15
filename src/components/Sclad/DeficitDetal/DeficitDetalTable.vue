@@ -911,7 +911,7 @@ div.deficit-detal-table__search {
 }
 
 .deficit-detal-table__td_deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .deficit-detal-table__name {

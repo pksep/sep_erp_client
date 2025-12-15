@@ -862,7 +862,7 @@ const printModal = (): void => {
     color: var(--black3);
     margin-block: 10px;
     & > span {
-      color: var(--red6);
+      color: var(--error-dark-color);
     }
   }
   & > div {

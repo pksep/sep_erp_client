@@ -446,7 +446,7 @@ onBeforeMount(async () => {
 .revision__message {
   font-size: 14px;
   & .revision__message__star {
-    --red1: #f42c2b;
+    --red1: var(--error-dark-color);
     color: var(--red1);
   }
 }

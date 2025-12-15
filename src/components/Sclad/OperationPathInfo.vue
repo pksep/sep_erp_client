@@ -228,7 +228,7 @@
                             {
                               value: 'Перенести в архив',
                               function: () => (state.confirmBunId = mark.id),
-                              style: 'color: var(--red6)'
+                              style: 'color: var(--error-dark-color)'
                             }
                           ]
                         : [])
@@ -634,6 +634,6 @@ defineExpose({
 }
 
 .operation-path-info__row_ban {
-  background-color: var(--red7);
+  background-color: var(--ban-color);
 }
 </style>

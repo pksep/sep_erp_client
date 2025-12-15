@@ -335,7 +335,7 @@ watch(
 }
 
 .modal-production-task-by-parents__label-title {
-  color: var(--blue1);
+  color: var(--primary-color);
   flex-shrink: 0;
 }
 
@@ -345,7 +345,7 @@ watch(
 }
 
 .modal-production-task-by-parents__label-value_deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .modal-production-task-by-parents__table-title {

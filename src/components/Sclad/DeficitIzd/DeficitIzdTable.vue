@@ -723,7 +723,7 @@ div.deficit-izd-table__search {
 }
 
 .deficit-izd-table__td_deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .deficit-izd-table__link {

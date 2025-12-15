@@ -194,7 +194,7 @@ watch(
     color: var(--black3);
     margin: 7px 0 0;
     & > span {
-      color: var(--red6);
+      color: var(--error-dark-color);
     }
   }
 }

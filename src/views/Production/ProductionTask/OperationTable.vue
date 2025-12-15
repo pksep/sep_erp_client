@@ -108,7 +108,7 @@ const isNotSelectedUsers = (operation: any): boolean => {
       }
 
       &.no-users {
-        background-color: var(--red3);
+        background-color: var(--ban-color);
       }
     }
   }

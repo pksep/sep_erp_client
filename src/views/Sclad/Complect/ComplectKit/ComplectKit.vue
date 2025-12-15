@@ -476,7 +476,7 @@
                                   {
                                     value: 'Перенести в архив',
                                     function: () => (state.banId = kit.id),
-                                    style: 'color: var(--red6)'
+                                    style: 'color: var(--error-dark-color)'
                                   }
                                 ]
                               : [])
@@ -1164,7 +1164,7 @@ onMounted(async () => {
 </script>
 <style scoped>
 .red_back {
-  background-color: #ffefee;
+  background-color: var(--ban-color);
 }
 
 #operation > p {

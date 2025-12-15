@@ -894,12 +894,12 @@ td.assembly__td--time {
 }
 
 tr.table-row.table-operation__brak {
-  --red7: #ffefee;
-  --red8: #ffd3ca;
-  background-color: var(--red7);
+  --ban-color: var(--ban-color);
+  --ban-active-color: var(--ban-active-color);
+  background-color: var(--ban-color);
   &:hover,
   &.active {
-    background-color: var(--red8);
+    background-color: var(--ban-active-color);
   }
 }
 </style>

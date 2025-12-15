@@ -299,7 +299,7 @@ input[type='range'] {
 }
 
 .delete_operation {
-  background-color: var(--red2);
+  background-color: var(--error-light-color);
 }
 
 .checkbox_block:hover {
@@ -1286,7 +1286,7 @@ div.content-modal-right-menu {
 }
 
 .color_red {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .color_green {

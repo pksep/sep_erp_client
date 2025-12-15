@@ -423,7 +423,7 @@ td.deficit-cbed__checkbox {
 }
 
 .deficit-cbed__table td.deficit-cbed__td-deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
   text-align: center;
 }
 

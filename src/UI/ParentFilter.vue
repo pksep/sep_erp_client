@@ -163,7 +163,7 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
   cursor: pointer;
 
   & .red {
-    color: var(--red4);
+    color: var(--error-color);
   }
 }
 

@@ -1032,7 +1032,7 @@ th.table-complect__th {
 }
 
 .table-complect__row_danger > td {
-  background-color: #ffd3ca;
+  background-color: var(--ban-active-color);
   border-left: 0.5px solid var(--border-color);
   border-top: 0.5px solid var(--border-color);
 }

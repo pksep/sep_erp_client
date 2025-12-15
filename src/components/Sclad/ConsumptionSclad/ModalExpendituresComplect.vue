@@ -294,6 +294,6 @@ watch(
 }
 
 .modal-expenditures-complect__attention {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 </style>

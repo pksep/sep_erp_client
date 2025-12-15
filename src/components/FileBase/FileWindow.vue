@@ -340,7 +340,7 @@ onMounted(async (): Promise<void> => {
     width: 198px;
   }
   & tr.ban.active {
-    background-color: #ffd3ca;
+    background-color: var(--ban-active-color);
   }
   & tr.ava.active {
     background-color: #ffebc1;

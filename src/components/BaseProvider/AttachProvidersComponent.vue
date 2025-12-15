@@ -118,7 +118,7 @@ const deleteProvider = (index: number): void => {
         background-color: transparent;
 
         & .icon-yui-kit {
-          color: var(--red6);
+          color: var(--error-dark-color);
         }
 
         &.disabled-yui-kit {

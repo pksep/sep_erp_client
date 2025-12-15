@@ -788,7 +788,7 @@ th.deficit-cbed-table__th {
 }
 
 .deficit-cbed-table__td_red {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .deficit-cbed-table__wrapper {
