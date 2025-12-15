@@ -442,7 +442,7 @@ td.deficit-cbed__checkbox {
 
 .deficit-cbed__table td.deficit-cbed__td-clickable {
   /* Remove after lib publish */
-  --text-link: var(--link-color--link-color);
+  --text-link: var(--link-color);
 
   user-select: none;
   color: var(--color, var(--text-link));

@@ -372,7 +372,7 @@ th.order-to-way-table__th {
   --td-vertical-padding: 10px;
 }
 .order-to-way-table__td_link {
-  color: var(--link-color--link-color);
+  color: var(--link-color);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;

@@ -142,7 +142,7 @@ const handleClick = (id: number): void => {
   justify-content: center;
 }
 .order-filter-table-row__td_link {
-  color: var(--link-color--link-color, var(--link-color--link-color));
+  color: var(--link-color, var(--link-color));
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 2px;

@@ -922,7 +922,7 @@ div.deficit-detal-table__search {
 
 .deficit-detal-table__link,
 .deficit-detal-table__td_link {
-  color: var(--link-color--link-color);
+  color: var(--link-color);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
