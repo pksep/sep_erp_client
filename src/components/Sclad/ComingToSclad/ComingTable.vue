@@ -727,6 +727,6 @@ th.coming-table__th {
 }
 
 .coming-table__alert {
-  color: var(--orange4);
+  color: var(--warning-color);
 }
 </style>

@@ -1047,7 +1047,7 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__td-operation {
-  background-color: var(--orange11);
+  background-color: var(--orange-light-color);
 }
 
 .table-operation-new__td-operation_in-work {

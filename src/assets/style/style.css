@@ -286,7 +286,7 @@ input[type='range'] {
 }
 
 .work_operation {
-  background-color: var(--orange11);
+  background-color: var(--orange-light-color);
 }
 
 .success_operation {
@@ -1421,13 +1421,13 @@ input.input-yui-kit {
 
 .warning-block {
   float: right;
-  color: #ffb833;
+  color: var(--warning-color);
   margin: -2px 2px;
   height: 20px;
   vertical-align: middle;
 
   &:hover {
-    color: #ffb833;
+    color: var(--warning-color);
   }
 }
 

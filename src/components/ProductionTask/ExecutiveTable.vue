@@ -671,7 +671,7 @@ th.executive-table__th {
 }
 
 .executive-table__td-operation {
-  background-color: var(--orange11);
+  background-color: var(--orange-light-color);
 }
 
 .executive-table__td-operation_complited {
