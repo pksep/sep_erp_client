@@ -48,11 +48,8 @@
                   :delete-position="true"
                   :items="state.selectedPositionPO"
                   :type-working="state.productionOperationType"
-                  @unmount-change-position="
-                    items => {
-                      deletePosition(items);
-                    }
-                  "
+                  @unmount-change-position="items => deletePosition(items)"
+                  @unmount-search="handleSearch"
                 />
               </div>
             </div>
@@ -182,6 +179,7 @@ const stepsRef =
 const {
   state,
   operations,
+  handleSearch,
   deletePosition,
   createProductionTask,
   addingProductionTask,

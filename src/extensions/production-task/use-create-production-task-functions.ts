@@ -3,7 +3,11 @@ import {
   IDescriptionFilters,
   ICreateProductionTask
 } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
-import { ICreateProductionTaskState } from './use-create-production-task-state';
+import {
+  ICreateProductionTaskState,
+  IProductionTaskItem,
+  IUniqueOperation
+} from './use-create-production-task-state';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { showMessage } from '@/utils/';
 import { StockOrderType, copyObject, EntityTypes } from '@pksep/zod-shared';
@@ -22,12 +26,12 @@ export const useCreateProductionTaskFunctions = (
 
   const productionTaskStore = useProductionTaskStore();
 
-  const arrayByWorkType = (typeWork: StockOrderType) =>
+  const arrayByWorkType = (typeWork: StockOrderType): IUniqueOperation[] =>
     typeWork === StockOrderType.ass
       ? state.uniqueOperationsAss
       : state.uniqueOperationsMo;
 
-  const unmountPosition = (selectedItems: any[]): void => {
+  const unmountPosition = (selectedItems: IProductionTaskItem[]): void => {
     state.items = selectedItems;
   };
 
@@ -38,7 +42,7 @@ export const useCreateProductionTaskFunctions = (
     state.items = state.items.map(item => ({ ...item, isSelected: false }));
   };
 
-  const deletePosition = (selectedItems: any[]): void => {
+  const deletePosition = (selectedItems: IProductionTaskItem[]): void => {
     state.selectedPositionPO = selectedItems.filter(item => item.isSelected);
   };
 
@@ -49,7 +53,7 @@ export const useCreateProductionTaskFunctions = (
   const unmountRefreshFilter = async (
     filters: IFilterObjectProdTask,
     newPage = 0
-  ) => {
+  ): Promise<void> => {
     clearAllState();
 
     if (newPage === 0) {
@@ -72,7 +76,7 @@ export const useCreateProductionTaskFunctions = (
       page: newPage,
       workingType: state.productionOperationType,
       childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
-      searchStr: filters.searchStr,
+      searchStr: state.searchStr,
       range: filters.range,
       sortReadiness: filters.sortReadiness,
       typeOperationIds: filters.typeOperationIds,
@@ -94,7 +98,7 @@ export const useCreateProductionTaskFunctions = (
 
     await productionTaskStore.fetchPlanForProductionTask(state.filterObject);
 
-    state.items = state.getProductionTask.map((item, index) => ({
+    state.items = state.getProductionTask.value.map((item, index) => ({
       ...item,
       isSelected: state.items[index]?.isSelected || false,
       typeIzd: item.type_izd || EntityTypes.detal
@@ -104,10 +108,11 @@ export const useCreateProductionTaskFunctions = (
   };
 
   const handleSearch = async (searchStr: string): Promise<void> => {
+    state.searchStr = searchStr;
     await unmountRefreshFilter({ ...state.filterObject, searchStr });
   };
 
-  const saveProductionTask = async (isNew = true) => {
+  const saveProductionTask = async (isNew = true): Promise<boolean> => {
     const productionOperationPos = useFormatPosition(
       state.selectedPositionPO.map((el, idx) => ({ ...el, idx })),
       state.operations
@@ -170,7 +175,7 @@ export const useCreateProductionTaskFunctions = (
         showMessage('', 'Позиция успешно создано', 's');
         emits('unmount-add-position');
       } else {
-        showMessage('', 'Ошибка при создании', 'e');
+        showMessage('', 'Ошибка при создания', 'e');
       }
     }
 
@@ -199,8 +204,8 @@ export const useCreateProductionTaskFunctions = (
           el => el.tOperationId === operation.tOperationId
         );
 
-        item.selectedUsers.length = 0;
-        item.selectedEquipments.length = 0;
+        item.selectedUsers!.length = 0;
+        item.selectedEquipments!.length = 0;
 
         if (!findOper) {
           useArrayOperations.push({
@@ -221,7 +226,7 @@ export const useCreateProductionTaskFunctions = (
     state.uniqueOperationsMo.length = 0;
   };
 
-  const handleSwitch = async ({ index }) => {
+  const handleSwitch = async ({ index }: { index: number }): Promise<void> => {
     state.onlyDeficit = index === 1;
     await unmountRefreshFilter(state.filterObject);
   };

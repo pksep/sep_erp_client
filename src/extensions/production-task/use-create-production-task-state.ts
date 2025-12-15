@@ -3,23 +3,43 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { useGlobalStore } from '@/stores/global';
 import {
   IFilterObjectProdTask,
-  IDescriptionFilters
+  IDescriptionFilters,
+  ICreateProductionTask
 } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import { StockOrderType } from '@pksep/zod-shared';
-import { ICreateProductionTask } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
+
+interface IProductionTaskItem {
+  [key: string]: any;
+  isSelected?: boolean;
+  typeIzd?: string;
+  entity?: {
+    techProcesses?: {
+      operations?: any[];
+    };
+  };
+  selectedUsers?: any[];
+  selectedEquipments?: any[];
+}
+
+interface IUniqueOperation {
+  tOperationId: number;
+  counts: number;
+  productionOperatioins: IProductionTaskItem[];
+  [key: string]: any;
+}
 
 export interface ICreateProductionTaskState {
   loader: boolean;
-  items: any[];
+  items: IProductionTaskItem[];
   openOrderFilter: boolean;
   getProductionTask: ComputedRef<any>;
-  getProductionTaskCount: ComputedRef<any>;
+  getProductionTaskCount: ComputedRef<number>;
   allCount: number;
-  userPositions: any[];
-  uniqueOperationsMo: any[];
-  uniqueOperationsAss: any[];
-  operations: ComputedRef<any[]>;
-  selectedPositionPO: any[];
+  userPositions: IProductionTaskItem[];
+  uniqueOperationsMo: IUniqueOperation[];
+  uniqueOperationsAss: IUniqueOperation[];
+  operations: ComputedRef<IUniqueOperation[]>;
+  selectedPositionPO: IProductionTaskItem[];
   productionOperationType: StockOrderType;
   historySearch: IDescriptionFilters | null;
   description: string;
@@ -30,6 +50,7 @@ export interface ICreateProductionTaskState {
   inModal: boolean;
   isCollapsedMenu: ComputedRef<boolean>;
   isOperationsWithUsers: ComputedRef<boolean>;
+  searchStr: string;
 }
 
 export interface ICreateProductionTaskStateOptions {
@@ -39,7 +60,10 @@ export interface ICreateProductionTaskStateOptions {
 
 export const useCreateProductionTaskState = (
   options: ICreateProductionTaskStateOptions
-) => {
+): {
+  state: ICreateProductionTaskState;
+  operations: ComputedRef<IUniqueOperation[]>;
+} => {
   const productionTaskStore = useProductionTaskStore();
   const globalStore = useGlobalStore();
 
@@ -69,20 +93,53 @@ export const useCreateProductionTaskState = (
     onlyDeficit: false,
     currentPage: 0,
     dueDate: new Date(),
-    inModal: !!options.props.productionTaskId
+    inModal: !!options.props.productionTaskId,
+    searchStr: ''
+  }) as ICreateProductionTaskState;
+
+  // Properly type the computed properties
+  Object.defineProperties(state, {
+    getProductionTask: {
+      value: computed(() =>
+        state.productionOperationType === StockOrderType.metall
+          ? productionTaskStore.getProductionTaskMo
+          : productionTaskStore.getProductionTaskAss
+      ),
+      writable: false,
+      enumerable: true,
+      configurable: true
+    },
+    getProductionTaskCount: {
+      value: computed(() =>
+        state.productionOperationType === StockOrderType.metall
+          ? productionTaskStore.getProductionTaskMoCount
+          : productionTaskStore.getProductionTaskAssCount
+      ),
+      writable: false,
+      enumerable: true,
+      configurable: true
+    },
+    isOperationsWithUsers: {
+      value: computed(() => {
+        const ops =
+          state.productionOperationType === StockOrderType.metall
+            ? state.uniqueOperationsMo
+            : state.uniqueOperationsAss;
+        return ops.every(item =>
+          item.productionOperatioins?.every(op => op.selectedUsers?.length > 0)
+        );
+      }),
+      writable: false,
+      enumerable: true,
+      configurable: true
+    },
+    isCollapsedMenu: {
+      value: computed(() => globalStore.getCollapsedMenu),
+      writable: false,
+      enumerable: true,
+      configurable: true
+    }
   });
-
-  (state as any).getProductionTask = computed(() =>
-    state.productionOperationType === StockOrderType.metall
-      ? productionTaskStore.getProductionTaskMo
-      : productionTaskStore.getProductionTaskAss
-  );
-
-  (state as any).getProductionTaskCount = computed(() =>
-    state.productionOperationType === StockOrderType.metall
-      ? productionTaskStore.getProductionTaskMoCount
-      : productionTaskStore.getProductionTaskAssCount
-  );
 
   const operations = computed(() =>
     state.productionOperationType === StockOrderType.metall
@@ -90,16 +147,8 @@ export const useCreateProductionTaskState = (
       : state.uniqueOperationsAss
   );
 
-  (state as any).isOperationsWithUsers = computed(() => {
-    return operations.value.every(item =>
-      item.productionOperatioins?.every(op => op.selectedUsers?.length > 0)
-    );
-  });
-
-  (state as any).isCollapsedMenu = computed(() => globalStore.getCollapsedMenu);
-
   return {
-    state: state as ICreateProductionTaskState,
+    state,
     operations
   };
 };
