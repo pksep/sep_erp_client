@@ -1,23 +1,16 @@
 import {
   IFilterObjectProdTask,
-  IDescriptionFilters,
-  ICreateProductionTask
+  IDescriptionFilters
 } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import {
-  ICreateProductionTaskState,
   IProductionTaskItem,
-  IUniqueOperation
-} from './use-create-production-task-state';
+  IUniqueOperation,
+  ICreateProductionTaskFunctionsOptions
+} from './interfaces/production-task-interfaces';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { showMessage } from '@/utils/';
 import { StockOrderType, copyObject, EntityTypes } from '@pksep/zod-shared';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
-
-export interface ICreateProductionTaskFunctionsOptions {
-  state: ICreateProductionTaskState;
-  props: ICreateProductionTask;
-  emits: (event: 'unmount-add-position') => void;
-}
 
 export const useCreateProductionTaskFunctions = (
   options: ICreateProductionTaskFunctionsOptions

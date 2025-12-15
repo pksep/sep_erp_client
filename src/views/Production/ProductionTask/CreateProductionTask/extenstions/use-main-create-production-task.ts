@@ -1,20 +1,11 @@
 import { ref } from 'vue';
-import { ICreateProductionTask } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import { useCreateProductionTaskState } from './use-create-production-task-state';
 import { useCreateProductionTaskFunctions } from './use-create-production-task-functions';
-import { StockOrderType } from '@pksep/zod-shared';
-
-export interface IMainCreateProductionTaskOptions {
-  props: ICreateProductionTask;
-  productionOperationType?: StockOrderType;
-  emits: (event: 'unmount-add-position') => void;
-}
-
-export interface IStepsRef {
-  nextStep: () => void;
-  prevStep: () => void;
-  activeStep: number;
-}
+import {
+  IMainCreateProductionTaskOptions,
+  IStepsRef,
+  IProductionTaskItem
+} from '../interfaces/production-task-extenstions';
 
 export const useMainCreateProductionTask = (
   options: IMainCreateProductionTaskOptions
@@ -53,7 +44,9 @@ export const useMainCreateProductionTask = (
     state.items = state.items.map(item => ({ ...item, isSelected: false }));
   };
 
-  const enhancedDeletePosition = (selectedItems: any[]): void => {
+  const enhancedDeletePosition = (
+    selectedItems: IProductionTaskItem[]
+  ): void => {
     state.selectedPositionPO = selectedItems.filter(item => item.isSelected);
   };
 

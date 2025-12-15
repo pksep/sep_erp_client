@@ -1,62 +1,13 @@
 import { computed, ComputedRef, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useGlobalStore } from '@/stores/global';
-import {
-  IFilterObjectProdTask,
-  IDescriptionFilters,
-  ICreateProductionTask
-} from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import { StockOrderType } from '@pksep/zod-shared';
-
-interface IProductionTaskItem {
-  [key: string]: any;
-  isSelected?: boolean;
-  typeIzd?: string;
-  entity?: {
-    techProcesses?: {
-      operations?: any[];
-    };
-  };
-  selectedUsers?: any[];
-  selectedEquipments?: any[];
-}
-
-interface IUniqueOperation {
-  tOperationId: number;
-  counts: number;
-  productionOperatioins: IProductionTaskItem[];
-  [key: string]: any;
-}
-
-export interface ICreateProductionTaskState {
-  loader: boolean;
-  items: IProductionTaskItem[];
-  openOrderFilter: boolean;
-  getProductionTask: ComputedRef<any>;
-  getProductionTaskCount: ComputedRef<number>;
-  allCount: number;
-  userPositions: IProductionTaskItem[];
-  uniqueOperationsMo: IUniqueOperation[];
-  uniqueOperationsAss: IUniqueOperation[];
-  operations: ComputedRef<IUniqueOperation[]>;
-  selectedPositionPO: IProductionTaskItem[];
-  productionOperationType: StockOrderType;
-  historySearch: IDescriptionFilters | null;
-  description: string;
-  filterObject: IFilterObjectProdTask | null;
-  onlyDeficit: boolean;
-  currentPage: number;
-  dueDate: Date;
-  inModal: boolean;
-  isCollapsedMenu: ComputedRef<boolean>;
-  isOperationsWithUsers: ComputedRef<boolean>;
-  searchStr: string;
-}
-
-export interface ICreateProductionTaskStateOptions {
-  props: ICreateProductionTask;
-  productionOperationType?: StockOrderType;
-}
+import {
+  ICreateProductionTaskState,
+  ICreateProductionTaskStateOptions,
+  IProductionTaskItem,
+  IUniqueOperation
+} from './interfaces/production-task-interfaces';
 
 export const useCreateProductionTaskState = (
   options: ICreateProductionTaskStateOptions

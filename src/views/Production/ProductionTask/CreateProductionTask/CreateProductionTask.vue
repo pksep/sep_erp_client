@@ -166,7 +166,7 @@ import { useRoute } from 'vue-router';
 import { ICreateProductionTask } from './interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PageSteps from '@/components/BasePage/PageSteps.vue';
-import { useMainCreateProductionTask } from '@/extensions/production-task/use-main-create-production-task';
+import { useMainCreateProductionTask } from '@/views/Production/ProductionTask/CreateProductionTask/extenstions/use-main-create-production-task';
 
 const route = useRoute();
 
