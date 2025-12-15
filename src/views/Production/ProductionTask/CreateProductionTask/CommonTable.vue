@@ -310,8 +310,8 @@
         placeholder="Поиск по обозначению и наименованию"
         style="width: 580px"
         show-history
-        @enter="handleSearch"
         @choosed="handleSearch"
+        @enter="handleSearch"
       />
     </template>
     <template #body>
