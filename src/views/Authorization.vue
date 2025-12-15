@@ -361,7 +361,7 @@ article.authorization__sessions {
         ul.select-list-yui-kit__list[open='true']
       )
   ) {
-  &:deep(.select-list-yui-kit__current) {
+  &:deep(.select-list-yui-kit__current.active-yui-kit) {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
     border: 0;
@@ -458,8 +458,7 @@ figure.authorization__logo-figure {
   border: 0;
 }
 
-:deep(.select-list-yui-kit__list.authorization__account-login)
-  :deep(.authorization__account-overline) {
+.authorization__account-login .authorization__account-overline {
   border: 1px solid var(--blue1);
   border-radius: 68px;
 }
