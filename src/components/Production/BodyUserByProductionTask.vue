@@ -191,7 +191,7 @@ const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
 }
 
 .body-user-by-production-task__title {
-  color: var(--black);
+  color: var(--text-color);
   font-size: 18px;
 }
 </style>

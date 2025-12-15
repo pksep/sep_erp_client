@@ -11,7 +11,7 @@
 
 :root {
   --accordion-button-background-color: var(--background-light-color);
-  --accordion-button-color: var(--black);
+  --accordion-button-color: var(--text-color);
   --accordion-button-hover-background-color: var(--primary-pressed-light-color);
   --accordion-button-active-background-color: var(--primary-pressed-light-color);
   --accordion-button-active-color: var(--primary-color);
@@ -290,7 +290,7 @@ input[type='range'] {
 }
 
 .success_operation {
-  background-color: var(--green1);
+  background-color: var(--positive-color);
   padding: 2px;
 }
 
@@ -1290,7 +1290,7 @@ div.content-modal-right-menu {
 }
 
 .color_green {
-  color: var(--green2);
+  color: var(--success-color);
 }
 
 .mini-modal {
@@ -1449,7 +1449,7 @@ input.input-yui-kit {
 }
 
 .date-picker-yui-kit .vc-day-content {
-  --vc-highlight-solid-content-color: var(--text-blue) !important;
+  --vc-highlight-solid-content-color: var(--primary-color) !important;
 }
 
 .vc-nav-container .vc-nav-item:not(.is-active, :hover) {

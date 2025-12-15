@@ -535,7 +535,7 @@ table {
     --th-horizontal-padding: 8px;
     border: none;
     border-top: 0;
-    border-right: 0.5px solid var(--border-grey);
+    border-right: 0.5px solid var(--border-color);
     line-height: 100%;
   }
   th.base-modal__table-designation {

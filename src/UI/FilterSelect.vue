@@ -73,7 +73,7 @@ const emits = defineEmits<{
     display: flex;
     align-items: center;
     width: fit-content;
-    border: 1px solid var(--border-grey);
+    border: 1px solid var(--border-color);
     color: var(--text-neutral-color);
     background-color: var(--white);
     transition: 0.3s ease-in-out;
@@ -83,7 +83,7 @@ const emits = defineEmits<{
     user-select: none;
 
     &:hover {
-      border: 1px solid var(--border-blue);
+      border: 1px solid var(--border-primary-color);
     }
 
     & span {
@@ -92,7 +92,7 @@ const emits = defineEmits<{
 
     &:active span,
     & span.active {
-      color: var(--border-blue);
+      color: var(--border-primary-color);
       transition: all 0.3s;
     }
   }

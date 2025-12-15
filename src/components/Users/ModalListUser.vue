@@ -244,7 +244,7 @@ onMounted(async () => {
 }
 
 .modal-list-user__section-title {
-  color: var(--black);
+  color: var(--text-color);
   margin: 0;
   font-size: 20px;
   font-weight: bold;

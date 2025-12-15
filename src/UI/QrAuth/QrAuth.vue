@@ -51,7 +51,7 @@ h3.qr-auth__title {
 
 p.qr-auth__description {
   font-size: 18px;
-  color: var(--text-grey);
+  color: var(--text-neutral-color);
   text-align: center;
   margin: 0;
   margin-bottom: 8px;
@@ -72,6 +72,6 @@ p.qr-auth__description {
 .qr-auth__container {
   border-radius: 10px;
   padding: 30px;
-  background-color: var(--blue1);
+  background-color: var(--primary-color);
 }
 </style>

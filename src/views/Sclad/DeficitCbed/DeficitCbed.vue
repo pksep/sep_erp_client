@@ -329,7 +329,7 @@ td.deficit-cbed__checkbox {
 
     &:hover,
     &.active-yui-kit {
-      color: var(--border-blue);
+      color: var(--border-primary-color);
     }
   }
 }
@@ -450,7 +450,7 @@ td.deficit-cbed__checkbox {
 }
 
 td.deficit-cbed__td-clickable_blue {
-  --color: var(--text-blue);
+  --color: var(--primary-color);
   text-align: center;
 }
 

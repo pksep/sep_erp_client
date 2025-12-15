@@ -462,7 +462,7 @@ span.movement-object__table__td-coming {
   align-items: center;
   place-content: center;
   text-align: center;
-  color: var(--text-green);
+  color: var(--success-color);
   position: relative;
 
   &.text-underline::after {
@@ -473,12 +473,12 @@ span.movement-object__table__td-coming {
     margin-right: auto;
     width: 100%;
     height: 1px;
-    background-color: var(--text-green);
+    background-color: var(--success-color);
   }
 }
 
 span.movement-object__table__td-consumption {
-  color: var(--text-red);
+  color: var(--error-dark-color);
   display: inline-flex;
   align-items: center;
   place-content: center;

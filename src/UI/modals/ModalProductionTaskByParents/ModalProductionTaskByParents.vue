@@ -350,7 +350,7 @@ watch(
 
 .modal-production-task-by-parents__table-title {
   font-size: 18px;
-  color: var(--black);
+  color: var(--text-color);
 }
 
 .modal-production-task-by-parents__table {

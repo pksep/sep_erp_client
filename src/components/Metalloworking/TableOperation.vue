@@ -1055,7 +1055,7 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__td-operation_complited {
-  background-color: var(--green1);
+  background-color: var(--positive-color);
 }
 
 .table-operation-new__td_prev-operation {

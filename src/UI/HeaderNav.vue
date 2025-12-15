@@ -232,7 +232,7 @@ watch(
 
 .header__icon:hover,
 .header__icon--active {
-  color: var(--text-blue);
+  color: var(--primary-color);
 }
 
 .chat-button__container {

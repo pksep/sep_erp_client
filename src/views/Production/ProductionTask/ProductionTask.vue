@@ -490,7 +490,7 @@ onMounted(async () => {
 
 :deep(.accordion__summary h3) {
   font-weight: 400;
-  color: var(--black);
+  color: var(--text-color);
 }
 
 :deep(.accordion__summary__button) {

@@ -114,14 +114,14 @@ watch(
   background-color: var(--white);
 
   border-radius: 10px;
-  border: 1px solid var(--border-grey);
+  border: 1px solid var(--border-color);
 
   transition: all 0.2s ease;
 }
 
 .order-filter:hover,
 .order-filter_open {
-  border: 1px solid var(--border-blue);
+  border: 1px solid var(--border-primary-color);
 }
 
 .order-filter__header {

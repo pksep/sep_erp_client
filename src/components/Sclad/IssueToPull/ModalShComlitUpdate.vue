@@ -513,7 +513,7 @@ watch(
 .modal-sh-complit-list__delimitr {
   height: 1px;
   width: 100%;
-  background-color: var(--border-grey);
+  background-color: var(--border-color);
 }
 
 :deep(.modal-sh-complit-list__calendar button button) {
@@ -528,7 +528,7 @@ watch(
 }
 
 .modal-sh-complit-list__block-title {
-  color: var(--black);
+  color: var(--text-color);
   font-size: 18px;
 }
 

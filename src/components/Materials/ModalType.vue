@@ -394,7 +394,7 @@ onUnmounted(() => {
 
 .modal-type__characters-title {
   font-size: 18px;
-  color: var(--black);
+  color: var(--text-color);
 }
 
 .modal-type__wrapper-checkbox {

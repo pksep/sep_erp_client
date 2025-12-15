@@ -438,11 +438,11 @@ th.order-complit-table__th {
 
 .order-complit-table__row .order-complit-table__td {
   border-top: 0.5px solid transparent;
-  border-bottom: 0.5px solid var(--border-grey);
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 .order-complit-table__row .order-complit-table__td:first-child {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 .order-complit-table__row_complit .order-complit-table__td:first-child {
   border-left: none;
@@ -451,7 +451,7 @@ th.order-complit-table__th {
 .order-complit-table__row_complit:has(+ .order-complit-table__row)
   > .order-complit-table__td {
   border-top: 0.5px solid transparent;
-  border-bottom: 0.5px solid var(--border-grey);
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 .order-complit-table__td {

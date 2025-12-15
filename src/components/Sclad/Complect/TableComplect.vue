@@ -892,7 +892,7 @@ onMounted(() => {
 }
 
 .table-complect__head-row:nth-child(2) > *:first-child {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 
 .table-complect__head-row:nth-child(2) > * {
@@ -1000,7 +1000,7 @@ th.table-complect__th {
 }
 
 .table-complect__row_kit > *:first-child {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 
 .table-complect__td {

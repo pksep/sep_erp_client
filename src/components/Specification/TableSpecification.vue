@@ -307,7 +307,7 @@ onMounted(async () => {
 
 <style scoped>
 .table-specification__colored-th {
-  color: var(--text-blue);
+  color: var(--primary-color);
   font-weight: bold;
   padding: 14.5px 0 !important;
   font-size: 16px;

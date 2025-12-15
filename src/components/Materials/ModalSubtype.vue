@@ -357,7 +357,7 @@ const setData = () => {
 }
 .modal-subtype__characters-title {
   font-size: 18px;
-  color: var(--black);
+  color: var(--text-color);
 }
 
 .modal-subtype__span {

@@ -672,7 +672,7 @@ defineExpose({
 }
 
 .executive-table__head-row:nth-child(2) .executive-table__th:first-child {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 
 th.executive-table__th {
@@ -685,7 +685,7 @@ th.executive-table__th {
 }
 
 .executive-table__head-row:first-child .executive-table__th {
-  border-bottom: 0.5px solid var(--border-grey);
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 .executive-table__head-row:first-child .executive-table__th:last-child {
@@ -715,8 +715,8 @@ button.executive-table__button {
     }
 
     & > div {
-      border-right: 0.5px solid var(--border-grey);
-      border-bottom: 0.5px solid var(--border-grey);
+      border-right: 0.5px solid var(--border-color);
+      border-bottom: 0.5px solid var(--border-color);
       &:nth-child(1) {
         width: 110px;
       }

@@ -477,7 +477,7 @@ onMounted(mountAddFile);
   align-items: center;
   grid-area: a;
   h4 {
-    color: var(--text-blue);
+    color: var(--primary-color);
     font-size: 20px;
     margin: 0;
 
@@ -560,7 +560,7 @@ onMounted(mountAddFile);
     margin: 0;
     font-size: 16px;
     font-weight: normal;
-    color: var(--text-grey);
+    color: var(--text-neutral-color);
   }
 }
 

@@ -121,11 +121,11 @@ onMounted(() => {
 }
 
 .accordion_white h3 {
-  color: var(--black);
+  color: var(--text-color);
 }
 
 .accordion_minor h3 {
-  color: var(--black);
+  color: var(--text-color);
   font-weight: 400;
 }
 

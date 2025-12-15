@@ -606,7 +606,7 @@ defineExpose({
 .table-td {
   overflow-wrap: anywhere;
   hyphens: auto;
-  border: 0.5px solid var(--border-grey);
+  border: 0.5px solid var(--border-color);
 }
 
 :is(

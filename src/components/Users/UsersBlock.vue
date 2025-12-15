@@ -911,7 +911,7 @@ onMounted(async () => {
   ) {
   width: 24px;
   height: 24px;
-  color: var(--black);
+  color: var(--text-color);
 }
 :deep(.users-block__calendar_results .button-yui-kit) {
   padding: 0;

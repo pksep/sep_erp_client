@@ -243,7 +243,7 @@
                 </YHeadTableRow>
                 <YHeadTableRow
                   data-testid="ComplectKit-MovementTable-FixedRow"
-                  style="height: 50px; color: var(--text-blue)"
+                  style="height: 50px; color: var(--primary-color)"
                 >
                   <YTableTh
                     class="border-left"
@@ -1273,7 +1273,7 @@ onMounted(async () => {
 }
 
 .border-left {
-  border-left: 0.5px solid var(--border-grey) !important;
+  border-left: 0.5px solid var(--border-color) !important;
 }
 
 :deep(.filter-yui-kit__select-wrapper) {

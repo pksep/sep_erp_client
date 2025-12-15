@@ -185,7 +185,7 @@ watch(
 
 .waybill-template-modal__block .waybill-template-modal__block-title {
   font-size: 18px;
-  color: var(--black);
+  color: var(--text-color);
 }
 
 :deep(

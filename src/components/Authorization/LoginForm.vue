@@ -324,7 +324,7 @@ button.button-yui-kit.authorization__login {
 }
 
 .authorization__label {
-  color: var(--text-grey);
+  color: var(--text-neutral-color);
 }
 
 .authorization__label.authorization__label_darken {

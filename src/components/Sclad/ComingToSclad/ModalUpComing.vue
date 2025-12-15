@@ -402,7 +402,7 @@ watch(
 
 .modal-up-coming__block-title {
   font-size: 18px;
-  color: var(--black);
+  color: var(--text-color);
 }
 
 .modal-up-coming__table {

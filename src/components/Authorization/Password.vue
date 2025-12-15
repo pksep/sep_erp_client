@@ -105,6 +105,6 @@ fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
 }
 
 .authorization__label {
-  color: var(--text-grey);
+  color: var(--text-neutral-color);
 }
 </style>

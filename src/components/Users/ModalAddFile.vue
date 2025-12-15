@@ -322,7 +322,7 @@ onMounted(async () => {
   grid-area: a;
 }
 .basefile__modal-file__header h4 {
-  color: var(--text-blue);
+  color: var(--primary-color);
   font-size: 20px;
   margin: 0;
 }
@@ -417,7 +417,7 @@ onMounted(async () => {
   margin: 0;
   font-size: 16px;
   font-weight: normal;
-  color: var(--text-grey);
+  color: var(--text-neutral-color);
 }
 
 .basefile__modal-btns {

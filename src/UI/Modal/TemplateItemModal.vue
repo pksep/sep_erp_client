@@ -245,7 +245,7 @@ watch(
 }
 .template-item-modal__block .template-item-modal__block-title {
   font-size: 18px;
-  color: var(--black);
+  color: var(--text-color);
 }
 :deep(fieldset.template-item-modal__description textarea.input-yui-kit__input) {
   height: 112px;

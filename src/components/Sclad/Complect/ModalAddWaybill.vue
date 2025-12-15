@@ -2460,12 +2460,12 @@ h3 {
 
 .th-blue {
   height: 40px;
-  color: var(--blue1);
+  color: var(--primary-color);
   background-color: var(--white) !important;
 }
 
 .th-color-blue {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .complectation {
@@ -2483,12 +2483,12 @@ h3 {
   }
 }
 .border-left {
-  border-left: 0.5px solid var(--border-grey) !important;
+  border-left: 0.5px solid var(--border-color) !important;
 }
 
 .td-row {
   & td {
-    border-top: 0.5px solid var(--border-grey) !important;
+    border-top: 0.5px solid var(--border-color) !important;
   }
 }
 

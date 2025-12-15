@@ -744,7 +744,7 @@ section.file-modal__content {
     margin: 0;
 
     &:not(.file-modal__info__block__parameters__label_black) {
-      color: var(--text-grey);
+      color: var(--text-neutral-color);
     }
 
     &.file-modal__info__block__parameters__label_black {

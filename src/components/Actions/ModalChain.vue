@@ -211,6 +211,6 @@ onMounted(async () => {
 }
 
 .modal-chain-action__information-title {
-  color: var(--text-blue);
+  color: var(--primary-color);
 }
 </style>

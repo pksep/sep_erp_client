@@ -413,7 +413,7 @@ button.assign__section-button {
   &:hover,
   &.active,
   &:focus-visible {
-    border-color: var(--border-blue);
+    border-color: var(--border-primary-color);
   }
   &:focus-visible,
   &.active {

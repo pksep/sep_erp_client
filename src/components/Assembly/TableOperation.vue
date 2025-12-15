@@ -800,10 +800,10 @@ onBeforeMount(async () => {
     background-color: var(--primary-hover-light-color);
   }
   & th.table-operation__th_2 {
-    color: var(--text-blue);
+    color: var(--primary-color);
   }
   & th.table-th.table-operation__th_2-preTime {
-    border-left: 0.5px solid var(--border-grey);
+    border-left: 0.5px solid var(--border-color);
   }
   & td.table-operation__td-checkbox {
     input.checkbox-yui-kit {
@@ -831,7 +831,7 @@ onBeforeMount(async () => {
     }
   }
   & td.table-operation__td-main-time {
-    border-right: 0.5px solid var(--border-grey);
+    border-right: 0.5px solid var(--border-color);
   }
 }
 
@@ -861,11 +861,11 @@ th.table-th.search {
 }
 
 tr.table-row:last-child > * {
-  border-bottom-color: var(--border-grey);
+  border-bottom-color: var(--border-color);
 }
 
 tr.table-row:nth-last-child(2) > * {
-  border-bottom-color: var(--border-grey);
+  border-bottom-color: var(--border-color);
 }
 
 td.assembly__td-type {

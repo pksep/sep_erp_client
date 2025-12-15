@@ -120,13 +120,13 @@ watch(
   padding: 9px 0;
   background-color: var(--white);
   border-radius: 10px;
-  border: 1px solid var(--border-grey);
+  border: 1px solid var(--border-color);
   transition: all 0.2s ease;
 }
 
 .production-filter:hover,
 .production-filter_open {
-  border: 1px solid var(--border-blue);
+  border: 1px solid var(--border-primary-color);
 }
 
 .production-filter__header {

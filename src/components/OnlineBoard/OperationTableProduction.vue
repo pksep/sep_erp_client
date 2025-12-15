@@ -202,9 +202,9 @@
             class="operation-table__th operation-table__cell_per-item"
             data-testid="OperationTableProduction-thItemTime"
             style="
-              color: var(--text-blue);
+              color: var(--primary-color);
               height: 50px;
-              border-left: 1px solid var(--border-grey);
+              border-left: 1px solid var(--border-color);
             "
           >
             1 шт
@@ -214,7 +214,7 @@
             class="operation-table__th operation-table__cell_total"
             data-testid="OperationTableProduction-thAllTime"
             style="
-              color: var(--text-blue);
+              color: var(--primary-color);
               height: 50px;
               padding-inline: 22px !important;
             "
@@ -226,7 +226,7 @@
             class="operation-table__th operation-table__cell_left"
             data-testid="OperationTableProduction-thLeftTime"
             style="
-              color: var(--text-blue);
+              color: var(--primary-color);
               height: 50px;
               padding-inline: 15px !important;
             "
@@ -902,7 +902,7 @@ const handlePaginate = () => {
 }
 
 .founded-operation {
-  border: 1.5px solid var(--black) !important;
+  border: 1.5px solid var(--text-color) !important;
 }
 
 .table-th {
@@ -926,7 +926,7 @@ const handlePaginate = () => {
   }
 }
 .border-left {
-  border-left: 0.5px solid var(--border-grey) !important;
+  border-left: 0.5px solid var(--border-color) !important;
 }
 
 td {

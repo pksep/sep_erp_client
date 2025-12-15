@@ -499,7 +499,7 @@ table.table-yui-kit {
 }
 
 .modal-history-action__information-title {
-  color: var(--text-blue);
+  color: var(--primary-color);
 }
 
 .modal-history-action__information {

@@ -280,21 +280,21 @@ onMounted(async () => {
 button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   border-radius: 10px;
   padding: 10px 13px;
-  border-color: var(--border-grey);
-  color: var(--text-grey);
+  border-color: var(--border-color);
+  color: var(--text-neutral-color);
   background: var(--white);
   font-size: 14px;
   &:hover {
-    border-color: var(--border-blue);
+    border-color: var(--border-primary-color);
   }
   &:focus-visible,
   &:focus {
-    border-color: var(--border-grey);
+    border-color: var(--border-color);
   }
   &.active {
     cursor: pointer;
-    color: var(--text-blue);
-    border-color: var(--border-blue);
+    color: var(--primary-color);
+    border-color: var(--border-primary-color);
   }
 }
 

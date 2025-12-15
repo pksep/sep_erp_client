@@ -406,7 +406,7 @@ article.authorization__block-sessions {
 }
 
 .authorization__block-sessions__account__description {
-  color: var(--text-grey);
+  color: var(--text-neutral-color);
   margin: 0;
   grid-area: c;
   align-self: start;

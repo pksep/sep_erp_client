@@ -178,9 +178,9 @@
           class="operation-table__th operation-table__cell_per-item"
           data-testid="OperationTable-thItemTime"
           style="
-            color: var(--text-blue);
+            color: var(--primary-color);
             height: 50px;
-            border-left: 1px solid var(--border-grey);
+            border-left: 1px solid var(--border-color);
           "
         >
           1 шт
@@ -190,7 +190,7 @@
           class="operation-table__th operation-table__cell_total"
           data-testid="OperationTable-thAllTime"
           style="
-            color: var(--text-blue);
+            color: var(--primary-color);
             height: 50px;
             padding-inline: 22px !important;
           "
@@ -200,7 +200,7 @@
         <YTableTh
           class="operation-table__th operation-table__cell_left"
           data-testid="OperationTable-thLeftTime"
-          style="color: var(--text-blue); height: 50px"
+          style="color: var(--primary-color); height: 50px"
         >
           Оставшиеся
         </YTableTh>
@@ -744,7 +744,7 @@ const handlePaginate = () => {
 }
 
 .founded-operation {
-  border: 1.5px solid var(--black) !important;
+  border: 1.5px solid var(--text-color) !important;
 }
 
 .table-th {

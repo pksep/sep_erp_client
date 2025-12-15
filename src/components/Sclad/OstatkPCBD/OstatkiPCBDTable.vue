@@ -247,7 +247,7 @@ h3.ostatkipcbd-table__title {
   justify-self: center;
   margin-top: 15px;
   font-size: 16px;
-  color: var(--text-blue);
+  color: var(--primary-color);
 }
 
 td.ostatkipcbd-table__body-center {

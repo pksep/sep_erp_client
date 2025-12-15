@@ -174,7 +174,7 @@ table.simple-table-yui-kit.parent-filter__table {
   & td.parent-filter-table__sub-header-title {
     --td-vertical-padding: 2.5px;
     --td-font-size: 12px;
-    color: var(--text-blue);
+    color: var(--primary-color);
     font-weight: bold;
     text-align: center;
   }

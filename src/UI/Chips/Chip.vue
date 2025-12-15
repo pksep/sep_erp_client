@@ -38,7 +38,7 @@ const model = defineModel();
   align-items: center;
 
   border-radius: 15px;
-  border: 1px solid var(--border-grey);
+  border: 1px solid var(--border-color);
 
   background-color: var(--white);
   color: var(--black3);
@@ -49,7 +49,7 @@ const model = defineModel();
 }
 
 .chip:hover {
-  border: 1px solid var(--border-blue);
+  border: 1px solid var(--border-primary-color);
 }
 
 .chip_danger {

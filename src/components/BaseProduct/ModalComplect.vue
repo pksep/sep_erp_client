@@ -1253,7 +1253,7 @@ onMounted(async () => {
     margin-bottom: 10px;
 
     & > span {
-      color: var(--text-blue);
+      color: var(--primary-color);
     }
 
     & h3 {
