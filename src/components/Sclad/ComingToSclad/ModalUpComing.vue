@@ -375,7 +375,7 @@ watch(
   display: flex;
   gap: 10px;
 
-  color: var(--blue1);
+  color: var(--primary-color);
   font-size: 18px;
 }
 
@@ -392,8 +392,8 @@ watch(
 .modal-up-coming__content-wrapper {
   padding: 15px;
   border-radius: 5px;
-  background-color: var(--blue15);
-  --background-attachment: var(--blue15);
+  background-color: var(--background-light-color);
+  --background-attachment: var(--background-light-color);
 }
 
 :deep(.modal-up-coming__content-wrapper label.dnd-yui-kit__label) {

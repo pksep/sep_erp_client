@@ -211,7 +211,7 @@ onMounted(async () => {
 }
 
 .save-base-data__title_color {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .save-base-data__content {
@@ -252,7 +252,7 @@ onMounted(async () => {
 }
 
 fieldset.save-base-data__input.input-yui-kit.minor {
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
   width: 320px;
 }
 

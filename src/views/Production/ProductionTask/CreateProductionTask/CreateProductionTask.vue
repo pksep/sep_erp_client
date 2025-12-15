@@ -531,7 +531,7 @@ const handleSwitch = async ({ index }) => {
 
   & .create-production-task__content {
     padding: 10px;
-    background-color: var(--blue15);
+    background-color: var(--background-light-color);
     border-radius: 10px;
     height: calc(var(--height) - 226px);
 
@@ -646,7 +646,7 @@ const handleSwitch = async ({ index }) => {
     margin-top: 0 !important;
 
     & > div {
-      background-color: var(--blue15);
+      background-color: var(--background-light-color);
     }
   }
 }

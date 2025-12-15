@@ -154,7 +154,7 @@ watch(
   display: flex;
   gap: 20px;
 
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
   border-radius: 15px;
 }
 .modal-coming__card {

@@ -110,7 +110,7 @@ defineExpose({
 }
 
 .user-row-info__title {
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
   min-width: 190px;
   width: 37.8%;
   font-weight: 700;

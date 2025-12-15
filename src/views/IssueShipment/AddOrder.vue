@@ -975,7 +975,7 @@ onMounted(async () => {
         }
 
         & .add-order-component__input {
-          --background: var(--blue9);
+          --background: var(--primary-hover-light-color);
           width: 97px;
           margin-right: 20px;
         }

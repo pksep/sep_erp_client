@@ -433,7 +433,7 @@ th.order-complit-table__th {
 }
 
 .order-complit-table__row:hover {
-  background-color: #d1e3ff;
+  background-color: var(--primary-hover-light-color);
 }
 
 .order-complit-table__row .order-complit-table__td {
@@ -466,7 +466,7 @@ th.order-complit-table__th {
 }
 
 .order-complit-table__td_link {
-  color: #2563ed;
+  color: var(--link-color--link-color);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;

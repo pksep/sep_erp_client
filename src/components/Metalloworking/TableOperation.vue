@@ -1051,7 +1051,7 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__td-operation_in-work {
-  background-color: var(--blue10);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .table-operation-new__td-operation_complited {
@@ -1095,7 +1095,7 @@ th.table-operation-new__th {
 }
 
 th.table-operation-new__th_selected {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 button.table-operation-new__button {
@@ -1103,10 +1103,10 @@ button.table-operation-new__button {
   display: flex;
   padding: 7px 8px;
 
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .table-operation-new__icon {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 </style>

@@ -359,7 +359,7 @@ h3 {
 
 .th-blue {
   height: 40px;
-  color: var(--blue1);
+  color: var(--primary-color);
   background-color: var(--white) !important;
 }
 

@@ -797,7 +797,7 @@ onBeforeMount(async () => {
 
 .assembly-table-operation {
   & th.table-operation__th-checked {
-    background-color: #d1e3ff;
+    background-color: var(--primary-hover-light-color);
   }
   & th.table-operation__th_2 {
     color: var(--text-blue);
@@ -836,9 +836,9 @@ onBeforeMount(async () => {
 }
 
 button.table-operation__create-mark.ghost-yui-kit {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   & .icon-yui-kit {
-    color: var(--blue1);
+    color: var(--primary-color);
   }
 }
 

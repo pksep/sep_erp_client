@@ -521,14 +521,14 @@ table.table-yui-kit td.table-yui-kit__td {
   font-size: 14px;
   height: 32px !important;
   margin-left: 0;
-  --white: var(--blue15);
+  --white: var(--background-light-color);
 
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
   }
 
   &.input-number {
-    --white: var(--blue9);
+    --white: var(--primary-hover-light-color);
 
     & :deep(.input-yui-kit__input) {
       padding: 3px 6px !important;
@@ -592,7 +592,7 @@ span.characteristic__table-span {
   padding: 4px !important;
   min-height: 30px !important;
   & .icon-yui-kit {
-    --color: var(--blue1);
+    --color: var(--primary-color);
   }
   &.disabled-yui-kit {
     background-color: #f5f5f5 !important;

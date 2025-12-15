@@ -311,10 +311,10 @@ td.deficit-cbed__checkbox {
 .deficit-cbed__table
   tbody.table__body
   > tr.deficit-cbed__body-tr:nth-child(2n) {
-  background: var(--blue15);
+  background: var(--background-light-color);
 
   &:hover {
-    background: var(--blue11);
+    background: var(--primary-pressed-light-color);
   }
 }
 
@@ -338,7 +338,7 @@ td.deficit-cbed__checkbox {
   width: 100%;
   font-size: 14px;
   max-height: 30px;
-  --background: var(--blue15);
+  --background: var(--background-light-color);
 
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
@@ -442,7 +442,7 @@ td.deficit-cbed__checkbox {
 
 .deficit-cbed__table td.deficit-cbed__td-clickable {
   /* Remove after lib publish */
-  --text-link: #2563ed;
+  --text-link: var(--link-color--link-color);
 
   user-select: none;
   color: var(--color, var(--text-link));

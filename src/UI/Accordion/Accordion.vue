@@ -90,7 +90,7 @@ onMounted(() => {
 .accordion {
   --size-accordion-button: 45px;
   --accordion-button-background-color: var(--white);
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   padding: var(--accordion-padding, 15px);
   border-radius: 5px;
 }
@@ -102,7 +102,7 @@ onMounted(() => {
   cursor: pointer;
 
   & h3 {
-    color: var(--blue1);
+    color: var(--primary-color);
     margin: 0;
     font-size: 18px;
     font-weight: var(--accordion-title-font-weight, 700);
@@ -111,12 +111,12 @@ onMounted(() => {
 
 .accordion_white {
   background-color: var(--white);
-  --accordion-button-background-color: var(--blue15);
+  --accordion-button-background-color: var(--background-light-color);
   --accordion-delimetr-color: var(--grey13);
 }
 
 .accordion_minor {
-  background-color: var(--blue18);
+  background-color: var(--background-light-color);
   --accordion-button-background-color: var(--white);
 }
 

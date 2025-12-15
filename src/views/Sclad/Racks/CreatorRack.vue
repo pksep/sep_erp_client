@@ -413,11 +413,11 @@ label.racks-creator__inputs-label {
   width: 100%;
   font-size: 14px;
   margin-left: 0;
-  --white: var(--blue9);
+  --white: var(--primary-hover-light-color);
 }
 
 fieldset.racks-creator__inputs-input {
-  --background: var(--blue9);
+  --background: var(--primary-hover-light-color);
   margin-top: 11px;
   width: 91px;
 }

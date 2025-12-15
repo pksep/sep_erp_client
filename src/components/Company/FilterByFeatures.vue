@@ -108,11 +108,11 @@ button.filters__btn {
   }
   &:not(:disabled) {
     &:hover {
-      border-color: var(--active, var(--blue1));
+      border-color: var(--active, var(--primary-color));
     }
     &.active {
-      color: var(--active, var(--blue1));
-      border-color: var(--active, var(--blue1));
+      color: var(--active, var(--primary-color));
+      border-color: var(--active, var(--primary-color));
     }
   }
 }

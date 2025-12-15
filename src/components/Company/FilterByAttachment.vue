@@ -188,7 +188,7 @@ p {
         padding: 3px;
 
         &:hover {
-          background-color: var(--blue18);
+          background-color: var(--background-light-color);
 
           .filters-by-company__exit {
             opacity: 1;
@@ -201,7 +201,7 @@ p {
 
           &:hover {
             cursor: pointer;
-            color: var(--blue1);
+            color: var(--primary-color);
           }
         }
       }

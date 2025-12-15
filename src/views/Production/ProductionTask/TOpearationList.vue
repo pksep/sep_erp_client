@@ -58,7 +58,7 @@ const state = reactive({
 }
 
 .type-operation {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   margin: 0;
   box-shadow: none;
   border-radius: 15px;

@@ -667,7 +667,7 @@ h4 {
           & .company-modal-content__info__left__textarea {
             margin-top: 7px;
             margin-bottom: 20px;
-            --background: #f8f9fd;
+            --background: var(--background-light-color);
           }
         }
 
@@ -734,7 +734,7 @@ h4 {
   margin-top: 44px;
   grid-auto-flow: row;
   justify-content: normal;
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
   border-radius: 8px;
   padding: 15px 20px;
   gap: 5px;
@@ -765,7 +765,7 @@ h4 {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--blue18);
+  --background: var(--background-light-color);
 }
 
 :deep(.company-modal-content__inputs fieldset.input-yui-kit) {

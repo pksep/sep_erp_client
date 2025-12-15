@@ -890,11 +890,11 @@ div.deficit-detal-table__search {
 }
 
 .deficit-detal-table__row:nth-child(2n) {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .deficit-detal-table__row:hover {
-  background-color: var(--blue11);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .deficit-detal-table__td {
@@ -922,7 +922,7 @@ div.deficit-detal-table__search {
 
 .deficit-detal-table__link,
 .deficit-detal-table__td_link {
-  color: var(--blue20);
+  color: var(--link-color--link-color);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
@@ -932,7 +932,7 @@ div.deficit-detal-table__search {
 
 fieldset.deficit-detal-table__input.input-yui-kit {
   width: 100%;
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
 }
 
 :deep(.popover-yui-kit__options__item) {

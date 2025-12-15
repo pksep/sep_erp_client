@@ -230,7 +230,7 @@ const closeModal = () => {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--blue18);
+  --background: var(--background-light-color);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {

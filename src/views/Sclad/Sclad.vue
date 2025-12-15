@@ -364,7 +364,7 @@ const hasRoleAcess = computed(() => authStore.hasRoleAccess);
       font-size: 16px;
       line-height: 100%;
       margin: 0 0 15px;
-      color: var(--blue1);
+      color: var(--primary-color);
     }
 
     & > a {
@@ -375,14 +375,14 @@ const hasRoleAcess = computed(() => authStore.hasRoleAccess);
       text-align: center;
       justify-content: center;
       margin-bottom: 10px;
-      background-color: var(--blue15);
+      background-color: var(--background-light-color);
       border-radius: 15px;
       padding: 25px;
       font-size: 14px;
       color: var(--black3) !important;
 
       &:hover {
-        border: 1px solid var(--blue1);
+        border: 1px solid var(--primary-color);
       }
 
       &:last-child {

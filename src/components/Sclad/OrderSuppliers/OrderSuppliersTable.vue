@@ -323,7 +323,7 @@ th.order-suppliers-table__th {
 }
 
 .order-suppliers-table__td_link {
-  color: var(--blue20);
+  color: var(--link-color--link-color);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;

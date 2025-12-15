@@ -232,7 +232,7 @@ watch(
 }
 .template-item-modal__content-wrapper {
   align-self: flex-start;
-  --background-attachment: var(--blue15);
+  --background-attachment: var(--background-light-color);
   --background: var(--white);
 }
 :deep(.template-item-modal__content-wrapper label.dnd-yui-kit__label) {

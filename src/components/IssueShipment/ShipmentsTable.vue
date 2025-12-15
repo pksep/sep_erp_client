@@ -1209,7 +1209,7 @@ td:is(
 }
 
 .table-yui-kit__tr:nth-child(2n) td {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .table-yui-kit__td_result {

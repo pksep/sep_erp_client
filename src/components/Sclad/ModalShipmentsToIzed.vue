@@ -950,7 +950,7 @@ p {
   gap: 10px;
 
   font-size: 18px;
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-shipments-to-ized__info-designation,
@@ -968,7 +968,7 @@ p {
 }
 
 .modal-shipments-to-ized__info-value_link {
-  color: var(--blue20);
+  color: var(--link-color--link-color);
 
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -984,7 +984,7 @@ p {
 }
 .modal-shipments-to-ized__count {
   font-weight: 700;
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-shipments-to-ized__row {
@@ -993,11 +993,11 @@ p {
 }
 
 .modal-shipments-to-ized__row:hover {
-  background-color: var(--blue11);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .modal-shipments-to-ized__empty {
-  color: var(--blue1);
+  color: var(--primary-color);
   font-weight: 700;
 }
 

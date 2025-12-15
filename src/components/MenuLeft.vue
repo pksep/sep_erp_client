@@ -142,13 +142,13 @@ ul.menu__list {
 }
 
 .menu__list-item_active {
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
   position: relative;
   border-radius: 5px;
 }
 
 .menu__list-item {
-  --active: #77a6ff;
+  --active: var(--primary-color);
   position: relative;
   display: flex;
   align-items: center;
@@ -184,7 +184,7 @@ ul.menu__list {
 }
 
 .menu__list-item:hover {
-  background-color: #f2f7ff;
+  background-color: var(--primary-hover-light-color);
   & .menu__list-icon {
     color: var(--active);
   }

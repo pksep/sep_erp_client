@@ -659,7 +659,7 @@ onMounted(async () => {
 }
 
 .operation-teh-page__head-row:nth-child(2) .operation-teh-page__th {
-  color: var(--blue1);
+  color: var(--primary-color);
   --th-horizontal-padding: 7px;
   --th-vertical-padding: 10px;
   line-height: 100%;
@@ -709,7 +709,7 @@ onMounted(async () => {
 
 .operation-teh-page__row:hover,
 .operation-teh-page__row_active {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .operation-teh-page__td {

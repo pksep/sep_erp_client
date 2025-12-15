@@ -361,14 +361,14 @@ const setData = () => {
 }
 
 .modal-subtype__span {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-subtype .modal-subtype__input {
   width: 100%;
   margin: 0;
 
-  background-color: #f2f7ff;
+  background-color: var(--primary-hover-light-color);
 }
 .modal-subtype__buttons {
   display: flex;

@@ -64,7 +64,7 @@ const handleChangeLast = (comment: ModelComment) => {
 <style scoped>
 .comment-item-content {
   padding: 16px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   border-radius: 10px;
 }
 

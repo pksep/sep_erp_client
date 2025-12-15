@@ -373,7 +373,7 @@ const endResult = async (res): Promise<void> => {
   gap: 10px;
 
   margin: 0;
-  color: var(--blue1);
+  color: var(--primary-color);
   font-size: 18px;
 }
 
@@ -442,7 +442,7 @@ td.modal-start-production__td {
 }
 
 fieldset.modal-start-production__input.minor {
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
   width: 100%;
 }
 

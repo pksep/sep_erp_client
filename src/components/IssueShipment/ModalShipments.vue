@@ -606,14 +606,14 @@ onBeforeMount(async () => {
         & .complectaion_block {
           width: 586px;
           padding: 15px;
-          background-color: var(--blue15);
+          background-color: var(--background-light-color);
           border-radius: 10px;
         }
 
         & .file_content {
           width: 518px;
           padding: 15px;
-          background-color: var(--blue15);
+          background-color: var(--background-light-color);
           border-radius: 10px;
 
           & .attach-file-component {
@@ -637,7 +637,7 @@ onBeforeMount(async () => {
       & .attachments-section {
         padding: 20px;
         border-radius: 5px;
-        background-color: var(--blue15);
+        background-color: var(--background-light-color);
         display: grid;
         gap: 20px;
 
@@ -700,7 +700,7 @@ onBeforeMount(async () => {
 
   & .table-section {
     margin-top: 20px;
-    background-color: var(--blue15);
+    background-color: var(--background-light-color);
     border-radius: 5px;
     padding: 15px;
 
@@ -728,7 +728,7 @@ onBeforeMount(async () => {
   }
 
   :deep(.description-section .input-yui-kit) {
-    --white: var(--blue15);
+    --white: var(--background-light-color);
   }
 }
 

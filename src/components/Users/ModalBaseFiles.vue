@@ -248,12 +248,12 @@ table {
 }
 
 :deep(.switch-yui-kit-list) {
-  --white: #f8f9fd;
+  --white: var(--background-light-color);
   padding: 0 6px !important;
 }
 
 :deep(.select-list-yui-kit__current) {
-  --white: #f8f9fd;
+  --white: var(--background-light-color);
 }
 
 .table-yui-kit__delete {

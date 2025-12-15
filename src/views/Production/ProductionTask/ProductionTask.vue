@@ -494,6 +494,6 @@ onMounted(async () => {
 }
 
 :deep(.accordion__summary__button) {
-  background-color: var(--blue15) !important;
+  background-color: var(--background-light-color) !important;
 }
 </style>

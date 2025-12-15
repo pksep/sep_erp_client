@@ -142,7 +142,7 @@ watch(
   font-size: 14px;
 }
 .production-filter_open .production-filter__header {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .production-filter__label {

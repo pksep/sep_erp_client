@@ -306,7 +306,7 @@ onMounted(async () => {
 }
 
 button.button-yui-kit.authorization__login {
-  background: #77a6ff;
+  background: var(--primary-color);
   font-size: 20px;
   border-radius: 12px !important;
   padding: 16px 13px;

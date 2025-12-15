@@ -58,7 +58,7 @@ const handleToggle = (): void => {
 
   border-radius: 5px;
 
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 .base-accordion__header {
   display: flex;

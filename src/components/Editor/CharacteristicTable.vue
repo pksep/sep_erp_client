@@ -348,7 +348,7 @@ tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
 
 .characteristic__dropdown {
   --width: 72px;
-  --background: var(--blue15);
+  --background: var(--background-light-color);
 
   & :deep(.select-list-yui-kit__list) {
     display: grid;
@@ -387,7 +387,7 @@ span.characteristic__table-span {
   padding: 4px !important;
   min-height: 30px !important;
   & .icon-yui-kit {
-    --color: var(--blue1);
+    --color: var(--primary-color);
   }
   &.disabled-yui-kit {
     background-color: #f5f5f5 !important;
@@ -403,7 +403,7 @@ span.characteristic__table-span {
     width: calc(var(--width) - 10px);
     text-align: left;
     &:hover {
-      background: var(--blue12);
+      background: var(--background-primary-color);
     }
   }
 }

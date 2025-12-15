@@ -391,7 +391,7 @@ const cancelEdit = (): void => {
         }
 
         & .initial {
-          --background: var(--blue15);
+          --background: var(--background-light-color);
         }
 
         & > h4 {
@@ -440,7 +440,7 @@ const cancelEdit = (): void => {
 
       & .contact-modal-content__textarea {
         margin-top: 7px;
-        --background: #f8f9fd;
+        --background: var(--background-light-color);
       }
     }
 
@@ -472,7 +472,7 @@ const cancelEdit = (): void => {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--blue18);
+  --background: var(--background-light-color);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {

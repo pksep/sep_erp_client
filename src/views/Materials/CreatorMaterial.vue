@@ -1094,7 +1094,7 @@ defineExpose({
     gap: 15px;
 
     & .editor__parameters__input {
-      --background: var(--blue9);
+      --background: var(--primary-hover-light-color);
       width: 100%;
     }
 
@@ -1224,7 +1224,7 @@ defineExpose({
 
 .editor__media__dnd {
   height: 64px;
-  background: #f8f9fd !important;
+  background: var(--background-light-color) !important;
   border-radius: 5px;
 }
 
@@ -1320,7 +1320,7 @@ defineExpose({
 
 .editor__information-input {
   margin: 0;
-  --background: #f8f9fd !important;
+  --background: var(--background-light-color) !important;
   width: 520px;
 }
 
@@ -1348,7 +1348,7 @@ defineExpose({
   font-size: 16px;
   font-weight: 700;
   line-height: 19.36px;
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .editor__edizm-dropdown {
@@ -1397,7 +1397,7 @@ button.editor__button_add {
 }
 
 :global(.dnd-yui-kit) {
-  --background: #f8f9fd !important;
+  --background: var(--background-light-color) !important;
 }
 
 :deep(.modal-yui-kit.editor__information-accessory) {

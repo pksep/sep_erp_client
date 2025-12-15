@@ -698,7 +698,7 @@ th.coming-table__th {
 }
 
 .coming-table__td_link {
-  color: var(--blue20);
+  color: var(--link-color--link-color);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;

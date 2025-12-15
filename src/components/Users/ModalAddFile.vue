@@ -358,7 +358,7 @@ onMounted(async () => {
 
 .basefile__modal-file {
   display: grid;
-  background: #f2f7ff;
+  background: var(--primary-hover-light-color);
   align-self: start;
   padding: 25px;
   border-radius: 15px;
@@ -391,7 +391,7 @@ onMounted(async () => {
 .basefile__modal-image div {
   width: 100%;
   height: 100%;
-  color: #77a6ff;
+  color: var(--primary-color);
   display: flex;
   align-items: center;
   justify-content: center;

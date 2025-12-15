@@ -959,7 +959,7 @@ td.operation-table__cell_left,
     td.operation-table__cell_left,
     .operation-table__row_result > *
   ) {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .operation-table__th_time,

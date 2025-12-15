@@ -837,7 +837,7 @@ onUnmounted(() => {
   padding: 30px;
   display: grid;
   gap: 15px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 
   & > div {
     display: flex;
@@ -927,7 +927,7 @@ table.table-yui-kit {
 }
 
 .modal-add-operation__textarea {
-  --background: var(--blue15) !important;
+  --background: var(--background-light-color) !important;
 }
 
 .modal-add-operation__recources {

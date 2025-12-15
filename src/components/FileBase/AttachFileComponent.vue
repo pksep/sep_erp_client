@@ -143,7 +143,10 @@ onUnmounted(() => {
 
 .attach-file-component__dnd {
   height: 64px;
-  background: var(--background-attachment, #f8f9fd) !important;
+  background: var(
+    --background-attachment,
+    var(--background-light-color)
+  ) !important;
   border-radius: 5px;
 }
 

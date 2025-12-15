@@ -430,7 +430,7 @@ th.blue {
 }
 
 .table-input {
-  --white: var(--blue9);
+  --white: var(--primary-hover-light-color);
   width: 100%;
 
   & :deep(.input-yui-kit__input) {
@@ -478,7 +478,7 @@ th.blue {
     justify-items: center;
 
     &:first-child {
-      --blue1: #181818;
+      --primary-color: #181818;
     }
   }
 }

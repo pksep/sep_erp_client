@@ -54,7 +54,7 @@
             :data-testid="`Specification-Dialog-Card${element.icon}${inx}`"
           >
             <YIcon
-              color="#77A6FF"
+              color="var(--primary-color)"
               :class="[
                 'specification-dialog__icon',
                 {
@@ -381,7 +381,7 @@ onMounted(async () => {
 
 .specification-dialog__wrapper {
   padding: 60px 40px;
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
   display: grid;
   grid-template-areas:
     '. .'

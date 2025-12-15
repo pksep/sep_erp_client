@@ -510,7 +510,7 @@ onMounted(async () => {});
   display: flex;
   column-gap: 20px;
   & :deep(.data-items) {
-    --primary: #f8f9fd;
+    --primary: var(--background-light-color);
   }
   & :deep(div.tables) {
     gap: 20px;
@@ -519,7 +519,7 @@ onMounted(async () => {});
     --width: inherit;
   }
   & :deep(.base-pagination-table) {
-    --background: #f8f9fd;
+    --background: var(--background-light-color);
   }
   & :deep(.table-yui-kit__tr) {
     --background: var(--white);
@@ -587,7 +587,7 @@ table {
   width: 100%;
   font-size: 14px;
   max-height: 30px;
-  --background: var(--blue15);
+  --background: var(--background-light-color);
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
     padding-block: 5px;

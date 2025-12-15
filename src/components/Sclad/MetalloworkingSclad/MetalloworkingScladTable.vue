@@ -819,7 +819,7 @@ th.metalloworking-sclad-table__th {
 }
 
 th.metalloworking-sclad-table__th_selected {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .metalloworking-sclad-table__wrapper {
@@ -836,7 +836,7 @@ th.metalloworking-sclad-table__th_selected {
 }
 
 .metalloworking-sclad-table__row:nth-child(2n) {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .metalloworking-sclad-table__td {

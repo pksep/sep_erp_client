@@ -366,7 +366,7 @@ onMounted(async () => {
 
 .table-content {
   padding: 12px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   border-radius: 5px;
 }
 

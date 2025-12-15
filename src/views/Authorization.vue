@@ -449,7 +449,7 @@ figure.authorization__block-session__figure {
   border-radius: 0 0 var(--radius) var(--radius);
   border: 0;
   & .authorization__block-sessions__account-info__login__overline {
-    border: 1px solid var(--blue1);
+    border: 1px solid var(--primary-color);
     border-radius: 68px;
   }
   & fieldset.input-yui-kit {
@@ -465,7 +465,7 @@ figure.authorization__block-session__figure {
   }
   & button.button-yui-kit.authorization-options__login {
     padding: 16px;
-    background: var(--blue1);
+    background: var(--primary-color);
     justify-content: center;
     font-size: 20px;
   }
@@ -485,7 +485,7 @@ figure.authorization__block-session__figure {
     height: 11px;
     background: var(--grey1);
     &.active {
-      background: var(--blue1);
+      background: var(--primary-color);
     }
   }
 }

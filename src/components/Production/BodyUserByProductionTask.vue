@@ -174,7 +174,7 @@ const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
 
 .body-user-by-production-task .body-user-by-production-task__switch {
   align-self: flex-start;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .body-user-by-production-task__table {

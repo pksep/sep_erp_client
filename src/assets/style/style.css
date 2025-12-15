@@ -10,17 +10,17 @@
 }
 
 :root {
-  --accordion-button-background-color: var(--blue15);
+  --accordion-button-background-color: var(--background-light-color);
   --accordion-button-color: var(--black);
-  --accordion-button-hover-background-color: var(--blue10);
-  --accordion-button-active-background-color: var(--blue10);
-  --accordion-button-active-color: var(--blue1);
+  --accordion-button-hover-background-color: var(--primary-pressed-light-color);
+  --accordion-button-active-background-color: var(--primary-pressed-light-color);
+  --accordion-button-active-color: var(--primary-color);
   --size-accordion-button: 60px;
 }
 
 body {
   margin: 0px;
-  background-color: var(--background, #f8f9fd);
+  background-color: var(--background, var(--background-light-color));
   overflow-x: auto;
 }
 
@@ -218,7 +218,7 @@ input[type='range'] {
 
 .link {
   cursor: pointer;
-  color: var(--blue20) !important;
+  color: var(--link-color--link-color) !important;
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;
@@ -295,7 +295,7 @@ input[type='range'] {
 }
 
 .process_operation {
-  background-color: var(--blue10);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .delete_operation {
@@ -854,7 +854,7 @@ textarea.input-yui-kit__input {
 }
 
 .td-row-all {
-  background: var(--blue11);
+  background: var(--primary-pressed-light-color);
 }
 
 .left-block-modal {
@@ -1458,8 +1458,8 @@ input.input-yui-kit {
 
 .vc-nav-container .vc-focus:is(:focus, :focus-within) {
   box-shadow: none;
-  background: var(--blue10);
-  color: var(--blue1);
+  background: var(--primary-pressed-light-color);
+  color: var(--primary-color);
 }
 */
 
@@ -1546,7 +1546,7 @@ table.table-yui-kit td {
 }
 
 .link {
-  color: var(--blue20);
+  color: var(--link-color--link-color);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;

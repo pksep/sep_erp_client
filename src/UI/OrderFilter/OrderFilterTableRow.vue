@@ -119,7 +119,7 @@ const handleClick = (id: number): void => {
   cursor: pointer;
 }
 .order-filter-table-row:hover {
-  background-color: var(--blue11);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .order-filter-table-row__cell:first-child {
@@ -142,7 +142,7 @@ const handleClick = (id: number): void => {
   justify-content: center;
 }
 .order-filter-table-row__td_link {
-  color: var(--blue20, #2563ed);
+  color: var(--link-color--link-color, var(--link-color--link-color));
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 2px;

@@ -181,7 +181,7 @@ const handleUpdateComment = async (content: string): Promise<void> => {
 /* Сохраняем все оригинальные стили */
 .comment-item {
   border-radius: 10px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 
   &:last-child {
     margin-bottom: auto;

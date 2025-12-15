@@ -38,7 +38,7 @@
 
         <YHeadTableRow
           data-testid="OperationPathInfo-TheadTableRow"
-          style="height: 56px; color: var(--blue1)"
+          style="height: 56px; color: var(--primary-color)"
         >
           <YTableTh data-testid="OperationPathInfo-TheadTableRow-Number">
             №
@@ -630,7 +630,7 @@ defineExpose({
 }
 
 .selected-tr {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .operation-path-info__row_ban {

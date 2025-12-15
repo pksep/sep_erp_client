@@ -221,7 +221,7 @@ defineExpose({
   z-index: 1;
 
   & h3 {
-    color: #77a6ff;
+    color: var(--primary-color);
     font-weight: bold;
     font-size: 16px;
     margin: 15px;
