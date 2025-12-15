@@ -6,7 +6,7 @@ import {
   IProductionTaskItem,
   IUniqueOperation,
   ICreateProductionTaskFunctionsOptions
-} from './interfaces/production-task-interfaces';
+} from '../interfaces/production-task-extenstions';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { showMessage } from '@/utils/';
 import { StockOrderType, copyObject, EntityTypes } from '@pksep/zod-shared';
