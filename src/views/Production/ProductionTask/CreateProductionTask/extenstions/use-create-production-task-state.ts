@@ -5,9 +5,8 @@ import { StockOrderType } from '@pksep/zod-shared';
 import {
   ICreateProductionTaskState,
   ICreateProductionTaskStateOptions,
-  IProductionTaskItem,
   IUniqueOperation
-} from './interfaces/production-task-interfaces';
+} from '../interfaces/production-task-extenstions';
 
 export const useCreateProductionTaskState = (
   options: ICreateProductionTaskStateOptions
