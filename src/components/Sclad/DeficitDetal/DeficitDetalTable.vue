@@ -713,7 +713,7 @@ const getPopoverOptions = (
     {
       value: $tt('deficit.detal.table.actions.techProcess'),
       function: () => {
-        if (!detal.techProcess)
+        if (!detal?.techProcess?.id)
           return showMessage('', 'Нет Технологического процесса', 'w');
 
         state.selectIzd = detal;

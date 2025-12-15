@@ -31,7 +31,7 @@ export interface IDeficitDetalTableItem extends ITableItemState {
   productionOrdered: number;
   deficitTakeIntoAccount: number;
   realRemaining: number;
-  techProcess: ModelTechProcess;
+  techProcess?: ModelTechProcess;
   document: ModelDocuments[];
   parametrs: detalParametrsField;
   shipmentsCount: number;

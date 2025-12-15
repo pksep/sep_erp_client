@@ -24,17 +24,17 @@
             :multiply="false"
             :options="state.statusWorkings"
             :selected-values="[stateDeficitDetalTable.selectEnumStatus]"
-            :title="`${$t('deficit.izd.filters.titles.status')}:`"
+            :title="`${$t('deficit.detal.filters.titles.status')}:`"
             @change="value => unmountSelectFilter('selectEnumStatus', value)"
           />
 
           <YFilterTag
-            class="deficit-detal__filter-tag"
+            class="deficit-detal__filter-tag deficit-detal__filter-tag_deficit"
             data-testid="DeficitIzd-Main-Filters-Deficit"
             :multiply="false"
             :options="state.enumDeficit"
             :selected-values="[stateDeficitDetalTable.selectEnumDeficit]"
-            :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
+            :title="`${$t('deficit.detal.filters.titles.deficit')}:`"
             @change="value => unmountSelectFilter('selectEnumDeficit', value)"
           />
         </div>
@@ -43,6 +43,7 @@
           class="deficit-detal__table"
           data-testid="DeficitIzd-Main-Table"
           :detals="stateDeficitDetalTable.items"
+          :search-value="stateDeficitDetalTable.searchString"
           @unmount-change-stock-order-item="unmountChangeStockOrderItem"
           @unmount-delete-stock-order="unmountDeleteStockOrder"
           @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
@@ -186,7 +187,7 @@ const state = reactive({
       type: 'blue'
     },
     {
-      label: 'Заказы склада',
+      label: 'По заказам покупателя',
       value: enumDeficit.customerOrders,
       type: 'green'
     }
@@ -356,6 +357,10 @@ th {
   grid-area: footer;
   display: flex;
   justify-content: flex-end;
+}
+
+:deep(.deficit-detal__filter-tag_deficit) {
+  min-width: 175px;
 }
 
 button.deficit-detal__button {
