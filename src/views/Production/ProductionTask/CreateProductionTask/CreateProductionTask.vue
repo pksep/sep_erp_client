@@ -6,7 +6,7 @@
         ref="stepsRef"
         :class="{ 'in-modal': state.inModal }"
         :disabled-next="!state.selectedPositionPO.length"
-        :translate-x="state.inModal ? -20 : state.isCollapsedMenu ? 40 : 220"
+        :translate-x="state.inModal ? -20 : isCollapsedMenu ? 40 : 220"
       >
         <template #1>
           <h3
@@ -19,7 +19,11 @@
           <h3 v-else class="create-production-task__title-modal">
             Выбрать позиции для ПЗ
           </h3>
-          <CreateProductionTaskSection v-model="state" v-bind="props" />
+          <CreateProductionTaskSection
+            v-model="state"
+            v-bind="props"
+            @unmount-positions="handleUnmountPositions"
+          />
         </template>
         <template #2>
           <div class="create-production-task step-2" style="margin-top: 10px">
@@ -48,7 +52,9 @@
                   :delete-position="true"
                   :items="state.selectedPositionPO"
                   :type-working="state.productionOperationType"
-                  @unmount-change-position="items => deletePosition(items)"
+                  @unmount-change-position="
+                    items => deletePositionWithSteps(items)
+                  "
                   @unmount-search="handleSearch"
                 />
               </div>
@@ -138,7 +144,7 @@
               <YButton
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
-                :disabled="!state.isOperationsWithUsers"
+                :disabled="!isOperationsWithUsers"
                 @click="addingProductionTask"
               >
                 Сохранить ПЗ
@@ -163,11 +169,12 @@ import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
 import CreateProductionTaskSection from './CreateProductionTaskSection.vue';
 import { useRoute } from 'vue-router';
+import { useGlobalStore } from '@/stores/global';
+import { useMainCreateProductionTask } from '@/views/Production/ProductionTask/CreateProductionTask/extenstions/use-main-create-production-task';
 import { StockOrderType } from '@pksep/zod-shared';
 import { ICreateProductionTask } from './interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PageSteps from '@/components/BasePage/PageSteps.vue';
-import { useMainCreateProductionTask } from '@/views/Production/ProductionTask/CreateProductionTask/extenstions/use-main-create-production-task';
 
 const route = useRoute();
 
@@ -190,15 +197,39 @@ const {
   emits
 });
 
+const globalStore = useGlobalStore();
+
 const operations = computed(() =>
   state.productionOperationType === StockOrderType.metall
     ? state.uniqueOperationsMo
     : state.uniqueOperationsAss
 );
 
-const updateOperationListWithSteps = () => {
+const isOperationsWithUsers = computed(() =>
+  state.operations.every(item =>
+    item.productionOperatioins.every(item => item.selectedUsers.length > 0)
+  )
+);
+
+const isCollapsedMenu = computed(() => globalStore.isCollapsedMenu);
+
+const deletePositionWithSteps = (items): void => {
+  deletePosition(items);
+  if (
+    stepsRef.value?.activeStep === 2 &&
+    state.selectedPositionPO.length === 0
+  ) {
+    stepsRef.value?.prevStep();
+  }
+};
+
+const updateOperationListWithSteps = (): void => {
   updateOperationList();
-  stepsRef.value?.updateOperationList();
+  stepsRef.value?.nextStep();
+};
+
+const handleUnmountPositions = () => {
+  stepsRef.value?.nextStep();
 };
 </script>
 

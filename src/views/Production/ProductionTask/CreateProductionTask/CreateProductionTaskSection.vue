@@ -43,7 +43,7 @@
           :type-working="state.productionOperationType"
           @unmount-change-position="items => unmountPosition(items)"
           @scroll="callPagination"
-          @search="searchStr => handleSearch(searchStr)"
+          @unmount-search="searchStr => handleSearch(searchStr)"
         />
         <MiniLoader
           v-if="state.loader && state.items.length === 0"
@@ -56,7 +56,7 @@
       class="create-production-task__button"
       size="small"
       :disabled="!state.items.filter(item => item.isSelected).length"
-      @click="handleAddPositions"
+      @click="handleAddPositionsWithEmit"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />
@@ -96,6 +96,10 @@ const {
   emits: dummyEmits
 });
 
+const emits = defineEmits<{
+  (e: 'unmount-positions'): void;
+}>();
+
 const paginationFetch = async () => {
   state.value.loader = true;
   state.value.currentPage++;
@@ -117,6 +121,11 @@ const callPagination = (event: any) => {
     scrollElement: '.scroll-wrapper__slot',
     doc: document
   });
+};
+
+const handleAddPositionsWithEmit = (): void => {
+  handleAddPositions();
+  emits('unmount-positions');
 };
 </script>
 
