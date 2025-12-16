@@ -75,7 +75,7 @@ import { StockOrderType } from '@pksep/zod-shared';
 import MiniLoader from '@/UI/MiniLoader.vue';
 
 import { useCreateProductionTaskFunctions } from '@/views/Production/ProductionTask/CreateProductionTask/extenstions/use-create-production-task-functions';
-import { ICreateProductionTaskState } from '@/views/Production/ProductionTask/CreateProductionTask/extenstions/use-create-production-task-state';
+import { ICreateProductionTaskState } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/production-task-extenstions';
 
 const state = defineModel<ICreateProductionTaskState>();
 

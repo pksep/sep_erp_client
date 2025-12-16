@@ -5,7 +5,7 @@
       <PageSteps
         ref="stepsRef"
         :class="{ 'in-modal': state.inModal }"
-        :disabled-next="!state.selectedPositionPO.length"
+        :disabled-next="stepsDisabled"
         :translate-x="state.inModal ? -20 : isCollapsedMenu ? 40 : 220"
       >
         <template #1>
@@ -163,7 +163,7 @@
 </template>
 
 <script setup lang="ts">
-import { useTemplateRef, computed } from 'vue';
+import { useTemplateRef, computed, ref } from 'vue';
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
 import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
@@ -197,6 +197,8 @@ const {
   emits
 });
 
+const isOperationStep = ref<boolean>(false);
+
 const globalStore = useGlobalStore();
 
 const operations = computed(() => {
@@ -218,6 +220,7 @@ const isCollapsedMenu = computed(() => globalStore.getCollapsedMenu);
 
 const deletePositionWithSteps = (items): void => {
   deletePosition(items);
+  isOperationStep.value = false;
   if (
     stepsRef.value?.activeStep === 2 &&
     state.selectedPositionPO.length === 0
@@ -226,9 +229,17 @@ const deletePositionWithSteps = (items): void => {
   }
 };
 
+const stepsDisabled = computed(() => {
+  if (stepsRef.value?.activeStep === 1 && state.selectedPositionPO.length > 0)
+    return false;
+  if (stepsRef.value?.activeStep === 2 && isOperationStep.value) return false;
+  return true;
+});
+
 const updateOperationListWithSteps = (): void => {
   updateOperationList();
   stepsRef.value?.nextStep();
+  isOperationStep.value = true;
 };
 
 const handleUnmountPositions = () => {
