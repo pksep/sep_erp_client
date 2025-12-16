@@ -38,12 +38,6 @@ export const useCreateProductionTaskFunctions = (
       : productionTaskStore.getProductionTaskAssCount
   );
 
-  const operations = computed(() =>
-    state.productionOperationType === StockOrderType.metall
-      ? state.uniqueOperationsMo
-      : state.uniqueOperationsAss
-  );
-
   const arrayByWorkType = (typeWork: StockOrderType): IUniqueOperation[] =>
     typeWork === StockOrderType.ass
       ? state.uniqueOperationsAss
@@ -132,7 +126,10 @@ export const useCreateProductionTaskFunctions = (
     await unmountRefreshFilter({ ...state.filterObject, searchStr });
   };
 
-  const saveProductionTask = async (isNew = true): Promise<boolean> => {
+  const saveProductionTask = async (
+    isNew = true,
+    operations
+  ): Promise<boolean> => {
     const productionOperationPos = useFormatPosition(
       state.selectedPositionPO.map((el, idx) => ({ ...el, idx })),
       operations
@@ -205,8 +202,10 @@ export const useCreateProductionTaskFunctions = (
   };
 
   // Использование:
-  const createProductionTask = () => saveProductionTask(true);
-  const addingProductionTask = () => saveProductionTask(false);
+  const createProductionTask = operations =>
+    saveProductionTask(true, operations);
+  const addingProductionTask = operations =>
+    saveProductionTask(false, operations);
 
   const updateOperationList = (): void => {
     state.uniqueOperationsAss.length = 0;

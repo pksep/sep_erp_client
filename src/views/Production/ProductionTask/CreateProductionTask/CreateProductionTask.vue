@@ -124,8 +124,8 @@
               class="create-production-task__button"
               data-testid="CreateProductionTaskFooter-SaveButton"
               size="small"
-              :disabled="!state.isOperationsWithUsers"
-              @click="createProductionTask"
+              :disabled="!isOperationsWithUsers(operations)"
+              @click="createProductionTask(operations)"
             >
               Сохранить ПЗ
             </YButton>
@@ -144,8 +144,8 @@
               <YButton
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
-                :disabled="!isOperationsWithUsers"
-                @click="addingProductionTask"
+                :disabled="!isOperationsWithUsers(operations)"
+                @click="addingProductionTask(operations)"
               >
                 Сохранить ПЗ
               </YButton>
@@ -199,17 +199,20 @@ const {
 
 const globalStore = useGlobalStore();
 
-const operations = computed(() =>
-  state.productionOperationType === StockOrderType.metall
+const operations = computed(() => {
+  return state.productionOperationType === StockOrderType.metall
     ? state.uniqueOperationsMo
-    : state.uniqueOperationsAss
-);
+    : state.uniqueOperationsAss;
+});
 
-const isOperationsWithUsers = computed(() =>
-  state.operations.every(item =>
-    item.productionOperatioins.every(item => item.selectedUsers.length > 0)
-  )
-);
+const isOperationsWithUsers = operationsParam => {
+  if (!operationsParam) return;
+
+  return operationsParam.every(item => {
+    if (!item.productionOperatioins) return false;
+    return item.productionOperatioins.every(op => op.selectedUsers.length > 0);
+  });
+};
 
 const isCollapsedMenu = computed(() => globalStore.isCollapsedMenu);
 
