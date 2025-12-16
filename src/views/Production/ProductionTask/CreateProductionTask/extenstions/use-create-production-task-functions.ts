@@ -1,20 +1,24 @@
 import { computed } from 'vue';
+import { IDescriptionFilters } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import {
-  IFilterObjectProdTask,
-  IDescriptionFilters
-} from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
-import {
+  ICreateProductionTaskState,
   IProductionTaskItem,
   IUniqueOperation
 } from '../interfaces/production-task-extenstions';
 import { ICreateProductionTask } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { showMessage } from '@/utils/';
-import { StockOrderType, copyObject, EntityTypes } from '@pksep/zod-shared';
+import {
+  StockOrderType,
+  copyObject,
+  EntityTypes,
+  PlanForProductionTaskDtoZodType
+} from '@pksep/zod-shared';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
+import { IRangeForDatePicker } from '@pksep/yui';
 
 export interface ICreateProductionTaskFunctionsOptions {
-  state: any;
+  state: ICreateProductionTaskState;
   props: ICreateProductionTask;
   emits: (event: 'unmount-add-position') => void;
 }
@@ -63,7 +67,9 @@ export const useCreateProductionTaskFunctions = (
   };
 
   const unmountRefreshFilter = async (
-    filters: IFilterObjectProdTask,
+    filters: PlanForProductionTaskDtoZodType & {
+      range: IRangeForDatePicker | null;
+    },
     newPage = 0
   ): Promise<void> => {
     clearAllState();
@@ -78,7 +84,9 @@ export const useCreateProductionTaskFunctions = (
       state.productionOperationType === StockOrderType.metall &&
       filters?.range?.end
     ) {
-      filters.range.end = new Date(filters.range.end.setHours(23, 59, 59));
+      filters.range.end = new Date(
+        filters.range.end.setHours(23, 59, 59)
+      ) as Date & string;
     }
 
     state.filterObject = {

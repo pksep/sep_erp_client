@@ -73,7 +73,7 @@ export interface IMainCreateProductionTaskReturn {
     newPage?: number
   ) => Promise<void>;
   handleSearch: (searchStr: string) => Promise<void>;
-  saveProductionTask: (isNew?: boolean) => Promise<boolean>;
+  saveProductionTask: (isNew?: boolean, operations?: any) => Promise<boolean>;
   createProductionTask: (operations) => Promise<boolean>;
   addingProductionTask: (operations) => Promise<boolean>;
   updateOperationList: () => void;
