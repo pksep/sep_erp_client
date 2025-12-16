@@ -214,7 +214,7 @@ const isOperationsWithUsers = operationsParam => {
   });
 };
 
-const isCollapsedMenu = computed(() => globalStore.isCollapsedMenu);
+const isCollapsedMenu = computed(() => globalStore.getCollapsedMenu);
 
 const deletePositionWithSteps = (items): void => {
   deletePosition(items);

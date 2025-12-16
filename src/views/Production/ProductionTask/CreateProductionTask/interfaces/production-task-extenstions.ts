@@ -74,8 +74,8 @@ export interface IMainCreateProductionTaskReturn {
   ) => Promise<void>;
   handleSearch: (searchStr: string) => Promise<void>;
   saveProductionTask: (isNew?: boolean) => Promise<boolean>;
-  createProductionTask: () => Promise<boolean>;
-  addingProductionTask: () => Promise<boolean>;
+  createProductionTask: (operations) => Promise<boolean>;
+  addingProductionTask: (operations) => Promise<boolean>;
   updateOperationList: () => void;
   clearAllState: () => void;
   handleSwitch: ({ index }: { index: number }) => Promise<void>;
