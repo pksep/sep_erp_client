@@ -1,4 +1,3 @@
-import { ComputedRef } from 'vue';
 import { StockOrderType } from '@pksep/zod-shared';
 import {
   IFilterObjectProdTask,
@@ -65,11 +64,6 @@ export interface IMainCreateProductionTaskOptions {
 
 export interface IMainCreateProductionTaskReturn {
   state: ICreateProductionTaskState;
-  // getProductionTask: ComputedRef<any>;
-  // getProductionTaskCount: ComputedRef<number>;
-  // operations: ComputedRef<IUniqueOperation[]>;
-  // isOperationsWithUsers: ComputedRef<boolean>;
-  // isCollapsedMenu: ComputedRef<boolean>;
   unmountPosition: (selectedItems: IProductionTaskItem[]) => void;
   handleAddPositions: () => void;
   deletePosition: (selectedItems: IProductionTaskItem[]) => void;
