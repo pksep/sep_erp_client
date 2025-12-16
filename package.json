@@ -16,7 +16,7 @@
     "@fontsource-variable/inter": "^5.2.8",
     "@pksep/chat-core": "^25.12.5",
     "@pksep/reqi": "^0.0.25",
-    "@pksep/yui": "link:local-packages/sep-yui",
+    "@pksep/yui": "0.1.151",
     "@pksep/zod-shared": "^0.0.505",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.15.0",

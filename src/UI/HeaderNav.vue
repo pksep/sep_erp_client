@@ -257,4 +257,8 @@ button {
     grid-template-columns: 1fr 1.3fr;
   }
 }
+
+:deep(.header__profile .menu-yui-kit__avatar) {
+  --size-avatar: calc(20px);
+}
 </style>
