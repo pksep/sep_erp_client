@@ -169,7 +169,7 @@ export const useOperationTable = () => {
       remainder: leftToDoByMarks(item?.current, item),
       preTime: useNormTime({
         minutsTime: item?.current?.preTime,
-        ordered: quantityCreated
+        ordered: 1
       }),
       auxTime: useNormTime({
         minutsTime: item?.current?.helperTime,
