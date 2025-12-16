@@ -445,7 +445,7 @@ onUnmounted(() => {
 
 .users-page__list-title {
   align-self: center;
-  color: var(--blue1);
+  color: var(--primary-color);
   font-weight: 700;
 }
 

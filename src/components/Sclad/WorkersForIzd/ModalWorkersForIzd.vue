@@ -330,7 +330,7 @@ onMounted(async () => {
 }
 
 .modal-workers-for-izd__label-title {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-workers-for-izd__label-value {
