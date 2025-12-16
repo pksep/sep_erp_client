@@ -157,12 +157,13 @@
 </template>
 
 <script setup lang="ts">
-import { useTemplateRef } from 'vue';
+import { useTemplateRef, computed } from 'vue';
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
 import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
 import CreateProductionTaskSection from './CreateProductionTaskSection.vue';
 import { useRoute } from 'vue-router';
+import { StockOrderType } from '@pksep/zod-shared';
 import { ICreateProductionTask } from './interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PageSteps from '@/components/BasePage/PageSteps.vue';
@@ -178,7 +179,6 @@ const stepsRef =
 
 const {
   state,
-  operations,
   handleSearch,
   deletePosition,
   createProductionTask,
@@ -189,6 +189,12 @@ const {
   productionOperationType: route.params.productionType as any,
   emits
 });
+
+const operations = computed(() =>
+  state.productionOperationType === StockOrderType.metall
+    ? state.uniqueOperationsMo
+    : state.uniqueOperationsAss
+);
 
 const updateOperationListWithSteps = () => {
   updateOperationList();

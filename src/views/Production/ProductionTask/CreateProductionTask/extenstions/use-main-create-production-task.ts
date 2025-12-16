@@ -1,24 +1,15 @@
-import { ref } from 'vue';
 import { useCreateProductionTaskState } from './use-create-production-task-state';
 import { useCreateProductionTaskFunctions } from './use-create-production-task-functions';
 import {
   IMainCreateProductionTaskOptions,
   IMainCreateProductionTaskReturn,
-  IStepsRef,
   IProductionTaskItem
 } from '../interfaces/production-task-extenstions';
 
 export const useMainCreateProductionTask = (
   options: IMainCreateProductionTaskOptions
 ): IMainCreateProductionTaskReturn => {
-  const {
-    state,
-    getProductionTask,
-    getProductionTaskCount,
-    operations,
-    isOperationsWithUsers,
-    isCollapsedMenu
-  } = useCreateProductionTaskState({
+  const { state } = useCreateProductionTaskState({
     props: options.props,
     productionOperationType: options.productionOperationType
   });
@@ -37,9 +28,6 @@ export const useMainCreateProductionTask = (
     arrayByWorkType
   } = useCreateProductionTaskFunctions({
     state,
-    getProductionTask,
-    getProductionTaskCount,
-    operations,
     props: options.props,
     emits: options.emits
   });
@@ -61,15 +49,8 @@ export const useMainCreateProductionTask = (
     state.selectedPositionPO = selectedItems.filter(item => item.isSelected);
   };
 
-  const stepsRef = ref<IStepsRef | null>(null);
-
   return {
     state,
-    operations,
-    getProductionTask,
-    getProductionTaskCount,
-    isOperationsWithUsers,
-    isCollapsedMenu,
     unmountPosition,
     handleAddPositions: enhancedHandleAddPositions,
     deletePosition: enhancedDeletePosition,
@@ -82,7 +63,6 @@ export const useMainCreateProductionTask = (
     updateOperationList,
     clearAllState,
     handleSwitch,
-    arrayByWorkType,
-    stepsRef
+    arrayByWorkType
   };
 };

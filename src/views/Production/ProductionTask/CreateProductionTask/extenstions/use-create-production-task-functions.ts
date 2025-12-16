@@ -1,4 +1,4 @@
-import { ComputedRef } from 'vue';
+import { computed } from 'vue';
 import {
   IFilterObjectProdTask,
   IDescriptionFilters
@@ -15,9 +15,6 @@ import { useFormatPosition } from '@/extensions/production-task/use-format-posit
 
 export interface ICreateProductionTaskFunctionsOptions {
   state: any;
-  getProductionTask: ComputedRef<any>;
-  getProductionTaskCount: ComputedRef<number>;
-  operations: ComputedRef<IUniqueOperation[]>;
   props: ICreateProductionTask;
   emits: (event: 'unmount-add-position') => void;
 }
@@ -25,16 +22,27 @@ export interface ICreateProductionTaskFunctionsOptions {
 export const useCreateProductionTaskFunctions = (
   options: ICreateProductionTaskFunctionsOptions
 ) => {
-  const {
-    state,
-    getProductionTask,
-    getProductionTaskCount,
-    operations,
-    props,
-    emits
-  } = options;
+  const { state, props, emits } = options;
 
   const productionTaskStore = useProductionTaskStore();
+
+  const getProductionTask = computed(() =>
+    state.productionOperationType === StockOrderType.metall
+      ? productionTaskStore.getProductionTaskMo
+      : productionTaskStore.getProductionTaskAss
+  );
+
+  const getProductionTaskCount = computed(() =>
+    state.productionOperationType === StockOrderType.metall
+      ? productionTaskStore.getProductionTaskMoCount
+      : productionTaskStore.getProductionTaskAssCount
+  );
+
+  const operations = computed(() =>
+    state.productionOperationType === StockOrderType.metall
+      ? state.uniqueOperationsMo
+      : state.uniqueOperationsAss
+  );
 
   const arrayByWorkType = (typeWork: StockOrderType): IUniqueOperation[] =>
     typeWork === StockOrderType.ass
@@ -108,12 +116,14 @@ export const useCreateProductionTaskFunctions = (
 
     await productionTaskStore.fetchPlanForProductionTask(state.filterObject);
 
-    state.items = getProductionTask.value.map((item, index) => ({
-      ...item,
-      isSelected: state.items[index]?.isSelected || false,
-      typeIzd: item.type_izd || EntityTypes.detal
-    }));
-    state.allCount = getProductionTaskCount;
+    if (getProductionTask?.value) {
+      state.items = getProductionTask.value.map((item, index) => ({
+        ...item,
+        isSelected: state.items[index]?.isSelected || false,
+        typeIzd: item.type_izd || EntityTypes.detal
+      }));
+      state.allCount = getProductionTaskCount.value;
+    }
     state.loader = false;
   };
 
