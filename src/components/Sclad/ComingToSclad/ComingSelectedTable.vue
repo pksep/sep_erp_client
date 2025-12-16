@@ -280,7 +280,7 @@ th.coming-selected-table__th {
 }
 
 .coming-selected-table__icon {
-  color: var(--red5);
+  color: var(--error-color);
 }
 
 .coming-selected-table__input {

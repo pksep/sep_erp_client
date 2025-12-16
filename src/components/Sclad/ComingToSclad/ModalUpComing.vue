@@ -380,7 +380,7 @@ watch(
 }
 
 .modal-up-coming__provider {
-  color: var(--black2);
+  color: var(--tooltip-background-color);
 }
 
 .modal-up-coming__block {

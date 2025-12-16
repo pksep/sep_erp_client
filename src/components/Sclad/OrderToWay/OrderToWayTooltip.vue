@@ -138,7 +138,7 @@ table.order-to-way-tooltip__table {
 }
 
 .order-to-way-tooltip__body {
-  background-color: var(--black2);
+  background-color: var(--tooltip-background-color);
 }
 
 .order-to-way-tooltip__th_designation {

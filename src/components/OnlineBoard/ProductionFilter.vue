@@ -153,7 +153,7 @@ watch(
 }
 
 .production-filter__arrow {
-  color: var(--grey5);
+  color: var(--text-neutral-color);
   stroke-width: 1.5px;
 }
 
@@ -191,7 +191,7 @@ watch(
 
   p {
     font-size: 12px;
-    color: var(--black3);
+    color: var(--text-color);
     margin: 7px 0 0;
     & > span {
       color: var(--error-dark-color);

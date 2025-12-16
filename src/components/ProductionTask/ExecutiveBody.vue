@@ -70,7 +70,7 @@ const state = reactive<{
   border-radius: 10px;
 }
 .executive-body__title {
-  color: var(--black3);
+  color: var(--text-color);
   font-size: 18px;
   font-weight: 700;
 }

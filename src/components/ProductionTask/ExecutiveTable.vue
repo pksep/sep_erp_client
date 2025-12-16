@@ -574,7 +574,7 @@ const handleClickMark = (
 
 <style scoped>
 .executive-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .executive-table__head-row {
 }

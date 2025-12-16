@@ -354,7 +354,7 @@ onMounted(() => {
 
 <style scoped>
 .table-equipment-by-production-task {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .table-equipment-by-production-task__head-row

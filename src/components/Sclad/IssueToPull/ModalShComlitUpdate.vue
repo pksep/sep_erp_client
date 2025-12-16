@@ -476,7 +476,7 @@ watch(
 
 <style scoped>
 .modal-sh-complit-list {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .modal-sh-complit-list__content,

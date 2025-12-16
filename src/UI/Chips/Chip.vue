@@ -41,7 +41,7 @@ const model = defineModel();
   border: 1px solid var(--border-color);
 
   background-color: var(--white);
-  color: var(--black3);
+  color: var(--text-color);
 
   transition: all 0.2s ease;
 
@@ -53,11 +53,11 @@ const model = defineModel();
 }
 
 .chip_danger {
-  border: 1px solid var(--red5);
+  border: 1px solid var(--error-color);
 }
 .chip_danger:hover {
-  color: var(--red5);
-  border: 1px solid var(--red5);
+  color: var(--error-color);
+  border: 1px solid var(--error-color);
 }
 
 .chip__input {
@@ -78,9 +78,9 @@ const model = defineModel();
 }
 
 .chip_danger:has(.chip__input:checked) {
-  border: 1px solid var(--red5);
+  border: 1px solid var(--error-color);
   background-color: var(--ban-color);
-  color: var(--red5);
+  color: var(--error-color);
 }
 
 .chip_disabled {

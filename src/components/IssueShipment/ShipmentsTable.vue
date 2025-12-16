@@ -1120,7 +1120,7 @@ div.shipments-content {
 
 .shipments-table {
   max-height: calc(100vh - 320px);
-  color: var(--black3);
+  color: var(--text-color);
 
   & th {
     line-height: 18px;
@@ -1145,7 +1145,7 @@ div.shipments-content {
   }
 
   & .icon-yui-kit.red5 {
-    color: var(--color, var(--red5));
+    color: var(--color, var(--error-color));
   }
 }
 

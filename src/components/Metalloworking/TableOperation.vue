@@ -958,7 +958,7 @@ onMounted(() => {
 
 <style scoped>
 .table-operation-new {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 th.table-operation-new__th {

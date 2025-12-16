@@ -385,7 +385,7 @@ article.authorization__block-sessions {
   margin-bottom: -5px;
   padding: 15px 25px;
   & .authorization__block-sessions__account__title {
-    color: var(--grey5);
+    color: var(--text-neutral-color);
     font-size: 16px;
   }
 }
@@ -422,7 +422,7 @@ figure.authorization__block-session__figure {
   background-color: var(--white);
   height: 60px;
   width: 60px;
-  color: var(--grey5);
+  color: var(--text-neutral-color);
   border-radius: 50%;
 }
 
@@ -504,7 +504,7 @@ figure.authorization__block-session__figure {
 }
 
 .button-yui-kit.authorization__active-exit {
-  color: var(--black2);
+  color: var(--tooltip-background-color);
   padding: 11.5px 13px;
   gap: 10px;
 }

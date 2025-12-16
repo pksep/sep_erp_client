@@ -160,7 +160,7 @@ watch(
 .modal-coming__card {
   width: 162px;
   height: 140px;
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .modal-coming-main-enter-active,

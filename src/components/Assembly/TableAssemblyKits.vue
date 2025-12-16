@@ -224,7 +224,7 @@ const handleClickName = (item: ITableAssemblyKitItem): void => {
 
 <style scoped>
 .table-assembly-kits {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .table-assembly-kits__head-row {
 }

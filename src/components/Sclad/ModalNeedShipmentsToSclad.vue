@@ -436,7 +436,7 @@ watch(
 
 <style scoped>
 .modal-need-shipments-to-sclad {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .modal-need-shipments-to-sclad__content,
 .modal-need-shipments-to-sclad__block {

@@ -614,7 +614,7 @@ onMounted(() => {
 }
 
 .coming-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 th.coming-table__th {

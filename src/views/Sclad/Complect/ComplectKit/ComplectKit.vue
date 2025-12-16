@@ -114,7 +114,7 @@
               <template #head>
                 <YHeadTableRow
                   data-testid="ComplectKit-Table-HeadRow"
-                  style="height: 50px; color: var(--black3)"
+                  style="height: 50px; color: var(--text-color)"
                 >
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Check"
@@ -207,7 +207,7 @@
                 </YHeadTableRow>
                 <YHeadTableRow
                   data-testid="ComplectKit-TableHeadRow-Kits"
-                  style="height: 50px; color: var(--black3)"
+                  style="height: 50px; color: var(--text-color)"
                 >
                   <YTableTh
                     class="border-left"
@@ -1250,7 +1250,7 @@ onMounted(async () => {
   }
 
   & .icon-yui-kit.red5 {
-    color: var(--color, var(--red5));
+    color: var(--color, var(--error-color));
   }
 }
 

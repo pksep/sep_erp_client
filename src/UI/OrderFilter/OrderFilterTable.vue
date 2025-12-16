@@ -316,7 +316,7 @@ onUnmounted(() => {
 
 <style scoped>
 .order-filter-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 th.order-filter-table__th {

@@ -72,7 +72,7 @@ const isNotSelectedUsers = (operation: any): boolean => {
   font-size: 18px;
   line-height: 100%;
   letter-spacing: 0;
-  color: var(--black3);
+  color: var(--text-color);
   width: 100%;
   min-height: 105px;
   height: 100%;

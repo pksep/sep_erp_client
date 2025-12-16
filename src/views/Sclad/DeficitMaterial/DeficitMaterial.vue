@@ -395,7 +395,7 @@ onUnmounted(() => {
 
 .deficit-material__recources-label {
   font-size: 14px;
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .deficit-material__main {

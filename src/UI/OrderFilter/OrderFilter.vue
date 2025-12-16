@@ -153,7 +153,7 @@ watch(
 }
 
 .order-filter__arrow {
-  color: var(--grey5);
+  color: var(--text-neutral-color);
   stroke-width: 1.5px;
 }
 

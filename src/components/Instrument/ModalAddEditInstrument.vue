@@ -234,7 +234,7 @@ const handleSave = async (): Promise<void> => {
 }
 
 .modal-instrument__span {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-instrument__row {

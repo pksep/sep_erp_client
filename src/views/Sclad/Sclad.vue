@@ -379,7 +379,7 @@ const hasRoleAcess = computed(() => authStore.hasRoleAccess);
       border-radius: 15px;
       padding: 25px;
       font-size: 14px;
-      color: var(--black3) !important;
+      color: var(--text-color) !important;
 
       &:hover {
         border: 1px solid var(--primary-color);

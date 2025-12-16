@@ -454,7 +454,7 @@ onMounted(() => {
 
 <style scoped>
 .table-user-by-production-task {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .table-user-by-production-task__head-row {
 }

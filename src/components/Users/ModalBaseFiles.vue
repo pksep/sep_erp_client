@@ -204,7 +204,7 @@ table.table-yui-kit td.table-yui-kit__td button.button-yui-kit {
 }
 
 table.table-yui-kit td.table-yui-kit__td button.button-yui-kit .icon-yui-kit {
-  color: var(--color, var(--red5));
+  color: var(--color, var(--error-color));
 }
 
 table.table-yui-kit th.table-yui-kit__th {
@@ -259,6 +259,6 @@ table {
 .table-yui-kit__delete {
   display: flex;
   justify-content: center;
-  color: var(--red5);
+  color: var(--error-color);
 }
 </style>

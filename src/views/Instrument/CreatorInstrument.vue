@@ -568,7 +568,7 @@ onMounted(async () => {
             margin: 0;
 
             & .icon-yui-kit {
-              color: var(--color, var(--red5));
+              color: var(--color, var(--error-color));
             }
           }
         }

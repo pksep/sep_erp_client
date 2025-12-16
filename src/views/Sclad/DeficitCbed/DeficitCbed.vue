@@ -295,7 +295,7 @@ td.deficit-cbed__checkbox {
 
 .deficit-cbed__table {
   --table-background: var(--white);
-  color: var(--black3);
+  color: var(--text-color);
   width: 100%;
   height: calc(100vh - 305px);
   background: var(--table-background);

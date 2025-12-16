@@ -312,7 +312,7 @@ watch(
 
 <style scoped>
 .modal-production-task-by-parents {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .modal-production-task-by-parents__content,
 .modal-production-task-by-parents__block {

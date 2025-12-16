@@ -2397,7 +2397,7 @@ th {
   font-size: 14px;
   line-height: 17px !important;
   height: 66px;
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 h3 {

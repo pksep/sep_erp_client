@@ -289,7 +289,7 @@ watch(
 }
 
 .modal-expenditures-complect__empty {
-  color: var(--black3);
+  color: var(--text-color);
   font-size: 14px;
 }
 

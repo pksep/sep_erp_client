@@ -1162,7 +1162,7 @@ defineExpose({
           }
 
           & .icon-yui-kit {
-            color: var(--color, var(--red5));
+            color: var(--color, var(--error-color));
           }
         }
       }
@@ -1372,7 +1372,7 @@ button.editor__button_delete:disabled {
 
 button.editor__button_add {
   padding: 0 75px;
-  --color: var(--black2);
+  --color: var(--tooltip-background-color);
 }
 
 .editor .editor__tooltip {

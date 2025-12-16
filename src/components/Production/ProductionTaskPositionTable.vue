@@ -568,7 +568,7 @@ onMounted(() => {
 
 <style scoped>
 .production-task-position-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .production-task-position-table__head-row {
 }

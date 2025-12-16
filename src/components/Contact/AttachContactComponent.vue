@@ -315,6 +315,6 @@ tr.attach-contact-component__row_add:hover {
 }
 
 .attach-contact-component__icon {
-  color: var(--red5);
+  color: var(--error-color);
 }
 </style>

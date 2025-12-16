@@ -282,7 +282,7 @@ table.table-yui-kit td.modal-list-user__table__td {
     padding: 2px;
     min-height: 22px;
     & .icon-yui-kit {
-      color: var(--color, var(--red5));
+      color: var(--color, var(--error-color));
     }
   }
   & .disabled-yui-kit {

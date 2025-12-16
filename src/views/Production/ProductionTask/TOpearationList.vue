@@ -66,7 +66,7 @@ const state = reactive({
   font-size: 14px;
   line-height: 18px;
   text-align: center;
-  color: var(--black3);
+  color: var(--text-color);
   height: 75px;
   max-width: 300px;
   width: 100%;

@@ -740,7 +740,7 @@ const handlePaginate = () => {
 <style scoped>
 .operation-table {
   max-height: calc(100vh - 369px);
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .founded-operation {

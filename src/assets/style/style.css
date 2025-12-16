@@ -1434,7 +1434,7 @@ input.input-yui-kit {
 .discontinued-block {
   float: right;
   position: static !important;
-  color: var(--red5);
+  color: var(--error-color);
   width: 16px;
   height: 16px;
   vertical-align: middle;
@@ -1532,7 +1532,7 @@ table.table-yui-kit td {
 }
 
 .tooltip-table__td {
-  background-color: var(--black2);
+  background-color: var(--tooltip-background-color);
   border-bottom: 0.5px solid var(--white);
 }
 
@@ -1554,7 +1554,7 @@ table.table-yui-kit td {
 
 @media print {
   .link {
-    color: var(--black3);
+    color: var(--text-color);
     text-decoration: none;
   }
 }

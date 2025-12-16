@@ -40,7 +40,7 @@
           <YTooltip v-else hint="Отменить" position="top-right">
             <YIcon
               class="cursor"
-              color="var(--red5)"
+              color="var(--error-color)"
               height="20"
               name="exit-circle"
               width="20"
@@ -206,7 +206,7 @@ const handleUpdateComment = async (content: string): Promise<void> => {
   font-weight: 700;
   font-size: 16px;
   line-height: 100%;
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .comment-item-time {

@@ -614,7 +614,7 @@ onMounted(() => {
 
 <style scoped>
 .deficit-izd-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .deficit-izd-table__th:nth-child(1) {
   width: 50px;

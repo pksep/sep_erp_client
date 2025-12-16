@@ -882,7 +882,7 @@ onMounted(() => {
 
 <style scoped>
 .deficit-complectation-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .deficit-complectation-table__head-row {

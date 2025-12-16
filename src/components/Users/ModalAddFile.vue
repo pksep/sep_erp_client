@@ -350,7 +350,7 @@ onMounted(async () => {
 }
 
 .basefile__modal-file__header .button-yui-kit .icon-yui-kit:hover {
-  color: var(--red5);
+  color: var(--error-color);
 }
 :deep(.dropdown-yui-kit__text) {
   padding: 11.5px 0;

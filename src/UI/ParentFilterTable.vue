@@ -204,7 +204,7 @@ button.button-yui-kit.remove-button {
   margin-left: -2px;
 
   & .icon-yui-kit {
-    color: var(--color, var(--red5));
+    color: var(--color, var(--error-color));
   }
 }
 </style>

@@ -504,7 +504,7 @@ watch(
 }
 
 .modal-worker__label-span {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .modal-worker__block {

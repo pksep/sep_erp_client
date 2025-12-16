@@ -323,7 +323,7 @@ th.coming-provier-table__th {
 }
 
 .coming-provier-table__td_link {
-  color: var(--blue1);
+  color: var(--primary-color);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;

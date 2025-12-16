@@ -338,7 +338,7 @@ watch(
 }
 
 .task-by-user__employee {
-  color: var(--blue1);
+  color: var(--primary-color);
   font-weight: 700;
 }
 
