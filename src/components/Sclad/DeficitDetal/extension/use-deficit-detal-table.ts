@@ -349,18 +349,18 @@ export const useDeficitDetalTable = (
   };
 
   const getNormalTime = (detal: ModelDetalDeficit): string => {
-    if (!detal.parametrs) return '0';
+    if (!detal.techProcesses?.id) return '0';
     try {
-      const calculate =
-        Number(detal.parametrs.preTime.znach) +
-        (Number(detal.parametrs.helperTime.znach) +
-          Number(detal.parametrs.mainTime.znach));
+      let time = detal.techProcesses.operations.reduce((sum, operation) => {
+        if (operation.ban) return sum;
+        sum += operation.preTime + operation.helperTime + operation.mainTime;
 
-      const base = Math.round(calculate);
+        return sum;
+      }, 0);
 
-      if (calculate - base <= 0.011 && calculate - base >= -0.011)
-        return base.toString();
-      return calculate.toFixed(2);
+      time = time / 60;
+
+      return time.toFixed(2);
     } catch (e) {
       console.error(e);
     }
