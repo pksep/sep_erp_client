@@ -419,7 +419,7 @@ fieldset.input-yui-kit.delivery-choosed-table__input {
 }
 
 .delivery-choosed-table__icon {
-  color: var(--red5);
+  color: var(--error-color);
 }
 
 .delivery-choosed-table__dropdown {

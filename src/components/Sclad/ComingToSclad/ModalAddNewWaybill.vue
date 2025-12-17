@@ -8,10 +8,10 @@
     :documents="state.documents"
     :loader="state.loader"
     @unmount-close="unmountClose"
-    @unmount-unmounted="unmountUnmounted"
-    @unmount-end-animation="unmountEndAnimation"
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
+    @unmount-end-animation="unmountEndAnimation"
+    @unmount-unmounted="unmountUnmounted"
   >
     <template #default>
       <div
@@ -46,8 +46,8 @@
           :data-testid="`${dataTestid}-Main-ProviderFilter`"
           :is-open-modal="state.isShowProvidersModal"
           :selected-label="stateProvider.selectedProvider?.name"
-          @click="state.isShowProvidersModal = true"
           @clear="unmountClearProvider"
+          @click="state.isShowProvidersModal = true"
         />
 
         <div
@@ -151,9 +151,9 @@
                 :hide-ids="choosedIdsProviderItems"
                 :items="state.allProviderItems"
                 :provider="stateProvider?.selectedProvider?.id"
-                @unmount-select="unmountSelectProbiveComing"
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
+                @unmount-select="unmountSelectProbiveComing"
               />
             </template>
           </ContrastBlock>
@@ -273,8 +273,8 @@
         :data-testid="`${dataTestid}-ModalListBuyer`"
         :default-buyer="stateProvider.selectedProvider"
         :type-company="EnumCompanyType.provider"
-        @unmount="unmountCloseModal"
         @change="unmountChangeProvider"
+        @unmount="unmountCloseModal"
       />
 
       <ModalAttachmentCompanyEntity
@@ -1032,7 +1032,7 @@ watch(
 }
 
 .modal-add-new-waybill__provider-title {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-add-new-waybill__provider {

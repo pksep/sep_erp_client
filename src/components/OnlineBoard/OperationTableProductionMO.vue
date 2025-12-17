@@ -2,8 +2,8 @@
   <YTable
     class="operation-table"
     data-testid="OperationTable-table"
-    @unmount-scroll="handlePaginate"
     :column-count="20 + getMaxLengthOperation"
+    @unmount-scroll="handlePaginate"
   >
     <template #colspan>
       <col class="no-print" style="width: 28px" />
@@ -178,9 +178,9 @@
           class="operation-table__th operation-table__cell_per-item"
           data-testid="OperationTable-thItemTime"
           style="
-            color: var(--text-blue);
+            color: var(--primary-color);
             height: 50px;
-            border-left: 1px solid var(--border-grey);
+            border-left: 1px solid var(--border-color);
           "
         >
           1 шт
@@ -190,7 +190,7 @@
           class="operation-table__th operation-table__cell_total"
           data-testid="OperationTable-thAllTime"
           style="
-            color: var(--text-blue);
+            color: var(--primary-color);
             height: 50px;
             padding-inline: 22px !important;
           "
@@ -200,7 +200,7 @@
         <YTableTh
           class="operation-table__th operation-table__cell_left"
           data-testid="OperationTable-thLeftTime"
-          style="color: var(--text-blue); height: 50px"
+          style="color: var(--primary-color); height: 50px"
         >
           Оставшиеся
         </YTableTh>
@@ -215,8 +215,8 @@
         placeholder="Поиск по обозначению и наименованию"
         style="width: 590px"
         show-history
-        @enter="handleSearch"
         @choosed="handleSearch"
+        @enter="handleSearch"
       />
     </template>
     <template v-if="items?.length" #body>
@@ -237,7 +237,6 @@
             <YPopover
               tooltip="Заказы и др."
               :is-show="state.openPopover[item.detalId]"
-              @close="() => (state.openPopover[item.detalId] = false)"
               :options="[
                 {
                   value: 'Заказы',
@@ -261,6 +260,7 @@
                   }
                 }
               ]"
+              @close="() => (state.openPopover[item.detalId] = false)"
             />
           </div>
         </YTableTd>
@@ -401,8 +401,10 @@
           }"
           :style="{
             hyphens: 'auto',
-            background: !operation && 'var(--grey1)',
-            borderColor: operation ? 'var(--grey13)' : 'var(--grey3)'
+            background: !operation && 'var(--button-neutral-color)',
+            borderColor: operation
+              ? 'var(--border-color)'
+              : 'var(--border-color)'
           }"
         >
           <p v-if="!operation">-</p>
@@ -526,9 +528,9 @@
           :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking`"
           :metaloworking-id="state.metaloworkingId"
           :open="state.showOperationPathModal"
+          @unmount-change-operations="unmountChangeOperations"
           @unmount-close="unmountCloseModal"
           @unmount-mark-ban="unmountBanMark"
-          @unmount-change-operations="unmountChangeOperations"
         />
 
         <ModalOneProductionTaskNew
@@ -738,11 +740,11 @@ const handlePaginate = () => {
 <style scoped>
 .operation-table {
   max-height: calc(100vh - 369px);
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .founded-operation {
-  border: 1.5px solid var(--black) !important;
+  border: 1.5px solid var(--text-color) !important;
 }
 
 .table-th {
@@ -806,7 +808,7 @@ td.operation-table__cell_left,
     td.operation-table__cell_left,
     .operation-table__row_result > *
   ) {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .operation-table__th_time,

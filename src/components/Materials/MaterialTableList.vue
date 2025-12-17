@@ -1,9 +1,9 @@
 <template>
   <Filter
-    @unmount="unmountFilterParams"
     v-if="!props.noFilter"
     disable-sort-by-own
     :data-testid="`${props.dataTestid}-Filter`"
+    @unmount="unmountFilterParams"
   />
   <div class="switch" :data-testid="`${props.dataTestid}-Switch-Wrapper`">
     <YSwitch
@@ -33,9 +33,9 @@
       "
       :type="PaginationTableTypes.type"
       :type-id="state.selectEntities.typeId"
-      @unmount-clear-items="clearTypeMaterial"
-      @pagination-function="paginationFunction.type"
       @change="change"
+      @pagination-function="paginationFunction.type"
+      @unmount-clear-items="clearTypeMaterial"
     />
     <PaginationTable
       :count="state.getSubtypeMaterialsCount"
@@ -67,10 +67,10 @@
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.item"
       :type-id="state.selectEntities.typeId"
-      @unmount-clear-items="clearMaterial"
       @change="change"
       @dbchange="dbChange"
       @pagination-function="paginationFunction.material"
+      @unmount-clear-items="clearMaterial"
     />
     <ModalMaterialInformation
       :id="state.materialModalId"

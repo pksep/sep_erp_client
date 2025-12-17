@@ -60,15 +60,15 @@
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
                 :title="'Тип (инструмента или оснастки)'"
-                @search="serhType"
                 @clickMat="clickTInstrument"
+                @search="serhType"
               />
               <DynamicComponentTableNew
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
                 :title="'Подтип'"
-                @search="serhPType"
                 @clickMat="clickPTInstrument"
+                @search="serhPType"
               />
             </div>
           </section>
@@ -152,7 +152,7 @@
                 v-if="state.hasAccess"
                 :class="{ 'justify-end': state.entity.providers.length > 0 }"
               >
-                <YButton @click="addProvider" size="small">
+                <YButton size="small" @click="addProvider">
                   <template v-slot:left-icon>
                     <YIcon height="16" name="plus" width="16" />
                   </template>
@@ -180,26 +180,26 @@
         </div>
       </div>
       <ButtonSaveAndCancel
-        @save="save"
         exit-path="basetools"
         route-name="instrument-edit"
         :action="props.action"
         :name="state.entity.name"
         :type="props.is"
+        @save="save"
       />
       <ModalBaseFiles
         v-if="state.modals.fileModal"
         :fileArrModal="state.entity.documents"
-        @unmount="unmountFileModal"
-        @close="closeFileModal"
         :search="state.entity.designation"
+        @close="closeFileModal"
+        @unmount="unmountFileModal"
       />
 
       <ModalListProvider
         v-if="state.modals.showProvider"
-        @unmount="state.modals.showProvider = false"
         :default-providers="state.entity.providers"
         @change="unmountProviderModal"
+        @unmount="state.modals.showProvider = false"
       />
       <Loader v-if="state.loader" />
       <ModalHistoryAction
@@ -526,11 +526,11 @@ onMounted(async () => {
         font-size: 16px;
         font-weight: 400;
         line-height: 19.36px;
-        color: var(--grey6);
+        color: var(--text-neutral-color);
       }
 
       & .editor__parameters__input {
-        --background: var(--blue9);
+        --background: var(--primary-hover-light-color);
         width: 132px;
       }
     }
@@ -568,7 +568,7 @@ onMounted(async () => {
             margin: 0;
 
             & .icon-yui-kit {
-              color: var(--color, var(--red5));
+              color: var(--color, var(--error-color));
             }
           }
         }
@@ -628,7 +628,7 @@ onMounted(async () => {
 
 .editor__media__dnd {
   height: 64px;
-  background: #f8f9fd !important;
+  background: var(--background-light-color) !important;
   border-radius: 5px;
 }
 
@@ -736,7 +736,7 @@ onMounted(async () => {
 
 .editor__information-input {
   margin: 0;
-  --background: #f8f9fd !important;
+  --background: var(--background-light-color) !important;
   width: 520px;
 }
 
@@ -764,7 +764,7 @@ onMounted(async () => {
 }
 
 :global(.dnd-yui-kit) {
-  --background: #f8f9fd !important;
+  --background: var(--background-light-color) !important;
 }
 
 .editor__information-accessory {

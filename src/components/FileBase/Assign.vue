@@ -25,9 +25,9 @@
     </section>
     <ModalBaseDetal
       v-if="state.show['addingFileToDetal']"
-      @unmount-response-detal="responsDetal"
-      @unmount="closeModalInformation('addingFileToDetal')"
       data-testid="Assign-ModalBaseDetal"
+      @unmount="closeModalInformation('addingFileToDetal')"
+      @unmount-response-detal="responsDetal"
     />
     <ModalBaseCbed
       v-if="state.show['addingFileToCbed']"
@@ -40,52 +40,52 @@
     <ModalAllProduct
       data-testid="Assign-ModalAllProduct"
       :open="state.show['addingFileToProduct']"
-      @unmount="responsProduct"
       @close="closeModalInformation('addingFileToProduct')"
+      @unmount="responsProduct"
     />
     <ModalBaseEquipment
       data-testid="Assign-ModalBaseEquipment"
       :get-one="true"
       :open="state.show['addingFileToEquipment']"
-      @unmount-response="responsEquipment"
       @unmount-close="closeModalInformation('addingFileToEquipment')"
+      @unmount-response="responsEquipment"
     />
     <ModalBaseTools
       data-testid="Assign-ModalBaseTools"
       get-one
       :open="state.show['addingFileToTools']"
       :type-instrument="1"
-      @unmount-response="responsTools"
       @unmount-close="closeModalInformation('addingFileToTools')"
+      @unmount-response="responsTools"
     />
     <ModalBaseMaterial
       v-if="state.show['addingFileToMaterial']"
-      @respons-material="responsMaterials"
-      @unmount="closeModalInformation('addingFileToMaterial')"
       data-testid="Assign-ModalBaseMaterial"
       :get-one-material="true"
+      @respons-material="responsMaterials"
+      @unmount="closeModalInformation('addingFileToMaterial')"
     />
     <ModalListCompany
       v-if="state.show['addingFileToCompany']"
-      @change="responsCompany"
-      @unmount="closeModalInformation('addingFileToCompany')"
       data-testid="Assign-ModalListCompany"
       :default-companies="state.files['companies']"
+      @change="responsCompany"
+      @unmount="closeModalInformation('addingFileToCompany')"
     />
     <ModalBaseInventary
       data-testid="Assign-ModalBaseInventary"
       :get-one="true"
       :open="state.show['addingFileToInventary']"
-      @unmount-response="responsInventary"
       @unmount-close="closeModalInformation('addingFileToInventary')"
+      @unmount-response="responsInventary"
     />
     <ModalUsersList
       v-if="state.show['addingFileToUser']"
       data-testid="Assign-ModalUsersList"
       :open-modal="state.show['addingFileToUser']"
       :users-list="state.files['users']?.map(item => item.id)"
-      @unmount="responsUser"
       @close="closeModalInformation('addingFileToUser')"
+      @unmount="responsUser"
     />
   </YDialog>
 </template>
@@ -413,7 +413,7 @@ button.assign__section-button {
   &:hover,
   &.active,
   &:focus-visible {
-    border-color: var(--border-blue);
+    border-color: var(--border-primary-color);
   }
   &:focus-visible,
   &.active {

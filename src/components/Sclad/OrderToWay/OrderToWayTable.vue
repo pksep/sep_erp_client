@@ -78,8 +78,8 @@
         show-history
         :data-testid="`${dataTestid}-Search`"
         :placeholder="$t('orderToWay.table.search.placeholder')"
-        @enter="handleSearch"
         @choosed="handleSearch"
+        @enter="handleSearch"
       />
     </template>
 
@@ -95,9 +95,9 @@
             <YTableRowNew
               class="order-to-way-table__row"
               :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row`"
+              @click="handleCheckout(!material.isSelected, material)"
               @mouseenter="handleMouseEnter"
               @mouseleave="handleMouseLeave"
-              @click="handleCheckout(!material.isSelected, material)"
             >
               <YTableTd
                 class="order-to-way-table__td"
@@ -365,14 +365,14 @@ th.order-to-way-table__th {
 }
 
 .order-to-way-table__row:hover {
-  background-color: var(--blue11);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .order-to-way-table__td {
   --td-vertical-padding: 10px;
 }
 .order-to-way-table__td_link {
-  color: #2563ed;
+  color: var(--link-color);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;

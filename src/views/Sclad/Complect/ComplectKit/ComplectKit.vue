@@ -7,11 +7,11 @@
         <OrderFilter
           class="complect-kit__order-filter"
           data-testid="ComplectKit-Filters-OrderFilter"
-          @unmount-select="toSetOrders"
           is-single
           :access-type-entity="[]"
-          @unmount-open="open => (state.openOrderFilter = open)"
           :selected-ids="state.shipmentId ? [state.shipmentId] : []"
+          @unmount-open="open => (state.openOrderFilter = open)"
+          @unmount-select="toSetOrders"
         />
 
         <div
@@ -22,8 +22,8 @@
             data-testid="ComplectKit-Filters-FilterResponsible"
             title="Сборщик: "
             :selected-label="state.responsible_user?.login"
-            @click="selectUser('filter_responsible')"
             @clear="unmount_user(null)"
+            @click="selectUser('filter_responsible')"
           />
 
           <YFilterTag
@@ -61,8 +61,8 @@
               class="order-filter-settings__chip"
               name="order"
               type="radio"
-              @click="cleanSelectedShipments"
               value="all"
+              @click="cleanSelectedShipments"
             >
               {{ 'Все наборы' }}
             </Chip>
@@ -114,7 +114,7 @@
               <template #head>
                 <YHeadTableRow
                   data-testid="ComplectKit-Table-HeadRow"
-                  style="height: 50px; color: var(--black3)"
+                  style="height: 50px; color: var(--text-color)"
                 >
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Check"
@@ -207,7 +207,7 @@
                 </YHeadTableRow>
                 <YHeadTableRow
                   data-testid="ComplectKit-TableHeadRow-Kits"
-                  style="height: 50px; color: var(--black3)"
+                  style="height: 50px; color: var(--text-color)"
                 >
                   <YTableTh
                     class="border-left"
@@ -243,7 +243,7 @@
                 </YHeadTableRow>
                 <YHeadTableRow
                   data-testid="ComplectKit-MovementTable-FixedRow"
-                  style="height: 50px; color: var(--text-blue)"
+                  style="height: 50px; color: var(--primary-color)"
                 >
                   <YTableTh
                     class="border-left"
@@ -274,8 +274,8 @@
                   data-testid="DeficitCbed-SearchInput"
                   placeholder="Поиск по обозначению и наименованию"
                   show-history
-                  @enter="keySearch"
                   @choosed="keySearch"
+                  @enter="keySearch"
                 />
               </template>
               <template #body>
@@ -461,7 +461,6 @@
                         <YPopover
                           tooltip="Примечание и др."
                           :is-show="state.openPopover[kit.id]"
-                          @close="closePopover(kit.id)"
                           :options="[
                             {
                               value: 'Примечание',
@@ -476,11 +475,12 @@
                                   {
                                     value: 'Перенести в архив',
                                     function: () => (state.banId = kit.id),
-                                    style: 'color: var(--red6)'
+                                    style: 'color: var(--error-dark-color)'
                                   }
                                 ]
                               : [])
                           ]"
+                          @close="closePopover(kit.id)"
                         />
                       </div>
                     </YTableTd>
@@ -615,16 +615,16 @@
       <ModalComplectKit
         :data-testid="`ComplectKit-Modal-ComplectKit${state.selectedAssembly?.id}`"
         :open="state.showComplectKitModal"
-        @unmount="unmountComplect"
         :select-kit="state.selectedAssembly"
+        @unmount="unmountComplect"
       />
       <ModalUsersList
         v-if="state.showModalUser"
         data-testid="ComplectKit-Modal-UsersList"
         :get-one="true"
         :open-modal="state.showModalUser"
-        @close="state.showModalUser = false"
         :users-list="[state.selectUserIndex]"
+        @close="state.showModalUser = false"
         @unmount="unmount_user"
       />
       <ModalUncomplectKit
@@ -643,14 +643,14 @@
         :entity-id="state.selectedEntityId"
         :entity-type="ActionEntityTypes.ass"
         :open="Boolean(state.selectedEntityId)"
-        @unmount-close="unmountCloseModal"
         @unmount-change-first-comment="handleUpdateComment"
+        @unmount-close="unmountCloseModal"
       />
       <ModalConfirm
         v-if="!!state.banId"
         :open="!!state.banId"
-        @unmount-confirm="banComplect"
         @unmount-close="state.banId = null"
+        @unmount-confirm="banComplect"
       >
         <template #title>Архив</template>
 
@@ -1164,7 +1164,7 @@ onMounted(async () => {
 </script>
 <style scoped>
 .red_back {
-  background-color: #ffefee;
+  background-color: var(--ban-color);
 }
 
 #operation > p {
@@ -1250,7 +1250,7 @@ onMounted(async () => {
   }
 
   & .icon-yui-kit.red5 {
-    color: var(--color, var(--red5));
+    color: var(--color, var(--error-color));
   }
 }
 
@@ -1273,7 +1273,7 @@ onMounted(async () => {
 }
 
 .border-left {
-  border-left: 0.5px solid var(--border-grey) !important;
+  border-left: 0.5px solid var(--border-color) !important;
 }
 
 :deep(.filter-yui-kit__select-wrapper) {

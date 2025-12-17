@@ -237,6 +237,9 @@ watch(
   align-items: center;
   padding-right: 10px;
   gap: 15px;
+  & :deep(.menu-yui-kit__avatar) {
+    --size-avatar: 20px;
+  }
 }
 
 .header__icon {
@@ -264,7 +267,7 @@ watch(
 
 .header__icon:hover,
 .header__icon--active {
-  color: var(--text-blue);
+  color: var(--primary-color);
 }
 
 .chat-button__container {
@@ -292,5 +295,9 @@ button {
   .header {
     grid-template-columns: 1fr 1.3fr;
   }
+}
+
+:deep(.header__profile .menu-yui-kit__avatar) {
+  --size-avatar: calc(20px);
 }
 </style>

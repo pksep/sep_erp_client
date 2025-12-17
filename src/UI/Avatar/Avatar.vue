@@ -3,7 +3,6 @@
     alt="avatar"
     class="avatar"
     default-image="/img/avatar.svg"
-    :style="{ '--size-avatar': props.width ? props.width + 'px' : '35px' }"
     :url="image"
   />
 </template>
@@ -39,3 +38,9 @@ watch(
   { immediate: true }
 );
 </script>
+
+<style scoped>
+.avatar {
+  --size-avatar: calc(35px / 2);
+}
+</style>

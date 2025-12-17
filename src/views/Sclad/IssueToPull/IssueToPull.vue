@@ -51,8 +51,8 @@
     <ModalShComlit
       :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments?.id}`"
       :open="state.showShipmentModal"
-      @close="state.showShipmentModal = false"
       :shipments-id="state.selectShipments?.id"
+      @close="state.showShipmentModal = false"
     />
     <ModalShComplitList
       :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments?.id}`"

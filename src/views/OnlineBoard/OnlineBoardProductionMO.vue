@@ -24,17 +24,17 @@
         :total-time="state.totalTime"
         :total-time-per-item="state.totalTimePerItem"
         :type-operation-id="state.filters?.typeOperationId"
-        @unmount-search="handleSearch"
-        @unmount-pagination="handlePaginate"
         @unmount-change-operations="unmountChangeOperations"
+        @unmount-pagination="handlePaginate"
+        @unmount-search="handleSearch"
       />
     </div>
 
     <div class="action-buttons" data-testid="OnlineBoard-btnControl">
       <YButton
         data-testid="OnlineBoard-PrintButton"
-        @click="printPage"
         size="small"
+        @click="printPage"
       >
         <template v-slot:left-icon>
           <YIcon height="16" name="printer" width="16" />

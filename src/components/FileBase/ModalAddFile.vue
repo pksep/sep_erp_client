@@ -30,8 +30,8 @@
             <YButton
               size="small"
               type="ghost"
-              @click="removeFile(index)"
               :data-testid="`${props.dataTestid}-Button-Delete`"
+              @click="removeFile(index)"
             >
               <YIcon
                 height="30"
@@ -196,10 +196,10 @@
       :data-testid="`${props.dataTestid}-Buttons`"
     >
       <YButton
-        @click="closeModal"
         class="cancel-btn"
         type="outline"
         :data-testid="`${props.dataTestid}-Button-Cancel`"
+        @click="closeModal"
       >
         Отменить
       </YButton>
@@ -477,7 +477,7 @@ onMounted(mountAddFile);
   align-items: center;
   grid-area: a;
   h4 {
-    color: var(--text-blue);
+    color: var(--primary-color);
     font-size: 20px;
     margin: 0;
 
@@ -492,12 +492,12 @@ onMounted(mountAddFile);
     transform: translateY(-5px);
     min-height: 24px;
     & .icon-yui-kit {
-      color: var(--grey4);
+      color: var(--text-light-color);
     }
     &:hover {
       background-color: transparent;
       & .icon-yui-kit {
-        color: var(--red5);
+        color: var(--error-color);
       }
     }
   }
@@ -505,7 +505,7 @@ onMounted(mountAddFile);
 
 .basefile__modal-file {
   display: grid;
-  background: #f2f7ff;
+  background: var(--primary-hover-light-color);
   align-self: start;
   padding: 25px;
   border-radius: 15px;
@@ -536,7 +536,7 @@ onMounted(mountAddFile);
   & div {
     width: 100%;
     height: 100%;
-    color: #77a6ff;
+    color: var(--primary-color);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -560,7 +560,7 @@ onMounted(mountAddFile);
     margin: 0;
     font-size: 16px;
     font-weight: normal;
-    color: var(--text-grey);
+    color: var(--text-neutral-color);
   }
 }
 

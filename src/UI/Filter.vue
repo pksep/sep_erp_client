@@ -5,47 +5,47 @@
     </p>
     <button
       :class="[`filters__btn`, { active: state.isSortedByAttention }]"
+      :data-testid="`${props.dataTestid}-SortByAttention`"
       @click="
         () => {
           state.isSortedByAttention = !state.isSortedByAttention;
         }
       "
-      :data-testid="`${props.dataTestid}-SortByAttention`"
     >
       Фильтровать по отметке
     </button>
     <button
       :class="[`filters__btn`, { active: state.isSortedByDate }]"
+      :data-testid="`${props.dataTestid}-SortByDate`"
       @click="
         () => {
           state.isSortedByDate = !state.isSortedByDate;
         }
       "
-      :data-testid="`${props.dataTestid}-SortByDate`"
     >
       Сортировать по дате создания
     </button>
     <button
       :class="[`filters__btn`, { active: state.isSortedByOwn }]"
+      :data-testid="`${props.dataTestid}-SortByOwn`"
+      :disabled="props.disableSortByOwn"
       @click="
         () => {
           state.isSortedByOwn = !state.isSortedByOwn;
         }
       "
-      :data-testid="`${props.dataTestid}-SortByOwn`"
-      :disabled="props.disableSortByOwn"
     >
       Показать мои
     </button>
     <button
       v-if="props.addFilterByDiscontinued"
       :class="[`filters__btn`, { active: state.isDiscontinued }]"
+      :data-testid="`${props.dataTestid}-DominatedProduction`"
       @click="
         () => {
           state.isDiscontinued = !state.isDiscontinued;
         }
       "
-      :data-testid="`${props.dataTestid}-DominatedProduction`"
     >
       Снято с производства
     </button>
@@ -119,17 +119,17 @@ button.filters__btn {
   font-size: 14px;
   padding: 8px 10px;
   &:disabled {
-    background-color: var(--disabled-background, var(--grey1));
-    color: var(--disabled-color, #a6a3ad);
+    background-color: var(--disabled-background, var(--button-neutral-color));
+    color: var(--disabled-color, var(--text-light-color));
     cursor: default;
   }
   &:not(:disabled) {
     &:hover {
-      border-color: var(--active, var(--blue1));
+      border-color: var(--active, var(--primary-color));
     }
     &.active {
-      color: var(--active, var(--blue1));
-      border-color: var(--active, var(--blue1));
+      color: var(--active, var(--primary-color));
+      border-color: var(--active, var(--primary-color));
     }
   }
 }

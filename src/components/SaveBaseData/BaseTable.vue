@@ -101,7 +101,7 @@ const unmountsChoose = (attr: IAttrFile): void => {
 
 .base-table__row:hover,
 .base-table__row_active {
-  background-color: var(--blue11);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .base-table__cell:nth-child(1) {

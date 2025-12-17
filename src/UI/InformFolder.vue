@@ -21,8 +21,8 @@
             >{{ msg.title }}</span
           >
           <div
-            @click="destroyInformFolder(msg.id)"
             data-testid="InformFolder-MessageType-DestroyDiv"
+            @click="destroyInformFolder(msg.id)"
           >
             <unicon
               data-testid="InformFolder-MessageType-Icon"

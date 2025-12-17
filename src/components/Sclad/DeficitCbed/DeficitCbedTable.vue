@@ -3,8 +3,8 @@
     ref="table"
     class="deficit-cbed-table__table"
     :data-testid
-    @unmount-scroll="$emit('unmount-scroll', $event)"
     @unmount-paginate="unmountPaginate"
+    @unmount-scroll="$emit('unmount-scroll', $event)"
   >
     <template #head>
       <YHeadTableRow
@@ -180,8 +180,8 @@
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${dataTestid}-Search`"
-        @enter="unmountSearch"
         @choosed="unmountSearch"
+        @enter="unmountSearch"
       />
     </template>
 
@@ -197,8 +197,8 @@
         <YTableTd
           class="deficit-cbed-table__td"
           :data-testid="`${dataTestid}-Row${cbed.id}-TdCheckbox`"
-          @mousedown.stop
           @click.stop="handleChangeSelectCbed(!cbed.isSelected, cbed)"
+          @mousedown.stop
         >
           <div
             class="deficit-cbed-table__wrapper"
@@ -253,8 +253,8 @@
         <YTableTd
           class="deficit-cbed-table__td"
           :data-testid="`${dataTestid}-Row${cbed.id}-TdName`"
-          @mousedown.stop
           @click.stop="handleClickOnName(cbed)"
+          @mousedown.stop
         >
           <TableNameCell
             :attention="cbed.attention"
@@ -294,8 +294,8 @@
         <YTableTd
           class="deficit-cbed-table__td center link"
           :data-testid="`${dataTestid}-Row${cbed.id}-TdDemand`"
-          @mousedown.stop
           @click.stop="handleClickOnDemand(cbed)"
+          @mousedown.stop
         >
           {{ cbed.demand }}
         </YTableTd>
@@ -352,8 +352,8 @@
             is-integer
             :data-testid="`${dataTestid}-Row${cbed.id}-TdOwnQty-Input`"
             :min="0"
-            @mousedown.stop
             @click.stop
+            @mousedown.stop
             @update:model-value="value => handleInputCount(cbed, value)"
           />
         </YTableTd>
@@ -399,9 +399,9 @@
           :data-testid="`${dataTestid}-ModalShipmentsToIzed`"
           :open="state.isShowOrderModal"
           :type="EntityTypes.cbed"
+          @unmount-change-stock-order-item="unmountChangeStockOrderItem"
           @unmount-close="unmountCloseModal"
           @unmount-delete-stock-order="unmountDeleteStockOrder"
-          @unmount-change-stock-order-item="unmountChangeStockOrderItem"
           @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
         />
 
@@ -784,11 +784,11 @@ th.deficit-cbed-table__th {
 }
 
 .deficit-cbed-table__td_normal {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .deficit-cbed-table__td_red {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .deficit-cbed-table__wrapper {

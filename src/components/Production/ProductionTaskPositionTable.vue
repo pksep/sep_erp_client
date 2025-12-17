@@ -124,7 +124,7 @@
               class="production-task-position-table__td production-task-position-table__td_draggable"
             >
               <div class="production-task-position-table__wrapper">
-                <YIcon color="var(--grey4)" name="move" />
+                <YIcon color="var(--text-light-color)" name="move" />
               </div>
             </YTableTd>
 
@@ -139,8 +139,8 @@
                   tooltip="Заказы и др."
                   :is-show="statePopover.popoverOpen[entity.id]"
                   :options="entity.popover"
-                  @close="closePopover(entity.id)"
                   @click.stop="togglePopover(entity.id, $event)"
+                  @close="closePopover(entity.id)"
                 />
               </div>
             </YTableTd>
@@ -275,8 +275,8 @@
       </Draggable>
       <ModalConfirm
         :open="!!state.selectedEntityForDialog"
-        @unmount-confirm="handleChangeQuantity"
         @unmount-close="state.selectedEntityForDialog = null"
+        @unmount-confirm="handleChangeQuantity"
       >
         <template #title>Вы уверены?</template>
 
@@ -554,7 +554,7 @@ const getItemWithAction = (
           emit('unmount-delete', item.id);
         },
         style: {
-          color: '#F42C2B'
+          color: 'var(--error-dark-color)'
         }
       }
     ]
@@ -568,7 +568,7 @@ onMounted(() => {
 
 <style scoped>
 .production-task-position-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .production-task-position-table__head-row {
 }

@@ -65,8 +65,8 @@
           >Отменить</YButton
         >
         <YButton
-          @click="unmountsSave"
           data-testid="ModalAddEditInventary-Content-Buttons-Button-2"
+          @click="unmountsSave"
         >
           Сохранить
         </YButton>
@@ -207,7 +207,7 @@ const unmountsSave = async (): Promise<void> => {
 }
 
 .modal-add-edit__span {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-add-edit__row {

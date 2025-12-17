@@ -27,10 +27,10 @@
           :title="$tt('entityNames.product')"
           :total-count="state.allProductsCount"
           :type-object="RevisionEntityTypes.product"
-          @unmount-clear-data="productStore.clearProduct"
           @unmount="unmountTable"
-          @unmount-dbl-click="unmountProductTable"
+          @unmount-clear-data="productStore.clearProduct"
           @unmount-click="unmountClickTable"
+          @unmount-dbl-click="unmountProductTable"
         />
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.cbed"
@@ -43,8 +43,8 @@
           :type-object="RevisionEntityTypes.cbed"
           @unmount="unmountTable"
           @unmount-clear-data="cbedStore.clearAllCbed"
-          @unmount-dbl-click="unmountCbedTable"
           @unmount-click="unmountClickTable"
+          @unmount-dbl-click="unmountCbedTable"
         />
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.detal"
@@ -56,8 +56,8 @@
           :total-count="state.allDetalCount"
           :type-object="RevisionEntityTypes.detal"
           @unmount="unmountTable"
-          @unmount-click="unmountClickTable"
           @unmount-clear-data="detalStore.clearDetal"
+          @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountDetalTable"
         />
         <TableRevisionPagination
@@ -70,8 +70,8 @@
           :total-count="state.getMaterialCount"
           :type-object="RevisionEntityTypes.material"
           @unmount="unmountTable"
-          @unmount-click="unmountClickTable"
           @unmount-clear-data="materialStore.clearMaterial"
+          @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountMaterialTable"
         />
         <TableRevisionPagination
@@ -84,8 +84,8 @@
           :total-count="state.getInstrumentCount"
           :type-object="RevisionEntityTypes.instrument"
           @unmount="unmountTable"
-          @unmount-click="unmountClickTable"
           @unmount-clear-data="instrumentStore.clearInstrument"
+          @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountInstrumentTable"
         />
 
@@ -99,8 +99,8 @@
           :total-count="state.getEquipmentCount"
           :type-object="RevisionEntityTypes.equipment"
           @unmount="unmountTable"
-          @unmount-click="unmountClickTable"
           @unmount-clear-data="equipmentStore.clearEquipment"
+          @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountEquipmentTable"
         />
 
@@ -114,8 +114,8 @@
           :total-count="state.getInventaryCount"
           :type-object="RevisionEntityTypes.inventary"
           @unmount="unmountTable"
-          @unmount-click="unmountClickTable"
           @unmount-clear-data="inventaryStore.clearInventary"
+          @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountInventaryTable"
         />
         <TableHistoryRevision
@@ -130,8 +130,8 @@
     <ModalDetal
       v-if="state.openModal.detal"
       :id="state.parametrs.detal"
-      @unmount="state.openModal.detal = false"
       :data-testid="`Revision-ModalDetal`"
+      @unmount="state.openModal.detal = false"
     />
 
     <ModalCbed
@@ -446,7 +446,7 @@ onBeforeMount(async () => {
 .revision__message {
   font-size: 14px;
   & .revision__message__star {
-    --red1: #f42c2b;
+    --red1: var(--error-dark-color);
     color: var(--red1);
   }
 }

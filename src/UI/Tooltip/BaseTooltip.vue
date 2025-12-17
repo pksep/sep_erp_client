@@ -12,9 +12,9 @@
         ref="hint"
         class="base-tooltip__hint"
         :data-testid="`${props.dataTestid}`"
+        @mousedown="handleHintMouseDown"
         @mouseenter="handleHintMouseEnter"
         @mouseleave="handleHintMouseLeave"
-        @mousedown="handleHintMouseDown"
       >
         <div
           class="base-tooltip__content"
@@ -404,7 +404,10 @@ defineExpose({
 
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 
-  background-color: var(--tooltip-background-color, var(--black2));
+  background-color: var(
+    --tooltip-background-color,
+    var(--tooltip-background-color)
+  );
 }
 
 .base-tooltip__content {
