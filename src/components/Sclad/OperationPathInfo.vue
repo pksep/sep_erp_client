@@ -142,10 +142,8 @@
                   getTimeFromMinute(
                     worksHorsHandle(
                       obj.operation,
-                      props.izdeles.shipments_kolvo
-                    ) *
-                      (returnKolvoCreateMark(obj.operation, false) +
-                        leftToDoByMarks(obj.operation, props.izdeles))
+                      props.izdeles.kolvo_shipments
+                    )
                   )
                 }}
               </YTableTd>
@@ -158,8 +156,11 @@
               >
                 {{
                   getTimeFromMinute(
-                    returnKolvoCreateMark(obj.operation, false) *
-                      worksHorsHandle(obj.operation)
+                    worksHorsHandle(
+                      obj.operation,
+                      props?.izdeles?.kolvo_shipments -
+                        returnKolvoCreateMark(obj.operation, false)
+                    )
                   )
                 }}
               </YTableTd>
