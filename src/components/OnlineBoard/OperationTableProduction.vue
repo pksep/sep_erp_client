@@ -202,9 +202,9 @@
             class="operation-table__th operation-table__cell_per-item"
             data-testid="OperationTableProduction-thItemTime"
             style="
-              color: var(--text-blue);
+              color: var(--primary-color);
               height: 50px;
-              border-left: 1px solid var(--border-grey);
+              border-left: 1px solid var(--border-color);
             "
           >
             1 шт
@@ -214,7 +214,7 @@
             class="operation-table__th operation-table__cell_total"
             data-testid="OperationTableProduction-thAllTime"
             style="
-              color: var(--text-blue);
+              color: var(--primary-color);
               height: 50px;
               padding-inline: 22px !important;
             "
@@ -226,7 +226,7 @@
             class="operation-table__th operation-table__cell_left"
             data-testid="OperationTableProduction-thLeftTime"
             style="
-              color: var(--text-blue);
+              color: var(--primary-color);
               height: 50px;
               padding-inline: 15px !important;
             "
@@ -486,10 +486,11 @@
               :style="{
                 hyphens: 'auto',
                 background:
-                  !productionItem.operations?.[operInx] && 'var(--grey1)',
+                  !productionItem.operations?.[operInx] &&
+                  'var(--button-neutral-color)',
                 borderColor: productionItem.operations?.[operInx]
-                  ? 'var(--grey13)'
-                  : 'var(--grey3)'
+                  ? 'var(--border-color)'
+                  : 'var(--border-color)'
               }"
             >
               <p v-if="!productionItem.operations?.[operInx]">-</p>
@@ -897,11 +898,11 @@ const handlePaginate = () => {
 <style scoped>
 .operation-table {
   max-height: calc(100vh - 415px);
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .founded-operation {
-  border: 1.5px solid var(--black) !important;
+  border: 1.5px solid var(--text-color) !important;
 }
 
 .table-th {
@@ -925,7 +926,7 @@ const handlePaginate = () => {
   }
 }
 .border-left {
-  border-left: 0.5px solid var(--border-grey) !important;
+  border-left: 0.5px solid var(--border-color) !important;
 }
 
 td {
@@ -959,7 +960,7 @@ td.operation-table__cell_left,
     td.operation-table__cell_left,
     .operation-table__row_result > *
   ) {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .operation-table__th_time,

@@ -128,7 +128,7 @@
         >
           <YIcon
             class="productsdb-dialog__icon"
-            color="#77A6FF"
+            color="var(--primary-color)"
             :data-testid="`BaseProducts-CreatLink-Card${element.icon}`"
             :name="element.icon"
           />

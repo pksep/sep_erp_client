@@ -166,7 +166,7 @@ onMounted(async () => {
 .shipments_header_component {
   & .shipments_header_component__content {
     border-radius: 5px;
-    background-color: var(--blue15);
+    background-color: var(--background-light-color);
     padding: 20px;
 
     & .shipments_header_component__content__info {
@@ -183,7 +183,7 @@ onMounted(async () => {
           line-height: 19.36px;
 
           &.shipments_header_component__content__info__title {
-            color: var(--blue1);
+            color: var(--primary-color);
           }
         }
       }
@@ -192,7 +192,7 @@ onMounted(async () => {
     & .divider {
       width: 100%;
       height: 1px;
-      background-color: var(--border-grey);
+      background-color: var(--border-color);
       margin: 15px 0 20px;
     }
 
@@ -208,7 +208,7 @@ onMounted(async () => {
         line-height: 19.36px;
 
         &.shipments_header_component__content__additional__title {
-          color: var(--grey6);
+          color: var(--text-neutral-color);
           margin-right: 10px;
         }
       }

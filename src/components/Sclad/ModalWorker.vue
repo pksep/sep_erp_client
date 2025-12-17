@@ -500,11 +500,11 @@ watch(
   display: flex;
   gap: 10px;
   font-size: 18px;
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-worker__label-span {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .modal-worker__block {
@@ -547,7 +547,7 @@ button.modal-worker__button {
 }
 
 :deep(.modal-worker__copy:hover path) {
-  fill: var(--blue1);
+  fill: var(--primary-color);
 }
 
 .modal-worker :deep(textarea.input-yui-kit__input) {

@@ -21,7 +21,7 @@
           >
             <YIcon
               class="modal-attachment-company-entity__icon"
-              color="#77A6FF"
+              color="var(--primary-color)"
               data-testid="AttachmentDialog-Icon"
               :name="element.icon"
             />
@@ -180,7 +180,7 @@ watch(
     '. .';
   gap: 20px;
 
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
 
   border-radius: 15px;
 }

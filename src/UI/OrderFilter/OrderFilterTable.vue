@@ -316,7 +316,7 @@ onUnmounted(() => {
 
 <style scoped>
 .order-filter-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 th.order-filter-table__th {
@@ -403,7 +403,7 @@ button.order-filter-table__button {
   );
 
   overflow: auto;
-  border-bottom: 0.5px solid var(--border-grey);
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 .order-filter-table__scroll-wrapper

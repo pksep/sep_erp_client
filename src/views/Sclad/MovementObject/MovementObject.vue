@@ -462,7 +462,7 @@ span.movement-object__table__td-coming {
   align-items: center;
   place-content: center;
   text-align: center;
-  color: var(--text-green);
+  color: var(--success-color);
   position: relative;
 
   &.text-underline::after {
@@ -473,12 +473,12 @@ span.movement-object__table__td-coming {
     margin-right: auto;
     width: 100%;
     height: 1px;
-    background-color: var(--text-green);
+    background-color: var(--success-color);
   }
 }
 
 span.movement-object__table__td-consumption {
-  color: var(--text-red);
+  color: var(--error-dark-color);
   display: inline-flex;
   align-items: center;
   place-content: center;
@@ -510,7 +510,7 @@ button.editor-buttons__button.button-yui-kit {
 @media print {
   .movement-object {
     rotate: 90deg;
-    background-color: #f8f9fd !important;
+    background-color: var(--background-light-color) !important;
     -webkit-print-color-adjust: exact; /* Forces background color to print */
     print-color-adjust: exact;
   }

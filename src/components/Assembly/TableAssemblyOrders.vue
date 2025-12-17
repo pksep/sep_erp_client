@@ -266,7 +266,7 @@ const handleClickWorker = (id: number): void => {
 
 <style scoped>
 .table-assembly-orders {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 th.table-assembly-orders__th {
@@ -303,7 +303,7 @@ th.table-assembly-orders__th {
 }
 .table-assembly-orders__td_title,
 .table-assembly-orders__td_total {
-  color: var(--blue1);
+  color: var(--primary-color);
   font-weight: 700;
 }
 </style>

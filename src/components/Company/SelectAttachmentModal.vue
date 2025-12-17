@@ -185,13 +185,13 @@ watch(
 
 .base-modal__section__tables {
   & :deep(.data-items) {
-    --primary: #f8f9fd;
+    --primary: var(--background-light-color);
   }
   & :deep(div.table-yui-kit__border) {
     --width: inherit;
   }
   & :deep(.base-pagination-table) {
-    --background: #f8f9fd;
+    --background: var(--background-light-color);
   }
   & :deep(.table-yui-kit__tr) {
     --background: var(--white);
@@ -259,7 +259,7 @@ table.table-yui-kit td.table-yui-kit__td {
   & button.button-yui-kit {
     padding: 2px;
     & .icon-yui-kit {
-      color: var(--color, var(--red5));
+      color: var(--color, var(--error-color));
     }
   }
 }
@@ -269,7 +269,7 @@ table.table-yui-kit td.table-yui-kit__td {
 }
 
 :deep(ul.switch-yui-kit-list.switch__block) {
-  background-color: #f8f9fd;
+  background-color: var(--background-light-color);
 }
 
 :deep(.modal-yui-kit__modal-content) {

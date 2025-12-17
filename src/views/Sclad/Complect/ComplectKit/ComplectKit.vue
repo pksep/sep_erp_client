@@ -114,7 +114,7 @@
               <template #head>
                 <YHeadTableRow
                   data-testid="ComplectKit-Table-HeadRow"
-                  style="height: 50px; color: var(--black3)"
+                  style="height: 50px; color: var(--text-color)"
                 >
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Check"
@@ -207,7 +207,7 @@
                 </YHeadTableRow>
                 <YHeadTableRow
                   data-testid="ComplectKit-TableHeadRow-Kits"
-                  style="height: 50px; color: var(--black3)"
+                  style="height: 50px; color: var(--text-color)"
                 >
                   <YTableTh
                     class="border-left"
@@ -243,7 +243,7 @@
                 </YHeadTableRow>
                 <YHeadTableRow
                   data-testid="ComplectKit-MovementTable-FixedRow"
-                  style="height: 50px; color: var(--text-blue)"
+                  style="height: 50px; color: var(--primary-color)"
                 >
                   <YTableTh
                     class="border-left"
@@ -475,7 +475,7 @@
                                   {
                                     value: 'Перенести в архив',
                                     function: () => (state.banId = kit.id),
-                                    style: 'color: var(--red6)'
+                                    style: 'color: var(--error-dark-color)'
                                   }
                                 ]
                               : [])
@@ -1164,7 +1164,7 @@ onMounted(async () => {
 </script>
 <style scoped>
 .red_back {
-  background-color: #ffefee;
+  background-color: var(--ban-color);
 }
 
 #operation > p {
@@ -1250,7 +1250,7 @@ onMounted(async () => {
   }
 
   & .icon-yui-kit.red5 {
-    color: var(--color, var(--red5));
+    color: var(--color, var(--error-color));
   }
 }
 
@@ -1273,7 +1273,7 @@ onMounted(async () => {
 }
 
 .border-left {
-  border-left: 0.5px solid var(--border-grey) !important;
+  border-left: 0.5px solid var(--border-color) !important;
 }
 
 :deep(.filter-yui-kit__select-wrapper) {

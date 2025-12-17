@@ -339,7 +339,7 @@
                 data-testid="CommonTable-Row-Select"
               >
                 <div class="center_block" style="height: 100%">
-                  <YIcon color="var(--grey4)" name="move" />
+                  <YIcon color="var(--text-light-color)" name="move" />
                 </div>
               </YTableTd>
 
@@ -958,7 +958,7 @@ th.common-table__th {
 }
 
 .common-table__td_deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .common-table__tooltip {

@@ -657,7 +657,7 @@ section.file-modal__content {
   justify-content: start;
 
   & .file-modal__content__file-name__title {
-    color: var(--grey6);
+    color: var(--text-neutral-color);
     font-size: 18px;
   }
 
@@ -700,7 +700,7 @@ section.file-modal__content {
   gap: 10px;
   padding: 10px 25px 25px 25px;
   border-radius: 15px;
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
 
   & .file-modal__info__editing {
     justify-self: end;
@@ -744,7 +744,7 @@ section.file-modal__content {
     margin: 0;
 
     &:not(.file-modal__info__block__parameters__label_black) {
-      color: var(--text-grey);
+      color: var(--text-neutral-color);
     }
 
     &.file-modal__info__block__parameters__label_black {

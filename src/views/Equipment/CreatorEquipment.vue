@@ -494,11 +494,11 @@ onMounted(async () => {
         font-size: 16px;
         font-weight: 400;
         line-height: 19.36px;
-        color: var(--grey6);
+        color: var(--text-neutral-color);
       }
 
       & .editor__parameters__input {
-        --background: var(--blue9);
+        --background: var(--primary-hover-light-color);
         width: 132px;
       }
     }
@@ -645,7 +645,7 @@ onMounted(async () => {
 
 .editor__information-input {
   margin: 0;
-  --background: #f8f9fd !important;
+  --background: var(--background-light-color) !important;
   width: 520px;
 }
 
@@ -673,7 +673,7 @@ onMounted(async () => {
 }
 
 :global(.dnd-yui-kit) {
-  --background: #f8f9fd !important;
+  --background: var(--background-light-color) !important;
 }
 
 :deep(fieldset.editor__parameters__input .input-yui-kit__input) {

@@ -670,21 +670,21 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table__row_unit .deficit-material-table__td {
-  border-left: 0.5px var(--border-grey) solid;
+  border-left: 0.5px var(--border-color) solid;
 }
 
 .deficit-material-table__row_item:has(
     + .deficit-material-table__row_unit:last-child
   )
   .deficit-material-table__td {
-  border-bottom: 0.5px var(--border-grey) solid;
+  border-bottom: 0.5px var(--border-color) solid;
 }
 
 .deficit-material-table__td {
 }
 
 .deficit-material-table__td_deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .deficit-material-table__wrapper {

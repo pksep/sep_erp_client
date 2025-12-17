@@ -101,7 +101,7 @@ const handleClickRow = (id: number): void => {
 
 <style scoped>
 .customer-order-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .customer-order-table__head-row {
 }

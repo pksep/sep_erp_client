@@ -882,7 +882,7 @@ onMounted(() => {
 
 <style scoped>
 .deficit-complectation-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .deficit-complectation-table__head-row {
@@ -891,13 +891,13 @@ onMounted(() => {
 }
 
 .deficit-complectation-table__head-row_sub {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 th.deficit-complectation-table__th {
   line-height: 100%;
   height: 30px;
-  border-bottom: 0.5px solid var(--border-grey);
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 .deficit-complectation-table
@@ -908,7 +908,7 @@ th.deficit-complectation-table__th {
 
 .deficit-complectation-table__head-row_sub
   th.deficit-complectation-table__th:first-child {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 
 .deficit-complectation-table__th_checkbox {
@@ -996,7 +996,7 @@ th.deficit-complectation-table__th_belongin {
 
 .deficit-complectation-table__td_title {
   position: relative;
-  color: var(--blue1);
+  color: var(--primary-color);
   font-weight: 700;
   font-size: 14px;
 }

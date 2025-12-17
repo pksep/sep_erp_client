@@ -642,7 +642,7 @@ onMounted(() => {
 }
 
 .consumption-sclad-table__head-row_second {
-  color: var(--blue1);
+  color: var(--primary-color);
   --th-vertical-padding: 10.5px;
 }
 
@@ -693,14 +693,14 @@ onMounted(() => {
 }
 
 .consumption-sclad-table__row_waybill .consumption-sclad-table__td:last-child {
-  border-right: 0.5px solid var(--border-grey);
+  border-right: 0.5px solid var(--border-color);
 }
 
 .consumption-sclad-table__row_waybill:not(
     :has(~ .consumption-sclad-table__row_waybill)
   )
   .consumption-sclad-table__td {
-  border-bottom: 0.5px solid var(--border-grey);
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 .consumption-sclad-table__row_waybill {

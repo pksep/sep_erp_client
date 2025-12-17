@@ -469,7 +469,7 @@ const handleOpenUserModal = (id?: number): void => {
 <style scoped>
 .result-work__table-tr2,
 .result-work__table-tr2:hover {
-  color: var(--text-blue);
+  color: var(--primary-color);
 }
 
 td div.result-work-table__image-div {
@@ -626,7 +626,7 @@ col.result-work__table-tr2__col-count {
     .result-work__tr:nth-child(2n),
     .result-work__tr:nth-child(2n) .result-work__td_all-time
   ) {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .result-work__tr:nth-child(2n + 1) {
@@ -635,7 +635,7 @@ col.result-work__table-tr2__col-count {
 
 .result-work .result-work__tr:hover,
 .result-work__tr:hover .result-work__td_all-time {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .result-work__tr_result,

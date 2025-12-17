@@ -117,6 +117,6 @@ const model = defineModel<ModelNormHours | null>({
 
 .price-hors-table__input {
   width: 100%;
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
 }
 </style>

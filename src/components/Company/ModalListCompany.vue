@@ -246,7 +246,7 @@ table.table-yui-kit td.table-yui-kit__td div.badges > div {
 }
 
 .modal-companies__trash {
-  color: var(--red5);
+  color: var(--error-color);
 }
 
 .modal-companies__td {

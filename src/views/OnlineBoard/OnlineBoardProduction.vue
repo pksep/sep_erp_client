@@ -337,7 +337,7 @@ onMounted(() => {
 
 .switch {
   width: fit-content !important;
-  background-color: var(--blue15) !important;
+  background-color: var(--background-light-color) !important;
   margin-bottom: 10px !important;
 }
 

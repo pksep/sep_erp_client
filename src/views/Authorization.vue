@@ -410,8 +410,8 @@ article.authorization__sessions {
   font-size: 18px;
 }
 
-.authorization__account-description {
-  color: var(--text-grey);
+.authorization__block-sessions__account__description {
+  color: var(--text-neutral-color);
   margin: 0;
   grid-area: c;
   align-self: start;
@@ -431,7 +431,7 @@ figure.authorization__logo-figure {
   background-color: var(--white);
   height: 60px;
   width: 60px;
-  color: var(--grey5);
+  color: var(--text-neutral-color);
   border-radius: 50%;
 }
 
@@ -521,11 +521,11 @@ figure.authorization__logo-figure {
 
 .authorization__nav-button-text {
   font-size: 20px;
-  color: var(--text-black);
+  color: var(--text-color);
 }
 
 .authorization__nav-button--back {
-  color: var(--black2);
+  color: var(--tooltip-background-color);
   padding: 11.5px 13px;
   gap: 10px;
 }

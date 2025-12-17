@@ -184,7 +184,7 @@ onMounted(async () => {
   min-width: 300px;
   width: 100%;
 
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .diff-sclad__button {

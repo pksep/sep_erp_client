@@ -366,14 +366,14 @@ onUnmounted(() => {
 }
 
 .modal-type__row_disabled {
-  --text-color: var(--grey6);
+  --text-color: var(--text-neutral-color);
 }
 
 .modal-type__row_disabled .modal-type__td {
   background-color: var(--table-background-color);
 }
 .modal-type__row_disabled .modal-type__td {
-  background-color: var(--grey1);
+  background-color: var(--button-neutral-color);
 }
 
 .modal-type__row_disabled .modal-type__radio-label {
@@ -394,7 +394,7 @@ onUnmounted(() => {
 
 .modal-type__characters-title {
   font-size: 18px;
-  color: var(--black);
+  color: var(--text-color);
 }
 
 .modal-type__wrapper-checkbox {
@@ -440,7 +440,7 @@ onUnmounted(() => {
 }
 
 .modal-type__span {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-type__buttons {

@@ -373,12 +373,12 @@ const endResult = async (res): Promise<void> => {
   gap: 10px;
 
   margin: 0;
-  color: var(--blue1);
+  color: var(--primary-color);
   font-size: 18px;
 }
 
 .modal-start-production__info span {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .modal-start-production__block {
@@ -390,13 +390,13 @@ const endResult = async (res): Promise<void> => {
 }
 
 .modal-start-production__block-title {
-  color: var(--black3);
+  color: var(--text-color);
   margin: 0;
   font-size: 18px;
 }
 
 .modal-start-production__table {
-  color: var(--black3);
+  color: var(--text-color);
   max-height: calc(100vh - 472px);
 }
 
@@ -442,7 +442,7 @@ td.modal-start-production__td {
 }
 
 fieldset.modal-start-production__input.minor {
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
   width: 100%;
 }
 

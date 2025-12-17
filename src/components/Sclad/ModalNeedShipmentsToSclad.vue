@@ -436,7 +436,7 @@ watch(
 
 <style scoped>
 .modal-need-shipments-to-sclad {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .modal-need-shipments-to-sclad__content,
 .modal-need-shipments-to-sclad__block {
@@ -454,7 +454,7 @@ watch(
 }
 
 .modal-need-shipments-to-sclad__label-title {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-need-shipments-to-sclad__copy {
@@ -467,12 +467,12 @@ watch(
 
 .modal-need-shipments-to-sclad__head-row:first-child
   th.modal-need-shipments-to-sclad__th[rowspan='2'] {
-  border-bottom: 0.5px solid var(--border-grey);
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 .modal-need-shipments-to-sclad__head-row:first-child {
-  background-color: var(--border-grey);
-  border: 0.5px solid var(--border-grey);
+  background-color: var(--border-color);
+  border: 0.5px solid var(--border-color);
 }
 .modal-need-shipments-to-sclad__table {
   --border-radius: 11px;
@@ -488,7 +488,7 @@ watch(
 }
 
 .modal-need-shipments-to-sclad__head-row:nth-child(2) {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-need-shipments-to-sclad__head-row:nth-child(2)
@@ -531,7 +531,7 @@ th.modal-need-shipments-to-sclad__th {
 }
 
 .modal-need-shipments-to-sclad th.modal-need-shipments-to-sclad__th_zp {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 
 .modal-need-shipments-to-sclad__td {
@@ -546,7 +546,7 @@ th.modal-need-shipments-to-sclad__th {
 }
 
 .modal-need-shipments-to-sclad__info {
-  color: var(--blue1);
+  color: var(--primary-color);
   font-weight: 700;
 }
 

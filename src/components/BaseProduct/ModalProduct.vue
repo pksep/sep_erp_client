@@ -585,7 +585,7 @@ const changeSlide = (id: number): void => {
 }
 
 .short-information__characteristic-title__blue {
-  background: var(--blue9);
+  background: var(--primary-hover-light-color);
   width: 100%;
   height: 100%;
   display: flex;
@@ -602,8 +602,8 @@ const changeSlide = (id: number): void => {
   height: 100%;
   color: #1d2433;
   text-align: center;
-  border-left: 0.5px solid var(--border-grey);
-  border-bottom: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-color);
   hyphens: auto;
 }
 

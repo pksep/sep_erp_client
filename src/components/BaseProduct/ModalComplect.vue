@@ -1253,7 +1253,7 @@ onMounted(async () => {
     margin-bottom: 10px;
 
     & > span {
-      color: var(--text-blue);
+      color: var(--primary-color);
     }
 
     & h3 {
@@ -1276,7 +1276,7 @@ onMounted(async () => {
 }
 
 .modal_complect_accordion {
-  background-color: #f8f9fd !important;
+  background-color: var(--background-light-color) !important;
   margin-top: 20px;
 
   &.disabled {
@@ -1297,7 +1297,7 @@ onMounted(async () => {
   }
 
   & :deep(.accordion-yui-kit__summary, .modal_complect_accordion__content) {
-    background-color: #f8f9fd;
+    background-color: var(--background-light-color);
   }
 
   h3 {
@@ -1353,7 +1353,7 @@ onMounted(async () => {
         }
 
         &:hover {
-          background: var(--blue21);
+          background: var(--primary-hover-light-color);
 
           & :deep(.table-yui-kit__tr),
           & :deep(.table-yui-kit__tr),

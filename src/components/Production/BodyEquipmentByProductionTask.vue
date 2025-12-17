@@ -143,7 +143,7 @@ const unmountSelectEquipment = async (id: number): Promise<void> => {
 
 .body-equipment-by-production-task .body-equipment-by-production-task__switch {
   align-self: flex-start;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .body-equipment-by-production-task__table {
@@ -160,7 +160,7 @@ const unmountSelectEquipment = async (id: number): Promise<void> => {
 }
 
 .body-equipment-by-production-task__title {
-  color: var(--black);
+  color: var(--text-color);
   font-size: 18px;
 }
 </style>

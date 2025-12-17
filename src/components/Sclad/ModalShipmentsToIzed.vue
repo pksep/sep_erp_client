@@ -950,7 +950,7 @@ p {
   gap: 10px;
 
   font-size: 18px;
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-shipments-to-ized__info-designation,
@@ -964,11 +964,11 @@ p {
 }
 
 .modal-shipments-to-ized__info-value {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .modal-shipments-to-ized__info-value_link {
-  color: var(--blue20);
+  color: var(--link-color);
 
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -984,7 +984,7 @@ p {
 }
 .modal-shipments-to-ized__count {
   font-weight: 700;
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-shipments-to-ized__row {
@@ -993,11 +993,11 @@ p {
 }
 
 .modal-shipments-to-ized__row:hover {
-  background-color: var(--blue11);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .modal-shipments-to-ized__empty {
-  color: var(--blue1);
+  color: var(--primary-color);
   font-weight: 700;
 }
 
@@ -1081,10 +1081,10 @@ th.modal-shipments-to-ized__th {
 }
 
 .modal-shipments-to-ized__row_not-deficit {
-  background-color: var(--grey1);
+  background-color: var(--button-neutral-color);
 }
 
 .modal-shipments-to-ized__td_deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 </style>

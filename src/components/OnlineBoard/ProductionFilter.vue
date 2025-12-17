@@ -120,13 +120,13 @@ watch(
   padding: 9px 0;
   background-color: var(--white);
   border-radius: 10px;
-  border: 1px solid var(--border-grey);
+  border: 1px solid var(--border-color);
   transition: all 0.2s ease;
 }
 
 .production-filter:hover,
 .production-filter_open {
-  border: 1px solid var(--border-blue);
+  border: 1px solid var(--border-primary-color);
 }
 
 .production-filter__header {
@@ -135,14 +135,14 @@ watch(
   display: flex;
   gap: 5px;
   align-items: center;
-  color: var(--grey6);
+  color: var(--text-neutral-color);
   cursor: pointer;
   transition: all 0.2s ease;
   user-select: none;
   font-size: 14px;
 }
 .production-filter_open .production-filter__header {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .production-filter__label {
@@ -153,7 +153,7 @@ watch(
 }
 
 .production-filter__arrow {
-  color: var(--grey5);
+  color: var(--text-neutral-color);
   stroke-width: 1.5px;
 }
 
@@ -164,7 +164,7 @@ watch(
 .production-filter__delimitr {
   margin: 0 10px;
   height: 1px;
-  background-color: var(--grey13);
+  background-color: var(--border-color);
 }
 
 .production-filter__settings {
@@ -191,10 +191,10 @@ watch(
 
   p {
     font-size: 12px;
-    color: var(--black3);
+    color: var(--text-color);
     margin: 7px 0 0;
     & > span {
-      color: var(--red6);
+      color: var(--error-dark-color);
     }
   }
 }

@@ -953,7 +953,7 @@ onBeforeRouteUpdate(async () => {
 
 .editor__specification-media__dnd {
   height: 64px;
-  background: #f8f9fd !important;
+  background: var(--background-light-color) !important;
   border-radius: 5px;
 }
 
@@ -1087,7 +1087,7 @@ onBeforeRouteUpdate(async () => {
 }
 
 .editor__information-input {
-  --background: #f8f9fd !important;
+  --background: var(--background-light-color) !important;
   width: 261px;
 }
 
@@ -1109,7 +1109,7 @@ onBeforeRouteUpdate(async () => {
 }
 
 :global(.dnd-yui-kit) {
-  --background: #f8f9fd !important;
+  --background: var(--background-light-color) !important;
 }
 
 .editor__information-input,

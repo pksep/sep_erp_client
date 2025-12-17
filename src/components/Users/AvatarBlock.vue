@@ -129,8 +129,8 @@ onMounted(() => {
   width: var(--width);
   border-radius: 50%;
   overflow: hidden;
-  border: 3px solid var(--blue1);
-  background-color: var(--grey1);
+  border: 3px solid var(--primary-color);
+  background-color: var(--button-neutral-color);
 }
 .avatar-block__picture {
   margin: 0;
@@ -139,7 +139,7 @@ onMounted(() => {
 }
 
 .avatar-block__icon {
-  color: var(--grey6);
+  color: var(--text-neutral-color);
 }
 
 .avatar-block__edit {
@@ -152,8 +152,8 @@ onMounted(() => {
   height: var(--width);
 
   border-radius: 50%;
-  background-color: var(--blue15);
-  color: var(--grey6);
+  background-color: var(--background-light-color);
+  color: var(--text-neutral-color);
 
   cursor: pointer;
   overflow: hidden;
@@ -164,7 +164,7 @@ onMounted(() => {
 }
 
 .avatar-block__edit:hover {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .avatar-block__input {

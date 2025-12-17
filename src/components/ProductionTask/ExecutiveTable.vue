@@ -574,13 +574,13 @@ const handleClickMark = (
 
 <style scoped>
 .executive-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .executive-table__head-row {
 }
 
 .executive-table__head-row:nth-child(2) .executive-table__th:first-child {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 
 th.executive-table__th {
@@ -591,11 +591,11 @@ th.executive-table__th {
 
 .executive-table .executive-table__head-row:nth-child(2) .executive-table__th {
   height: 50px;
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .executive-table__head-row:first-child .executive-table__th {
-  border-bottom: 0.5px solid var(--border-grey);
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 .executive-table__head-row:first-child .executive-table__th:last-child {
@@ -653,7 +653,7 @@ th.executive-table__th {
 }
 
 .executive-table__row_mark .executive-table__td:first-child {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 
 .executive-table__row_mark:nth-child(2) .executive-table__td {
@@ -671,15 +671,15 @@ th.executive-table__th {
 }
 
 .executive-table__td-operation {
-  background-color: var(--orange11);
+  background-color: var(--orange-light-color);
 }
 
 .executive-table__td-operation_complited {
-  background-color: var(--green1);
+  background-color: var(--positive-color);
 }
 
 .executive-table__td-operation_in-work {
-  background-color: var(--blue10);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .executive-table__operation {
@@ -709,7 +709,7 @@ button.executive-table__button {
   display: flex;
   padding: 7px 8px;
 
-  background-color: var(--blue15);
-  color: var(--blue1);
+  background-color: var(--background-light-color);
+  color: var(--primary-color);
 }
 </style>

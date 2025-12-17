@@ -67,7 +67,7 @@ table.table-yui-kit {
       }
 
       & .input {
-        --background: var(--blue9);
+        --background: var(--primary-hover-light-color);
         width: 100%;
         max-width: 160px;
       }

@@ -124,7 +124,7 @@
               class="production-task-position-table__td production-task-position-table__td_draggable"
             >
               <div class="production-task-position-table__wrapper">
-                <YIcon color="var(--grey4)" name="move" />
+                <YIcon color="var(--text-light-color)" name="move" />
               </div>
             </YTableTd>
 
@@ -554,7 +554,7 @@ const getItemWithAction = (
           emit('unmount-delete', item.id);
         },
         style: {
-          color: '#F42C2B'
+          color: 'var(--error-dark-color)'
         }
       }
     ]
@@ -568,7 +568,7 @@ onMounted(() => {
 
 <style scoped>
 .production-task-position-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .production-task-position-table__head-row {
 }

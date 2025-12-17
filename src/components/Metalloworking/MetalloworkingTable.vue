@@ -779,7 +779,7 @@ th.metalloworking-table__th_time {
 }
 
 th.metalloworking-table__th_selected {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .metalloworking-table__wrapper {
@@ -796,7 +796,7 @@ th.metalloworking-table__th_selected {
 }
 
 .metalloworking-table__row:nth-child(2n) {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .metalloworking-table__td {

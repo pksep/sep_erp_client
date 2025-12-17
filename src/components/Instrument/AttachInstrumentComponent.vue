@@ -136,13 +136,13 @@ table.table-yui-kit tr.table-yui-kit__tr {
     background-color: transparent;
 
     & .icon-yui-kit {
-      color: var(--red6);
+      color: var(--error-dark-color);
     }
 
     &.disabled-yui-kit {
       &:hover .icon-yui-kit,
       & .icon-yui-kit {
-        color: var(--grey2);
+        color: var(--border-color);
       }
     }
   }
