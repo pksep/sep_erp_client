@@ -1,8 +1,8 @@
 <template>
   <div
     class="main_container__table-content-history"
-    @scroll="callPagination"
     :data-testid="props.dataTestid"
+    @scroll="callPagination"
   >
     <h3 data-testid="TableRevision-History-Title">История изменений</h3>
     <table data-testid="TableRevision-Table">

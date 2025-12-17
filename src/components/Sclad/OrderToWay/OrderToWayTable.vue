@@ -78,8 +78,8 @@
         show-history
         :data-testid="`${dataTestid}-Search`"
         :placeholder="$t('orderToWay.table.search.placeholder')"
-        @enter="handleSearch"
         @choosed="handleSearch"
+        @enter="handleSearch"
       />
     </template>
 
@@ -95,9 +95,9 @@
             <YTableRowNew
               class="order-to-way-table__row"
               :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row`"
+              @click="handleCheckout(!material.isSelected, material)"
               @mouseenter="handleMouseEnter"
               @mouseleave="handleMouseLeave"
-              @click="handleCheckout(!material.isSelected, material)"
             >
               <YTableTd
                 class="order-to-way-table__td"

@@ -1,5 +1,5 @@
 <template>
-  <YModal v-bind="props" @close="closeModal" class="short-information__modal">
+  <YModal v-bind="props" class="short-information__modal" @close="closeModal">
     <ModalLoader v-if="state.loader" />
     <section
       v-else-if="state.getOneMaterial && state.getOneMaterial?.name"
@@ -64,13 +64,13 @@
       </h4>
       <div v-if="state.getOneMaterial" class="short-information__btns">
         <YButton
+          type="outline"
           @click="
             router.push({
               name: 'material-edit',
               params: { copy: 'false', id: state.getOneMaterial.id }
             })
           "
-          type="outline"
         >
           Полная информация
         </YButton>
@@ -125,8 +125,8 @@
       :entity-id="state.getOneMaterial.id"
       :name="state.historyActionName"
       :open="state.historyShow"
-      @close="state.historyShow = false"
       :type="ActionEntityTypes.material"
+      @close="state.historyShow = false"
     />
   </YModal>
 </template>

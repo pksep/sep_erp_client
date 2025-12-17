@@ -139,8 +139,8 @@
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
-        @enter="unmountSearch"
         @choosed="unmountSearch"
+        @enter="unmountSearch"
       />
     </template>
 
@@ -209,10 +209,10 @@
                   statePopover.popoverOpen[`${item.entityId}-${order.id}`]
                 "
                 :options="item.popover"
-                @close="closePopover(`${item.entityId}-${order.id}`)"
                 @click.stop="
                   togglePopover(`${item.entityId}-${order.id}`, $event)
                 "
+                @close="closePopover(`${item.entityId}-${order.id}`)"
               />
             </div>
           </YTableTd>
@@ -355,8 +355,8 @@
           :data-testid="`${props.dataTestid}-ModalUpComing`"
           :open="state.isShowWaybill"
           :waybill-id="state.selectedWaybill"
-          @unmount-save="unmountSaveWaybill"
           @unmount-close="unmountCloseModal"
+          @unmount-save="unmountSaveWaybill"
         />
 
         <ModalShipments

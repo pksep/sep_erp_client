@@ -45,13 +45,13 @@
             data-testid="DeficitCbed-Section-Table"
             :items="stateTable.items"
             :search-value="stateTable.searchValue"
-            @unmount-search="unmountSearch"
+            @unmount-change-stock-order-item="unmountChangeStockOrderItem"
+            @unmount-delete-stock-order="unmountDeleteStockOrder"
+            @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
             @unmount-paginate="unmountPaginate"
             @unmount-scroll="callPagination"
+            @unmount-search="unmountSearch"
             @unmount-select="unmountSelectCbeds"
-            @unmount-change-stock-order-item="unmountChangeStockOrderItem"
-            @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
-            @unmount-delete-stock-order="unmountDeleteStockOrder"
           />
         </section>
 
@@ -71,8 +71,8 @@
         :data-testid="`DeficitCbed-StartProductionModal`"
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
-        @unmount-save="unmountStartProduction"
         @unmount-close="unmountCloseModal"
+        @unmount-save="unmountStartProduction"
       />
       <Loader v-if="state.loader" data-testid="DeficitCbed-Loader" />
     </template>

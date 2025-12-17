@@ -19,25 +19,25 @@
       >
         <MaterialTableList
           v-if="props.typeRecource === RecourcesEntityEnum.material"
-          @unmount-set="unmountSetAttachment"
           :hidden-ids="state.list.map(item => item.id)"
+          @unmount-set="unmountSetAttachment"
         />
         <TableEquipmentList
           v-if="props.typeRecource === RecourcesEntityEnum.equipment"
-          @unmount-set="unmountSetAttachment"
           :hidden-ids="state.list.map(item => item.id)"
+          @unmount-set="unmountSetAttachment"
         />
         <TableInstrumentList
           v-if="props.typeRecource === RecourcesEntityEnum.instrument"
-          @unmount-set="unmountSetAttachment"
           no-filter
           :hidden-ids="state.list.map(item => item.id)"
           :instance-type-index="props.filterInstanceTypeIndex"
+          @unmount-set="unmountSetAttachment"
         />
         <TableInventaryList
           v-if="props.typeRecource === RecourcesEntityEnum.inventary"
-          @unmount-set="unmountSetAttachment"
           :hidden-ids="state.list.map(item => item.id)"
+          @unmount-set="unmountSetAttachment"
         />
       </div>
       <YButton
@@ -80,7 +80,7 @@
       </div>
     </section>
     <div class="base-modal__section-button-return">
-      <YButton @click="closeModal" type="outline"> Отменить </YButton>
+      <YButton type="outline" @click="closeModal"> Отменить </YButton>
       <YButton @click="returnList"> Добавить </YButton>
     </div>
   </YModal>

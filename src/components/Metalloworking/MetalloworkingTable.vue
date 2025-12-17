@@ -197,8 +197,8 @@
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
-        @enter="unmountSearch"
         @choosed="unmountSearch"
+        @enter="unmountSearch"
       />
     </template>
 
@@ -246,8 +246,8 @@
               :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
               :is-show="statePopovers.popoverOpen[item.id]"
               :options="item.popovers"
-              @close="closePopover(item.id)"
               @click.stop="togglePopover(item.id, $event)"
+              @close="closePopover(item.id)"
             />
           </div>
         </YTableTd>

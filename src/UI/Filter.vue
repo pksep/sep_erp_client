@@ -5,47 +5,47 @@
     </p>
     <button
       :class="[`filters__btn`, { active: state.isSortedByAttention }]"
+      :data-testid="`${props.dataTestid}-SortByAttention`"
       @click="
         () => {
           state.isSortedByAttention = !state.isSortedByAttention;
         }
       "
-      :data-testid="`${props.dataTestid}-SortByAttention`"
     >
       Фильтровать по отметке
     </button>
     <button
       :class="[`filters__btn`, { active: state.isSortedByDate }]"
+      :data-testid="`${props.dataTestid}-SortByDate`"
       @click="
         () => {
           state.isSortedByDate = !state.isSortedByDate;
         }
       "
-      :data-testid="`${props.dataTestid}-SortByDate`"
     >
       Сортировать по дате создания
     </button>
     <button
       :class="[`filters__btn`, { active: state.isSortedByOwn }]"
+      :data-testid="`${props.dataTestid}-SortByOwn`"
+      :disabled="props.disableSortByOwn"
       @click="
         () => {
           state.isSortedByOwn = !state.isSortedByOwn;
         }
       "
-      :data-testid="`${props.dataTestid}-SortByOwn`"
-      :disabled="props.disableSortByOwn"
     >
       Показать мои
     </button>
     <button
       v-if="props.addFilterByDiscontinued"
       :class="[`filters__btn`, { active: state.isDiscontinued }]"
+      :data-testid="`${props.dataTestid}-DominatedProduction`"
       @click="
         () => {
           state.isDiscontinued = !state.isDiscontinued;
         }
       "
-      :data-testid="`${props.dataTestid}-DominatedProduction`"
     >
       Снято с производства
     </button>

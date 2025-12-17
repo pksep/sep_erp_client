@@ -32,9 +32,9 @@
         :total-time-per-item="state.totalTimePerItem"
         :type-operation-ids="state.filters?.typeOperationIds"
         :working-type="state.workingType"
-        @unmount-search="handleSearch"
-        @unmount-pagination="handlePaginate"
         @unmount-change-operations="unmountChangeOperations"
+        @unmount-pagination="handlePaginate"
+        @unmount-search="handleSearch"
       />
     </div>
 

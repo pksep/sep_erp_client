@@ -6,8 +6,8 @@
   >
     <div
       class="accordion__summary"
-      @click="handleToggle"
       :data-testid="`${props.dataTestid}-Accordion-Summary`"
+      @click="handleToggle"
     >
       <AccordionButton
         class="accordion__summary-button"

@@ -8,8 +8,8 @@
           class="complect-cbed__order"
           data-testid="CompletCbed-Content-OrderFilter"
           :subtype-entity="[IzdType.cbed]"
-          @unmount-type="unmountChangeTypeOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
+          @unmount-type="unmountChangeTypeOrderFilter"
         />
 
         <ParentFilter

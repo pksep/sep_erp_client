@@ -12,10 +12,10 @@
         data-testid="BaseProducts-Header-Container"
       >
         <Filter
-          @unmount="unmountFilterParams"
           data-testid="BaseProducts-Filter-Component"
           add-filter-by-discontinued
           disable-sort-by-own
+          @unmount="unmountFilterParams"
         />
       </div>
       <section
@@ -24,26 +24,26 @@
       >
         <TableProduct
           data-testid="BaseDetals-Table-Product"
-          @unmount-set="setProduct"
-          @unmount-dbl-set="handleModalProduct"
           :filter-params="state.filterParams"
           :status="stateSelect.status.product"
+          @unmount-dbl-set="handleModalProduct"
+          @unmount-set="setProduct"
         />
         <TableCbed
           data-testid="BaseDetals-Table-Cbed"
-          @unmount-set="setCbed"
-          @unmount-dbl-set="handleModalCbed"
           :filter-params="state.filterParams"
           :list-cbed="stateSelect.oneProductListCbed"
           :status="stateSelect.status.cbed"
+          @unmount-dbl-set="handleModalCbed"
+          @unmount-set="setCbed"
         />
         <TableDetal
           data-testid="BaseDetals-Table-Detal"
-          @unmount-set="setDetals"
-          @unmount-dbl-set="handleModalDetal"
           :filter-params="state.filterParams"
           :list-detal="stateSelect.oneProductListDetal"
           :status="stateSelect.status.detal"
+          @unmount-dbl-set="handleModalDetal"
+          @unmount-set="setDetals"
         />
       </section>
       <div v-if="state.hasAcess" class="productsdb__editing">
@@ -98,8 +98,8 @@
   <ModalConfirm
     v-if="state.banDialogOpen"
     :open="state.banDialogOpen"
-    @unmount-confirm="banned"
     @unmount-close="unmountCloseConfirm"
+    @unmount-confirm="banned"
   >
     <template #title>Архив</template>
 

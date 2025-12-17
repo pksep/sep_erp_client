@@ -282,10 +282,10 @@
           :data-testid="`${props.dataTestid}-Attachment-Select`"
         >
           <SelectAttachment
-            @unmount="unmountAttachment"
             v-model="state.entity"
             :data-testid="`${props.dataTestid}-SelectAttachment`"
             :editable="state.isEdit"
+            @unmount="unmountAttachment"
           />
         </div>
       </div>
@@ -296,8 +296,8 @@
       >
         <YButton
           type="outline"
-          @click="closeModal"
           :data-testid="`${props.dataTestid}-Buttons-Cancel`"
+          @click="closeModal"
           >Отменить</YButton
         >
         <YButton
@@ -313,8 +313,8 @@
           v-if="!props.viewOnly"
           class="position-right"
           type="outline"
-          @click="state.isEdit = true"
           :data-testid="`${props.dataTestid}-Buttons-Edit`"
+          @click="state.isEdit = true"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="editing" width="16" />
@@ -330,22 +330,22 @@
       >
         <YButton
           type="outline"
-          @click="cancelEdit"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Cancel`"
+          @click="cancelEdit"
           >Отменить</YButton
         >
 
         <YButton
-          @click="saveCompany"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Save`"
+          @click="saveCompany"
           >Сохранить</YButton
         >
 
         <YButton
-          @click="state.banDialogOpen = true"
           class="position-right"
           type="outline"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
+          @click="state.banDialogOpen = true"
         >
           <template v-slot:left-icon>
             <YIcon height="18" name="archive" width="18" /> </template
@@ -356,8 +356,8 @@
 
     <ModalConfirm
       :open="state.banDialogOpen"
-      @unmount-confirm="banCompany"
       @unmount-close="state.banDialogOpen = false"
+      @unmount-confirm="banCompany"
     >
       <template #title>Архив</template>
 

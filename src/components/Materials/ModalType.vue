@@ -196,8 +196,8 @@
           >Отменить</YButton
         >
         <YButton
-          @click="create"
           data-testid="ModalType-Content-Buttons-Button-2"
+          @click="create"
           >Сохранить</YButton
         >
       </div>

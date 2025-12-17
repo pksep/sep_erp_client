@@ -3,8 +3,8 @@
     v-bind="props"
     class="modal-need-shipments-to-sclad"
     width="1255px"
-    @unmount-close="unmountClose"
     :loader="state.loader"
+    @unmount-close="unmountClose"
   >
     <template #title>Принадлежность</template>
 
@@ -158,8 +158,8 @@
                       tooltip="Заказы"
                       :is-show="statePopover.popoverOpen[item.id]"
                       :options="item.popovers"
-                      @close="closePopover(item.id)"
                       @click.stop="togglePopover(item.id, $event)"
+                      @close="closePopover(item.id)"
                     />
                   </div>
                 </YTableTd>

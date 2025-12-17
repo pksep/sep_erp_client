@@ -132,8 +132,8 @@
         <YButton
           v-else
           type="outline"
-          @click="createTechProcess"
           :data-testid="`${props.dataTestid}-AddTechProcessButton`"
+          @click="createTechProcess"
         >
           Технологический процесс
         </YButton>
@@ -415,8 +415,8 @@
     :entity-id="state.selectedCbEd.id"
     :name="state.historyActionName"
     :open="state.historyShow"
-    @close="state.historyShow = false"
     :type="ActionEntityTypes.cbed"
+    @close="state.historyShow = false"
   />
 </template>
 <script setup lang="ts">

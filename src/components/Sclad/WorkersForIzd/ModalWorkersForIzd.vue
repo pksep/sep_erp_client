@@ -6,8 +6,8 @@
     :data-testid="`${props.dataTestid}`"
     :is-active-action="isCanSave"
     :loader="state.loader"
-    @unmount-close="unmountClose"
     @unmount-action="unmountSave"
+    @unmount-close="unmountClose"
   >
     <template #title>Редактирование заказа</template>
 
@@ -111,8 +111,8 @@
           class="modal-workers-for-izd__table"
           :data-testid="`${props.dataTestid}-Content-Block-Table`"
           :orders="stateTable.items"
-          @unmount-select="unmountSelect"
           @unmount-change="unmountChange"
+          @unmount-select="unmountSelect"
         />
       </div>
     </template>
@@ -147,8 +147,8 @@
 
   <ModalConfirm
     :open="state.banDialogOpen"
-    @unmount-confirm="handleArchiveItems"
     @unmount-close="unmountCloseDialog"
+    @unmount-confirm="handleArchiveItems"
   >
     <template #title>Архив</template>
 

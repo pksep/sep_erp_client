@@ -16,8 +16,8 @@
         >
           <YCard
             class="modal-attachment-company-entity__card"
-            @click="() => handleClickCard(element)"
             data-testid="AttachmentDialog-Card"
+            @click="() => handleClickCard(element)"
           >
             <YIcon
               class="modal-attachment-company-entity__icon"

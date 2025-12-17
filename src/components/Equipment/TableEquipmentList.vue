@@ -1,8 +1,8 @@
 <template>
   <Filter
     v-if="props.isFilters"
-    @unmount="unmountFilterParams"
     disable-sort-by-own
+    @unmount="unmountFilterParams"
   />
   <div class="tables">
     <PaginationTable
@@ -15,9 +15,9 @@
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.type"
       :type-id="state.selectEntities.typeId"
+      @change="clickItem"
       @pagination-function="paginationFunction.type"
       @unmount-clear-items="clearEquipmentType"
-      @change="clickItem"
     />
 
     <PaginationTable
@@ -30,9 +30,9 @@
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.subtype"
       :type-id="state.selectEntities.typeId"
+      @change="clickItem"
       @pagination-function="paginationFunction.subType"
       @unmount-clear-items="clearEquipmentSubtype"
-      @change="clickItem"
     />
     <PaginationTable
       title="Наименование (Марка/Типоразмер)"
@@ -44,10 +44,10 @@
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.item"
       :type-id="state.selectEntities.typeId"
-      @pagination-function="paginationFunction.equipment"
-      @unmount-clear-items="clearEquipment"
       @change="clickItem"
       @dbchange="dblclickItem"
+      @pagination-function="paginationFunction.equipment"
+      @unmount-clear-items="clearEquipment"
     />
     <ModalInformation
       :id="state.equipment?.id"

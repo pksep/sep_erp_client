@@ -11,9 +11,9 @@
         class="order-filter-table-row"
         :data-testid="`OrderFilterTableRow-Row-${item.id}`"
         v-bind="$attrs"
+        @click="handleSelect(item, !item.selected)"
         @mouseenter="handleMouseEnter"
         @mouseleave="handleMouseLeave"
-        @click="handleSelect(item, !item.selected)"
       >
         <YTableTd
           class="order-filter-table-row__td order-filter-table-row__cell"
@@ -24,8 +24,8 @@
               class="order-filter-table-row__checkbox"
               size="small"
               :data-testid="`OrderFilterTableRow-Checkbox-${item.id}`"
-              @click.stop
               @change="(isSelected: boolean) => handleSelect(item, isSelected)"
+              @click.stop
             />
           </div>
         </YTableTd>

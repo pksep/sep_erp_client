@@ -11,8 +11,8 @@
       ref="table"
       class="base-pagination-table__table table-yui-kit"
       is-show-vertical-scroll
-      @unmount-scroll="callPagination"
       :data-testid="props.dataTestid"
+      @unmount-scroll="callPagination"
     >
       <template #head>
         <YHeadTableRowNew
@@ -32,10 +32,10 @@
           v-model="state.searchString"
           placeholder="Поиск по наименованию"
           show-history
-          @input="scrollToTop"
+          :data-testid="`${props.dataTestid}-SearchInput`"
           @choosed="handleSearch"
           @enter="handleSearch"
-          :data-testid="`${props.dataTestid}-SearchInput`"
+          @input="scrollToTop"
         />
       </template>
 

@@ -84,9 +84,9 @@
         v-model="state.searchString"
         placeholder="Поиск по номеру заказа"
         show-history
-        @enter="handleSearch"
-        @choosed="handleSearch"
         :data-testid="`${props.dataTestid}-TableStockOrderItems-SearchInput`"
+        @choosed="handleSearch"
+        @enter="handleSearch"
       />
     </template>
 
@@ -203,12 +203,12 @@
           :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-NumberInOrder-${item.id}`"
         >
           <YInputNumber
-            @click.stop
             class="minor count-shipments"
             min="0"
             size="small"
             :disabled="item.ban"
             :model-value="item.count_shipments"
+            @click.stop
             @update:modelValue="val => handleCountShipmentsChange(item, +val)"
           />
         </YTableTd>

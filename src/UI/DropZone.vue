@@ -7,9 +7,9 @@
         'drag-overlay-left': props.dropPosition === 'left',
         'drag-overlay-right': props.dropPosition === 'right'
       }"
+      @dragleave="handleDragLeave"
       @dragover.prevent
       @drop.prevent="handleDrop"
-      @dragleave="handleDragLeave"
     >
       {{ props.dropTitle }}
     </div>

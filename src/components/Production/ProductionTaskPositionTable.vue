@@ -139,8 +139,8 @@
                   tooltip="Заказы и др."
                   :is-show="statePopover.popoverOpen[entity.id]"
                   :options="entity.popover"
-                  @close="closePopover(entity.id)"
                   @click.stop="togglePopover(entity.id, $event)"
+                  @close="closePopover(entity.id)"
                 />
               </div>
             </YTableTd>
@@ -275,8 +275,8 @@
       </Draggable>
       <ModalConfirm
         :open="!!state.selectedEntityForDialog"
-        @unmount-confirm="handleChangeQuantity"
         @unmount-close="state.selectedEntityForDialog = null"
+        @unmount-confirm="handleChangeQuantity"
       >
         <template #title>Вы уверены?</template>
 

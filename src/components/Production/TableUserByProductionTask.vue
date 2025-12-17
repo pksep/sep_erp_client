@@ -187,8 +187,8 @@
                 :data-testid="`${dataTestid}-Row${item.id}-Popover-Popover`"
                 :is-show="statePopover.popoverOpen[item.id]"
                 :options="item.popover"
-                @close="closePopover(item.id)"
                 @click.stop="togglePopover(item.id, $event)"
+                @close="closePopover(item.id)"
               />
             </div>
           </YTableTd>

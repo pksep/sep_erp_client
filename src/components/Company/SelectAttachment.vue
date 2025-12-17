@@ -73,10 +73,10 @@
         </YTable>
 
         <YButton
-          @click="state.showDialog = true"
           v-if="state.isEdit"
           class="attach-contact-component__btn"
           size="small"
+          @click="state.showDialog = true"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="plus" width="16" />
@@ -119,9 +119,9 @@
   <SelectAttachmentModal
     :list="tableData"
     :open="state.showAttachmentModal"
+    :type-recource="state.is"
     @response="setAttachment"
     @unmount="state.showAttachmentModal = false"
-    :type-recource="state.is"
   />
 </template>
 

@@ -95,9 +95,9 @@
                 class="characteristic__button-choose-modal"
                 size="small"
                 type="secondary"
-                @click="getClearMaterial('main')"
                 :data-testid="`${props.dataTestid}-SelectedMaterialName-Reset`"
                 :disabled="!state.selectedMaterial"
+                @click="getClearMaterial('main')"
               >
                 <YIcon name="reset" />
               </YButton>
@@ -151,8 +151,8 @@
                 size="small"
                 type="secondary"
                 :data-testid="`${props.dataTestid}-MaterialZagZam-RecycleButton`"
-                @click="getClearMaterial('zam')"
                 :disabled="!state.selectedZamMaterial"
+                @click="getClearMaterial('zam')"
               >
                 <YIcon
                   name="reset"
@@ -197,8 +197,8 @@
                   class="initial table-input input-number"
                   size="small"
                   :data-testid="`${props.dataTestid}-Tbody-InputNumber${inx}`"
-                  @update:model-value="updateCharacteristic()"
                   :min="0"
+                  @update:model-value="updateCharacteristic()"
                 />
               </template>
             </td>
@@ -222,21 +222,21 @@
 
   <ModalBaseMaterial
     v-if="state.showMaterialListModal"
-    @respons-material="unmountMaterial"
-    @unmount="state.showMaterialListModal = false"
     get-one-material
     light
     :data-testid="`${props.dataTestid}-ModalBaseMaterial`"
     :instan-material="1"
+    @respons-material="unmountMaterial"
+    @unmount="state.showMaterialListModal = false"
   />
 
   <ModalBaseMaterial
     v-if="state.showZamMaterialListModal"
-    @respons-material="unmountZamMaterial"
-    @unmount="state.showZamMaterialListModal = false"
     get-one-material
     :data-testid="`${props.dataTestid}-ModalBaseZamMaterial`"
     :instan-material="1"
+    @respons-material="unmountZamMaterial"
+    @unmount="state.showZamMaterialListModal = false"
   />
 
   <ModalMaterialInformation
@@ -247,8 +247,8 @@
   />
   <ModalConfirm
     :open="state.openBanDialog"
-    @unmount-confirm="clearMaterial"
     @unmount-close="state.openBanDialog = false"
+    @unmount-confirm="clearMaterial"
   >
     <template #title>Cбросить материал</template>
 

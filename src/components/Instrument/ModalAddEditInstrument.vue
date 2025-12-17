@@ -99,8 +99,8 @@
           >Отменить</YButton
         >
         <YButton
-          @click="handleSave"
           data-testid="ModalAddEditInstrument-Content-Buttons-Button-2"
+          @click="handleSave"
         >
           Сохранить
         </YButton>

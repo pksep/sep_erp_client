@@ -4,8 +4,8 @@
     class="template-item-modal"
     :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
-    @unmount-unmounted="unmountUnmounted"
     @unmount-end-animation="unmountEndAnimation"
+    @unmount-unmounted="unmountUnmounted"
   >
     <template #title>
       <slot name="title"> </slot>

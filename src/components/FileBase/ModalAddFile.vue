@@ -30,8 +30,8 @@
             <YButton
               size="small"
               type="ghost"
-              @click="removeFile(index)"
               :data-testid="`${props.dataTestid}-Button-Delete`"
+              @click="removeFile(index)"
             >
               <YIcon
                 height="30"
@@ -196,10 +196,10 @@
       :data-testid="`${props.dataTestid}-Buttons`"
     >
       <YButton
-        @click="closeModal"
         class="cancel-btn"
         type="outline"
         :data-testid="`${props.dataTestid}-Button-Cancel`"
+        @click="closeModal"
       >
         Отменить
       </YButton>

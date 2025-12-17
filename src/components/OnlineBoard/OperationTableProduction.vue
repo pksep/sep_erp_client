@@ -3,11 +3,11 @@
     <YTable
       class="operation-table"
       data-testid="OperationTableProduction-table"
-      @unmount-scroll="handlePaginate"
       :column-count="
         (props.workingType === StockOrderType.ass ? 19 : 16) +
         getMaxLengthOperation
       "
+      @unmount-scroll="handlePaginate"
     >
       <template #colspan>
         <col class="no-print" style="width: 28px" />
@@ -243,8 +243,8 @@
           placeholder="Поиск по обозначению и наименованию"
           style="width: 590px"
           show-history
-          @enter="handleSearch"
           @choosed="handleSearch"
+          @enter="handleSearch"
         />
       </template>
 
@@ -268,16 +268,16 @@
                 <YPopover
                   tooltip="Производственные задания"
                   :is-show="state.openPopover[`${productionItem.id}-${inx}`]"
-                  @close="
-                    () =>
-                      (state.openPopover[`${productionItem.id}-${inx}`] = false)
-                  "
                   :options="[
                     {
                       value: 'Производственные задания',
                       function: () => dbClick(productionItem)
                     }
                   ]"
+                  @close="
+                    () =>
+                      (state.openPopover[`${productionItem.id}-${inx}`] = false)
+                  "
                 />
               </div>
             </YTableTd>
@@ -326,8 +326,8 @@
                       function: () => openShipments(productionItem)
                     }
                   ]"
-                  @close="closePopover(inx)"
                   @click.stop="togglePopover(inx, $event)"
+                  @close="closePopover(inx)"
                 />
               </div>
             </YTableTd>
@@ -603,8 +603,8 @@
     <ModalDetal
       v-if="state.openDetal"
       :id="state.selectDetal?.id"
-      @unmount="state.openDetal = false"
       :data-testid="`OperationTableProduction-ModalDetal${state.selectDetal?.id}`"
+      @unmount="state.openDetal = false"
     />
 
     <ModalShipmentsToIzed
@@ -618,17 +618,17 @@
       :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
       :metaloworking-id="state.metaloworkingId"
       :open="state.showOperationPathModal"
+      @unmount-change-operations="unmountChangeOperations"
       @unmount-close="closeOperationModal"
       @unmount-mark-ban="unmountBanMark"
-      @unmount-change-operations="unmountChangeOperations"
     />
 
     <ModalOperationPath
       :assembleId="state.assembleId"
       :data-testid="`OperationTable-PrintControls-ModalOperationPath${state.assembleId}`"
       :open="state.isShowAssembleOperationModal"
-      @unmount-close="closeOperationModal"
       @unmount-change-options="unmountChangeOperations"
+      @unmount-close="closeOperationModal"
     />
   </div>
 </template>

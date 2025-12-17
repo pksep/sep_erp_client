@@ -88,8 +88,8 @@
                 class="table-yui-kit__button"
                 size="small"
                 type="ghost"
-                @click="addRequisite"
                 :data-testid="`${props.dataTestid}-AddButton`"
+                @click="addRequisite"
               >
                 <template v-slot:left-icon>
                   <YIcon height="16" name="plus16" width="16" />

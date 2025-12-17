@@ -57,25 +57,25 @@
                 >Дата заказа:</label
               >
               <YCalendar
-                @change="changeDatePicter"
                 :data-testid="`${props.dataTestid}-DateOrder-Calendar`"
                 :set-date="state.date_order"
+                @change="changeDatePicter"
               />
               <label :data-testid="`${props.dataTestid}-DateShippingPlan`"
                 >Дата план. отгрузки:</label
               >
               <YCalendar
-                @change="changeDateShipments"
                 :data-testid="`${props.dataTestid}-DateShippingPlan-Calendar`"
                 :set-date="state.date_shipments"
+                @change="changeDateShipments"
               />
               <label :data-testid="`${props.dataTestid}-DateByUrgency-Label`"
                 >Дата по срочности:</label
               >
               <YCalendar
-                @change="changeDateByUrgency"
                 :data-testid="`${props.dataTestid}-DateByUrgency-Calendar`"
                 :set-date="state.date_by_urgency"
+                @change="changeDateByUrgency"
               />
             </div>
           </div>
@@ -151,8 +151,8 @@
                 <span
                   v-if="!!state.selectedProduct"
                   class="link break-all"
-                  @click="openChangeProductModal"
                   :data-testid="`${props.dataTestid}-AttachmentsValue-Link`"
+                  @click="openChangeProductModal"
                   >{{ state.selectedProduct?.name }}
                   <AlertTriangle
                     v-if="state.selectedProduct?.attention"
@@ -164,15 +164,15 @@
                   :data-testid="`${props.dataTestid}-AttachmentsButtons-Wrapper`"
                 >
                   <YButton
-                    @click="openChangeProductModal"
                     :data-testid="`${props.dataTestid}-AttachmentsButtons-Select`"
+                    @click="openChangeProductModal"
                     >Выбрать</YButton
                   >
                   <YButton
                     class="attachments-buttons__button"
-                    @click="copyProduct"
                     :data-testid="`${props.dataTestid}-AttachmentsButtons-CopyProduct`"
                     :disabled="!state.selectedProduct"
+                    @click="copyProduct"
                   >
                     <template #left-icon>
                       <YIcon height="16" name="plus16" width="16" />
@@ -210,8 +210,8 @@
                   :data-testid="`${props.dataTestid}-Buyer-AttachmentsButtons`"
                 >
                   <YButton
-                    @click="openBuyersModal"
                     :data-testid="`${props.dataTestid}-OpenBuyersButton`"
+                    @click="openBuyersModal"
                     >Выбрать</YButton
                   >
                 </div>
@@ -238,8 +238,8 @@
               <span
                 v-else
                 class="link break-all"
-                @click="handleOpenModalDocument"
                 :data-testid="`${props.dataTestid}-Base-HandleOpenModalDocument`"
+                @click="handleOpenModalDocument"
                 >{{ toShortText(state.base) }}</span
               >
             </div>
@@ -308,19 +308,18 @@
           </h4>
           <div class="add-order__table-wrapper">
             <ShipmentsTable
-              @setProps="setShipments"
               in-modal
               :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
               :parent-id="state.shipIdForChildren"
               :shipment-status="[statusShipment.all]"
               :shipments="state.childrensToShow"
+              @setProps="setShipments"
             />
           </div>
         </div>
       </div>
 
       <ButtonSaveAndCancel
-        @save="saveOrder"
         exit-path="issueshipment"
         route-name="issueshipment-edit"
         :action="
@@ -331,6 +330,7 @@
         :parent-id="state.shipIdForChildren"
         :type="ActionEntityTypes.shipment"
         @print="printPage"
+        @save="saveOrder"
       />
 
       <ModalProduct
@@ -342,18 +342,18 @@
 
       <ModalListProduct
         v-if="state.showProduct"
-        @change="unmountProduct"
-        @unmount="state.showProduct = false"
         :data-testid="`${props.dataTestid}-ModalListProduct`"
         :default-product="state.selectedProduct"
+        @change="unmountProduct"
+        @unmount="state.showProduct = false"
       />
 
       <ModalListBuyer
         v-if="state.showBuyersModal"
-        @change="unmountBuyer"
-        @unmount="state.showBuyersModal = false"
         :data-testid="`${props.dataTestid}-ModalListBuyer`"
         :default-buyer="state.selectedCompany"
+        @change="unmountBuyer"
+        @unmount="state.showBuyersModal = false"
       />
 
       <ModalCompany

@@ -31,8 +31,8 @@
     :entity-id="props.entityId"
     :entity-type="props.entityType"
     :open="state.openModal"
-    @unmount-close="closeModal"
     @unmount-change-first-comment="handleChangeLast"
+    @unmount-close="closeModal"
   />
 </template>
 <script setup lang="ts">

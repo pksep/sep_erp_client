@@ -1,9 +1,9 @@
 <template>
   <ModalRight
     v-bind="props"
-    @close="closeModal"
     class="modal-comment"
     width="600px"
+    @close="closeModal"
   >
     <template #title>Комментарии</template>
     <div class="comments-container" data-testid="Comments">
@@ -16,9 +16,9 @@
       </div>
       <div class="modal-comment__content">
         <CommentsContent
-          @unmount-reply="handleSend"
-          @unmount-paginate="handleFetchPaginate"
           @unmount-change-first-comment="handleChangeFirstComment"
+          @unmount-paginate="handleFetchPaginate"
+          @unmount-reply="handleSend"
         />
       </div>
     </div>

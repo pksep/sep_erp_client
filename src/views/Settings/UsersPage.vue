@@ -23,9 +23,9 @@
               :searchStr
               :select-id="state.selectUser?.id"
               :users
+              @unmount-choose="unmountsChoose"
               @unmount-scroll="unmontsScrollTable"
               @unmount-search="unmountsSearchTable"
-              @unmount-choose="unmountsChoose"
             />
           </div>
 

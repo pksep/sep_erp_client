@@ -18,6 +18,7 @@
         <YButton
           size="small"
           type="primary"
+          :disabled="!state.isSelected"
           @click="
             $router.push({
               name: 'material-edit',
@@ -27,7 +28,6 @@
               }
             })
           "
-          :disabled="!state.isSelected"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="plus" width="16" />
@@ -37,6 +37,7 @@
         <YButton
           size="small"
           type="primary"
+          :disabled="!state.isSelected"
           @click="
             router.push({
               name: 'material-edit',
@@ -46,7 +47,6 @@
               }
             })
           "
-          :disabled="!state.isSelected"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="editing" width="16" />
@@ -56,8 +56,8 @@
         <YButton
           size="small"
           type="primary"
-          @click="openBan"
           :disabled="!state.isSelected"
+          @click="openBan"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="archive" width="16" />
@@ -70,8 +70,8 @@
   </BasePage>
   <ModalConfirm
     :open="state.banDialogOpen"
-    @unmount-confirm="banMaterial"
     @unmount-close="state.banDialogOpen = false"
+    @unmount-confirm="banMaterial"
   >
     <template #title>Архив</template>
 

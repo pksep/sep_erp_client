@@ -39,8 +39,8 @@
       :parent-data
       :type="state.typeOpenedModal"
       @unmount-close="unmountCloseWaybill"
-      @unmount-end-animation="unmountEndAnimationModal"
       @unmount-create="unmountCreate"
+      @unmount-end-animation="unmountEndAnimationModal"
     />
   </BaseModal>
 </template>

@@ -11,13 +11,10 @@ import {
   ProductPaginationDtoZodType,
   GetOneProductDtoZodType,
   GetRemainsProductDtoZodType,
-  GetDeficitDtoZodType,
   RecursiveGraphParentType,
   IResponseRowsPagination,
-  ModelProductDeficit,
   ModelProduct,
-  IPaginationReturnData,
-  sortProductionItems
+  IPaginationReturnData
 } from '@pksep/zod-shared';
 import { debounce } from 'lodash';
 import serverApi from '@/utils/api/server-api';
@@ -283,41 +280,7 @@ export const useProductStore = defineStore('product', {
       }
       debouncedFetch(data, deleteOlds);
     },
-    /**
-     * Получаем все дефицитные позиции для Изделия
-     * @returns
-     */
-    async fetchDeficit(
-      data: GetDeficitDtoZodType
-    ): Promise<IResponseRowsPagination<ModelProductDeficit>> {
-      try {
-        const result: IResponseRowsPagination<ModelProductDeficit> = await Req(
-          `api/product/deficits`,
-          {
-            method: 'POST',
-            headers: {
-              Accept: 'application/json',
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(data)
-          }
-        );
 
-        if (!result) return null;
-
-        this.addDeficit(result);
-
-        this._product = sortProductionItems<ModelProduct>({
-          itemToSort: this._product,
-          shipmentPath: [['actual_shipment']],
-          entityPath: []
-        });
-
-        return result;
-      } catch (error) {
-        console.error(error);
-      }
-    },
     clearProduct() {
       this._productCount = 0;
       this._product = [];

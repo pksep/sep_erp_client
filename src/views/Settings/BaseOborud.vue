@@ -20,9 +20,9 @@
               :sub-type-id="state.subTypeId"
               :type="PaginationTableTypes.type"
               :type-id="state.typeId"
+              @change="unmountsChange"
               @pagination-function="equipmentStore.fetchEquipmentTypePagination"
               @unmount-clear-items="unmountsClearEquipmentType"
-              @change="unmountsChange"
             />
           </div>
 
@@ -40,9 +40,9 @@
               :sub-type-id="state.subTypeId"
               :type="PaginationTableTypes.subtype"
               :type-id="state.typeId"
+              @change="unmountsChange"
               @pagination-function="unmountsDebounceSubtypeFetch"
               @unmount-clear-items="unmountsClearEquipmentSubtype"
-              @change="unmountsChange"
             />
           </div>
         </div>
@@ -137,17 +137,17 @@
       </div>
 
       <ModalAddEditEquipment
-        @unmount-action="unmount"
-        @unmount-close="unmountsModal"
         :data-testid="`BaseOborud-ModalAddEditEquipment${state.keyModals}`"
         :open="state.showIs"
         :parametrs="state.parametrs"
+        @unmount-action="unmount"
+        @unmount-close="unmountsModal"
       />
 
       <ModalConfirm
         :open="state.isShowConfirm"
-        @unmount-confirm="remove"
         @unmount-close="unmountsModal"
+        @unmount-confirm="remove"
       >
         <template #title>Архив</template>
 

@@ -35,16 +35,16 @@
       >
         <FileLoader
           title="Прикрепить документ"
-          @unmount="fileUnmount"
           :data-testid="`${props.dataTestid}-DragAndDrop`"
+          @unmount="fileUnmount"
         />
       </div>
       <YButton
-        @click="addFileModal"
         v-if="state.isEdit"
         class="attach-file-component__btn"
         size="small"
         :data-testid="`${props.dataTestid}-AddFileButton`"
+        @click="addFileModal"
       >
         <YIcon height="16" name="plus16" width="16" />
         Добавить из базы
@@ -54,8 +54,8 @@
       v-if="state.fileModal"
       :data-testid="`${props.dataTestid}-ModalBaseFiles`"
       :fileArrModal="state.entity.documents"
-      @unmount="unmountFileModal"
       @close="state.fileModal = false"
+      @unmount="unmountFileModal"
     />
   </section>
 </template>

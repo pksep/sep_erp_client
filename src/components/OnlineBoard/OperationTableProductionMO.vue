@@ -2,8 +2,8 @@
   <YTable
     class="operation-table"
     data-testid="OperationTable-table"
-    @unmount-scroll="handlePaginate"
     :column-count="20 + getMaxLengthOperation"
+    @unmount-scroll="handlePaginate"
   >
     <template #colspan>
       <col class="no-print" style="width: 28px" />
@@ -215,8 +215,8 @@
         placeholder="Поиск по обозначению и наименованию"
         style="width: 590px"
         show-history
-        @enter="handleSearch"
         @choosed="handleSearch"
+        @enter="handleSearch"
       />
     </template>
     <template v-if="items?.length" #body>
@@ -237,7 +237,6 @@
             <YPopover
               tooltip="Заказы и др."
               :is-show="state.openPopover[item.detalId]"
-              @close="() => (state.openPopover[item.detalId] = false)"
               :options="[
                 {
                   value: 'Заказы',
@@ -261,6 +260,7 @@
                   }
                 }
               ]"
+              @close="() => (state.openPopover[item.detalId] = false)"
             />
           </div>
         </YTableTd>
@@ -528,9 +528,9 @@
           :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking`"
           :metaloworking-id="state.metaloworkingId"
           :open="state.showOperationPathModal"
+          @unmount-change-operations="unmountChangeOperations"
           @unmount-close="unmountCloseModal"
           @unmount-mark-ban="unmountBanMark"
-          @unmount-change-operations="unmountChangeOperations"
         />
 
         <ModalOneProductionTaskNew

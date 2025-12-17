@@ -25,19 +25,19 @@
       :data="state.data"
       :data-testid="`${props.dataTestid}-Table`"
       @unmount-click="getFilesToClick"
-      @unmount-select="setChecked"
       @unmount-dbl-click="dbPushFile"
-      @unmount-search="keySearch"
       @unmount-scroll="callPagination"
+      @unmount-search="keySearch"
+      @unmount-select="setChecked"
     />
 
     <YButton
       v-if="props.inModal"
       class="button__add"
       size="small"
-      @click="setSelected"
       :data-testid="`${props.dataTestid}-AddButton`"
       :disabled="!state.checkedDocuments.size"
+      @click="setSelected"
     >
       <YIcon height="16" name="plus16" width="16" />
       Добавить

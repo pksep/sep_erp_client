@@ -1,7 +1,12 @@
 <template>
   <div class="avatar-block" data-testid="AvatarBlock">
     <div class="avatar-block__content" data-testid="AvatarBlock-Content">
-      <Avatar editable :src="state.formatedUrl" :width="props.width" />
+      <Avatar
+        ref="avatarRef"
+        class="avatar-block__content-image"
+        editable
+        :src="state.formatedUrl"
+      />
     </div>
 
     <div
@@ -31,7 +36,8 @@ import {
 } from '@/components/Users/interfaces/interfaces';
 import useFile from '@/extensions/file/use-file';
 import Avatar from '@/UI/Avatar/Avatar.vue';
-import { reactive, watch } from 'vue';
+import changeStyleProperties from '@/utils/changeStyleProperties';
+import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 
 defineOptions({
   name: 'AvatarBlock'
@@ -43,6 +49,8 @@ const props = withDefaults(defineProps<IAvatarBlockProps>(), {
   width: 200
 });
 const emit = defineEmits<IAvatarBlockEmit>();
+
+const avatarRef = useTemplateRef('avatarRef');
 
 const state = reactive<{
   formatedUrl: string | null;
@@ -81,6 +89,27 @@ const handleEdit = (event: Event) => {
   }
   input.value = '';
 };
+
+watch(
+  () => props.width,
+  () => {
+    changeStyleProperties(
+      {
+        '--size-avatar': `${props.width / 2}px`
+      },
+      avatarRef.value.$el
+    );
+  }
+);
+
+onMounted(() => {
+  changeStyleProperties(
+    {
+      '--size-avatar': `${props.width / 2}px`
+    },
+    avatarRef.value.$el
+  );
+});
 </script>
 
 <style scoped>

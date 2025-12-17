@@ -40,10 +40,10 @@
           :default-option="loginState.data.tabel"
           :disable-open="loginState.data.tabels?.length == 0"
           :options="loginState.data.tabels"
-          @keyup.enter="login"
           @change="getTabel"
           @error="findData"
           @focusout-option="changeCombobox"
+          @keyup.enter="login"
         />
       </div>
       <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
@@ -62,10 +62,10 @@
           :default-option="loginState.data.login"
           :disable-open="loginState.data.logins?.length == 0"
           :options="loginState.data.logins"
-          @keyup.enter="login"
           @change="getLogin"
           @error="findData"
           @focusout-option="changeCombobox"
+          @keyup.enter="login"
         />
       </div>
       <Password

@@ -26,13 +26,13 @@
 
     <button
       :class="[`filters__btn`, { active: state.isSortedByOwn }]"
+      :disabled="props.disableSortByOwn"
       @click="
         () => {
           state.isSortedByOwn = !state.isSortedByOwn;
           state.isClear = state.isSortedByOwn;
         }
       "
-      :disabled="props.disableSortByOwn"
     >
       Показать мои
     </button>

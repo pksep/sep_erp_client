@@ -37,15 +37,15 @@
           <div class="btn-control out-btn-control">
             <button
               class="btn-status"
-              @click="destroyModalF('unmount')"
               data-testid="ModalAddContact-Button-Cancel"
+              @click="destroyModalF('unmount')"
             >
               Отменить
             </button>
             <button
               class="btn-status btn-black"
-              @click="addContact"
               data-testid="ModalAddContact-Button-AddContact"
+              @click="addContact"
             >
               Добавить контакт
             </button>

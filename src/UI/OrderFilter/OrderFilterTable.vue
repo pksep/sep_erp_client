@@ -77,8 +77,8 @@
         show-history
         :data-testid="`${props.dataTestid}-Search`"
         :placeholder="$t('orderFilter.table.placeholder.search')"
-        @enter="unmountSearch"
         @choosed="unmountSearch"
+        @enter="unmountSearch"
       />
     </template>
 
@@ -104,8 +104,8 @@
                   :key="item.id"
                   :data-testid="`${props.dataTestid}-Row-${item.id}`"
                   :item="item"
-                  @unmount-select="unmountSelect"
                   @unmount-click="unmountDblclick(item.id)"
+                  @unmount-select="unmountSelect"
                 />
               </tbody>
             </table>
@@ -118,8 +118,8 @@
         :key="item.id"
         :data-testid="`${props.dataTestid}-Row-${item.id}`"
         :item="item"
-        @unmount-select="unmountSelect"
         @unmount-click="unmountDblclick(item.id)"
+        @unmount-select="unmountSelect"
       />
     </template>
   </YTableNew>

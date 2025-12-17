@@ -50,8 +50,8 @@
         >
           <YCard
             class="specification-dialog__card"
-            @click="element.clickFn"
             :data-testid="`Specification-Dialog-Card${element.icon}${inx}`"
+            @click="element.clickFn"
           >
             <YIcon
               color="var(--primary-color)"
@@ -76,32 +76,32 @@
     <ModalBaseCbed
       v-if="state.show.createCbed"
       :data-testid="`Specification-ModalBaseCbed`"
-      @respons-cbed="responsCbed"
       :get-list-cbed="true"
       :list-cbed="state.listCbed"
       :parent-cbeds="props.izd.parentCbeds"
       :relative-cbed-id="
         props.type === ActionEntityTypes.cbed ? Number(route.params?.id) : null
       "
+      @respons-cbed="responsCbed"
       @unmount="state.show.createCbed = false"
     />
     <ModalBaseDetal
       v-if="state.show.createDetal"
       :data-testid="`Specification-ModalBaseDetal`"
-      @unmount-response-detal="responsDetal"
       :get-list-detal="true"
       :list-detal="state.listDetal"
       @unmount="state.show.createDetal = false"
+      @unmount-response-detal="responsDetal"
     />
     <ModalBaseMaterial
       v-if="state.show.createMaterial"
       light
       :data-testid="`Specification-ModalBaseMaterial`"
-      @respons-material="unmountMaterial"
       :get-one-material="false"
       :instan-material="state.instanMaterial"
       :list-material="state.listMaterial"
       :title="state.modalLabel"
+      @respons-material="unmountMaterial"
       @unmount="state.show.createMaterial = false"
     />
     <ModalComplect

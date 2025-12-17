@@ -12,9 +12,9 @@
         ref="hint"
         class="base-tooltip__hint"
         :data-testid="`${props.dataTestid}`"
+        @mousedown="handleHintMouseDown"
         @mouseenter="handleHintMouseEnter"
         @mouseleave="handleHintMouseLeave"
-        @mousedown="handleHintMouseDown"
       >
         <div
           class="base-tooltip__content"

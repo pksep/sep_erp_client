@@ -50,10 +50,10 @@
               <YButton
                 size="small"
                 type="ghost"
-                @click="handleChangeParent"
                 :disabled="
                   !state.subtypeMaterial && props.action === ActionsEnum.create
                 "
+                @click="handleChangeParent"
               >
                 {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
               </YButton>
@@ -295,7 +295,7 @@
                 v-if="state.hasAccess"
                 :class="{ 'justify-end': state.entity.providers.length > 0 }"
               >
-                <YButton @click="addProvider" size="small">
+                <YButton size="small" @click="addProvider">
                   <template v-slot:left-icon>
                     <YIcon height="16" name="plus" width="16" />
                   </template>
@@ -324,26 +324,26 @@
         </div>
       </div>
       <ButtonSaveAndCancel
-        @save="save"
         exit-path="basematerial"
         route-name="material-edit"
         :action="props.action"
         :name="state.entity.name"
         :type="props.is"
+        @save="save"
       />
       <ModalBaseFiles
         v-if="state.modals.fileModal"
         :fileArrModal="state.entity.documents"
-        @unmount="unmountFileModal"
-        @close="unmountCloseModal"
         :search="state.entity.designation"
+        @close="unmountCloseModal"
+        @unmount="unmountFileModal"
       />
 
       <ModalListProvider
         v-if="state.modals.showProvider"
-        @unmount="state.modals.showProvider = false"
         :default-providers="state.entity.providers"
         @change="unmountProviderModal"
+        @unmount="state.modals.showProvider = false"
       />
 
       <ModalHistoryAction

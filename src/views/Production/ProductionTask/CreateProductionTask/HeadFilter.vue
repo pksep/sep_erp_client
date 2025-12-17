@@ -31,14 +31,14 @@
         <OrderFilter
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
+          @unmount-open="unmountOpenOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="typeOrderFiltering"
-          @unmount-open="unmountOpenOrderFilter"
         />
         <ParentFilter
-          @unmount-select="unmountParentFilter"
           class="board-filters__parent-filter"
           multiple
+          @unmount-select="unmountParentFilter"
         />
         <ProductionFilter
           class="board-filters__production-filter"

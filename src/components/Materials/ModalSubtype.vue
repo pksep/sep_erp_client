@@ -147,7 +147,7 @@
         >
           Отменить
         </YButton>
-        <YButton @click="create" data-testid="ModalSubtype-Content-Button-2">
+        <YButton data-testid="ModalSubtype-Content-Button-2" @click="create">
           Сохранить
         </YButton>
       </div>

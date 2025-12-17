@@ -68,9 +68,9 @@
             :data-testid="`${props.dataTestid}-Content-BlockTable-Table`"
             :items="state.komplect"
             :number-order="state.numberOrder"
-            @unmount-select="unmountSelectedItems"
-            @unmount-search="unmountSearchItems"
             @unmount-changed-items="unmountChangedItems"
+            @unmount-search="unmountSearchItems"
+            @unmount-select="unmountSelectedItems"
           />
         </div>
 

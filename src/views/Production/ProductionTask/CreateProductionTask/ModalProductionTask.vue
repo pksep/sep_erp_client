@@ -19,9 +19,9 @@
       <YSwitch
         data-testid="ModalProductionTask-MiniNavigation"
         style="width: fit-content; margin-bottom: 10px"
-        @change="unmountNavOrder"
         :default_item="false"
         :items="['Все', 'Сборки', 'Металлообработки']"
+        @change="unmountNavOrder"
       />
 
       <TaskTable

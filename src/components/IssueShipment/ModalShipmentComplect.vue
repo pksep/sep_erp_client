@@ -36,8 +36,8 @@
         <YButton
           class="print-btn"
           size="small"
-          @click="printComplit"
           :data-testid="`${props.dataTestid}-PrintComplit`"
+          @click="printComplit"
         >
           <template #left-icon>
             <YIcon height="16" name="printer" width="16" />

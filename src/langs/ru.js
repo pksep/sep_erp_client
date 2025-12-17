@@ -818,7 +818,7 @@ export default {
       filters: {
         titles: {
           status: 'Статус',
-          deficit: 'Дефицит'
+          deficit: 'Дефициты'
         }
       },
       table: {

@@ -408,8 +408,8 @@
 
       <ModalConfirm
         :open="state.isShowConfirm"
-        @unmount-confirm="handleDelete"
         @unmount-close="handleClose"
+        @unmount-confirm="handleDelete"
       >
         Вы уверены, что хотите перенести в архив “{{
           state.currentOperation.name || ''

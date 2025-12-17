@@ -2,10 +2,10 @@
   <YTable
     class="deficit-material-table"
     :data-testid
-    @unmount-scroll="$emit('unmount-scroll', $event)"
     @unmount-paginate="
       (isCanPaginate: boolean) => $emit('unmount-paginate', isCanPaginate)
     "
+    @unmount-scroll="$emit('unmount-scroll', $event)"
   >
     <template #head>
       <YHeadTableRow
@@ -180,8 +180,8 @@
         class="deficit-material-table__search"
         show-history
         :data-testid="`${dataTestid}-Search`"
-        @enter="unmountSearch"
         @choosed="unmountSearch"
+        @enter="unmountSearch"
       />
     </template>
 

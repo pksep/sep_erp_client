@@ -21,8 +21,8 @@
             />
             <button
               class="btn-small"
-              @click="openUserModal('to')"
               data-testid="ModalAddMoving-SenderSelectButton"
+              @click="openUserModal('to')"
             >
               Выбрать
             </button>
@@ -36,8 +36,8 @@
             />
             <button
               class="btn-small"
-              @click="openUserModal('from')"
               data-testid="ModalAddMoving-ReceiverSelectButton"
+              @click="openUserModal('from')"
             >
               Выбрать
             </button>
@@ -123,8 +123,8 @@
                 >
                   <p
                     class="checkbox_block"
-                    @click="e => toElements(product, e.target)"
                     data-testid="ModalAddMoving-ProductTableSelectCheckbox"
+                    @click="e => toElements(product, e.target)"
                   ></p>
                 </td>
                 <td data-testid="ModalAddMoving-ProductTableCategory">
@@ -151,8 +151,8 @@
                 </td>
                 <td
                   contenteditable="true"
-                  @keyup="e => editMove(inx, e.target)"
                   data-testid="ModalAddMoving-ProductTableMoveQuantity"
+                  @keyup="e => editMove(inx, e.target)"
                 >
                   {{ product.movind_kolvo }}
                 </td>
@@ -186,19 +186,19 @@
             <div data-testid="ModalAddMoving-ButtonControlsLeft">
               <button
                 class="btn-status"
+                data-testid="ModalAddMoving-ButtonControlsCancelButton"
                 @click="
                   () => {
                     destroyModalF();
                   }
                 "
-                data-testid="ModalAddMoving-ButtonControlsCancelButton"
               >
                 Отменить</button
               ><button
                 v-if="state.hasAcess"
                 class="btn-status btn-black"
-                @click="save"
                 data-testid="ModalAddMoving-ButtonControlsCreateButton"
+                @click="save"
               >
                 Создать перемещение
               </button>
@@ -206,12 +206,12 @@
 
             <button
               class="btn-status"
+              data-testid="ModalAddMoving-ButtonControlsPrintButton"
               @click="
                 () => {
                   destroyModalF();
                 }
               "
-              data-testid="ModalAddMoving-ButtonControlsPrintButton"
             >
               Печать
             </button>

@@ -6,8 +6,8 @@
         class="filters_by_company__button"
         size="small"
         type="outline"
-        @click="() => (state.showSelectCompanyModal = true)"
         pill
+        @click="() => (state.showSelectCompanyModal = true)"
       >
         Выбрать
       </YButton>
@@ -37,8 +37,8 @@
   <ModalListCompany
     :default-companies="state.entity.companies"
     :open="state.showSelectCompanyModal"
-    @unmount="handleUnmount"
     @change="unmountCompaniesModal"
+    @unmount="handleUnmount"
   />
 </template>
 

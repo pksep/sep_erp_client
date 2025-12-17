@@ -1,8 +1,8 @@
 <template>
   <div
     class="filter_select_component"
-    @click="emits('click')"
     :data-testid="props.dataTestid"
+    @click="emits('click')"
   >
     <div
       class="filter_select_component__wrapper"
@@ -35,8 +35,8 @@
         class="filter_select_component__wrapper__button"
         size="small"
         type="ghost"
-        @click.stop="emits('clear')"
         :data-testid="`${props.dataTestid}-Button-Clear`"
+        @click.stop="emits('clear')"
       >
         <YIcon
           name="cross-large"

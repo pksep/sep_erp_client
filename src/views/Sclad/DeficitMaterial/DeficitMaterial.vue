@@ -72,8 +72,8 @@
                 :selected-type="typeEntityLabel"
                 :selected-type-id="stateTable.entityTypeId"
                 :switches-type="[EnumEntityDeliveryItem.material]"
-                @unmount-change-entity-type="unmountChangeEntityType"
                 @unmount-change-entity-subtype="unmountChangeEntitySubType"
+                @unmount-change-entity-type="unmountChangeEntityType"
                 @unmount-select-subtype="unmountSelectEntitySubtype"
                 @unmount-select-type="unmountSelectEntityType"
               />
@@ -88,8 +88,8 @@
                 data-testid="DeficitMaterial-Content-Body-Main-TableWrapper-Table"
                 :items="stateTable.items"
                 :search-value="stateTable.searchValue"
-                @unmount-search="unmountSearch"
                 @unmount-scroll="callPagination"
+                @unmount-search="unmountSearch"
                 @unmount-select="unmountSelectItems"
               />
             </div>

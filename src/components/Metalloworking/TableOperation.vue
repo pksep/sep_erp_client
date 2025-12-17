@@ -1,8 +1,8 @@
 <template>
   <YTable
     class="table-operation-new"
-    @unmount-scroll="unmountScroll"
     :data-testid="`${props.dataTestid}-Element-Modifier`"
+    @unmount-scroll="unmountScroll"
   >
     <template #head>
       <YHeadTableRow
@@ -268,8 +268,8 @@
         placeholder="Поиск по обозначению, наименованию и заготовке"
         show-history
         :data-testid="`${props.dataTestid}-Search-Element-Modifier`"
-        @enter="unmounSerach"
         @choosed="unmounSerach"
+        @enter="unmounSerach"
       />
     </template>
 
@@ -302,8 +302,8 @@
         <!-- Выбор действий -->
         <YTableTd
           class="table-operation-new__td no-print"
-          @click.stop="togglePopover(idx, $event)"
           :data-testid="`${props.dataTestid}-TdPopover-${item.id}`"
+          @click.stop="togglePopover(idx, $event)"
         >
           <div class="table-operation-new__wrapper">
             <YPopover
@@ -312,8 +312,8 @@
               :data-testid="`${props.dataTestid}-Popover-Element-Modifier`"
               :is-show="statePopover.popoverOpen[idx]"
               :options="item.popover"
-              @close="closePopover(idx)"
               @click.stop="togglePopover(idx, $event)"
+              @close="closePopover(idx)"
             />
           </div>
         </YTableTd>

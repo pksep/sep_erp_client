@@ -13,11 +13,11 @@
         <h3 :data-testid="`${props.dataTestid}-Files-Title`">База файлов</h3>
 
         <FileWindow
-          @getFilesToClick="getFilesToClick"
-          @dbPushFile="dbPushFile"
           in-modal
           :data-testid="`${props.dataTestid}-FileWindow`"
           :selected-documents="state.modalArrFiles"
+          @dbPushFile="dbPushFile"
+          @getFilesToClick="getFilesToClick"
           @setFiles="setFiles"
         />
         <YTableSimple
@@ -100,8 +100,8 @@
                 <YButton
                   size="small"
                   type="ghost"
-                  @click="deleteFile(file.id)"
                   :data-testid="`${props.dataTestid}-ButtonRemove${file.id}`"
+                  @click="deleteFile(file.id)"
                 >
                   <YIcon
                     name="delete-small"
@@ -122,19 +122,19 @@
           :data-testid="`${props.dataTestid}-Footer-Buttons`"
         >
           <YButton
-            @click="handleClose"
             type="outline"
             :data-testid="`${props.dataTestid}-FooterButtons-CancelButton`"
+            @click="handleClose"
           >
             Отменить</YButton
           >
           <YButton
-            @click="returnFileSelectList"
             :data-testid="`${props.dataTestid}-FooterButtons-AddButton`"
             :disabled="
               JSON.stringify(props.fileArrModal) ===
               JSON.stringify(state.modalArrFiles)
             "
+            @click="returnFileSelectList"
           >
             Добавить</YButton
           >
@@ -145,7 +145,7 @@
       :data-testid="`${props.dataTestid}-ModalOpenFile`"
       :open="state.WhenModalGenerateFileOpenShow"
       :parametrs="state.itemFile"
-      @unmount="closeModal"
+      @unmount-close="closeModal"
     />
   </YModal>
 </template>

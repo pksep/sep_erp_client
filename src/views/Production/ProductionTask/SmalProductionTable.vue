@@ -25,8 +25,8 @@
             'td-row-all': item === state.selectItem,
             tooltip: true
           }"
-          @dblclick="dbClick(item)"
           @click="click(item)"
+          @dblclick="dbClick(item)"
         >
           <YTableTd data-testid="TaskTable-Td-Number">
             {{ item?.id }}

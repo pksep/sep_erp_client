@@ -1,9 +1,9 @@
 <template>
   <ModalRight
     v-bind="props"
-    @unmount-close="closeModal"
     width="1880px"
     :data-testid="props.dataTestid"
+    @unmount-close="closeModal"
   >
     <template #title v-if="!!state.ass">
       Накладная на комплектацию
@@ -253,10 +253,10 @@
                       @click.stop
                     >
                       <YCheckbox
-                        @update:model-value="addShipments(item.id)"
                         size="small"
                         :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}CheckboxSelect`"
                         :model-value="item.id === state.activeShipmentId"
+                        @update:model-value="addShipments(item.id)"
                       />
                     </div>
                   </YTableTd>
@@ -303,10 +303,10 @@
                       @click.stop
                     >
                       <YCheckbox
-                        @update:model-value="addShipments(-1)"
                         data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetCheckbox"
                         size="small"
                         :model-value="state.activeShipmentId === -1"
+                        @update:model-value="addShipments(-1)"
                       />
                     </div>
                   </YTableTd>
@@ -343,8 +343,8 @@
                 <YTableRow
                   v-for="item of state.stockOrders"
                   :key="item.id"
-                  @click="openScladShipments(item)"
                   :data-testid="`ModalAddWaybill-ShipmentDetailsTable-StockOrderRow-${item.id}`"
+                  @click="openScladShipments(item)"
                 >
                   <YTableTd class="center">
                     <YCheckbox size="small" disabled />
@@ -599,7 +599,6 @@
                         tooltip="Документы, примечание и др."
                         :data-testid="`${props.dataTestid}-Popover${cbed.id}`"
                         :is-show="state.openPopoverId === `cbed${cbed.id}`"
-                        @close="() => (state.openPopoverId = null)"
                         :options="[
                           {
                             value: 'Документы',
@@ -619,6 +618,7 @@
                             function: () => returnShipmentsDateModal(cbed)
                           }
                         ]"
+                        @close="() => (state.openPopoverId = null)"
                       />
                     </YTableTd>
                     <YTableTd
@@ -646,8 +646,8 @@
                     </YTableTd>
                     <YTableTd
                       class="link left modal-add-waybill__name"
-                      @click.stop="openCbed(cbed)"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameCell`"
+                      @click.stop="openCbed(cbed)"
                     >
                       {{ cbed.name }}
                       <AlertTriangle
@@ -691,10 +691,10 @@
                     <!-- Дефицит по комплектации -->
                     <YTableTd
                       class="center"
+                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-ScladNeedCell`"
                       @click="
                         openNeedsShipmentsToSclad(cbed, ActionEntityTypes.cbed)
                       "
-                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-ScladNeedCell`"
                     >
                       <span
                         class="link"
@@ -719,12 +719,12 @@
                     <!-- Свободное кол-во -->
                     <YTableTd
                       class="center link"
+                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-QuantityCell`"
                       @click="
                         () => {
                           openRevisionPage(cbed.id, ActionEntityTypes.cbed);
                         }
                       "
-                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-QuantityCell`"
                     >
                       {{ cbed.quantity }}
                     </YTableTd>
@@ -969,7 +969,6 @@
                         tooltip="Документы, примечание и др."
                         :data-testid="`${props.dataTestid}-Popover${det.id}`"
                         :is-show="state.openPopoverId === `det${det.id}`"
-                        @close="() => (state.openPopoverId = null)"
                         :options="[
                           {
                             value: 'Документы',
@@ -990,6 +989,7 @@
                               returnShipmentsDateModal(det, EntityTypes.detal)
                           }
                         ]"
+                        @close="() => (state.openPopoverId = null)"
                       />
                     </YTableTd>
                     <YTableTd
@@ -1017,8 +1017,8 @@
                     </YTableTd>
                     <YTableTd
                       class="link left"
-                      @click.stop="openDetal(det)"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameCell`"
+                      @click.stop="openDetal(det)"
                     >
                       {{ det.name }}
                       <AlertTriangle
@@ -1072,10 +1072,10 @@
                     <!-- Дефицит = Кол-во - потребность -->
                     <YTableTd
                       class="center link"
+                      :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-ScladNeedCell`"
                       @click="
                         openNeedsShipmentsToSclad(det, ActionEntityTypes.detal)
                       "
-                      :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-ScladNeedCell`"
                     >
                       {{ det.deficit_by_sclad }}
                     </YTableTd>
@@ -1096,12 +1096,12 @@
                     <!-- Свободное кол-во -->
                     <YTableTd
                       class="center link"
+                      :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-QuantityCell`"
                       @click="
                         () => {
                           openRevisionPage(det.id, ActionEntityTypes.detal);
                         }
                       "
-                      :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-QuantityCell`"
                     >
                       {{ det.quantity }}
                     </YTableTd>
@@ -1310,7 +1310,6 @@
                         :is-show="
                           state.openPopoverId === `materialPok${mat.id}`
                         "
-                        @close="() => (state.openPopoverId = null)"
                         :options="[
                           {
                             value: 'Документы',
@@ -1322,6 +1321,7 @@
                             function: () => openDescription(mat.description)
                           }
                         ]"
+                        @close="() => (state.openPopoverId = null)"
                       />
                     </YTableTd>
                     <YTableTd
@@ -1332,8 +1332,8 @@
                     </YTableTd>
                     <YTableTd
                       class="link left"
-                      @click.stop="state.modalMaterialId = mat.id"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NameCell`"
+                      @click.stop="state.modalMaterialId = mat.id"
                     >
                       {{ mat.name }}
                     </YTableTd>
@@ -1379,12 +1379,12 @@
                     <!-- Общий дефицит -->
                     <YTableTd
                       class="center link"
+                      :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-QuantityCell`"
                       @click="
                         () => {
                           openRevisionPage(mat.id, ActionEntityTypes.material);
                         }
                       "
-                      :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-QuantityCell`"
                     >
                       {{ mat.quantity }}
                     </YTableTd>
@@ -1577,7 +1577,6 @@
                         tooltip="Документы и примечание"
                         :data-testid="`${props.dataTestid}-Popover${mat.id}`"
                         :is-show="state.openPopoverId === `mat${mat.id}`"
-                        @close="() => (state.openPopoverId = null)"
                         :options="[
                           {
                             value: 'Документы',
@@ -1589,6 +1588,7 @@
                             function: () => openDescription(mat.description)
                           }
                         ]"
+                        @close="() => (state.openPopoverId = null)"
                       />
                     </YTableTd>
                     <YTableTd
@@ -1599,8 +1599,8 @@
                     </YTableTd>
                     <YTableTd
                       class="link left"
-                      @click.stop="state.modalMaterialId = mat.id"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NameCell`"
+                      @click.stop="state.modalMaterialId = mat.id"
                     >
                       {{ mat.name }}
                     </YTableTd>
@@ -1713,8 +1713,8 @@
             Отменить
           </YButton>
           <YButton
-            @click="initFetch(true)"
             data-testid="ModalAddWaybill-ControlButtons-ActualizeButton"
+            @click="initFetch(true)"
           >
             Обновить
           </YButton>
@@ -1750,8 +1750,8 @@
                 <YButton
                   data-testid="ModalAddWaybill-ControlButtons-CompleteSetButton"
                   type="outline"
-                  @click="createComplectKit"
                   :disabled="!state.isCanCompletations"
+                  @click="createComplectKit"
                 >
                   Скомплектовать
                 </YButton>
@@ -1825,11 +1825,11 @@
     />
     <ModalComing
       :open="state.comingModal"
-      @unmount-close="state.comingModal = false"
       :parent-data="{
         parentId: state.ass?.cbed_id,
         parentType: state.ass?.type_izd
       }"
+      @unmount-close="state.comingModal = false"
     />
     <ModalNeedShipmentsToSclad
       :id="state.selectIzd?.id"

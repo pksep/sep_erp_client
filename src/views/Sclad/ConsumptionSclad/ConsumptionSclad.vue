@@ -42,8 +42,8 @@
             class="consumption-sclad__table"
             data-testid="ConsumptionSclad-Content-Table"
             :orders="stateTable.items"
-            @unmount-scroll="callPagination"
             @unmount-save-waybill="unmountChangeWaybill"
+            @unmount-scroll="callPagination"
             @unmount-search="unmountSearch"
           />
         </div>

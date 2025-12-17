@@ -96,19 +96,19 @@
         >
           <button
             class="btn-status"
+            data-testid="ModalEditTreatment-Cancel-Button"
             @click="
               () => {
                 destroyModalF();
               }
             "
-            data-testid="ModalEditTreatment-Cancel-Button"
           >
             Отменить
           </button>
           <button
             class="btn-status btn-black"
-            @click="save"
             data-testid="ModalEditTreatment-Save-Button"
+            @click="save"
           >
             Сохранить
           </button>

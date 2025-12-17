@@ -144,8 +144,8 @@
                   <YButton
                     size="small"
                     type="ghost"
-                    @click="deleteItem(item.id)"
                     :data-testid="`${props.dataTestid}-Remove-Button`"
+                    @click="deleteItem(item.id)"
                   >
                     <YIcon name="delete-small" />
                   </YButton>
@@ -161,17 +161,17 @@
       :data-testid="`${props.dataTestid}-Buttons-Return`"
     >
       <YButton
-        @click="closeModal"
         type="outline"
         :data-testid="`${props.dataTestid}-Cancel-Button`"
+        @click="closeModal"
       >
         {{ $tt('baseModal.cancel') }}
       </YButton>
 
       <YButton
-        @click="returnList"
         :data-testid="`${props.dataTestid}-Add-Button`"
         :disabled="state.isDisabledAdd"
+        @click="returnList"
       >
         {{ $tt('baseModal.add') }}
       </YButton>

@@ -185,8 +185,8 @@
         data-testid="DeficitIzdTable-Search"
         show-history
         :placeholder="$t('deficit.izd.table.search.placeholder')"
-        @enter="handleSearch"
         @choosed="handleSearch"
+        @enter="handleSearch"
       />
     </template>
 
@@ -220,8 +220,8 @@
         <YTableTd
           class="deficit-izd-table__td"
           data-testid="DeficitIzdTable-Row-Actions"
-          @mousedown.stop
           @click.stop="togglePopover(product.id)"
+          @mousedown.stop
         >
           <div class="center_block">
             <YPopover

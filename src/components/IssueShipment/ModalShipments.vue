@@ -100,8 +100,8 @@
               </YTooltip>
               <span
                 class="link break-all"
-                @click="state.openModalProduct = true"
                 :data-testid="`${props.dataTestid}-Product-Name`"
+                @click="state.openModalProduct = true"
                 >{{ state.getOneShipments.product?.name }}
               </span>
             </div>
@@ -113,8 +113,8 @@
               >
               <span
                 class="link break-all"
-                @click="state.openModalBuyer = true"
                 :data-testid="`${props.dataTestid}-Company-Name`"
+                @click="state.openModalBuyer = true"
                 >{{ state.getOneShipments.company?.name }}</span
               >
             </div>
@@ -126,8 +126,8 @@
               >
               <span
                 class="link break-all"
-                @click="handleOpenModalDocument"
                 :data-testid="`${props.dataTestid}-Base-Link`"
+                @click="handleOpenModalDocument"
                 >{{ toShortText(state.getOneShipments.base) }}</span
               >
             </div>
@@ -161,8 +161,8 @@
           <YButton
             class="history-btn"
             type="outline"
-            @click="historyAction"
             :data-testid="`${props.dataTestid}-HistoryAction`"
+            @click="historyAction"
             >История изменений</YButton
           >
         </div>
@@ -267,16 +267,16 @@
       <ModalShComlit
         :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.getOneShipments.id}`"
         :open="state.showShipModal"
-        @close="handleCloseShComlit"
         :selected-shipments="state.addedShipments"
         :shipments-id="state.getOneShipments.id"
+        @close="handleCloseShComlit"
       />
     </div>
     <div v-if="props.shipmentSclad" class="base-modal__section-button-return">
       <YButton
         type="outline"
-        @click="handleCloseModal"
         :data-testid="`${props.dataTestid}-CancelButton`"
+        @click="handleCloseModal"
       >
         Отменить
       </YButton>
@@ -304,9 +304,9 @@
         <YButton
           class="no-print print-button"
           size="small"
-          @click="printShipments"
           type="outline"
           :data-testid="`${props.dataTestid}-HandlePrint`"
+          @click="printShipments"
         >
           <template #left-icon>
             <YIcon height="16" name="printer" width="16" />
