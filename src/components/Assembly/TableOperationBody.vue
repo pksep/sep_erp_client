@@ -456,8 +456,6 @@ const updateAssemblyItems = (): any => {
     updatedList[i].number = i + 1;
   }
 
-  console.log('updatedList', updatedList);
-
   return updatedList;
 };
 
