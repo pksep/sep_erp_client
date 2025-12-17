@@ -311,6 +311,7 @@
         style="width: 580px"
         show-history
         @enter="handleSearch"
+        @choosed="handleSearch"
       />
     </template>
     <template #body>
@@ -723,7 +724,11 @@ const { closePopover, togglePopover, state: statePopovers } = usePopover();
 
 const props = defineProps<ICommonTableProps>();
 
-const emits = defineEmits(['unmount-change-position', 'scroll', 'search']);
+const emits = defineEmits([
+  'unmount-change-position',
+  'scroll',
+  'unmount-search'
+]);
 
 const state = reactive({
   items: computed(() => props.items),
@@ -937,7 +942,7 @@ const callPagination = event => {
 };
 
 const handleSearch = (q: string): void => {
-  emits('search', q);
+  emits('unmount-search', q);
 };
 </script>
 
