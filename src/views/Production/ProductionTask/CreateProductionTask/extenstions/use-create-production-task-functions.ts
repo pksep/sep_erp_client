@@ -12,7 +12,8 @@ import {
   StockOrderType,
   copyObject,
   EntityTypes,
-  PlanForProductionTaskDtoZodType
+  PlanForProductionTaskDtoZodType,
+  ModelProductionOperationPos
 } from '@pksep/zod-shared';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 import { IRangeForDatePicker } from '@pksep/yui';
@@ -135,9 +136,9 @@ export const useCreateProductionTaskFunctions = (
   };
 
   const saveProductionTask = async (
-    isNew = true,
-    operations
-  ): Promise<boolean> => {
+    isNew: boolean = true,
+    operations: ModelProductionOperationPos
+  ): Promise<any> => {
     const productionOperationPos = useFormatPosition(
       state.selectedPositionPO.map((el, idx) => ({ ...el, idx })),
       operations
@@ -210,10 +211,12 @@ export const useCreateProductionTaskFunctions = (
   };
 
   // Использование:
-  const createProductionTask = operations =>
-    saveProductionTask(true, operations);
-  const addingProductionTask = operations =>
-    saveProductionTask(false, operations);
+  const createProductionTask = (
+    operations: ModelProductionOperationPos
+  ): Promise<boolean> => saveProductionTask(true, operations);
+  const addingProductionTask = (
+    operations: ModelProductionOperationPos
+  ): Promise<boolean> => saveProductionTask(false, operations);
 
   const updateOperationList = (): void => {
     state.uniqueOperationsAss.length = 0;
