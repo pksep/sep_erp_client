@@ -145,7 +145,7 @@
       :data-testid="`${props.dataTestid}-ModalOpenFile`"
       :open="state.WhenModalGenerateFileOpenShow"
       :parametrs="state.itemFile"
-      @unmount="closeModal"
+      @unmount-close="closeModal"
     />
   </YModal>
 </template>
