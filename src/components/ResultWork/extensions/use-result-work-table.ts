@@ -88,6 +88,7 @@ const useResultWorkTable = (
    */
   const fetchMarks = async (): Promise<ModelMarks[]> => {
     const fetch = async (): Promise<ModelMarks[]> => {
+      state.isCanFetch = false;
       const date = getTimeForRequest(range.value);
 
       const res = await fetchResultWorkMarks({
@@ -103,6 +104,10 @@ const useResultWorkTable = (
       state.items = state.items.concat(res.rows);
       state.itemsTotalCount = res.count;
       state.resultTime = res.resultTime;
+
+      nextTick(() => {
+        state.isCanFetch = true;
+      });
 
       return res.rows;
     };
