@@ -233,17 +233,13 @@
             @mousedown.stop
             @click.stop="openObject(assemble.entityId, assemble.type)"
           >
-            <button
-              class="none link"
-              @click="openObject(assemble.entityId, assemble.type)"
+            <TableNameCell
+              :attention="assemble.attention"
+              :description="assemble.description"
+              :discontinued="assemble.discontinued"
             >
               {{ assemble.name }}
-            </button>
-            <AlertTriangle
-              v-if="assemble.attention"
-              :text="assemble.description"
-            />
-            <DiscontinuedIcon v-if="assemble.discontinued" />
+            </TableNameCell>
           </YTableTd>
 
           <YTableTd
@@ -537,8 +533,6 @@ import {
 import usePopover from '@/extensions/popover/use-popover';
 
 import TableImage from '@/UI/TableImage.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 import ModalMark from '@/components/Sclad/ModalMark.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
@@ -553,6 +547,7 @@ import type {
   ITableOperationEmits,
   IAssemblyTableOperationBodyItem
 } from '@/components/Assembly/interfaces/interfaces';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const router = useRouter();
 const assembleStore = useAssembleStore();
