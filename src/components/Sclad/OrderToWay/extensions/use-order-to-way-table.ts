@@ -221,6 +221,7 @@ const useOrderToWayTable = (
     const func = () => {
       state.page = 0;
       useStockOrder.clearStockOrders();
+      deliveriesStore.clearDelivery();
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее

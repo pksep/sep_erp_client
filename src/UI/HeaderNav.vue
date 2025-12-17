@@ -221,6 +221,9 @@ watch(
   align-items: center;
   padding-right: 10px;
   gap: 15px;
+  & :deep(.menu-yui-kit__avatar) {
+    --size-avatar: 20px;
+  }
 }
 
 .header__icon {
