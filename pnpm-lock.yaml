@@ -19,13 +19,13 @@ importers:
         version: 3.8.3-patch.10
       '@pksep/chat-core':
         specifier: ^25.12.6
-        version: 25.12.6(@pksep/yui@0.1.146(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3)))(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.1)(zod@4.2.1)
+        version: 25.12.6(@pksep/yui@0.1.148(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3)))(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.1)(zod@4.2.1)
       '@pksep/reqi':
         specifier: ^0.0.26
         version: 0.0.26
       '@pksep/yui':
-        specifier: ^0.1.146
-        version: 0.1.146(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))
+        specifier: ^0.1.148
+        version: 0.1.148(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))
       '@pksep/zod-shared':
         specifier: ^0.0.505
         version: 0.0.505
@@ -252,8 +252,8 @@ packages:
     resolution: {integrity: sha512-60vepv88RwcJtSHrD6MjIL6Ta3SOYbgfnkHb+ppAVK+o9mXprRtulx7VlRl3lN3bbvysAfCS7WMVfhUYemB0IQ==}
     engines: {node: '>= 16'}
 
-  '@awesome.me/webawesome@3.0.0':
-    resolution: {integrity: sha512-KLxAiSV9hH+bB8OkpaZUA9zNgBu6G1cXirsE0VWmdS/jtpup1Wf1aC7yGYjPSi/61BVUqk8geA4oylt4oLdmlQ==}
+  '@awesome.me/webawesome@3.1.0':
+    resolution: {integrity: sha512-9XgTxL/6/8Ynb4KvQBjK33RjnsRyqIJO8zYQODu8MDbS/2ecjah+cUOek6DkK0opg1DC6N7X6GStjcrjAuMMyQ==}
     engines: {node: '>=14.17.0'}
 
   '@babel/code-frame@7.27.1':
@@ -1191,8 +1191,8 @@ packages:
   '@pksep/reqi@0.0.26':
     resolution: {integrity: sha512-nv5833CIwHOhVnNEweGCm7rayLjBAK7zXUNBANPDepZHapH5R4dz1oo3unI0J9dVjfwJ97Xk7hPhH988L/5jnQ==}
 
-  '@pksep/yui@0.1.146':
-    resolution: {integrity: sha512-ps/1AqRBsAvQKhVllJ3ZP3CwbQwatGv0sXasKCx62NZB1uTvqGW++pWSGFx3hivAhLYJCyZEX2klS23Mu0oYFw==}
+  '@pksep/yui@0.1.148':
+    resolution: {integrity: sha512-EJS1K2RgJeEI1zd0BH4KJnCaYZSzU4XE84xGDlgzcZwYwLBwAENuA+4usF0C9dp/j6uqz+0IVavBMY1f2Pousg==}
     peerDependencies:
       vue: '>=3'
 
@@ -5246,7 +5246,7 @@ snapshots:
       '@types/json-schema': 7.0.15
       js-yaml: 4.1.1
 
-  '@awesome.me/webawesome@3.0.0(@floating-ui/utils@0.2.10)(@types/react@19.2.7)':
+  '@awesome.me/webawesome@3.1.0(@floating-ui/utils@0.2.10)(@types/react@19.2.7)':
     dependencies:
       '@ctrl/tinycolor': 4.1.0
       '@floating-ui/dom': 1.7.4
@@ -6500,13 +6500,13 @@ snapshots:
 
   '@pkgr/core@0.2.9': {}
 
-  '@pksep/chat-core@25.12.6(@pksep/yui@0.1.146(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3)))(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.1)(zod@4.2.1)':
+  '@pksep/chat-core@25.12.6(@pksep/yui@0.1.148(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3)))(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.1)(zod@4.2.1)':
     dependencies:
       '@fontsource-variable/inter': 5.2.8
       '@mastra/client-js': 0.12.3(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.1)(zod@4.2.1)
       '@openim/wasm-client-sdk': 3.8.3-patch.10
       '@pksep/reqi': 0.0.25
-      '@pksep/yui': 0.1.146(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))
+      '@pksep/yui': 0.1.148(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))
       zod: 4.2.1
     transitivePeerDependencies:
       - '@hono/arktype-validator'
@@ -6535,7 +6535,7 @@ snapshots:
       content-type: 1.0.5
       lz-string: 1.5.0
 
-  '@pksep/yui@0.1.146(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))':
+  '@pksep/yui@0.1.148(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))':
     dependencies:
       '@floating-ui/vue': 1.1.9(vue@3.5.25(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.8
@@ -7771,7 +7771,7 @@ snapshots:
 
   col-cal@2.0.0-alpha.1(@floating-ui/utils@0.2.10)(@types/react@19.2.7):
     dependencies:
-      '@awesome.me/webawesome': 3.0.0(@floating-ui/utils@0.2.10)(@types/react@19.2.7)
+      '@awesome.me/webawesome': 3.1.0(@floating-ui/utils@0.2.10)(@types/react@19.2.7)
       date-fns: 4.1.0
       lit: 3.3.1
     transitivePeerDependencies:
