@@ -38,18 +38,18 @@
           :total-time-per-item="state.totalTimePerItem"
           :type-operation-ids="state.filters?.typeOperationIds"
           :working-type="state.workingType"
-          @unmount-dbclick="dbClickRows"
-          @unmount-search="handleSearch"
-          @unmount-pagination="handlePaginate"
           @unmount-change-operations="unmountChangeOperations"
+          @unmount-dbclick="dbClickRows"
+          @unmount-pagination="handlePaginate"
+          @unmount-search="handleSearch"
         />
       </div>
 
       <div class="action-buttons no-print" data-testid="OnlineBoard-btnControl">
         <YButton
           data-testid="OnlineBoard-PrintButton"
-          @click="printPage"
           size="small"
+          @click="printPage"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="printer" width="16" />

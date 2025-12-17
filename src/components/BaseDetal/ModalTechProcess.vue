@@ -112,12 +112,12 @@
           >
             <template #item="{ element: operation, index: inx }">
               <tr
-                @click="() => handleSelect(operation)"
                 :class="[
                   'table-yui-kit__tr',
                   { active: state.selectedOperation?.id === operation.id }
                 ]"
                 :data-testid="`${props.dataTestid}-Tbody-TableRow${operation.id}`"
+                @click="() => handleSelect(operation)"
               >
                 <td
                   class="table-yui-kit__td table-yui-kit__td-center drag-handle"
@@ -268,9 +268,9 @@
         :data-testid="`${props.dataTestid}-Buttons`"
       >
         <YButton
-          @click="openCreateInformation"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-ButtonCreate`"
+          @click="openCreateInformation"
         >
           <template #left-icon>
             <YIcon height="16" name="plus" width="16" />
@@ -278,10 +278,10 @@
           Добавить операцию
         </YButton>
         <YButton
-          @click="openUpdateInformation"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-ButtonUpdate`"
           :disabled="!state.selectedOperation?.id"
+          @click="openUpdateInformation"
         >
           <template #left-icon>
             <YIcon height="16" name="editing" width="16" />
@@ -344,10 +344,10 @@
           :data-testid="`${props.dataTestid}-Textarea`"
         />
         <YButton
-          @click="openHistory"
           size="small"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonHistory`"
+          @click="openHistory"
           >История изменений</YButton
         >
       </div>
@@ -358,16 +358,16 @@
       :data-testid="`${props.dataTestid}-Section-Buttons`"
     >
       <YButton
-        @click="closeModal"
         type="outline"
         :data-testid="`${props.dataTestid}-Button-Cancel`"
+        @click="closeModal"
         >Отменить</YButton
       >
       <YButton
         class="print-button"
         type="outline"
-        @click="printPage"
         :data-testid="`${props.dataTestid}-Button-Print`"
+        @click="printPage"
       >
         <template v-slot:left-icon>
           <YIcon height="16" name="printer" width="16" />
@@ -376,8 +376,8 @@
       </YButton>
       <YButton
         v-if="state.hasAcess"
-        @click="saveTechProcess"
         :data-testid="`${props.dataTestid}-Button-Save`"
+        @click="saveTechProcess"
       >
         Сохранить
       </YButton>
@@ -412,14 +412,14 @@
       :entity-id="props.techProcessId"
       :name="[]"
       :open="state.historyShow"
-      @unmount-close="state.historyShow = false"
       :type="ActionEntityTypes.tech_process"
+      @unmount-close="state.historyShow = false"
     />
 
     <ModalConfirm
       :open="state.banDialogOpen"
-      @unmount-confirm="banned"
       @unmount-close="state.banDialogOpen = false"
+      @unmount-confirm="banned"
     >
       <template #title>Архив</template>
 

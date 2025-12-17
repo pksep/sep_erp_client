@@ -32,9 +32,9 @@
             class="assembly_parent-filter"
             is-one
             multiple
-            @unmount-select="unmountParentFilter"
             :data-testid="`${props.dataTestid}-ParentFilter`"
             :is-show-detal="false"
+            @unmount-select="unmountParentFilter"
           />
 
           <YFilterTag
@@ -95,9 +95,9 @@
           <YTable
             body-id="assemble-table-body"
             class="assembly-table"
-            @unmount-scroll="callPagination"
             search-id="table-search"
             :data-testid="`${props.dataTestid}-ScrollTable`"
+            @unmount-scroll="callPagination"
           >
             <template #head>
               <YHeadTableRow
@@ -111,13 +111,13 @@
                   <YCheckbox
                     class="assembly-table__checkbox"
                     size="small"
-                    @change="checkAll"
                     :data-testid="`${props.dataTestid}-TableHeader-CheckboxSelectAll`"
                     :disabled="state.assemblyBodyItems.length === 0"
                     :model-value="
                       state.checkAss.size === state.assemblyBodyItems.length &&
                       state.assemblyBodyItems.length > 0
                     "
+                    @change="checkAll"
                   />
                 </YTableTh>
                 <YTableTh
@@ -182,8 +182,8 @@
               <YTableRow
                 v-for="assemble of state.assemblyBodyItems"
                 :key="assemble.inx"
-                @mousedown="getCheck(assemble)"
                 :data-testid="`${props.dataTestid}-TableBody-Tr${assemble.id}`"
+                @mousedown="getCheck(assemble)"
               >
                 <YTableTd
                   class="center no-print"
@@ -194,16 +194,16 @@
                     data-testid="DeficitCbed-TableData-Checkbox"
                     size="small"
                     :model-value="state.checkAss.has(assemble.id)"
-                    @update:modelValue="() => getCheck(assemble)"
                     @mousedown.stop
+                    @update:modelValue="() => getCheck(assemble)"
                   />
                 </YTableTd>
 
                 <YTableTd
                   class="td-popover center no-print"
-                  @mousedown.stop
-                  @click.stop="openPopover(assemble.id)"
                   :data-testid="`${props.dataTestid}-TableHead-Popover`"
+                  @click.stop="openPopover(assemble.id)"
+                  @mousedown.stop
                 >
                   <div
                     class="td-popover__wrapper"
@@ -278,15 +278,15 @@
                   :class="{
                     'no-print': !state.checkColumns.has('name')
                   }"
+                  :data-testid="`${props.dataTestid}-TableBody-TdName`"
                   @click.stop="openIzd(assemble)"
                   @mousedown.stop
-                  :data-testid="`${props.dataTestid}-TableBody-TdName`"
                 >
                   <button
                     class="none link"
+                    :data-testid="`${props.dataTestid}-TableBody-Name`"
                     @click.stop="openIzd(assemble)"
                     @keyup.enter="openIzd(assemble)"
-                    :data-testid="`${props.dataTestid}-TableBody-Name`"
                   >
                     {{ assemble.name }}
                   </button>
@@ -381,9 +381,9 @@
                   <button
                     v-if="assemble.type === ActionEntityTypes.cbed"
                     class="none link"
+                    :data-testid="`${props.dataTestid}-TableBody-OrderDemand`"
                     @click="openNeedShipmentsToSclad(assemble)"
                     @keyup.enter="openNeedShipmentsToSclad(assemble)"
-                    :data-testid="`${props.dataTestid}-TableBody-OrderDemand`"
                   >
                     {{ assemble.orderDemand }}
                   </button>
@@ -423,14 +423,14 @@
                     'no-print': !state.checkColumns.has('operations')
                   }"
                   :data-testid="`${props.dataTestid}-TableBody-TdOperation`"
-                  @mousedown.stop
                   @click.stop="openOperationPath(assemble)"
+                  @mousedown.stop
                 >
                   <button
                     class="none link"
+                    :data-testid="`${props.dataTestid}-TableBodyTrTd9Paragraph`"
                     @click="openOperationPath(assemble)"
                     @keyup.enter="openOperationPath(assemble)"
-                    :data-testid="`${props.dataTestid}-TableBodyTrTd9Paragraph`"
                   >
                     {{ assemble.operations }}
                   </button>
@@ -524,10 +524,10 @@
           >
             <YButton
               class="assembly__button"
-              @click="openChoosePrint"
               size="small"
               :data-testid="`${props.dataTestid}-Button-PrintColumns`"
               :disabled="state.choosePrint"
+              @click="openChoosePrint"
             >
               <YIcon height="16" name="printer" width="16" />
               Столбцы для печати
@@ -535,10 +535,10 @@
           </YTooltip>
 
           <YButton
-            @click="exportToExcel"
             size="small"
             disabled
             :data-testid="`${props.dataTestid}-Button-ExportToExcel`"
+            @click="exportToExcel"
           >
             Экспорт в EXCEL
           </YButton>
@@ -568,8 +568,8 @@
           :elements="state.assemblyBodyItems"
           :type="ExportTypesEnum.pdf"
           @unmount-cancel="state.choosePrint = false"
-          @unmount-select="unmountChooseColumns"
           @unmount-print="unmountPrint"
+          @unmount-select="unmountChooseColumns"
         />
       </ShiftTransition>
     </div>
@@ -577,8 +577,8 @@
     <ModalConfirm
       :data-testid="`${props.dataTestid}-BanModal`"
       :open="state.banDialog"
-      @unmount-confirm="handleBan"
       @unmount-close="state.banDialog = false"
+      @unmount-confirm="handleBan"
     >
       <template #title> Архив </template>
       <template #default>
@@ -617,8 +617,8 @@
       :assembleId="state.selectAssembly?.id"
       :data-testid="`${props.dataTestid}-Modal-OpenPath${state.selectAssembly?.id}`"
       :open="state.isShowAsembleOperationModal"
-      @unmount-save="unmountOperationPath"
       @unmount-close="unmountCloseModal"
+      @unmount-save="unmountOperationPath"
     />
     <ModalWorkingsOperations
       :data-testid="`${props.dataTestid}-Modal-WorkingsOperations`"
@@ -639,8 +639,8 @@
       :id="state.idForSchipment"
       :data-testid="`${props.dataTestid}-ModalShipmentsToIzed${state.idForSchipment}`"
       :open="state.showShipments"
-      @unmount-close="state.showShipments = false"
       :type="state.typeForShipment"
+      @unmount-close="state.showShipments = false"
     />
 
     <ModalCbed
@@ -660,8 +660,8 @@
       :data-testid="`${props.dataTestid}-Modal-UsersList`"
       :open-modal="state.showModalUserList"
       :users-list="[state.userIds]"
-      @unmount="unmountUser"
       @close="state.showModalUserList = false"
+      @unmount="unmountUser"
     />
     <Loader v-if="state.loader" />
   </BasePage>

@@ -218,7 +218,6 @@
                   <YPopover
                     tooltip="Примечание и др."
                     :is-show="state.openPopover[mark.id]"
-                    @close="() => (state.openPopover[mark.id] = false)"
                     :options="[
                       {
                         value: 'Примечание',
@@ -234,6 +233,7 @@
                           ]
                         : [])
                     ]"
+                    @close="() => (state.openPopover[mark.id] = false)"
                   />
                 </div>
               </YTableTd>
@@ -293,8 +293,8 @@
 
   <ModalConfirm
     :open="!!state.confirmBunId"
-    @unmount-confirm="deleteMarkChild"
     @unmount-close="state.confirmBunId = null"
+    @unmount-confirm="deleteMarkChild"
   >
     <template #title>Архив</template>
 

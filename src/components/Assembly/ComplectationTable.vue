@@ -218,8 +218,8 @@
       <ModalDetal
         v-if="state.entityType === ActionEntityTypes.detal && state.entityId"
         :id="state.entityId"
-        @unmount="unmountModalInfo"
         :data-testid="`${props.dataTestid}-ModalDetal`"
+        @unmount="unmountModalInfo"
       />
 
       <ModalMaterialInformation

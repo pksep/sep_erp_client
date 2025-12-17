@@ -14,18 +14,18 @@
         is="companyType"
         label="По типу:"
         placeholder="Тип:"
-        @change="unmountFilterTypes"
         show-clear-button
         :data-testid="`${props.dataTestid}-FilterType`"
         :selected-values="[props.typeCompany]"
+        @change="unmountFilterTypes"
       />
 
       <FilterByFeatures
         class="base_company__content__filter_component"
-        @unmount="unmountFilterParams"
         label="По особенностям:"
         disable-sort-by-own
         :data-testid="`${props.dataTestid}-FilterByFeatures`"
+        @unmount="unmountFilterParams"
       />
 
       <div
@@ -104,18 +104,18 @@
                 v-for="buyer in state.allBuyers"
                 :key="buyer.id"
                 class="table-yui-kit__tr"
+                :data-testid="`${props.dataTestid}-Tbody-TableRow`"
                 @click="
                   () =>
                     (state.selectedBuyer =
                       state.selectedBuyer?.id !== buyer.id ? buyer : null)
                 "
-                :data-testid="`${props.dataTestid}-Tbody-TableRow`"
               >
                 <td
                   class="table-yui-kit__td center"
                   width="52"
-                  @click.stop
                   :data-testid="`${props.dataTestid}-Tbody-Checkbox`"
+                  @click.stop
                 >
                   <YCheckbox
                     size="small"
@@ -199,16 +199,16 @@
             :data-testid="`${props.dataTestid}-ButtonsReturn`"
           >
             <YButton
-              @click="closeModal"
               type="outline"
               :data-testid="`${props.dataTestid}-ButtonsReturn-Cancel`"
+              @click="closeModal"
             >
               Отменить
             </YButton>
             <YButton
-              @click="selectBuyer"
               :data-testid="`${props.dataTestid}-ButtonsReturn-Add`"
               :disabled="!state.selectedBuyer"
+              @click="selectBuyer"
             >
               Добавить
             </YButton>

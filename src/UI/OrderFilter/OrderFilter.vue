@@ -6,8 +6,8 @@
   >
     <div
       class="order-filter__header"
-      @click="handleClick"
       :data-testid="`${props.dataTestid}-Header`"
+      @click="handleClick"
     >
       <YIcon
         class="order-filter__icon"

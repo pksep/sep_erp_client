@@ -255,8 +255,8 @@
     :data-testid="`ModalComplectKit-ModalUsersList${state.keyModalUser}`"
     :get-one="true"
     :open-modal="state.showModalUser"
-    @close="state.showModalUser = false"
     :users-list="[state.selectKit?.receiving_user_id]"
+    @close="state.showModalUser = false"
     @unmount="unmountUser"
   />
 

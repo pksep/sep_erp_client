@@ -13,15 +13,15 @@
           :items="state.allRacks"
           :show-search="false"
           :title="$tt('views.racks.title')"
+          @change="clickItem"
           @pagination-function="unmountPaginationFetch"
           @unmount-clear-items="clearAllRacks"
-          @change="clickItem"
         />
         <div class="racks__buttons" data-testid="Rack-Div-BtnControl">
           <YButton
-            @click="createRack"
             data-testid="Rack-Button-Create"
             size="small"
+            @click="createRack"
           >
             <YIcon height="16" name="plus" width="16" />
             {{ $tt('views.buttons.create') }}
@@ -53,8 +53,8 @@
       <Loader v-if="state.loader" data-testid="Rack-Loader" />
       <ModalConfirm
         :open="state.banDialogOpen"
-        @unmount-confirm="banned"
         @unmount-close="state.banDialogOpen = false"
+        @unmount-confirm="banned"
       >
         <template #title>Архив</template>
 

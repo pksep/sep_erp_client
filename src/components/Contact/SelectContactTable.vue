@@ -9,9 +9,9 @@
       />
       <Filter
         class="base_contact__content__filter_component"
-        @unmount="unmountFilterParams"
         label="По особенностям:"
         disable-sort-by-own
+        @unmount="unmountFilterParams"
       />
     </div>
 
@@ -30,8 +30,8 @@
             >
               <YCheckbox
                 size="small"
-                @update:model-value="checked => checkFileAll(checked)"
                 :model-value="isCheckedAll()"
+                @update:model-value="checked => checkFileAll(checked)"
               />
             </YTableTh>
             <YTableTh
@@ -50,8 +50,8 @@
           <YSearch
             v-model="state.searchString"
             placeholder="Поиск по наименованию"
-            @enter="keySearch"
             show-history
+            @enter="keySearch"
           />
         </template>
         <template #body>
@@ -63,8 +63,8 @@
             <YTableTd class="center" @click.stop>
               <YCheckbox
                 size="small"
-                @update:model-value="checkContact(contact)"
                 :model-value="isChecked(contact.id)"
+                @update:model-value="checkContact(contact)"
               />
             </YTableTd>
             <YTableTd>
@@ -113,8 +113,8 @@
     <YButton
       class="add_button"
       size="small"
-      @click="setSelected"
       :disabled="!state.checkedContacts.length"
+      @click="setSelected"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />

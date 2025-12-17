@@ -8,7 +8,6 @@
       {{ $tt('revision.table.quantity') }}: {{ props.totalCount }}
     </h4>
     <YTable
-      @unmount-scroll="callPagination"
       class="revision__table-pagination"
       :column-count="
         state.revisionTableItems.header[0].include.includes(props.typeObject)
@@ -20,6 +19,7 @@
             : 3
       "
       :data-testid="`${props.dataTestid}-Table`"
+      @unmount-scroll="callPagination"
     >
       <template #colspan>
         <col
@@ -98,9 +98,9 @@
           :key="item.id"
           class="td-row"
           :data-testid="`TableRevisionPagination-TableRow-Item${item.id}`"
+          :type="state.activeElements.has(item.id) && 'selected'"
           @click="clickItem(item)"
           @dblclick="setObjectDblClick(item)"
-          :type="state.activeElements.has(item.id) && 'selected'"
         >
           <YTableTd
             v-if="
@@ -155,10 +155,10 @@
               is-integer
               :min="0"
               :model-value="Number(item.quantity)"
-              @update:model-value="setValue"
-              @keyup.enter="updateQuantity(item, state.tempQuantity)"
               @click.stop="clickInput(item)"
               @focused.stop="clickItem(item)"
+              @keyup.enter="updateQuantity(item, state.tempQuantity)"
+              @update:model-value="setValue"
             />
           </YTableTd>
         </YTableRow>

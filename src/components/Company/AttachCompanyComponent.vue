@@ -58,12 +58,12 @@
 
     <YButton
       v-if="state.isEdit"
-      @click="state.showSelectCompanyModal = true"
       size="small"
       :class="{
         'attach-company-component__btn': true,
         'no-empty': state.entity.companies?.length
       }"
+      @click="state.showSelectCompanyModal = true"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus16" width="16" />
@@ -80,8 +80,8 @@
     <ModalListCompany
       :default-companies="state.entity.companies"
       :open="state.showSelectCompanyModal"
-      @unmount="state.showSelectCompanyModal = false"
       @change="unmountCompaniesModal"
+      @unmount="state.showSelectCompanyModal = false"
     />
   </div>
 </template>

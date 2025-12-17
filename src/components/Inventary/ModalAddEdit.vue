@@ -65,8 +65,8 @@
           >Отменить</YButton
         >
         <YButton
-          @click="unmountsSave"
           data-testid="ModalAddEditInventary-Content-Buttons-Button-2"
+          @click="unmountsSave"
         >
           Сохранить
         </YButton>

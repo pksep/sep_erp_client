@@ -9,8 +9,8 @@
         data-testid="FiltersByCompany-Button"
         size="small"
         type="outline"
-        @click="() => (state.showDialog = true)"
         pill
+        @click="() => (state.showDialog = true)"
       >
         Выбрать
       </YButton>

@@ -24,15 +24,15 @@
       >
         <YButton
           size="small"
-          @click="handleOpen(state.urlImg)"
           :data-testid="`${props.dataTestid}-Buttons-OpenButton`"
+          @click="handleOpen(state.urlImg)"
         >
           Открыть
         </YButton>
         <YButton
           size="small"
-          @click="handleDownload(state.fileName)"
           :data-testid="`${props.dataTestid}-Buttons-DownloadButton`"
+          @click="handleDownload(state.fileName)"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="upload-cloud" width="16" />
@@ -42,8 +42,8 @@
         <YButton
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-PrintButton`"
-          @click="printDocument(state.urlImg)"
           :disabled="isCanPrint"
+          @click="printDocument(state.urlImg)"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="printer" width="16" />
@@ -87,15 +87,15 @@
         <YButton
           size="small"
           type="outline"
-          @click="state.historyModal = true"
           :data-testid="`${props.dataTestid}-ContentBtns-HistoryAction`"
+          @click="state.historyModal = true"
           >История изменений</YButton
         >
         <YButton
           size="small"
           type="outline"
-          @click="state.accessoryModal = true"
           :data-testid="`${props.dataTestid}-ContentBtns-Accessory`"
+          @click="state.accessoryModal = true"
           >Принадлежность</YButton
         >
         <YButton
@@ -126,8 +126,8 @@
             class="file-modal__info__editing"
             size="small"
             type="secondary"
-            @click="state.isEdit = true"
             :data-testid="`${props.dataTestid}-FileModalInfo-Editor`"
+            @click="state.isEdit = true"
           >
             Редактировать
             <template v-slot:right-icon>
@@ -304,14 +304,14 @@
             <YButton
               size="little"
               type="secondary"
-              @click="handleCancelEdit"
               :data-testid="`${props.dataTestid}-FileModalInfoBlock-Cancel`"
+              @click="handleCancelEdit"
               >Отмена
             </YButton>
             <YButton
               size="little"
-              @click="update"
               :data-testid="`${props.dataTestid}-FileModalInfoBlock-Save`"
+              @click="update"
               >Сохранить</YButton
             >
           </div>

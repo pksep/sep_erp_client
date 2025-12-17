@@ -56,8 +56,8 @@
             :items="stateTable.items"
             :search-value="stateTable.searchString"
             :total-time="stateTable.resultTime"
-            @unmount-search="handleSearch"
             @unmount-scroll="callPagination"
+            @unmount-search="handleSearch"
           />
         </div>
 
@@ -77,8 +77,8 @@
           :data-testid="`ResultWork-ModalUsersList`"
           :open-modal="state.openModal"
           :users-list="stateTable.responsibleUserIds"
-          @unmount="unmountUser"
           @close="state.openModal = false"
+          @unmount="unmountUser"
         />
 
         <Loader v-if="state.loader" data-testid="ResultWork-Loader" />

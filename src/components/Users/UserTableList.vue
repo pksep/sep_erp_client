@@ -2,8 +2,8 @@
   <YTable
     class="table-yui-kit"
     data-testid="UserTableList-Table"
-    @unmount-scroll="callPagination"
     @unmount-paginate="handlePaginate"
+    @unmount-scroll="callPagination"
   >
     <template #colspan>
       <col style="width: 52px" />
@@ -24,8 +24,8 @@
             v-if="!props.getOne"
             data-testid="UserTableList-Thead-InputCheckbox"
             size="small"
-            @change="checkAll"
             :model-value="state.checkUserList.size === state.getUsers.length"
+            @change="checkAll"
           />
         </YTableTh>
 
@@ -58,8 +58,8 @@
         data-testid="UserTableList-Thead-SearchInput"
         placeholder="Поиск по инициалам и табелю"
         show-history
-        @enter="handleSearch"
         @choosed="handleSearch"
+        @enter="handleSearch"
       />
     </template>
     <template #body>
@@ -78,8 +78,8 @@
             data-testid="UserTableList-Tbody-CheckboxInput"
             size="small"
             :model-value="state.checkUserList.has(user.id)"
-            @update:model-value="() => getCheckUser(user)"
             @click.stop
+            @update:model-value="() => getCheckUser(user)"
           />
         </YTableTd>
 
@@ -112,8 +112,8 @@
     class="modal-list-user__section-button-add"
     data-testid="ModalListUser-Section-AddButton"
     size="small"
-    @click="returnUsers"
     :disabled="!state.checkUserList.size"
+    @click="returnUsers"
   >
     <YIcon
       data-testid="ModalListUser-AddButton-Icon"

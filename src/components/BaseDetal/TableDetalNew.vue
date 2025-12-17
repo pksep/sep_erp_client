@@ -3,16 +3,16 @@
     <BasePaginationTable
       ref="basePaginationTable"
       title="Деталь (Тип Д)"
-      @unmount-pagination="unmountPagination"
       type="detal"
       :is-show-responsible-filter="false"
       :items-length="state.allDetal?.length || 0"
-      @clear-all-items-mutation="detalStore.clearDetal()"
       :light="props.light"
       :list-detal="props.listDetal"
       :loader="state.loader"
       :total-items-count="detalStore.allDetalCount"
       :with-operations-items-count="state.withOperationsDetalCount.length"
+      @clear-all-items-mutation="detalStore.clearDetal()"
+      @unmount-pagination="unmountPagination"
     >
       <template v-slot:header>
         <YTableTh
@@ -33,9 +33,9 @@
           v-for="detal in state.allDetal"
           :key="detal"
           :class="[activateElement(detal.id)]"
+          :data-testid="`TableDetal-TableBody-TableRow${detal.id}`"
           @click="umountSetElements(detal)"
           @dblclick="unmountDbClick(detal)"
-          :data-testid="`TableDetal-TableBody-TableRow${detal.id}`"
         >
           <YTableTd
             class="table-yui-kit__td"

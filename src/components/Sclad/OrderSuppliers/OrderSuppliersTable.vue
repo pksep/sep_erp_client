@@ -67,8 +67,8 @@
         placeholder="Поиск по обозначению, наименованию и номеру заказа"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
-        @enter="unmountSearch"
         @choosed="unmountSearch"
+        @enter="unmountSearch"
       />
     </template>
 
@@ -84,9 +84,9 @@
           <YTableRow
             class="order-suppliers-table__row"
             :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row`"
+            @dblclick="handleDoubleClick(item)"
             @mouseenter="handleMouseEnter"
             @mouseleave="handleMouseLeave"
-            @dblclick="handleDoubleClick(item)"
           >
             <!-- № Заказа -->
             <YTableTd

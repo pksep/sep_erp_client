@@ -453,13 +453,13 @@
         :filter-instance-type-index="instrumentTypeIndex"
         :list="tableData"
         :open="Boolean(state.attachmentType)"
-        @response="setAttachment"
-        @unmount="state.attachmentType = null"
         :type-recource="
           state.attachmentType === 'eq'
             ? RecourcesEntityEnum.equipment
             : RecourcesEntityEnum.instrument
         "
+        @response="setAttachment"
+        @unmount="state.attachmentType = null"
       />
     </template>
 
@@ -494,9 +494,9 @@
         >
           <YButton
             class="base-modal__button base-modal__button_print"
-            @click="handlePrint"
             type="outline"
             :data-testid="`${dataTestid}-PrintButton`"
+            @click="handlePrint"
           >
             <template #left-icon>
               <YIcon height="16" name="printer" width="16" />

@@ -14,9 +14,9 @@
         :data-testid="`${props.dataTestid}-Content`"
       >
         <SelectCompanyTable
-          @select="selectCompany"
           :data-testid="`${props.dataTestid}-SelectCompanyTable`"
           :selected-companies="state.selectedCompanies"
+          @select="selectCompany"
         />
 
         <YTable
@@ -62,8 +62,8 @@
 
               <YTableTd
                 class="modal-companies__td"
-                @click="unselect(company.id)"
                 :data-testid="`${props.dataTestid}-Tbody-Company${company.id}`"
+                @click="unselect(company.id)"
               >
                 <div class="modal-companies__wrapper center">
                   <YIcon
@@ -86,15 +86,15 @@
         :data-testid="`${props.dataTestid}-Footer-ButtonReturn`"
       >
         <YButton
-          @click="closeModal"
           type="outline"
           :data-testid="`${props.dataTestid}-Button-Cancel`"
+          @click="closeModal"
         >
           Отменить
         </YButton>
         <YButton
-          @click="unmountCompanies"
           :data-testid="`${props.dataTestid}-Button-Add`"
+          @click="unmountCompanies"
         >
           Добавить
         </YButton>

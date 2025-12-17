@@ -46,8 +46,8 @@
           <tbody
             ref="scroll"
             class="table-yui-kit__tbody"
-            @scroll="e => nextTick(() => callPagination(e))"
             :data-testid="`${props.dataTestid}-Tbody`"
+            @scroll="e => nextTick(() => callPagination(e))"
           >
             <tr
               v-for="mat in items"
@@ -57,9 +57,9 @@
                 { active: isActiveRow(mat).value },
                 { passive: isPassiveRow(mat).value }
               ]"
+              :data-testid="`${props.dataTestid}-Tbody-TableRow`"
               @click="() => handleClick(mat, type)"
               @dblclick.stop="dbHandle(mat.id)"
-              :data-testid="`${props.dataTestid}-Tbody-TableRow`"
             >
               <td
                 class="table-yui-kit__td"

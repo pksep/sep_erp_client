@@ -3,8 +3,8 @@
     v-bind="props"
     position="center"
     @close="$emit('unmount-close')"
-    @unmounted="$emit('unmount-unmounted')"
     @end-animation="$emit('unmount-end-animation')"
+    @unmounted="$emit('unmount-unmounted')"
   >
     <div class="qr-auth__container">
       <QrcodeVue

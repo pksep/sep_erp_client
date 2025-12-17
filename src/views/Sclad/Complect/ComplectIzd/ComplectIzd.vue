@@ -8,8 +8,8 @@
           class="complect-idz__order"
           data-testid="CompletIzd-Content-OrderFilter"
           :subtype-entity="[IzdType.product]"
-          @unmount-type="unmountChangeTypeOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
+          @unmount-type="unmountChangeTypeOrderFilter"
         />
 
         <div

@@ -101,8 +101,8 @@
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${dataTestid}-Search`"
-        @enter="unmountSearch"
         @choosed="unmountSearch"
+        @enter="unmountSearch"
       />
     </template>
 

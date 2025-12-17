@@ -40,9 +40,9 @@
             id="x-size"
             v-model="state.size.x"
             class="racks-creator__inputs-input"
-            @keyup.enter="shelfSizeChange"
             :data-testid="`${props.dataTestid}-Input-XSize`"
             :min="1"
+            @keyup.enter="shelfSizeChange"
           />
         </label>
         <label
@@ -95,14 +95,14 @@
                         id="y-size"
                         size="small"
                         is-integer
+                        :data-testid="`${props.dataTestid}-Input-Width`"
+                        :min="1"
+                        :model-value="state.shelfs[0].cells[index - 2].width"
                         @update:model-value="
                           value => {
                             validateWidth(value, index - 2);
                           }
                         "
-                        :data-testid="`${props.dataTestid}-Input-Width`"
-                        :min="1"
-                        :model-value="state.shelfs[0].cells[index - 2].width"
                       />
                     </div>
                   </template>
@@ -126,14 +126,14 @@
                       id="y-size"
                       class="table-input"
                       size="small"
+                      :data-testid="`${props.dataTestid}-Input-Height`"
+                      :min="1"
+                      :model-value="state.shelfs[yIndex - 1].height"
                       @update:model-value="
                         value => {
                           validateHeigth(value, yIndex - 1);
                         }
                       "
-                      :data-testid="`${props.dataTestid}-Input-Height`"
-                      :min="1"
-                      :model-value="state.shelfs[yIndex - 1].height"
                     />
                   </template>
                   <template v-else>
@@ -157,9 +157,9 @@
       />
       <QRTableRack
         v-if="state.isPrint"
-        @close="state.isPrint = false"
         :items="state.shelfs"
         :rack-router-id="state.rackRouterId"
+        @close="state.isPrint = false"
       />
       <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
     </template>

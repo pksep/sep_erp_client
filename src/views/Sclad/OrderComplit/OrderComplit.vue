@@ -25,8 +25,8 @@
 
           <YButton
             class="order-complect__button"
-            @click="printOrder"
             size="small"
+            @click="printOrder"
           >
             <template #left-icon>
               <YIcon

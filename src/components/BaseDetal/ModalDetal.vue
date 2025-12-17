@@ -115,17 +115,17 @@
         <YButton
           v-if="state.getOneSelectDetal"
           type="outline"
-          @click="openInNewTabHandle"
           :data-testid="`${props.dataTestid}-Buttons-ShowFullInformationButton`"
+          @click="openInNewTabHandle"
         >
           Полная информация
         </YButton>
 
         <YButton
-          @click="showTechProcess"
           v-if="state.getOneSelectDetal?.techProcesses"
           type="outline"
           :data-testid="`${props.dataTestid}-Buttons-ShowTechProcessButton`"
+          @click="showTechProcess"
         >
           Технологический процесс
         </YButton>
@@ -133,8 +133,8 @@
         <YButton
           v-else
           type="outline"
-          @click="createTechProcess"
           :data-testid="`${props.dataTestid}-Buttons-createTechProcessButton`"
+          @click="createTechProcess"
         >
           Технологический процесс ({{ countOperation }})
         </YButton>
@@ -302,8 +302,8 @@
     :documents="state.getOneSelectDetal.documents"
     :entity-id="state.getOneSelectDetal.id"
     :entity-type="IzdType.detal"
-    @unmount="unmountTechProcess"
     :tech-process-id="state.techProcess?.id"
+    @unmount="unmountTechProcess"
   />
 
   <ModalHistoryAction
@@ -312,8 +312,8 @@
     :entity-id="state.getOneSelectDetal.id"
     :name="state.historyActionName"
     :open="state.historyShow"
-    @close="state.historyShow = false"
     :type="ActionEntityTypes.detal"
+    @close="state.historyShow = false"
   />
 </template>
 <script setup lang="ts">

@@ -84,7 +84,8 @@ module.exports = {
           'OTHER_DIRECTIVES',
           'ATTR_STATIC',
           'ATTR_SHORTHAND_BOOL',
-          'ATTR_DYNAMIC'
+          'ATTR_DYNAMIC',
+          'EVENTS'
         ],
         alphabetical: true
       }

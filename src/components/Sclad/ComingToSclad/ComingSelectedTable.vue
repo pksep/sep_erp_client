@@ -62,9 +62,9 @@
         </YTableTd>
 
         <YTableTd
-          @click="handleClickOnName(coming)"
           class="coming-selected-table__td coming-selected-table__td_link"
           :data-testid="`${dataTestid}-Row${coming.id}-TdName`"
+          @click="handleClickOnName(coming)"
         >
           {{ coming.name }}
         </YTableTd>

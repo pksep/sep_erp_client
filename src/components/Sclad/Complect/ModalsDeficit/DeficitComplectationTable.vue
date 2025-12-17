@@ -268,8 +268,8 @@
                   :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover-WrapperPopover-Popover`"
                   :is-show="statePopover.popoverOpen[`${idx}-${item.id}`]"
                   :options="item.popover"
-                  @close="closePopover(`${idx}-${item.id}`)"
                   @click.stop="togglePopover(`${idx}-${item.id}`, $event)"
+                  @close="closePopover(`${idx}-${item.id}`)"
                 />
               </div>
             </YTableTd>

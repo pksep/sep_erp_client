@@ -2,11 +2,11 @@
   <YTable
     class="operation-table"
     data-testid="OperationTable-table"
-    @unmount-scroll="handlePaginate"
     :column-count="
       (props.workingType === StockOrderType.ass ? 17 : 14) +
       getMaxLengthOperation
     "
+    @unmount-scroll="handlePaginate"
   >
     <template #colspan>
       <col class="no-print" style="width: 28px" />
@@ -206,8 +206,8 @@
         placeholder="Поиск по обозначению и наименованию"
         style="width: 590px"
         show-history
-        @enter="handleSearch"
         @choosed="handleSearch"
+        @enter="handleSearch"
       />
     </template>
     <template v-if="items?.length" #body>
@@ -228,13 +228,13 @@
             <YPopover
               tooltip="Заказы"
               :is-show="state.openPopover[item.id]"
-              @close="() => (state.openPopover[item.id] = false)"
               :options="[
                 {
                   value: 'Заказы',
                   function: () => openShipments(item)
                 }
               ]"
+              @close="() => (state.openPopover[item.id] = false)"
             />
           </div>
         </YTableTd>
@@ -485,17 +485,17 @@
     :assemble-id="state.assembleId"
     :data-testid="`OperationTable-PrintControls-ModalOperation`"
     :open="state.showAssembleOperationPathModal"
-    @unmount-close="closeOperationModal"
     @unmount-change-options="unmountChangeOperations"
+    @unmount-close="closeOperationModal"
   />
 
   <ModalOperationPathMetaloworking
     :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking`"
     :metaloworking-id="state.metaloworkingId"
     :open="state.showOperationPathModal"
+    @unmount-change-operations="unmountChangeOperations"
     @unmount-close="closeOperationModal"
     @unmount-mark-ban="unmountBanMark"
-    @unmount-change-operations="unmountChangeOperations"
   />
 </template>
 

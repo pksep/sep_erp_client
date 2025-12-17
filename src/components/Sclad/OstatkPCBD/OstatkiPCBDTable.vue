@@ -6,9 +6,9 @@
     </h3>
     <YTableNew
       class="ostatkipcbd-table__table"
-      @unmount-scroll="callPagination"
       is-show-vertical-scroll
       :data-testid="`${props.dataTestid}-Table`"
+      @unmount-scroll="callPagination"
     >
       <template #head>
         <YHeadTableRowNew data-testid="OstatkiPCBDTable-Header-Thead">
@@ -32,16 +32,14 @@
           data-testid="OstatkiPCBDTable-SearchInput"
           show-history
           :placeholder="props.keySearchText"
-          @enter="search"
           @choosed="search"
+          @enter="search"
         />
       </template>
       <template #body>
         <YTableRowNew
           v-for="item in props.items"
           :key="item.id"
-          @click="setItem({ item })"
-          @dblclick="emits('dblclickItem', item.id)"
           :class="{
             passive: props.entity?.id === item.id && props.entity?.isPassive
           }"
@@ -49,6 +47,8 @@
           :type="
             props.entity?.id === item.id && props.entity?.isActive && 'selected'
           "
+          @click="setItem({ item })"
+          @dblclick="emits('dblclickItem', item.id)"
         >
           <YTableTd
             v-if="!props.isShowInKit"

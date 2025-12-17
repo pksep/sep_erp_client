@@ -90,16 +90,16 @@
       :open="state.isShowStockOrder"
       :type-item="state.typeModal"
       @unmount-close="unmountCloseModal"
-      @unmount-end-animation="unmountEndAnimation"
       @unmount-create-stock-order="unmountCreateStockOrder"
+      @unmount-end-animation="unmountEndAnimation"
     />
 
     <ModalAddProviderOrderSupply
       :data-testid="`${props.dataTestid}-ModalAddProviderOrderSupply`"
       :open="state.isShowProviderModal"
       @unmount-close="unmountCloseModal"
-      @unmount-end-animation="unmountEndAnimation"
       @unmount-create="unmountCreateDelivery"
+      @unmount-end-animation="unmountEndAnimation"
     />
   </BaseModal>
 </template>

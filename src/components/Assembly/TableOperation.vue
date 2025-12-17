@@ -1,8 +1,8 @@
 <template>
   <YTable
-    @unmount-scroll="handlePagination"
     class="assembly-table-operation"
     :data-testid="props.dataTestid"
+    @unmount-scroll="handlePagination"
   >
     <template #head>
       <YHeadTableRow :data-testid="`${props.dataTestid}-TableRow`">
@@ -16,11 +16,11 @@
             size="small"
             :data-testid="`${props.dataTestid}-TableHeader-CheckboxSelectAll`"
             :disabled="props.tableBody.length === 0"
-            @change="handleCheckAll"
             :modelValue="
               state.checkOperations.size === props.tableBody.length &&
               props.tableBody.length !== 0
             "
+            @change="handleCheckAll"
           />
         </YTableTh>
 
@@ -113,8 +113,8 @@
               size="small"
               :data-testid="`${props.dataTestid}-TableBody-CheckboxSelect`"
               :model-value="state.checkOperations.has(assemble.id)"
-              @update:model-value="() => handleCheck(assemble)"
               @mousedown.stop
+              @update:model-value="() => handleCheck(assemble)"
             />
           </YTableTd>
 
@@ -143,10 +143,10 @@
                     }
                   }
                 ]"
-                @close="closePopover"
                 @click.stop="
                   togglePopover(`${assemble.id} + ${assemble.entityId}`, $event)
                 "
+                @close="closePopover"
               />
             </div>
           </YTableTd>
@@ -166,8 +166,8 @@
             class="table-operation__td-create-mark center no-print"
             :data-testid="`${props.dataTestid}-TableBody-CreateMark`"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-            @mousedown.stop
             @click.stop="openAddMark(assemble)"
+            @mousedown.stop
           >
             <div class="table-operation__create-mark-wrapper">
               <YButton
@@ -230,8 +230,8 @@
             }"
             :data-testid="`${props.dataTestid}-TableBody-Name`"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-            @mousedown.stop
             @click.stop="openObject(assemble.entityId, assemble.type)"
+            @mousedown.stop
           >
             <TableNameCell
               :attention="assemble.attention"
@@ -397,14 +397,14 @@
                   tooltip="Примечание"
                   :data-testid="`${props.dataTestid}-Popover2-${mark.id}`"
                   :is-show="stateMarkPopovers.popoverOpen[mark.id]"
-                  @close="closePopover"
-                  @click.stop="toggleMarkPopover(mark.id, $event)"
                   :options="[
                     {
                       value: 'Примечание',
                       function: () => openDescription(mark.description)
                     }
                   ]"
+                  @click.stop="toggleMarkPopover(mark.id, $event)"
+                  @close="closePopover"
                 />
               </div>
             </YTableTd>
@@ -461,8 +461,8 @@
     <ModalDescription
       :data-testid="`TableOperation-ModalDescription-${state.description}`"
       :open="state.showDescription"
-      @unmount-close="state.showDescription = false"
       :parametrs="state.description"
+      @unmount-close="state.showDescription = false"
     />
 
     <ModalMark
@@ -504,17 +504,17 @@
 
     <ModalCbed
       :id="state.parametrsObj"
-      @unmount="state.showCbed = false"
       :data-testid="`TableOperation-ModalCbed${state.parametrsObj}`"
       :open="state.showCbed"
+      @unmount="state.showCbed = false"
     />
 
     <ModalOperationPath
       :assemble-id="state.assembleProps?.id"
       :data-testid="`TableOperation-ModalOperationPath${state.assembleProps?.id}`"
       :open="state.isShowAssembleOperation"
-      @unmount-save="unmountOperationPath"
       @unmount-close="unmountCloseModal"
+      @unmount-save="unmountOperationPath"
     />
   </Teleport>
 </template>

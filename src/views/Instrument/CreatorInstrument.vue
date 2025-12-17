@@ -60,15 +60,15 @@
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
                 :title="'Тип (инструмента или оснастки)'"
-                @search="serhType"
                 @clickMat="clickTInstrument"
+                @search="serhType"
               />
               <DynamicComponentTableNew
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
                 :title="'Подтип'"
-                @search="serhPType"
                 @clickMat="clickPTInstrument"
+                @search="serhPType"
               />
             </div>
           </section>
@@ -152,7 +152,7 @@
                 v-if="state.hasAccess"
                 :class="{ 'justify-end': state.entity.providers.length > 0 }"
               >
-                <YButton @click="addProvider" size="small">
+                <YButton size="small" @click="addProvider">
                   <template v-slot:left-icon>
                     <YIcon height="16" name="plus" width="16" />
                   </template>
@@ -180,26 +180,26 @@
         </div>
       </div>
       <ButtonSaveAndCancel
-        @save="save"
         exit-path="basetools"
         route-name="instrument-edit"
         :action="props.action"
         :name="state.entity.name"
         :type="props.is"
+        @save="save"
       />
       <ModalBaseFiles
         v-if="state.modals.fileModal"
         :fileArrModal="state.entity.documents"
-        @unmount="unmountFileModal"
-        @close="closeFileModal"
         :search="state.entity.designation"
+        @close="closeFileModal"
+        @unmount="unmountFileModal"
       />
 
       <ModalListProvider
         v-if="state.modals.showProvider"
-        @unmount="state.modals.showProvider = false"
         :default-providers="state.entity.providers"
         @change="unmountProviderModal"
+        @unmount="state.modals.showProvider = false"
       />
       <Loader v-if="state.loader" />
       <ModalHistoryAction

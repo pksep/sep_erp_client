@@ -16,13 +16,13 @@
         :is-can-show="isNotSelectedUsers(item)"
       >
         <YCard
-          @click="openModalOperation(item)"
           :class="{
             'type-operation': true,
             'no-users': isNotSelectedUsers(item),
             'in-modal': props.inModal
           }"
           :data-testid="`OperationTable-OperationItem${item.tOperationId}`"
+          @click="openModalOperation(item)"
         >
           {{ item.full_name }} ({{ item.counts }})
         </YCard>

@@ -77,8 +77,8 @@
             <YCalendar
               data-testid="ModalShComlit-DatePicter-ActualShipmentDate"
               is-small
-              @change="val => (state.dateShipmentsFakt = val)"
               :set-date="state.dateShipmentsFakt"
+              @change="val => (state.dateShipmentsFakt = val)"
             />
           </div>
         </div>
@@ -91,9 +91,9 @@
 
             <span
               v-if="state.selectedCompany"
-              @click="state.openModalCompany = true"
               class="link"
               data-testid="ModalShComlit-Label-TransportCompanyName"
+              @click="state.openModalCompany = true"
               >{{ toShortText(state.selectedCompany?.name, 50) }}</span
             >
 
@@ -203,9 +203,9 @@
             <template #body>
               <YTableRow
                 v-for="(shipmentShildren, index) of state.childrens"
-                @dblclick="openComplectation(shipmentShildren)"
                 :key="shipmentShildren.id"
                 :data-testid="`ModalShComlit-TableBodyChildRow${shipmentShildren.id}`"
+                @dblclick="openComplectation(shipmentShildren)"
               >
                 <YTableTd
                   class="center"
@@ -505,8 +505,8 @@
       v-if="state.showCompanyModal"
       :data-testid="`${props.dataTestid}-ModalListCompany`"
       :default-buyer="state.selectedCompany"
-      @unmount="unmountCloseModal"
       @change="selectCompany"
+      @unmount="unmountCloseModal"
     />
 
     <ModalCompany

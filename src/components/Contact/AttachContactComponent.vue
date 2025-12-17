@@ -111,11 +111,11 @@
     </YTable>
 
     <YButton
-      @click="state.showSelectContactModal = true"
       v-if="state.isEdit"
       class="attach-contact-component__btn"
       size="small"
       :data-testid="`${props.dataTestid}-YButton-ShowModal`"
+      @click="state.showSelectContactModal = true"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />
@@ -133,10 +133,10 @@
 
     <ModalListContact
       v-if="state.showSelectContactModal"
-      @unmount="state.showSelectContactModal = false"
-      @change="unmountContactsModal"
       :data-testid="`${props.dataTestid}-ModalListContact`"
       :default-contacts="state.entity.contacts"
+      @change="unmountContactsModal"
+      @unmount="state.showSelectContactModal = false"
     />
   </div>
 </template>

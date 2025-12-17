@@ -14,8 +14,8 @@
         data-testid="ModalAllProducts-TableProduct"
         light
         :status="state.status"
-        @unmount-set="setProduct"
         @unmount-db-set="infoModalProduct"
+        @unmount-set="setProduct"
       />
     </template>
 
@@ -32,9 +32,9 @@
           Отменить
         </YButton>
         <YButton
-          @click="responseProduct"
           data-testid="ModalAllProducts-Button-Select"
           :disabled="state.status !== 'active'"
+          @click="responseProduct"
         >
           Выбрать
         </YButton>

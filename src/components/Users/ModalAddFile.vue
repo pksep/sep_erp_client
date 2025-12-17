@@ -109,7 +109,7 @@
       </template>
     </section>
     <div v-if="state.hasAcess" class="basefile__modal-btns">
-      <YButton @click="handleClode()" class="cancel-btn" type="outline">
+      <YButton class="cancel-btn" type="outline" @click="handleClode()">
         Отменить
       </YButton>
       <YButton
