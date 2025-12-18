@@ -83,6 +83,36 @@
               {{ state.izdels?.quantity }}
             </span>
           </div>
+          <div
+            class="modal-shipments-to-ized__info"
+            data-testid="ModalShipmentsToIzed-CountOfSclad"
+          >
+            <span class="modal-shipments-to-ized__info-designation">
+              {{ $t('orderList.info.quantityInKit') }}:
+            </span>
+
+            <span
+              class="modal-shipments-to-ized__info-value"
+              data-testid="ModalShipmentsToIzed-CountOfSclad-Quantity"
+            >
+              {{ state.izdels?.in_kit }}
+            </span>
+          </div>
+          <div
+            class="modal-shipments-to-ized__info"
+            data-testid="ModalShipmentsToIzed-CountOfSclad"
+          >
+            <span class="modal-shipments-to-ized__info-designation">
+              {{ $t('orderList.info.freeQuantity') }}:
+            </span>
+
+            <span
+              class="modal-shipments-to-ized__info-value"
+              data-testid="ModalShipmentsToIzed-CountOfSclad-Quantity"
+            >
+              {{ moreMinusNum(state.izdels?.quantity - state.izdels?.in_kit) }}
+            </span>
+          </div>
         </div>
 
         <div class="modal-shipments-to-ized__block">
@@ -637,7 +667,8 @@ import {
   IzdType,
   ModelDeliveries,
   ModelStockOrder,
-  ModelStockOrderItem
+  ModelStockOrderItem,
+  moreMinusNum
 } from '@pksep/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalRight from '@/UI/ModalRight.vue';

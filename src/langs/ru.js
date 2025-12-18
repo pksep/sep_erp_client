@@ -780,7 +780,9 @@ export default {
       material: 'Для материала',
       designation: 'Обозначение',
       demandByStorageOrder: 'Потребность по заказам склада',
-      quantityInStock: 'Количество на складе'
+      quantityInStock: 'Количество на складе',
+      quantityInKit: 'В наборах',
+      freeQuantity: 'Свободное кол-во'
     },
     blockTitle: {
       customerOrder: 'Заказы покупателей',
