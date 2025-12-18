@@ -268,7 +268,24 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'deficitdetal',
     name: 'deficitdetal',
     component: () => import('@/views/Sclad/DeficitDetal/DeficitDetal.vue'),
-    meta: { title: 'Дефицит деталей' }
+    meta: { title: 'Дефицит деталей' },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+
+      // Фильтр дефицитов
+      statusDeficit: route.query.statusDeficit,
+
+      // Фильтр статуса
+      statusWorking: route.query.statusWorking,
+
+      // Выбранные заказы
+      ordersIds: route.query.ordersIds,
+
+      // Тип заказов
+      orderType: route.query.orderType
+    })
   },
 
   {

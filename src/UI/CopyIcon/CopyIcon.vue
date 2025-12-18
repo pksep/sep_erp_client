@@ -36,6 +36,6 @@ defineProps<ICopyIconProps>();
 }
 
 :deep(.copy-icon__icon:hover path) {
-  fill: var(--blue1);
+  fill: var(--primary-color);
 }
 </style>

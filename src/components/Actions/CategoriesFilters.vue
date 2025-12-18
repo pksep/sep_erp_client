@@ -152,10 +152,10 @@ const getActiveClass = (
 
 .categories-filters__category:hover,
 .categories-filters__category.categories-filters__category_active {
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
 }
 
 .categories-filters__category:active {
-  background-color: var(--blue10);
+  background-color: var(--primary-pressed-light-color);
 }
 </style>

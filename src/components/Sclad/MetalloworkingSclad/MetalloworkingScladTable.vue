@@ -210,8 +210,8 @@
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
-        @enter="unmountSearch"
         @choosed="unmountSearch"
+        @enter="unmountSearch"
       />
     </template>
 
@@ -259,8 +259,8 @@
               :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
               :is-show="statePopovers.popoverOpen[item.id]"
               :options="item.popovers"
-              @close="closePopover(item.id)"
               @click.stop="togglePopover(item.id, $event)"
+              @close="closePopover(item.id)"
             />
           </div>
         </YTableTd>
@@ -519,8 +519,8 @@
           :open="state.isShowEdit"
           :type="IzdType.detal"
           @unmount-close="unmountCloseModal"
-          @unmount-update="unmountUpdate"
           @unmount-delete-all="unmountDeleteAll"
+          @unmount-update="unmountUpdate"
         />
 
         <ModalNeedShipmentsToSclad
@@ -819,7 +819,7 @@ th.metalloworking-sclad-table__th {
 }
 
 th.metalloworking-sclad-table__th_selected {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .metalloworking-sclad-table__wrapper {
@@ -836,7 +836,7 @@ th.metalloworking-sclad-table__th_selected {
 }
 
 .metalloworking-sclad-table__row:nth-child(2n) {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .metalloworking-sclad-table__td {

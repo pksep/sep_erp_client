@@ -6,8 +6,8 @@
       placeholder="Поиск"
       global
       :global-results-function="searchStore.allResults"
-      @input="handleSearch"
       @choose-result="chooseResult"
+      @input="handleSearch"
       @scroll-paginate="handlePaginate"
     />
   </div>

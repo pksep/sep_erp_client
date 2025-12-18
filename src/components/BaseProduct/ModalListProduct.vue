@@ -13,10 +13,10 @@
 
       <Filter
         class="base_company__content__filter_component"
-        @unmount="unmountFilterParams"
         label=""
         disable-sort-by-own
         :data-testid="`${props.dataTestid}-Filter`"
+        @unmount="unmountFilterParams"
       />
 
       <div
@@ -83,9 +83,9 @@
                   <YSearch
                     v-model="state.searchData"
                     placeholder="Поиск по обозначению, артикулу и наименованию"
-                    @enter="keySearch"
                     show-history
                     :data-testid="`${props.dataTestid}-Search`"
+                    @enter="keySearch"
                   />
                 </td>
               </tr>
@@ -93,13 +93,14 @@
 
             <tbody
               class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
-              @scroll="e => nextTick(() => callPagination(e))"
               :data-testid="`${props.dataTestid}-TableBody`"
+              @scroll="e => nextTick(() => callPagination(e))"
             >
               <tr
                 v-for="product in state.allProducts"
                 :key="product.id"
                 class="table-yui-kit__tr"
+                :data-testid="`${props.dataTestid}-ProductRow-${product.id}`"
                 @click="
                   () =>
                     (state.selectedProducts =
@@ -107,13 +108,12 @@
                         ? product
                         : null)
                 "
-                :data-testid="`${props.dataTestid}-ProductRow-${product.id}`"
               >
                 <td
                   class="table-yui-kit__td center"
                   width="52"
-                  @click.stop
                   :data-testid="`${props.dataTestid}-ProductCheckboxCell-${product.id}`"
+                  @click.stop
                 >
                   <YCheckbox
                     size="small"
@@ -176,16 +176,16 @@
             :data-testid="`${props.dataTestid}-ButtonSection`"
           >
             <YButton
-              @click="closeModal"
               type="outline"
               :data-testid="`${props.dataTestid}-CancelButton`"
+              @click="closeModal"
             >
               Отменить
             </YButton>
             <YButton
-              @click="selectProduct"
               :data-testid="`${props.dataTestid}-AddButton`"
               :disabled="!state.selectedProducts"
+              @click="selectProduct"
             >
               Добавить
             </YButton>
@@ -338,7 +338,7 @@ onMounted(async () => {
       font-size: 16px;
       line-height: 100%;
       letter-spacing: 0;
-      color: var(--blue1);
+      color: var(--primary-color);
       text-align: center;
       margin: 0 0 10px;
     }
@@ -352,7 +352,7 @@ onMounted(async () => {
 }
 .table-content {
   padding: 12px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   border-radius: 5px;
 }
 
@@ -371,7 +371,7 @@ table.table-yui-kit {
       padding: 2px;
 
       & .icon-yui-kit {
-        color: var(--color, var(--red5));
+        color: var(--color, var(--error-color));
       }
     }
   }

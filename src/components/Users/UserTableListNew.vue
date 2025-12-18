@@ -153,7 +153,7 @@ watchEffect(() => (state.searchStr = props.searchStr));
 }
 
 .user-table-list-new__row_active {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .user-table-list-new__td {

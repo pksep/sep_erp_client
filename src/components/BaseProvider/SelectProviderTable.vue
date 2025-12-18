@@ -7,8 +7,8 @@
             <th class="table-yui-kit__th colored center">
               <YCheckbox
                 size="small"
-                @update:model-value="checked => checkFileAll(checked)"
                 :model-value="isCheckedAll()"
+                @update:model-value="checked => checkFileAll(checked)"
               />
             </th>
             <th class="table-yui-kit__th colored" width="181">ИНН</th>
@@ -21,8 +21,8 @@
               <YSearch
                 v-model="state.searchData"
                 placeholder="Поиск по ИНН и наименованию"
-                @enter="keySearch"
                 show-history
+                @enter="keySearch"
               />
             </td>
           </tr>
@@ -41,10 +41,10 @@
             <td class="table-yui-kit__td center" width="52" @click.stop>
               <YCheckbox
                 size="small"
+                :model-value="isChecked(provider.id)"
                 @update:model-value="
                   checked => checkProvider(provider, checked)
                 "
-                :model-value="isChecked(provider.id)"
               />
             </td>
             <td class="table-yui-kit__td" width="181">
@@ -62,8 +62,8 @@
     <YButton
       class="add_button"
       size="small"
-      @click="setSelected"
       :disabled="!state.checkedProviders.length"
+      @click="setSelected"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />
@@ -241,7 +241,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
   height: 40px;
   &.active,
   &:hover {
-    background-color: var(--blue21);
+    background-color: var(--primary-hover-light-color);
   }
 }
 

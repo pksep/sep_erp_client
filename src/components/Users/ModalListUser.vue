@@ -18,9 +18,9 @@
             Сотрудники
           </h3>
           <UserTableList
-            @unmount-user-to-show="setUser"
             :get-one="props.getOne"
             :ids="state.userListArr.map(user => user.id) || []"
+            @unmount-user-to-show="setUser"
           />
           <div
             v-if="state.userListArr.length && !props.getOne"
@@ -124,10 +124,10 @@
         data-testid="ModalListUser-ActionButtons"
       >
         <YButton
-          @click="closeModal"
           data-testid="ModalListUser-ActionButtons-Cancel"
           size="medium"
           type="outline"
+          @click="closeModal"
           >Отменить</YButton
         >
         <YButton
@@ -244,7 +244,7 @@ onMounted(async () => {
 }
 
 .modal-list-user__section-title {
-  color: var(--black);
+  color: var(--text-color);
   margin: 0;
   font-size: 20px;
   font-weight: bold;
@@ -282,13 +282,13 @@ table.table-yui-kit td.modal-list-user__table__td {
     padding: 2px;
     min-height: 22px;
     & .icon-yui-kit {
-      color: var(--color, var(--red5));
+      color: var(--color, var(--error-color));
     }
   }
   & .disabled-yui-kit {
     background-color: transparent;
     & .icon-yui-kit {
-      --color: #d5d5d6;
+      --color: var(--text-light-color);
     }
   }
 }

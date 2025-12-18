@@ -30,8 +30,8 @@
         data-testid="DefMatPlan-ShipmentList-Table"
         :byCustomer="['buyer']"
         :models-include="[IzdType.detal]"
-        @unmount_set="toSetOrders"
         @unmount_clear="unmount_clear"
+        @unmount_set="toSetOrders"
       />
 
       <div class="scroll-table table_material" data-testid="DefMatPlan-Scroll">

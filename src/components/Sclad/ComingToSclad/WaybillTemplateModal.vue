@@ -3,8 +3,8 @@
     v-bind="props"
     class="waybill-template-modal"
     @unmount-close="unmountClose"
-    @unmount-unmounted="unmountUnmounted"
     @unmount-end-animation="unmountEndAnimation"
+    @unmount-unmounted="unmountUnmounted"
   >
     <template #title>
       <slot name="title"> Создать приход. {{ titleLable }} </slot>
@@ -169,7 +169,7 @@ watch(
 
 .waybill-template-modal__content-wrapper {
   align-self: flex-start;
-  --background-attachment: var(--blue15);
+  --background-attachment: var(--background-light-color);
   --background: var(--white);
 }
 
@@ -185,7 +185,7 @@ watch(
 
 .waybill-template-modal__block .waybill-template-modal__block-title {
   font-size: 18px;
-  color: var(--black);
+  color: var(--text-color);
 }
 
 :deep(

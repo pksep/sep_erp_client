@@ -30,7 +30,6 @@
                 data-testid="TotalCheckbox-Wrapper"
               >
                 <YCheckbox
-                  @change="handleCheckAll"
                   data-testid="Checkbox-AllItems"
                   size="small"
                   :disabled="state.columns.length === 0"
@@ -38,6 +37,7 @@
                     state.checkColumns.size === state.columns.length &&
                     state.columns.length > 0
                   "
+                  @change="handleCheckAll"
                 />
               </div>
             </YTableTh>
@@ -73,8 +73,8 @@
                   data-testid="Checkbox-Element"
                   size="small"
                   :model-value="state.checkColumns.has(col.field)"
-                  @update:model-value="() => handleSelect(col.field)"
                   @click.stop
+                  @update:model-value="() => handleSelect(col.field)"
                 />
               </div>
             </YTableTd>
@@ -276,7 +276,7 @@ h4.export-table__title {
 p.export-table__description {
   font-size: 14px;
   & span {
-    --red1: #f42c2b;
+    --red1: var(--error-dark-color);
     color: var(--red1);
   }
 }

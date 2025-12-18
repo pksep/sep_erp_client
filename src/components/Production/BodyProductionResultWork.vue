@@ -121,7 +121,7 @@ const state = reactive<{
 }
 
 .body-production-result-work .body-production-result-work__switch {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   align-self: flex-start;
 }
 

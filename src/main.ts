@@ -16,6 +16,8 @@ import Unicon from '@/utils/unicons';
 import Ylibrary from '@pksep/yui';
 import '@pksep/yui/styles';
 import '@fontsource-variable/inter';
+import { isServerError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
 // @ts-ignore
 const app = createApp(App);
@@ -31,6 +33,18 @@ app.config.warnHandler = (msg, instance, trace) => {
     return;
   }
   console.warn(msg, trace);
+};
+
+// глобальная обработка ошибок
+// Сработает, если ошибка не была обработана в компоненте
+app.config.errorHandler = (err, instance, trace) => {
+  // Если это ошибка с сервера 500 кода, то показываем сообщение
+  if (isServerError(err)) {
+    showMessage('', 'Произошла непредвиденная ошибка на сервере', 'e');
+  }
+
+  // Отладочный лог
+  console.error(instance?.$options?.__name, '|', trace, '\n', err);
 };
 
 app

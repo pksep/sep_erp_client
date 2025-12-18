@@ -101,8 +101,8 @@
           v-if="stateNew.isShowCompanyModal"
           :data-testid="`${props.dataTestid}-ModalListCompany`"
           :default-buyer="stateNew.company"
-          @unmount="unmountCloseModal"
           @change="unmountChangeCompany"
+          @unmount="unmountCloseModal"
         />
       </Teleport>
     </template>
@@ -476,7 +476,7 @@ watch(
 
 <style scoped>
 .modal-sh-complit-list {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .modal-sh-complit-list__content,
@@ -504,7 +504,7 @@ watch(
   flex-shrink: 0;
 }
 .modal-sh-complit-list__label-title_grey {
-  color: var(--grey6);
+  color: var(--text-neutral-color);
 }
 
 .modal-sh-complit-list__number {
@@ -513,7 +513,7 @@ watch(
 .modal-sh-complit-list__delimitr {
   height: 1px;
   width: 100%;
-  background-color: var(--border-grey);
+  background-color: var(--border-color);
 }
 
 :deep(.modal-sh-complit-list__calendar button button) {
@@ -528,7 +528,7 @@ watch(
 }
 
 .modal-sh-complit-list__block-title {
-  color: var(--black);
+  color: var(--text-color);
   font-size: 18px;
 }
 

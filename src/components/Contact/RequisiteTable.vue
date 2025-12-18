@@ -88,8 +88,8 @@
                 class="table-yui-kit__button"
                 size="small"
                 type="ghost"
-                @click="addRequisite"
                 :data-testid="`${props.dataTestid}-AddButton`"
+                @click="addRequisite"
               >
                 <template v-slot:left-icon>
                   <YIcon height="16" name="plus16" width="16" />
@@ -234,11 +234,11 @@ onMounted(async () => {
         background-color: transparent;
 
         & .icon-yui-kit {
-          color: var(--grey4);
+          color: var(--text-light-color);
         }
 
         & .icon-yui-kit {
-          color: var(--red6);
+          color: var(--error-dark-color);
         }
 
         &.disabled-yui-kit {
@@ -246,7 +246,7 @@ onMounted(async () => {
 
           &:hover .icon-yui-kit,
           & .icon-yui-kit {
-            color: var(--grey2);
+            color: var(--border-color);
           }
         }
       }
@@ -332,7 +332,7 @@ table.table-yui-kit
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--blue18);
+  --background: var(--background-light-color);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {

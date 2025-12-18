@@ -19,11 +19,75 @@
           <h3 v-else class="create-production-task__title-modal">
             Выбрать позиции для ПЗ
           </h3>
+<<<<<<< HEAD
           <CreateProductionTaskSection
             v-model="state"
             v-bind="props"
             @unmount-positions="handleUnmountPositions"
           />
+=======
+          <div class="create-production-task">
+            <h3
+              v-if="!state.inModal"
+              class="create-production-task__title"
+              data-testid="CreateProductionTask-title"
+            >
+              Формирование списка сборок/деталей
+            </h3>
+            <div class="header-block">
+              <HeadFilter
+                data-testid="CreateProductionTask-HeadFilter"
+                :type="state.productionOperationType"
+                @unmount="unmountRefreshFilter"
+                @unmount-open-order-filter="unmountOpenOrderFilter"
+              />
+            </div>
+            <div
+              class="create-production-task__content"
+              data-testid="CreateProductionTask-Content"
+              :style="state.openOrderFilter ? { marginLeft: '390px' } : {}"
+            >
+              <YSwitch
+                class="create-production-task__switch"
+                :items="['Все', 'Дефициты']"
+                @change="handleSwitch"
+              />
+              <div class="create-production-task__table">
+                <CommonTable
+                  :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
+                  :items="
+                    state.items.filter(
+                      item =>
+                        !state.selectedPositionPO.some(
+                          selectedItem => selectedItem.id === item.id
+                        )
+                    )
+                  "
+                  :type-working="state.productionOperationType"
+                  @scroll="callPagination"
+                  @unmount-change-position="items => unmountPosition(items)"
+                  @unmount-search="handleSearch"
+                />
+                <MiniLoader
+                  v-if="state.loader && state.items.length === 0"
+                  data-testid="CreateProductionTask-ModalLoader"
+                />
+              </div>
+            </div>
+
+            <YButton
+              class="create-production-task__button"
+              size="small"
+              :disabled="!state.items.filter(item => item.isSelected).length"
+              @click="handleAddPositions"
+            >
+              <template v-slot:left-icon>
+                <YIcon height="16" name="plus" width="16" />
+              </template>
+              Добавить
+            </YButton>
+          </div>
+>>>>>>> canary
         </template>
         <template #2>
           <div class="create-production-task step-2" style="margin-top: 10px">
@@ -257,7 +321,7 @@ const handleUnmountPositions = () => {
 
   & .create-production-task__content {
     padding: 10px;
-    background-color: var(--blue15);
+    background-color: var(--background-light-color);
     border-radius: 10px;
     height: calc(var(--height) - 226px);
 
@@ -372,7 +436,7 @@ const handleUnmountPositions = () => {
     margin-top: 0 !important;
 
     & > div {
-      background-color: var(--blue15);
+      background-color: var(--background-light-color);
     }
   }
 }

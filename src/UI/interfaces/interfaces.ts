@@ -54,12 +54,14 @@ export interface ITableItemSelected {
   isSelected: boolean;
 }
 
+export interface ITableItemPopoverOption {
+  value: string;
+  function: () => void;
+  style?: Record<string, string>;
+}
+
 export interface ITableItemPopover {
-  popover: {
-    value: string;
-    function: () => void;
-    style?: Record<string, string>;
-  }[];
+  popover: ITableItemPopoverOption[];
 }
 
 export interface ITableItemState extends IAttentionState, IDiscontinuedState {

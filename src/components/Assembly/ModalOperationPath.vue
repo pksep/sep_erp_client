@@ -26,9 +26,9 @@
           :is-assembly="true"
           :izdeles="state.fetchedAssemble"
           :tp="state.fetchedAssembleTechProcess"
+          @unmount-change-operations="unmountChangeOperations"
           @unmount-mark="unmountSelectMark"
           @unmount-operation="unmountSelectOperation"
-          @unmount-change-operations="unmountChangeOperations"
         />
         <h3 v-else data-testid="ModalOperationPath-h3-noActiveTechProcess">
           У данной сборки нет активного тех процесса

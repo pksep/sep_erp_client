@@ -35,12 +35,12 @@
 
     <YButton
       v-if="state.isEdit"
-      @click="state.showSelectProviderModal = true"
       size="small"
       :class="{
         'attach-provider-component__btn': true,
         'no-empty': state.entity.providers?.length
       }"
+      @click="state.showSelectProviderModal = true"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />
@@ -50,9 +50,9 @@
 
     <ModalListProvider
       v-if="state.showSelectProviderModal"
-      @unmount="state.showSelectProviderModal = false"
       :default-providers="state.entity.providers"
       @change="unmountProvidersModal"
+      @unmount="state.showSelectProviderModal = false"
     />
   </div>
 </template>
@@ -118,13 +118,13 @@ const deleteProvider = (index: number): void => {
         background-color: transparent;
 
         & .icon-yui-kit {
-          color: var(--red6);
+          color: var(--error-dark-color);
         }
 
         &.disabled-yui-kit {
           &:hover .icon-yui-kit,
           & .icon-yui-kit {
-            color: var(--grey2);
+            color: var(--border-color);
           }
         }
       }
@@ -188,7 +188,7 @@ const deleteProvider = (index: number): void => {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--blue18);
+  --background: var(--background-light-color);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {

@@ -40,7 +40,7 @@
           <YTooltip v-else hint="Отменить" position="top-right">
             <YIcon
               class="cursor"
-              color="var(--red5)"
+              color="var(--error-color)"
               height="20"
               name="exit-circle"
               width="20"
@@ -52,7 +52,7 @@
         <YIcon
           v-if="!!comment.replies?.length"
           class="cursor"
-          color="var(--grey4)"
+          color="var(--text-light-color)"
           height="24"
           width="24"
           :name="!isShowedReplies ? 'chevron-up' : 'chevron-down'"
@@ -181,7 +181,7 @@ const handleUpdateComment = async (content: string): Promise<void> => {
 /* Сохраняем все оригинальные стили */
 .comment-item {
   border-radius: 10px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 
   &:last-child {
     margin-bottom: auto;
@@ -192,7 +192,7 @@ const handleUpdateComment = async (content: string): Promise<void> => {
   padding: 16px;
   background-color: var(--white);
   border-radius: 10px;
-  border: 0.5px solid #e7e7e7;
+  border: 0.5px solid var(--border-color);
 }
 
 .comment-item-header {
@@ -206,12 +206,12 @@ const handleUpdateComment = async (content: string): Promise<void> => {
   font-weight: 700;
   font-size: 16px;
   line-height: 100%;
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .comment-item-time {
   font-weight: 400;
-  color: var(--grey6);
+  color: var(--text-neutral-color);
   margin-right: auto;
 }
 
@@ -229,7 +229,7 @@ const handleUpdateComment = async (content: string): Promise<void> => {
   font-weight: 400;
   font-size: 14px;
   line-height: 100%;
-  color: var(--grey6);
+  color: var(--text-neutral-color);
 }
 
 .comment-item-reply:hover {

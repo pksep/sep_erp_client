@@ -193,31 +193,31 @@
             {{ inx + 1 }}
           </td>
           <td
-            @click="e => setMaterial(item, e.target.parentElement)"
             v-if="props.type_view == 'def' || props.type_view == 'mini'"
             class="td-row"
             data-testid="TableMaterial-MaterialRows-RowNameName"
             npo-copy
             npo-copy-content
             :rowspan="getRowspanCount(item)"
+            @click="e => setMaterial(item, e.target.parentElement)"
           >
             {{ item.name }}
           </td>
           <td
             v-if="props.type_view == 'def'"
             class="center"
-            @click="openShipmentsModal(item)"
             data-testid="TableMaterial-MaterialRows-ShipmentsLinkLink"
             :rowspan="getRowspanCount(item)"
+            @click="openShipmentsModal(item)"
           >
             <img atl="Показать" class="link_img" src="@/assets/img/link.jpg" />
           </td>
           <td
             v-if="props.type_view == 'def'"
             class="center"
-            @click="showRemaningParent(item.id)"
             data-testid="TableMaterial-MaterialRows-RemainingParentLinkLink"
             :rowspan="getRowspanCount(item)"
+            @click="showRemaningParent(item.id)"
           >
             <img atl="Показать" class="link_img" src="@/assets/img/link.jpg" />
           </td>

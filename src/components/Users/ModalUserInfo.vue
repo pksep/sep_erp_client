@@ -3,8 +3,8 @@
     v-bind="props"
     width="587px"
     :data-testid="props.dataTestid"
-    @unmount-close="closeModal"
     :loader="state.loader"
+    @unmount-close="closeModal"
   >
     <template #title> Информация о пользователе </template>
     <template #default v-if="state.user">
@@ -122,7 +122,7 @@ onUnmounted(() => {
   gap: 20px;
 
   & .modal-user-info-block__inital {
-    color: var(--blue1);
+    color: var(--primary-color);
     font-size: 20px;
     font-weight: 700;
     height: 20px;
@@ -130,7 +130,7 @@ onUnmounted(() => {
 
   & .modal-user-info-block__online {
     margin-top: 10px;
-    color: var(--grey6);
+    color: var(--text-neutral-color);
     font-size: 16px;
     height: 19px;
   }
@@ -140,10 +140,10 @@ onUnmounted(() => {
     font-size: 20px;
     height: 22px;
     font-size: 18px;
-    color: var(--grey14);
+    color: var(--text-color);
 
     & > span {
-      color: var(--blue1);
+      color: var(--primary-color);
     }
   }
 }

@@ -51,6 +51,7 @@
                       v-for="provider in props.allProvider"
                       :key="provider"
                       class="td-row"
+                      :data-testid="`ModalProvider-TableProvider-Row${provider.id}`"
                       @click="
                         e =>
                           setProvider(
@@ -58,7 +59,6 @@
                             (e.target as HTMLElement).parentElement
                           )
                       "
-                      :data-testid="`ModalProvider-TableProvider-Row${provider.id}`"
                     >
                       <td
                         :data-testid="`ModalProvider-TableProvider-Inn${provider.id}`"
@@ -89,8 +89,8 @@
               >
                 <button
                   class="btn-small btn-add"
-                  @click="returnProvider"
                   data-testid="ModalProvider-Button-SelectProvider"
+                  @click="returnProvider"
                 >
                   Выбрать поставщика
                 </button>

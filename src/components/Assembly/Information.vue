@@ -1,10 +1,10 @@
 <template>
   <div style="margin-bottom: 15px">
     <YButton
-      @click="state.historyShow = true"
       size="small"
       type="outline"
       :data-testid="`${props.dataTestid}-ButtonHistory`"
+      @click="state.historyShow = true"
       >История изменений</YButton
     >
   </div>
@@ -125,15 +125,15 @@
   <ModalCbed
     v-if="!!state.openEntityId && state.entityType === ActionEntityTypes.cbed"
     :id="state.openEntityId"
-    @unmount="state.openEntityId = null"
     data-testid="TableCbed-Modal"
+    @unmount="state.openEntityId = null"
   />
 
   <ModalDetal
     v-if="!!state.openEntityId && state.entityType === ActionEntityTypes.detal"
     :id="state.openEntityId"
-    @unmount="state.openEntityId = null"
     data-testid="TableDetal-Modal"
+    @unmount="state.openEntityId = null"
   />
 
   <ModalProduct
@@ -141,8 +141,8 @@
       !!state.openEntityId && state.entityType === ActionEntityTypes.product
     "
     :id="state.openEntityId"
-    @unmount="state.openEntityId = null"
     data-testid="TableProduct-Modal"
+    @unmount="state.openEntityId = null"
   />
 
   <ModalShipments
@@ -165,8 +165,8 @@
     :entity-id="state.izd?.id"
     :name="state.historyActionName"
     :open="state.historyShow"
-    @close="state.historyShow = false"
     :type="state.entityType"
+    @close="state.historyShow = false"
   />
 </template>
 <script setup lang="ts">
@@ -337,12 +337,12 @@ h3 {
 .table-label {
   height: 50px;
   background-color: var(--white) !important;
-  color: var(--text-blue);
+  color: var(--primary-color);
   font-size: 16px !important;
 }
 
 :deep(.accordion__summary h3) {
-  color: var(--black) !important;
+  color: var(--text-color) !important;
   font-weight: 400 !important;
 }
 
@@ -359,7 +359,7 @@ h3 {
 
 .th-blue {
   height: 40px;
-  color: var(--blue1);
+  color: var(--primary-color);
   background-color: var(--white) !important;
 }
 

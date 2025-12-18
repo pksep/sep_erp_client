@@ -263,8 +263,8 @@
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper-Popover`"
                 :is-show="stateShipmentPopover.popoverOpen[`${item.id}-${idx}`]"
                 :options="item.shipmentPopover"
-                @close="closeShipmentPopover(`${item.id}-${idx}`)"
                 @click.stop="toggleShipmentPopover(`${item.id}-${idx}`, $event)"
+                @close="closeShipmentPopover(`${item.id}-${idx}`)"
               />
             </div>
           </YTableTd>
@@ -551,10 +551,10 @@
                     stateKitPopover.popoverOpen[`${item.id}-${kit.id}-${idx}`]
                   "
                   :options="kit.kitPopover"
-                  @close="closeKitPopover(`${item.id}-${kit.id}-${idx}`)"
                   @click.stop="
                     toggleKitPopover(`${item.id}-${kit.id}-${idx}`, $event)
                   "
+                  @close="closeKitPopover(`${item.id}-${kit.id}-${idx}`)"
                 />
               </div>
             </YTableTd>
@@ -666,8 +666,8 @@
           :entity-id="state.selectedCommentEntity?.id || 0"
           :entity-type="ActionEntityTypes.ass"
           :open="Boolean(state.selectedCommentEntity)"
-          @unmount-close="unmountCloseModal"
           @unmount-change-first-comment="handleUpdateComment"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>
@@ -892,7 +892,7 @@ onMounted(() => {
 }
 
 .table-complect__head-row:nth-child(2) > *:first-child {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 
 .table-complect__head-row:nth-child(2) > * {
@@ -1000,7 +1000,7 @@ th.table-complect__th {
 }
 
 .table-complect__row_kit > *:first-child {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 
 .table-complect__td {
@@ -1032,9 +1032,9 @@ th.table-complect__th {
 }
 
 .table-complect__row_danger > td {
-  background-color: #ffd3ca;
-  border-left: 0.5px solid var(--grey3);
-  border-top: 0.5px solid var(--grey3);
+  background-color: var(--ban-active-color);
+  border-left: 0.5px solid var(--border-color);
+  border-top: 0.5px solid var(--border-color);
 }
 
 .table-complect__row.table-complect__row_danger:last-child > * {
@@ -1042,7 +1042,7 @@ th.table-complect__th {
 }
 
 .table-complect__head-row_kits {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .comment-content {

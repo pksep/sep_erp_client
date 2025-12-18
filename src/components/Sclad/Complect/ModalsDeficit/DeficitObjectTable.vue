@@ -260,7 +260,7 @@ const getRoute = (): RouteLocationResolvedGeneric =>
 
 <style scoped>
 .deficit-object-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 th.deficit-object-table__th {

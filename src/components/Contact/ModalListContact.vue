@@ -12,9 +12,9 @@
       <h3 :data-testid="`${props.dataTestid}-Content-Title`">Контакты</h3>
 
       <SelectContactTable
-        @select="selectContact"
         :data-testid="`${props.dataTestid}-SelectContactTable`"
         :selected-contacts="state.selectedContacts"
+        @select="selectContact"
       />
 
       <div style="width: 820px">
@@ -60,8 +60,8 @@
               </YTableTd>
               <YTableTd
                 class="table-yui-kit__td center"
-                @click="unselect(contact.id)"
                 :data-testid="`${props.dataTestid}-TableCell-Delete${contact.id}`"
+                @click="unselect(contact.id)"
               >
                 <YButton
                   size="small"
@@ -84,9 +84,9 @@
           :data-testid="`${props.dataTestid}-Button-Section`"
         >
           <YButton
-            @click="closeModal"
             type="outline"
             :data-testid="`${props.dataTestid}-Button-Cancel`"
+            @click="closeModal"
           >
             Отменить
           </YButton>

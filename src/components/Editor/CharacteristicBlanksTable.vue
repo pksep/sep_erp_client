@@ -95,9 +95,9 @@
                 class="characteristic__button-choose-modal"
                 size="small"
                 type="secondary"
-                @click="getClearMaterial('main')"
                 :data-testid="`${props.dataTestid}-SelectedMaterialName-Reset`"
                 :disabled="!state.selectedMaterial"
+                @click="getClearMaterial('main')"
               >
                 <YIcon name="reset" />
               </YButton>
@@ -151,8 +151,8 @@
                 size="small"
                 type="secondary"
                 :data-testid="`${props.dataTestid}-MaterialZagZam-RecycleButton`"
-                @click="getClearMaterial('zam')"
                 :disabled="!state.selectedZamMaterial"
+                @click="getClearMaterial('zam')"
               >
                 <YIcon
                   name="reset"
@@ -197,8 +197,8 @@
                   class="initial table-input input-number"
                   size="small"
                   :data-testid="`${props.dataTestid}-Tbody-InputNumber${inx}`"
-                  @update:model-value="updateCharacteristic()"
                   :min="0"
+                  @update:model-value="updateCharacteristic()"
                 />
               </template>
             </td>
@@ -222,21 +222,21 @@
 
   <ModalBaseMaterial
     v-if="state.showMaterialListModal"
-    @respons-material="unmountMaterial"
-    @unmount="state.showMaterialListModal = false"
     get-one-material
     light
     :data-testid="`${props.dataTestid}-ModalBaseMaterial`"
     :instan-material="1"
+    @respons-material="unmountMaterial"
+    @unmount="state.showMaterialListModal = false"
   />
 
   <ModalBaseMaterial
     v-if="state.showZamMaterialListModal"
-    @respons-material="unmountZamMaterial"
-    @unmount="state.showZamMaterialListModal = false"
     get-one-material
     :data-testid="`${props.dataTestid}-ModalBaseZamMaterial`"
     :instan-material="1"
+    @respons-material="unmountZamMaterial"
+    @unmount="state.showZamMaterialListModal = false"
   />
 
   <ModalMaterialInformation
@@ -247,8 +247,8 @@
   />
   <ModalConfirm
     :open="state.openBanDialog"
-    @unmount-confirm="clearMaterial"
     @unmount-close="state.openBanDialog = false"
+    @unmount-confirm="clearMaterial"
   >
     <template #title>Cбросить материал</template>
 
@@ -505,13 +505,13 @@ table.table-yui-kit td.table-yui-kit__td {
   & button.button-yui-kit {
     padding: 2px;
     & .icon-yui-kit {
-      color: var(--color, var(--red5));
+      color: var(--color, var(--error-color));
     }
   }
   & .disabled-yui-kit {
     background-color: transparent;
     & .icon-yui-kit {
-      --color: #d5d5d6;
+      --color: var(--text-light-color);
     }
   }
 }
@@ -521,14 +521,14 @@ table.table-yui-kit td.table-yui-kit__td {
   font-size: 14px;
   height: 32px !important;
   margin-left: 0;
-  --white: var(--blue15);
+  --white: var(--background-light-color);
 
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
   }
 
   &.input-number {
-    --white: var(--blue9);
+    --white: var(--primary-hover-light-color);
 
     & :deep(.input-yui-kit__input) {
       padding: 3px 6px !important;
@@ -592,12 +592,12 @@ span.characteristic__table-span {
   padding: 4px !important;
   min-height: 30px !important;
   & .icon-yui-kit {
-    --color: var(--blue1);
+    --color: var(--primary-color);
   }
   &.disabled-yui-kit {
-    background-color: #f5f5f5 !important;
+    background-color: var(--button-neutral-color) !important;
     & .icon-yui-kit {
-      --color: var(--grey6) !important;
+      --color: var(--text-neutral-color) !important;
     }
   }
 }

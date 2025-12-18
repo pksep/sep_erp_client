@@ -77,8 +77,8 @@
             <YCalendar
               data-testid="ModalShComlit-DatePicter-ActualShipmentDate"
               is-small
-              @change="val => (state.dateShipmentsFakt = val)"
               :set-date="state.dateShipmentsFakt"
+              @change="val => (state.dateShipmentsFakt = val)"
             />
           </div>
         </div>
@@ -91,9 +91,9 @@
 
             <span
               v-if="state.selectedCompany"
-              @click="state.openModalCompany = true"
               class="link"
               data-testid="ModalShComlit-Label-TransportCompanyName"
+              @click="state.openModalCompany = true"
               >{{ toShortText(state.selectedCompany?.name, 50) }}</span
             >
 
@@ -203,9 +203,9 @@
             <template #body>
               <YTableRow
                 v-for="(shipmentShildren, index) of state.childrens"
-                @dblclick="openComplectation(shipmentShildren)"
                 :key="shipmentShildren.id"
                 :data-testid="`ModalShComlit-TableBodyChildRow${shipmentShildren.id}`"
+                @dblclick="openComplectation(shipmentShildren)"
               >
                 <YTableTd
                   class="center"
@@ -505,8 +505,8 @@
       v-if="state.showCompanyModal"
       :data-testid="`${props.dataTestid}-ModalListCompany`"
       :default-buyer="state.selectedCompany"
-      @unmount="unmountCloseModal"
       @change="selectCompany"
+      @unmount="unmountCloseModal"
     />
 
     <ModalCompany
@@ -859,10 +859,10 @@ const printModal = (): void => {
   margin-bottom: 20px;
   & > p {
     font-size: 14px;
-    color: var(--black3);
+    color: var(--text-color);
     margin-block: 10px;
     & > span {
-      color: var(--red6);
+      color: var(--error-dark-color);
     }
   }
   & > div {
@@ -873,15 +873,15 @@ const printModal = (): void => {
 
 .row1 {
   align-items: end;
-  border-bottom: 1px solid var(--grey13);
+  border-bottom: 1px solid var(--border-color);
 
   & span {
-    color: var(--black3);
+    color: var(--text-color);
     margin-bottom: 15px;
     display: inline-block;
 
     &.info-title {
-      color: var(--grey6);
+      color: var(--text-neutral-color);
       margin-right: 10px;
     }
   }
@@ -930,7 +930,7 @@ const printModal = (): void => {
 }
 
 .shCompit-title {
-  color: var(--black3);
+  color: var(--text-color);
   font-weight: 400;
   font-size: 18px;
   margin: 0;
