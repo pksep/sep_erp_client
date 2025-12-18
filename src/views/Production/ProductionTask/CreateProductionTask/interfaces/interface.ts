@@ -1,29 +1,16 @@
-import { SortReadinesEnum, StockOrderType } from '@pksep/zod-shared';
+import {
+  PlanForProductionTaskDtoZodType,
+  StockOrderType
+} from '@pksep/zod-shared';
 import { OrderTypeEnum } from '../../enums/enum';
 import { IDataTestidProp } from '@/utils/types/types';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IRangeForDatePicker } from '@pksep/yui';
 
-export interface IFilterObjectProdTask {
-  byParents: {
-    productIds: number[];
-    cbedIds: number[];
-    detalIds: number[];
-  };
-  sortReadiness: SortReadinesEnum;
-  byOrder: {
-    customer: OrderTypeEnum;
-    orderId: number | null | number[];
-  };
-  childrenByProductionTaskIds: number[] | null;
-  onlyDeficit?: boolean;
-  searchStr: string;
-  range: IRangeForDatePicker | null;
-  typeOperationIds: number[];
-}
-
 export interface IProdTaskState {
-  filterObject: IFilterObjectProdTask;
+  filterObject: PlanForProductionTaskDtoZodType & {
+    range: IRangeForDatePicker | null;
+  };
   operations: any[];
 }
 

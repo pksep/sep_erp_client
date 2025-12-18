@@ -35,7 +35,7 @@
       <col style="width: 140px" />
 
       <!-- Нааименование -->
-      <col style="width: 200px" />
+      <col style="width: 220px" />
 
       <!-- № Заказа покупателя -->
       <col style="width: 110px" />
@@ -270,7 +270,7 @@
           class="common-table__th"
           data-testid="CommonTable-Header-ProductionTime"
         >
-          Время изготовления 1 шт ч/мин
+          Время изготовления &ensp;1 шт ч/мин
         </YTableTh>
 
         <YTableTh
@@ -953,7 +953,6 @@ const handleSearch = (q: string): void => {
 
 th.common-table__th {
   --th-horizontal-padding: 4px;
-  hyphens: auto;
   overflow-wrap: anywhere;
 }
 
