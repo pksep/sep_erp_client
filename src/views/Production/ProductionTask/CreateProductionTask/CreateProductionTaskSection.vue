@@ -41,8 +41,8 @@
             )
           "
           :type-working="state.productionOperationType"
-          @unmount-change-position="items => unmountPosition(items)"
           @scroll="callPagination"
+          @unmount-change-position="items => unmountPosition(items)"
           @unmount-search="searchStr => handleSearch(searchStr)"
         />
         <MiniLoader
