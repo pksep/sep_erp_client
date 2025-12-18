@@ -536,7 +536,9 @@ export default {
       material: 'For material',
       designation: 'Designation',
       demandByStorageOrder: 'Storage order demand',
-      quantityInStock: 'Quantity in storage'
+      quantityInStock: 'Quantity in storage',
+      quantityInKit: 'In kit',
+      freeQuantity: 'Free Quantity'
     },
     blockTitle: {
       customerOrder: 'Customer order',
