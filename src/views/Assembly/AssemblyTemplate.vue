@@ -347,6 +347,9 @@
                   v-if="type === AssemblyTableTypeEnum.assembly"
                   class="center"
                   data-testid="OperationTable-tdStartTime"
+                  :class="{
+                    'no-print': !state.checkColumns.has('startTime')
+                  }"
                 >
                   {{ getLocalDateAndTime(assemble.startTime, true) || '-' }}
                 </YTableTd>
@@ -356,6 +359,9 @@
                   v-if="type === AssemblyTableTypeEnum.assembly"
                   class="center"
                   data-testid="OperationTable-tdStartTime"
+                  :class="{
+                    'no-print': !state.checkColumns.has('prevStartTime')
+                  }"
                 >
                   {{ getLocalDateAndTime(assemble.prevStartTime, true) || '-' }}
                 </YTableTd>
@@ -364,6 +370,9 @@
                 <YTableTd
                   class="center"
                   data-testid="OperationTable-tdEstimateDate"
+                  :class="{
+                    'no-print': !state.checkColumns.has('estimateDate')
+                  }"
                 >
                   {{
                     getLocalDateAndTime(
