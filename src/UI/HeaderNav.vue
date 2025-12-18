@@ -33,7 +33,7 @@
       :open="state.open"
       @close="closeModal"
     >
-      <iframe :src="chatUrl" width="100%" height="100%"></iframe>
+      <iframe height="100%" width="100%" :src="chatUrl"></iframe>
     </YModal>
     <QrAuth
       data-testid="Header-QrAuth"
