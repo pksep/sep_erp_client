@@ -33,12 +33,7 @@
       :open="state.open"
       @close="closeModal"
     >
-      <!-- eslint-disable-next-line vue/html-self-closing-->
-      <chat-container
-        class="chat-button__container"
-        :baseUrl.prop="baseUrl"
-        :user.prop="getUser"
-      ></chat-container>
+      <iframe :src="chatUrl" width="100%" height="100%"></iframe>
     </YModal>
     <QrAuth
       data-testid="Header-QrAuth"
@@ -56,7 +51,6 @@ import { $tt } from '@/utils/translate';
 import HeaderSearch from '@/UI/HeaderSearch.vue';
 import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
-// import '@pksep/chat-core';
 import { MenuTypeEnum } from '@pksep/yui';
 
 const router = useRouter();
@@ -69,16 +63,8 @@ const state = reactive({
   getAuth: computed(() => authStore.getAuth)
 });
 
-const getUser = computed(() => ({
-  id: String(state.getAuth?.id),
-  nickname: state.getAuth?.tabel || '',
-  name: state.getAuth?.login || '',
-  avatarUrl: state.getAuth.avatar,
-  avatarAlt: 'User GetAuthAlt'
-}));
-
-const baseUrl = computed(
-  () => import.meta.env.VITE_CHAT_MASTRA_URL ?? 'http://localhost:4111'
+const chatUrl = computed(
+  () => import.meta.env.VITE_CHAT_URL + '?token=' + state.getAuth.token
 );
 
 const openModal = () => {
@@ -247,6 +233,8 @@ watch(
 
 .header__chat-modal > :deep(.modal-yui-kit__modal-content) {
   width: 90vw;
+  height: 90vh;
+  overflow: hidden;
 }
 
 button {
