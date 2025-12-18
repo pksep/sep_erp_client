@@ -606,7 +606,7 @@
                   style="width: 52px"
                   is-integer
                   :max="item.maxAvailable"
-                  :min="item.maxAvailable ? 1 : 0"
+                  :min="0"
                 />
               </YTableTd>
 

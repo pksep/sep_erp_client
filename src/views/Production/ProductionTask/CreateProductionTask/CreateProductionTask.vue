@@ -372,6 +372,7 @@ const unmountRefreshFilter = async (
 
   state.items = state.getProductionTask.map((item, index) => ({
     ...item,
+    myQuantity: Math.min(Math.abs(item.shipmentDeficit), item.maxAvailable),
     isSelected: state.items[index]?.isSelected || false,
     typeIzd: item.type_izd || EntityTypes.detal
   }));
