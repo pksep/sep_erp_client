@@ -14,7 +14,6 @@
   "dependencies": {
     "@babel/eslint-parser": "^7.28.5",
     "@fontsource-variable/inter": "^5.2.8",
-    "@pksep/chat-core": "^25.12.5",
     "@pksep/reqi": "^0.0.25",
     "@pksep/yui": "0.1.151",
     "@pksep/zod-shared": "^0.0.505",
@@ -73,13 +72,6 @@
     "typescript": "~5.6.3",
     "vite": "^5.4.21",
     "vue-tsc": "^2.2.12"
-  },
-  "overrides": {
-    "@pksep/chat-core": {
-      "@pksep/yui": "$@pksep/yui",
-      "@pksep/reqi": "$@pksep/reqi",
-      "@pksep/zod-shared": "$@pksep/zod-shared"
-    }
   },
   "babel": {
     "plugins": [
