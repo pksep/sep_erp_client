@@ -99,7 +99,7 @@
               name="notOrdered"
               :value="true"
             >
-              Не заказано по ПЗ
+              Не заказано по ПЗ ({{ state.notOrderedAssembleCount }})
             </Chip>
           </div>
 
@@ -875,6 +875,7 @@ const state = reactive({
     cbedIds: [],
     detalIds: []
   },
+  notOrderedAssembleCount: 0,
 
   getAssembles: computed(() => assembleStore.getAssembles),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
@@ -1348,7 +1349,7 @@ const updateData = async () => {
   }
 
   if (props.type === AssemblyTableTypeEnum.assembly) {
-    await assembleStore.fetchAssemblePagination({
+    const res = await assembleStore.fetchAssemblePagination({
       page: state.currentPage,
       isBan: state.isArchive,
       searchString: state.searchString,
@@ -1360,6 +1361,8 @@ const updateData = async () => {
       onlyCanComplect: state.isReadnessToComplectation,
       notOrderedByProductionTask: state.notOrderedByProductionTask
     });
+
+    state.notOrderedAssembleCount = res.notOrderedAssembleCount;
   } else if (props.type === AssemblyTableTypeEnum.assemblySclad) {
     await assembleStore.fetchAssembleScladPagination({
       page: state.currentPage,
