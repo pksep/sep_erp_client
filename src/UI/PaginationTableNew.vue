@@ -11,8 +11,8 @@
       ref="table"
       class="base-pagination-table__table table-yui-kit"
       is-show-vertical-scroll
-      @unmount-scroll="callPagination"
       :data-testid="props.dataTestid"
+      @unmount-scroll="callPagination"
     >
       <template #head>
         <YHeadTableRowNew
@@ -32,10 +32,10 @@
           v-model="state.searchString"
           placeholder="Поиск по наименованию"
           show-history
-          @input="scrollToTop"
+          :data-testid="`${props.dataTestid}-SearchInput`"
           @choosed="handleSearch"
           @enter="handleSearch"
-          :data-testid="`${props.dataTestid}-SearchInput`"
+          @input="scrollToTop"
         />
       </template>
 
@@ -300,10 +300,10 @@ defineExpose({
 
 .base-pagination-table__row:hover,
 .base-pagination-table__row.active {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .base-pagination-table__row.passive {
-  background-color: var(--grey1);
+  background-color: var(--button-neutral-color);
 }
 </style>

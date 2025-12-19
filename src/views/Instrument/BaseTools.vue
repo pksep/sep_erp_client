@@ -62,8 +62,8 @@
   </BasePage>
   <ModalConfirm
     :open="state.banDialogOpen"
-    @unmount-confirm="banned"
     @unmount-close="state.banDialogOpen = false"
+    @unmount-confirm="banned"
   >
     <template #title>Архив</template>
 

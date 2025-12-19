@@ -45,8 +45,8 @@
                 size="small"
                 :data-testid="`${props.dataTestid}-Checkbox`"
                 :disabled="!Object.values(state.checked).length"
-                @change="checkAll"
                 :model-value="getCheckAll(Object.values(state.checked))"
+                @change="checkAll"
               />
             </div>
           </YTableTh>
@@ -62,12 +62,12 @@
             ava: doc.ava
           }"
           :data-testid="`${props.dataTestid}-Tbody-TableRow${doc.id}`"
-          @dblclick="openDocs(doc)"
           @click="
             () => {
               props.changeSlide?.(doc.id);
             }
           "
+          @dblclick="openDocs(doc)"
         >
           <YTableTd
             class="table-document__td table-document__td_center"
@@ -106,8 +106,8 @@
       :data-testid="`${props.dataTestid}-OpenFile`"
       :open="state.showModalFiles"
       :parametrs="state.itemFile"
-      @unmount-close="unmountCloseModal"
       @unmount-change="updateFile"
+      @unmount-close="unmountCloseModal"
     />
     <div
       class="table-document__btns"
@@ -115,9 +115,9 @@
     >
       <YButton
         size="small"
-        @click="printDocuments"
         :data-testid="`${props.dataTestid}-Buttons-ButtonPrint`"
         :disabled="!Object.values(state.checked).includes(true)"
+        @click="printDocuments"
       >
         <template v-slot:left-icon>
           <YIcon height="16" name="printer" width="16" />
@@ -127,9 +127,9 @@
       <YButton
         v-if="props.enableChange"
         size="small"
-        @click="deleteDoc"
         :data-testid="`${props.dataTestid}-Buttons-DeleteDoc`"
         :disabled="!Object.values(state.checked).includes(true)"
+        @click="deleteDoc"
       >
         <template v-slot:left-icon>
           <YIcon height="16" name="delete-small" width="16" />

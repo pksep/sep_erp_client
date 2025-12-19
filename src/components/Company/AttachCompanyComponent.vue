@@ -58,12 +58,12 @@
 
     <YButton
       v-if="state.isEdit"
-      @click="state.showSelectCompanyModal = true"
       size="small"
       :class="{
         'attach-company-component__btn': true,
         'no-empty': state.entity.companies?.length
       }"
+      @click="state.showSelectCompanyModal = true"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus16" width="16" />
@@ -80,8 +80,8 @@
     <ModalListCompany
       :default-companies="state.entity.companies"
       :open="state.showSelectCompanyModal"
-      @unmount="state.showSelectCompanyModal = false"
       @change="unmountCompaniesModal"
+      @unmount="state.showSelectCompanyModal = false"
     />
   </div>
 </template>
@@ -162,17 +162,17 @@ const closeModal = () => {
         background-color: transparent;
 
         & .icon-yui-kit {
-          color: var(--grey4);
+          color: var(--text-light-color);
         }
 
         & .icon-yui-kit {
-          color: var(--red6);
+          color: var(--error-dark-color);
         }
 
         &.disabled-yui-kit {
           &:hover .icon-yui-kit,
           & .icon-yui-kit {
-            color: var(--grey2);
+            color: var(--border-color);
           }
         }
       }
@@ -230,7 +230,7 @@ const closeModal = () => {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--blue18);
+  --background: var(--background-light-color);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {

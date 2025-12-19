@@ -104,8 +104,8 @@
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
-        @enter="unmountSearch"
         @choosed="unmountSearch"
+        @enter="unmountSearch"
       />
     </template>
 
@@ -131,8 +131,8 @@
               class="stock-order-supply-table__checkbox"
               size="small"
               :data-testid="`${props.dataTestid}-Row${idx}-TdCheckbox-Wrapper-Checkbox`"
-              @mousedown.stop
               @change="isSelected => handleSelect(isSelected, item)"
+              @mousedown.stop
             />
           </div>
         </YTableTd>
@@ -154,8 +154,8 @@
               :data-testid="`${props.dataTestid}-Row${idx}-TdPopover-Wrapper-Popover`"
               :is-show="statePopover.popoverOpen[item.id]"
               :options="item.popover"
-              @close="closePopover(item.id)"
               @click.stop
+              @close="closePopover(item.id)"
             />
           </div>
         </YTableTd>
@@ -193,8 +193,8 @@
         <YTableTd
           class="stock-order-supply-table__td link"
           :data-testid="`${props.dataTestid}-Row${idx}-TdName`"
-          @mousedown.stop
           @click="handleClickName(item.id)"
+          @mousedown.stop
         >
           {{ item.name }}
         </YTableTd>

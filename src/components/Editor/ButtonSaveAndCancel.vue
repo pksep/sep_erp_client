@@ -14,17 +14,17 @@
         :data-testid="`${props.dataTestid}-ButtonsCenter`"
       >
         <YButton
-          @click="exit"
           size="medium"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsCenter-Cancel`"
+          @click="exit"
         >
           Отменить
         </YButton>
         <YButton
-          @click="save"
           size="medium"
           :data-testid="`${props.dataTestid}-ButtonsCenter-Save`"
+          @click="save"
         >
           Сохранить
         </YButton>
@@ -42,8 +42,8 @@
           class="editor-buttons__button"
           size="medium"
           type="outline"
-          @click="emits('print')"
           :data-testid="`${props.dataTestid}-ButtonsRight-Print`"
+          @click="emits('print')"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="printer" width="16" />
@@ -55,8 +55,8 @@
           class="editor-buttons__button"
           size="medium"
           type="outline"
-          @click="openBan"
           :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
+          @click="openBan"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="archive" width="16" />
@@ -71,8 +71,8 @@
           class="editor-buttons__button"
           size="medium"
           type="outline"
-          @click="addOrderInProduct"
           :data-testid="`${props.dataTestid}-ButtonsRight-AddNewIzd`"
+          @click="addOrderInProduct"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="plus16" width="16" />
@@ -93,8 +93,8 @@
           class="editor-buttons__button"
           size="medium"
           type="outline"
-          @click="openBan"
           :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
+          @click="openBan"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="archive" width="16" />
@@ -105,8 +105,8 @@
           class="editor-buttons__button"
           size="medium"
           type="outline"
-          @click="createCopy"
           :data-testid="`${props.dataTestid}-ButtonsRight-CreateCopy`"
+          @click="createCopy"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="plus16" width="16" />

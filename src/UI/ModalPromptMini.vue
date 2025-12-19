@@ -3,8 +3,8 @@
   <div class="mini-modal" :data-testid="props.dataTestid">
     <div
       class="cross"
-      @click="emits('unmount', false)"
       data-testid="ModalPromptMini-Cross-Container"
+      @click="emits('unmount', false)"
     >
       <span data-testid="ModalPromptMini-Span-Text">{{ props.text }}</span>
       <unicon
@@ -16,15 +16,15 @@
     <div class="btn-control" data-testid="ModalPromptMini-BtnControl-Container">
       <button
         class="btn-small btn-del"
-        @click="emits('unmount', false)"
         data-testid="ModalPromptMini-Button-Cancel"
+        @click="emits('unmount', false)"
       >
         Отмена
       </button>
       <button
         class="btn-small btn-add"
-        @click="emits('unmount', true)"
         data-testid="ModalPromptMini-Button-Confirm"
+        @click="emits('unmount', true)"
       >
         Подтвердить
       </button>

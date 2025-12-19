@@ -22,8 +22,8 @@
         v-for="oper of state.getTypeOperations"
         :key="oper.id"
         class="modal-working-operations__cards--card"
-        @click="showOperation(oper)"
         :data-testid="`ModalWorkingsOperations-Type-Operation${oper.id}`"
+        @click="showOperation(oper)"
       >
         {{ oper.name }}({{ oper.countWorking }})
       </Card>

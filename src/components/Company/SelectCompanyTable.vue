@@ -9,9 +9,9 @@
       />
       <Filter
         class="base_company__content__filter_component"
-        @unmount="unmountFilterParams"
         label="По особенностям:"
         disable-sort-by-own
+        @unmount="unmountFilterParams"
       />
     </div>
 
@@ -48,8 +48,8 @@
             v-model="state.searchString"
             class="select-company-table__search"
             placeholder="Поиск по наименованию"
-            @enter="keySearch"
             show-history
+            @enter="keySearch"
           />
         </template>
 
@@ -64,8 +64,8 @@
               <div class="table-yui-kit__wrapper" @click.stop>
                 <YCheckbox
                   size="small"
-                  @update:modelValue="checkCompany(company)"
                   :modelValue="isChecked(company.id)"
+                  @update:modelValue="checkCompany(company)"
                 />
               </div>
             </YTableTd>
@@ -118,8 +118,8 @@
     <YButton
       class="add_button"
       size="small"
-      @click="setSelected"
       :disabled="!state.checkedCompanies.length"
+      @click="setSelected"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />
@@ -283,7 +283,7 @@ onMounted(async () => {
 
 .select_company_table {
   margin-top: 15px;
-  background-color: #f8f9fd;
+  background-color: var(--background-light-color);
   border-radius: 5px;
   padding: 12px;
 }

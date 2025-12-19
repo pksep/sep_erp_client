@@ -4,8 +4,8 @@
       <h3>Добавить поставщика</h3>
       <h4>База поставщиков</h4>
       <SelectProviderTable
-        @select="selectProvider"
         :selected-providers="state.selectedProviders"
+        @select="selectProvider"
       />
 
       <YTableSimple
@@ -44,13 +44,13 @@
     </div>
     <div class="base-modal__footer">
       <div class="base-modal__section-button-return">
-        <YButton @click="closeModal" type="outline"> Отменить </YButton>
+        <YButton type="outline" @click="closeModal"> Отменить </YButton>
         <YButton
-          @click="unmountProviders"
           :disabled="
             JSON.stringify(state.selectedProviders) ===
             JSON.stringify(props.defaultProviders)
           "
+          @click="unmountProviders"
         >
           Добавить
         </YButton>
@@ -173,7 +173,7 @@ table.table-yui-kit td.table-yui-kit__td {
     padding: 2px;
 
     & .icon-yui-kit {
-      color: var(--color, var(--red5));
+      color: var(--color, var(--error-color));
     }
   }
 }

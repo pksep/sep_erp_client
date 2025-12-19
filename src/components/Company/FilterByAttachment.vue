@@ -9,8 +9,8 @@
         data-testid="FiltersByCompany-Button"
         size="small"
         type="outline"
-        @click="() => (state.showDialog = true)"
         pill
+        @click="() => (state.showDialog = true)"
       >
         Выбрать
       </YButton>
@@ -188,7 +188,7 @@ p {
         padding: 3px;
 
         &:hover {
-          background-color: var(--blue18);
+          background-color: var(--background-light-color);
 
           .filters-by-company__exit {
             opacity: 1;
@@ -196,12 +196,12 @@ p {
         }
 
         & svg {
-          color: var(--grey4);
+          color: var(--text-light-color);
           flex-shrink: 0;
 
           &:hover {
             cursor: pointer;
-            color: var(--blue1);
+            color: var(--primary-color);
           }
         }
       }

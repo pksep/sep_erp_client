@@ -17,16 +17,16 @@
       enable-discontinued-view
       :ids-to-ignore="state.idsToIgnore"
       :status="state.status.product"
-      @unmount-set="setProduct"
       @unmount-dbl-set="infoModalProduct"
+      @unmount-set="setProduct"
     />
     <TableCbed
       enable-discontinued-view
       :ids-to-ignore="state.idsToIgnore"
       :list-cbed="state.oneProductListCbed"
       :status="state.status.cbed"
-      @unmount-set="setCbed"
       @unmount-dbl-set="infoModalCbed"
+      @unmount-set="setCbed"
     />
     <TableDetal
       v-if="props.isShowDetal"
@@ -34,16 +34,16 @@
       :ids-to-ignore="state.idsToIgnore"
       :list-detal="state.oneProductListDetal"
       :status="state.status.detal"
-      @unmount-set="setDetals"
       @unmount-dbl-set="infoDetal"
+      @unmount-set="setDetals"
     />
     <template v-slot:add-table>
       <ParentFilterTable
         v-if="state.list?.length"
         class="base-product__filter-table"
         :items="state.list"
-        @unmount-remove="deleteList"
         :multiple="props.selectIsMany"
+        @unmount-remove="deleteList"
       />
     </template>
   </BaseModal>
@@ -362,7 +362,7 @@ onMounted(() => {
 
 :deep(.base-pagination-table),
 :deep(.data-items) {
-  --background: #f8f9fd;
+  --background: var(--background-light-color);
   --primary: var(--background);
 }
 

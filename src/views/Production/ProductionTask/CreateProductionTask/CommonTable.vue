@@ -35,7 +35,7 @@
       <col style="width: 140px" />
 
       <!-- Нааименование -->
-      <col style="width: 200px" />
+      <col style="width: 220px" />
 
       <!-- № Заказа покупателя -->
       <col style="width: 110px" />
@@ -270,7 +270,7 @@
           class="common-table__th"
           data-testid="CommonTable-Header-ProductionTime"
         >
-          Время изготовления 1 шт ч/мин
+          Время изготовления &ensp;1 шт ч/мин
         </YTableTh>
 
         <YTableTh
@@ -310,8 +310,8 @@
         placeholder="Поиск по обозначению и наименованию"
         style="width: 580px"
         show-history
-        @enter="handleSearch"
         @choosed="handleSearch"
+        @enter="handleSearch"
       />
     </template>
     <template #body>
@@ -339,7 +339,7 @@
                 data-testid="CommonTable-Row-Select"
               >
                 <div class="center_block" style="height: 100%">
-                  <YIcon color="var(--grey4)" name="move" />
+                  <YIcon color="var(--text-light-color)" name="move" />
                 </div>
               </YTableTd>
 
@@ -366,11 +366,11 @@
 
                   <YIcon
                     v-else
-                    @click="toggleEntity(inx)"
                     height="20px"
                     name="delete-small"
                     style="color: red"
                     width="20px"
+                    @click="toggleEntity(inx)"
                   />
                 </div>
               </YTableTd>
@@ -385,8 +385,8 @@
                     tooltip="Заказы и др."
                     :is-show="statePopovers.popoverOpen[item.id]"
                     :options="getItemPopovers(item)"
-                    @close="closePopover(item.id)"
                     @click.stop="togglePopover(item.id, $event)"
+                    @close="closePopover(item.id)"
                   />
                 </div>
               </YTableTd>
@@ -431,8 +431,8 @@
 
               <!-- Обозначение -->
               <YTableTd
-                @dblclick="openInformationModal(item)"
                 data-testid="CommonTable-Row-Article"
+                @dblclick="openInformationModal(item)"
               >
                 {{
                   item.type_izd === IzdType.product
@@ -444,8 +444,8 @@
               <!-- Наименование -->
               <YTableTd
                 class="link"
-                @click="openInformationModal(item)"
                 data-testid="CommonTable-Row-Name"
+                @click="openInformationModal(item)"
               >
                 <TableNameCell
                   :attention="item.entity?.attention"
@@ -606,7 +606,7 @@
                   style="width: 52px"
                   is-integer
                   :max="item.maxAvailable"
-                  :min="item.maxAvailable ? 1 : 0"
+                  :min="0"
                 />
               </YTableTd>
 
@@ -953,12 +953,11 @@ const handleSearch = (q: string): void => {
 
 th.common-table__th {
   --th-horizontal-padding: 4px;
-  hyphens: auto;
   overflow-wrap: anywhere;
 }
 
 .common-table__td_deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .common-table__tooltip {

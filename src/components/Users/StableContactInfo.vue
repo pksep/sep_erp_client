@@ -271,7 +271,7 @@ const unmountsChangeSubdivision = (subdivision: string): void => {
 
 .stable-contact-info__row-dropdown.select-list-yui-kit.error
   :deep(.select-list-yui-kit__current) {
-  border: 1px solid var(--red6);
+  border: 1px solid var(--error-dark-color);
 }
 
 :deep(.stable-contact-info__calendar_small .date-picker-yui-kit__header-btn) {
@@ -295,6 +295,6 @@ const unmountsChangeSubdivision = (subdivision: string): void => {
   ) {
   width: 24px;
   height: 24px;
-  color: var(--black);
+  color: var(--text-color);
 }
 </style>

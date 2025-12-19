@@ -22,7 +22,7 @@
   padding-top: 19px;
   width: 185px;
   height: 185px;
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
   position: absolute;
   z-index: 1;
   border-radius: 15px;

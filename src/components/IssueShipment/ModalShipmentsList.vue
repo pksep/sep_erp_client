@@ -23,14 +23,14 @@
         :show-product-name="props.showProductName"
         :show-tooltip="props.showTooltip"
         :width="'100%'"
+        @unmountMultiselect="data => unmount('unmountMultiselect', data)"
         @unmount_set="
           data => {
             unmount('unmount_set', data);
           }
         "
-        @update_data="data => unmount('update_data', data)"
         @unmount_set_work="data => unmount('unmount_set_work', data)"
-        @unmountMultiselect="data => unmount('unmountMultiselect', data)"
+        @update_data="data => unmount('update_data', data)"
       />
     </div>
   </div>

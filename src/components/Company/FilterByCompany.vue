@@ -6,8 +6,8 @@
         class="filters_by_company__button"
         size="small"
         type="outline"
-        @click="() => (state.showSelectCompanyModal = true)"
         pill
+        @click="() => (state.showSelectCompanyModal = true)"
       >
         Выбрать
       </YButton>
@@ -37,8 +37,8 @@
   <ModalListCompany
     :default-companies="state.entity.companies"
     :open="state.showSelectCompanyModal"
-    @unmount="handleUnmount"
     @change="unmountCompaniesModal"
+    @unmount="handleUnmount"
   />
 </template>
 
@@ -143,7 +143,7 @@ p {
         font-size: 14px;
 
         & svg {
-          color: var(--grey4);
+          color: var(--text-light-color);
           flex-shrink: 0;
 
           opacity: 0;
@@ -152,12 +152,12 @@ p {
 
           &:hover {
             cursor: pointer;
-            color: var(--blue1);
+            color: var(--primary-color);
           }
         }
 
         &:hover {
-          background-color: var(--blue18);
+          background-color: var(--background-light-color);
 
           & svg {
             opacity: 1;

@@ -33,9 +33,9 @@
           v-for="cb in state.allCbed"
           :key="cb"
           :class="['table-yui-kit__tr', activateElement(cb.id)]"
+          :data-testid="`TableCbed-TableBody-TableRow${cb.id}`"
           @click="umountSetElements(cb)"
           @dblclick="unmountDbClick(cb)"
-          :data-testid="`TableCbed-TableBody-TableRow${cb.id}`"
         >
           <YTableTd
             class="table-yui-kit__td"

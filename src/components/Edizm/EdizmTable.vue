@@ -87,6 +87,6 @@ defineProps<IEdizmTable>();
   text-align: center;
   font-size: 16px;
   font-weight: 700;
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 </style>

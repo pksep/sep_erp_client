@@ -65,8 +65,8 @@
               :data-testid="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
               :is-show="state.openPopover[action.id]"
               :options="getPopoverOptions(action)"
-              @close="() => (state.openPopover[action.id] = false)"
               :tooltip-position="idx ? 'top-left' : 'bottom-left'"
+              @close="() => (state.openPopover[action.id] = false)"
             />
           </YTableTd>
 
@@ -106,9 +106,9 @@
           />
 
           <ModalChain
-            @unmount="closeChainModal"
             :action-id="state.selectedActionId"
             :open="state.openActionChain"
+            @unmount="closeChainModal"
           />
 
           <ModalCbed

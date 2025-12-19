@@ -6,8 +6,8 @@
   >
     <div
       class="type-operation"
-      @click="state.tc = 'Поставщики'"
       data-testid="SelectTypeObject-Operation-Suppliers"
+      @click="state.tc = 'Поставщики'"
     >
       <img alt="" class="icon-li" src="@/assets/icons/SuppliersBase.png" />
       Поставщик
@@ -15,16 +15,16 @@
     <div>
       <div
         class="type-operation"
-        @click="state.tc = 'Детали'"
         data-testid="SelectTypeObject-Operation-Details"
+        @click="state.tc = 'Детали'"
       >
         <img alt="" class="icon-li" src="@/assets/icons/PartsBase.png" />
         Детали
       </div>
       <div
         class="type-operation"
-        @click="state.tc = 'Сборки'"
         data-testid="SelectTypeObject-Operation-Assemblies"
+        @click="state.tc = 'Сборки'"
       >
         <img
           alt=""
@@ -35,8 +35,8 @@
       </div>
       <div
         class="type-operation"
-        @click="state.tc = 'Изделии'"
         data-testid="SelectTypeObject-Operation-Products"
+        @click="state.tc = 'Изделии'"
       >
         <img alt="" class="icon-li" src="@/assets/icons/Product.png" />
         Изделии

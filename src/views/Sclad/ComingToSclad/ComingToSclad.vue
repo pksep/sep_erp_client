@@ -103,8 +103,8 @@
       <ModalDescription
         data-testid="ComingToSclad-ModalDescription"
         :open="state.isShowdescription"
-        @unmount-close="unmountDescription"
         :parametrs="state.description"
+        @unmount-close="unmountDescription"
       />
       <ModalUpComing
         data-testid="ComingToSclad-ModalUpdateComing"

@@ -132,7 +132,7 @@ defineExpose({
 
   &.disabled-yui-kit {
     background: transparent;
-    color: var(--grey4);
+    color: var(--text-light-color);
   }
 }
 

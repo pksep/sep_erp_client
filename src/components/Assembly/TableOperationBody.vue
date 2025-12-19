@@ -46,8 +46,8 @@
           :selected="state.checkColumns"
           :table-body="state.assemblyOperationBodyItems"
           :table-header="operationTableHead"
-          @unmount-search="handleSearch"
           @unmount-pagination="callPagination"
+          @unmount-search="handleSearch"
         />
       </div>
 
@@ -59,10 +59,10 @@
         >
           <YButton
             class="assembly__button"
-            @click="handlePrint"
             data-testid="TableOperationBody-Button-SelectTableColumns"
             size="small"
             :disabled="state.openPrint"
+            @click="handlePrint"
           >
             <YIcon height="16" name="printer" width="16" />
             Столбцы для печати
@@ -70,19 +70,19 @@
         </YTooltip>
 
         <YButton
-          @click="uploadToExcel"
           data-testid="TableOperationBody-Button-ExportToExcel"
           size="small"
           disabled
+          @click="uploadToExcel"
         >
           Экспорт в EXCEL
         </YButton>
 
         <YButton
-          @click="shapeBid"
           data-testid="TableOperationBody-Button-ShapeBid"
           size="small"
           disabled
+          @click="shapeBid"
         >
           Сформировать заявку
         </YButton>
@@ -97,8 +97,8 @@
         :columns="assemblyOperationHeader"
         :data-testid="`${props.dataTestid}`"
         @unmount-cancel="state.openPrint = false"
-        @unmount-select="unmountChooseColumns"
         @unmount-print="unmountPrint"
+        @unmount-select="unmountChooseColumns"
       />
     </ShiftTransition>
   </section>

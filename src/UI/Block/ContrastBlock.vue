@@ -14,6 +14,6 @@ defineOptions({
 .contrast-block {
   padding: 15px;
   border-radius: 5px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 </style>

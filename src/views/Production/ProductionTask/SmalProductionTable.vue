@@ -25,8 +25,8 @@
             'td-row-all': item === state.selectItem,
             tooltip: true
           }"
-          @dblclick="dbClick(item)"
           @click="click(item)"
+          @dblclick="dbClick(item)"
         >
           <YTableTd data-testid="TaskTable-Td-Number">
             {{ item?.id }}
@@ -101,7 +101,7 @@ const click = (item: any): void => {
   background-color: transparent;
 
   & .icon-yui-kit {
-    color: var(--red6);
+    color: var(--error-dark-color);
   }
 }
 

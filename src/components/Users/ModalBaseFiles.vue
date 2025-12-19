@@ -8,10 +8,10 @@
       <h3>База файлов</h3>
 
       <FileWindow
-        @getFilesToClick="getFilesToClick"
-        @dbPushFile="dbPushFile"
         in-modal
         :selected-documents="state.modalArrFiles"
+        @dbPushFile="dbPushFile"
+        @getFilesToClick="getFilesToClick"
         @setFiles="setFiles"
       />
       <div>
@@ -52,7 +52,7 @@
       </div>
       <div class="base-modal__footer">
         <div class="base-modal__section-button-return">
-          <YButton @click="handleClose" type="outline"> Отменить</YButton>
+          <YButton type="outline" @click="handleClose"> Отменить</YButton>
           <YButton @click="returnFileSelectList"> Добавить</YButton>
         </div>
       </div>
@@ -204,7 +204,7 @@ table.table-yui-kit td.table-yui-kit__td button.button-yui-kit {
 }
 
 table.table-yui-kit td.table-yui-kit__td button.button-yui-kit .icon-yui-kit {
-  color: var(--color, var(--red5));
+  color: var(--color, var(--error-color));
 }
 
 table.table-yui-kit th.table-yui-kit__th {
@@ -248,17 +248,17 @@ table {
 }
 
 :deep(.switch-yui-kit-list) {
-  --white: #f8f9fd;
+  --white: var(--background-light-color);
   padding: 0 6px !important;
 }
 
 :deep(.select-list-yui-kit__current) {
-  --white: #f8f9fd;
+  --white: var(--background-light-color);
 }
 
 .table-yui-kit__delete {
   display: flex;
   justify-content: center;
-  color: var(--red5);
+  color: var(--error-color);
 }
 </style>
