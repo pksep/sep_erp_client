@@ -273,7 +273,7 @@ table.table-yui-kit {
       padding: 2px;
 
       & .icon-yui-kit {
-        color: var(--color, var(--red5));
+        color: var(--color, var(--error-color));
       }
     }
   }
@@ -320,11 +320,11 @@ table {
 }
 
 :deep(.switch-yui-kit-list) {
-  --white: #f8f9fd;
+  --white: var(--background-light-color);
   padding: 0 6px !important;
 }
 
 :deep(.select-list-yui-kit__current) {
-  --white: #f8f9fd;
+  --white: var(--background-light-color);
 }
 </style>

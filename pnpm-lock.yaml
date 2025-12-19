@@ -16,13 +16,13 @@ importers:
         version: 5.2.8
       '@pksep/chat-core':
         specifier: ^25.12.5
-        version: 25.12.5(@pksep/yui@0.1.148(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3)))(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.2.0)
+        version: 25.12.5(@pksep/yui@0.1.151(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3)))(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.2.1)
       '@pksep/reqi':
         specifier: ^0.0.25
         version: 0.0.25
       '@pksep/yui':
-        specifier: 0.1.148
-        version: 0.1.148(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))
+        specifier: 0.1.151
+        version: 0.1.151(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))
       '@pksep/zod-shared':
         specifier: ^0.0.505
         version: 0.0.505
@@ -1185,8 +1185,8 @@ packages:
   '@pksep/reqi@0.0.25':
     resolution: {integrity: sha512-sSed6Susoh0CZfBFcNRit5SruksP+S+uEZKLz2qkY97hsSbOVc8GvWoGY3O1X6b/APWNFwFq4e2jJyVP6zEGlw==}
 
-  '@pksep/yui@0.1.148':
-    resolution: {integrity: sha512-EJS1K2RgJeEI1zd0BH4KJnCaYZSzU4XE84xGDlgzcZwYwLBwAENuA+4usF0C9dp/j6uqz+0IVavBMY1f2Pousg==}
+  '@pksep/yui@0.1.151':
+    resolution: {integrity: sha512-8wgy4Udvehu5ih6kZUhB827LRNoh840AEH13J8dfnC3DkYxRST+2rbZ0WeJh7t2P1gWs4MPtOJc6smOtOn5RPQ==}
     peerDependencies:
       vue: '>=3'
 
@@ -5149,8 +5149,8 @@ packages:
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
-  zod@4.2.0:
-    resolution: {integrity: sha512-Bd5fw9wlIhtqCCxotZgdTOMwGm1a0u75wARVEY9HMs1X17trvA/lMi4+MGK5EUfYkXVTbX8UDiDKW4OgzHVUZw==}
+  zod@4.2.1:
+    resolution: {integrity: sha512-0wZ1IRqGGhMP76gLqz8EyfBXKk0J2qo2+H3fi4mcUP/KtTocoX08nmIAHl1Z2kJIZbZee8KOpBCSNPRgauucjw==}
 
 snapshots:
 
@@ -5165,33 +5165,33 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@ai-sdk/gateway@1.0.15(zod@4.2.0)':
+  '@ai-sdk/gateway@1.0.15(zod@4.2.1)':
     dependencies:
       '@ai-sdk/provider': 2.0.0
-      '@ai-sdk/provider-utils': 3.0.7(zod@4.2.0)
-      zod: 4.2.0
+      '@ai-sdk/provider-utils': 3.0.7(zod@4.2.1)
+      zod: 4.2.1
 
-  '@ai-sdk/provider-utils@2.2.8(zod@4.2.0)':
+  '@ai-sdk/provider-utils@2.2.8(zod@4.2.1)':
     dependencies:
       '@ai-sdk/provider': 1.1.3
       nanoid: 3.3.11
       secure-json-parse: 2.7.0
-      zod: 4.2.0
+      zod: 4.2.1
 
-  '@ai-sdk/provider-utils@3.0.5(zod@4.2.0)':
+  '@ai-sdk/provider-utils@3.0.5(zod@4.2.1)':
     dependencies:
       '@ai-sdk/provider': 2.0.0
       '@standard-schema/spec': 1.1.0
       eventsource-parser: 3.0.6
-      zod: 4.2.0
-      zod-to-json-schema: 3.25.0(zod@4.2.0)
+      zod: 4.2.1
+      zod-to-json-schema: 3.25.0(zod@4.2.1)
 
-  '@ai-sdk/provider-utils@3.0.7(zod@4.2.0)':
+  '@ai-sdk/provider-utils@3.0.7(zod@4.2.1)':
     dependencies:
       '@ai-sdk/provider': 2.0.0
       '@standard-schema/spec': 1.1.0
       eventsource-parser: 3.0.6
-      zod: 4.2.0
+      zod: 4.2.1
 
   '@ai-sdk/provider@1.1.3':
     dependencies:
@@ -5201,22 +5201,22 @@ snapshots:
     dependencies:
       json-schema: 0.4.0
 
-  '@ai-sdk/react@1.2.12(react@19.2.0)(zod@4.2.0)':
+  '@ai-sdk/react@1.2.12(react@19.2.0)(zod@4.2.1)':
     dependencies:
-      '@ai-sdk/provider-utils': 2.2.8(zod@4.2.0)
-      '@ai-sdk/ui-utils': 1.2.11(zod@4.2.0)
+      '@ai-sdk/provider-utils': 2.2.8(zod@4.2.1)
+      '@ai-sdk/ui-utils': 1.2.11(zod@4.2.1)
       react: 19.2.0
       swr: 2.3.8(react@19.2.0)
       throttleit: 2.1.0
     optionalDependencies:
-      zod: 4.2.0
+      zod: 4.2.1
 
-  '@ai-sdk/ui-utils@1.2.11(zod@4.2.0)':
+  '@ai-sdk/ui-utils@1.2.11(zod@4.2.1)':
     dependencies:
       '@ai-sdk/provider': 1.1.3
-      '@ai-sdk/provider-utils': 2.2.8(zod@4.2.0)
-      zod: 4.2.0
-      zod-to-json-schema: 3.25.0(zod@4.2.0)
+      '@ai-sdk/provider-utils': 2.2.8(zod@4.2.1)
+      zod: 4.2.1
+      zod-to-json-schema: 3.25.0(zod@4.2.1)
 
   '@ampproject/remapping@2.3.0':
     dependencies:
@@ -5657,15 +5657,15 @@ snapshots:
     dependencies:
       '@lukeed/csprng': 1.1.0
 
-  '@mastra/client-js@0.12.3(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.2.0)':
+  '@mastra/client-js@0.12.3(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.2.1)':
     dependencies:
-      '@ai-sdk/ui-utils': 1.2.11(zod@4.2.0)
+      '@ai-sdk/ui-utils': 1.2.11(zod@4.2.1)
       '@lukeed/uuid': 2.0.1
-      '@mastra/core': 0.16.3(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.2.0)
+      '@mastra/core': 0.16.3(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.2.1)
       json-schema: 0.4.0
       rxjs: 7.8.1
-      zod: 4.2.0
-      zod-to-json-schema: 3.25.0(zod@4.2.0)
+      zod: 4.2.1
+      zod-to-json-schema: 3.25.0(zod@4.2.1)
     transitivePeerDependencies:
       - '@hono/arktype-validator'
       - '@hono/effect-validator'
@@ -5683,15 +5683,15 @@ snapshots:
       - valibot
       - zod-openapi
 
-  '@mastra/core@0.16.3(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.2.0)':
+  '@mastra/core@0.16.3(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.2.1)':
     dependencies:
       '@a2a-js/sdk': 0.2.5
       '@ai-sdk/provider': 1.1.3
-      '@ai-sdk/provider-utils': 2.2.8(zod@4.2.0)
-      '@ai-sdk/provider-utils-v5': '@ai-sdk/provider-utils@3.0.5(zod@4.2.0)'
+      '@ai-sdk/provider-utils': 2.2.8(zod@4.2.1)
+      '@ai-sdk/provider-utils-v5': '@ai-sdk/provider-utils@3.0.5(zod@4.2.1)'
       '@ai-sdk/provider-v5': '@ai-sdk/provider@2.0.0'
-      '@ai-sdk/ui-utils': 1.2.11(zod@4.2.0)
-      '@mastra/schema-compat': 0.11.3(ai@4.3.19(react@19.2.0)(zod@4.2.0))(zod@4.2.0)
+      '@ai-sdk/ui-utils': 1.2.11(zod@4.2.1)
+      '@mastra/schema-compat': 0.11.3(ai@4.3.19(react@19.2.0)(zod@4.2.1))(zod@4.2.1)
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/auto-instrumentations-node': 0.62.2(@opentelemetry/api@1.9.0)(@opentelemetry/core@2.2.0(@opentelemetry/api@1.9.0))(encoding@0.1.13)
       '@opentelemetry/core': 2.2.0(@opentelemetry/api@1.9.0)
@@ -5706,12 +5706,12 @@ snapshots:
       '@opentelemetry/sdk-trace-node': 2.2.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/semantic-conventions': 1.38.0
       '@sindresorhus/slugify': 2.2.1
-      ai: 4.3.19(react@19.2.0)(zod@4.2.0)
-      ai-v5: ai@5.0.28(zod@4.2.0)
+      ai: 4.3.19(react@19.2.0)(zod@4.2.1)
+      ai-v5: ai@5.0.28(zod@4.2.1)
       date-fns: 3.6.0
       dotenv: 16.6.1
       hono: 4.11.1
-      hono-openapi: 0.4.8(hono@4.11.1)(openapi-types@12.1.3)(zod@4.2.0)
+      hono-openapi: 0.4.8(hono@4.11.1)(openapi-types@12.1.3)(zod@4.2.1)
       js-tiktoken: 1.0.21
       json-schema: 0.4.0
       json-schema-to-zod: 2.7.0
@@ -5721,8 +5721,8 @@ snapshots:
       radash: 12.1.1
       sift: 17.1.3
       xstate: 5.25.0
-      zod: 4.2.0
-      zod-to-json-schema: 3.25.0(zod@4.2.0)
+      zod: 4.2.1
+      zod-to-json-schema: 3.25.0(zod@4.2.1)
     transitivePeerDependencies:
       - '@hono/arktype-validator'
       - '@hono/effect-validator'
@@ -5740,14 +5740,14 @@ snapshots:
       - valibot
       - zod-openapi
 
-  '@mastra/schema-compat@0.11.3(ai@4.3.19(react@19.2.0)(zod@4.2.0))(zod@4.2.0)':
+  '@mastra/schema-compat@0.11.3(ai@4.3.19(react@19.2.0)(zod@4.2.1))(zod@4.2.1)':
     dependencies:
-      ai: 4.3.19(react@19.2.0)(zod@4.2.0)
+      ai: 4.3.19(react@19.2.0)(zod@4.2.1)
       json-schema: 0.4.0
-      zod: 4.2.0
+      zod: 4.2.1
       zod-from-json-schema: 0.5.2
       zod-from-json-schema-v3: zod-from-json-schema@0.0.5
-      zod-to-json-schema: 3.25.0(zod@4.2.0)
+      zod-to-json-schema: 3.25.0(zod@4.2.1)
 
   '@nicolo-ribaudo/eslint-scope-5-internals@5.1.1-v1':
     dependencies:
@@ -6483,14 +6483,14 @@ snapshots:
 
   '@pkgr/core@0.2.9': {}
 
-  '@pksep/chat-core@25.12.5(@pksep/yui@0.1.148(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3)))(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.2.0)':
+  '@pksep/chat-core@25.12.5(@pksep/yui@0.1.151(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3)))(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.2.1)':
     dependencies:
       '@fontsource-variable/inter': 5.2.8
-      '@mastra/client-js': 0.12.3(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.2.0)
+      '@mastra/client-js': 0.12.3(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.2.1)
       '@openim/wasm-client-sdk': 3.8.3-patch.10
       '@pksep/reqi': 0.0.25
-      '@pksep/yui': 0.1.148(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))
-      zod: 4.2.0
+      '@pksep/yui': 0.1.151(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))
+      zod: 4.2.1
     transitivePeerDependencies:
       - '@hono/arktype-validator'
       - '@hono/effect-validator'
@@ -6513,7 +6513,7 @@ snapshots:
       content-type: 1.0.5
       lz-string: 1.5.0
 
-  '@pksep/yui@0.1.148(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))':
+  '@pksep/yui@0.1.151(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.13.0(@tiptap/core@3.13.0(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0))(@tiptap/pm@3.13.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))':
     dependencies:
       '@floating-ui/vue': 1.1.9(vue@3.5.25(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.8
@@ -7270,25 +7270,25 @@ snapshots:
       clean-stack: 2.2.0
       indent-string: 4.0.0
 
-  ai@4.3.19(react@19.2.0)(zod@4.2.0):
+  ai@4.3.19(react@19.2.0)(zod@4.2.1):
     dependencies:
       '@ai-sdk/provider': 1.1.3
-      '@ai-sdk/provider-utils': 2.2.8(zod@4.2.0)
-      '@ai-sdk/react': 1.2.12(react@19.2.0)(zod@4.2.0)
-      '@ai-sdk/ui-utils': 1.2.11(zod@4.2.0)
+      '@ai-sdk/provider-utils': 2.2.8(zod@4.2.1)
+      '@ai-sdk/react': 1.2.12(react@19.2.0)(zod@4.2.1)
+      '@ai-sdk/ui-utils': 1.2.11(zod@4.2.1)
       '@opentelemetry/api': 1.9.0
       jsondiffpatch: 0.6.0
-      zod: 4.2.0
+      zod: 4.2.1
     optionalDependencies:
       react: 19.2.0
 
-  ai@5.0.28(zod@4.2.0):
+  ai@5.0.28(zod@4.2.1):
     dependencies:
-      '@ai-sdk/gateway': 1.0.15(zod@4.2.0)
+      '@ai-sdk/gateway': 1.0.15(zod@4.2.1)
       '@ai-sdk/provider': 2.0.0
-      '@ai-sdk/provider-utils': 3.0.7(zod@4.2.0)
+      '@ai-sdk/provider-utils': 3.0.7(zod@4.2.1)
       '@opentelemetry/api': 1.9.0
-      zod: 4.2.0
+      zod: 4.2.1
 
   ajv@6.12.6:
     dependencies:
@@ -8904,13 +8904,13 @@ snapshots:
 
   help-me@5.0.0: {}
 
-  hono-openapi@0.4.8(hono@4.11.1)(openapi-types@12.1.3)(zod@4.2.0):
+  hono-openapi@0.4.8(hono@4.11.1)(openapi-types@12.1.3)(zod@4.2.1):
     dependencies:
       json-schema-walker: 2.0.0
       openapi-types: 12.1.3
     optionalDependencies:
       hono: 4.11.1
-      zod: 4.2.0
+      zod: 4.2.1
 
   hono@4.11.1: {}
 
@@ -11030,12 +11030,12 @@ snapshots:
 
   zod-from-json-schema@0.5.2:
     dependencies:
-      zod: 4.2.0
+      zod: 4.2.1
 
-  zod-to-json-schema@3.25.0(zod@4.2.0):
+  zod-to-json-schema@3.25.0(zod@4.2.1):
     dependencies:
-      zod: 4.2.0
+      zod: 4.2.1
 
   zod@3.25.76: {}
 
-  zod@4.2.0: {}
+  zod@4.2.1: {}

@@ -154,13 +154,13 @@ watch(
   display: flex;
   gap: 20px;
 
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
   border-radius: 15px;
 }
 .modal-coming__card {
   width: 162px;
   height: 140px;
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .modal-coming-main-enter-active,

@@ -296,7 +296,7 @@ onMounted(async (): Promise<void> => {
 
   &.in-modal {
     min-width: min-content;
-    background-color: #f8f9fd;
+    background-color: var(--background-light-color);
     & :deep(th.uni-table__th.uni-table__name) {
       width: 395px;
     }
@@ -340,7 +340,7 @@ onMounted(async (): Promise<void> => {
     width: 198px;
   }
   & tr.ban.active {
-    background-color: #ffd3ca;
+    background-color: var(--ban-active-color);
   }
   & tr.ava.active {
     background-color: #ffebc1;

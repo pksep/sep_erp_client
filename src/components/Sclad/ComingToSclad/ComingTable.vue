@@ -614,7 +614,7 @@ onMounted(() => {
 }
 
 .coming-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 th.coming-table__th {
@@ -698,7 +698,7 @@ th.coming-table__th {
 }
 
 .coming-table__td_link {
-  color: var(--blue20);
+  color: var(--link-color);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
@@ -727,6 +727,6 @@ th.coming-table__th {
 }
 
 .coming-table__alert {
-  color: var(--orange4);
+  color: var(--warning-color);
 }
 </style>

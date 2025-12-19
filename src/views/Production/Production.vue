@@ -230,8 +230,8 @@ onBeforeMount(() => {
   height: 75px;
   width: 250px;
 
-  background-color: var(--blue15);
-  color: var(--black3);
+  background-color: var(--background-light-color);
+  color: var(--text-color);
   box-shadow: none;
   text-align: center;
 }

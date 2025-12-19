@@ -419,7 +419,7 @@ const setForm = (): void => {
 
 .modal-operation-teh__box {
   padding: 20px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   border-radius: 10px;
 
   gap: 15px;

@@ -123,7 +123,7 @@
                   class="table-yui-kit__td table-yui-kit__td-center drag-handle"
                   :data-testid="`${props.dataTestid}-Tbody-DragAndDrop${operation.id}`"
                 >
-                  <YIcon color="var(--grey4)" name="move" />
+                  <YIcon color="var(--text-light-color)" name="move" />
                 </td>
                 <td
                   class="table-yui-kit__td table-yui-kit__td-center"
@@ -697,7 +697,7 @@ th.table-yui-kit__th {
   }
 
   & fieldset.input-yui-kit {
-    --background: var(--blue15);
+    --background: var(--background-light-color);
   }
 }
 
@@ -773,7 +773,7 @@ th.table-yui-kit__th {
   & > p {
     margin: 0;
     cursor: pointer;
-    color: var(--blue1);
+    color: var(--primary-color);
     text-decoration: underline;
     overflow: hidden;
     white-space: nowrap;

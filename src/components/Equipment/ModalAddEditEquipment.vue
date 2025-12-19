@@ -199,7 +199,7 @@ const handleSave = async (): Promise<void> => {
 }
 
 .modal-equipment__span {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-equipment__row {

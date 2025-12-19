@@ -295,7 +295,7 @@ td.deficit-cbed__checkbox {
 
 .deficit-cbed__table {
   --table-background: var(--white);
-  color: var(--black3);
+  color: var(--text-color);
   width: 100%;
   height: calc(100vh - 305px);
   background: var(--table-background);
@@ -311,10 +311,10 @@ td.deficit-cbed__checkbox {
 .deficit-cbed__table
   tbody.table__body
   > tr.deficit-cbed__body-tr:nth-child(2n) {
-  background: var(--blue15);
+  background: var(--background-light-color);
 
   &:hover {
-    background: var(--blue11);
+    background: var(--primary-pressed-light-color);
   }
 }
 
@@ -325,11 +325,11 @@ td.deficit-cbed__checkbox {
 
   & :deep(.popover-yui-kit__wrapper) {
     height: 100%;
-    color: var(--grey4);
+    color: var(--text-light-color);
 
     &:hover,
     &.active-yui-kit {
-      color: var(--border-blue);
+      color: var(--border-primary-color);
     }
   }
 }
@@ -338,7 +338,7 @@ td.deficit-cbed__checkbox {
   width: 100%;
   font-size: 14px;
   max-height: 30px;
-  --background: var(--blue15);
+  --background: var(--background-light-color);
 
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
@@ -423,7 +423,7 @@ td.deficit-cbed__checkbox {
 }
 
 .deficit-cbed__table td.deficit-cbed__td-deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
   text-align: center;
 }
 
@@ -442,7 +442,7 @@ td.deficit-cbed__checkbox {
 
 .deficit-cbed__table td.deficit-cbed__td-clickable {
   /* Remove after lib publish */
-  --text-link: #2563ed;
+  --text-link: var(--link-color);
 
   user-select: none;
   color: var(--color, var(--text-link));
@@ -450,7 +450,7 @@ td.deficit-cbed__checkbox {
 }
 
 td.deficit-cbed__td-clickable_blue {
-  --color: var(--text-blue);
+  --color: var(--primary-color);
   text-align: center;
 }
 

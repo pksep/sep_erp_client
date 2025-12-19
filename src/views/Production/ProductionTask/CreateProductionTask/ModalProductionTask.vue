@@ -162,7 +162,7 @@ watch(
   height: calc(100vh - 284px);
   padding: 15px;
   border-radius: 5px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .action-buttons {

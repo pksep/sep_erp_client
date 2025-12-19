@@ -1032,7 +1032,7 @@ watch(
 }
 
 .modal-add-new-waybill__provider-title {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-add-new-waybill__provider {

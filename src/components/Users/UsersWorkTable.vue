@@ -134,11 +134,11 @@ const handleScroll = (e: Event): void => {
 }
 
 .users-work-table__row:nth-child(2n) {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .users-work-table__row:hover {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .users-work-table__th,

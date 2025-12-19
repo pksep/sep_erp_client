@@ -247,7 +247,7 @@ h3.ostatkipcbd-table__title {
   justify-self: center;
   margin-top: 15px;
   font-size: 16px;
-  color: var(--text-blue);
+  color: var(--primary-color);
 }
 
 td.ostatkipcbd-table__body-center {
@@ -296,7 +296,7 @@ td.ostatkipcbd-table__body-center {
     width: 85px;
   }
   & td.table-yui-kit__td-search {
-    border-bottom: 0.5px solid var(--grey13);
+    border-bottom: 0.5px solid var(--border-color);
   }
 }
 

@@ -106,6 +106,8 @@ export const useAssembleStore = defineStore('assemble', {
       } else {
         this.allAssemblePagination(res);
       }
+
+      return res;
     },
 
     async fetchAssembleScladPagination(

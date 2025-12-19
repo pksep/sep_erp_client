@@ -792,13 +792,13 @@ onBeforeMount(async () => {
 
 .assembly-table-operation {
   & th.table-operation__th-checked {
-    background-color: #d1e3ff;
+    background-color: var(--primary-hover-light-color);
   }
   & th.table-operation__th_2 {
-    color: var(--text-blue);
+    color: var(--primary-color);
   }
   & th.table-th.table-operation__th_2-preTime {
-    border-left: 0.5px solid var(--border-grey);
+    border-left: 0.5px solid var(--border-color);
   }
   & td.table-operation__td-checkbox {
     input.checkbox-yui-kit {
@@ -826,14 +826,14 @@ onBeforeMount(async () => {
     }
   }
   & td.table-operation__td-main-time {
-    border-right: 0.5px solid var(--border-grey);
+    border-right: 0.5px solid var(--border-color);
   }
 }
 
 button.table-operation__create-mark.ghost-yui-kit {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   & .icon-yui-kit {
-    color: var(--blue1);
+    color: var(--primary-color);
   }
 }
 
@@ -856,11 +856,11 @@ th.table-th.search {
 }
 
 tr.table-row:last-child > * {
-  border-bottom-color: var(--border-grey);
+  border-bottom-color: var(--border-color);
 }
 
 tr.table-row:nth-last-child(2) > * {
-  border-bottom-color: var(--border-grey);
+  border-bottom-color: var(--border-color);
 }
 
 td.assembly__td-type {
@@ -889,12 +889,12 @@ td.assembly__td--time {
 }
 
 tr.table-row.table-operation__brak {
-  --red7: #ffefee;
-  --red8: #ffd3ca;
-  background-color: var(--red7);
+  --ban-color: var(--ban-color);
+  --ban-active-color: var(--ban-active-color);
+  background-color: var(--ban-color);
   &:hover,
   &.active {
-    background-color: var(--red8);
+    background-color: var(--ban-active-color);
   }
 }
 </style>

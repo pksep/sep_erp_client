@@ -302,7 +302,7 @@ const printPage = () => {
 
 .switch {
   width: fit-content;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   margin-bottom: 10px;
 }
 

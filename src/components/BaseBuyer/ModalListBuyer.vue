@@ -366,7 +366,7 @@ onMounted(async () => {
 
 .table-content {
   padding: 12px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   border-radius: 5px;
 }
 
@@ -385,7 +385,7 @@ table.table-yui-kit {
       padding: 2px;
 
       & .icon-yui-kit {
-        color: var(--color, var(--red5));
+        color: var(--color, var(--error-color));
       }
     }
   }

@@ -84,7 +84,7 @@ defineExpose({
 
 <style scoped>
 .order-filter-tooltip {
-  background-color: var(--black2);
+  background-color: var(--tooltip-background-color);
   color: var(--white);
   border: none;
   max-width: 600px;

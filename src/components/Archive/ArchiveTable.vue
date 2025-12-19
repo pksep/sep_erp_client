@@ -150,7 +150,7 @@ onMounted(() => {
   }
 
   & span {
-    color: var(--text-grey);
+    color: var(--text-neutral-color);
     font-size: 16px;
   }
 }
@@ -174,7 +174,7 @@ onMounted(() => {
 
 h3.archive-table__title {
   font-size: 16px;
-  color: var(--text-blue);
+  color: var(--primary-color);
   font-weight: bold;
   margin: 0;
 }

@@ -505,13 +505,13 @@ table.table-yui-kit td.table-yui-kit__td {
   & button.button-yui-kit {
     padding: 2px;
     & .icon-yui-kit {
-      color: var(--color, var(--red5));
+      color: var(--color, var(--error-color));
     }
   }
   & .disabled-yui-kit {
     background-color: transparent;
     & .icon-yui-kit {
-      --color: #d5d5d6;
+      --color: var(--text-light-color);
     }
   }
 }
@@ -521,14 +521,14 @@ table.table-yui-kit td.table-yui-kit__td {
   font-size: 14px;
   height: 32px !important;
   margin-left: 0;
-  --white: var(--blue15);
+  --white: var(--background-light-color);
 
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
   }
 
   &.input-number {
-    --white: var(--blue9);
+    --white: var(--primary-hover-light-color);
 
     & :deep(.input-yui-kit__input) {
       padding: 3px 6px !important;
@@ -592,12 +592,12 @@ span.characteristic__table-span {
   padding: 4px !important;
   min-height: 30px !important;
   & .icon-yui-kit {
-    --color: var(--blue1);
+    --color: var(--primary-color);
   }
   &.disabled-yui-kit {
-    background-color: #f5f5f5 !important;
+    background-color: var(--button-neutral-color) !important;
     & .icon-yui-kit {
-      --color: var(--grey6) !important;
+      --color: var(--text-neutral-color) !important;
     }
   }
 }

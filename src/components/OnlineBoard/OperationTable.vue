@@ -170,9 +170,9 @@
           class="operation-table__th operation-table__cell_per-item"
           data-testid="OperationTable-thItemTime"
           style="
-            color: var(--text-blue);
+            color: var(--primary-color);
             height: 50px;
-            border-left: 1px solid var(--border-grey);
+            border-left: 1px solid var(--border-color);
           "
         >
           1 шт
@@ -182,7 +182,7 @@
           class="operation-table__th operation-table__cell_total"
           data-testid="OperationTable-thAllTime"
           style="
-            color: var(--text-blue);
+            color: var(--primary-color);
             height: 50px;
             padding-inline: 22px !important;
           "
@@ -192,7 +192,7 @@
         <YTableTh
           class="operation-table__th operation-table__cell_left"
           data-testid="OperationTable-thLeftTime"
-          style="color: var(--text-blue); height: 50px"
+          style="color: var(--primary-color); height: 50px"
         >
           Оставшиеся
         </YTableTh>
@@ -363,8 +363,10 @@
           }"
           :style="{
             hyphens: 'auto',
-            background: !operation && 'var(--grey1)',
-            borderColor: operation ? 'var(--grey13)' : 'var(--grey3)'
+            background: !operation && 'var(--button-neutral-color)',
+            borderColor: operation
+              ? 'var(--border-color)'
+              : 'var(--border-color)'
           }"
         >
           <p v-if="!operation">-</p>
@@ -757,11 +759,11 @@ const handlePaginate = () => {
 <style scoped>
 .operation-table {
   max-height: calc(100vh - 415px);
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .founded-operation {
-  border: 1.5px solid var(--black) !important;
+  border: 1.5px solid var(--text-color) !important;
 }
 
 .table-th {
@@ -817,7 +819,7 @@ td.operation-table__cell_left,
     td.operation-table__cell_left,
     .operation-table__row_result > *
   ) {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .operation-table__th_time,

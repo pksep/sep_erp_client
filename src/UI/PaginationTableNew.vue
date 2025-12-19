@@ -300,10 +300,10 @@ defineExpose({
 
 .base-pagination-table__row:hover,
 .base-pagination-table__row.active {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .base-pagination-table__row.passive {
-  background-color: var(--grey1);
+  background-color: var(--button-neutral-color);
 }
 </style>

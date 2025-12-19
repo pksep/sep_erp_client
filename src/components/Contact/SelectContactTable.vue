@@ -285,7 +285,7 @@ watch(
 
 .select_contact_table {
   margin-top: 15px;
-  background-color: #f8f9fd;
+  background-color: var(--background-light-color);
   border-radius: 5px;
   padding: 12px;
 }

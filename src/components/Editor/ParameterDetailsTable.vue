@@ -194,7 +194,7 @@ span.characteristic__table-span {
 
 .characteristic__button-choose-modal {
   & .icon-yui-kit {
-    --color: var(--blue1);
+    --color: var(--primary-color);
   }
 }
 </style>

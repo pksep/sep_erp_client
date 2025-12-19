@@ -305,7 +305,7 @@ onMounted(async () => {
 </script>
 <style scoped>
 .user-table-list {
-  background: var(--blue15);
+  background: var(--background-light-color);
   padding: 15px;
   display: grid;
   gap: 10px;

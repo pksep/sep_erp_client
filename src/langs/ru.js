@@ -323,6 +323,7 @@ export default {
     orderedByPz: 'Заказано по ПЗ',
     ordered: 'Заказано',
     startTime: 'Начало работ',
+    prevStartTime: 'Требуемая дата изготовления',
     estimateDate: 'Расчётная дата изготовления',
     dateByUrgency: 'Дата по срочности',
     datePlanOrdered: 'Дата плановой отгрузки',
@@ -780,7 +781,9 @@ export default {
       material: 'Для материала',
       designation: 'Обозначение',
       demandByStorageOrder: 'Потребность по заказам склада',
-      quantityInStock: 'Количество на складе'
+      quantityInStock: 'Количество на складе',
+      quantityInKit: 'В наборах',
+      freeQuantity: 'Свободное кол-во'
     },
     blockTitle: {
       customerOrder: 'Заказы покупателей',

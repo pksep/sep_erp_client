@@ -241,7 +241,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
   height: 40px;
   &.active,
   &:hover {
-    background-color: var(--blue21);
+    background-color: var(--primary-hover-light-color);
   }
 }
 

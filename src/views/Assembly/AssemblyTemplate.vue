@@ -75,23 +75,34 @@
             @change="clearBaseFilter"
             @click="selectUser"
           />
-
-          <Chip
-            v-if="props.type === AssemblyTableTypeEnum.assembly"
-            v-model="state.isReadnessToComplectation"
-            name="readness"
-            style="align-self: center"
-            :disabled="!state.getComplectIds.length"
-            :value="true"
-          >
-            Готовность к комплектации ({{ state.getComplectIds.length }})
-          </Chip>
         </div>
 
         <section
           class="order-filter__section"
           :data-testid="`${props.dataTestid}-Section`"
         >
+          <div
+            v-if="props.type === AssemblyTableTypeEnum.assembly"
+            class="order-filter__chips"
+          >
+            <Chip
+              v-model="state.isReadnessToComplectation"
+              name="readness"
+              :disabled="!state.getComplectIds.length"
+              :value="true"
+            >
+              Готовность к комплектации ({{ state.getComplectIds.length }})
+            </Chip>
+
+            <Chip
+              v-model="state.notOrderedByProductionTask"
+              name="notOrdered"
+              :value="true"
+            >
+              Не заказано по ПЗ ({{ state.notOrderedAssembleCount }})
+            </Chip>
+          </div>
+
           <YTable
             body-id="assemble-table-body"
             class="assembly-table"
@@ -120,6 +131,7 @@
                     @change="checkAll"
                   />
                 </YTableTh>
+
                 <YTableTh
                   id="assembly-table-popover"
                   class="assembly__table-th assemble__table-th__popover no-print"
@@ -160,6 +172,7 @@
                     >
                       {{ $tt(`assembleTable.${item.label}`) }}
                     </YTooltip>
+
                     <template v-else>
                       {{ $tt(`assembleTable.${item.label}`) }}
                     </template>
@@ -185,6 +198,7 @@
                 :data-testid="`${props.dataTestid}-TableBody-Tr${assemble.id}`"
                 @mousedown="getCheck(assemble)"
               >
+                <!-- Чекбокс -->
                 <YTableTd
                   class="center no-print"
                   :data-testid="`${props.dataTestid}-TableHead-TableTd`"
@@ -199,6 +213,7 @@
                   />
                 </YTableTd>
 
+                <!-- Действия -->
                 <YTableTd
                   class="td-popover center no-print"
                   :data-testid="`${props.dataTestid}-TableHead-Popover`"
@@ -218,6 +233,7 @@
                   </div>
                 </YTableTd>
 
+                <!-- № -->
                 <YTableTd
                   id="th1"
                   class="center"
@@ -229,6 +245,7 @@
                   {{ assemble.number }}
                 </YTableTd>
 
+                <!-- Изображение -->
                 <YTableTd
                   id="th2"
                   class="center"
@@ -244,6 +261,7 @@
                   />
                 </YTableTd>
 
+                <!-- Тип -->
                 <YTableTd
                   id="th3"
                   class="assembly__td-type center p-0"
@@ -261,6 +279,7 @@
                   </div>
                 </YTableTd>
 
+                <!-- Обозначение -->
                 <YTableTd
                   id="th4"
                   class="assembly__td--long-names"
@@ -272,6 +291,7 @@
                   {{ assemble?.designation }}
                 </YTableTd>
 
+                <!-- Наименование -->
                 <YTableTd
                   id="th5"
                   class="assembly__td--long-names assembly__td-name"
@@ -297,6 +317,7 @@
                   <DiscontinuedIcon v-if="assemble.discontinued" />
                 </YTableTd>
 
+                <!-- Заказано по ПЗ -->
                 <YTableTd
                   v-if="assemble.orderedByPz !== undefined"
                   id="th7"
@@ -309,6 +330,7 @@
                   {{ assemble.orderedByPz }}
                 </YTableTd>
 
+                <!-- Заказано -->
                 <YTableTd
                   id="th6"
                   class="center"
@@ -325,14 +347,32 @@
                   v-if="type === AssemblyTableTypeEnum.assembly"
                   class="center"
                   data-testid="OperationTable-tdStartTime"
+                  :class="{
+                    'no-print': !state.checkColumns.has('startTime')
+                  }"
                 >
-                  {{ getLocalDateAndTime(assemble.startTime, true) }}
+                  {{ getLocalDateAndTime(assemble.startTime, true) || '-' }}
+                </YTableTd>
+
+                <!-- Требуемая дата изготовления -->
+                <YTableTd
+                  v-if="type === AssemblyTableTypeEnum.assembly"
+                  class="center"
+                  data-testid="OperationTable-tdStartTime"
+                  :class="{
+                    'no-print': !state.checkColumns.has('prevStartTime')
+                  }"
+                >
+                  {{ getLocalDateAndTime(assemble.prevStartTime, true) || '-' }}
                 </YTableTd>
 
                 <!-- Расчётная дата изготовления -->
                 <YTableTd
                   class="center"
                   data-testid="OperationTable-tdEstimateDate"
+                  :class="{
+                    'no-print': !state.checkColumns.has('estimateDate')
+                  }"
                 >
                   {{
                     getLocalDateAndTime(
@@ -762,6 +802,7 @@ const state = reactive({
 
   loader: false,
   isReadnessToComplectation: false,
+  notOrderedByProductionTask: false,
 
   sortTypes: [
     {
@@ -834,6 +875,7 @@ const state = reactive({
     cbedIds: [],
     detalIds: []
   },
+  notOrderedAssembleCount: 0,
 
   getAssembles: computed(() => assembleStore.getAssembles),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
@@ -1243,7 +1285,8 @@ watch(
     () => state.userIds,
     () => state.sortReadiness,
     () => state.byParents,
-    () => state.isReadnessToComplectation
+    () => state.isReadnessToComplectation,
+    () => state.notOrderedByProductionTask
   ],
   async () => {
     state.loader = true;
@@ -1306,7 +1349,7 @@ const updateData = async () => {
   }
 
   if (props.type === AssemblyTableTypeEnum.assembly) {
-    await assembleStore.fetchAssemblePagination({
+    const res = await assembleStore.fetchAssemblePagination({
       page: state.currentPage,
       isBan: state.isArchive,
       searchString: state.searchString,
@@ -1315,8 +1358,11 @@ const updateData = async () => {
       byOrder,
       sortReadines: state.sortReadiness,
       responsibleUserId: state.userIds,
-      onlyCanComplect: state.isReadnessToComplectation
+      onlyCanComplect: state.isReadnessToComplectation,
+      notOrderedByProductionTask: state.notOrderedByProductionTask
     });
+
+    state.notOrderedAssembleCount = res.notOrderedAssembleCount;
   } else if (props.type === AssemblyTableTypeEnum.assemblySclad) {
     await assembleStore.fetchAssembleScladPagination({
       page: state.currentPage,
@@ -1410,7 +1456,7 @@ const unmountPrint = (): void => {
         body {
           zoom: 0.7;
         }
-        
+
         body .link {
           color: black !important;
           text-decoration:none !important;
@@ -1420,7 +1466,7 @@ const unmountPrint = (): void => {
           display: none !important;
         }
 
-        
+
 
       }
     `
@@ -1528,6 +1574,11 @@ td.assembly__td-type {
 
 .order-filter__section {
   grid-column: table;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
   padding: 10px;
   background: var(--white);
   overflow-x: hidden;
@@ -1536,8 +1587,13 @@ td.assembly__td-type {
   border-radius: 10px;
 }
 
+.order-filter__chips {
+  display: flex;
+  gap: 10px;
+}
+
 .assembly-table {
-  max-height: calc(100vh - 360px);
+  max-height: calc(100vh - 403px);
 }
 
 .assembly__circular-progress {
@@ -1568,110 +1624,113 @@ td.assembly__td-type {
 
 .assembly-table {
   th.assembly__table-checked {
-    background-color: #d1e3ff;
+    background-color: var(--primary-hover-light-color);
   }
 }
 
 .assembly-table {
   font-size: 14px;
+}
+th.assemble__table-th__checkbox {
+  width: 50px;
+}
 
-  th.assemble__table-th__checkbox {
-    width: 50px;
+th.assemble__table-th__popover {
+  width: 28px;
+}
+
+th.assembly__table-number {
+  width: 45px;
+}
+
+th.assembly__table-image {
+  width: 140px;
+}
+
+th.assembly__table-type {
+  width: 55px;
+}
+
+th.assembly__table-designation {
+  width: 160px;
+}
+
+th.assembly__table-name {
+  width: 200px;
+}
+
+th.assembly__table-prevStartTime {
+  width: 120px;
+}
+
+th.assembly__table-datePlanOrdered,
+th.assembly__table-ordered,
+th.assembly__table-dateByUrgency,
+th.assembly__table-startTime {
+  width: 100px;
+}
+
+th.assembly__table-estimateDate {
+  width: 120px;
+}
+
+th.assembly__table-operations {
+  width: 95px;
+}
+
+th.assembly__table-completionPercent {
+  width: 125px;
+}
+
+th.assembly__table-readinessToComplectation {
+  width: 135px;
+}
+
+th.assembly__table-completionToBuild {
+  width: 110px;
+}
+
+th.assembly__table-timeComplete {
+  width: 95px;
+}
+
+th.assembly__table-th {
+  --th-vertical-padding: 7.5px;
+  --th-horizontal-padding: 7px;
+  line-height: 17px;
+
+  & :deep(div.tooltip-yui-kit) {
+    width: initial;
   }
+}
 
-  th.assemble__table-th__popover {
-    width: 28px;
+td.assembly__td-name {
+  overflow: hidden;
+  word-wrap: break-word;
+}
+
+td.td-popover {
+  vertical-align: middle;
+  text-align: center;
+
+  & .td-popover__wrapper {
+    display: grid;
+    justify-content: center;
+    margin-left: 2px;
   }
+}
 
-  th.assembly__table-number {
-    width: 45px;
-  }
+td.assembly__td--long-names {
+  word-wrap: break-word;
 
-  th.assembly__table-image {
-    width: 140px;
-  }
-
-  th.assembly__table-type {
-    width: 55px;
-  }
-
-  th.assembly__table-designation {
-    width: 160px;
-  }
-
-  th.assembly__table-name {
-    width: 200px;
-  }
-
-  th.assembly__table-datePlanOrdered,
-  th.assembly__table-ordered,
-  th.assembly__table-dateByUrgency,
-  th.assembly__table-startTime {
-    width: 100px;
-  }
-
-  th.assembly__table-estimateDate {
-    width: 120px;
-  }
-
-  th.assembly__table-operations {
-    width: 95px;
-  }
-
-  th.assembly__table-completionPercent {
-    width: 125px;
-  }
-
-  th.assembly__table-readinessToComplectation {
-    width: 135px;
-  }
-
-  th.assembly__table-completionToBuild {
-    width: 110px;
-  }
-
-  th.assembly__table-timeComplete {
-    width: 95px;
-  }
-
-  th.assembly__table-th {
-    --th-vertical-padding: 7.5px;
-    --th-horizontal-padding: 7px;
-    line-height: 17px;
-
-    & :deep(div.tooltip-yui-kit) {
-      width: initial;
-    }
-  }
-
-  td.assembly__td-name {
-    overflow: hidden;
-    word-wrap: break-word;
-  }
-
-  td.td-popover {
-    vertical-align: middle;
-    text-align: center;
-
-    & .td-popover__wrapper {
-      display: grid;
-      justify-content: center;
-      margin-left: 2px;
-    }
-  }
-
-  td.assembly__td--long-names {
-    word-wrap: break-word;
-
-    & button {
-      max-width: 100%;
-    }
+  & button {
+    max-width: 100%;
   }
 }
 
 .filter-yui-kit.assembly__readines {
   & :deep(.filter-yui-kit__wrapper.active-yui-kit) {
-    border-color: #e7e7e7;
+    border-color: var(--border-color);
   }
 }
 

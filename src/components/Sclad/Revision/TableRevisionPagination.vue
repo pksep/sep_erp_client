@@ -403,7 +403,7 @@ onMounted(async () => {
   gap: 10px;
 
   & h4 {
-    color: var(--text-blue);
+    color: var(--primary-color);
     margin: 0;
   }
 }
@@ -425,12 +425,12 @@ onMounted(async () => {
 }
 
 th.blue {
-  color: var(--text-blue);
+  color: var(--primary-color);
   --th-vertical-padding: 16px;
 }
 
 .table-input {
-  --white: var(--blue9);
+  --white: var(--primary-hover-light-color);
   width: 100%;
 
   & :deep(.input-yui-kit__input) {
@@ -459,7 +459,7 @@ th.blue {
     font-weight: bold;
     margin: 0;
     margin-bottom: 10px;
-    color: var(--text-grey);
+    color: var(--text-neutral-color);
   }
 }
 
@@ -478,7 +478,7 @@ th.blue {
     justify-items: center;
 
     &:first-child {
-      --blue1: #181818;
+      --primary-color: #181818;
     }
   }
 }
@@ -494,6 +494,6 @@ th.blue {
 }
 
 .revision__table-pagination-current {
-  border-left: 0.5px solid var(--border-grey) !important;
+  border-left: 0.5px solid var(--border-color) !important;
 }
 </style>

@@ -207,12 +207,12 @@ onMounted(async () => {
 
 :deep(.parent-filter) {
   --width: 400px;
-  --background: var(--blue15);
+  --background: var(--background-light-color);
   border-radius: 5px;
 }
 
 :deep(.production-filter) {
-  --white: var(--blue15);
+  --white: var(--background-light-color);
   border-color: transparent;
   border-radius: 5px;
 }

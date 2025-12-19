@@ -267,7 +267,7 @@ th.coming-selected-table__th {
 }
 
 .coming-selected-table__td_link {
-  color: var(--blue1);
+  color: var(--primary-color);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
@@ -280,7 +280,7 @@ th.coming-selected-table__th {
 }
 
 .coming-selected-table__icon {
-  color: var(--red5);
+  color: var(--error-color);
 }
 
 .coming-selected-table__input {

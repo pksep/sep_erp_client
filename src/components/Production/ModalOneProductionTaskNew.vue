@@ -610,7 +610,7 @@ watch(
 }
 
 .modal-one-product-task__block-title {
-  color: var(--black3);
+  color: var(--text-color);
   font-size: 18px;
 }
 

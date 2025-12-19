@@ -651,7 +651,7 @@ onMounted(async () => {
 .operation-teh-page__head-row:nth-child(1) .operation-teh-page__th:nth-child(1),
 .operation-teh-page__head-row:nth-child(1)
   .operation-teh-page__th:nth-child(2) {
-  border-bottom: 1px solid var(--border-grey);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .operation-teh-page__head-row:nth-child(1) .operation-teh-page__th {
@@ -659,14 +659,14 @@ onMounted(async () => {
 }
 
 .operation-teh-page__head-row:nth-child(2) .operation-teh-page__th {
-  color: var(--blue1);
+  color: var(--primary-color);
   --th-horizontal-padding: 7px;
   --th-vertical-padding: 10px;
   line-height: 100%;
 }
 
 .operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:first-child {
-  border-left: 1px solid var(--border-grey);
+  border-left: 1px solid var(--border-color);
 }
 .operation-teh-page__row {
   cursor: pointer;
@@ -709,7 +709,7 @@ onMounted(async () => {
 
 .operation-teh-page__row:hover,
 .operation-teh-page__row_active {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .operation-teh-page__td {

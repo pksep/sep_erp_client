@@ -207,7 +207,7 @@ const unmountsSave = async (): Promise<void> => {
 }
 
 .modal-add-edit__span {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-add-edit__row {

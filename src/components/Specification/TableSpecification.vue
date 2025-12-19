@@ -307,7 +307,7 @@ onMounted(async () => {
 
 <style scoped>
 .table-specification__colored-th {
-  color: var(--text-blue);
+  color: var(--primary-color);
   font-weight: bold;
   padding: 14.5px 0 !important;
   font-size: 16px;
@@ -348,7 +348,7 @@ td.table-yui-kit__td_text-start {
 
 table.table-yui-kit tbody {
   tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
-    border-bottom: 0.5px solid #e2e2e2;
+    border-bottom: 0.5px solid var(--border-color);
   }
 }
 

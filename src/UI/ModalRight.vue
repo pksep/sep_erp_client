@@ -156,7 +156,7 @@ onMounted(() => {
 }
 .modal-right__title {
   margin: 0;
-  color: var(--black, #000);
+  color: var(--text-color, #000);
   font-size: 20px;
   font-weight: 700;
 }

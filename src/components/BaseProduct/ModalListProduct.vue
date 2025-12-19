@@ -338,7 +338,7 @@ onMounted(async () => {
       font-size: 16px;
       line-height: 100%;
       letter-spacing: 0;
-      color: var(--blue1);
+      color: var(--primary-color);
       text-align: center;
       margin: 0 0 10px;
     }
@@ -352,7 +352,7 @@ onMounted(async () => {
 }
 .table-content {
   padding: 12px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   border-radius: 5px;
 }
 
@@ -371,7 +371,7 @@ table.table-yui-kit {
       padding: 2px;
 
       & .icon-yui-kit {
-        color: var(--color, var(--red5));
+        color: var(--color, var(--error-color));
       }
     }
   }

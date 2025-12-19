@@ -892,7 +892,7 @@ onMounted(() => {
 }
 
 .table-complect__head-row:nth-child(2) > *:first-child {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 
 .table-complect__head-row:nth-child(2) > * {
@@ -1000,7 +1000,7 @@ th.table-complect__th {
 }
 
 .table-complect__row_kit > *:first-child {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 
 .table-complect__td {
@@ -1032,9 +1032,9 @@ th.table-complect__th {
 }
 
 .table-complect__row_danger > td {
-  background-color: #ffd3ca;
-  border-left: 0.5px solid var(--grey3);
-  border-top: 0.5px solid var(--grey3);
+  background-color: var(--ban-active-color);
+  border-left: 0.5px solid var(--border-color);
+  border-top: 0.5px solid var(--border-color);
 }
 
 .table-complect__row.table-complect__row_danger:last-child > * {
@@ -1042,7 +1042,7 @@ th.table-complect__th {
 }
 
 .table-complect__head-row_kits {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .comment-content {

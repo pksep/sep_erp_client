@@ -306,7 +306,7 @@ onMounted(async () => {
 }
 
 button.button-yui-kit.authorization__login {
-  background: #77a6ff;
+  background: var(--primary-color);
   font-size: 20px;
   border-radius: 12px !important;
   padding: 16px 13px;
@@ -318,13 +318,13 @@ button.button-yui-kit.authorization__login {
     background: #548cf6;
   }
   &.disabled-yui-kit {
-    color: var(--grey6);
-    background: var(--grey1);
+    color: var(--text-neutral-color);
+    background: var(--button-neutral-color);
   }
 }
 
 .authorization__label {
-  color: var(--text-grey);
+  color: var(--text-neutral-color);
 }
 
 .authorization__label.authorization__label_darken {
@@ -351,7 +351,7 @@ label.authorization__label.authorization__label_checkbox {
 }
 
 .authorization__save-account__checkbox:disabled {
-  border-color: var(--grey7);
+  border-color: var(--text-light-color);
 }
 
 .authorization__combobox {
@@ -366,12 +366,12 @@ label.authorization__label.authorization__label_checkbox {
   & :deep(.filter__header) {
     --radius: 12px;
     width: var(--width);
-    color: var(--grey4);
+    color: var(--text-light-color);
     padding: 0;
     border-color: #66666659;
     max-width: var(--width);
     & input.combobox__input::placeholder {
-      color: var(--grey4);
+      color: var(--text-light-color);
     }
   }
   & :deep(.filter__options) {

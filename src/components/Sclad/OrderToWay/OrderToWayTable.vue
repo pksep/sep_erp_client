@@ -365,14 +365,14 @@ th.order-to-way-table__th {
 }
 
 .order-to-way-table__row:hover {
-  background-color: var(--blue11);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .order-to-way-table__td {
   --td-vertical-padding: 10px;
 }
 .order-to-way-table__td_link {
-  color: #2563ed;
+  color: var(--link-color);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;

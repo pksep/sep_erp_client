@@ -362,7 +362,7 @@ onMounted(() => {
 
 :deep(.base-pagination-table),
 :deep(.data-items) {
-  --background: #f8f9fd;
+  --background: var(--background-light-color);
   --primary: var(--background);
 }
 
