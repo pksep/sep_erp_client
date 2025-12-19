@@ -324,7 +324,7 @@ const watchList = (list: unknown[]): void => {
 };
 
 const deleteList = (list: unknown[]): void => {
-  state.isDisabledAdd = !(props.list.length > 0 || list.length > 0);
+  state.isDisabledAdd = false;
   watchList(list);
 };
 
