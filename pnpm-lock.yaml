@@ -21,8 +21,8 @@ importers:
         specifier: ^0.0.25
         version: 0.0.25
       '@pksep/yui':
-        specifier: 0.1.154
-        version: 0.1.154(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.14.0(@tiptap/core@3.14.0(@tiptap/pm@3.14.0))(@tiptap/pm@3.14.0))(@tiptap/pm@3.14.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.26(typescript@5.6.3))
+        specifier: 0.1.159
+        version: 0.1.159(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.14.0(@tiptap/core@3.14.0(@tiptap/pm@3.14.0))(@tiptap/pm@3.14.0))(@tiptap/pm@3.14.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.26(typescript@5.6.3))
       '@pksep/zod-shared':
         specifier: ^0.0.505
         version: 0.0.505
@@ -1259,8 +1259,8 @@ packages:
     peerDependencies:
       vue: '>=3'
 
-  '@pksep/yui@0.1.154':
-    resolution: {integrity: sha512-W9fWTckF60vNH92vTgefKDeykcS2K0xC/6ZKOaZiuq9dykWnhe/pRriIHnFF33pSYBxCUpQcN3pUNRuO1bFljw==}
+  '@pksep/yui@0.1.159':
+    resolution: {integrity: sha512-2jsQxEqm47pfyXPSNbUAo9JEE89P7nOvdhGhg3KC93mUnI4YUSIMGiJFwSmNZkRl2f0g19zrOM6nuvKDEC2scQ==}
     peerDependencies:
       vue: '>=3'
 
@@ -6677,7 +6677,7 @@ snapshots:
       - '@vue/composition-api'
       - typescript
 
-  '@pksep/yui@0.1.154(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.14.0(@tiptap/core@3.14.0(@tiptap/pm@3.14.0))(@tiptap/pm@3.14.0))(@tiptap/pm@3.14.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.26(typescript@5.6.3))':
+  '@pksep/yui@0.1.159(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.14.0(@tiptap/core@3.14.0(@tiptap/pm@3.14.0))(@tiptap/pm@3.14.0))(@tiptap/pm@3.14.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.26(typescript@5.6.3))':
     dependencies:
       '@floating-ui/vue': 1.1.9(vue@3.5.26(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.8
