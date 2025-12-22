@@ -3,13 +3,11 @@
     <div></div>
     <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
-      <button
-        data-testid="Header-UserMenu-Message"
-        :class="[`header__icon`, { 'header__icon--active': state.open }]"
-        @click="openModal"
-      >
-        <YIcon name="message" />
-      </button>
+      <a :href="chatUrl" target="_blank">
+        <button data-testid="Header-UserMenu-Message" class="header__icon">
+          <YIcon name="message" />
+        </button>
+      </a>
       <div
         class="header__icon notification"
         data-testid="Header-UserMenu-Notification"
@@ -27,14 +25,6 @@
     </div>
   </header>
   <Teleport to="body">
-    <YModal
-      class="header__chat-modal"
-      position="center"
-      :open="state.open"
-      @close="closeModal"
-    >
-      <iframe height="100%" width="100%" :src="chatUrl"></iframe>
-    </YModal>
     <QrAuth
       data-testid="Header-QrAuth"
       :open="state.authQrModalOpen"
@@ -58,7 +48,6 @@ const authStore = useAuthStore();
 const { getLoadFile } = useFile();
 
 const state = reactive({
-  open: false,
   authQrModalOpen: false,
   getAuth: computed(() => authStore.getAuth)
 });
@@ -66,14 +55,6 @@ const state = reactive({
 const chatUrl = computed(
   () => import.meta.env.VITE_CHAT_URL + '?token=' + state.getAuth.token
 );
-
-const openModal = () => {
-  state.open = true;
-};
-
-const closeModal = () => {
-  state.open = false;
-};
 
 const context = computed(() => ({
   user: {
