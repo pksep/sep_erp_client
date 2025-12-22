@@ -38,10 +38,10 @@
         </h2>
         <div
           class="authorization__account authorization__account--create"
-          @click="addAccount"
-          @keyup.enter="addAccount"
           data-testid="Authorization-Sessions-AccountCreate"
           tabindex="0"
+          @click="addAccount"
+          @keyup.enter="addAccount"
         >
           <div
             class="authorization__account-create-icon"
@@ -98,6 +98,7 @@
                 />
                 <Password
                   v-model="state.loginData.password"
+                  data-testid="Authorization-SelectList-Password"
                   @keyup.enter="
                     login({
                       login: session.login,
@@ -105,7 +106,6 @@
                       saveSession: true
                     })
                   "
-                  data-testid="Authorization-SelectList-Password"
                 />
                 <YButton
                   class="authorization__login-button"
@@ -129,9 +129,9 @@
       </article>
       <template v-else>
         <LoginForm
-          @unmount="login"
           v-model="state.loginData"
           data-testid="Authorization-LoginForm"
+          @unmount="login"
         >
           <template #header>
             <YButton
@@ -410,8 +410,8 @@ article.authorization__sessions {
   font-size: 18px;
 }
 
-.authorization__account-description {
-  color: var(--text-grey);
+.authorization__block-sessions__account__description {
+  color: var(--text-neutral-color);
   margin: 0;
   grid-area: c;
   align-self: start;
@@ -431,7 +431,7 @@ figure.authorization__logo-figure {
   background-color: var(--white);
   height: 60px;
   width: 60px;
-  color: var(--grey5);
+  color: var(--text-neutral-color);
   border-radius: 50%;
 }
 
@@ -521,11 +521,11 @@ figure.authorization__logo-figure {
 
 .authorization__nav-button-text {
   font-size: 20px;
-  color: var(--text-black);
+  color: var(--text-color);
 }
 
 .authorization__nav-button--back {
-  color: var(--black2);
+  color: var(--tooltip-background-color);
   padding: 11.5px 13px;
   gap: 10px;
 }

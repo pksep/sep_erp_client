@@ -17,8 +17,8 @@
               <td class="table-yui-kit__td table-yui-kit__td-search">
                 <YSearch
                   placeholder="Поиск по наименованиям"
-                  @enter="keySearch"
                   show-history
+                  @enter="keySearch"
                 />
               </td>
             </tr>
@@ -250,7 +250,7 @@ div.table-yui-kit__border {
 
 table.table-yui-kit tr.table-yui-kit__tr {
   & td.table-yui-kit__td-search {
-    border-bottom: 0.5px solid #e2e2e2;
+    border-bottom: 0.5px solid var(--border-color);
   }
 }
 

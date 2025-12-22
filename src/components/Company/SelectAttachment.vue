@@ -73,10 +73,10 @@
         </YTable>
 
         <YButton
-          @click="state.showDialog = true"
           v-if="state.isEdit"
           class="attach-contact-component__btn"
           size="small"
+          @click="state.showDialog = true"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="plus" width="16" />
@@ -104,7 +104,7 @@
           >
             <YIcon
               class="attachment-dialog__icon"
-              color="#77A6FF"
+              color="var(--primary-color)"
               :name="element.icon"
             />
             <span class="attachment-dialog__span">
@@ -119,9 +119,9 @@
   <SelectAttachmentModal
     :list="tableData"
     :open="state.showAttachmentModal"
+    :type-recource="state.is"
     @response="setAttachment"
     @unmount="state.showAttachmentModal = false"
-    :type-recource="state.is"
   />
 </template>
 
@@ -264,11 +264,11 @@ p {
     --padding: 0;
     padding: 15px;
     margin-top: 30px;
-    --background: #f8f9fd;
-    background: #f8f9fd;
+    --background: var(--background-light-color);
+    background: var(--background-light-color);
 
     & :deep(summary.accordion-yui-kit__summary):hover {
-      background: #f8f9fd;
+      background: var(--background-light-color);
       opacity: 1;
     }
 
@@ -286,7 +286,7 @@ p {
         justify-content: center;
 
         &:hover {
-          background-color: var(--blue10);
+          background-color: var(--primary-pressed-light-color);
         }
       }
     }
@@ -326,7 +326,7 @@ p {
   & .divider {
     width: 100%;
     height: 1px;
-    background-color: var(--grey3);
+    background-color: var(--border-color);
     margin-block: 20px;
   }
 

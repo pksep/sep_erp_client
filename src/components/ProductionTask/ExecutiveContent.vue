@@ -118,7 +118,7 @@
                 data-testid="CommonTable-Row-Select"
               >
                 <div class="center_block" style="height: 100%">
-                  <YIcon color="var(--grey4)" name="move" />
+                  <YIcon color="var(--text-light-color)" name="move" />
                 </div>
               </YTableTd>
               <YTableTd class="executive-table__td center">
@@ -672,7 +672,7 @@ defineExpose({
 }
 
 .executive-table__head-row:nth-child(2) .executive-table__th:first-child {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 
 th.executive-table__th {
@@ -681,11 +681,11 @@ th.executive-table__th {
 
 .executive-table .executive-table__head-row:nth-child(2) .executive-table__th {
   height: 50px;
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .executive-table__head-row:first-child .executive-table__th {
-  border-bottom: 0.5px solid var(--border-grey);
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 .executive-table__head-row:first-child .executive-table__th:last-child {
@@ -697,8 +697,8 @@ button.executive-table__button {
   display: flex;
   padding: 7px 8px;
 
-  background-color: var(--blue15);
-  color: var(--blue1);
+  background-color: var(--background-light-color);
+  color: var(--primary-color);
 }
 
 .executive-table__td .marks {
@@ -715,8 +715,8 @@ button.executive-table__button {
     }
 
     & > div {
-      border-right: 0.5px solid var(--border-grey);
-      border-bottom: 0.5px solid var(--border-grey);
+      border-right: 0.5px solid var(--border-color);
+      border-bottom: 0.5px solid var(--border-color);
       &:nth-child(1) {
         width: 110px;
       }
@@ -749,7 +749,7 @@ button.executive-table__button {
 }
 
 .executive-table__td-operation.center {
-  background-color: var(--grey1);
+  background-color: var(--button-neutral-color);
 }
 
 .executive-table__table-image {

@@ -15,9 +15,9 @@
         </h3>
         <h4 data-testid="ModalBaseBuyer-base-buyer-title">База покупателя</h4>
         <TableBuyer
-          @unmount="unmount_table_buyer"
           data-testid="ModalBaseBuyer-TableBuyer"
           :hide_filter_responsibil="true"
+          @unmount="unmount_table_buyer"
         />
         <div
           class="container__out-btn-control"
@@ -30,15 +30,15 @@
           >
             <button
               class="btn-status"
-              @click="destroyModalF('unmount')"
               data-testid="ModalBaseBuyer-cancel-button"
+              @click="destroyModalF('unmount')"
             >
               Отменить
             </button>
             <button
               class="btn-status btn-black"
-              @click="responseBuyer"
               data-testid="ModalBaseBuyer-add-button"
+              @click="responseBuyer"
             >
               Добавить
             </button>

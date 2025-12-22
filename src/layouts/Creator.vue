@@ -105,8 +105,8 @@
                 <YCheckbox
                   id="custom"
                   v-model="state.entity.is_custom"
-                  @change="handleChangeIsCustom"
                   :data-testid="`${props.dataTestid}-AttentionCustom-Checkbox`"
+                  @change="handleChangeIsCustom"
                 />
               </div>
               <div
@@ -168,8 +168,8 @@
               :izd="state.entity"
               :table-specification="state.tableSpecification"
               :type="props.is"
-              @unmount-response-list="responseList"
               @unmount-draggable-list="unmountDraggable"
+              @unmount-response-list="responseList"
             />
           </section>
           <section
@@ -196,8 +196,8 @@
               :mat-zag="state.entity.matZag"
               :mat-zag-zam="state.entity.matZagZam"
               :model-value="state.entity.workpieceCharacterization"
-              @change="val => (state.entity.workpieceCharacterization = val)"
               :style="props.style?.characteristicsZag"
+              @change="val => (state.entity.workpieceCharacterization = val)"
               @change-mat-zag="val => (state.entity.matZag = val)"
               @change-mat-zag-zam="val => (state.entity.matZagZam = val)"
               @check-variables-records="val => checkedDetalValues(val)"
@@ -263,13 +263,13 @@
         </div>
       </section>
       <ButtonSaveAndCancel
-        @save="save"
         exit-path="baseproduct"
         :action="props.action"
         :data-testid="`${props.dataTestid}-ButtonSaveAndCancel`"
         :name="state.entity.name"
         :route-name
         :type="props.is"
+        @save="save"
       />
       <YModal
         v-if="state.parametrs.accessoryModal"
@@ -291,8 +291,8 @@
         :key="state.parametrs.fileKey"
         :data-testid="`${props.dataTestid}-ModalBaseFiles`"
         :file-arr-modal="state.entity.documents"
-        @unmount="unmountFileModal"
         :search="state.entity.designation"
+        @unmount="unmountFileModal"
       />
       <ModalTechProcess
         v-if="state.parametrs.techProcessesModal"
@@ -300,9 +300,9 @@
         :documents="state.entity.documents"
         :entity-id="state.entity.id"
         :entity-type="props.is"
-        @unmount="unmountTechProcess"
-        @close="state.parametrs.techProcessesModal = false"
         :tech-process-id="state.entity.techProcesses?.id"
+        @close="state.parametrs.techProcessesModal = false"
+        @unmount="unmountTechProcess"
       />
       <ModalHistoryAction
         :data-testid="`${props.dataTestid}-ModalHistoryAction`"
@@ -953,7 +953,7 @@ onBeforeRouteUpdate(async () => {
 
 .editor__specification-media__dnd {
   height: 64px;
-  background: #f8f9fd !important;
+  background: var(--background-light-color) !important;
   border-radius: 5px;
 }
 
@@ -1087,7 +1087,7 @@ onBeforeRouteUpdate(async () => {
 }
 
 .editor__information-input {
-  --background: #f8f9fd !important;
+  --background: var(--background-light-color) !important;
   width: 261px;
 }
 
@@ -1109,7 +1109,7 @@ onBeforeRouteUpdate(async () => {
 }
 
 :global(.dnd-yui-kit) {
-  --background: #f8f9fd !important;
+  --background: var(--background-light-color) !important;
 }
 
 .editor__information-input,

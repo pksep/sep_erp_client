@@ -9,8 +9,8 @@
       <div data-testid="ModalNewPosition-HiddenContent" :style="hiddens">
         <h3 data-testid="ModalNewPosition-Title">Добавить поставку</h3>
         <TableObjects
-          @unmount="unmount_table"
           data-testid="ModalNewPosition-TableObjects"
+          @unmount="unmount_table"
         />
 
         <div
@@ -66,8 +66,8 @@
                 >
                   <p
                     class="checkbox_block_det"
-                    @click="delProd(pos)"
                     :data-testid="`ModalNewPosition-TableRow-DeleteIcon${pos.id}`"
+                    @click="delProd(pos)"
                   ></p>
                 </td>
               </tr>
@@ -86,19 +86,19 @@
           >
             <button
               class="btn-status"
+              data-testid="ModalNewPosition-CancelButton"
               @click="
                 () => {
                   destroyModalF();
                 }
               "
-              data-testid="ModalNewPosition-CancelButton"
             >
               Отменить
             </button>
             <button
               class="btn-status btn-black"
-              @click="pushMaterial"
               data-testid="ModalNewPosition-AddButton"
+              @click="pushMaterial"
             >
               Добавить выбранное
             </button>

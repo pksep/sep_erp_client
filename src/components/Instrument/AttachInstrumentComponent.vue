@@ -45,12 +45,12 @@
 
     <YButton
       v-if="state.isEdit"
-      @click="state.showSelectCompanyModal = true"
       size="small"
       :class="{
         'attach-company-component__btn': true,
         'no-empty': state.entity.companies?.length
       }"
+      @click="state.showSelectCompanyModal = true"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />
@@ -62,9 +62,9 @@
       v-if="state.showSelectCompanyModal"
       :list="state.entity.companies"
       :open="state.showSelectCompanyModal"
+      :type-recource="RecourcesEntityEnum.instrument"
       @response="unmountCompaniesModal"
       @unmount="state.showSelectCompanyModal = false"
-      :type-recource="RecourcesEntityEnum.instrument"
     />
   </div>
 </template>
@@ -136,13 +136,13 @@ table.table-yui-kit tr.table-yui-kit__tr {
     background-color: transparent;
 
     & .icon-yui-kit {
-      color: var(--red6);
+      color: var(--error-dark-color);
     }
 
     &.disabled-yui-kit {
       &:hover .icon-yui-kit,
       & .icon-yui-kit {
-        color: var(--grey2);
+        color: var(--border-color);
       }
     }
   }

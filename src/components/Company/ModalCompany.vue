@@ -282,10 +282,10 @@
           :data-testid="`${props.dataTestid}-Attachment-Select`"
         >
           <SelectAttachment
-            @unmount="unmountAttachment"
             v-model="state.entity"
             :data-testid="`${props.dataTestid}-SelectAttachment`"
             :editable="state.isEdit"
+            @unmount="unmountAttachment"
           />
         </div>
       </div>
@@ -296,8 +296,8 @@
       >
         <YButton
           type="outline"
-          @click="closeModal"
           :data-testid="`${props.dataTestid}-Buttons-Cancel`"
+          @click="closeModal"
           >Отменить</YButton
         >
         <YButton
@@ -313,8 +313,8 @@
           v-if="!props.viewOnly"
           class="position-right"
           type="outline"
-          @click="state.isEdit = true"
           :data-testid="`${props.dataTestid}-Buttons-Edit`"
+          @click="state.isEdit = true"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="editing" width="16" />
@@ -330,22 +330,22 @@
       >
         <YButton
           type="outline"
-          @click="cancelEdit"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Cancel`"
+          @click="cancelEdit"
           >Отменить</YButton
         >
 
         <YButton
-          @click="saveCompany"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Save`"
+          @click="saveCompany"
           >Сохранить</YButton
         >
 
         <YButton
-          @click="state.banDialogOpen = true"
           class="position-right"
           type="outline"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
+          @click="state.banDialogOpen = true"
         >
           <template v-slot:left-icon>
             <YIcon height="18" name="archive" width="18" /> </template
@@ -356,8 +356,8 @@
 
     <ModalConfirm
       :open="state.banDialogOpen"
-      @unmount-confirm="banCompany"
       @unmount-close="state.banDialogOpen = false"
+      @unmount-confirm="banCompany"
     >
       <template #title>Архив</template>
 
@@ -667,7 +667,7 @@ h4 {
           & .company-modal-content__info__left__textarea {
             margin-top: 7px;
             margin-bottom: 20px;
-            --background: #f8f9fd;
+            --background: var(--background-light-color);
           }
         }
 
@@ -734,7 +734,7 @@ h4 {
   margin-top: 44px;
   grid-auto-flow: row;
   justify-content: normal;
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
   border-radius: 8px;
   padding: 15px 20px;
   gap: 5px;
@@ -765,7 +765,7 @@ h4 {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--blue18);
+  --background: var(--background-light-color);
 }
 
 :deep(.company-modal-content__inputs fieldset.input-yui-kit) {

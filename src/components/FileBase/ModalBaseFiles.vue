@@ -13,11 +13,11 @@
         <h3 :data-testid="`${props.dataTestid}-Files-Title`">База файлов</h3>
 
         <FileWindow
-          @getFilesToClick="getFilesToClick"
-          @dbPushFile="dbPushFile"
           in-modal
           :data-testid="`${props.dataTestid}-FileWindow`"
           :selected-documents="state.modalArrFiles"
+          @dbPushFile="dbPushFile"
+          @getFilesToClick="getFilesToClick"
           @setFiles="setFiles"
         />
         <YTableSimple
@@ -100,8 +100,8 @@
                 <YButton
                   size="small"
                   type="ghost"
-                  @click="deleteFile(file.id)"
                   :data-testid="`${props.dataTestid}-ButtonRemove${file.id}`"
+                  @click="deleteFile(file.id)"
                 >
                   <YIcon
                     name="delete-small"
@@ -122,19 +122,19 @@
           :data-testid="`${props.dataTestid}-Footer-Buttons`"
         >
           <YButton
-            @click="handleClose"
             type="outline"
             :data-testid="`${props.dataTestid}-FooterButtons-CancelButton`"
+            @click="handleClose"
           >
             Отменить</YButton
           >
           <YButton
-            @click="returnFileSelectList"
             :data-testid="`${props.dataTestid}-FooterButtons-AddButton`"
             :disabled="
               JSON.stringify(props.fileArrModal) ===
               JSON.stringify(state.modalArrFiles)
             "
+            @click="returnFileSelectList"
           >
             Добавить</YButton
           >
@@ -273,7 +273,7 @@ table.table-yui-kit {
       padding: 2px;
 
       & .icon-yui-kit {
-        color: var(--color, var(--red5));
+        color: var(--color, var(--error-color));
       }
     }
   }
@@ -320,11 +320,11 @@ table {
 }
 
 :deep(.switch-yui-kit-list) {
-  --white: #f8f9fd;
+  --white: var(--background-light-color);
   padding: 0 6px !important;
 }
 
 :deep(.select-list-yui-kit__current) {
-  --white: #f8f9fd;
+  --white: var(--background-light-color);
 }
 </style>

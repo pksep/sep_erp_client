@@ -333,7 +333,7 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
 
 <style scoped>
 .up-coming-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .up-coming-table__th {

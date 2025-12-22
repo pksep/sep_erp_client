@@ -72,8 +72,8 @@
                   : []"
                 :key="order.id"
                 class="tooltip"
-                @mouseleave="mouseLeave"
                 :data-testid="`ShipmentsListTable-OrderRow${order.id}`"
+                @mouseleave="mouseLeave"
               >
                 <td
                   :data-testid="`ShipmentsListTable-OrderCheckbox${order.id}`"
@@ -94,24 +94,24 @@
                   </div>
                 </td>
                 <td
-                  @mouseover="tooltipInfo(order)"
-                  @click="openShipments(order.id)"
                   class="td-row"
                   :data-testid="`ShipmentsListTable-OrderNumber${order.id}`"
+                  @click="openShipments(order.id)"
+                  @mouseover="tooltipInfo(order)"
                 >
                   {{ order.number_order }}
                 </td>
                 <td
-                  @click="openShipments(order.id)"
                   class="td-row"
                   :data-testid="`ShipmentsListTable-OrderUrgencyDate${order.id}`"
+                  @click="openShipments(order.id)"
                 >
                   {{ getLocalDate(order.date_by_urgency, '-') }}
                 </td>
                 <td
-                  @click="openShipments(order.id)"
                   class="td-row"
                   :data-testid="`ShipmentsListTable-OrderPlanDate${order.id}`"
+                  @click="openShipments(order.id)"
                 >
                   {{ getLocalDate(order.date_shipments, '-') }}
                 </td>
@@ -154,8 +154,8 @@
                   ? state.getStockOrders
                   : []"
                 :key="stockOrder.id"
-                @click="openScladShipments(stockOrder)"
                 :data-testid="`ShipmentsListTable-StockOrder-Row${stockOrder.id}`"
+                @click="openScladShipments(stockOrder)"
               >
                 <td
                   :data-testid="`ShipmentsListTable-StockOrder-Checkbox${stockOrder.id}`"
@@ -170,8 +170,8 @@
                         checkbox_block: true,
                         checkbox_block_select: isSelectStockOrder(stockOrder.id)
                       }"
-                      @click.stop="e => toSetStockOrder(stockOrder)"
                       :data-testid="`ShipmentsListTable-StockOrder-CheckboxParentParagraph${stockOrder.id}`"
+                      @click.stop="e => toSetStockOrder(stockOrder)"
                     ></p>
                   </div>
                 </td>
@@ -256,8 +256,8 @@
       >
         <button
           class="btn-status btn-black"
-          @click="sendEmitMultiselect"
           data-testid="ShipmentsListTable-ApplySelected-Button"
+          @click="sendEmitMultiselect"
         >
           Применить выбранные
         </button>

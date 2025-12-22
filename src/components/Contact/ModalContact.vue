@@ -1,10 +1,10 @@
 <template>
   <ModalRight
     v-bind="props"
-    @unmount-close="closeModal"
     class="right-menu-modal"
     width="587px"
     :data-testid="props.dataTestid"
+    @unmount-close="closeModal"
   >
     <div v-if="state.entity" class="contact-modal">
       <div
@@ -137,14 +137,14 @@
           <YButton
             type="outline"
             autofocus
-            @click="closeModal"
             :data-testid="`${props.dataTestid}-Button-Cancel`"
+            @click="closeModal"
             >Отменить</YButton
           >
 
           <YButton
-            @click="state.isEdit = true"
             :data-testid="`${props.dataTestid}-Button-Edit`"
+            @click="state.isEdit = true"
           >
             <template #left-icon>
               <YIcon name="editing" :height="16" :width="16" />
@@ -161,13 +161,13 @@
         <template v-else>
           <YButton
             type="outline"
-            @click="cancelEdit"
             :data-testid="`${props.dataTestid}-Button-Cancel`"
+            @click="cancelEdit"
             >Отменить</YButton
           >
           <YButton
-            @click="saveContact"
             :data-testid="`${props.dataTestid}-Button-Save`"
+            @click="saveContact"
             >{{
               state.action === ActionsEnum.create ? 'Создать' : 'Сохранить'
             }}</YButton
@@ -177,8 +177,8 @@
     </div>
     <ModalConfirm
       :open="state.banDialogOpen"
-      @unmount-confirm="banContact"
       @unmount-close="state.banDialogOpen = false"
+      @unmount-confirm="banContact"
     >
       <template #title>Архив</template>
       <template #default>
@@ -391,7 +391,7 @@ const cancelEdit = (): void => {
         }
 
         & .initial {
-          --background: var(--blue15);
+          --background: var(--background-light-color);
         }
 
         & > h4 {
@@ -440,7 +440,7 @@ const cancelEdit = (): void => {
 
       & .contact-modal-content__textarea {
         margin-top: 7px;
-        --background: #f8f9fd;
+        --background: var(--background-light-color);
       }
     }
 
@@ -472,7 +472,7 @@ const cancelEdit = (): void => {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--blue18);
+  --background: var(--background-light-color);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {

@@ -25,9 +25,9 @@
               :subTypeId="state.subTypeId"
               :type="PaginationTableTypes.type"
               :typeId="state.typeId"
+              @change="clickItem"
               @pagination-function="inventaryStore.fetchInventaryTypePagination"
               @unmount-clear-items="clearInventaryType"
-              @change="clickItem"
             />
           </div>
 
@@ -45,9 +45,9 @@
               :subTypeId="state.subTypeId"
               :type="PaginationTableTypes.subtype"
               :typeId="state.typeId"
+              @change="clickItem"
               @pagination-function="debounceSubtypeFetch"
               @unmount-clear-items="clearInventarySubtype"
-              @change="clickItem"
             />
           </div>
         </div>
@@ -60,8 +60,8 @@
           <YButton
             class="base-tech-inv-page__button"
             data-testid="BaseTechInvPage-Content-Buttons-Button-1"
-            @click="create(TypeSubTypeEntities.type)"
             size="small"
+            @click="create(TypeSubTypeEntities.type)"
           >
             <template #left-icon>
               <YIcon
@@ -151,8 +151,8 @@
 
       <ModalConfirm
         :open="state.isShowConfirm"
-        @unmount-confirm="remove"
         @unmount-close="unmountsModal"
+        @unmount-confirm="remove"
       >
         <template #title>Архив</template>
 

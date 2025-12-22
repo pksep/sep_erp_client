@@ -147,7 +147,7 @@
         >
           Отменить
         </YButton>
-        <YButton @click="create" data-testid="ModalSubtype-Content-Button-2">
+        <YButton data-testid="ModalSubtype-Content-Button-2" @click="create">
           Сохранить
         </YButton>
       </div>
@@ -288,14 +288,14 @@ const setData = () => {
 }
 
 .modal-subtype__row_disabled {
-  --text-color: var(--grey6);
+  --text-color: var(--text-neutral-color);
 }
 
 .modal-subtype__row_disabled .modal-subtype__td {
   background-color: var(--table-background-color);
 }
 .modal-subtype__row_disabled .modal-subtype__td {
-  background-color: var(--grey1);
+  background-color: var(--button-neutral-color);
 }
 .modal-subtype .modal-subtype__th {
   --th-horizontal-padding: 8px;
@@ -357,18 +357,18 @@ const setData = () => {
 }
 .modal-subtype__characters-title {
   font-size: 18px;
-  color: var(--black);
+  color: var(--text-color);
 }
 
 .modal-subtype__span {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-subtype .modal-subtype__input {
   width: 100%;
   margin: 0;
 
-  background-color: #f2f7ff;
+  background-color: var(--primary-hover-light-color);
 }
 .modal-subtype__buttons {
   display: flex;

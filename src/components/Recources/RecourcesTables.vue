@@ -36,10 +36,10 @@
       :instance
       :items="entityItems"
       :type
+      @unmount-doublt-click="unmountDoubleClick"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.entity, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.entity, value)"
       @unmount-select="id => unmountSelect(EnumRecourceTable.entity, id)"
-      @unmount-doublt-click="unmountDoubleClick"
     />
 
     <ModalInstrumentInformation

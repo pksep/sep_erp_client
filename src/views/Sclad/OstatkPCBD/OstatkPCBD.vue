@@ -15,19 +15,19 @@
           :key-search-text="$tt('tables.product.placeholder')"
           :title="$tt('tables.product.title')"
           :type="ActionEntityTypes.product"
-          @pagination-fetch="
-            async data => {
-              await productStore.getProductRemains(data);
-            }
-          "
-          @click-item="setProduct"
           @clear-item-data="
             () => {
               productStore.clearProduct();
             }
           "
+          @click-item="setProduct"
           @dblclick-item="
             (id: number) => openinfoModal(id, EntityTypes.product)
+          "
+          @pagination-fetch="
+            async data => {
+              await productStore.getProductRemains(data);
+            }
           "
         />
         <OstatkiPCBDTable
@@ -40,18 +40,18 @@
           :relative-data="state.relative"
           :title="$tt('tables.cbed.title')"
           :type="ActionEntityTypes.cbed"
-          @pagination-fetch="
-            async data => {
-              await cbedStore.getCbedRemains(data);
-            }
-          "
-          @click-item="setCbed"
           @clear-item-data="
             () => {
               cbedStore.clearAllCbed();
             }
           "
+          @click-item="setCbed"
           @dblclick-item="(id: number) => openinfoModal(id, EntityTypes.cbed)"
+          @pagination-fetch="
+            async data => {
+              await cbedStore.getCbedRemains(data);
+            }
+          "
         />
         <OstatkiPCBDTable
           data-testid="OstatkPCBD-Detal"
@@ -63,18 +63,18 @@
           :relative-data="state.relative"
           :title="$tt('tables.detal.title')"
           :type="ActionEntityTypes.detal"
-          @click-item="setDetal"
-          @pagination-fetch="
-            async data => {
-              await detalStore.getDetalRemains(data);
-            }
-          "
           @clear-item-data="
             () => {
               detalStore.clearDetal();
             }
           "
+          @click-item="setDetal"
           @dblclick-item="(id: number) => openinfoModal(id, EntityTypes.detal)"
+          @pagination-fetch="
+            async data => {
+              await detalStore.getDetalRemains(data);
+            }
+          "
         />
       </section>
       <ModalDetal

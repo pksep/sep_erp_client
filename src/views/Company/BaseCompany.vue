@@ -15,22 +15,22 @@
             />
             <FilterByFeatures
               class="base_company__content__filter_component"
-              @unmount="unmountFilterParams"
               label="По особенностям:"
               disable-sort-by-own
+              @unmount="unmountFilterParams"
             />
             <div class="divider" />
             <FilterByAttachment
-              @unmount="unmountFilterByAttachment"
               label="По поставке/покупке:"
+              @unmount="unmountFilterByAttachment"
             />
           </div>
         </div>
         <div>
           <TableCompany
             class="base_company__content__table"
-            @select="handleSelectCompanies"
             :params="state.params"
+            @select="handleSelectCompanies"
           />
           <div class="base_company__content__buttons">
             <YButton
@@ -64,8 +64,8 @@
 
         <ModalConfirm
           :open="state.banDialogOpen"
-          @unmount-confirm="banCompanies"
           @unmount-close="state.banDialogOpen = false"
+          @unmount-confirm="banCompanies"
         >
           <template #title>Архив</template>
 
@@ -190,7 +190,7 @@ h3 {
     & .divider {
       width: 100%;
       height: 1px;
-      background-color: var(--grey3);
+      background-color: var(--border-color);
     }
   }
 

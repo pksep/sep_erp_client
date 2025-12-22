@@ -218,8 +218,8 @@
       <ModalDetal
         v-if="state.entityType === ActionEntityTypes.detal && state.entityId"
         :id="state.entityId"
-        @unmount="unmountModalInfo"
         :data-testid="`${props.dataTestid}-ModalDetal`"
+        @unmount="unmountModalInfo"
       />
 
       <ModalMaterialInformation
@@ -662,12 +662,12 @@ h3 {
 .table-label {
   height: 50px;
   background-color: var(--white) !important;
-  color: var(--text-blue);
+  color: var(--primary-color);
   font-size: 16px !important;
 }
 
 :deep(.accordion__summary h3) {
-  color: var(--black) !important;
+  color: var(--text-color) !important;
   font-weight: 400 !important;
 }
 

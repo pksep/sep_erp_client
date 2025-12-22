@@ -50,10 +50,10 @@
               <YButton
                 size="small"
                 type="ghost"
-                @click="handleChangeParent"
                 :disabled="
                   !state.subtypeMaterial && props.action === ActionsEnum.create
                 "
+                @click="handleChangeParent"
               >
                 {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
               </YButton>
@@ -295,7 +295,7 @@
                 v-if="state.hasAccess"
                 :class="{ 'justify-end': state.entity.providers.length > 0 }"
               >
-                <YButton @click="addProvider" size="small">
+                <YButton size="small" @click="addProvider">
                   <template v-slot:left-icon>
                     <YIcon height="16" name="plus" width="16" />
                   </template>
@@ -324,26 +324,26 @@
         </div>
       </div>
       <ButtonSaveAndCancel
-        @save="save"
         exit-path="basematerial"
         route-name="material-edit"
         :action="props.action"
         :name="state.entity.name"
         :type="props.is"
+        @save="save"
       />
       <ModalBaseFiles
         v-if="state.modals.fileModal"
         :fileArrModal="state.entity.documents"
-        @unmount="unmountFileModal"
-        @close="unmountCloseModal"
         :search="state.entity.designation"
+        @close="unmountCloseModal"
+        @unmount="unmountFileModal"
       />
 
       <ModalListProvider
         v-if="state.modals.showProvider"
-        @unmount="state.modals.showProvider = false"
         :default-providers="state.entity.providers"
         @change="unmountProviderModal"
+        @unmount="state.modals.showProvider = false"
       />
 
       <ModalHistoryAction
@@ -1094,7 +1094,7 @@ defineExpose({
     gap: 15px;
 
     & .editor__parameters__input {
-      --background: var(--blue9);
+      --background: var(--primary-hover-light-color);
       width: 100%;
     }
 
@@ -1162,7 +1162,7 @@ defineExpose({
           }
 
           & .icon-yui-kit {
-            color: var(--color, var(--red5));
+            color: var(--color, var(--error-color));
           }
         }
       }
@@ -1224,7 +1224,7 @@ defineExpose({
 
 .editor__media__dnd {
   height: 64px;
-  background: #f8f9fd !important;
+  background: var(--background-light-color) !important;
   border-radius: 5px;
 }
 
@@ -1320,7 +1320,7 @@ defineExpose({
 
 .editor__information-input {
   margin: 0;
-  --background: #f8f9fd !important;
+  --background: var(--background-light-color) !important;
   width: 520px;
 }
 
@@ -1348,7 +1348,7 @@ defineExpose({
   font-size: 16px;
   font-weight: 700;
   line-height: 19.36px;
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .editor__edizm-dropdown {
@@ -1367,12 +1367,12 @@ button.editor__button_delete {
 
 button.editor__button_delete:disabled {
   background: transparent;
-  --color: var(--grey7);
+  --color: var(--text-light-color);
 }
 
 button.editor__button_add {
   padding: 0 75px;
-  --color: var(--black2);
+  --color: var(--tooltip-background-color);
 }
 
 .editor .editor__tooltip {
@@ -1397,7 +1397,7 @@ button.editor__button_add {
 }
 
 :global(.dnd-yui-kit) {
-  --background: #f8f9fd !important;
+  --background: var(--background-light-color) !important;
 }
 
 :deep(.modal-yui-kit.editor__information-accessory) {

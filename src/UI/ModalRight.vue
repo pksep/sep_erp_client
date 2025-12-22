@@ -4,8 +4,8 @@
     v-bind="props"
     :data-testid="`${props.dataTestid}`"
     @close="$emit('unmount-close')"
-    @unmounted="$emit('unmount-unmounted')"
     @end-animation="$emit('unmount-end-animation')"
+    @unmounted="$emit('unmount-unmounted')"
   >
     <div
       v-if="loader"
@@ -156,7 +156,7 @@ onMounted(() => {
 }
 .modal-right__title {
   margin: 0;
-  color: var(--black, #000);
+  color: var(--text-color, #000);
   font-size: 20px;
   font-weight: 700;
 }

@@ -2,8 +2,8 @@
   <div class="pagination-main" :data-testid="props.dataTestid">
     <div
       class="item menu_span td-row slider"
-      @click="paginateIncrement"
       data-testid="Pagination-LeftArrow-Container"
+      @click="paginateIncrement"
     >
       <unicon
         data-testid="Pagination-LeftArrow-Unicon"
@@ -24,8 +24,8 @@
         :class="
           'item menu_span td-row ' + (state.current == item && 'td-row-all')
         "
-        @click="changePaginate(item)"
         :data-testid="`Pagination-PageItem-Container${item}`"
+        @click="changePaginate(item)"
       >
         {{ item + 1 }}
       </div>
@@ -33,8 +33,8 @@
 
     <div
       class="item menu_span td-row slider"
-      @click="paginateDecrement"
       data-testid="Pagination-RightArrow-Container"
+      @click="paginateDecrement"
     >
       <unicon
         data-testid="Pagination-RightArrow-Unicon"

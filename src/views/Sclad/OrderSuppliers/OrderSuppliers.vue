@@ -51,8 +51,8 @@
             is-show-vertical-scroll
             :items="stateOrderSuppliersTable.items"
             :search-value="stateOrderSuppliersTable.searchString"
-            @unmount-scroll="callPaginationOrderSuppliers"
             @unmount-delete-stock-order="unmountArchiveStockOrder"
+            @unmount-scroll="callPaginationOrderSuppliers"
             @unmount-search="unmountSearch"
           />
         </div>
@@ -90,8 +90,8 @@
         data-testid="OrderSuppliers-Modal-AddOrder"
         :open="state.isShowModalCreate"
         @unmount-close="unmountCloseModal"
-        @unmount-create-stock-order="unmountCreateStockOrder"
         @unmount-create-delivery="unmountCreateDelivery"
+        @unmount-create-stock-order="unmountCreateStockOrder"
       />
 
       <Loader v-if="state.loader" data-testid="OrderSuppliers-Loader" />

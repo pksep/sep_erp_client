@@ -187,8 +187,8 @@
                 :data-testid="`${dataTestid}-Row${item.id}-Popover-Popover`"
                 :is-show="statePopover.popoverOpen[item.id]"
                 :options="item.popover"
-                @close="closePopover(item.id)"
                 @click.stop="togglePopover(item.id, $event)"
+                @close="closePopover(item.id)"
               />
             </div>
           </YTableTd>
@@ -454,7 +454,7 @@ onMounted(() => {
 
 <style scoped>
 .table-user-by-production-task {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .table-user-by-production-task__head-row {
 }
@@ -464,7 +464,7 @@ onMounted(() => {
 }
 
 .table-user-by-production-task__head-row_sub {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .table-user-by-production-task__head-row_sub
@@ -474,7 +474,7 @@ onMounted(() => {
 
 .table-user-by-production-task__head-row_sub
   .table-user-by-production-task__th:first-child {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 
 th.table-user-by-production-task__th {
@@ -485,7 +485,7 @@ th.table-user-by-production-task__th_popover,
 th.table-user-by-production-task__th_tabel-number,
 th.table-user-by-production-task__th_name,
 th.table-user-by-production-task__th_operations {
-  border-bottom: 0.5px solid var(--border-grey);
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 .table-user-by-production-task__th_popover {
@@ -526,7 +526,7 @@ th.table-user-by-production-task__th_operations {
 
 .table-user-by-production-task__row_operation
   .table-user-by-production-task__td:first-child {
-  border-left: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
 }
 
 .table-user-by-production-task__row_operation:nth-child(2)

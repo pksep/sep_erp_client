@@ -2,8 +2,8 @@
   <YTable
     class="task-table"
     data-testid="TaskTable-Table"
-    @unmount-scroll="$emit('unmount-scroll', $event)"
     @unmount-paginate="unmountPaginate"
+    @unmount-scroll="$emit('unmount-scroll', $event)"
   >
     <template #colspan>
       <col v-if="props.inModal" style="width: 50px" />
@@ -58,8 +58,8 @@
         class="task-table__search"
         placeholder="Поиск по обозначению, наименованию и номеру ПЗ"
         show-history
-        @enter="handleSearch"
         @choosed="handleSearch"
+        @enter="handleSearch"
       />
     </template>
 
@@ -73,8 +73,8 @@
           'td-row-all': item.id === state.selectItem?.id,
           tooltip: true
         }"
-        @dblclick="dbClick(item)"
         @click="click(item)"
+        @dblclick="dbClick(item)"
       >
         <YTableTd
           v-if="props.inModal"
@@ -141,8 +141,8 @@
           v-if="props.showStatus"
           class="center"
           data-testid="TaskTable-Td-Status"
-          @dblclick.stop
           @click.stop
+          @dblclick.stop
         >
           <div
             v-if="
