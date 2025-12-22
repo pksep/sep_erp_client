@@ -174,7 +174,6 @@ import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
 import Loader from '@/UI/Loader.vue';
 import { ITaskTableEmit } from '@/components/ProductionTask/interface';
 import { ITableProps } from '@/UI/interfaces/interfaces';
-import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
 import { showMessage } from '@/utils';
 
 interface ITaskTableProps extends ITableProps {
@@ -187,7 +186,6 @@ interface ITaskTableProps extends ITableProps {
   isSearch?: boolean;
 }
 
-const { assigneStatus } = useTaskTable();
 const productionTaskStore = useProductionTaskStore();
 
 const props = withDefaults(defineProps<ITaskTableProps>(), {

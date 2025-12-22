@@ -40,7 +40,7 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
         await productionTaskStore.fetchGetProductionTaskWithOperationsPagination(
           {
             page: state.page,
-            status: state.status,
+            isBan: state.status === StatusProductionTaskEnum.archive,
             responsibleUserIds: state.responsibleUserIds
           }
         );
