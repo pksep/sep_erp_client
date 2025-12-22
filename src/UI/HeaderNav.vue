@@ -3,8 +3,8 @@
     <div></div>
     <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
-      <a :href="chatUrl" target="_blank">
-        <button data-testid="Header-UserMenu-Message" class="header__icon">
+      <a target="_blank" :href="chatUrl">
+        <button class="header__icon" data-testid="Header-UserMenu-Message">
           <YIcon name="message" />
         </button>
       </a>
