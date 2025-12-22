@@ -32,8 +32,7 @@ import {
   IUnicalEquipments,
   CreateProductionOperationPosZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
-  IGetDeficitsDetalByProductionTask,
-  StatusProductionTaskEnum
+  IGetDeficitsDetalByProductionTask
 } from '@pksep/zod-shared';
 
 export const useProductionTaskStore = defineStore('production_task', {
