@@ -28,8 +28,8 @@
     <QrAuth
       data-testid="Header-QrAuth"
       :open="state.authQrModalOpen"
-      @unmount-close="() => (state.authQrModalOpen = false)"
       :value="state.chatUrl"
+      @unmount-close="() => (state.authQrModalOpen = false)"
     />
   </Teleport>
 </template>
