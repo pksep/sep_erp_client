@@ -86,8 +86,6 @@ const state = reactive({
 });
 
 const filteringDocuments = computed(() => {
-  console.log('state.entity.documents', state.entity.documents);
-
   return state.entity.documents
     .filter(d => !d.ban)
     .sort((a, b) => Number(b.ava) - Number(a.ava));
