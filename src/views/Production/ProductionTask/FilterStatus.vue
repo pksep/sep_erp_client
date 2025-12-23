@@ -19,11 +19,7 @@ const state = reactive({
       label: 'Действущий',
       type: 'green'
     },
-    {
-      value: StatusProductionTaskEnum.inactive,
-      label: 'Не действующий',
-      type: 'red'
-    },
+
     {
       value: StatusProductionTaskEnum.archive,
       label: 'В архиве',

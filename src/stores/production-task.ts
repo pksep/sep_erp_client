@@ -279,19 +279,12 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
-    async fetchUpdateStatusProductionTask(
-      data: UpdateStatusProductionTaskEnumDtoZodType
-    ): Promise<void> {
-      const result = await Reqi(`api/production-task/status`, {
-        method: 'PUT',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
+    async fetchBanProductionTask(productionTaskId: number): Promise<void> {
+      const result = await Reqi(`api/production-task/ban/${productionTaskId}`, {
+        method: 'DELETE'
       });
       if (!result) return null;
-      this.refreshStatusProductionTask(data);
+      this.refreshStatusProductionTask({ productionTaskId });
     },
     /**
      * Меняем дату готовности для ПЗ
@@ -623,7 +616,7 @@ export const useProductionTaskStore = defineStore('production_task', {
         el => el.id === result.productionTaskId
       );
       if (!findProductionTask) return;
-      findProductionTask.status = result.status;
+      findProductionTask.ban = true;
     },
     refreshDueDateProductionTask(result: any) {
       const findProductionTask = this._productionTask.find(

@@ -145,9 +145,9 @@ export const useCreateProductionTaskFunctions = (
     ).map(({ id, idx, myQuantity, operationPositions }) => {
       const formatedOperations = operationPositions.map(operPos => {
         return {
-          ...operPos,
           operationId: operPos.id,
-          employeeId: operPos.employeeIds[0]
+          employeeId: operPos.employeeIds[0],
+          equipmentId: operPos.equipmentIds[0]
         };
       });
 
