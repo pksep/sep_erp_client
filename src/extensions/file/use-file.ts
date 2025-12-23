@@ -13,7 +13,10 @@ const useFile = () => {
    * @param filePath
    * @returns
    */
-  const downloadFile = async (filePath: string): Promise<void> => {
+  const downloadFile = async (
+    filePath: string,
+    name?: string
+  ): Promise<void> => {
     try {
       if (filePath === '') {
         return;
@@ -24,7 +27,7 @@ const useFile = () => {
       const blob = await response.blob();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = filePath || 'downloaded-file';
+      a.download = name || filePath || 'downloaded-file';
       a.click();
 
       URL.revokeObjectURL(filePath); // Освобождаем память
