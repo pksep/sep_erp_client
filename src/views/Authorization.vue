@@ -229,14 +229,27 @@ const login = async (data: {
   const res = await authStore.loginAuth(data);
   showMessage('', res.message, res.status !== 201 ? 'e' : 's');
 
-  if (res.status !== 201) {
-    return;
+  if (res.status !== 201) return;
+
+  const token = authStore.getAuth?.token;
+  const params = new URLSearchParams(window.location.search);
+  const redirect = params.get('redirect');
+
+  if (redirect && token) {
+    try {
+      const url = new URL(redirect, window.location.origin);
+      url.searchParams.set('token', token);
+      window.location.href = url.toString(); // редирект на redirect с токеном
+      return;
+    } catch (e) {
+      console.error('Invalid redirect URL', redirect);
+    }
   }
 
   if (!state.getAuth?.id) {
     unAuth();
     emits('exit');
-    return router.push('/');
+    return window.location.reload();
   }
 
   setTimeout(() => {
