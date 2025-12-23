@@ -3,7 +3,7 @@
     <div></div>
     <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
-      <a target="_blank" :href="chatUrl">
+      <a target="_blank" :href="state.chatUrl">
         <button class="header__icon" data-testid="Header-UserMenu-Message">
           <YIcon name="message" />
         </button>
@@ -29,6 +29,7 @@
       data-testid="Header-QrAuth"
       :open="state.authQrModalOpen"
       @unmount-close="() => (state.authQrModalOpen = false)"
+      :value="state.chatUrl"
     />
   </Teleport>
 </template>
@@ -49,12 +50,11 @@ const { getLoadFile } = useFile();
 
 const state = reactive({
   authQrModalOpen: false,
-  getAuth: computed(() => authStore.getAuth)
+  getAuth: computed(() => authStore.getAuth),
+  chatUrl: computed(
+    () => import.meta.env.VITE_CHAT_URL + '?token=' + state.getAuth.token
+  )
 });
-
-const chatUrl = computed(
-  () => import.meta.env.VITE_CHAT_URL + '?token=' + state.getAuth.token
-);
 
 const context = computed(() => ({
   user: {
