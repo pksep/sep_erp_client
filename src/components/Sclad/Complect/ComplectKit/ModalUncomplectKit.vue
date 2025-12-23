@@ -263,7 +263,7 @@ h3 {
 .head-block {
   border-radius: 10px;
   padding: 20px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   display: grid;
   gap: 15px;
 
@@ -278,7 +278,7 @@ h3 {
   }
 
   & .title {
-    color: var(--blue1);
+    color: var(--primary-color);
     margin-right: 10px;
   }
 

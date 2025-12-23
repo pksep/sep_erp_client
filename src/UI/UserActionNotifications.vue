@@ -21,15 +21,15 @@
           </div>
           <div class="tools" data-testid="UserActionNotifications-Block-Tools">
             <span
-              @click="destroyInformFolder(item.id)"
               data-testid="UserActionNotifications-Button-Close"
+              @click="destroyInformFolder(item.id)"
             >
               <unicon fill="black" name="times" width="18px" />
             </span>
             <span
-              @click="reloadPage()"
               data-testid="UserActionNotifications-Button-Reload"
               style="margin-right: 10px"
+              @click="reloadPage()"
             >
               <unicon fill="green" name="sync" width="18px" />
             </span>

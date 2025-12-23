@@ -132,7 +132,7 @@ watchEffect(() => {
   --th-vertical-padding: 11.5px;
   --th-horizontal-padding: 0px;
 
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
 }
 
 .users-file-table__th {
@@ -168,6 +168,6 @@ watchEffect(() => {
 }
 
 .users-file-table__td:nth-last-child(2) {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 </style>

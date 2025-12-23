@@ -53,8 +53,8 @@
               <tbody>
                 <tr data-testid="ModalAddEditMat-Characteristics-RowLength">
                   <td
-                    @click="state.characteristics['length'].znach = ''"
                     data-testid="ModalAddEditMat-Table-Length"
+                    @click="state.characteristics['length'].znach = ''"
                   >
                     Длина (Д)
                   </td>
@@ -169,8 +169,8 @@
                   data-testid="ModalAddEditMat-CharacteristicsRow-WallThickness"
                 >
                   <td
-                    @click="state.characteristics.wallThickness.znach = ''"
                     data-testid="ModalAddEditMat-CharacteristicsCell-WallThickness"
+                    @click="state.characteristics.wallThickness.znach = ''"
                   >
                     Толщина стенки (ТС)
                   </td>
@@ -215,8 +215,8 @@
                   data-testid="ModalAddEditMat-CharacteristicsRow-OutsideDiameter"
                 >
                   <td
-                    @click="state.characteristics.outsideDiameter.znach = ''"
                     data-testid="ModalAddEditMat-CharacteristicsCell-OutsideDiameter"
+                    @click="state.characteristics.outsideDiameter.znach = ''"
                   >
                     Наружный Диаметр (НД)
                   </td>
@@ -310,8 +310,8 @@
                   data-testid="ModalAddEditMat-CharacteristicsRow-AreaCrossSectional"
                 >
                   <td
-                    @click="state.characteristics.areaCrossSectional.znach = ''"
                     data-testid="ModalAddEditMat-CharacteristicsCell-AreaCrossSectional"
+                    @click="state.characteristics.areaCrossSectional.znach = ''"
                   >
                     Площадь сечения (ПС)
                   </td>
@@ -448,15 +448,15 @@
         >
           <button
             class="btn-status btn-black"
-            @click="update"
             data-testid="ModalAddEditMat-Update-Button"
+            @click="update"
           >
             Сохранить
           </button>
           <button
             class="btn-status"
-            @click="destroyModalF()"
             data-testid="ModalAddEditMat-Cancel-Button"
+            @click="destroyModalF()"
           >
             Отменить
           </button>

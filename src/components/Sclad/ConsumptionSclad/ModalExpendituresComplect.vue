@@ -289,11 +289,11 @@ watch(
 }
 
 .modal-expenditures-complect__empty {
-  color: var(--black3);
+  color: var(--text-color);
   font-size: 14px;
 }
 
 .modal-expenditures-complect__attention {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 </style>

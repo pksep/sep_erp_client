@@ -15,14 +15,14 @@
             />
             <FilterByFeatures
               class="base_contact__content__filter_component"
-              @unmount="unmountFilterParams"
               label="По особенностям:"
               disable-sort-by-own
+              @unmount="unmountFilterParams"
             />
             <div class="divider" />
             <FilterByCompany
-              @unmount="unmountFilterByCompany"
               label="По компании:"
+              @unmount="unmountFilterByCompany"
             />
           </div>
         </div>
@@ -30,8 +30,8 @@
           <div class="base_contact__content__table">
             <TableContacts
               class="base_contact__table"
-              @select="handleSelectContacts"
               :params="state.params"
+              @select="handleSelectContacts"
             />
           </div>
           <div class="base_contact__content__buttons">
@@ -184,7 +184,7 @@ h3 {
     & .divider {
       width: 100%;
       height: 1px;
-      background-color: var(--grey3);
+      background-color: var(--border-color);
     }
   }
 

@@ -7,9 +7,9 @@
         'drag-overlay-left': props.dropPosition === 'left',
         'drag-overlay-right': props.dropPosition === 'right'
       }"
+      @dragleave="handleDragLeave"
       @dragover.prevent
       @drop.prevent="handleDrop"
-      @dragleave="handleDragLeave"
     >
       {{ props.dropTitle }}
     </div>
@@ -96,9 +96,9 @@ onUnmounted(() => {
   display: flex;
   justify-content: center;
   z-index: 9999;
-  border: 4px dashed var(--blue1);
+  border: 4px dashed var(--primary-color);
   background-color: #4a83e01a;
-  color: var(--grey5);
+  color: var(--text-neutral-color);
   font-weight: 700;
   font-size: 30px;
 }

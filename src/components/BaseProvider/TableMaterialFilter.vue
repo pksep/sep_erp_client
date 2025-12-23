@@ -14,9 +14,9 @@
       :type="'material_type_provider'"
       :typeId="state.typeId"
       :width="props.width"
+      @clickItem="clickItem"
       @paginationfunction="unmount_pagination_fetch_material_type"
       @unmount_clear_items="clearTypeMaterialProvider"
-      @clickItem="clickItem"
     />
     <PaginationTable
       ref="subtypeMaterialRef"
@@ -28,9 +28,9 @@
       :type="'subtype_material_provider'"
       :typeId="state.typeId"
       :width="props.width"
+      @clickItem="clickItem"
       @paginationfunction="unmount_pagination_fetch_material_subtype"
       @unmount_clear_items="clearSubtypeMaterialProvider"
-      @clickItem="clickItem"
     />
 
     <PaginationTable
@@ -44,9 +44,9 @@
       :type="'material_provider'"
       :typeId="state.typeId"
       :width="props.width"
+      @clickItem="clickItem"
       @paginationfunction="unmount_pagination_fetch_material"
       @unmount_clear_items="clearMaterialProvider"
-      @clickItem="clickItem"
     />
 
     <Loader

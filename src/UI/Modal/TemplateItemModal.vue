@@ -4,8 +4,8 @@
     class="template-item-modal"
     :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
-    @unmount-unmounted="unmountUnmounted"
     @unmount-end-animation="unmountEndAnimation"
+    @unmount-unmounted="unmountUnmounted"
   >
     <template #title>
       <slot name="title"> </slot>
@@ -232,7 +232,7 @@ watch(
 }
 .template-item-modal__content-wrapper {
   align-self: flex-start;
-  --background-attachment: var(--blue15);
+  --background-attachment: var(--background-light-color);
   --background: var(--white);
 }
 :deep(.template-item-modal__content-wrapper label.dnd-yui-kit__label) {
@@ -245,7 +245,7 @@ watch(
 }
 .template-item-modal__block .template-item-modal__block-title {
   font-size: 18px;
-  color: var(--black);
+  color: var(--text-color);
 }
 :deep(fieldset.template-item-modal__description textarea.input-yui-kit__input) {
   height: 112px;

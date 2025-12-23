@@ -59,8 +59,8 @@
       <ModalRoles
         :open="state.isShowModal"
         :parametrs="parametrs"
-        @unmount-cancel="hideModal"
         @unmount-action="handleAction"
+        @unmount-cancel="hideModal"
       />
 
       <ModalConfirm

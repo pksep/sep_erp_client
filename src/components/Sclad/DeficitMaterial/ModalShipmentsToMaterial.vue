@@ -53,8 +53,8 @@
                 v-for="shipment of state.shipmentsList"
                 :key="shipment.id"
                 class="td-row"
-                @click="openShipments(shipment.id)"
                 :data-testid="`ModalShipmentsToMaterial-TableRowShipment${shipment.id}`"
+                @click="openShipments(shipment.id)"
               >
                 <td
                   data-testid="ModalShipmentsToMaterial-TableDataOrder-Number"

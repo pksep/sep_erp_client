@@ -40,10 +40,15 @@ const setFiles = async () => {
     if (file.ban) continue;
     if (file?.name?.indexOf('_archive_', 1) !== -1) continue;
     if (file?.path?.indexOf('_archive_', 1) !== -1) continue;
+
     photoPreloadUrl(
       file,
       async res => {
-        if (res.type == 'movi' || res.type == 'img') {
+        if (
+          res.type === 'movi' ||
+          res.type === 'img' ||
+          res.typename === 'pdf'
+        ) {
           if (file.path) {
             const loadFile = await getLoadFile(file.path);
             if (loadFile) {

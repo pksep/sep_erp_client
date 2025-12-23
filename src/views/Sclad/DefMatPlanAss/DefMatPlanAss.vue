@@ -32,8 +32,8 @@
           ref="shipmentListRef"
           data-testid="DefMatPlanAss-ShipmentList-Table"
           :models-include="[IzdType.cbed, IzdType.product]"
-          @unmount_set="toSetOrders"
           @unmount_clear="unmount_clear"
+          @unmount_set="toSetOrders"
         />
       </div>
 

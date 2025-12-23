@@ -54,15 +54,15 @@
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
                 :title="'Тип (инструмента или оснастки)'"
-                @search="serhType"
                 @clickMat="clickType"
+                @search="serhType"
               />
               <DynamicComponentTableNew
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
                 :title="'Подтип'"
-                @search="serhPType"
                 @clickMat="clickSubType"
+                @search="serhPType"
               />
             </div>
           </section>
@@ -134,19 +134,19 @@
         </div>
       </div>
       <ButtonSaveAndCancel
-        @save="save"
         exit-path="inventary"
         route-name="inventary-edit"
         :action="props.action"
         :name="state.entity.name"
         :type="props.is"
+        @save="save"
       />
       <ModalBaseFiles
         v-if="state.modals.fileModal"
         :fileArrModal="state.entity.documents"
-        @unmount="unmountFileModal"
-        @close="closeFileModal"
         :search="state.entity.designation"
+        @close="closeFileModal"
+        @unmount="unmountFileModal"
       />
 
       <Loader v-if="state.loader" />
@@ -444,11 +444,11 @@ onMounted(async () => {
         font-size: 16px;
         font-weight: 400;
         line-height: 19.36px;
-        color: var(--grey6);
+        color: var(--text-neutral-color);
       }
 
       & .editor__parameters__input {
-        --background: var(--blue9);
+        --background: var(--primary-hover-light-color);
         width: 132px;
       }
     }
@@ -595,7 +595,7 @@ onMounted(async () => {
 
 .editor__information-input {
   margin: 0;
-  --background: #f8f9fd !important;
+  --background: var(--background-light-color) !important;
   width: 520px;
 }
 
@@ -623,7 +623,7 @@ onMounted(async () => {
 }
 
 :global(.dnd-yui-kit) {
-  --background: #f8f9fd !important;
+  --background: var(--background-light-color) !important;
 }
 
 @media (width <= 1662px) {

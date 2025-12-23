@@ -142,7 +142,7 @@ dialog.modal-confirm {
 .modal-confirm__title {
   margin: 0;
 
-  color: var(--black, #000);
+  color: var(--text-color, #000);
 
   text-align: center;
   font-size: 20px;
@@ -153,7 +153,7 @@ dialog.modal-confirm {
   margin: 0;
   text-align: center;
 
-  color: var(--grey6);
+  color: var(--text-neutral-color);
   font-size: 14px;
   font-weight: 700;
 }

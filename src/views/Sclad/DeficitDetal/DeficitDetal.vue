@@ -7,7 +7,9 @@
         <OrderFilter
           class="deficit-detal__order-filter"
           data-testid="DeficitIzd-Main-OrderFilter"
+          :selected-ids="staticOrderIds"
           :subtype-entity="[IzdType.detal]"
+          :type-entity="stateDeficitDetalTable.typeEntity"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
         />
@@ -22,17 +24,17 @@
             :multiply="false"
             :options="state.statusWorkings"
             :selected-values="[stateDeficitDetalTable.selectEnumStatus]"
-            :title="`${$t('deficit.izd.filters.titles.status')}:`"
+            :title="`${$t('deficit.detal.filters.titles.status')}:`"
             @change="value => unmountSelectFilter('selectEnumStatus', value)"
           />
 
           <YFilterTag
-            class="deficit-detal__filter-tag"
+            class="deficit-detal__filter-tag deficit-detal__filter-tag_deficit"
             data-testid="DeficitIzd-Main-Filters-Deficit"
             :multiply="false"
             :options="state.enumDeficit"
             :selected-values="[stateDeficitDetalTable.selectEnumDeficit]"
-            :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
+            :title="`${$t('deficit.detal.filters.titles.deficit')}:`"
             @change="value => unmountSelectFilter('selectEnumDeficit', value)"
           />
         </div>
@@ -40,10 +42,14 @@
         <DeficitDetalTable
           class="deficit-detal__table"
           data-testid="DeficitIzd-Main-Table"
-          :detals="state.allDetal"
-          @unmount-select="unmountSelect"
+          :detals="stateDeficitDetalTable.items"
+          :search-value="stateDeficitDetalTable.searchString"
+          @unmount-change-stock-order-item="unmountChangeStockOrderItem"
+          @unmount-delete-stock-order="unmountDeleteStockOrder"
+          @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
           @unmount-scroll="unmountScroll"
           @unmount-search="unmountSearch"
+          @unmount-select="unmountSelect"
         />
 
         <div class="deficit-detal__footer" data-testid="DeficitIzd-Main-Footer">
@@ -64,8 +70,8 @@
         :data-testid="`DeficitIzd-ModalStartProduction`"
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
-        @unmount-save="unmountStartProduction"
         @unmount-close="unmountCloseStartModal"
+        @unmount-save="unmountStartProduction"
       />
 
       <Loader v-if="state.loader" data-testid="DeficitIzd-Loader" />
@@ -74,17 +80,14 @@
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import { reactive, computed, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useDetalStore } from '@/stores/detal';
 import {
   enumDeficit,
   IzdType,
   ModelDetal,
-  moreMinusNum,
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
@@ -93,15 +96,31 @@ import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useDeficitDetalTable } from '@/components/Sclad/DeficitDetal/extension/use-deficit-detal-table';
 import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
-const detalStore = useDetalStore();
+import { IDeficitDetalTableItem } from '@/components/Sclad/DeficitDetal/interface/interface';
 const authStore = useAuthStore();
+
+const props = defineProps<{
+  q?: string;
+  statusWorking?: statusWorkingsDeficit;
+  statusDeficit?: enumDeficit;
+  ordersIds?: string | string[];
+  orderType?: OrderTypeEnum;
+}>();
 
 const {
   fetchProductDeficit,
   callPagination,
   resetFilters,
+  staticOrderIds,
   state: stateDeficitDetalTable,
-  clearPagination
+  clearPagination,
+  unmountChangeTypeOrderFilter,
+  unmountSelectFilter,
+  unmountSelectOrderFilter,
+  changeMyQuantity,
+  unmountChangeStockOrderItem,
+  unmountDeleteStockOrder,
+  unmountDeleteStockOrderItem
 } = useDeficitDetalTable({
   decorators: {
     fetch: <T extends (...args: any[]) => Promise<any>>(calle: T) => {
@@ -121,6 +140,17 @@ const {
         state.toProductionArr = [];
       };
     }
+  },
+  filters: {
+    searchString: props.q,
+    statusWorking: props.statusWorking,
+    statusDeficit: props.statusDeficit,
+    ordersIds: props.ordersIds
+      ? Array.isArray(props.ordersIds)
+        ? props.ordersIds.map(order => Number(order))
+        : [Number(props.ordersIds)]
+      : undefined,
+    orderType: props.orderType
   }
 });
 
@@ -129,7 +159,6 @@ const isCanPutIntoProduction = computed(
 );
 
 const state = reactive({
-  searchString: '',
   isShowStartModal: false,
   showDescriptionModal: false,
 
@@ -138,18 +167,7 @@ const state = reactive({
 
   toProductionArr: [],
 
-  select_izd: null,
-  detalDocuments: [],
-
-  detalModalKey: random(1, 999),
-  parametrs_detal: null as number | null,
-
   loader: false,
-  idForSchipment: null,
-  typeForShipment: null,
-
-  selectEnumStatus: statusWorkingsDeficit.all,
-  selectEnumDeficit: enumDeficit.all,
   statusWorkings: [
     {
       label: 'Заказано',
@@ -169,25 +187,19 @@ const state = reactive({
       type: 'blue'
     },
     {
-      label: 'Заказы склада',
+      label: 'По заказам покупателя',
       value: enumDeficit.customerOrders,
       type: 'green'
     }
   ],
 
-  techProcessKey: random(1, 999),
-  techProcessID: null,
-
-  shipmentKey: null,
-  modal_need_ship_key: null,
-  allDetal: computed(() => detalStore.allDetal),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
   )
 });
 
 // Выбор дефицита
-const unmountSelect = (products: ModelDetal[]): void => {
+const unmountSelect = (products: IDeficitDetalTableItem[]): void => {
   state.toProductionArr = products;
 };
 
@@ -206,25 +218,6 @@ const unmountCloseStartModal = (): void => {
   state.isShowStartModal = false;
 };
 
-// Получение id выбранных заказов в фильтре заказа
-const unmountSelectOrderFilter = (ids: number[]): void => {
-  switch (stateDeficitDetalTable.typeEntity) {
-    case OrderTypeEnum.buyer:
-      stateDeficitDetalTable.shipmentsIds = ids;
-
-      break;
-
-    case OrderTypeEnum.sclad:
-      stateDeficitDetalTable.stockIds = ids;
-
-      break;
-  }
-};
-// Смена типа в фильтре заказов
-const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {
-  stateDeficitDetalTable.typeEntity = type;
-};
-
 // Меняем параметры с учетом заказа
 const unmountStartProduction = (
   data: TModalStartProductionSave<ModelDetal>[]
@@ -236,22 +229,6 @@ const unmountStartProduction = (
   });
 };
 
-// выбор в фильтре тега
-const unmountSelectFilter = (
-  select: string,
-  value: statusWorkingsDeficit | enumDeficit
-): void => {
-  if (value.length > 0) {
-    stateDeficitDetalTable[select] = value[0];
-  } else {
-    if (Object.values(enumDeficit).some(val => val === value)) {
-      stateDeficitDetalTable[select] = enumDeficit.all;
-    } else {
-      stateDeficitDetalTable[select] = statusWorkingsDeficit.all;
-    }
-  }
-};
-
 const handlePutIntoProduction = (): void => {
   if (!state.toProductionArr.length)
     return showMessage('', 'Для начала выберите Д и заказ', 'w');
@@ -260,15 +237,6 @@ const handlePutIntoProduction = (): void => {
     type: IzdType.detal
   };
   state.isShowStartModal = true;
-};
-
-const changeMyQuantity = (id: number, minusValue: number): void => {
-  const item = state.allDetal.find(item => item.id === id);
-
-  item.myQuantity = moreMinusNum(item.myQuantity - minusValue);
-  item.production_ordered = item.production_ordered + minusValue;
-
-  detalStore.setProductById(item.id, item);
 };
 
 onMounted(async () => {
@@ -389,6 +357,10 @@ th {
   grid-area: footer;
   display: flex;
   justify-content: flex-end;
+}
+
+:deep(.deficit-detal__filter-tag_deficit) {
+  min-width: 175px;
 }
 
 button.deficit-detal__button {

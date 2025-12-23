@@ -434,7 +434,7 @@ watch(
 }
 
 .modal-deep-deficit-for-object__attention {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .modal-deep-deficit-for-object__buttons {

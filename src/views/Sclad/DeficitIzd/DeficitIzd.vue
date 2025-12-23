@@ -42,12 +42,12 @@
             class="deficit-izd__table"
             data-testid="DeficitIzd-Main-Table"
             :products="stateDeficitIzdTable.items"
-            @unmount-select="unmountSelect"
-            @unmount-scroll="unmountScroll"
-            @unmount-search="unmountSearch"
             @unmount-open-description="unmountOpenDescription"
             @unmount-open-order="unmountOpenOrder"
             @unmount-open-product="unmountOpenProduct"
+            @unmount-scroll="unmountScroll"
+            @unmount-search="unmountSearch"
+            @unmount-select="unmountSelect"
           />
         </div>
 
@@ -65,10 +65,10 @@
       </main>
 
       <ModalDescription
-        @unmount-close="state.showDescriptionModal = false"
         :data-testid="`DeficitIzd-ModalDescription`"
         :open="state.showDescriptionModal"
         :parametrs="state.description"
+        @unmount-close="state.showDescriptionModal = false"
       />
       <ModalNormTimeOperation
         v-if="state.showNormTimeOperation"
@@ -84,9 +84,9 @@
         :acess="state.hasAcess"
         :data-testid="`DeficitIzd-ModalShipmentsToIzed${state.idForSchipment}`"
         :type="state.typeForShipment"
-        @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
         @unmount-change-stock-order-item="unmountChangeStockOrderItem"
         @unmount-delete-stock-order="unmountDeleteStockOrder"
+        @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
       />
       <ModalProduct
         :id="state.parametrsProduct"
@@ -98,8 +98,8 @@
         :data-testid="`DeficitIzd-ModalStartProduction`"
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
-        @unmount-save="unmountStartProduction"
         @unmount-close="unmountCloseStartModal"
+        @unmount-save="unmountStartProduction"
       />
       <Loader v-if="state.loader" data-testid="DeficitIzd-Loader" />
     </template>

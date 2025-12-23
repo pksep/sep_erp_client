@@ -89,7 +89,7 @@ watch(props, () => setChoosedRole(), {
 
 .table-dolzn__row:hover,
 .table-dolzn__row_active {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 .table-dolzn__td {
   --td-vertical-padding: 11.5px;

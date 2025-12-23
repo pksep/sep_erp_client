@@ -26,13 +26,13 @@
 
     <button
       :class="[`filters__btn`, { active: state.isSortedByOwn }]"
+      :disabled="props.disableSortByOwn"
       @click="
         () => {
           state.isSortedByOwn = !state.isSortedByOwn;
           state.isClear = state.isSortedByOwn;
         }
       "
-      :disabled="props.disableSortByOwn"
     >
       Показать мои
     </button>
@@ -102,17 +102,17 @@ button.filters__btn {
   font-size: 14px;
   padding: 8px 10px;
   &:disabled {
-    background-color: var(--disabled-background, var(--grey1));
-    color: var(--disabled-color, #a6a3ad);
+    background-color: var(--disabled-background, var(--button-neutral-color));
+    color: var(--disabled-color, var(--text-light-color));
     cursor: default;
   }
   &:not(:disabled) {
     &:hover {
-      border-color: var(--active, var(--blue1));
+      border-color: var(--active, var(--primary-color));
     }
     &.active {
-      color: var(--active, var(--blue1));
-      border-color: var(--active, var(--blue1));
+      color: var(--active, var(--primary-color));
+      border-color: var(--active, var(--primary-color));
     }
   }
 }

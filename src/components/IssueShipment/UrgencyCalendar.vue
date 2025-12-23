@@ -100,7 +100,7 @@ const change = async (): Promise<void> => {
     height: 35px;
     padding: 9px 13px;
     &:first-child {
-      --blue1: #181818;
+      --primary-color: #181818;
     }
   }
 
@@ -111,7 +111,7 @@ const change = async (): Promise<void> => {
   }
 
   & .dialog-change-urgency__text {
-    color: var(--text-grey);
+    color: var(--text-neutral-color);
     text-align: center;
     font-weight: bold;
     font-size: 14px;

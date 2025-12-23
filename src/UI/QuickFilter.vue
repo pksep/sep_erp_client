@@ -2,8 +2,8 @@
   <div class="main_filter exclamation" :data-testid="props.dataTestid">
     <span
       class="tooltip"
-      @click="emits('attention')"
       data-testid="QuickFilter-AttentionTooltip-Container"
+      @click="emits('attention')"
     >
       <unicon
         data-testid="QuickFilter-AttentionTooltip-Icon"
@@ -16,8 +16,8 @@
     </span>
     <span
       class="tooltip"
-      @click="emits('date_first')"
       data-testid="QuickFilter-Tooltip-DateFirst"
+      @click="emits('date_first')"
     >
       <unicon
         data-testid="QuickFilter-Tooltip-Icon"
@@ -32,8 +32,8 @@
     <span
       v-if="!props.hide_filter_responsibil"
       class="tooltip"
-      @click="emits('my_object')"
       data-testid="QuickFilter-Tooltip-Responsibl"
+      @click="emits('my_object')"
     >
       <unicon
         data-testid="QuickFilter-Tooltip-Icon"

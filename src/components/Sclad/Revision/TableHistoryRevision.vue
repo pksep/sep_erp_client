@@ -4,9 +4,9 @@
       {{ $tt('revision.historyTable.title') }}
     </h4>
     <YTable
-      @unmount-scroll="callPagination"
       class="revision__history__table-pagination"
       :data-testid="`${props.dataTestid}-TableRevision-TablePagination`"
+      @unmount-scroll="callPagination"
     >
       <template #head>
         <YHeadTableRow
@@ -241,7 +241,7 @@ defineExpose({
   padding: 12px;
   gap: 10px;
   & h4 {
-    color: var(--text-blue);
+    color: var(--primary-color);
     margin: 0;
   }
 }

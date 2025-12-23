@@ -47,6 +47,13 @@ router.beforeEach(
     nextTick(() => routerSseEvents.removeListeners());
     await authStore.loadRoleAccesses();
 
+    const redirect = to.query.redirect as string | undefined;
+    const token = authStore.getAuth?.token;
+
+    if (redirect && token) {
+      window.location.href = redirect + '?token=' + token;
+    }
+
     await isAuth(to, from, next);
   }
 );

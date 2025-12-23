@@ -31,8 +31,8 @@
         :data-testid="`TaskByUsersTable-Row${user.id}`"
       >
         <YTableTd
-          @click.stop="toggleShipmentPopover(user.id, $event)"
           data-testid="TaskByUsersTable-Popover"
+          @click.stop="toggleShipmentPopover(user.id, $event)"
         >
           <div class="center_block">
             <YPopover
@@ -47,8 +47,8 @@
                   }
                 }
               ]"
-              @close="closeShipmentPopover(user.id)"
               @click.stop="toggleShipmentPopover(user.id, $event)"
+              @close="closeShipmentPopover(user.id)"
             />
           </div>
         </YTableTd>

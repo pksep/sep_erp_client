@@ -111,11 +111,11 @@
     </YTable>
 
     <YButton
-      @click="state.showSelectContactModal = true"
       v-if="state.isEdit"
       class="attach-contact-component__btn"
       size="small"
       :data-testid="`${props.dataTestid}-YButton-ShowModal`"
+      @click="state.showSelectContactModal = true"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />
@@ -133,10 +133,10 @@
 
     <ModalListContact
       v-if="state.showSelectContactModal"
-      @unmount="state.showSelectContactModal = false"
-      @change="unmountContactsModal"
       :data-testid="`${props.dataTestid}-ModalListContact`"
       :default-contacts="state.entity.contacts"
+      @change="unmountContactsModal"
+      @unmount="state.showSelectContactModal = false"
     />
   </div>
 </template>
@@ -244,7 +244,7 @@ onMounted(async () => {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--blue18);
+  --background: var(--background-light-color);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {
@@ -315,6 +315,6 @@ tr.attach-contact-component__row_add:hover {
 }
 
 .attach-contact-component__icon {
-  color: var(--red5);
+  color: var(--error-color);
 }
 </style>

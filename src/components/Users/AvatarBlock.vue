@@ -1,7 +1,12 @@
 <template>
   <div class="avatar-block" data-testid="AvatarBlock">
     <div class="avatar-block__content" data-testid="AvatarBlock-Content">
-      <Avatar editable :src="state.formatedUrl" :width="props.width" />
+      <Avatar
+        ref="avatarRef"
+        class="avatar-block__content-image"
+        editable
+        :src="state.formatedUrl"
+      />
     </div>
 
     <div
@@ -31,7 +36,8 @@ import {
 } from '@/components/Users/interfaces/interfaces';
 import useFile from '@/extensions/file/use-file';
 import Avatar from '@/UI/Avatar/Avatar.vue';
-import { reactive, watch } from 'vue';
+import changeStyleProperties from '@/utils/changeStyleProperties';
+import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 
 defineOptions({
   name: 'AvatarBlock'
@@ -43,6 +49,8 @@ const props = withDefaults(defineProps<IAvatarBlockProps>(), {
   width: 200
 });
 const emit = defineEmits<IAvatarBlockEmit>();
+
+const avatarRef = useTemplateRef('avatarRef');
 
 const state = reactive<{
   formatedUrl: string | null;
@@ -81,6 +89,27 @@ const handleEdit = (event: Event) => {
   }
   input.value = '';
 };
+
+watch(
+  () => props.width,
+  () => {
+    changeStyleProperties(
+      {
+        '--size-avatar': `${props.width / 2}px`
+      },
+      avatarRef.value.$el
+    );
+  }
+);
+
+onMounted(() => {
+  changeStyleProperties(
+    {
+      '--size-avatar': `${props.width / 2}px`
+    },
+    avatarRef.value.$el
+  );
+});
 </script>
 
 <style scoped>
@@ -100,8 +129,8 @@ const handleEdit = (event: Event) => {
   width: var(--width);
   border-radius: 50%;
   overflow: hidden;
-  border: 3px solid var(--blue1);
-  background-color: var(--grey1);
+  border: 3px solid var(--primary-color);
+  background-color: var(--button-neutral-color);
 }
 .avatar-block__picture {
   margin: 0;
@@ -110,7 +139,7 @@ const handleEdit = (event: Event) => {
 }
 
 .avatar-block__icon {
-  color: var(--grey6);
+  color: var(--text-neutral-color);
 }
 
 .avatar-block__edit {
@@ -123,8 +152,8 @@ const handleEdit = (event: Event) => {
   height: var(--width);
 
   border-radius: 50%;
-  background-color: var(--blue15);
-  color: var(--grey6);
+  background-color: var(--background-light-color);
+  color: var(--text-neutral-color);
 
   cursor: pointer;
   overflow: hidden;
@@ -135,7 +164,7 @@ const handleEdit = (event: Event) => {
 }
 
 .avatar-block__edit:hover {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .avatar-block__input {

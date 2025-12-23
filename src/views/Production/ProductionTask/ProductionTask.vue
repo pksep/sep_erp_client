@@ -7,11 +7,11 @@
         style="width: fit-content"
       >
         <YSwitch
-          @change="switchProductionOperationType"
           data-testid="ProductionTask-FilterByProductTask"
           :default-item="false"
           :disabled="state.loader"
           :items="['Все', 'Сборка', 'Металлообработка']"
+          @change="switchProductionOperationType"
         />
       </div>
     </div>
@@ -47,23 +47,23 @@
               :search-value="stateTaskTable.searchValue"
               :status="stateTaskTable.status"
               :style="'width: 100%'"
-              @change-status="changeStatus"
-              @update-data="filterByProductionTask"
+              @change-ban="banProductionTask"
               @unmount-click="selectRows"
               @unmount-dbclick="dbClickRows"
+              @unmount-paginate="unmountPaginate"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearchValue"
-              @unmount-paginate="unmountPaginate"
+              @update-data="filterByProductionTask"
             />
           </div>
         </div>
 
         <div data-testid="ProductionTask-ButtonControl-Right">
           <YButton
-            @click="toGoCreateProductionPage"
             data-testid="ProductionTask-CreateButton"
             size="small"
             style="margin-left: auto; margin-top: 15px"
+            @click="toGoCreateProductionPage"
           >
             Создание ПЗ
           </YButton>
@@ -127,8 +127,8 @@
       <ModalOneProductionTaskNew
         :id="state.selectProductionTaskId"
         :open="state.isShowProductionModal"
-        @unmount-close="unmountCloseModal"
         @unmount-change-date="unmountChangeDate"
+        @unmount-close="unmountCloseModal"
       />
 
       <ModalSelectProductionType
@@ -250,12 +250,9 @@ const selectRows = async (item?: ModelProductionTask): Promise<void> => {
   }
 };
 
-const changeStatus = async (item: any): Promise<void> => {
+const banProductionTask = async (item: any): Promise<void> => {
   if (item?.id) {
-    await productionTaskStore.fetchUpdateStatusProductionTask({
-      productionTaskId: item.id,
-      status: item.status
-    });
+    await productionTaskStore.fetchBanProductionTask(item.id);
   }
 };
 
@@ -490,10 +487,10 @@ onMounted(async () => {
 
 :deep(.accordion__summary h3) {
   font-weight: 400;
-  color: var(--black);
+  color: var(--text-color);
 }
 
 :deep(.accordion__summary__button) {
-  background-color: var(--blue15) !important;
+  background-color: var(--background-light-color) !important;
 }
 </style>

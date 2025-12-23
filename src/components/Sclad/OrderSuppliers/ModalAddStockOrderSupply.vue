@@ -5,8 +5,8 @@
     :action-disabled="saveDisabled"
     :data-testid="`${props.dataTestid}`"
     :loader="state.loader"
-    @unmount-end-animation="unmountEndAnimation"
     @unmount-close="unmountClose"
+    @unmount-end-animation="unmountEndAnimation"
     @unmount-save="unmountStartProduction"
   >
     <template #title>{{ titleLabel }} </template>
@@ -68,8 +68,8 @@
               :data-testid="`${props.dataTestid}-Main-Content-Block-ChoosedTable2`"
               :items="state.choosedItems"
               :type="typeItem"
-              @unmount-delete-item="unmountDeleteChoosedItem"
               @unmount-change-item="unmountChangeChoosedItem"
+              @unmount-delete-item="unmountDeleteChoosedItem"
             />
           </div>
         </div>

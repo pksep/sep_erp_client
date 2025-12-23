@@ -107,7 +107,7 @@ onMounted(async () => {
   width: 100%;
   font-size: 16px;
 
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .price-hors-page__button {

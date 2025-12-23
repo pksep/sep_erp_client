@@ -9,8 +9,7 @@ import {
   IzdType,
   ModelProductionTask,
   ModelUser,
-  ProductionOperationType,
-  StatusProductionTaskEnum
+  ProductionOperationType
 } from '@pksep/zod-shared';
 
 export interface IShortOperationItem {
@@ -86,10 +85,9 @@ export interface IExecutiveContentProps {
 export interface ITaskTableEmit extends ITableEmit {
   (e: 'unmount-click', item: ModelProductionTask): void;
   (
-    e: 'change-status',
+    e: 'change-ban',
     data: {
       id: number;
-      status: StatusProductionTaskEnum;
     }
   );
   (e: 'unmount-dbclick', item: ModelProductionTask): void;

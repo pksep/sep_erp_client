@@ -28,8 +28,8 @@
             class="minor modal-operation-teh__input"
             data-testid="ModalOperationTeh-Content-Block-1-Input"
             placeholder="Введите наименование"
-            @change="checkNameExistingHandle"
             hide-clear-button
+            @change="checkNameExistingHandle"
           />
         </div>
 
@@ -419,7 +419,7 @@ const setForm = (): void => {
 
 .modal-operation-teh__box {
   padding: 20px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   border-radius: 10px;
 
   gap: 15px;

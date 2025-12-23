@@ -31,14 +31,14 @@
         <OrderFilter
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
+          @unmount-open="unmountOpenOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="typeOrderFiltering"
-          @unmount-open="unmountOpenOrderFilter"
         />
         <ParentFilter
-          @unmount-select="unmountParentFilter"
           class="board-filters__parent-filter"
           multiple
+          @unmount-select="unmountParentFilter"
         />
         <ProductionFilter
           class="board-filters__production-filter"
@@ -207,12 +207,12 @@ onMounted(async () => {
 
 :deep(.parent-filter) {
   --width: 400px;
-  --background: var(--blue15);
+  --background: var(--background-light-color);
   border-radius: 5px;
 }
 
 :deep(.production-filter) {
-  --white: var(--blue15);
+  --white: var(--background-light-color);
   border-color: transparent;
   border-radius: 5px;
 }

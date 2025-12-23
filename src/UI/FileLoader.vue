@@ -1,9 +1,9 @@
 <template>
   <YDragAndDrop
-    @file-dropped="fileDropped"
     class="drag-and-drop"
     :data-testid="props.dataTestid"
     :title="props.title || undefined"
+    @file-dropped="fileDropped"
   />
 
   <ModalAddFile
@@ -11,8 +11,8 @@
     :data-testid="`${props.dataTestid}-ModalAddFile`"
     :open="state.openAddFile"
     :parametrs="state.docFiles"
-    @unmount="unmount"
     @close="closeModal"
+    @unmount="unmount"
   />
 
   <DropZone
