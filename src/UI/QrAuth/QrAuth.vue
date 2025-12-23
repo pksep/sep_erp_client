@@ -10,10 +10,10 @@
       <QrcodeVue
         background="transparent"
         class="qr-auth__qr"
-        foreground="#fff"
+        foreground="#000"
         :data-testid="`${props.dataTestid}-QR`"
         :size="218"
-        :value="value"
+        :value="props.value"
       />
     </div>
     <h3 class="qr-auth__title" :data-testid="`${props.dataTestid}-Title`">
@@ -72,6 +72,5 @@ p.qr-auth__description {
 .qr-auth__container {
   border-radius: 10px;
   padding: 30px;
-  background-color: var(--primary-color);
 }
 </style>

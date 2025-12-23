@@ -14,22 +14,16 @@
 
 <script setup lang="ts">
 import { reactive } from 'vue';
-import { StatusProductionTaskEnum } from '@pksep/zod-shared';
 
 const state = reactive({
   options: [
     {
-      value: StatusProductionTaskEnum.active,
+      value: false,
       label: 'Действущий',
       type: 'green'
     },
     {
-      value: StatusProductionTaskEnum.inactive,
-      label: 'Не действующий',
-      type: 'red'
-    },
-    {
-      value: StatusProductionTaskEnum.archive,
+      value: true,
       label: 'В архиве',
       type: 'pink'
     }
