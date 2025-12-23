@@ -3,13 +3,11 @@
     <div></div>
     <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
-      <button
-        data-testid="Header-UserMenu-Message"
-        :class="[`header__icon`, { 'header__icon--active': state.open }]"
-        @click="openModal"
-      >
-        <YIcon name="message" />
-      </button>
+      <a target="_blank" :href="chatUrl">
+        <button class="header__icon" data-testid="Header-UserMenu-Message">
+          <YIcon name="message" />
+        </button>
+      </a>
       <div
         class="header__icon notification"
         data-testid="Header-UserMenu-Notification"
@@ -27,19 +25,6 @@
     </div>
   </header>
   <Teleport to="body">
-    <YModal
-      class="header__chat-modal"
-      position="center"
-      :open="state.open"
-      @close="closeModal"
-    >
-      <!-- eslint-disable-next-line vue/html-self-closing-->
-      <chat-container
-        class="chat-button__container"
-        :baseUrl.prop="baseUrl"
-        :user.prop="getUser"
-      ></chat-container>
-    </YModal>
     <QrAuth
       data-testid="Header-QrAuth"
       :open="state.authQrModalOpen"
@@ -56,7 +41,6 @@ import { $tt } from '@/utils/translate';
 import HeaderSearch from '@/UI/HeaderSearch.vue';
 import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
-// import '@pksep/chat-core';
 import { MenuTypeEnum } from '@pksep/yui';
 
 const router = useRouter();
@@ -64,30 +48,13 @@ const authStore = useAuthStore();
 const { getLoadFile } = useFile();
 
 const state = reactive({
-  open: false,
   authQrModalOpen: false,
   getAuth: computed(() => authStore.getAuth)
 });
 
-const getUser = computed(() => ({
-  id: String(state.getAuth?.id),
-  nickname: state.getAuth?.tabel || '',
-  name: state.getAuth?.login || '',
-  avatarUrl: state.getAuth.avatar,
-  avatarAlt: 'User GetAuthAlt'
-}));
-
-const baseUrl = computed(
-  () => import.meta.env.VITE_CHAT_MASTRA_URL ?? 'http://localhost:4111'
+const chatUrl = computed(
+  () => import.meta.env.VITE_CHAT_URL + '?token=' + state.getAuth.token
 );
-
-const openModal = () => {
-  state.open = true;
-};
-
-const closeModal = () => {
-  state.open = false;
-};
 
 const context = computed(() => ({
   user: {
@@ -247,6 +214,8 @@ watch(
 
 .header__chat-modal > :deep(.modal-yui-kit__modal-content) {
   width: 90vw;
+  height: 90vh;
+  overflow: hidden;
 }
 
 button {

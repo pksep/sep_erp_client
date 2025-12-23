@@ -123,8 +123,8 @@
           @dblclick.stop
         >
           <span v-if="!props.showStatus || props.inModal">
-            {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}</span
-          >
+            {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}
+          </span>
           <DueCalendar
             v-else
             data-testid="TaskTable-Td-DueCalendar"
@@ -144,29 +144,18 @@
           @click.stop
           @dblclick.stop
         >
-          <div
-            v-if="
-              props.inModal || item.status === StatusProductionTaskEnum.archive
-            "
-            class="task-table__wrapper"
-          >
+          <div v-if="props.inModal || item.ban" class="task-table__wrapper">
             <YBadges
               disabled
-              :text="assigneStatus[item.status]"
-              :type="
-                item.status === StatusProductionTaskEnum.active
-                  ? 'green'
-                  : item.status === StatusProductionTaskEnum.inactive
-                    ? 'red'
-                    : 'pink'
-              "
+              :text="item.ban ? 'В архиве' : 'Действущий'"
+              :type="item.ban ? 'pink' : 'green'"
             />
           </div>
           <div v-else class="task-table__wrapper">
             <SelectStatus
-              v-model="item.status"
+              v-model="item.ban"
               data-testid="TaskTable-Td-StatusSelect"
-              @change="newVal => changeStatus(item, newVal)"
+              @change="() => changeBan(item)"
             />
           </div>
         </YTableTd>
@@ -185,7 +174,6 @@ import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
 import Loader from '@/UI/Loader.vue';
 import { ITaskTableEmit } from '@/components/ProductionTask/interface';
 import { ITableProps } from '@/UI/interfaces/interfaces';
-import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
 import { showMessage } from '@/utils';
 
 interface ITaskTableProps extends ITableProps {
@@ -198,7 +186,6 @@ interface ITaskTableProps extends ITableProps {
   isSearch?: boolean;
 }
 
-const { assigneStatus } = useTaskTable();
 const productionTaskStore = useProductionTaskStore();
 
 const props = withDefaults(defineProps<ITaskTableProps>(), {
@@ -223,15 +210,15 @@ const state = reactive({
 const unmountPaginate = (isCanPaginate: boolean): void =>
   emits('unmount-paginate', isCanPaginate);
 
-const changeStatus = (item: any, newStatus: StatusProductionTaskEnum) => {
-  if (item.status === StatusProductionTaskEnum.archive) return;
+const changeBan = (item: any) => {
+  if (item.ban) return;
 
   const id = item.id;
-  emits('change-status', { id, status: newStatus });
+  emits('change-ban', { id });
 };
 
 const dbClick = (item: any): void => {
-  if (item?.status === StatusProductionTaskEnum.archive)
+  if (item?.ban)
     return showMessage('', 'Невозможно получить информацию по архивному ПЗ');
   state.selectItem = item;
 
@@ -239,7 +226,7 @@ const dbClick = (item: any): void => {
 };
 
 const click = (item: any | null): void => {
-  if (item?.status === StatusProductionTaskEnum.archive)
+  if (item?.ban)
     return showMessage('', 'Невозможно получить информацию по архивному ПЗ');
 
   if (item === null) {

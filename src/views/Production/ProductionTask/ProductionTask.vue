@@ -47,7 +47,7 @@
               :search-value="stateTaskTable.searchValue"
               :status="stateTaskTable.status"
               :style="'width: 100%'"
-              @change-status="changeStatus"
+              @change-ban="banProductionTask"
               @unmount-click="selectRows"
               @unmount-dbclick="dbClickRows"
               @unmount-paginate="unmountPaginate"
@@ -250,12 +250,9 @@ const selectRows = async (item?: ModelProductionTask): Promise<void> => {
   }
 };
 
-const changeStatus = async (item: any): Promise<void> => {
+const banProductionTask = async (item: any): Promise<void> => {
   if (item?.id) {
-    await productionTaskStore.fetchUpdateStatusProductionTask({
-      productionTaskId: item.id,
-      status: item.status
-    });
+    await productionTaskStore.fetchBanProductionTask(item.id);
   }
 };
 

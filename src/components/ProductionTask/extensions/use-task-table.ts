@@ -37,12 +37,6 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     isFetching: false
   });
 
-  const assigneStatus = {
-    [StatusProductionTaskEnum.active]: 'Действущий',
-    [StatusProductionTaskEnum.inactive]: 'Не действущий',
-    [StatusProductionTaskEnum.archive]: 'В архиве'
-  };
-
   watch(
     [() => state.status, () => state.searchValue],
     async () => {
@@ -64,7 +58,7 @@ const useTaskTable = (options?: IExtenstionOptions) => {
       state.isFetching = true;
       const params: GetProductionTaskDtoZodType = {
         page: state.page,
-        status: state.status,
+        isBan: state.status !== StatusProductionTaskEnum.active,
         responsibleUserIds: [],
         searchValue: state.searchValue
       };
@@ -194,8 +188,7 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     unmountSearchValue,
     unmountChangeStatus,
     unmountPaginate,
-    reset,
-    assigneStatus
+    reset
   };
 };
 
