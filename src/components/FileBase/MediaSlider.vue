@@ -59,9 +59,7 @@ const setFiles = async () => {
                 name: file.name
               };
 
-              file.ava
-                ? state.files.unshift(newItem)
-                : state.files.push(newItem);
+              state.files.push(newItem);
             }
           }
         }
