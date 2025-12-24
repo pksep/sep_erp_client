@@ -536,7 +536,7 @@
 import * as _ from 'lodash';
 import { showMessage } from '@/utils';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
-import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';

@@ -784,6 +784,14 @@ th.executive-table__th {
 .executive-table__executer-icon {
 }
 
+.executive-table__button {
+  min-height: auto;
+  display: flex;
+  padding: 7px 8px;
+  background-color: var(--background-light-color);
+  color: var(--primary-color);
+}
+
 .executive-table__executer-empty {
   display: flex;
   justify-content: center;
