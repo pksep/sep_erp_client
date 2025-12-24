@@ -61,6 +61,7 @@
         :data-testid="`${props.dataTestid}-Buttons-Pictire`"
         :type="state.typeFile?.get"
         :url="state.urlImg"
+        @click="handleClickOnItem"
       />
 
       <div
@@ -341,6 +342,12 @@
       @unmount-close="state.historyModal = false"
     />
     <ModalLoader v-if="state.loader" />
+
+    <YSliderModal
+      :items="[{ path: state.urlImg, name: state.name }]"
+      :open="state.isShowSliderModal"
+      @close="unmountCloseModal"
+    />
   </ModalRight>
 </template>
 <script setup lang="ts">
@@ -420,6 +427,7 @@ const state = reactive({
   accessoryModal: false,
   accessory: {},
   historyModal: false,
+  isShowSliderModal: false,
   historyActionName: computed(() => [
     {
       key: 'Название файла:',
@@ -440,6 +448,14 @@ const checkUniqueName = debounce(async (): Promise<void> => {
 
   state.noUnique = id !== 0 && id !== state.id;
 }, 300);
+
+const unmountCloseModal = (): void => {
+  state.isShowSliderModal = false;
+};
+
+const handleClickOnItem = (): void => {
+  state.isShowSliderModal = true;
+};
 
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
