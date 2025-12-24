@@ -1,4 +1,5 @@
 import taskByToperationRoute from '@/router/routes/multy-use/task-by-toperation';
+import taskByToperationMetalloworkingRoute from '@/router/routes/multy-use/task-by-toperation-metalloworking';
 import getMultyRoute from '@/router/utils/getMultyRoute';
 import { RouteRecordRaw } from 'vue-router';
 
@@ -37,7 +38,11 @@ const productionTaskChildren: RouteRecordRaw[] = [
     meta: { title: 'Производственное задание для оборудованию' }
   },
 
-  getMultyRoute(taskByToperationRoute, 'production-task-by-toperation')
+  getMultyRoute(taskByToperationRoute, 'production-task-by-toperation'),
+  getMultyRoute(
+    taskByToperationMetalloworkingRoute,
+    'task-by-toperation-metalloworking'
+  )
 ];
 
 const productionTaskRoute: RouteRecordRaw = {

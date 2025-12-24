@@ -20,6 +20,7 @@
 import { reactive, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { ITOperationListProps } from './interfaces/toperation-list';
+import { StockOrderType } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<ITOperationListProps>(), {});
 const emits = defineEmits(['click']);
@@ -35,8 +36,14 @@ const selectTypeOperation = (tOperationId: number) => {
   if (props.productionType)
     query.productionOperationType = props.productionType;
 
+  let name = 'production-task-by-toperation';
+
+  if (props.productionType === StockOrderType.metall) {
+    name = 'task-by-toperation-metalloworking';
+  }
+
   router.push({
-    name: 'production-task-by-toperation',
+    name,
     query
   });
 

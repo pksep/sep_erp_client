@@ -90,6 +90,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   executerEntity?: IExecutiveTableItemAbstact | null;
   executerType: ExecutiveTypeEnum;
   marks: IExecutiveMark[];
+  positionDescription?: string;
 }
 
 export interface IExecutiveTableProps {

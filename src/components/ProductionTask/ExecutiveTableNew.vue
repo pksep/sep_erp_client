@@ -1,7 +1,10 @@
 <template>
   <YTable class="executive-table">
     <template #colspan>
-      <col class="executive-table__col executive-table__col_draggable" />
+      <col
+        v-if="false"
+        class="executive-table__col executive-table__col_draggable"
+      />
       <col class="executive-table__col executive-table__col_number" />
       <col class="executive-table__col executive-table__col_numbe-pt" />
       <col class="executive-table__col executive-table__col_execute-date" />
@@ -37,7 +40,7 @@
 
     <template #head>
       <YHeadTableRow class="executive-table__head-row">
-        <YTableTh class="executive-table__th" rowspan="2" />
+        <YTableTh v-if="false" class="executive-table__th" rowspan="2" />
 
         <YTableTh class="executive-table__th" rowspan="2"> № </YTableTh>
 
@@ -136,7 +139,10 @@
         <template #item="{ element: position, index: pIdx }">
           <YTableRow class="executive-table__row">
             <!-- Перетаскивание -->
-            <YTableTd class="executive-table__td executive-table__td_drag">
+            <YTableTd
+              v-if="false"
+              class="executive-table__td executive-table__td_drag"
+            >
               <div class="executive-table__wrapper">
                 <YIcon color="var(--grey4)" name="move" />
               </div>
@@ -159,7 +165,7 @@
 
             <!-- Описание -->
             <YTableTd class="executive-table__td">
-              {{ position.description }}
+              {{ position.positionDescription }}
             </YTableTd>
 
             <!-- Создать отметку -->
@@ -198,7 +204,13 @@
               class="executive-table__td link"
               @click="handleClickOnName(position)"
             >
-              {{ position.nameEntity }}
+              <TableNameCell
+                :attention="position.attention"
+                :description="position.description"
+                :discontinued="position.discontinued"
+              >
+                {{ position.nameEntity }}
+              </TableNameCell>
             </YTableTd>
 
             <!-- Время изг. дефицитных Д и СБ -->
@@ -245,7 +257,7 @@
               :count="position?.prevOperation?.total"
               :finished-count="position?.prevOperation?.complited"
             >
-              1
+              {{ position?.prevOperation?.name }}
             </TableTdOperation>
 
             <!-- Текущая операция -->
@@ -254,7 +266,7 @@
               :count="position?.currentOperation?.total"
               :finished-count="position?.currentOperation?.complited"
             >
-              1
+              {{ position?.currentOperation?.name }}
             </TableTdOperation>
 
             <!-- Следующая операция -->
@@ -263,7 +275,7 @@
               :count="position?.nextOperation?.total"
               :finished-count="position?.nextOperation?.complited"
             >
-              1
+              {{ position?.nextOperation?.name }}
             </TableTdOperation>
 
             <!-- Сущность (Оборудование / пользователь) -->
@@ -404,6 +416,7 @@ import {
   IExecutiveTableNewProps
 } from '@/components/ProductionTask/interface';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { IzdType } from '@pksep/zod-shared';

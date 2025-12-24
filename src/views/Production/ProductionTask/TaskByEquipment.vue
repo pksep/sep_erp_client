@@ -30,45 +30,34 @@
         </YButton>
 
         <div v-if="!state.loader" class="task-by-equipment__list">
-          <ExecutiveTableNew
-            ref="table"
-            :items="state.positionsNew"
-            :type="ExecutiveTypeEnum.equipment"
-            @unmount-change-executer="unmountChangeExecuter"
-            @unmount-change-idx="unmountChangePosition"
-            @unmount-reset-executer="unmountResetExecuter"
+          <ExecutiveBody
+            v-for="(task, idx) in state.positions"
+            :key="idx"
+            v-bind="task"
           />
         </div>
 
         <Loader v-else data-testid="TaskByEquipment-Loader" />
       </div>
-
-      <ModalBaseEquipment
-        get-one
-        :open="state.isShowEquipmentChooseModal"
-        @unmount-close="unmountCloseModal"
-        @unmount-response="unmountSelectEquipment"
-      />
     </template>
   </BasePage>
 </template>
 
 <script setup lang="ts">
 import { useProductionTaskStore } from '@/stores/production-task';
-import { onMounted, reactive, useTemplateRef } from 'vue';
+import { onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import ExecutiveBody from '@/components/ProductionTask/ExecutiveBody.vue';
 import {
   IExecutiveBodyProps,
   IExecutiveMark,
   IExecutiveTableItem,
-  IExecutiveTableItemNew,
   IShortOperationItem
 } from '@/components/ProductionTask/interface';
 import {
   IzdType,
-  ModelEquipment,
   ModelMarks,
   ModelOperation,
   moreMinusNum,
@@ -78,10 +67,6 @@ import {
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
-import ExecutiveTableNew from '@/components/ProductionTask/ExecutiveTableNew.vue';
-import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
-import { ProductTypeEnum } from '@/utils/enums';
-import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const route = useRoute();
@@ -89,302 +74,17 @@ const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
 
 const state = reactive<{
+  positions: IExecutiveBodyProps[];
   loader: boolean;
   data: any;
-  positionsNew: IExecutiveTableItemNew[];
-  isShowEquipmentChooseModal: boolean;
-  changeableTaskId: number | null;
 }>({
   loader: true,
   data: {
     positions: [],
     equipment: { name: '' }
   },
-  isShowEquipmentChooseModal: false,
-  positionsNew: [
-    {
-      id: 1,
-      idx: 0,
-      executerEntity: {
-        id: 1,
-        label: 'Турель'
-      },
-      metalloworkinId: 254981,
-      executerType: ExecutiveTypeEnum.equipment,
-      calculatedTimeToPrepare: '1 / 1',
-      dateExecution: '1',
-      designation: '1',
-      entityId: 2,
-      marks: [
-        {
-          countComplited: 1,
-          dateExecution: '1',
-          id: 1,
-          timeExecution: '1'
-        },
-        {
-          countComplited: 2,
-          dateExecution: '2',
-          id: 2,
-          timeExecution: '2'
-        },
-        {
-          countComplited: 3,
-          dateExecution: '3',
-          id: 3,
-          timeExecution: '3'
-        },
-        {
-          countComplited: 4,
-          dateExecution: '4',
-          id: 4,
-          timeExecution: '4'
-        },
-        {
-          countComplited: 5,
-          dateExecution: '5',
-          id: 5,
-          timeExecution: '5'
-        },
-        {
-          countComplited: 6,
-          dateExecution: '6',
-          id: 6,
-          timeExecution: '6'
-        }
-      ],
-      nameEntity: 'Траверса',
-      operations: 5,
-      prevOperation: {
-        id: 1,
-        name: 'Туту',
-        typeOperationId: 1,
-        complited: 2,
-        total: 2
-      },
-      currentOperation: {
-        id: 2,
-        name: 'Тете',
-        typeOperationId: 2,
-        complited: 1,
-        total: 2
-      },
-      nextOperation: {
-        id: 3,
-        name: 'рере',
-        typeOperationId: 3,
-        complited: 0,
-        total: 2
-      },
-      quantityByPt: 2,
-      remaining: 2,
-      startTime: 'start',
-      timeToPrepare: '1/ 1',
-      timeToPrepareDeficit: '1/1',
-      type: IzdType.detal,
-      typeLabel: ProductTypeEnum.detal,
-      attention: true,
-      description: 'test',
-      discontinued: true,
-      imageName: '',
-      imageUrl: ''
-    },
-    {
-      id: 3,
-      idx: 1,
-      assembleId: 36,
-      executerEntity: {
-        id: 1,
-        label: 'Турель'
-      },
-      executerType: ExecutiveTypeEnum.equipment,
-      calculatedTimeToPrepare: '1 / 1',
-      dateExecution: '1',
-      designation: '1',
-      entityId: 5,
-      marks: [
-        {
-          countComplited: 1,
-          dateExecution: '1',
-          id: 1,
-          timeExecution: '1'
-        }
-      ],
-      nameEntity: 'Шток',
-      operations: 5,
-      prevOperation: {
-        id: 1,
-        name: 'Туту',
-        typeOperationId: 1,
-        complited: 2,
-        total: 2
-      },
-      currentOperation: {
-        id: 2,
-        name: 'Тете',
-        typeOperationId: 2,
-        complited: 1,
-        total: 2
-      },
-      nextOperation: {
-        id: 3,
-        name: 'рере',
-        typeOperationId: 3,
-        complited: 0,
-        total: 2
-      },
-      quantityByPt: 2,
-      remaining: 2,
-      startTime: 'start',
-      timeToPrepare: '1/ 1',
-      timeToPrepareDeficit: '1/1',
-      type: IzdType.product,
-      typeLabel: ProductTypeEnum.product,
-      attention: true,
-      description: 'test',
-      discontinued: true,
-      imageName: '',
-      imageUrl: ''
-    },
-
-    {
-      id: 2,
-      idx: 2,
-      assembleId: 54,
-      executerEntity: null,
-      executerType: ExecutiveTypeEnum.equipment,
-      calculatedTimeToPrepare: '1 / 1',
-      dateExecution: '1',
-      designation: '1',
-      entityId: 3,
-      marks: [
-        {
-          countComplited: 1,
-          dateExecution: '1',
-          id: 1,
-          timeExecution: '1'
-        }
-      ],
-      nameEntity: 'Лонеса',
-      operations: 5,
-      prevOperation: {
-        id: 1,
-        name: 'Туту',
-        typeOperationId: 1,
-        complited: 2,
-        total: 2
-      },
-      currentOperation: {
-        id: 2,
-        name: 'Тете',
-        typeOperationId: 2,
-        complited: 1,
-        total: 2
-      },
-      nextOperation: {
-        id: 3,
-        name: 'рере',
-        typeOperationId: 3,
-        complited: 0,
-        total: 2
-      },
-      quantityByPt: 2,
-      remaining: 2,
-      startTime: 'start',
-      timeToPrepare: '1/ 1',
-      timeToPrepareDeficit: '1/1',
-      type: IzdType.cbed,
-      typeLabel: ProductTypeEnum.cbed,
-      attention: true,
-      description: 'test',
-      discontinued: true,
-      imageName: '',
-      imageUrl: ''
-    }
-  ],
-  changeableTaskId: 0
+  positions: []
 });
-
-const tableRef = useTemplateRef('table');
-
-const unmountCloseModal = (): void => {
-  state.isShowEquipmentChooseModal = false;
-};
-
-/**
- * Обрабатывает изменение позиции задачи
- *
- * Отправляет запрос на изменение очереди позиции задачи, сбрасывает очердь если запрос возвращает ошибку
- * @param id
- * @param idx
- */
-const unmountChangePosition = async (
-  id: number,
-  idx: number
-): Promise<void> => {
-  setTimeout(() => {
-    alert('refresh' + idx + id);
-
-    if (tableRef.value) {
-      tableRef.value.refreshPositions();
-    }
-  }, 2000);
-};
-
-/**
- * Обрабатывает событие выбора из таблицы
- *
- * открывает модальное окно для выбора исполнителя (оборудование)
- * @param idTask
- */
-const unmountChangeExecuter = (idTask: number): void => {
-  const task = state.positionsNew.find(item => item.id === idTask);
-
-  if (!task) return;
-
-  state.changeableTaskId = idTask;
-
-  showEquipmentSelect();
-};
-
-/**
- * Сбрасывает исполнителя задачи (оборудование)
- * @param idTask
- */
-const unmountResetExecuter = async (idTask: number): Promise<void> => {
-  unmountChangeExecuter(idTask);
-};
-
-/**
- * Обрабатывает выбор оборудования
- *
- * Заменяет значение исполнителя (оборудование) в задаче
- * @param value
- */
-const unmountSelectEquipment = (value: ModelEquipment | null): void => {
-  if (!value) return;
-
-  if (state.changeableTaskId === null || state.changeableTaskId === undefined)
-    return;
-
-  const task = state.positionsNew.find(
-    item => item.id === state.changeableTaskId
-  );
-
-  if (!task) return;
-
-  task.executerEntity = {
-    id: value.id,
-    label: value.name
-  };
-};
-
-/**
- * Показывает модальное окно выбора оборудования
- */
-const showEquipmentSelect = (): void => {
-  state.isShowEquipmentChooseModal = true;
-};
 
 const getTaskByEquipmentItem = (
   item: any,

@@ -18,6 +18,7 @@
     <template #default>
       <TableEquipmentList
         :is-filters="false"
+        :t-operation-id
         @unmount-set="unmountSetAttachment"
       />
     </template>

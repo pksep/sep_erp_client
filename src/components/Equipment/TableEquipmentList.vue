@@ -209,6 +209,13 @@ const paginationFunction = {
   },
   equipment: data => {
     state.unmountPagination.equipment = data;
+    state.unmountPagination.equipment.typeOperationId = props.tOperationId;
+
+    console.log(
+      'state.unmountPagination.equipment',
+      state.unmountPagination.equipment
+    );
+
     updateFunction.equipment(state.unmountPagination.equipment);
   }
 };
