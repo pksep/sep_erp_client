@@ -42,7 +42,7 @@
   }
 
   & .short-information__information-title {
-    color: var(--text-blue);
+    color: var(--primary-color);
   }
 
   & input {
@@ -66,7 +66,7 @@
 }
 
 .short-information__characteristic-border {
-  border: 0.5px solid var(--grey3);
+  border: 0.5px solid var(--border-color);
   border-radius: 15px;
   overflow: hidden;
 }
@@ -87,9 +87,9 @@
 
   & .short-information__characteristic-title {
     padding: 11.5px 8px;
-    background: var(--blue9);
+    background: var(--primary-hover-light-color);
     font-size: 14px;
-    border-right: 0.5px solid var(--grey3);
+    border-right: 0.5px solid var(--border-color);
     font-weight: bold;
     color: #1d2433;
   }
@@ -142,7 +142,7 @@
 }
 
 fieldset.input-yui-kit.readonly {
-  --background: var(--blue15);
+  --background: var(--background-light-color);
 
   & :deep(textarea.input-yui-kit__input) {
     border: 0;

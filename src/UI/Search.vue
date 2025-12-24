@@ -1,9 +1,9 @@
 <template>
   <div
     id="cover"
-    @mousemove="showhistory"
-    @mouseleave="hidehistory"
     :data-testid="props.dataTestid"
+    @mouseleave="hidehistory"
+    @mousemove="showhistory"
   >
     <div class="tb" data-testid="Search-Cover-Tb">
       <!-- finds -->
@@ -21,8 +21,8 @@
         </div>
         <div
           class="icon"
-          @click="key(state.input)"
           data-testid="Search-Cover-Icon"
+          @click="key(state.input)"
         >
           <unicon fill="gray" name="search-alt" />
         </div>
@@ -36,8 +36,8 @@
         <p
           v-for="item of state.getHistorySearch"
           :key="item"
-          @click="showHistoryPanel(item)"
           :data-testid="`Search-Cover-HistoryParagraph${item.id}`"
+          @click="showHistoryPanel(item)"
         >
           {{ item }}
         </p>

@@ -10,17 +10,17 @@
 }
 
 :root {
-  --accordion-button-background-color: var(--blue15);
-  --accordion-button-color: var(--black);
-  --accordion-button-hover-background-color: var(--blue10);
-  --accordion-button-active-background-color: var(--blue10);
-  --accordion-button-active-color: var(--blue1);
+  --accordion-button-background-color: var(--background-light-color);
+  --accordion-button-color: var(--text-color);
+  --accordion-button-hover-background-color: var(--primary-pressed-light-color);
+  --accordion-button-active-background-color: var(--primary-pressed-light-color);
+  --accordion-button-active-color: var(--primary-color);
   --size-accordion-button: 60px;
 }
 
 body {
   margin: 0px;
-  background-color: var(--background, #f8f9fd);
+  background-color: var(--background, var(--background-light-color));
   overflow-x: auto;
 }
 
@@ -114,6 +114,10 @@ input[type='range'] {
 
 .w-full {
   width: 100%;
+}
+
+.relative {
+  position: relative;
 }
 
 .btn-change-type {
@@ -214,7 +218,7 @@ input[type='range'] {
 
 .link {
   cursor: pointer;
-  color: var(--blue20) !important;
+  color: var(--link-color) !important;
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;
@@ -282,20 +286,20 @@ input[type='range'] {
 }
 
 .work_operation {
-  background-color: var(--orange11);
+  background-color: var(--orange-light-color);
 }
 
 .success_operation {
-  background-color: var(--green1);
+  background-color: var(--positive-color);
   padding: 2px;
 }
 
 .process_operation {
-  background-color: var(--blue10);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .delete_operation {
-  background-color: var(--red2);
+  background-color: var(--error-light-color);
 }
 
 .checkbox_block:hover {
@@ -850,7 +854,7 @@ textarea.input-yui-kit__input {
 }
 
 .td-row-all {
-  background: var(--blue11);
+  background: var(--primary-pressed-light-color);
 }
 
 .left-block-modal {
@@ -1282,11 +1286,11 @@ div.content-modal-right-menu {
 }
 
 .color_red {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .color_green {
-  color: var(--green2);
+  color: var(--success-color);
 }
 
 .mini-modal {
@@ -1379,7 +1383,7 @@ button.button-yui-kit.small {
 td.table-yui-kit__td-search {
   padding: 5px !important;
   overflow: visible !important;
-  border-bottom: 0.5px solid #e0e0e0;
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 table.table-yui-kit tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {
@@ -1417,20 +1421,20 @@ input.input-yui-kit {
 
 .warning-block {
   float: right;
-  color: #ffb833;
+  color: var(--warning-color);
   margin: -2px 2px;
   height: 20px;
   vertical-align: middle;
 
   &:hover {
-    color: #ffb833;
+    color: var(--warning-color);
   }
 }
 
 .discontinued-block {
   float: right;
   position: static !important;
-  color: var(--red5);
+  color: var(--error-color);
   width: 16px;
   height: 16px;
   vertical-align: middle;
@@ -1445,7 +1449,7 @@ input.input-yui-kit {
 }
 
 .date-picker-yui-kit .vc-day-content {
-  --vc-highlight-solid-content-color: var(--text-blue) !important;
+  --vc-highlight-solid-content-color: var(--primary-color) !important;
 }
 
 .vc-nav-container .vc-nav-item:not(.is-active, :hover) {
@@ -1454,8 +1458,8 @@ input.input-yui-kit {
 
 .vc-nav-container .vc-focus:is(:focus, :focus-within) {
   box-shadow: none;
-  background: var(--blue10);
-  color: var(--blue1);
+  background: var(--primary-pressed-light-color);
+  color: var(--primary-color);
 }
 */
 
@@ -1528,7 +1532,7 @@ table.table-yui-kit td {
 }
 
 .tooltip-table__td {
-  background-color: var(--black2);
+  background-color: var(--tooltip-background-color);
   border-bottom: 0.5px solid var(--white);
 }
 
@@ -1542,7 +1546,7 @@ table.table-yui-kit td {
 }
 
 .link {
-  color: var(--blue20);
+  color: var(--link-color);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;
@@ -1550,7 +1554,7 @@ table.table-yui-kit td {
 
 @media print {
   .link {
-    color: var(--black3);
+    color: var(--text-color);
     text-decoration: none;
   }
 }

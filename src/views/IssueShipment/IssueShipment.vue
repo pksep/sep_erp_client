@@ -36,6 +36,7 @@
         data-testid="IssueShipment-ActionsButtons-EditOrder"
         size="small"
         type="primary"
+        :disabled="!state.selectShipments"
         @click="
           router.push({
             name: 'issueshipment-edit-order',
@@ -46,7 +47,6 @@
             }
           })
         "
-        :disabled="!state.selectShipments"
       >
         <template v-slot:left-icon>
           <YIcon name="editing" :height="16" :width="16" />
@@ -70,8 +70,8 @@
         data-testid="IssueShipment-ActionsButtons-Archive"
         size="small"
         type="primary"
-        @click="state.banDialog = true"
         :disabled="!state.selectShipments"
+        @click="state.banDialog = true"
       >
         <template v-slot:left-icon>
           <YIcon name="archive" :height="16" :width="16" />
@@ -89,8 +89,8 @@
 
     <ModalConfirm
       :open="state.banDialog"
-      @unmount-confirm="archive"
       @unmount-close="state.banDialog = false"
+      @unmount-confirm="archive"
     >
       <template #title>Архив</template>
 

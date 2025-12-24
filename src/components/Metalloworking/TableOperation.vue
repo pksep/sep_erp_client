@@ -1,8 +1,8 @@
 <template>
   <YTable
     class="table-operation-new"
-    @unmount-scroll="unmountScroll"
     :data-testid="`${props.dataTestid}-Element-Modifier`"
+    @unmount-scroll="unmountScroll"
   >
     <template #head>
       <YHeadTableRow
@@ -268,8 +268,8 @@
         placeholder="Поиск по обозначению, наименованию и заготовке"
         show-history
         :data-testid="`${props.dataTestid}-Search-Element-Modifier`"
-        @enter="unmounSerach"
         @choosed="unmounSerach"
+        @enter="unmounSerach"
       />
     </template>
 
@@ -302,8 +302,8 @@
         <!-- Выбор действий -->
         <YTableTd
           class="table-operation-new__td no-print"
-          @click.stop="togglePopover(idx, $event)"
           :data-testid="`${props.dataTestid}-TdPopover-${item.id}`"
+          @click.stop="togglePopover(idx, $event)"
         >
           <div class="table-operation-new__wrapper">
             <YPopover
@@ -312,8 +312,8 @@
               :data-testid="`${props.dataTestid}-Popover-Element-Modifier`"
               :is-show="statePopover.popoverOpen[idx]"
               :options="item.popover"
-              @close="closePopover(idx)"
               @click.stop="togglePopover(idx, $event)"
+              @close="closePopover(idx)"
             />
           </div>
         </YTableTd>
@@ -958,7 +958,7 @@ onMounted(() => {
 
 <style scoped>
 .table-operation-new {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 th.table-operation-new__th {
@@ -1047,15 +1047,15 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__td-operation {
-  background-color: var(--orange11);
+  background-color: var(--orange-light-color);
 }
 
 .table-operation-new__td-operation_in-work {
-  background-color: var(--blue10);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .table-operation-new__td-operation_complited {
-  background-color: var(--green1);
+  background-color: var(--positive-color);
 }
 
 .table-operation-new__td_prev-operation {
@@ -1095,7 +1095,7 @@ th.table-operation-new__th {
 }
 
 th.table-operation-new__th_selected {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 button.table-operation-new__button {
@@ -1103,10 +1103,10 @@ button.table-operation-new__button {
   display: flex;
   padding: 7px 8px;
 
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .table-operation-new__icon {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 </style>

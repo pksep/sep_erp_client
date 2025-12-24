@@ -89,7 +89,7 @@
                 data-testid="ModalShComplitList-Tbody-DateShipmentsFakt"
                 :rowspan="shComplit.rowSpan"
               >
-                {{ dateToFormat(shComplit.dateShipmentsFakt) }}
+                {{ getLocalDate(shComplit.dateShipmentsFakt) }}
               </YTableTd>
               <YTableTd
                 v-if="!shComplit.rowSpan"
@@ -144,10 +144,10 @@ import {
   ITableShipmentsList
 } from '@/components/Sclad/interfaces/interfaces';
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@pksep/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 
@@ -246,7 +246,7 @@ watch(
   letter-spacing: 0;
 
   & span {
-    color: var(--blue1);
+    color: var(--primary-color);
   }
 }
 
@@ -255,11 +255,11 @@ watch(
 }
 
 .border-left {
-  border-left: 0.5px solid var(--border-grey) !important;
+  border-left: 0.5px solid var(--border-color) !important;
 }
 
 .border-top {
-  border-top: 0.5px solid var(--border-grey) !important;
+  border-top: 0.5px solid var(--border-color) !important;
 }
 
 .head-table-row {
@@ -268,6 +268,6 @@ watch(
 
 .blue-title {
   line-height: 100% !important;
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 </style>

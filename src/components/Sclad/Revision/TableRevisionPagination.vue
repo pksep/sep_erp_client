@@ -8,7 +8,6 @@
       {{ $tt('revision.table.quantity') }}: {{ props.totalCount }}
     </h4>
     <YTable
-      @unmount-scroll="callPagination"
       class="revision__table-pagination"
       :column-count="
         state.revisionTableItems.header[0].include.includes(props.typeObject)
@@ -20,6 +19,7 @@
             : 3
       "
       :data-testid="`${props.dataTestid}-Table`"
+      @unmount-scroll="callPagination"
     >
       <template #colspan>
         <col
@@ -98,9 +98,9 @@
           :key="item.id"
           class="td-row"
           :data-testid="`TableRevisionPagination-TableRow-Item${item.id}`"
+          :type="state.activeElements.has(item.id) && 'selected'"
           @click="clickItem(item)"
           @dblclick="setObjectDblClick(item)"
-          :type="state.activeElements.has(item.id) && 'selected'"
         >
           <YTableTd
             v-if="
@@ -155,10 +155,10 @@
               is-integer
               :min="0"
               :model-value="Number(item.quantity)"
-              @update:model-value="setValue"
-              @keyup.enter="updateQuantity(item, state.tempQuantity)"
               @click.stop="clickInput(item)"
               @focused.stop="clickItem(item)"
+              @keyup.enter="updateQuantity(item, state.tempQuantity)"
+              @update:model-value="setValue"
             />
           </YTableTd>
         </YTableRow>
@@ -403,7 +403,7 @@ onMounted(async () => {
   gap: 10px;
 
   & h4 {
-    color: var(--text-blue);
+    color: var(--primary-color);
     margin: 0;
   }
 }
@@ -425,12 +425,12 @@ onMounted(async () => {
 }
 
 th.blue {
-  color: var(--text-blue);
+  color: var(--primary-color);
   --th-vertical-padding: 16px;
 }
 
 .table-input {
-  --white: var(--blue9);
+  --white: var(--primary-hover-light-color);
   width: 100%;
 
   & :deep(.input-yui-kit__input) {
@@ -459,7 +459,7 @@ th.blue {
     font-weight: bold;
     margin: 0;
     margin-bottom: 10px;
-    color: var(--text-grey);
+    color: var(--text-neutral-color);
   }
 }
 
@@ -478,7 +478,7 @@ th.blue {
     justify-items: center;
 
     &:first-child {
-      --blue1: #181818;
+      --primary-color: #181818;
     }
   }
 }
@@ -494,6 +494,6 @@ th.blue {
 }
 
 .revision__table-pagination-current {
-  border-left: 0.5px solid var(--border-grey) !important;
+  border-left: 0.5px solid var(--border-color) !important;
 }
 </style>

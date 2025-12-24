@@ -6,8 +6,8 @@
     :data-testid="`${props.dataTestid}`"
     :is-active-action="isCanSave"
     :loader="state.loader"
-    @unmount-close="unmountClose"
     @unmount-action="unmountSave"
+    @unmount-close="unmountClose"
   >
     <template #title>Редактирование заказа</template>
 
@@ -95,7 +95,7 @@
               class="modal-workers-for-izd__label-title"
               :data-testid="`${props.dataTestid}-Content-Info-CreateCount-Title`"
             >
-              Всего сделано:
+              Всего отгружено:
             </div>
 
             <div
@@ -107,30 +107,13 @@
           </div>
         </div>
 
-        <div
-          class="modal-workers-for-izd__block"
-          :data-testid="`${props.dataTestid}-Content-Block`"
-        >
-          <div
-            class="modal-workers-for-izd__warning"
-            :data-testid="`${props.dataTestid}-Content-Block-Warning`"
-          >
-            <span
-              class="modal-workers-for-izd__attention"
-              :data-testid="`${props.dataTestid}-Content-Block-Warning-Attention`"
-              >*</span
-            >
-            Число заказанных не должно быть меньше сделанного по заказу
-          </div>
-
-          <WorkersForIzdTable
-            class="modal-workers-for-izd__table"
-            :data-testid="`${props.dataTestid}-Content-Block-Table`"
-            :orders="stateTable.items"
-            @unmount-select="unmountSelect"
-            @unmount-change="unmountChange"
-          />
-        </div>
+        <WorkersForIzdTable
+          class="modal-workers-for-izd__table"
+          :data-testid="`${props.dataTestid}-Content-Block-Table`"
+          :orders="stateTable.items"
+          @unmount-change="unmountChange"
+          @unmount-select="unmountSelect"
+        />
       </div>
     </template>
 
@@ -164,8 +147,8 @@
 
   <ModalConfirm
     :open="state.banDialogOpen"
-    @unmount-confirm="handleArchiveItems"
     @unmount-close="unmountCloseDialog"
+    @unmount-confirm="handleArchiveItems"
   >
     <template #title>Архив</template>
 
@@ -297,7 +280,7 @@ const init = async (): Promise<void> => {
   });
 
   for (const item of complect) {
-    state.shipmentsCount += item.count_shipments;
+    state.shipmentsCount += item.count_shipments - item.count_create;
     state.createCount += item.count_create;
   }
 };
@@ -323,10 +306,9 @@ onMounted(async () => {
 
 <style scoped>
 .modal-workers-for-izd {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
-.modal-workers-for-izd__block,
 .modal-workers-for-izd__content,
 .modal-workers-for-izd__info {
   display: flex;
@@ -335,10 +317,6 @@ onMounted(async () => {
 
 .modal-workers-for-izd__content {
   gap: 20px;
-}
-
-.modal-workers-for-izd__block {
-  gap: 10px;
 }
 
 .modal-workers-for-izd__info {
@@ -352,7 +330,7 @@ onMounted(async () => {
 }
 
 .modal-workers-for-izd__label-title {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-workers-for-izd__label-value {
@@ -360,23 +338,6 @@ onMounted(async () => {
   overflow-wrap: anywhere;
 }
 
-.modal-workers-for-izd__tooltip {
-}
-
-.modal-workers-for-izd__block-title {
-  font-size: 18px;
-}
-
-.modal-workers-for-izd__warning {
-  font-size: 14px;
-}
-
-.modal-workers-for-izd__attention {
-  color: var(--red6);
-}
-
-.modal-workers-for-izd__table {
-}
 .modal-workers-for-izd__copy {
   cursor: pointer;
 }

@@ -1,10 +1,10 @@
 <template>
   <ModalRight
     class="modal-operation__create"
-    @unmount-close="unmountCancel"
     v-bind="props"
     width="1255px"
     :data-testid="props.dataTestid"
+    @unmount-close="unmountCancel"
   >
     <template #title> Операция: {{ props.operation?.full_name }}</template>
     <template #default>
@@ -17,7 +17,7 @@
     <template #bottom>
       <div class="modal-operation__buttons center_block">
         <YButton type="outline" @click="unmountCancel">Отменить</YButton>
-        <YButton @click="unmountClose" :disabled="isDisableSave"
+        <YButton :disabled="isDisableSave" @click="unmountClose"
           >Добавить</YButton
         >
       </div>

@@ -11,9 +11,9 @@
         class="order-filter-table-row"
         :data-testid="`OrderFilterTableRow-Row-${item.id}`"
         v-bind="$attrs"
+        @click="handleSelect(item, !item.selected)"
         @mouseenter="handleMouseEnter"
         @mouseleave="handleMouseLeave"
-        @click="handleSelect(item, !item.selected)"
       >
         <YTableTd
           class="order-filter-table-row__td order-filter-table-row__cell"
@@ -24,8 +24,8 @@
               class="order-filter-table-row__checkbox"
               size="small"
               :data-testid="`OrderFilterTableRow-Checkbox-${item.id}`"
-              @click.stop
               @change="(isSelected: boolean) => handleSelect(item, isSelected)"
+              @click.stop
             />
           </div>
         </YTableTd>
@@ -119,7 +119,7 @@ const handleClick = (id: number): void => {
   cursor: pointer;
 }
 .order-filter-table-row:hover {
-  background-color: var(--blue11);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .order-filter-table-row__cell:first-child {
@@ -142,7 +142,7 @@ const handleClick = (id: number): void => {
   justify-content: center;
 }
 .order-filter-table-row__td_link {
-  color: var(--blue20, #2563ed);
+  color: var(--link-color, var(--link-color));
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 2px;

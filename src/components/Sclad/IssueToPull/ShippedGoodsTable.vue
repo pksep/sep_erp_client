@@ -125,8 +125,8 @@
             <TableUserCell
               class="shipped-goods-table__user"
               :login="item.nameCollector"
-              @unmount-reset="handleClickResetUser(item.productId, 'collector')"
               @unmount-choose="handleClickUser(item, 'collector')"
+              @unmount-reset="handleClickResetUser(item.productId, 'collector')"
             />
           </YTableTd>
 
@@ -135,10 +135,10 @@
             <TableUserCell
               class="shipped-goods-table__user"
               :login="item.nameController"
+              @unmount-choose="handleClickUser(item, 'controller')"
               @unmount-reset="
                 handleClickResetUser(item.productId, 'controller')
               "
-              @unmount-choose="handleClickUser(item, 'controller')"
             />
           </YTableTd>
         </YTableRow>

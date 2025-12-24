@@ -20,11 +20,11 @@ const useWorkersForIzdTable = (options?: {
     oldItems: []
   });
 
-  const unmountChange = (id: number, countShipments: number): void => {
+  const unmountChange = (id: number, ordered: number): void => {
     const item = state.items.find(item => item.id === id);
 
     if (item) {
-      item.countShipments = countShipments;
+      item.ordered = ordered;
     }
   };
 
@@ -78,7 +78,7 @@ const useWorkersForIzdTable = (options?: {
       const updateFunc = async (): Promise<ModelStockOrderItem> => {
         return await stockOrderStore.fetchUpdateStockOrderItem({
           id: item.id,
-          countShipments: item.countShipments
+          countShipments: item.ordered + item.countCreate
         });
       };
 
@@ -94,8 +94,8 @@ const useWorkersForIzdTable = (options?: {
     const func = async (): Promise<void> => {
       try {
         for (const item of state.items) {
-          if (item.countShipments === 0) {
-            throw new Error('Кол-во в задание не может быть равно 0');
+          if (item.ordered < 0) {
+            throw new Error('Кол-во в задание не может быть меньше 0');
           }
         }
 
@@ -119,6 +119,7 @@ const useWorkersForIzdTable = (options?: {
   ): IWorkersForIzdTableItem => ({
     id: item.id,
     countCreate: item.count_create,
+    ordered: item.count_shipments - item.count_create,
     countShipments: item.count_shipments,
     stockOrder: item.stock_order
   });

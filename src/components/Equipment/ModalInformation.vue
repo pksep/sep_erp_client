@@ -1,5 +1,5 @@
 <template>
-  <YModal v-bind="props" @close="closeModal" class="short-information__modal">
+  <YModal v-bind="props" class="short-information__modal" @close="closeModal">
     <section
       v-if="state.equipment && state.equipment.name"
       class="short-information"
@@ -117,8 +117,8 @@
       :entity-id="state.equipment.id"
       :name="state.historyActionName"
       :open="state.historyShow"
-      @close="state.historyShow = false"
       :type="ActionEntityTypes.equipment"
+      @close="state.historyShow = false"
     />
   </YModal>
 </template>

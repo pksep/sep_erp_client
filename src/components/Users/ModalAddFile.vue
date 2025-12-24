@@ -109,7 +109,7 @@
       </template>
     </section>
     <div v-if="state.hasAcess" class="basefile__modal-btns">
-      <YButton @click="handleClode()" class="cancel-btn" type="outline">
+      <YButton class="cancel-btn" type="outline" @click="handleClode()">
         Отменить
       </YButton>
       <YButton
@@ -322,7 +322,7 @@ onMounted(async () => {
   grid-area: a;
 }
 .basefile__modal-file__header h4 {
-  color: var(--text-blue);
+  color: var(--primary-color);
   font-size: 20px;
   margin: 0;
 }
@@ -343,14 +343,14 @@ onMounted(async () => {
 }
 
 .basefile__modal-file__header .button-yui-kit .icon-yui-kit {
-  color: var(--grey4);
+  color: var(--text-light-color);
 }
 .basefile__modal-file__header .button-yui-kit .icon-yui-kit:hover {
   background-color: transparent;
 }
 
 .basefile__modal-file__header .button-yui-kit .icon-yui-kit:hover {
-  color: var(--red5);
+  color: var(--error-color);
 }
 :deep(.dropdown-yui-kit__text) {
   padding: 11.5px 0;
@@ -358,7 +358,7 @@ onMounted(async () => {
 
 .basefile__modal-file {
   display: grid;
-  background: #f2f7ff;
+  background: var(--primary-hover-light-color);
   align-self: start;
   padding: 25px;
   border-radius: 15px;
@@ -391,7 +391,7 @@ onMounted(async () => {
 .basefile__modal-image div {
   width: 100%;
   height: 100%;
-  color: #77a6ff;
+  color: var(--primary-color);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -417,7 +417,7 @@ onMounted(async () => {
   margin: 0;
   font-size: 16px;
   font-weight: normal;
-  color: var(--text-grey);
+  color: var(--text-neutral-color);
 }
 
 .basefile__modal-btns {

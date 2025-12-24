@@ -72,8 +72,8 @@
                   : []"
                 :key="order.id"
                 class="tooltip"
-                @mouseleave="mouseLeave"
                 :data-testid="`ShipmentsListTable-OrderRow${order.id}`"
+                @mouseleave="mouseLeave"
               >
                 <td
                   :data-testid="`ShipmentsListTable-OrderCheckbox${order.id}`"
@@ -94,26 +94,26 @@
                   </div>
                 </td>
                 <td
-                  @mouseover="tooltipInfo(order)"
-                  @click="openShipments(order.id)"
                   class="td-row"
                   :data-testid="`ShipmentsListTable-OrderNumber${order.id}`"
+                  @click="openShipments(order.id)"
+                  @mouseover="tooltipInfo(order)"
                 >
                   {{ order.number_order }}
                 </td>
                 <td
-                  @click="openShipments(order.id)"
                   class="td-row"
                   :data-testid="`ShipmentsListTable-OrderUrgencyDate${order.id}`"
+                  @click="openShipments(order.id)"
                 >
-                  {{ dateToFormat(order.date_by_urgency) }}
+                  {{ getLocalDate(order.date_by_urgency, '-') }}
                 </td>
                 <td
-                  @click="openShipments(order.id)"
                   class="td-row"
                   :data-testid="`ShipmentsListTable-OrderPlanDate${order.id}`"
+                  @click="openShipments(order.id)"
                 >
-                  {{ dateToFormat(order.date_shipments) }}
+                  {{ getLocalDate(order.date_shipments, '-') }}
                 </td>
                 <td
                   v-if="props.showProductName"
@@ -154,8 +154,8 @@
                   ? state.getStockOrders
                   : []"
                 :key="stockOrder.id"
-                @click="openScladShipments(stockOrder)"
                 :data-testid="`ShipmentsListTable-StockOrder-Row${stockOrder.id}`"
+                @click="openScladShipments(stockOrder)"
               >
                 <td
                   :data-testid="`ShipmentsListTable-StockOrder-Checkbox${stockOrder.id}`"
@@ -170,8 +170,8 @@
                         checkbox_block: true,
                         checkbox_block_select: isSelectStockOrder(stockOrder.id)
                       }"
-                      @click.stop="e => toSetStockOrder(stockOrder)"
                       :data-testid="`ShipmentsListTable-StockOrder-CheckboxParentParagraph${stockOrder.id}`"
+                      @click.stop="e => toSetStockOrder(stockOrder)"
                     ></p>
                   </div>
                 </td>
@@ -256,8 +256,8 @@
       >
         <button
           class="btn-status btn-black"
-          @click="sendEmitMultiselect"
           data-testid="ShipmentsListTable-ApplySelected-Button"
+          @click="sendEmitMultiselect"
         >
           Применить выбранные
         </button>
@@ -267,7 +267,7 @@
 </template>
 <script setup lang="ts">
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
-import { dateToFormat, ModelShipments } from '@pksep/zod-shared';
+import { ModelShipments } from '@pksep/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { handleScroll } from '@/utils/pagination';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
@@ -277,6 +277,7 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import { IShipmentsListTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const stockOrderStore = useStockOrderStore();
 const shipmentsStore = useShipmentStore();

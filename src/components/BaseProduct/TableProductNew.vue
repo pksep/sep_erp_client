@@ -11,8 +11,8 @@
       :title="$tt('tables.product.title')"
       :total-items-count="productStore.allProductsCount"
       :with-operations-items-count="state.withOperationsProductsCount.length"
-      @unmount-pagination="unmountPagination"
       @clear-all-items-mutation="productStore.clearProduct"
+      @unmount-pagination="unmountPagination"
     >
       <template v-slot:header>
         <YTableTh
@@ -39,9 +39,9 @@
           v-for="product in state.allProduct"
           :key="product.id"
           :class="['table-yui-kit__tr', activateElement(product.id)]"
+          :data-testid="`TableProduct-TableBody-TableRow${product.id}`"
           @click="umountSetElements(product)"
           @dblclick="unmountDbClick(product)"
-          :data-testid="`TableProduct-TableBody-TableRow${product.id}`"
         >
           <YTableTd
             width="25%"
@@ -77,6 +77,7 @@
 </template>
 <script setup lang="ts">
 import { computed, onMounted, reactive, watch, ref } from 'vue';
+import { isClientError } from '@pksep/reqi';
 import { useProductStore } from '@/stores/product';
 import { useActiveElements } from '@/extensions/use-active-elements';
 import BasePaginationTable from '@/UI/BasePaginationTable.vue';
@@ -86,6 +87,7 @@ import type { ModelProduct } from '@pksep/zod-shared';
 import type { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import type { ITableProductNewProps } from '@/components/BaseProduct/interfaces/interfaces';
 import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
+import { showMessage } from '@/utils';
 
 const productStore = useProductStore();
 
@@ -142,14 +144,42 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     isDiscontinued: props.filterParams?.isDiscontinued,
     enableIsDiscontinuedView: props.enableDiscontinuedView
   };
+
+  try {
+    state.withOperationsProductsCount =
+      await productStore.fetchAllProductOperation(parametrs);
+  } catch (error) {
+    if (isClientError(error)) {
+      console.error('Ошибка при получении данных на клиенте', error);
+      showMessage('', 'Ошибка при получении данных на клиенте', 'e');
+    }
+    throw error;
+  }
   productStore.getAllProductPagination(parametrs, deleteOlds);
 };
 
 onMounted(async () => {
-  state.loader = true;
-  state.withOperationsProductsCount =
-    await productStore.fetchAllProductOperation();
-  state.loader = false;
+  try {
+    state.loader = true;
+    state.withOperationsProductsCount =
+      await productStore.fetchAllProductOperation({
+        ...state.unmountPaginationData,
+        isSortedByAttention: props.filterParams?.isSortedByAttention,
+        isSortedByDate: props.filterParams?.isSortedByDate,
+        isSortedByOwn: props.filterParams?.isSortedByOwn,
+        isDiscontinued: props.filterParams?.isDiscontinued,
+        idsToIgnore: props.idsToIgnore || [],
+        enableIsDiscontinuedView: props.enableDiscontinuedView
+      });
+  } catch (error) {
+    if (isClientError(error)) {
+      console.error('Ошибка при получении данных на клиенте', error);
+      showMessage('', 'Ошибка при получении данных на клиенте', 'e');
+    }
+    throw error;
+  } finally {
+    state.loader = false;
+  }
 });
 </script>
 

@@ -28,14 +28,14 @@
       <!-- Тип -->
       <col
         v-if="props.typeWorking === StockOrderType.ass"
-        style="width: 55px"
+        style="width: 60px"
       />
 
       <!-- Обозначение -->
       <col style="width: 140px" />
 
       <!-- Нааименование -->
-      <col style="width: 200px" />
+      <col style="width: 220px" />
 
       <!-- № Заказа покупателя -->
       <col style="width: 110px" />
@@ -70,6 +70,9 @@
       <!-- Дефицит -->
       <col style="width: 100px" />
 
+      <!-- Дефицит по ЗО -->
+      <col style="width: 100px" />
+
       <!-- Дефицит по ПЗ -->
       <col v-if="typeWorking === StockOrderType.metall" style="width: 100px" />
 
@@ -77,6 +80,12 @@
       <col v-if="typeWorking === StockOrderType.metall" style="width: 100px" />
 
       <!-- Время изгтовления 1 шт ч/мин -->
+      <col style="width: 120px" />
+
+      <!-- Потребность по ЗО -->
+      <col style="width: 120px" />
+
+      <!-- Свободное кол-во -->
       <col style="width: 120px" />
 
       <!-- СВОЕ кол-во -->
@@ -224,8 +233,22 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-Deficit"
-          >Дефицит</YTableTh
         >
+          Дефицит
+        </YTableTh>
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-DeficitBySO"
+        >
+          <YTooltip
+            class="common-table__tooltip"
+            hint="Дефицит по заказам на отгрузку"
+            position="top-center"
+          >
+            Дефицит по ЗО
+          </YTooltip>
+        </YTableTh>
 
         <YTableTh
           v-if="typeWorking === StockOrderType.metall"
@@ -247,7 +270,21 @@
           class="common-table__th"
           data-testid="CommonTable-Header-ProductionTime"
         >
-          Время изготовления 1 шт ч/мин
+          Время изготовления &ensp;1 шт ч/мин
+        </YTableTh>
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-DemandBySO"
+        >
+          Потребность по ЗО
+        </YTableTh>
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-FreeQauntity"
+        >
+          Свободное кол-во
         </YTableTh>
 
         <YTableTh
@@ -273,6 +310,7 @@
         placeholder="Поиск по обозначению и наименованию"
         style="width: 580px"
         show-history
+        @choosed="handleSearch"
         @enter="handleSearch"
       />
     </template>
@@ -301,7 +339,7 @@
                 data-testid="CommonTable-Row-Select"
               >
                 <div class="center_block" style="height: 100%">
-                  <YIcon color="var(--grey4)" name="move" />
+                  <YIcon color="var(--text-light-color)" name="move" />
                 </div>
               </YTableTd>
 
@@ -328,11 +366,11 @@
 
                   <YIcon
                     v-else
-                    @click="toggleEntity(inx)"
                     height="20px"
                     name="delete-small"
                     style="color: red"
                     width="20px"
+                    @click="toggleEntity(inx)"
                   />
                 </div>
               </YTableTd>
@@ -347,8 +385,8 @@
                     tooltip="Заказы и др."
                     :is-show="statePopovers.popoverOpen[item.id]"
                     :options="getItemPopovers(item)"
-                    @close="closePopover(item.id)"
                     @click.stop="togglePopover(item.id, $event)"
+                    @close="closePopover(item.id)"
                   />
                 </div>
               </YTableTd>
@@ -393,8 +431,8 @@
 
               <!-- Обозначение -->
               <YTableTd
-                @dblclick="openInformationModal(item)"
                 data-testid="CommonTable-Row-Article"
+                @dblclick="openInformationModal(item)"
               >
                 {{
                   item.type_izd === IzdType.product
@@ -406,8 +444,8 @@
               <!-- Наименование -->
               <YTableTd
                 class="link"
-                @click="openInformationModal(item)"
                 data-testid="CommonTable-Row-Name"
+                @click="openInformationModal(item)"
               >
                 <TableNameCell
                   :attention="item.entity?.attention"
@@ -440,7 +478,7 @@
 
               <!-- Дата по срочности -->
               <YTableTd class="center">
-                {{ dateToFormat(item?.shipment?.date_by_urgency) }}
+                {{ getLocalDate(item?.shipment?.date_by_urgency, '-') }}
               </YTableTd>
 
               <!-- Дата плановой отгрузки -->
@@ -448,11 +486,7 @@
                 class="center"
                 data-testid="CommonTable-Row-PlannedShipmentDate"
               >
-                {{
-                  item?.shipment
-                    ? dateToFormat(item?.shipment.date_shipments)
-                    : '-'
-                }}
+                {{ getLocalDate(item?.shipment?.date_shipments, '-') }}
               </YTableTd>
 
               <!-- Заказано -->
@@ -505,6 +539,14 @@
                 {{ item.entity?.deficit }}
               </YTableTd>
 
+              <!-- Дефицит по заказам склада-->
+              <YTableTd
+                class="center"
+                data-testid="CommonTable-Row-DeficitBySO"
+              >
+                {{ item.shipmentDeficit }}
+              </YTableTd>
+
               <!-- Дефицит по ПЗ-->
               <YTableTd
                 v-if="typeWorking === StockOrderType.metall"
@@ -538,6 +580,19 @@
                 {{ getTimeMinutes(item.operationExecutionTime) }}
               </YTableTd>
 
+              <!-- Потребность по заказам склада -->
+              <YTableTd class="center" data-testid="CommonTable-Row-DemandBySO">
+                {{ item.shipmentNeedsTotal || 0 }}
+              </YTableTd>
+
+              <!-- Свободное кол-во -->
+              <YTableTd
+                class="center"
+                data-testid="CommonTable-Row-FreeQuantity"
+              >
+                {{ item.freeQuantity }}
+              </YTableTd>
+
               <!-- Свое кол-во -->
               <YTableTd
                 class="center"
@@ -551,7 +606,7 @@
                   style="width: 52px"
                   is-integer
                   :max="item.maxAvailable"
-                  :min="item.maxAvailable ? 1 : 0"
+                  :min="0"
                 />
               </YTableTd>
 
@@ -639,7 +694,6 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import {
-  dateToFormat,
   EntityTypes,
   IzdType,
   ModuleInclude,
@@ -660,7 +714,7 @@ import Draggable from 'vuedraggable';
 import ResetButton from '@/UI/ResetButton.vue';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -670,7 +724,11 @@ const { closePopover, togglePopover, state: statePopovers } = usePopover();
 
 const props = defineProps<ICommonTableProps>();
 
-const emits = defineEmits(['unmount-change-position', 'scroll', 'search']);
+const emits = defineEmits([
+  'unmount-change-position',
+  'scroll',
+  'unmount-search'
+]);
 
 const state = reactive({
   items: computed(() => props.items),
@@ -884,7 +942,7 @@ const callPagination = event => {
 };
 
 const handleSearch = (q: string): void => {
-  emits('search', q);
+  emits('unmount-search', q);
 };
 </script>
 
@@ -895,11 +953,14 @@ const handleSearch = (q: string): void => {
 
 th.common-table__th {
   --th-horizontal-padding: 4px;
-  hyphens: auto;
   overflow-wrap: anywhere;
 }
 
 .common-table__td_deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
+}
+
+.common-table__tooltip {
+  width: 100%;
 }
 </style>

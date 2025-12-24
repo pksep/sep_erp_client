@@ -40,19 +40,19 @@
       >
         <button
           class="btn-status btn-black"
-          @click="addEditRole"
           data-testid="ModalAddRoles-SaveButton"
+          @click="addEditRole"
         >
           Сохранить
         </button>
         <button
           class="btn-status"
+          data-testid="ModalAddRoles-CancelButton"
           @click="
             () => {
               destroyModalF();
             }
           "
-          data-testid="ModalAddRoles-CancelButton"
         >
           Отменить
         </button>

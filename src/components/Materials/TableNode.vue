@@ -17,8 +17,8 @@
       <h3
         v-if="props.izd.products && !props.no_show_izd"
         class="link_h3"
-        @click="state.showIzd = !state.showIzd"
         data-testid="TableNode-ShowIzd"
+        @click="state.showIzd = !state.showIzd"
       >
         Изделие: {{ props.izd.products.length }}
       </h3>
@@ -71,8 +71,8 @@
       <h3
         v-if="(!props.no_show_cb && props.izd.cbeds) || props.izd.cbed"
         class="link_h3"
-        @click="state.showSB = !state.showSB"
         data-testid="TableNode-showSB"
+        @click="state.showSB = !state.showSB"
       >
         Сборочная единица:
         {{ props.izd.cbeds ? props.izd.cbeds.length : props.izd.cbed.length }}
@@ -102,11 +102,11 @@
             <tr
               v-for="cbed in props.izd.cbeds || props.izd.cbed"
               :key="cbed"
+              data-testid="TableNode-sbTableRow"
+              :class="cbed.ban ? 'del_background td-row' : 'td-row'"
               @click="
                 e => setCbed(cbed, (e.target as HTMLElement).parentElement)
               "
-              data-testid="TableNode-sbTableRow"
-              :class="cbed.ban ? 'del_background td-row' : 'td-row'"
             >
               <td data-testid="TableNode-sbTableDesignation">
                 {{ cbed.articl || cbed.designation }}
@@ -122,8 +122,8 @@
       <h3
         v-if="izd.detals && !no_show_det"
         class="link_h3"
-        @click="state.showDetal = !state.showDetal"
         data-testid="TableNode-showDetal"
+        @click="state.showDetal = !state.showDetal"
       >
         Деталь: {{ props.izd.detals.length }}
       </h3>

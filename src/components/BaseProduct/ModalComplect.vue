@@ -98,11 +98,11 @@
             </div>
 
             <YButton
-              @click="handlePrint"
               id="print-button"
               class="no-print print-button"
               type="primary"
               :data-testid="`${props.dataTestid}-HandlePrint`"
+              @click="handlePrint"
             >
               <template #left-icon>
                 <YIcon height="16" name="printer" width="16" />
@@ -216,8 +216,8 @@
                       v-for="(parent, parentIndex) in cbed.parents"
                       :key="parent.id"
                       class="table-yui-kit__tr"
-                      @click="showInformIzdel(cbed.id, ActionEntityTypes.cbed)"
                       :data-testid="`${props.dataTestid}-CbedsTbodyRow${cbed.id}-${parentIndex}`"
+                      @click="showInformIzdel(cbed.id, ActionEntityTypes.cbed)"
                     >
                       <td
                         v-if="parentIndex === 0"
@@ -460,10 +460,10 @@
                       v-for="(parent, parentIndex) in detal.parents"
                       :key="parent.id"
                       class="table-yui-kit__tr"
+                      :data-testid="`${props.dataTestid}-Tbody-DetalsTableRow${detal.id}`"
                       @click="
                         showInformIzdel(detal.id, ActionEntityTypes.detal)
                       "
-                      :data-testid="`${props.dataTestid}-Tbody-DetalsTableRow${detal.id}`"
                     >
                       <td
                         v-if="parentIndex === 0"
@@ -651,8 +651,8 @@
                     v-for="(material, inx) of state.materials.two"
                     :key="material.id"
                     class="table-yui-kit__tr"
-                    @click="openMaterial(material.id)"
                     :data-testid="`${props.dataTestid}-Tbody-TableRow${material.id}`"
+                    @click="openMaterial(material.id)"
                   >
                     <td
                       class="table-yui-kit__td"
@@ -740,8 +740,8 @@
                     v-for="(material, inx) of state.materials.one"
                     :key="material.id"
                     class="table-yui-kit__tr"
-                    @click="openMaterial(material.id)"
                     :data-testid="`${props.dataTestid}-Tbody-MaterialsOneTableRow${material.id}`"
+                    @click="openMaterial(material.id)"
                   >
                     <td
                       class="table-yui-kit__td"
@@ -839,8 +839,8 @@
                     v-for="(material, inx) of state.materials.three"
                     :key="material.id"
                     class="table-yui-kit__tr"
-                    @click="openMaterial(material.id)"
                     :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Tbody-TableRow${material.id}`"
+                    @click="openMaterial(material.id)"
                   >
                     <td
                       class="table-yui-kit__td"
@@ -1214,7 +1214,6 @@ onMounted(async () => {
   state.materials.three = filterMaterials(state.deepSpetification, 3);
 
   state.loader = false;
-  console.log(state.detals);
 });
 </script>
 
@@ -1254,7 +1253,7 @@ onMounted(async () => {
     margin-bottom: 10px;
 
     & > span {
-      color: var(--text-blue);
+      color: var(--primary-color);
     }
 
     & h3 {
@@ -1277,7 +1276,7 @@ onMounted(async () => {
 }
 
 .modal_complect_accordion {
-  background-color: #f8f9fd !important;
+  background-color: var(--background-light-color) !important;
   margin-top: 20px;
 
   &.disabled {
@@ -1298,7 +1297,7 @@ onMounted(async () => {
   }
 
   & :deep(.accordion-yui-kit__summary, .modal_complect_accordion__content) {
-    background-color: #f8f9fd;
+    background-color: var(--background-light-color);
   }
 
   h3 {
@@ -1354,7 +1353,7 @@ onMounted(async () => {
         }
 
         &:hover {
-          background: var(--blue21);
+          background: var(--primary-hover-light-color);
 
           & :deep(.table-yui-kit__tr),
           & :deep(.table-yui-kit__tr),

@@ -35,10 +35,10 @@
           :izdeles="state.fetchedMetaloworking"
           :metaloworking-id="props.metaloworkingId"
           :tp="state.fetchedMetaloworkingProcess"
-          @unmount-mark="unmountSelectMark"
-          @unmount-operation="unmountSelectOperation"
           @unmount-ban-mark="unmountBanMark"
           @unmount-change-operations="unmountChangeOperations"
+          @unmount-mark="unmountSelectMark"
+          @unmount-operation="unmountSelectOperation"
         />
         <h3
           v-else

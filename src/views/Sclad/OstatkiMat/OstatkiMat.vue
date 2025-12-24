@@ -79,8 +79,8 @@
               v-for="typ of state.allTypeMaterials"
               :key="typ"
               class="td-row"
-              @click="clickMat(typ, 'type')"
               :data-testid="`OstatkiMat-TypeRow-Material${typ.id}`"
+              @click="clickMat(typ, 'type')"
             >
               <td data-testid="OstatkiMat-Td-Type-Material">{{ typ.name }}</td>
             </tr>
@@ -88,8 +88,8 @@
               v-for="typ of state.allEquipmentType"
               :key="typ"
               class="td-row"
-              @click="clickEq(typ, 'type')"
               :data-testid="`OstatkiMat-Tr-TypeRow-Equipment${typ.id}`"
+              @click="clickEq(typ, 'type')"
             >
               <td data-testid="OstatkiMat-Td-Type-Equipment">{{ typ.name }}</td>
             </tr>
@@ -97,8 +97,8 @@
               v-for="typ of state.allTypeInstrument"
               :key="typ"
               class="td-row"
-              @click="clickTools(typ, 'type')"
               :data-testid="`OstatkiMat-TypeRow-Tools${typ.id}`"
+              @click="clickTools(typ, 'type')"
             >
               <td data-testid="OstatkiMat-Td-Type-Tools">{{ typ.name }}</td>
             </tr>
@@ -106,8 +106,8 @@
               v-for="typ of state.getTypeInventary"
               :key="typ"
               class="td-row"
-              @click="clickInventary(typ, 'type')"
               :data-testid="`OstatkiMat-Tr-TypeRow-Inventary${typ.id}`"
+              @click="clickInventary(typ, 'type')"
             >
               <td data-testid="OstatkiMat-Td-Type-Inventary">{{ typ.name }}</td>
             </tr>
@@ -124,8 +124,8 @@
               v-for="p_type of state.allSubTypeMaterial"
               :key="p_type.id"
               class="td-row"
-              @click="clickMat(p_type, 'subtypeMaterial')"
               :data-testid="`OstatkiMat-Tr-SubtypeRow-Material${p_type.id}`"
+              @click="clickMat(p_type, 'subtypeMaterial')"
             >
               <td data-testid="OstatkiMat-Td-Subtype-Material">
                 {{ p_type.name }}
@@ -135,8 +135,8 @@
               v-for="p_type of state.allEquipmentSubtype"
               :key="p_type.id"
               class="td-row"
-              @click="clickEq(p_type, 'podT')"
               :data-testid="`OstatkiMat-Tr-SubtypeRow-Equipment${p_type.id}`"
+              @click="clickEq(p_type, 'podT')"
             >
               <td data-testid="OstatkiMat-Td-Subtype-Equipment">
                 {{ p_type.name }}
@@ -146,8 +146,8 @@
               v-for="p_type of state.allSubtypeInstrument"
               :key="p_type"
               class="td-row"
-              @click="clickTools(p_type, 'podT')"
               :data-testid="`OstatkiMat-Tr-SubtypeRow-Tools${p_type.id}`"
+              @click="clickTools(p_type, 'podT')"
             >
               <td data-testid="OstatkiMat-Td-Subtype-Tools">
                 {{ p_type.name }}
@@ -157,8 +157,8 @@
               v-for="p_type of state.getSubtypeInventary"
               :key="p_type"
               class="td-row"
-              @click="clickInventary(p_type, 'podT')"
               :data-testid="`OstatkiMat-Tr-SubtypeRow-Inventary${p_type.id}`"
+              @click="clickInventary(p_type, 'podT')"
             >
               <td data-testid="OstatkiMat-Td-Subtype-Inventary">
                 {{ p_type.name }}

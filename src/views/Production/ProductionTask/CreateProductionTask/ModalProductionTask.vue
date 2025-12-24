@@ -19,9 +19,9 @@
       <YSwitch
         data-testid="ModalProductionTask-MiniNavigation"
         style="width: fit-content; margin-bottom: 10px"
-        @change="unmountNavOrder"
         :default_item="false"
         :items="['Все', 'Сборки', 'Металлообработки']"
+        @change="unmountNavOrder"
       />
 
       <TaskTable
@@ -162,7 +162,7 @@ watch(
   height: calc(100vh - 284px);
   padding: 15px;
   border-radius: 5px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .action-buttons {

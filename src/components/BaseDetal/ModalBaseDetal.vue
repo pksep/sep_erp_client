@@ -13,22 +13,22 @@
     @unmount="closeMainModal"
   >
     <TableProduct
-      @unmount-set="setProduct"
-      @unmount-db-set="handleModalProduct"
       :status="stateSelect.status.product"
+      @unmount-db-set="handleModalProduct"
+      @unmount-set="setProduct"
     />
     <TableCbed
-      @unmount-set="setCbed"
-      @unmount-db-set="handleModalCbed"
       :list-cbed="stateSelect.oneProductListCbed"
       :status="stateSelect.status.cbed"
+      @unmount-db-set="handleModalCbed"
+      @unmount-set="setCbed"
     />
     <TableDetal
-      @unmount-set="setDetals"
-      @unmount-db-set="handleModalDetal"
       :ids-to-ignore="state.idsToIgnore"
       :list-detal="stateSelect.oneProductListDetal"
       :status="stateSelect.status.detal"
+      @unmount-db-set="handleModalDetal"
+      @unmount-set="setDetals"
     />
   </BaseModal>
   <ModalProduct

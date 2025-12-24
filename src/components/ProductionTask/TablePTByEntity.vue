@@ -109,7 +109,7 @@
             :data-testid="`${dataTestid}-Row${task.id}-ExecutionDate`"
             :rowspan="task.items.length + 1 || 2"
           >
-            {{ dateToFormat(task.dateExecution) }}
+            {{ getLocalDate(task.dateExecution, '-') }}
           </YTableTd>
         </YTableRow>
 
@@ -211,8 +211,8 @@ import {
   ITablePTByEntityProps
 } from '@/components/ProductionTask/interface';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { dateToFormat, IzdType } from '@pksep/zod-shared';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { IzdType } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 defineOptions({
@@ -300,7 +300,7 @@ th.table-pt-by-entity__th {
 }
 
 .table-pt-by-entity__row_entity .table-pt-by-entity__td:first-child {
-  border-left: 0.5px var(--border-grey) solid;
+  border-left: 0.5px var(--border-color) solid;
 }
 
 .table-pt-by-entity__row_entity:last-child .table-pt-by-entity__td {
@@ -313,7 +313,7 @@ th.table-pt-by-entity__th {
 }
 
 .table-pt-by-entity__td_deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .table-pt-by-entity__wrapper {

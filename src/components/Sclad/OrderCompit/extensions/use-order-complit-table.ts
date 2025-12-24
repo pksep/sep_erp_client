@@ -2,11 +2,12 @@ import useCalendar from '@/extensions/use-calendar';
 import { useShipmentStore } from '@/stores/shipments';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import { dateToFormat, ModelShComplit } from '@pksep/zod-shared';
+import { ModelShComplit } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { printFromHtml } from '@/utils/print/print-from-html';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const useOrderComplitTable = (options?: IExtenstionOptions) => {
   const shipmentsStore = useShipmentStore();
@@ -112,8 +113,7 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
     printFromHtml('#order-complect');
   };
 
-  const getActulaShipmentDate = (date: Date): string =>
-    date ? dateToFormat(date) : '-';
+  const getActulaShipmentDate = (date: Date): string => getLocalDate(date, '-');
 
   return {
     state,

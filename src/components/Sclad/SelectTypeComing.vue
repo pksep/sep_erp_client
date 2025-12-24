@@ -6,8 +6,8 @@
   >
     <div
       class="type-operation"
-      @click="state.tc = TypeComing.provider"
       :data-testid="SelectTypeComing - Type - OperationProvider"
+      @click="state.tc = TypeComing.provider"
     >
       <img
         alt=""
@@ -20,8 +20,8 @@
     <div data-testid="SelectTypeComing-Type-OperationContainer">
       <div
         class="type-operation"
-        @click="state.tc = TypeComing.metalloworking"
         data-testid="SelectTypeComing-Type-OperationMetalloworking"
+        @click="state.tc = TypeComing.metalloworking"
       >
         <img
           alt=""
@@ -33,8 +33,8 @@
       </div>
       <div
         class="type-operation"
-        @click="state.tc = TypeComing.assembly"
         data-testid="SelectTypeComing-TypeOperation-Assembly"
+        @click="state.tc = TypeComing.assembly"
       >
         <img
           alt=""

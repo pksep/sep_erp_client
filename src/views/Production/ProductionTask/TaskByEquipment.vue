@@ -34,9 +34,9 @@
             ref="table"
             :items="state.positionsNew"
             :type="ExecutiveTypeEnum.equipment"
+            @unmount-change-executer="unmountChangeExecuter"
             @unmount-change-idx="unmountChangePosition"
             @unmount-reset-executer="unmountResetExecuter"
-            @unmount-change-executer="unmountChangeExecuter"
           />
         </div>
 
@@ -46,8 +46,8 @@
       <ModalBaseEquipment
         get-one
         :open="state.isShowEquipmentChooseModal"
-        @unmount-response="unmountSelectEquipment"
         @unmount-close="unmountCloseModal"
+        @unmount-response="unmountSelectEquipment"
       />
     </template>
   </BasePage>
@@ -67,7 +67,6 @@ import {
   IShortOperationItem
 } from '@/components/ProductionTask/interface';
 import {
-  dateToFormat,
   IzdType,
   ModelEquipment,
   ModelMarks,
@@ -83,6 +82,7 @@ import ExecutiveTableNew from '@/components/ProductionTask/ExecutiveTableNew.vue
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import { ProductTypeEnum } from '@/utils/enums';
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const route = useRoute();
 const router = useRouter();
@@ -449,7 +449,7 @@ const getType = (item: any): [IzdType, string] => {
 const returnFirstDate = (entity: any): string => {
   const { shipment } = entity;
 
-  return shipment?.date_shipments ? dateToFormat(shipment.date_shipments) : '-';
+  return getLocalDate(shipment?.date_shipments, '-');
 };
 
 const leftToDo = (item: any, productionTaskId: number): number => {
@@ -492,7 +492,7 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
   return {
     id: mark.id,
     countComplited: mark.kol,
-    dateExecution: dateToFormat(mark.date_build),
+    dateExecution: getLocalDate(mark.date_build, '-'),
     timeExecution: getTimeFromHour(mark.execution_time)
   };
 };
@@ -504,7 +504,7 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
 
   return {
     tasks,
-    numberTask: `№ ${position.id} от ${dateToFormat(position.createdAt)}`,
+    numberTask: `№ ${position.id} от ${getLocalDate(position.createdAt, '-')}`,
     dateExecution: new Date(position.due_data),
     descripiton: position.description
   };
@@ -575,7 +575,7 @@ onMounted(async () => {
 }
 
 .task-by-equipment__equipment {
-  color: var(--blue1);
+  color: var(--primary-color);
   font-weight: 700;
 }
 

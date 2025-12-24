@@ -42,14 +42,14 @@
                   :data-testid="`${dataTestid}-Operation-Wrapper`"
                 >
                   <span :data-testid="`${dataTestid}-OperationTypeLabel`">
-                    Выбор операции:
+                    Выбор типа операции:
                   </span>
 
                   <YBaseFilter
                     v-model="defaultOption"
                     class="modal-add-operation__select"
                     default-option="Не выбран"
-                    title="Вид операции:"
+                    title="Тип операции:"
                     is-search
                     :options="unwrapTitle(getTypeOperations)"
                     @change="handleSelect"
@@ -439,6 +439,7 @@
           </div>
 
           <YTextarea
+            v-model="state.description"
             class="initial modal-add-operation__textarea"
             maxlength="250"
             placeholder="Введите примечание"
@@ -452,13 +453,13 @@
         :filter-instance-type-index="instrumentTypeIndex"
         :list="tableData"
         :open="Boolean(state.attachmentType)"
-        @response="setAttachment"
-        @unmount="state.attachmentType = null"
         :type-recource="
           state.attachmentType === 'eq'
             ? RecourcesEntityEnum.equipment
             : RecourcesEntityEnum.instrument
         "
+        @response="setAttachment"
+        @unmount="state.attachmentType = null"
       />
     </template>
 
@@ -493,9 +494,9 @@
         >
           <YButton
             class="base-modal__button base-modal__button_print"
-            @click="handlePrint"
             type="outline"
             :data-testid="`${dataTestid}-PrintButton`"
+            @click="handlePrint"
           >
             <template #left-icon>
               <YIcon height="16" name="printer" width="16" />
@@ -641,7 +642,7 @@ const handlePrint = (): void => {
       style: `
         ${styles}`,
 
-      documentTitle: 'Операции технологического процесса'
+      documentTitle: 'Типы операций'
     });
   }
 };
@@ -669,7 +670,7 @@ const saveOperation = async (): Promise<void> => {
   if (!state.formData) state.formData = new FormData();
 
   if (state.name === null) {
-    showMessage('', 'Выберите вид операции', 'w');
+    showMessage('', 'Выберите тип операции', 'w');
     return;
   }
 
@@ -836,7 +837,7 @@ onUnmounted(() => {
   padding: 30px;
   display: grid;
   gap: 15px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 
   & > div {
     display: flex;
@@ -926,7 +927,7 @@ table.table-yui-kit {
 }
 
 .modal-add-operation__textarea {
-  --background: var(--blue15) !important;
+  --background: var(--background-light-color) !important;
 }
 
 .modal-add-operation__recources {

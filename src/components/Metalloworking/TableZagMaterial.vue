@@ -52,7 +52,7 @@ table.table-yui-kit td.table-yui-kit__td {
 
 .colored,
 .colored:hover {
-  background-color: var(--blue9) !important;
+  background-color: var(--primary-hover-light-color) !important;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {

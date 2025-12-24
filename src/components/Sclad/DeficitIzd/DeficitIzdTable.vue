@@ -185,8 +185,8 @@
         data-testid="DeficitIzdTable-Search"
         show-history
         :placeholder="$t('deficit.izd.table.search.placeholder')"
-        @enter="handleSearch"
         @choosed="handleSearch"
+        @enter="handleSearch"
       />
     </template>
 
@@ -220,8 +220,8 @@
         <YTableTd
           class="deficit-izd-table__td"
           data-testid="DeficitIzdTable-Row-Actions"
-          @mousedown.stop
           @click.stop="togglePopover(product.id)"
+          @mousedown.stop
         >
           <div class="center_block">
             <YPopover
@@ -411,15 +411,12 @@ import {
 } from '@/components/Sclad/DeficitIzd/interface/interface';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
-import {
-  dateToFormat,
-  ModelProductDeficit,
-  statusWorkingsDeficit
-} from '@pksep/zod-shared';
+import { ModelProductDeficit, statusWorkingsDeficit } from '@pksep/zod-shared';
 
 import { computed, onMounted, reactive, watch } from 'vue';
 import { getTimeFromHour } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 defineOptions({
   name: 'DeficitIzdTable'
@@ -565,10 +562,10 @@ const setProducts = (): void => {
     const popoverOptions = getPopoverOption(product);
 
     const dateByUrgency = product?.shipment?.date_by_urgency
-      ? dateToFormat(product.shipment.date_by_urgency)
+      ? getLocalDate(product.shipment.date_by_urgency)
       : '-';
     const datePlane = product?.shipment?.date_shipments
-      ? dateToFormat(product.shipment.date_shipments)
+      ? getLocalDate(product.shipment.date_shipments)
       : '-';
 
     let statusColor: TProductDeficitStatus = 'red';
@@ -617,7 +614,7 @@ onMounted(() => {
 
 <style scoped>
 .deficit-izd-table {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .deficit-izd-table__th:nth-child(1) {
   width: 50px;
@@ -709,7 +706,7 @@ div.deficit-izd-table__search {
 }
 
 .deficit-izd-table__row:hover {
-  background-color: var(--blue11);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .deficit-izd-table__td {
@@ -726,11 +723,11 @@ div.deficit-izd-table__search {
 }
 
 .deficit-izd-table__td_deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .deficit-izd-table__link {
-  color: var(--blue20);
+  color: var(--link-color);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
@@ -747,7 +744,7 @@ div.deficit-izd-table__search {
 
 fieldset.deficit-izd-table__input.input-yui-kit {
   width: 100%;
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
 }
 
 :deep(.popover-yui-kit__options__item) {

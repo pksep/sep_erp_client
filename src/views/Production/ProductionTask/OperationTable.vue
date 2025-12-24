@@ -16,13 +16,13 @@
         :is-can-show="isNotSelectedUsers(item)"
       >
         <YCard
-          @click="openModalOperation(item)"
           :class="{
             'type-operation': true,
             'no-users': isNotSelectedUsers(item),
             'in-modal': props.inModal
           }"
           :data-testid="`OperationTable-OperationItem${item.tOperationId}`"
+          @click="openModalOperation(item)"
         >
           {{ item.full_name }} ({{ item.counts }})
         </YCard>
@@ -72,7 +72,7 @@ const isNotSelectedUsers = (operation: any): boolean => {
   font-size: 18px;
   line-height: 100%;
   letter-spacing: 0;
-  color: var(--black3);
+  color: var(--text-color);
   width: 100%;
   min-height: 105px;
   height: 100%;
@@ -95,7 +95,7 @@ const isNotSelectedUsers = (operation: any): boolean => {
     & .type-operation {
       margin: 0;
       box-shadow: none;
-      background-color: var(--blue15);
+      background-color: var(--background-light-color);
       width: 250px;
       height: 75px;
       text-align: center;
@@ -108,7 +108,7 @@ const isNotSelectedUsers = (operation: any): boolean => {
       }
 
       &.no-users {
-        background-color: var(--red3);
+        background-color: var(--ban-color);
       }
     }
   }

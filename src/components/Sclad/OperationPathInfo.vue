@@ -38,7 +38,7 @@
 
         <YHeadTableRow
           data-testid="OperationPathInfo-TheadTableRow"
-          style="height: 56px; color: var(--blue1)"
+          style="height: 56px; color: var(--primary-color)"
         >
           <YTableTh data-testid="OperationPathInfo-TheadTableRow-Number">
             №
@@ -142,10 +142,8 @@
                   getTimeFromMinute(
                     worksHorsHandle(
                       obj.operation,
-                      props.izdeles.shipments_kolvo
-                    ) *
-                      (returnKolvoCreateMark(obj.operation, false) +
-                        leftToDoByMarks(obj.operation, props.izdeles))
+                      props.izdeles.kolvo_shipments
+                    )
                   )
                 }}
               </YTableTd>
@@ -158,8 +156,11 @@
               >
                 {{
                   getTimeFromMinute(
-                    returnKolvoCreateMark(obj.operation, false) *
-                      worksHorsHandle(obj.operation)
+                    worksHorsHandle(
+                      obj.operation,
+                      props?.izdeles?.kolvo_shipments -
+                        returnKolvoCreateMark(obj.operation, false)
+                    )
                   )
                 }}
               </YTableTd>
@@ -217,7 +218,6 @@
                   <YPopover
                     tooltip="Примечание и др."
                     :is-show="state.openPopover[mark.id]"
-                    @close="() => (state.openPopover[mark.id] = false)"
                     :options="[
                       {
                         value: 'Примечание',
@@ -228,18 +228,19 @@
                             {
                               value: 'Перенести в архив',
                               function: () => (state.confirmBunId = mark.id),
-                              style: 'color: var(--red6)'
+                              style: 'color: var(--error-dark-color)'
                             }
                           ]
                         : [])
                     ]"
+                    @close="() => (state.openPopover[mark.id] = false)"
                   />
                 </div>
               </YTableTd>
 
               <!-- Дата исполнения -->
               <YTableTd data-testid="OperationPathInfo-TbodyData-Build">
-                {{ dateToFormat(mark.date_build) }}
+                {{ getLocalDate(mark.date_build, '-') }}
               </YTableTd>
 
               <!-- Кол-во сделано, шт. -->
@@ -292,8 +293,8 @@
 
   <ModalConfirm
     :open="!!state.confirmBunId"
-    @unmount-confirm="deleteMarkChild"
     @unmount-close="state.confirmBunId = null"
+    @unmount-confirm="deleteMarkChild"
   >
     <template #title>Архив</template>
 
@@ -311,7 +312,6 @@ import {
   worksHors,
   returnKolvoCreateWorking,
   leftToDoByMarks,
-  dateToFormat,
   ModelOperation,
   ModelMarks
 } from '@pksep/zod-shared';
@@ -327,6 +327,7 @@ import {
 import { useTechProcess } from '@/stores/techprocess';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { getTimeFromMinute } from '@/utils/time';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
@@ -606,7 +607,7 @@ defineExpose({
 .table-td {
   overflow-wrap: anywhere;
   hyphens: auto;
-  border: 0.5px solid var(--border-grey);
+  border: 0.5px solid var(--border-color);
 }
 
 :is(
@@ -630,10 +631,10 @@ defineExpose({
 }
 
 .selected-tr {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .operation-path-info__row_ban {
-  background-color: var(--red7);
+  background-color: var(--ban-color);
 }
 </style>

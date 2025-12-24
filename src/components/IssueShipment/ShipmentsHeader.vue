@@ -60,7 +60,7 @@
             >Дата заказа:</span
           >
           <span :data-testid="`${props.dataTestid}-OneShipments-Date`">{{
-            dateToFormat(state.getOneShipments?.date_order)
+            getLocalDate(state.getOneShipments?.date_order)
           }}</span>
         </div>
         <div :data-testid="`${props.dataTestid}-DateShipments-Wrapper`">
@@ -70,7 +70,7 @@
             >Дата плановой отгрузки:</span
           >
           <span :data-testid="`${props.dataTestid}-DateShipments-Date`">{{
-            dateToFormat(state.getOneShipments?.date_shipments)
+            getLocalDate(state.getOneShipments?.date_shipments)
           }}</span>
         </div>
         <div :data-testid="`${props.dataTestid}-DateByUrgency-Wrapper`">
@@ -80,7 +80,7 @@
             >Дата по срочности:</span
           >
           <span :data-testid="`${props.dataTestid}-DateByUrgency-Date`">{{
-            dateToFormat(state.getOneShipments?.date_by_urgency)
+            getLocalDate(state.getOneShipments?.date_by_urgency)
           }}</span>
         </div>
         <div :data-testid="`${props.dataTestid}-DateShipments-Wrapper`">
@@ -96,7 +96,7 @@
             {{
               state.getOneShipments.sh_complits?.[0]?.date_shipments_fakt &&
               state.getOneShipments.status === 'Отгружено'
-                ? dateToFormat(
+                ? getLocalDate(
                     state.getOneShipments.sh_complits[0].date_shipments_fakt
                   )
                 : '-'
@@ -110,13 +110,13 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { dateToFormat } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { useCompanyStore } from '@/stores/company';
 
 import type { IShipmentsHeaderProps } from './interfaces/interfaces';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const props = withDefaults(defineProps<IShipmentsHeaderProps>(), {
   dataTestid: 'ShipmentsHeader'
@@ -166,7 +166,7 @@ onMounted(async () => {
 .shipments_header_component {
   & .shipments_header_component__content {
     border-radius: 5px;
-    background-color: var(--blue15);
+    background-color: var(--background-light-color);
     padding: 20px;
 
     & .shipments_header_component__content__info {
@@ -183,7 +183,7 @@ onMounted(async () => {
           line-height: 19.36px;
 
           &.shipments_header_component__content__info__title {
-            color: var(--blue1);
+            color: var(--primary-color);
           }
         }
       }
@@ -192,7 +192,7 @@ onMounted(async () => {
     & .divider {
       width: 100%;
       height: 1px;
-      background-color: var(--border-grey);
+      background-color: var(--border-color);
       margin: 15px 0 20px;
     }
 
@@ -208,7 +208,7 @@ onMounted(async () => {
         line-height: 19.36px;
 
         &.shipments_header_component__content__additional__title {
-          color: var(--grey6);
+          color: var(--text-neutral-color);
           margin-right: 10px;
         }
       }

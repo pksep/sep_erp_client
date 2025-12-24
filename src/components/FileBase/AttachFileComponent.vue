@@ -8,7 +8,7 @@
       v-if="state.entity?.documents?.length"
       ref="mediaSliderRef"
       class="attach-file-component__slider"
-      :data="state.entity.documents.filter(d => !d.ban)"
+      :data="filteringDocuments"
       :data-testid="`${props.dataTestid}-MediaSlider`"
     />
 
@@ -22,7 +22,7 @@
           show-all
           :change-slide="changeSlide"
           :data-testid="`${props.dataTestid}-DocumentTable`"
-          :documents="state.entity.documents.filter(d => !d.ban)"
+          :documents="filteringDocuments"
           :enable-change="state.isEdit"
           @unmount="unmountFileModal"
         />
@@ -35,16 +35,16 @@
       >
         <FileLoader
           title="Прикрепить документ"
-          @unmount="fileUnmount"
           :data-testid="`${props.dataTestid}-DragAndDrop`"
+          @unmount="fileUnmount"
         />
       </div>
       <YButton
-        @click="addFileModal"
         v-if="state.isEdit"
         class="attach-file-component__btn"
         size="small"
         :data-testid="`${props.dataTestid}-AddFileButton`"
+        @click="addFileModal"
       >
         <YIcon height="16" name="plus16" width="16" />
         Добавить из базы
@@ -54,14 +54,14 @@
       v-if="state.fileModal"
       :data-testid="`${props.dataTestid}-ModalBaseFiles`"
       :fileArrModal="state.entity.documents"
-      @unmount="unmountFileModal"
       @close="state.fileModal = false"
+      @unmount="unmountFileModal"
     />
   </section>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 
 import TableDocument from '@/components/FileBase/TableDocument.vue';
 import FileLoader from '@/UI/FileLoader.vue';
@@ -83,6 +83,14 @@ const state = reactive({
   entity: {
     documents: []
   }
+});
+
+const filteringDocuments = computed(() => {
+  console.log('state.entity.documents', state.entity.documents);
+
+  return state.entity.documents
+    .filter(d => !d.ban)
+    .sort((a, b) => Number(b.ava) - Number(a.ava));
 });
 
 const mediaSliderRef = ref(null);
@@ -143,7 +151,10 @@ onUnmounted(() => {
 
 .attach-file-component__dnd {
   height: 64px;
-  background: var(--background-attachment, #f8f9fd) !important;
+  background: var(
+    --background-attachment,
+    var(--background-light-color)
+  ) !important;
   border-radius: 5px;
 }
 

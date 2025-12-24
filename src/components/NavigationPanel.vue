@@ -2,9 +2,9 @@
   <div class="rout-nav" data-testid="NavigationPanel-RoutNav">
     <span
       class="home-link tooltip"
-      @dblclick.stop="clearAllNav"
-      @click.stop="router.push('/')"
       data-testid="NavigationPanel-homeLink-navigateHome"
+      @click.stop="router.push('/')"
+      @dblclick.stop="clearAllNav"
     >
       <span class="tooltiptext" data-testid="NavigationPanel-homeLink-Tooltip"
         >Кликните 2 раза чтобы очистить все вкладки</span
@@ -22,22 +22,22 @@
         v-if="inx == 0"
         ref="firstSpan"
         class="span_name active-span first_span"
-        @click="e => pushNavigate(nav.path, inx)"
         data-testid="NavigationPanel-navLink-navigateToPath"
+        @click="e => pushNavigate(nav.path, inx)"
       >
         {{ nav.name }}
       </span>
       <span
         v-if="inx != 0"
         class="span_name"
-        @click="e => pushNavigate(nav.path, inx)"
         data-testid="NavigationPanel-navLink-navigateToPath"
+        @click="e => pushNavigate(nav.path, inx)"
         >{{ nav.name }}</span
       >
       <span
         class="delit"
-        @click="delPuth(nav)"
         data-testid="NavigationPanel-navLink-deletePath"
+        @click="delPuth(nav)"
       >
         <unicon fill="red" name="minus-square-full" width="16" />
       </span>

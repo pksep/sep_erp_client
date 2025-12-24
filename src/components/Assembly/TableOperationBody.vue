@@ -22,6 +22,7 @@
       >
         <ParentFilter
           is-one
+          multiple
           :data-testid="`${props.dataTestid}-ParentFilter`"
           :is-show-detal="false"
           @unmount-select="unmountParentFilter"
@@ -45,8 +46,8 @@
           :selected="state.checkColumns"
           :table-body="state.assemblyOperationBodyItems"
           :table-header="operationTableHead"
-          @unmount-search="handleSearch"
           @unmount-pagination="callPagination"
+          @unmount-search="handleSearch"
         />
       </div>
 
@@ -58,10 +59,10 @@
         >
           <YButton
             class="assembly__button"
-            @click="handlePrint"
             data-testid="TableOperationBody-Button-SelectTableColumns"
             size="small"
             :disabled="state.openPrint"
+            @click="handlePrint"
           >
             <YIcon height="16" name="printer" width="16" />
             Столбцы для печати
@@ -69,19 +70,19 @@
         </YTooltip>
 
         <YButton
-          @click="uploadToExcel"
           data-testid="TableOperationBody-Button-ExportToExcel"
           size="small"
           disabled
+          @click="uploadToExcel"
         >
           Экспорт в EXCEL
         </YButton>
 
         <YButton
-          @click="shapeBid"
           data-testid="TableOperationBody-Button-ShapeBid"
           size="small"
           disabled
+          @click="shapeBid"
         >
           Сформировать заявку
         </YButton>
@@ -96,13 +97,11 @@
         :columns="assemblyOperationHeader"
         :data-testid="`${props.dataTestid}`"
         @unmount-cancel="state.openPrint = false"
-        @unmount-select="unmountChooseColumns"
         @unmount-print="unmountPrint"
+        @unmount-select="unmountChooseColumns"
       />
     </ShiftTransition>
   </section>
-
-  {{ state.checkColumns }}
 
   <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
 </template>
@@ -128,7 +127,12 @@ import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import printJS from 'print-js';
 
-import { AssembleStatus, EntityTypes, IzdType } from '@pksep/zod-shared';
+import {
+  AssembleStatus,
+  EntityTypes,
+  IFiltersByByOrder,
+  IzdType
+} from '@pksep/zod-shared';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import type { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
@@ -156,6 +160,7 @@ const state = reactive({
 
   filteringType: OrderTypeEnum.buyer,
   shipmentIds: null,
+  stockIds: null,
   cbedIds: [],
   productIds: [],
 
@@ -172,9 +177,10 @@ const state = reactive({
     }
   ],
   selectStatusOperation: AssembleStatus.all,
-  parentData: {
-    parentType: null,
-    parentId: null
+  byParents: {
+    productIds: [],
+    cbedIds: [],
+    detalIds: []
   },
 
   searchString: '',
@@ -204,7 +210,7 @@ const assemblyOperationHeader = operationTableHead.header
     label: item.label
   }));
 
-watch([() => state.selectStatusOperation, () => state.parentData], async () => {
+watch([() => state.selectStatusOperation, () => state.byParents], async () => {
   clearPaginationData();
   await updateAssembleTypeOperation();
 });
@@ -260,12 +266,26 @@ const unmountPrint = (): void => {
 
 const updateAssembleTypeOperation = async (): Promise<void> => {
   state.loader = true;
+  let orderIds = [];
+
+  if (state.filteringType === OrderTypeEnum.buyer) {
+    orderIds = state.shipmentIds;
+  } else {
+    orderIds = state.stockIds;
+  }
+
+  let byOrder: IFiltersByByOrder | undefined;
+  if (orderIds && orderIds.length) {
+    byOrder = {
+      orderId: orderIds,
+      customer: state.filteringType
+    };
+  }
+
   await assembleStore.fetchAllAssembleTypeOperationPagination({
     page: state.currentPage,
-    parentData: state.parentData,
-    cbedIds: state.cbedIds,
-    shipmentIds: state.shipmentIds,
-    productIds: state.productIds,
+    byParents: state.byParents,
+    byOrder,
     searchString: state.searchString,
     operationId: Number(props.operationId),
     status: state.selectStatusOperation
@@ -294,12 +314,43 @@ const handleSearch = async (str: string): Promise<void> => {
   await updateAssembleTypeOperation();
 };
 
-const unmountParentFilter = (data: IParentItems): void => {
-  if (!data?.id) {
-    state.parentData = null;
-    return;
+const unmountParentFilter = (
+  value: IParentItems | IParentItems[] | null
+): void => {
+  state.byParents = {
+    cbedIds: [],
+    detalIds: [],
+    productIds: []
+  };
+
+  if (!value) return;
+
+  const addToFilter = (value: IParentItems): void => {
+    switch (value.type) {
+      case EntityTypes.cbed:
+        state.byParents.cbedIds.push(value.id);
+        break;
+
+      case EntityTypes.product:
+        state.byParents.productIds.push(value.id);
+        break;
+
+      case EntityTypes.detal:
+        state.byParents.detalIds.push(value.id);
+        break;
+
+      default:
+        break;
+    }
+  };
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      addToFilter(item);
+    }
+  } else {
+    addToFilter(value);
   }
-  state.parentData = { parentId: data.id, parentType: data.type };
 };
 
 const orderFiltering = async (ids: number[]): Promise<void> => {
@@ -308,6 +359,8 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
   state.productIds = [];
   if (state.filteringType === OrderTypeEnum.buyer) {
     state.shipmentIds = ids;
+  } else if (state.filteringType === OrderTypeEnum.sclad) {
+    state.stockIds = ids;
   }
 
   state.loader = true;

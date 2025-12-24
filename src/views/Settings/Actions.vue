@@ -56,8 +56,8 @@
         :get_one="false"
         :open-modal="state.isShowUserChose"
         :users-list="choosenIdUser"
-        @unmount="unmountChooseUser"
         @close="unmountCloseChooseUserModal"
+        @unmount="unmountChooseUser"
       />
     </template>
   </BasePage>

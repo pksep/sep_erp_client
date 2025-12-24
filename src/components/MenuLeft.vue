@@ -5,7 +5,8 @@
   >
     <div class="menu__top" data-testid="Header-Logotype">
       <div class="logo__cont" data-testid="Header-Logotype-Click">
-        <router-link to="/">
+        <router-link class="relative" to="/">
+          <SantaHat is-small />
           <img
             v-if="state.isCollapsed"
             alt="logo"
@@ -84,6 +85,7 @@ import { useAuthStore } from '@/stores/auth';
 import { computed, reactive } from 'vue';
 import { useMenuItems } from '@/extensions/items/use-menu-items';
 import { useGlobalStore } from '@/stores/global';
+import SantaHat from '@/UI/Holidays/SantaHat.vue';
 
 const storeAuth = useAuthStore();
 
@@ -140,13 +142,13 @@ ul.menu__list {
 }
 
 .menu__list-item_active {
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
   position: relative;
   border-radius: 5px;
 }
 
 .menu__list-item {
-  --active: #77a6ff;
+  --active: var(--primary-color);
   position: relative;
   display: flex;
   align-items: center;
@@ -182,7 +184,7 @@ ul.menu__list {
 }
 
 .menu__list-item:hover {
-  background-color: #f2f7ff;
+  background-color: var(--primary-hover-light-color);
   & .menu__list-icon {
     color: var(--active);
   }
@@ -212,7 +214,7 @@ ul.menu__list {
   margin-block: 7px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--grey7);
+  background-color: var(--text-light-color);
 }
 
 .menu__collapsed {

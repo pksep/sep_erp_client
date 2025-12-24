@@ -184,7 +184,7 @@ withDefaults(defineProps<ITableTaskByEntityProps>(), {
 
 <style scoped>
 .table-task-by-entity {
-  color: var(--black3);
+  color: var(--text-color);
 }
 .table-task-by-entity__head-row {
 }

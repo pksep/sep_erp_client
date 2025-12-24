@@ -70,7 +70,7 @@ const state = reactive<{
   border-radius: 10px;
 }
 .executive-body__title {
-  color: var(--black3);
+  color: var(--text-color);
   font-size: 18px;
   font-weight: 700;
 }
@@ -99,7 +99,7 @@ const state = reactive<{
 }
 
 .executive-body__employee {
-  color: var(--blue1);
+  color: var(--primary-color);
   font-weight: 700;
 }
 
@@ -121,7 +121,7 @@ const state = reactive<{
 .executive-body__table-wrapper {
   padding: 10px;
   border-radius: 10px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .executive-body__table-wrapper:has(.scroll-wrapper__track_vertical) {

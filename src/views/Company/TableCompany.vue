@@ -14,8 +14,8 @@
           <div class="table-company__wrapper">
             <YCheckbox
               size="small"
-              @update:model-value="checked => checkCompaniesAll(checked)"
               :model-value="isCheckedAll()"
+              @update:model-value="checked => checkCompaniesAll(checked)"
             />
           </div>
         </YTableTh>
@@ -53,8 +53,8 @@
               class="table-company__checkbox"
               size="small"
               :model-value="isChecked(company.id)"
-              @update:model-value="checkCompany(company.id)"
               @click.stop
+              @update:model-value="checkCompany(company.id)"
             />
           </div>
         </YTableTd>
@@ -110,7 +110,7 @@
         </YTableTd>
 
         <YTableTd class="table-company__td">
-          {{ dateToFormat(company.createdAt) }}
+          {{ getLocalDate(company?.createdAt, '-') }}
         </YTableTd>
       </YTableRow>
 
@@ -130,10 +130,11 @@ import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useCompanyStore } from '@/stores/company';
-import { dateToFormat, EnumCompanyType } from '@pksep/zod-shared';
+import { EnumCompanyType } from '@pksep/zod-shared';
 import { ITableCompanyProps } from '@/views/Company/interfaces/interface';
 import { TableNew } from '@pksep/yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const companyStore = useCompanyStore();
 
@@ -296,16 +297,16 @@ onMounted(async () => {
 }
 
 .table-company__tr:nth-child(2n) {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .table-company__tr:hover {
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
 }
 
 .table-company:not(:has(.table-company__checkbox:active))
   .table-company__tr:active {
-  background-color: var(--blue12);
+  background-color: var(--background-primary-color);
 }
 
 .table-company__th {

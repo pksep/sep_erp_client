@@ -6,9 +6,9 @@
     >
       <YCalendar
         is-range
-        @change="unmountDatepickerRange"
         :data-testid="`${props.dataTestid}-Calendar`"
         :range="state.rangeToTable"
+        @change="unmountDatepickerRange"
       />
       <FilterType
         is="statusType"
@@ -23,15 +23,15 @@
         :data-testid="`${props.dataTestid}-FilterSelect`"
         :is-open-modal="state.showBuyersModal"
         :selected-label="state.selectedBuyer?.name"
-        @click="state.showBuyersModal = true"
         @clear="clearSelectedBuyer"
+        @click="state.showBuyersModal = true"
       />
       <YButton
-        @click="clearAllFilters"
         size="small"
         pill
         :data-testid="`${props.dataTestid}-Clear`"
         :disabled="isClearDisabled"
+        @click="clearAllFilters"
         >Сбросить</YButton
       >
     </div>
@@ -60,8 +60,8 @@
       v-if="state.showBuyersModal"
       :data-testid="`${props.dataTestid}-ModalListBuyer`"
       :default-buyer="state.selectedBuyer"
-      @unmount="state.showBuyersModal = false"
       @change="selectBuyer"
+      @unmount="state.showBuyersModal = false"
     />
 
     <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />

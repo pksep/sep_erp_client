@@ -523,7 +523,10 @@ export default {
         deficit: 'Deficit per order',
         arrivedOnOrder: 'Arrived on order',
         pz: 'made in PZ',
-        dateCreate: 'Create date'
+        dateCreate: 'Create date',
+        countDelivery: 'Quantity of materials to order',
+        shippedDelivery: 'Arrived as per order',
+        provider: 'Provider'
       }
     },
     info: {
@@ -533,22 +536,27 @@ export default {
       material: 'For material',
       designation: 'Designation',
       demandByStorageOrder: 'Storage order demand',
-      quantityInStock: 'Quantity in storage'
+      quantityInStock: 'Quantity in storage',
+      quantityInKit: 'In kit',
+      freeQuantity: 'Free Quantity'
     },
     blockTitle: {
       customerOrder: 'Customer order',
       storageOrder: 'Storage order',
-      productionTasks: 'Production tasks'
+      productionTasks: 'Production tasks',
+      deliveries: 'Deliveries'
     },
     totals: {
       total: 'Total',
       totalByOrders: 'Total by orders',
-      remaining: 'Remaining to do'
+      remaining: 'Remaining to do',
+      onTheWay: 'On the way'
     },
 
     empty: {
-      order: 'Заказов нет',
-      tasks: 'Производственных заданий нет'
+      order: 'no orders',
+      tasks: 'no production tasks',
+      delivery: 'no deliveries'
     }
   },
   deficit: {

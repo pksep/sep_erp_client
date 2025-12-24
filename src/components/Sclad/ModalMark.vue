@@ -497,10 +497,10 @@
           Отменить
         </YButton>
         <YButton
-          @click="save"
           v-if="!props.update"
           data-testid="ModalMark-Button-Save"
           :disabled="!state.userId || !state.date || !state.actualKol"
+          @click="save"
         >
           Сохранить
         </YButton>
@@ -518,7 +518,7 @@
     <ModalHistoryAction
       :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
       :entity-id="props.markId"
-      :name="`Отметка о выполнении от ${dateToFormat(state.date)}`"
+      :name="`Отметка о выполнении от ${getLocalDate(state.date, '-')}`"
       :open="state.isShowHistory"
       :type="ActionEntityTypes.mark"
       @unmount-close="state.isShowHistory = false"
@@ -543,7 +543,6 @@ import { useUsersStore } from '@/stores/users';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
 import {
   ActionEntityTypes,
-  dateToFormat,
   leftToDoByMarks,
   moreMinusNum,
   openInNewTab,
@@ -556,6 +555,7 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { getFirstTime } from '@pksep/yui';
 import { useRouter } from 'vue-router';
 import { isHttpError } from '@pksep/reqi';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -574,7 +574,7 @@ const defaultOptionResponsible = ref(null);
 
 const dateCreatedMark = computed(() => {
   if (props.update && props.markId) {
-    if (state?.izd?.createdAt) return dateToFormat(state.izd.createdAt);
+    if (state?.izd?.createdAt) return getLocalDate(state.izd.createdAt);
   }
 
   return new Date().toLocaleString('ru-RU').split(',')[0];
@@ -970,13 +970,13 @@ span {
 .block {
   border-radius: 10px;
   padding: 20px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   margin-top: 20px;
 }
 .head-block {
   border-radius: 10px;
   padding: 20px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   display: grid;
   gap: 15px;
 
@@ -990,7 +990,7 @@ span {
   }
 
   & .title {
-    color: var(--blue1);
+    color: var(--primary-color);
     margin-right: 10px;
   }
 
@@ -1009,8 +1009,8 @@ span {
       align-items: center;
 
       & .current {
-        background-color: var(--blue12);
-        color: var(--blue4);
+        background-color: var(--background-primary-color);
+        color: var(--link-color);
         padding: 3px 8px;
         border-radius: 6px;
       }
@@ -1063,7 +1063,7 @@ h5 {
   margin: 0;
 
   & span {
-    color: var(--red6);
+    color: var(--error-dark-color);
     font-size: 12px;
   }
 }

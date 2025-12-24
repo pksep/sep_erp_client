@@ -32,8 +32,8 @@
                   v-if="!props.deleteIcon"
                   size="small"
                   :disabled="isDisableCheckedAll()"
-                  @update:model-value="checked => handleCheckAll(checked)"
                   :model-value="isCheckedAll()"
+                  @update:model-value="checked => handleCheckAll(checked)"
                 />
               </YTableTh>
               <YTableTh
@@ -217,8 +217,6 @@
             <YTableRow
               v-for="(shipments, index) of state.getShipments"
               :key="shipments"
-              @click="() => handleActiveShipment(shipments)"
-              @dblclick="() => openShipmentModal(shipments)"
               :class="[
                 'table-yui-kit__tr',
                 {
@@ -226,6 +224,8 @@
                 }
               ]"
               :data-testid="`${props.dataTestid}-Tbody-TableRow${shipments.id}`"
+              @click="() => handleActiveShipment(shipments)"
+              @dblclick="() => openShipmentModal(shipments)"
             >
               <!-- checkbox -->
               <YTableTd
@@ -245,8 +245,8 @@
                   type="checkbox"
                   :disabled="isDisabledStatus(shipments.status)"
                   :model-value="isChecked(shipments.id)"
-                  @update:model-value="checkShipments(shipments)"
                   @click.stop
+                  @update:model-value="checkShipments(shipments)"
                 />
               </YTableTd>
 
@@ -254,15 +254,14 @@
               <YTableTd
                 class="p-5"
                 width="26"
+                :data-testid="`${props.dataTestid}-Tbody-Popover${shipments.id}`"
                 @click="openPopover(shipments.id)"
                 @click.stop
-                :data-testid="`${props.dataTestid}-Tbody-Popover${shipments.id}`"
               >
                 <YPopover
                   tooltip="Комплектация, примечание и др."
                   :data-testid="`${props.dataTestid}-Popover${shipments.id}`"
                   :is-show="state.openPopover[shipments.id]"
-                  @close="() => (state.openPopover[shipments.id] = false)"
                   :options="[
                     {
                       value: 'Комплектация',
@@ -280,6 +279,7 @@
                       function: () => openWaybillModal(shipments)
                     }
                   ]"
+                  @close="() => (state.openPopover[shipments.id] = false)"
                 />
               </YTableTd>
 
@@ -453,7 +453,7 @@
                 :width="props.inModal ? '157' : '181'"
               >
                 <span v-if="props.inModal || props.isSclad">{{
-                  dateToFormat(shipments.date_by_urgency)
+                  getLocalDate(shipments.date_by_urgency)
                 }}</span>
                 <UrgencyCalendar
                   v-else
@@ -469,7 +469,7 @@
                 width="119"
                 :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
               >
-                {{ dateToFormat(shipments.date_shipments) }}
+                {{ getLocalDate(shipments.date_shipments) }}
               </YTableTd>
 
               <!-- Дата фактической отгрузки -->
@@ -481,7 +481,7 @@
                 {{
                   shipments.sh_complits?.[0]?.date_shipments_fakt &&
                   shipments.status === 'Отгружено'
-                    ? dateToFormat(shipments.sh_complits[0].date_shipments_fakt)
+                    ? getLocalDate(shipments.sh_complits[0].date_shipments_fakt)
                     : '-'
                 }}
               </YTableTd>
@@ -611,8 +611,8 @@
         :idShipments="state.selectedShipment?.id"
         :open="state.showModalShipments"
         :shipmentSclad="props.isSclad"
-        @unmount_shpment="unmount_shpment"
         @unmount-close="unmountCloseShipmentModal"
+        @unmount_shpment="unmount_shpment"
       />
       <ModalAddWaybill
         :assemblyId="state.selectedAss?.id"
@@ -639,7 +639,6 @@
 <script setup lang="ts">
 import { showMessage, toShortText } from '@/utils/';
 import {
-  dateToFormat,
   IzdType,
   ModelShipments,
   ProductionTimeType,
@@ -666,6 +665,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getTimeFromMinute } from '@/utils/time';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -1120,7 +1120,7 @@ div.shipments-content {
 
 .shipments-table {
   max-height: calc(100vh - 320px);
-  color: var(--black3);
+  color: var(--text-color);
 
   & th {
     line-height: 18px;
@@ -1145,7 +1145,7 @@ div.shipments-content {
   }
 
   & .icon-yui-kit.red5 {
-    color: var(--color, var(--red5));
+    color: var(--color, var(--error-color));
   }
 }
 
@@ -1209,7 +1209,7 @@ td:is(
 }
 
 .table-yui-kit__tr:nth-child(2n) td {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .table-yui-kit__td_result {

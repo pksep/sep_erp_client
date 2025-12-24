@@ -100,8 +100,8 @@
               </YTooltip>
               <span
                 class="link break-all"
-                @click="state.openModalProduct = true"
                 :data-testid="`${props.dataTestid}-Product-Name`"
+                @click="state.openModalProduct = true"
                 >{{ state.getOneShipments.product?.name }}
               </span>
             </div>
@@ -113,8 +113,8 @@
               >
               <span
                 class="link break-all"
-                @click="state.openModalBuyer = true"
                 :data-testid="`${props.dataTestid}-Company-Name`"
+                @click="state.openModalBuyer = true"
                 >{{ state.getOneShipments.company?.name }}</span
               >
             </div>
@@ -126,8 +126,8 @@
               >
               <span
                 class="link break-all"
-                @click="handleOpenModalDocument"
                 :data-testid="`${props.dataTestid}-Base-Link`"
+                @click="handleOpenModalDocument"
                 >{{ toShortText(state.getOneShipments.base) }}</span
               >
             </div>
@@ -161,8 +161,8 @@
           <YButton
             class="history-btn"
             type="outline"
-            @click="historyAction"
             :data-testid="`${props.dataTestid}-HistoryAction`"
+            @click="historyAction"
             >История изменений</YButton
           >
         </div>
@@ -267,16 +267,16 @@
       <ModalShComlit
         :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.getOneShipments.id}`"
         :open="state.showShipModal"
-        @close="handleCloseShComlit"
         :selected-shipments="state.addedShipments"
         :shipments-id="state.getOneShipments.id"
+        @close="handleCloseShComlit"
       />
     </div>
     <div v-if="props.shipmentSclad" class="base-modal__section-button-return">
       <YButton
         type="outline"
-        @click="handleCloseModal"
         :data-testid="`${props.dataTestid}-CancelButton`"
+        @click="handleCloseModal"
       >
         Отменить
       </YButton>
@@ -304,9 +304,9 @@
         <YButton
           class="no-print print-button"
           size="small"
-          @click="printShipments"
           type="outline"
           :data-testid="`${props.dataTestid}-HandlePrint`"
+          @click="printShipments"
         >
           <template #left-icon>
             <YIcon height="16" name="printer" width="16" />
@@ -606,14 +606,14 @@ onBeforeMount(async () => {
         & .complectaion_block {
           width: 586px;
           padding: 15px;
-          background-color: var(--blue15);
+          background-color: var(--background-light-color);
           border-radius: 10px;
         }
 
         & .file_content {
           width: 518px;
           padding: 15px;
-          background-color: var(--blue15);
+          background-color: var(--background-light-color);
           border-radius: 10px;
 
           & .attach-file-component {
@@ -637,7 +637,7 @@ onBeforeMount(async () => {
       & .attachments-section {
         padding: 20px;
         border-radius: 5px;
-        background-color: var(--blue15);
+        background-color: var(--background-light-color);
         display: grid;
         gap: 20px;
 
@@ -655,8 +655,8 @@ onBeforeMount(async () => {
             font-weight: 700;
             font-size: 12px;
             line-height: 0;
-            color: var(--grey6);
-            background-color: var(--grey2);
+            color: var(--text-neutral-color);
+            background-color: var(--border-color);
             width: 24px;
             height: 22px;
             border-radius: 5px;
@@ -700,7 +700,7 @@ onBeforeMount(async () => {
 
   & .table-section {
     margin-top: 20px;
-    background-color: var(--blue15);
+    background-color: var(--background-light-color);
     border-radius: 5px;
     padding: 15px;
 
@@ -728,7 +728,7 @@ onBeforeMount(async () => {
   }
 
   :deep(.description-section .input-yui-kit) {
-    --white: var(--blue15);
+    --white: var(--background-light-color);
   }
 }
 

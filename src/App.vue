@@ -151,7 +151,7 @@ a {
 .block {
   padding: 20px;
   border-radius: 5px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 input {
