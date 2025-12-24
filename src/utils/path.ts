@@ -4,7 +4,7 @@ const PATH_TO_SERVER =
     : `${import.meta.env.VITE_PATH_TO_SERVER}/`;
 
 const PATH_TO_SOCKET = `${import.meta.env.VITE_PATH_TO_SOCKET}/`;
-const PATH_TO_FILE_CDN = `${window.location.origin}/api/documents/cdn/`;
+const PATH_TO_FILE_CDN = `${import.meta.env.VITE_PATH_TO_FILE_CDN}/`;
 const PATH_TO_SOLIDWORKS = `${import.meta.env.VITE_PATH_TO_SOLIDWORKS}`;
 const TYPESENSE_API_KEY = import.meta.env.VITE_TYPESENSE_API_KEY;
 const TYPESENSE_TIMEOUT_SECONDS = import.meta.env
