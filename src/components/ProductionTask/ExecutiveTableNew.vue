@@ -170,7 +170,20 @@
 
             <!-- Создать отметку -->
             <YTableTd class="executive-table__td">
-              <div class="executive-table__wrapper"></div>
+              <div class="executive-table__wrapper">
+                <YButton
+                  class="executive-table__button"
+                  type="ghost"
+                  @click="handleClickCreateMark(position)"
+                >
+                  <YIcon
+                    class="executive-table__icon"
+                    height="16"
+                    name="open-document"
+                    width="16"
+                  />
+                </YButton>
+              </div>
             </YTableTd>
 
             <!-- Тип -->
@@ -397,6 +410,21 @@
           :open="state.isShowUserModal"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalMark
+          :id="
+            state.selectedMarkItem?.metalloworkinId ||
+            state?.selectedMarkItem?.assembleId
+          "
+          :open="state.isShowMarkModal"
+          :operation-id="state.selectedMarkItem?.currentOperation?.id"
+          :production-taks-id="state.selectedMarkItem?.id"
+          :t-operation-id="
+            state.selectedMarkItem?.currentOperation?.typeOperationId
+          "
+          :type-izd="ProductionOperationType.metalworking"
+          @close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -415,11 +443,12 @@ import {
   IExecutiveTableItemNew,
   IExecutiveTableNewProps
 } from '@/components/ProductionTask/interface';
+import ModalMark from '@/components/Sclad/ModalMark.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { IzdType } from '@pksep/zod-shared';
+import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 import draggableComponent from 'vuedraggable';
 
@@ -442,6 +471,8 @@ const state = reactive<{
   isShowEquipmentModal: boolean;
   isShowUserModal: boolean;
   selectedId: null | number;
+  selectedMarkItem: IExecutiveTableItemNew | null;
+  isShowMarkModal: boolean;
 }>({
   isShowCbedModal: false,
   isShowProductModal: false,
@@ -451,7 +482,9 @@ const state = reactive<{
   isShowEquipmentModal: false,
   isShowUserModal: false,
   selectedId: null,
-  positons: JSON.parse(JSON.stringify(props.items))
+  positons: JSON.parse(JSON.stringify(props.items)),
+  isShowMarkModal: false,
+  selectedMarkItem: null
 });
 
 const executerThLabel = computed(() =>
@@ -466,6 +499,7 @@ const unmountCloseModal = (): void => {
   state.isShowOperationPathModal = false;
   state.isShowEquipmentModal = false;
   state.isShowUserModal = false;
+  state.isShowMarkModal = false;
   state.selectedId = null;
 };
 
@@ -537,6 +571,11 @@ const handleClickOnExecuter = (position: IExecutiveTableItemNew): void => {
   if (position.executerType === ExecutiveTypeEnum.equipment) {
     state.isShowEquipmentModal = true;
   }
+};
+
+const handleClickCreateMark = (item: IExecutiveTableItemNew) => {
+  state.selectedMarkItem = item;
+  state.isShowMarkModal = true;
 };
 
 /**

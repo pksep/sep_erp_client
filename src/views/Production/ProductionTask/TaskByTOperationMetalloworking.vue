@@ -1,11 +1,11 @@
 <template>
   <BasePage class="task-by-operation">
-    <template #title> Производственные задания по оборудованию </template>
+    <template #title> Производственные задания по операции </template>
 
     <template #default>
       <div id="task-by-operation-content" class="task-by-operation__content">
         <div class="task-by-operation__label">
-          <div class="task-by-operation__label-title">Оборудование:</div>
+          <div class="task-by-operation__label-title">Операция:</div>
           <div class="task-by-operation__equipment">
             {{ state.data.operation?.name }}
           </div>
@@ -56,7 +56,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, useTemplateRef } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
@@ -82,11 +82,10 @@ import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import useProductionTask from '@/api/production-task';
 
-const route = useRoute();
 const router = useRouter();
 const { fetchProductionTaskByTOperation } = useProductionTask();
 
-defineProps<{
+const props = defineProps<{
   productionOperationType: string;
   tOperationId: string;
   productionTaskIds: string | string[];
@@ -340,8 +339,8 @@ const handlePrint = (): void => {
 };
 
 onMounted(async () => {
-  const tOperationId = Number(route.query.tOperationId);
-  const taskId = Number(route.query.taskId);
+  const tOperationId = Number(props.tOperationId);
+  const productionOperationType = props.productionOperationType;
 
   if (!tOperationId) {
     showMessage('', 'Не верно переданы параметры', 'w');
@@ -350,7 +349,8 @@ onMounted(async () => {
 
   state.data = await fetchProductionTaskByTOperation({
     operationTypeId: tOperationId,
-    taskId
+    taskId: null,
+    productionOperationType
   });
 
   state.positions =

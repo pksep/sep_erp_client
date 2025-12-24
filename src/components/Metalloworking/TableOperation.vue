@@ -691,12 +691,11 @@
         />
 
         <ModalMark
-          v-if="state.isShowMarkModal"
-          :id="state.selectedMetalloworkingId"
-          :key="state.keyModal"
+          :id="state?.selectedMetalloworkingId"
           :data-testid="`${props.dataTestid}-ModalMark-Element-Modifier`"
-          :operation-id="state.selecteOperationId"
-          :t-operation-id="state.selecteTypeOperationId"
+          :open="state?.isShowMarkModal"
+          :operation-id="state?.selecteOperationId"
+          :t-operation-id="state?.selecteTypeOperationId"
           :type-izd="ProductionOperationType.metalworking"
           @close="unmountCloseModal"
         />
