@@ -60,6 +60,7 @@
         <ParentFilter
           class="board-filters__parent-filter"
           multiple
+          :is-show-detal="workingType === StockOrderType.metall ? true : false"
           @unmount-select="unmountParentFilter"
         />
         <ProductionFilter
