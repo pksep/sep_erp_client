@@ -52,8 +52,7 @@ const state = reactive({
   isDisabledAdd: true,
   eqModalId: null,
   equipments: null,
-  selectedEquipments: [],
-  equipmentListId: []
+  selectedEquipments: []
 });
 
 const unmountSetAttachment = (eq: ModelEquipment): void => {
@@ -91,19 +90,26 @@ const response = (list: unknown[]): void => {
 };
 
 const closeModal = (): void => {
+  reset();
+
+  emits('unmount-close');
+};
+
+const reset = (): void => {
   state.eqModalId = null;
   state.isDisabled = true;
   state.isDisabledAdd = true;
-
-  emits('unmount-close');
+  state.selectedEquipments = [];
 };
 
 watch(
   () => props.open,
   () => {
+    if (!props.open) return;
+
     if (props.listEquipment) {
       state.equipments = props.listEquipment;
-      props.listEquipment.forEach(el => state.equipmentListId.push(el.id));
+      props.listEquipment.forEach(el => state.selectedEquipments.push(el));
     }
   }
 );

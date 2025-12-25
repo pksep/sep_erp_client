@@ -192,6 +192,7 @@ import { storeToRefs } from 'pinia';
 import { IOption } from '@/components/interface';
 import useTransate from '@/extensions/use-translate';
 import { ModelEdizm, IUnitsMeasurement } from '@pksep/zod-shared';
+import { nextTick } from 'process';
 
 const edizmStore = useEdizmStore();
 const { $tt } = useTransate();
@@ -257,21 +258,9 @@ watch(
 watch(
   () => props.isDisabledAdd,
   () => {
-    state.isDisabledAdd = props.isDisabledAdd;
-  }
-);
-
-watch(
-  () => state.list,
-  () => {
-    if (isEqual(state.list, state.oldList)) {
-      state.isDisabledAdd = true;
-      return;
-    }
-    state.isDisabledAdd = false;
-  },
-  {
-    deep: true
+    nextTick(() => {
+      state.isDisabledAdd = props.isDisabledAdd;
+    });
   }
 );
 
@@ -313,6 +302,12 @@ const respons = (): void => {
   if (add && !props.getOne) {
     state.isDisabledAdd = false;
     state.list = [...state.list, defaultList];
+
+    if (isEqual(state.list, state.oldList)) {
+      state.isDisabledAdd = true;
+    } else {
+      state.isDisabledAdd = false;
+    }
 
     emits('response-add', state.list);
 

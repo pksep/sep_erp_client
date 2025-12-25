@@ -250,7 +250,45 @@
             </label>
           </div>
         </div>
+
+        <div
+          class="modal-operation-teh__block"
+          data-testid="ModalOperationTeh-Content-Block-Equipment"
+        >
+          <div
+            class="modal-operation-teh__block-title"
+            data-testid="ModalOperationTeh-Content-Block-Equipment-Title"
+          >
+            Оборудование
+          </div>
+
+          <TableList
+            v-if="listEquipments.length > 0"
+            class="modal-operation-teh__table-list"
+            :items="listEquipments"
+            @unmount-delete="unmountDeleteEquipment"
+          />
+
+          <YButton
+            class="modal-operation-teh__equipment-button"
+            size="small"
+            @click="handleClickOnAddEquipment"
+          >
+            <template #left-icon>
+              <YIcon height="16" name="plus" width="16" />
+            </template>
+
+            <template #default> Добавить из базы </template>
+          </YButton>
+        </div>
       </div>
+
+      <ModalBaseEquipment
+        :list-equipment="state.equipments"
+        :open="state.isShowEquipmentChooseModal"
+        @unmount-close="unmountCloseModal"
+        @unmount-response="unmountSelectEquipment"
+      />
     </template>
 
     <template #bottom>
@@ -281,14 +319,18 @@
 </template>
 
 <script setup lang="ts">
+import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment.vue';
 import { IOptionWithHint } from '@/components/interface';
 import {
   IModalOperationTehEmit,
   IModalOperationTehProps,
   IModalOperationTehForm
 } from '@/components/OperationTeh/interface';
+import { IListType } from '@/layouts/interfaces/interfaces';
 import { useOperationStore } from '@/stores/operation';
 import ModalRight from '@/UI/ModalRight.vue';
+import { ITableListItem } from '@/UI/Table/interface';
+import TableList from '@/UI/Table/TableList.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { OperationTehCutType } from '@/views/Settings/enum';
 import { computed, reactive, watch } from 'vue';
@@ -313,6 +355,8 @@ const usersOptions = computed<IOptionWithHint[]>(() =>
 const state = reactive<{
   hashObjet: any;
   form: IModalOperationTehForm;
+  isShowEquipmentChooseModal: boolean;
+  equipments: IListType[];
 }>({
   hashObjet: {},
   form: {
@@ -328,8 +372,14 @@ const state = reactive<{
     sclad: false,
     preTimeMinute: 0,
     helperTimeMinute: 0
-  }
+  },
+  isShowEquipmentChooseModal: false,
+  equipments: []
 });
+
+const listEquipments = computed<ITableListItem[]>(() =>
+  state.equipments.map(eq => ({ id: eq.id, name: eq.name }))
+);
 
 watch(
   () => props.open,
@@ -341,6 +391,18 @@ watch(
     }
   }
 );
+
+const unmountCloseModal = (): void => {
+  state.isShowEquipmentChooseModal = false;
+};
+
+const unmountSelectEquipment = (equipments: IListType[]): void => {
+  state.equipments = equipments;
+};
+
+const unmountDeleteEquipment = (id: number): void => {
+  state.equipments = state.equipments.filter(eq => eq.id !== id);
+};
 
 const checkNameExistingHandle = async (): Promise<boolean> => {
   const result = await checkNameExistingHandleUtilit(
@@ -358,6 +420,10 @@ const checkNameExistingHandle = async (): Promise<boolean> => {
 
 const handleCancel = (): void => {
   emit('unmount-close');
+};
+
+const handleClickOnAddEquipment = (): void => {
+  state.isShowEquipmentChooseModal = true;
 };
 
 const handleSave = async (): Promise<void> => {
@@ -459,5 +525,9 @@ const setForm = (): void => {
 :deep(fieldset.input-yui-kit input.input-yui-kit__input) {
   font-size: 14px;
   line-height: 21px;
+}
+
+.modal-operation-teh__equipment-button {
+  align-self: flex-start;
 }
 </style>

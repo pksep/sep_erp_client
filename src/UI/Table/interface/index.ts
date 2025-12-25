@@ -18,3 +18,15 @@ export interface ITableTdOperationProps extends IDataTestidProp {
   count: number;
   finishedCount: number;
 }
+
+export interface ITableListItem<T = number> {
+  id: T;
+  name: string;
+}
+
+export interface ITableListProps<T = number> {
+  items: ITableListItem<T>[];
+}
+export interface ITableListEmit<T = number> {
+  (e: 'unmount-delete', id: T): void;
+}
