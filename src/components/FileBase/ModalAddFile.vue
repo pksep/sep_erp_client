@@ -44,14 +44,13 @@
           <div
             class="basefile__modal-image"
             :data-testid="`${props.dataTestid}-Image`"
+            @click="handleClickOnItem(file)"
           >
-            <div
-              v-if="file.typefile !== 'img'"
-              :data-testid="`${props.dataTestid}-FileType`"
-            >
-              .{{ file.typename }}
-            </div>
-            <template v-else>
+            <template v-if="(file.typename = 'pdf')">
+              <YPdfPreview class="basefile__pdf" :src="file.url" />
+            </template>
+
+            <template v-else-if="file.typefile === 'img'">
               <BaseImage
                 class=""
                 :alt="file.typename"
@@ -59,6 +58,10 @@
                 :src="file.url"
               />
             </template>
+
+            <div v-else :data-testid="`${props.dataTestid}-FileType`">
+              .{{ file.typename }}
+            </div>
           </div>
           <div
             class="basefile__modal-inputs"
@@ -219,6 +222,12 @@
       </YTooltip>
     </div>
     <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
+
+    <YSliderModal
+      :items="itemsForSlider"
+      :open="state.isShowSlideModal"
+      @close="unmountCloseModal"
+    />
   </YModal>
 </template>
 <script setup lang="ts">
@@ -262,6 +271,8 @@ const state = reactive({
   showDocType: false,
   docType: '',
   arrItemsFile: [],
+  selectedItem: null,
+  isShowSlideModal: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
@@ -274,6 +285,29 @@ const countUploadedFiles = computed(() => state.arrItemsFile.length);
 const isOverCountLimitFiles = computed(() => countUploadedFiles.value > 40);
 
 const overCountLimitFilesLabel = 'Кол-во загружаемых фалов превышает 40';
+
+const itemsForSlider = computed(() => {
+  if (state.selectedItem) {
+    return [
+      {
+        path: state.selectedItem.url,
+        file: state.selectedItem.file
+      }
+    ];
+  }
+
+  return [];
+});
+
+const unmountCloseModal = (): void => {
+  state.isShowSlideModal = false;
+};
+
+const handleClickOnItem = (item: { url: string; file: File }): void => {
+  state.selectedItem = item;
+
+  state.isShowSlideModal = true;
+};
 
 const checkUniqueName = debounce(async (): Promise<void> => {
   const fileMap = new Map<string, number[]>();
@@ -420,6 +454,14 @@ const mountAddFile = async (): Promise<void> => {
       photoPreloadUrl(doc, res => {
         const name = doc.name;
         const lastDotIndex = name.lastIndexOf('.');
+
+        let url = res.type === 'img' ? res.url : undefined;
+
+        if (res.typename === 'pdf') {
+          const blob = URL.createObjectURL(doc);
+          url = blob;
+        }
+
         const fileItem = {
           file: doc, // сохраняем оригинальный File
           VersionDocument: 1,
@@ -429,7 +471,7 @@ const mountAddFile = async (): Promise<void> => {
           extension: name.substring(lastDotIndex + 1),
           oldProductId,
           isUnique: oldProductId !== 0,
-          url: res.type === 'img' ? res.url : undefined,
+          url,
           typename: res.type !== 'img' ? res.typename : undefined
         };
 
@@ -454,7 +496,7 @@ onMounted(mountAddFile);
   overflow-x: hidden;
 }
 
-:deep(.modal-yui-kit__modal-content) {
+.basefile__modal > :deep(.modal-yui-kit__modal-content) {
   padding: 30px;
 }
 
@@ -619,5 +661,10 @@ onMounted(mountAddFile);
 :deep(.modal-yui-kit__modal-content) {
   display: grid;
   gap: 30px;
+}
+
+.basefile__pdf {
+  width: 100%;
+  height: 100%;
 }
 </style>
