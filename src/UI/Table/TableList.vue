@@ -65,7 +65,8 @@ th.table-list__th {
 .table-list__row {
 }
 
-.table-list__td {
+td.table-list__td {
+  --td-vertical-padding: 7px;
 }
 
 .table-list__wrapper {
