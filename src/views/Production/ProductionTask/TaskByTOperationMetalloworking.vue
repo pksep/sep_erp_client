@@ -11,6 +11,18 @@
           </div>
         </div>
 
+        <div class="task-by-operation__list">
+          <ExecutiveTableNew
+            ref="table"
+            class="task-by-operation__table"
+            :items="state.positions"
+            :type="ExecutiveTypeEnum.equipment"
+            @unmount-change-executer="unmountChangeExecuter"
+            @unmount-change-idx="unmountChangePosition"
+            @unmount-reset-executer="unmountResetExecuter"
+          />
+        </div>
+
         <YButton
           id="task-by-operation-print"
           class="task-by-operation__button"
@@ -28,25 +40,14 @@
 
           <template #default> Печать </template>
         </YButton>
-
-        <div v-if="!state.loader" class="task-by-operation__list">
-          <ExecutiveTableNew
-            ref="table"
-            :items="state.positions"
-            :type="ExecutiveTypeEnum.equipment"
-            @unmount-change-executer="unmountChangeExecuter"
-            @unmount-change-idx="unmountChangePosition"
-            @unmount-reset-executer="unmountResetExecuter"
-          />
-        </div>
-
-        <Loader v-else data-testid="TaskByEquipment-Loader" />
       </div>
+
+      <Loader v-if="state.loader" data-testid="TaskByEquipment-Loader" />
 
       <ModalBaseEquipment
         get-one
         :open="state.isShowEquipmentChooseModal"
-        :t-operation-id="+tOperationId"
+        :t-operation-id="Number(tOperationId)"
         @unmount-close="unmountCloseModal"
         @unmount-response="unmountSelectEquipment"
       />
@@ -81,14 +82,18 @@ import { ProductTypeEnum } from '@/utils/enums';
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import useProductionTask from '@/api/production-task';
+import { isClientError } from '@pksep/reqi';
 
 const router = useRouter();
-const { fetchProductionTaskByTOperation } = useProductionTask();
+const {
+  fetchProductionTaskByTOperation,
+  fetchSetEquipmentToProductionTaskItem
+} = useProductionTask();
 
 const props = defineProps<{
-  productionOperationType: string;
-  tOperationId: string;
-  productionTaskIds: string | string[];
+  productionOperationType?: string;
+  tOperationId?: string;
+  productionTaskIds?: string | string[];
 }>();
 
 const state = reactive<{
@@ -96,7 +101,7 @@ const state = reactive<{
   data: any;
   positions: IExecutiveTableItemNew[];
   isShowEquipmentChooseModal: boolean;
-  changeableTaskId: number | null;
+  changeableTaskId: string | null;
 }>({
   loader: true,
   data: {
@@ -105,7 +110,7 @@ const state = reactive<{
   },
   isShowEquipmentChooseModal: false,
   positions: [],
-  changeableTaskId: 0
+  changeableTaskId: ''
 });
 
 const tableRef = useTemplateRef('table');
@@ -140,12 +145,14 @@ const unmountChangePosition = async (
  * открывает модальное окно для выбора исполнителя (оборудование)
  * @param idTask
  */
-const unmountChangeExecuter = (idTask: number): void => {
-  const task = state.positions.find(item => item.id === idTask);
+const unmountChangeExecuter = (idTask: number, entityId: number): void => {
+  const task = state.positions.find(
+    item => item.id === idTask && item.entityId === entityId
+  );
 
   if (!task) return;
 
-  state.changeableTaskId = idTask;
+  state.changeableTaskId = `${idTask}.${entityId}`;
 
   showEquipmentSelect();
 };
@@ -154,8 +161,24 @@ const unmountChangeExecuter = (idTask: number): void => {
  * Сбрасывает исполнителя задачи (оборудование)
  * @param idTask
  */
-const unmountResetExecuter = async (idTask: number): Promise<void> => {
-  unmountChangeExecuter(idTask);
+const unmountResetExecuter = async (
+  idTask: number,
+  entityId: number
+): Promise<void> => {
+  // Вызываем событие измения исполнителя
+  unmountChangeExecuter(idTask, entityId);
+
+  // Находим позицию
+  const task = state.positions.find(
+    item => item.id === idTask && item.entityId === entityId
+  );
+
+  if (!task) return;
+
+  // Сбрасываем позицию
+  task.executerEntity = null;
+  // Отправляем запрос на свервер на сброс
+  changeEquipmentInPosition(task.operationPosId, null);
 };
 
 /**
@@ -170,7 +193,11 @@ const unmountSelectEquipment = (value: ModelEquipment | null): void => {
   if (state.changeableTaskId === null || state.changeableTaskId === undefined)
     return;
 
-  const task = state.positions.find(item => item.id === state.changeableTaskId);
+  const [idTask, idEntity] = state.changeableTaskId.split('.');
+
+  const task = state.positions.find(
+    item => item.id === +idTask && item.entityId === +idEntity
+  );
 
   if (!task) return;
 
@@ -178,6 +205,29 @@ const unmountSelectEquipment = (value: ModelEquipment | null): void => {
     id: value.id,
     label: value.name
   };
+
+  changeEquipmentInPosition(task.operationPosId, value.id);
+};
+
+/**
+ * Изменяет оборудование в позиции задачи
+ * @param operationPosId
+ * @param equipmentId
+ */
+const changeEquipmentInPosition = async (
+  operationPosId: number,
+  equipmentId: number | null
+): Promise<void> => {
+  try {
+    state.loader = true;
+    await fetchSetEquipmentToProductionTaskItem(operationPosId, equipmentId);
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+    }
+  } finally {
+    state.loader = false;
+  }
 };
 
 /**
@@ -204,6 +254,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     discontinued: item.entity.discontinued,
     id: item.productionTaskId,
     idx: item.operationPosId,
+    operationPosId: item.operationPosId,
     calculatedTimeToPrepare: item.endDate
       ? getLocalDateAndTime(item.endDate, true)
       : '-',
@@ -373,12 +424,16 @@ onMounted(async () => {
   font-size: 18px;
 }
 
+.task-by-operation__table {
+  max-height: calc(100vh - 250px);
+}
+
 .task-by-operation__equipment {
   color: var(--primary-color);
   font-weight: 700;
 }
 
 .task-by-operation__button {
-  align-self: flex-start;
+  align-self: flex-end;
 }
 </style>

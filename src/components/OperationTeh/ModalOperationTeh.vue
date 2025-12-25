@@ -371,7 +371,8 @@ const state = reactive<{
     assembly: false,
     sclad: false,
     preTimeMinute: 0,
-    helperTimeMinute: 0
+    helperTimeMinute: 0,
+    equipmentIds: undefined
   },
   isShowEquipmentChooseModal: false,
   equipments: []
@@ -388,7 +389,18 @@ watch(
     else {
       state.hashObjet = {};
       state.form.name = '';
+      state.equipments = [];
     }
+  }
+);
+
+watch(
+  () => state.equipments,
+  () => {
+    state.form.equipmentIds = state.equipments.map(eq => eq.id);
+  },
+  {
+    deep: true
   }
 );
 
@@ -458,8 +470,11 @@ const setForm = (): void => {
     assembly: Boolean(props.typeOperation?.assembly),
     sclad: Boolean(props.typeOperation?.sclad),
     preTimeMinute: Number(props.typeOperation?.preTimeMinute || 0),
-    helperTimeMinute: Number(props.typeOperation?.helperTimeMinute || 0)
+    helperTimeMinute: Number(props.typeOperation?.helperTimeMinute || 0),
+    equipmentIds: props.typeOperation?.equipments?.map(eq => eq.id)
   };
+
+  state.equipments = props.typeOperation?.equipments || [];
 };
 </script>
 

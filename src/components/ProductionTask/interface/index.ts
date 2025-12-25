@@ -70,6 +70,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   assembleId?: number;
   metalloworkinId?: number;
   type: IzdType;
+  operationPosId: number;
   typeLabel: ProductTypeEnum;
   entityId: number;
   dateExecution: string;
@@ -104,8 +105,8 @@ export interface IExecutiveTableNewProps extends IDataTestidProp {
 
 export interface IExecutiveTableEmit {
   (e: 'unmount-change-idx', idTask: number, idx: number): void;
-  (e: 'unmount-change-executer', idTask: number): void;
-  (e: 'unmount-reset-executer', idTask: number): void;
+  (e: 'unmount-change-executer', idTask: number, entityId: number): void;
+  (e: 'unmount-reset-executer', idTask: number, entityId: number): void;
 }
 
 export interface IExecutiveBodyProps {

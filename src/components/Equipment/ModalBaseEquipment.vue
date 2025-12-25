@@ -17,6 +17,7 @@
   >
     <template #default>
       <TableEquipmentList
+        :hidden-ids
         :is-filters="false"
         :t-operation-id
         @unmount-set="unmountSetAttachment"
@@ -32,7 +33,7 @@
  * Кликнул на "Присвоить к..." -> "Присвоить к оборудованию"
  */
 
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import BaseModal from '@/layouts/BaseModal.vue';
 import { IModalBaseEquipmentProps } from '@/components/Equipment/interfaces/interfaces';
 import TableEquipmentList from './TableEquipmentList.vue';
@@ -53,6 +54,10 @@ const state = reactive({
   eqModalId: null,
   equipments: null,
   selectedEquipments: []
+});
+
+const hiddenIds = computed((): number[] => {
+  return props?.listEquipment?.map(eq => eq.id) || [];
 });
 
 const unmountSetAttachment = (eq: ModelEquipment): void => {

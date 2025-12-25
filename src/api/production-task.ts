@@ -6,6 +6,11 @@ import {
 import serverApi from '@/utils/api/server-api';
 
 const useProductionTask = () => {
+  /**
+   * Возвращает задачи по операции
+   * @param data
+   * @returns
+   */
   const fetchProductionTaskByTOperation = async (
     data: GetProductionTaskByOperationDto
   ): Promise<{
@@ -19,7 +24,31 @@ const useProductionTask = () => {
     return res;
   };
 
-  return { fetchProductionTaskByTOperation };
+  /**
+   * Меняет оборудование в задаче у позиции
+   * @param opertionPosId
+   * @param equipmentId
+   * @returns
+   */
+  const fetchSetEquipmentToProductionTaskItem = async (
+    opertionPosId: number,
+    equipmentId: number
+  ): Promise<boolean> => {
+    const res = await serverApi.put(
+      `/production-task/set/equipment/${opertionPosId}/${equipmentId}`,
+      undefined,
+      {
+        parsed: true
+      }
+    );
+
+    return res;
+  };
+
+  return {
+    fetchProductionTaskByTOperation,
+    fetchSetEquipmentToProductionTaskItem
+  };
 };
 
 export default useProductionTask;

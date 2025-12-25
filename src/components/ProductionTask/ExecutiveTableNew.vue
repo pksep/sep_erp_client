@@ -308,7 +308,7 @@
                   class="executive-table__executer-button"
                   size="little"
                   type="secondary"
-                  @click="handleResetExecuter(position.id)"
+                  @click="handleResetExecuter(position.id, position.entityId)"
                 >
                   <YIcon
                     class="executive-table__executer-icon"
@@ -324,7 +324,7 @@
                   class="executive-table__executer-button"
                   size="little"
                   type="secondary"
-                  @click="handleChangeExecuter(position.id)"
+                  @click="handleChangeExecuter(position.id, position.entityId)"
                 >
                   Выбрать
                 </YButton>
@@ -600,8 +600,8 @@ const handleChangeOrder = (val: {
  * Отправляет событие родителю на изменение исполнителя
  * @param idTask
  */
-const handleChangeExecuter = (idTask: number): void => {
-  emit('unmount-change-executer', idTask);
+const handleChangeExecuter = (idTask: number, entityId: number): void => {
+  emit('unmount-change-executer', idTask, entityId);
 };
 
 /**
@@ -610,8 +610,8 @@ const handleChangeExecuter = (idTask: number): void => {
  * Отправляет событие родителю на сброс исполнителя
  * @param idTask
  */
-const handleResetExecuter = (idTask: number): void => {
-  emit('unmount-reset-executer', idTask);
+const handleResetExecuter = (idTask: number, entityId: number): void => {
+  emit('unmount-reset-executer', idTask, entityId);
 };
 
 /**

@@ -15,8 +15,8 @@ export interface ITableUserCellEmit {
 }
 
 export interface ITableTdOperationProps extends IDataTestidProp {
-  count: number;
-  finishedCount: number;
+  count: number | undefined;
+  finishedCount: number | undefined;
 }
 
 export interface ITableListItem<T = number> {
