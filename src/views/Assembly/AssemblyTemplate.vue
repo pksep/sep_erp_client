@@ -145,7 +145,7 @@
                   <YTableTh
                     v-if="
                       type === AssemblyTableTypeEnum.assemblySclad
-                        ? item.label !== 'startTime'
+                        ? !['startTime', 'prevStartTime'].includes(item.label)
                           ? true
                           : false
                         : true
