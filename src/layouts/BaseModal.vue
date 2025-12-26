@@ -15,6 +15,9 @@
       >
         {{ props.title }}
       </h3>
+
+      <slot name="filters" />
+
       <div
         class="base-modal__section__tables"
         :data-testid="`${props.dataTestid}-Tables`"

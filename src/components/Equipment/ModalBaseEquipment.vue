@@ -15,10 +15,43 @@
     @response-add="unmountAddSelectItem"
     @unmount="closeModal"
   >
+    <template #filters>
+      <div class="modal-base-equipment__filters">
+        <Chip
+          v-model="state.isAttention"
+          class="modal-base-equipment__chip"
+          name="attention"
+          :value="true"
+        >
+          Фильтровать по отметке
+        </Chip>
+
+        <Chip
+          v-model="state.isDate"
+          class="modal-base-equipment__chip"
+          name="date"
+          :value="true"
+        >
+          Сортировать по дате создания
+        </Chip>
+
+        <Chip
+          v-model="state.isOwn"
+          class="modal-base-equipment__chip"
+          name="own"
+          :value="true"
+        >
+          Показать мои
+        </Chip>
+      </div>
+    </template>
+
     <template #default>
       <TableEquipmentList
         :hidden-ids
-        :is-filters="false"
+        :is-sorted-by-attention="state.isAttention"
+        :is-sorted-by-date="state.isDate"
+        :is-sorted-by-own="state.isOwn"
         :t-operation-id
         @unmount-set="unmountSetAttachment"
       />
@@ -39,6 +72,7 @@ import { IModalBaseEquipmentProps } from '@/components/Equipment/interfaces/inte
 import TableEquipmentList from './TableEquipmentList.vue';
 import { watch } from 'vue';
 import { ModelEquipment } from '@pksep/zod-shared';
+import Chip from '@/UI/Chips/Chip.vue';
 
 const emits = defineEmits(['unmount-close', 'unmount-response']);
 
@@ -53,7 +87,10 @@ const state = reactive({
   isDisabledAdd: true,
   eqModalId: null,
   equipments: null,
-  selectedEquipments: []
+  selectedEquipments: [],
+  isOwn: false,
+  isAttention: false,
+  isDate: false
 });
 
 const hiddenIds = computed((): number[] => {
@@ -120,4 +157,16 @@ watch(
 );
 </script>
 
-<style scoped></style>
+<style scoped>
+.modal-base-equipment {
+}
+.modal-base-equipment__filters {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.modal-base-equipment__chip {
+}
+</style>

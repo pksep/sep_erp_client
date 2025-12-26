@@ -70,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, useTemplateRef } from 'vue';
+import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -80,7 +80,6 @@ import {
   IShortOperationItem
 } from '@/components/ProductionTask/interface';
 import {
-  dateToFormat,
   IzdType,
   ModelEquipment,
   ModelMarks,
@@ -105,11 +104,7 @@ const {
   fetchSetEquipmentToProductionTaskItem
 } = useProductionTask();
 
-const { date, handleChange } = useCalendar({
-  defaultDate: await productionTaskStore
-    .getStartTime(+route.params.userId)
-    .then(res => new Date(res?.time || Date.now()))
-});
+const { date, handleChange } = useCalendar();
 
 const props = defineProps<{
   productionOperationType?: string;
@@ -298,7 +293,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       ? getLocalDateAndTime(item.endDate, true)
       : '-',
     dateExecution: item.productionTaskDueData
-      ? dateToFormat(item.productionTaskDueData)
+      ? getLocalDate(item.productionTaskDueData)
       : '-',
     executerType: ExecutiveTypeEnum.equipment,
     nameEntity: item.entity.name,
@@ -428,7 +423,27 @@ const handlePrint = (): void => {
   });
 };
 
-onMounted(async () => {
+const setTime = async (): Promise<void> => {
+  // const userId = Number(route.params.userId);
+  // await productionTaskStore.setStartTime({
+  //   userId,
+  //   time: date.value.toString()
+  // });
+};
+
+watch(
+  () => date.value,
+  async (newVal, oldVal) => {
+    if (oldVal && newVal.toString() !== oldVal.toString()) {
+      await setTime();
+    }
+
+    init();
+  },
+  { immediate: true }
+);
+
+const init = async (): Promise<void> => {
   const tOperationId = Number(props.tOperationId);
   const productionOperationType = props.productionOperationType;
 
@@ -447,6 +462,10 @@ onMounted(async () => {
     state.data.positions?.map(item => getTaskByEquipmentItem(item)) || [];
 
   state.loader = false;
+};
+
+onMounted(async () => {
+  init();
 });
 </script>
 

@@ -10,11 +10,15 @@
       <col class="executive-table__col executive-table__col_execute-date" />
       <col class="executive-table__col executive-table__col_description" />
       <col class="executive-table__col executive-table__col_create-mark" />
-      <col class="executive-table__col executive-table__col_type" />
+      <col
+        v-if="false"
+        class="executive-table__col executive-table__col_type"
+      />
       <col class="executive-table__col executive-table__col_image" />
       <col class="executive-table__col executive-table__col_designation" />
       <col class="executive-table__col executive-table__col_name" />
       <col
+        v-if="false"
         class="executive-table__col executive-table__col_time-work-deficit"
       />
       <col class="executive-table__col executive-table__col_start-time" />
@@ -56,7 +60,9 @@
           Создать отметку
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2"> Тип </YTableTh>
+        <YTableTh v-if="false" class="executive-table__th" rowspan="2">
+          Тип
+        </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
           Изображение
@@ -70,7 +76,7 @@
           Наименование
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh v-if="false" class="executive-table__th" rowspan="2">
           Время изг. дефицитных Д и СБ
         </YTableTh>
 
@@ -187,7 +193,7 @@
             </YTableTd>
 
             <!-- Тип -->
-            <YTableTd class="executive-table__td">
+            <YTableTd v-if="false" class="executive-table__td">
               <div class="executive-table__wrapper">
                 <YBadges
                   class="executive-table__badges"
@@ -227,7 +233,7 @@
             </YTableTd>
 
             <!-- Время изг. дефицитных Д и СБ -->
-            <YTableTd class="executive-table__td center">
+            <YTableTd v-if="false" class="executive-table__td center">
               {{ position.timeToPrepareDeficit }}
             </YTableTd>
 
@@ -520,7 +526,7 @@ watch(
  * @param position
  */
 const handleClickOnName = (position: IExecutiveTableItemNew): void => {
-  state.selectedId = position.id;
+  state.selectedId = position.entityId;
 
   switch (position.type) {
     case IzdType.cbed:

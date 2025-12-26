@@ -34,7 +34,9 @@ export interface IModalAddEditEquipmentEmit {
 }
 
 export interface ITableEquipmentList extends IDataTestidProp {
-  isFilters?: boolean;
   hiddenIds?: number[];
   tOperationId?: number;
+  isSortedByAttention?: boolean;
+  isSortedByDate?: boolean;
+  isSortedByOwn?: boolean;
 }
