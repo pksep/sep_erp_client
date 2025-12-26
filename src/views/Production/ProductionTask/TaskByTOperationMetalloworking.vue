@@ -282,7 +282,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     typeLabel,
     designation: item.entity.designation,
     entityId: item.entity.id,
-    remaining: leftToDo(item, item.productionTaskId),
+    remaining: item.remainingByProductionTask,
     startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
     type,
     attention: item.entity.attention,
@@ -300,7 +300,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     executerType: ExecutiveTypeEnum.equipment,
     nameEntity: item.entity.name,
     operations: item.operationsLength || 0,
-    quantityByPt: item.remainingByProductionTask,
+    quantityByPt: item.myQuantity,
     timeToPrepareDeficit: getTimeFromMinute(timeToPrepareDeficit),
     assembleId: item.assembleId,
     executerEntity: item.mainEquipment
@@ -350,21 +350,6 @@ const getType = (type: IzdType): [IzdType, ProductTypeEnum] => {
   return [type, productType];
 };
 
-const leftToDo = (item: any, productionTaskId: number): number => {
-  const marks = item?.currentOperation?.marks;
-  if (!marks) return item.myQuantity;
-
-  const createByMarks = marks
-    .filter(item => !item.ban)
-    .reduce((curr, mark) => {
-      return mark.production_task_id === productionTaskId
-        ? curr + Number(mark.kol)
-        : curr;
-    }, 0);
-
-  return moreMinusNum(item.myQuantity - createByMarks);
-};
-
 const getOperation = (
   dataOperation: ModelOperation & { createCount: number },
   myQuantity: number
@@ -381,7 +366,7 @@ const getOperation = (
 const getTimeToProduction = (item: any): string => {
   const operation = item.currentOperation;
   if (!operation) getTimeFromMinute(0);
-  const timeInMinute = worksHors(operation, item.myQuantity);
+  const timeInMinute = worksHors(operation, item.remainingByProductionTask);
 
   return getTimeFromMinute(timeInMinute);
 };
