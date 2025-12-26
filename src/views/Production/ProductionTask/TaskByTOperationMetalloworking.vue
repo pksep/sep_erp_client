@@ -274,7 +274,7 @@ const showEquipmentSelect = (): void => {
 const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
   const [type, typeLabel] = getType(item.entityType);
 
-  const timeToPrepare = item.metalloworkingTime + item.assembleTime;
+  const timeToPrepareDeficit = item.metalloworkingTime + item.assembleTime;
 
   return {
     typeLabel,
@@ -289,8 +289,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     id: item.productionTaskId,
     idx: item.operationPosId,
     operationPosId: item.operationPosId,
-    calculatedTimeToPrepare: item.endDate
-      ? getLocalDateAndTime(item.endDate, true)
+    calculatedTimeToPrepare: item.createTimeMax
+      ? getTimeFromMinute(item.createTimeMax)
       : '-',
     dateExecution: item.productionTaskDueData
       ? getLocalDate(item.productionTaskDueData)
@@ -299,7 +299,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     nameEntity: item.entity.name,
     operations: item.operationsLength || 0,
     quantityByPt: item.remainingByProductionTask,
-    timeToPrepareDeficit: getTimeFromMinute(timeToPrepare),
+    timeToPrepareDeficit: getTimeFromMinute(timeToPrepareDeficit),
     assembleId: item.assembleId,
     executerEntity: item.mainEquipment
       ? {
@@ -355,7 +355,7 @@ const leftToDo = (item: any, productionTaskId: number): number => {
   const createByMarks = marks
     .filter(item => !item.ban)
     .reduce((curr, mark) => {
-      mark.production_task_id === productionTaskId
+      return mark.production_task_id === productionTaskId
         ? curr + Number(mark.kol)
         : curr;
     }, 0);
@@ -439,8 +439,7 @@ watch(
     }
 
     init();
-  },
-  { immediate: true }
+  }
 );
 
 const init = async (): Promise<void> => {
@@ -466,6 +465,7 @@ const init = async (): Promise<void> => {
 
 onMounted(async () => {
   init();
+  setTime();
 });
 </script>
 
