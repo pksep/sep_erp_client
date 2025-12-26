@@ -11,6 +11,20 @@
           </div>
         </div>
 
+        <div class="task-by-operation__label">
+          <div class="task-by-user__label-title">Дата:</div>
+
+          <YCalendar is-small :set-date="date" @change="handleChangeDate" />
+
+          <div class="task-by-user__label-title">Время:</div>
+
+          <YTimePicker
+            hide-clear-button
+            :model-value="date"
+            @update:model-value="handleChangeTime"
+          />
+        </div>
+
         <div class="task-by-operation__list">
           <ExecutiveTableNew
             ref="table"
@@ -83,12 +97,19 @@ import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
+import useCalendar from '@/extensions/use-calendar';
 
 const router = useRouter();
 const {
   fetchProductionTaskByTOperation,
   fetchSetEquipmentToProductionTaskItem
 } = useProductionTask();
+
+const { date, handleChange } = useCalendar({
+  defaultDate: await productionTaskStore
+    .getStartTime(+route.params.userId)
+    .then(res => new Date(res?.time || Date.now()))
+});
 
 const props = defineProps<{
   productionOperationType?: string;
@@ -228,6 +249,24 @@ const changeEquipmentInPosition = async (
   } finally {
     state.loader = false;
   }
+};
+
+const handleChangeDate = (newDate: Date): void => {
+  const hours = date.value.getHours();
+  const minuts = date.value.getMinutes();
+
+  const formatedDate = new Date(
+    newDate.getFullYear(),
+    newDate.getMonth(),
+    newDate.getDate(),
+    hours,
+    minuts
+  );
+  handleChange(formatedDate);
+};
+
+const handleChangeTime = (newDate: Date): void => {
+  date.value = new Date(newDate);
 };
 
 /**
