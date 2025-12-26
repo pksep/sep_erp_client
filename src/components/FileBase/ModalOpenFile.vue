@@ -511,7 +511,7 @@ const handleOpen = (url: string): void => {
 
 const handleDownload = async (fileName: string): Promise<void> => {
   try {
-    await downloadFile(fileName);
+    await downloadFile(fileName, state.name);
   } catch (error) {
     console.error('Error downloading file:', error);
     showMessage('', 'Не удалось скачать файл.', 'e');
@@ -589,7 +589,7 @@ const loadFile = async (): Promise<void> => {
   if (response === null) {
     state.urlImg = '';
   } else {
-    state.urlImg = response.url;
+    state.urlImg = response;
   }
 };
 

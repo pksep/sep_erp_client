@@ -24,7 +24,6 @@
           class="table-operation-body__parent-filter"
           multiple
           :data-testid="`${props.dataTestid}-ParentFilter`"
-          :is-show-detal="false"
           @unmount-select="unmountChangePrantData"
         />
 
