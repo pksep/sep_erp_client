@@ -80,11 +80,11 @@ import {
   IShortOperationItem
 } from '@/components/ProductionTask/interface';
 import {
+  calculateEndDate,
   IzdType,
   ModelEquipment,
   ModelMarks,
   ModelOperation,
-  moreMinusNum,
   worksHors
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
@@ -120,6 +120,7 @@ const state = reactive<{
   positions: IExecutiveTableItemNew[];
   isShowEquipmentChooseModal: boolean;
   changeableTaskId: string | null;
+  currentEndTime: Date | null;
 }>({
   loader: true,
   data: {
@@ -128,7 +129,8 @@ const state = reactive<{
   },
   isShowEquipmentChooseModal: false,
   positions: [],
-  changeableTaskId: ''
+  changeableTaskId: '',
+  currentEndTime: null
 });
 
 const tableRef = useTemplateRef('table');
@@ -278,12 +280,30 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
 
   const timeToPrepareDeficit = item.metalloworkingTime + item.assembleTime;
 
+  let startTime;
+
+  console.log('state.currentEndTime', state.currentEndTime);
+
+  if (state.currentEndTime) {
+    startTime = state.currentEndTime;
+
+    state.currentEndTime = calculateEndDate(
+      state.currentEndTime,
+      item.createTimeMax
+    );
+  } else {
+    startTime = calculateEndDate(date.value, 0);
+    state.currentEndTime = calculateEndDate(date.value, item.createTimeMax);
+  }
+
+  console.log(startTime);
+
   return {
     typeLabel,
     designation: item.entity.designation,
     entityId: item.entity.id,
     remaining: item.remainingByProductionTask,
-    startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
+    startTime: startTime ? getLocalDateAndTime(startTime, true) : '-',
     type,
     attention: item.entity.attention,
     description: item.entity.description,
@@ -413,28 +433,44 @@ const handlePrint = (): void => {
 const initTime = async (): Promise<void> => {
   if (!props.tOperationId) return;
 
-  const typeOperationId = Number(props.tOperationId);
+  try {
+    const typeOperationId = Number(props.tOperationId);
 
-  const time = await fetchGetStartTimeDetalByOperationId(typeOperationId);
+    const time = await fetchGetStartTimeDetalByOperationId(typeOperationId);
 
-  date.value = new Date(time?.time || Date.now());
+    date.value = new Date(time?.time || Date.now());
+  } catch (error) {
+    if (isClientError(error)) {
+      return showMessage('Ошибка получения времени', error.message, 'e');
+    }
+
+    throw error;
+  }
 };
 
 const setTime = async (): Promise<void> => {
   if (!props.tOperationId || !date.value) return;
-  const typeOperationId = Number(props.tOperationId);
 
-  await fetchSetStartTimeDetalByOperationId(
-    typeOperationId,
-    date.value.toString()
-  );
+  try {
+    const typeOperationId = Number(props.tOperationId);
+
+    await fetchSetStartTimeDetalByOperationId(
+      typeOperationId,
+      date.value.toString()
+    );
+  } catch (error) {
+    if (isClientError(error)) {
+      return showMessage('Ошибка изменения времени', error.message, 'e');
+    }
+
+    throw error;
+  }
 };
 
 watch(
   () => date.value,
   async (newVal, oldVal) => {
-    console.log('date.value', newVal, oldVal);
-
+    state.currentEndTime = null;
     if (oldVal && newVal.toString() !== oldVal.toString()) {
       await setTime();
     }
@@ -466,7 +502,6 @@ const init = async (): Promise<void> => {
 
 onMounted(async () => {
   initTime();
-  init();
 });
 </script>
 
