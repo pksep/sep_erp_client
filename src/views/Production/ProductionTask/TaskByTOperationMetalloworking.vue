@@ -101,7 +101,9 @@ import useCalendar from '@/extensions/use-calendar';
 const router = useRouter();
 const {
   fetchProductionTaskByTOperation,
-  fetchSetEquipmentToProductionTaskItem
+  fetchSetEquipmentToProductionTaskItem,
+  fetchGetStartTimeDetalByOperationId,
+  fetchSetStartTimeDetalByOperationId
 } = useProductionTask();
 
 const { date, handleChange } = useCalendar();
@@ -423,17 +425,31 @@ const handlePrint = (): void => {
   });
 };
 
+const initTime = async (): Promise<void> => {
+  if (!props.tOperationId) return;
+
+  const typeOperationId = Number(props.tOperationId);
+
+  const time = await fetchGetStartTimeDetalByOperationId(typeOperationId);
+
+  date.value = new Date(time?.time || Date.now());
+};
+
 const setTime = async (): Promise<void> => {
-  // const userId = Number(route.params.userId);
-  // await productionTaskStore.setStartTime({
-  //   userId,
-  //   time: date.value.toString()
-  // });
+  if (!props.tOperationId || !date.value) return;
+  const typeOperationId = Number(props.tOperationId);
+
+  await fetchSetStartTimeDetalByOperationId(
+    typeOperationId,
+    date.value.toString()
+  );
 };
 
 watch(
   () => date.value,
   async (newVal, oldVal) => {
+    console.log('date.value', newVal, oldVal);
+
     if (oldVal && newVal.toString() !== oldVal.toString()) {
       await setTime();
     }
@@ -464,8 +480,8 @@ const init = async (): Promise<void> => {
 };
 
 onMounted(async () => {
+  initTime();
   init();
-  setTime();
 });
 </script>
 
@@ -478,12 +494,13 @@ onMounted(async () => {
 }
 .task-by-operation__label {
   display: flex;
+  align-items: center;
   gap: 10px;
   font-size: 18px;
 }
 
 .task-by-operation__table {
-  max-height: calc(100vh - 250px);
+  max-height: calc(100vh - 310px);
 }
 
 .task-by-operation__equipment {
@@ -493,5 +510,18 @@ onMounted(async () => {
 
 .task-by-operation__button {
   align-self: flex-end;
+}
+
+:deep(.date-picker-yui-kit__header-btn_table-view) {
+  padding: 9px 10px !important;
+}
+
+:deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
+  padding: 0;
+  min-height: fit-content;
+}
+
+:deep(.date-picker-close-yui-kit) {
+  display: none !important;
 }
 </style>

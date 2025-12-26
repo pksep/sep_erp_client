@@ -1,6 +1,7 @@
 import {
   GetProductionTaskByOperationDto,
   IGetByOperation,
+  ModelStartDetalTime,
   ModelTypeOperation
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
@@ -45,9 +46,52 @@ const useProductionTask = () => {
     return res;
   };
 
+  /**
+   * Вовзращает стартовую дату по id типа операции
+   * @param typeOperationId
+   * @returns
+   */
+  const fetchGetStartTimeDetalByOperationId = async (
+    typeOperationId: number
+  ): Promise<ModelStartDetalTime> => {
+    const res = await serverApi.get(
+      `/production-task/get/start/time/detal/${typeOperationId}`,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
+  /**
+   * Устанавливает новую дату старта по id типа операции
+   * @param typeOperationId
+   * @param time
+   * @returns
+   */
+  const fetchSetStartTimeDetalByOperationId = async (
+    typeOperationId: number,
+    time: string
+  ): Promise<ModelStartDetalTime> => {
+    const res = await serverApi.post(
+      `/production-task/set/start/time/detal`,
+      {
+        typeOperationId,
+        time
+      },
+      {
+        parsed: true
+      }
+    );
+
+    return res;
+  };
+
   return {
     fetchProductionTaskByTOperation,
-    fetchSetEquipmentToProductionTaskItem
+    fetchSetEquipmentToProductionTaskItem,
+    fetchGetStartTimeDetalByOperationId,
+    fetchSetStartTimeDetalByOperationId
   };
 };
 
