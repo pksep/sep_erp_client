@@ -1,9 +1,4 @@
 <template>
-  <Filter
-    v-if="props.isFilters"
-    disable-sort-by-own
-    @unmount="unmountFilterParams"
-  />
   <div class="tables">
     <PaginationTable
       title="Тип"
@@ -62,7 +57,6 @@ import { computed, reactive, watch } from 'vue';
 import PaginationTable from '@/UI/PaginationTableNew.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import { useEquipmentStore } from '@/stores/equipment';
-import Filter from '@/UI/Filter';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import {
@@ -74,7 +68,10 @@ import { ModelEquipment } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<ITableEquipmentList>(), {
   hiddenIds: () => [],
-  isFilters: true
+  isFilters: true,
+  isSortedByAttention: false,
+  isSortedByDate: false,
+  isSortedByOwn: false
 });
 
 const equipmentStore = useEquipmentStore();
@@ -86,9 +83,9 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(1, 999),
   isDisabled: true,
   filterParams: {
-    isSortedByAttention: false,
-    isSortedByDate: false,
-    isSortedByOwn: false
+    isSortedByAttention: props.isSortedByAttention,
+    isSortedByDate: props.isSortedByDate,
+    isSortedByOwn: props.isSortedByOwn
   },
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
@@ -162,7 +159,18 @@ const clearEquipment = () => {
   equipmentStore.clearEquipment();
 };
 
-const unmountFilterParams = async filter => (state.filterParams = filter);
+watch(
+  [
+    () => props.isSortedByAttention,
+    () => props.isSortedByDate,
+    () => props.isSortedByOwn
+  ],
+  () => {
+    state.filterParams.isSortedByAttention = props.isSortedByAttention;
+    state.filterParams.isSortedByDate = props.isSortedByDate;
+    state.filterParams.isSortedByOwn = props.isSortedByOwn;
+  }
+);
 
 watch(
   () => state.filterParams,
@@ -209,6 +217,8 @@ const paginationFunction = {
   },
   equipment: data => {
     state.unmountPagination.equipment = data;
+    state.unmountPagination.equipment.typeOperationId = props.tOperationId;
+
     updateFunction.equipment(state.unmountPagination.equipment);
   }
 };
@@ -217,7 +227,6 @@ const paginationFunction = {
 <style scoped>
 .tables {
   display: grid;
-  margin-top: 15px;
   grid-template-columns: repeat(3, 1fr);
   justify-content: start;
   gap: 10px;

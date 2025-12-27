@@ -466,24 +466,24 @@
     />
 
     <ModalMark
-      v-if="state.selectMarkId"
-      :key="state.markUpdateKey"
       :data-testid="`TableOperation-ModalMark-Update${state.selectMarkId}`"
-      :mark-id="state.selectMarkId"
-      :max-by-complect="state.maxByComplect"
+      :mark-id="state?.selectMarkId"
+      :max-by-complect="state?.maxByComplect"
+      :open="state?.isShowMarkUpdateModal"
       :update="true"
+      @close="unmountCloseModal"
       @unmount="unmountMarksUpdate"
     />
 
     <ModalMark
-      v-if="state.assembleId"
-      :id="state.assembleId"
-      :key="state.markKey"
+      :id="state?.assembleId"
       :data-testid="`TableOperation-ModalMark-Create${state.assembleId}`"
-      :max-by-complect="state.maxByComplect"
-      :operation-id="state.operationId"
-      :t-operation-id="state.assembleTOId"
+      :max-by-complect="state?.maxByComplect"
+      :open="state?.isShowMarkModal"
+      :operation-id="state?.operationId"
+      :t-operation-id="state?.assembleTOId"
       :type-izd="ProductionOperationType.assembly"
+      @close="unmountCloseModal"
       @unmount="unmountMarks"
     />
 
@@ -563,7 +563,6 @@ const { togglePopover: toggleMarkPopover, state: stateMarkPopovers } =
 
 const state = reactive({
   selectMarkId: null,
-  markUpdateKey: null,
   maxByComplect: null,
   operationId: null,
   assembleId: null,
@@ -574,8 +573,6 @@ const state = reactive({
   showProduct: false,
   showCbed: false,
   showDescription: false,
-
-  markKey: random(1, 999),
 
   showNormTime: false,
 
@@ -594,7 +591,9 @@ const state = reactive({
   openMarkPopover: {},
   assembleProps: null,
   isShowAssembleOperation: false,
-  isShowFileModal: false
+  isShowFileModal: false,
+  isShowMarkModal: false,
+  isShowMarkUpdateModal: false
 });
 
 const unmountMarksUpdate = (res): void => {
@@ -606,6 +605,8 @@ const unmountMarksUpdate = (res): void => {
 const unmountCloseModal = (): void => {
   state.isShowAssembleOperation = false;
   state.isShowFileModal = false;
+  state.isShowMarkModal = false;
+  state.isShowMarkUpdateModal = false;
 };
 
 const unmountMarks = (res): void | boolean => {
@@ -703,7 +704,7 @@ const openAddMark = (ass: IAssemblyTableOperationBodyItem): void => {
   state.operationId = ass.current.id;
   state.maxByComplect = ass.current.maxCreateByComplect;
   state.assembleId = ass.id;
-  state.markKey = random(1, 999);
+  state.isShowMarkModal = true;
 };
 
 const openUpdateMark = (
@@ -720,7 +721,7 @@ const openUpdateMark = (
   state.operationId = ass.current.id;
   state.maxByComplect = ass.current.maxCreateByComplect;
   state.selectMarkId = markId;
-  state.markUpdateKey = random(1, 999);
+  state.isShowMarkUpdateModal = true;
 };
 
 const openOperationPath = (assemble: IAssemblyTableOperationBodyItem): void => {

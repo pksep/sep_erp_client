@@ -143,12 +143,24 @@ export const useCreateProductionTaskFunctions = (
       state.selectedPositionPO.map((el, idx) => ({ ...el, idx })),
       operations
     ).map(({ id, idx, myQuantity, operationPositions }) => {
-      const formatedOperations = operationPositions.map(operPos => {
+      let formatedOperations = operationPositions.map(operPos => {
         return {
           operationId: operPos.id,
           employeeId: operPos.employeeIds[0],
           equipmentId: operPos.equipmentIds[0]
         };
+      });
+
+      // Где-то появляются дубликаты, я не смог найти (правда, очень старался)
+      // Отсекаем дубликаты операций
+      const duplicateIds = [];
+      formatedOperations = formatedOperations.filter(el => {
+        if (duplicateIds.includes(el.operationId)) {
+          return false;
+        } else {
+          duplicateIds.push(el.operationId);
+          return true;
+        }
       });
 
       return {
@@ -175,7 +187,6 @@ export const useCreateProductionTaskFunctions = (
 
     if (isNew) {
       result = await productionTaskStore.fetchCreateProductionTask(data);
-
       if (result) {
         showMessage('', 'Производственное задание успешно создано', 's');
         setTimeout(() => window.location.reload(), 1000);
@@ -214,6 +225,7 @@ export const useCreateProductionTaskFunctions = (
   const createProductionTask = (
     operations: ModelProductionOperationPos
   ): Promise<boolean> => saveProductionTask(true, operations);
+
   const addingProductionTask = (
     operations: ModelProductionOperationPos
   ): Promise<boolean> => saveProductionTask(false, operations);
@@ -230,6 +242,7 @@ export const useCreateProductionTaskFunctions = (
 
       // Формируем список уникальных операций
       for (const operation of opers) {
+        if (operation.ban) continue;
         const findOper = useArrayOperations.find(
           el => el.tOperationId === operation.tOperationId
         );

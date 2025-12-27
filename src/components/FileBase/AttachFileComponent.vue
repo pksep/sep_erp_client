@@ -8,7 +8,7 @@
       v-if="state.entity?.documents?.length"
       ref="mediaSliderRef"
       class="attach-file-component__slider"
-      :data="state.entity.documents.filter(d => !d.ban)"
+      :data="filteringDocuments"
       :data-testid="`${props.dataTestid}-MediaSlider`"
     />
 
@@ -22,7 +22,7 @@
           show-all
           :change-slide="changeSlide"
           :data-testid="`${props.dataTestid}-DocumentTable`"
-          :documents="state.entity.documents.filter(d => !d.ban)"
+          :documents="filteringDocuments"
           :enable-change="state.isEdit"
           @unmount="unmountFileModal"
         />
@@ -61,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 
 import TableDocument from '@/components/FileBase/TableDocument.vue';
 import FileLoader from '@/UI/FileLoader.vue';
@@ -83,6 +83,12 @@ const state = reactive({
   entity: {
     documents: []
   }
+});
+
+const filteringDocuments = computed(() => {
+  return state.entity.documents
+    .filter(d => !d.ban)
+    .sort((a, b) => Number(b.ava) - Number(a.ava));
 });
 
 const mediaSliderRef = ref(null);

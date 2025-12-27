@@ -55,7 +55,7 @@ export const useOperationStore = defineStore('operation', {
           'Content-Type': 'application/json'
         },
         method: 'post',
-        body: JSON.stringify({ ...data })
+        body: JSON.stringify(data)
       });
 
       if (!res) {

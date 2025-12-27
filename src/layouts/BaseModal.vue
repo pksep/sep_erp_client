@@ -15,6 +15,9 @@
       >
         {{ props.title }}
       </h3>
+
+      <slot name="filters" />
+
       <div
         class="base-modal__section__tables"
         :data-testid="`${props.dataTestid}-Tables`"
@@ -179,7 +182,7 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { onBeforeMount, onMounted, reactive, watch } from 'vue';
+import { nextTick, onBeforeMount, onMounted, reactive, watch } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import { showMessage } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -257,21 +260,9 @@ watch(
 watch(
   () => props.isDisabledAdd,
   () => {
-    state.isDisabledAdd = props.isDisabledAdd;
-  }
-);
-
-watch(
-  () => state.list,
-  () => {
-    if (isEqual(state.list, state.oldList)) {
-      state.isDisabledAdd = true;
-      return;
-    }
-    state.isDisabledAdd = false;
-  },
-  {
-    deep: true
+    nextTick(() => {
+      state.isDisabledAdd = props.isDisabledAdd;
+    });
   }
 );
 
@@ -313,6 +304,12 @@ const respons = (): void => {
   if (add && !props.getOne) {
     state.isDisabledAdd = false;
     state.list = [...state.list, defaultList];
+
+    if (isEqual(state.list, state.oldList)) {
+      state.isDisabledAdd = true;
+    } else {
+      state.isDisabledAdd = false;
+    }
 
     emits('response-add', state.list);
 

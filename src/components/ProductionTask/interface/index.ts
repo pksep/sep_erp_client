@@ -1,9 +1,12 @@
+import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
   IAttentionState,
   IDiscontinuedState,
   ITableEmit,
   ITableProps
 } from '@/UI/interfaces/interfaces';
+import { ProductTypeEnum } from '@/utils/enums';
+import { IStateEntity } from '@/utils/interface';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   IzdType,
@@ -55,8 +58,55 @@ export interface IExecutiveTableItem {
   responsibleUser?: ModelUser;
 }
 
+// Сущность пользователя или оборудования
+export interface IExecutiveTableItemAbstact {
+  id: number;
+  label: string;
+}
+
+export interface IExecutiveTableItemNew extends IStateEntity {
+  id: number;
+  idx: number;
+  assembleId?: number;
+  metalloworkinId?: number;
+  type: IzdType;
+  operationPosId: number;
+  typeLabel: ProductTypeEnum;
+  entityId: number;
+  dateExecution: string;
+  imageUrl?: string;
+  imageName?: string;
+  designation: string;
+  nameEntity: string;
+  timeToPrepareDeficit: string;
+  startTime: string;
+  calculatedTimeToPrepare: string;
+  quantityByPt: number;
+  remaining: number;
+  timeToPrepare: string;
+  operations: number;
+  prevOperation?: IShortOperationItem;
+  currentOperation?: IShortOperationItem;
+  nextOperation?: IShortOperationItem;
+  executerEntity?: IExecutiveTableItemAbstact | null;
+  executerType: ExecutiveTypeEnum;
+  marks: IExecutiveMark[];
+  positionDescription?: string;
+}
+
 export interface IExecutiveTableProps {
   items: IExecutiveTableItem[];
+}
+
+export interface IExecutiveTableNewProps extends IDataTestidProp {
+  items: IExecutiveTableItemNew[];
+  type: ExecutiveTypeEnum;
+}
+
+export interface IExecutiveTableEmit {
+  (e: 'unmount-change-idx', idTask: number, idx: number): void;
+  (e: 'unmount-change-executer', idTask: number, entityId: number): void;
+  (e: 'unmount-reset-executer', idTask: number, entityId: number): void;
 }
 
 export interface IExecutiveBodyProps {
