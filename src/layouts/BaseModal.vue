@@ -195,7 +195,6 @@ import { storeToRefs } from 'pinia';
 import { IOption } from '@/components/interface';
 import useTransate from '@/extensions/use-translate';
 import { ModelEdizm, IUnitsMeasurement } from '@pksep/zod-shared';
-import { nextTick } from 'process';
 
 const edizmStore = useEdizmStore();
 const { $tt } = useTransate();
