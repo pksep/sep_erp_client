@@ -485,7 +485,10 @@ const computedOptions = computed((): IOperationTehOption[] =>
       usersId: operation?.users?.map(user => user.id) || [],
       metaloworking: operation.metaloworking,
       assembly: operation.assembly,
-      sclad: operation.sclad
+      sclad: operation.sclad,
+      equipmentIds: operation.equipmentIds || undefined,
+      helperTimeMinute: operation.helperTime,
+      preTimeMinute: operation.preTime
     };
   })
 );
@@ -594,7 +597,8 @@ const createTypeOperation = async (
     assembly: form.assembly,
     sclad: form.sclad,
     preTimeMinute: +form.preTimeMinute,
-    helperTimeMinute: +form.helperTimeMinute
+    helperTimeMinute: +form.helperTimeMinute,
+    equipmentIds: form.equipmentIds
   });
 };
 
@@ -616,12 +620,13 @@ const editTypeOperation = async (
     assembly: form.assembly,
     sclad: form.sclad,
     preTimeMinute: +form.preTimeMinute,
-    helperTimeMinute: +form.helperTimeMinute
+    helperTimeMinute: +form.helperTimeMinute,
+    equipmentIds: form.equipmentIds
   });
 };
 
 const setTypeOperation = async (): Promise<void> => {
-  await operationStore.getAllTypeOperations();
+  await operationStore.getAllTypeOperations(false);
   if (state.getTypeOperations) state.operations = state.getTypeOperations;
 };
 

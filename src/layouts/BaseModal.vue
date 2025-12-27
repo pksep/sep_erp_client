@@ -15,6 +15,9 @@
       >
         {{ props.title }}
       </h3>
+
+      <slot name="filters" />
+
       <div
         class="base-modal__section__tables"
         :data-testid="`${props.dataTestid}-Tables`"
@@ -255,20 +258,6 @@ watch(
 );
 
 watch(
-  () => state.list,
-  () => {
-    if (isEqual(state.list, state.oldList)) {
-      state.isDisabledAdd = true;
-      return;
-    }
-    state.isDisabledAdd = false;
-  },
-  {
-    deep: true
-  }
-);
-
-watch(
   () => props.isDisabledAdd,
   () => {
     nextTick(() => {
@@ -315,6 +304,12 @@ const respons = (): void => {
   if (add && !props.getOne) {
     state.isDisabledAdd = false;
     state.list = [...state.list, defaultList];
+
+    if (isEqual(state.list, state.oldList)) {
+      state.isDisabledAdd = true;
+    } else {
+      state.isDisabledAdd = false;
+    }
 
     emits('response-add', state.list);
 

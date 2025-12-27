@@ -3,7 +3,7 @@
     width="758px"
     :data-testid="`${props.dataTestid}-ModalRight`"
     :open="state.openModal"
-    @close="closeModal"
+    @unmount-close="closeModal"
   >
     <template #title>Отметка о выполнении</template>
 
@@ -536,7 +536,7 @@
 import * as _ from 'lodash';
 import { showMessage } from '@/utils';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
-import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
@@ -556,6 +556,7 @@ import { getFirstTime } from '@pksep/yui';
 import { useRouter } from 'vue-router';
 import { isHttpError } from '@pksep/reqi';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { watch } from 'vue';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -791,7 +792,7 @@ const markActualisation = (): void => {
   state.executionTime = state.currentMark.execution_time || 0;
 };
 
-onBeforeMount(async () => {
+const init = async (): Promise<void> => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCache: false });
 
@@ -811,12 +812,17 @@ onBeforeMount(async () => {
       markActualisation();
     }
   } else {
+    console.log('props', props);
+
     state.izd = await marksStore.fetchGetDataModelMarkObject({
       operationId: props.operationId,
       id: props.id,
       typeIzd: props.typeIzd,
       isIncludeBan: false
     });
+
+    console.log('izd', state.izd);
+
     if (!state.izd) {
       state.loader = false;
       showMessage('', 'Информация по отметке не доступна', 'w');
@@ -912,7 +918,7 @@ onBeforeMount(async () => {
     id: item.id
   }));
   state.loader = false;
-});
+};
 
 const updateObjMaxKolvo = () => {
   if (state.brak) {
@@ -955,9 +961,16 @@ const updateObjMaxKolvo = () => {
   }
 };
 
-onMounted(() => {
-  state.openModal = true;
-});
+watch(
+  () => props.open,
+  () => {
+    state.openModal = props.open;
+
+    if (props.open) {
+      init();
+    }
+  }
+);
 </script>
 
 <style scoped>

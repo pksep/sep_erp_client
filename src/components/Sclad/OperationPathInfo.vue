@@ -270,23 +270,23 @@
     />
 
     <ModalMark
-      v-if="state.mark_key && state.markId && state.isUpdate"
-      :key="state.mark_key"
       :data-testid="`OperationPathInfo-Modal-MarkUpdate${state.markId}`"
-      :markId="state.markId"
+      :markId="state?.markId"
       :max-by-complect="state.complectOperation ? state.maxByComplect : null"
+      :open="state.isShowMarkUpdateModal"
       :update="true"
+      @close="unmountCloseModal"
       @unmount="unmountMarksUpdate"
     />
     <ModalMark
-      v-if="state.mark_key && state.mark_data && !state.isUpdate"
-      :id="props.izdeles.id || props.metaloworkingId"
-      :key="state.mark_key"
+      :id="props?.izdeles.id || props?.metaloworkingId"
       :data-testid="`OperationPathInfo-ModalMark-Create${state.objId}`"
-      :max-by-complect="state.complectOperation ? state.maxByComplect : null"
-      :operation-id="state.operationId"
-      :tOperationId="state.objOperationId"
-      :typeIzd="state.typeIzd"
+      :max-by-complect="state?.complectOperation ? state?.maxByComplect : null"
+      :open="state.isShowMarkModal"
+      :operation-id="state?.operationId"
+      :tOperationId="state?.objOperationId"
+      :typeIzd="state?.typeIzd"
+      @close="unmountCloseModal"
       @unmount="unmountMarksCreate"
     />
   </div>
@@ -304,7 +304,6 @@
   </ModalConfirm>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
 import {
   ProductionOperationType,
@@ -345,9 +344,7 @@ const state = reactive({
   tableData: [],
   complectOperation: null,
 
-  mark_key: null,
   markId: null,
-  isUpdate: null,
   operationId: null,
   mark_data: null,
   objId: null,
@@ -368,8 +365,16 @@ const state = reactive({
       return prev;
     }, 0)
   ),
-  getUsers: computed(() => usersStore.getUsers)
+  getUsers: computed(() => usersStore.getUsers),
+
+  isShowMarkUpdateModal: false,
+  isShowMarkModal: false
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowMarkModal = false;
+  state.isShowMarkUpdateModal = false;
+};
 
 const unmountMarksUpdate = async (res): Promise<void> => {
   if (!res || res == 'closed') return null;
@@ -428,7 +433,6 @@ const addMark = operation => {
       'w'
     );
 
-  state.isUpdate = false;
   state.set_operation = operation;
   const entity = {
     ...operation,
@@ -438,12 +442,12 @@ const addMark = operation => {
     operation_id: operation.id,
     mark: operation.marks
   };
-  state.mark_key = random(1, 999);
   state.objId = props.izdeles.id;
   state.operationId = operation.id;
   state.objOperationId = operation.tOperationId;
   state.mark_data = entity;
   state.selectedOperationId = null;
+  state.isShowMarkModal = true;
 };
 
 const deleteMarkChild = async (): Promise<void> => {
@@ -492,9 +496,8 @@ const returnStatus = oper => {
 };
 
 const openMark = markId => {
-  state.isUpdate = true;
   state.markId = markId;
-  state.mark_key = random(1, 999);
+  state.isShowMarkUpdateModal = true;
 };
 
 const openDescription = (des: string) => {

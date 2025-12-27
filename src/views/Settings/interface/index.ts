@@ -27,4 +27,5 @@ export interface IOperationTehOption {
   sclad: boolean;
   preTimeMinute: number;
   helperTimeMinute: number;
+  equipmentIds: number[];
 }

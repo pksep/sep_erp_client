@@ -443,15 +443,15 @@
         />
 
         <ModalMark
-          v-if="state.isShowMarkModal && state.selectedMarkItem"
-          :id="state.selectedMarkItem.id"
-          :mark-id="state.selectedMarkId"
-          :operation-id="state.selectedMarkItem.currentOperation.id"
-          :production-taks-id="state.selectedMarkItem.productionTaskId"
+          :id="state.selectedMarkItem?.id"
+          :mark-id="state?.selectedMarkId"
+          :open="state?.isShowMarkModal"
+          :operation-id="state?.selectedMarkItem?.currentOperation?.id"
+          :production-taks-id="state?.selectedMarkItem?.productionTaskId"
           :t-operation-id="
-            state.selectedMarkItem.currentOperation.typeOperationId
+            state?.selectedMarkItem?.currentOperation?.typeOperationId
           "
-          :type-izd="state.selectedMarkItem.productionOperationType"
+          :type-izd="state?.selectedMarkItem?.productionOperationType"
           :update="isMarkModalUpdate"
           @close="unmountCloseModal"
         />
