@@ -182,7 +182,7 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { onBeforeMount, onMounted, reactive, watch } from 'vue';
+import { nextTick, onBeforeMount, onMounted, reactive, watch } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import { showMessage } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';

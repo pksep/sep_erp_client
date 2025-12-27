@@ -15,8 +15,8 @@ importers:
         specifier: ^5.2.8
         version: 5.2.8
       '@pksep/reqi':
-        specifier: ^0.0.25
-        version: 0.0.25
+        specifier: ^0.0.26
+        version: 0.0.26
       '@pksep/yui':
         specifier: 0.1.161
         version: 0.1.161(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.14.0(@tiptap/core@3.14.0(@tiptap/pm@3.14.0))(@tiptap/pm@3.14.0))(@tiptap/pm@3.14.0)(@types/react@19.2.7)(typescript@5.6.3)(vue@3.5.26(typescript@5.6.3))
@@ -655,8 +655,8 @@ packages:
     resolution: {integrity: sha512-QNqXyfVS2wm9hweSYD2O7F0G06uurj9kZ96TRQE5Y9hU7+tgdZwIkbAKc5Ocy1HxEY2kuDQa6cQ1WRs/O5LFKA==}
     engines: {node: ^12.20.0 || ^14.18.0 || >=16.0.0}
 
-  '@pksep/reqi@0.0.25':
-    resolution: {integrity: sha512-sSed6Susoh0CZfBFcNRit5SruksP+S+uEZKLz2qkY97hsSbOVc8GvWoGY3O1X6b/APWNFwFq4e2jJyVP6zEGlw==}
+  '@pksep/reqi@0.0.26':
+    resolution: {integrity: sha512-nv5833CIwHOhVnNEweGCm7rayLjBAK7zXUNBANPDepZHapH5R4dz1oo3unI0J9dVjfwJ97Xk7hPhH988L/5jnQ==}
 
   '@pksep/yui@0.1.161':
     resolution: {integrity: sha512-TBRZxUcOpB1p05MOSYay6kvfi/eceQnKQ2qJ9cwhOvCfN/TFLLGsAcpylsN4MZp//ZRfVwm96jIfWM7KBgih8Q==}
@@ -4448,7 +4448,7 @@ snapshots:
 
   '@pkgr/core@0.2.9': {}
 
-  '@pksep/reqi@0.0.25':
+  '@pksep/reqi@0.0.26':
     dependencies:
       content-type: 1.0.5
       lz-string: 1.5.0
