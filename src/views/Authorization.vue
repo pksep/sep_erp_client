@@ -15,27 +15,11 @@
         class="authorization__sessions"
         data-testid="Authorization-Section-Sessions"
       >
-<<<<<<< HEAD
         <AuthorizationFigure
           class="authorization-logo__session-figure"
           data-testid="Authorization-Figure"
           variant="session"
         />
-=======
-        <figure
-          class="authorization__logo-figure relative"
-          data-testid="Authorization-Section-SessionsFigure"
-        >
-          <picture data-testid="Authorization-SessionsFigure-Picture">
-            <img
-              alt="логотип sep-erp"
-              data-testid="Authorization-SessionsFigure-PictureImage"
-              src="@/assets/icons/LogotypeWhite.png"
-            />
-            <SantaHat />
-          </picture>
-        </figure>
->>>>>>> canary
         <h1
           class="authorization__sessions-heading"
           data-testid="Authorization-Sessions-Title"
@@ -325,7 +309,7 @@ main.authorization {
 section.authorization__block {
   border-radius: 25px;
   padding: 45px 10px;
-  padding-block: 2.75rem;
+  padding-block: 44px;
   min-height: calc(100dvh - 2 * var(--max-padding));
   background: var(--white);
   overflow: hidden;
@@ -337,63 +321,53 @@ section.authorization__block {
 
 .authorization__block:has(.authorization__toolbar) {
   &:deep(.authorization__block__login) {
-    margin-bottom: 4.375rem;
+    margin-bottom: 70px;
   }
 }
 
-<<<<<<< HEAD
 article.authorization__block-sessions {
-  --radius: 1.25rem;
-=======
-article.authorization__sessions {
->>>>>>> canary
+  --radius: 20px;
   --background: rgba(255, 255, 255, 0.5);
-  max-width: 45.3125rem;
+  max-width: 725px;
   display: grid;
-  height: calc(100% - 1.5625rem);
-  margin: 1.5625rem auto 0;
+  height: calc(100% - 25px);
+  margin: 25px auto 0;
   justify-content: center;
   justify-items: center;
   align-content: start;
-  gap: 1.5625rem;
-  padding: 2.5rem;
+  gap: 25px;
+  padding: 40px;
   background: var(--gradient4);
-  border-radius: 1.5625rem;
+  border-radius: 25px;
 }
 
 .authorization__account-scroll {
   display: grid;
   overflow-y: auto;
-  gap: 0.9375rem;
+  gap: 15px;
   scrollbar-width: none;
 }
 
 .authorization__sessions-heading {
   margin: 0;
-  font-size: 1.5rem;
-  margin-top: -0.375rem;
+  font-size: 24px;
+  margin-top: -6px;
   text-align: center;
   color: var(--white);
 }
 
-<<<<<<< HEAD
-.authorization__block-sessions__account,
-:deep(.authorization__block-sessions__account-info) {
-  --width: 29.1875rem;
-=======
 .authorization__account,
 :deep(.authorization__account-header) {
   --width: 467px;
->>>>>>> canary
   cursor: pointer;
-  padding: 0.9375rem 1.5625rem !important;
+  padding: 15px 25px !important;
   border: 0 !important;
   background-color: var(--background);
-  border-radius: var(--radius, 1.25rem);
+  border-radius: var(--radius, 20px);
   display: grid !important;
-  backdrop-filter: blur(1.875rem);
-  row-gap: 0.625rem;
-  column-gap: 0.9375rem;
+  backdrop-filter: blur(30px);
+  row-gap: 10px;
+  column-gap: 15px;
   width: var(--width);
 }
 
@@ -427,17 +401,8 @@ article.authorization__sessions {
 .authorization__account--create {
   align-items: center;
   grid-template-columns: 0.1fr 0.9fr;
-<<<<<<< HEAD
-  margin-bottom: -0.3125rem;
-  padding: 0.9375rem 1.5625rem;
-  & .authorization__block-sessions__account__title {
-    color: var(--grey5);
-    font-size: 1rem;
-  }
-=======
   margin-bottom: -5px;
   padding: 15px 25px;
->>>>>>> canary
 }
 
 .authorization__account--create :deep(.authorization__account-title) {
@@ -447,17 +412,17 @@ article.authorization__sessions {
 
 .authorization__sessions-subheading {
   color: var(--white);
-  font-size: 2.5rem;
+  font-size: 40px;
   display: flex;
   align-items: center;
-  gap: 0.875rem;
+  gap: 14px;
   margin: 0;
-  margin-bottom: 0.9375rem;
+  margin-bottom: 15px;
 }
 
 .authorization__account-title {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: 18px;
 }
 
 .authorization__block-sessions__account__description {
@@ -467,15 +432,6 @@ article.authorization__sessions {
   align-self: start;
 }
 
-<<<<<<< HEAD
-.authorization__block-sessions__account__create-icon {
-  display: grid;
-  place-items: center;
-  background-color: var(--white);
-  height: 3.75rem;
-  width: 3.75rem;
-  color: var(--grey5);
-=======
 figure.authorization__logo-figure {
   margin: 0;
 }
@@ -491,7 +447,6 @@ figure.authorization__logo-figure {
   height: 60px;
   width: 60px;
   color: var(--text-neutral-color);
->>>>>>> canary
   border-radius: 50%;
 }
 
@@ -501,13 +456,8 @@ figure.authorization__logo-figure {
   margin-bottom: -3px;
 }
 
-<<<<<<< HEAD
-.authorization__block-sessions__account-info__section {
-  --width: 29.1875rem;
-=======
 .authorization__account-section {
   --width: 467px;
->>>>>>> canary
   user-select: none;
 }
 
@@ -580,15 +530,6 @@ figure.authorization__logo-figure {
   align-items: center;
 }
 
-<<<<<<< HEAD
-:deep(.authorization__block__figure.session-variant) {
-  position: relative;
-  margin: 0;
-}
-
-.button-yui-kit.authorization__active-exit {
-  color: var(--black2);
-=======
 .authorization__nav-button :deep(span:first-child) {
   margin-top: 2px;
 }
@@ -600,7 +541,6 @@ figure.authorization__logo-figure {
 
 .authorization__nav-button--back {
   color: var(--tooltip-background-color);
->>>>>>> canary
   padding: 11.5px 13px;
   gap: 10px;
 }
@@ -620,11 +560,11 @@ figure.authorization__logo-figure {
   }
 }
 
-@media (width <= 40rem) {
+@media (width <= 640px) {
   main.authorization {
-    --padding-block: 10.95rem;
+    --padding-block: 175.2px;
     padding: 0;
-    padding-inline: 1rem;
+    padding-inline: 16px;
     grid-template-rows: auto;
     padding-block: var(--padding-block);
     overflow: hidden;
@@ -656,31 +596,31 @@ figure.authorization__logo-figure {
     display: block;
     justify-self: end;
     align-self: start;
-    margin-top: -8rem;
+    margin-top: -128px;
   }
   section.authorization__block {
     min-height: auto;
     position: initial;
     & h2.authorization__block-sessions__subheading {
-      font-size: 1.9rem;
+      font-size: 30.4px;
     }
   }
 
   section.authorization__block:not(.authorization__active-toolbar) {
     padding: 0;
     & :deep(.authroziation__block__login) {
-      margin-bottom: 0.95rem;
+      margin-bottom: 15.2px;
     }
   }
 
   :deep(button.authorization__active-btn) {
-    margin-top: -1.5rem;
+    margin-top: -24px;
   }
   .authorization__block-sessions__account {
-    --width: 20.75rem;
+    --width: 332px;
   }
   .authorization__block-sessions__account-info__section {
-    --width: 20.75rem;
+    --width: 332px;
   }
   article.authorization__block-sessions {
     height: calc(100% - 150px);
@@ -695,7 +635,7 @@ figure.authorization__logo-figure {
   }
 }
 
-@media (width <= 24rem) {
+@media (width <= 384px) {
   article.authorization__block-sessions {
     height: 100%;
   }
