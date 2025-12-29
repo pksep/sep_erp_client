@@ -103,8 +103,8 @@ const {
   fetchProductionTaskByTOperation,
   fetchSetEquipmentToProductionTaskItem,
   fetchGetStartTimeDetalByOperationId,
-  fetchSetStartTimeDetalByOperationId,
-  fetchChangeDetalIdxByOperationPosId
+  fetchSetStartTimeDetalByOperationId
+  // fetchChangeDetalIdxByOperationPosId
 } = useProductionTask();
 
 const { date, handleChange } = useCalendar();
