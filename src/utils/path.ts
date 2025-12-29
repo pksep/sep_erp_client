@@ -7,7 +7,7 @@ let pathTOFileCDN = `${import.meta.env.VITE_PATH_TO_FILE_CDN}/`;
 
 // Если не задан жесткий путь к изображениям, то берем hostname и имя пакета
 if (!import.meta.env.VITE_PATH_TO_FILE_CDN) {
-  pathTOFileCDN = `http://${window.location.hostname}/${import.meta.env.VITE_MINIO_PACKET_NAME}/`;
+  pathTOFileCDN = `${window.location.protocol}//${window.location.hostname}/${import.meta.env.VITE_MINIO_PACKET_NAME}/`;
 }
 
 const PATH_TO_SOCKET = `${import.meta.env.VITE_PATH_TO_SOCKET}/`;
