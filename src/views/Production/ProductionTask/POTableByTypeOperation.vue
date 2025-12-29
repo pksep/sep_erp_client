@@ -284,10 +284,7 @@ onMounted(async () => {
       });
     }
 
-    state.getEquipmentsForMultiselect = [
-      ...responsibleEquipments,
-      ...otherEquipments
-    ];
+    state.getEquipmentsForMultiselect = [...responsibleEquipments];
     defaultEquipment.value = props.items
       .map(item => item.selectedEquipments)
       .map(item =>
