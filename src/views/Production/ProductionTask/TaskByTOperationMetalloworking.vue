@@ -103,7 +103,8 @@ const {
   fetchProductionTaskByTOperation,
   fetchSetEquipmentToProductionTaskItem,
   fetchGetStartTimeDetalByOperationId,
-  fetchSetStartTimeDetalByOperationId
+  fetchSetStartTimeDetalByOperationId,
+  fetchChangeDetalIdxByOperationPosId
 } = useProductionTask();
 
 const { date, handleChange } = useCalendar();
@@ -150,13 +151,26 @@ const unmountChangePosition = async (
   id: number,
   idx: number
 ): Promise<void> => {
-  setTimeout(() => {
-    alert('refresh' + idx + id);
+  try {
+    // Отправляем запрос на изменения позиции
+    // await fetchChangeDetalIdxByOperationPosId(id, idx);
 
-    if (tableRef.value) {
-      tableRef.value.refreshPositions();
+    updatePositions(id, idx);
+  } catch (error) {
+    // Сообщение если ошибка клиентская
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+
+      // Сбрасываем позиции в таблице
+      if (tableRef.value) {
+        tableRef.value.refreshPositions();
+      }
+
+      return;
     }
-  }, 2000);
+
+    throw error;
+  }
 };
 
 /**
@@ -269,6 +283,21 @@ const handleChangeTime = (newDate: Date): void => {
 };
 
 /**
+ * Изменяет очердь позиции в основном массиве данных
+ * @param operationPosId
+ * @param newIdx
+ */
+const updatePositions = (operationPosId: number, newIdx: number) => {
+  const oldIndex = state.positions.findIndex(
+    p => p.operationPosId === operationPosId
+  );
+  if (oldIndex === -1) return;
+
+  const [moved] = state.positions.splice(oldIndex, 1);
+  state.positions.splice(newIdx, 0, moved);
+};
+
+/**
  * Показывает модальное окно выбора оборудования
  */
 const showEquipmentSelect = (): void => {
@@ -282,8 +311,6 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
 
   let startTime;
 
-  console.log('state.currentEndTime', state.currentEndTime);
-
   if (state.currentEndTime) {
     startTime = state.currentEndTime;
 
@@ -295,8 +322,6 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     startTime = calculateEndDate(date.value, 0);
     state.currentEndTime = calculateEndDate(date.value, item.createTimeMax);
   }
-
-  console.log(startTime);
 
   return {
     typeLabel,

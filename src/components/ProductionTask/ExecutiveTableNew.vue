@@ -1,10 +1,7 @@
 <template>
   <YTable class="executive-table">
     <template #colspan>
-      <col
-        v-if="false"
-        class="executive-table__col executive-table__col_draggable"
-      />
+      <col class="executive-table__col executive-table__col_draggable" />
       <col class="executive-table__col executive-table__col_number" />
       <col class="executive-table__col executive-table__col_numbe-pt" />
       <col class="executive-table__col executive-table__col_execute-date" />
@@ -44,7 +41,7 @@
 
     <template #head>
       <YHeadTableRow class="executive-table__head-row">
-        <YTableTh v-if="false" class="executive-table__th" rowspan="2" />
+        <YTableTh class="executive-table__th" rowspan="2" />
 
         <YTableTh class="executive-table__th" rowspan="2"> № </YTableTh>
 
@@ -145,10 +142,7 @@
         <template #item="{ element: position, index: pIdx }">
           <YTableRow class="executive-table__row">
             <!-- Перетаскивание -->
-            <YTableTd
-              v-if="false"
-              class="executive-table__td executive-table__td_drag"
-            >
+            <YTableTd class="executive-table__td executive-table__td_drag">
               <div class="executive-table__wrapper">
                 <YIcon color="var(--grey4)" name="move" />
               </div>
@@ -597,7 +591,11 @@ const handleChangeOrder = (val: {
     element: IExecutiveTableItemNew;
   };
 }): void => {
-  emit('unmount-change-idx', val.moved.element.id, val.moved.newIndex);
+  emit(
+    'unmount-change-idx',
+    val.moved.element.operationPosId,
+    val.moved.newIndex
+  );
 };
 
 /**

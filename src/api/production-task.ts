@@ -87,11 +87,27 @@ const useProductionTask = () => {
     return res;
   };
 
+  const fetchChangeDetalIdxByOperationPosId = async (
+    operationPosId: number,
+    detalIdx: number
+  ): Promise<void> => {
+    const res = await serverApi.put(
+      `/production-task/set/detal/idx/${operationPosId}/${detalIdx}`,
+      undefined,
+      {
+        parsed: true
+      }
+    );
+
+    return res;
+  };
+
   return {
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,
     fetchGetStartTimeDetalByOperationId,
-    fetchSetStartTimeDetalByOperationId
+    fetchSetStartTimeDetalByOperationId,
+    fetchChangeDetalIdxByOperationPosId
   };
 };
 
