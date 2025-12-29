@@ -3,8 +3,15 @@ const PATH_TO_SERVER =
     ? `${window.location.protocol}//${window.location.hostname}/`
     : `${import.meta.env.VITE_PATH_TO_SERVER}/`;
 
+let pathTOFileCDN = `${import.meta.env.VITE_PATH_TO_FILE_CDN}/`;
+
+// Если не задан жесткий путь к изображениям, то берем hostname и имя пакета
+if (!import.meta.env.VITE_PATH_TO_FILE_CDN) {
+  pathTOFileCDN = `http://${window.location.hostname}/${import.meta.env.VITE_MINIO_PACKET_NAME}/`;
+}
+
 const PATH_TO_SOCKET = `${import.meta.env.VITE_PATH_TO_SOCKET}/`;
-const PATH_TO_FILE_CDN = `${import.meta.env.VITE_PATH_TO_FILE_CDN}/`;
+const PATH_TO_FILE_CDN = pathTOFileCDN;
 const PATH_TO_SOLIDWORKS = `${import.meta.env.VITE_PATH_TO_SOLIDWORKS}`;
 const TYPESENSE_API_KEY = import.meta.env.VITE_TYPESENSE_API_KEY;
 const TYPESENSE_TIMEOUT_SECONDS = import.meta.env
