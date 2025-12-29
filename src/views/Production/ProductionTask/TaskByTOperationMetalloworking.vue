@@ -87,7 +87,7 @@ import {
   ModelOperation,
   worksHors
 } from '@pksep/zod-shared';
-import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
+import { getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
 import ExecutiveTableNew from '@/components/ProductionTask/ExecutiveTableNew.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
