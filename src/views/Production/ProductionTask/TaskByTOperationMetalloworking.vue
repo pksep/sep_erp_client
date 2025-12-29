@@ -103,8 +103,8 @@ const {
   fetchProductionTaskByTOperation,
   fetchSetEquipmentToProductionTaskItem,
   fetchGetStartTimeDetalByOperationId,
-  fetchSetStartTimeDetalByOperationId
-  // fetchChangeDetalIdxByOperationPosId
+  fetchSetStartTimeDetalByOperationId,
+  fetchChangeDetalIdxByOperationPosId
 } = useProductionTask();
 
 const { date, handleChange } = useCalendar();
@@ -153,7 +153,7 @@ const unmountChangePosition = async (
 ): Promise<void> => {
   try {
     // Отправляем запрос на изменения позиции
-    // await fetchChangeDetalIdxByOperationPosId(id, idx);
+    await fetchChangeDetalIdxByOperationPosId(id, idx);
 
     updatePositions(id, idx);
   } catch (error) {
@@ -295,6 +295,8 @@ const updatePositions = (operationPosId: number, newIdx: number) => {
 
   const [moved] = state.positions.splice(oldIndex, 1);
   state.positions.splice(newIdx, 0, moved);
+
+  setStartTime();
 };
 
 /**
@@ -330,6 +332,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     remaining: item.remainingByProductionTask,
     startTime: startTime ? getLocalDateAndTime(startTime, true) : '-',
     type,
+    createTimeMax: item.createTimeMax,
     attention: item.entity.attention,
     description: item.entity.description,
     discontinued: item.entity.discontinued,
@@ -374,6 +377,31 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       [],
     timeToPrepare: getTimeToProduction(item)
   };
+};
+
+/**
+ * Заглушка установки стартового времени, пока на бэке не напишут
+ */
+const setStartTime = (): void => {
+  let startTime;
+
+  state.currentEndTime = null;
+
+  state.positions.forEach(item => {
+    if (state.currentEndTime) {
+      startTime = state.currentEndTime;
+
+      state.currentEndTime = calculateEndDate(
+        state.currentEndTime,
+        item.createTimeMax
+      );
+    } else {
+      startTime = calculateEndDate(date.value, 0);
+      state.currentEndTime = calculateEndDate(date.value, item.createTimeMax);
+    }
+
+    item.startTime = startTime ? getLocalDateAndTime(startTime, true) : '-';
+  });
 };
 
 const getType = (type: IzdType): [IzdType, ProductTypeEnum] => {

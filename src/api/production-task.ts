@@ -92,7 +92,7 @@ const useProductionTask = () => {
     detalIdx: number
   ): Promise<void> => {
     const res = await serverApi.put(
-      `/production-task/set/detal/idx/${operationPosId}/${detalIdx}`,
+      `/production-task/change/detal/index/${detalIdx}/${operationPosId}`,
       undefined,
       {
         parsed: true
