@@ -421,7 +421,7 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
     id: mark.id,
     countComplited: mark.kol,
     dateExecution: getLocalDate(mark.date_build, '-'),
-    timeExecution: getTimeFromHour(mark.execution_time)
+    timeExecution: getTimeFromMinute(mark.execution_time)
   };
 };
 
