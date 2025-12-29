@@ -95,7 +95,11 @@
           class="short-information__information-text"
           :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
         >
-          <YCheckbox v-model="state.selectedCbEd.discontinued" disabled />
+          <YCheckbox
+            v-model="state.selectedCbEd.discontinued"
+            color="red"
+            disabled
+          />
         </div>
       </div>
 
@@ -128,8 +132,8 @@
         <YButton
           v-else
           type="outline"
-          @click="createTechProcess"
           :data-testid="`${props.dataTestid}-AddTechProcessButton`"
+          @click="createTechProcess"
         >
           Технологический процесс
         </YButton>
@@ -411,8 +415,8 @@
     :entity-id="state.selectedCbEd.id"
     :name="state.historyActionName"
     :open="state.historyShow"
-    @close="state.historyShow = false"
     :type="ActionEntityTypes.cbed"
+    @close="state.historyShow = false"
   />
 </template>
 <script setup lang="ts">
@@ -600,7 +604,7 @@ const changeSlide = (id: number): void => {
 }
 
 .short-information__characteristic-title__blue {
-  background: var(--blue9);
+  background: var(--primary-hover-light-color);
   width: 100%;
   height: 100%;
   display: flex;
@@ -617,8 +621,8 @@ const changeSlide = (id: number): void => {
   height: 100%;
   color: #1d2433;
   text-align: center;
-  border-left: 0.5px solid var(--border-grey);
-  border-bottom: 0.5px solid var(--border-grey);
+  border-left: 0.5px solid var(--border-color);
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 .short-information__characteristic-title:first-child {

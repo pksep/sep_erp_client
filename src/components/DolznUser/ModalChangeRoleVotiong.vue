@@ -9,22 +9,22 @@
       </p>
       <div class="btn-control">
         <button
+          data-testid="ModalChangeRoleVotiong-ManualButton"
           @click="
             () => {
               emit('unmount', false);
             }
           "
-          data-testid="ModalChangeRoleVotiong-ManualButton"
         >
           Вручную
         </button>
         <button
+          data-testid="ModalChangeRoleVotiong-AutoButton"
           @click="
             () => {
               emit('unmount', true);
             }
           "
-          data-testid="ModalChangeRoleVotiong-AutoButton"
         >
           Автоматически
         </button>

@@ -15,6 +15,9 @@
       >
         {{ props.title }}
       </h3>
+
+      <slot name="filters" />
+
       <div
         class="base-modal__section__tables"
         :data-testid="`${props.dataTestid}-Tables`"
@@ -144,8 +147,8 @@
                   <YButton
                     size="small"
                     type="ghost"
-                    @click="deleteItem(item.id)"
                     :data-testid="`${props.dataTestid}-Remove-Button`"
+                    @click="deleteItem(item.id)"
                   >
                     <YIcon name="delete-small" />
                   </YButton>
@@ -161,17 +164,17 @@
       :data-testid="`${props.dataTestid}-Buttons-Return`"
     >
       <YButton
-        @click="closeModal"
         type="outline"
         :data-testid="`${props.dataTestid}-Cancel-Button`"
+        @click="closeModal"
       >
         {{ $tt('baseModal.cancel') }}
       </YButton>
 
       <YButton
-        @click="returnList"
         :data-testid="`${props.dataTestid}-Add-Button`"
         :disabled="state.isDisabledAdd"
+        @click="returnList"
       >
         {{ $tt('baseModal.add') }}
       </YButton>
@@ -179,7 +182,7 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { onBeforeMount, onMounted, reactive, watch } from 'vue';
+import { nextTick, onBeforeMount, onMounted, reactive, watch } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import { showMessage } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -257,21 +260,9 @@ watch(
 watch(
   () => props.isDisabledAdd,
   () => {
-    state.isDisabledAdd = props.isDisabledAdd;
-  }
-);
-
-watch(
-  () => state.list,
-  () => {
-    if (isEqual(state.list, state.oldList)) {
-      state.isDisabledAdd = true;
-      return;
-    }
-    state.isDisabledAdd = false;
-  },
-  {
-    deep: true
+    nextTick(() => {
+      state.isDisabledAdd = props.isDisabledAdd;
+    });
   }
 );
 
@@ -313,6 +304,12 @@ const respons = (): void => {
   if (add && !props.getOne) {
     state.isDisabledAdd = false;
     state.list = [...state.list, defaultList];
+
+    if (isEqual(state.list, state.oldList)) {
+      state.isDisabledAdd = true;
+    } else {
+      state.isDisabledAdd = false;
+    }
 
     emits('response-add', state.list);
 
@@ -510,7 +507,7 @@ onMounted(async () => {});
   display: flex;
   column-gap: 20px;
   & :deep(.data-items) {
-    --primary: #f8f9fd;
+    --primary: var(--background-light-color);
   }
   & :deep(div.tables) {
     gap: 20px;
@@ -519,7 +516,7 @@ onMounted(async () => {});
     --width: inherit;
   }
   & :deep(.base-pagination-table) {
-    --background: #f8f9fd;
+    --background: var(--background-light-color);
   }
   & :deep(.table-yui-kit__tr) {
     --background: var(--white);
@@ -535,7 +532,7 @@ table {
     --th-horizontal-padding: 8px;
     border: none;
     border-top: 0;
-    border-right: 0.5px solid var(--border-grey);
+    border-right: 0.5px solid var(--border-color);
     line-height: 100%;
   }
   th.base-modal__table-designation {
@@ -587,7 +584,7 @@ table {
   width: 100%;
   font-size: 14px;
   max-height: 30px;
-  --background: var(--blue15);
+  --background: var(--background-light-color);
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
     padding-block: 5px;
@@ -624,13 +621,13 @@ table.table-yui-kit td.table-yui-kit__td {
     margin-left: -2px;
     min-height: 34px;
     & .icon-yui-kit {
-      color: var(--color, var(--red5));
+      color: var(--color, var(--error-color));
     }
   }
   & .disabled-yui-kit {
     background-color: transparent;
     & .icon-yui-kit {
-      --color: #d5d5d6;
+      --color: var(--text-light-color);
     }
   }
 }

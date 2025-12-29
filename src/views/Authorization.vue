@@ -12,36 +12,52 @@
       <NewYearLights />
       <article
         v-if="state.sessions?.length && state.isNotLogin"
-        class="authorization__block-sessions"
+        class="authorization__sessions"
         data-testid="Authorization-Section-Sessions"
       >
+<<<<<<< HEAD
         <AuthorizationFigure
           class="authorization-logo__session-figure"
           data-testid="Authorization-Figure"
           variant="session"
         />
+=======
+        <figure
+          class="authorization__logo-figure relative"
+          data-testid="Authorization-Section-SessionsFigure"
+        >
+          <picture data-testid="Authorization-SessionsFigure-Picture">
+            <img
+              alt="логотип sep-erp"
+              data-testid="Authorization-SessionsFigure-PictureImage"
+              src="@/assets/icons/LogotypeWhite.png"
+            />
+            <SantaHat />
+          </picture>
+        </figure>
+>>>>>>> canary
         <h1
-          class="authorization__block-sessions__heading"
+          class="authorization__sessions-heading"
           data-testid="Authorization-Sessions-Title"
         >
           Вход в ERP-систему
         </h1>
         <h2
-          class="authorization__block-sessions__subheading"
+          class="authorization__sessions-subheading"
           data-testid="Authorization-Sessions-Subtitle"
         >
           C возвращением!
           <YIcon height="40" name="hand-sign-emoji" width="40" />
         </h2>
         <div
-          class="authorization__block-sessions__account authorization__block-sessions__account_create"
-          @click="addAccount"
-          @keyup.enter="addAccount"
+          class="authorization__account authorization__account--create"
           data-testid="Authorization-Sessions-AccountCreate"
           tabindex="0"
+          @click="addAccount"
+          @keyup.enter="addAccount"
         >
           <div
-            class="authorization__block-sessions__account__create-icon"
+            class="authorization__account-create-icon"
             data-testid="Authorization-Sessions-CreateIcon"
           >
             <YIcon
@@ -52,38 +68,37 @@
             />
           </div>
           <h3
-            class="authorization__block-sessions__account__title"
+            class="authorization__account-title"
             data-testid="Authorization-SessionsAccount-Title"
           >
             Добавить аккаунт
           </h3>
         </div>
         <div
-          class="authorization__block-sessions__account__scroll"
+          class="authorization__account-scroll"
           data-testid="Authorization-SessionsAccount-TitleScroll"
         >
           <template v-for="session of state.sessions" :key="session.id">
             <YSelectList
-              class="authorization__block-sessions__account-info__section"
+              class="authorization__account-section"
               data-testid="Authorization-SessionsAccount-SelectList"
-              header-classes="authorization__block-sessions__account-info"
-              options-classes="authorization__block-sessions__account-info__login"
+              header-classes="authorization__account-header"
+              options-classes="authorization__account-login"
             >
               <template #header>
                 <Avatar
-                  class="authorization__block-sessions__account__picture"
+                  class="authorization__account-picture"
                   data-testid="sessions__account__picture__image"
                   :src="session.image"
-                  :width="60"
                 />
                 <h3
-                  class="authorization__block-sessions__account__title"
+                  class="authorization__account-title"
                   data-testid="Authorization-SelectList-Title"
                 >
                   {{ session.login }}
                 </h3>
                 <p
-                  class="authorization__block-sessions__account__description"
+                  class="authorization__account-description"
                   data-testid="Authorization-SelectList-Description"
                 >
                   {{ session.tabel }}
@@ -91,11 +106,12 @@
               </template>
               <template #options>
                 <span
-                  class="authorization__block-sessions__account-info__login__overline"
+                  class="authorization__account-overline"
                   data-testid="Authorization-SelectList-Overline"
                 />
                 <Password
                   v-model="state.loginData.password"
+                  data-testid="Authorization-SelectList-Password"
                   @keyup.enter="
                     login({
                       login: session.login,
@@ -103,10 +119,9 @@
                       saveSession: true
                     })
                   "
-                  data-testid="Authorization-SelectList-Password"
                 />
                 <YButton
-                  class="authorization-options__login"
+                  class="authorization__login-button"
                   data-testid="Authorization-SelectList-Login"
                   size="small"
                   type="submit"
@@ -127,15 +142,15 @@
       </article>
       <template v-else>
         <LoginForm
-          @unmount="login"
           v-model="state.loginData"
           class="authorization__block-sessions-login"
           data-testid="Authorization-LoginForm"
+          @unmount="login"
         >
           <template #header>
             <YButton
               v-if="!state.isNotLogin"
-              class="authorization__active-btn authorization__active-exit"
+              class="authorization__nav-button authorization__nav-button--back"
               data-testid="Authorization-Login-ButtonExit"
               size="large"
               tabindex="0"
@@ -149,7 +164,7 @@
                 />
               </template>
               <span
-                class="authorization__active-btn__text"
+                class="authorization__nav-button-text"
                 data-testid="Authorization-ButtonExit-IconText"
               >
                 Назад
@@ -160,21 +175,21 @@
       </template>
       <div
         v-if="state.sessions?.length"
-        class="authorization__active-toolbar"
+        class="authorization__toolbar"
         data-testid="Authorization-ToolbarActive"
       >
         <span
           data-testid="Authorization-ToolbarActive-CircleLeft"
           :class="[
-            `authorization__active-toolbar__circle`,
-            { active: state.isNotLogin }
+            `authorization__toolbar-circle`,
+            { 'authorization__toolbar-circle--active': state.isNotLogin }
           ]"
         ></span>
         <span
           data-testid="Authorization-ToolbarActive-CircleRight"
           :class="[
-            `authorization__active-toolbar__circle`,
-            { active: !state.isNotLogin }
+            `authorization__toolbar-circle`,
+            { 'authorization__toolbar-circle--active': !state.isNotLogin }
           ]"
         ></span>
       </div>
@@ -226,16 +241,29 @@ const login = async (data: {
   saveSession: boolean;
 }): Promise<void | NavigationFailure> => {
   const res = await authStore.loginAuth(data);
+  showMessage('', res.message, res.status !== 201 ? 'e' : 's');
 
-  if (res.status !== 201) {
-    showMessage('', res.message, 'e');
-    return;
+  if (res.status !== 201) return;
+
+  const token = authStore.getAuth?.token;
+  const params = new URLSearchParams(window.location.search);
+  const redirect = params.get('redirect');
+
+  if (redirect && token) {
+    try {
+      const url = new URL(redirect, window.location.origin);
+      url.searchParams.set('token', token);
+      window.location.href = url.toString(); // редирект на redirect с токеном
+      return;
+    } catch (e) {
+      console.error('Invalid redirect URL', redirect);
+    }
   }
 
   if (!state.getAuth?.id) {
     unAuth();
     emits('exit');
-    return router.push('/');
+    return window.location.reload();
   }
 
   setTimeout(() => {
@@ -303,14 +331,22 @@ section.authorization__block {
   overflow: hidden;
 }
 
-section.authorization__block:has(.authorization__active-toolbar) {
+.authorization__block--relative {
+  position: relative;
+}
+
+.authorization__block:has(.authorization__toolbar) {
   &:deep(.authorization__block__login) {
     margin-bottom: 4.375rem;
   }
 }
 
+<<<<<<< HEAD
 article.authorization__block-sessions {
   --radius: 1.25rem;
+=======
+article.authorization__sessions {
+>>>>>>> canary
   --background: rgba(255, 255, 255, 0.5);
   max-width: 45.3125rem;
   display: grid;
@@ -325,14 +361,14 @@ article.authorization__block-sessions {
   border-radius: 1.5625rem;
 }
 
-.authorization__block-sessions__account__scroll {
+.authorization__account-scroll {
   display: grid;
   overflow-y: auto;
   gap: 0.9375rem;
   scrollbar-width: none;
 }
 
-.authorization__block-sessions__heading {
+.authorization__sessions-heading {
   margin: 0;
   font-size: 1.5rem;
   margin-top: -0.375rem;
@@ -340,9 +376,15 @@ article.authorization__block-sessions {
   color: var(--white);
 }
 
+<<<<<<< HEAD
 .authorization__block-sessions__account,
 :deep(.authorization__block-sessions__account-info) {
   --width: 29.1875rem;
+=======
+.authorization__account,
+:deep(.authorization__account-header) {
+  --width: 467px;
+>>>>>>> canary
   cursor: pointer;
   padding: 0.9375rem 1.5625rem !important;
   border: 0 !important;
@@ -356,43 +398,54 @@ article.authorization__block-sessions {
 }
 
 :deep(
-    .authorization__block-sessions__account-info__section:has(
+    .authorization__account-section:has(
         ul.select-list-yui-kit__list[open='true']
       )
   ) {
-  & :deep(.select-list-yui-kit__current) {
+  &:deep(.select-list-yui-kit__current.active-yui-kit) {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
     border: 0;
   }
 }
 
-:deep(.authorization__block-sessions__account-info),
-.authorization__block-sessions__account:not(
-    .authorization__block-sessions__account_create
-  ) {
+:deep(.authorization__account-header),
+.authorization__account:not(.authorization__account--create) {
   justify-content: start !important;
   grid-template-areas:
     'a b'
     'a c';
-  & .authorization__block-sessions__account__title {
-    grid-area: b;
-    align-self: end;
-  }
 }
 
-.authorization__block-sessions__account_create {
+:deep(.authorization__account-header) :deep(.authorization__account-title),
+.authorization__account:not(.authorization__account--create)
+  :deep(.authorization__account-title) {
+  grid-area: b;
+  align-self: end;
+}
+
+.authorization__account--create {
   align-items: center;
   grid-template-columns: 0.1fr 0.9fr;
+<<<<<<< HEAD
   margin-bottom: -0.3125rem;
   padding: 0.9375rem 1.5625rem;
   & .authorization__block-sessions__account__title {
     color: var(--grey5);
     font-size: 1rem;
   }
+=======
+  margin-bottom: -5px;
+  padding: 15px 25px;
+>>>>>>> canary
 }
 
-.authorization__block-sessions__subheading {
+.authorization__account--create :deep(.authorization__account-title) {
+  color: var(--grey5);
+  font-size: 16px;
+}
+
+.authorization__sessions-subheading {
   color: var(--white);
   font-size: 2.5rem;
   display: flex;
@@ -402,18 +455,19 @@ article.authorization__block-sessions {
   margin-bottom: 0.9375rem;
 }
 
-.authorization__block-sessions__account__title {
+.authorization__account-title {
   margin: 0;
   font-size: 1.125rem;
 }
 
 .authorization__block-sessions__account__description {
-  color: var(--text-grey);
+  color: var(--text-neutral-color);
   margin: 0;
   grid-area: c;
   align-self: start;
 }
 
+<<<<<<< HEAD
 .authorization__block-sessions__account__create-icon {
   display: grid;
   place-items: center;
@@ -421,22 +475,43 @@ article.authorization__block-sessions {
   height: 3.75rem;
   width: 3.75rem;
   color: var(--grey5);
+=======
+figure.authorization__logo-figure {
+  margin: 0;
+}
+
+.authorization__logo-figure--relative {
+  position: relative;
+}
+
+.authorization__account-create-icon {
+  display: grid;
+  place-items: center;
+  background-color: var(--white);
+  height: 60px;
+  width: 60px;
+  color: var(--text-neutral-color);
+>>>>>>> canary
   border-radius: 50%;
 }
 
-.authorization__block-sessions__account__picture {
+.authorization__account-picture {
+  --size-avatar: 30px;
   grid-area: a;
   margin-bottom: -3px;
 }
 
+<<<<<<< HEAD
 .authorization__block-sessions__account-info__section {
   --width: 29.1875rem;
+=======
+.authorization__account-section {
+  --width: 467px;
+>>>>>>> canary
   user-select: none;
 }
 
-:deep(
-    .select-list-yui-kit__list.authorization__block-sessions__account-info__login
-  ) {
+:deep(.select-list-yui-kit__list.authorization__account-login) {
   display: grid;
   gap: 15px;
   background-color: var(--background);
@@ -446,61 +521,66 @@ article.authorization__block-sessions {
   padding-top: 0px;
   border-radius: 0 0 var(--radius) var(--radius);
   border: 0;
-  & .authorization__block-sessions__account-info__login__overline {
-    border: 1px solid var(--blue1);
-    border-radius: 68px;
-  }
-  & fieldset.input-yui-kit {
-    margin: 0;
-    border-radius: 12px;
-    &::before {
-      border: 0;
-    }
-    & input.input-yui-kit__input {
-      padding-top: 18.5px;
-      padding-bottom: 18.5px;
-    }
-  }
-  & button.button-yui-kit.authorization-options__login {
-    padding: 16px;
-    background: var(--blue1);
-    justify-content: center;
-    font-size: 20px;
-  }
 }
 
-.authorization__active-toolbar {
+.authorization__account-login .authorization__account-overline {
+  border: 1px solid var(--blue1);
+  border-radius: 68px;
+}
+
+:deep(.select-list-yui-kit__list.authorization__account-login)
+  fieldset.input-yui-kit {
+  margin: 0;
+  border-radius: 12px;
+}
+
+:deep(.select-list-yui-kit__list.authorization__account-login)
+  fieldset.input-yui-kit::before {
+  border: 0;
+}
+
+:deep(.select-list-yui-kit__list.authorization__account-login)
+  input.input-yui-kit__input {
+  padding-top: 18.5px;
+  padding-bottom: 18.5px;
+}
+
+:deep(.select-list-yui-kit__list.authorization__account-login)
+  button.button-yui-kit.authorization__login-button {
+  padding: 16px;
+  background: var(--blue1);
+  justify-content: center;
+  font-size: 20px;
+}
+
+.authorization__toolbar {
   display: grid;
   grid-auto-flow: column;
   column-gap: 10px;
   place-items: center;
   place-content: center;
   margin-top: 25px;
-  & .authorization__active-toolbar__circle {
-    display: inline-block;
-    border-radius: 50%;
-    width: 11px;
-    height: 11px;
-    background: var(--grey1);
-    &.active {
-      background: var(--blue1);
-    }
-  }
 }
 
-.authorization__active-btn {
+.authorization__toolbar-circle {
+  display: inline-block;
+  border-radius: 50%;
+  width: 11px;
+  height: 11px;
+  background: var(--grey1);
+}
+
+.authorization__toolbar-circle--active {
+  background: var(--blue1);
+}
+
+.authorization__nav-button {
   display: inline-grid;
   justify-self: start;
   align-items: center;
-  & :deep(span:first-child) {
-    margin-top: 2px;
-  }
-  & .authorization__active-btn__text {
-    font-size: 20px;
-    color: var(--text-black);
-  }
 }
 
+<<<<<<< HEAD
 :deep(.authorization__block__figure.session-variant) {
   position: relative;
   margin: 0;
@@ -508,6 +588,19 @@ article.authorization__block-sessions {
 
 .button-yui-kit.authorization__active-exit {
   color: var(--black2);
+=======
+.authorization__nav-button :deep(span:first-child) {
+  margin-top: 2px;
+}
+
+.authorization__nav-button-text {
+  font-size: 20px;
+  color: var(--text-color);
+}
+
+.authorization__nav-button--back {
+  color: var(--tooltip-background-color);
+>>>>>>> canary
   padding: 11.5px 13px;
   gap: 10px;
 }

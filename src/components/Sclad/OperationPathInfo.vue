@@ -38,7 +38,7 @@
 
         <YHeadTableRow
           data-testid="OperationPathInfo-TheadTableRow"
-          style="height: 56px; color: var(--blue1)"
+          style="height: 56px; color: var(--primary-color)"
         >
           <YTableTh data-testid="OperationPathInfo-TheadTableRow-Number">
             №
@@ -142,10 +142,8 @@
                   getTimeFromMinute(
                     worksHorsHandle(
                       obj.operation,
-                      props.izdeles.shipments_kolvo
-                    ) *
-                      (returnKolvoCreateMark(obj.operation, false) +
-                        leftToDoByMarks(obj.operation, props.izdeles))
+                      props.izdeles.kolvo_shipments
+                    )
                   )
                 }}
               </YTableTd>
@@ -158,8 +156,11 @@
               >
                 {{
                   getTimeFromMinute(
-                    returnKolvoCreateMark(obj.operation, false) *
-                      worksHorsHandle(obj.operation)
+                    worksHorsHandle(
+                      obj.operation,
+                      props?.izdeles?.kolvo_shipments -
+                        returnKolvoCreateMark(obj.operation, false)
+                    )
                   )
                 }}
               </YTableTd>
@@ -217,7 +218,6 @@
                   <YPopover
                     tooltip="Примечание и др."
                     :is-show="state.openPopover[mark.id]"
-                    @close="() => (state.openPopover[mark.id] = false)"
                     :options="[
                       {
                         value: 'Примечание',
@@ -228,18 +228,19 @@
                             {
                               value: 'Перенести в архив',
                               function: () => (state.confirmBunId = mark.id),
-                              style: 'color: var(--red6)'
+                              style: 'color: var(--error-dark-color)'
                             }
                           ]
                         : [])
                     ]"
+                    @close="() => (state.openPopover[mark.id] = false)"
                   />
                 </div>
               </YTableTd>
 
               <!-- Дата исполнения -->
               <YTableTd data-testid="OperationPathInfo-TbodyData-Build">
-                {{ dateToFormat(mark.date_build) }}
+                {{ getLocalDate(mark.date_build, '-') }}
               </YTableTd>
 
               <!-- Кол-во сделано, шт. -->
@@ -269,31 +270,31 @@
     />
 
     <ModalMark
-      v-if="state.mark_key && state.markId && state.isUpdate"
-      :key="state.mark_key"
       :data-testid="`OperationPathInfo-Modal-MarkUpdate${state.markId}`"
-      :markId="state.markId"
+      :markId="state?.markId"
       :max-by-complect="state.complectOperation ? state.maxByComplect : null"
+      :open="state.isShowMarkUpdateModal"
       :update="true"
+      @close="unmountCloseModal"
       @unmount="unmountMarksUpdate"
     />
     <ModalMark
-      v-if="state.mark_key && state.mark_data && !state.isUpdate"
-      :id="props.izdeles.id || props.metaloworkingId"
-      :key="state.mark_key"
+      :id="props?.izdeles.id || props?.metaloworkingId"
       :data-testid="`OperationPathInfo-ModalMark-Create${state.objId}`"
-      :max-by-complect="state.complectOperation ? state.maxByComplect : null"
-      :operation-id="state.operationId"
-      :tOperationId="state.objOperationId"
-      :typeIzd="state.typeIzd"
+      :max-by-complect="state?.complectOperation ? state?.maxByComplect : null"
+      :open="state.isShowMarkModal"
+      :operation-id="state?.operationId"
+      :tOperationId="state?.objOperationId"
+      :typeIzd="state?.typeIzd"
+      @close="unmountCloseModal"
       @unmount="unmountMarksCreate"
     />
   </div>
 
   <ModalConfirm
     :open="!!state.confirmBunId"
-    @unmount-confirm="deleteMarkChild"
     @unmount-close="state.confirmBunId = null"
+    @unmount-confirm="deleteMarkChild"
   >
     <template #title>Архив</template>
 
@@ -303,7 +304,6 @@
   </ModalConfirm>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
 import {
   ProductionOperationType,
@@ -311,7 +311,6 @@ import {
   worksHors,
   returnKolvoCreateWorking,
   leftToDoByMarks,
-  dateToFormat,
   ModelOperation,
   ModelMarks
 } from '@pksep/zod-shared';
@@ -327,6 +326,7 @@ import {
 import { useTechProcess } from '@/stores/techprocess';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { getTimeFromMinute } from '@/utils/time';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
@@ -344,9 +344,7 @@ const state = reactive({
   tableData: [],
   complectOperation: null,
 
-  mark_key: null,
   markId: null,
-  isUpdate: null,
   operationId: null,
   mark_data: null,
   objId: null,
@@ -367,8 +365,16 @@ const state = reactive({
       return prev;
     }, 0)
   ),
-  getUsers: computed(() => usersStore.getUsers)
+  getUsers: computed(() => usersStore.getUsers),
+
+  isShowMarkUpdateModal: false,
+  isShowMarkModal: false
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowMarkModal = false;
+  state.isShowMarkUpdateModal = false;
+};
 
 const unmountMarksUpdate = async (res): Promise<void> => {
   if (!res || res == 'closed') return null;
@@ -427,7 +433,6 @@ const addMark = operation => {
       'w'
     );
 
-  state.isUpdate = false;
   state.set_operation = operation;
   const entity = {
     ...operation,
@@ -437,12 +442,12 @@ const addMark = operation => {
     operation_id: operation.id,
     mark: operation.marks
   };
-  state.mark_key = random(1, 999);
   state.objId = props.izdeles.id;
   state.operationId = operation.id;
   state.objOperationId = operation.tOperationId;
   state.mark_data = entity;
   state.selectedOperationId = null;
+  state.isShowMarkModal = true;
 };
 
 const deleteMarkChild = async (): Promise<void> => {
@@ -491,9 +496,8 @@ const returnStatus = oper => {
 };
 
 const openMark = markId => {
-  state.isUpdate = true;
   state.markId = markId;
-  state.mark_key = random(1, 999);
+  state.isShowMarkUpdateModal = true;
 };
 
 const openDescription = (des: string) => {
@@ -606,7 +610,7 @@ defineExpose({
 .table-td {
   overflow-wrap: anywhere;
   hyphens: auto;
-  border: 0.5px solid var(--border-grey);
+  border: 0.5px solid var(--border-color);
 }
 
 :is(
@@ -630,10 +634,10 @@ defineExpose({
 }
 
 .selected-tr {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .operation-path-info__row_ban {
-  background-color: var(--red7);
+  background-color: var(--ban-color);
 }
 </style>

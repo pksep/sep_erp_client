@@ -3,7 +3,7 @@
     width="758px"
     :data-testid="`${props.dataTestid}-ModalRight`"
     :open="state.openModal"
-    @close="closeModal"
+    @unmount-close="closeModal"
   >
     <template #title>Отметка о выполнении</template>
 
@@ -497,10 +497,10 @@
           Отменить
         </YButton>
         <YButton
-          @click="save"
           v-if="!props.update"
           data-testid="ModalMark-Button-Save"
           :disabled="!state.userId || !state.date || !state.actualKol"
+          @click="save"
         >
           Сохранить
         </YButton>
@@ -518,7 +518,7 @@
     <ModalHistoryAction
       :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
       :entity-id="props.markId"
-      :name="`Отметка о выполнении от ${dateToFormat(state.date)}`"
+      :name="`Отметка о выполнении от ${getLocalDate(state.date, '-')}`"
       :open="state.isShowHistory"
       :type="ActionEntityTypes.mark"
       @unmount-close="state.isShowHistory = false"
@@ -536,14 +536,13 @@
 import * as _ from 'lodash';
 import { showMessage } from '@/utils';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
-import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
 import {
   ActionEntityTypes,
-  dateToFormat,
   leftToDoByMarks,
   moreMinusNum,
   openInNewTab,
@@ -556,6 +555,8 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { getFirstTime } from '@pksep/yui';
 import { useRouter } from 'vue-router';
 import { isHttpError } from '@pksep/reqi';
+import { getLocalDate } from '@/utils/date/date-to-locale';
+import { watch } from 'vue';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -574,7 +575,7 @@ const defaultOptionResponsible = ref(null);
 
 const dateCreatedMark = computed(() => {
   if (props.update && props.markId) {
-    if (state?.izd?.createdAt) return dateToFormat(state.izd.createdAt);
+    if (state?.izd?.createdAt) return getLocalDate(state.izd.createdAt);
   }
 
   return new Date().toLocaleString('ru-RU').split(',')[0];
@@ -791,7 +792,7 @@ const markActualisation = (): void => {
   state.executionTime = state.currentMark.execution_time || 0;
 };
 
-onBeforeMount(async () => {
+const init = async (): Promise<void> => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCache: false });
 
@@ -811,12 +812,17 @@ onBeforeMount(async () => {
       markActualisation();
     }
   } else {
+    console.log('props', props);
+
     state.izd = await marksStore.fetchGetDataModelMarkObject({
       operationId: props.operationId,
       id: props.id,
       typeIzd: props.typeIzd,
       isIncludeBan: false
     });
+
+    console.log('izd', state.izd);
+
     if (!state.izd) {
       state.loader = false;
       showMessage('', 'Информация по отметке не доступна', 'w');
@@ -912,7 +918,7 @@ onBeforeMount(async () => {
     id: item.id
   }));
   state.loader = false;
-});
+};
 
 const updateObjMaxKolvo = () => {
   if (state.brak) {
@@ -955,9 +961,16 @@ const updateObjMaxKolvo = () => {
   }
 };
 
-onMounted(() => {
-  state.openModal = true;
-});
+watch(
+  () => props.open,
+  () => {
+    state.openModal = props.open;
+
+    if (props.open) {
+      init();
+    }
+  }
+);
 </script>
 
 <style scoped>
@@ -970,13 +983,13 @@ span {
 .block {
   border-radius: 10px;
   padding: 20px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   margin-top: 20px;
 }
 .head-block {
   border-radius: 10px;
   padding: 20px;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   display: grid;
   gap: 15px;
 
@@ -990,7 +1003,7 @@ span {
   }
 
   & .title {
-    color: var(--blue1);
+    color: var(--primary-color);
     margin-right: 10px;
   }
 
@@ -1009,8 +1022,8 @@ span {
       align-items: center;
 
       & .current {
-        background-color: var(--blue12);
-        color: var(--blue4);
+        background-color: var(--background-primary-color);
+        color: var(--link-color);
         padding: 3px 8px;
         border-radius: 6px;
       }
@@ -1063,7 +1076,7 @@ h5 {
   margin: 0;
 
   & span {
-    color: var(--red6);
+    color: var(--error-dark-color);
     font-size: 12px;
   }
 }

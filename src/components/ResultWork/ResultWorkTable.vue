@@ -2,8 +2,8 @@
   <YTable
     class="result-work-table"
     data-testid="ResultWork-TableSection-ScrollTable"
-    @unmount-scroll="emit('unmount-scroll', $event)"
     @unmount-paginate="unmountPaginate"
+    @unmount-scroll="emit('unmount-scroll', $event)"
   >
     <template #colspan>
       <col class="result-work__col_popover" />
@@ -86,8 +86,8 @@
             class="table-yui-kit__td-search__input"
             placeholder="Поиск по детали, сборке и изделию"
             show-history
-            @enter="handleSearch"
             @choosed="handleSearch"
+            @enter="handleSearch"
           />
         </YTableTh>
       </YHeadTableRow>
@@ -131,7 +131,7 @@
         </YTableTd>
 
         <YTableTd data-testid="ResultWork-TbodyRow-Date">
-          {{ dateToFormat(mark.date_build) }}
+          {{ getLocalDate(mark.date_build) }}
         </YTableTd>
 
         <YTableTd data-testid="ResultWork-TbodyRow-actionDescription">
@@ -291,7 +291,6 @@ import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
 import {
   ActionEntityTypes,
-  dateToFormat,
   ModelMarks,
   OperationTime
 } from '@pksep/zod-shared';
@@ -309,6 +308,7 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { resultWorkItems } from '@/components/ResultWork/result-work-items';
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const props = defineProps<IResultWorkTableProps>();
 const emit = defineEmits<IResultWorkTableEmit>();
@@ -469,7 +469,7 @@ const handleOpenUserModal = (id?: number): void => {
 <style scoped>
 .result-work__table-tr2,
 .result-work__table-tr2:hover {
-  color: var(--text-blue);
+  color: var(--primary-color);
 }
 
 td div.result-work-table__image-div {
@@ -626,7 +626,7 @@ col.result-work__table-tr2__col-count {
     .result-work__tr:nth-child(2n),
     .result-work__tr:nth-child(2n) .result-work__td_all-time
   ) {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .result-work__tr:nth-child(2n + 1) {
@@ -635,7 +635,7 @@ col.result-work__table-tr2__col-count {
 
 .result-work .result-work__tr:hover,
 .result-work__tr:hover .result-work__td_all-time {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .result-work__tr_result,

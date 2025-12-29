@@ -1,10 +1,10 @@
 import { ITableTaskByEntityItem } from '@/components/Production/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
-  dateToFormat,
   ModelProductionTask,
   StatusProductionTaskEnum,
   StockOrderType
@@ -40,7 +40,7 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
         await productionTaskStore.fetchGetProductionTaskWithOperationsPagination(
           {
             page: state.page,
-            status: state.status,
+            isBan: state.status === StatusProductionTaskEnum.archive,
             responsibleUserIds: state.responsibleUserIds
           }
         );
@@ -104,11 +104,11 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
   ): ITableTaskByEntityItem => {
     return {
       id: item.id,
-      dateCreate: dateToFormat(item.createdAt),
+      dateCreate: getLocalDate(item.createdAt, '-'),
       type: getType(item.working_type),
       timeExecution: getTimeMinutes(item.commonTimeExecution),
       totalPercent: 0,
-      dateExecution: dateToFormat(item.due_data),
+      dateExecution: getLocalDate(item.due_data),
       description: item.description
     };
   };

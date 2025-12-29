@@ -41,7 +41,7 @@
         class="users-work-table__row"
       >
         <YTableTd class="users-work-table__td">
-          {{ dateToFormat(result.date_build) }}
+          {{ getLocalDate(result.date_build, '-') }}
         </YTableTd>
 
         <YTableTd class="users-work-table__td">
@@ -78,7 +78,7 @@ import {
   IUsersWorkTableProps
 } from '@/components/Users/interfaces/interfaces';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
-import { dateToFormat } from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 defineOptions({
   name: 'UsersWorkTable'
@@ -134,11 +134,11 @@ const handleScroll = (e: Event): void => {
 }
 
 .users-work-table__row:nth-child(2n) {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .users-work-table__row:hover {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .users-work-table__th,

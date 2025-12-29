@@ -1,8 +1,8 @@
 <template>
   <YTable
-    @unmount-scroll="handlePagination"
     class="assembly-table-operation"
     :data-testid="props.dataTestid"
+    @unmount-scroll="handlePagination"
   >
     <template #head>
       <YHeadTableRow :data-testid="`${props.dataTestid}-TableRow`">
@@ -16,11 +16,11 @@
             size="small"
             :data-testid="`${props.dataTestid}-TableHeader-CheckboxSelectAll`"
             :disabled="props.tableBody.length === 0"
-            @change="handleCheckAll"
             :modelValue="
               state.checkOperations.size === props.tableBody.length &&
               props.tableBody.length !== 0
             "
+            @change="handleCheckAll"
           />
         </YTableTh>
 
@@ -113,8 +113,8 @@
               size="small"
               :data-testid="`${props.dataTestid}-TableBody-CheckboxSelect`"
               :model-value="state.checkOperations.has(assemble.id)"
-              @update:model-value="() => handleCheck(assemble)"
               @mousedown.stop
+              @update:model-value="() => handleCheck(assemble)"
             />
           </YTableTd>
 
@@ -122,25 +122,31 @@
             class="table-operation__td-popover no-print"
             :data-testid="`${props.dataTestid}-TableBody-Popover`"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-            @click.stop="togglePopover(assemble.id + assemble.number, $event)"
+            @click.stop="
+              togglePopover(`${assemble.id} + ${assemble.entityId}`, $event)
+            "
           >
             <div class="table-operation__wrapper">
               <YPopover
                 tooltip="Заказы"
                 :data-testid="`${props.dataTestid}-MainPopover-${assemble.id}`"
                 :is-show="
-                  statePopovers.popoverOpen[assemble.id + assemble.number]
+                  statePopovers.popoverOpen[
+                    `${assemble.id} + ${assemble.entityId}`
+                  ]
                 "
                 :options="[
                   {
                     value: 'Заказ',
-                    function: () => openShipmentsModal(assemble)
+                    function: () => {
+                      openShipmentsModal(assemble);
+                    }
                   }
                 ]"
-                @close="closePopover"
                 @click.stop="
-                  togglePopover(assemble.id + assemble.number, $event)
+                  togglePopover(`${assemble.id} + ${assemble.entityId}`, $event)
                 "
+                @close="closePopover"
               />
             </div>
           </YTableTd>
@@ -160,8 +166,8 @@
             class="table-operation__td-create-mark center no-print"
             :data-testid="`${props.dataTestid}-TableBody-CreateMark`"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-            @mousedown.stop
             @click.stop="openAddMark(assemble)"
+            @mousedown.stop
           >
             <div class="table-operation__create-mark-wrapper">
               <YButton
@@ -224,20 +230,16 @@
             }"
             :data-testid="`${props.dataTestid}-TableBody-Name`"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-            @mousedown.stop
             @click.stop="openObject(assemble.entityId, assemble.type)"
+            @mousedown.stop
           >
-            <button
-              class="none link"
-              @click="openObject(assemble.entityId, assemble.type)"
+            <TableNameCell
+              :attention="assemble.attention"
+              :description="assemble.description"
+              :discontinued="assemble.discontinued"
             >
               {{ assemble.name }}
-            </button>
-            <AlertTriangle
-              v-if="assemble.attention"
-              :text="assemble.description"
-            />
-            <DiscontinuedIcon v-if="assemble.discontinued" />
+            </TableNameCell>
           </YTableTd>
 
           <YTableTd
@@ -395,14 +397,14 @@
                   tooltip="Примечание"
                   :data-testid="`${props.dataTestid}-Popover2-${mark.id}`"
                   :is-show="stateMarkPopovers.popoverOpen[mark.id]"
-                  @close="closePopover"
-                  @click.stop="toggleMarkPopover(mark.id, $event)"
                   :options="[
                     {
                       value: 'Примечание',
                       function: () => openDescription(mark.description)
                     }
                   ]"
+                  @click.stop="toggleMarkPopover(mark.id, $event)"
+                  @close="closePopover"
                 />
               </div>
             </YTableTd>
@@ -459,29 +461,29 @@
     <ModalDescription
       :data-testid="`TableOperation-ModalDescription-${state.description}`"
       :open="state.showDescription"
-      @unmount-close="state.showDescription = false"
       :parametrs="state.description"
+      @unmount-close="state.showDescription = false"
     />
 
     <ModalMark
-      v-if="state.selectMarkId"
-      :key="state.markUpdateKey"
       :data-testid="`TableOperation-ModalMark-Update${state.selectMarkId}`"
-      :mark-id="state.selectMarkId"
-      :max-by-complect="state.maxByComplect"
+      :mark-id="state?.selectMarkId"
+      :max-by-complect="state?.maxByComplect"
+      :open="state?.isShowMarkUpdateModal"
       :update="true"
+      @close="unmountCloseModal"
       @unmount="unmountMarksUpdate"
     />
 
     <ModalMark
-      v-if="state.assembleId"
-      :id="state.assembleId"
-      :key="state.markKey"
+      :id="state?.assembleId"
       :data-testid="`TableOperation-ModalMark-Create${state.assembleId}`"
-      :max-by-complect="state.maxByComplect"
-      :operation-id="state.operationId"
-      :t-operation-id="state.assembleTOId"
+      :max-by-complect="state?.maxByComplect"
+      :open="state?.isShowMarkModal"
+      :operation-id="state?.operationId"
+      :t-operation-id="state?.assembleTOId"
       :type-izd="ProductionOperationType.assembly"
+      @close="unmountCloseModal"
       @unmount="unmountMarks"
     />
 
@@ -502,17 +504,17 @@
 
     <ModalCbed
       :id="state.parametrsObj"
-      @unmount="state.showCbed = false"
       :data-testid="`TableOperation-ModalCbed${state.parametrsObj}`"
       :open="state.showCbed"
+      @unmount="state.showCbed = false"
     />
 
     <ModalOperationPath
       :assemble-id="state.assembleProps?.id"
       :data-testid="`TableOperation-ModalOperationPath${state.assembleProps?.id}`"
       :open="state.isShowAssembleOperation"
-      @unmount-save="unmountOperationPath"
       @unmount-close="unmountCloseModal"
+      @unmount-save="unmountOperationPath"
     />
   </Teleport>
 </template>
@@ -531,8 +533,6 @@ import {
 import usePopover from '@/extensions/popover/use-popover';
 
 import TableImage from '@/UI/TableImage.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 import ModalMark from '@/components/Sclad/ModalMark.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
@@ -547,6 +547,7 @@ import type {
   ITableOperationEmits,
   IAssemblyTableOperationBodyItem
 } from '@/components/Assembly/interfaces/interfaces';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const router = useRouter();
 const assembleStore = useAssembleStore();
@@ -562,7 +563,6 @@ const { togglePopover: toggleMarkPopover, state: stateMarkPopovers } =
 
 const state = reactive({
   selectMarkId: null,
-  markUpdateKey: null,
   maxByComplect: null,
   operationId: null,
   assembleId: null,
@@ -573,8 +573,6 @@ const state = reactive({
   showProduct: false,
   showCbed: false,
   showDescription: false,
-
-  markKey: random(1, 999),
 
   showNormTime: false,
 
@@ -593,7 +591,9 @@ const state = reactive({
   openMarkPopover: {},
   assembleProps: null,
   isShowAssembleOperation: false,
-  isShowFileModal: false
+  isShowFileModal: false,
+  isShowMarkModal: false,
+  isShowMarkUpdateModal: false
 });
 
 const unmountMarksUpdate = (res): void => {
@@ -605,6 +605,8 @@ const unmountMarksUpdate = (res): void => {
 const unmountCloseModal = (): void => {
   state.isShowAssembleOperation = false;
   state.isShowFileModal = false;
+  state.isShowMarkModal = false;
+  state.isShowMarkUpdateModal = false;
 };
 
 const unmountMarks = (res): void | boolean => {
@@ -702,7 +704,7 @@ const openAddMark = (ass: IAssemblyTableOperationBodyItem): void => {
   state.operationId = ass.current.id;
   state.maxByComplect = ass.current.maxCreateByComplect;
   state.assembleId = ass.id;
-  state.markKey = random(1, 999);
+  state.isShowMarkModal = true;
 };
 
 const openUpdateMark = (
@@ -719,7 +721,7 @@ const openUpdateMark = (
   state.operationId = ass.current.id;
   state.maxByComplect = ass.current.maxCreateByComplect;
   state.selectMarkId = markId;
-  state.markUpdateKey = random(1, 999);
+  state.isShowMarkUpdateModal = true;
 };
 
 const openOperationPath = (assemble: IAssemblyTableOperationBodyItem): void => {
@@ -791,13 +793,13 @@ onBeforeMount(async () => {
 
 .assembly-table-operation {
   & th.table-operation__th-checked {
-    background-color: #d1e3ff;
+    background-color: var(--primary-hover-light-color);
   }
   & th.table-operation__th_2 {
-    color: var(--text-blue);
+    color: var(--primary-color);
   }
   & th.table-th.table-operation__th_2-preTime {
-    border-left: 0.5px solid var(--border-grey);
+    border-left: 0.5px solid var(--border-color);
   }
   & td.table-operation__td-checkbox {
     input.checkbox-yui-kit {
@@ -825,14 +827,14 @@ onBeforeMount(async () => {
     }
   }
   & td.table-operation__td-main-time {
-    border-right: 0.5px solid var(--border-grey);
+    border-right: 0.5px solid var(--border-color);
   }
 }
 
 button.table-operation__create-mark.ghost-yui-kit {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   & .icon-yui-kit {
-    color: var(--blue1);
+    color: var(--primary-color);
   }
 }
 
@@ -855,11 +857,11 @@ th.table-th.search {
 }
 
 tr.table-row:last-child > * {
-  border-bottom-color: var(--border-grey);
+  border-bottom-color: var(--border-color);
 }
 
 tr.table-row:nth-last-child(2) > * {
-  border-bottom-color: var(--border-grey);
+  border-bottom-color: var(--border-color);
 }
 
 td.assembly__td-type {
@@ -888,12 +890,12 @@ td.assembly__td--time {
 }
 
 tr.table-row.table-operation__brak {
-  --red7: #ffefee;
-  --red8: #ffd3ca;
-  background-color: var(--red7);
+  --ban-color: var(--ban-color);
+  --ban-active-color: var(--ban-active-color);
+  background-color: var(--ban-color);
   &:hover,
   &.active {
-    background-color: var(--red8);
+    background-color: var(--ban-active-color);
   }
 }
 </style>

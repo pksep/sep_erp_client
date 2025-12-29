@@ -8,13 +8,14 @@
           class="complect-cbed__order"
           data-testid="CompletCbed-Content-OrderFilter"
           :subtype-entity="[IzdType.cbed]"
-          @unmount-type="unmountChangeTypeOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
+          @unmount-type="unmountChangeTypeOrderFilter"
         />
 
         <ParentFilter
           class="complect-cbed__filter"
           data-testid="CompletCbed-Content-ParentFilter"
+          multiple
           :is-show-detal="false"
           @unmount-select="unmountParent"
         />
@@ -74,13 +75,13 @@ import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import useAssembleComplectTable from '@/components/Sclad/Complect/extensions/use-assemble-complect-table';
 import Chip from '@/UI/Chips/Chip.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
-import { IParentItems } from '@/UI/interfaces/parent-filter';
 import TableComplect from '@/components/Sclad/Complect/TableComplect.vue';
 
 const {
   fetchComplects,
   state: stateTable,
-  callPagination
+  callPagination,
+  unmountParent
 } = useAssembleComplectTable(IzdType.cbed, {
   decorators: {
     fetch: calle => {
@@ -121,18 +122,6 @@ const unmountSelectOrderFilter = (ids: number[]): void => {
     case OrderTypeEnum.sclad:
       stateTable.stockIds = ids;
       break;
-  }
-};
-
-const unmountParent = (data: IParentItems | IParentItems[]): void => {
-  if (Array.isArray(data)) {
-    if (data.length) {
-      stateTable.parent = data[0];
-    } else {
-      stateTable.parent = null;
-    }
-  } else {
-    stateTable.parent = data;
   }
 };
 

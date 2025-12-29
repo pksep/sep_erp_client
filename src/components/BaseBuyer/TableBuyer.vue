@@ -1,11 +1,13 @@
 <template>
   <div
-    @scroll="callPagination"
     class="scroll-table"
     :data-testid="props.dataTestid"
+    @scroll="callPagination"
   >
     <QuickFilter
       v-if="props.attention"
+      data-testid="TableBuyer-QuickFilter"
+      :hide_filter_responsibil="props.hide_filter_responsibil"
       @attention="
         () => {
           state.isSortedByAttention = !state.isSortedByAttention;
@@ -17,8 +19,6 @@
         }
       "
       @my_object="emit('sortToMyObject')"
-      data-testid="TableBuyer-QuickFilter"
-      :hide_filter_responsibil="props.hide_filter_responsibil"
     />
     <Loader v-if="state.loader" data-testid="TableBuyer-Loader" />
     <table class="provider_table" data-testid="TableBuyer-ProviderTable">
@@ -44,8 +44,8 @@
           v-for="buyer in state.allBuyer"
           :key="buyer.id"
           class="td-row"
-          @click="e => setBuyer(buyer, (e.target as HTMLElement).parentElement)"
           :data-testid="`TableBuyer-Tbody-TrBuyer${buyer.id}`"
+          @click="e => setBuyer(buyer, (e.target as HTMLElement).parentElement)"
         >
           <td :data-testid="`TableBuyer-Tbody-TrBuyerInn${buyer.id}`">
             {{ buyer.inn }}

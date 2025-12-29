@@ -68,9 +68,9 @@
             :data-testid="`${props.dataTestid}-Content-BlockTable-Table`"
             :items="state.komplect"
             :number-order="state.numberOrder"
-            @unmount-select="unmountSelectedItems"
-            @unmount-search="unmountSearchItems"
             @unmount-changed-items="unmountChangedItems"
+            @unmount-search="unmountSearchItems"
+            @unmount-select="unmountSelectedItems"
           />
         </div>
 
@@ -174,7 +174,6 @@ import {
 } from '@/components/Sclad/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import {
-  dateToFormat,
   ModelStockOrder,
   ModelStockOrderItem,
   StockOrderType
@@ -185,6 +184,7 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import useStockOrder from '@/api/stock-order';
 import { isClientError } from '@pksep/reqi';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const {
   fetchBannedStockOrder,
@@ -434,7 +434,7 @@ const setUnstageArcgive = (): void => {
 };
 
 const init = (): void => {
-  state.dateOrder = dateToFormat(state.stockOrder.date_order);
+  state.dateOrder = getLocalDate(state.stockOrder.date_order, '-');
   state.numberOrder = state.stockOrder.number_order;
 
   state.komplect = state.stockOrder.items;
@@ -500,11 +500,11 @@ watch(
   display: flex;
   gap: 10px;
   font-size: 18px;
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-worker__label-span {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .modal-worker__block {
@@ -547,7 +547,7 @@ button.modal-worker__button {
 }
 
 :deep(.modal-worker__copy:hover path) {
-  fill: var(--blue1);
+  fill: var(--primary-color);
 }
 
 .modal-worker :deep(textarea.input-yui-kit__input) {

@@ -40,24 +40,35 @@ const setFiles = async () => {
     if (file.ban) continue;
     if (file?.name?.indexOf('_archive_', 1) !== -1) continue;
     if (file?.path?.indexOf('_archive_', 1) !== -1) continue;
+
     photoPreloadUrl(
       file,
       async res => {
-        if (res.type == 'movi' || res.type == 'img') {
+        if (
+          res.type === 'movi' ||
+          res.type === 'img' ||
+          res.typename === 'pdf'
+        ) {
           if (file.path) {
             const loadFile = await getLoadFile(file.path);
+            let newItem;
             if (loadFile) {
-              const newItem = {
+              newItem = {
                 id: file.id,
-                path: loadFile.url,
+                path: loadFile,
                 type: res.type,
                 name: file.name
               };
-
-              file.ava
-                ? state.files.unshift(newItem)
-                : state.files.push(newItem);
+            } else {
+              newItem = {
+                id: file.id,
+                path: file.path,
+                type: res.type,
+                name: file.name
+              };
             }
+
+            state.files.push(newItem);
           }
         }
       },

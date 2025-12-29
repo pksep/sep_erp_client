@@ -108,12 +108,12 @@
           :class="
             'td-row ' + (shipments.id == props.select_sh ? 'td-row-all' : '')
           "
+          :data-testid="`TableKomplect-TableRow${shipments.id}`"
           @click="
             e =>
               setShipments(shipments, (e.target as HTMLElement).parentElement)
           "
           @dblclick="openShipmentsModal(shipments)"
-          :data-testid="`TableKomplect-TableRow${shipments.id}`"
         >
           <td
             v-if="props.cheked_show"
@@ -144,8 +144,8 @@
             >
               <p
                 class="checkbox_block_del"
-                @click="removeShipments(shipments)"
                 :data-testid="`TableKomplect-Cell-RemoveParagraph${shipments.id}`"
+                @click="removeShipments(shipments)"
               ></p>
             </div>
           </td>
@@ -176,8 +176,8 @@
           <td
             id="complect"
             class="center"
-            @click="openComplectation(shipments)"
             :data-testid="`TableKomplect-Cell-Complectation${shipments.id}`"
+            @click="openComplectation(shipments)"
           >
             <img
               v-if="
@@ -232,8 +232,8 @@
           <td
             class="center active"
             style="width: 50px; word-break: break-all"
-            @click="openDocuments(shipments)"
             :data-testid="`TableKomplect-Cell-Base${shipments.id}`"
+            @click="openDocuments(shipments)"
           >
             {{ shipments.base }}
           </td>
@@ -292,13 +292,13 @@
             class="center"
             :data-testid="`TableKomplect-Cell-DateByUrgency${shipments.id}`"
           >
-            {{ dateToFormat(shipments.date_by_urgency) }}
+            {{ getLocalDate(shipments.date_by_urgency, '-') }}
           </td>
           <td
             class="center"
             :data-testid="`TableKomplect-Cell-DateShipments${shipments.id}`"
           >
-            {{ dateToFormat(shipments.date_shipments) }}
+            {{ getLocalDate(shipments.date_shipments, '-') }}
           </td>
           <!-- Дата отгрузки -->
           <td
@@ -307,7 +307,7 @@
           >
             {{
               shipments?.sh_complit?.date_shipments_fakt
-                ? dateToFormat(shipments?.sh_complit?.date_shipments_fakt)
+                ? getLocalDate(shipments?.sh_complit?.date_shipments_fakt)
                 : '-'
             }}
           </td>
@@ -337,8 +337,8 @@
               atl="Показать"
               class="link_img"
               src="@/assets/img/link.jpg"
-              @click="openDescription(shipments.description)"
               :data-testid="`TableKomplect-Cell-ExclamationImage${shipments.id}`"
+              @click="openDescription(shipments.description)"
             />
           </td>
           <td
@@ -366,8 +366,8 @@
     <ModalComplect
       :data-testid="`TableKomplect-ModalKomplect${state.selectShipments?.id}`"
       :open="state.showComplectModal"
-      @close="state.showComplectModal = false"
       :shipment-id="state.selectShipments?.id"
+      @close="state.showComplectModal = false"
     />
     <ModalShipments
       v-if="state.selectShipments?.id"
@@ -386,7 +386,6 @@ import {
   eSelectSpan,
   dateDifference,
   shipmentsNullOne,
-  dateToFormat,
   organiseListToFormat,
   SPETIFICATION_FOR_OBJECT
 } from '@pksep/zod-shared';
@@ -399,6 +398,7 @@ import { ITableKomplectProps } from '@/components/IssueShipment/interfaces/inter
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import ModalComplect from '@/components/IssueShipment/ModalComplect.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 

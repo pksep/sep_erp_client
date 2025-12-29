@@ -197,8 +197,8 @@
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
-        @enter="unmountSearch"
         @choosed="unmountSearch"
+        @enter="unmountSearch"
       />
     </template>
 
@@ -246,8 +246,8 @@
               :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
               :is-show="statePopovers.popoverOpen[item.id]"
               :options="item.popovers"
-              @close="closePopover(item.id)"
               @click.stop="togglePopover(item.id, $event)"
+              @close="closePopover(item.id)"
             />
           </div>
         </YTableTd>
@@ -779,7 +779,7 @@ th.metalloworking-table__th_time {
 }
 
 th.metalloworking-table__th_selected {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .metalloworking-table__wrapper {
@@ -796,7 +796,7 @@ th.metalloworking-table__th_selected {
 }
 
 .metalloworking-table__row:nth-child(2n) {
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
 }
 
 .metalloworking-table__td {

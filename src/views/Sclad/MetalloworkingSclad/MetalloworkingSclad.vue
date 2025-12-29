@@ -45,6 +45,7 @@
             <ParentFilter
               class="metalloworking-sclad__objects"
               data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ParentFilter"
+              multiple
               @unmount-select="unmountChangePrantData"
             />
 
@@ -73,11 +74,11 @@
               data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-Table"
               :items="stateMetalloworkinTable.items"
               :selected-columns="stateMetalloworkinTable.selectColumns"
+              @unmount-delete-all="unmountDeleteMetalloworking"
               @unmount-scroll="unmountScroll"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectMetalloworking"
               @unmount-update="unmountUpdateByDetalId"
-              @unmount-delete-all="unmountDeleteMetalloworking"
             />
           </div>
 
@@ -91,8 +92,8 @@
               :columns="stateMetalloworkinTable.optionsSelectColumn"
               :elements="stateMetalloworkinTable.items"
               @unmount-cancel="unmountCloseSelectTablePrint"
-              @unmount-select="unmountSelectColumn"
               @unmount-print="handlePrint('metalloworking-sclad')"
+              @unmount-select="unmountSelectColumn"
             />
           </ShiftTransition>
 

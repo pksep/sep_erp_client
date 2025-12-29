@@ -110,11 +110,7 @@
           class="workers-for-izd-table__td center"
           :data-testid="`${props.dataTestid}-Row-TdDate-${order.id}`"
         >
-          {{
-            order.stockOrder.date_order
-              ? dateToFormat(order.stockOrder.date_order)
-              : '-'
-          }}
+          {{ getLocalDate(order.stockOrder.date_order, '-') }}
         </YTableTd>
 
         <!-- Заказано -->
@@ -136,8 +132,8 @@
             is-integer
             :data-testid="`${props.dataTestid}-Row-TdShipment-Input-${order.id}`"
             :min="1"
-            @update:modelValue="value => unmountChange(order.id, value)"
             @mousedown.stop
+            @update:modelValue="value => unmountChange(order.id, value)"
           />
         </YTableTd>
       </YTableRow>
@@ -152,7 +148,7 @@ import {
   IWorkersForIzdTableWithAction
 } from '@/components/Sclad/WorkersForIzd/interface';
 import { showMessage } from '@/utils';
-import { dateToFormat } from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({

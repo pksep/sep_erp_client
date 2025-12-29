@@ -31,7 +31,7 @@
               {{ state.izdels?.name }}
             </span>
 
-            <CopyIcon :content="state.izdels.name" />
+            <CopyIcon :content="state.izdels.name || ''" />
           </div>
 
           <p
@@ -49,7 +49,7 @@
               {{ state.izdels?.designation }}
             </span>
 
-            <CopyIcon :content="state.izdels?.designation" />
+            <CopyIcon :content="state.izdels?.designation || ''" />
           </p>
 
           <div
@@ -81,6 +81,36 @@
               data-testid="ModalShipmentsToIzed-CountOfSclad-Quantity"
             >
               {{ state.izdels?.quantity }}
+            </span>
+          </div>
+          <div
+            class="modal-shipments-to-ized__info"
+            data-testid="ModalShipmentsToIzed-CountOfSclad"
+          >
+            <span class="modal-shipments-to-ized__info-designation">
+              {{ $t('orderList.info.quantityInKit') }}:
+            </span>
+
+            <span
+              class="modal-shipments-to-ized__info-value"
+              data-testid="ModalShipmentsToIzed-CountOfSclad-Quantity"
+            >
+              {{ state.izdels?.in_kit }}
+            </span>
+          </div>
+          <div
+            class="modal-shipments-to-ized__info"
+            data-testid="ModalShipmentsToIzed-CountOfSclad"
+          >
+            <span class="modal-shipments-to-ized__info-designation">
+              {{ $t('orderList.info.freeQuantity') }}:
+            </span>
+
+            <span
+              class="modal-shipments-to-ized__info-value"
+              data-testid="ModalShipmentsToIzed-CountOfSclad-Quantity"
+            >
+              {{ moreMinusNum(state.izdels?.quantity - state.izdels?.in_kit) }}
             </span>
           </div>
         </div>
@@ -152,8 +182,8 @@
                     'modal-shipments-to-ized__row_not-deficit':
                       shipment?.deficitByShipments === 0
                   }"
-                  @click="openShipments(shipment.id)"
                   :data-testid="`ModalShipmentsToIzed-Tbody-List${shipment.id}`"
+                  @click="openShipments(shipment.id)"
                 >
                   <YTableTd
                     class="modal-shipments-to-ized__td"
@@ -274,8 +304,8 @@
                   v-for="work of state.stockOrders"
                   :key="work.id"
                   class="modal-shipments-to-ized__row"
-                  @click="openScladShipments(work)"
                   :data-testid="`ModalShipmentsToIzed-TbodySclad-StockOrder${work.id}`"
+                  @click="openScladShipments(work)"
                 >
                   <YTableTd
                     class="modal-shipments-to-ized__td"
@@ -397,8 +427,8 @@
                 v-for="task of state.productionTasks"
                 :key="task.id"
                 class="modal-shipments-to-ized__row"
-                @click="openProductionTask(task.id)"
                 :data-testid="`ModalShipmentsToIzed-TbodyProductionTask-ProductionTask${task.id}`"
+                @click="openProductionTask(task.id)"
               >
                 <YTableTd
                   class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
@@ -512,7 +542,7 @@
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyDeliveryList-DateOrder"
                   >
-                    {{ dateToFormat(delivery.dateCreated) }}
+                    {{ getLocalDate(delivery.dateCreated, '-') }}
                   </YTableTd>
 
                   <YTableTd
@@ -580,10 +610,10 @@
         :acess="props.acess"
         :open="state.isShowModalScladOrder"
         :stock-order-id="state.selectScladOrderId"
+        @unmount-change-stock-order-item="unnmountChangeStockOrderItem"
         @unmount-close="unmountCloseScladShipments"
         @unmount-delete-stock-order="unmountDeleteStockOrder"
         @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
-        @unmount-change-stock-order-item="unnmountChangeStockOrderItem"
       />
 
       <ModalNeedShipmentsToSclad
@@ -637,7 +667,8 @@ import {
   IzdType,
   ModelDeliveries,
   ModelStockOrder,
-  ModelStockOrderItem
+  ModelStockOrderItem,
+  moreMinusNum
 } from '@pksep/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -950,7 +981,7 @@ p {
   gap: 10px;
 
   font-size: 18px;
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-shipments-to-ized__info-designation,
@@ -964,11 +995,11 @@ p {
 }
 
 .modal-shipments-to-ized__info-value {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .modal-shipments-to-ized__info-value_link {
-  color: var(--blue20);
+  color: var(--link-color);
 
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -984,7 +1015,7 @@ p {
 }
 .modal-shipments-to-ized__count {
   font-weight: 700;
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-shipments-to-ized__row {
@@ -993,11 +1024,11 @@ p {
 }
 
 .modal-shipments-to-ized__row:hover {
-  background-color: var(--blue11);
+  background-color: var(--primary-pressed-light-color);
 }
 
 .modal-shipments-to-ized__empty {
-  color: var(--blue1);
+  color: var(--primary-color);
   font-weight: 700;
 }
 
@@ -1081,10 +1112,10 @@ th.modal-shipments-to-ized__th {
 }
 
 .modal-shipments-to-ized__row_not-deficit {
-  background-color: var(--grey1);
+  background-color: var(--button-neutral-color);
 }
 
 .modal-shipments-to-ized__td_deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 </style>

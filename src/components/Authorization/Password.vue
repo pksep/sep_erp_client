@@ -14,17 +14,17 @@
         v-if="state.typePassword === 'text'"
         data-testid="Password-Inputs-OpenEye"
         name="eye"
+        tabindex="0"
         @click="changeType"
         @keyup.enter="changeType"
-        tabindex="0"
       />
       <YIcon
         v-if="state.typePassword === 'password'"
         data-testid="Password-Inputs-CloseEye"
         name="eye-off"
+        tabindex="0"
         @click="changeType"
         @keyup.enter="changeType"
-        tabindex="0"
       />
     </div>
     <YInput
@@ -88,7 +88,7 @@ fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
   font-size: 16px;
   border-radius: 12px;
   &::placeholder {
-    color: var(--grey4);
+    color: var(--text-light-color);
   }
 }
 
@@ -98,14 +98,14 @@ fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
   justify-content: space-between;
   color: #666666;
   & svg.icon-yui-kit {
-    color: var(--grey6);
+    color: var(--text-neutral-color);
     cursor: pointer;
     margin-right: 3px;
   }
 }
 
 .authorization__label {
-  color: var(--text-grey);
+  color: var(--text-neutral-color);
 }
 
 @media (max-width: 768px) {

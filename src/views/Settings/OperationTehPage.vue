@@ -408,8 +408,8 @@
 
       <ModalConfirm
         :open="state.isShowConfirm"
-        @unmount-confirm="handleDelete"
         @unmount-close="handleClose"
+        @unmount-confirm="handleDelete"
       >
         Вы уверены, что хотите перенести в архив “{{
           state.currentOperation.name || ''
@@ -485,7 +485,10 @@ const computedOptions = computed((): IOperationTehOption[] =>
       usersId: operation?.users?.map(user => user.id) || [],
       metaloworking: operation.metaloworking,
       assembly: operation.assembly,
-      sclad: operation.sclad
+      sclad: operation.sclad,
+      equipmentIds: operation.equipmentIds || undefined,
+      helperTimeMinute: operation.helperTime,
+      preTimeMinute: operation.preTime
     };
   })
 );
@@ -594,7 +597,8 @@ const createTypeOperation = async (
     assembly: form.assembly,
     sclad: form.sclad,
     preTimeMinute: +form.preTimeMinute,
-    helperTimeMinute: +form.helperTimeMinute
+    helperTimeMinute: +form.helperTimeMinute,
+    equipmentIds: form.equipmentIds
   });
 };
 
@@ -616,12 +620,13 @@ const editTypeOperation = async (
     assembly: form.assembly,
     sclad: form.sclad,
     preTimeMinute: +form.preTimeMinute,
-    helperTimeMinute: +form.helperTimeMinute
+    helperTimeMinute: +form.helperTimeMinute,
+    equipmentIds: form.equipmentIds
   });
 };
 
 const setTypeOperation = async (): Promise<void> => {
-  await operationStore.getAllTypeOperations();
+  await operationStore.getAllTypeOperations(false);
   if (state.getTypeOperations) state.operations = state.getTypeOperations;
 };
 
@@ -651,7 +656,7 @@ onMounted(async () => {
 .operation-teh-page__head-row:nth-child(1) .operation-teh-page__th:nth-child(1),
 .operation-teh-page__head-row:nth-child(1)
   .operation-teh-page__th:nth-child(2) {
-  border-bottom: 1px solid var(--border-grey);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .operation-teh-page__head-row:nth-child(1) .operation-teh-page__th {
@@ -659,14 +664,14 @@ onMounted(async () => {
 }
 
 .operation-teh-page__head-row:nth-child(2) .operation-teh-page__th {
-  color: var(--blue1);
+  color: var(--primary-color);
   --th-horizontal-padding: 7px;
   --th-vertical-padding: 10px;
   line-height: 100%;
 }
 
 .operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:first-child {
-  border-left: 1px solid var(--border-grey);
+  border-left: 1px solid var(--border-color);
 }
 .operation-teh-page__row {
   cursor: pointer;
@@ -709,7 +714,7 @@ onMounted(async () => {
 
 .operation-teh-page__row:hover,
 .operation-teh-page__row_active {
-  background-color: var(--blue21);
+  background-color: var(--primary-hover-light-color);
 }
 
 .operation-teh-page__td {

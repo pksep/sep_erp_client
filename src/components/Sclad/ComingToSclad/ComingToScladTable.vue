@@ -71,8 +71,8 @@
         show-history
         :data-testid="`${dataTestid}-Search`"
         :placeholder="$t('comingToSclad.table.search.placeholder')"
-        @enter="unmountSearch"
         @choosed="unmountSearch"
+        @enter="unmountSearch"
       />
     </template>
 
@@ -88,15 +88,15 @@
             <YTableRow
               class="coming-to-sclad-table__row"
               :data-testid="`${dataTestid}-Table-Body-Row${idx}`"
+              @dblclick="handleDblclick(waybill)"
               @mouseenter="handleMouseEnter"
               @mouseleave="handleMouseLeave"
-              @dblclick="handleDblclick(waybill)"
             >
               <YTableTd
                 class="coming-to-sclad-table__td"
                 :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdPopover`"
-                @mousedown.stop
                 @click.stop="togglePopover(waybill.id, $event)"
+                @mousedown.stop
               >
                 <div
                   class="coming-to-sclad-table__wrapper"
@@ -403,7 +403,7 @@ onMounted(() => {
 }
 
 .coming-to-sclad-table__td_link {
-  color: var(--blue20);
+  color: var(--link-color);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;

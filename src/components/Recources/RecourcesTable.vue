@@ -26,8 +26,8 @@
         show-history
         :data-testid="`${props.dataTestid}-Search`"
         :placeholder="searchPlaceholder"
-        @enter="unmountSearch"
         @choosed="unmountSearch"
+        @enter="unmountSearch"
       />
     </template>
 

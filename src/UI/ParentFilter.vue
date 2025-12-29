@@ -35,14 +35,26 @@
         name="chevron-down"
         :data-testid="`${props.dataTestid}-ArrowDown`"
       />
+
+      <Teleport to="body">
+        <ModalBaseProduct
+          :data-testid="`${props.dataTestid}Modal`"
+          :is-show-detal="props.isShowDetal"
+          :list="state.items"
+          :open="state.openBaseProduct"
+          :select-is-many="props.multiple"
+          @close="state.openBaseProduct = false"
+          @unmount="unmountBaseProduct"
+        />
+      </Teleport>
     </template>
     <template #options>
       <hr class="parent-filter__hr" />
       <ParentFilterTable
         v-if="state.items?.length"
         :items="state.items"
-        @unmount-remove="deleteItem"
         :multiple="props.multiple"
+        @unmount-remove="deleteItem"
       />
       <span
         v-else
@@ -53,17 +65,6 @@
       </span>
     </template>
   </YSelectList>
-  <Teleport to="body">
-    <ModalBaseProduct
-      :data-testid="`${props.dataTestid}Modal`"
-      :is-show-detal="props.isShowDetal"
-      :list="state.items"
-      :open="state.openBaseProduct"
-      @unmount="unmountBaseProduct"
-      @close="state.openBaseProduct = false"
-      :select-is-many="props.multiple"
-    />
-  </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -162,12 +163,12 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
   cursor: pointer;
 
   & .red {
-    color: var(--red4);
+    color: var(--error-color);
   }
 }
 
 .parent-filter__hr {
-  border: 0.5px solid var(--grey1);
+  border: 0.5px solid var(--button-neutral-color);
   margin: 0;
   margin-top: 2px;
   margin-bottom: 7px;

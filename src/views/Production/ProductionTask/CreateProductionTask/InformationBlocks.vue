@@ -21,8 +21,8 @@
           v-for="(shipment, inx) of state.shipments"
           :key="shipment.id"
           class="td-row"
-          @click="openShipments(shipment.id)"
           :data-testid="`PZInformationBlock-Table-Tr${shipment.id}`"
+          @click="openShipments(shipment.id)"
         >
           <td
             :data-testid="`PZInformationBlock-Table-Td-Number-${shipment.id}`"
@@ -58,9 +58,9 @@
 
 <script lang="ts" setup>
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@pksep/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 export interface IPropsInformationBlocks {
   shipmentIds: number[];
@@ -105,8 +105,8 @@ const fetchData = async (shipmentIds: number[]): Promise<void> => {
   if (shipments) {
     state.shipments = shipments.map(ship => ({
       ...ship,
-      dateByUrgency: dateToFormat(ship.date_by_urgency),
-      dateShipments: dateToFormat(ship.date_shipments)
+      dateByUrgency: getLocalDate(ship.date_by_urgency, '-'),
+      dateShipments: getLocalDate(ship.date_shipments, '-')
     }));
   }
 };

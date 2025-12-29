@@ -65,8 +65,8 @@
               :data-testid="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
               :is-show="state.openPopover[action.id]"
               :options="getPopoverOptions(action)"
-              @close="() => (state.openPopover[action.id] = false)"
               :tooltip-position="idx ? 'top-left' : 'bottom-left'"
+              @close="() => (state.openPopover[action.id] = false)"
             />
           </YTableTd>
 
@@ -106,9 +106,9 @@
           />
 
           <ModalChain
-            @unmount="closeChainModal"
             :action-id="state.selectedActionId"
             :open="state.openActionChain"
+            @unmount="closeChainModal"
           />
 
           <ModalCbed
@@ -156,10 +156,9 @@
           />
 
           <ModalMark
-            v-if="state.modalMarkKey"
-            :key="state.modalMarkKey"
             :is-hide-complet="true"
             :markId="state.entityId"
+            :open="state.isShowMarkModal"
             :update="true"
             @close="unmountCloseModal"
           />
@@ -208,10 +207,7 @@ const state = reactive<{
   parametrs: any;
   selectedActionId: number | null;
   modalDetalKey: number | null;
-  modalDocumentKey: number | null;
-  modalMarkKey: number | null;
   modalTechProcessKey: number | null;
-  modalOperationKey: number | null;
   modalShipmentKey: number | null;
   entityId: null | number;
   modelWithModals: Set<string>;
@@ -221,6 +217,7 @@ const state = reactive<{
   isShowProductModal: boolean;
   isShowCbedModal: boolean;
   isShowFileModal: boolean;
+  isShowMarkModal: boolean;
   openPopover: {
     [key: number]: boolean;
   };
@@ -248,25 +245,20 @@ const state = reactive<{
   ),
   parametrs: null,
   modalDetalKey: null,
-  modalDocumentKey: null,
-  modalMarkKey: null,
   modalTechProcessKey: null,
-  modalOperationKey: null,
   modalShipmentKey: null,
   isShowCbedModal: false,
   isShowProductModal: false,
   isShowShComplitModal: false,
   isShowWaybillModal: false,
   isShowFileModal: false,
+  isShowMarkModal: false,
   openPopover: {}
 });
 
 const unmountCloseModal = (): void => {
   state.modalDetalKey = null;
-  state.modalDocumentKey = null;
-  state.modalMarkKey = null;
   state.modalTechProcessKey = null;
-  state.modalOperationKey = null;
   state.modalShipmentKey = null;
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
@@ -274,6 +266,7 @@ const unmountCloseModal = (): void => {
   state.isShowShComplitModal = false;
   state.isShowWaybillModal = false;
   state.isShowFileModal = false;
+  state.isShowMarkModal = false;
 };
 
 const closeChainModal = () => {
@@ -348,7 +341,6 @@ const checkModalType = item => {
       }
       break;
     case ActionEntityTypes.document:
-      state.modalDocumentKey = random(1, 999);
       state.entityId = item.document_id;
       break;
     case ActionEntityTypes.tech_process:
@@ -368,7 +360,7 @@ const checkModalType = item => {
       state.isShowShComplitModal = true;
       break;
     case ActionEntityTypes.mark:
-      state.modalMarkKey = random(1, 999);
+      state.isShowMarkModal = true;
       state.entityId = item.mark_id;
       break;
     case ActionEntityTypes.rack:

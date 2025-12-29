@@ -101,8 +101,8 @@
           v-if="stateNew.isShowCompanyModal"
           :data-testid="`${props.dataTestid}-ModalListCompany`"
           :default-buyer="stateNew.company"
-          @unmount="unmountCloseModal"
           @change="unmountChangeCompany"
+          @unmount="unmountCloseModal"
         />
       </Teleport>
     </template>
@@ -162,7 +162,6 @@ import {
   TShippedItemUser
 } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
 import {
-  dateToFormat,
   IShippedShipment,
   ModelCompany,
   ModelDocuments,
@@ -177,6 +176,7 @@ import ShippedGoodsTable from '@/components/Sclad/IssueToPull/ShippedGoodsTable.
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import { showMessage } from '@/utils';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -331,7 +331,7 @@ const getGoodsItem = (
   return {
     id: shipment.id,
     productId: shipment.productId,
-    dateFactShipment: dateToFormat(shipment.date_order),
+    dateFactShipment: getLocalDate(shipment.date_order, '-'),
     designation: shipment?.product?.articl || '-',
     collectorUser: shipment?.builder || null,
     nameController: shipment.controller?.login || null,
@@ -476,7 +476,7 @@ watch(
 
 <style scoped>
 .modal-sh-complit-list {
-  color: var(--black3);
+  color: var(--text-color);
 }
 
 .modal-sh-complit-list__content,
@@ -504,7 +504,7 @@ watch(
   flex-shrink: 0;
 }
 .modal-sh-complit-list__label-title_grey {
-  color: var(--grey6);
+  color: var(--text-neutral-color);
 }
 
 .modal-sh-complit-list__number {
@@ -513,7 +513,7 @@ watch(
 .modal-sh-complit-list__delimitr {
   height: 1px;
   width: 100%;
-  background-color: var(--border-grey);
+  background-color: var(--border-color);
 }
 
 :deep(.modal-sh-complit-list__calendar button button) {
@@ -528,7 +528,7 @@ watch(
 }
 
 .modal-sh-complit-list__block-title {
-  color: var(--black);
+  color: var(--text-color);
   font-size: 18px;
 }
 

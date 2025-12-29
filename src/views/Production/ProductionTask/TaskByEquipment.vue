@@ -57,7 +57,6 @@ import {
   IShortOperationItem
 } from '@/components/ProductionTask/interface';
 import {
-  dateToFormat,
   IzdType,
   ModelMarks,
   ModelOperation,
@@ -68,6 +67,7 @@ import {
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const route = useRoute();
 const router = useRouter();
@@ -149,7 +149,7 @@ const getType = (item: any): [IzdType, string] => {
 const returnFirstDate = (entity: any): string => {
   const { shipment } = entity;
 
-  return shipment?.date_shipments ? dateToFormat(shipment.date_shipments) : '-';
+  return getLocalDate(shipment?.date_shipments, '-');
 };
 
 const leftToDo = (item: any, productionTaskId: number): number => {
@@ -192,7 +192,7 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
   return {
     id: mark.id,
     countComplited: mark.kol,
-    dateExecution: dateToFormat(mark.date_build),
+    dateExecution: getLocalDate(mark.date_build, '-'),
     timeExecution: getTimeFromHour(mark.execution_time)
   };
 };
@@ -204,7 +204,7 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
 
   return {
     tasks,
-    numberTask: `№ ${position.id} от ${dateToFormat(position.createdAt)}`,
+    numberTask: `№ ${position.id} от ${getLocalDate(position.createdAt, '-')}`,
     dateExecution: new Date(position.due_data),
     descripiton: position.description
   };
@@ -275,7 +275,7 @@ onMounted(async () => {
 }
 
 .task-by-equipment__equipment {
-  color: var(--blue1);
+  color: var(--primary-color);
   font-weight: 700;
 }
 

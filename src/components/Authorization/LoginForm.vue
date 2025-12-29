@@ -27,13 +27,13 @@
           class="authorization__combobox"
           data-testid="LoginForm-TabelNumber-Combobox"
           placeholder="Введите табельный номер"
-          :default-option="state.data.tabel"
-          :disable-open="state.data.tabels?.length == 0"
-          :options="state.data.tabels"
-          @keyup.enter="login"
+          :default-option="loginState.data.tabel"
+          :disable-open="loginState.data.tabels?.length == 0"
+          :options="loginState.data.tabels"
           @change="getTabel"
           @error="findData"
           @focusout-option="changeCombobox"
+          @keyup.enter="login"
         />
       </div>
       <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
@@ -49,17 +49,17 @@
           data-testid="LoginForm-Login-Combobox"
           name="initial"
           placeholder="Введите логин"
-          :default-option="state.data.login"
-          :disable-open="state.data.logins?.length == 0"
-          :options="state.data.logins"
-          @keyup.enter="login"
+          :default-option="loginState.data.login"
+          :disable-open="loginState.data.logins?.length == 0"
+          :options="loginState.data.logins"
           @change="getLogin"
           @error="findData"
           @focusout-option="changeCombobox"
+          @keyup.enter="login"
         />
       </div>
       <Password
-        v-model="state.data.password"
+        v-model="loginState.data.password"
         data-testid="LoginForm-Password"
         @keyup.enter="login"
       />
@@ -69,7 +69,7 @@
       >
         <YCheckbox
           id="save"
-          v-model="state.isSaveSession"
+          v-model="loginState.isSaveSession"
           class="authorization__save-account__checkbox"
           data-testid="LoginForm-SaveAccount-Checkbox"
           size="big"
@@ -88,8 +88,8 @@
         data-testid="LoginForm-Login-Button"
         size="small"
         type="submit"
-        :aria-hidden="state.isDisabledLogin"
-        :disabled="state.isDisabledLogin"
+        :aria-hidden="loginState.isDisabledLogin"
+        :disabled="loginState.isDisabledLogin"
         @click="login"
         @keyup.enter="login"
         >Войти</YButton
@@ -105,16 +105,47 @@ import AuthorizationFigure from '@/components/Authorization/AuthorizationFigure.
 import type { IDataTestIdProp } from './interfaces/interfaces';
 import { showMessage } from '@/utils/';
 
+interface Profile {
+  id?: number;
+  login: string;
+  tabel: string;
+}
+
+interface LoginData extends Profile {
+  password: string | null;
+  logins: string[];
+  profiles: Profile[];
+  tabels: string[];
+}
+
+interface State {
+  data: LoginData;
+  isSaveSession: boolean;
+  isDisabledLogin: boolean;
+}
+
 const props = withDefaults(defineProps<IDataTestIdProp>(), {
   dataTestid: 'LoginForm'
 });
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits<
+  (
+    e: 'unmount',
+    payload: {
+      id: number;
+      tabel: string;
+      login: string;
+      password: string;
+      saveSession: boolean;
+    }
+  ) => true
+>();
 
-const state = reactive({
+const loginState = reactive<State>({
   data: {
     login: null,
     password: null,
+    tabel: null,
     logins: [],
     profiles: [],
     tabels: []
@@ -125,13 +156,17 @@ const state = reactive({
 
 const buttonLoginRef = ref(null);
 
-const loginData = defineModel();
+const loginData = defineModel<LoginData | null>();
 
 const findData = (): void => {
-  const arrLogins = state.data.logins;
-  const arrTabels = state.data.tabels;
-  const arrLoginsFilter = arrLogins.includes(state.data.login);
-  const arrTabelsFilter = arrTabels.includes(state.data.tabel);
+  const arrLogins = loginState.data.logins;
+  const arrTabels = loginState.data.tabels;
+  const arrLoginsFilter = loginState.data.login
+    ? arrLogins.includes(loginState.data.login)
+    : false;
+  const arrTabelsFilter = loginState.data.tabel
+    ? arrTabels.includes(loginState.data.tabel)
+    : false;
   if (!(arrLoginsFilter || arrTabelsFilter)) {
     showMessage(
       '',
@@ -143,39 +178,45 @@ const findData = (): void => {
 };
 
 const getLogin = (login: string): void => {
-  state.data.login = login;
-  state.data.tabel =
-    state.data.profiles.find(profile => profile.login === login)?.tabel || '';
+  loginState.data.login = login;
+  loginState.data.tabel =
+    loginState.data.profiles.find(profile => profile.login === login)?.tabel ||
+    '';
 };
 
 const getTabel = (tabel: string): void => {
-  state.data.tabel = tabel;
-  state.data.login =
-    state.data.profiles.find(profile => profile.tabel === tabel)?.login || '';
+  loginState.data.tabel = tabel;
+  loginState.data.login =
+    loginState.data.profiles.find(profile => profile.tabel === tabel)?.login ||
+    '';
 };
 
 watch(
-  () => state.data.tabel,
+  () => loginState.data.tabel,
   newValue => {
-    getTabel(newValue);
+    if (newValue) {
+      getTabel(newValue);
+    }
   },
   { once: true }
 );
 
 watch(
-  () => state.data.login,
+  () => loginState.data.login,
   newValue => {
-    getLogin(newValue);
+    if (newValue) {
+      getLogin(newValue);
+    }
   },
   { once: true }
 );
 
 const login = (): void => {
-  const profile = state.data.profiles.find(
-    item => item.tabel === state.data?.tabel
+  const profile = loginState.data.profiles.find(
+    item => item.tabel === loginState.data?.tabel
   );
 
-  if (!profile?.id) {
+  if (!profile.id) {
     showMessage(
       '',
       'Пользователь не найден или данные введены неправильно',
@@ -186,43 +227,54 @@ const login = (): void => {
   }
 
   emits('unmount', {
-    id: profile?.id,
-    tabel: state.data.tabel,
-    login: state.data.login,
-    password: state.data.password,
-    saveSession: state.isSaveSession
+    id: profile.id,
+    tabel: loginState.data.tabel ?? '',
+    login: loginState.data.login ?? '',
+    password: loginState.data.password ?? '',
+    saveSession: loginState.isSaveSession
   });
 };
 
 watch(
   loginData,
   () => {
-    state.data = loginData.value;
+    if (loginData.value) {
+      loginState.data = loginData.value;
+    }
   },
   { deep: true }
 );
 
 watch(
-  [() => state.data.login, () => state.data.tabel, () => state.data.password],
+  [
+    () => loginState.data.login,
+    () => loginState.data.tabel,
+    () => loginState.data.password
+  ],
   () => {
-    state.isDisabledLogin = !(
-      state.data.login &&
-      state.data.tabel &&
-      state.data?.login != '' &&
-      state.data?.tabel != '' &&
-      state.data.password?.length > 2
+    loginState.isDisabledLogin = !(
+      loginState.data.login &&
+      loginState.data.tabel &&
+      loginState.data?.login != '' &&
+      loginState.data?.tabel != '' &&
+      loginState.data.password?.length > 2
     );
   }
 );
 
 const changeCombobox = (): void => {
-  if (!state.isDisabledLogin && document.activeElement.tagName !== 'INPUT') {
+  if (
+    !loginState.isDisabledLogin &&
+    document.activeElement.tagName !== 'INPUT'
+  ) {
     buttonLoginRef.value?.$el?.focus();
   }
 };
 
 onMounted(async () => {
-  state.data = loginData.value;
+  if (loginData.value) {
+    loginState.data = loginData.value;
+  }
 });
 </script>
 
@@ -244,7 +296,7 @@ onMounted(async () => {
 }
 
 button.button-yui-kit.authorization__login {
-  background: #77a6ff;
+  background: var(--primary-color);
   font-size: 20px;
   border-radius: 12px !important;
   padding: 16px 13px;
@@ -256,13 +308,13 @@ button.button-yui-kit.authorization__login {
     background: #548cf6;
   }
   &.disabled-yui-kit {
-    color: var(--grey6);
-    background: var(--grey1);
+    color: var(--text-neutral-color);
+    background: var(--button-neutral-color);
   }
 }
 
 .authorization__label {
-  color: var(--text-grey);
+  color: var(--text-neutral-color);
 }
 
 .authorization__label.authorization__label_darken {
@@ -289,7 +341,7 @@ label.authorization__label.authorization__label_checkbox {
 }
 
 .authorization__save-account__checkbox:disabled {
-  border-color: var(--grey7);
+  border-color: var(--text-light-color);
 }
 
 .authorization__combobox {
@@ -304,12 +356,12 @@ label.authorization__label.authorization__label_checkbox {
   & :deep(.filter__header) {
     --radius: 12px;
     width: var(--width);
-    color: var(--grey4);
+    color: var(--text-light-color);
     padding: 0;
     border-color: #66666659;
     max-width: var(--width);
     & input.combobox__input::placeholder {
-      color: var(--grey4);
+      color: var(--text-light-color);
     }
   }
   & :deep(.filter__options) {

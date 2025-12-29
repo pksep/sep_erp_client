@@ -25,14 +25,14 @@
             'td-row-all': item === state.selectItem,
             tooltip: true
           }"
-          @dblclick="dbClick(item)"
           @click="click(item)"
+          @dblclick="dbClick(item)"
         >
           <YTableTd data-testid="TaskTable-Td-Number">
             {{ item?.id }}
           </YTableTd>
           <YTableTd data-testid="TaskTable-Td-NumberPZ">
-            {{ item?.due_data ? dateToFormat(item?.due_data) : '-' }}
+            {{ getLocalDate(item?.due_data, '-') }}
           </YTableTd>
           <YTableTd data-testid="TaskTable-Td-due_data">
             {{ item?.description }}
@@ -58,7 +58,8 @@
 </template>
 
 <script setup lang="ts">
-import { dateToFormat, ModelProductionTask } from '@pksep/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
+import { ModelProductionTask } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 interface ISmallTaskTableProps {
@@ -100,7 +101,7 @@ const click = (item: any): void => {
   background-color: transparent;
 
   & .icon-yui-kit {
-    color: var(--red6);
+    color: var(--error-dark-color);
   }
 }
 

@@ -9,8 +9,8 @@
         >
           <YCalendar
             is-range
-            @change="unmountDatepickerRange"
             :data-testid="`BoardFilters-Calendar`"
+            @change="unmountDatepickerRange"
           />
         </YTooltip>
         <YBaseFilter
@@ -28,7 +28,7 @@
           class="board-filters__operation-filter"
           default-option="Все"
           no-option-text="Все"
-          title="Вид операции:"
+          title="Тип операции:"
           is-posible-to-clear
           is-search
           :options="state.operations"
@@ -53,14 +53,15 @@
         <OrderFilter
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
+          @unmount-open="unmountOpenOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="typeOrderFiltering"
-          @unmount-open="unmountOpenOrderFilter"
         />
         <ParentFilter
-          @unmount-select="unmountParentFilter"
           class="board-filters__parent-filter"
           multiple
+          :is-show-detal="workingType === StockOrderType.metall ? true : false"
+          @unmount-select="unmountParentFilter"
         />
         <ProductionFilter
           class="board-filters__production-filter"

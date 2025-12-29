@@ -24,15 +24,15 @@
       >
         <YButton
           size="small"
-          @click="handleOpen(state.urlImg)"
           :data-testid="`${props.dataTestid}-Buttons-OpenButton`"
+          @click="handleOpen(state.urlImg)"
         >
           Открыть
         </YButton>
         <YButton
           size="small"
-          @click="handleDownload(state.fileName)"
           :data-testid="`${props.dataTestid}-Buttons-DownloadButton`"
+          @click="handleDownload(state.fileName)"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="upload-cloud" width="16" />
@@ -42,8 +42,8 @@
         <YButton
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-PrintButton`"
-          @click="printDocument(state.urlImg)"
           :disabled="isCanPrint"
+          @click="printDocument(state.urlImg)"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="printer" width="16" />
@@ -87,15 +87,15 @@
         <YButton
           size="small"
           type="outline"
-          @click="state.historyModal = true"
           :data-testid="`${props.dataTestid}-ContentBtns-HistoryAction`"
+          @click="state.historyModal = true"
           >История изменений</YButton
         >
         <YButton
           size="small"
           type="outline"
-          @click="state.accessoryModal = true"
           :data-testid="`${props.dataTestid}-ContentBtns-Accessory`"
+          @click="state.accessoryModal = true"
           >Принадлежность</YButton
         >
         <YButton
@@ -126,8 +126,8 @@
             class="file-modal__info__editing"
             size="small"
             type="secondary"
-            @click="state.isEdit = true"
             :data-testid="`${props.dataTestid}-FileModalInfo-Editor`"
+            @click="state.isEdit = true"
           >
             Редактировать
             <template v-slot:right-icon>
@@ -304,14 +304,14 @@
             <YButton
               size="little"
               type="secondary"
-              @click="handleCancelEdit"
               :data-testid="`${props.dataTestid}-FileModalInfoBlock-Cancel`"
+              @click="handleCancelEdit"
               >Отмена
             </YButton>
             <YButton
               size="little"
-              @click="update"
               :data-testid="`${props.dataTestid}-FileModalInfoBlock-Save`"
+              @click="update"
               >Сохранить</YButton
             >
           </div>
@@ -495,7 +495,7 @@ const handleOpen = (url: string): void => {
 
 const handleDownload = async (fileName: string): Promise<void> => {
   try {
-    await downloadFile(fileName);
+    await downloadFile(fileName, state.name);
   } catch (error) {
     console.error('Error downloading file:', error);
     showMessage('', 'Не удалось скачать файл.', 'e');
@@ -573,7 +573,7 @@ const loadFile = async (): Promise<void> => {
   if (response === null) {
     state.urlImg = '';
   } else {
-    state.urlImg = response.url;
+    state.urlImg = response;
   }
 };
 
@@ -657,7 +657,7 @@ section.file-modal__content {
   justify-content: start;
 
   & .file-modal__content__file-name__title {
-    color: var(--grey6);
+    color: var(--text-neutral-color);
     font-size: 18px;
   }
 
@@ -700,7 +700,7 @@ section.file-modal__content {
   gap: 10px;
   padding: 10px 25px 25px 25px;
   border-radius: 15px;
-  background-color: var(--blue9);
+  background-color: var(--primary-hover-light-color);
 
   & .file-modal__info__editing {
     justify-self: end;
@@ -744,7 +744,7 @@ section.file-modal__content {
     margin: 0;
 
     &:not(.file-modal__info__block__parameters__label_black) {
-      color: var(--text-grey);
+      color: var(--text-neutral-color);
     }
 
     &.file-modal__info__block__parameters__label_black {

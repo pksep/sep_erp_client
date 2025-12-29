@@ -43,9 +43,9 @@
       :selected-ids="state.selectedIds"
       :type-entity="orderType"
       @unmount-click="unmountClick"
-      @unmount-select="unmountSelect"
-      @unmount-search="unmountSearch"
       @unmount-scroll="unmountScroll"
+      @unmount-search="unmountSearch"
+      @unmount-select="unmountSelect"
     />
 
     <ModalWorker

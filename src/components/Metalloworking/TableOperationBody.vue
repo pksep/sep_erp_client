@@ -12,8 +12,8 @@
         class="table-operation-body__order-filter"
         :data-testid="`${props.dataTestid}-OrderFilter`"
         :subtype-entity="[IzdType.detal]"
-        @unmount-type="unmountChangeTypeOrderFilter"
         @unmount-select="unmountSelectOrderFilter"
+        @unmount-type="unmountChangeTypeOrderFilter"
       />
 
       <div
@@ -22,8 +22,8 @@
       >
         <ParentFilter
           class="table-operation-body__parent-filter"
+          multiple
           :data-testid="`${props.dataTestid}-ParentFilter`"
-          :is-show-detal="false"
           @unmount-select="unmountChangePrantData"
         />
 
@@ -111,8 +111,8 @@
           :columns="stateOperations.optionsSelectedColumns"
           :data-testid="`${props.dataTestid}-ExportTable`"
           @unmount-cancel="unmountCloseSelectColumn"
-          @unmount-select="unmountSelectColumns"
           @unmount-print="unmountPrint"
+          @unmount-select="unmountSelectColumns"
         />
       </ShiftTransition>
     </div>

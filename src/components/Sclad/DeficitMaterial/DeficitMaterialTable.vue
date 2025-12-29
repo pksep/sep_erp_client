@@ -2,10 +2,10 @@
   <YTable
     class="deficit-material-table"
     :data-testid
-    @unmount-scroll="$emit('unmount-scroll', $event)"
     @unmount-paginate="
       (isCanPaginate: boolean) => $emit('unmount-paginate', isCanPaginate)
     "
+    @unmount-scroll="$emit('unmount-scroll', $event)"
   >
     <template #head>
       <YHeadTableRow
@@ -180,8 +180,8 @@
         class="deficit-material-table__search"
         show-history
         :data-testid="`${dataTestid}-Search`"
-        @enter="unmountSearch"
         @choosed="unmountSearch"
+        @enter="unmountSearch"
       />
     </template>
 
@@ -670,21 +670,21 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table__row_unit .deficit-material-table__td {
-  border-left: 0.5px var(--border-grey) solid;
+  border-left: 0.5px var(--border-color) solid;
 }
 
 .deficit-material-table__row_item:has(
     + .deficit-material-table__row_unit:last-child
   )
   .deficit-material-table__td {
-  border-bottom: 0.5px var(--border-grey) solid;
+  border-bottom: 0.5px var(--border-color) solid;
 }
 
 .deficit-material-table__td {
 }
 
 .deficit-material-table__td_deficit {
-  color: var(--red6);
+  color: var(--error-dark-color);
 }
 
 .deficit-material-table__wrapper {

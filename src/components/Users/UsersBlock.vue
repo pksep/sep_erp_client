@@ -95,9 +95,9 @@
         :options-subdivision="optionsSubdivision"
         :password-name
         :user
-        @unmount-change-role="unmountsChangeRole"
         @unmount-change-birthday="handleChangeBirthday"
         @unmount-change-date-work-up="handleChangedateWorkUp"
+        @unmount-change-role="unmountsChangeRole"
         @unmount-change-subdivision="unmountsChangeSubdivision"
       />
 
@@ -802,13 +802,13 @@ onMounted(async () => {
 }
 
 .users-block__name {
-  color: var(--blue1);
+  color: var(--primary-color);
   font-size: 20px;
   font-weight: 700;
 }
 
 .users-block__online {
-  color: var(--grey6);
+  color: var(--text-neutral-color);
 }
 
 .users-block__input {
@@ -911,7 +911,7 @@ onMounted(async () => {
   ) {
   width: 24px;
   height: 24px;
-  color: var(--black);
+  color: var(--text-color);
 }
 :deep(.users-block__calendar_results .button-yui-kit) {
   padding: 0;
@@ -952,6 +952,6 @@ onMounted(async () => {
 
 .users-block__row-dropdown.select-list-yui-kit.error
   :deep(.select-list-yui-kit__current) {
-  border: 1px solid var(--red6);
+  border: 1px solid var(--error-dark-color);
 }
 </style>

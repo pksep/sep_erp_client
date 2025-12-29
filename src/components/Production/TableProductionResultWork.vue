@@ -172,8 +172,6 @@ watch(
 );
 
 const handleDoubleClickRow = (userId: number): void => {
-  console.log(props.range);
-
   const startDate =
     props?.range?.start === null ? null : props?.range?.start?.toString();
   const endDate =
@@ -206,7 +204,7 @@ th.table-production-result-work__th {
   background-color: var(--white);
 
   & .result-row-title {
-    color: var(--black3);
+    color: var(--text-color);
     font-weight: 700;
   }
 }

@@ -16,7 +16,7 @@ export default {
   views: {
     settings: {
       unitsOfMeasurement: 'Единицы измерения (изменено)',
-      technologicalProcessOperations: 'Операции технологического процесса',
+      technologicalProcessOperations: 'Типы операций',
       priceHors: 'Стоимость норма-час',
       uthetWorkTime: 'Учёт рабочего времени'
     },
@@ -209,7 +209,7 @@ export default {
     blanks: 'Базы материалов. мат. для заготовок',
     purchased: 'База материалов. покупные детали',
     consumables: 'Базы материалов. расходные материалы',
-    processOperations: 'Операции технологического процесса',
+    processOperations: 'Типы операций',
     equipment: 'База инструмента и оснастки',
     equipmentBase: 'База оборудования',
     nonProduction: 'База непроизв. техники и инвентаря',
@@ -323,6 +323,7 @@ export default {
     orderedByPz: 'Заказано по ПЗ',
     ordered: 'Заказано',
     startTime: 'Начало работ',
+    prevStartTime: 'Требуемая дата изготовления',
     estimateDate: 'Расчётная дата изготовления',
     dateByUrgency: 'Дата по срочности',
     datePlanOrdered: 'Дата плановой отгрузки',
@@ -780,7 +781,9 @@ export default {
       material: 'Для материала',
       designation: 'Обозначение',
       demandByStorageOrder: 'Потребность по заказам склада',
-      quantityInStock: 'Количество на складе'
+      quantityInStock: 'Количество на складе',
+      quantityInKit: 'В наборах',
+      freeQuantity: 'Свободное кол-во'
     },
     blockTitle: {
       customerOrder: 'Заказы покупателей',
@@ -818,7 +821,7 @@ export default {
       filters: {
         titles: {
           status: 'Статус',
-          deficit: 'Дефицит'
+          deficit: 'Дефициты'
         }
       },
       table: {

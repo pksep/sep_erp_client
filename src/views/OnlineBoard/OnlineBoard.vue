@@ -32,9 +32,9 @@
         :total-time-per-item="state.totalTimePerItem"
         :type-operation-ids="state.filters?.typeOperationIds"
         :working-type="state.workingType"
-        @unmount-search="handleSearch"
-        @unmount-pagination="handlePaginate"
         @unmount-change-operations="unmountChangeOperations"
+        @unmount-pagination="handlePaginate"
+        @unmount-search="handleSearch"
       />
     </div>
 
@@ -302,7 +302,7 @@ const printPage = () => {
 
 .switch {
   width: fit-content;
-  background-color: var(--blue15);
+  background-color: var(--background-light-color);
   margin-bottom: 10px;
 }
 

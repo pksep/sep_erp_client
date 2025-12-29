@@ -1,5 +1,5 @@
 <template>
-  <ModalRight width="758px" v-bind="props" @close="closeModal">
+  <ModalRight v-bind="props" width="758px" @close="closeModal">
     <template #title
       >Комплектация заказа {{ props.shipments?.number_order }}</template
     >
@@ -8,7 +8,7 @@
         <div v-if="state.komplect.length">
           <YTable data-testid="ModalKomplect-Komplect-Table">
             <template #colspan>
-              <col style="width: 30px" />
+              <col style="width: 50px" />
               <col style="width: 115px" />
               <col style="width: 300px" />
               <col />
@@ -64,22 +64,22 @@
                   >
                     <p
                       class="checkbox_block_del"
-                      @click="delitComplect(izd)"
                       :data-testid="`ModalKomplect-TableBody-RowActionCheckboxDelete${izd.id}`"
+                      @click="delitComplect(izd)"
                     ></p>
                   </div>
                 </YTableTd>
                 <YTableTd
                   style="width: 10%"
-                  @click="openModal(izd.id, izd.type)"
                   :data-testid="`ModalKomplect-TableBody-row-Designation${izd.id}`"
+                  @click="openModal(izd.id, izd.type)"
                 >
                   {{ izd.designation }}
                 </YTableTd>
                 <YTableTd
                   style="width: 99%"
-                  @click="openModal(izd.id, izd.type)"
                   :data-testid="`ModalKomplect-TableBody-RowName${izd.id}`"
+                  @click="openModal(izd.id, izd.type)"
                 >
                   {{ izd.name }}
                   <AlertTriangle
@@ -98,8 +98,8 @@
                     min="1"
                     style="width: 35px"
                     type="number"
-                    @change="e => changeKolIzd(inx, e.target)"
                     :data-testid="`ModalKomplect-TableBody-RowQuantityInput${izd.id}`"
+                    @change="e => changeKolIzd(inx, e.target)"
                   />
                   <span
                     v-else

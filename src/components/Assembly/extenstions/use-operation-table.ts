@@ -1,9 +1,9 @@
 import { useNormTime } from '@/extensions/use-time-operations';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { TableHeaderConfig } from '@/utils/types/types';
 import {
   AssembleStatus,
   compareShipmentWorkingDate,
-  dateToFormat,
   leftToDoByMarks,
   ModelUser,
   moreMinusNum
@@ -161,7 +161,7 @@ export const useOperationTable = () => {
       attention: item?.entity?.attention,
       articl: item?.entity?.designation,
       count: item?.entity?.production_ordered,
-      dateByUrgency: dateToFormat(item?.shipment?.date_by_urgency),
+      dateByUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
       datePlanOrdered: compareShipmentWorkingDate(item),
       operations: item?.tech_process?.operations?.length || 0,
       ...returnStatus(item),
@@ -169,7 +169,7 @@ export const useOperationTable = () => {
       remainder: leftToDoByMarks(item?.current, item),
       preTime: useNormTime({
         minutsTime: item?.current?.preTime,
-        ordered: quantityCreated
+        ordered: 1
       }),
       auxTime: useNormTime({
         minutsTime: item?.current?.helperTime,
@@ -183,7 +183,7 @@ export const useOperationTable = () => {
         id: mark.id,
         kol: mark.kol,
         quantityShipped: mark.quantity_shipped,
-        dateExecution: dateToFormat(mark.date_build),
+        dateExecution: getLocalDate(mark.date_build, '-'),
         countOfComplete: mark?.kol - mark.quantity_shipped,
         brak: mark?.brak,
         executor: getUserById(mark?.user_id ?? mark?.user?.id, users),

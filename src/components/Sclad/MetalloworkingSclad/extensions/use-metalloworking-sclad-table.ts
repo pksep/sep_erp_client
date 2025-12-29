@@ -4,8 +4,6 @@ import {
   IMetalloworkingScladTableItem
 } from '@/components/Sclad/MetalloworkingSclad/interface';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { useShipmentStore } from '@/stores/shipments';
-import { useStockOrderStore } from '@/stores/stock-order';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { showMessage } from '@/utils';
@@ -13,13 +11,13 @@ import { IExtensionDecorators } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import numword from '@/utils/word/numword';
 import {
-  dateToFormat,
+  EntityTypes,
+  IFiltersByByOrder,
+  IFiltersByParents,
   ModelMetaloworking,
   ModelTechProcess,
   moreMinusNum,
   OrderTypeEnum,
-  ParentType,
-  ParentTypeEnum,
   precentWorksAsOperation,
   returnDificit
 } from '@pksep/zod-shared';
@@ -27,6 +25,7 @@ import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import printJS from 'print-js';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const useMetalloworkinScladTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -34,8 +33,6 @@ const useMetalloworkinScladTable = (options?: {
   };
 }) => {
   const metalWorkingStore = useMetalworkingStore();
-  const shipmentStore = useShipmentStore();
-  const stockOrderStore = useStockOrderStore();
 
   const {
     isOpen: isOpenSelectTablePrint,
@@ -62,10 +59,7 @@ const useMetalloworkinScladTable = (options?: {
     usersOptions: IOptionWithHint[];
     usersId: string[];
     selectColumns: Set<keyof IMetalloworkingScladTableItem>;
-    parentData: {
-      parentId: number;
-      parentType: ParentType;
-    } | null;
+    byParents: IFiltersByParents;
   }>({
     isScrolling: false,
     items: [],
@@ -142,7 +136,11 @@ const useMetalloworkinScladTable = (options?: {
     isCanWatch: true,
     usersOptions: [],
     usersId: [],
-    parentData: null
+    byParents: {
+      productIds: [],
+      cbedIds: [],
+      detalIds: []
+    }
   });
 
   const unmountUpdateByDetalId = async (detalId: number): Promise<void> => {
@@ -170,13 +168,16 @@ const useMetalloworkinScladTable = (options?: {
       () => state.stockIds,
       () => state.shipmentsIds,
       () => state.usersId,
-      () => state.parentData
+      () => state.byParents
     ],
     async () => {
       if (!state.isCanWatch) return;
 
       clearPagination();
       await fetchOrderPagination();
+    },
+    {
+      deep: true
     }
   );
 
@@ -194,50 +195,31 @@ const useMetalloworkinScladTable = (options?: {
 
   const fetchOrderPagination = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
-      let detalsIds = [];
-      let shipmentsIds = undefined;
+      let orderIds = [];
 
       if (state.typeEntity === OrderTypeEnum.buyer) {
-        detalsIds = shipmentStore.getShipments
-          .filter(
-            shipment =>
-              state.shipmentsIds.includes(shipment.id) && shipment.detals
-          )
-          .flatMap(shipment => shipment.detals.map(detal => detal.id));
-
-        shipmentsIds = state.shipmentsIds;
-
-        if (state.shipmentsIds.length && !detalsIds.length) {
-          clearPagination();
-          return null;
-        }
+        orderIds = state.shipmentsIds;
       } else if (state.typeEntity === OrderTypeEnum.sclad) {
-        detalsIds = stockOrderStore.getStockOrders
-          .filter(
-            stock =>
-              state.stockIds.includes(stock.id) &&
-              stock.items.some(item => item.detal_id)
-          )
-          .flatMap(stock => stock.items.map(item => item.detal_id));
-
-        detalsIds = detalsIds.flat();
-
-        if (state.stockIds.length && !detalsIds.length) {
-          clearPagination();
-          return null;
-        }
+        orderIds = state.stockIds;
       }
 
       const userId = state.usersId[0] ? Number(state.usersId[0]) : null;
 
+      let byOrder: IFiltersByByOrder | undefined;
+      if (orderIds.length) {
+        byOrder = {
+          orderId: orderIds,
+          customer: state.typeEntity
+        };
+      }
+
       const res = await metalWorkingStore.fetchMetaloworkingPagination({
         page: state.page,
         isBan: false,
-        shipmentIds: shipmentsIds,
         childrenByProductionTaskIds: state.childrenByProductionTaskIds,
-        detalIds: detalsIds,
+        byOrder,
         searchString: state.searchString,
-        parentData: state.parentData || undefined,
+        byParents: state.byParents,
 
         responsibleUserId: userId
       });
@@ -312,12 +294,8 @@ const useMetalloworkinScladTable = (options?: {
     const orderedByProduction = productionOperationTas?.quantity || 0;
     return {
       countOnWarehouse: item?.detal?.quantity || 0,
-      dateByUrgency: item?.shipment?.date_by_urgency
-        ? dateToFormat(item?.shipment.date_by_urgency)
-        : '-',
-      dateShipment: item?.shipment?.date_shipments
-        ? dateToFormat(item?.shipment.date_shipments)
-        : '-',
+      dateByUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
+      dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       discontinued: item?.detal?.discontinued || false,
       attention: item?.detal?.attention || false,
       description: item?.detal?.description || '',
@@ -353,26 +331,41 @@ const useMetalloworkinScladTable = (options?: {
   };
 
   const unmountChangePrantData = (
-    value: IParentItems | IParentItems[]
+    value: IParentItems | IParentItems[] | null
   ): void => {
+    state.byParents = {
+      cbedIds: [],
+      detalIds: [],
+      productIds: []
+    };
+
+    if (!value) return;
+
+    const addToFilter = (value: IParentItems): void => {
+      switch (value.type) {
+        case EntityTypes.cbed:
+          state.byParents.cbedIds.push(value.id);
+          break;
+
+        case EntityTypes.product:
+          state.byParents.productIds.push(value.id);
+          break;
+
+        case EntityTypes.detal:
+          state.byParents.detalIds.push(value.id);
+          break;
+
+        default:
+          break;
+      }
+    };
+
     if (Array.isArray(value)) {
-      if (value.length === 0) {
-        state.parentData = null;
-      } else {
-        state.parentData = {
-          parentId: value[0].id,
-          parentType: ParentTypeEnum[value[0].type]
-        };
+      for (const item of value) {
+        addToFilter(item);
       }
     } else {
-      if (!value) {
-        state.parentData = null;
-      } else {
-        state.parentData = {
-          parentId: value.id,
-          parentType: ParentTypeEnum[value.type]
-        };
-      }
+      addToFilter(value);
     }
   };
 

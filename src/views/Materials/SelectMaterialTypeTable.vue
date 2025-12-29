@@ -204,7 +204,7 @@ onMounted(async () => {
 
 table.table-yui-kit tr.table-yui-kit__tr {
   & td.table-yui-kit__td-search {
-    border-bottom: 0.5px solid #e2e2e2;
+    border-bottom: 0.5px solid var(--border-color);
   }
 }
 

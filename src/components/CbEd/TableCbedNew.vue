@@ -33,9 +33,9 @@
           v-for="cb in state.allCbed"
           :key="cb"
           :class="['table-yui-kit__tr', activateElement(cb.id)]"
+          :data-testid="`TableCbed-TableBody-TableRow${cb.id}`"
           @click="umountSetElements(cb)"
           @dblclick="unmountDbClick(cb)"
-          :data-testid="`TableCbed-TableBody-TableRow${cb.id}`"
         >
           <YTableTd
             class="table-yui-kit__td"
@@ -61,6 +61,7 @@
 <script setup lang="ts">
 import BasePaginationTable from '@/UI/BasePaginationTable';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { isClientError } from '@pksep/reqi';
 import { useCbedStore } from '@/stores/cbed';
 import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
@@ -69,6 +70,7 @@ import { ModelCbed } from '@pksep/zod-shared';
 import { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { useActiveElements } from '@/extensions/use-active-elements';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { showMessage } from '@/utils';
 
 const cbedStore = useCbedStore();
 
@@ -127,13 +129,40 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     idsToIgnore: props.idsToIgnore || [],
     enableIsDiscontinuedView: props.enableDiscontinuedView
   };
+  try {
+    state.withOperationsCbedCount =
+      await cbedStore.getCbEdOperations(parametrs);
+  } catch (error) {
+    if (isClientError(error)) {
+      console.error('Ошибка при получении данных на клиенте', error);
+      showMessage('', 'Ошибка при получении данных на клиенте', 'e');
+    }
+    throw error;
+  }
   cbedStore.getAllCbedPagination(parametrs, deleteOlds);
 };
 
 onMounted(async () => {
-  state.loader = true;
-  state.withOperationsCbedCount = await cbedStore.getCbEdOperations();
-  state.loader = false;
+  try {
+    state.loader = true;
+    state.withOperationsCbedCount = await cbedStore.getCbEdOperations({
+      ...state.unmountPaginationData,
+      isSortedByAttention: props.filterParams?.isSortedByAttention,
+      isSortedByDate: props.filterParams?.isSortedByDate,
+      isSortedByOwn: props.filterParams?.isSortedByOwn,
+      isDiscontinued: props.filterParams?.isDiscontinued,
+      idsToIgnore: props.idsToIgnore || [],
+      enableIsDiscontinuedView: props.enableDiscontinuedView
+    });
+  } catch (error) {
+    if (isClientError(error)) {
+      console.error('Ошибка при получении данных на клиенте', error);
+      showMessage('', 'Ошибка при получении данных на клиенте', 'e');
+    }
+    throw error;
+  } finally {
+    state.loader = false;
+  }
 });
 </script>
 

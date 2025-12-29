@@ -5,11 +5,10 @@ import {
 import useCalendar from '@/extensions/use-calendar';
 import useTransate from '@/extensions/use-translate';
 import { useStockOrderStore } from '@/stores/stock-order';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
-  dateToFormat,
   IResponseRowsPagination,
   ModelDeliveries,
   ModelStockOrder,
@@ -222,6 +221,7 @@ const useOrderToWayTable = (
     const func = () => {
       state.page = 0;
       useStockOrder.clearStockOrders();
+      deliveriesStore.clearDelivery();
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее
@@ -318,7 +318,7 @@ const useOrderToWayTable = (
   const getItemByDelivery = (item: ModelDeliveries): IOrderToWayTableOrder => {
     const numberOrder = item.number_order;
     const numberBill =
-      item.number_check + ' от ' + dateToFormat(item.createdAt);
+      item.number_check + ' от ' + getLocalDate(item.createdAt, '-');
     const type = 'delivery';
     const sum = item.count.toString();
     const name = item.company?.name || '';
@@ -348,7 +348,7 @@ const useOrderToWayTable = (
       numberOrder = item.number_order;
 
       if (item.createdAt) {
-        numberOrder += ` от ${dateToFormat(item.createdAt)}`;
+        numberOrder += ` от ${getLocalDate(item.createdAt, '-')}`;
       }
     }
 

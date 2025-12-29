@@ -164,7 +164,7 @@ const unmountChange = (): void => {
   display: flex;
   flex-wrap: wrap;
   gap: 40px 55px;
-  border-top: 1px solid var(--border-grey);
+  border-top: 1px solid var(--border-color);
 }
 
 .ability-accordion__accordion > .ability-accordion__cell {

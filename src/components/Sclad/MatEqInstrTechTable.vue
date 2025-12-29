@@ -71,8 +71,8 @@
             v-for="typ of state.allTypeMaterials"
             :key="typ.id"
             class="td-row"
-            @click="e => clickToSort(e.target, typ, 'type', 'material')"
             :data-testid="`MatEqInstrTechTable-TypeMaterial${typ.id}`"
+            @click="e => clickToSort(e.target, typ, 'type', 'material')"
           >
             <td>{{ typ.name }}</td>
           </tr>
@@ -80,8 +80,8 @@
             v-for="typ of state.allEquipmentType"
             :key="typ.id"
             class="td-row"
-            @click="e => clickToSort(e.target, typ, 'type', 'equipment')"
             :data-testid="`MatEqInstrTechTable-TypeEquipment${typ.id}`"
+            @click="e => clickToSort(e.target, typ, 'type', 'equipment')"
           >
             <td>{{ typ.name }}</td>
           </tr>
@@ -89,8 +89,8 @@
             v-for="typ of state.allTypeInstrument"
             :key="typ.id"
             class="td-row"
-            @click="e => clickToSort(e.target, typ, 'type', 'instrument')"
             :data-testid="`MatEqInstrTechTable-TypeInstrument${typ.id}`"
+            @click="e => clickToSort(e.target, typ, 'type', 'instrument')"
           >
             <td>{{ typ.name }}</td>
           </tr>
@@ -98,8 +98,8 @@
             v-for="typ of state.getTypeInventary"
             :key="typ.id"
             class="td-row"
-            @click="e => clickToSort(e.target, typ, 'type', 'tech')"
             :data-testid="`MatEqInstrTechTable-TypeTech${typ.id}`"
+            @click="e => clickToSort(e.target, typ, 'type', 'tech')"
           >
             <td>{{ typ.name }}</td>
           </tr>
@@ -120,8 +120,8 @@
             v-for="p_type of state.allSubTypeMaterial"
             :key="p_type.id"
             class="td-row"
-            @click="e => clickToSort(e.target, p_type, 'podM', 'material')"
             :data-testid="`MatEqInstrTechTable-SubtypeMaterial-${p_type.id}`"
+            @click="e => clickToSort(e.target, p_type, 'podM', 'material')"
           >
             <td>{{ p_type.name }}</td>
           </tr>
@@ -129,8 +129,8 @@
             v-for="p_type of state.allEquipmentSubtype"
             :key="p_type.id"
             class="td-row"
-            @click="e => clickToSort(e.target, p_type, 'podT', 'equipment')"
             :data-testid="`MatEqInstrTechTable-SubtypeEquipment-${p_type.id}`"
+            @click="e => clickToSort(e.target, p_type, 'podT', 'equipment')"
           >
             <td>{{ p_type.name }}</td>
           </tr>
@@ -138,8 +138,8 @@
             v-for="p_type of state.allSubtypeInstrument"
             :key="p_type.id"
             class="td-row"
-            @click="e => clickToSort(e.target, p_type, 'podT', 'instrument')"
             :data-testid="`MatEqInstrTechTable-SubtypeInstrument-${p_type.id}`"
+            @click="e => clickToSort(e.target, p_type, 'podT', 'instrument')"
           >
             <td>{{ p_type.name }}</td>
           </tr>
@@ -147,8 +147,8 @@
             v-for="p_type of state.getSubtypeInventary"
             :key="p_type.id"
             class="td-row"
-            @click="e => clickToSort(e.target, p_type, 'podT', 'tech')"
             :data-testid="`MatEqInstrTechTable-SubtypeTech-${p_type.id}`"
+            @click="e => clickToSort(e.target, p_type, 'podT', 'tech')"
           >
             <td>{{ p_type.name }}</td>
           </tr>
@@ -175,8 +175,8 @@
             :data-testid="`MatEqInstrTechTable-NameMaterial${subtypeMaterial.id}`"
           >
             <td
-              @click="e => setProd(subtypeMaterial, e.target, 'mat')"
               class="td-row"
+              @click="e => setProd(subtypeMaterial, e.target, 'mat')"
             >
               {{ subtypeMaterial.name }}
             </td>
@@ -187,8 +187,8 @@
             :data-testid="`MatEqInstrTechTable-NameInstrument${instrument.id}`"
           >
             <td
-              @click="e => setProd(instrument, e.target, 'tools')"
               class="td-row"
+              @click="e => setProd(instrument, e.target, 'tools')"
             >
               {{ instrument.name }}
             </td>
@@ -198,7 +198,7 @@
             :key="equipment"
             :data-testid="`MatEqInstrTechTable-NameEquipment${equipment.id}`"
           >
-            <td @click="e => setProd(equipment, e.target, 'eq')" class="td-row">
+            <td class="td-row" @click="e => setProd(equipment, e.target, 'eq')">
               {{ equipment.name }}
             </td>
           </tr>
@@ -208,8 +208,8 @@
             :data-testid="`MatEqInstrTechTable-NameTech${inventary.id}`"
           >
             <td
-              @click="e => setProd(inventary, e.target, 'inventary')"
               class="td-row"
+              @click="e => setProd(inventary, e.target, 'inventary')"
             >
               {{ inventary.name }}
             </td>

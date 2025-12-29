@@ -9,7 +9,6 @@ import {
   IUnmountSaveExpenditureWaybill
 } from '@/views/Sclad/ConsumptionSclad/interfaces/interface';
 import {
-  dateToFormat,
   ExpenditureTypeEnum,
   ModelCompany,
   ModelDocuments,
@@ -21,6 +20,7 @@ import {
 import { storeToRefs } from 'pinia';
 import { nextTick, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const useConsumptionScladTable = (options?: IExtenstionOptions) => {
   const useExpentiture = useExpenditureStore();
@@ -189,7 +189,7 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
       type,
       base: document?.name || '',
       baseId: document?.id || null,
-      date: dateToFormat(order.createdAt),
+      date: getLocalDate(order.createdAt, '-'),
       id: order.id,
       orderId,
       items

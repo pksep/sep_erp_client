@@ -1,20 +1,58 @@
 <template>
   <BaseModal
-    v-model="state.equipmentList"
+    v-model="state.equipments"
     class="modal-base-equipment"
     title="Добавление Оборудования"
+    :box-fields="['remove', 'name']"
     :data-testid="props.dataTestid"
     :enable-data-check="false"
     :get-one="props.getOne"
-    :is-disabled-add="state.isDisabled"
-    :list="state.equipmentList"
+    :is-disabled="state.isDisabled"
+    :is-disabled-add="state.isDisabledAdd"
+    :list="state.selectedEquipments"
     :open-modal="props.open"
     @response="response"
+    @response-add="unmountAddSelectItem"
     @unmount="closeModal"
   >
+    <template #filters>
+      <div class="modal-base-equipment__filters">
+        <Chip
+          v-model="state.isAttention"
+          class="modal-base-equipment__chip"
+          name="attention"
+          :value="true"
+        >
+          Фильтровать по отметке
+        </Chip>
+
+        <Chip
+          v-model="state.isDate"
+          class="modal-base-equipment__chip"
+          name="date"
+          :value="true"
+        >
+          Сортировать по дате создания
+        </Chip>
+
+        <Chip
+          v-model="state.isOwn"
+          class="modal-base-equipment__chip"
+          name="own"
+          :value="true"
+        >
+          Показать мои
+        </Chip>
+      </div>
+    </template>
+
     <template #default>
       <TableEquipmentList
-        :is-filters="false"
+        :hidden-ids
+        :is-sorted-by-attention="state.isAttention"
+        :is-sorted-by-date="state.isDate"
+        :is-sorted-by-own="state.isOwn"
+        :t-operation-id
         @unmount-set="unmountSetAttachment"
       />
     </template>
@@ -28,29 +66,60 @@
  * Кликнул на "Присвоить к..." -> "Присвоить к оборудованию"
  */
 
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import BaseModal from '@/layouts/BaseModal.vue';
 import { IModalBaseEquipmentProps } from '@/components/Equipment/interfaces/interfaces';
 import TableEquipmentList from './TableEquipmentList.vue';
 import { watch } from 'vue';
 import { ModelEquipment } from '@pksep/zod-shared';
+import Chip from '@/UI/Chips/Chip.vue';
 
 const emits = defineEmits(['unmount-close', 'unmount-response']);
 
-const props = withDefaults(defineProps<IModalBaseEquipmentProps>(), {});
+const props = withDefaults(defineProps<IModalBaseEquipmentProps>(), {
+  getOne: false
+});
 
 const state = reactive({
   loader: false,
   openInformation: false,
   isDisabled: true,
+  isDisabledAdd: true,
   eqModalId: null,
-  equipmentList: [],
-  equipmentListId: []
+  equipments: null,
+  selectedEquipments: [],
+  isOwn: false,
+  isAttention: false,
+  isDate: false
+});
+
+const hiddenIds = computed((): number[] => {
+  return props?.listEquipment?.map(eq => eq.id) || [];
 });
 
 const unmountSetAttachment = (eq: ModelEquipment): void => {
-  state.isDisabled = false;
-  state.equipmentList = [...state.equipmentList, eq];
+  if (state.equipments?.id === eq.id) {
+    state.isDisabled = true;
+    state.isDisabledAdd = true;
+    state.equipments = null;
+    return;
+  }
+
+  if (!props.getOne) {
+    state.isDisabled = false;
+  } else {
+    state.isDisabledAdd = false;
+  }
+
+  state.equipments = eq;
+};
+
+const unmountAddSelectItem = (eq: ModelEquipment[]): void => {
+  state.selectedEquipments = eq;
+
+  if (state.selectedEquipments.length > 0) {
+    state.isDisabledAdd = false;
+  }
 };
 
 const response = (list: unknown[]): void => {
@@ -63,20 +132,41 @@ const response = (list: unknown[]): void => {
 };
 
 const closeModal = (): void => {
+  reset();
+
+  emits('unmount-close');
+};
+
+const reset = (): void => {
   state.eqModalId = null;
   state.isDisabled = true;
-  emits('unmount-close');
+  state.isDisabledAdd = true;
+  state.selectedEquipments = [];
 };
 
 watch(
   () => props.open,
   () => {
+    if (!props.open) return;
+
     if (props.listEquipment) {
-      state.equipmentList = props.listEquipment;
-      props.listEquipment.forEach(el => state.equipmentListId.push(el.id));
+      state.equipments = props.listEquipment;
+      props.listEquipment.forEach(el => state.selectedEquipments.push(el));
     }
   }
 );
 </script>
 
-<style scoped></style>
+<style scoped>
+.modal-base-equipment {
+}
+.modal-base-equipment__filters {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.modal-base-equipment__chip {
+}
+</style>

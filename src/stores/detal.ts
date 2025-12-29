@@ -3,7 +3,6 @@ import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import {
   DetalPaginationDtoType,
-  GetDetalDeficitDtoType,
   GetIncludeDetalDtoType,
   GetOneDetalDtoType,
   GetRemainsDetalDtoType,
@@ -12,11 +11,11 @@ import {
   IResponseRowsPagination,
   ModelDetalDeficit,
   ModelDetal,
-  UpCreateDetalDtoType,
-  sortProductionItems
+  UpCreateDetalDtoType
 } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import { debounce } from 'lodash';
+import serverApi from '@/utils/api/server-api';
 
 let debouncedFetch = null;
 
@@ -219,50 +218,24 @@ export const useDetalStore = defineStore('detal', {
 
       return res;
     },
-    async fetchAllDetalOperation(): Promise<ModelDetal[]> {
-      const res = await Req(`api/detal/operation/include`);
-
-      if (!res) {
-        this.setDetalsWithOperationCount(0);
-        return [];
-      }
-
-      this.setDetalsWithOperationCount(res?.length || 0);
-
-      return res;
-    },
-    /**
-     * Получаем все дефицитные позиции для Сборок
-     * @returns
-     */
-    async fetchDeficit(
-      data: GetDetalDeficitDtoType
-    ): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> {
+    async fetchAllDetalOperation(
+      dto: DetalPaginationDtoType
+    ): Promise<ModelDetal[]> {
       try {
-        const res = await Req(`api/detal/deficits`, {
-          method: 'POST',
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(data)
+        const res = await serverApi.post('/detal/operation/include', dto, {
+          parsed: true
         });
 
-        if (!res) return null;
-
-        this.addDeficit(res);
-
-        this._detal = sortProductionItems<ModelDetal>({
-          itemToSort: this._detal,
-          shipmentPath: [['shipment']],
-          entityPath: []
-        });
+        this.setDetalsWithOperationCount(res?.length || 0);
 
         return res;
       } catch (error) {
-        console.error(error);
+        this.setDetalsWithOperationCount(0);
+        console.error('Ошибка при получении данных', error);
+        throw error;
       }
     },
+
     clearDetal() {
       this._detalCount = 0;
       this._detal = [];

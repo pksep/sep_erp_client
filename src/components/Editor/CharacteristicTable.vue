@@ -130,9 +130,9 @@
                   v-model="har.znach"
                   class="minor table-input"
                   size="small"
-                  @update:model-value="() => (model = state.characteristic)"
                   :data-testid="`${props.dataTestid}-ZnachInput${inx}`"
                   :min="0"
+                  @update:model-value="() => (model = state.characteristic)"
                 />
               </template>
             </td>
@@ -170,9 +170,9 @@
                 class="delete-button"
                 size="small"
                 type="ghost"
-                @click="removeCharacteristic(inx)"
                 :data-testid="`${props.dataTestid}-DeleteBtn${inx}`"
                 :disabled="har.disabled"
+                @click="removeCharacteristic(inx)"
               >
                 <YIcon
                   name="delete-small"
@@ -199,8 +199,8 @@
                 <YButton
                   size="small"
                   type="ghost"
-                  @click="addHaracteristic"
                   :data-testid="`${props.dataTestid}-AddButton`"
+                  @click="addHaracteristic"
                 >
                   <YIcon height="16" name="plus16" width="16" />
                   Добавить
@@ -279,13 +279,13 @@ table.table-yui-kit td.table-yui-kit__td {
   & button.button-yui-kit {
     padding: 2px;
     & .icon-yui-kit {
-      color: var(--color, var(--red5));
+      color: var(--color, var(--error-color));
     }
   }
   & .disabled-yui-kit {
     background-color: transparent;
     & .icon-yui-kit {
-      --color: #d5d5d6;
+      --color: var(--text-light-color);
     }
   }
 }
@@ -348,7 +348,7 @@ tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
 
 .characteristic__dropdown {
   --width: 72px;
-  --background: var(--blue15);
+  --background: var(--background-light-color);
 
   & :deep(.select-list-yui-kit__list) {
     display: grid;
@@ -387,12 +387,12 @@ span.characteristic__table-span {
   padding: 4px !important;
   min-height: 30px !important;
   & .icon-yui-kit {
-    --color: var(--blue1);
+    --color: var(--primary-color);
   }
   &.disabled-yui-kit {
-    background-color: #f5f5f5 !important;
+    background-color: var(--button-neutral-color) !important;
     & .icon-yui-kit {
-      --color: var(--grey6) !important;
+      --color: var(--text-neutral-color) !important;
     }
   }
 }
@@ -403,7 +403,7 @@ span.characteristic__table-span {
     width: calc(var(--width) - 10px);
     text-align: left;
     &:hover {
-      background: var(--blue12);
+      background: var(--background-primary-color);
     }
   }
 }

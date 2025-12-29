@@ -6,8 +6,8 @@
   >
     <div
       class="order-filter__header"
-      @click="handleClick"
       :data-testid="`${props.dataTestid}-Header`"
+      @click="handleClick"
     >
       <YIcon
         class="order-filter__icon"
@@ -114,14 +114,14 @@ watch(
   background-color: var(--white);
 
   border-radius: 10px;
-  border: 1px solid var(--border-grey);
+  border: 1px solid var(--border-color);
 
   transition: all 0.2s ease;
 }
 
 .order-filter:hover,
 .order-filter_open {
-  border: 1px solid var(--border-blue);
+  border: 1px solid var(--border-primary-color);
 }
 
 .order-filter__header {
@@ -131,7 +131,7 @@ watch(
   gap: 5px;
   align-items: center;
 
-  color: var(--grey6);
+  color: var(--text-neutral-color);
 
   cursor: pointer;
 
@@ -142,7 +142,7 @@ watch(
   font-size: 14px;
 }
 .order-filter_open .order-filter__header {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .order-filter__label {
@@ -153,7 +153,7 @@ watch(
 }
 
 .order-filter__arrow {
-  color: var(--grey5);
+  color: var(--text-neutral-color);
   stroke-width: 1.5px;
 }
 
@@ -164,7 +164,7 @@ watch(
 .order-filter__delimitr {
   margin: 0 10px;
   height: 1px;
-  background-color: var(--grey13);
+  background-color: var(--border-color);
 }
 
 .order-filter__settings {

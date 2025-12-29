@@ -294,6 +294,6 @@ th.stock-choosed-order-supply-table__th {
 }
 
 .stock-choosed-order-supply-table__icon {
-  color: var(--red5);
+  color: var(--error-color);
 }
 </style>

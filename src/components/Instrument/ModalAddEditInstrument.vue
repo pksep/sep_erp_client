@@ -99,8 +99,8 @@
           >Отменить</YButton
         >
         <YButton
-          @click="handleSave"
           data-testid="ModalAddEditInstrument-Content-Buttons-Button-2"
+          @click="handleSave"
         >
           Сохранить
         </YButton>
@@ -234,7 +234,7 @@ const handleSave = async (): Promise<void> => {
 }
 
 .modal-instrument__span {
-  color: var(--blue1);
+  color: var(--primary-color);
 }
 
 .modal-instrument__row {
