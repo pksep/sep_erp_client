@@ -1,14 +1,14 @@
 <template>
-  <section :data-testid="props.dataTestid">
-    <header class="authorization__block__header" data-testid="LoginForm-Header">
+  <section class="login-form" :data-testid="props.dataTestid">
+    <header class="login-form__header" data-testid="LoginForm-Header">
       <slot name="header" />
       <AuthorizationFigure
-        class="authorization-logo__login"
+        class="authorization-figure__logo--login"
         data-testid="LoginForm-Figure"
         variant="login"
       />
     </header>
-    <div class="authorization__block__login" data-testid="LoginForm-Block">
+    <div class="authorization__block--login" data-testid="LoginForm-Block">
       <h1 class="authorization__title" data-testid="LoginForm-Block-Title">
         Вход в ERP-систему
       </h1>
@@ -17,7 +17,7 @@
         data-testid="LoginForm-Inputs-TabelNumber"
       >
         <label
-          class="authorization__label authorization__label_darken"
+          class="authorization__label authorization__label--darken"
           data-testid="LoginForm-TabelNumber-Label"
           for="tabel"
           >Табельный номер</label
@@ -38,7 +38,7 @@
       </div>
       <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
         <label
-          class="authorization__label authorization__label_darken"
+          class="authorization__label authorization__label--darken"
           data-testid="LoginForm-Login-Label"
           for="initial"
           >Логин</label
@@ -70,12 +70,12 @@
         <YCheckbox
           id="save"
           v-model="loginState.isSaveSession"
-          class="authorization__save-account__checkbox"
+          class="authorization__save-account-checkbox"
           data-testid="LoginForm-SaveAccount-Checkbox"
           size="big"
         />
         <label
-          class="authorization__label authorization__label_checkbox"
+          class="authorization__label authorization__label--checkbox"
           data-testid="LoginForm-Checkbox-Label"
           for="save"
         >
@@ -84,7 +84,7 @@
       </div>
       <YButton
         ref="buttonLoginRef"
-        class="authorization__login"
+        class="authorization__button--login"
         data-testid="LoginForm-Login-Button"
         size="small"
         type="submit"
@@ -295,7 +295,7 @@ onMounted(async () => {
   align-items: center;
 }
 
-button.button-yui-kit.authorization__login {
+button.button-yui-kit.authorization__button--login {
   background: var(--primary-color);
   font-size: 20px;
   border-radius: 12px !important;
@@ -317,16 +317,16 @@ button.button-yui-kit.authorization__login {
   color: var(--text-neutral-color);
 }
 
-.authorization__label.authorization__label_darken {
+.authorization__label.authorization__label--darken {
   color: #666666;
 }
 
-label.authorization__label.authorization__label_checkbox {
+label.authorization__label.authorization__label--checkbox {
   font-size: 18px;
   user-select: none;
 }
 
-.authorization__block__login {
+.authorization__block--login {
   display: grid;
   place-content: center;
   font-size: 14px;
@@ -340,7 +340,7 @@ label.authorization__label.authorization__label_checkbox {
   gap: 7px;
 }
 
-.authorization__save-account__checkbox:disabled {
+.authorization__save-account-checkbox:disabled {
   border-color: var(--text-light-color);
 }
 
@@ -378,39 +378,55 @@ label.authorization__label.authorization__label_checkbox {
   }
 }
 
-header.authorization__block__header {
+header.authorization__header {
   display: grid;
   grid-auto-flow: column;
   align-items: center;
   padding: 0 40px;
   width: 100%;
 
-  :deep(.authorization__block__figure--login) {
+  :deep(.authorization-figure__logo--login) {
     margin: 0;
     justify-self: end;
   }
 }
 
-:deep(.authorization__block__figure) {
+:deep(.authorization-figure__logo) {
   margin: 0;
   justify-self: end;
 }
 
-@media (width <= 40rem) {
-  .authorization__block__login {
-    margin-bottom: 0.95rem;
+@media (width <= 640px) {
+  .authorization__block--login {
+    margin-top: 15px;
+    margin-bottom: 15px;
   }
-  header.authorization__block__header {
+  .authorization__title {
+    margin-top: 0;
+  }
+  /*
+  header.login-form__header {
+    display: none;
     padding: 0;
   }
+  */
+  header.login-form__header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 50px;
+    padding: 0;
+  }
+  .authorization__button--login {
+    margin-bottom: 82px;
+  }
   .authorization__combobox {
-    --width: 21.75rem;
+    --width: 348px;
   }
 }
 
-@media (width <= 24rem) {
+@media (width <= 384px) {
   .authorization__combobox {
-    --width: 20.75rem;
+    --width: 332px;
   }
 }
 </style>

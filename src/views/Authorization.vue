@@ -6,13 +6,13 @@
       variant="login"
     />
     <section
-      class="authorization__block relative"
+      class="authorization__block authorization__block--relative"
       data-testid="Authorization-Section"
     >
       <NewYearLights />
       <article
         v-if="state.sessions?.length && state.isNotLogin"
-        class="authorization__sessions"
+        class="authorization__block-sessions"
         data-testid="Authorization-Section-Sessions"
       >
         <AuthorizationFigure
@@ -82,7 +82,7 @@
                   {{ session.login }}
                 </h3>
                 <p
-                  class="authorization__account-description"
+                  class="authorization__block-sessions__account__description"
                   data-testid="Authorization-SelectList-Description"
                 >
                   {{ session.tabel }}
@@ -297,6 +297,7 @@ onMounted(async () => {
 <style scoped>
 main.authorization {
   --max-padding: 55px;
+  --toolbar-height: 36px; /* 11px circle height + 25px margin-top */
   padding: var(--max-padding);
   display: grid;
   grid-template-rows: 1fr;
@@ -304,6 +305,10 @@ main.authorization {
   transition:
     padding 0.3s ease-in,
     transform 0.3s ease-in;
+}
+
+main.authorization:has(.authorization__toolbar) {
+  padding-bottom: calc(var(--max-padding) + var(--toolbar-height));
 }
 
 section.authorization__block {
@@ -357,14 +362,14 @@ article.authorization__block-sessions {
 }
 
 .authorization__account,
-:deep(.authorization__account-header) {
-  --width: 467px;
+:deep(.select-list-yui-kit__current.authorization__account-header) {
+  --width: var(--selection-width, 461px);
   cursor: pointer;
-  padding: 15px 25px !important;
-  border: 0 !important;
+  padding: 16.5px 15px;
+  border: 0;
   background-color: var(--background);
   border-radius: var(--radius, 20px);
-  display: grid !important;
+  display: grid;
   backdrop-filter: blur(30px);
   row-gap: 10px;
   column-gap: 15px;
@@ -402,7 +407,7 @@ article.authorization__block-sessions {
   align-items: center;
   grid-template-columns: 0.1fr 0.9fr;
   margin-bottom: -5px;
-  padding: 15px 25px;
+  padding: 15px;
 }
 
 .authorization__account--create :deep(.authorization__account-title) {
@@ -457,7 +462,7 @@ figure.authorization__logo-figure {
 }
 
 .authorization__account-section {
-  --width: 467px;
+  --width: var(--selection-width, 461px);
   user-select: none;
 }
 
@@ -560,21 +565,23 @@ figure.authorization__logo-figure {
   }
 }
 
-@media (width <= 640px) {
+@media screen and (width <= 480px) {
   main.authorization {
-    --padding-block: 175.2px;
+    --max-padding: 15px;
+    --toolbar-height: 6px;
     padding: 0;
     padding-inline: 16px;
     grid-template-rows: auto;
     padding-block: var(--padding-block);
     overflow: hidden;
+    height: 100dvh;
     transform: --remove-padding-zoom 0.4s ease-out forwards;
   }
-  main.authorization:has(.authorization__active-toolbar) {
-    height: 100dvh;
+
+  main.authorization:has(.authorization__toolbar) {
+    --padding-block: 0;
     padding-inline: 0;
     background-color: var(--white);
-    --padding-block: 0;
     .authorization-logo__session-figure {
       display: block;
     }
@@ -587,7 +594,10 @@ figure.authorization__logo-figure {
       }
     }
   }
-  main.authorization:not(:has(.authorization__active-toolbar)) {
+  .authorization__toolbar {
+    margin-top: 20px;
+  }
+  main.authorization:not(:has(.authorization__toolbar)) {
     & :deep(figure.authorization-logo__login) {
       display: none;
     }
@@ -606,14 +616,14 @@ figure.authorization__logo-figure {
     }
   }
 
-  section.authorization__block:not(.authorization__active-toolbar) {
+  section.authorization__block:not(:has(.authorization__toolbar)) {
     padding: 0;
-    & :deep(.authroziation__block__login) {
+    & :deep(.authorization__block__login) {
       margin-bottom: 15.2px;
     }
   }
 
-  :deep(button.authorization__active-btn) {
+  :deep(.authorization__nav-button--back) {
     margin-top: -24px;
   }
   .authorization__block-sessions__account {
@@ -623,9 +633,14 @@ figure.authorization__logo-figure {
     --width: 332px;
   }
   article.authorization__block-sessions {
-    height: calc(100% - 150px);
+    --selection-width: calc(100vh / 2 - 98px);
+    padding: 15px;
+    height: calc(100% - 15px);
   }
-  section.authorization__block:has(.authorization__active-toolbar) {
+  .authorization__sessions-subheading {
+    font-size: 30px;
+  }
+  section.authorization__block:has(.authorization__toolbar) {
     padding: 45px 10px;
     padding-top: 30px;
     &:deep(.authorization__block__login) {
@@ -636,8 +651,24 @@ figure.authorization__logo-figure {
 }
 
 @media (width <= 384px) {
+  main.authorization {
+    --max-padding: 0px;
+  }
   article.authorization__block-sessions {
-    height: 100%;
+    --selection-width: calc(100vh / 2 - 42px);
+  }
+  main.authorization:has(.authorization__toolbar) {
+    overflow: scroll;
+    padding-bottom: 0;
+  }
+  .authorization__toolbar {
+    margin-top: 15px;
+  }
+  h1.authorization__sessions-heading {
+    font-size: 22px;
+  }
+  .authorization__sessions-subheading {
+    font-size: 22px;
   }
 }
 </style>

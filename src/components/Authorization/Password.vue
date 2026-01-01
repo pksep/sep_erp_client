@@ -1,7 +1,7 @@
 <template>
   <div class="authorization__inputs" :data-testid="props.dataTestid">
     <div
-      class="authorization__inputs__password"
+      class="authorization__password-wrapper"
       data-testid="Password-Inputs-Wrapper"
     >
       <label
@@ -92,7 +92,7 @@ fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
   }
 }
 
-.authorization__inputs__password {
+.authorization__password-wrapper {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -114,7 +114,7 @@ fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
     padding: 15px;
   }
 
-  .authorization__inputs__password {
+  .authorization__password-wrapper {
     justify-content: space-between;
   }
 }
