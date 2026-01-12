@@ -87,11 +87,11 @@
                 <YBaseFilter
                   v-model="defaultOptionOperation"
                   class="editor__information-responsible"
-                  default-option="Все"
+                  default-option="Не выбран"
                   title="Тип операции:"
                   is-posible-to-clear
                   is-search
-                  :options="unwrapTitleOperations(state.getTypeOperations)"
+                  :options="unwrapTitleOperations(state.accessedTypeOperation)"
                   @change="handleSelect"
                 />
               </div>
@@ -197,6 +197,7 @@ import AttachProvidersComponent from '@/components/BaseProvider/AttachProvidersC
 import AttachInstrumentComponent from '@/components/Instrument/AttachInstrumentComponent.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useOperationStore } from '@/stores/operation';
+import { IOption } from '@/components/interface';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -224,7 +225,7 @@ const state = reactive({
     nameInstrument: [],
     parent: null,
     rootParent: null,
-    typeOperationId: 0
+    typeOperationId: []
   },
   hashObjet: {},
   loader: false,
@@ -236,6 +237,7 @@ const state = reactive({
     showProvider: false,
     historyModal: false
   },
+  accessedTypeOperation: [],
   editedParent: false,
   getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations),
@@ -257,7 +259,7 @@ const state = reactive({
 const emits = defineEmits(['save']);
 
 const defaultOptionResponsible = ref(null);
-const defaultOptionOperation = ref(null);
+const defaultOptionOperation = ref([]);
 
 const entity = defineModel();
 
@@ -280,6 +282,7 @@ const closeFileModal = () => {
 const serhType = eq => {
   equipmentStore.searchTypeEq(eq);
 };
+
 const serhPType = eq => {
   equipmentStore.searchPTypeEq(eq);
 };
@@ -291,12 +294,19 @@ const filterUsers = (val: string): void => {
   defaultOptionResponsible.value = val;
 };
 
-const handleSelect = (selectedName: string): void => {
+const handleSelect = (selectedName: number): void => {
   const typeOperation = state.getTypeOperations.find(
-    t => t.name === selectedName
+    t => t.id === selectedName
   );
-  defaultOptionOperation.value = selectedName;
-  state.entity.typeOperationId = typeOperation?.id || null;
+
+  if (typeOperation)
+    defaultOptionOperation.value = defaultOptionOperation.value?.length
+      ? [...defaultOptionOperation.value, typeOperation.id]
+      : [typeOperation.id];
+
+  state.entity.typeOperationId = JSON.parse(
+    JSON.stringify(defaultOptionOperation.value)
+  );
 };
 
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
@@ -304,8 +314,8 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
 
 const unwrapTitleOperations = (
   objectItems: ModelOperation[]
-): OptionsObject[] =>
-  objectItems.map(item => ({ key: item.name + '', value: item.name + '' }));
+): IOption<number>[] =>
+  objectItems.map(item => ({ key: item.id, value: item.name }));
 
 const clickType = (equipment: ModelEquipment) => {
   if (!state.editedParent && props.action !== ActionsEnum.create) return;
@@ -318,6 +328,7 @@ const clickType = (equipment: ModelEquipment) => {
     equipmentStore.filterAllPTEquipment(equipment);
   }
 };
+
 const clickSubType = equipmentType => {
   state.entity.parentId = equipmentType.id;
   if (equipmentType.NodePTPEquipment) {
@@ -367,6 +378,7 @@ const handleChangeParent = () => {
     equipmentStore.getAllEquipmentPType();
   }
 };
+
 const checkNameUniq = async () => {
   const hash = sha256(state.entity.name);
   if (
@@ -380,6 +392,7 @@ const checkNameUniq = async () => {
     state.hashObjet[hash] = Number(result);
   }
 };
+
 const save = async (): Promise<void> => {
   if (!state.entity.parentId) return showMessage('', 'Выберите Подтип', 'w');
 
@@ -407,7 +420,11 @@ const save = async (): Promise<void> => {
   state.formData.append('attention', state.entity.attention);
   state.formData.append('parentId', state.entity.parentId);
   state.formData.append('rootParentId', state.entity.rootParentId);
-  state.formData.append('typeOperationId', state.entity.typeOperationId);
+  if (state.entity.typeOperationId && state.entity.typeOperationId.length) {
+    for (const id of state.entity.typeOperationId) {
+      state.formData.append('typeOperationIds[]', +id);
+    }
+  }
   state.formData.append(
     'companyIds',
     JSON.stringify(state.entity.providers.map(p => p.id))
@@ -444,13 +461,21 @@ onMounted(async () => {
     val => val.id === state.entity.responsible
   )?.login;
 
-  await equipmentStore.fetchAllEquipmentType();
-  await equipmentStore.getAllEquipmentPType();
-  await operationStore.getAllTypeOperations();
+  await Promise.all([
+    equipmentStore.fetchAllEquipmentType(),
+    equipmentStore.getAllEquipmentPType(),
+    operationStore.getAllTypeOperations()
+  ]);
 
-  defaultOptionOperation.value = state.getTypeOperations.find(
-    val => val.id === state.entity.typeOperationId
-  )?.name;
+  if (state.entity.typeOperations.length) {
+    defaultOptionOperation.value = state.entity.typeOperations.map(
+      type => type.id
+    );
+  }
+
+  state.accessedTypeOperation = JSON.parse(
+    JSON.stringify(state.getTypeOperations)
+  );
 
   state.loader = false;
 });

@@ -7,6 +7,7 @@
     @unmount-close="unmountCancel"
   >
     <template #title> Операция: {{ props.operation?.full_name }}</template>
+
     <template #default>
       <POTableByTypeOperation
         data-testid="ModalOperation-POTableByTypeOperation"
@@ -14,12 +15,14 @@
         :type-operation-id="props.operation.tOperationId"
       />
     </template>
+
     <template #bottom>
       <div class="modal-operation__buttons center_block">
         <YButton type="outline" @click="unmountCancel">Отменить</YButton>
-        <YButton :disabled="isDisableSave" @click="unmountClose"
-          >Добавить</YButton
-        >
+
+        <YButton :disabled="isDisableSave" @click="unmountClose">
+          Добавить
+        </YButton>
       </div>
     </template>
   </ModalRight>
@@ -33,7 +36,7 @@
  * Выбрать мо или сборку, сформировать операции, нажать на любую операцию
  */
 import { IModalOperationProps } from './interfaces/modal-operation';
-import POTableByTypeOperation from '@/views/Production/ProductionTask/POTableByTypeOperation';
+import POTableByTypeOperation from '@/views/Production/ProductionTask/POTableByTypeOperation.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { computed, ref, watch } from 'vue';
 
