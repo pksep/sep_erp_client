@@ -87,7 +87,7 @@
                 <YBaseFilter
                   v-model="defaultOptionOperation"
                   class="editor__information-responsible"
-                  default-option="Все"
+                  default-option="Не выбран"
                   title="Тип операции:"
                   is-posible-to-clear
                   is-search
