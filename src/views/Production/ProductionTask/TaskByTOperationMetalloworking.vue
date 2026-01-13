@@ -87,7 +87,7 @@ import {
   ModelOperation,
   worksHors
 } from '@pksep/zod-shared';
-import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
+import { getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
 import ExecutiveTableNew from '@/components/ProductionTask/ExecutiveTableNew.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
@@ -103,7 +103,8 @@ const {
   fetchProductionTaskByTOperation,
   fetchSetEquipmentToProductionTaskItem,
   fetchGetStartTimeDetalByOperationId,
-  fetchSetStartTimeDetalByOperationId
+  fetchSetStartTimeDetalByOperationId,
+  fetchChangeDetalIdxByOperationPosId
 } = useProductionTask();
 
 const { date, handleChange } = useCalendar();
@@ -150,13 +151,26 @@ const unmountChangePosition = async (
   id: number,
   idx: number
 ): Promise<void> => {
-  setTimeout(() => {
-    alert('refresh' + idx + id);
+  try {
+    // Отправляем запрос на изменения позиции
+    await fetchChangeDetalIdxByOperationPosId(id, idx);
 
-    if (tableRef.value) {
-      tableRef.value.refreshPositions();
+    updatePositions(id, idx);
+  } catch (error) {
+    // Сообщение если ошибка клиентская
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+
+      // Сбрасываем позиции в таблице
+      if (tableRef.value) {
+        tableRef.value.refreshPositions();
+      }
+
+      return;
     }
-  }, 2000);
+
+    throw error;
+  }
 };
 
 /**
@@ -269,6 +283,23 @@ const handleChangeTime = (newDate: Date): void => {
 };
 
 /**
+ * Изменяет очердь позиции в основном массиве данных
+ * @param operationPosId
+ * @param newIdx
+ */
+const updatePositions = (operationPosId: number, newIdx: number) => {
+  const oldIndex = state.positions.findIndex(
+    p => p.operationPosId === operationPosId
+  );
+  if (oldIndex === -1) return;
+
+  const [moved] = state.positions.splice(oldIndex, 1);
+  state.positions.splice(newIdx, 0, moved);
+
+  setStartTime();
+};
+
+/**
  * Показывает модальное окно выбора оборудования
  */
 const showEquipmentSelect = (): void => {
@@ -282,8 +313,6 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
 
   let startTime;
 
-  console.log('state.currentEndTime', state.currentEndTime);
-
   if (state.currentEndTime) {
     startTime = state.currentEndTime;
 
@@ -296,8 +325,6 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     state.currentEndTime = calculateEndDate(date.value, item.createTimeMax);
   }
 
-  console.log(startTime);
-
   return {
     typeLabel,
     designation: item.entity.designation,
@@ -305,6 +332,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     remaining: item.remainingByProductionTask,
     startTime: startTime ? getLocalDateAndTime(startTime, true) : '-',
     type,
+    createTimeMax: item.createTimeMax,
     attention: item.entity.attention,
     description: item.entity.description,
     discontinued: item.entity.discontinued,
@@ -349,6 +377,31 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       [],
     timeToPrepare: getTimeToProduction(item)
   };
+};
+
+/**
+ * Заглушка установки стартового времени, пока на бэке не напишут
+ */
+const setStartTime = (): void => {
+  let startTime;
+
+  state.currentEndTime = null;
+
+  state.positions.forEach(item => {
+    if (state.currentEndTime) {
+      startTime = state.currentEndTime;
+
+      state.currentEndTime = calculateEndDate(
+        state.currentEndTime,
+        item.createTimeMax
+      );
+    } else {
+      startTime = calculateEndDate(date.value, 0);
+      state.currentEndTime = calculateEndDate(date.value, item.createTimeMax);
+    }
+
+    item.startTime = startTime ? getLocalDateAndTime(startTime, true) : '-';
+  });
 };
 
 const getType = (type: IzdType): [IzdType, ProductTypeEnum] => {
@@ -396,7 +449,7 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
     id: mark.id,
     countComplited: mark.kol,
     dateExecution: getLocalDate(mark.date_build, '-'),
-    timeExecution: getTimeFromHour(mark.execution_time)
+    timeExecution: getTimeFromMinute(mark.execution_time)
   };
 };
 

@@ -47,7 +47,8 @@ const state = reactive({
     nameInstrument: [],
     rootParent: null,
     parent: null,
-    typeOperationId: null
+    typeOperationId: null,
+    typeOperations: []
   },
   loader: false,
   getOneNameEquipment: computed(() => equipmentStore.equipment),
@@ -94,6 +95,7 @@ const checkedUpdate = async () => {
   state.entity.providers = state.getOneNameEquipment.companies;
   state.entity.nameInstrument = state.getOneNameEquipment.nameInstrument;
   state.entity.typeOperationId = state.getOneNameEquipment.type_operation_id;
+  state.entity.typeOperations = state.getOneNameEquipment.typeOperations;
 };
 
 const getEquipment = async (id: number): Promise<void> => {

@@ -85,6 +85,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   remaining: number;
   timeToPrepare: string;
   operations: number;
+  createTimeMax?: number;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
@@ -104,7 +105,7 @@ export interface IExecutiveTableNewProps extends IDataTestidProp {
 }
 
 export interface IExecutiveTableEmit {
-  (e: 'unmount-change-idx', idTask: number, idx: number): void;
+  (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (e: 'unmount-change-executer', idTask: number, entityId: number): void;
   (e: 'unmount-reset-executer', idTask: number, entityId: number): void;
 }
