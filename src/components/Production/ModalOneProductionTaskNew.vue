@@ -81,7 +81,10 @@
                 :key="type.tOperationId"
                 class="modal-one-product-task__link"
                 :to="{
-                  name: 'production-task-by-toperation',
+                  name:
+                    state.task.working_type === StockOrderType.ass
+                      ? 'production-task-by-toperation'
+                      : 'task-by-toperation-metalloworking',
                   query: {
                     productionTaskIds: state.task.id,
                     tOperationId: type.tOperationId,

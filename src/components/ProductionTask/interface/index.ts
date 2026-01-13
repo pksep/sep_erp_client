@@ -111,7 +111,7 @@ export interface IExecutiveTableEmit {
 }
 
 export interface IExecutiveBodyProps {
-  id: number;
+  id?: number;
   numberTask: string;
   tasks?: IExecutiveTableItem[];
   task?: IExecutiveTableItem;
