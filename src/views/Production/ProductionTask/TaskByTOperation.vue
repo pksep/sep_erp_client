@@ -205,11 +205,6 @@ const getTime = (hour: number): string => {
   return `${hourLabel} / ${minutsLabel}`;
 };
 
-const getTimeFromMinuts = (minuts: number): string => {
-  const hour = minuts / 60;
-  return getTime(hour);
-};
-
 const getProductionTaskProps = (position: any[]): IExecutiveBodyProps[] => {
   const PTMap = new Map<number, IExecutiveTableItem[]>();
   const PTAdditional = {};
