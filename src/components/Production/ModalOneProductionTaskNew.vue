@@ -187,7 +187,7 @@ import {
   ModelUser,
   StockOrderType
 } from '@pksep/zod-shared';
-import { computed, reactive, watch } from 'vue';
+import { computed, onUnmounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ModalOneProductionTaskNew'
@@ -546,12 +546,15 @@ const reset = (): void => {
   state.task = null;
   state.typeOperations = [];
   state.orders = [];
+  state.users = [];
+  state.items = [];
 };
 
 watch(
   () => props.open,
   () => {
     if (props.open) {
+      reset();
       init();
     } else {
       reset();
@@ -561,6 +564,10 @@ watch(
     immediate: true
   }
 );
+
+onUnmounted(() => {
+  reset();
+});
 </script>
 
 <style scoped>
