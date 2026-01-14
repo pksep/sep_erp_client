@@ -449,8 +449,6 @@ const setUsers = (): void => {
   state.task.production_operation_pos.forEach(operationPos => {
     const { operation_positions: operationPositions } = operationPos;
 
-    console.log('operationPositions', operationPositions);
-
     const usersId = new Set();
 
     operationPositions.forEach(operation => {
