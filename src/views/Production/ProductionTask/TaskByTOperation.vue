@@ -64,6 +64,7 @@ import printJS from 'print-js';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import useProductionTask from '@/api/production-task';
 import { getTimeFromMinute } from '@/utils/time';
+import { ProductTypeEnum } from '@/utils/enums';
 
 const route = useRoute();
 const router = useRouter();
@@ -134,19 +135,19 @@ const getTimeToProduction = (item: any): string => {
 };
 
 const getType = (item: any): [IzdType, string] => {
-  if (item.detal_id) {
-    return [IzdType.detal, 'Д'];
-  }
+  switch (item.entityType) {
+    case IzdType.detal:
+      return [IzdType.detal, ProductTypeEnum.detal];
 
-  if (item.product_id) {
-    return [IzdType.product, 'ИЗД'];
-  }
+    case IzdType.cbed:
+      return [IzdType.cbed, ProductTypeEnum.cbed];
 
-  if (item.cbed_id) {
-    return [IzdType.cbed, 'СБ'];
-  }
+    case IzdType.product:
+      return [IzdType.product, ProductTypeEnum.product];
 
-  return [IzdType.detal, 'Д'];
+    default:
+      return [IzdType.detal, ProductTypeEnum.detal];
+  }
 };
 
 const returnFirstDate = (entity: any): string => {

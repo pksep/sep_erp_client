@@ -452,6 +452,15 @@ const setUsers = (): void => {
   state.task.production_operation_pos.forEach(operationPos => {
     const { operation_positions: operationPositions } = operationPos;
 
+    // Поулчаем id сборки
+    const typeId = operationPos.metall_id || operationPos.ass_id;
+
+    // Пытаемся найти его
+    const item = state.task.workingPosition.find(item => item.id === typeId);
+
+    // Если не нашли, то не учитываем
+    if (!item) return;
+
     const usersId = new Set();
 
     operationPositions.forEach(operation => {
