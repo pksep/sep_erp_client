@@ -324,14 +324,6 @@ const init = (): void => {
       {
         value: 'ПЗ по оборудованию',
         function: () => {
-          if (item.currentEmployee.length === 0) {
-            showMessage(
-              '',
-              'У данного оборудования отсутствуют производственные задания',
-              'e'
-            );
-            return;
-          }
           const { href } = router.resolve({
             name: 'task-by-equipment',
             params: {

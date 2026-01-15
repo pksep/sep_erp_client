@@ -203,7 +203,7 @@ const handleSelectUser = (val: string, item) => {
 
 const handleSelectEquipment = (val: string, item) => {
   const equipment = state.getEquipmentsForMultiselect.find(
-    equipment => equipment.id === val
+    equipment => equipment.id === +val
   );
   item.selectedEquipments = equipment ? [equipment.id] : [];
 };
@@ -276,7 +276,7 @@ onMounted(async () => {
       if (equipmentIds.includes(equipment.id)) {
         responsibleEquipments.push({
           ...equipment,
-          key: equipment.id,
+          key: String(equipment.id),
           value: equipment.name,
           used: true
         });
@@ -300,7 +300,7 @@ onMounted(async () => {
 
     for (const item of props.items) {
       if (item.selectedEquipments?.length)
-        defaultEquipment.value[item.id] = [item.selectedEquipments[0]];
+        defaultEquipment.value[item.id] = +item.selectedEquipments[0];
     }
   }
 });
