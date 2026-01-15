@@ -229,13 +229,23 @@ const selectRows = async (item?: ModelProductionTask): Promise<void> => {
   state.userPositions = [];
   state.selectProductionTaskId = item?.id;
 
+  // id Сборок и Металлообработок в ПЗ
+  const assIds = item.ass.map(ass => ass.id);
+  const metallIds = item.metall.map(metall => metall.id);
   // В одной позиции может быть 1 и тот же пользователь, поэтому в 1 позиции он должен быть уникальным
   if (productionOperationPos) {
     for (const productionOperation of productionOperationPos) {
-      const { operation_positions } = productionOperation;
+      // Если в выбранной пз нет сборки или металлообработки, то пропускаем
+      if (
+        !assIds.includes(productionOperation.ass_id) &&
+        !metallIds.includes(productionOperation.metall_id)
+      )
+        continue;
+
+      const { operation_positions: operationPos } = productionOperation;
       const unicalsUsers = new Set<number>();
 
-      unicalUsersInPZ(operation_positions, unicalsUsers);
+      unicalUsersInPZ(operationPos, unicalsUsers);
     }
 
     await fetchTOpeartionList(
@@ -351,11 +361,11 @@ const setExecuters = (): void => {
 
     if (productionOprationPositions) {
       for (const productionOperation of productionOprationPositions) {
-        const { operation_positions } = productionOperation;
+        const { operation_positions: operationPos } = productionOperation;
 
         const unicalsUsers = new Set<number>();
 
-        unicalUsersInPZ(operation_positions, unicalsUsers);
+        unicalUsersInPZ(operationPos, unicalsUsers);
       }
     }
   }
@@ -372,10 +382,12 @@ const unicalUsersInPZ = (
 
     if (!findUser) {
       const userFullInformation = state.getUsers.find(el => el.id === userId);
+
       const requiredTime =
         [...state.assembles, ...state.metaloworkings].find(
           item => item.userId === userId
         )?.employment?.executionTime || 0;
+
       if (userFullInformation) {
         state.userPositions.push({
           ...userFullInformation,
