@@ -259,7 +259,6 @@ import {
   ITableEquipmentByProductionTaskProps
 } from '@/components/Production/interface';
 import usePopover from '@/extensions/popover/use-popover';
-import { showMessage } from '@/utils';
 import { Table } from '@pksep/yui';
 import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
