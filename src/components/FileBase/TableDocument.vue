@@ -175,8 +175,10 @@ const checkAll = (val: boolean | null): void => {
 const getCheckAll = (arr: boolean[]): boolean =>
   arr.length > 0 && arr.every(val => val);
 
-const checkExtenstion = (name: string): boolean =>
-  !(name.split('.').pop().toLowerCase() in ImageExtenstionsEnum);
+const checkExtenstion = (name: string): boolean => {
+  const extention = name.split('.').pop().toLowerCase();
+  return !(extention in ImageExtenstionsEnum) && extention !== 'pdf';
+};
 
 const openDocs = (doc: ModelDocuments) => {
   state.itemFile = doc;
@@ -204,8 +206,6 @@ const printDocuments = async (): Promise<void> => {
     return showMessage('', 'Выберите документ', 'w');
   }
 
-  console.log('props.documents', props.documents);
-
   const imagesArray: string[] = [];
   const docsArray: string[] = [];
 
@@ -213,8 +213,6 @@ const printDocuments = async (): Promise<void> => {
     if (!state.checked?.[file.id]) return;
 
     const responseImage = await getLoadFile(file.path);
-
-    console.log('responseImage', responseImage);
 
     if (!responseImage) return;
 
@@ -256,7 +254,7 @@ const printDocuments = async (): Promise<void> => {
       print({
         printable: imagesArray,
         type: 'image',
-        imageStyle: 'max-height: 95vh; margin-bottom: 10px;',
+        imageStyle: 'max-height: 95vh; margin-bottom: 10px; max-width: 100%;',
         onLoadingEnd: () => {
           resolve();
         }
@@ -268,7 +266,7 @@ const printDocuments = async (): Promise<void> => {
     print({
       printable: docsArray,
       type: 'pdf',
-      imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
+      imageStyle: 'max-height: 95vh; margin-bottom: 10px; max-width: 100%;'
     });
   }
 };
