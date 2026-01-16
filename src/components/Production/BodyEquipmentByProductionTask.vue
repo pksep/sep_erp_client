@@ -8,12 +8,7 @@
       class="body-equipment-by-production-task__table-wrapper"
       :data-testid="`${dataTestid}-TableWrapper`"
     >
-      <div v-if="state.loader" class="body-user-by-production-task__wrapper">
-        <YLoader />
-      </div>
-
       <TableEquipmentByProductionTask
-        v-else
         class="body-equipment-by-production-task__table"
         :data-testid="`${dataTestid}-TableWrapper-Table`"
         :items="stateTable.items"
@@ -41,24 +36,29 @@
       <template #default> Печать </template>
     </YButton>
 
-    <div
-      v-if="stateTasks.items.length && !state.loader"
-      class="body-equipment-by-production-task__block"
-      :data-testid="`${dataTestid}-Block`"
-    >
-      <div
-        class="body-equipment-by-production-task__title"
-        :data-testid="`${dataTestid}-Block-Title`"
-      >
-        Производственные задания по оборудованию
-      </div>
-
-      <TableTaskByEntity
-        class="body-equipment-by-production-task__table"
-        :data-testid="`${dataTestid}-Block-Table`"
-        :items="stateTasks.items"
-      />
+    <div v-if="state.loader" class="body-user-by-production-task__wrapper">
+      <YLoader />
     </div>
+    <template v-else>
+      <div
+        v-if="stateTasks.items.length && !state.loader"
+        class="body-equipment-by-production-task__block"
+        :data-testid="`${dataTestid}-Block`"
+      >
+        <div
+          class="body-equipment-by-production-task__title"
+          :data-testid="`${dataTestid}-Block-Title`"
+        >
+          Производственные задания по оборудованию
+        </div>
+
+        <TableTaskByEntity
+          class="body-equipment-by-production-task__table"
+          :data-testid="`${dataTestid}-Block-Table`"
+          :items="stateTasks.items"
+        />
+      </div>
+    </template>
   </div>
 </template>
 

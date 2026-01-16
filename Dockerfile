@@ -13,8 +13,8 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
 ARG ENV_FILE=.env.production
-COPY ${ENV_FILE} ./.env.production
 COPY . .
+COPY ${ENV_FILE} ./.env.production
 
 RUN pnpm run build
 
