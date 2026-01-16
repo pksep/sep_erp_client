@@ -26,8 +26,8 @@ export interface ICharacteristicTableProps extends IDataTestidProp {
 export interface ICharacteristicBlanksTableProps extends IDataTestidProp {
   title: string;
   modelValue?: any[];
-  matZag: ModelMaterial | null;
-  matZagZam: ModelMaterial | null;
+  matZag: ModelMaterial | null | undefined;
+  matZagZam: ModelMaterial | null | undefined;
   massDetal: number;
 }
 

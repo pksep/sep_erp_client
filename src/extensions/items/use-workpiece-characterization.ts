@@ -114,7 +114,8 @@ export const useWorkpieceCharacterizationItems = (
     name: 'Расчетная масса заготовки',
     ez: 'кг',
     key: 'mass',
-    znach: defaultValue?.['mass'] || 0,
+    znach:
+      material?.characteristics['mass']?.znach || defaultValue?.['mass'] || 0,
     editable: false
   });
 
