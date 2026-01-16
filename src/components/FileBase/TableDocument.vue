@@ -204,6 +204,8 @@ const printDocuments = async (): Promise<void> => {
     return showMessage('', 'Выберите документ', 'w');
   }
 
+  console.log('props.documents', props.documents);
+
   const imagesArray: string[] = [];
   const docsArray: string[] = [];
 
@@ -212,15 +214,17 @@ const printDocuments = async (): Promise<void> => {
 
     const responseImage = await getLoadFile(file.path);
 
+    console.log('responseImage', responseImage);
+
     if (!responseImage) return;
 
     return new Promise<void>(resolve => {
       photoPreloadUrl(
-        { name: responseImage.filename },
+        { name: file.name },
         async res => {
           if (!res) return resolve();
 
-          const fullPath = responseImage.url;
+          const fullPath = responseImage;
 
           // Проверяем доступность файла перед добавлением
           if (!(await checkFileExists(fullPath))) {
