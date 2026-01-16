@@ -36,7 +36,7 @@
         </router-link>
 
         <router-link
-          v-if="false && hasRoleAcess('sclad', 'read', 'deficitMaterial', true)"
+          v-if="hasRoleAcess('sclad', 'read', 'deficitMaterial', true)"
           class="main-container-sclad__link"
           data-testid="Sclad-deficitMaterial-deficitMaterial"
           :to="{ name: 'deficitmaterial' }"
