@@ -477,7 +477,6 @@ const mountAddFile = async (): Promise<void> => {
         };
 
         state.arrItemsFile.push(fileItem);
-        console.log('state.arrItemsFile', state.arrItemsFile);
       });
     }
 
