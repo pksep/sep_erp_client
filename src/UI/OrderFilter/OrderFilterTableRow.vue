@@ -6,7 +6,7 @@
     :product="item.productName"
   >
     <template #default="{ handleMouseEnter, handleMouseLeave }">
-      <YTableRowNew
+      <YTableRow
         :key="item.id"
         class="order-filter-table-row"
         :data-testid="`OrderFilterTableRow-Row-${item.id}`"
@@ -55,7 +55,7 @@
         >
           {{ item.planeDate || '-' }}
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
     </template>
   </OrderFilterTooltip>
 </template>

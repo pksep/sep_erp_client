@@ -594,11 +594,7 @@
               </YTableTd>
 
               <!-- Свое кол-во -->
-              <YTableTd
-                class="center"
-                contenteditable="true"
-                data-testid="CommonTable-Row-MyQuantity"
-              >
+              <YTableTd class="center" data-testid="CommonTable-Row-MyQuantity">
                 <YInputNumber
                   v-model="item.myQuantity"
                   class="minor"
