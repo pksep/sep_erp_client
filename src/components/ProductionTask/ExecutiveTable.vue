@@ -317,10 +317,7 @@
                 {{ item.currentOperation.name }}
               </div>
 
-              <div
-                v-if="item.prevOperation"
-                class="executive-table__operation-count"
-              >
+              <div class="executive-table__operation-count">
                 ({{ item.currentOperation.complited }}/{{
                   item.currentOperation.total
                 }})
