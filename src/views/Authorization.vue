@@ -247,6 +247,7 @@ const login = async (data: {
   }
 
   const redirectUrl = sessionStorage.getItem('redirectUrl');
+
   if (redirectUrl) {
     sessionStorage.removeItem('redirectUrl');
     await router.replace(redirectUrl);
