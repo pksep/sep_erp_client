@@ -246,6 +246,15 @@ const login = async (data: {
     }
   }
 
+  const redirectUrl = sessionStorage.getItem('redirectUrl');
+  if (redirectUrl) {
+    sessionStorage.removeItem('redirectUrl');
+    await router.replace(redirectUrl);
+    return;
+  } else {
+    router.replace('/');
+  }
+
   if (!state.getAuth?.id) {
     unAuth();
     emits('exit');
