@@ -1,11 +1,12 @@
 <template>
   <slot
+    ref="item"
     :handle-mouse-down="handleMouseDown"
     :handle-mouse-enter="handleMouseEnter"
     :handle-mouse-leave="handleMouseLeave"
   />
 
-  <Teleport v-if="isTeleport" ref="teleport" to="body">
+  <Teleport v-if="isTeleport" ref="teleport" :to="toTeleport">
     <Transition name="base-tooltip" @enter="handleOnEnterAnimate">
       <YScrollWrapperNew
         v-if="state.isShow"
@@ -35,7 +36,7 @@ import {
 } from '@/UI/Tooltip/interface';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import { ScrollWrapper } from '@pksep/yui';
-import { reactive, useTemplateRef } from 'vue';
+import { computed, reactive, useTemplateRef } from 'vue';
 
 defineOptions({
   name: 'BaseTooltip'
@@ -56,6 +57,14 @@ const state = reactive<IBaseTooltipState>({
     leave: null
   },
   element: null
+});
+
+const toTeleport = computed(() => {
+  const dialog = state.element?.closest('dialog');
+
+  if (dialog) return dialog;
+
+  return 'body';
 });
 
 const hintRef = useTemplateRef<InstanceType<typeof ScrollWrapper> | null>(
@@ -256,7 +265,7 @@ const setPosition = (): void => {
      * [top] = [верхние положение элемент отсчета] + [величина вертикального скролла]  -
      * - [высота подсказки] - [отступ]
      */
-    const top = elementRect.top + window.scrollY - hintRect.height - 26;
+    let top = elementRect.top + window.scrollY - hintRect.height - 26;
 
     /**
      * Если элемент находится в теле прокручиваемого элемента
@@ -267,11 +276,28 @@ const setPosition = (): void => {
      * [left] = [левое положение элемент отсчета] + [величина горизонтального скролла] +
      * + [ширина элемент отсчета] / 2 - [ширина подсказки без скрола] / 2
      */
-    const left =
+    let left =
       (scrolledElementRect?.left || elementRect.left) +
       window.scrollX +
       (scrolledElementRect?.width || elementRect.width) / 2 -
       slotRect.width / 2;
+
+    const dialog = slot.closest('dialog');
+
+    if (dialog) {
+      const rectDialog = dialog.getBoundingClientRect();
+
+      // выстявляем позиции от window отностиельно диалога
+      top = elementRect.top - rectDialog.top - hintRect.height - 26;
+      left = left - rectDialog.left;
+
+      const dialogScrollTop = dialog.scrollTop;
+      const dialogScrollLeft = dialog.scrollLeft;
+
+      // Добавляем смещение относительно скролл диалога
+      top += dialogScrollTop;
+      left += dialogScrollLeft;
+    }
 
     // Записываем стили для подсказки
     const settedStyles: Partial<Record<IBaseTooltipStyles, string>> = {
