@@ -41,12 +41,14 @@
               />
             </YButton>
           </div>
+
+          {{ file.typename }}
           <div
             class="basefile__modal-image"
             :data-testid="`${props.dataTestid}-Image`"
             @click="handleClickOnItem(file)"
           >
-            <template v-if="(file.typename = 'pdf')">
+            <template v-if="file.typename === 'pdf'">
               <YPdfPreview class="basefile__pdf" :src="file.url" />
             </template>
 
@@ -476,6 +478,7 @@ const mountAddFile = async (): Promise<void> => {
         };
 
         state.arrItemsFile.push(fileItem);
+        console.log('state.arrItemsFile', state.arrItemsFile);
       });
     }
 
