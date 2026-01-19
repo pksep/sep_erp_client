@@ -42,7 +42,6 @@
             </YButton>
           </div>
 
-          {{ file.typename }}
           <div
             class="basefile__modal-image"
             :data-testid="`${props.dataTestid}-Image`"
