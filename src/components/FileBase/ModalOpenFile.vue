@@ -636,9 +636,24 @@ const setState = async () => {
   await loadFile();
 };
 
+const reset = (): void => {
+  state.urlImg = '';
+  state.requestUrl = '';
+  state.name = '';
+  state.typeFile = null;
+  state.fileName = '';
+  state.id = null;
+};
+
 watch(
   () => props.open,
-  () => setState(),
+  () => {
+    if (props.open) {
+      setState();
+    } else {
+      reset();
+    }
+  },
   {
     immediate: true
   }
