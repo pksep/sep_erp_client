@@ -249,6 +249,7 @@ export const useCreateProductionTaskFunctions = (
 
         item.selectedUsers!.length = 0;
         item.selectedEquipments!.length = 0;
+        item.operationId = operation.id;
 
         if (!findOper) {
           useArrayOperations.push({

@@ -603,6 +603,7 @@
                   is-integer
                   :max="item.maxAvailable"
                   :min="0"
+                  @click.stop
                 />
               </YTableTd>
 

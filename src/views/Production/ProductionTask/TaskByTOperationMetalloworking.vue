@@ -120,7 +120,7 @@ const state = reactive<{
   data: any;
   positions: IExecutiveTableItemNew[];
   isShowEquipmentChooseModal: boolean;
-  changeableTaskId: string | null;
+  changeableOperationPosId: number | null;
   currentEndTime: Date | null;
 }>({
   loader: true,
@@ -130,7 +130,7 @@ const state = reactive<{
   },
   isShowEquipmentChooseModal: false,
   positions: [],
-  changeableTaskId: '',
+  changeableOperationPosId: null,
   currentEndTime: null
 });
 
@@ -179,14 +179,8 @@ const unmountChangePosition = async (
  * открывает модальное окно для выбора исполнителя (оборудование)
  * @param idTask
  */
-const unmountChangeExecuter = (idTask: number, entityId: number): void => {
-  const task = state.positions.find(
-    item => item.id === idTask && item.entityId === entityId
-  );
-
-  if (!task) return;
-
-  state.changeableTaskId = `${idTask}.${entityId}`;
+const unmountChangeExecuter = (operationPosId: number): void => {
+  state.changeableOperationPosId = operationPosId;
 
   showEquipmentSelect();
 };
@@ -195,17 +189,14 @@ const unmountChangeExecuter = (idTask: number, entityId: number): void => {
  * Сбрасывает исполнителя задачи (оборудование)
  * @param idTask
  */
-const unmountResetExecuter = async (
-  idTask: number,
-  entityId: number
-): Promise<void> => {
-  // Вызываем событие измения исполнителя
-  unmountChangeExecuter(idTask, entityId);
-
+const unmountResetExecuter = async (operationPosId: number): Promise<void> => {
   // Находим позицию
   const task = state.positions.find(
-    item => item.id === idTask && item.entityId === entityId
+    item => item.operationPosId === operationPosId
   );
+
+  // Вызываем событие измения исполнителя
+  unmountChangeExecuter(operationPosId);
 
   if (!task) return;
 
@@ -224,13 +215,10 @@ const unmountResetExecuter = async (
 const unmountSelectEquipment = (value: ModelEquipment | null): void => {
   if (!value) return;
 
-  if (state.changeableTaskId === null || state.changeableTaskId === undefined)
-    return;
-
-  const [idTask, idEntity] = state.changeableTaskId.split('.');
+  if (state.changeableOperationPosId === null) return;
 
   const task = state.positions.find(
-    item => item.id === +idTask && item.entityId === +idEntity
+    item => item.operationPosId === state.changeableOperationPosId
   );
 
   if (!task) return;
