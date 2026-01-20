@@ -406,7 +406,7 @@ defineExpose({
   --scroll-slot-border: transparent;
 
   position: absolute;
-  z-index: 20;
+  z-index: 100;
   left: var(--tooltip-left);
   top: var(--tooltip-top);
   font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
