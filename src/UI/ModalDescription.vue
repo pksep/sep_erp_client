@@ -32,21 +32,31 @@ import {
 import ModalRight from '@/UI/ModalRight.vue';
 import { onUnmounted } from 'vue';
 
-const emits = defineEmits<IModalDescriptionEmit>();
+const DEFAULT_TEXT = 'Нет примечания';
 
 const props = withDefaults(defineProps<IModalDescriptionProps>(), {});
+const emits = defineEmits<IModalDescriptionEmit>();
+
 const state = reactive({
-  description: 'Нет примечания'
+  description: DEFAULT_TEXT
 });
 
 const closeModal = () => {
   emits('unmount-close');
 };
 
+const reset = (): void => {
+  state.description = DEFAULT_TEXT;
+};
+
 watch(
   () => props.open,
   () => {
-    if (props.parametrs) state.description = props.parametrs;
+    if (props.open) {
+      if (props.parametrs) state.description = props.parametrs;
+    } else {
+      reset();
+    }
   }
 );
 
