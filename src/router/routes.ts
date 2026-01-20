@@ -41,11 +41,6 @@ export const routes: RouteRecordRaw[] = [
   },
 
   {
-    path: '/testImg',
-    component: () => import('@/views/UI/TestImage.vue')
-  },
-
-  {
     path: '/archive',
     name: 'archive',
     component: () => import('@/views/Archive/Archive.vue'),
