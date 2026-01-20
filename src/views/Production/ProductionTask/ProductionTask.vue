@@ -230,8 +230,8 @@ const selectRows = async (item?: ModelProductionTask): Promise<void> => {
   state.selectProductionTaskId = item?.id;
 
   // id Сборок и Металлообработок в ПЗ
-  const assIds = item.ass.map(ass => ass.id);
-  const metallIds = item.metall.map(metall => metall.id);
+  const assIds = item?.ass.map(ass => ass.id) || [];
+  const metallIds = item?.metall.map(metall => metall.id) || [];
   // В одной позиции может быть 1 и тот же пользователь, поэтому в 1 позиции он должен быть уникальным
   if (productionOperationPos) {
     for (const productionOperation of productionOperationPos) {

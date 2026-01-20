@@ -27,26 +27,34 @@
             <h4 :data-testid="`${props.dataTestid}-FileNumber`">
               Файл <span>№</span>{{ index + 1 }}
             </h4>
-            <YButton
-              size="small"
-              type="ghost"
-              :data-testid="`${props.dataTestid}-Button-Delete`"
-              @click="removeFile(index)"
+
+            <YTooltip
+              class="modal-add-file__tooltip"
+              hint="Удалить файл"
+              position="top-right"
             >
-              <YIcon
-                height="30"
-                name="delete-small"
-                width="28"
-                :data-testid="`${props.dataTestid}-Icon-Delete`"
-              />
-            </YButton>
+              <YButton
+                size="small"
+                type="ghost"
+                :data-testid="`${props.dataTestid}-Button-Delete`"
+                @click="removeFile(index)"
+              >
+                <YIcon
+                  height="30"
+                  name="delete-small"
+                  width="28"
+                  :data-testid="`${props.dataTestid}-Icon-Delete`"
+                />
+              </YButton>
+            </YTooltip>
           </div>
+
           <div
             class="basefile__modal-image"
             :data-testid="`${props.dataTestid}-Image`"
             @click="handleClickOnItem(file)"
           >
-            <template v-if="(file.typename = 'pdf')">
+            <template v-if="file.typename === 'pdf'">
               <YPdfPreview class="basefile__pdf" :src="file.url" />
             </template>
 
@@ -59,7 +67,11 @@
               />
             </template>
 
-            <div v-else :data-testid="`${props.dataTestid}-FileType`">
+            <div
+              v-else
+              class="modal-add-image__unsupport"
+              :data-testid="`${props.dataTestid}-FileType`"
+            >
               .{{ file.typename }}
             </div>
           </div>
@@ -133,7 +145,7 @@
                   !state.arrItemsFile[index].isUnique &&
                   !state.arrItemsFile[index].newVersion
                     ? 'warning'
-                    : 'initial pressed'
+                    : 'initial'
                 "
                 :data-testid="`${props.dataTestid}-Input-FileName`"
                 :input-message="
@@ -313,7 +325,14 @@ const checkUniqueName = debounce(async (): Promise<void> => {
   const fileMap = new Map<string, number[]>();
 
   state.arrItemsFile.forEach((file, idx) => {
-    const fileName = file.NameDocument + '.' + file.extension;
+    let fileName = file.NameDocument + '.' + file.extension;
+
+    const arrFileName = file.NameDocument.split('.');
+
+    if (arrFileName.length > 1) {
+      fileName = file.NameDocument;
+    }
+
     if (!fileMap.has(fileName)) {
       fileMap.set(fileName, []);
     }
@@ -336,7 +355,14 @@ const checkUniqueName = debounce(async (): Promise<void> => {
   await Promise.all(pormises);
 
   state.arrItemsFile = state.arrItemsFile.map(file => {
-    const fileName = file.NameDocument + '.' + file.extension;
+    let fileName = file.NameDocument + '.' + file.extension;
+
+    const arrFileName = file.NameDocument.split('.');
+
+    if (arrFileName.length > 1) {
+      fileName = file.NameDocument;
+    }
+
     const indices = fileMap.get(fileName) || [];
     const hasDuplicates = indices.length > 1;
     const id = resultsMap.get(fileName);
@@ -587,6 +613,11 @@ onMounted(mountAddFile);
   }
 }
 
+.basefile__modal-image:has(.modal-add-image__unsupport) {
+  background-image: none;
+  background-color: var(--primary-hover-light-color);
+}
+
 .basefile__modal-inputs {
   display: grid;
   grid-area: c;
@@ -666,5 +697,9 @@ onMounted(mountAddFile);
 .basefile__pdf {
   width: 100%;
   height: 100%;
+}
+
+.modal-add-file__tooltip {
+  justify-self: flex-end;
 }
 </style>
