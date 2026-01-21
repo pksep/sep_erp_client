@@ -1,5 +1,5 @@
 <template>
-  <YTable class="executive-table">
+  <YTable ref="table" class="executive-table">
     <template #colspan>
       <col class="executive-table__col executive-table__col_draggable" />
       <col class="executive-table__col executive-table__col_number" />
@@ -135,8 +135,11 @@
         group="tasks"
         handle=".executive-table__td_drag"
         item-key="idx"
+        scroll-sensitivity="250"
+        scroll-speed="30"
         tag="tbody"
         :list="state.positons"
+        :scroll="slotRef"
         @change="handleChangeOrder"
       >
         <template #item="{ element: position, index: pIdx }">
@@ -449,7 +452,15 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
-import { computed, reactive, watch } from 'vue';
+import {
+  ComponentPublicInstance,
+  computed,
+  onMounted,
+  reactive,
+  ref,
+  useTemplateRef,
+  watch
+} from 'vue';
 import draggableComponent from 'vuedraggable';
 
 defineOptions({
@@ -490,6 +501,9 @@ const state = reactive<{
 const executerThLabel = computed(() =>
   props.type === ExecutiveTypeEnum.user ? 'Исполнитель' : 'Оборудование'
 );
+
+const tableRef = useTemplateRef<ComponentPublicInstance | null>('table');
+const slotRef = ref<HTMLElement | null>(null);
 
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
@@ -624,6 +638,22 @@ const handleResetExecuter = (operationPosId: number): void => {
 const refreshPositions = (): void => {
   state.positons = JSON.parse(JSON.stringify(props.items));
 };
+
+const setSlotRef = (): void => {
+  if (!tableRef.value) return;
+
+  const div = tableRef.value.$el.querySelector(
+    '.scroll-wrapper__slot'
+  ) as HTMLElement;
+
+  if (div) {
+    slotRef.value = div;
+  }
+};
+
+onMounted(() => {
+  setSlotRef();
+});
 
 defineExpose({ refreshPositions });
 </script>
