@@ -95,6 +95,7 @@
                 :data-testid="`${props.dataTestid}-Label-Main`"
                 >Главный:
               </label>
+
               <YCheckbox
                 id="base"
                 v-model="state.arrItemsFile[index].ava"
@@ -102,6 +103,7 @@
                 :data-testid="`${props.dataTestid}-Checkbox-Main`"
               />
             </span>
+
             <span
               class="basefile__modal-inputs__span"
               :data-testid="`${props.dataTestid}-InputGroup-Version`"
@@ -112,6 +114,7 @@
                 :data-testid="`${props.dataTestid}-Label-Version`"
                 >Версия:
               </label>
+
               <YInputNumber
                 id="version"
                 v-model="state.arrItemsFile[index].VersionDocument"
@@ -124,6 +127,7 @@
                 "
               />
             </span>
+
             <span
               class="basefile__modal-inputs__span"
               :data-testid="`${props.dataTestid}-InputGroup-FileName`"
@@ -152,7 +156,7 @@
                   !state.arrItemsFile[index].newVersion &&
                   !state.arrItemsFile[index].isUnique
                     ? 'Такое наименование уже существует'
-                    : ''
+                    : 'Введите наименование'
                 "
                 @update:model-value="checkUniqueName()"
               />
