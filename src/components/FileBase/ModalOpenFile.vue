@@ -77,7 +77,7 @@
           class="file-modal__content__file-name__content"
           :data-testid="`${props.dataTestid}-FileContent-Content`"
         >
-          {{ state.name + '.' + state.typeFile?.name || '' }}
+          {{ state.name + '.' + (state?.typeFile?.name || '') }}
         </span>
       </div>
 
@@ -608,11 +608,17 @@ const setState = async () => {
   } else {
     file = await filesStore.fetchFileById(id);
   }
+
+  console.log('file', file);
+
   state.typeDocument = state.fileTypeMap[file.type];
   state.description = file.description;
   state.responsibleUserId = file.responsible_user_id;
   const nameParts = file.name.split('.');
   if (nameParts.length > 1) {
+    state.typeFile = {
+      name: nameParts[nameParts.length - 1]
+    };
     nameParts.pop();
   }
   state.name = nameParts.join('.');
