@@ -121,18 +121,23 @@
                   <YIcon color="var(--text-light-color)" name="move" />
                 </div>
               </YTableTd>
+
               <YTableTd class="executive-table__td center">
                 {{ pIdx + 1 }}
               </YTableTd>
+
               <YTableTd class="executive-table__td center">
                 {{ position.numberTask }}
               </YTableTd>
+
               <YTableTd class="executive-table__td center">
                 {{ getLocalDate(position.dateExecution, '-') }}
               </YTableTd>
+
               <YTableTd class="executive-table__td">
                 {{ position.descripiton }}
               </YTableTd>
+
               <!-- Создать отметку -->
               <YTableTd
                 id="executive-table__td_mark"
@@ -356,6 +361,35 @@
             </YTableRow>
           </template>
         </Draggable>
+
+        <YTableRow class="executive-table__row executive-table__row_result">
+          <YTableTd
+            class="executive-table__td executive-table__td_bold"
+            colspan="10"
+          >
+            Итого:
+          </YTableTd>
+
+          <YTableTd class="executive-table__td center">
+            {{ getTimeFromMinute(totalInfo?.deficitTime || 0) }}
+          </YTableTd>
+
+          <YTableTd class="executive-table__td" colspan="2" />
+
+          <YTableTd class="executive-table__td center">
+            {{ totalInfo?.remainingForPt || 0 }}
+          </YTableTd>
+
+          <YTableTd class="executive-table__td center">
+            {{ totalInfo?.remaining || 0 }}
+          </YTableTd>
+
+          <YTableTd class="executive-table__td center">
+            {{ getTimeFromMinute(totalInfo?.timeToPrepare || 0) }}
+          </YTableTd>
+
+          <YTableTd class="executive-table__td" colspan="8" />
+        </YTableRow>
       </template>
     </YTable>
   </div>
@@ -733,12 +767,23 @@ button.executive-table__button {
   }
 }
 
+.executive-table__td_bold {
+  font-weight: 700;
+}
+
 .executive-table__head-row-1 {
   height: 30px;
 }
 
 .executive-table__head-row-2 {
   height: 50px;
+}
+
+.executive-table__row_result {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  background-color: var(--white);
 }
 
 .operation {

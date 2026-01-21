@@ -368,6 +368,28 @@
         </template>
       </draggableComponent>
 
+      <YTableRow class="executive-table__row executive-table__row_result">
+        <YTableTd class="executive-table__td" colspan="10"> Итого: </YTableTd>
+
+        <YTableTd class="executive-table__td center">
+          {{ getTimeFromMinute(totalInfo?.deficitTime || 0) }}
+        </YTableTd>
+
+        <YTableTd class="executive-table__td center">
+          {{ totalInfo?.remainingForPt || 0 }}
+        </YTableTd>
+
+        <YTableTd class="executive-table__td center">
+          {{ totalInfo?.remaining || 0 }}
+        </YTableTd>
+
+        <YTableTd class="executive-table__td center">
+          {{ getTimeFromMinute(totalInfo?.timeToPrepare || 0) }}
+        </YTableTd>
+
+        <YTableTd class="executive-table__td center" colspan="8" />
+      </YTableRow>
+
       <Teleport to="body">
         <ModalProduct
           :id="state.selectedId"
@@ -448,6 +470,7 @@ import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
+import { getTimeFromMinute } from '@/utils/time';
 import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 import draggableComponent from 'vuedraggable';
@@ -733,6 +756,17 @@ th.executive-table__th {
 
 .executive-table__td.executive-table__td_drag {
   cursor: move;
+}
+
+.executive-table__row_result {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  background-color: var(--white);
+}
+
+.executive-table__row_result .executive-table__td {
+  --td-min-height: auto;
 }
 
 .executive-table__wrapper {

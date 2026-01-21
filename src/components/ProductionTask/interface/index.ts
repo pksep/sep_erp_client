@@ -102,6 +102,7 @@ export interface IExecutiveTableProps {
 export interface IExecutiveTableNewProps extends IDataTestidProp {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
+  totalInfo?: IExecutiveBodyTotalProps;
 }
 
 export interface IExecutiveTableEmit {
@@ -129,8 +130,16 @@ export interface IExecutiveBodyProps {
   operationPosId?: number;
 }
 
+export interface IExecutiveBodyTotalProps {
+  deficitTime: number;
+  remainingForPt: number;
+  remaining: number;
+  timeToPrepare: number;
+}
+
 export interface IExecutiveContentProps {
   positions: IExecutiveBodyProps[];
+  totalInfo?: IExecutiveBodyTotalProps;
 }
 
 export interface ITaskTableEmit extends ITableEmit {

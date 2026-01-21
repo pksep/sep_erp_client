@@ -30,6 +30,7 @@
             ref="table"
             class="task-by-operation__table"
             :items="state.positions"
+            :total-info="state.totalInfo"
             :type="ExecutiveTypeEnum.equipment"
             @unmount-change-executer="unmountChangeExecuter"
             @unmount-change-idx="unmountChangePosition"
@@ -75,6 +76,7 @@ import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
+  IExecutiveBodyTotalProps,
   IExecutiveMark,
   IExecutiveTableItemNew,
   IShortOperationItem
@@ -122,6 +124,7 @@ const state = reactive<{
   isShowEquipmentChooseModal: boolean;
   changeableOperationPosId: number | null;
   currentEndTime: Date | null;
+  totalInfo: IExecutiveBodyTotalProps;
 }>({
   loader: true,
   data: {
@@ -131,7 +134,13 @@ const state = reactive<{
   isShowEquipmentChooseModal: false,
   positions: [],
   changeableOperationPosId: null,
-  currentEndTime: null
+  currentEndTime: null,
+  totalInfo: {
+    deficitTime: 0,
+    remaining: 0,
+    remainingForPt: 0,
+    timeToPrepare: 0
+  }
 });
 
 const tableRef = useTemplateRef('table');
@@ -538,7 +547,20 @@ const init = async (): Promise<void> => {
   state.positions =
     state.data.positions?.map(item => getTaskByEquipmentItem(item)) || [];
 
+  console.log('state.data', state.data);
+
+  setTotalTime();
+
   state.loader = false;
+};
+
+const setTotalTime = (): void => {
+  state.totalInfo = {
+    deficitTime: state?.data?.totalData?.totalChildDeficit || 0,
+    remaining: state?.data?.totalData?.totalRemaining || 0,
+    remainingForPt: state?.data?.totalData?.totalProductionTaskOrdered || 0,
+    timeToPrepare: state?.data?.totalData?.totalProductionTime || 0
+  };
 };
 
 onMounted(async () => {
