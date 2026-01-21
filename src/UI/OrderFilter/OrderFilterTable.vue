@@ -1,5 +1,5 @@
 <template>
-  <YTableNew
+  <YTable
     v-bind="$attrs"
     ref="table"
     class="order-filter-table"
@@ -8,7 +8,7 @@
     @unmount-scroll="unmountScroll"
   >
     <template #head>
-      <YHeadTableRowNew
+      <YHeadTableRow
         class="order-filter-table__head-row"
         :data-testid="`${props.dataTestid}-HeadRow`"
       >
@@ -67,7 +67,7 @@
         >
           {{ $t('orderFilter.table.headers.planeDate') }}
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #search>
@@ -83,7 +83,7 @@
     </template>
 
     <template #body>
-      <YTableRowNew
+      <YTableRow
         v-if="selectedItems.length"
         class="order-filter-table__row order-filter-table__row-selected"
         :data-testid="`${props.dataTestid}-Row-Selected`"
@@ -111,7 +111,7 @@
             </table>
           </div>
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
 
       <OrderFilterTableRow
         v-for="item in unSelecteItems"
@@ -122,7 +122,7 @@
         @unmount-select="unmountSelect"
       />
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
