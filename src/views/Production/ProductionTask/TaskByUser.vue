@@ -144,6 +144,8 @@ const getTaskByUserItem = (
     ? getOperation(item.userOperations.current, item.myQuantity)
     : null;
 
+  console.log('item', item);
+
   return {
     type,
     typeLabel,
@@ -173,7 +175,8 @@ const getTaskByUserItem = (
     operationPosId: item.operationPosId,
     productionOperationType: operationTypeAssign[stockOrderType],
     responsibleUser: item.responsibleUser,
-    startTime: item.startTime
+    startTime: item.startTime,
+    remainingByProductionTask: item.remainingByProductionTask
   };
 };
 
@@ -250,6 +253,8 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
     position.id,
     position.working_type
   );
+
+  console.log('position', position);
 
   return {
     id: position.id,

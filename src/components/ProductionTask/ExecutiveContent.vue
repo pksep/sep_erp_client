@@ -208,28 +208,37 @@
                 </div>
               </YTableTd>
 
-              <YTableTd class="executive-table__td center">{{
-                getTimeFromMinute(position.fabricationTime)
-              }}</YTableTd>
-
-              <YTableTd class="executive-table__td center"
-                >{{ getLocalDateAndTime(position.task.startTime, true) }}
+              <!-- Время изг. дефицитных Д и СБ -->
+              <YTableTd class="executive-table__td center">
+                {{ getTimeFromMinute(position.fabricationTime) }}
               </YTableTd>
 
+              <!-- Начало работ -->
+              <YTableTd class="executive-table__td center">
+                {{ getLocalDateAndTime(position.task.startTime, true) }}
+              </YTableTd>
+
+              <!-- Расчётная дата изготовления -->
               <YTableTd class="executive-table__td center">
                 {{ getLocalDateAndTime(position.endDate, true) }}
               </YTableTd>
 
+              <!-- Кол-во заказанное по ПЗ -->
               <YTableTd class="executive-table__td center">
-                {{ position?.quantityMax || '-' }}
+                {{ position?.task.remainingByProductionTask || 0 }}
               </YTableTd>
+
+              <!-- Осталось сделать -->
               <YTableTd class="executive-table__td center">
                 {{ position.task.remaining }}
               </YTableTd>
+
+              <!-- Время на изготовление ч/мин -->
               <YTableTd class="executive-table__td center">
                 {{ getTimeFromMinute(position.createTimeMax) }}
               </YTableTd>
 
+              <!-- Операции -->
               <YTableTd
                 class="executive-table__td center link"
                 @click="handleClickOperation(position.task)"
@@ -237,6 +246,7 @@
                 {{ position.task.operation }}
               </YTableTd>
 
+              <!-- Предыдущая операция -->
               <YTableTd
                 v-if="position.task?.prevOperation"
                 class="executive-table__td executive-table__td-operation"
@@ -246,6 +256,7 @@
                   <div class="executive-table__operation-name">
                     {{ position.task.prevOperation.name }}
                   </div>
+
                   <div class="executive-table__operation-count">
                     ({{ position.task.prevOperation.complited }}/{{
                       position.task.prevOperation.total
@@ -253,12 +264,15 @@
                   </div>
                 </div>
               </YTableTd>
+
               <YTableTd
                 v-else
                 class="executive-table__td executive-table__td-operation center"
-                >-</YTableTd
               >
+                -
+              </YTableTd>
 
+              <!-- Текущая операция -->
               <YTableTd
                 v-if="position.task?.currentOperation"
                 class="executive-table__td executive-table__td-operation"
@@ -268,6 +282,7 @@
                   <div class="executive-table__operation-name">
                     {{ position.task.currentOperation.name }}
                   </div>
+
                   <div class="executive-table__operation-count">
                     ({{ position.task.currentOperation.complited }}/{{
                       position.task.currentOperation.total
@@ -275,12 +290,15 @@
                   </div>
                 </div>
               </YTableTd>
+
               <YTableTd
                 v-else
                 class="executive-table__td executive-table__td-operation center"
-                >-</YTableTd
               >
+                -
+              </YTableTd>
 
+              <!-- Следующая операция -->
               <YTableTd
                 v-if="position.task?.nextOperation"
                 class="executive-table__td executive-table__td-operation"
@@ -290,6 +308,7 @@
                   <div class="executive-table__operation-name">
                     {{ position.task.nextOperation.name }}
                   </div>
+
                   <div class="executive-table__operation-count">
                     ({{ position.task.nextOperation.complited }}/{{
                       position.task.nextOperation.total
@@ -297,11 +316,13 @@
                   </div>
                 </div>
               </YTableTd>
+
               <YTableTd
                 v-else
                 class="executive-table__td executive-table__td-operation center"
-                >-</YTableTd
               >
+                -
+              </YTableTd>
 
               <!-- Исполнитель -->
               <YTableTd class="executive-table__td">
@@ -337,6 +358,7 @@
                   </YButton>
                 </div>
               </YTableTd>
+
               <!-- marks -->
               <YTableTd class="executive-table__td center p-0" colspan="3">
                 <div v-if="position.task.marks.length" class="marks">
@@ -346,10 +368,13 @@
                     @click="handleClickMark(position.task, mark)"
                   >
                     <div class="center_block">{{ mark.dateExecution }}</div>
+
                     <div class="center_block">{{ mark.timeExecution }}</div>
+
                     <div class="center_block">{{ mark.countComplited }}</div>
                   </div>
                 </div>
+
                 <div v-else class="marks">
                   <div>
                     <div class="center_block">-</div>

@@ -46,6 +46,7 @@ export interface IExecutiveTableItem {
   dateShipment: string;
   countByProductionTask: number;
   remaining: number;
+  remainingByProductionTask?: number;
   timeToPrepare: string;
   operation: number;
   productionTaskId: number;
