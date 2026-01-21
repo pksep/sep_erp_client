@@ -284,8 +284,7 @@ watch(
        * @date 15.05.2025
        */
       ...parametr,
-      myQuantity:
-        parametr.myQuantity || parametr.quantity || parametr.my_kolvo || 0,
+      myQuantity: parametr.myQuantity || parametr.my_kolvo || 0,
       recommendedBalance: parametr.myQuantity || parametr.quantity || 0,
       shipmentsCount: parametr.shipments_kolvo || parametr.shipmentsCount || 0,
       minRemaining: parametr.min_remaining || parametr.minRemaining || 0
