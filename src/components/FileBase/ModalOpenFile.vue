@@ -609,8 +609,6 @@ const setState = async () => {
     file = await filesStore.fetchFileById(id);
   }
 
-  console.log('file', file);
-
   state.typeDocument = state.fileTypeMap[file.type];
   state.description = file.description;
   state.responsibleUserId = file.responsible_user_id;
