@@ -372,7 +372,7 @@
         <YTableTd class="executive-table__td" colspan="10"> Итого: </YTableTd>
 
         <YTableTd class="executive-table__td center">
-          {{ getTimeFromMinute(totalInfo?.deficitTime || 0) }}
+          {{ getTimeFromMinute(totalInfo?.timeToPrepare || 0) }}
         </YTableTd>
 
         <YTableTd class="executive-table__td center">
