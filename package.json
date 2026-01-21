@@ -15,7 +15,7 @@
     "@babel/eslint-parser": "^7.28.6",
     "@fontsource-variable/inter": "^5.2.8",
     "@pksep/reqi": "^0.0.26",
-    "@pksep/yui": "0.1.178",
+    "@pksep/yui": "link:local-packages/sep-yui",
     "@pksep/zod-shared": "^0.0.505",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.15.0",
@@ -56,6 +56,9 @@
   },
   "devDependencies": {
     "@babel/plugin-transform-private-methods": "^7.28.6",
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/github": "^12.0.2",
     "@types/lodash": "^4.17.23",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
     "@typescript-eslint/parser": "^7.18.0",
@@ -69,6 +72,7 @@
     "lefthook": "^1.13.6",
     "prettier": "3.2.4",
     "process": "^0.11.10",
+    "semantic-release": "^25.0.2",
     "typescript": "~5.6.3",
     "vite": "^5.4.21",
     "vue-tsc": "^2.2.12"

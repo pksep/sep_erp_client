@@ -614,9 +614,6 @@ const setState = async () => {
   state.responsibleUserId = file.responsible_user_id;
   const nameParts = file.name.split('.');
   if (nameParts.length > 1) {
-    state.typeFile = {
-      name: nameParts[nameParts.length - 1]
-    };
     nameParts.pop();
   }
   state.name = nameParts.join('.');
