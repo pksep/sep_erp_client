@@ -95,6 +95,7 @@
                 :data-testid="`${props.dataTestid}-Label-Main`"
                 >Главный:
               </label>
+
               <YCheckbox
                 id="base"
                 v-model="state.arrItemsFile[index].ava"
@@ -102,6 +103,7 @@
                 :data-testid="`${props.dataTestid}-Checkbox-Main`"
               />
             </span>
+
             <span
               class="basefile__modal-inputs__span"
               :data-testid="`${props.dataTestid}-InputGroup-Version`"
@@ -112,6 +114,7 @@
                 :data-testid="`${props.dataTestid}-Label-Version`"
                 >Версия:
               </label>
+
               <YInputNumber
                 id="version"
                 v-model="state.arrItemsFile[index].VersionDocument"
@@ -124,6 +127,7 @@
                 "
               />
             </span>
+
             <span
               class="basefile__modal-inputs__span"
               :data-testid="`${props.dataTestid}-InputGroup-FileName`"
@@ -152,7 +156,7 @@
                   !state.arrItemsFile[index].newVersion &&
                   !state.arrItemsFile[index].isUnique
                     ? 'Такое наименование уже существует'
-                    : ''
+                    : 'Введите наименование'
                 "
                 @update:model-value="checkUniqueName()"
               />
@@ -325,13 +329,7 @@ const checkUniqueName = debounce(async (): Promise<void> => {
   const fileMap = new Map<string, number[]>();
 
   state.arrItemsFile.forEach((file, idx) => {
-    let fileName = file.NameDocument + '.' + file.extension;
-
-    const arrFileName = file.NameDocument.split('.');
-
-    if (arrFileName.length > 1) {
-      fileName = file.NameDocument;
-    }
+    const fileName = file.NameDocument + '.' + file.extension;
 
     if (!fileMap.has(fileName)) {
       fileMap.set(fileName, []);
@@ -355,13 +353,7 @@ const checkUniqueName = debounce(async (): Promise<void> => {
   await Promise.all(pormises);
 
   state.arrItemsFile = state.arrItemsFile.map(file => {
-    let fileName = file.NameDocument + '.' + file.extension;
-
-    const arrFileName = file.NameDocument.split('.');
-
-    if (arrFileName.length > 1) {
-      fileName = file.NameDocument;
-    }
+    const fileName = file.NameDocument + '.' + file.extension;
 
     const indices = fileMap.get(fileName) || [];
     const hasDuplicates = indices.length > 1;
@@ -477,32 +469,57 @@ const mountAddFile = async (): Promise<void> => {
       const index = arr.indexOf(doc);
       const oldProductId = await filesStore.checkNameUniq(doc.name);
       arr[index].isUnique = oldProductId !== 0;
-      photoPreloadUrl(doc, res => {
-        const name = doc.name;
-        const lastDotIndex = name.lastIndexOf('.');
 
-        let url = res.type === 'img' ? res.url : undefined;
+      // Оборачиваем в промис, потому что функция photoPreloadUrl использует не callback не отслеживаем
+      await new Promise(resolve => {
+        photoPreloadUrl(doc, res => {
+          const name = doc.name;
 
-        if (res.typename === 'pdf') {
-          const blob = URL.createObjectURL(doc);
-          url = blob;
-        }
+          const nameArr = name.split('.');
+          if (nameArr.length <= 1) {
+            showMessage(
+              '',
+              `Неверное имя файла. Необходимо расширение для ${name}`,
+              'w'
+            );
+            // завершаем promise
+            resolve(1);
+            return;
+          }
 
-        const fileItem = {
-          file: doc, // сохраняем оригинальный File
-          VersionDocument: 1,
-          DescriptionDocument: '',
-          typefile: res.type,
-          NameDocument: name.substring(0, lastDotIndex),
-          extension: name.substring(lastDotIndex + 1),
-          oldProductId,
-          isUnique: oldProductId !== 0,
-          url,
-          typename: res.type !== 'img' ? res.typename : undefined
-        };
+          const lastDotIndex = name.lastIndexOf('.');
 
-        state.arrItemsFile.push(fileItem);
+          let url = res.type === 'img' ? res.url : undefined;
+
+          if (res.typename === 'pdf') {
+            const blob = URL.createObjectURL(doc);
+            url = blob;
+          }
+
+          const fileItem = {
+            file: doc, // сохраняем оригинальный File
+            VersionDocument: 1,
+            DescriptionDocument: '',
+            typefile: res.type,
+            NameDocument: name.substring(0, lastDotIndex),
+            extension: name.substring(lastDotIndex + 1),
+            oldProductId,
+            isUnique: oldProductId !== 0,
+            url,
+            typename: res.type !== 'img' ? res.typename : undefined
+          };
+
+          state.arrItemsFile.push(fileItem);
+          // завершаем promise
+          resolve(1);
+        });
       });
+    }
+
+    // Если нет никаких файлов - закрываем модальное окно
+    if (!state.arrItemsFile.length) {
+      emit('close');
+      return;
     }
 
     await checkUniqueName();
