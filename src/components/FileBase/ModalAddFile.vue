@@ -325,13 +325,7 @@ const checkUniqueName = debounce(async (): Promise<void> => {
   const fileMap = new Map<string, number[]>();
 
   state.arrItemsFile.forEach((file, idx) => {
-    let fileName = file.NameDocument + '.' + file.extension;
-
-    const arrFileName = file.NameDocument.split('.');
-
-    if (arrFileName.length > 1) {
-      fileName = file.NameDocument;
-    }
+    const fileName = file.NameDocument + '.' + file.extension;
 
     if (!fileMap.has(fileName)) {
       fileMap.set(fileName, []);
@@ -355,13 +349,7 @@ const checkUniqueName = debounce(async (): Promise<void> => {
   await Promise.all(pormises);
 
   state.arrItemsFile = state.arrItemsFile.map(file => {
-    let fileName = file.NameDocument + '.' + file.extension;
-
-    const arrFileName = file.NameDocument.split('.');
-
-    if (arrFileName.length > 1) {
-      fileName = file.NameDocument;
-    }
+    const fileName = file.NameDocument + '.' + file.extension;
 
     const indices = fileMap.get(fileName) || [];
     const hasDuplicates = indices.length > 1;
