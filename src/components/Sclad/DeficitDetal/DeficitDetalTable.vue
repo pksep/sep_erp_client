@@ -506,7 +506,6 @@ import {
   ModelStockOrder,
   ModelStockOrderItem
 } from '@pksep/zod-shared';
-import { random } from 'lodash';
 
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 import { ITableItemPopoverOption } from '@/UI/interfaces/interfaces';
