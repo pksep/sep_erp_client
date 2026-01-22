@@ -86,6 +86,8 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   timeToPrepare: string;
   operations: number;
   createTimeMax?: number;
+  calculateNeedsTime?: string;
+  calculatedCreateTime?: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
