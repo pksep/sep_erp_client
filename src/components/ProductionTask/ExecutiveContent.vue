@@ -1,6 +1,6 @@
 <template>
   <div class="executive-content">
-    <YTable class="executive-table">
+    <YTable ref="table" class="executive-table">
       <template #colspan>
         <col style="width: 50px" />
         <col style="width: 38px" />
@@ -106,9 +106,12 @@
           group="positions"
           handle=".drag-handle"
           item-key="idxByCurrentUser"
+          scroll-sensitivity="250"
+          scroll-speed="30"
           style="display: contents"
           tag="tbody"
           :list="state.positions"
+          :scroll="slotRef"
           @change="handleChangeOrder"
         >
           <template #item="{ element: position, index: pIdx }">
@@ -431,7 +434,14 @@ import {
   IExecutiveMark,
   IExecutiveTableItem
 } from '@/components/ProductionTask/interface';
-import { reactive, watch } from 'vue';
+import {
+  ComponentPublicInstance,
+  onMounted,
+  reactive,
+  ref,
+  useTemplateRef,
+  watch
+} from 'vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
@@ -481,6 +491,9 @@ const state = reactive({
   showModalUser: false,
   selectedPosition: null
 });
+
+const tableRef = useTemplateRef<ComponentPublicInstance | null>('table');
+const slotRef = ref<HTMLElement | null>(null);
 
 const handleChangeOrder = (val: {
   moved: { oldIndex: number; newIndex: number; element: IExecutiveBodyProps };
@@ -627,6 +640,25 @@ const handleOpenProfile = (id: number): void => {
   });
   openInNewTab(route.fullPath);
 };
+
+/**
+ * Устанавливаем прокручиваемый элемент для манипуляций с перемещением
+ */
+const setSlotRef = (): void => {
+  if (!tableRef.value) return;
+
+  const div = tableRef.value.$el.querySelector(
+    '.scroll-wrapper__slot'
+  ) as HTMLElement;
+
+  if (div) {
+    slotRef.value = div;
+  }
+};
+
+onMounted(() => {
+  setSlotRef();
+});
 
 defineExpose({
   init
