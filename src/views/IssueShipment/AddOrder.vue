@@ -742,7 +742,9 @@ const handleManagerSelect = (user: string): void => {
     }
 
     return {
-      ...item,
+      key: item.key,
+      value: item.value,
+      id: item.id,
       used: isSelected
     };
   });
