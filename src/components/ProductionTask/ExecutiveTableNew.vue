@@ -639,6 +639,9 @@ const refreshPositions = (): void => {
   state.positons = JSON.parse(JSON.stringify(props.items));
 };
 
+/**
+ * Устанавливаем прокручиваемый элемент для манипуляций с перемещением
+ */
 const setSlotRef = (): void => {
   if (!tableRef.value) return;
 
