@@ -129,6 +129,9 @@ export interface IExecutiveBodyProps {
   productionOperationpositionId?: number;
   fabricationTime?: number;
   operationPosId?: number;
+
+  calculateNeedsTime?: string;
+  calculatedCreateTime?: string;
 }
 
 export interface IExecutiveContentProps {
