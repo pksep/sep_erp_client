@@ -395,13 +395,13 @@
     </section>
   </YModal>
   <ModalTechProcess
-    v-if="state.techProcessKey"
-    :key="state.techProcessKey"
     :data-testid="`ModalProduct-ModalTechProcess${state.selectedProduct?.id}`"
-    :documents="state.selectedProduct.documents"
-    :entity-id="state.selectedProduct.id"
+    :documents="state.selectedProduct?.documents"
+    :entity-id="state.selectedProduct?.id"
     :entity-type="IzdType.product"
+    :open="state.isShowTechProcessModal"
     :tech-process-id="state.selectedProduct?.techProcesses?.id"
+    @close="unmountCloseModal"
     @unmount="unmountTechProcess"
   />
   <ModalHistoryAction
@@ -467,7 +467,7 @@ const state = reactive({
   listCbed: [],
   tableSpecification: [],
 
-  techProcessKey: null,
+  isShowTechProcessModal: false,
   techProcessID: null,
   historyShow: false,
   historyActionName: computed(() => [
@@ -483,6 +483,13 @@ const countOperation = computed(() => {
 });
 
 const mediaSliderRef = ref(null);
+
+/**
+ * Закрывает вложенные модальные окна
+ */
+const unmountCloseModal = (): void => {
+  state.isShowTechProcessModal = false;
+};
 
 const unmountTechProcess = tp => {
   if (!tp?.id) return false;
@@ -510,11 +517,11 @@ const calculateProducitonTime = (operationTime: ProductionTimeType): number => {
 };
 
 const createTechProcess = () => {
-  state.techProcessKey = random(1, 999);
+  state.isShowTechProcessModal = true;
 };
 
 const showTechProcess = () => {
-  state.techProcessKey = random(1, 999);
+  state.isShowTechProcessModal = true;
 };
 
 const closeModal = (): void => {

@@ -460,12 +460,11 @@
         />
 
         <ModalTechProcess
-          v-if="state.techProcessID"
-          :key="state.techProcessKey"
           :data-testid="`DeficitDetal-ModalTechProcess${state.techProcessID}`"
           :documents="state.detalDocuments"
           :entity-id="state.selectIzd?.id"
           :entity-type="IzdType.detal"
+          :open="state.isShowTechProcessModal"
           :tech-process-id="state.techProcessID"
           @unmount="unmountTechProcess"
         />
@@ -542,7 +541,7 @@ const state = reactive<{
   isShowShipmentOrderModal: boolean;
   isShowDetalModal: boolean;
   isShowBelongin: boolean;
-  techProcessKey: number | null;
+  isShowTechProcessModal: boolean;
   techProcessID: number | null;
   selectIzd: IDeficitDetalTableItem | null;
   detalDocuments: ModelDocuments[];
@@ -557,12 +556,12 @@ const state = reactive<{
   description: '',
   idForSchipment: null,
   isShowBelongin: false,
-  techProcessKey: random(1, 999),
   techProcessID: null,
   selectIzd: null,
   detalDocuments: [],
   isShowShipmentOrderModal: false,
-  isShowDetalModal: false
+  isShowDetalModal: false,
+  isShowTechProcessModal: false
 });
 
 const selectedIds = computed(() =>
@@ -578,10 +577,14 @@ const unmountTechProcess = (): void => {
   state.techProcessID = null;
 };
 
+/**
+ * Закрывает вложенные модальные окна
+ */
 const unmountCloseModal = (): void => {
   state.isShowBelongin = false;
   state.isShowShipmentOrderModal = false;
   state.isShowDetalModal = false;
+  state.isShowTechProcessModal = false;
   state.showDescriptionModal = false;
 };
 
@@ -719,7 +722,7 @@ const getPopoverOptions = (
         state.selectIzd = detal;
         state.detalDocuments = detal.document;
         state.techProcessID = detal.techProcess.id;
-        state.techProcessKey = random(1, 999);
+        state.isShowTechProcessModal = true;
         emit('unmount-open-tech-process', detal);
       }
     }

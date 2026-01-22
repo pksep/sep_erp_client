@@ -15,6 +15,7 @@ export interface IHaracteristicZagProps {
 export interface IModalAddOperationProps extends IDataTestidProp, IYModal {
   operation: any;
   entityType: IzdType;
+  techProcessId: number | null | undefined;
 }
 
 export interface IModalAddOperationEmit extends IYModalEmit {
@@ -26,7 +27,7 @@ export interface IModalDetalProps extends IDataTestidProp {
   open?: boolean;
 }
 
-export interface IModalTechProcessProps extends IDataTestidProp {
+export interface IModalTechProcessProps extends IDataTestidProp, IYModal {
   techProcessId?: number;
   entityId?: number;
   entityType?: IzdType;

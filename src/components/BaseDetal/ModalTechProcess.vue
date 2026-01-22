@@ -2,7 +2,7 @@
   <YModal
     class="modal-tech-process"
     :data-tesid="props.dataTestid"
-    :open="state.openModal"
+    :open="props.open"
     @close="closeModal"
   >
     <h3
@@ -404,6 +404,7 @@
       :entity-type="props.entityType"
       :open="state.operationShow"
       :operation="state.selectedOperation"
+      :tech-process-id="techProcessId"
       @unmount-close="state.operationShow = false"
       @unmount-save="unmountSaveOperation"
     />
@@ -441,9 +442,14 @@
 
 import { showMessage } from '@/utils/';
 import { isEmpty } from 'lodash';
-import { ActionEntityTypes, IzdType, ModelOperation } from '@pksep/zod-shared';
+import {
+  ActionEntityTypes,
+  IzdType,
+  ModelOperation,
+  ModelTechProcess
+} from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
-import { computed, onMounted, reactive, onUnmounted } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useTechProcess } from '@/stores/techprocess';
@@ -469,7 +475,6 @@ const props = withDefaults(defineProps<IModalTechProcessProps>(), {
 });
 
 const state = reactive({
-  docFiles: [],
   operationShow: false,
   historyShow: false,
   banDialogOpen: false,
@@ -546,13 +551,10 @@ const openHistory = (): void => {
 };
 
 const closeModal = () => {
-  state.openModal = false;
-
   emits('close');
 };
 
 const saveTechProcess = async () => {
-  if (!state.formData) state.formData = new FormData();
   if (isEmpty(state.operations))
     return showMessage(
       '',
@@ -560,6 +562,18 @@ const saveTechProcess = async () => {
       'w'
     );
 
+  const res = await createTechProcess();
+  if (res) {
+    showMessage('', 'Удалось обновить Технологический процесс', 's');
+  } else {
+    showMessage('', 'Не удалось обновить Технологический процесс', 'e');
+  }
+
+  closeModal();
+};
+
+const createTechProcess = async (): Promise<ModelTechProcess> => {
+  if (!state.formData) state.formData = new FormData();
   state.formData.append('operationList', JSON.stringify(state.operations));
 
   state.formData.append('description', state.description);
@@ -573,19 +587,16 @@ const saveTechProcess = async () => {
 
   const res = await techProcessStore.createTechProcess(state.formData);
   state.formData = null;
+
   if (res) {
     emits('unmount', {
       id: res.id,
       opers: state.operations,
       operations: state.operations
     });
-
-    showMessage('', 'Удалось обновить Технологический процесс', 's');
-  } else {
-    showMessage('', 'Не удалось обновить Технологический процесс', 'e');
   }
 
-  closeModal();
+  return res;
 };
 
 const banned = async (): Promise<void> => {
@@ -639,25 +650,45 @@ const setOperationsList = (): void => {
   state.operations = sortedOperations;
 };
 
-onMounted(async () => {
-  await operationStore.getAllTypeOperations();
+const reset = (): void => {
+  state.operationShow = false;
+  state.historyShow = false;
+  state.banDialogOpen = false;
+  state.openModal = false;
+  state.isShowInstrumentInformation = false;
+  state.showItemId = null;
+  state.showItemType = null;
+  state.formData = null;
+  state.selectedOperation = null;
+  state.description = '';
+  state.documents = props.documents;
+  state.operations = [];
+};
 
-  // если технологический процесс уже создан - получаем его
-  if (props.techProcessId) {
-    await updateVarilables();
-  } else {
-    operationStore.allOperationMutations([]);
-    state.description = '';
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) {
+      await operationStore.getAllTypeOperations();
+
+      // если технологический процесс уже создан - получаем его
+      if (props.techProcessId) {
+        await updateVarilables();
+      } else {
+        operationStore.allOperationMutations([]);
+        state.description = '';
+        await createTechProcess();
+      }
+
+      setOperationsList();
+    } else {
+      reset();
+    }
+  },
+  {
+    immediate: true
   }
-
-  setOperationsList();
-
-  state.openModal = true;
-});
-
-onUnmounted(() => {
-  closeModal();
-});
+);
 </script>
 
 <style scoped>
