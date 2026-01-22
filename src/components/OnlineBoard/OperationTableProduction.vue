@@ -4,43 +4,88 @@
       class="operation-table"
       data-testid="OperationTableProduction-table"
       :column-count="
-        (props.workingType === StockOrderType.ass ? 19 : 16) +
+        (props.workingType === StockOrderType.ass ? 22 : 19) +
         getMaxLengthOperation
       "
       @unmount-scroll="handlePaginate"
     >
       <template #colspan>
+        <!-- popover -->
         <col class="no-print" style="width: 28px" />
+
+        <!-- № -->
         <col style="width: 60px" />
+
+        <!-- Номер Пз -->
         <col style="width: 65px" />
+
+        <!-- Дата выполнения -->
         <col style="width: 100px" />
+
+        <!-- popover -->
         <col class="no-print" style="width: 28px" />
+
+        <!-- Изображение -->
         <col style="width: 145px" />
+
+        <!-- Обозначение -->
         <col style="width: 130px" />
+
+        <!-- Наименование -->
         <col style="width: 160px" />
+
+        <!-- Тип -->
         <col
           v-if="props.workingType === StockOrderType.ass"
           style="width: 50px"
         />
 
+        <!-- Дата по срочности -->
         <col style="width: 100px" />
-        <col style="width: 100px" />
+
+        <!-- Начал работ -->
         <col
           v-if="props.workingType === StockOrderType.ass"
           style="width: 100px"
         />
+
+        <!-- Требуемое время готовности -->
         <col style="width: 100px" />
+
+        <!-- Расчётная дата изготовления -->
+        <col style="width: 110px" />
+
+        <!-- Дата плановой отгрузки -->
+        <col style="width: 100px" />
+
+        <!-- Заказано по ПЗ -->
+        <col style="width: 100px" />
+
+        <!-- Заказано по всем ПЗ -->
         <col style="width: 90px" />
+
+        <!-- Заказано -->
         <col style="width: 90px" />
+
+        <!-- Готово к комплектации -->
         <col
           v-if="props.workingType === StockOrderType.ass"
           style="width: 135px"
         />
+
+        <!-- Операции -->
         <col style="width: 90px" />
 
+        <!-- Список операций -->
         <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
+
+        <!-- 1 шт -->
         <col style="width: 90px" />
+
+        <!-- Все по ПЗ -->
         <col style="width: 90px" />
+
+        <!-- Осталось на ЗП -->
         <col style="width: 105px" />
       </template>
       <template #head>
@@ -129,6 +174,22 @@
             style="height: 30px"
           >
             Начало работ
+          </YTableTh>
+
+          <YTableTh
+            data-testid="OperationTableProduction-calculateNeedsTime"
+            rowspan="2"
+            style="height: 30px"
+          >
+            Требуемое время готовности
+          </YTableTh>
+
+          <YTableTh
+            data-testid="OperationTableProduction-calculatedCreateTime"
+            rowspan="2"
+            style="height: 30px"
+          >
+            Расчётная дата изготовления
           </YTableTh>
 
           <YTableTh
@@ -413,6 +474,35 @@
               }}
             </YTableTd>
 
+            <!-- Требуемое время готовности -->
+            <YTableTd
+              class="center"
+              data-testid="OperationTableProduction-tdUrgencyDate"
+              :rowspan="1"
+            >
+              {{
+                productionItem.calculateNeedsTime
+                  ? getLocalDateAndTime(productionItem.calculateNeedsTime, true)
+                  : '-'
+              }}
+            </YTableTd>
+
+            <!-- Расчётная дата изготовления -->
+            <YTableTd
+              class="center"
+              data-testid="OperationTableProduction-tdUrgencyDate"
+              :rowspan="1"
+            >
+              {{
+                productionItem.calculatedCreateTime
+                  ? getLocalDateAndTime(
+                      productionItem.calculatedCreateTime,
+                      true
+                    )
+                  : '-'
+              }}
+            </YTableTd>
+
             <!-- Дата плановой отгрузки -->
             <YTableTd
               class="center"
@@ -678,7 +768,7 @@ const props = withDefaults(defineProps<IOperationTableProduction>(), {
 const emit = defineEmits<IOperationTableProductionEmit>();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 14;
+  let count = 16;
   if (props.workingType === StockOrderType.ass) count += 3;
 
   let countOperation = 1;
