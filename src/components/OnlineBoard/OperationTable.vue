@@ -3,38 +3,76 @@
     class="operation-table"
     data-testid="OperationTable-table"
     :column-count="
-      (props.workingType === StockOrderType.ass ? 17 : 14) +
+      (props.workingType === StockOrderType.ass ? 18 : 15) +
       getMaxLengthOperation
     "
     @unmount-scroll="handlePaginate"
   >
     <template #colspan>
+      <!-- popover -->
       <col class="no-print" style="width: 28px" />
+
+      <!-- № -->
       <col style="width: 60px" />
+
+      <!-- Изображение -->
       <col style="width: 145px" />
+
+      <!-- Обозначение -->
       <col style="width: 110px" />
+
+      <!-- Наименование -->
       <col style="width: 185px" />
+
+      <!-- тип -->
       <col
         v-if="props.workingType === StockOrderType.ass"
         style="width: 50px"
       />
+
+      <!-- Начало рбаот -->
       <col
         v-if="props.workingType === StockOrderType.ass"
         style="width: 100px"
       />
+
+      <!-- Требуемое время готовности -->
+      <col style="width: 100px" />
+
+      <!-- Расчётная дата изготовления -->
       <col style="width: 120px" />
+
+      <!-- Дата по срочности -->
       <col style="width: 100px" />
+
+      <!-- Дата плановой отгрузки -->
       <col style="width: 100px" />
+
+      <!-- Заказано по ПЗ -->
       <col style="width: 90px" />
+
+      <!-- Заказано -->
       <col style="width: 90px" />
+
+      <!-- Готово к комплектации -->
       <col
         v-if="props.workingType === StockOrderType.ass"
         style="width: 135px"
       />
+
+      <!-- Операции -->
       <col style="width: 90px" />
+
+      <!-- Список операций -->
       <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
+
+      <!-- 1 шт -->
       <col style="width: 90px" />
+
+      <!-- Все -->
       <col style="width: 90px" />
+
+      <!-- Оставшиеся -->
       <col style="width: 105px" />
     </template>
 
@@ -91,6 +129,14 @@
           style="height: 30px"
           >Начало работ</YTableTh
         >
+
+        <YTableTh
+          data-testid="OperationTable-thNeedTime"
+          rowspan="2"
+          style="height: 30px"
+        >
+          Требуемое время готовности
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thEstimateDate"
@@ -295,6 +341,12 @@
           data-testid="OperationTable-tdStartTime"
         >
           {{ getLocalDateAndTime(item.startTime, true) }}
+        </YTableTd>
+
+        <!-- Требуемое время готовности -->
+        <YTableTd class="center" data-testid="OperationTable-tdStartTime">
+          <!-- {{ getLocalDateAndTime(item.startTime, true) }} -->
+          -
         </YTableTd>
 
         <!-- Расчётная дата изготовления -->
@@ -542,9 +594,9 @@ const emit = defineEmits<IOperationTableEmit>();
 const productionTaskStore = useProductionTaskStore();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 11;
+  let count = 12;
 
-  if (props.workingType === StockOrderType.ass) count += 2;
+  if (props.workingType === StockOrderType.ass) count += 3;
 
   let countOperation = 1;
 
