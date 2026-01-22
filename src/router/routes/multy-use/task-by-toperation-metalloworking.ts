@@ -12,7 +12,8 @@ const taskByToperationMetalloworkingRoute: RouteRecordRaw = {
   props: route => ({
     productionOperationType: route.query.productionOperationType,
     tOperationId: route.query.tOperationId,
-    productionTaskIds: route.query.productionTaskIds
+    productionTaskIds: route.query.productionTaskIds,
+    equipmentIdsFilter: route.query.equipmentIdsFilter
   })
 };
 
