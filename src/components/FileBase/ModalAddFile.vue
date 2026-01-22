@@ -44,12 +44,12 @@
           <div
             class="basefile__modal-image"
             :data-testid="`${props.dataTestid}-Image`"
-            @click="handleClickOnItem(file)"
           >
             <template v-if="file.typename === 'pdf'">
               <YPdfPreview
                 class="basefile__pdf"
                 :src="file.url"
+                @click="handleClickOnItem(file)"
                 @error="handleErrorPdf(file)"
                 @load="handleLoadPdf(file)"
               />
@@ -66,10 +66,15 @@
                 :alt="file.typename"
                 :data-testid="`${props.dataTestid}-FilePreview`"
                 :src="file.url"
+                @click="handleClickOnItem(file)"
               />
             </template>
 
-            <div v-else :data-testid="`${props.dataTestid}-FileType`">
+            <div
+              v-else
+              class="basefile__extension"
+              :data-testid="`${props.dataTestid}-FileType`"
+            >
               .{{ file.typename }}
             </div>
           </div>
@@ -613,6 +618,11 @@ onMounted(mountAddFile);
 
 .basefile__modal-image:has(.basefile__loader) {
   position: relative;
+}
+
+.basefile__modal-image:has(.basefile__extension) {
+  background-image: none;
+  background-color: var(--primary-hover-light-color);
 }
 
 .basefile__loader {
