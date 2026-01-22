@@ -275,7 +275,9 @@ export default {
     operations: 'Операции',
     orderedByProduction: 'Заказано по ПЗ',
     waste: 'Отходы (стружка), кг',
-    readness: 'Готовность в %'
+    readness: 'Готовность в %',
+    calculatedCreateTime: 'Расчётная дата изготовления',
+    calculateNeedsTime: 'Требуемое время готовности'
   },
   workType: {
     objectives: 'Задачи',
