@@ -510,7 +510,6 @@ import ModalDescription from '@/UI/ModalDescription.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import {
   IzdType,
   ModelDocuments,
