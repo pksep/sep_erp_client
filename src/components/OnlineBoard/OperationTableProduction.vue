@@ -481,8 +481,11 @@
               :rowspan="1"
             >
               {{
-                productionItem.calculateNeedsTime
-                  ? getLocalDateAndTime(productionItem.calculateNeedsTime, true)
+                productionItem.calculatedCreateTime
+                  ? getLocalDateAndTime(
+                      productionItem.calculatedCreateTime,
+                      true
+                    )
                   : '-'
               }}
             </YTableTd>
@@ -494,11 +497,8 @@
               :rowspan="1"
             >
               {{
-                productionItem.calculatedCreateTime
-                  ? getLocalDateAndTime(
-                      productionItem.calculatedCreateTime,
-                      true
-                    )
+                productionItem.calculateNeedsTime
+                  ? getLocalDateAndTime(productionItem.calculateNeedsTime, true)
                   : '-'
               }}
             </YTableTd>
