@@ -41,6 +41,7 @@
           data-testid="BaseDetals-Table-Detal"
           :filter-params="state.filterParams"
           :list-detal="stateSelect.oneProductListDetal"
+          :refetch-data="allowRefetchDetal()"
           :status="stateSelect.status.detal"
           @unmount-dbl-set="handleModalDetal"
           @unmount-set="setDetals"
@@ -250,6 +251,16 @@ const state = reactive({
 
 const unmountFilterParams = async (filter: IStateFilterDetal) =>
   (state.filterParams = filter);
+
+/**
+ * Определяет, запрашивать ли заново данные для списка деталей.
+ * При выборе сборочной единицы без дочерних деталей таблица отображается пустой без запроса к БД.
+ */
+const allowRefetchDetal = (): boolean => {
+  return (
+    stateSelect.oneProductListDetal.length > 0 || stateSelect.selected === null
+  );
+};
 
 watch(
   () => state.filterParams,

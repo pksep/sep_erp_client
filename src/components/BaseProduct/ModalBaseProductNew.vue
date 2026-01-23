@@ -33,6 +33,7 @@
       enable-discontinued-view
       :ids-to-ignore="state.idsToIgnore"
       :list-detal="state.oneProductListDetal"
+      :refetch-data="allowRefetchDetal()"
       :status="state.status.detal"
       @unmount-dbl-set="infoDetal"
       @unmount-set="setDetals"
@@ -168,6 +169,14 @@ watch(
     }
   }
 );
+
+/**
+ * Определяет, запрашивать ли заново данные для списка деталей.
+ * При выборе сборочной единицы без дочерних деталей таблица отображается пустой без запроса к БД.
+ */
+const allowRefetchDetal = (): boolean => {
+  return state.oneProductListDetal.length > 0 || state.selected === null;
+};
 
 const setDetals = async (detal: ModelDetal): Promise<void> => {
   if (state.selected && state.selected?.id === detal.id) {
