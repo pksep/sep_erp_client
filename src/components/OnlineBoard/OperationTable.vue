@@ -142,8 +142,8 @@
           data-testid="OperationTable-thEstimateDate"
           rowspan="2"
           style="height: 30px"
-          >Расчётная дата изготовления</YTableTh
-        >
+          >Расчётная дата изготовления
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thUrgencyDate"
@@ -345,18 +345,16 @@
 
         <!-- Требуемое время готовности -->
         <YTableTd class="center" data-testid="OperationTable-tdStartTime">
-          <!-- {{ getLocalDateAndTime(item.startTime, true) }} -->
-          -
+          {{
+            item.calculatedCreateTime
+              ? getLocalDateAndTime(item.calculatedCreateTime, true)
+              : '-'
+          }}
         </YTableTd>
 
         <!-- Расчётная дата изготовления -->
         <YTableTd class="center" data-testid="OperationTable-tdEstimateDate">
-          {{
-            getLocalDateAndTime(
-              calculateEndDate(new Date(), getExecutionTime(item, true)),
-              true
-            )
-          }}
+          {{ getLocalDateAndTime(item.calculateNeedsTime, true) }}
         </YTableTd>
 
         <!-- Дата по срочности -->
