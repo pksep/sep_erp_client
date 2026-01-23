@@ -320,6 +320,13 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     remaining: item.remainingByProductionTask,
     startTime: startTime ? getLocalDateAndTime(startTime, true) : '-',
     type,
+    calculatedCreateTime: item.calculatedCreateTime
+      ? getLocalDateAndTime(item.calculatedCreateTime, true)
+      : '-',
+    calculateNeedsTime: item.calculateNeedsTime
+      ? getLocalDateAndTime(item.calculateNeedsTime, true)
+      : '-',
+
     createTimeMax: item.createTimeMax,
     attention: item.entity.attention,
     description: item.entity.description,
