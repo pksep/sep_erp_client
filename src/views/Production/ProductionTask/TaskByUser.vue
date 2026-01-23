@@ -256,7 +256,10 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
     endDate: position.endDate,
     operationPosId: position.workingPosition.operationPosId,
     productionOperationpositionId:
-      position.workingPosition.productionOperationpositionId
+      position.workingPosition.productionOperationpositionId,
+
+    calculateNeedsTime: position.calculateNeedsTime,
+    calculatedCreateTime: position.calculatedCreateTime
   };
 };
 

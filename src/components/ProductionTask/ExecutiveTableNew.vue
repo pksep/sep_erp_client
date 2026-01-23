@@ -19,6 +19,8 @@
         class="executive-table__col executive-table__col_time-work-deficit"
       />
       <col class="executive-table__col executive-table__col_start-time" />
+      <col class="executive-table__col executive-table__col_required-time" />
+      <col class="executive-table__col executive-table__col_calculated-time" />
       <col
         class="executive-table__col executive-table__col_calculated-time-execute"
       />
@@ -79,6 +81,14 @@
 
         <YTableTh class="executive-table__th" rowspan="2">
           Начало работ
+        </YTableTh>
+
+        <YTableTh class="executive-table__th" rowspan="2">
+          Требуемое время готовности
+        </YTableTh>
+
+        <YTableTh class="executive-table__th" rowspan="2">
+          Расчётная дата изготовления
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
@@ -234,6 +244,16 @@
             <!-- Начало работ -->
             <YTableTd class="executive-table__td center">
               {{ position.startTime }}
+            </YTableTd>
+
+            <!-- Требуемое время готовности -->
+            <YTableTd class="executive-table__td center">
+              {{ position.calculateNeedsTime }}
+            </YTableTd>
+
+            <!-- Расчётная дата изготовления -->
+            <YTableTd class="executive-table__td center">
+              {{ position.calculatedCreateTime }}
             </YTableTd>
 
             <!-- Расчётное время выполнения ч/мин -->
@@ -679,11 +699,13 @@ defineExpose({ refreshPositions });
 .executive-table__col_remaining,
 .executive-table__col_operation,
 .executive-table__col_count-finished,
-.executive-table__cell:last-child {
+.executive-table__cell:last-child,
+.executive-table__col_required-time {
   width: 100px;
 }
 
-.executive-table__col_quantity-by-pt {
+.executive-table__col_quantity-by-pt,
+.executive-table__col_calculated-time {
   width: 120px;
 }
 

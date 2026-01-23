@@ -50,8 +50,8 @@ export const useAssembleTable = ({
   const assemblyTablePartialItems = [
     { label: 'ordered' },
     { label: 'startTime' },
-    { label: 'prevStartTime' },
-    { label: 'estimateDate' },
+    { label: 'calculateNeedsTime' },
+    { label: 'calculatedCreateTime' },
     { label: 'dateByUrgency' },
     { label: 'datePlanOrdered' }
   ];
