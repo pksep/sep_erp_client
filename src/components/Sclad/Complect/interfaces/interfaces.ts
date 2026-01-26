@@ -13,7 +13,7 @@ export interface IModalUncomplectKitProps extends IDataTestidProp, IYModal {
 
 export interface IModalAddNewWaybillProps extends IDataTestidProp, IYModal {
   assemblyId?: number;
-  typeOpen?: 'see' | 'add';
+  typeOpen?: 'see' | 'add' | 'change';
 }
 
 export interface IModalListWaybillForStockProps
@@ -64,7 +64,8 @@ export interface ITableComplectItem extends IComment {
   remaining: number;
   kits: ITableCompletKit[] | null;
   startTime?: string;
-  totalTime?: number;
+  totalTime?: string;
+  requiredTime: string;
 }
 
 interface IPopoverOption {

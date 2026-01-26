@@ -5,10 +5,7 @@
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
   >
-    <template #title v-if="!!state.ass">
-      Накладная на комплектацию
-      {{ state.ass.type_izd === ActionEntityTypes.cbed ? 'Сборки' : 'Изделия' }}
-    </template>
+    <template #title v-if="!!state.ass"> {{ modalLabel }} </template>
 
     <MiniLoader
       v-if="state.loader"
@@ -166,7 +163,7 @@
                       size="small"
                       style="width: 74px"
                       is-integer
-                      :max="state.maxMeKol"
+                      :max="maxMeKol"
                       :min="1"
                     />
                   </YTableTd>
@@ -585,7 +582,7 @@
                 </template>
                 <template #body>
                   <YTableRow
-                    v-for="(cbed, inx) of state.cbed"
+                    v-for="(cbed, inx) in state.cbed"
                     :key="cbed.id"
                     class="td-row"
                     :data-testid="`ModalAddWaybill-CbedTable-TableRow-${cbed.id}`"
@@ -625,7 +622,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NumberCell`"
                     >
-                      {{ inx + 1 }}
+                      {{ Number(inx) + 1 }}
                     </YTableTd>
                     <YTableTd
                       class="center img_preload"
@@ -996,7 +993,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NumberCell`"
                     >
-                      {{ inx + 1 }}
+                      {{ Number(inx) + 1 }}
                     </YTableTd>
                     <YTableTd
                       class="center img_preload"
@@ -1328,7 +1325,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NumberCell`"
                     >
-                      {{ inx + 1 }}
+                      {{ Number(inx) + 1 }}
                     </YTableTd>
                     <YTableTd
                       class="link left"
@@ -1595,7 +1592,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NumberCell`"
                     >
-                      {{ inx + 1 }}
+                      {{ Number(inx) + 1 }}
                     </YTableTd>
                     <YTableTd
                       class="link left"
@@ -1990,11 +1987,28 @@ const state = reactive({
   openPopoverId: null,
   showWaybill: false,
   selectedAss: null,
-  maxMeKol: computed(() =>
-    moreMinusNum(state.actualScladShips - state.ass.collected)
-  ),
+
   documents: []
 });
+
+const maxMeKol = computed(() => {
+  if (props.typeOpen === 'change') {
+    return Infinity;
+  }
+
+  return moreMinusNum(state.actualScladShips - state.ass.collected);
+});
+
+const modalLabel = computed(() => {
+  if (props.typeOpen === 'change') return 'Комплектация';
+
+  const label = `Накладная на комплектацию ${
+    state.ass.type_izd === ActionEntityTypes.cbed ? 'Сборки' : 'Изделия'
+  }`;
+
+  return label;
+});
+
 const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
   useShipmentsForIzd(state);
 
