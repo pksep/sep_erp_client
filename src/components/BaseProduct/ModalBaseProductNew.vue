@@ -24,6 +24,7 @@
       enable-discontinued-view
       :ids-to-ignore="state.idsToIgnore"
       :list-cbed="state.oneProductListCbed"
+      :refetch-data="allowRefetch(state.oneProductListCbed, state.selected)"
       :status="state.status.cbed"
       @unmount-dbl-set="infoModalCbed"
       @unmount-set="setCbed"
@@ -33,7 +34,7 @@
       enable-discontinued-view
       :ids-to-ignore="state.idsToIgnore"
       :list-detal="state.oneProductListDetal"
-      :refetch-data="allowRefetchDetal()"
+      :refetch-data="allowRefetch(state.oneProductListDetal, state.selected)"
       :status="state.status.detal"
       @unmount-dbl-set="infoDetal"
       @unmount-set="setDetals"
@@ -96,6 +97,8 @@ import type {
   ITableProductNewProps
 } from '@/components/BaseProduct/interfaces/interfaces';
 import ParentFilterTable from '@/UI/ParentFilterTable.vue';
+
+import { allowRefetch } from '@/utils/helpers/base-product.utils';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -169,14 +172,6 @@ watch(
     }
   }
 );
-
-/**
- * Определяет, запрашивать ли заново данные для списка деталей.
- * При выборе сборочной единицы без дочерних деталей таблица отображается пустой без запроса к БД.
- */
-const allowRefetchDetal = (): boolean => {
-  return state.oneProductListDetal.length > 0 || state.selected === null;
-};
 
 const setDetals = async (detal: ModelDetal): Promise<void> => {
   if (state.selected && state.selected?.id === detal.id) {
