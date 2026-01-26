@@ -1,3 +1,10 @@
+## [1.0.2](https://github.com/pksep/sep_erp_client/compare/v1.0.1...v1.0.2) (2026-01-26)
+
+
+### Bug Fixes
+
+* Добавил подробное отображение информации о релизе ([138f3a5](https://github.com/pksep/sep_erp_client/commit/138f3a5a98cecfa63225f5e25196795b303c8e45))
+
 ## [1.0.1](https://github.com/pksep/sep_erp_client/compare/v1.0.0...v1.0.1) (2026-01-26)
 
 
