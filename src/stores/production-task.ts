@@ -107,25 +107,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
-    async fetchOnlineBoardItemsReadnessToComplectation(
-      data: OnlineBoardWorkingDtoZodType
-    ): Promise<number[]> {
-      const result = await Reqi(`api/online-board/list/complect`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (!result) return null;
-
-      this._countOnlineBoardReandessToComplectation = result.length;
-
-      return result;
-    },
-
     async fetchOnlineBoardProductionItems(
       data: OnlineBoardWorkingDtoZodType
     ): Promise<
