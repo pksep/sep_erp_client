@@ -1,3 +1,10 @@
+## [1.0.1](https://github.com/pksep/sep_erp_client/compare/v1.0.0...v1.0.1) (2026-01-26)
+
+
+### Bug Fixes
+
+* исправил порядок устаовки плагинов ([e4ae342](https://github.com/pksep/sep_erp_client/commit/e4ae34204d2ad1627c3fbd507abf5622827c77c2))
+
 # 1.0.0 (2026-01-26)
 
 
