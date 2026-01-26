@@ -345,17 +345,19 @@
 
         <!-- Требуемое время готовности -->
         <YTableTd class="center" data-testid="OperationTable-tdStartTime">
-          <!-- {{ getLocalDateAndTime(item.startTime, true) }} -->
-          -
+          {{
+            item.calculateNeedsTime
+              ? getLocalDateAndTime(item.calculateNeedsTime, true)
+              : '-'
+          }}
         </YTableTd>
 
         <!-- Расчётная дата изготовления -->
         <YTableTd class="center" data-testid="OperationTable-tdEstimateDate">
           {{
-            getLocalDateAndTime(
-              calculateEndDate(new Date(), getExecutionTime(item, true)),
-              true
-            )
+            item.calculatedCreateTime
+              ? getLocalDateAndTime(item.calculatedCreateTime, true)
+              : '-'
           }}
         </YTableTd>
 
