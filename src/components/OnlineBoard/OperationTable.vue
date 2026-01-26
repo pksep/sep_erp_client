@@ -142,8 +142,8 @@
           data-testid="OperationTable-thEstimateDate"
           rowspan="2"
           style="height: 30px"
-          >Расчётная дата изготовления</YTableTh
-        >
+          >Расчётная дата изготовления
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thUrgencyDate"
