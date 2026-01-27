@@ -223,9 +223,7 @@ export const useProductionTaskStore = defineStore('production_task', {
         this.refreshPlanProductionTask(result, data.workingType);
       }
 
-      return data.workingType === StockOrderType.metall
-        ? this._planProductionTaskMo
-        : this._planProductionTaskAss;
+      return result;
     },
     async fetchCreateProductionTask(
       data: CreateProductionTaskDtoZodType

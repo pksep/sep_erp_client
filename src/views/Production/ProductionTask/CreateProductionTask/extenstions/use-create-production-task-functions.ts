@@ -70,6 +70,7 @@ export const useCreateProductionTaskFunctions = (
   const unmountRefreshFilter = async (
     filters: PlanForProductionTaskDtoZodType & {
       range: IRangeForDatePicker | null;
+      shouldReadinessToComplectation: boolean;
     },
     newPage = 0
   ): Promise<void> => {
@@ -101,7 +102,10 @@ export const useCreateProductionTaskFunctions = (
       range: filters.range,
       sortReadiness: filters.sortReadiness,
       typeOperationIds: filters.typeOperationIds,
-      excludeIds: props.excludeIds
+      excludeIds: props.excludeIds,
+      assembleIds: filters.shouldReadinessToComplectation
+        ? state.readinesstoComplectationIds
+        : []
     };
 
     const detailSorting: IDescriptionFilters = {
@@ -117,7 +121,12 @@ export const useCreateProductionTaskFunctions = (
 
     state.historySearch = detailSorting;
 
-    await productionTaskStore.fetchPlanForProductionTask(state.filterObject);
+    const res = await productionTaskStore.fetchPlanForProductionTask(
+      state.filterObject
+    );
+
+    state.countReadinessToComplectation = res.complect?.length || 0;
+    state.readinesstoComplectationIds = res.complect;
 
     if (getProductionTask?.value) {
       state.items = getProductionTask.value.map((item, index) => ({

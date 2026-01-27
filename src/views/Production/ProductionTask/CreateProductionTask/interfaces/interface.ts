@@ -1,16 +1,20 @@
 import {
   PlanForProductionTaskDtoZodType,
+  SortReadinesEnum,
   StockOrderType
 } from '@pksep/zod-shared';
 import { OrderTypeEnum } from '../../enums/enum';
 import { IDataTestidProp } from '@/utils/types/types';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IRangeForDatePicker } from '@pksep/yui';
+import { ITagOption } from '@/components/interface';
 
 export interface IProdTaskState {
   filterObject: PlanForProductionTaskDtoZodType & {
     range: IRangeForDatePicker | null;
+    shouldReadinessToComplectation: boolean;
   };
+  readinessOptions: ITagOption<SortReadinesEnum>[];
   operations: any[];
 }
 

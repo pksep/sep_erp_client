@@ -43,6 +43,8 @@ export interface ICreateProductionTaskState {
   dueDate: Date;
   inModal: boolean;
   searchStr: string;
+  readinesstoComplectationIds: number[];
+  countReadinessToComplectation?: number;
 }
 
 export interface ICreateProductionTaskStateOptions {

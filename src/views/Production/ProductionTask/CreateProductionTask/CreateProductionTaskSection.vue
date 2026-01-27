@@ -14,6 +14,7 @@
     <div class="header-block">
       <HeadFilter
         data-testid="CreateProductionTask-HeadFilter"
+        :count-readiness-to-complectation="state.countReadinessToComplectation"
         :type="state.productionOperationType"
         @unmount="(filters, newPage) => unmountRefreshFilter(filters, newPage)"
         @unmount-open-order-filter="open => unmountOpenOrderFilter(open)"

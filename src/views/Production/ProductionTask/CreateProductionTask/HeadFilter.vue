@@ -14,6 +14,7 @@
             @change="unmountDatepickerRange"
           />
         </YTooltip>
+
         <YBaseFilter
           v-model="state.filterObject.typeOperationIds"
           class="modal-operation-teh__filter"
@@ -26,6 +27,23 @@
           :options="state.operations"
           @change="unmountWorkingOperation"
         />
+
+        <YFilterTag
+          class="board-filters__readiness-to-assembly"
+          title="Готовность к сборке: "
+          :multiply="false"
+          :options="state.readinessOptions"
+          @change="unmountChangeReadniess"
+        />
+
+        <Chip
+          v-model="state.filterObject.shouldReadinessToComplectation"
+          class="board-filters__readiness-to-complectation"
+          name="read-to-complectation"
+          :value="true"
+        >
+          Готовность к комплектации ({{ countReadinessToComplectation }})
+        </Chip>
       </div>
       <div>
         <OrderFilter
@@ -51,7 +69,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
 import {
@@ -66,12 +84,19 @@ import ParentFilter from '@/UI/ParentFilter.vue';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { IProdTaskState } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import type { IRangeForDatePicker } from '@pksep/yui';
+import Chip from '@/UI/Chips/Chip.vue';
 
 const userStore = useUsersStore();
 const operationStore = useOperationStore();
-const props = defineProps<{
-  type: StockOrderType;
-}>();
+const props = withDefaults(
+  defineProps<{
+    type: StockOrderType;
+    countReadinessToComplectation?: number;
+  }>(),
+  {
+    countReadinessToComplectation: 0
+  }
+);
 
 const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
 
@@ -90,8 +115,25 @@ const state = reactive<IProdTaskState>({
       orderId: []
     },
     childrenByProductionTaskIds: [],
-    sortReadiness: SortReadinesEnum.any
+    excludeIds: [],
+    onlyDeficit: false,
+    page: 1,
+    workingType: props.type,
+    sortReadiness: SortReadinesEnum.any,
+    shouldReadinessToComplectation: false
   },
+  readinessOptions: [
+    {
+      value: SortReadinesEnum.yes,
+      label: 'Да',
+      type: 'red'
+    },
+    {
+      value: SortReadinesEnum.no,
+      label: 'Нет',
+      type: 'green'
+    }
+  ],
   operations: []
 });
 
@@ -105,6 +147,13 @@ const dateTooltip = computed(() => {
   }
 });
 
+watch(
+  () => state.filterObject.shouldReadinessToComplectation,
+  () => {
+    emit('unmount', state.filterObject);
+  }
+);
+
 const fetchOperations = async (): Promise<void> => {
   const operationResult = await operationStore.getAllTypeOperations(true);
 
@@ -112,6 +161,15 @@ const fetchOperations = async (): Promise<void> => {
     key: operation.id,
     value: operation.name
   }));
+};
+
+/**
+ * Изменяет сортировку по готовности
+ * @param value
+ */
+const unmountChangeReadniess = (value: SortReadinesEnum[]): void => {
+  state.filterObject.sortReadiness = value[0] || SortReadinesEnum.any;
+  emit('unmount', state.filterObject);
 };
 
 const unmountWorkingOperation = () => {
@@ -229,5 +287,9 @@ onMounted(async () => {
 :deep(.filter__header) {
   height: 44px;
   max-width: 310px !important;
+}
+
+.board-filters__readiness-to-complectation {
+  align-self: center;
 }
 </style>
