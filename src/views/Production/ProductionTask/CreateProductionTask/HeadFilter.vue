@@ -29,6 +29,7 @@
         />
 
         <YFilterTag
+          v-if="type === StockOrderType.ass"
           class="board-filters__readiness-to-assembly"
           title="Готовность к сборке: "
           :multiply="false"
@@ -37,6 +38,7 @@
         />
 
         <Chip
+          v-if="type === StockOrderType.ass"
           v-model="state.filterObject.shouldReadinessToComplectation"
           class="board-filters__readiness-to-complectation"
           name="read-to-complectation"
