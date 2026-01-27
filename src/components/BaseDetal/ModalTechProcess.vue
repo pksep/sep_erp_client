@@ -507,6 +507,7 @@ const unmountSaveOperation = (operation: ModelOperation): void => {
   if (oldOperation) {
     Object.assign(oldOperation, operation);
   } else {
+    operationStore.addNewOperationToList(operation);
     // Иначе добавляем в массив
     state.operations.push(operation);
   }
@@ -590,6 +591,7 @@ const saveTechProcess = async () => {
 const banned = async (): Promise<void> => {
   if (!state.selectedOperation) return;
   await operationStore.banOperation(state.selectedOperation.id);
+  state.operations = [...operationStore.allOperationNewList];
   state.selectedOperation = null;
   state.banDialogOpen = false;
 };

@@ -139,7 +139,7 @@
           v-if="typeWorking === StockOrderType.metall"
           class="common-table__th"
           data-testid="CommonTable-Header-NumberPT"
-          >Номер Пз</YTableTh
+          >Номер Пз сборки</YTableTh
         >
 
         <YTableTh
@@ -594,11 +594,7 @@
               </YTableTd>
 
               <!-- Свое кол-во -->
-              <YTableTd
-                class="center"
-                contenteditable="true"
-                data-testid="CommonTable-Row-MyQuantity"
-              >
+              <YTableTd class="center" data-testid="CommonTable-Row-MyQuantity">
                 <YInputNumber
                   v-model="item.myQuantity"
                   class="minor"
@@ -607,6 +603,7 @@
                   is-integer
                   :max="item.maxAvailable"
                   :min="0"
+                  @click.stop
                 />
               </YTableTd>
 

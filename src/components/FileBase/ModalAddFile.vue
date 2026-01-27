@@ -27,20 +27,28 @@
             <h4 :data-testid="`${props.dataTestid}-FileNumber`">
               Файл <span>№</span>{{ index + 1 }}
             </h4>
-            <YButton
-              size="small"
-              type="ghost"
-              :data-testid="`${props.dataTestid}-Button-Delete`"
-              @click="removeFile(index)"
+
+            <YTooltip
+              class="modal-add-file__tooltip"
+              hint="Удалить файл"
+              position="top-right"
             >
-              <YIcon
-                height="30"
-                name="delete-small"
-                width="28"
-                :data-testid="`${props.dataTestid}-Icon-Delete`"
-              />
-            </YButton>
+              <YButton
+                size="small"
+                type="ghost"
+                :data-testid="`${props.dataTestid}-Button-Delete`"
+                @click="removeFile(index)"
+              >
+                <YIcon
+                  height="30"
+                  name="delete-small"
+                  width="28"
+                  :data-testid="`${props.dataTestid}-Icon-Delete`"
+                />
+              </YButton>
+            </YTooltip>
           </div>
+
           <div
             class="basefile__modal-image"
             :data-testid="`${props.dataTestid}-Image`"
@@ -99,6 +107,7 @@
                 :data-testid="`${props.dataTestid}-Label-Main`"
                 >Главный:
               </label>
+
               <YCheckbox
                 id="base"
                 v-model="state.arrItemsFile[index].ava"
@@ -152,14 +161,14 @@
                   !state.arrItemsFile[index].isUnique &&
                   !state.arrItemsFile[index].newVersion
                     ? 'warning'
-                    : 'initial pressed'
+                    : 'initial'
                 "
                 :data-testid="`${props.dataTestid}-Input-FileName`"
                 :input-message="
                   !state.arrItemsFile[index].newVersion &&
                   !state.arrItemsFile[index].isUnique
                     ? 'Такое наименование уже существует'
-                    : ''
+                    : 'Введите наименование'
                 "
                 @update:model-value="checkUniqueName()"
               />
@@ -341,6 +350,7 @@ const checkUniqueName = debounce(async (): Promise<void> => {
 
   state.arrItemsFile.forEach((file, idx) => {
     const fileName = file.NameDocument + '.' + file.extension;
+
     if (!fileMap.has(fileName)) {
       fileMap.set(fileName, []);
     }
@@ -364,6 +374,7 @@ const checkUniqueName = debounce(async (): Promise<void> => {
 
   state.arrItemsFile = state.arrItemsFile.map(file => {
     const fileName = file.NameDocument + '.' + file.extension;
+
     const indices = fileMap.get(fileName) || [];
     const hasDuplicates = indices.length > 1;
     const id = resultsMap.get(fileName);
@@ -480,32 +491,57 @@ const mountAddFile = async (): Promise<void> => {
       const index = arr.indexOf(doc);
       const oldProductId = await filesStore.checkNameUniq(doc.name);
       arr[index].isUnique = oldProductId !== 0;
-      photoPreloadUrl(doc, res => {
-        const name = doc.name;
-        const lastDotIndex = name.lastIndexOf('.');
 
-        let url = res.type === 'img' ? res.url : undefined;
+      // Оборачиваем в промис, потому что функция photoPreloadUrl использует не callback не отслеживаем
+      await new Promise(resolve => {
+        photoPreloadUrl(doc, res => {
+          const name = doc.name;
 
-        if (res.typename === 'pdf') {
-          const blob = URL.createObjectURL(doc);
-          url = blob;
-        }
+          const nameArr = name.split('.');
+          if (nameArr.length <= 1) {
+            showMessage(
+              '',
+              `Неверное имя файла. Необходимо расширение для ${name}`,
+              'w'
+            );
+            // завершаем promise
+            resolve(1);
+            return;
+          }
 
-        const fileItem = {
-          file: doc, // сохраняем оригинальный File
-          VersionDocument: 1,
-          DescriptionDocument: '',
-          typefile: res.type,
-          NameDocument: name.substring(0, lastDotIndex),
-          extension: name.substring(lastDotIndex + 1),
-          oldProductId,
-          isUnique: oldProductId !== 0,
-          url,
-          typename: res.type !== 'img' ? res.typename : undefined
-        };
+          const lastDotIndex = name.lastIndexOf('.');
 
-        state.arrItemsFile.push(fileItem);
+          let url = res.type === 'img' ? res.url : undefined;
+
+          if (res.typename === 'pdf') {
+            const blob = URL.createObjectURL(doc);
+            url = blob;
+          }
+
+          const fileItem = {
+            file: doc, // сохраняем оригинальный File
+            VersionDocument: 1,
+            DescriptionDocument: '',
+            typefile: res.type,
+            NameDocument: name.substring(0, lastDotIndex),
+            extension: name.substring(lastDotIndex + 1),
+            oldProductId,
+            isUnique: oldProductId !== 0,
+            url,
+            typename: res.type !== 'img' ? res.typename : undefined
+          };
+
+          state.arrItemsFile.push(fileItem);
+          // завершаем promise
+          resolve(1);
+        });
       });
+    }
+
+    // Если нет никаких файлов - закрываем модальное окно
+    if (!state.arrItemsFile.length) {
+      emit('close');
+      return;
     }
 
     await checkUniqueName();
@@ -719,5 +755,9 @@ onMounted(mountAddFile);
 .basefile__pdf {
   width: 100%;
   height: 100%;
+}
+
+.modal-add-file__tooltip {
+  justify-self: flex-end;
 }
 </style>

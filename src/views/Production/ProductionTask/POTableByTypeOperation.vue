@@ -118,7 +118,7 @@
             data-testid="POTableByTypeOperation-EquipmentSelect"
           >
             <YBaseFilter
-              v-model="defaultEquipment[item.id]"
+              v-model="defaultEquipment[`${item.id}-${inx}`]"
               data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
               default-option="Не выбран"
               style="width: max-content; margin: auto"
@@ -298,9 +298,13 @@ onMounted(async () => {
 
     state.getEquipmentsForMultiselect = [...responsibleEquipments];
 
+    let inx = 0;
     for (const item of props.items) {
       if (item.selectedEquipments?.length)
-        defaultEquipment.value[item.id] = +item.selectedEquipments[0];
+        defaultEquipment.value[`${item.id}-${inx}`] =
+          +item.selectedEquipments[0];
+
+      inx++;
     }
   }
 });

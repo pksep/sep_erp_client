@@ -16,6 +16,7 @@ export async function isAuth(
       authStore.unAuth();
 
       if (to.path !== from.path) {
+        sessionStorage.setItem('redirectUrl', to.fullPath);
         showMessage('', 'Пользователь не авторизирован', 'e');
         next('/');
       } else {

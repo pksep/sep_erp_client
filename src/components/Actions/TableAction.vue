@@ -94,7 +94,7 @@
             class="table-action__td table-action__cell"
             :data-testid="`TableAction-${state.id}-row-${idx}-cell-5`"
           >
-            {{ action?.parsedActionsText?.join(', \n') }}
+            <div v-html="parseActionsHtml(action?.parsedActionsText)" />
           </YTableTd>
         </YTableRowNew>
 
@@ -417,6 +417,14 @@ const getPopoverOptions = (action: ModelActions) => {
   }
 
   return options;
+};
+
+const parseActionsHtml = (actions?: string[] | null): string => {
+  if (!actions || !actions.length) {
+    return '';
+  }
+
+  return actions.join(',<br>');
 };
 </script>
 

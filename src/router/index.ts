@@ -10,6 +10,7 @@ import { routes } from '@/router/routes';
 import { isAuth } from '@/router/modules/auth';
 import { RouterSseEvents } from '@/router/modules/sse';
 import { useAuthStore } from '@/stores/auth';
+import { showMessage } from '@/utils';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -42,19 +43,26 @@ router.beforeEach(
     next: NavigationGuardNext
   ) => {
     const authStore = useAuthStore();
-    routerSseEvents.setStore();
+    try {
+      routerSseEvents.setStore();
 
-    nextTick(() => routerSseEvents.removeListeners());
-    await authStore.loadRoleAccesses();
+      nextTick(() => routerSseEvents.removeListeners());
+      await authStore.loadRoleAccesses();
 
-    const redirect = to.query.redirect as string | undefined;
-    const token = authStore.getAuth?.token;
+      const redirect = to.query.redirect as string | undefined;
+      const token = authStore.getAuth?.token;
 
-    if (redirect && token) {
-      window.location.href = redirect + '?token=' + token;
+      if (redirect && token) {
+        window.location.href = redirect + '?token=' + token;
+      }
+
+      await isAuth(to, from, next);
+    } catch (e) {
+      showMessage('', e.message, 'e');
+      setTimeout(() => {
+        authStore.unAuth();
+      }, 1000);
     }
-
-    await isAuth(to, from, next);
   }
 );
 

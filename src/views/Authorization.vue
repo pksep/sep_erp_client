@@ -246,6 +246,16 @@ const login = async (data: {
     }
   }
 
+  const redirectUrl = sessionStorage.getItem('redirectUrl');
+
+  if (redirectUrl) {
+    sessionStorage.removeItem('redirectUrl');
+    await router.replace(redirectUrl);
+    return;
+  } else {
+    router.replace('/');
+  }
+
   if (!state.getAuth?.id) {
     unAuth();
     emits('exit');
@@ -541,5 +551,16 @@ figure.authorization__logo-figure {
   color: var(--tooltip-background-color);
   padding: 11.5px 13px;
   gap: 10px;
+}
+
+@media (max-width: 767px) {
+  main.authorization {
+    padding: 0;
+  }
+
+  section.authorization__block {
+    padding-left: 80px;
+    overflow: auto;
+  }
 }
 </style>

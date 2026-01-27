@@ -732,13 +732,24 @@ const handleOpenModalDocument = () => {
 };
 
 const handleManagerSelect = (user: string): void => {
-  state.selectUser = state.userOptions.find(item => item.value === user)?.key;
-  state.userOptions = state.userOptions.map(item => ({
-    key: item.key,
-    value: item.value,
-    used: item.key === state.selectUser,
-    id: item.id
-  }));
+  let selectedKey: string | undefined;
+
+  state.userOptions = state.userOptions.map(item => {
+    const isSelected = item.key === user || item.value === user;
+
+    if (isSelected) {
+      selectedKey = item.key;
+    }
+
+    return {
+      key: item.key,
+      value: item.value,
+      id: item.id,
+      used: isSelected
+    };
+  });
+
+  state.selectUser = selectedKey;
 };
 
 const saveOrder = async () => {
