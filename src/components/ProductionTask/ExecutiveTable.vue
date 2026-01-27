@@ -246,7 +246,7 @@
             class="executive-table__td center"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            {{ item.requiredTime }}
+            {{ item.calculatedTime }}
           </YTableTd>
 
           <!-- Расчётная дата изготовления -->
@@ -255,7 +255,7 @@
             class="executive-table__td center"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            {{ item.calculatedTime }}
+            {{ item.requiredTime }}
           </YTableTd>
 
           <!-- Дата плановой отгрузки -->

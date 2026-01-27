@@ -374,12 +374,7 @@
                     'no-print': !state.checkColumns.has('estimateDate')
                   }"
                 >
-                  {{
-                    getLocalDateAndTime(
-                      calculateEndDate(new Date(), assemble.totalTime),
-                      true
-                    )
-                  }}
+                  {{ assemble.totalTime }}
                 </YTableTd>
 
                 <YTableTd

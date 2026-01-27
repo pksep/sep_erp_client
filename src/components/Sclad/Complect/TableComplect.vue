@@ -380,7 +380,7 @@
             :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
-            {{ item.requiredTime }}
+            {{ item.totalTime }}
           </YTableTd>
 
           <!-- Расчётная дата изготовления -->
@@ -389,7 +389,7 @@
             :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
-            {{ item.totalTime }}
+            {{ item.requiredTime }}
           </YTableTd>
 
           <!-- Дата по срочности -->
