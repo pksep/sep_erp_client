@@ -13,10 +13,13 @@ import {
   copyObject,
   EntityTypes,
   PlanForProductionTaskDtoZodType,
-  ModelProductionOperationPos
+  ModelProductionOperationPos,
+  ProductionTaskDeficitFilterEnum
 } from '@pksep/zod-shared';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 import { IRangeForDatePicker } from '@pksep/yui';
+import useSwitch from '@/extensions/use-switch';
+import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 
 export interface ICreateProductionTaskFunctionsOptions {
   state: ICreateProductionTaskState;
@@ -28,6 +31,30 @@ export const useCreateProductionTaskFunctions = (
   options: ICreateProductionTaskFunctionsOptions
 ) => {
   const { state, props, emits } = options;
+
+  // Массив для элементов свитча
+  const switchItem: ISwtichItem<ProductionTaskDeficitFilterEnum>[] = [
+    {
+      label: 'Все',
+      value: ProductionTaskDeficitFilterEnum.all
+    },
+
+    {
+      label: 'Дефициты по ЗО',
+      value: ProductionTaskDeficitFilterEnum.shipmentDeficit
+    }
+  ];
+
+  // Если это металлообработка, то добавляем дополнительные дефициты
+  if (state.productionOperationType === StockOrderType.metall) {
+    switchItem.push({
+      label: 'Дефицит по ПЗ Сборки',
+      value: ProductionTaskDeficitFilterEnum.assembleDeficit
+    });
+  }
+
+  // Инициализация функционала switch
+  const { types, handleSwitch: switchAction } = useSwitch(switchItem);
 
   const productionTaskStore = useProductionTaskStore();
 
@@ -101,7 +128,8 @@ export const useCreateProductionTaskFunctions = (
       range: filters.range,
       sortReadiness: filters.sortReadiness,
       typeOperationIds: filters.typeOperationIds,
-      excludeIds: props.excludeIds
+      excludeIds: props.excludeIds,
+      deficitFilteringType: state.deficitFilter
     };
 
     const detailSorting: IDescriptionFilters = {
@@ -270,8 +298,12 @@ export const useCreateProductionTaskFunctions = (
     state.uniqueOperationsMo.length = 0;
   };
 
-  const handleSwitch = async ({ index }: { index: number }): Promise<void> => {
-    state.onlyDeficit = index === 1;
+  const handleSwitch = async (
+    item: ISwitchEmitItem<ProductionTaskDeficitFilterEnum>
+  ): Promise<void> => {
+    const value = switchAction(item);
+    state.deficitFilter = value;
+
     await unmountRefreshFilter(state.filterObject);
   };
 
@@ -288,6 +320,7 @@ export const useCreateProductionTaskFunctions = (
     updateOperationList,
     clearAllState,
     handleSwitch,
-    arrayByWorkType
+    arrayByWorkType,
+    types
   };
 };
