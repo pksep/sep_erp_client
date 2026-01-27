@@ -9,6 +9,7 @@
       :light="props.light"
       :list-cbed="props.listCbed"
       :loader="state.loader"
+      :refetch-data="props.refetchData"
       :total-items-count="cbedStore.totalCbedCount"
       :with-operations-items-count="state.withOperationsCbedCount.length"
       @clear-all-items-mutation="cbedStore.clearAllCbed()"
@@ -75,7 +76,8 @@ import { showMessage } from '@/utils';
 const cbedStore = useCbedStore();
 
 const props = withDefaults(defineProps<ITableCbedProps>(), {
-  idsToIgnore: () => []
+  idsToIgnore: () => [],
+  refetchData: true
 });
 
 const emits = defineEmits<IBasePaginationTableNewEmits<ModelCbed>>();
@@ -120,6 +122,11 @@ const unmountDbClick = (cb: ModelCbed): void => {
 };
 
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
+  if (!props.refetchData) {
+    cbedStore.clearAllCbed();
+    return;
+  }
+
   const parametrs = {
     ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams?.isSortedByAttention,
