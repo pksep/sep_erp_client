@@ -34,6 +34,7 @@
             v-for="(task, idx) in state.positions"
             :key="idx"
             v-bind="task"
+            is-show-extension-time
           />
         </div>
 
@@ -67,7 +68,7 @@ import {
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const route = useRoute();
 const router = useRouter();
@@ -126,7 +127,13 @@ const getTaskByEquipmentItem = (
     marks: item.equipmentOperations?.current?.marks?.map(getMark) || [],
     timeToPrepare: getTimeToProduction(item),
     productionTaskId,
-    productionOperationType: operationTypeAssign[stockOrderType]
+    productionOperationType: operationTypeAssign[stockOrderType],
+    requiredTime: item.calculateNeedsTime
+      ? getLocalDateAndTime(item.calculateNeedsTime, true)
+      : '-',
+    calculatedTime: item.calculatedCreateTime
+      ? getLocalDateAndTime(item.calculatedCreateTime, true)
+      : '-'
   };
 };
 

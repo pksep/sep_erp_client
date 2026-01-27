@@ -46,6 +46,22 @@
         </YTableTh>
 
         <YTableTh
+          v-if="isShowExtensionTime"
+          class="executive-table__th executive-table__th_required-time"
+          rowspan="2"
+        >
+          Требуемое время готовности
+        </YTableTh>
+
+        <YTableTh
+          v-if="isShowExtensionTime"
+          class="executive-table__th executive-table__th_calculated-date"
+          rowspan="2"
+        >
+          Расчётная дата изготовления
+        </YTableTh>
+
+        <YTableTh
           class="executive-table__th executive-table__th_date-shipment"
           rowspan="2"
         >
@@ -222,6 +238,24 @@
                 <DiscontinuedIcon v-if="item.discontinued" @click.stop />
               </div>
             </div>
+          </YTableTd>
+
+          <!-- Требуемое время готовности -->
+          <YTableTd
+            v-if="isShowExtensionTime"
+            class="executive-table__td center"
+            :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
+          >
+            {{ item.calculatedTime }}
+          </YTableTd>
+
+          <!-- Расчётная дата изготовления -->
+          <YTableTd
+            v-if="isShowExtensionTime"
+            class="executive-table__td center"
+            :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
+          >
+            {{ item.requiredTime }}
           </YTableTd>
 
           <!-- Дата плановой отгрузки -->
@@ -479,7 +513,9 @@ defineOptions({
   name: 'ExecutiveTable'
 });
 
-defineProps<IExecutiveTableProps>();
+withDefaults(defineProps<IExecutiveTableProps>(), {
+  isShowExtensionTime: false
+});
 
 const isMarkModalUpdate = computed(() => Boolean(state.selectedMarkId));
 
@@ -583,7 +619,7 @@ const handleClickMark = (
 th.executive-table__th {
   height: 30px;
   line-height: 100%;
-  --th-horizontal-padding: 4px;
+  --th-horizontal-padding: 5px;
 }
 
 .executive-table .executive-table__head-row:nth-child(2) .executive-table__th {
@@ -623,11 +659,13 @@ th.executive-table__th {
 .executive-table__th_date-shipment,
 .executive-table__th_remaining,
 .executive-table__th_operation,
-.executive-table__th_count-complited {
+.executive-table__th_count-complited,
+.executive-table__th_required-time {
   width: 100px;
 }
 
-.executive-table__th_count-by-production-task {
+.executive-table__th_count-by-production-task,
+.executive-table__th_calculated-date {
   width: 120px;
 }
 
