@@ -111,7 +111,12 @@ export interface IExecutiveTableNewProps extends IDataTestidProp {
 
 export interface IExecutiveTableEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
-  (e: 'unmount-change-executer', operationPosId: number): void;
+  (
+    e: 'unmount-change-executer',
+    operationPosId: number,
+    executerId: number,
+    executerLabel: string
+  ): void;
   (e: 'unmount-reset-executer', operationPosId: number): void;
 }
 
