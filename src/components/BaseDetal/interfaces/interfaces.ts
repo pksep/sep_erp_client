@@ -46,6 +46,7 @@ export interface ITableDetalProps extends IDataTestidProp {
   status?: 'active' | 'passive' | null;
   idsToIgnore?: number[];
   enableDiscontinuedView?: boolean;
+  refetchData?: boolean;
 }
 
 export interface IFilterBaseDetal {

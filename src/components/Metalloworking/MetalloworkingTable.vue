@@ -78,6 +78,29 @@
         </YTableTh>
 
         <YTableTh
+          class="metalloworking-table__th metalloworking-table__th_calculate-needs-time"
+          :class="{
+            'metalloworking-table__th_selected':
+              props.selectedColumns.has('calculateNeedsTime')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-calculateNeedsTime`"
+        >
+          Требуемое время готовности
+        </YTableTh>
+
+        <YTableTh
+          class="metalloworking-table__th metalloworking-table__th_calculated-create-time"
+          :class="{
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              'calculatedCreateTime'
+            )
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-calculatedCreateTime`"
+        >
+          Расчётная дата изготовления
+        </YTableTh>
+
+        <YTableTh
           class="metalloworking-table__th metalloworking-table__th_ordered-by-production"
           :class="{
             'metalloworking-table__th_selected': props.selectedColumns.has(
@@ -287,36 +310,29 @@
           :data-testid="`${props.dataTestid}-Row${idx}-Name`"
           @click.stop="handleClickName(item.entityId)"
         >
-          <div
-            class="metalloworking-table__name-wrapper"
-            :date-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper`"
+          <TableNameCell
+            :attention="item.attention"
+            :description="item.description"
+            :discontinued="item.discontinued"
           >
-            <div
-              class="metalloworking-table__name"
-              :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Name`"
-            >
-              {{ item.name }}
-            </div>
+            {{ item.name }}
+          </TableNameCell>
+        </YTableTd>
 
-            <div
-              class="metalloworking-table__icons"
-              :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons`"
-            >
-              <DiscontinuedIcon
-                v-if="item.discontinued"
-                class="parent-filter__table-td__name-discontuned"
-                :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Discontinued`"
-                @click.stop
-              />
+        <!-- Требуемое время готовности -->
+        <YTableTd
+          class="metalloworking-table__td center"
+          :data-testid="`${props.dataTestid}-Row${idx}-Image`"
+        >
+          {{ item.calculatedCreateTime }}
+        </YTableTd>
 
-              <AlertTriangle
-                v-if="item?.attention"
-                :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Attention`"
-                :text="item?.description"
-                @click.stop
-              />
-            </div>
-          </div>
+        <!-- Расчётная дата изготовления -->
+        <YTableTd
+          class="metalloworking-table__td center"
+          :data-testid="`${props.dataTestid}-Row${idx}-Image`"
+        >
+          {{ item.calculateNeedsTime }}
         </YTableTd>
 
         <!-- Заказано по ПЗ -->
@@ -490,9 +506,8 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import {
@@ -756,7 +771,8 @@ th.metalloworking-table__th {
 .metalloworking-table__th_orderd,
 .metalloworking-table__th_data-urgency,
 .metalloworking-table__th_data-shipment,
-.metalloworking-table__th_operation {
+.metalloworking-table__th_operation,
+.metalloworking-table__th_calculate-needs-time {
   width: 100px;
 }
 
@@ -765,7 +781,8 @@ th.metalloworking-table__th {
 }
 
 .metalloworking-table__th_material,
-.metalloworking-table__th_waste {
+.metalloworking-table__th_waste,
+.metalloworking-table__th_calculated-create-time {
   width: 120px;
 }
 

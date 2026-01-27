@@ -80,6 +80,14 @@
         </YTableTh>
 
         <YTableTh
+          class="table-complect__th table-complect__th_required-time"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
+        >
+          Требуемое время готовности
+        </YTableTh>
+
+        <YTableTh
           class="table-complect__th table-complect__th_estimate-date"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
@@ -366,18 +374,22 @@
             {{ getLocalDateAndTime(item.startTime, true) || '-' }}
           </YTableTd>
 
+          <!-- Требуемое время готовности -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.totalTime }}
+          </YTableTd>
+
           <!-- Расчётная дата изготовления -->
           <YTableTd
             class="table-complect__td center"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
-            {{
-              getLocalDateAndTime(
-                calculateEndDate(new Date(), item.totalTime),
-                true
-              )
-            }}
+            {{ item.requiredTime }}
           </YTableTd>
 
           <!-- Дата по срочности -->
@@ -417,6 +429,7 @@
           >
             {{ item?.quantityToComplect }}
           </YTableTd>
+
           <!-- Статус -->
           <YTableTd
             class="table-complect__td center"
@@ -696,7 +709,6 @@ import BaseImage from '@/UI/Files/BaseImage.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import {
   ActionEntityTypes,
-  calculateEndDate,
   IzdType,
   ModelComment,
   PositionItemType
@@ -931,7 +943,8 @@ th.table-complect__th {
 .table-complect__th_ordered,
 .table-complect__th_date-urgency,
 .table-complect__th_date-shipment,
-.table-complect__th_ordered-pt {
+.table-complect__th_ordered-pt,
+.table-complect__th_required-time {
   width: 100px;
 }
 

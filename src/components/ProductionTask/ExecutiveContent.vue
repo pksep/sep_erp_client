@@ -2,29 +2,79 @@
   <div class="executive-content">
     <YTable class="executive-table">
       <template #colspan>
+        <!-- drag -->
         <col style="width: 50px" />
+
+        <!-- № -->
         <col style="width: 38px" />
+
+        <!-- № ПЗ -->
         <col style="width: 96px" />
+
+        <!-- Дата выполнения -->
         <col style="width: 110px" />
+
+        <!-- Описание -->
         <col style="width: 150px" />
+
+        <!-- Создать отметку -->
         <col style="width: 80px" />
+
+        <!-- тип -->
         <col style="width: 60px" />
+
+        <!-- Изображение -->
         <col style="width: 140px" />
+
+        <!-- Обозначение -->
         <col style="width: 140px" />
+
+        <!-- Наименование -->
         <col style="width: 200px" />
+
+        <!-- Время изг. дефицитных Д и СБ -->
         <col style="width: 150px" />
+
+        <!-- Начало работ -->
         <col style="width: 100px" />
-        <col style="width: 150px" />
+
+        <!-- Требуемое время готовности -->
+        <col style="width: 100px" />
+
+        <!-- Расчётная дата изготовления -->
         <col style="width: 120px" />
+
+        <!-- Кол-во заказанное по ПЗ -->
+        <col style="width: 120px" />
+
+        <!-- Осталось сделать -->
         <col style="width: 100px" />
+
+        <!-- Время на изготовление ч/мин  -->
         <col style="width: 140px" />
+
+        <!-- Операции -->
         <col style="width: 100px" />
+
+        <!-- Предыдущая операция -->
         <col style="width: 150px" />
+
+        <!-- Текущая операция -->
         <col style="width: 130px" />
+
+        <!-- Следующая операция -->
         <col style="width: 130px" />
+
+        <!-- Исполнитель -->
         <col style="width: 140px" />
+
+        <!-- Дата исполнения -->
         <col style="width: 110px" />
+
+        <!-- Время ч/мин -->
         <col style="width: 130px" />
+
+        <!-- Кол-во, собрано -->
         <col style="width: 100px" />
       </template>
 
@@ -55,9 +105,15 @@
           <YTableTh class="executive-table__th" rowspan="2"
             >Время изг. дефицитных Д и СБ</YTableTh
           >
-          <YTableTh class="executive-table__th p-5" rowspan="2"
-            >Начало работ</YTableTh
-          >
+
+          <YTableTh class="executive-table__th" rowspan="2">
+            Начало работ
+          </YTableTh>
+
+          <YTableTh class="executive-table__th p-5" rowspan="2">
+            Требуемое время готовности
+          </YTableTh>
+
           <YTableTh class="executive-table__th" rowspan="2"
             >Расчётная дата изготовления</YTableTh
           >
@@ -113,6 +169,7 @@
         >
           <template #item="{ element: position, index: pIdx }">
             <YTableRow v-if="position.task" class="executive-table__row">
+              <!-- drag -->
               <YTableTd
                 class="executive-table__td drag-handle"
                 data-testid="CommonTable-Row-Select"
@@ -121,18 +178,26 @@
                   <YIcon color="var(--text-light-color)" name="move" />
                 </div>
               </YTableTd>
+              <!-- № -->
               <YTableTd class="executive-table__td center">
                 {{ pIdx + 1 }}
               </YTableTd>
+
+              <!-- № ПЗ -->
               <YTableTd class="executive-table__td center">
                 {{ position.numberTask }}
               </YTableTd>
+
+              <!-- Дата выполнения -->
               <YTableTd class="executive-table__td center">
                 {{ getLocalDate(position.dateExecution, '-') }}
               </YTableTd>
+
+              <!-- Описание -->
               <YTableTd class="executive-table__td">
                 {{ position.descripiton }}
               </YTableTd>
+
               <!-- Создать отметку -->
               <YTableTd
                 id="executive-table__td_mark"
@@ -203,28 +268,42 @@
                 </div>
               </YTableTd>
 
+              <!-- Время изг. дефицитных Д/СБ -->
               <YTableTd class="executive-table__td center">{{
                 getTimeFromMinute(position.fabricationTime)
               }}</YTableTd>
 
-              <YTableTd class="executive-table__td center"
-                >{{ getLocalDateAndTime(position.task.startTime, true) }}
-              </YTableTd>
-
+              <!-- Начало работ -->
               <YTableTd class="executive-table__td center">
-                {{ getLocalDateAndTime(position.endDate, true) }}
+                {{ getLocalDateAndTime(position.task.startTime, true) }}
               </YTableTd>
 
+              <!-- Требуемое время готовности -->
+              <YTableTd class="executive-table__td center">
+                {{ getLocalDateAndTime(position.calculatedCreateTime, true) }}
+              </YTableTd>
+
+              <!-- Расчётная дата изготовления -->
+              <YTableTd class="executive-table__td center">
+                {{ getLocalDateAndTime(position.calculateNeedsTime, true) }}
+              </YTableTd>
+
+              <!-- Кол-во заказанное по ПЗ -->
               <YTableTd class="executive-table__td center">
                 {{ position?.quantityMax || '-' }}
               </YTableTd>
+
+              <!-- Осталось сделать -->
               <YTableTd class="executive-table__td center">
                 {{ position.task.remaining }}
               </YTableTd>
+
+              <!-- Время на изготовление ч/мин -->
               <YTableTd class="executive-table__td center">
                 {{ getTimeFromMinute(position.createTimeMax) }}
               </YTableTd>
 
+              <!-- Операции -->
               <YTableTd
                 class="executive-table__td center link"
                 @click="handleClickOperation(position.task)"
@@ -679,6 +758,8 @@ defineExpose({
 
 th.executive-table__th {
   line-height: 18px;
+
+  --th-horizontal-padding: 5px;
 }
 
 .executive-table .executive-table__head-row:nth-child(2) .executive-table__th {
