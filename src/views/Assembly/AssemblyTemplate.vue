@@ -746,7 +746,6 @@ import {
   ProductionOperationType,
   precentWorksAsOperation,
   ModelAssemble,
-  calculateEndDate,
   IFiltersByByOrder
 } from '@pksep/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
