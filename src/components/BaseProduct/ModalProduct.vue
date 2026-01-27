@@ -1,418 +1,451 @@
 <template>
-  <YModal
+  <ModalRight
     class="short-information__modal"
     :data-testid="props.dataTestid"
     :open="props.open"
-    @close="closeModal"
+    @unmount-close="closeModal"
   >
-    <ModalLoader v-if="state.loader" data-testid="ModalProduct-Loader" />
-    <section
-      v-else-if="state.selectedProduct"
-      class="short-information"
-      :data-testid="`${props.dataTestid}-Section`"
-    >
-      <h3
-        class="short-information__headings"
-        :data-testid="`${props.dataTestid}-Section-Title`"
-      >
-        Краткая информация об изделии
-      </h3>
-      <div
-        class="short-information__information"
-        :data-testid="`${props.dataTestid}-Information-Title`"
-      >
-        <span
-          class="short-information__information-title"
-          :data-testid="`${props.dataTestid}-Information-Name`"
-          >Наименование:
-        </span>
-        <div
-          class="short-information__information-text"
-          :data-testid="`${props.dataTestid}-Information-Copy`"
+    <template #default>
+      <div class="short-information__content">
+        <ModalLoader
+          v-if="state.loader"
+          class="short-information__loader"
+          data-testid="ModalProduct-Loader"
+        />
+        <section
+          v-else-if="state.selectedProduct"
+          class="short-information"
+          :data-testid="`${props.dataTestid}-Section`"
         >
-          <span :data-testid="`${props.dataTestid}-Information-CopyTitle`">{{
-            state.selectedProduct.name
-          }}</span>
-          <YTooltip
-            hint="Копировать"
-            position="top-right"
-            size="small"
-            type="black"
-            :data-testid="`${props.dataTestid}-Name-CopyIconTooltip`"
+          <h3
+            class="short-information__headings"
+            :data-testid="`${props.dataTestid}-Section-Title`"
           >
-            <YCopyIcon
-              :content="state.selectedProduct.name"
-              :data-testid="`${props.dataTestid}-Name-CopyIcon`"
-            />
-          </YTooltip>
-        </div>
-      </div>
-      <div
-        class="short-information__information"
-        :data-testid="`${props.dataTestid}-Information-Articl`"
-      >
-        <span
-          class="short-information__information-title"
-          :data-testid="`${props.dataTestid}-Articl-Title`"
-          >Артикул:
-        </span>
-        <div
-          class="short-information__information-text"
-          :data-testid="`${props.dataTestid}-ArticlInformationText-Title`"
-        >
-          <span :data-testid="`${props.dataTestid}-Articl-Title`">{{
-            state.selectedProduct.articl
-          }}</span>
-          <YTooltip
-            hint="Копировать"
-            position="top-right"
-            size="small"
-            type="black"
-            :data-testid="`${props.dataTestid}-Articl-CopyIconTooltip`"
+            Краткая информация об изделии
+          </h3>
+          <div
+            class="short-information__information"
+            :data-testid="`${props.dataTestid}-Information-Title`"
           >
-            <YCopyIcon
-              :content="state.selectedProduct.articl"
-              :data-testid="`${props.dataTestid}-Articl-CopyIcon`"
-            />
-          </YTooltip>
-        </div>
-      </div>
+            <span
+              class="short-information__information-title"
+              :data-testid="`${props.dataTestid}-Information-Name`"
+              >Наименование:
+            </span>
+            <div
+              class="short-information__information-text"
+              :data-testid="`${props.dataTestid}-Information-Copy`"
+            >
+              <span
+                :data-testid="`${props.dataTestid}-Information-CopyTitle`"
+                >{{ state.selectedProduct.name }}</span
+              >
+              <YTooltip
+                hint="Копировать"
+                position="top-right"
+                size="small"
+                type="black"
+                :data-testid="`${props.dataTestid}-Name-CopyIconTooltip`"
+              >
+                <YCopyIcon
+                  :content="state.selectedProduct.name"
+                  :data-testid="`${props.dataTestid}-Name-CopyIcon`"
+                />
+              </YTooltip>
+            </div>
+          </div>
+          <div
+            class="short-information__information"
+            :data-testid="`${props.dataTestid}-Information-Articl`"
+          >
+            <span
+              class="short-information__information-title"
+              :data-testid="`${props.dataTestid}-Articl-Title`"
+              >Артикул:
+            </span>
+            <div
+              class="short-information__information-text"
+              :data-testid="`${props.dataTestid}-ArticlInformationText-Title`"
+            >
+              <span :data-testid="`${props.dataTestid}-Articl-Title`">{{
+                state.selectedProduct.articl
+              }}</span>
+              <YTooltip
+                hint="Копировать"
+                position="top-right"
+                size="small"
+                type="black"
+                :data-testid="`${props.dataTestid}-Articl-CopyIconTooltip`"
+              >
+                <YCopyIcon
+                  :content="state.selectedProduct.articl"
+                  :data-testid="`${props.dataTestid}-Articl-CopyIcon`"
+                />
+              </YTooltip>
+            </div>
+          </div>
 
-      <div
-        class="short-information__information"
-        :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
-      >
-        <span
-          class="short-information__information-title"
-          :data-testid="`${props.dataTestid}-discontinued-Title`"
-        >
-          Снято с производства:
-        </span>
+          <div
+            class="short-information__information"
+            :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
+          >
+            <span
+              class="short-information__information-title"
+              :data-testid="`${props.dataTestid}-discontinued-Title`"
+            >
+              Снято с производства:
+            </span>
 
-        <div
-          class="short-information__information-text"
-          :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
-        >
-          <YCheckbox
-            v-model="state.selectedProduct.discontinued"
-            color="red"
-            disabled
+            <div
+              class="short-information__information-text"
+              :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
+            >
+              <YCheckbox
+                v-model="state.selectedProduct.discontinued"
+                color="red"
+                disabled
+              />
+            </div>
+          </div>
+
+          <h4
+            class="short-information__category-title short-information__media"
+            :data-testid="`${props.dataTestid}-MediaSlider-Information`"
+          >
+            Медиа файлы
+          </h4>
+
+          <div
+            class="short-information__btns"
+            :data-testid="`${props.dataTestid}-FullInfoButton`"
+          >
+            <YButton
+              v-if="state.selectedProduct"
+              type="outline"
+              :data-testid="`${props.dataTestid}-FullInfoButton-OpenInNewTableHandle`"
+              @click="openInNewTabHandle"
+            >
+              Полная информация
+            </YButton>
+
+            <YButton
+              v-if="state.selectedProduct?.techProcesses"
+              type="outline"
+              :data-testid="`${props.dataTestid}-TechProcessButton`"
+              @click="showTechProcess"
+            >
+              Технологический процесс ({{ countOperation }})
+            </YButton>
+
+            <YButton
+              v-else
+              type="outline"
+              :data-testid="`${props.dataTestid}-AddTechProcessButton`"
+              @click="createTechProcess"
+            >
+              Технологический процесс
+            </YButton>
+
+            <YButton
+              class="short-information__btns-icon"
+              type="outline"
+              disabled
+              :data-testid="`${props.dataTestid}-ExternalLinkButton`"
+            >
+              <YIcon name="external-link" />
+            </YButton>
+          </div>
+
+          <MediaSlider
+            ref="mediaSliderRef"
+            class="short-information__slider"
+            :data="state.selectedProduct.documents || []"
+            :data-testid="`${props.dataTestid}-MediaSlider`"
           />
-        </div>
-      </div>
 
-      <h4
-        class="short-information__category-title short-information__media"
-        :data-testid="`${props.dataTestid}-MediaSlider-Information`"
-      >
-        Медиа файлы
-      </h4>
+          <TableDocument
+            class="short-information__document"
+            :change-slide="changeSlide"
+            :data-testid="`${props.dataTestid}-TableDocument`"
+            :documents="state.selectedProduct.documents"
+          />
 
-      <div
-        class="short-information__btns"
-        :data-testid="`${props.dataTestid}-FullInfoButton`"
-      >
-        <YButton
-          v-if="state.selectedProduct"
-          type="outline"
-          :data-testid="`${props.dataTestid}-FullInfoButton-OpenInNewTableHandle`"
-          @click="openInNewTabHandle"
-        >
-          Полная информация
-        </YButton>
+          <Specification
+            :key="state.selectedProduct.id"
+            class="short-information__specification"
+            title="Спецификация"
+            disabled
+            :data-testid="`${props.dataTestid}-Specification`"
+            :is-short-information="true"
+            :izd="state.selectedProduct"
+            :table-specification="state.tableSpecification"
+            :type="ActionEntityTypes.product"
+          />
 
-        <YButton
-          v-if="state.selectedProduct?.techProcesses"
-          type="outline"
-          :data-testid="`${props.dataTestid}-TechProcessButton`"
-          @click="showTechProcess"
-        >
-          Технологический процесс ({{ countOperation }})
-        </YButton>
-
-        <YButton
-          v-else
-          type="outline"
-          :data-testid="`${props.dataTestid}-AddTechProcessButton`"
-          @click="createTechProcess"
-        >
-          Технологический процесс
-        </YButton>
-
-        <YButton
-          class="short-information__btns-icon"
-          type="outline"
-          disabled
-          :data-testid="`${props.dataTestid}-ExternalLinkButton`"
-        >
-          <YIcon name="external-link" />
-        </YButton>
-      </div>
-
-      <MediaSlider
-        ref="mediaSliderRef"
-        class="short-information__slider"
-        :data="state.selectedProduct.documents || []"
-        :data-testid="`${props.dataTestid}-MediaSlider`"
-      />
-
-      <TableDocument
-        class="short-information__document"
-        :change-slide="changeSlide"
-        :data-testid="`${props.dataTestid}-TableDocument`"
-        :documents="state.selectedProduct.documents"
-      />
-
-      <Specification
-        :key="state.selectedProduct.id"
-        class="short-information__specification"
-        title="Спецификация"
-        disabled
-        :data-testid="`${props.dataTestid}-Specification`"
-        :is-short-information="true"
-        :izd="state.selectedProduct"
-        :table-specification="state.tableSpecification"
-        :type="ActionEntityTypes.product"
-      />
-
-      <div
-        class="short-information__category"
-        :data-testid="`${props.dataTestid}-Category`"
-      >
-        <h4
-          class="short-information__category-title"
-          :data-testid="`${props.dataTestid}-CategoryCharactestic-Title`"
-        >
-          Характеристики
-        </h4>
-        <div
-          class="short-information__characteristic-border"
-          :data-testid="`${props.dataTestid}-CategoryCharactestic-Border`"
-        >
           <div
-            class="short-information__characteristic-scoped short-information__characteristic_har"
-            :data-testid="`${props.dataTestid}-Characteristic-Table`"
+            class="short-information__category"
+            :data-testid="`${props.dataTestid}-Category`"
           >
-            <span
-              class="short-information__characteristic-title short-information__characteristic-title__blue"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            <h4
+              class="short-information__category-title"
+              :data-testid="`${props.dataTestid}-CategoryCharactestic-Title`"
             >
-            </span>
-            <span
-              class="short-information__characteristic-title short-information__characteristic-title__blue"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+              Характеристики
+            </h4>
+            <div
+              class="short-information__characteristic-border"
+              :data-testid="`${props.dataTestid}-CategoryCharactestic-Border`"
             >
-              ЕИ
-            </span>
-            <span
-              class="short-information__characteristic-items short-information__characteristic-title__blue"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
-              >Значение
-            </span>
-          </div>
-          <div
-            v-for="har in state.selectedProduct.characteristic"
-            :key="har"
-            class="short-information__characteristic-scoped short-information__characteristic_har"
-            :data-testid="`${props.dataTestid}-Characteristic-Table`"
-          >
-            <span
-              class="short-information__characteristic-title short-information__characteristic-title__blue"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
-            >
-              {{ har?.name }}
-            </span>
-            <span
-              class="short-information__characteristic-title"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
-            >
-              {{ har.ez }}
-            </span>
-            <span
-              class="short-information__characteristic-items short-information__characteristic-title"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
-              >{{ har?.znach }}
-            </span>
-          </div>
-          <div
-            class="short-information__characteristic-scoped short-information__characteristic_har"
-            :data-testid="`${props.dataTestid}-Characteristic-Table`"
-          >
-            <span
-              class="short-information__characteristic-title short-information__characteristic-title__blue"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
-            >
-              Общее время на металлообработку
-            </span>
-            <span
-              class="short-information__characteristic-title"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
-            >
-              ч
-            </span>
-            <span
-              class="short-information__characteristic-items short-information__characteristic-title"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
-              >{{
-                calculateProducitonTime(
-                  state.selectedProduct.production_time_metalloworking
-                )
-              }}
-            </span>
-          </div>
-          <div
-            class="short-information__characteristic-scoped short-information__characteristic_har"
-            :data-testid="`${props.dataTestid}-Characteristic-Table`"
-          >
-            <span
-              class="short-information__characteristic-title short-information__characteristic-title__blue"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
-            >
-              Общее время на сборку
-            </span>
-            <span
-              class="short-information__characteristic-title"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
-            >
-              ч
-            </span>
-            <span
-              class="short-information__characteristic-items short-information__characteristic-title"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
-            >
-              {{
-                calculateProducitonTime(
-                  state.selectedProduct.production_time_assemble
-                )
-              }}
-            </span>
-          </div>
-          <div
-            class="short-information__characteristic-scoped short-information__characteristic_har"
-            :data-testid="`${props.dataTestid}-Characteristic-Table`"
-          >
-            <span
-              class="short-information__characteristic-title short-information__characteristic-title__blue"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
-            >
-              Общая трудоемкость
-            </span>
-            <span
-              class="short-information__characteristic-title"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
-            >
-              ч
-            </span>
-            <span
-              class="short-information__characteristic-items short-information__characteristic-title"
-              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
-              >{{
-                Number(
-                  calculateProducitonTime(
-                    state.selectedProduct.production_time_metalloworking
-                  ) +
+              <div
+                class="short-information__characteristic-scoped short-information__characteristic_har"
+                :data-testid="`${props.dataTestid}-Characteristic-Table`"
+              >
+                <span
+                  class="short-information__characteristic-title short-information__characteristic-title__blue"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+                >
+                </span>
+                <span
+                  class="short-information__characteristic-title short-information__characteristic-title__blue"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+                >
+                  ЕИ
+                </span>
+                <span
+                  class="short-information__characteristic-items short-information__characteristic-title__blue"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
+                  >Значение
+                </span>
+              </div>
+              <div
+                v-for="har in state.selectedProduct.characteristic"
+                :key="har"
+                class="short-information__characteristic-scoped short-information__characteristic_har"
+                :data-testid="`${props.dataTestid}-Characteristic-Table`"
+              >
+                <span
+                  class="short-information__characteristic-title short-information__characteristic-title__blue"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+                >
+                  {{ har?.name }}
+                </span>
+                <span
+                  class="short-information__characteristic-title"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+                >
+                  {{ har.ez }}
+                </span>
+                <span
+                  class="short-information__characteristic-items short-information__characteristic-title"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
+                  >{{ har?.znach }}
+                </span>
+              </div>
+              <div
+                class="short-information__characteristic-scoped short-information__characteristic_har"
+                :data-testid="`${props.dataTestid}-Characteristic-Table`"
+              >
+                <span
+                  class="short-information__characteristic-title short-information__characteristic-title__blue"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+                >
+                  Общее время на металлообработку
+                </span>
+                <span
+                  class="short-information__characteristic-title"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+                >
+                  ч
+                </span>
+                <span
+                  class="short-information__characteristic-items short-information__characteristic-title"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
+                  >{{
+                    calculateProducitonTime(
+                      state.selectedProduct.production_time_metalloworking
+                    )
+                  }}
+                </span>
+              </div>
+              <div
+                class="short-information__characteristic-scoped short-information__characteristic_har"
+                :data-testid="`${props.dataTestid}-Characteristic-Table`"
+              >
+                <span
+                  class="short-information__characteristic-title short-information__characteristic-title__blue"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+                >
+                  Общее время на сборку
+                </span>
+                <span
+                  class="short-information__characteristic-title"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+                >
+                  ч
+                </span>
+                <span
+                  class="short-information__characteristic-items short-information__characteristic-title"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
+                >
+                  {{
                     calculateProducitonTime(
                       state.selectedProduct.production_time_assemble
                     )
-                ).toFixed(2)
-              }}
-            </span>
+                  }}
+                </span>
+              </div>
+              <div
+                class="short-information__characteristic-scoped short-information__characteristic_har"
+                :data-testid="`${props.dataTestid}-Characteristic-Table`"
+              >
+                <span
+                  class="short-information__characteristic-title short-information__characteristic-title__blue"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+                >
+                  Общая трудоемкость
+                </span>
+                <span
+                  class="short-information__characteristic-title"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+                >
+                  ч
+                </span>
+                <span
+                  class="short-information__characteristic-items short-information__characteristic-title"
+                  :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
+                  >{{
+                    Number(
+                      calculateProducitonTime(
+                        state.selectedProduct.production_time_metalloworking
+                      ) +
+                        calculateProducitonTime(
+                          state.selectedProduct.production_time_assemble
+                        )
+                    ).toFixed(2)
+                  }}
+                </span>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-      <div
-        v-if="state.selectedProduct.parametrs"
-        class="short-information__category"
-        :data-testid="`${props.dataTestid}-Category-Parameters`"
-      >
-        <h4
-          class="short-information__category-title"
-          :data-testid="`${props.dataTestid}-CategoryParameters-Title`"
-        >
-          Параметры
-        </h4>
-        <div
-          class="short-information__characteristic-border"
-          :data-testid="`${props.dataTestid}-CategoryParameters-Title`"
-        >
           <div
-            v-for="par in state.selectedProduct.parametrs"
-            :key="par"
-            class="short-information__characteristic"
-            :data-testid="`${props.dataTestid}-CategoryParameters-Table`"
+            v-if="state.selectedProduct.parametrs"
+            class="short-information__category"
+            :data-testid="`${props.dataTestid}-Category-Parameters`"
           >
-            <span
-              class="short-information__characteristic-title"
-              :data-testid="`${props.dataTestid}-CategoryTable-Title`"
-              >{{ par?.name }}
-            </span>
-            <span
-              class="short-information__characteristic-items"
-              :data-testid="`${props.dataTestid}-CategoryTable-Items`"
-              >{{ par?.znach }}
-            </span>
+            <h4
+              class="short-information__category-title"
+              :data-testid="`${props.dataTestid}-CategoryParameters-Title`"
+            >
+              Параметры
+            </h4>
+            <div
+              class="short-information__characteristic-border"
+              :data-testid="`${props.dataTestid}-CategoryParameters-Title`"
+            >
+              <div
+                v-for="par in state.selectedProduct.parametrs"
+                :key="par"
+                class="short-information__characteristic"
+                :data-testid="`${props.dataTestid}-CategoryParameters-Table`"
+              >
+                <span
+                  class="short-information__characteristic-title"
+                  :data-testid="`${props.dataTestid}-CategoryTable-Title`"
+                  >{{ par?.name }}
+                </span>
+                <span
+                  class="short-information__characteristic-items"
+                  :data-testid="`${props.dataTestid}-CategoryTable-Items`"
+                  >{{ par?.znach }}
+                </span>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-      <div
-        class="short-information__category"
-        :data-testid="`${props.dataTestid}-Description-Category`"
-      >
-        <h4
-          class="short-information__category-title"
-          :data-testid="`${props.dataTestid}-Description-Title`"
-        >
-          Описание / Примечание
-        </h4>
-        <YTextarea
-          v-model="state.selectedProduct.description"
-          maxlength="250"
-          placeholder="Отсутствует"
-          title="Описание"
-          readonly
-          :data-testid="`${props.dataTestid}-DescriptionTextarea`"
-        />
+          <div
+            class="short-information__category"
+            :data-testid="`${props.dataTestid}-Description-Category`"
+          >
+            <h4
+              class="short-information__category-title"
+              :data-testid="`${props.dataTestid}-Description-Title`"
+            >
+              Описание / Примечание
+            </h4>
+            <YTextarea
+              v-model="state.selectedProduct.description"
+              maxlength="250"
+              placeholder="Отсутствует"
+              title="Описание"
+              readonly
+              :data-testid="`${props.dataTestid}-DescriptionTextarea`"
+            />
+          </div>
+
+          <div class="center_block">
+            <YButton
+              class="short-information__btn-last w-full"
+              size="small"
+              type="outline"
+              disabled
+              :data-testid="`${props.dataTestid}-CostButton`"
+              >Себестоимость</YButton
+            >
+
+            <YButton
+              class="short-information__btn-last w-full"
+              size="small"
+              type="outline"
+              :data-testid="`${props.dataTestid}-HistoryButton`"
+              @click="state.historyShow = true"
+              >История изменений</YButton
+            >
+
+            <YButton
+              class="short-information__btn-last w-full"
+              size="small"
+              type="outline"
+              :data-testid="`${props.dataTestid}-HistoryButton`"
+              @click="state.historyShow = true"
+            >
+              Комплектация
+            </YButton>
+          </div>
+        </section>
       </div>
 
-      <div class="center_block">
+      <ModalTechProcess
+        v-if="state.techProcessKey"
+        :key="state.techProcessKey"
+        :data-testid="`ModalProduct-ModalTechProcess${state.selectedProduct?.id}`"
+        :documents="state.selectedProduct.documents"
+        :entity-id="state.selectedProduct.id"
+        :entity-type="IzdType.product"
+        :tech-process-id="state.selectedProduct?.techProcesses?.id"
+        @unmount="unmountTechProcess"
+      />
+      <ModalHistoryAction
+        v-if="!!state.selectedProduct"
+        :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+        :entity-id="state.selectedProduct.id"
+        :name="state.historyActionName"
+        :open="state.historyShow"
+        :type="ActionEntityTypes.product"
+        @close="state.historyShow = false"
+      />
+    </template>
+
+    <template #bottom>
+      <div class="short-information__buttons">
         <YButton
-          class="short-information__btn-last w-full"
-          size="small"
+          class="short-information__button"
           type="outline"
-          disabled
-          :data-testid="`${props.dataTestid}-CostButton`"
-          >Себестоимость</YButton
+          @click="closeModal"
         >
-        <YButton
-          class="short-information__btn-last w-full"
-          size="small"
-          type="outline"
-          :data-testid="`${props.dataTestid}-HistoryButton`"
-          @click="state.historyShow = true"
-          >История изменений</YButton
-        >
+          Закрыть
+        </YButton>
       </div>
-    </section>
-  </YModal>
-  <ModalTechProcess
-    v-if="state.techProcessKey"
-    :key="state.techProcessKey"
-    :data-testid="`ModalProduct-ModalTechProcess${state.selectedProduct?.id}`"
-    :documents="state.selectedProduct.documents"
-    :entity-id="state.selectedProduct.id"
-    :entity-type="IzdType.product"
-    :tech-process-id="state.selectedProduct?.techProcesses?.id"
-    @unmount="unmountTechProcess"
-  />
-  <ModalHistoryAction
-    v-if="!!state.selectedProduct"
-    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
-    :entity-id="state.selectedProduct.id"
-    :name="state.historyActionName"
-    :open="state.historyShow"
-    :type="ActionEntityTypes.product"
-    @close="state.historyShow = false"
-  />
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -443,6 +476,7 @@ import {
 import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfaces';
 import { useRouter } from 'vue-router';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const productStore = useProductStore();
 const router = useRouter();
@@ -629,5 +663,16 @@ const changeSlide = (id: number): void => {
 
 .center_block {
   gap: 15px;
+}
+
+.short-information__content:has(.short-information__loader) {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+:deep(.modal-right__main) {
+  height: 100%;
 }
 </style>

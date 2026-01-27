@@ -15,7 +15,6 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #00000033;
 }
 
 .loader-component {

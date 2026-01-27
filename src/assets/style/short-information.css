@@ -1,15 +1,11 @@
 .short-information {
   display: grid;
-  padding: 30px;
   gap: 20px;
 }
 
 .short-information__modal {
   width: 666px;
-  min-height: 100vh;
-  overflow-y: scroll;
-  overflow-x: hidden;
-  z-index: 10;
+
 }
 
 .short-information__headings {
@@ -142,10 +138,15 @@
 }
 
 fieldset.input-yui-kit.readonly {
-  --background: var(--background-light-color);
+  /* --background: var(--background-light-color); */
 
   & :deep(textarea.input-yui-kit__input) {
     border: 0;
     border-radius: 5px;
   }
+}
+
+.short-information__buttons {
+  display: flex;
+  justify-content: center;
 }
