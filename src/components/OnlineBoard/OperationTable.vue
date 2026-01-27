@@ -346,8 +346,8 @@
         <!-- Требуемое время готовности -->
         <YTableTd class="center" data-testid="OperationTable-tdStartTime">
           {{
-            item.calculateNeedsTime
-              ? getLocalDateAndTime(item.calculateNeedsTime, true)
+            item.calculatedCreateTime
+              ? getLocalDateAndTime(item.calculatedCreateTime, true)
               : '-'
           }}
         </YTableTd>
@@ -355,8 +355,8 @@
         <!-- Расчётная дата изготовления -->
         <YTableTd class="center" data-testid="OperationTable-tdEstimateDate">
           {{
-            item.calculatedCreateTime
-              ? getLocalDateAndTime(item.calculatedCreateTime, true)
+            item.calculateNeedsTime
+              ? getLocalDateAndTime(item.calculateNeedsTime, true)
               : '-'
           }}
         </YTableTd>
