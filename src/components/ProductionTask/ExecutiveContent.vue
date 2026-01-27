@@ -280,12 +280,12 @@
 
               <!-- Требуемое время готовности -->
               <YTableTd class="executive-table__td center">
-                {{ getLocalDateAndTime(position.calculateNeedsTime, true) }}
+                {{ getLocalDateAndTime(position.calculatedCreateTime, true) }}
               </YTableTd>
 
               <!-- Расчётная дата изготовления -->
               <YTableTd class="executive-table__td center">
-                {{ getLocalDateAndTime(position.calculatedCreateTime, true) }}
+                {{ getLocalDateAndTime(position.calculateNeedsTime, true) }}
               </YTableTd>
 
               <!-- Кол-во заказанное по ПЗ -->
