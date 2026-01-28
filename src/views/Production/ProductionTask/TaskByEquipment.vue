@@ -111,7 +111,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItem => {
     dateShipment: returnFirstDate(item),
     countByProductionTask: item.orderedByCurrentTask,
     operation: item.operationQuantity || 0,
-    remaining: leftToDo(item, item.productionTaskId),
+    remaining: leftToDo(item),
     currentOperation: item.mainOperation
       ? getOperation(item.mainOperation, item.orderedByCurrentTask)
       : null,
@@ -159,24 +159,18 @@ const returnFirstDate = (entity: any): string => {
   return getLocalDate(shipment?.date_shipments, '-');
 };
 
-const leftToDo = (item: any, productionTaskId: number): number => {
+const leftToDo = (item: any): number => {
   const marks = item?.mainOperation?.marks;
 
   if (!marks) return item.orderedByCurrentTask;
 
-  const createByMarks = marks.reduce(
-    (curr, mark) =>
-      mark.production_task_id === productionTaskId
-        ? curr + Number(mark.kol)
-        : curr,
-    0
-  );
+  const createByMarks = marks.reduce((curr, mark) => curr + mark.kol, 0);
 
   return moreMinusNum(item.orderedByCurrentTask - createByMarks);
 };
 
 const getOperation = (
-  dataOperation: ModelOperation & { countCreated: number },
+  dataOperation: ModelOperation & { countCreated: number; fullName: string },
   orderedByCurrentTask: number
 ): IShortOperationItem => {
   return {
@@ -205,11 +199,17 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
   };
 };
 
+/**
+ * Получаем блоки по ПЗ
+ * @param positions
+ */
 const getProductionTaskBody = (
   positions: IGetByEquipment[]
 ): IExecutiveBodyProps[] => {
+  // map для группировки по ПЗ
   const mapByPt = new Map<number, IGetByEquipment[]>();
 
+  // Группируем по id ПЗ
   positions.forEach(item => {
     const arr = mapByPt.get(item.productionTaskId);
     if (arr) {
@@ -220,9 +220,12 @@ const getProductionTaskBody = (
   });
 
   const tasks: IExecutiveBodyProps[] = [];
+  // Проходимся по каждой группировке
   for (const [ptId, items] of mapByPt.entries()) {
+    // Формируем блок
     const task: IExecutiveBodyProps = {
       numberTask: `№ ${ptId} от -`,
+      // Формируем позицию
       tasks: items.map(getTaskByEquipmentItem),
       dateExecution: new Date(items[0].productionTaskDueData),
       descripiton: items[0].description
