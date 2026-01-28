@@ -21,7 +21,6 @@ import {
   OnlineBoardWorkingDtoZodType,
   PlanForProductionTaskDtoZodType,
   ProductionTaskByEntityDtoZodType,
-  ProductionTaskByTypeOperationDtoZodType,
   QueueResponseType,
   ResultWorksData,
   StockOrderType,
@@ -437,14 +436,7 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result;
     },
-    async fetchGetTaskByTOperation(
-      data: ProductionTaskByTypeOperationDtoZodType
-    ) {
-      const result = await Reqi(`api/production-task/by-toperation`, {
-        query: data
-      });
-      return result;
-    },
+
     async fetchGetResultWorks(
       data: GetResultWorksDtoZodType
     ): Promise<ResultWorksData[]> {
