@@ -99,7 +99,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItem => {
   return {
     type,
     typeLabel,
-    id: item.productionTaskId,
+    id: item.productionEntityId,
     entityId: item.mainEntity.id,
     description: item.mainEntity?.description,
     shipmentId: item.mainShipment?.id,
@@ -224,11 +224,11 @@ const getProductionTaskBody = (
   for (const [ptId, items] of mapByPt.entries()) {
     // Формируем блок
     const task: IExecutiveBodyProps = {
-      numberTask: `№ ${ptId} от -`,
+      numberTask: `№ ${ptId} от ${getLocalDate(items[0].productionTaskCreatedAt, '-')}`,
       // Формируем позицию
       tasks: items.map(getTaskByEquipmentItem),
       dateExecution: new Date(items[0].productionTaskDueData),
-      descripiton: items[0].description
+      descripiton: items[0].productionTaskDescription
     };
 
     tasks.push(task);
