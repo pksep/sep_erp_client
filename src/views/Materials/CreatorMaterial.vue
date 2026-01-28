@@ -297,7 +297,7 @@
 
                   <template v-if="state.units?.length">
                     <tr
-                      v-for="(unit, idx) in state.units"
+                      v-for="unit in state.units"
                       :key="unit.id"
                       class="table-yui-kit__tr"
                       :data-testid="`CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit`"
