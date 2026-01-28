@@ -455,9 +455,8 @@
         />
 
         <ModalDetal
-          v-if="state.isShowDetalModal"
           :id="state.selectedId"
-          :key="state.keyModal"
+          :open="state.isShowDetalModal"
           @unmount="unmountCloseModal"
         />
 
@@ -530,7 +529,6 @@ const state = reactive<{
   isShowMetalloworkingOperationModal: boolean;
   isShowAssembleOperationModal: boolean;
   isShowMarkModal: boolean;
-  keyModal: number;
 }>({
   isShowCbedModal: false,
   isShowDetalModal: false,
@@ -541,8 +539,7 @@ const state = reactive<{
   selectedMarkItem: null,
   selectedMarkId: null,
   selectedId: null,
-  selectedType: null,
-  keyModal: 0
+  selectedType: null
 });
 
 const unmountCloseModal = (): void => {
@@ -574,15 +571,12 @@ const handleClickName = (item: IExecutiveTableItem): void => {
       state.isShowDetalModal = true;
       break;
   }
-
-  state.keyModal++;
 };
 
 const handleClickOperation = (item: IExecutiveTableItem): void => {
   state.selectedId = item.id;
   if (item.productionOperationType === ProductionOperationType.metalworking) {
     state.isShowMetalloworkingOperationModal = true;
-    state.keyModal++;
   }
 
   if (item.productionOperationType === ProductionOperationType.assembly) {
@@ -593,7 +587,6 @@ const handleClickOperation = (item: IExecutiveTableItem): void => {
 const handleClickCreateMark = (item: IExecutiveTableItem): void => {
   state.selectedMarkItem = item;
   state.isShowMarkModal = true;
-  state.keyModal++;
 };
 
 const handleClickMark = (
