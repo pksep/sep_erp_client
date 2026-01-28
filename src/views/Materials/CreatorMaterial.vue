@@ -1,53 +1,96 @@
 <template>
-  <BasePage v-if="Boolean(state.entity)" class="editor">
+  <BasePage
+    v-if="Boolean(state.entity)"
+    class="editor"
+    data-testid="CreatorMaterial"
+  >
     <template #title>{{ props.title }}</template>
     <template #default>
-      <div class="editor__layout">
-        <div class="editor__left">
-          <section class="editor__information">
-            <div class="editor__information-top">
-              <div class="editor__information-inputs">
-                <span>Наименование: </span>
+      <div class="editor__layout" data-testid="CreatorMaterial-Layout">
+        <div class="editor__left" data-testid="CreatorMaterial-Layout-Left">
+          <section
+            class="editor__information"
+            data-testid="CreatorMaterial-Layout-Left-Information"
+          >
+            <div
+              class="editor__information-top"
+              data-testid="CreatorMaterial-Layout-Left-Information-Top"
+            >
+              <div
+                class="editor__information-inputs"
+                data-testid="CreatorMaterial-Layout-Left-Information-Top-Inputs"
+              >
+                <span
+                  class="editor__information-title"
+                  data-testid="CreatorMaterial-Layout-Left-Information-Top-Inputs-Name"
+                  >Наименование:
+                </span>
+
                 <YInput
                   v-model="state.entity.name"
                   class="initial editor__information-input"
+                  data-testid="CreatorMaterial-Layout-Left-Information-Top-Inputs-InputName"
                   placeholder="Введите наименование"
                 />
               </div>
+
               <YButton
+                data-testid="CreatorMaterial-Layout-Left-Information-Top-ButtonBelonging"
                 type="outline"
                 :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.accessoryModal = true"
               >
                 Принадлежность
               </YButton>
+
               <YButton
+                data-testid="CreatorMaterial-Layout-Left-Information-Top-ButtonHistory"
                 type="outline"
                 :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.historyModal = true"
               >
                 История изменений
               </YButton>
-              <div class="editor__information-attention">
+
+              <div
+                class="editor__information-attention"
+                data-testid="CreatorMaterial-Layout-Left-Information-Top-Attention"
+              >
                 <label
                   class="editor__information-attention__label"
+                  data-testid="CreatorMaterial-Layout-Left-Information-Top-Attention-Label"
                   for="attention"
-                  >Выделить в поиске
+                >
+                  Выделить в поиске
                 </label>
+
                 <YCheckbox
                   id="attention"
                   v-model="state.entity.attention"
+                  data-testid="CreatorMaterial-Layout-Left-Information-Top-Attention-Checkbox"
                   size="big"
                 />
               </div>
             </div>
           </section>
 
-          <section class="editor__specification">
-            <div class="editor__specification__header">
-              <h3 class="editor__headings">Выбор типа и подтипа</h3>
+          <section
+            class="editor__specification"
+            data-testid="CreatorMaterial-Layout-Left-Specification"
+          >
+            <div
+              class="editor__specification__header"
+              data-testid="CreatorMaterial-Layout-Left-Specification-Header"
+            >
+              <h3
+                class="editor__headings"
+                data-testid="CreatorMaterial-Layout-Left-Specification-Header-Title"
+              >
+                Выбор типа и подтипа
+              </h3>
 
               <YButton
+                data-testid="CreatorMaterial-Layout-Left-Specification-Header-Button"
                 size="small"
                 type="ghost"
                 :disabled="
@@ -59,8 +102,11 @@
               </YButton>
             </div>
 
-            <div>
+            <div
+              data-testid="CreatorMaterial-Layout-Left-Specification-TableWrapper"
+            >
               <SelectMaterialTypeTable
+                data-testid="CreatorMaterial-Layout-Left-Specification-TableWrapper-TableType"
                 title="Тип (Тип профиля заготовки)"
                 :default-selected="
                   state.subtypeMaterial
@@ -76,6 +122,7 @@
               />
 
               <SelectMaterialTypeTable
+                data-testid="CreatorMaterial-Layout-Left-Specification-TableWrapper-TableSubtype"
                 title="Подтип (Материал заготовки)"
                 :default-selected="
                   state.subtypeMaterial ||
@@ -91,25 +138,56 @@
             </div>
           </section>
 
-          <section class="editor__additional">
+          <section
+            class="editor__additional"
+            data-testid="CreatorMaterial-Layout-Left-Additional"
+          >
             <div
               v-if="state.showCharacteristics"
               class="editor__characteristic"
+              data-testid="CreatorMaterial-Layout-Left-Additional-Characteristics"
             >
-              <h3 class="editor__headings">Характеристики</h3>
+              <h3
+                class="editor__headings"
+                data-testid="CreatorMaterial-Layout-Left-Additional-Characteristics-Title"
+              >
+                Характеристики
+              </h3>
 
-              <CharacteristicsMaterial v-model="state.characteristics" />
+              <CharacteristicsMaterial
+                v-model="state.characteristics"
+                data-testid="CreatorMaterial-Layout-Left-Additional-Characteristics-Characteristics"
+              />
             </div>
 
-            <div class="editor__parameters">
-              <h3 class="editor__headings">Параметры</h3>
+            <div
+              class="editor__parameters"
+              data-testid="CreatorMaterial-Layout-Left-Parameters"
+            >
+              <h3
+                class="editor__headings"
+                data-testid="CreatorMaterial-Layout-Left-Parameters-Title"
+              >
+                Параметры
+              </h3>
 
-              <div class="editor__units">
-                <div class="editor__label-wrapper">
-                  <span class="editor__label">Базовая ЕИ:</span>
+              <div
+                class="editor__units"
+                data-testid="CreatorMaterial-Layout-Left-Parameters-Units"
+              >
+                <div
+                  class="editor__label-wrapper"
+                  data-testid="CreatorMaterial-Layout-Left-Parameters-Units-LabelWrapper"
+                >
+                  <span
+                    class="editor__label"
+                    data-testid="CreatorMaterial-Layout-Left-Parameters-Units-LabelWrapper-Label"
+                    >Базовая ЕИ:</span
+                  >
 
                   <YDropdown
                     class="editor__edizm-dropdown minor"
+                    data-testid="CreatorMaterial-Layout-Left-Parameters-Units-LabelWrapper-EdizmDropdown"
                     :default-option="state.selectedUnitName"
                     :options="edizmOptions"
                     @change="handleChangeUnit"
@@ -119,43 +197,94 @@
 
               <YTableSimple
                 class="table-yui-kit"
-                data-testid="CreatorMaterial-Table-Options"
+                data-testid="CreatorMaterial-Layout-Left-Parameters-Table"
               >
-                <thead class="table-yui-kit__thead">
-                  <tr class="table-yui-kit__tr">
-                    <th class="table-yui-kit__th colored" width="32%">
+                <thead
+                  class="table-yui-kit__thead"
+                  data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Thead"
+                >
+                  <tr
+                    class="table-yui-kit__tr"
+                    data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Thead-Tr"
+                  >
+                    <th
+                      class="table-yui-kit__th colored"
+                      data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Thead-Tr-ThName"
+                      width="32%"
+                    >
                       Наименование
                     </th>
 
-                    <th class="table-yui-kit__th colored" width="32%">ЕИ</th>
+                    <th
+                      class="table-yui-kit__th colored"
+                      data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Thead-Tr-ThMeasure"
+                      width="32%"
+                    >
+                      ЕИ
+                    </th>
 
-                    <th class="table-yui-kit__th colored" width="30%">
+                    <th
+                      class="table-yui-kit__th colored"
+                      data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Thead-Tr-ThValue"
+                      width="30%"
+                    >
                       Значение
                     </th>
-                    <th class="table-yui-kit__th colored" width="9%" />
+                    <th
+                      class="table-yui-kit__th colored"
+                      data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Thead-Tr-ThDelete"
+                      width="9%"
+                    />
                   </tr>
                 </thead>
 
-                <tbody class="table-yui-kit__tbody">
-                  <tr class="table-yui-kit__tr">
-                    <td class="table-yui-kit__td">Срок поставки</td>
+                <tbody
+                  class="table-yui-kit__tbody"
+                  data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody"
+                >
+                  <tr
+                    class="table-yui-kit__tr"
+                    data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-Tr"
+                  >
+                    <td
+                      class="table-yui-kit__td"
+                      data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrDeliveryTime-TdName"
+                    >
+                      Срок поставки
+                    </td>
 
-                    <td class="table-yui-kit__td text-center">дн (дни)</td>
+                    <td
+                      class="table-yui-kit__td text-center"
+                      data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrDeliveryTime-TdMeasure"
+                    >
+                      дн (дни)
+                    </td>
 
-                    <td class="table-yui-kit__td">
+                    <td
+                      class="table-yui-kit__td"
+                      data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrDeliveryTime-TdValue"
+                    >
                       <YInputNumber
                         v-model="state.entity.deliveryTime"
                         class="editor__parameters__input initial"
+                        data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrDeliveryTime-TdValue-Input"
                         min="0"
                         size="small"
                         is-integer
                       />
                     </td>
 
-                    <td class="table-yui-kit__td small">
-                      <div class="center">
+                    <td
+                      class="table-yui-kit__td small"
+                      data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrDeliveryTime-TdDelete"
+                    >
+                      <div
+                        class="center"
+                        data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrDeliveryTime-TdDelete-Wrapper"
+                      >
                         <YButton
                           class="editor__button editor__button_delete"
+                          data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrDeliveryTime-TdDelete-Wrapper-Button"
                           size="small"
                           type="ghost"
                           disabled
@@ -168,17 +297,25 @@
 
                   <template v-if="state.units?.length">
                     <tr
-                      v-for="unit in state.units"
+                      v-for="(unit, idx) in state.units"
                       :key="unit.id"
                       class="table-yui-kit__tr"
+                      :data-testid="`CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit`"
                     >
-                      <td class="table-yui-kit__td">
+                      <td
+                        class="table-yui-kit__td"
+                        data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdName"
+                      >
                         {{ unit.name }}
                       </td>
 
-                      <td class="table-yui-kit__td">
+                      <td
+                        class="table-yui-kit__td"
+                        data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdMeasure"
+                      >
                         <YDropdown
                           class="editor__units-dropdown minor"
+                          data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdMeasure-Dropdown"
                           :default-option="unit.shortName"
                           :disabled="disbledUnitIds.includes(unit.id)"
                           :options="unitOptions"
@@ -186,31 +323,46 @@
                         />
                       </td>
 
-                      <td class="table-yui-kit__td">
+                      <td
+                        class="table-yui-kit__td"
+                        data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdValue"
+                      >
                         <YTooltip
                           class="editor__tooltip"
+                          data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdValue-Tooltip"
                           position="top-center"
                           :hint="`Значение=1шт`"
                         >
                           <YInputNumber
                             v-model="unit.convertRate"
                             class="editor__parameters__input initial"
+                            data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdValue-Input"
                             size="small"
                             :min="unit.id === 3 ? 0.001 : 0"
                           />
                         </YTooltip>
                       </td>
 
-                      <td class="table-yui-kit__td small">
-                        <div class="center">
+                      <td
+                        class="table-yui-kit__td small"
+                        data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdDelete"
+                      >
+                        <div
+                          class="center"
+                          data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdDelete-Wrapper"
+                        >
                           <YButton
                             class="editor__button editor__button_delete"
+                            data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdDelete-Wrapper-Button"
                             size="small"
                             type="ghost"
                             :disabled="disbledUnitIds.includes(unit.id)"
                             @click="handleDeleteUnit(unit)"
                           >
-                            <YIcon name="delete-small" />
+                            <YIcon
+                              data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrUnit-TdDelete-Wrapper-Button-Icon"
+                              name="delete-small"
+                            />
                           </YButton>
                         </div>
                       </td>
@@ -218,11 +370,22 @@
                   </template>
 
                   <template v-if="state.units.length < edizmLength">
-                    <tr class="table-yui-kit__tr">
-                      <td class="table-yui-kit__td" colspan="4">
-                        <div class="center">
+                    <tr
+                      class="table-yui-kit__tr"
+                      data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrEmpty"
+                    >
+                      <td
+                        class="table-yui-kit__td"
+                        colspan="4"
+                        data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrEmpty-Td"
+                      >
+                        <div
+                          class="center"
+                          data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrEmpty-Td-Wrapper"
+                        >
                           <YButton
                             class="editor__button editor__button_add"
+                            data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrEmpty-Td-Wrapper-Button"
                             size="small"
                             type="ghost"
                             @click="handleAddUnit"
@@ -230,6 +393,7 @@
                             <template #left-icon>
                               <YIcon
                                 class="editor__icon"
+                                data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrEmpty-Td-Wrapper-Button-Icon"
                                 height="16"
                                 name="plus"
                                 width="16"
@@ -246,44 +410,97 @@
               </YTableSimple>
             </div>
 
-            <div class="editor__providers">
-              <h3 class="editor__headings">Поставщики</h3>
+            <div
+              class="editor__providers"
+              data-testid="CreatorMaterial-Layout-Left-Providers"
+            >
+              <h3
+                class="editor__headings"
+                data-testid="CreatorMaterial-Layout-Left-Providers-Title"
+              >
+                Поставщики
+              </h3>
 
               <YTableSimple
                 v-if="state.entity.providers.length > 0"
                 class="table-yui-kit"
+                data-testid="CreatorMaterial-Layout-Left-Providers-Table"
               >
-                <thead class="table-yui-kit__thead">
-                  <tr class="table-yui-kit__tr">
-                    <th class="table-yui-kit__th colored" width="36.5%">ИНН</th>
+                <thead
+                  class="table-yui-kit__thead"
+                  data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead"
+                >
+                  <tr
+                    class="table-yui-kit__tr"
+                    data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr"
+                  >
+                    <th
+                      class="table-yui-kit__th colored"
+                      data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr-ThInn"
+                      width="36.5%"
+                    >
+                      ИНН
+                    </th>
 
-                    <th class="table-yui-kit__th colored" width="53.5%">
+                    <th
+                      class="table-yui-kit__th colored"
+                      data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr-ThName"
+                      width="53.5%"
+                    >
                       Наименование
                     </th>
 
-                    <th class="table-yui-kit__th colored" width="8.5%"></th>
+                    <th
+                      class="table-yui-kit__th colored"
+                      data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr-ThDelete"
+                      width="8.5%"
+                    ></th>
                   </tr>
                 </thead>
 
-                <tbody class="table-yui-kit__tbody">
+                <tbody
+                  class="table-yui-kit__tbody"
+                  data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody"
+                >
                   <tr
                     v-for="provider of state.entity.providers"
                     :key="provider.id"
                     class="table-yui-kit__tr"
+                    :data-testid="`CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-${provider.id}`"
                   >
-                    <td class="table-yui-kit__td">{{ provider.inn }}</td>
+                    <td
+                      class="table-yui-kit__td"
+                      data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-TrInn"
+                    >
+                      {{ provider.inn }}
+                    </td>
 
-                    <td class="table-yui-kit__td">{{ provider.name }}</td>
+                    <td
+                      class="table-yui-kit__td"
+                      data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-TrName"
+                    >
+                      {{ provider.name }}
+                    </td>
 
-                    <td class="table-yui-kit__td small">
-                      <div class="center">
+                    <td
+                      class="table-yui-kit__td small"
+                      data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-TrDelete"
+                    >
+                      <div
+                        class="center"
+                        data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-TrDelete-Wrapper"
+                      >
                         <YButton
                           class="editor__button editor__button_delete"
+                          data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-TrDelete-Wrapper-Button"
                           size="small"
                           type="ghost"
                           @click="removeProvider(provider.id)"
                         >
-                          <YIcon name="delete-small" />
+                          <YIcon
+                            data-testid="CreatorMaterial-Layout-Left-Providers-Table-Tbody-Tr-TrDelete-Wrapper-Button-Icon"
+                            name="delete-small"
+                          />
                         </YButton>
                       </div>
                     </td>
@@ -293,11 +510,21 @@
 
               <div
                 v-if="state.hasAccess"
+                data-testid="CreatorMaterial-Layout-Left-Providers-Add"
                 :class="{ 'justify-end': state.entity.providers.length > 0 }"
               >
-                <YButton size="small" @click="addProvider">
+                <YButton
+                  data-testid="CreatorMaterial-Layout-Left-Providers-Add-Button"
+                  size="small"
+                  @click="addProvider"
+                >
                   <template v-slot:left-icon>
-                    <YIcon height="16" name="plus" width="16" />
+                    <YIcon
+                      data-testid="CreatorMaterial-Layout-Left-Providers-Add-Button-Icon"
+                      height="16"
+                      name="plus"
+                      width="16"
+                    />
                   </template>
                   Добавить из базы
                 </YButton>
@@ -306,24 +533,47 @@
           </section>
         </div>
 
-        <div class="editor__right">
-          <section class="editor__description">
-            <h3 class="editor__description-headings">Описание / Примечание</h3>
+        <div class="editor__right" data-testid="CreatorMaterial-Layout-Right">
+          <section
+            class="editor__description"
+            data-testid="CreatorMaterial-Layout-Right-Description"
+          >
+            <h3
+              class="editor__description-headings"
+              data-testid="CreatorMaterial-Layout-Right-Description-Title"
+            >
+              Описание / Примечание
+            </h3>
             <YTextarea
               v-model.trim="state.entity.description"
               class="initial editor__description-textarea"
+              data-testid="CreatorMaterial-Layout-Right-Description-Textarea"
               maxlength="250"
               placeholder="Введите описание / примечание"
             />
           </section>
 
-          <section class="editor__media">
-            <h3 class="editor__description-headings">Медиа файлы</h3>
-            <AttachFileComponent v-model="state.entity.documents" editable />
+          <section
+            class="editor__media"
+            data-testid="CreatorMaterial-Layout-Right-Media"
+          >
+            <h3
+              class="editor__description-headings"
+              data-testid="CreatorMaterial-Layout-Right-Media-Title"
+            >
+              Медиа файлы
+            </h3>
+            <AttachFileComponent
+              v-model="state.entity.documents"
+              data-testid="CreatorMaterial-Layout-Right-Media-Attach"
+              editable
+            />
           </section>
         </div>
       </div>
+
       <ButtonSaveAndCancel
+        data-testid="CreatorMaterial-Layout-ButtonSaveAndCancel"
         exit-path="basematerial"
         route-name="material-edit"
         :action="props.action"
@@ -333,6 +583,7 @@
       />
       <ModalBaseFiles
         v-if="state.modals.fileModal"
+        data-testid="CreatorMaterial-Layout-ModalBaseFiles"
         :fileArrModal="state.entity.documents"
         :search="state.entity.designation"
         @close="unmountCloseModal"
@@ -341,12 +592,14 @@
 
       <ModalListProvider
         v-if="state.modals.showProvider"
+        data-testid="CreatorMaterial-Layout-ModalListProvider"
         :default-providers="state.entity.providers"
         @change="unmountProviderModal"
         @unmount="state.modals.showProvider = false"
       />
 
       <ModalHistoryAction
+        data-testid="CreatorMaterial-Layout-ModalHistoryAction"
         :entity-id="state.entity.id"
         :name="state.historyActionName"
         :open="state.modals.historyModal"
@@ -357,17 +610,22 @@
       <YModal
         v-if="state.modals.accessoryModal"
         class="editor__information-accessory"
+        data-testid="CreatorMaterial-Layout-ModalAccessory"
         height="649px"
         width="655px"
         :open="state.modals.accessoryModal"
         @close="state.modals.accessoryModal = false"
       >
-        <NodeTable :file="state.entity.accessory" />
+        <NodeTable
+          data-testid="CreatorMaterial-Layout-ModalAccessory-NodeTable"
+          :file="state.entity.accessory"
+        />
       </YModal>
 
       <ModalConfirm
         cancel-label="Отменить"
         confirm-label="Изменить"
+        data-testid="CreatorMaterial-Layout-ModalConfirmChangeUnit"
         :open="state.modals.confirmChangeUnitModal"
         @unmount-close="unmountCloseConfirmChangeUnitModal"
         @unmount-confirm="state.changeEdizmFunction"
