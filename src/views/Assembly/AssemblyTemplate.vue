@@ -374,12 +374,7 @@
                     'no-print': !state.checkColumns.has('estimateDate')
                   }"
                 >
-                  {{
-                    getLocalDateAndTime(
-                      calculateEndDate(new Date(), assemble.totalTime),
-                      true
-                    )
-                  }}
+                  {{ assemble.totalTime }}
                 </YTableTd>
 
                 <YTableTd
@@ -751,7 +746,6 @@ import {
   ProductionOperationType,
   precentWorksAsOperation,
   ModelAssemble,
-  calculateEndDate,
   IFiltersByByOrder
 } from '@pksep/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';

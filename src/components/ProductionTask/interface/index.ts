@@ -56,6 +56,8 @@ export interface IExecutiveTableItem {
   nextOperation?: IShortOperationItem;
   marks: IExecutiveMark[];
   responsibleUser?: ModelUser;
+  requiredTime?: string;
+  calculatedTime?: string;
 }
 
 // Сущность пользователя или оборудования
@@ -99,6 +101,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
 
 export interface IExecutiveTableProps {
   items: IExecutiveTableItem[];
+  isShowExtensionTime?: boolean;
 }
 
 export interface IExecutiveTableNewProps extends IDataTestidProp {
@@ -108,7 +111,12 @@ export interface IExecutiveTableNewProps extends IDataTestidProp {
 
 export interface IExecutiveTableEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
-  (e: 'unmount-change-executer', operationPosId: number): void;
+  (
+    e: 'unmount-change-executer',
+    operationPosId: number,
+    executerId: number,
+    executerLabel: string
+  ): void;
   (e: 'unmount-reset-executer', operationPosId: number): void;
 }
 
@@ -129,6 +137,8 @@ export interface IExecutiveBodyProps {
   productionOperationpositionId?: number;
   fabricationTime?: number;
   operationPosId?: number;
+
+  isShowExtensionTime?: boolean;
 
   calculateNeedsTime?: string;
   calculatedCreateTime?: string;
