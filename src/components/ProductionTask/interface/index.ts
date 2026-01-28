@@ -144,8 +144,43 @@ export interface IExecutiveBodyProps {
   calculatedCreateTime?: string;
 }
 
+export interface IExecutiveContentItem
+  extends IAttentionState,
+    IDiscontinuedState {
+  id: number;
+  numberTask: string;
+  dateExecution: string;
+  type: IzdType;
+  entityId: number;
+  productionOperationType: ProductionOperationType;
+  shipmentId: number;
+  typeLabel: ProductTypeEnum;
+  idxByCurrentUser: number;
+  image?: string;
+  designation: string;
+  name: string;
+  dateShipment: string;
+  countByProductionTask: number;
+  remaining: number;
+  timeToPrepare: string;
+  operation: number;
+  productionTaskId: number;
+  operationPosId: number;
+  startTime: string;
+  prevOperation?: IShortOperationItem;
+  currentOperation?: IShortOperationItem;
+  nextOperation?: IShortOperationItem;
+  marks: IExecutiveMark[];
+  fabricationTime?: string;
+  requiredTime?: string;
+  productionOperationpositionId: number;
+  createTimeMax?: number;
+  responsibleUser?: ModelUser;
+  calculatedTime?: string;
+}
+
 export interface IExecutiveContentProps {
-  positions: IExecutiveBodyProps[];
+  positions: IExecutiveContentItem[];
 }
 
 export interface ITaskTableEmit extends ITableEmit {
