@@ -195,7 +195,7 @@
 
               <!-- Описание -->
               <YTableTd class="executive-table__td">
-                {{ position.descripiton }}
+                {{ position.productionTaskDescription }}
               </YTableTd>
 
               <!-- Создать отметку -->
@@ -302,71 +302,29 @@
                 {{ position.operation }}
               </YTableTd>
 
-              <YTableTd
-                v-if="position?.prevOperation"
+              <TableTdOperation
                 class="executive-table__td executive-table__td-operation"
-                :class="getOperationClass(position.prevOperation)"
+                :count="position.prevOperation?.total"
+                :finished-count="position.prevOperation?.complited"
               >
-                <div class="executive-table__operation">
-                  <div class="executive-table__operation-name">
-                    {{ position.prevOperation.name }}
-                  </div>
-                  <div class="executive-table__operation-count">
-                    ({{ position.prevOperation.complited }}/{{
-                      position.prevOperation.total
-                    }})
-                  </div>
-                </div>
-              </YTableTd>
-              <YTableTd
-                v-else
-                class="executive-table__td executive-table__td-operation center"
-                >-</YTableTd
-              >
+                {{ position.prevOperation.name }}
+              </TableTdOperation>
 
-              <YTableTd
-                v-if="position?.currentOperation"
+              <TableTdOperation
                 class="executive-table__td executive-table__td-operation"
-                :class="getOperationClass(position.currentOperation)"
+                :count="position.currentOperation?.total"
+                :finished-count="position.currentOperation?.complited"
               >
-                <div class="executive-table__operation">
-                  <div class="executive-table__operation-name">
-                    {{ position.currentOperation.name }}
-                  </div>
-                  <div class="executive-table__operation-count">
-                    ({{ position.currentOperation.complited }}/{{
-                      position.currentOperation.total
-                    }})
-                  </div>
-                </div>
-              </YTableTd>
-              <YTableTd
-                v-else
-                class="executive-table__td executive-table__td-operation center"
-                >-</YTableTd
-              >
+                {{ position.currentOperation.name }}
+              </TableTdOperation>
 
-              <YTableTd
-                v-if="position?.nextOperation"
+              <TableTdOperation
                 class="executive-table__td executive-table__td-operation"
-                :class="getOperationClass(position.nextOperation)"
+                :count="position.nextOperation?.total"
+                :finished-count="position.nextOperation?.complited"
               >
-                <div class="executive-table__operation">
-                  <div class="executive-table__operation-name">
-                    {{ position.nextOperation.name }}
-                  </div>
-                  <div class="executive-table__operation-count">
-                    ({{ position.nextOperation.complited }}/{{
-                      position.nextOperation.total
-                    }})
-                  </div>
-                </div>
-              </YTableTd>
-              <YTableTd
-                v-else
-                class="executive-table__td executive-table__td-operation center"
-                >-</YTableTd
-              >
+                {{ position.nextOperation.name }}
+              </TableTdOperation>
 
               <!-- Исполнитель -->
               <YTableTd class="executive-table__td">
@@ -522,6 +480,7 @@ import { getTimeFromMinute } from '@/utils/time';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
@@ -555,7 +514,11 @@ const handleChangeOrder = (val: {
 }): void => {
   const newIdx = state.oldPositions[val.moved.newIndex].idxByCurrentUser;
 
-  emit('unmount-changed-idx', val.moved.element.task.operationPosId, newIdx);
+  emit(
+    'unmount-changed-idx',
+    val.moved.element.productionOperationpositionId,
+    newIdx
+  );
 };
 
 const selectUser = (position: IExecutiveBodyProps) => {
@@ -641,13 +604,6 @@ const handleClickMark = (item: IExecutiveTableItem, mark: IExecutiveMark) => {
   state.selectedMarkId = mark.id;
   handleClickCreateMark(item);
 };
-
-const getOperationClass = (op: any) => ({
-  success_operation: op.total === op.complited,
-  work_operation: op.complited > 0 && op.complited < op.total,
-  process_operation: op.complited === 0,
-  operation: true
-});
 
 const handlePrint = (): void => {
   const style = document.createElement('style');

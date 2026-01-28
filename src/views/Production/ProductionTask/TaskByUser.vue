@@ -118,19 +118,19 @@ const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
 };
 
 const getType = (item: any): [IzdType, ProductTypeEnum] => {
-  if (item.detal_id) {
-    return [IzdType.detal, ProductTypeEnum.detal];
-  }
+  switch (item.entityType) {
+    case IzdType.detal:
+      return [IzdType.detal, ProductTypeEnum.detal];
 
-  if (item.product_id) {
-    return [IzdType.product, ProductTypeEnum.product];
-  }
+    case IzdType.cbed:
+      return [IzdType.cbed, ProductTypeEnum.cbed];
 
-  if (item.cbed_id) {
-    return [IzdType.cbed, ProductTypeEnum.cbed];
-  }
+    case IzdType.product:
+      return [IzdType.product, ProductTypeEnum.product];
 
-  return [IzdType.detal, ProductTypeEnum.detal];
+    default:
+      return [IzdType.detal, ProductTypeEnum.detal];
+  }
 };
 
 const returnFirstDate = (entity: any): string => {
@@ -149,7 +149,7 @@ const leftToDo = (item: any): number => {
 };
 
 const getOperation = (
-  dataOperation: ModelOperation & { createCount: number },
+  dataOperation: ModelOperation & { countCreated: number; fullName: string },
   myQuantity: number
 ): IShortOperationItem => {
   return {
@@ -194,8 +194,8 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     productionTaskId: position.productionTaskId,
     idxByCurrentUser: position.idxByCurrentUser,
     createTimeMax: position.createTimeMax,
-    productionOperationpositionId: position.productionItemId,
-
+    productionOperationpositionId: position.productionOperationPositionId,
+    productionTaskDescription: position.productionTaskDescription,
     type,
     typeLabel,
     entityId: position.entity.id,
