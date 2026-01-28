@@ -196,6 +196,7 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     createTimeMax: position.createTimeMax,
     productionOperationpositionId: position.productionOperationPositionId,
     productionTaskDescription: position.productionTaskDescription,
+    operationPositionId: position.operationPositionId,
     type,
     typeLabel,
     entityId: position.entity.id,

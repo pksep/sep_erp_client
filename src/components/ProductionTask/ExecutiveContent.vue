@@ -514,11 +514,7 @@ const handleChangeOrder = (val: {
 }): void => {
   const newIdx = state.oldPositions[val.moved.newIndex].idxByCurrentUser;
 
-  emit(
-    'unmount-changed-idx',
-    val.moved.element.productionOperationpositionId,
-    newIdx
-  );
+  emit('unmount-changed-idx', val.moved.element.operationPositionId, newIdx);
 };
 
 const selectUser = (position: IExecutiveBodyProps) => {

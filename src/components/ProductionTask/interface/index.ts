@@ -174,6 +174,7 @@ export interface IExecutiveContentItem
   fabricationTime?: string;
   requiredTime?: string;
   productionOperationpositionId: number;
+  operationPositionId: number;
   productionTaskDescription?: string;
   createTimeMax?: number;
   responsibleUser?: ModelUser;
