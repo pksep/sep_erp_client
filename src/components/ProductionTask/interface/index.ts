@@ -49,7 +49,7 @@ export interface IExecutiveTableItem {
   timeToPrepare: string;
   operation: number;
   productionTaskId: number;
-  operationPosId: number;
+  operationPosId?: number;
   startTime: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
