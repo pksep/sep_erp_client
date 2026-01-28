@@ -247,7 +247,10 @@
     </template>
 
     <template #body>
-      <template v-for="(item, idx) in state.items" :key="idx">
+      <template
+        v-for="(item, idx) in state.items"
+        :key="`${item.productionTaskNumber}-${item.entityId}`"
+      >
         <YTableRow
           class="table-complect__row table-complect__row_cbed"
           :data-testid="`${props.dataTestid}-TableRow${item.id}`"

@@ -158,13 +158,13 @@
 
       <template #body>
         <Draggable
+          v-model="state.positions"
           class="table-yui-kit__body"
           group="positions"
           handle=".drag-handle"
           item-key="idxByCurrentUser"
           style="display: contents"
           tag="tbody"
-          :list="state.positions"
           @change="handleChangeOrder"
         >
           <template #item="{ element: position, index: pIdx }">
