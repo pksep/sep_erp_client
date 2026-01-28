@@ -21,4 +21,6 @@ jobs:
                 key: ${{ secrets.DEV_SSH_KEY }}
                 port: ${{ secrets.DEV_SSH_PORT }}
                 script: |
-                    sw-b APP=sep-erp-client BRANCH=main
+                    cd ~/erp_k8s/erp_k8s && \
+                    export KUBECONFIG=/etc/rancher/k3s/k3s.yaml && \
+                    env "APP=sep-erp-client" "BRANCH=main" bun utils.ts switch-branch
