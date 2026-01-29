@@ -1,6 +1,7 @@
 import { ITableTaskByEquipmentItem } from '@/components/Production/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getTimeMinutes } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -103,7 +104,7 @@ const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
       id: item.id,
       dateCreate: getLocalDate(item.createdAt, '-'),
       type: getType(item.working_type),
-      timeExecution: getTime(item.commonTimeExecution),
+      timeExecution: getTimeMinutes(item.commonTimeExecution),
       totalPercent: 0,
       dateExecution: getLocalDate(item.due_data),
       description: item.description
@@ -120,12 +121,6 @@ const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
         return 'МО';
         break;
     }
-  };
-
-  const getTime = (hour: number): string => {
-    const minuts = Number((hour * 60).toFixed(2));
-    hour = Number(hour.toFixed(2));
-    return `${hour} / ${minuts}`;
   };
 
   const reset = (): void => {
