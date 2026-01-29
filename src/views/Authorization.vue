@@ -127,11 +127,11 @@
       <template v-else>
         <LoginForm
           v-model="state.loginData"
+          data-testid="Authorization-LoginForm"
           :class="[
             'authorization__block-sessions-login',
             { 'authorization__block-sessions-login--page': !state.isNotLogin }
           ]"
-          data-testid="Authorization-LoginForm"
           @unmount="login"
         >
           <template #header>
@@ -313,6 +313,7 @@ main.authorization {
   --toolbar-height: 36px;
   padding: var(--max-padding);
   display: grid;
+  height: 100vh;
   grid-template-rows: 1fr;
   background-color: #d8e7fd;
   transition:
