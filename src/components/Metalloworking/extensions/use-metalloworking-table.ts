@@ -27,6 +27,7 @@ import { $tt } from '@/utils/translate';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { orderBy } from 'lodash';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
