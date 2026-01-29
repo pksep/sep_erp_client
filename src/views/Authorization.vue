@@ -628,7 +628,7 @@ figure.authorization__logo-figure {
     display: block;
     justify-self: end;
     align-self: start;
-    /*margin-top: -128px;*/
+    margin-top: 40px;
   }
   section.authorization__block {
     min-height: auto;
@@ -641,6 +641,7 @@ figure.authorization__logo-figure {
 
   section.authorization__block:not(:has(.authorization__toolbar)) {
     padding: 0;
+    margin-top: -120px;
     & :deep(.authorization__block__login) {
       margin-bottom: 15.2px;
     }
