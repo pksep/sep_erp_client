@@ -3,7 +3,7 @@
     <header class="login-form__header" data-testid="LoginForm-Header">
       <slot name="header" />
       <AuthorizationFigure
-        class="authorization-figure__logo--login"
+        class="authorization-figure__logo--login authorization-figure__logo--desktop"
         data-testid="LoginForm-Figure"
         variant="login"
       />
@@ -279,6 +279,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.login-form {
+  width: 100%;
+}
+
 .authorization__title {
   font-size: 30px;
   font-weight: normal;
@@ -333,6 +337,9 @@ label.authorization__label.authorization__label--checkbox {
   gap: 25px;
   margin-top: 44px;
   margin-bottom: 129px;
+  width: fit-content;
+  max-width: 100%;
+  justify-self: center;
 }
 
 .authorization__inputs {
@@ -384,22 +391,21 @@ header.authorization__header {
   align-items: center;
   padding: 0 40px;
   width: 100%;
-
-  :deep(.authorization-figure__logo--login) {
-    margin: 0;
-    justify-self: end;
-  }
 }
 
-:deep(.authorization-figure__logo) {
+header.login-form__header :deep(.authorization-figure__logo--login) {
   margin: 0;
+  margin-right: 40px;
   justify-self: end;
 }
 
 @media (width <= 640px) {
   .authorization__block--login {
+    align-self: center;
     margin-top: 15px;
     margin-bottom: 15px;
+    padding-inline: 15px;
+    grid-template-columns: max-content;
   }
   .authorization__title {
     margin-top: 0;
@@ -413,11 +419,14 @@ header.authorization__header {
   header.login-form__header {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 50px;
+    /*margin-bottom: 50px;*/
     padding: 0;
   }
+  .authorization-figure__logo--desktop {
+    display: none;
+  }
   .authorization__button--login {
-    margin-bottom: 82px;
+    /*margin-bottom: 82px;*/
   }
   .authorization__combobox {
     --width: 348px;
@@ -427,6 +436,9 @@ header.authorization__header {
 @media (width <= 384px) {
   .authorization__combobox {
     --width: 332px;
+  }
+  .authorization__block-sessions-login {
+    max-height: 573px;
   }
 }
 </style>

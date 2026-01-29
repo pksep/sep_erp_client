@@ -595,6 +595,9 @@ figure.authorization__logo-figure {
     .authorization-logo__session-figure {
       display: block;
     }
+    .authorization-figure__logo--login {
+      display: none;
+    }
     & figure.authorization-logo__mobile {
       display: none;
     }
@@ -616,11 +619,12 @@ figure.authorization__logo-figure {
     display: block;
     justify-self: end;
     align-self: start;
-    margin-top: -128px;
+    /*margin-top: -128px;*/
   }
   section.authorization__block {
     min-height: auto;
     position: initial;
+    height: min-content;
     & h2.authorization__block-sessions__subheading {
       font-size: 30.4px;
     }
