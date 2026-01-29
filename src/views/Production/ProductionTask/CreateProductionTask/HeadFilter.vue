@@ -128,12 +128,12 @@ const state = reactive<IProdTaskState>({
     {
       value: SortReadinesEnum.yes,
       label: 'Да',
-      type: 'red'
+      type: 'green'
     },
     {
       value: SortReadinesEnum.no,
       label: 'Нет',
-      type: 'green'
+      type: 'red'
     }
   ],
   operations: []
