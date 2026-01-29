@@ -156,14 +156,22 @@ export const useCreateProductionTaskFunctions = (
     state.countReadinessToComplectation = res.complect?.length || 0;
     state.readinesstoComplectationIds = res.complect;
 
-    if (getProductionTask?.value) {
-      state.items = getProductionTask.value.map((item, index) => ({
-        ...item,
-        isSelected: state.items[index]?.isSelected || false,
-        typeIzd: item.type_izd || EntityTypes.detal
-      }));
-      state.allCount = getProductionTaskCount.value;
+    if (
+      filters.shouldReadinessToComplectation &&
+      state.countReadinessToComplectation === 0
+    ) {
+      state.items = [];
+    } else {
+      if (getProductionTask?.value) {
+        state.items = getProductionTask.value.map((item, index) => ({
+          ...item,
+          isSelected: state.items[index]?.isSelected || false,
+          typeIzd: item.type_izd || EntityTypes.detal
+        }));
+        state.allCount = getProductionTaskCount.value;
+      }
     }
+
     state.loader = false;
   };
 

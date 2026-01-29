@@ -150,6 +150,17 @@ const dateTooltip = computed(() => {
 });
 
 watch(
+  [
+    () => state.filterObject.range,
+    () => state.filterObject.typeOperationIds,
+    () => state.filterObject.sortReadiness
+  ],
+  () => {
+    state.filterObject.shouldReadinessToComplectation = false;
+  }
+);
+
+watch(
   () => state.filterObject.shouldReadinessToComplectation,
   () => {
     emit('unmount', state.filterObject);
