@@ -410,24 +410,12 @@ header.login-form__header :deep(.authorization-figure__logo--login) {
   .authorization__title {
     margin-top: 0;
   }
-  /*
-  header.login-form__header {
-    display: none;
-    padding: 0;
-  }
-  */
   header.login-form__header {
     display: flex;
     justify-content: space-between;
-    /*margin-bottom: 50px;*/
     padding: 0;
   }
-  .authorization-figure__logo--desktop {
-    display: none;
-  }
-  .authorization__button--login {
-    /*margin-bottom: 82px;*/
-  }
+
   .authorization__combobox {
     --width: 348px;
   }

@@ -127,7 +127,10 @@
       <template v-else>
         <LoginForm
           v-model="state.loginData"
-          class="authorization__block-sessions-login"
+          :class="[
+            'authorization__block-sessions-login',
+            { 'authorization__block-sessions-login--page': !state.isNotLogin }
+          ]"
           data-testid="Authorization-LoginForm"
           @unmount="login"
         >
@@ -307,7 +310,7 @@ onMounted(async () => {
 <style scoped>
 main.authorization {
   --max-padding: 55px;
-  --toolbar-height: 36px; /* 11px circle height + 25px margin-top */
+  --toolbar-height: 36px;
   padding: var(--max-padding);
   display: grid;
   grid-template-rows: 1fr;
@@ -344,6 +347,7 @@ article.authorization__block-sessions {
   --radius: 20px;
   --background: rgba(255, 255, 255, 0.5);
   max-width: 725px;
+  height: calc(100% - 25px);
   display: grid;
   margin: 25px auto 0;
   justify-content: center;
@@ -563,6 +567,11 @@ figure.authorization__logo-figure {
   display: none;
 }
 
+.authorization__block-sessions-login--page :deep(.authorization__block--login) {
+  margin-top: 40px;
+  margin-bottom: 70px;
+}
+
 @keyframes --remove-padding-zoom {
   from {
     scale: 0;
@@ -592,11 +601,6 @@ figure.authorization__logo-figure {
     height: auto;
   }
 
-  section.authorization__block:has(.authorization__toolbar) {
-    margin-bottom: 59px;
-    height: auto;
-  }
-
   main.authorization:has(.authorization__toolbar) {
     --padding-block: 0;
     padding-inline: 0;
@@ -620,7 +624,7 @@ figure.authorization__logo-figure {
     margin-top: 20px;
   }
   main.authorization:not(:has(.authorization__toolbar)) {
-    & :deep(figure.authorization-logo__login) {
+    & :deep(.authorization-figure__logo--login) {
       display: none;
     }
   }
@@ -647,6 +651,19 @@ figure.authorization__logo-figure {
     }
   }
 
+  .authorization__block-sessions-login--page
+    :deep(.authorization__block--login) {
+    height: calc(100dvh - 268px);
+    align-content: start;
+  }
+
+  .login-form.authorization__block-sessions-login
+    :deep(
+      header.login-form__header > figure.authorization-figure__logo--login
+    ) {
+    margin-right: 0px;
+  }
+
   :deep(.authorization__nav-button--back) {
     margin-top: -24px;
   }
@@ -659,7 +676,6 @@ figure.authorization__logo-figure {
   article.authorization__block-sessions {
     --selection-width: calc(100vh / 2 - 98px);
     padding: 15px;
-    height: calc(100% - 15px);
   }
   .authorization__sessions-subheading {
     font-size: 30px;
