@@ -139,7 +139,7 @@
           v-if="typeWorking === StockOrderType.metall"
           class="common-table__th"
           data-testid="CommonTable-Header-NumberPT"
-          >Номер Пз</YTableTh
+          >Номер Пз сборки</YTableTh
         >
 
         <YTableTh
@@ -306,6 +306,7 @@
 
     <template #search v-if="!props.deletePosition">
       <YSearch
+        class="common-table__search"
         data-testid="CommonTable-Thead-SearchInput"
         placeholder="Поиск по обозначению и наименованию"
         style="width: 580px"
@@ -594,11 +595,7 @@
               </YTableTd>
 
               <!-- Свое кол-во -->
-              <YTableTd
-                class="center"
-                contenteditable="true"
-                data-testid="CommonTable-Row-MyQuantity"
-              >
+              <YTableTd class="center" data-testid="CommonTable-Row-MyQuantity">
                 <YInputNumber
                   v-model="item.myQuantity"
                   class="minor"
@@ -607,6 +604,7 @@
                   is-integer
                   :max="item.maxAvailable"
                   :min="0"
+                  @click.stop
                 />
               </YTableTd>
 
@@ -962,5 +960,10 @@ th.common-table__th {
 
 .common-table__tooltip {
   width: 100%;
+}
+
+.common-table__search {
+  position: sticky !important;
+  left: 15px;
 }
 </style>

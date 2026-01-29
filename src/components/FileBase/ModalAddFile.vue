@@ -27,39 +27,66 @@
             <h4 :data-testid="`${props.dataTestid}-FileNumber`">
               Файл <span>№</span>{{ index + 1 }}
             </h4>
-            <YButton
-              size="small"
-              type="ghost"
-              :data-testid="`${props.dataTestid}-Button-Delete`"
-              @click="removeFile(index)"
+
+            <YTooltip
+              class="modal-add-file__tooltip"
+              hint="Удалить файл"
+              position="top-right"
             >
-              <YIcon
-                height="30"
-                name="delete-small"
-                width="28"
-                :data-testid="`${props.dataTestid}-Icon-Delete`"
-              />
-            </YButton>
+              <YButton
+                size="small"
+                type="ghost"
+                :data-testid="`${props.dataTestid}-Button-Delete`"
+                @click="removeFile(index)"
+              >
+                <YIcon
+                  height="30"
+                  name="delete-small"
+                  width="28"
+                  :data-testid="`${props.dataTestid}-Icon-Delete`"
+                />
+              </YButton>
+            </YTooltip>
           </div>
+
           <div
             class="basefile__modal-image"
             :data-testid="`${props.dataTestid}-Image`"
           >
-            <div
-              v-if="file.typefile !== 'img'"
-              :data-testid="`${props.dataTestid}-FileType`"
-            >
-              .{{ file.typename }}
-            </div>
-            <template v-else>
+            <template v-if="file.typename === 'pdf'">
+              <YPdfPreview
+                class="basefile__pdf"
+                :src="file.url"
+                @click="handleClickOnItem(file)"
+                @error="handleErrorPdf(file)"
+                @load="handleLoadPdf(file)"
+              />
+
+              <YLoader
+                v-if="!file?.isLoad && !file?.isError"
+                class="basefile__loader"
+              />
+            </template>
+
+            <template v-else-if="file.typefile === 'img'">
               <BaseImage
                 class=""
                 :alt="file.typename"
                 :data-testid="`${props.dataTestid}-FilePreview`"
                 :src="file.url"
+                @click="handleClickOnItem(file)"
               />
             </template>
+
+            <div
+              v-else
+              class="basefile__extension"
+              :data-testid="`${props.dataTestid}-FileType`"
+            >
+              .{{ file.typename }}
+            </div>
           </div>
+
           <div
             class="basefile__modal-inputs"
             :data-testid="`${props.dataTestid}-Inputs`"
@@ -80,6 +107,7 @@
                 :data-testid="`${props.dataTestid}-Label-Main`"
                 >Главный:
               </label>
+
               <YCheckbox
                 id="base"
                 v-model="state.arrItemsFile[index].ava"
@@ -87,6 +115,7 @@
                 :data-testid="`${props.dataTestid}-Checkbox-Main`"
               />
             </span>
+
             <span
               class="basefile__modal-inputs__span"
               :data-testid="`${props.dataTestid}-InputGroup-Version`"
@@ -97,6 +126,7 @@
                 :data-testid="`${props.dataTestid}-Label-Version`"
                 >Версия:
               </label>
+
               <YInputNumber
                 id="version"
                 v-model="state.arrItemsFile[index].VersionDocument"
@@ -109,6 +139,7 @@
                 "
               />
             </span>
+
             <span
               class="basefile__modal-inputs__span"
               :data-testid="`${props.dataTestid}-InputGroup-FileName`"
@@ -130,14 +161,14 @@
                   !state.arrItemsFile[index].isUnique &&
                   !state.arrItemsFile[index].newVersion
                     ? 'warning'
-                    : 'initial pressed'
+                    : 'initial'
                 "
                 :data-testid="`${props.dataTestid}-Input-FileName`"
                 :input-message="
                   !state.arrItemsFile[index].newVersion &&
                   !state.arrItemsFile[index].isUnique
                     ? 'Такое наименование уже существует'
-                    : ''
+                    : 'Введите наименование'
                 "
                 @update:model-value="checkUniqueName()"
               />
@@ -219,6 +250,12 @@
       </YTooltip>
     </div>
     <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
+
+    <YSliderModal
+      :items="itemsForSlider"
+      :open="state.isShowSlideModal"
+      @close="unmountCloseModal"
+    />
   </YModal>
 </template>
 <script setup lang="ts">
@@ -262,6 +299,8 @@ const state = reactive({
   showDocType: false,
   docType: '',
   arrItemsFile: [],
+  selectedItem: null,
+  isShowSlideModal: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
@@ -275,11 +314,43 @@ const isOverCountLimitFiles = computed(() => countUploadedFiles.value > 40);
 
 const overCountLimitFilesLabel = 'Кол-во загружаемых фалов превышает 40';
 
+const itemsForSlider = computed(() => {
+  if (state.selectedItem) {
+    return [
+      {
+        path: state.selectedItem.url,
+        file: state.selectedItem.file
+      }
+    ];
+  }
+
+  return [];
+});
+
+const unmountCloseModal = (): void => {
+  state.isShowSlideModal = false;
+};
+
+const handleClickOnItem = (item: { url: string; file: File }): void => {
+  state.selectedItem = item;
+
+  state.isShowSlideModal = true;
+};
+
+const handleErrorPdf = (file: { isError?: boolean }): void => {
+  file.isError = true;
+};
+
+const handleLoadPdf = (file: { isLoad?: boolean }): void => {
+  file.isLoad = true;
+};
+
 const checkUniqueName = debounce(async (): Promise<void> => {
   const fileMap = new Map<string, number[]>();
 
   state.arrItemsFile.forEach((file, idx) => {
     const fileName = file.NameDocument + '.' + file.extension;
+
     if (!fileMap.has(fileName)) {
       fileMap.set(fileName, []);
     }
@@ -303,13 +374,16 @@ const checkUniqueName = debounce(async (): Promise<void> => {
 
   state.arrItemsFile = state.arrItemsFile.map(file => {
     const fileName = file.NameDocument + '.' + file.extension;
+
     const indices = fileMap.get(fileName) || [];
     const hasDuplicates = indices.length > 1;
     const id = resultsMap.get(fileName);
 
     return {
       ...file,
-      isUnique: Boolean(!id) && !hasDuplicates
+      isUnique: Boolean(!id) && !hasDuplicates,
+      isLoad: false,
+      isError: false
     };
   });
 }, 300);
@@ -417,24 +491,57 @@ const mountAddFile = async (): Promise<void> => {
       const index = arr.indexOf(doc);
       const oldProductId = await filesStore.checkNameUniq(doc.name);
       arr[index].isUnique = oldProductId !== 0;
-      photoPreloadUrl(doc, res => {
-        const name = doc.name;
-        const lastDotIndex = name.lastIndexOf('.');
-        const fileItem = {
-          file: doc, // сохраняем оригинальный File
-          VersionDocument: 1,
-          DescriptionDocument: '',
-          typefile: res.type,
-          NameDocument: name.substring(0, lastDotIndex),
-          extension: name.substring(lastDotIndex + 1),
-          oldProductId,
-          isUnique: oldProductId !== 0,
-          url: res.type === 'img' ? res.url : undefined,
-          typename: res.type !== 'img' ? res.typename : undefined
-        };
 
-        state.arrItemsFile.push(fileItem);
+      // Оборачиваем в промис, потому что функция photoPreloadUrl использует не callback не отслеживаем
+      await new Promise(resolve => {
+        photoPreloadUrl(doc, res => {
+          const name = doc.name;
+
+          const nameArr = name.split('.');
+          if (nameArr.length <= 1) {
+            showMessage(
+              '',
+              `Неверное имя файла. Необходимо расширение для ${name}`,
+              'w'
+            );
+            // завершаем promise
+            resolve(1);
+            return;
+          }
+
+          const lastDotIndex = name.lastIndexOf('.');
+
+          let url = res.type === 'img' ? res.url : undefined;
+
+          if (res.typename === 'pdf') {
+            const blob = URL.createObjectURL(doc);
+            url = blob;
+          }
+
+          const fileItem = {
+            file: doc, // сохраняем оригинальный File
+            VersionDocument: 1,
+            DescriptionDocument: '',
+            typefile: res.type,
+            NameDocument: name.substring(0, lastDotIndex),
+            extension: name.substring(lastDotIndex + 1),
+            oldProductId,
+            isUnique: oldProductId !== 0,
+            url,
+            typename: res.type !== 'img' ? res.typename : undefined
+          };
+
+          state.arrItemsFile.push(fileItem);
+          // завершаем promise
+          resolve(1);
+        });
       });
+    }
+
+    // Если нет никаких файлов - закрываем модальное окно
+    if (!state.arrItemsFile.length) {
+      emit('close');
+      return;
     }
 
     await checkUniqueName();
@@ -454,7 +561,7 @@ onMounted(mountAddFile);
   overflow-x: hidden;
 }
 
-:deep(.modal-yui-kit__modal-content) {
+.basefile__modal > :deep(.modal-yui-kit__modal-content) {
   padding: 30px;
 }
 
@@ -545,6 +652,30 @@ onMounted(mountAddFile);
   }
 }
 
+.basefile__modal-image:has(.basefile__loader) {
+  position: relative;
+}
+
+.basefile__modal-image:has(.basefile__extension) {
+  background-image: none;
+  background-color: var(--primary-hover-light-color);
+}
+
+.basefile__loader {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: var(--primary-hover-light-color);
+}
+
 .basefile__modal-inputs {
   display: grid;
   grid-area: c;
@@ -619,5 +750,14 @@ onMounted(mountAddFile);
 :deep(.modal-yui-kit__modal-content) {
   display: grid;
   gap: 30px;
+}
+
+.basefile__pdf {
+  width: 100%;
+  height: 100%;
+}
+
+.modal-add-file__tooltip {
+  justify-self: flex-end;
 }
 </style>

@@ -12,7 +12,7 @@ export const useFormatPosition = (
         return filtersMyPositions
           .map(el => {
             const currentOperation = el.entity.techProcesses.operations.filter(
-              ops => ops.tOperationId === operation.tOperationId
+              ops => ops.id === el.operationId
             );
 
             return currentOperation.map(curOperation => ({

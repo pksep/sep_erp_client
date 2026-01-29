@@ -1,10 +1,7 @@
 <template>
   <YTable class="executive-table">
     <template #colspan>
-      <col
-        v-if="false"
-        class="executive-table__col executive-table__col_draggable"
-      />
+      <col class="executive-table__col executive-table__col_draggable" />
       <col class="executive-table__col executive-table__col_number" />
       <col class="executive-table__col executive-table__col_numbe-pt" />
       <col class="executive-table__col executive-table__col_execute-date" />
@@ -22,6 +19,8 @@
         class="executive-table__col executive-table__col_time-work-deficit"
       />
       <col class="executive-table__col executive-table__col_start-time" />
+      <col class="executive-table__col executive-table__col_required-time" />
+      <col class="executive-table__col executive-table__col_calculated-time" />
       <col
         class="executive-table__col executive-table__col_calculated-time-execute"
       />
@@ -44,7 +43,7 @@
 
     <template #head>
       <YHeadTableRow class="executive-table__head-row">
-        <YTableTh v-if="false" class="executive-table__th" rowspan="2" />
+        <YTableTh class="executive-table__th" rowspan="2" />
 
         <YTableTh class="executive-table__th" rowspan="2"> № </YTableTh>
 
@@ -82,6 +81,14 @@
 
         <YTableTh class="executive-table__th" rowspan="2">
           Начало работ
+        </YTableTh>
+
+        <YTableTh class="executive-table__th" rowspan="2">
+          Требуемое время готовности
+        </YTableTh>
+
+        <YTableTh class="executive-table__th" rowspan="2">
+          Расчётная дата изготовления
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
@@ -145,10 +152,7 @@
         <template #item="{ element: position, index: pIdx }">
           <YTableRow class="executive-table__row">
             <!-- Перетаскивание -->
-            <YTableTd
-              v-if="false"
-              class="executive-table__td executive-table__td_drag"
-            >
+            <YTableTd class="executive-table__td executive-table__td_drag">
               <div class="executive-table__wrapper">
                 <YIcon color="var(--grey4)" name="move" />
               </div>
@@ -242,6 +246,16 @@
               {{ position.startTime }}
             </YTableTd>
 
+            <!-- Требуемое время готовности -->
+            <YTableTd class="executive-table__td center">
+              {{ position.calculatedCreateTime }}
+            </YTableTd>
+
+            <!-- Расчётная дата изготовления -->
+            <YTableTd class="executive-table__td center">
+              {{ position.calculateNeedsTime }}
+            </YTableTd>
+
             <!-- Расчётное время выполнения ч/мин -->
             <YTableTd class="executive-table__td center">
               {{ position.calculatedTimeToPrepare }}
@@ -299,42 +313,61 @@
 
             <!-- Сущность (Оборудование / пользователь) -->
             <YTableTd class="executive-table__td">
-              <div
-                v-if="position.executerEntity"
-                class="executive-table__executer-wrapper"
+              <YBaseFilter
+                class="executive-table__equipment-filter"
+                is-search
+                is-use-anchor
+                :options="stateEquipment.options"
+                @change="
+                  (id: string) =>
+                    handleChangeExecuter(position.operationPosId, id)
+                "
+                @unmount-pagination="paginate"
               >
-                <div
-                  class="executive-table__executer link"
-                  @click="handleClickOnExecuter(position)"
-                >
-                  {{ position?.executerEntity?.label }}
-                </div>
+                <template #body="slotBodyProps">
+                  <div
+                    v-if="position.executerEntity"
+                    class="executive-table__executer-wrapper"
+                  >
+                    <div
+                      class="executive-table__executer link"
+                      @click="handleClickOnExecuter(position)"
+                    >
+                      {{ position?.executerEntity?.label }}
+                    </div>
 
-                <YButton
-                  class="executive-table__executer-button"
-                  size="little"
-                  type="secondary"
-                  @click="handleResetExecuter(position.id, position.entityId)"
-                >
-                  <YIcon
-                    class="executive-table__executer-icon"
-                    height="16"
-                    name="reset"
-                    width="16"
-                  />
-                </YButton>
-              </div>
+                    <YButton
+                      class="executive-table__executer-button"
+                      size="little"
+                      type="secondary"
+                      @click="
+                        () => {
+                          handleResetExecuter(position.operationPosId);
+                          slotBodyProps.closeOpenList();
+                        }
+                      "
+                    >
+                      <YIcon
+                        class="executive-table__executer-icon"
+                        height="16"
+                        name="reset"
+                        width="16"
+                      />
+                    </YButton>
+                  </div>
 
-              <div v-else class="executive-table__executer-empty">
-                <YButton
-                  class="executive-table__executer-button"
-                  size="little"
-                  type="secondary"
-                  @click="handleChangeExecuter(position.id, position.entityId)"
-                >
-                  Выбрать
-                </YButton>
-              </div>
+                  <div v-else class="executive-table__executer-empty">
+                    <YButton
+                      class="executive-table__executer-button"
+                      size="little"
+                      type="secondary"
+                      @click="slotBodyProps.closeOpenList"
+                    >
+                      Выбрать
+                    </YButton>
+                  </div>
+                </template>
+              </YBaseFilter>
             </YTableTd>
 
             <!-- Дата исполнения -->
@@ -451,11 +484,14 @@ import {
 } from '@/components/ProductionTask/interface';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
+import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
+import { showMessage } from '@/utils';
 import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
-import { computed, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import draggableComponent from 'vuedraggable';
 
 defineOptions({
@@ -466,6 +502,19 @@ const props = withDefaults(defineProps<IExecutiveTableNewProps>(), {
   dataTestid: 'ExecutiveTable'
 });
 const emit = defineEmits<IExecutiveTableEmit>();
+
+const route = useRoute();
+
+// получаем текущий тип операции
+const typeOperationId = route.query?.tOperationId;
+
+// Инициализируем данные для фильтра по оборудованию
+const {
+  loadEquipmentForFilter,
+  paginate,
+  state: stateEquipment,
+  getEquipmentById
+} = useEquipemntesFilter(+typeOperationId);
 
 const state = reactive<{
   positons: IExecutiveTableItemNew[];
@@ -597,7 +646,11 @@ const handleChangeOrder = (val: {
     element: IExecutiveTableItemNew;
   };
 }): void => {
-  emit('unmount-change-idx', val.moved.element.id, val.moved.newIndex);
+  emit(
+    'unmount-change-idx',
+    val.moved.element.operationPosId,
+    val.moved.newIndex
+  );
 };
 
 /**
@@ -606,8 +659,18 @@ const handleChangeOrder = (val: {
  * Отправляет событие родителю на изменение исполнителя
  * @param idTask
  */
-const handleChangeExecuter = (idTask: number, entityId: number): void => {
-  emit('unmount-change-executer', idTask, entityId);
+const handleChangeExecuter = (
+  operationPosId: number,
+  executerId: string
+): void => {
+  const executer = getEquipmentById(executerId);
+
+  if (!executer) {
+    showMessage('', 'Не возможно найти исполнителя', 'e');
+    return;
+  }
+
+  emit('unmount-change-executer', operationPosId, +executerId, executer.name);
 };
 
 /**
@@ -616,8 +679,8 @@ const handleChangeExecuter = (idTask: number, entityId: number): void => {
  * Отправляет событие родителю на сброс исполнителя
  * @param idTask
  */
-const handleResetExecuter = (idTask: number, entityId: number): void => {
-  emit('unmount-reset-executer', idTask, entityId);
+const handleResetExecuter = (operationPosId: number): void => {
+  emit('unmount-reset-executer', operationPosId);
 };
 
 /**
@@ -626,6 +689,11 @@ const handleResetExecuter = (idTask: number, entityId: number): void => {
 const refreshPositions = (): void => {
   state.positons = JSON.parse(JSON.stringify(props.items));
 };
+
+onMounted(() => {
+  // Подгружаем данные по фильтру оборудованию
+  loadEquipmentForFilter();
+});
 
 defineExpose({ refreshPositions });
 </script>
@@ -681,11 +749,13 @@ defineExpose({ refreshPositions });
 .executive-table__col_remaining,
 .executive-table__col_operation,
 .executive-table__col_count-finished,
-.executive-table__cell:last-child {
+.executive-table__cell:last-child,
+.executive-table__col_required-time {
   width: 100px;
 }
 
-.executive-table__col_quantity-by-pt {
+.executive-table__col_quantity-by-pt,
+.executive-table__col_calculated-time {
   width: 120px;
 }
 
@@ -708,6 +778,10 @@ th.executive-table__th {
 
 .executive-table__head-row:first-child .executive-table__th:not(:last-child) {
   border-bottom: 0.5px solid var(--border-grey);
+}
+
+.executive-table__equipment-filter {
+  width: 100%;
 }
 
 .executive-table__head-row:nth-child(2) .executive-table__th {

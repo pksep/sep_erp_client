@@ -13,23 +13,28 @@
         <col style="width: 200px" />
         <col />
       </template>
+
       <template #head>
         <YHeadTableRow
           data-testid="POTableByTypeOperation-TableHeadRow"
           style="height: 66px"
         >
-          <YTableTh data-testid="POTableByTypeOperation-TableHeadNumber"
-            >№</YTableTh
-          >
+          <YTableTh data-testid="POTableByTypeOperation-TableHeadNumber">
+            №
+          </YTableTh>
+
           <YTableTh data-testid="POTableByTypeOperation-TableHeadImage">
             Изображение
           </YTableTh>
+
           <YTableTh data-testid="POTableByTypeOperation-TableHeadDesignation">
             Обозначение
           </YTableTh>
+
           <YTableTh data-testid="POTableByTypeOperation-TableHeadName">
             Наименование
           </YTableTh>
+
           <YTableTh data-testid="POTableByTypeOperation-TableHeadQuantity">
             Выбранное кол-во
           </YTableTh>
@@ -41,6 +46,7 @@
           </YTableTh>
         </YHeadTableRow>
       </template>
+
       <template #body>
         <YTableRow
           v-for="(item, inx) of props.items"
@@ -53,6 +59,7 @@
           >
             {{ inx + 1 }}
           </YTableTd>
+
           <YTableTd
             class="center"
             data-testid="POTableByTypeOperation-TableImage"
@@ -64,27 +71,32 @@
               :ava-path="item.entity.ava_path"
             />
           </YTableTd>
+
           <YTableTd data-testid="POTableByTypeOperation-TableDesignation">
             {{ item.entity.designation }}
           </YTableTd>
+
           <YTableTd
             class="link"
             data-testid="POTableByTypeOperation-TableName"
             @click="handleOpenEntityModal(item)"
           >
-            {{ item.entity.name
-            }}<AlertTriangle
-              v-if="item.entity?.attention"
-              :text="item.entity?.description"
-            />
-            <DiscontinuedIcon v-if="item.entity.discontinued" />
+            <TableNameCell
+              :attention="item.entity?.attention"
+              :description="item.entity?.description"
+              :discontinued="item.entity?.discontinued"
+            >
+              {{ item.entity.name }}
+            </TableNameCell>
           </YTableTd>
+
           <YTableTd
             class="center"
             data-testid="POTableByTypeOperation-TableQuantity"
           >
             {{ item.myQuantity }}
           </YTableTd>
+
           <YTableTd
             class="center"
             data-testid="POTableByTypeOperation-TableExecutors"
@@ -100,18 +112,19 @@
               @change="val => handleSelectUser(val, item)"
             />
           </YTableTd>
+
           <YTableTd
             class="center"
             data-testid="POTableByTypeOperation-EquipmentSelect"
           >
             <YBaseFilter
+              v-model="defaultEquipment[`${item.id}-${inx}`]"
               data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
               default-option="Не выбран"
               style="width: max-content; margin: auto"
               tooltip-position="top-right"
               is-posible-to-clear
               is-search
-              :model-value="defaultEquipment?.[inx]?.name || ''"
               :options="state.getEquipmentsForMultiselect"
               @change="val => handleSelectEquipment(val, item)"
             />
@@ -145,14 +158,13 @@
 import { onMounted, reactive, computed, ref } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { EntityTypes } from '@pksep/zod-shared';
 import { useEquipmentStore } from '@/stores/equipment';
 import TableImage from '@/UI/TableImage.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 interface IPOTableByTypeOperationProps {
   items: any[];
@@ -162,7 +174,7 @@ interface IPOTableByTypeOperationProps {
 const usersStore = useUsersStore();
 const equipmentStore = useEquipmentStore();
 const defaultUser = ref(null);
-const defaultEquipment = ref(null);
+const defaultEquipment = ref({});
 const props = withDefaults(defineProps<IPOTableByTypeOperationProps>(), {});
 
 const state = reactive({
@@ -191,7 +203,7 @@ const handleSelectUser = (val: string, item) => {
 
 const handleSelectEquipment = (val: string, item) => {
   const equipment = state.getEquipmentsForMultiselect.find(
-    equipment => equipment.name === val
+    equipment => equipment.id === +val
   );
   item.selectedEquipments = equipment ? [equipment.id] : [];
 };
@@ -264,14 +276,14 @@ onMounted(async () => {
       if (equipmentIds.includes(equipment.id)) {
         responsibleEquipments.push({
           ...equipment,
-          key: equipment.name,
+          key: String(equipment.id),
           value: equipment.name,
           used: true
         });
       } else {
         otherEquipments.push({
           ...equipment,
-          key: equipment.name,
+          key: equipment.id,
           value: equipment.name
         });
       }
@@ -284,17 +296,16 @@ onMounted(async () => {
       });
     }
 
-    state.getEquipmentsForMultiselect = [
-      ...responsibleEquipments,
-      ...otherEquipments
-    ];
-    defaultEquipment.value = props.items
-      .map(item => item.selectedEquipments)
-      .map(item =>
-        state.getEquipmentsForMultiselect.find(
-          equipment => equipment.id === item[0]
-        )
-      );
+    state.getEquipmentsForMultiselect = [...responsibleEquipments];
+
+    let inx = 0;
+    for (const item of props.items) {
+      if (item.selectedEquipments?.length)
+        defaultEquipment.value[`${item.id}-${inx}`] =
+          +item.selectedEquipments[0];
+
+      inx++;
+    }
   }
 });
 </script>

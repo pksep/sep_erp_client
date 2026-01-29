@@ -812,16 +812,12 @@ const init = async (): Promise<void> => {
       markActualisation();
     }
   } else {
-    console.log('props', props);
-
     state.izd = await marksStore.fetchGetDataModelMarkObject({
       operationId: props.operationId,
       id: props.id,
       typeIzd: props.typeIzd,
       isIncludeBan: false
     });
-
-    console.log('izd', state.izd);
 
     if (!state.izd) {
       state.loader = false;

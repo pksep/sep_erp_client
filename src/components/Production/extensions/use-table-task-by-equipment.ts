@@ -35,6 +35,8 @@ const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
 
   const fetchTasks = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
+      state.items = [];
+
       const res =
         await productionTaskStore.fetchGetProductionTaskWithOperationsPagination(
           {
@@ -46,17 +48,13 @@ const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
 
       if (!res) return;
 
+      state.items = getProductionTask.value.map(getTableItem);
+
       return res;
     };
 
     if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
-
-      if (!res) return;
-
-      state.items = getProductionTask.value.map(getTableItem);
-
-      return res;
+      return await options.decorators.fetch(func)();
     }
 
     return await func();

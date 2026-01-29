@@ -12,7 +12,7 @@ export const useWorkpieceCharacterizationItems = (
       key: 'length',
       ez: 'мм',
       znach:
-        defaultValue?.['length'] || material.characteristics['length'].znach,
+        material.characteristics['length'].znach || defaultValue?.['length'],
       editable:
         material?.typeMaterial?.characteristics['length'].znach !==
         TypeMaterialCharZnachEnum.permanent
@@ -24,7 +24,7 @@ export const useWorkpieceCharacterizationItems = (
       name: 'Ширина (Ш)',
       key: 'width',
       ez: 'мм',
-      znach: defaultValue?.['width'] || material.characteristics['width'].znach,
+      znach: material.characteristics['width'].znach || defaultValue?.['width'],
       editable:
         material?.typeMaterial?.characteristics['width'].znach !==
         TypeMaterialCharZnachEnum.permanent
@@ -37,7 +37,7 @@ export const useWorkpieceCharacterizationItems = (
       key: 'height',
       ez: 'мм',
       znach:
-        defaultValue?.['height'] || material.characteristics['height'].znach,
+        material.characteristics['height'].znach || defaultValue?.['height'],
       editable:
         material?.typeMaterial?.characteristics['height'].znach !==
         TypeMaterialCharZnachEnum.permanent
@@ -50,8 +50,8 @@ export const useWorkpieceCharacterizationItems = (
       key: 'wallThickness',
       ez: 'мм',
       znach:
-        defaultValue?.['wallThickness'] ||
-        material.characteristics['wallThickness'].znach,
+        material.characteristics['wallThickness'].znach ||
+        defaultValue?.['wallThickness'],
       editable:
         material?.typeMaterial?.characteristics['wallThickness'].znach !==
         TypeMaterialCharZnachEnum.permanent
@@ -64,8 +64,8 @@ export const useWorkpieceCharacterizationItems = (
       key: 'outsideDiameter',
       ez: 'мм',
       znach:
-        defaultValue?.['outsideDiameter'] ||
-        material.characteristics['outsideDiameter'].znach,
+        material.characteristics['outsideDiameter'].znach ||
+        defaultValue?.['outsideDiameter'],
       editable:
         material?.typeMaterial?.characteristics['outsideDiameter'].znach !==
         TypeMaterialCharZnachEnum.permanent
@@ -78,8 +78,8 @@ export const useWorkpieceCharacterizationItems = (
       key: 'thickness',
       ez: 'мм',
       znach:
-        defaultValue?.['thickness'] ||
-        material.characteristics['thickness'].znach,
+        material.characteristics['thickness'].znach ||
+        defaultValue?.['thickness'],
       editable:
         material?.typeMaterial?.characteristics['thickness'].znach !==
         TypeMaterialCharZnachEnum.permanent
@@ -92,8 +92,8 @@ export const useWorkpieceCharacterizationItems = (
       key: 'areaCrossSectional',
       ez: 'м.кв',
       znach:
-        defaultValue?.['areaCrossSectional'] ||
-        material.characteristics['areaCrossSectional'].znach,
+        material.characteristics['areaCrossSectional'].znach ||
+        defaultValue?.['areaCrossSectional'],
       editable:
         material?.typeMaterial?.characteristics['areaCrossSectional'].znach !==
         TypeMaterialCharZnachEnum.permanent
@@ -114,7 +114,8 @@ export const useWorkpieceCharacterizationItems = (
     name: 'Расчетная масса заготовки',
     ez: 'кг',
     key: 'mass',
-    znach: defaultValue?.['mass'] || 0,
+    znach:
+      material?.characteristics['mass']?.znach || defaultValue?.['mass'] || 0,
     editable: false
   });
 

@@ -57,14 +57,6 @@
       </div>
 
       <Loader v-if="state.loader" data-testid="TaskByEquipment-Loader" />
-
-      <ModalBaseEquipment
-        get-one
-        :open="state.isShowEquipmentChooseModal"
-        :t-operation-id="Number(tOperationId)"
-        @unmount-close="unmountCloseModal"
-        @unmount-response="unmountSelectEquipment"
-      />
     </template>
   </BasePage>
 </template>
@@ -82,17 +74,15 @@ import {
 import {
   calculateEndDate,
   IzdType,
-  ModelEquipment,
   ModelMarks,
   ModelOperation,
   worksHors
 } from '@pksep/zod-shared';
-import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
+import { getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
 import ExecutiveTableNew from '@/components/ProductionTask/ExecutiveTableNew.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import { ProductTypeEnum } from '@/utils/enums';
-import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
@@ -103,7 +93,8 @@ const {
   fetchProductionTaskByTOperation,
   fetchSetEquipmentToProductionTaskItem,
   fetchGetStartTimeDetalByOperationId,
-  fetchSetStartTimeDetalByOperationId
+  fetchSetStartTimeDetalByOperationId,
+  fetchChangeDetalIdxByOperationPosId
 } = useProductionTask();
 
 const { date, handleChange } = useCalendar();
@@ -118,8 +109,6 @@ const state = reactive<{
   loader: boolean;
   data: any;
   positions: IExecutiveTableItemNew[];
-  isShowEquipmentChooseModal: boolean;
-  changeableTaskId: string | null;
   currentEndTime: Date | null;
 }>({
   loader: true,
@@ -127,17 +116,11 @@ const state = reactive<{
     positions: [],
     equipment: { name: '' }
   },
-  isShowEquipmentChooseModal: false,
   positions: [],
-  changeableTaskId: '',
   currentEndTime: null
 });
 
 const tableRef = useTemplateRef('table');
-
-const unmountCloseModal = (): void => {
-  state.isShowEquipmentChooseModal = false;
-};
 
 /**
  * Обрабатывает изменение позиции задачи
@@ -150,47 +133,61 @@ const unmountChangePosition = async (
   id: number,
   idx: number
 ): Promise<void> => {
-  setTimeout(() => {
-    alert('refresh' + idx + id);
+  try {
+    // Отправляем запрос на изменения позиции
+    await fetchChangeDetalIdxByOperationPosId(id, idx);
 
-    if (tableRef.value) {
-      tableRef.value.refreshPositions();
+    updatePositions(id, idx);
+  } catch (error) {
+    // Сообщение если ошибка клиентская
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+
+      // Сбрасываем позиции в таблице
+      if (tableRef.value) {
+        tableRef.value.refreshPositions();
+      }
+
+      return;
     }
-  }, 2000);
+
+    throw error;
+  }
 };
 
 /**
  * Обрабатывает событие выбора из таблицы
  *
- * открывает модальное окно для выбора исполнителя (оборудование)
+ * Заменяет значение исполнителя (оборудование) в задаче
  * @param idTask
  */
-const unmountChangeExecuter = (idTask: number, entityId: number): void => {
+const unmountChangeExecuter = (
+  operationPosId: number,
+  executerId: number,
+  executerLabel: string
+): void => {
   const task = state.positions.find(
-    item => item.id === idTask && item.entityId === entityId
+    item => item.operationPosId === operationPosId
   );
 
   if (!task) return;
 
-  state.changeableTaskId = `${idTask}.${entityId}`;
+  task.executerEntity = {
+    id: executerId,
+    label: executerLabel
+  };
 
-  showEquipmentSelect();
+  changeEquipmentInPosition(task.operationPosId, executerId);
 };
 
 /**
  * Сбрасывает исполнителя задачи (оборудование)
  * @param idTask
  */
-const unmountResetExecuter = async (
-  idTask: number,
-  entityId: number
-): Promise<void> => {
-  // Вызываем событие измения исполнителя
-  unmountChangeExecuter(idTask, entityId);
-
+const unmountResetExecuter = async (operationPosId: number): Promise<void> => {
   // Находим позицию
   const task = state.positions.find(
-    item => item.id === idTask && item.entityId === entityId
+    item => item.operationPosId === operationPosId
   );
 
   if (!task) return;
@@ -199,34 +196,6 @@ const unmountResetExecuter = async (
   task.executerEntity = null;
   // Отправляем запрос на свервер на сброс
   changeEquipmentInPosition(task.operationPosId, null);
-};
-
-/**
- * Обрабатывает выбор оборудования
- *
- * Заменяет значение исполнителя (оборудование) в задаче
- * @param value
- */
-const unmountSelectEquipment = (value: ModelEquipment | null): void => {
-  if (!value) return;
-
-  if (state.changeableTaskId === null || state.changeableTaskId === undefined)
-    return;
-
-  const [idTask, idEntity] = state.changeableTaskId.split('.');
-
-  const task = state.positions.find(
-    item => item.id === +idTask && item.entityId === +idEntity
-  );
-
-  if (!task) return;
-
-  task.executerEntity = {
-    id: value.id,
-    label: value.name
-  };
-
-  changeEquipmentInPosition(task.operationPosId, value.id);
 };
 
 /**
@@ -269,10 +238,20 @@ const handleChangeTime = (newDate: Date): void => {
 };
 
 /**
- * Показывает модальное окно выбора оборудования
+ * Изменяет очердь позиции в основном массиве данных
+ * @param operationPosId
+ * @param newIdx
  */
-const showEquipmentSelect = (): void => {
-  state.isShowEquipmentChooseModal = true;
+const updatePositions = (operationPosId: number, newIdx: number) => {
+  const oldIndex = state.positions.findIndex(
+    p => p.operationPosId === operationPosId
+  );
+  if (oldIndex === -1) return;
+
+  const [moved] = state.positions.splice(oldIndex, 1);
+  state.positions.splice(newIdx, 0, moved);
+
+  setStartTime();
 };
 
 const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
@@ -281,8 +260,6 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
   const timeToPrepareDeficit = item.metalloworkingTime + item.assembleTime;
 
   let startTime;
-
-  console.log('state.currentEndTime', state.currentEndTime);
 
   if (state.currentEndTime) {
     startTime = state.currentEndTime;
@@ -296,8 +273,6 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     state.currentEndTime = calculateEndDate(date.value, item.createTimeMax);
   }
 
-  console.log(startTime);
-
   return {
     typeLabel,
     designation: item.entity.designation,
@@ -305,6 +280,14 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     remaining: item.remainingByProductionTask,
     startTime: startTime ? getLocalDateAndTime(startTime, true) : '-',
     type,
+    calculatedCreateTime: item.calculatedCreateTime
+      ? getLocalDateAndTime(item.calculatedCreateTime, true)
+      : '-',
+    calculateNeedsTime: item.calculateNeedsTime
+      ? getLocalDateAndTime(item.calculateNeedsTime, true)
+      : '-',
+
+    createTimeMax: item.createTimeMax,
     attention: item.entity.attention,
     description: item.entity.description,
     discontinued: item.entity.discontinued,
@@ -349,6 +332,31 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       [],
     timeToPrepare: getTimeToProduction(item)
   };
+};
+
+/**
+ * Заглушка установки стартового времени, пока на бэке не напишут
+ */
+const setStartTime = (): void => {
+  let startTime;
+
+  state.currentEndTime = null;
+
+  state.positions.forEach(item => {
+    if (state.currentEndTime) {
+      startTime = state.currentEndTime;
+
+      state.currentEndTime = calculateEndDate(
+        state.currentEndTime,
+        item.createTimeMax
+      );
+    } else {
+      startTime = calculateEndDate(date.value, 0);
+      state.currentEndTime = calculateEndDate(date.value, item.createTimeMax);
+    }
+
+    item.startTime = startTime ? getLocalDateAndTime(startTime, true) : '-';
+  });
 };
 
 const getType = (type: IzdType): [IzdType, ProductTypeEnum] => {
@@ -396,7 +404,7 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
     id: mark.id,
     countComplited: mark.kol,
     dateExecution: getLocalDate(mark.date_build, '-'),
-    timeExecution: getTimeFromHour(mark.execution_time)
+    timeExecution: getTimeFromMinute(mark.execution_time)
   };
 };
 

@@ -6,8 +6,7 @@ import {
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
-import { getLocalDate } from '@/utils/date/date-to-locale';
-import { calculateTotalProductionTime } from '@/utils/date/operation-time';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -196,6 +195,8 @@ const useAssembleComplectTable = (
         deficitByProductionTask: number;
         productionTaskId?: number;
         assemblyKits?: ModelAssembleKit[];
+        calculatedCreateTime: string;
+        calculateNeedsTime: string;
       }
   ): ITableComplectItem => {
     let readness = 0;
@@ -248,10 +249,12 @@ const useAssembleComplectTable = (
       kits,
       comment: assemble.comment,
       startTime: assemble.startTime || null,
-      totalTime: calculateTotalProductionTime(
-        assemble.tech_process?.operations,
-        assemble.kolvo_shipments
-      )
+      totalTime: assemble.calculatedCreateTime
+        ? getLocalDateAndTime(assemble.calculatedCreateTime, true)
+        : '-',
+      requiredTime: assemble.calculateNeedsTime
+        ? getLocalDateAndTime(assemble.calculateNeedsTime, true)
+        : '-'
     };
   };
 

@@ -46,6 +46,22 @@
         </YTableTh>
 
         <YTableTh
+          v-if="isShowExtensionTime"
+          class="executive-table__th executive-table__th_required-time"
+          rowspan="2"
+        >
+          Требуемое время готовности
+        </YTableTh>
+
+        <YTableTh
+          v-if="isShowExtensionTime"
+          class="executive-table__th executive-table__th_calculated-date"
+          rowspan="2"
+        >
+          Расчётная дата изготовления
+        </YTableTh>
+
+        <YTableTh
           class="executive-table__th executive-table__th_date-shipment"
           rowspan="2"
         >
@@ -224,6 +240,24 @@
             </div>
           </YTableTd>
 
+          <!-- Требуемое время готовности -->
+          <YTableTd
+            v-if="isShowExtensionTime"
+            class="executive-table__td center"
+            :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
+          >
+            {{ item.calculatedTime }}
+          </YTableTd>
+
+          <!-- Расчётная дата изготовления -->
+          <YTableTd
+            v-if="isShowExtensionTime"
+            class="executive-table__td center"
+            :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
+          >
+            {{ item.requiredTime }}
+          </YTableTd>
+
           <!-- Дата плановой отгрузки -->
           <YTableTd
             class="executive-table__td center"
@@ -317,10 +351,7 @@
                 {{ item.currentOperation.name }}
               </div>
 
-              <div
-                v-if="item.prevOperation"
-                class="executive-table__operation-count"
-              >
+              <div class="executive-table__operation-count">
                 ({{ item.currentOperation.complited }}/{{
                   item.currentOperation.total
                 }})
@@ -424,9 +455,8 @@
         />
 
         <ModalDetal
-          v-if="state.isShowDetalModal"
           :id="state.selectedId"
-          :key="state.keyModal"
+          :open="state.isShowDetalModal"
           @unmount="unmountCloseModal"
         />
 
@@ -482,7 +512,9 @@ defineOptions({
   name: 'ExecutiveTable'
 });
 
-defineProps<IExecutiveTableProps>();
+withDefaults(defineProps<IExecutiveTableProps>(), {
+  isShowExtensionTime: false
+});
 
 const isMarkModalUpdate = computed(() => Boolean(state.selectedMarkId));
 
@@ -497,7 +529,6 @@ const state = reactive<{
   isShowMetalloworkingOperationModal: boolean;
   isShowAssembleOperationModal: boolean;
   isShowMarkModal: boolean;
-  keyModal: number;
 }>({
   isShowCbedModal: false,
   isShowDetalModal: false,
@@ -508,8 +539,7 @@ const state = reactive<{
   selectedMarkItem: null,
   selectedMarkId: null,
   selectedId: null,
-  selectedType: null,
-  keyModal: 0
+  selectedType: null
 });
 
 const unmountCloseModal = (): void => {
@@ -541,15 +571,12 @@ const handleClickName = (item: IExecutiveTableItem): void => {
       state.isShowDetalModal = true;
       break;
   }
-
-  state.keyModal++;
 };
 
 const handleClickOperation = (item: IExecutiveTableItem): void => {
   state.selectedId = item.id;
   if (item.productionOperationType === ProductionOperationType.metalworking) {
     state.isShowMetalloworkingOperationModal = true;
-    state.keyModal++;
   }
 
   if (item.productionOperationType === ProductionOperationType.assembly) {
@@ -560,7 +587,6 @@ const handleClickOperation = (item: IExecutiveTableItem): void => {
 const handleClickCreateMark = (item: IExecutiveTableItem): void => {
   state.selectedMarkItem = item;
   state.isShowMarkModal = true;
-  state.keyModal++;
 };
 
 const handleClickMark = (
@@ -586,7 +612,7 @@ const handleClickMark = (
 th.executive-table__th {
   height: 30px;
   line-height: 100%;
-  --th-horizontal-padding: 4px;
+  --th-horizontal-padding: 5px;
 }
 
 .executive-table .executive-table__head-row:nth-child(2) .executive-table__th {
@@ -626,11 +652,13 @@ th.executive-table__th {
 .executive-table__th_date-shipment,
 .executive-table__th_remaining,
 .executive-table__th_operation,
-.executive-table__th_count-complited {
+.executive-table__th_count-complited,
+.executive-table__th_required-time {
   width: 100px;
 }
 
-.executive-table__th_count-by-production-task {
+.executive-table__th_count-by-production-task,
+.executive-table__th_calculated-date {
   width: 120px;
 }
 

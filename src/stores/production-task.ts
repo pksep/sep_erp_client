@@ -21,7 +21,6 @@ import {
   OnlineBoardWorkingDtoZodType,
   PlanForProductionTaskDtoZodType,
   ProductionTaskByEntityDtoZodType,
-  ProductionTaskByTypeOperationDtoZodType,
   QueueResponseType,
   ResultWorksData,
   StockOrderType,
@@ -104,25 +103,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       } else {
         this.refreshOnlineBoardItems(result.rows, result.count);
       }
-      return result;
-    },
-
-    async fetchOnlineBoardItemsReadnessToComplectation(
-      data: OnlineBoardWorkingDtoZodType
-    ): Promise<number[]> {
-      const result = await Reqi(`api/online-board/list/complect`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (!result) return null;
-
-      this._countOnlineBoardReandessToComplectation = result.length;
-
       return result;
     },
 
@@ -456,14 +436,7 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result;
     },
-    async fetchGetTaskByTOperation(
-      data: ProductionTaskByTypeOperationDtoZodType
-    ) {
-      const result = await Reqi(`api/production-task/by-toperation`, {
-        query: data
-      });
-      return result;
-    },
+
     async fetchGetResultWorks(
       data: GetResultWorksDtoZodType
     ): Promise<ResultWorksData[]> {

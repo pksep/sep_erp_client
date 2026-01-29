@@ -1,5 +1,6 @@
 import {
   ActionEntityTypes,
+  calculateEndDate,
   compareShipmentWorkingDate,
   ModelAssemble,
   moreMinusNum
@@ -12,7 +13,7 @@ import {
 } from '../interfaces/interfaces';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 type ModifiedAssemble = ModelAssemble & {
   cbed: { orderedByPz: number };
@@ -50,8 +51,8 @@ export const useAssembleTable = ({
   const assemblyTablePartialItems = [
     { label: 'ordered' },
     { label: 'startTime' },
-    { label: 'prevStartTime' },
-    { label: 'estimateDate' },
+    { label: 'calculateNeedsTime' },
+    { label: 'calculatedCreateTime' },
     { label: 'dateByUrgency' },
     { label: 'datePlanOrdered' }
   ];
@@ -118,7 +119,7 @@ export const useAssembleTable = ({
       name: item?.cbed?.name,
       ordered: item?.cbed?.production_ordered,
       startTime: item.startTime,
-      prevStartTime: item.prevStartTime,
+      prevStartTime: item.calculatedCreateTime,
       estimateDate: new Date(),
       dateByUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
       datePlanOrdered: compareShipmentWorkingDate(item),
@@ -132,7 +133,9 @@ export const useAssembleTable = ({
         collected: item?.collected,
         completionToBuild: `${item.collected}/${transmittedMinusAccepted(item)}`,
         timeComplete: getTimeMinutes(totalTime),
-        totalTime
+        totalTime: item?.calculateNeedsTime
+          ? getLocalDateAndTime(item.calculateNeedsTime, true)
+          : '-'
       };
     } else if (type === AssemblyTableTypeEnum.assemblySclad) {
       const getNeeds =
@@ -145,7 +148,11 @@ export const useAssembleTable = ({
         orderedByPz: item?.cbed?.orderedByPz || 0,
         orderDemand: getNeeds,
         deficit: item?.cbed?.deficit,
-        countOfSclad: item?.cbed?.quantity
+        countOfSclad: item?.cbed?.quantity,
+        totalTime: getLocalDateAndTime(
+          calculateEndDate(new Date(), totalTime),
+          true
+        )
       };
     }
   };

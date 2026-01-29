@@ -81,7 +81,10 @@
                 :key="type.tOperationId"
                 class="modal-one-product-task__link"
                 :to="{
-                  name: 'production-task-by-toperation',
+                  name:
+                    state.task.working_type === StockOrderType.ass
+                      ? 'production-task-by-toperation'
+                      : 'task-by-toperation-metalloworking',
                   query: {
                     productionTaskIds: state.task.id,
                     tOperationId: type.tOperationId,
@@ -184,7 +187,7 @@ import {
   ModelUser,
   StockOrderType
 } from '@pksep/zod-shared';
-import { computed, reactive, watch } from 'vue';
+import { computed, onUnmounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ModalOneProductionTaskNew'
@@ -449,6 +452,15 @@ const setUsers = (): void => {
   state.task.production_operation_pos.forEach(operationPos => {
     const { operation_positions: operationPositions } = operationPos;
 
+    // Поулчаем id сборки
+    const typeId = operationPos.metall_id || operationPos.ass_id;
+
+    // Пытаемся найти его
+    const item = state.task.workingPosition.find(item => item.id === typeId);
+
+    // Если не нашли, то не учитываем
+    if (!item) return;
+
     const usersId = new Set();
 
     operationPositions.forEach(operation => {
@@ -543,12 +555,15 @@ const reset = (): void => {
   state.task = null;
   state.typeOperations = [];
   state.orders = [];
+  state.users = [];
+  state.items = [];
 };
 
 watch(
   () => props.open,
   () => {
     if (props.open) {
+      reset();
       init();
     } else {
       reset();
@@ -558,6 +573,10 @@ watch(
     immediate: true
   }
 );
+
+onUnmounted(() => {
+  reset();
+});
 </script>
 
 <style scoped>

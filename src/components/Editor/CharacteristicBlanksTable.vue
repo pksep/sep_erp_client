@@ -329,17 +329,21 @@ const checkedValuesEmit = (value): void => {
 
 const updateCharacteristic = (): void => {
   if (!state.workpieceCharacterization?.length) return;
+
   const densityZnach =
     state.workpieceCharacterization.find(ch => ch.key === 'density')?.znach ||
     1;
 
   const areaCrossSectionalZnach =
-    state.workpieceCharacterization.find(ch => ch.key === 'areaCrossSectional')
+    +state.workpieceCharacterization.find(ch => ch.key === 'areaCrossSectional')
       ?.znach || 1;
 
   const lengthObj = state.workpieceCharacterization.find(
     ch => ch.key === 'length'
   );
+
+  const lengthZnach =
+    state.workpieceCharacterization.find(ch => ch.key === 'length')?.znach || 0;
 
   const widthObj = state.workpieceCharacterization.find(
     ch => ch.key === 'width'
@@ -361,10 +365,8 @@ const updateCharacteristic = (): void => {
         )
       : Number(
           (
-            (densityZnach *
-              (Number(areaCrossSectionalZnach / 1000) *
-                Number(lengthObj?.znach / 1000))) /
-            1000
+            densityZnach *
+            (Number(areaCrossSectionalZnach) * Number(lengthZnach / 1000))
           ).toFixed(3)
         ) || 0;
 
