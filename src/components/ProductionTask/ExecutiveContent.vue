@@ -402,7 +402,7 @@
             {{ getTimeFromMinute(totalInfo?.deficitTime || 0) }}
           </YTableTd>
 
-          <YTableTd class="executive-table__td" colspan="2" />
+          <YTableTd class="executive-table__td" colspan="3" />
 
           <YTableTd class="executive-table__td center">
             {{ totalInfo?.remainingForPt || 0 }}
@@ -790,8 +790,16 @@ button.executive-table__button {
   }
 }
 
+.executive-table:has(.executive-table__row_result)
+  .table-yui-kit__body
+  .executive-table__row:last-child
+  .executive-table__td {
+  border-bottom: 0.5px solid transparent;
+}
+
 .executive-table__td_bold {
   font-weight: 700;
+  font-size: 16px;
 }
 
 .executive-table__head-row-1 {

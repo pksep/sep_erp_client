@@ -411,7 +411,12 @@
         v-if="items.length"
         class="executive-table__row executive-table__row_result"
       >
-        <YTableTd class="executive-table__td" colspan="10"> Итого: </YTableTd>
+        <YTableTd
+          class="executive-table__td executive-table__td_bold"
+          colspan="12"
+        >
+          Итого:
+        </YTableTd>
 
         <YTableTd class="executive-table__td center">
           {{ getTimeFromMinute(totalInfo?.timeToPrepare || 0) }}
@@ -837,11 +842,23 @@ th.executive-table__th {
   cursor: move;
 }
 
+.executive-table__td_bold {
+  font-weight: 700;
+  font-size: 16px;
+}
+
 .executive-table__row_result {
   position: sticky;
   z-index: 1;
   bottom: 0;
   background-color: var(--white);
+}
+
+.executive-table:has(.executive-table__row_result)
+  .executive-table__body
+  .executive-table__row:last-child
+  .executive-table__td {
+  border-bottom: 0.5px solid transparent;
 }
 
 .executive-table__row_result .executive-table__td {
