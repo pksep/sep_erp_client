@@ -387,7 +387,10 @@
           </template>
         </Draggable>
 
-        <YTableRow class="executive-table__row executive-table__row_result">
+        <YTableRow
+          v-if="positions.length"
+          class="executive-table__row executive-table__row_result"
+        >
           <YTableTd
             class="executive-table__td executive-table__td_bold"
             colspan="10"

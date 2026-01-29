@@ -407,7 +407,10 @@
         </template>
       </draggableComponent>
 
-      <YTableRow class="executive-table__row executive-table__row_result">
+      <YTableRow
+        v-if="items.length"
+        class="executive-table__row executive-table__row_result"
+      >
         <YTableTd class="executive-table__td" colspan="10"> Итого: </YTableTd>
 
         <YTableTd class="executive-table__td center">
