@@ -9,7 +9,7 @@
           :tooltip-text-date="
             state.workingType === StockOrderType.ass
               ? 'Начало работ'
-              : 'Дата выполнения'
+              : 'Требуемое время готовности'
           "
           :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
