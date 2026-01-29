@@ -1,4 +1,7 @@
-import { StockOrderType } from '@pksep/zod-shared';
+import {
+  ProductionTaskDeficitFilterEnum,
+  StockOrderType
+} from '@pksep/zod-shared';
 import {
   IFilterObjectProdTask,
   IDescriptionFilters,
@@ -45,6 +48,7 @@ export interface ICreateProductionTaskState {
   searchStr: string;
   readinesstoComplectationIds: number[];
   countReadinessToComplectation?: number;
+  deficitFilter: ProductionTaskDeficitFilterEnum;
 }
 
 export interface ICreateProductionTaskStateOptions {

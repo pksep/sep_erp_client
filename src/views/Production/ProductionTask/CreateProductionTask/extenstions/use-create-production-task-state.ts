@@ -1,5 +1,8 @@
 import { reactive } from 'vue';
-import { StockOrderType } from '@pksep/zod-shared';
+import {
+  ProductionTaskDeficitFilterEnum,
+  StockOrderType
+} from '@pksep/zod-shared';
 import {
   ICreateProductionTaskState,
   ICreateProductionTaskStateOptions
@@ -30,7 +33,8 @@ export const useCreateProductionTaskState = (
     inModal: !!options.props.productionTaskId,
     searchStr: '',
     readinesstoComplectationIds: [],
-    countReadinessToComplectation: 0
+    countReadinessToComplectation: 0,
+    deficitFilter: ProductionTaskDeficitFilterEnum.all
   });
 
   return {
