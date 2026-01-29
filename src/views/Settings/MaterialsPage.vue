@@ -293,11 +293,6 @@ const unmount = async (res): Promise<void> => {
 
   // Сохраняем/Обновляем ПОДТИП
   if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
-    if (!state.typeMaterialId) {
-      state.loader = false;
-      return showMessage('', 'Тип не выбран или произошла ошибка', 'w');
-    }
-
     state.dataToUpdate.density = +res.density;
     state.dataToUpdate.instance_type = state.instance;
     state.dataToUpdate.parentMaterialId =

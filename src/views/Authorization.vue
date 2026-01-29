@@ -552,4 +552,15 @@ figure.authorization__logo-figure {
   padding: 11.5px 13px;
   gap: 10px;
 }
+
+@media (max-width: 767px) {
+  main.authorization {
+    padding: 0;
+  }
+
+  section.authorization__block {
+    padding-left: 80px;
+    overflow: auto;
+  }
+}
 </style>

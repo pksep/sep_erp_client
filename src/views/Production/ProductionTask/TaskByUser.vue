@@ -44,10 +44,9 @@ import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import {
-  IExecutiveBodyProps,
   IExecutiveBodyTotalProps,
+  IExecutiveContentItem,
   IExecutiveMark,
-  IExecutiveTableItem,
   IShortOperationItem
 } from '@/components/ProductionTask/interface';
 import {
@@ -64,7 +63,8 @@ import useCalendar from '@/extensions/use-calendar';
 import Loader from '@/UI/Loader.vue';
 import { isClientError } from '@pksep/reqi';
 import { getTimeMinutes } from '@/utils/date/default-date';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { ProductTypeEnum } from '@/utils/enums';
 
 const route = useRoute();
 const router = useRouter();
@@ -76,7 +76,7 @@ const { date, handleChange } = useCalendar({
 });
 
 const state = reactive<{
-  positions: IExecutiveBodyProps[];
+  positions: IExecutiveContentItem[];
   loader: boolean;
   data: any;
   totalInfo: IExecutiveBodyTotalProps;
@@ -128,70 +128,20 @@ const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
   }
 };
 
-const getTaskByUserItem = (
-  item: any,
-  productionTaskId: number,
-  stockOrderType: StockOrderType
-): IExecutiveTableItem => {
-  const [type, typeLabel] = getType(item);
+const getType = (item: any): [IzdType, ProductTypeEnum] => {
+  switch (item.entityType) {
+    case IzdType.detal:
+      return [IzdType.detal, ProductTypeEnum.detal];
 
-  const operationTypeAssign = {
-    [StockOrderType.ass]: ProductionOperationType.assembly,
-    [StockOrderType.metall]: ProductionOperationType.metalworking
-  };
+    case IzdType.cbed:
+      return [IzdType.cbed, ProductTypeEnum.cbed];
 
-  const currentOperation = item.userOperations?.current
-    ? getOperation(item.userOperations.current, item.myQuantity)
-    : null;
+    case IzdType.product:
+      return [IzdType.product, ProductTypeEnum.product];
 
-  return {
-    type,
-    typeLabel,
-    id: item.id,
-    entityId: item.cbed_id || item.detal_id || item.product_id,
-    description: item.entity?.description,
-    shipmentId: item.shipment_id,
-    designation: item.entity?.designation,
-    name: item.entity?.name,
-    attention: item.entity?.attention || false,
-    discontinued: item.entity?.discontinued || false,
-    image: item.entity?.ava_path,
-    dateShipment: returnFirstDate(item),
-    countByProductionTask: item.myQuantity,
-    operation: item.entity?.techProcesses?.operations?.length || 0,
-    remaining: leftToDo(item, productionTaskId),
-    currentOperation: currentOperation,
-    prevOperation: item.userOperations?.before
-      ? getOperation(item.userOperations.before, item.myQuantity)
-      : null,
-    nextOperation: item.userOperations?.after
-      ? getOperation(item.userOperations.after, item.myQuantity)
-      : null,
-    marks: item.userOperations?.current?.marks?.map(getMark) || [],
-    timeToPrepare: getTimeToProduction(item),
-    productionTaskId,
-    operationPosId: item.operationPosId,
-    productionOperationType: operationTypeAssign[stockOrderType],
-    responsibleUser: item.responsibleUser,
-    startTime: item.startTime,
-    remainingByProductionTask: item.remainingByProductionTask
-  };
-};
-
-const getType = (item: any): [IzdType, string] => {
-  if (item.detal_id) {
-    return [IzdType.detal, 'Д'];
+    default:
+      return [IzdType.detal, ProductTypeEnum.detal];
   }
-
-  if (item.product_id) {
-    return [IzdType.product, 'ИЗД'];
-  }
-
-  if (item.cbed_id) {
-    return [IzdType.cbed, 'СБ'];
-  }
-
-  return [IzdType.detal, 'Д'];
 };
 
 const returnFirstDate = (entity: any): string => {
@@ -200,30 +150,24 @@ const returnFirstDate = (entity: any): string => {
   return getLocalDate(shipment?.date_shipments, '-');
 };
 
-const leftToDo = (item: any, productionTaskId: number): number => {
-  const marks = item?.userOperations?.current?.marks;
+const leftToDo = (item: any): number => {
+  const marks = item?.mainOperation?.marks;
   if (!marks) return item.myQuantity;
 
-  const createByMarks = marks.reduce(
-    (curr, mark) =>
-      mark.production_task_id === productionTaskId
-        ? curr + Number(mark.kol)
-        : curr,
-    0
-  );
+  const createByMarks = marks.reduce((curr, mark) => curr + mark.kol, 0);
 
   return moreMinusNum(item.myQuantity - createByMarks);
 };
 
 const getOperation = (
-  dataOperation: ModelOperation & { createCount: number },
+  dataOperation: ModelOperation & { countCreated: number; fullName: string },
   myQuantity: number
 ): IShortOperationItem => {
   return {
     id: dataOperation.id,
     typeOperationId: dataOperation.tOperationId,
-    name: dataOperation.full_name,
-    complited: dataOperation.createCount,
+    name: dataOperation.fullName,
+    complited: dataOperation.countCreated,
     total: myQuantity
   };
 };
@@ -245,30 +189,62 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
   };
 };
 
-const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
-  const task = getTaskByUserItem(
-    position.workingPosition,
-    position.id,
-    position.working_type
-  );
+const getProductionTaskProps = (position: any): IExecutiveContentItem => {
+  const [type, typeLabel] = getType(position);
+
+  const operationTypeAssign = {
+    [StockOrderType.ass]: ProductionOperationType.assembly,
+    [StockOrderType.metall]: ProductionOperationType.metalworking
+  };
 
   return {
-    id: position.id,
-    task: task,
-    numberTask: `№ ${position.id} от ${getLocalDate(position.createdAt, '-')}`,
-    dateExecution: new Date(position.due_data),
-    fabricationTime:
-      position.workingPosition.metalloworkingTime +
-      position.workingPosition.assembleTime,
-    relativeTime: position.workingPosition.relativeTime,
-    descripiton: position.description,
+    id: position.productionItemId,
+    numberTask: `№ ${position.productionTaskId} от ${getLocalDate(position.productionTaskCreatedAt, '-')}`,
+    dateExecution: getLocalDate(position.productionTaskDueData, '-'),
+    fabricationTime: position.metalloworkingTime + position.assembleTime,
+    productionTaskId: position.productionTaskId,
     idxByCurrentUser: position.idxByCurrentUser,
-    quantityMax: position.quantityMax,
     createTimeMax: position.createTimeMax,
-    endDate: position.endDate,
-    operationPosId: position.workingPosition.operationPosId,
-    productionOperationpositionId:
-      position.workingPosition.productionOperationpositionId
+    productionOperationpositionId: position.productionOperationPositionId,
+    productionTaskDescription: position.productionTaskDescription,
+    operationPositionId: position.operationPositionId,
+    type,
+    typeLabel,
+    entityId: position.entity.id,
+    description: position.entity?.description,
+    shipmentId: position.shipment_id,
+    designation: position.entity?.designation,
+    name: position.entity?.name,
+    attention: position.entity?.attention || false,
+    discontinued: position.entity?.discontinued || false,
+    image: position.entity?.ava_path,
+    dateShipment: returnFirstDate(position),
+    countByProductionTask: position.myQuantity,
+    operation: position.operationQuantity || 0,
+    remaining: leftToDo(position),
+    currentOperation: position.mainOperation
+      ? getOperation(position.mainOperation, position.myQuantity)
+      : null,
+    prevOperation: position.prevOperation
+      ? getOperation(position.prevOperation, position.myQuantity)
+      : null,
+    nextOperation: position.nextOperation
+      ? getOperation(position.nextOperation, position.myQuantity)
+      : null,
+    marks: position.mainOperation?.marks?.map(getMark) || [],
+    timeToPrepare: getTimeToProduction(position),
+    operationPosId: position.operationPosId,
+    productionOperationType: operationTypeAssign[position.operationPosType],
+    responsibleUser: position.responsibleUser,
+    startTime: position.startTime
+      ? getLocalDateAndTime(position.startTime, true)
+      : '-',
+    calculatedTime: position.calculateNeedsTime
+      ? getLocalDateAndTime(position.calculateNeedsTime, true)
+      : '-',
+    requiredTime: position.calculatedCreateTime
+      ? getLocalDateAndTime(position.calculatedCreateTime, true)
+      : '-'
   };
 };
 

@@ -77,7 +77,7 @@
           class="file-modal__content__file-name__content"
           :data-testid="`${props.dataTestid}-FileContent-Content`"
         >
-          {{ state.name + '.' + state.typeFile?.name || '' }}
+          {{ state.name + '.' + (state?.typeFile?.name || '') }}
         </span>
       </div>
 
@@ -608,6 +608,7 @@ const setState = async () => {
   } else {
     file = await filesStore.fetchFileById(id);
   }
+
   state.typeDocument = state.fileTypeMap[file.type];
   state.description = file.description;
   state.responsibleUserId = file.responsible_user_id;
@@ -636,9 +637,24 @@ const setState = async () => {
   await loadFile();
 };
 
+const reset = (): void => {
+  state.urlImg = '';
+  state.requestUrl = '';
+  state.name = '';
+  state.typeFile = null;
+  state.fileName = '';
+  state.id = null;
+};
+
 watch(
   () => props.open,
-  () => setState(),
+  () => {
+    if (props.open) {
+      setState();
+    } else {
+      reset();
+    }
+  },
   {
     immediate: true
   }

@@ -328,7 +328,7 @@
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader.vue';
-import { computed, onBeforeMount, reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShipmentsProps } from '@/components/IssueShipment/interfaces/interfaces';
@@ -349,8 +349,6 @@ const props = withDefaults(defineProps<IModalShipmentsProps>(), {});
 const emit = defineEmits<IModalShipmentsEmit>();
 const state = reactive({
   shComplits: [],
-  select_tr_inx: null,
-  tr: null,
   formData: new FormData(),
   baseFormData: new FormData(),
   itemFiles: null,
@@ -549,6 +547,33 @@ const printSelectedShipments = (): void => {
   });
 };
 
+/**
+ * Сбрасывает состояние модального окна
+ */
+const reset = (): void => {
+  state.shComplits = [];
+  state.formData = new FormData();
+  state.baseFormData = new FormData();
+  state.itemFiles = null;
+  state.openModalProduct = false;
+  state.openModalBuyer = false;
+  state.openModalBase = false;
+  state.baseFile = null;
+  state.documentsData = [];
+  state.listCbed = [];
+  state.listDetal = [];
+  state.materialList = [];
+  state.listPokDet = [];
+  state.selectProduct = null;
+  state.loader = false;
+  state.childrens = [];
+  state.buyer = null;
+  state.actionModal = false;
+  state.showShipModal = false;
+  state.selectedShipments = [];
+  state.addedShipments = [];
+};
+
 watch(
   () => props.open,
   async () => {
@@ -556,15 +581,15 @@ watch(
       handleCloseModal();
       return;
     }
-    if (props.open) await loadData();
+    if (props.open) {
+      await loadData();
+    } else {
+      reset();
+    }
     state.openModal = props.open;
   },
   { immediate: true }
 );
-
-onBeforeMount(async () => {
-  await loadData();
-});
 </script>
 
 <style scoped>

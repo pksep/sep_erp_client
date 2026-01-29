@@ -87,7 +87,7 @@ defineExpose({
   background-color: var(--tooltip-background-color);
   color: var(--white);
   border: none;
-  max-width: 600px;
+  max-width: 420px;
 }
 .order-filter-tooltip__row {
   border-top-left-radius: 10px;
@@ -116,6 +116,7 @@ th.order-filter-tooltip__cell {
 }
 
 th.order-filter-tooltip__cell:first-child {
+  min-width: 100px;
   border-top-left-radius: 10px;
 }
 

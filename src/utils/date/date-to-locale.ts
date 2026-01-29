@@ -5,7 +5,7 @@ const getLocalDateAndTime = (
   hideSeconds = false,
   comma = false
 ): string => {
-  if (!date) return '';
+  if (!date) return '-';
 
   const dateObj = typeof date === 'string' ? new Date(date) : date;
 
