@@ -345,7 +345,6 @@ article.authorization__block-sessions {
   --background: rgba(255, 255, 255, 0.5);
   max-width: 725px;
   display: grid;
-  height: calc(100% - 25px);
   margin: 25px auto 0;
   justify-content: center;
   justify-items: center;
@@ -586,6 +585,16 @@ figure.authorization__logo-figure {
     overflow: hidden;
     height: 100dvh;
     transform: --remove-padding-zoom 0.4s ease-out forwards;
+  }
+
+  article.authorization__block-sessions {
+    min-height: calc(100vh - 2 * var(--max-padding) - 149px);
+    height: auto;
+  }
+
+  section.authorization__block:has(.authorization__toolbar) {
+    margin-bottom: 59px;
+    height: auto;
   }
 
   main.authorization:has(.authorization__toolbar) {
