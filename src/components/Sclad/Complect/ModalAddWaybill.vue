@@ -5,18 +5,14 @@
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
   >
-    <template #title v-if="!!state.ass"> {{ modalLabel }} </template>
+    <template #title> {{ modalLabel }} </template>
 
     <MiniLoader
       v-if="state.loader"
       data-testid="ModalAddWaybill-ControlButtons-Loader"
     />
     <div v-else :id="`tablebody${state.ass?.id}`">
-      <div
-        v-if="state.ass"
-        class="row1"
-        data-testid="ModalAddWaybill-WaybillDetails-Right"
-      >
+      <div class="row1" data-testid="ModalAddWaybill-WaybillDetails-Right">
         <div
           class="header-waybill"
           data-testid="ModalAddWaybill-WaybillDetails-WaybillHeader"
@@ -1715,6 +1711,7 @@
           >
             Обновить
           </YButton>
+
           <div>
             <YButton
               data-testid="ModalAddWaybill-ControlButtons-PrintButton"
@@ -1726,34 +1723,38 @@
               </template>
               Печать
             </YButton>
-            <YButton
-              v-if="state.hasAcess"
-              data-testid="ModalAddWaybill-ControlButtons-CreateIncomeButton"
-              type="outline"
-              @click="createWaybill"
-            >
-              Создать приход
-            </YButton>
-            <div
-              v-if="state.hasAcess"
-              data-testid="ModalAddWaybill-ControlButtons-AccessDiv"
-            >
-              <YTooltip
-                hint="Вы не можете скомплектовать набор из-за недостатка комплектующих"
-                hint-class="button-tooltip"
-                position="top-right"
-                :is-can-show="!state.isCanCompletations"
+
+            <template v-if="props.typeOpen === 'add'">
+              <YButton
+                v-if="state.hasAcess"
+                data-testid="ModalAddWaybill-ControlButtons-CreateIncomeButton"
+                type="outline"
+                @click="createWaybill"
               >
-                <YButton
-                  data-testid="ModalAddWaybill-ControlButtons-CompleteSetButton"
-                  type="outline"
-                  :disabled="!state.isCanCompletations"
-                  @click="createComplectKit"
+                Создать приход
+              </YButton>
+
+              <div
+                v-if="state.hasAcess"
+                data-testid="ModalAddWaybill-ControlButtons-AccessDiv"
+              >
+                <YTooltip
+                  hint="Вы не можете скомплектовать набор из-за недостатка комплектующих"
+                  hint-class="button-tooltip"
+                  position="top-right"
+                  :is-can-show="!state.isCanCompletations"
                 >
-                  Скомплектовать
-                </YButton>
-              </YTooltip>
-            </div>
+                  <YButton
+                    data-testid="ModalAddWaybill-ControlButtons-CompleteSetButton"
+                    type="outline"
+                    :disabled="!state.isCanCompletations"
+                    @click="createComplectKit"
+                  >
+                    Скомплектовать
+                  </YButton>
+                </YTooltip>
+              </div>
+            </template>
           </div>
         </div>
       </div>
@@ -1881,10 +1882,12 @@ import {
   compareShipmentWorkingDate,
   compressJson,
   EntityTypes,
+  IzdType,
   lessPlusNum,
   ModelCbed,
   ModelComment,
   ModelDetal,
+  ModuleInclude,
   moreMinusNum,
   Neo4jEntityTypes,
   openInNewTab
@@ -1905,6 +1908,8 @@ import { useRouter } from 'vue-router';
 import CommentItemView from '@/components/Comments/CommentItemView.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { isClientError } from '@pksep/reqi';
+import useProduct from '@/api/product';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
@@ -1914,6 +1919,7 @@ const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const productStore = useProductStore();
 const router = useRouter();
+const { fetchById } = useProduct();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   typeOpen: 'see'
@@ -1922,10 +1928,10 @@ const emits = defineEmits<IModalAddNewWaybillEmits>();
 
 const state = reactive({
   ass: null,
+  product: null,
   stockOrders: [],
 
   allKolvo: 0,
-  allKolvoSclad: 0,
   allKolvoLeftToDo: 0,
 
   detal: [],
@@ -1936,11 +1942,9 @@ const state = reactive({
 
   initListDetal: [],
   initListCbed: [],
-  detalKolIzd: [],
 
   metalProps: null,
   assemblyProps: null,
-  keyOperationPathMetall: random(1, 999),
 
   idForSchipment: null,
   typeForShipment: null,
@@ -1968,31 +1972,26 @@ const state = reactive({
 
   selectWorkerId: null,
   isShowWorkerModal: false,
-  selectedAssemblyId: null,
   isCanCompletations: true,
   activeShipmentId: null,
   comingModal: false,
-  modalNeedShipKey: 0,
   selectIzd: null,
   typeSelectIzd: null,
-  parametrs: null,
   shipmentsList: [],
   avaPath: '',
-  isWatchCount: true,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
 
   actualScladShips: 0,
   openPopoverId: null,
-  showWaybill: false,
   selectedAss: null,
 
   documents: []
 });
 
 const maxMeKol = computed(() => {
-  if (props.typeOpen === 'change') {
+  if (props.typeOpen === 'change' || !props.assemblyId) {
     return Infinity;
   }
 
@@ -2003,7 +2002,7 @@ const modalLabel = computed(() => {
   if (props.typeOpen === 'change') return 'Комплектация';
 
   const label = `Накладная на комплектацию ${
-    state.ass.type_izd === ActionEntityTypes.cbed ? 'Сборки' : 'Изделия'
+    state.ass?.type_izd === ActionEntityTypes.cbed ? 'Сборки' : 'Изделия'
   }`;
 
   return label;
@@ -2017,7 +2016,6 @@ watch(
   () => {
     if (props.open) {
       initFetch();
-      state.modalNeedShipKey = null;
     } else {
       state.comingModal = false;
       state.activeShipmentId = null;
@@ -2271,12 +2269,42 @@ const unmountCloseWorkerModal = (): void => {
 const watchCountsForComplit = () => {
   state.isCanCompletations = true;
 
-  for (const item of state.detal.concat(state.cbed)) {
+  for (const item of state.detal) {
     if (!item) continue;
 
-    const { in_kit, kolForIzd } = item;
-    const kolvo = item?.quantity ? item.quantity : item?.quantity || 0;
-    const needs = kolForIzd * state.myCount;
+    const { in_kit } = item;
+
+    const listDetalItem = state.initListDetal.find(i => i.id === item.id);
+
+    if (!listDetalItem) continue;
+
+    const quantity = listDetalItem?.quantity || 0;
+
+    const kolvo = item?.quantity || 0;
+    const needs = quantity * state.myCount;
+    item.kolForIzd = quantity;
+
+    if (needs > kolvo - in_kit) state.isCanCompletations = false;
+  }
+
+  console.log('state.initListCbed', state.initListCbed);
+
+  for (const item of state.cbed) {
+    if (!item) continue;
+
+    const { in_kit } = item;
+
+    const listCbedItem = state.initListCbed.find(i => i.id === item.id);
+
+    if (!listCbedItem) continue;
+
+    console.log('listCbedItem', listCbedItem, state.myCount);
+
+    const quantity = listCbedItem?.quantity || 0;
+
+    const kolvo = item?.quantity || 0;
+    const needs = quantity * state.myCount;
+    item.kolForIzd = quantity;
 
     if (needs > kolvo - in_kit) state.isCanCompletations = false;
   }
@@ -2291,9 +2319,6 @@ const watchCountsForComplit = () => {
     // Если по потребности больше чем кол-ва = значит скомплектовать не можем.
     if (needs > material_kolvo - in_kit) state.isCanCompletations = false;
   }
-  state.detalKolIzd = state.detal.map(detal => {
-    return { id: detal.id, kolForIzd: detal.kolForIzd * state.myCount };
-  });
 };
 
 const handleDoubleClickToWaybill = <
@@ -2317,42 +2342,19 @@ const addShipments = (id: number) => {
   state.activeShipmentId = state.activeShipmentId === id ? null : id;
 };
 
-const initFetch = async (isUpdate = false) => {
-  if (!props.typeOpen || !props.assemblyId) {
-    showMessage('', 'Произошла проблема при передачи данных', 'i');
-    return closeModal();
-  }
-
-  state.allKolvo = 0;
-  state.allKolvoSclad = 0;
-  state.allKolvoLeftToDo = 0;
-  state.stockOrders = [];
-  state.shipmentsList = [];
-  state.documents = [];
-
-  state.loader = true;
+/**
+ * Инициализирует по assemble
+ */
+const initByAssembleId = async () => {
+  // подгружаем сборку
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
 
+  // Закрываем если нет информации
   if (!state.ass) {
     state.loader = false;
     closeModal();
     return;
   }
-
-  if (ActionEntityTypes.product === state.ass?.type_izd) {
-    const res = await productStore.fetchIncludesProduct({
-      id: state.ass.cbed_id,
-      includes: ['documents']
-    });
-    state.documents = res?.documents || [];
-  } else if (state.ass?.cbed_id) {
-    const res = await cbedStore.fetchIncludesCbed({
-      id: state.ass.cbed_id,
-      includes: ['documents']
-    });
-    state.documents = res?.documents || [];
-  }
-  state.loader = false;
 
   state.initListCbed = state.ass.cbed.listCbed.slice(0);
   state.initListDetal = state.ass.cbed.listDetal.slice(0);
@@ -2364,28 +2366,156 @@ const initFetch = async (isUpdate = false) => {
   state.materialPok = state.ass.materialPok;
   state.material = state.ass.material;
   state.avaPath = state.ass.ava_path;
+};
+
+/**
+ * Инициализирует по cbed
+ */
+
+const initByCbedId = async () => {};
+
+const initByProductId = async (): Promise<void> => {
+  try {
+    const product = await fetchById({
+      id: props.productId,
+      modelsInclude: [
+        ModuleInclude.cbed,
+        ModuleInclude.detal,
+        ModuleInclude.material,
+        ModuleInclude.shipments
+      ]
+    });
+
+    state.product = product;
+
+    state.initListCbed = product.listCbed.slice(0);
+    state.initListDetal = product.listDetal.slice(0);
+
+    state.cbed = product.cbeds;
+    state.detal = product.detals;
+    state.material = product.materials;
+
+    state.avaPath = product.ava_path;
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'w');
+      return;
+    }
+
+    throw error;
+  }
+};
+
+/**
+ * Инициализирует документы
+ */
+const initDocuments = async (): Promise<void> => {
+  // По assemble
+  if (props.assemblyId && state.ass) {
+    if (ActionEntityTypes.product === state.ass?.type_izd) {
+      const res = await productStore.fetchIncludesProduct({
+        id: state.ass.cbed_id,
+        includes: ['documents']
+      });
+      state.documents = res?.documents || [];
+    } else if (state.ass?.cbed_id) {
+      const res = await cbedStore.fetchIncludesCbed({
+        id: state.ass.cbed_id,
+        includes: ['documents']
+      });
+      state.documents = res?.documents || [];
+    }
+
+    return;
+  }
+
+  // По cbed и  product
+  if (props.cbedId) {
+    const res = await cbedStore.fetchIncludesCbed({
+      id: props.cbedId,
+      includes: ['documents']
+    });
+    state.documents = res?.documents || [];
+  } else if (props.productId) {
+    const res = await productStore.fetchIncludesProduct({
+      id: props.productId,
+      includes: ['documents']
+    });
+    state.documents = res?.documents || [];
+  }
+};
+
+const initFetch = async (isUpdate = false) => {
+  if (
+    !props.typeOpen ||
+    (!props.assemblyId && !props.cbedId && !props.productId)
+  ) {
+    showMessage('', 'Произошла проблема при передачи данных', 'i');
+    return closeModal();
+  }
+
+  state.allKolvo = 0;
+  state.allKolvoLeftToDo = 0;
+  state.stockOrders = [];
+  state.shipmentsList = [];
+  state.documents = [];
+
+  state.loader = true;
+
+  if (props.assemblyId) {
+    await initByAssembleId();
+  } else if (props.productId) {
+    await initByProductId();
+  } else if (props.cbedId) {
+    await initByCbedId();
+  }
+
+  await initDocuments();
 
   // Нужно получить все сборки которые только есть у объекта.
-  state.loader = true;
-  const wokring = await stockOrderStore.fetchStockOrderByObject({
-    entityId: state.ass.cbed_id,
-    typeObject: state.ass.type_izd
-  });
+
+  let working;
+  if (props.assemblyId) {
+    working = await stockOrderStore.fetchStockOrderByObject({
+      entityId: state.ass.cbed_id,
+      typeObject: state.ass.type_izd
+    });
+  } else if (props.productId) {
+    working = await stockOrderStore.fetchStockOrderByObject({
+      entityId: props.productId,
+      typeObject: IzdType.product
+    });
+  } else if (props.cbedId) {
+    working = await stockOrderStore.fetchStockOrderByObject({
+      entityId: props.cbedId,
+      typeObject: IzdType.cbed
+    });
+  }
   state.loader = false;
 
-  const izd = { izd: state.ass.cbed, type: state.ass.type_izd };
+  const item = state?.ass?.cbed || state.product;
+  const type =
+    state?.ass?.type_izd || state.product ? IzdType.product : IzdType.cbed;
+
+  const izd = { izd: item, type };
   counAllKolvoIzd(izd);
-  sortedShipmentsAndWorkings(izd, wokring);
+  sortedShipmentsAndWorkings(izd, working);
 
-  state.actualScladShips = moreMinusNum(
-    state.ass.kolvo_shipments - state.ass.kolvo_create
-  );
+  if (props.assemblyId) {
+    state.actualScladShips = moreMinusNum(
+      state.ass.kolvo_shipments - state.ass.kolvo_create
+    );
 
-  state.myCount = moreMinusNum(state.actualScladShips - state.ass.collected);
+    state.myCount = moreMinusNum(state.actualScladShips - state.ass.collected);
 
-  if (state.myCount <= 0 && isUpdate) return closeModal();
+    if (state.myCount <= 0 && isUpdate) return closeModal();
+  } else {
+    state.myCount = 1;
+  }
 
-  watchCountsForComplit();
+  nextTick(() => {
+    watchCountsForComplit();
+  });
 };
 
 const closeModal = () => {

@@ -405,7 +405,7 @@
               size="small"
               type="outline"
               :data-testid="`${props.dataTestid}-HistoryButton`"
-              @click="state.historyShow = true"
+              @click="handleClickOnComplectation"
             >
               Комплектация
             </YButton>
@@ -431,6 +431,13 @@
         :open="state.historyShow"
         :type="ActionEntityTypes.product"
         @close="state.historyShow = false"
+      />
+
+      <ModalAddWaybill
+        type-open="change"
+        :open="state.isShowWaybillModal"
+        :product-id="props.id"
+        @close="unmountCloseModal"
       />
     </template>
 
@@ -477,6 +484,7 @@ import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfac
 import { useRouter } from 'vue-router';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 
 const productStore = useProductStore();
 const router = useRouter();
@@ -494,6 +502,7 @@ const state = reactive({
   selectedProduct: null,
   nodeModalActive: false,
   keyNodeModal: random(1, 999),
+  isShowWaybillModal: false,
 
   materialList: [],
   listPokDet: [],
@@ -518,12 +527,21 @@ const countOperation = computed(() => {
 
 const mediaSliderRef = ref(null);
 
+const unmountCloseModal = (): void => {
+  state.isShowWaybillModal = false;
+};
+
 const unmountTechProcess = tp => {
   if (!tp?.id) return false;
 
   state.selectedProduct.techProcesses = tp;
   state.selectedProduct.techProcesses.operations = tp.opers;
 };
+
+const handleClickOnComplectation = (): void => {
+  state.isShowWaybillModal = true;
+};
+
 const openInNewTabHandle = () => {
   const route = router.resolve({
     name: 'product-edit',
