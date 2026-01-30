@@ -150,3 +150,11 @@ fieldset.input-yui-kit.readonly {
   display: flex;
   justify-content: center;
 }
+
+.short-information__modal :deep(.modal-right__main_with-bottom) {
+  padding-bottom: 0;
+}
+
+.short-information__modal :deep(.modal-right__content_with-bottom) {
+  gap: 15px;
+}
