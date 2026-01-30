@@ -676,6 +676,10 @@ figure.authorization__logo-figure {
   :deep(.authorization__nav-button--back) {
     margin-top: -24px;
   }
+  .authorization__block-sessions
+    > .authorization__block__figure--session.authorization-logo__session-figure {
+    margin-top: 25px;
+  }
   .authorization__block-sessions__account {
     --width: 332px;
   }
