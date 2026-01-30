@@ -1,11 +1,11 @@
 <template>
   <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
 
-  <YModal
+  <ModalRight
     class="short-information__modal right-menu-modal modal-yui-kit shipment-short-information"
     :data-testid="props.dataTestid"
     :open="state.openModal"
-    @close="closeModal"
+    @unmount-close="closeModal"
   >
     <div :data-testid="`${props.dataTestid}-WrapperComplect1`">
       <div :data-testid="`${props.dataTestid}-WrapperComplect2`">
@@ -53,7 +53,7 @@
       :type="ActionEntityTypes.product"
       @unmount="state.showComplectModal = false"
     />
-  </YModal>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -73,6 +73,7 @@ import { useSpecificationItems } from '@/extensions/items/table-specification-it
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
 import print from 'print-js';
 import { useProductStore } from '@/stores/product';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const authStore = useAuthStore();
 const producStore = useProductStore();

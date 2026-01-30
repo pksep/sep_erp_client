@@ -19,12 +19,7 @@
         >
           <div data-testid="ModalAddWaybill-WaybillDetails-InfoBlock">
             <h3 data-testid="ModalAddWaybill-WaybillDetails-InfoHeading">
-              Информация по
-              {{
-                state.ass?.type_izd === ActionEntityTypes.cbed
-                  ? 'сборочной единице'
-                  : 'изделию'
-              }}
+              Информация по {{ informationLabel }}
             </h3>
 
             <YTable
@@ -71,48 +66,67 @@
               </template>
               <template #body>
                 <YTableRow
-                  v-if="state.ass"
                   data-testid="ModalAddWaybill-WaybillDetails-AssemblyTableRow"
                 >
+                  <!-- Обозначение сборки -->
                   <YTableTd
                     data-testid="ModalAddWaybill-WaybillDetails-DesignationCell"
                   >
-                    {{ state.ass?.cbed?.designation || '-' }}
+                    {{
+                      state.ass?.cbed?.designation ||
+                      state.product.designation ||
+                      '-'
+                    }}
                   </YTableTd>
-                  <!-- Обозначение сборки -->
+
+                  <!-- Наименование сборки -->
                   <YTableTd
                     data-testid="ModalAddWaybill-WaybillDetails-NameCell"
                   >
-                    {{ state.ass?.cbed?.name }}
-                    <AlertTriangle
-                      v-if="state.ass?.cbed?.attention"
-                      :text="state.ass?.cbed?.description"
-                    />
-                    <DiscontinuedIcon v-if="state.ass?.cbed?.discontinued" />
+                    <TableNameCell
+                      :attention="
+                        state.ass?.cbed?.attention || state.product?.attention
+                      "
+                      :discontinued="
+                        state.ass?.cbed?.discontinued ||
+                        state.product?.discontinued
+                      "
+                    >
+                      {{ state.ass?.cbed?.name || state.product.name || '-' }}
+                    </TableNameCell>
                   </YTableTd>
-                  <!-- Наименование сборки -->
+
+                  <!-- Дата отгрузки -->
                   <YTableTd
                     class="center"
                     data-testid="ModalAddWaybill-WaybillDetails-ShipmentDateCell"
                   >
-                    {{ returnFirstDate(state.ass.shipments) }}
+                    {{
+                      returnFirstDate(
+                        state.ass?.shipments || state.shipmentsList || []
+                      )
+                    }}
                   </YTableTd>
-                  <!-- Дата отгрузки -->
+
+                  <!-- Необходимое кол-во -->
                   <YTableTd
                     class="center"
                     data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityCell"
                   >
-                    {{ state.allKolvoLeftToDo }}
+                    {{ state?.allKolvoLeftToDo || 0 }}
                   </YTableTd>
-                  <!-- Необходимое кол-во -->
-                  <YTableTd
-                    class="center link"
-                    data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityCell"
-                    @click="handleOpenComplect(state.ass.id)"
-                  >
-                    {{ state.ass.collected }}
-                  </YTableTd>
+
                   <!-- Скомплектовано -->
+                  <YTableTd
+                    class="center"
+                    data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityCell"
+                    :class="{
+                      link: assemblyId
+                    }"
+                    @click="handleOpenComplect(state.ass?.id)"
+                  >
+                    {{ state?.ass?.collected || 0 }}
+                  </YTableTd>
                 </YTableRow>
               </template>
             </YTable>
@@ -397,7 +411,7 @@
               :data="state.documents"
             />
 
-            <div>
+            <div v-if="assemblyId">
               <h3
                 data-testid="ModalAddWaybill-Comment-label"
                 style="margin-block: 15px 10px"
@@ -1900,7 +1914,8 @@ import {
   ModuleInclude,
   moreMinusNum,
   Neo4jEntityTypes,
-  openInNewTab
+  openInNewTab,
+  PromisePoolService
 } from '@pksep/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -1920,6 +1935,8 @@ import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { isClientError } from '@pksep/reqi';
 import useProduct from '@/api/product';
+import useCbed from '@/api/cbed';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
@@ -1929,7 +1946,9 @@ const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const productStore = useProductStore();
 const router = useRouter();
-const { fetchById, fetchGetInclude } = useProduct();
+const { fetchById: fetchProductById, fetchGetInclude: fetchGetProductInclude } =
+  useProduct();
+const { fetchById: fetchCbedById } = useCbed();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   typeOpen: 'see'
@@ -2011,13 +2030,27 @@ const maxMeKol = computed(() => {
 });
 
 const modalLabel = computed(() => {
-  if (props.typeOpen === 'change') return 'Комплектация';
+  let type = 'изделия';
 
-  const label = `Накладная на комплектацию ${
-    state.ass?.type_izd === ActionEntityTypes.cbed ? 'Сборки' : 'Изделия'
-  }`;
+  if (state.ass?.type_izd === ActionEntityTypes.cbed || props.cbedId)
+    type = 'сборки';
+
+  if (props.typeOpen === 'change') return 'Комплектация' + ' ' + type;
+
+  const label = `Накладная на комплектацию ${type}`;
 
   return label;
+});
+
+const informationLabel = computed(() => {
+  if (props.assemblyId)
+    state.ass?.type_izd === ActionEntityTypes.cbed
+      ? 'сборочной единице'
+      : 'изделию';
+
+  if (props.cbedId) return 'сборочной единице';
+
+  return 'изделию';
 });
 
 const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
@@ -2067,10 +2100,11 @@ const unmountOperationPathMo = () => {
 };
 
 const handleOpenComplect = (
-  id: number,
+  id?: number,
   childId: string = 'null',
   childType: string = 'null'
 ): void => {
+  if (!id) return;
   const route = router.resolve({
     name: 'complect-kit',
     params: {
@@ -2362,6 +2396,31 @@ const addShipments = (id: number) => {
 };
 
 /**
+ * Подгружает дочерние cbed
+ *
+ * Используется для подгрузки для основной cbed
+ * @param ids
+ */
+const getCbedByIds = async (ids: number[]): Promise<ModelCbed[]> => {
+  const promises = [];
+  const pool = new PromisePoolService(3);
+  const cbeds = [];
+  for (const id of ids) {
+    promises.push(async () => {
+      const cbed = await fetchCbedById({
+        id
+      });
+
+      cbeds.push(cbed);
+    });
+  }
+
+  await pool.runTasks(promises);
+
+  return cbeds;
+};
+
+/**
  * Инициализирует по assemble
  */
 const initByAssembleId = async () => {
@@ -2391,22 +2450,77 @@ const initByAssembleId = async () => {
  * Инициализирует по cbed
  */
 
-const initByCbedId = async () => {};
+const initByCbedId = async () => {
+  try {
+    const promise = [
+      // Получаем актульные заказы
+      // (async () => {
+      //   const include = await fetchGetProductInclude(props.productId, {
+      //     includes: ['shipments', 'documents']
+      //   });
+      //   state.shipmentsList = include.shipments;
+      //   state.documents = include?.documents || [];
+      // })(),
+
+      // Получаем данные по продукту
+      (async () => {
+        const cbed = await fetchCbedById({
+          id: props.cbedId,
+          modelsInclude: [
+            ModuleInclude.cbed,
+            ModuleInclude.detal,
+            ModuleInclude.material
+          ]
+        });
+
+        // Продукт
+        state.product = cbed;
+
+        state.initListCbed = cbed.listCbed.slice(0);
+        state.initListDetal = cbed.listDetal.slice(0);
+        state.initListMaterial = cbed.materialList.slice(0);
+        state.initListPokMaterial = cbed.listPokDet.slice(0);
+
+        const cbedIds = cbed.listCbed.map(i => i.id);
+        state.cbed = await getCbedByIds(cbedIds);
+        // фильтруем по спецификации
+        state.detal = cbed.detals.filter(item =>
+          state.initListDetal.find(i => i.id === item.id)
+        );
+
+        // Делим материалы на покупные и производимые
+        setMaterials(cbed.materials);
+
+        state.avaPath = cbed.ava_path;
+      })()
+    ];
+
+    await Promise.all(promise);
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'w');
+      return;
+    }
+
+    throw error;
+  }
+};
 
 const initByProductId = async (): Promise<void> => {
   try {
     const promise = [
       // Получаем актульные заказы
       (async () => {
-        const include = await fetchGetInclude(props.productId, {
-          includes: ['shipments']
+        const include = await fetchGetProductInclude(props.productId, {
+          includes: ['shipments', 'documents']
         });
         state.shipmentsList = include.shipments;
+        state.documents = include?.documents || [];
       })(),
 
       // Получаем данные по продукту
       (async () => {
-        const product = await fetchById({
+        const product = await fetchProductById({
           id: props.productId,
           modelsInclude: [
             ModuleInclude.cbed,
@@ -2423,8 +2537,13 @@ const initByProductId = async (): Promise<void> => {
         state.initListMaterial = product.materialList.slice(0);
         state.initListPokMaterial = product.listPokDet.slice(0);
 
-        state.cbed = product.cbeds;
-        state.detal = product.detals;
+        // фильтруем по спецификации
+        state.cbed = product.cbeds.filter(item =>
+          state.initListCbed.find(i => i.id === item.id)
+        );
+        state.detal = product.detals.filter(item =>
+          state.initListDetal.find(i => i.id === item.id)
+        );
 
         // Делим материалы на покупные и производимые
         setMaterials(product.materials);
@@ -2460,7 +2579,11 @@ const setMaterials = (materials: ModelMaterial[]): void => {
     );
 
     if (pokMaterial) state.materialPok.push(material);
-    else state.material.push(material);
+    else {
+      const material = state.initListMaterial.find(i => i.id === material.id);
+      if (!material) continue;
+      state.material.push(material);
+    }
   }
 };
 
@@ -2475,30 +2598,27 @@ const initDocuments = async (): Promise<void> => {
         id: state.ass.cbed_id,
         includes: ['documents']
       });
+
       state.documents = res?.documents || [];
     } else if (state.ass?.cbed_id) {
       const res = await cbedStore.fetchIncludesCbed({
         id: state.ass.cbed_id,
         includes: ['documents']
       });
+
       state.documents = res?.documents || [];
     }
 
     return;
   }
 
-  // По cbed и  product
+  // По cbed
   if (props.cbedId) {
     const res = await cbedStore.fetchIncludesCbed({
       id: props.cbedId,
       includes: ['documents']
     });
-    state.documents = res?.documents || [];
-  } else if (props.productId) {
-    const res = await productStore.fetchIncludesProduct({
-      id: props.productId,
-      includes: ['documents']
-    });
+
     state.documents = res?.documents || [];
   }
 };

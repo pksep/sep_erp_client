@@ -1,5 +1,9 @@
 <template>
-  <YModal v-bind="props" class="short-information__modal" @close="closeModal">
+  <ModalRight
+    v-bind="props"
+    class="short-information__modal"
+    @unmount-close="closeModal"
+  >
     <section
       v-if="state.equipment && state.equipment.name"
       class="short-information"
@@ -120,7 +124,7 @@
       :type="ActionEntityTypes.equipment"
       @close="state.historyShow = false"
     />
-  </YModal>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -140,6 +144,7 @@ import { IModalInformationProps } from '@/components/Equipment/interfaces/interf
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const equipmentStore = useEquipmentStore();
 

@@ -1,9 +1,9 @@
 <template>
-  <YModal
+  <ModalRight
     class="short-information__modal"
     :data-testid="props.dataTestid"
     :open="state.openModal"
-    @close="closeModal"
+    @unmount-close="closeModal"
   >
     <ModalLoader v-if="state.loader" data-testid="ModalDetal-Loader" />
     <section
@@ -294,7 +294,7 @@
         >
       </div>
     </section>
-  </YModal>
+  </ModalRight>
   <ModalTechProcess
     v-if="state.techProcessIsShow"
     :key="state.techProcessKey"
@@ -343,6 +343,7 @@ import { checkIsArrayExist } from '@/utils';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import { useRouter } from 'vue-router';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const detalStore = useDetalStore();
 const router = useRouter();
