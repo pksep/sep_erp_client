@@ -6,6 +6,7 @@
         data-testid="OnlineBoard-boardFilters"
         tooltip-text-date="Начало работ"
         :type="OnlineBoardEnum.onlineBoard"
+        :working-type="StockOrderType.metall"
         @unmount="unmountRefreshFilter"
         @unmount-open-order-filter="unmountOpenOrderFilter"
       />

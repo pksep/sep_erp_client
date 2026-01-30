@@ -20,7 +20,7 @@
           title="Сотрудники:"
           is-posible-to-clear
           is-search
-          :options="unwrapTitle(getUsers as ModelUser[])"
+          :options="usersOptions"
           @change="handleSelectUser"
         />
         <YBaseFilter
@@ -82,10 +82,13 @@ import {
 import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
-import { EntityTypes, ModelUser, StockOrderType } from '@pksep/zod-shared';
+import {
+  EntityTypes,
+  EnumSubdivision,
+  StockOrderType
+} from '@pksep/zod-shared';
 import { useOperationStore } from '@/stores/operation';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
-import { unwrapTitle } from '@/utils';
 import ProductionFilter from '@/components/OnlineBoard/ProductionFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
@@ -93,6 +96,7 @@ import Chip from '@/UI/Chips/Chip.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { OnlineBoardEnum } from '@/utils/enums';
 import type { IRangeForDatePicker } from '@pksep/yui';
+import { OptionsObject } from '@/utils/types/types';
 
 const route = useRoute();
 const userStore = useUsersStore();
@@ -146,6 +150,31 @@ const state = reactive<IStateBoardFilter>({
 });
 
 const getUsers = computed(() => userStore.getUsers);
+
+const usersOptions = computed<OptionsObject[]>(() => {
+  let options: OptionsObject[] = [];
+
+  options = getUsers.value.map(item => {
+    let isCurrentType = false;
+
+    if (props.workingType) {
+      isCurrentType =
+        props.workingType === StockOrderType.metall &&
+        item.subdivision === EnumSubdivision.Metaloworking;
+
+      isCurrentType =
+        (props.workingType === StockOrderType.ass &&
+          item.subdivision === EnumSubdivision.Assemble) ||
+        isCurrentType;
+    }
+
+    return { key: item.login, value: item.login, used: isCurrentType };
+  });
+
+  options = options.sort(a => (a.used ? -1 : 1));
+
+  return options;
+});
 
 const fetchOperations = async (): Promise<void> => {
   const operationResult = await operationStore.getAllTypeOperationsStatic({
