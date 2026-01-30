@@ -248,33 +248,39 @@
                       <YCheckbox
                         size="small"
                         :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}CheckboxSelect`"
+                        :disabled="!assemblyId"
                         :model-value="item.id === state.activeShipmentId"
                         @update:model-value="addShipments(item.id)"
                       />
                     </div>
                   </YTableTd>
+
                   <YTableTd
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-OrderNumberCell`"
                   >
                     {{ item.number_order }}
                   </YTableTd>
+
                   <YTableTd
                     class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-UrgencyDateCell`"
                   >
                     {{ getLocalDate(item?.date_by_urgency) || '-' }}
                   </YTableTd>
+
                   <YTableTd
                     class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-PlannedShipmentDateCell`"
                   >
                     {{ getLocalDate(item.date_shipments) || '-' }}
                   </YTableTd>
+
                   <YTableTd
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-CustomerCell`"
                   >
                     {{ item?.company?.name }}
                   </YTableTd>
+
                   <YTableTd
                     class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-QuantityCell`"
@@ -282,6 +288,7 @@
                     {{ item.countPerShipment }}
                   </YTableTd>
                 </YTableRow>
+
                 <YTableRow
                   data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetRow"
                   @click="addShipments(-1)"
@@ -298,11 +305,13 @@
                       <YCheckbox
                         data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetCheckbox"
                         size="small"
+                        :disabled="!assemblyId"
                         :model-value="state.activeShipmentId === -1"
                         @update:model-value="addShipments(-1)"
                       />
                     </div>
                   </YTableTd>
+
                   <YTableTd
                     class="center"
                     colspan="5"
@@ -1887,6 +1896,7 @@ import {
   ModelCbed,
   ModelComment,
   ModelDetal,
+  ModelMaterial,
   ModuleInclude,
   moreMinusNum,
   Neo4jEntityTypes,
@@ -1919,7 +1929,7 @@ const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const productStore = useProductStore();
 const router = useRouter();
-const { fetchById } = useProduct();
+const { fetchById, fetchGetInclude } = useProduct();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   typeOpen: 'see'
@@ -1942,6 +1952,8 @@ const state = reactive({
 
   initListDetal: [],
   initListCbed: [],
+  initListMaterial: [],
+  initListPokMaterial: [],
 
   metalProps: null,
   assemblyProps: null,
@@ -2220,6 +2232,8 @@ const printInit = () => {
 const createComplectKit = async () => {
   if (!state.activeShipmentId) return showMessage('', 'Выберите заказ', 'w');
 
+  if (!props.assemblyId) return showMessage('', 'Сборка не выбрана', 'w');
+
   state.loader = true;
   const res = await assembleStore.fetchCreateAssembleKit({
     kolvoCollected: Number(state.myCount),
@@ -2287,8 +2301,6 @@ const watchCountsForComplit = () => {
     if (needs > kolvo - in_kit) state.isCanCompletations = false;
   }
 
-  console.log('state.initListCbed', state.initListCbed);
-
   for (const item of state.cbed) {
     if (!item) continue;
 
@@ -2297,8 +2309,6 @@ const watchCountsForComplit = () => {
     const listCbedItem = state.initListCbed.find(i => i.id === item.id);
 
     if (!listCbedItem) continue;
-
-    console.log('listCbedItem', listCbedItem, state.myCount);
 
     const quantity = listCbedItem?.quantity || 0;
 
@@ -2311,10 +2321,19 @@ const watchCountsForComplit = () => {
 
   for (const item of state.material.concat(state.materialPok)) {
     if (!item) continue;
-    // Берем кол-во на складе вычитаем в наборах и получаем кол-во которого не хватает
 
-    const { kolForIzd, material_kolvo, in_kit } = item;
-    const needs = kolForIzd * state.myCount;
+    let listMaterialItem = state.initListMaterial.find(i => i.id === item.id);
+
+    if (!listMaterialItem)
+      listMaterialItem = state.initListPokMaterial.find(i => i.id === item.id);
+
+    if (!listMaterialItem) continue;
+
+    const quantity = listMaterialItem?.quantity || 0;
+
+    const { material_kolvo, in_kit } = item;
+    const needs = quantity * state.myCount;
+    item.kolForIzd = quantity;
 
     // Если по потребности больше чем кол-ва = значит скомплектовать не можем.
     if (needs > material_kolvo - in_kit) state.isCanCompletations = false;
@@ -2376,26 +2395,45 @@ const initByCbedId = async () => {};
 
 const initByProductId = async (): Promise<void> => {
   try {
-    const product = await fetchById({
-      id: props.productId,
-      modelsInclude: [
-        ModuleInclude.cbed,
-        ModuleInclude.detal,
-        ModuleInclude.material,
-        ModuleInclude.shipments
-      ]
-    });
+    const promise = [
+      // Получаем актульные заказы
+      (async () => {
+        const include = await fetchGetInclude(props.productId, {
+          includes: ['shipments']
+        });
+        state.shipmentsList = include.shipments;
+      })(),
 
-    state.product = product;
+      // Получаем данные по продукту
+      (async () => {
+        const product = await fetchById({
+          id: props.productId,
+          modelsInclude: [
+            ModuleInclude.cbed,
+            ModuleInclude.detal,
+            ModuleInclude.material
+          ]
+        });
 
-    state.initListCbed = product.listCbed.slice(0);
-    state.initListDetal = product.listDetal.slice(0);
+        // Продукт
+        state.product = product;
 
-    state.cbed = product.cbeds;
-    state.detal = product.detals;
-    state.material = product.materials;
+        state.initListCbed = product.listCbed.slice(0);
+        state.initListDetal = product.listDetal.slice(0);
+        state.initListMaterial = product.materialList.slice(0);
+        state.initListPokMaterial = product.listPokDet.slice(0);
 
-    state.avaPath = product.ava_path;
+        state.cbed = product.cbeds;
+        state.detal = product.detals;
+
+        // Делим материалы на покупные и производимые
+        setMaterials(product.materials);
+
+        state.avaPath = product.ava_path;
+      })()
+    ];
+
+    await Promise.all(promise);
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'w');
@@ -2403,6 +2441,26 @@ const initByProductId = async (): Promise<void> => {
     }
 
     throw error;
+  }
+};
+
+/**
+ * Устанавливает покупные и производимые метериалы
+ *
+ * Использовать для cbed и product
+ * @param materials
+ */
+const setMaterials = (materials: ModelMaterial[]): void => {
+  state.material = [];
+  state.materialPok = [];
+
+  for (const material of materials) {
+    const pokMaterial = state.initListPokMaterial.find(
+      i => i.id === material.id
+    );
+
+    if (pokMaterial) state.materialPok.push(material);
+    else state.material.push(material);
   }
 };
 
