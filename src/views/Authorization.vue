@@ -719,5 +719,8 @@ figure.authorization__logo-figure {
   .authorization__sessions-subheading {
     font-size: 22px;
   }
+  section.authorization__block:not(:has(.authorization__toolbar)) {
+    margin-top: 0;
+  }
 }
 </style>
