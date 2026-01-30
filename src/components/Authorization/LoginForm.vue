@@ -302,7 +302,6 @@ onMounted(async () => {
 button.button-yui-kit.authorization__button--login {
   background: var(--primary-color);
   font-size: 20px;
-  border-radius: 12px !important;
   padding: 16px 13px;
   justify-content: center;
   &:focus,
@@ -318,7 +317,7 @@ button.button-yui-kit.authorization__button--login {
 }
 
 .authorization__label {
-  color: var(--text-neutral-color);
+  color: var(--text-light-color);
 }
 
 .authorization__label.authorization__label--darken {

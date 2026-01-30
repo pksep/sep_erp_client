@@ -597,6 +597,10 @@ figure.authorization__logo-figure {
     transform: --remove-padding-zoom 0.4s ease-out forwards;
   }
 
+  :deep(.authorization__block--login) {
+    font-size: 16px;
+  }
+
   article.authorization__block-sessions {
     min-height: calc(100vh - 2 * var(--max-padding) - 149px);
     height: auto;
@@ -642,6 +646,10 @@ figure.authorization__logo-figure {
     & h2.authorization__block-sessions__subheading {
       font-size: 30.4px;
     }
+  }
+
+  :deep(.select-list-yui-kit__list.authorization__account-login) {
+    padding: 16px;
   }
 
   section.authorization__block:not(:has(.authorization__toolbar)) {
