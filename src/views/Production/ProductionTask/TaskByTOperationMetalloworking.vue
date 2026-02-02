@@ -523,7 +523,7 @@ const init = async (): Promise<void> => {
 
 const setTotalTime = (): void => {
   state.totalInfo = {
-    deficitTime: state?.data?.totalData?.totalChildDeficit || 0,
+    deficitTime: state?.data?.totalData?.calculatedProductionTime || 0,
     remaining: state?.data?.totalData?.totalRemaining || 0,
     remainingForPt: state?.data?.totalData?.totalProductionTaskOrdered || 0,
     timeToPrepare: state?.data?.totalData?.totalProductionTime || 0

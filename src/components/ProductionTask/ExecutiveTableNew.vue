@@ -419,7 +419,7 @@
         </YTableTd>
 
         <YTableTd class="executive-table__td center">
-          {{ getTimeFromMinute(totalInfo?.timeToPrepare || 0) }}
+          {{ getTimeFromMinute(totalInfo?.deficitTime || 0) }}
         </YTableTd>
 
         <YTableTd class="executive-table__td center">
