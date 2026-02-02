@@ -173,7 +173,8 @@ const getOperation = (
 };
 
 const getTimeToProduction = (item: any): string => {
-  const operation = item.userOperations?.current;
+  const operation = item.mainOperation;
+
   if (!operation) return getTimeFromMinute(0);
   const timeInMinute = worksHors(operation, item.myQuantity);
 
