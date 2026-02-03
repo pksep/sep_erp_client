@@ -46,6 +46,8 @@ export interface ICreateProductionTaskState {
   dueDate: Date;
   inModal: boolean;
   searchStr: string;
+  readinesstoComplectationIds: number[];
+  countReadinessToComplectation?: number;
   deficitFilter: ProductionTaskDeficitFilterEnum;
 }
 

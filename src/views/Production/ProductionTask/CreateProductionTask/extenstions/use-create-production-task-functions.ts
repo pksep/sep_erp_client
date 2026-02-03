@@ -97,6 +97,7 @@ export const useCreateProductionTaskFunctions = (
   const unmountRefreshFilter = async (
     filters: PlanForProductionTaskDtoZodType & {
       range: IRangeForDatePicker | null;
+      shouldReadinessToComplectation: boolean;
     },
     newPage = 0
   ): Promise<void> => {
@@ -129,6 +130,9 @@ export const useCreateProductionTaskFunctions = (
       sortReadiness: filters.sortReadiness,
       typeOperationIds: filters.typeOperationIds,
       excludeIds: props.excludeIds,
+      assembleIds: filters.shouldReadinessToComplectation
+        ? state.readinesstoComplectationIds
+        : [],
       deficitFilteringType: state.deficitFilter
     };
 
@@ -145,16 +149,29 @@ export const useCreateProductionTaskFunctions = (
 
     state.historySearch = detailSorting;
 
-    await productionTaskStore.fetchPlanForProductionTask(state.filterObject);
+    const res = await productionTaskStore.fetchPlanForProductionTask(
+      state.filterObject
+    );
 
-    if (getProductionTask?.value) {
-      state.items = getProductionTask.value.map((item, index) => ({
-        ...item,
-        isSelected: state.items[index]?.isSelected || false,
-        typeIzd: item.type_izd || EntityTypes.detal
-      }));
-      state.allCount = getProductionTaskCount.value;
+    state.countReadinessToComplectation = res.complect?.length || 0;
+    state.readinesstoComplectationIds = res.complect;
+
+    if (
+      filters.shouldReadinessToComplectation &&
+      state.countReadinessToComplectation === 0
+    ) {
+      state.items = [];
+    } else {
+      if (getProductionTask?.value) {
+        state.items = getProductionTask.value.map((item, index) => ({
+          ...item,
+          isSelected: state.items[index]?.isSelected || false,
+          typeIzd: item.type_izd || EntityTypes.detal
+        }));
+        state.allCount = getProductionTaskCount.value;
+      }
     }
+
     state.loader = false;
   };
 
