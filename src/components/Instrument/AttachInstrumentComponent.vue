@@ -1,40 +1,81 @@
 <template>
-  <div class="attach-company-component">
-    <div v-if="state.entity.companies?.length" class="table-yui-kit__border">
-      <table class="table-yui-kit">
-        <colgroup>
-          <col />
-          <col width="50px" />
+  <div class="attach-company-component" :data-testid>
+    <div
+      v-if="state.entity.companies?.length"
+      class="table-yui-kit__border"
+      :data-testid="`${dataTestid}-Border`"
+    >
+      <table class="table-yui-kit" :data-testid="`${dataTestid}-Table`">
+        <colgroup :data-testid="`${dataTestid}-Table-Colgroup`">
+          <col :data-testid="`${dataTestid}-Table-Colgroup-Col`" />
+
+          <col
+            width="50px"
+            :data-testid="`${dataTestid}-Table-Colgroup-ColDelete`"
+          />
         </colgroup>
 
-        <thead class="table-yui-kit__thead">
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" colspan="2">Наименование</th>
+        <thead
+          class="table-yui-kit__thead"
+          :data-testid="`${dataTestid}-Table-Thead`"
+        >
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${dataTestid}-Table-Thead-TableRow`"
+          >
+            <th
+              class="table-yui-kit__th colored"
+              colspan="2"
+              :data-testid="`${dataTestid}-Table-Thead-ThName`"
+            >
+              Наименование
+            </th>
           </tr>
         </thead>
-        <tbody class="table-yui-kit__tbody">
+
+        <tbody
+          class="table-yui-kit__tbody"
+          :data-testid="`${dataTestid}-Tbody`"
+        >
           <tr
             v-for="(company, i) in state.entity.companies"
             :key="i"
             class="table-yui-kit__tr"
+            :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}`"
           >
-            <td class="table-yui-kit__td">
+            <td
+              class="table-yui-kit__td"
+              :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdName`"
+            >
               {{ company.name }}
 
               <AlertTriangle
                 v-if="company?.attention"
+                :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdName-Attention`"
                 :text="company?.description"
               />
             </td>
-            <td v-if="state.isEdit" class="table-yui-kit__td center">
-              <div class="table-yui-kit__wrapper">
+
+            <td
+              v-if="state.isEdit"
+              class="table-yui-kit__td center"
+              :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdDelete`"
+            >
+              <div
+                class="table-yui-kit__wrapper"
+                :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdDelete-Wrapper`"
+              >
                 <YButton
                   class="table-yui-kit__td__delete-button"
                   size="small"
                   type="ghost"
+                  :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdDelete-Button`"
                   @click="deleteCompany(i)"
                 >
-                  <YIcon name="delete-small" />
+                  <YIcon
+                    name="delete-small"
+                    :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${i}-TdDelete-Button-Icon`"
+                  />
                 </YButton>
               </div>
             </td>
@@ -50,16 +91,23 @@
         'attach-company-component__btn': true,
         'no-empty': state.entity.companies?.length
       }"
+      :data-testid="`${dataTestid}-Button`"
       @click="state.showSelectCompanyModal = true"
     >
       <template v-slot:left-icon>
-        <YIcon height="16" name="plus" width="16" />
+        <YIcon
+          height="16"
+          name="plus"
+          width="16"
+          :data-testid="`${dataTestid}-Button-Icon`"
+        />
       </template>
       Добавить из базы
     </YButton>
 
     <SelectAttachmentModal
       v-if="state.showSelectCompanyModal"
+      :data-testid="`${dataTestid}-SelectAttachmentModal`"
       :list="state.entity.companies"
       :open="state.showSelectCompanyModal"
       :type-recource="RecourcesEntityEnum.instrument"
@@ -77,7 +125,8 @@ import { RecourcesEntityEnum } from '@/utils/enums';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const props = withDefaults(defineProps<IAttachCompanyComponent>(), {
-  editable: false
+  editable: false,
+  dataTestid: 'AttachCompanyComponent'
 });
 
 const state = reactive({
