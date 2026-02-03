@@ -329,7 +329,9 @@ const useDeficitCbedTable = (
       timeNorm: cbed.parametrs[0]?.znach
         ? getTimeFromHour(+cbed.parametrs[0]?.znach)
         : '0 / 0',
-      myQuantity: moreMinusNum(cbed.deficit_by_sclad - cbed.production_ordered),
+      myQuantity: moreMinusNum(
+        cbed.deficit_by_sclad - cbed.quantity - Math.abs(cbed.deficit)
+      ),
       orderedByProduction: cbed.production_ordered,
       realRemaining:
         cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad,
