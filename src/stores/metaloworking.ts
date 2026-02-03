@@ -83,12 +83,6 @@ export const useMetalworkingStore = defineStore('metalworking', {
       });
       this.addMetallworkingPagination(res);
 
-      this._metaloworkings = sortProductionItems<ModelMetaloworking>({
-        itemToSort: this._metaloworkings,
-        shipmentPath: [['shipment']],
-        entityPath: [['detal']]
-      });
-
       return res;
     },
     async fetchMetalloworkingDelete(id: number): Promise<ModelMetaloworking> {

@@ -17,6 +17,7 @@ export type IHandleScroll = {
 export type OptionsObject = {
   key: string;
   value: string;
+  used?: boolean;
 };
 
 export interface IDataTestidProp {
