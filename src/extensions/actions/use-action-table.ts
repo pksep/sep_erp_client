@@ -5,6 +5,7 @@ import { handleScroll } from '@/utils/pagination';
 import { storeToRefs } from 'pinia';
 import { reactive, ref } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
+import { ActionWithParsedTextType } from '@pksep/zod-shared';
 
 const useActionTable = (options?: IOptionsUseActionTable) => {
   const actionStore = useActionsStore();
@@ -13,9 +14,13 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
   const state = reactive<{
     isScrolling: boolean;
     page: number;
+    actions: ActionWithParsedTextType[];
+    count: number;
   }>({
     isScrolling: false,
-    page: 0
+    page: 0,
+    actions: [],
+    count: 0
   });
 
   const fetchActions = async (data: ActionsByParamDto): Promise<void> => {
