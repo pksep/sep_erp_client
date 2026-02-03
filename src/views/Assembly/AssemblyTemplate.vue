@@ -1100,10 +1100,14 @@ const getOptionsPopover = computed(() => {
         value: 'Примечание',
         function: () => openDescription(assembly.description)
       },
-      {
-        value: 'Принадлежность',
-        function: () => openNeedShipmentsToSclad(assembly)
-      }
+      ...(assembly.type !== 'product'
+        ? [
+            {
+              value: 'Принадлежность',
+              function: () => openNeedShipmentsToSclad(assembly)
+            }
+          ]
+        : [])
     ];
   } else if (props.type === AssemblyTableTypeEnum.assemblySclad) {
     return (assembly: any) => [
