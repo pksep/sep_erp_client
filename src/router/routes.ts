@@ -47,14 +47,14 @@ export const routes: RouteRecordRaw[] = [
     meta: { title: 'Архив' }
   },
 
-  {
-    path: '/testImg',
-    name: 'testImg',
-    component: () => import('@/views/TestPages/TestImg.vue'),
-    meta: {
-      title: 'Тестовая страница изображения'
-    }
-  },
+  // {
+  //   path: '/testImg',
+  //   name: 'testImg',
+  //   component: () => import('@/views/TestPages/TestImg.vue'),
+  //   meta: {
+  //     title: 'Тестовая страница изображения'
+  //   }
+  // },
 
   {
     path: '/resultworks',
