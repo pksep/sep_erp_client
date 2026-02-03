@@ -1,24 +1,14 @@
 <template>
-  <section :data-testid="props.dataTestid">
-    <header class="authorization__block__header" data-testid="LoginForm-Header">
+  <section class="login-form" :data-testid="props.dataTestid">
+    <header class="login-form__header" data-testid="LoginForm-Header">
       <slot name="header" />
-      <figure
-        class="authorization__block__figure relative"
-        data-testid="LoginForm-Header-Figure"
-      >
-        <picture data-testid="LoginForm-HeaderFigure-HeaderPicture">
-          <img
-            alt="логотип sep-erp"
-            class="authorization__block__figure__logo"
-            data-testid="LoginForm-HeaderPicture-HeaderImg"
-            loading="lazy"
-            src="@/assets/icons/Logotype.png"
-          />
-          <SantaHat />
-        </picture>
-      </figure>
+      <AuthorizationFigure
+        class="authorization-figure__logo--login authorization-figure__logo--desktop"
+        data-testid="LoginForm-Figure"
+        variant="login"
+      />
     </header>
-    <div class="authorization__block__login" data-testid="LoginForm-Block">
+    <div class="authorization__block--login" data-testid="LoginForm-Block">
       <h1 class="authorization__title" data-testid="LoginForm-Block-Title">
         Вход в ERP-систему
       </h1>
@@ -27,7 +17,7 @@
         data-testid="LoginForm-Inputs-TabelNumber"
       >
         <label
-          class="authorization__label authorization__label_darken"
+          class="authorization__label authorization__label--darken"
           data-testid="LoginForm-TabelNumber-Label"
           for="tabel"
           >Табельный номер</label
@@ -48,7 +38,7 @@
       </div>
       <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
         <label
-          class="authorization__label authorization__label_darken"
+          class="authorization__label authorization__label--darken"
           data-testid="LoginForm-Login-Label"
           for="initial"
           >Логин</label
@@ -80,12 +70,12 @@
         <YCheckbox
           id="save"
           v-model="loginState.isSaveSession"
-          class="authorization__save-account__checkbox"
+          class="authorization__save-account-checkbox"
           data-testid="LoginForm-SaveAccount-Checkbox"
           size="big"
         />
         <label
-          class="authorization__label authorization__label_checkbox"
+          class="authorization__label authorization__label--checkbox"
           data-testid="LoginForm-Checkbox-Label"
           for="save"
         >
@@ -94,7 +84,7 @@
       </div>
       <YButton
         ref="buttonLoginRef"
-        class="authorization__login"
+        class="authorization__button--login"
         data-testid="LoginForm-Login-Button"
         size="small"
         type="submit"
@@ -111,9 +101,9 @@
 <script setup lang="ts">
 import { reactive, watch, onMounted, ref } from 'vue';
 import Password from '@/components/Authorization/Password';
+import AuthorizationFigure from '@/components/Authorization/AuthorizationFigure.vue';
 import type { IDataTestIdProp } from './interfaces/interfaces';
 import { showMessage } from '@/utils/';
-import SantaHat from '@/UI/Holidays/SantaHat.vue';
 
 interface Profile {
   id?: number;
@@ -289,6 +279,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.login-form {
+  width: 100%;
+}
+
 .authorization__title {
   font-size: 30px;
   font-weight: normal;
@@ -305,10 +299,9 @@ onMounted(async () => {
   align-items: center;
 }
 
-button.button-yui-kit.authorization__login {
+button.button-yui-kit.authorization__button--login {
   background: var(--primary-color);
   font-size: 20px;
-  border-radius: 12px !important;
   padding: 16px 13px;
   justify-content: center;
   &:focus,
@@ -324,25 +317,28 @@ button.button-yui-kit.authorization__login {
 }
 
 .authorization__label {
-  color: var(--text-neutral-color);
+  color: var(--text-light-color);
 }
 
-.authorization__label.authorization__label_darken {
+.authorization__label.authorization__label--darken {
   color: #666666;
 }
 
-label.authorization__label.authorization__label_checkbox {
+label.authorization__label.authorization__label--checkbox {
   font-size: 18px;
   user-select: none;
 }
 
-.authorization__block__login {
+.authorization__block--login {
   display: grid;
   place-content: center;
   font-size: 14px;
   gap: 25px;
   margin-top: 44px;
   margin-bottom: 129px;
+  width: fit-content;
+  max-width: 100%;
+  justify-self: center;
 }
 
 .authorization__inputs {
@@ -350,7 +346,7 @@ label.authorization__label.authorization__label_checkbox {
   gap: 7px;
 }
 
-.authorization__save-account__checkbox:disabled {
+.authorization__save-account-checkbox:disabled {
   border-color: var(--text-light-color);
 }
 
@@ -388,19 +384,58 @@ label.authorization__label.authorization__label_checkbox {
   }
 }
 
-header.authorization__block__header {
+header.authorization__header {
   display: grid;
   grid-auto-flow: column;
   align-items: center;
   padding: 0 40px;
   width: 100%;
-  & .authorization__block__figure {
-    & .authorization__block__figure__logo {
-      width: 60px;
-      height: 60px;
-    }
-    margin: 0;
-    justify-self: end;
+}
+
+header.login-form__header :deep(.authorization-figure__logo--login) {
+  margin: 0;
+  margin-right: 40px;
+  justify-self: end;
+}
+
+@media (width <= 640px) {
+  .authorization__block--login {
+    align-self: center;
+    margin-top: 15px;
+    margin-bottom: 15px;
+    padding-inline: 15px;
+    grid-template-columns: max-content;
+  }
+  .authorization__title {
+    margin-top: 0;
+  }
+  header.login-form__header {
+    display: flex;
+    justify-content: space-between;
+    padding: 0;
+  }
+
+  .authorization__combobox {
+    --width: 348px;
+  }
+  .authorization__combobox :deep(.filter__options) {
+    max-height: 117px;
+  }
+  .authorization__combobox :deep(input.combobox__input) {
+    padding-block: 18px;
+  }
+  :deep(fieldset.input-yui-kit.authorization__input)
+    input.input-yui-kit__input {
+    padding-block: 17.5px;
+  }
+}
+
+@media (width <= 384px) {
+  .authorization__combobox {
+    --width: 332px;
+  }
+  .authorization__block-sessions-login {
+    max-height: 573px;
   }
 }
 </style>
