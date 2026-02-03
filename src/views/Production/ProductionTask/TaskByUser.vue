@@ -1,31 +1,71 @@
 <template>
-  <BasePage class="task-by-user">
+  <BasePage class="task-by-user" data-testid="TaskByUser">
     <template #title> Производственные задания для пользователя </template>
 
     <template #default>
-      <div id="task-by-user-content" class="task-by-user__content">
-        <div class="task-by-user__label">
-          <div class="task-by-user__label-title">Сотрудник:</div>
-          <div class="task-by-user__employee">{{ state.data.user?.login }}</div>
+      <div
+        id="task-by-user-content"
+        class="task-by-user__content"
+        data-testid="TaskByUser-Content"
+      >
+        <div
+          class="task-by-user__label"
+          data-testid="TaskByUser-Content-LabelEmployee"
+        >
+          <div
+            class="task-by-user__label-title"
+            data-testid="TaskByUser-Content-LabelEmployee-Title"
+          >
+            Сотрудник:
+          </div>
+
+          <div
+            class="task-by-user__employee"
+            data-testid="TaskByUser-Content-LabelEmployee-Login"
+          >
+            {{ state.data.user?.login }}
+          </div>
         </div>
-        <div class="task-by-user__label">
-          <div class="task-by-user__label-title">Дата:</div>
 
-          <YCalendar is-small :set-date="date" @change="handleChangeDate" />
+        <div
+          class="task-by-user__label"
+          data-testid="TaskByUser-Content-LabelDateTime"
+        >
+          <div
+            class="task-by-user__label-title"
+            data-testid="TaskByUser-Content-LabelDateTime-Title"
+          >
+            Дата:
+          </div>
 
-          <div class="task-by-user__label-title">Время:</div>
+          <YCalendar
+            data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
+            is-small
+            :set-date="date"
+            @change="handleChangeDate"
+          />
+
+          <div
+            class="task-by-user__label-title"
+            data-testid="TaskByUser-Content-LabelDateTime-Time"
+          >
+            Время:
+          </div>
 
           <YTimePicker
+            data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
             hide-clear-button
             :model-value="date"
             @update:model-value="handleChangeTime"
           />
         </div>
+
         <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />
 
-        <div class="task-by-user__list">
+        <div class="task-by-user__list" data-testid="TaskByUser-Content-List">
           <ExecutiveContent
             ref="executiveContent"
+            :data-testid="`TaskByUser-Content-List-ExecutiveContent`"
             :positions="state.positions"
             @unmount-changed-idx="unmountChangeIndex"
           />

@@ -181,7 +181,7 @@ export interface IExecutiveContentItem
   calculatedTime?: string;
 }
 
-export interface IExecutiveContentProps {
+export interface IExecutiveContentProps extends IDataTestidProp {
   positions: IExecutiveContentItem[];
 }
 
