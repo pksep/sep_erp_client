@@ -15,7 +15,7 @@
 
           <YBaseFilter
             v-model="state.choosenUser"
-            class="actions__select"
+            class="actions__select actions__select_user"
             default-option="Все"
             title="Сотрудники:"
             is-posible-to-clear
@@ -23,6 +23,11 @@
             is-show-mini-options
             :options="state.optionsUser"
             @click="unmountClickUserFilter"
+          />
+
+          <FilterActionType
+            v-model="state.choosenCategory"
+            class="actions__select actions__select_type"
           />
 
           <YButton
@@ -36,12 +41,6 @@
         </div>
 
         <div class="actions__row">
-          <CategoriesFilters
-            ref="categoriesRef"
-            v-model="state.choosenCategory"
-            class="actions__categories"
-          />
-
           <TableAction
             class="actions__table"
             :actions="stataActions.actions"
@@ -66,14 +65,14 @@
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useCalendar from '@/extensions/use-calendar';
-import { TChooseActionEntityTypes } from '@/components/Actions/interfaces/interfaces';
-import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import useActionTable from '@/extensions/actions/use-action-table';
-import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
 import TableAction from '@/components/Actions/TableAction.vue';
 import type { TCroppedUser } from '@/stores/interfaces/users';
 import type { OptionsObject } from '@pksep/yui';
 import { areDatesEqual } from '@/utils';
+import FilterActionType from '@/UI/Filters/FilterActionType.vue';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 
 const { range, handleChange } = useCalendar({
   defaultRange: {
@@ -85,14 +84,14 @@ const { range, handleChange } = useCalendar({
 const choosenIdUser = computed(() => state.choosenUser.map(id => Number(id)));
 
 const state = reactive<{
-  choosenCategory: TChooseActionEntityTypes;
+  choosenCategory: ActionEntityTypes | string;
   optionsUser: OptionsObject[];
   choosenUser: string[];
   isShowUserChose: boolean;
   isDefaultValue: boolean;
   loader: boolean;
 }>({
-  choosenCategory: 'all',
+  choosenCategory: null,
   choosenUser: [],
   isDefaultValue: true,
   isShowUserChose: false,
@@ -109,13 +108,10 @@ const {
   loader: state.loader
 });
 
-const categoriesRef =
-  useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef');
-
 const changeFilters = async (): Promise<void> => {
   state.loader = true;
   clearActions();
-  const type = state.choosenCategory === 'all' ? null : state.choosenCategory;
+  const type = state.choosenCategory === '' ? null : state.choosenCategory;
   const usersIds = state.choosenUser.length
     ? state.choosenUser.map(id => Number(id))
     : undefined;
@@ -155,7 +151,7 @@ watch(
   ],
   () => {
     let isDefault = true;
-    if (isDefault) isDefault = state.choosenCategory === 'all';
+    if (isDefault) isDefault = state.choosenCategory === '';
     if (isDefault)
       isDefault =
         areDatesEqual(new Date(), range.value.start) &&
@@ -167,7 +163,7 @@ watch(
 );
 
 const formatedCallPagination = (event: Event): void => {
-  const type = state.choosenCategory === 'all' ? null : state.choosenCategory;
+  const type = state.choosenCategory === '' ? null : state.choosenCategory;
   const usersIds = state.choosenUser.length
     ? state.choosenUser.map(id => Number(id))
     : undefined;
@@ -186,7 +182,7 @@ const resetFilters = (): void => {
   };
 
   state.choosenUser = [];
-  state.choosenCategory = 'all';
+  state.choosenCategory = '';
   state.isDefaultValue = true;
 };
 
@@ -240,11 +236,13 @@ onMounted(async () => {
 }
 
 .actions .actions__select {
-  --filter-padding: 11px 10px;
   width: auto;
 }
 
-.actions .actions__select :deep(.filter__options) {
+.actions__select_type {
+}
+
+.actions .actions__select_user :deep(.filter__options) {
   display: none;
 }
 
