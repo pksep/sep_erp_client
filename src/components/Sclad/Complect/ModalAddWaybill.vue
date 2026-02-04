@@ -707,6 +707,9 @@
                     <!-- Дефицит по комплектации -->
                     <YTableTd
                       class="center"
+                      :class="{
+                        deficit: cbed.deficit_by_sclad < 0
+                      }"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-ScladNeedCell`"
                       @click="
                         openNeedsShipmentsToSclad(cbed, ActionEntityTypes.cbed)
@@ -980,6 +983,7 @@
                     class="td-row"
                     :data-testid="`ModalAddWaybill-DetailsTable-TableRow-${det.id}`"
                   >
+                    <!-- popover -->
                     <YTableTd @click.stop="togglePopover(`det${det.id}`)">
                       <YPopover
                         tooltip="Документы, примечание и др."
@@ -1008,12 +1012,16 @@
                         @close="() => (state.openPopoverId = null)"
                       />
                     </YTableTd>
+
+                    <!-- № -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NumberCell`"
                     >
                       {{ Number(inx) + 1 }}
                     </YTableTd>
+
+                    <!-- Изображение -->
                     <YTableTd
                       class="center img_preload"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-ImageCell`"
@@ -1025,31 +1033,39 @@
                         :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-Image`"
                       />
                     </YTableTd>
+
+                    <!-- Обозначение -->
                     <YTableTd
                       class="left"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DesignationCell`"
                     >
                       {{ det.designation }}
                     </YTableTd>
+
+                    <!-- Наименование -->
                     <YTableTd
                       class="link left"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameCell`"
                       @click.stop="openDetal(det)"
                     >
-                      {{ det.name }}
-                      <AlertTriangle
-                        v-if="det?.attention"
-                        :text="det?.description"
-                      />
-                      <DiscontinuedIcon v-if="det.discontinued" />
+                      <TableNameCell
+                        :attention="det.attention"
+                        :description="det.description"
+                        :discontinued="det.discontinued"
+                      >
+                        {{ det.name }}
+                      </TableNameCell>
                     </YTableTd>
+
+                    <!-- Кол-во на едю -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-QuantityPerUnitCell`"
                     >
                       {{ det.kolForIzd }}
                     </YTableTd>
-                    <!-- Кол-во на ед. -->
+
+                    <!-- Параметры заготовки -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-ZagParamCell`"
@@ -1059,23 +1075,33 @@
                         :characteristics="det?.workpiece_characterization"
                       />
                     </YTableTd>
-                    <!-- Параметры Заготовки -->
+
+                    <!-- Материал -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-MaterialCell`"
                     >
-                      {{ det.material || 'Нет заготовки' }}
+                      {{ det.mat_za_obj?.name || 'Нет заготовки' }}
                     </YTableTd>
-                    <!-- Материал -->
+
+                    <!-- Потребность -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NeedCell`"
                     >
                       {{ det.kolForIzd * state.myCount }}
                     </YTableTd>
-                    <!-- Потребность -->
+
+                    <!-- Дефицит по комплектации -->
                     <YTableTd
                       class="center"
+                      :class="{
+                        deficit:
+                          returnDeficit(
+                            det.kolForIzd * state.myCount,
+                            moreMinusNum(det.quantity - det.in_kit)
+                          ) < 0
+                      }"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DeficitCell`"
                     >
                       {{
@@ -1085,9 +1111,13 @@
                         )
                       }}
                     </YTableTd>
-                    <!-- Дефицит = Кол-во - потребность -->
+
+                    <!-- Потребность по заказам склада -->
                     <YTableTd
                       class="center link"
+                      :class="{
+                        deficit: det.deficit_by_sclad < 0
+                      }"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-ScladNeedCell`"
                       @click="
                         openNeedsShipmentsToSclad(det, ActionEntityTypes.detal)
@@ -1095,21 +1125,24 @@
                     >
                       {{ det.deficit_by_sclad }}
                     </YTableTd>
-                    <!-- Потребность по заказам покупателя -->
+
+                    <!-- Общий дефицит -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-TotalDeficitCell`"
                     >
                       {{ det.deficit }}
                     </YTableTd>
-                    <!-- Дефицит = Кол-во - потребность -->
+
+                    <!-- Свободное кол-во -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-FreeQuantityCell`"
                     >
                       {{ moreMinusNum(det.quantity - det.in_kit) }}
                     </YTableTd>
-                    <!-- Свободное кол-во -->
+
+                    <!-- Кол-во -->
                     <YTableTd
                       class="center link"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-QuantityCell`"
@@ -1121,6 +1154,8 @@
                     >
                       {{ det.quantity }}
                     </YTableTd>
+
+                    <!-- В наборах -->
                     <YTableTd
                       class="center link"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-InKitsCell`"
@@ -1130,14 +1165,16 @@
                     >
                       {{ det.in_kit }}
                     </YTableTd>
-                    <!-- В наборах -->
+
+                    <!-- Место -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-LocationCell`"
                     >
                       {{ '-' }}
                     </YTableTd>
-                    <!-- Место -->
+
+                    <!-- Статус со склада -->
                     <YTableTd
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-StatusCell`"
                     >
@@ -1156,13 +1193,16 @@
                         :text="falseStatus()"
                       />
                     </YTableTd>
-                    <!-- Статус со склада -->
+
+                    <!-- Заказано -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-OrderedCell`"
                     >
                       {{ det.production_ordered }}
                     </YTableTd>
+
+                    <!-- Готовность в % -->
                     <YTableTd
                       :class="'tooltip center'"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-CompletionPercentageCell`"
@@ -1320,25 +1360,38 @@
                     <YTableTd
                       @click.stop="togglePopover(`materialPok${mat.id}`)"
                     >
-                      <YPopover
-                        tooltip="Документы и примечание"
-                        :data-testid="`${props.dataTestid}-Popover${mat.id}`"
-                        :is-show="
-                          state.openPopoverId === `materialPok${mat.id}`
-                        "
-                        :options="[
-                          {
-                            value: 'Документы',
-                            function: () =>
-                              openDocuments(mat.id, ActionEntityTypes.material)
-                          },
-                          {
-                            value: 'Примечание',
-                            function: () => openDescription(mat.description)
-                          }
-                        ]"
-                        @close="() => (state.openPopoverId = null)"
-                      />
+                      <div class="modal-add-waybill__wrapper">
+                        <YPopover
+                          tooltip="Документы и примечание"
+                          :data-testid="`${props.dataTestid}-Popover${mat.id}`"
+                          :is-show="
+                            state.openPopoverId === `materialPok${mat.id}`
+                          "
+                          :options="[
+                            {
+                              value: 'Документы',
+                              function: () =>
+                                openDocuments(
+                                  mat.id,
+                                  ActionEntityTypes.material
+                                )
+                            },
+                            {
+                              value: 'Примечание',
+                              function: () => openDescription(mat.description)
+                            },
+                            {
+                              value: 'Заказы',
+                              function: () =>
+                                returnShipmentsDateModal(
+                                  mat,
+                                  EntityTypes.material
+                                )
+                            }
+                          ]"
+                          @close="() => (state.openPopoverId = null)"
+                        />
+                      </div>
                     </YTableTd>
                     <YTableTd
                       class="center"
@@ -1589,23 +1642,36 @@
                     :data-testid="`ModalAddWaybill-MaterialsTable-TableRow-${mat.id}`"
                   >
                     <YTableTd @click.stop="togglePopover(`mat${mat.id}`)">
-                      <YPopover
-                        tooltip="Документы и примечание"
-                        :data-testid="`${props.dataTestid}-Popover${mat.id}`"
-                        :is-show="state.openPopoverId === `mat${mat.id}`"
-                        :options="[
-                          {
-                            value: 'Документы',
-                            function: () =>
-                              openDocuments(mat.id, ActionEntityTypes.material)
-                          },
-                          {
-                            value: 'Примечание',
-                            function: () => openDescription(mat.description)
-                          }
-                        ]"
-                        @close="() => (state.openPopoverId = null)"
-                      />
+                      <div class="modal-add-waybill__wrapper">
+                        <YPopover
+                          tooltip="Документы и примечание"
+                          :data-testid="`${props.dataTestid}-Popover${mat.id}`"
+                          :is-show="state.openPopoverId === `mat${mat.id}`"
+                          :options="[
+                            {
+                              value: 'Документы',
+                              function: () =>
+                                openDocuments(
+                                  mat.id,
+                                  ActionEntityTypes.material
+                                )
+                            },
+                            {
+                              value: 'Примечание',
+                              function: () => openDescription(mat.description)
+                            },
+                            {
+                              value: 'Заказы',
+                              function: () =>
+                                returnShipmentsDateModal(
+                                  mat,
+                                  EntityTypes.material
+                                )
+                            }
+                          ]"
+                          @close="() => (state.openPopoverId = null)"
+                        />
+                      </div>
                     </YTableTd>
                     <YTableTd
                       class="center"
@@ -1803,9 +1869,9 @@
       :type="state.typeForShipment"
     />
     <ModalAttachFileComponent
-      v-if="state.itemFiles && state.showModalOpenFile"
       v-model="state.itemFiles"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalOpenFile`"
+      :open="state.showModalOpenFile"
       @close="state.showModalOpenFile = false"
     />
     <ModalDescription
@@ -2580,9 +2646,11 @@ const setMaterials = (materials: ModelMaterial[]): void => {
 
     if (pokMaterial) state.materialPok.push(material);
     else {
-      const material = state.initListMaterial.find(i => i.id === material.id);
-      if (!material) continue;
-      state.material.push(material);
+      const listMaterial = state.initListMaterial.find(
+        i => i.id === material.id
+      );
+      if (!listMaterial) continue;
+      state.material.push(listMaterial);
     }
   }
 };
@@ -2834,5 +2902,14 @@ h3 {
 
 .modal-add-waybill__table {
   --th-horizontal-padding: 2px;
+}
+
+.modal-add-waybill__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.deficit {
+  color: var(--error-dark-color);
 }
 </style>
