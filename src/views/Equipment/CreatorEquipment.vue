@@ -469,9 +469,10 @@ onMounted(async () => {
   ]);
 
   if (state.entity.typeOperations?.length) {
-    defaultOptionOperation.value = state.entity.typeOperations.map(
-      type => type.id
-    );
+    const typeOperationIds = state.entity.typeOperations.map(type => type.id);
+
+    defaultOptionOperation.value = typeOperationIds;
+    state.entity.typeOperationId = typeOperationIds;
   }
 
   state.accessedTypeOperation = JSON.parse(
