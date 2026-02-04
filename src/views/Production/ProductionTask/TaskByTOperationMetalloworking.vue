@@ -539,6 +539,14 @@ watch(
   }
 );
 
+watch(
+  () => stateEquipments.equipmentIds,
+  () => loadOperation(),
+  {
+    deep: true
+  }
+);
+
 const init = async (): Promise<void> => {
   const tOperationId = Number(props.tOperationId);
   if (!tOperationId) {
@@ -547,8 +555,6 @@ const init = async (): Promise<void> => {
   }
 
   await Promise.all([loadEquipmentForFilter(), loadOperation()]);
-
-  console.log('state.data', state.data);
 
   setTotalTime();
 
