@@ -544,7 +544,9 @@ const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const { fetchOneOperationById, createOperation, updateOperation } =
   useOperation();
-const props = withDefaults(defineProps<IModalAddOperationProps>(), {});
+const props = withDefaults(defineProps<IModalAddOperationProps>(), {
+  techProcessId: null
+});
 const emits = defineEmits<IModalAddOperationEmit>();
 const defaultOption = ref(null);
 
@@ -674,10 +676,16 @@ const saveOperation = async (): Promise<void> => {
     return;
   }
 
+  if (!props.techProcessId) {
+    showMessage('', 'Выберите Технологический процесс', 'w');
+    return;
+  }
+
   state.formData.append('name', state.name);
   state.formData.append('preTime', state.preTime);
   state.formData.append('helperTime', state.helperTime);
   state.formData.append('mainTime', state.mainTime);
+  state.formData.append('techProcessId', props.techProcessId);
   state.formData.append(
     'generalCountTime',
     Number(state.preTime) + Number(state.helperTime) + Number(state.mainTime)

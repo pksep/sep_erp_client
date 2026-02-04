@@ -354,7 +354,11 @@
 
         <!-- Расчётная дата изготовления -->
         <YTableTd class="center" data-testid="OperationTable-tdEstimateDate">
-          {{ getLocalDateAndTime(item.calculateNeedsTime, true) }}
+          {{
+            item.calculateNeedsTime
+              ? getLocalDateAndTime(item.calculateNeedsTime, true)
+              : '-'
+          }}
         </YTableTd>
 
         <!-- Дата по срочности -->

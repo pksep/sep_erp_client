@@ -222,7 +222,7 @@
     <template v-if="items?.length" #body>
       <YTableRow
         v-for="(item, inx) of items"
-        :key="`${item.detalId}_${inx}`"
+        :key="`${item.productionTaskId}-${item.detalId}`"
         class="td-row operation-table__row"
         data-testid="OperationTable-tbodyRow"
       >

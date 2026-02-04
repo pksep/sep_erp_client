@@ -30,6 +30,7 @@
             ref="table"
             class="task-by-operation__table"
             :items="state.positions"
+            :total-info="state.totalInfo"
             :type="ExecutiveTypeEnum.equipment"
             @unmount-change-executer="unmountChangeExecuter"
             @unmount-change-idx="unmountChangePosition"
@@ -57,14 +58,6 @@
       </div>
 
       <Loader v-if="state.loader" data-testid="TaskByEquipment-Loader" />
-
-      <ModalBaseEquipment
-        get-one
-        :open="state.isShowEquipmentChooseModal"
-        :t-operation-id="Number(tOperationId)"
-        @unmount-close="unmountCloseModal"
-        @unmount-response="unmountSelectEquipment"
-      />
     </template>
   </BasePage>
 </template>
@@ -75,6 +68,7 @@ import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
+  IExecutiveBodyTotalProps,
   IExecutiveMark,
   IExecutiveTableItemNew,
   IShortOperationItem
@@ -82,7 +76,6 @@ import {
 import {
   calculateEndDate,
   IzdType,
-  ModelEquipment,
   ModelMarks,
   ModelOperation,
   worksHors
@@ -92,7 +85,6 @@ import printJS from 'print-js';
 import ExecutiveTableNew from '@/components/ProductionTask/ExecutiveTableNew.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import { ProductTypeEnum } from '@/utils/enums';
-import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
@@ -119,26 +111,25 @@ const state = reactive<{
   loader: boolean;
   data: any;
   positions: IExecutiveTableItemNew[];
-  isShowEquipmentChooseModal: boolean;
-  changeableOperationPosId: number | null;
   currentEndTime: Date | null;
+  totalInfo: IExecutiveBodyTotalProps;
 }>({
   loader: true,
   data: {
     positions: [],
     equipment: { name: '' }
   },
-  isShowEquipmentChooseModal: false,
   positions: [],
-  changeableOperationPosId: null,
-  currentEndTime: null
+  currentEndTime: null,
+  totalInfo: {
+    deficitTime: 0,
+    remaining: 0,
+    remainingForPt: 0,
+    timeToPrepare: 0
+  }
 });
 
 const tableRef = useTemplateRef('table');
-
-const unmountCloseModal = (): void => {
-  state.isShowEquipmentChooseModal = false;
-};
 
 /**
  * Обрабатывает изменение позиции задачи
@@ -176,13 +167,26 @@ const unmountChangePosition = async (
 /**
  * Обрабатывает событие выбора из таблицы
  *
- * открывает модальное окно для выбора исполнителя (оборудование)
+ * Заменяет значение исполнителя (оборудование) в задаче
  * @param idTask
  */
-const unmountChangeExecuter = (operationPosId: number): void => {
-  state.changeableOperationPosId = operationPosId;
+const unmountChangeExecuter = (
+  operationPosId: number,
+  executerId: number,
+  executerLabel: string
+): void => {
+  const task = state.positions.find(
+    item => item.operationPosId === operationPosId
+  );
 
-  showEquipmentSelect();
+  if (!task) return;
+
+  task.executerEntity = {
+    id: executerId,
+    label: executerLabel
+  };
+
+  changeEquipmentInPosition(task.operationPosId, executerId);
 };
 
 /**
@@ -195,40 +199,12 @@ const unmountResetExecuter = async (operationPosId: number): Promise<void> => {
     item => item.operationPosId === operationPosId
   );
 
-  // Вызываем событие измения исполнителя
-  unmountChangeExecuter(operationPosId);
-
   if (!task) return;
 
   // Сбрасываем позицию
   task.executerEntity = null;
   // Отправляем запрос на свервер на сброс
   changeEquipmentInPosition(task.operationPosId, null);
-};
-
-/**
- * Обрабатывает выбор оборудования
- *
- * Заменяет значение исполнителя (оборудование) в задаче
- * @param value
- */
-const unmountSelectEquipment = (value: ModelEquipment | null): void => {
-  if (!value) return;
-
-  if (state.changeableOperationPosId === null) return;
-
-  const task = state.positions.find(
-    item => item.operationPosId === state.changeableOperationPosId
-  );
-
-  if (!task) return;
-
-  task.executerEntity = {
-    id: value.id,
-    label: value.name
-  };
-
-  changeEquipmentInPosition(task.operationPosId, value.id);
 };
 
 /**
@@ -285,13 +261,6 @@ const updatePositions = (operationPosId: number, newIdx: number) => {
   state.positions.splice(newIdx, 0, moved);
 
   setStartTime();
-};
-
-/**
- * Показывает модальное окно выбора оборудования
- */
-const showEquipmentSelect = (): void => {
-  state.isShowEquipmentChooseModal = true;
 };
 
 const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
@@ -545,7 +514,20 @@ const init = async (): Promise<void> => {
   state.positions =
     state.data.positions?.map(item => getTaskByEquipmentItem(item)) || [];
 
+  console.log('state.data', state.data);
+
+  setTotalTime();
+
   state.loader = false;
+};
+
+const setTotalTime = (): void => {
+  state.totalInfo = {
+    deficitTime: state?.data?.totalData?.calculatedProductionTime || 0,
+    remaining: state?.data?.totalData?.totalRemaining || 0,
+    remainingForPt: state?.data?.totalData?.totalProductionTaskOrdered || 0,
+    timeToPrepare: state?.data?.totalData?.totalProductionTime || 0
+  };
 };
 
 onMounted(async () => {

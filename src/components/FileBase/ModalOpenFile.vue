@@ -18,6 +18,7 @@
       >
         Карточка файла
       </h3>
+
       <div
         class="file-modal__content__btns"
         :data-testid="`${props.dataTestid}-Buttons`"
@@ -29,6 +30,7 @@
         >
           Открыть
         </YButton>
+
         <YButton
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-DownloadButton`"
@@ -39,6 +41,7 @@
           </template>
           Скачать
         </YButton>
+
         <YButton
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-PrintButton`"
@@ -77,7 +80,7 @@
           class="file-modal__content__file-name__content"
           :data-testid="`${props.dataTestid}-FileContent-Content`"
         >
-          {{ state.name + '.' + state.typeFile?.name || '' }}
+          {{ state.name + '.' + (state?.typeFile?.name || '') }}
         </span>
       </div>
 
@@ -441,10 +444,10 @@ const isCanPrint = computed(
   () => state.typeFile?.name && !printableFormats.includes(state.typeFile.name)
 );
 
+const fullName = computed(() => state.name + '.' + state.typeFile.name);
+
 const checkUniqueName = debounce(async (): Promise<void> => {
-  const id = Number(
-    await filesStore.checkNameUniq(state.name + '.' + state.typeFile.name)
-  );
+  const id = Number(await filesStore.checkNameUniq(fullName.value));
 
   state.noUnique = id !== 0 && id !== state.id;
 }, 300);
@@ -511,7 +514,7 @@ const handleOpen = (url: string): void => {
 
 const handleDownload = async (fileName: string): Promise<void> => {
   try {
-    await downloadFile(fileName, state.name);
+    await downloadFile(fileName, fullName.value);
   } catch (error) {
     console.error('Error downloading file:', error);
     showMessage('', 'Не удалось скачать файл.', 'e');
@@ -539,7 +542,7 @@ const update = async (): Promise<void> => {
   }
 
   const data = {
-    name: state.name + '.' + state.typeFile.name,
+    name: fullName.value,
     version: state.version,
     responsibleUserId: state.responsibleUserId,
     id: state.id,
@@ -608,6 +611,7 @@ const setState = async () => {
   } else {
     file = await filesStore.fetchFileById(id);
   }
+
   state.typeDocument = state.fileTypeMap[file.type];
   state.description = file.description;
   state.responsibleUserId = file.responsible_user_id;
@@ -636,9 +640,24 @@ const setState = async () => {
   await loadFile();
 };
 
+const reset = (): void => {
+  state.urlImg = '';
+  state.requestUrl = '';
+  state.name = '';
+  state.typeFile = null;
+  state.fileName = '';
+  state.id = null;
+};
+
 watch(
   () => props.open,
-  () => setState(),
+  () => {
+    if (props.open) {
+      setState();
+    } else {
+      reset();
+    }
+  },
   {
     immediate: true
   }

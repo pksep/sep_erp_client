@@ -9,6 +9,7 @@
       :light="props.light"
       :list-detal="props.listDetal"
       :loader="state.loader"
+      :refetch-data="props.refetchData"
       :total-items-count="detalStore.allDetalCount"
       :with-operations-items-count="state.withOperationsDetalCount.length"
       @clear-all-items-mutation="detalStore.clearDetal()"
@@ -77,7 +78,8 @@ import { showMessage } from '@/utils';
 const detalStore = useDetalStore();
 
 const props = withDefaults(defineProps<ITableDetalProps>(), {
-  light: false
+  light: false,
+  refetchData: true
 });
 
 const emits = defineEmits<IBasePaginationTableNewEmits<ModelDetal>>();
@@ -124,6 +126,11 @@ const unmountDbClick = (detal: ModelDetal): void => {
 };
 
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
+  if (!props.refetchData) {
+    detalStore.clearDetal();
+    return;
+  }
+
   const parametrs = {
     ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams?.isSortedByAttention,

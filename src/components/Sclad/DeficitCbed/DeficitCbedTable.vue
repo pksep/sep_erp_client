@@ -807,4 +807,8 @@ th.deficit-cbed-table__th {
 :global(.tooltip-yui-kit__hint.deficit-cbed-table__hint_real-remaining) {
   width: 324px;
 }
+
+.deficit-cbed-table__search {
+  max-width: 590px;
+}
 </style>

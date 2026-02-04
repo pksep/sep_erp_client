@@ -324,7 +324,7 @@
           class="metalloworking-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
-          {{ item.calculateNeedsTime }}
+          {{ item.calculatedCreateTime }}
         </YTableTd>
 
         <!-- Расчётная дата изготовления -->
@@ -332,7 +332,7 @@
           class="metalloworking-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
-          {{ item.calculatedCreateTime }}
+          {{ item.calculateNeedsTime }}
         </YTableTd>
 
         <!-- Заказано по ПЗ -->

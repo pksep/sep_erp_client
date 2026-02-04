@@ -295,11 +295,11 @@
         @unmount="unmountFileModal"
       />
       <ModalTechProcess
-        v-if="state.parametrs.techProcessesModal"
         :data-testid="`${props.dataTestid}-ModalTechProcess`"
-        :documents="state.entity.documents"
-        :entity-id="state.entity.id"
+        :documents="state.entity?.documents"
+        :entity-id="state.entity?.id"
         :entity-type="props.is"
+        :open="state.parametrs.techProcessesModal"
         :tech-process-id="state.entity.techProcesses?.id"
         @close="state.parametrs.techProcessesModal = false"
         @unmount="unmountTechProcess"
@@ -467,7 +467,6 @@ const unmountFileModal = (res): void => {
 };
 
 const unmountTechProcess = (techProcesses): void => {
-  state.parametrs.techProcessesModal = false;
   if (!techProcesses?.id) return;
   state.entity.techProcesses = techProcesses;
   let result;

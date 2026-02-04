@@ -374,12 +374,7 @@
                     'no-print': !state.checkColumns.has('estimateDate')
                   }"
                 >
-                  {{
-                    getLocalDateAndTime(
-                      calculateEndDate(new Date(), assemble.totalTime),
-                      true
-                    )
-                  }}
+                  {{ assemble.totalTime }}
                 </YTableTd>
 
                 <YTableTd
@@ -751,7 +746,6 @@ import {
   ProductionOperationType,
   precentWorksAsOperation,
   ModelAssemble,
-  calculateEndDate,
   IFiltersByByOrder
 } from '@pksep/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
@@ -1106,10 +1100,14 @@ const getOptionsPopover = computed(() => {
         value: 'Примечание',
         function: () => openDescription(assembly.description)
       },
-      {
-        value: 'Принадлежность',
-        function: () => openNeedShipmentsToSclad(assembly)
-      }
+      ...(assembly.type !== 'product'
+        ? [
+            {
+              value: 'Принадлежность',
+              function: () => openNeedShipmentsToSclad(assembly)
+            }
+          ]
+        : [])
     ];
   } else if (props.type === AssemblyTableTypeEnum.assemblySclad) {
     return (assembly: any) => [

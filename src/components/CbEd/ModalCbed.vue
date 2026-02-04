@@ -411,14 +411,15 @@
           </YButton>
         </div>
       </section>
+
       <ModalTechProcess
-        v-if="state.techProcessIsShow"
-        :key="state.techProcessKey"
-        :data-testid="`ModalCbed-ModalTechProcess${state.selectedCbEd?.id}`"
-        :documents="state.selectedCbEd.documents"
+        data-testid="`ModalCbed-ModalTechProcess${state.selectedCbEd?.id}`"
+        :documents="state.selectedCbEd?.documents"
         :entity-id="state.selectedCbEd?.id"
         :entity-type="IzdType.cbed"
+        :open="state.isShowTechProcessModal"
         :tech-process-id="state.selectedCbEd?.techProcesses?.id"
+        @close="unmountCloseModal"
         @unmount="unmountTechProcess"
       />
 
@@ -464,7 +465,7 @@
 import { isEmpty, random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 import Specification from '@/components/Specification/Specification.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { reactive, ref, watchEffect, watch, computed } from 'vue';
@@ -506,8 +507,7 @@ const state = reactive({
   listDetal: [],
   listCbed: [],
 
-  techProcessIsShow: false,
-  techProcessKey: random(10, 999),
+  isShowTechProcessModal: false,
   tableSpecification: [],
   historyShow: false,
   historyActionName: computed(() => [
@@ -524,8 +524,12 @@ const countOperation = computed(
 
 const mediaSliderRef = ref(null);
 
+/**
+ * Закрывает вложенные модальные окна
+ */
 const unmountCloseModal = (): void => {
   state.isShowWaybillModal = false;
+  state.isShowTechProcessModal = false;
 };
 
 watch(
@@ -577,12 +581,12 @@ const unmountTechProcess = tp => {
 };
 
 const createTechProcess = () => {
-  state.techProcessIsShow = true;
+  state.isShowTechProcessModal = true;
   state.techProcessKey = random(1, 999);
 };
 
 const showTechProcess = () => {
-  state.techProcessIsShow = true;
+  state.isShowTechProcessModal = true;
   state.techProcessKey = random(1, 999);
 };
 

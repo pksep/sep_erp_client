@@ -210,7 +210,7 @@ export interface IFilterOrders extends IDataTestidProp {
   label?: string;
 }
 
-export interface ISelectFromTableProps {
+export interface ISelectFromTableProps extends IDataTestidProp {
   title: string;
   type: PaginationTableTypes;
   parentId: number;

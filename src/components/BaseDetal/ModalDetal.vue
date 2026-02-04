@@ -296,13 +296,12 @@
     </section>
   </ModalRight>
   <ModalTechProcess
-    v-if="state.techProcessIsShow"
-    :key="state.techProcessKey"
-    :data-testid="`${props.dataTestid}-ModalTechProcess${state.techProcessKey}`"
-    :documents="state.getOneSelectDetal.documents"
-    :entity-id="state.getOneSelectDetal.id"
+    :documents="state.getOneSelectDetal?.documents"
+    :entity-id="state.getOneSelectDetal?.id"
     :entity-type="IzdType.detal"
+    :open="state.techProcessIsShow"
     :tech-process-id="state.techProcess?.id"
+    @close="unmountCloseModal"
     @unmount="unmountTechProcess"
   />
 
@@ -366,7 +365,6 @@ const state = reactive({
   key_node_modal: random(1, 999),
 
   techProcessIsShow: false,
-  techProcessKey: random(10, 999),
   techProcess: null,
   loader: false,
   materialList: [],
@@ -393,6 +391,13 @@ const countOperation = computed(
 );
 
 const mediaSliderRef = ref(null);
+
+/**
+ * Закрывает вложенные модальные окна
+ */
+const unmountCloseModal = (): void => {
+  state.techProcessIsShow = false;
+};
 
 const unmountTechProcess = async tp => {
   if (!tp?.id) return false;
@@ -426,7 +431,6 @@ const openInNewTabHandle = () => {
 
 const createTechProcess = () => {
   state.techProcessIsShow = true;
-  state.techProcessKey = random(1, 999);
 };
 
 const isEmptyF = entity => {
@@ -456,7 +460,6 @@ const setDetal = async _id => {
 
 const showTechProcess = () => {
   state.techProcessIsShow = true;
-  state.techProcessKey = random(1, 999);
 };
 
 const closeModal = (): void => {

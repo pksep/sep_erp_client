@@ -61,7 +61,7 @@ import {
   IShortOperationItem
 } from '@/components/ProductionTask/interface';
 import printJS from 'print-js';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import useProductionTask from '@/api/production-task';
 import { getTimeFromMinute } from '@/utils/time';
 import { ProductTypeEnum } from '@/utils/enums';
@@ -116,7 +116,7 @@ const getTaskByUserItem = (item: any): IExecutiveTableItem => {
     currentOperation,
     prevOperation,
     nextOperation,
-    startTime: item.startTime,
+    startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
     operationPosId: item.operationPosId,
     marks: item.currentOperation?.marks?.map(getMark) || [],
     timeToPrepare: getTimeToProduction(item),

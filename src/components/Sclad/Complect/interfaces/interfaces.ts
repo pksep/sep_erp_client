@@ -70,7 +70,7 @@ export interface ITableComplectItem extends IComment {
   kits: ITableCompletKit[] | null;
   startTime?: string;
   totalTime?: string;
-  requiredTime: string;
+  requiredTime?: string;
 }
 
 interface IPopoverOption {

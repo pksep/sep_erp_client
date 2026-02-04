@@ -34,6 +34,7 @@
             v-for="(task, idx) in state.positions"
             :key="idx"
             v-bind="task"
+            is-show-extension-time
           />
         </div>
 
@@ -63,11 +64,12 @@ import {
   moreMinusNum,
   ProductionOperationType,
   StockOrderType,
-  worksHors
+  worksHors,
+  IGetByEquipment
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const route = useRoute();
 const router = useRouter();
@@ -86,11 +88,7 @@ const state = reactive<{
   positions: []
 });
 
-const getTaskByEquipmentItem = (
-  item: any,
-  productionTaskId: number,
-  stockOrderType: StockOrderType
-): IExecutiveTableItem => {
+const getTaskByEquipmentItem = (item: any): IExecutiveTableItem => {
   const [type, typeLabel] = getType(item);
 
   const operationTypeAssign = {
@@ -101,46 +99,55 @@ const getTaskByEquipmentItem = (
   return {
     type,
     typeLabel,
-    id: item.id,
-    entityId: item.cbed_id || item.detal_id || item.product_id,
-    description: item.entity?.description,
-    shipmentId: item.shipment_id,
-    designation: item.entity?.designation,
-    name: item.entity?.name,
-    attention: item.entity?.attention || false,
-    discontinued: item.entity?.discontinued || false,
-    image: item.entity?.ava_path,
+    id: item.productionEntityId,
+    entityId: item.mainEntity.id,
+    description: item.mainEntity?.description,
+    shipmentId: item.mainShipment?.id,
+    designation: item.mainEntity?.designation,
+    name: item.mainEntity?.name,
+    attention: item.mainEntity?.attention || false,
+    discontinued: item.mainEntity?.discontinued || false,
+    image: item.mainEntity?.avaPath,
     dateShipment: returnFirstDate(item),
-    countByProductionTask: item.myQuantity,
-    operation: item.entity?.techProcesses?.operations?.length || 0,
-    remaining: leftToDo(item, productionTaskId),
-    currentOperation: item.equipmentOperations?.current
-      ? getOperation(item.equipmentOperations.current, item.myQuantity)
+    countByProductionTask: item.orderedByCurrentTask,
+    operation: item.operationQuantity || 0,
+    remaining: leftToDo(item),
+    currentOperation: item.mainOperation
+      ? getOperation(item.mainOperation, item.orderedByCurrentTask)
       : null,
-    prevOperation: item.equipmentOperations?.before
-      ? getOperation(item.equipmentOperations.before, item.myQuantity)
+    prevOperation: item.prevOperation
+      ? getOperation(item.prevOperation, item.orderedByCurrentTask)
       : null,
-    nextOperation: item.equipmentOperations?.after
-      ? getOperation(item.equipmentOperations.after, item.myQuantity)
+    nextOperation: item.nextOperation
+      ? getOperation(item.nextOperation, item.orderedByCurrentTask)
       : null,
-    marks: item.equipmentOperations?.current?.marks?.map(getMark) || [],
+    marks: item.mainOperation?.marks?.map(getMark) || [],
     timeToPrepare: getTimeToProduction(item),
-    productionTaskId,
-    productionOperationType: operationTypeAssign[stockOrderType]
+    productionTaskId: item.productionTaskId,
+    productionOperationType: operationTypeAssign[item.operationPosType],
+    requiredTime: item.calculateNeedsTime
+      ? getLocalDateAndTime(item.calculateNeedsTime, true)
+      : '-',
+    calculatedTime: item.calculatedCreateTime
+      ? getLocalDateAndTime(item.calculatedCreateTime, true)
+      : '-',
+    startTime: ''
   };
 };
 
 const getType = (item: any): [IzdType, string] => {
-  if (item.detal_id) {
-    return [IzdType.detal, 'Д'];
-  }
+  switch (item.entityType) {
+    case IzdType.detal:
+      return [IzdType.detal, 'Д'];
 
-  if (item.product_id) {
-    return [IzdType.product, 'ИЗД'];
-  }
+    case IzdType.product:
+      return [IzdType.product, 'ИЗД'];
 
-  if (item.cbed_id) {
-    return [IzdType.cbed, 'СБ'];
+    case IzdType.cbed:
+      return [IzdType.cbed, 'СБ'];
+
+    default:
+      break;
   }
 
   return [IzdType.detal, 'Д'];
@@ -152,38 +159,33 @@ const returnFirstDate = (entity: any): string => {
   return getLocalDate(shipment?.date_shipments, '-');
 };
 
-const leftToDo = (item: any, productionTaskId: number): number => {
-  const marks = item?.equipmentOperations?.current?.marks;
-  if (!marks) return item.myQuantity;
+const leftToDo = (item: any): number => {
+  const marks = item?.mainOperation?.marks;
 
-  const createByMarks = marks.reduce(
-    (curr, mark) =>
-      mark.production_task_id === productionTaskId
-        ? curr + Number(mark.kol)
-        : curr,
-    0
-  );
+  if (!marks) return item.orderedByCurrentTask;
 
-  return moreMinusNum(item.myQuantity - createByMarks);
+  const createByMarks = marks.reduce((curr, mark) => curr + mark.kol, 0);
+
+  return moreMinusNum(item.orderedByCurrentTask - createByMarks);
 };
 
 const getOperation = (
-  dataOperation: ModelOperation & { createCount: number },
-  myQuantity: number
+  dataOperation: ModelOperation & { countCreated: number; fullName: string },
+  orderedByCurrentTask: number
 ): IShortOperationItem => {
   return {
     id: dataOperation.id,
     typeOperationId: dataOperation.tOperationId,
-    name: dataOperation.full_name,
-    complited: dataOperation.createCount,
-    total: myQuantity
+    name: dataOperation.fullName,
+    complited: dataOperation.countCreated,
+    total: orderedByCurrentTask
   };
 };
 
 const getTimeToProduction = (item: any): string => {
-  const operation = item.equipmentOperations?.current;
+  const operation = item.mainOperation;
   if (!operation) getTimeFromMinute(0);
-  const timeInMinute = worksHors(operation, item.myQuantity);
+  const timeInMinute = worksHors(operation, item.orderedByCurrentTask);
 
   return getTimeFromMinute(timeInMinute);
 };
@@ -197,17 +199,42 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
   };
 };
 
-const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
-  const tasks = position.workingPosition.map(work =>
-    getTaskByEquipmentItem(work, position.id, position.working_type)
-  );
+/**
+ * Получаем блоки по ПЗ
+ * @param positions
+ */
+const getProductionTaskBody = (
+  positions: IGetByEquipment[]
+): IExecutiveBodyProps[] => {
+  // map для группировки по ПЗ
+  const mapByPt = new Map<number, IGetByEquipment[]>();
 
-  return {
-    tasks,
-    numberTask: `№ ${position.id} от ${getLocalDate(position.createdAt, '-')}`,
-    dateExecution: new Date(position.due_data),
-    descripiton: position.description
-  };
+  // Группируем по id ПЗ
+  positions.forEach(item => {
+    const arr = mapByPt.get(item.productionTaskId);
+    if (arr) {
+      arr.push(item);
+    } else {
+      mapByPt.set(item.productionTaskId, [item]);
+    }
+  });
+
+  const tasks: IExecutiveBodyProps[] = [];
+  // Проходимся по каждой группировке
+  for (const [ptId, items] of mapByPt.entries()) {
+    // Формируем блок
+    const task: IExecutiveBodyProps = {
+      numberTask: `№ ${ptId} от ${getLocalDate(items[0].productionTaskCreatedAt, '-')}`,
+      // Формируем позицию
+      tasks: items.map(getTaskByEquipmentItem),
+      dateExecution: new Date(items[0].productionTaskDueData),
+      descripiton: items[0].productionTaskDescription
+    };
+
+    tasks.push(task);
+  }
+
+  return tasks;
 };
 
 const handlePrint = (): void => {
@@ -254,8 +281,7 @@ onMounted(async () => {
     taskId
   });
 
-  state.positions =
-    state.data.positions?.map(item => getProductionTaskProps(item)) || [];
+  state.positions = getProductionTaskBody(state.data.positions);
 
   state.loader = false;
 });

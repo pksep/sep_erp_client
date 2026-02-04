@@ -46,16 +46,19 @@ export interface IExecutiveTableItem {
   dateShipment: string;
   countByProductionTask: number;
   remaining: number;
+  remainingByProductionTask?: number;
   timeToPrepare: string;
   operation: number;
   productionTaskId: number;
-  operationPosId: number;
+  operationPosId?: number;
   startTime: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
   marks: IExecutiveMark[];
   responsibleUser?: ModelUser;
+  requiredTime?: string;
+  calculatedTime?: string;
 }
 
 // Сущность пользователя или оборудования
@@ -99,16 +102,23 @@ export interface IExecutiveTableItemNew extends IStateEntity {
 
 export interface IExecutiveTableProps {
   items: IExecutiveTableItem[];
+  isShowExtensionTime?: boolean;
 }
 
 export interface IExecutiveTableNewProps extends IDataTestidProp {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
+  totalInfo?: IExecutiveBodyTotalProps;
 }
 
 export interface IExecutiveTableEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
-  (e: 'unmount-change-executer', operationPosId: number): void;
+  (
+    e: 'unmount-change-executer',
+    operationPosId: number,
+    executerId: number,
+    executerLabel: string
+  ): void;
   (e: 'unmount-reset-executer', operationPosId: number): void;
 }
 
@@ -130,12 +140,59 @@ export interface IExecutiveBodyProps {
   fabricationTime?: number;
   operationPosId?: number;
 
+  isShowExtensionTime?: boolean;
+
   calculateNeedsTime?: string;
   calculatedCreateTime?: string;
 }
 
+export interface IExecutiveContentItem
+  extends IAttentionState,
+    IDiscontinuedState {
+  id: number;
+  numberTask: string;
+  dateExecution: string;
+  type: IzdType;
+  entityId: number;
+  productionOperationType: ProductionOperationType;
+  shipmentId: number;
+  typeLabel: ProductTypeEnum;
+  idxByCurrentUser: number;
+  image?: string;
+  designation: string;
+  name: string;
+  dateShipment: string;
+  countByProductionTask: number;
+  remaining: number;
+  timeToPrepare: string;
+  operation: number;
+  productionTaskId: number;
+  operationPosId: number;
+  startTime: string;
+  prevOperation?: IShortOperationItem;
+  currentOperation?: IShortOperationItem;
+  nextOperation?: IShortOperationItem;
+  marks: IExecutiveMark[];
+  fabricationTime?: string;
+  requiredTime?: string;
+  productionOperationpositionId: number;
+  operationPositionId: number;
+  productionTaskDescription?: string;
+  createTimeMax?: number;
+  responsibleUser?: ModelUser;
+  calculatedTime?: string;
+}
+
+export interface IExecutiveBodyTotalProps {
+  deficitTime: number;
+  remainingForPt: number;
+  remaining: number;
+  timeToPrepare: number;
+}
+
 export interface IExecutiveContentProps {
-  positions: IExecutiveBodyProps[];
+  totalInfo?: IExecutiveBodyTotalProps;
+  positions: IExecutiveContentItem[];
 }
 
 export interface ITaskTableEmit extends ITableEmit {

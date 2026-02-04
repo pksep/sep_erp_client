@@ -467,7 +467,7 @@ onMounted(async () => {
     operationStore.getAllTypeOperations()
   ]);
 
-  if (state.entity.typeOperations.length) {
+  if (state.entity.typeOperations?.length) {
     defaultOptionOperation.value = state.entity.typeOperations.map(
       type => type.id
     );
