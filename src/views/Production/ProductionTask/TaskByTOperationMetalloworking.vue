@@ -74,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
