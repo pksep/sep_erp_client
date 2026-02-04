@@ -11,14 +11,17 @@
           : 'Формирование списка металлобработки'
       }}
     </h3>
+
     <div class="header-block">
       <HeadFilter
         data-testid="CreateProductionTask-HeadFilter"
+        :count-readiness-to-complectation="state.countReadinessToComplectation"
         :type="state.productionOperationType"
         @unmount="(filters, newPage) => unmountRefreshFilter(filters, newPage)"
         @unmount-open-order-filter="open => unmountOpenOrderFilter(open)"
       />
     </div>
+
     <div
       class="create-production-task__content"
       data-testid="CreateProductionTask-Content"
@@ -26,9 +29,10 @@
     >
       <YSwitch
         class="create-production-task__switch"
-        :items="['Все', 'Дефициты']"
-        @change="({ index }) => handleSwitch({ index })"
+        :items="types"
+        @change="handleSwitch"
       />
+
       <div class="create-production-task__table">
         <CommonTable
           :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
@@ -45,6 +49,7 @@
           @unmount-change-position="items => unmountPosition(items)"
           @unmount-search="searchStr => handleSearch(searchStr)"
         />
+
         <MiniLoader
           v-if="state.loader && state.items.length === 0"
           data-testid="CreateProductionTask-ModalLoader"
@@ -76,7 +81,6 @@ import MiniLoader from '@/UI/MiniLoader.vue';
 
 import { useCreateProductionTaskFunctions } from '@/views/Production/ProductionTask/CreateProductionTask/extenstions/use-create-production-task-functions';
 import { ICreateProductionTaskState } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/production-task-extenstions';
-
 const state = defineModel<ICreateProductionTaskState>();
 
 const props = defineProps<ICreateProductionTask>();
@@ -89,7 +93,8 @@ const {
   unmountOpenOrderFilter,
   unmountRefreshFilter,
   handleSearch,
-  handleSwitch
+  handleSwitch,
+  types
 } = useCreateProductionTaskFunctions({
   state: state.value,
   props,

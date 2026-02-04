@@ -9,7 +9,7 @@
           :tooltip-text-date="
             state.workingType === StockOrderType.ass
               ? 'Начало работ'
-              : 'Дата выполнения'
+              : 'Требуемое время готовности'
           "
           :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
@@ -121,6 +121,7 @@ const state = reactive({
 
 const getOnlineBoardItems = computed(() => {
   const tableData = [];
+
   productionTaskStore.getOnlineBoardProductionItems.forEach((item, inx) => {
     tableData.push({
       productionCount: item.production.length || 1,
@@ -131,7 +132,11 @@ const getOnlineBoardItems = computed(() => {
     item.production
       .sort((a, b) => a.idx - b.idx)
       .forEach(prod => {
-        tableData.push({ ...prod });
+        tableData.push({
+          ...prod,
+          calculateNeedsTime: item.calculateNeedsTime,
+          calculatedCreateTime: item.calculatedCreateTime
+        });
       });
   });
 

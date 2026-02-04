@@ -16,6 +16,7 @@ const useEquipemntesFilter = (
 
   const state = reactive<{
     options: IOption<string>[];
+    equipments: ModelEquipment[];
     equipmentIds: string[];
     searchString: string;
     page: number;
@@ -23,6 +24,7 @@ const useEquipemntesFilter = (
   }>({
     equipmentIds: options?.equipmentIds || [],
     options: [],
+    equipments: [],
     searchString: '',
     page: 0,
     totalCount: 0
@@ -62,6 +64,7 @@ const useEquipemntesFilter = (
 
         state.options = state.options.concat(getOptions(res.rows));
         state.totalCount = res.count;
+        state.equipments = state.equipments.concat(res.rows);
       } else {
         res = await fetchAllEquipment();
         state.options = getOptions(res);
@@ -100,6 +103,7 @@ const useEquipemntesFilter = (
     state.searchString = '';
     state.page = 0;
     state.options = [];
+    state.equipments = [];
   };
 
   /**
@@ -115,11 +119,24 @@ const useEquipemntesFilter = (
     });
   };
 
+  /**
+   * Возвращает модель оборудования по id
+   * @param id
+   * @returns
+   */
+  const getEquipmentById = (
+    id: string | number
+  ): ModelEquipment | undefined => {
+    id = +id;
+    return state.equipments.find(equipment => equipment.id === id);
+  };
+
   return {
     state,
     loadEquipmentForFilter,
     resetParams,
-    paginate
+    paginate,
+    getEquipmentById
   };
 };
 

@@ -33,7 +33,11 @@
     </div>
 
     <div class="executive-body__table-wrapper">
-      <ExecutiveTable class="executive-body__table" :items="tasks" />
+      <ExecutiveTable
+        class="executive-body__table"
+        :is-show-extension-time
+        :items="tasks"
+      />
     </div>
   </div>
 </template>
@@ -47,7 +51,9 @@ defineOptions({
   name: 'ExecutiveBody'
 });
 
-const props = defineProps<IExecutiveBodyProps>();
+const props = withDefaults(defineProps<IExecutiveBodyProps>(), {
+  isShowExtensionTime: false
+});
 
 const state = reactive<{
   description: string;

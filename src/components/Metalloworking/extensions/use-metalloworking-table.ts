@@ -26,7 +26,7 @@ import printJS from 'print-js';
 import { $tt } from '@/utils/translate';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -95,6 +95,14 @@ const useMetalloworkinTable = (options?: {
       {
         label: 'ordered',
         field: 'ordered'
+      },
+      {
+        label: 'calculateNeedsTime',
+        field: 'calculateNeedsTime'
+      },
+      {
+        label: 'calculatedCreateTime',
+        field: 'calculatedCreateTime'
       },
       {
         label: 'dateByUrgency',
@@ -273,6 +281,8 @@ const useMetalloworkinTable = (options?: {
     items: (ModelMetaloworking & {
       tech_process?: ModelTechProcess;
       precentCreated: string;
+      calculatedCreateTime: string;
+      calculateNeedsTime: string;
     })[]
   ): IMetalloworkingExtensionTableItem[] =>
     items.map(item => getMetalloworkingExtensionTableItem(item));
@@ -281,6 +291,8 @@ const useMetalloworkinTable = (options?: {
     item: ModelMetaloworking & {
       tech_process?: ModelTechProcess;
       precentCreated: string;
+      calculatedCreateTime: string;
+      calculateNeedsTime: string;
     }
   ): IMetalloworkingExtensionTableItem => {
     const productionOperationTas =
@@ -328,7 +340,13 @@ const useMetalloworkinTable = (options?: {
       image: item?.detal?.ava_path || '',
       ordered,
       orderedByProduction,
-      readness: Number(item?.precentCreated)
+      readness: Number(item?.precentCreated),
+      calculatedCreateTime: item.calculatedCreateTime
+        ? getLocalDateAndTime(item.calculatedCreateTime, true)
+        : '-',
+      calculateNeedsTime: item.calculateNeedsTime
+        ? getLocalDateAndTime(item.calculateNeedsTime, true)
+        : '-'
     };
   };
 

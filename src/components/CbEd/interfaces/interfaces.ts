@@ -26,6 +26,7 @@ export interface ITableCbedProps extends IDataTestidProp {
   light?: boolean;
   status?: 'active' | 'passive' | null;
   enableDiscontinuedView?: boolean;
+  refetchData?: boolean;
 }
 
 export interface IEditModals extends IDataTestidProp {}

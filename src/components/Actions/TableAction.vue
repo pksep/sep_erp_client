@@ -94,7 +94,7 @@
             class="table-action__td table-action__cell"
             :data-testid="`TableAction-${state.id}-row-${idx}-cell-5`"
           >
-            {{ action?.parsedActionsText?.join(', \n') }}
+            <div v-html="parseActionsHtml(action?.parsedActionsText)" />
           </YTableTd>
         </YTableRowNew>
 
@@ -130,8 +130,7 @@
           />
 
           <ModalTechProcess
-            v-if="state.modalTechProcessKey"
-            :key="state.modalTechProcessKey"
+            :open="state.isShowTechProcessModal"
             :tech-process-id="state.entityId"
             @close="unmountCloseModal"
           />
@@ -207,7 +206,6 @@ const state = reactive<{
   parametrs: any;
   selectedActionId: number | null;
   modalDetalKey: number | null;
-  modalTechProcessKey: number | null;
   modalShipmentKey: number | null;
   entityId: null | number;
   modelWithModals: Set<string>;
@@ -218,6 +216,7 @@ const state = reactive<{
   isShowCbedModal: boolean;
   isShowFileModal: boolean;
   isShowMarkModal: boolean;
+  isShowTechProcessModal: boolean;
   openPopover: {
     [key: number]: boolean;
   };
@@ -245,7 +244,6 @@ const state = reactive<{
   ),
   parametrs: null,
   modalDetalKey: null,
-  modalTechProcessKey: null,
   modalShipmentKey: null,
   isShowCbedModal: false,
   isShowProductModal: false,
@@ -253,12 +251,12 @@ const state = reactive<{
   isShowWaybillModal: false,
   isShowFileModal: false,
   isShowMarkModal: false,
+  isShowTechProcessModal: false,
   openPopover: {}
 });
 
 const unmountCloseModal = (): void => {
   state.modalDetalKey = null;
-  state.modalTechProcessKey = null;
   state.modalShipmentKey = null;
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
@@ -267,6 +265,7 @@ const unmountCloseModal = (): void => {
   state.isShowWaybillModal = false;
   state.isShowFileModal = false;
   state.isShowMarkModal = false;
+  state.isShowTechProcessModal = false;
 };
 
 const closeChainModal = () => {
@@ -344,8 +343,8 @@ const checkModalType = item => {
       state.entityId = item.document_id;
       break;
     case ActionEntityTypes.tech_process:
-      state.modalTechProcessKey = random(1, 999);
       state.entityId = item.tech_process_id;
+      state.isShowTechProcessModal = true;
       break;
     case ActionEntityTypes.shipment:
       state.modalShipmentKey = random(1, 999);
@@ -417,6 +416,14 @@ const getPopoverOptions = (action: ModelActions) => {
   }
 
   return options;
+};
+
+const parseActionsHtml = (actions?: string[] | null): string => {
+  if (!actions || !actions.length) {
+    return '';
+  }
+
+  return actions.join(',<br>');
 };
 </script>
 

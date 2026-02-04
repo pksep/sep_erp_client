@@ -285,6 +285,10 @@
         <!-- Дефицит -->
         <YTableTd
           class="deficit-cbed-table__td center"
+          :class="{
+            'deficit-cbed-table__td_normal': cbed.deficit >= 0,
+            'deficit-cbed-table__td_red': cbed.deficit < 0
+          }"
           :data-testid="`${dataTestid}-Row${cbed.id}-TdDeficit`"
         >
           {{ cbed.deficit }}
@@ -802,5 +806,9 @@ th.deficit-cbed-table__th {
 
 :global(.tooltip-yui-kit__hint.deficit-cbed-table__hint_real-remaining) {
   width: 324px;
+}
+
+.deficit-cbed-table__search {
+  max-width: 590px;
 }
 </style>

@@ -33,6 +33,9 @@
           data-testid="BaseDetals-Table-Cbed"
           :filter-params="state.filterParams"
           :list-cbed="stateSelect.oneProductListCbed"
+          :refetch-data="
+            allowRefetch(stateSelect.oneProductListCbed, stateSelect.selected)
+          "
           :status="stateSelect.status.cbed"
           @unmount-dbl-set="handleModalCbed"
           @unmount-set="setCbed"
@@ -41,6 +44,9 @@
           data-testid="BaseDetals-Table-Detal"
           :filter-params="state.filterParams"
           :list-detal="stateSelect.oneProductListDetal"
+          :refetch-data="
+            allowRefetch(stateSelect.oneProductListDetal, stateSelect.selected)
+          "
           :status="stateSelect.status.detal"
           @unmount-dbl-set="handleModalDetal"
           @unmount-set="setDetals"
@@ -179,6 +185,8 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { EntityTypes } from '@pksep/zod-shared';
+
+import { allowRefetch } from '@/utils/helpers/base-product.utils';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

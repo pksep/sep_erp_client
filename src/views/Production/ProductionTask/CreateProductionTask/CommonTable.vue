@@ -306,6 +306,7 @@
 
     <template #search v-if="!props.deletePosition">
       <YSearch
+        class="common-table__search"
         data-testid="CommonTable-Thead-SearchInput"
         placeholder="Поиск по обозначению и наименованию"
         style="width: 580px"
@@ -959,5 +960,10 @@ th.common-table__th {
 
 .common-table__tooltip {
   width: 100%;
+}
+
+.common-table__search {
+  position: sticky !important;
+  left: 15px;
 }
 </style>

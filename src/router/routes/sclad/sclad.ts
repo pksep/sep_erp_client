@@ -44,13 +44,6 @@ const scaldChildren: RouteRecordRaw[] = [
   },
 
   {
-    path: 'consumptionall',
-    name: 'consumptionall',
-    component: () => import('@/views/Sclad/ConsumptionAll/ConsumptionAll.vue'),
-    meta: { title: 'Расход всего' }
-  },
-
-  {
     path: 'cuttinglist',
     name: 'cuttinglist',
     component: () => import('@/views/Sclad/CuttingList/CuttingList.vue'),

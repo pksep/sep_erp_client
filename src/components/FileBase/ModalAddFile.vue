@@ -52,10 +52,20 @@
           <div
             class="basefile__modal-image"
             :data-testid="`${props.dataTestid}-Image`"
-            @click="handleClickOnItem(file)"
           >
             <template v-if="file.typename === 'pdf'">
-              <YPdfPreview class="basefile__pdf" :src="file.url" />
+              <YPdfPreview
+                class="basefile__pdf"
+                :src="file.url"
+                @click="handleClickOnItem(file)"
+                @error="handleErrorPdf(file)"
+                @load="handleLoadPdf(file)"
+              />
+
+              <YLoader
+                v-if="!file?.isLoad && !file?.isError"
+                class="basefile__loader"
+              />
             </template>
 
             <template v-else-if="file.typefile === 'img'">
@@ -64,17 +74,19 @@
                 :alt="file.typename"
                 :data-testid="`${props.dataTestid}-FilePreview`"
                 :src="file.url"
+                @click="handleClickOnItem(file)"
               />
             </template>
 
             <div
               v-else
-              class="modal-add-image__unsupport"
+              class="basefile__extension"
               :data-testid="`${props.dataTestid}-FileType`"
             >
               .{{ file.typename }}
             </div>
           </div>
+
           <div
             class="basefile__modal-inputs"
             :data-testid="`${props.dataTestid}-Inputs`"
@@ -325,6 +337,14 @@ const handleClickOnItem = (item: { url: string; file: File }): void => {
   state.isShowSlideModal = true;
 };
 
+const handleErrorPdf = (file: { isError?: boolean }): void => {
+  file.isError = true;
+};
+
+const handleLoadPdf = (file: { isLoad?: boolean }): void => {
+  file.isLoad = true;
+};
+
 const checkUniqueName = debounce(async (): Promise<void> => {
   const fileMap = new Map<string, number[]>();
 
@@ -361,7 +381,9 @@ const checkUniqueName = debounce(async (): Promise<void> => {
 
     return {
       ...file,
-      isUnique: Boolean(!id) && !hasDuplicates
+      isUnique: Boolean(!id) && !hasDuplicates,
+      isLoad: false,
+      isError: false
     };
   });
 }, 300);
@@ -630,8 +652,27 @@ onMounted(mountAddFile);
   }
 }
 
-.basefile__modal-image:has(.modal-add-image__unsupport) {
+.basefile__modal-image:has(.basefile__loader) {
+  position: relative;
+}
+
+.basefile__modal-image:has(.basefile__extension) {
   background-image: none;
+  background-color: var(--primary-hover-light-color);
+}
+
+.basefile__loader {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   background-color: var(--primary-hover-light-color);
 }
 
