@@ -14,7 +14,7 @@ const router = createRouter({
     },
     {
       path: '/health/external',
-      name: 'external-health', 
+      name: 'external-health',
       component: () => import('@/views/HealthCheck.vue'),
       meta: {
         title: 'External Services Health Check',

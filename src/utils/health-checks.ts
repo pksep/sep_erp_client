@@ -1,4 +1,9 @@
-import { PATH_TO_FILE_CDN, PATH_TO_SOCKET, PATH_TO_SOLIDWORKS, TYPESENSE_URL } from '@/utils/path';
+import {
+  PATH_TO_FILE_CDN,
+  PATH_TO_SOCKET,
+  PATH_TO_SOLIDWORKS,
+  TYPESENSE_URL
+} from '@/utils/path';
 
 // Health check для фронтенда - просто статус 200/503
 export const frontendHealthCheck = async (): Promise<{ status: string }> => {
@@ -13,7 +18,7 @@ export const frontendHealthCheck = async (): Promise<{ status: string }> => {
     ];
 
     const allHealthy = checks.every(Boolean);
-    
+
     return {
       status: allHealthy ? 'healthy' : 'unhealthy'
     };
@@ -25,7 +30,9 @@ export const frontendHealthCheck = async (): Promise<{ status: string }> => {
 };
 
 // Health check для внешних сервисов - просто статус 200/503
-export const externalServicesHealthCheck = async (): Promise<{ status: string }> => {
+export const externalServicesHealthCheck = async (): Promise<{
+  status: string;
+}> => {
   const services = [
     { url: TYPESENSE_URL, type: 'typesense' },
     { url: PATH_TO_FILE_CDN, type: 'minio' },
@@ -36,9 +43,8 @@ export const externalServicesHealthCheck = async (): Promise<{ status: string }>
 
   try {
     const results = await Promise.allSettled(
-      services.map(async (service) => {
-        const startTime = performance.now();
-        
+      services.map(async service => {
+
         try {
           if (service.type === 'socket') {
             // WebSocket проверка
@@ -56,13 +62,14 @@ export const externalServicesHealthCheck = async (): Promise<{ status: string }>
             });
           } else {
             // HTTP проверка
-            const checkUrl = service.type === 'typesense' || service.type === 'solidworks' 
-              ? `${service.url}/health` 
-              : service.type === 'api' 
-              ? `${service.url}/api/settings/edizm`
-              : service.url;
-              
-            await fetch(checkUrl, { 
+            const checkUrl =
+              service.type === 'typesense' || service.type === 'solidworks'
+                ? `${service.url}/health`
+                : service.type === 'api'
+                  ? `${service.url}/api/settings/edizm`
+                  : service.url;
+
+            await fetch(checkUrl, {
               method: service.type === 'minio' ? 'HEAD' : 'GET',
               mode: 'cors',
               signal: AbortSignal.timeout(3000)
@@ -75,14 +82,20 @@ export const externalServicesHealthCheck = async (): Promise<{ status: string }>
       })
     );
 
-    const healthyCount = results.filter(r => r.status === 'fulfilled' && r.value).length;
+    const healthyCount = results.filter(
+      r => r.status === 'fulfilled' && r.value
+    ).length;
     const totalCount = results.length;
-    
+
     // Если хотя бы один сервис работает, считаем degraded
     // Если все работают - healthy
     // Если ни один не работает - unhealthy
-    const status = healthyCount === totalCount ? 'healthy' : 
-                   healthyCount > 0 ? 'degraded' : 'unhealthy';
+    const status =
+      healthyCount === totalCount
+        ? 'healthy'
+        : healthyCount > 0
+          ? 'degraded'
+          : 'unhealthy';
 
     return { status };
   } catch (error) {

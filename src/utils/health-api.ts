@@ -1,4 +1,7 @@
-import { frontendHealthCheck, externalServicesHealthCheck } from '@/utils/health-checks';
+import {
+  frontendHealthCheck,
+  externalServicesHealthCheck
+} from '@/utils/health-checks';
 
 // API endpoints для health checks - возвращают только статус
 export const healthCheckAPI = {
@@ -7,7 +10,7 @@ export const healthCheckAPI = {
     try {
       const result = await frontendHealthCheck();
       const statusCode = result.status === 'healthy' ? 200 : 503;
-      
+
       return new Response(JSON.stringify(result), {
         status: statusCode,
         headers: {
@@ -33,9 +36,13 @@ export const healthCheckAPI = {
   async externalServicesHealth() {
     try {
       const result = await externalServicesHealthCheck();
-      const statusCode = result.status === 'healthy' ? 200 : 
-                       result.status === 'degraded' ? 200 : 503;
-      
+      const statusCode =
+        result.status === 'healthy'
+          ? 200
+          : result.status === 'degraded'
+            ? 200
+            : 503;
+
       return new Response(JSON.stringify(result), {
         status: statusCode,
         headers: {
