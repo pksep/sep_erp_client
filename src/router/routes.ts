@@ -24,6 +24,25 @@ import operationAssemblyRoute from '@/router/routes/multy-use/operation-assembly
  * значения name/path должны быть уникальны, иначе будет кидать на страницу "NotFound"
  */
 export const routes: RouteRecordRaw[] = [
+  // Health check endpoints (доступны без авторизации)
+  {
+    path: '/health/frontend',
+    name: 'frontend-health',
+    component: () => import('@/views/HealthCheckSimple.vue'),
+    meta: {
+      title: 'Frontend Health Check',
+      public: true
+    }
+  },
+  {
+    path: '/health/external',
+    name: 'external-health',
+    component: () => import('@/views/HealthCheckSimple.vue'),
+    meta: {
+      title: 'External Services Health Check',
+      public: true
+    }
+  },
   {
     path: '/',
     children: [

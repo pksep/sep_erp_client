@@ -9,6 +9,12 @@ export async function isAuth(
   next: NavigationGuardNext
 ): Promise<void> {
   try {
+    // Пропускаем health check эндпоинты без авторизации
+    if (to.meta?.public === true) {
+      next();
+      return;
+    }
+
     const auth = JSON.parse(localStorage.getItem('auth')) || false;
 
     if (!auth) {
