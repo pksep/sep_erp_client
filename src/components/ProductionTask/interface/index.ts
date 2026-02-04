@@ -17,6 +17,7 @@ import {
 
 export interface IShortOperationItem {
   id: number;
+  idx?: number;
   name: string;
   typeOperationId: number;
   total?: number;

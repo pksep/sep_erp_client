@@ -164,6 +164,7 @@ const getOperation = (
   myQuantity: number
 ): IShortOperationItem => {
   return {
+    idx: dataOperation?.idx || 0,
     id: dataOperation.id,
     typeOperationId: dataOperation.tOperationId,
     name: dataOperation.fullName,
