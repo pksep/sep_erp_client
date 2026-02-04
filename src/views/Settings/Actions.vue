@@ -84,7 +84,7 @@ const { range, handleChange } = useCalendar({
 const choosenIdUser = computed(() => state.choosenUser.map(id => Number(id)));
 
 const state = reactive<{
-  choosenCategory: ActionEntityTypes | string;
+  choosenCategory: ActionEntityTypes;
   optionsUser: OptionsObject[];
   choosenUser: string[];
   isShowUserChose: boolean;
@@ -111,14 +111,15 @@ const {
 const changeFilters = async (): Promise<void> => {
   state.loader = true;
   clearActions();
-  const type = state.choosenCategory === '' ? null : state.choosenCategory;
+  const type =
+    (state.choosenCategory as string) === '' ? null : state.choosenCategory;
   const usersIds = state.choosenUser.length
     ? state.choosenUser.map(id => Number(id))
     : undefined;
 
   await fetchActions({
-    type_object: type,
-    responsible_id: usersIds,
+    typeObject: type,
+    responsibleId: usersIds,
     rangeDate: range.value
   });
 
@@ -151,7 +152,7 @@ watch(
   ],
   () => {
     let isDefault = true;
-    if (isDefault) isDefault = state.choosenCategory === '';
+    if (isDefault) isDefault = (state.choosenCategory as string) === '';
     if (isDefault)
       isDefault =
         areDatesEqual(new Date(), range.value.start) &&
@@ -163,14 +164,15 @@ watch(
 );
 
 const formatedCallPagination = (event: Event): void => {
-  const type = state.choosenCategory === '' ? null : state.choosenCategory;
+  const type =
+    (state.choosenCategory as string) === '' ? null : state.choosenCategory;
   const usersIds = state.choosenUser.length
     ? state.choosenUser.map(id => Number(id))
     : undefined;
 
   callPagination(event, {
-    type_object: type,
-    responsible_id: usersIds,
+    typeObject: type,
+    responsibleId: usersIds,
     rangeDate: range.value
   });
 };
@@ -182,7 +184,7 @@ const resetFilters = (): void => {
   };
 
   state.choosenUser = [];
-  state.choosenCategory = '';
+  state.choosenCategory = null;
   state.isDefaultValue = true;
 };
 
@@ -190,7 +192,7 @@ onMounted(async () => {
   state.loader = true;
   clearActions();
   await fetchActions({
-    type_object: null,
+    typeObject: null,
     rangeDate: range.value
   });
 
@@ -214,7 +216,7 @@ onMounted(async () => {
 }
 
 .actions__table {
-  --table-action-height: calc(100vh - 246px);
+  --table-action-height: calc(100vh - 250px);
 }
 
 .actions__row {

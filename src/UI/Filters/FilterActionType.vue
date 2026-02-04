@@ -12,10 +12,7 @@
 
 <script setup lang="ts">
 import { IOption } from '@/components/interface';
-import {
-  IFilterActionTypeProps,
-  TChooseActionEntityTypes
-} from '@/UI/Filters/interface';
+import { IFilterActionTypeProps } from '@/UI/Filters/interface';
 import { $tt } from '@/utils/translate';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import { computed } from 'vue';
@@ -53,10 +50,10 @@ const props = withDefaults(defineProps<IFilterActionTypeProps>(), {
   ]
 });
 
-const model = defineModel<TChooseActionEntityTypes>();
+const model = defineModel<ActionEntityTypes>();
 
 const options = computed(() => {
-  const result: IOption<TChooseActionEntityTypes>[] = [];
+  const result: IOption<ActionEntityTypes>[] = [];
 
   for (const key of props.includeCategory) {
     const i18nValue = $tt('entityNames', key);

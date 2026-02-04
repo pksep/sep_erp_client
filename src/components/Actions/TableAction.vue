@@ -70,10 +70,10 @@
             <YPopover
               class="table-action__popover"
               tooltip="Документы"
+              tooltip-position="top-left"
               :data-testid="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
               :is-show="state.openPopover[action.id]"
               :options="getPopoverOptions(action)"
-              :tooltip-position="idx ? 'top-left' : 'bottom-left'"
               @close="() => (state.openPopover[action.id] = false)"
             />
           </YTableTd>
