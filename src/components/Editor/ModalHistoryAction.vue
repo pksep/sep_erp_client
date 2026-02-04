@@ -21,6 +21,7 @@
             {{ props.name }}
           </span>
         </div>
+
         <div
           v-for="(name, inx) of props.name"
           v-else-if="Boolean(props.name)"
@@ -34,12 +35,35 @@
           >
             {{ name.key }}
           </span>
+
           <span
             class="modal-history-action__information-text"
             :data-testid="`${props.dataTestid}-Information-Text${inx}`"
           >
             {{ name.value }}
           </span>
+        </div>
+
+        <div class="modal-history-action__filters">
+          <YCalendar is-range />
+
+          <div class="modal-history-action__filters-rows">
+            <YBaseFilter
+              class="modal-history-action__filter"
+              default-option="Все"
+              title="Сотрудники:"
+              is-posible-to-clear
+              is-search
+              is-show-mini-options
+              is-use-anchor
+              :options="[]"
+            />
+
+            <FilterActionType
+              v-model="state.choosenCategory"
+              class="modal-history-action__filter"
+            />
+          </div>
         </div>
 
         <YTable
@@ -210,6 +234,7 @@ import ModalEquipment from '@/components/Equipment/ModalInformation.vue';
 import ModalInventary from '@/components/Inventary/ModalInformation.vue';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
+import FilterActionType from '@/UI/Filters/FilterActionType.vue';
 
 const handleClose = () => {
   closeModal();
@@ -242,6 +267,7 @@ const state = reactive<{
   isShowWaybillModal: boolean;
   selectedEntityId: number | null;
   selectedFile: ModelDocuments | null;
+  choosenCategory: ActionEntityTypes | null;
   keyModal: number;
 }>({
   openModal: false,
@@ -260,7 +286,8 @@ const state = reactive<{
   isShowWaybillModal: false,
   selectedEntityId: null,
   selectedFile: null,
-  keyModal: 0
+  keyModal: 0,
+  choosenCategory: null
 });
 
 const contentRef = useTemplateRef('modalHistoryActionContent');
@@ -507,7 +534,6 @@ table.table-yui-kit {
   grid-auto-flow: column;
   justify-content: start;
   gap: 15px;
-  margin-bottom: 15px;
 
   & span {
     font-size: 18px;
@@ -535,5 +561,27 @@ tbody tr.table-yui-kit__tr:first-child {
 
 .modal-history-action__text {
   display: inline-block;
+}
+
+.modal-history-action__filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-history-action__filters-rows {
+  display: flex;
+
+  gap: 10px;
+}
+
+.modal-history-action__filter {
+  width: auto;
+}
+
+.modal-history-action__content {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 </style>
