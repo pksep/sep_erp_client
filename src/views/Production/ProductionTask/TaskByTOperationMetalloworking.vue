@@ -525,6 +525,8 @@ const loadOperation = async (): Promise<void> => {
 
   state.positions =
     state.data.positions?.map(item => getTaskByEquipmentItem(item)) || [];
+
+  setTotalTime();
 };
 
 watch(
@@ -555,8 +557,6 @@ const init = async (): Promise<void> => {
   }
 
   await Promise.all([loadEquipmentForFilter(), loadOperation()]);
-
-  setTotalTime();
 
   state.loader = false;
 };
