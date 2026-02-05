@@ -53,7 +53,6 @@
         </YTableTh>
 
         <YTableTh
-          v-if="isShowExtensionTime"
           class="executive-table__th executive-table__th_required-time"
           rowspan="2"
         >
@@ -61,7 +60,6 @@
         </YTableTh>
 
         <YTableTh
-          v-if="isShowExtensionTime"
           class="executive-table__th executive-table__th_calculated-date"
           rowspan="2"
         >
@@ -247,25 +245,31 @@
             </div>
           </YTableTd>
 
-          <!-- Требуемое время готовности -->
+          <!-- Начало работ по операции -->
           <YTableTd
-            v-if="isShowExtensionTime"
+            class="executive-table__td center"
+            :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
+          >
+            {{ item.startTime }}
+          </YTableTd>
+
+          <!-- Дата Требуемой готовности на операцию -->
+          <YTableTd
             class="executive-table__td center"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
             {{ item.calculatedTime }}
           </YTableTd>
 
-          <!-- Расчётная дата изготовления -->
+          <!-- Дата планируемой готовности на операцию -->
           <YTableTd
-            v-if="isShowExtensionTime"
             class="executive-table__td center"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
             {{ item.requiredTime }}
           </YTableTd>
 
-          <!-- Дата плановой отгрузки -->
+          <!-- Расчетное время выполнения ч/мин -->
           <YTableTd
             class="executive-table__td center"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
@@ -660,7 +664,7 @@ th.executive-table__th {
 .executive-table__th_remaining,
 .executive-table__th_operation,
 .executive-table__th_count-complited,
-.executive-table__th_required-time {
+.executive-table__th_startTime {
   width: 100px;
 }
 
@@ -683,7 +687,8 @@ th.executive-table__th {
   width: 340px;
 }
 
-.executive-table__th_date-execution {
+.executive-table__th_date-execution,
+.executive-table__th_required-time {
   width: 110px;
 }
 

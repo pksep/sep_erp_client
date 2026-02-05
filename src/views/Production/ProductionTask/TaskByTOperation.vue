@@ -110,7 +110,9 @@ const getTaskByUserItem = (item: any): IExecutiveTableItem => {
     attention: item.entity?.attention || false,
     discontinued: item.entity?.discontinued || false,
     image: item.entity?.ava_path,
-    dateShipment: returnFirstDate(item),
+    dateShipment: item.createTimeMax
+      ? getTimeFromMinute(item.createTimeMax)
+      : '-',
     countByProductionTask: total,
     operation: item.operationsLength || 0,
     currentOperation,
@@ -122,7 +124,13 @@ const getTaskByUserItem = (item: any): IExecutiveTableItem => {
     timeToPrepare: getTimeToProduction(item),
     remaining: leftToDo(item, item.productionTaskId),
     productionTaskId: item.productionTaskId,
-    productionOperationType: operationTypeAssign[item.producitonTaskType]
+    productionOperationType: operationTypeAssign[item.producitonTaskType],
+    requiredTime: item.planReadyTime
+      ? getLocalDateAndTime(item.planReadyTime, true)
+      : '-',
+    calculatedTime: item.calculatedCreateTime
+      ? getLocalDateAndTime(item.calculatedCreateTime, true)
+      : '-'
   };
 };
 

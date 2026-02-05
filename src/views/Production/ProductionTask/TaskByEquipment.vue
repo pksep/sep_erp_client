@@ -108,7 +108,9 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItem => {
     attention: item.mainEntity?.attention || false,
     discontinued: item.mainEntity?.discontinued || false,
     image: item.mainEntity?.avaPath,
-    dateShipment: returnFirstDate(item),
+    dateShipment: item.timeToPrepare
+      ? getTimeFromMinute(item.timeToPrepare)
+      : '-',
     countByProductionTask: item.orderedByCurrentTask,
     operation: item.operationQuantity || 0,
     remaining: leftToDo(item),
@@ -125,8 +127,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItem => {
     timeToPrepare: getTimeToProduction(item),
     productionTaskId: item.productionTaskId,
     productionOperationType: operationTypeAssign[item.operationPosType],
-    requiredTime: item.calculateNeedsTime
-      ? getLocalDateAndTime(item.calculateNeedsTime, true)
+    requiredTime: item.planReadyTime
+      ? getLocalDateAndTime(item.planReadyTime, true)
       : '-',
     calculatedTime: item.calculatedCreateTime
       ? getLocalDateAndTime(item.calculatedCreateTime, true)
