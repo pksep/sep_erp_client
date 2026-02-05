@@ -607,6 +607,7 @@
                     :data-testid="`ModalAddWaybill-CbedTable-TableRow-${cbed.id}`"
                     @dblclick="handleDoubleClickToWaybill(cbed)"
                   >
+                    <!-- popover -->
                     <YTableTd
                       class="p-5"
                       @click.stop="togglePopover(`cbed${cbed.id}`)"
@@ -637,12 +638,16 @@
                         @close="() => (state.openPopoverId = null)"
                       />
                     </YTableTd>
+
+                    <!-- № -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NumberCell`"
                     >
                       {{ Number(inx) + 1 }}
                     </YTableTd>
+
+                    <!-- Изображение -->
                     <YTableTd
                       class="center img_preload"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-ImageCell`"
@@ -654,37 +659,47 @@
                         :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-Image`"
                       />
                     </YTableTd>
+
+                    <!-- Обозначение -->
                     <YTableTd
                       class="left"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-DesignationCell`"
                     >
                       {{ cbed.designation }}
                     </YTableTd>
+
+                    <!-- Наименование -->
                     <YTableTd
                       class="link left modal-add-waybill__name"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameCell`"
                       @click.stop="openCbed(cbed)"
                     >
-                      {{ cbed.name }}
-                      <AlertTriangle
-                        v-if="cbed?.attention"
-                        :text="cbed?.description"
-                      />
-                      <DiscontinuedIcon v-if="cbed.discontinued" />
+                      <TableNameCell
+                        :attention="cbed?.attention"
+                        :description="cbed?.description"
+                        :discontinued="cbed?.discontinued"
+                      >
+                        {{ cbed.name }}
+                      </TableNameCell>
                     </YTableTd>
+
+                    <!-- Кол-во на ед. -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-QuantityPerUnitCell`"
                     >
                       {{ cbed.kolForIzd }}
                     </YTableTd>
+
+                    <!-- Потребность -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NeedCell`"
                     >
                       {{ cbed.kolForIzd * state.myCount }}
                     </YTableTd>
-                    <!-- Потребность -->
+
+                    <!-- Скомплектованные наборы -->
                     <YTableTd
                       class="center link"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-CollectedSetsCell`"
@@ -692,9 +707,17 @@
                     >
                       {{ cbed?.assemble?.collected || 0 }}
                     </YTableTd>
-                    <!-- Собранные наборы -->
+
+                    <!-- Дефицит по комплектации -->
                     <YTableTd
                       class="center"
+                      :class="{
+                        deficit:
+                          returnDeficit(
+                            cbed.kolForIzd * state.myCount,
+                            cbed.quantity
+                          ) < 0
+                      }"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-DeficitCell`"
                     >
                       {{
@@ -704,7 +727,8 @@
                         )
                       }}
                     </YTableTd>
-                    <!-- Дефицит по комплектации -->
+
+                    <!-- Потребность по заказам склада -->
                     <YTableTd
                       class="center"
                       :class="{
@@ -721,21 +745,27 @@
                         >{{ cbed.deficit_by_sclad }}</span
                       >
                     </YTableTd>
-                    <!-- Потребность по заказам покупателя -->
+
+                    <!-- Общий дефицит -->
                     <YTableTd
                       class="center"
+                      :class="{
+                        deficit: cbed.deficit < 0
+                      }"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-TotalDeficitCell`"
                     >
                       {{ cbed.deficit }}
                     </YTableTd>
-                    <!-- Общий дефицит -->
+
+                    <!-- Свободное кол-во -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-FreeQuantityCell`"
                     >
                       {{ moreMinusNum(cbed.quantity - cbed.in_kit) }}
                     </YTableTd>
-                    <!-- Свободное кол-во -->
+
+                    <!-- Кол-во -->
                     <YTableTd
                       class="center link"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-QuantityCell`"
@@ -747,7 +777,8 @@
                     >
                       {{ cbed.quantity }}
                     </YTableTd>
-                    <!-- Кол-во -->
+
+                    <!-- В наборах -->
                     <YTableTd
                       class="center link"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-InKitsCell`"
@@ -757,14 +788,16 @@
                     >
                       {{ cbed.in_kit }}
                     </YTableTd>
-                    <!-- В наборах -->
+
+                    <!-- Место -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-LocationCell`"
                     >
                       -
                     </YTableTd>
-                    <!-- Место -->
+
+                    <!-- Статус -->
                     <YTableTd
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-StatusCell`"
                     >
@@ -775,6 +808,7 @@
                         readonly
                         :text="trueStatus()"
                       />
+
                       <YBadges
                         v-else
                         type="orange"
@@ -783,14 +817,16 @@
                         :text="falseStatus()"
                       />
                     </YTableTd>
-                    <!-- Статус -->
+
+                    <!-- Заказано -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-OrderedCell`"
                     >
                       {{ cbed.production_ordered }}
                     </YTableTd>
-                    <!-- Заказано -->
+
+                    <!-- Готовность в % -->
                     <YTableTd
                       :class="'center'"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-CompletionPercentageCell`"
@@ -1357,6 +1393,7 @@
                     class="td-row"
                     :data-testid="`ModalAddWaybill-PurchasedmatailsTable-TableRow-${mat.id}`"
                   >
+                    <!-- popover -->
                     <YTableTd
                       @click.stop="togglePopover(`materialPok${mat.id}`)"
                     >
@@ -1393,12 +1430,16 @@
                         />
                       </div>
                     </YTableTd>
+
+                    <!-- № -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NumberCell`"
                     >
                       {{ Number(inx) + 1 }}
                     </YTableTd>
+
+                    <!-- Наименование -->
                     <YTableTd
                       class="link left"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NameCell`"
@@ -1406,22 +1447,33 @@
                     >
                       {{ mat.name }}
                     </YTableTd>
+
+                    <!-- Кол-во на ед. -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-QuantityPerUnitCell`"
                     >
                       {{ mat.kolForIzd }}
                     </YTableTd>
-                    <!-- Кол-во на ед. -->
+
+                    <!-- Потребность -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NeedCell`"
                     >
                       {{ mat.kolForIzd * state.myCount }}
                     </YTableTd>
-                    <!-- Потребность -->
+
+                    <!-- Дефицит по комплектации -->
                     <YTableTd
                       class="center"
+                      :class="{
+                        deficit:
+                          returnDeficit(
+                            mat.kolForIzd * state.myCount,
+                            mat.quantity
+                          ) < 0
+                      }"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-DeficitCell`"
                     >
                       {{
@@ -1431,21 +1483,27 @@
                         )
                       }}
                     </YTableTd>
-                    <!-- Дефицит по комплектации -->
+
+                    <!-- Потребность по заказам склада -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-ScladNeedCell`"
                     >
                       {{ mat.shipments_kolvo }}
                     </YTableTd>
-                    <!-- Общая  потребность на склад -->
+
+                    <!-- Общий дефицит -->
                     <YTableTd
                       class="center"
+                      :class="{
+                        deficit: mat.deficit < 0
+                      }"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-TotalDeficitCell`"
                     >
                       {{ mat.deficit }}
                     </YTableTd>
-                    <!-- Общий дефицит -->
+
+                    <!-- Кол-во -->
                     <YTableTd
                       class="center link"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-QuantityCell`"
@@ -1457,13 +1515,16 @@
                     >
                       {{ mat.quantity }}
                     </YTableTd>
-                    <!-- Кол-во -->
+
+                    <!-- Место -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-LocationCell`"
                     >
                       {{ '-' }}
                     </YTableTd>
+
+                    <!-- Статус -->
                     <YTableTd
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-StatusCell`"
                     >
@@ -1474,6 +1535,7 @@
                         readonly
                         :text="trueStatus()"
                       />
+
                       <YBadges
                         v-else
                         type="orange"
@@ -1482,20 +1544,24 @@
                         :text="falseStatus()"
                       />
                     </YTableTd>
-                    <!-- Статус -->
+
+                    <!-- Заказано кол-во -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-OrderedQuantityCell`"
                     >
                       {{ mat.delivery_ordered }}
                     </YTableTd>
-                    <!-- Заказано у поставщиков -->
+
+                    <!-- Дата планируемого прихода -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-PlannedArrivalDateCell`"
                     >
                       {{ '-' }}
                     </YTableTd>
+
+                    <!-- Заказы поставщиков -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-SupplierOrdersCell`"
@@ -1641,6 +1707,7 @@
                     class="td-row"
                     :data-testid="`ModalAddWaybill-MaterialsTable-TableRow-${mat.id}`"
                   >
+                    <!-- popover -->
                     <YTableTd @click.stop="togglePopover(`mat${mat.id}`)">
                       <div class="modal-add-waybill__wrapper">
                         <YPopover
@@ -1673,12 +1740,16 @@
                         />
                       </div>
                     </YTableTd>
+
+                    <!-- № -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NumberCell`"
                     >
                       {{ Number(inx) + 1 }}
                     </YTableTd>
+
+                    <!-- Наименование -->
                     <YTableTd
                       class="link left"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NameCell`"
@@ -1686,54 +1757,79 @@
                     >
                       {{ mat.name }}
                     </YTableTd>
+
+                    <!-- Кол-во на ед. -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-QuantityPerUnitCell`"
                     >
                       {{ mat.kolForIzd }}
                     </YTableTd>
-                    <!-- Кол-во на ед. -->
+
+                    <!-- Потребность -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NeedCell`"
                     >
                       {{ mat.kolForIzd * state.myCount }}
                     </YTableTd>
-                    <!-- Потребность -->
+
+                    <!-- Дефицит по комплектации -->
                     <YTableTd
                       class="center"
+                      :class="{
+                        deficit:
+                          returnDeficit(
+                            mat.kolForIzd * state.myCount,
+                            mat.quantity
+                          ) < 0
+                      }"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-DeficitCell`"
                     >
-                      {{ morePlusNums(mat.quantity - mat.shipments_kolvo) }}
+                      {{
+                        returnDeficit(
+                          mat.kolForIzd * state.myCount,
+                          mat.quantity
+                        )
+                      }}
                     </YTableTd>
-                    <!-- Дефицит по комплектации -->
+
+                    <!-- Потребность по заказам покупателя -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-ScladNeedCell`"
                     >
                       {{ mat.shipments_kolvo }}
                     </YTableTd>
-                    <!-- Потребность по заказам покупателя -->
+
+                    <!-- Общий дефицит -->
                     <YTableTd
                       class="center"
+                      :class="{
+                        deficit: mat.deficit < 0
+                      }"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-TotalDeficitCell`"
                     >
                       {{ mat.deficit }}
                     </YTableTd>
-                    <!-- Общий дефицит -->
+
+                    <!-- Кол-во -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-QuantityCell`"
                     >
                       {{ mat.quantity }}
                     </YTableTd>
-                    <!-- Кол-во -->
+
+                    <!-- Место -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-LocationCell`"
                     >
                       {{ '-' }}
                     </YTableTd>
+
+                    <!-- Статус -->
                     <YTableTd
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-StatusCell`"
                     >
@@ -1744,6 +1840,7 @@
                         readonly
                         :text="trueStatus()"
                       />
+
                       <YBadges
                         v-else
                         type="orange"
@@ -1752,23 +1849,29 @@
                         :text="falseStatus()"
                       />
                     </YTableTd>
+
+                    <!-- Заказано кол-во -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-OrderedQuantityCell`"
                     >
                       {{ mat.delivery_ordered }}
                     </YTableTd>
+
+                    <!-- ата планируемого прихода -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-PlannedArrivalDateCell`"
                     >
                       {{ '-' }}
                     </YTableTd>
+
+                    <!-- Заказы поставщиков -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-SupplierOrdersCell`"
                     >
-                      {{ '' }}
+                      {{ '-' }}
                     </YTableTd>
                   </YTableRow>
                 </template>
@@ -1983,7 +2086,6 @@ import {
   openInNewTab,
   PromisePoolService
 } from '@pksep/zod-shared';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import { useCbedStore } from '@/stores/cbed';
@@ -1993,7 +2095,6 @@ import { useDetalStore } from '@/stores/detal';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import { useMaterialStore } from '@/stores/material';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import { useRouter } from 'vue-router';
 import CommentItemView from '@/components/Comments/CommentItemView.vue';
@@ -2650,7 +2751,7 @@ const setMaterials = (materials: ModelMaterial[]): void => {
         i => i.id === material.id
       );
       if (!listMaterial) continue;
-      state.material.push(listMaterial);
+      state.material.push({ ...listMaterial, ...material });
     }
   }
 };
