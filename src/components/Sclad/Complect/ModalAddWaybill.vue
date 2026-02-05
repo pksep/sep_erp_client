@@ -1700,6 +1700,7 @@
                     </YTableTh>
                   </YHeadTableRow>
                 </template>
+
                 <template #body>
                   <YTableRow
                     v-for="(mat, inx) of state.material"
@@ -2354,10 +2355,6 @@ const openOperationPathMetall = (detal: any): void => {
 
   state.metalProps = metal;
   state.isShowMetalloworkinOperationModal = true;
-};
-
-const morePlusNums = nums => {
-  return lessPlusNum(nums);
 };
 
 const returnShipmentsDateModal = (izd, type = EntityTypes.cbed) => {
