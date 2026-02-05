@@ -158,12 +158,6 @@ const getType = (item: any): [IzdType, string] => {
   }
 };
 
-const returnFirstDate = (entity: any): string => {
-  const { shipment } = entity;
-
-  return getLocalDate(shipment?.date_shipments, '-');
-};
-
 const leftToDo = (item: any, productionTaskId: number): number => {
   const marks = item?.userOperations?.current?.marks;
   if (!marks) return item.myQuantity;
