@@ -297,17 +297,12 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
 
   const timeToPrepareDeficit = item.metalloworkingTime + item.assembleTime;
 
-  let startTime;
-
   if (state.currentEndTime) {
-    startTime = state.currentEndTime;
-
     state.currentEndTime = calculateEndDate(
       state.currentEndTime,
       item.createTimeMax
     );
   } else {
-    startTime = calculateEndDate(date.value, 0);
     state.currentEndTime = calculateEndDate(date.value, item.createTimeMax);
   }
 
@@ -316,7 +311,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     designation: item.entity.designation,
     entityId: item.entity.id,
     remaining: item.remainingByProductionTask,
-    startTime: startTime ? getLocalDateAndTime(startTime, true) : '-',
+    startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
     type,
     calculatedCreateTime: item.calculatedCreateTime
       ? getLocalDateAndTime(item.calculatedCreateTime, true)
