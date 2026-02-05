@@ -540,7 +540,7 @@
                 class="executive-table__td center"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdRequiredTime`"
               >
-                {{ position.requiredTime }}
+                {{ position.calculatedTime }}
               </YTableTd>
 
               <!-- Дата планируемой готовности на операцию -->
@@ -548,7 +548,7 @@
                 class="executive-table__td center"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdCalculatedTime`"
               >
-                {{ position.calculatedTime }}
+                {{ position.requiredTime }}
               </YTableTd>
 
               <!-- Кол-во заказанное по ПЗ -->

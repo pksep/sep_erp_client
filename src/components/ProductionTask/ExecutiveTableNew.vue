@@ -253,7 +253,7 @@
 
             <!-- Расчётная дата изготовления -->
             <YTableTd class="executive-table__td center">
-              {{ position.calculateNeedsTime }}
+              {{ position.planReadyTime }}
             </YTableTd>
 
             <!-- Расчётное время выполнения ч/мин -->

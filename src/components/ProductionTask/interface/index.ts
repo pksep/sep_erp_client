@@ -73,6 +73,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   idx: number;
   assembleId?: number;
   metalloworkinId?: number;
+  planReadyTime?: string;
   type: IzdType;
   operationPosId: number;
   typeLabel: ProductTypeEnum;
