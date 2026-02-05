@@ -17,6 +17,7 @@ import {
 
 export interface IShortOperationItem {
   id: number;
+  idx?: number;
   name: string;
   typeOperationId: number;
   total?: number;
@@ -46,6 +47,7 @@ export interface IExecutiveTableItem {
   dateShipment: string;
   countByProductionTask: number;
   remaining: number;
+  remainingByProductionTask?: number;
   timeToPrepare: string;
   operation: number;
   productionTaskId: number;
@@ -107,6 +109,7 @@ export interface IExecutiveTableProps {
 export interface IExecutiveTableNewProps extends IDataTestidProp {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
+  totalInfo?: IExecutiveBodyTotalProps;
 }
 
 export interface IExecutiveTableEmit {
@@ -181,7 +184,15 @@ export interface IExecutiveContentItem
   calculatedTime?: string;
 }
 
-export interface IExecutiveContentProps extends IDataTestidProp {
+export interface IExecutiveBodyTotalProps {
+  deficitTime: number;
+  remainingForPt: number;
+  remaining: number;
+  timeToPrepare: number;
+}
+
+export interface IExecutiveContentProps {
+  totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
 }
 

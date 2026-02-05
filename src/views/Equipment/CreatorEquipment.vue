@@ -1,63 +1,106 @@
 <template>
-  <BasePage class="editor">
+  <BasePage class="editor" :data-testid>
     <template #title>
       {{ props.title }}
     </template>
+
     <template #default>
-      <div class="editor__layout">
-        <div class="editor__left">
-          <section class="editor__information">
-            <div class="editor__information-top">
-              <div class="editor__information-inputs">
-                <span>Наименование: </span>
+      <div class="editor__layout" :data-testid="`${dataTestid}-Layout`">
+        <div class="editor__left" :data-testid="`${dataTestid}-Layout-left`">
+          <section
+            class="editor__information"
+            :data-testid="`${dataTestid}-Layout-Left-Information`"
+          >
+            <div
+              class="editor__information-top"
+              :data-testid="`${dataTestid}-Layout-Left-Information-Top`"
+            >
+              <div
+                class="editor__information-inputs"
+                :data-testid="`${dataTestid}-Layout-Left-Information-Inputs`"
+              >
+                <span
+                  :data-testid="`${dataTestid}-Layout-Left-Information-Inputs-Name`"
+                  >Наименование:
+                </span>
+
                 <YInput
                   v-model="state.entity.name"
                   class="initial editor__information-input"
                   placeholder="Введите наименование"
+                  :data-testid="`${dataTestid}-Layout-Left-Information-Inputs-InputName`"
                 />
               </div>
+
               <YButton
                 type="outline"
+                :data-testid="`${dataTestid}-Layout-Left-Information-ButtonHistory`"
                 :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.historyModal = true"
               >
                 История изменений
               </YButton>
-              <div class="editor__information-attention">
+
+              <div
+                class="editor__information-attention"
+                :data-testid="`${dataTestid}-Layout-Left-Information-Attention`"
+              >
                 <label
                   class="editor__information-attention__label"
                   for="attention"
-                  >Выделить в поиске
+                  :data-testid="`${dataTestid}-Layout-Left-Information-Attention-Label`"
+                >
+                  Выделить в поиске
                 </label>
+
                 <YCheckbox
                   id="attention"
                   v-model="state.entity.attention"
                   size="big"
+                  :data-testid="`${dataTestid}-Layout-Left-Information-Attention-Checkbox`"
                 />
               </div>
             </div>
           </section>
-          <section class="editor__specification">
-            <div class="editor__specification__header">
-              <h3 class="editor__headings">Выбор типа и подтипа</h3>
+
+          <section
+            class="editor__specification"
+            :data-testid="`${dataTestid}-Layout-Left-Specification`"
+          >
+            <div
+              class="editor__specification__header"
+              :data-testid="`${dataTestid}-Layout-Left-Specification-Header`"
+            >
+              <h3
+                class="editor__headings"
+                :data-testid="`${dataTestid}-Layout-Left-Specification-Header-Headings`"
+              >
+                Выбор типа и подтипа
+              </h3>
+
               <YButton
                 size="small"
                 type="ghost"
+                :data-testid="`${dataTestid}-Layout-Left-Specification-Header-Button`"
                 :disabled="!state.entity.parentId && !state.editedParent"
                 @click="handleChangeParent"
               >
                 {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
               </YButton>
             </div>
+
             <div>
               <DynamicComponentTableNew
+                :data-testid="`${dataTestid}-Layout-Left-Specification-DynamicComponentTableNewType`"
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
                 :title="'Тип (инструмента или оснастки)'"
                 @clickMat="clickType"
                 @search="serhType"
               />
+
               <DynamicComponentTableNew
+                :data-testid="`${dataTestid}-Layout-Left-Specification-DynamicComponentTableNewSubtype`"
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
                 :title="'Подтип'"
@@ -66,11 +109,32 @@
               />
             </div>
           </section>
-          <section class="editor__additional">
-            <div class="editor__parameters">
-              <h3 class="editor__headings">Параметры</h3>
-              <div>
-                <span>Ответственный:</span>
+
+          <section
+            class="editor__additional"
+            :data-testid="`${dataTestid}-Layout-Left-Additional`"
+          >
+            <div
+              class="editor__parameters"
+              :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters`"
+            >
+              <h3
+                class="editor__headings"
+                :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-Headings`"
+              >
+                Параметры
+              </h3>
+
+              <div
+                class="editor__information-responsible"
+                :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-Responsible`"
+              >
+                <span
+                  :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-Responsible-Label`"
+                >
+                  Ответственный:
+                </span>
+
                 <YBaseFilter
                   v-model="defaultOptionResponsible"
                   class="editor__information-responsible"
@@ -78,12 +142,22 @@
                   title="Ответственный:"
                   is-posible-to-clear
                   is-search
+                  :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-Responsible-SelectFilter`"
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
                 />
               </div>
-              <div>
-                <span>Тип операции:</span>
+
+              <div
+                class="editor__information-responsible"
+                :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-Operation`"
+              >
+                <span
+                  :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-Operation-Label`"
+                >
+                  Тип операции:
+                </span>
+
                 <YBaseFilter
                   v-model="defaultOptionOperation"
                   class="editor__information-responsible"
@@ -91,74 +165,141 @@
                   title="Тип операции:"
                   is-posible-to-clear
                   is-search
+                  :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-Operation-SelectFilter`"
                   :options="unwrapTitleOperations(state.accessedTypeOperation)"
                   @change="handleSelect"
                 />
               </div>
-              <div>
-                <span>Срок поставки в днях:</span>
+
+              <div
+                class="editor__parameters__input"
+                :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-DeliveryTime`"
+              >
+                <span
+                  :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-DeliveryTime-Label`"
+                >
+                  Срок поставки в днях:
+                </span>
+
                 <YInputNumber
                   v-model="state.entity.deliveryTime"
                   class="editor__parameters__input initial"
+                  :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-DeliveryTime-Input`"
                   :min="0"
                 />
               </div>
-              <div>
-                <span>Инвентарный номер: </span>
+
+              <div
+                class="editor__parameters__input"
+                :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-InvNymber`"
+              >
+                <span
+                  :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-InvNymber-Label`"
+                >
+                  Инвентарный номер:
+                </span>
+
                 <YInputNumber
                   v-model="state.entity.invNymber"
                   class="editor__parameters__input initial"
+                  :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-InvNymber-Input`"
                   :min="0"
                 />
               </div>
             </div>
 
-            <div class="editor__providers">
-              <h3 class="editor__headings">Поставщики</h3>
+            <div
+              class="editor__providers"
+              :data-testid="`${dataTestid}-Layout-Left-Additional-Providers`"
+            >
+              <h3
+                class="editor__headings"
+                :data-testid="`${dataTestid}-Layout-Left-Additional-Providers-Headings`"
+              >
+                Поставщики
+              </h3>
+
               <AttachProvidersComponent
                 v-model="state.entity.providers"
                 editable
+                :data-testid="`${dataTestid}-Layout-Left-Additional-Providers-AttachProviders`"
               />
             </div>
 
-            <div class="editor__providers">
-              <h3 class="editor__headings">
+            <div
+              class="editor__providers"
+              :data-testid="`${dataTestid}-Layout-Left-Additional-Providers`"
+            >
+              <h3
+                class="editor__headings"
+                :data-testid="`${dataTestid}-Layout-Left-Additional-Providers-Headings`"
+              >
                 Привязанный инструмент или оснастка
               </h3>
+
               <AttachInstrumentComponent
                 v-model="state.entity.nameInstrument"
                 editable
+                :data-testid="`${dataTestid}-Layout-Left-Additional-Providers-AttachInstrument`"
               />
             </div>
           </section>
         </div>
 
-        <div class="editor__right">
-          <section class="editor__description">
-            <h3 class="editor__description-headings">Описание / Примечание</h3>
+        <div class="editor__right" :data-testid="`${dataTestid}-Layout-Right`">
+          <section
+            class="editor__description"
+            :data-testid="`${dataTestid}-Layout-Right-Description`"
+          >
+            <h3
+              class="editor__description-headings"
+              :data-testid="`${dataTestid}-Layout-Right-Description-Headings`"
+            >
+              Описание / Примечание
+            </h3>
+
             <YTextarea
               v-model.trim="state.entity.description"
               class="initial editor__description-textarea"
               maxlength="250"
               placeholder="Введите описание / примечание"
+              :data-testid="`${dataTestid}-Layout-Right-Description-Textarea`"
             />
           </section>
-          <section class="editor__media">
-            <h3 class="editor__description-headings">Медиа файлы</h3>
-            <AttachFileComponent v-model="state.entity.documents" editable />
+
+          <section
+            class="editor__media"
+            :data-testid="`${dataTestid}-Layout-Right-Media`"
+          >
+            <h3
+              class="editor__description-headings"
+              :data-testid="`${dataTestid}-Layout-Right-Media-Headings`"
+            >
+              Медиа файлы
+            </h3>
+
+            <AttachFileComponent
+              v-model="state.entity.documents"
+              editable
+              :data-testid="`${dataTestid}-Layout-Right-Media-AttachFile`"
+            />
           </section>
         </div>
       </div>
+
       <ButtonSaveAndCancel
         exit-path="baseequipment"
         route-name="equipment-edit"
         :action="props.action"
+        :data-testid="`${dataTestid}-Buttons`"
         :name="state.entity.name"
         :type="props.is"
         @save="save"
       />
+
       <ModalBaseFiles
         v-if="state.modals.fileModal"
+        :data-testid="`${dataTestid}-ModalBaseFiles`"
         :fileArrModal="state.entity.documents"
         :search="state.entity.designation"
         @close="closeFileModal"
@@ -167,6 +308,7 @@
 
       <Loader v-if="state.loader" />
       <ModalHistoryAction
+        :data-testid="`${dataTestid}-ModalHistoryAction`"
         :entity-id="state.entity.id"
         :name="state.historyActionName"
         :open="state.modals.historyModal"
@@ -203,7 +345,9 @@ const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const authStore = useAuthStore();
 
-const props = withDefaults(defineProps<ICreatorProps>(), {});
+const props = withDefaults(defineProps<ICreatorProps>(), {
+  dataTestid: 'CreatorEquipment'
+});
 const equipmentStore = useEquipmentStore();
 
 const state = reactive({
@@ -421,9 +565,10 @@ const save = async (): Promise<void> => {
   state.formData.append('parentId', state.entity.parentId);
   state.formData.append('rootParentId', state.entity.rootParentId);
   if (state.entity.typeOperationId && state.entity.typeOperationId.length) {
-    for (const id of state.entity.typeOperationId) {
-      state.formData.append('typeOperationIds[]', +id);
-    }
+    state.formData.append(
+      'typeOperationIds',
+      JSON.stringify(state.entity.typeOperationId)
+    );
   }
   state.formData.append(
     'companyIds',
@@ -468,9 +613,10 @@ onMounted(async () => {
   ]);
 
   if (state.entity.typeOperations?.length) {
-    defaultOptionOperation.value = state.entity.typeOperations.map(
-      type => type.id
-    );
+    const typeOperationIds = state.entity.typeOperations.map(type => type.id);
+
+    defaultOptionOperation.value = typeOperationIds;
+    state.entity.typeOperationId = typeOperationIds;
   }
 
   state.accessedTypeOperation = JSON.parse(

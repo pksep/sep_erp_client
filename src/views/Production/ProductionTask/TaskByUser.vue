@@ -67,6 +67,7 @@
             ref="executiveContent"
             :data-testid="`TaskByUser-Content-List-ExecutiveContent`"
             :positions="state.positions"
+            :total-info="state.totalInfo"
             @unmount-changed-idx="unmountChangeIndex"
           />
         </div>
@@ -83,6 +84,7 @@ import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import {
+  IExecutiveBodyTotalProps,
   IExecutiveContentItem,
   IExecutiveMark,
   IShortOperationItem
@@ -117,13 +119,20 @@ const state = reactive<{
   positions: IExecutiveContentItem[];
   loader: boolean;
   data: any;
+  totalInfo: IExecutiveBodyTotalProps;
 }>({
   loader: true,
   data: {
     positions: [],
     user: { login: '' }
   },
-  positions: []
+  positions: [],
+  totalInfo: {
+    deficitTime: 0,
+    remaining: 0,
+    remainingForPt: 0,
+    timeToPrepare: 0
+  }
 });
 
 const executiveContent = useTemplateRef('executiveContent');
@@ -142,6 +151,8 @@ const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
 
     state.positions =
       state.data.positions?.map(item => getProductionTaskProps(item)) || [];
+
+    setTotalTime();
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -193,6 +204,7 @@ const getOperation = (
   myQuantity: number
 ): IShortOperationItem => {
   return {
+    idx: dataOperation?.idx || 0,
     id: dataOperation.id,
     typeOperationId: dataOperation.tOperationId,
     name: dataOperation.fullName,
@@ -202,7 +214,8 @@ const getOperation = (
 };
 
 const getTimeToProduction = (item: any): string => {
-  const operation = item.userOperations?.current;
+  const operation = item.mainOperation;
+
   if (!operation) return getTimeFromMinute(0);
   const timeInMinute = worksHors(operation, item.myQuantity);
 
@@ -323,7 +336,18 @@ const init = async () => {
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
 
+  setTotalTime();
+
   state.loader = false;
+};
+
+const setTotalTime = (): void => {
+  state.totalInfo = {
+    deficitTime: state?.data?.totalData?.totalChildDeficit || 0,
+    remaining: state?.data?.totalData?.totalRemaining || 0,
+    remainingForPt: state?.data?.totalData?.totalProductionTaskOrdered || 0,
+    timeToPrepare: state?.data?.totalData?.totalProductionTime || 0
+  };
 };
 
 watch(

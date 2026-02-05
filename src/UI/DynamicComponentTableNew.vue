@@ -1,28 +1,44 @@
 <template>
-  <div>
-    <div
-      class="table-yui-kit__border"
-      :data-testid="`${props.dataTestid}-Element-Modifier`"
-    >
-      <table class="table-yui-kit">
-        <thead class="table-yui-kit__thead">
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored">
+  <div :data-testid>
+    <div class="table-yui-kit__border" :data-testid="`${dataTestid}-Element`">
+      <table class="table-yui-kit" :data-testid="`${dataTestid}-Element-Table`">
+        <thead
+          class="table-yui-kit__thead"
+          :data-testid="`${dataTestid}-Element-Table-Thead`"
+        >
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${dataTestid}-Element-Thead-TableRow`"
+          >
+            <th
+              class="table-yui-kit__th colored"
+              :data-testid="`${dataTestid}-Element-Thead-Title`"
+            >
               {{ props.title }}
             </th>
           </tr>
-          <tr class="table-yui-kit__tr">
-            <td class="table-yui-kit__td table-yui-kit__td-search">
+
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${dataTestid}-Element-TableRow-Search`"
+          >
+            <td
+              class="table-yui-kit__td table-yui-kit__td-search"
+              :data-testid="`${dataTestid}-Element-TableRow-TdSearch`"
+            >
               <YSearch
                 show-history
+                :data-testid="`${dataTestid}-Element-TableRow-TdSearch-SearchInput`"
                 :placeholder="`Поиск по наименованию`"
                 @enter="keySearch"
               />
             </td>
           </tr>
         </thead>
+
         <tbody
           class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
+          :data-testid="`${dataTestid}-Element-Table-Tbody`"
         >
           <tr
             v-for="mat in props.items"
@@ -31,11 +47,19 @@
               'table-yui-kit__tr',
               { active: props.selectedItemId === mat?.id }
             ]"
+            :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${mat?.id}`"
             @click="emit('clickMat', mat, props.type ? props.type : '')"
           >
-            <td class="table-yui-kit__td">
+            <td
+              class="table-yui-kit__td"
+              :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${mat?.id}-Td`"
+            >
               {{ mat?.name
-              }}<AlertTriangle v-if="mat?.attention" :text="mat?.description" />
+              }}<AlertTriangle
+                v-if="mat?.attention"
+                :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${mat?.id}-Td-Attention`"
+                :text="mat?.description"
+              />
             </td>
           </tr>
         </tbody>
@@ -61,7 +85,8 @@ const props = withDefaults(defineProps<IDynamicComponentTableProps>(), {
   hide_filter_responsibil: true,
   attention: false,
   type: '',
-  selectedItemId: 0
+  selectedItemId: 0,
+  dataTestid: 'DynamicComponentTableNew'
 });
 
 const keySearch = (key: string) => {

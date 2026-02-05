@@ -407,6 +407,36 @@
         </template>
       </draggableComponent>
 
+      <YTableRow
+        v-if="items.length"
+        class="executive-table__row executive-table__row_result"
+      >
+        <YTableTd
+          class="executive-table__td executive-table__td_bold"
+          colspan="12"
+        >
+          Итого:
+        </YTableTd>
+
+        <YTableTd class="executive-table__td center">
+          {{ getTimeFromMinute(totalInfo?.deficitTime || 0) }}
+        </YTableTd>
+
+        <YTableTd class="executive-table__td center">
+          {{ totalInfo?.remainingForPt || 0 }}
+        </YTableTd>
+
+        <YTableTd class="executive-table__td center">
+          {{ totalInfo?.remaining || 0 }}
+        </YTableTd>
+
+        <YTableTd class="executive-table__td center">
+          {{ getTimeFromMinute(totalInfo?.timeToPrepare || 0) }}
+        </YTableTd>
+
+        <YTableTd class="executive-table__td center" colspan="8" />
+      </YTableRow>
+
       <Teleport to="body">
         <ModalProduct
           :id="state.selectedId"
@@ -488,6 +518,7 @@ import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter'
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
+import { getTimeFromMinute } from '@/utils/time';
 import { showMessage } from '@/utils';
 import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -809,6 +840,29 @@ th.executive-table__th {
 
 .executive-table__td.executive-table__td_drag {
   cursor: move;
+}
+
+.executive-table__td_bold {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.executive-table__row_result {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  background-color: var(--white);
+}
+
+.executive-table:has(.executive-table__row_result)
+  .executive-table__body
+  .executive-table__row:last-child
+  .executive-table__td {
+  border-bottom: 0.5px solid transparent;
+}
+
+.executive-table__row_result .executive-table__td {
+  --td-min-height: auto;
 }
 
 .executive-table__wrapper {
