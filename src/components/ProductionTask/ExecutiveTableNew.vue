@@ -88,7 +88,7 @@
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
-          Дата лпанируемой готовности на операцию
+          Дата планируемой готовности на операцию
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
@@ -241,12 +241,12 @@
               {{ position.timeToPrepareDeficit }}
             </YTableTd>
 
-            <!-- Начало работ -->
+            <!-- Начало работ по операции -->
             <YTableTd class="executive-table__td center">
               {{ position.startTime }}
             </YTableTd>
 
-            <!-- Требуемое время готовности -->
+            <!-- Дата требуемой готовности на операцию -->
             <YTableTd class="executive-table__td center">
               {{ position.calculatedCreateTime }}
             </YTableTd>
@@ -744,7 +744,8 @@ defineExpose({ refreshPositions });
 
 .executive-table__col_execute-date,
 .executive-table__col_date-finished,
-.executive-table__cell:first-child {
+.executive-table__cell:first-child,
+.executive-table__col_required-time {
   width: 110px;
 }
 
@@ -780,8 +781,7 @@ defineExpose({ refreshPositions });
 .executive-table__col_remaining,
 .executive-table__col_operation,
 .executive-table__col_count-finished,
-.executive-table__cell:last-child,
-.executive-table__col_required-time {
+.executive-table__cell:last-child {
   width: 100px;
 }
 

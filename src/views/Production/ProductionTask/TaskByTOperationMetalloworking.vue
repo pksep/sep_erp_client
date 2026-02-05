@@ -321,8 +321,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     calculatedCreateTime: item.calculatedCreateTime
       ? getLocalDateAndTime(item.calculatedCreateTime, true)
       : '-',
-    calculateNeedsTime: item.calculateNeedsTime
-      ? getLocalDateAndTime(item.calculateNeedsTime, true)
+    calculateNeedsTime: item.planReadyTime
+      ? getLocalDateAndTime(item.planReadyTime, true)
       : '-',
 
     createTimeMax: item.createTimeMax,
@@ -516,9 +516,10 @@ const setTime = async (): Promise<void> => {
 const loadOperation = async (): Promise<void> => {
   const tOperationId = Number(props.tOperationId);
   const productionOperationType = props.productionOperationType;
+  const porudciontTaskId = +props.productionTaskIds;
   state.data = await fetchProductionTaskByTOperation({
     operationTypeId: tOperationId,
-    taskId: null,
+    taskId: porudciontTaskId,
     productionOperationType,
     equipmentIds: stateEquipments.equipmentIds.map(Number)
   });
