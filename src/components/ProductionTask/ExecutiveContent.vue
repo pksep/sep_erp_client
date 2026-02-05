@@ -516,6 +516,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { useRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
+import { showMessage } from '@/utils';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
@@ -626,6 +627,11 @@ const handleClickOperation = (item: IExecutiveTableItem) => {
 };
 
 const handleClickCreateMark = (item: IExecutiveTableItem) => {
+  if (item.type !== IzdType.detal && item.currentOperation?.idx === 1) {
+    showMessage('', 'Невозможно создать отметку для данной операции', 'w');
+    return;
+  }
+
   state.selectedMarkItem = item;
   state.isShowMarkModal = true;
   state.keyModal++;
