@@ -421,9 +421,10 @@ const save = async (): Promise<void> => {
   state.formData.append('parentId', state.entity.parentId);
   state.formData.append('rootParentId', state.entity.rootParentId);
   if (state.entity.typeOperationId && state.entity.typeOperationId.length) {
-    for (const id of state.entity.typeOperationId) {
-      state.formData.append('typeOperationIds[]', +id);
-    }
+    state.formData.append(
+      'typeOperationIds',
+      JSON.stringify(state.entity.typeOperationId)
+    );
   }
   state.formData.append(
     'companyIds',
@@ -468,9 +469,10 @@ onMounted(async () => {
   ]);
 
   if (state.entity.typeOperations?.length) {
-    defaultOptionOperation.value = state.entity.typeOperations.map(
-      type => type.id
-    );
+    const typeOperationIds = state.entity.typeOperations.map(type => type.id);
+
+    defaultOptionOperation.value = typeOperationIds;
+    state.entity.typeOperationId = typeOperationIds;
   }
 
   state.accessedTypeOperation = JSON.parse(
