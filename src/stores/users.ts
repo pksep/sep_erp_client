@@ -12,6 +12,7 @@ import {
 import { IUser, IUserData } from '@/stores/interfaces/users';
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 import serverApi from '@/utils/api/server-api';
+import { showMessage } from '@/utils';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
@@ -99,7 +100,9 @@ export const useUsersStore = defineStore('users', {
         }
 
         return res;
-      } catch {
+      } catch (error) {
+        showMessage('', error.message, 'e');
+
         return null;
       }
     },
