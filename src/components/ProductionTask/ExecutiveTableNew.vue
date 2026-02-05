@@ -80,15 +80,15 @@
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
-          Начало работ
+          Начало работ по операции
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
-          Требуемое время готовности
+          Дата требуемой готовности на операцию
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
-          Расчётная дата изготовления
+          Дата лпанируемой готовности на операцию
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">

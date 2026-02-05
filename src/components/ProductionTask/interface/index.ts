@@ -191,7 +191,7 @@ export interface IExecutiveBodyTotalProps {
   timeToPrepare: number;
 }
 
-export interface IExecutiveContentProps {
+export interface IExecutiveContentProps extends IDataTestidProp {
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
 }

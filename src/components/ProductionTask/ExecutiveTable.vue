@@ -46,11 +46,18 @@
         </YTableTh>
 
         <YTableTh
+          class="executive-table__th executive-table__th_startTime"
+          rowspan="2"
+        >
+          Начало работ по операции
+        </YTableTh>
+
+        <YTableTh
           v-if="isShowExtensionTime"
           class="executive-table__th executive-table__th_required-time"
           rowspan="2"
         >
-          Требуемое время готовности
+          Дата Требуемой готовности на операцию
         </YTableTh>
 
         <YTableTh
@@ -58,14 +65,14 @@
           class="executive-table__th executive-table__th_calculated-date"
           rowspan="2"
         >
-          Расчётная дата изготовления
+          Дата планируемой готовности на операцию
         </YTableTh>
 
         <YTableTh
           class="executive-table__th executive-table__th_date-shipment"
           rowspan="2"
         >
-          Дата плановой отгрузки
+          Расчетное время выполнения ч/мин
         </YTableTh>
 
         <YTableTh

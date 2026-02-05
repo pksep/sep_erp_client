@@ -68,19 +68,19 @@
           :data-testid="`${dataTestid}-Table-ColumnTime`"
         />
 
-        <!-- Начало работ -->
+        <!-- Начало работ по операции -->
         <col
           style="width: 100px"
           :data-testid="`${dataTestid}-Table-ColumnStartTime`"
         />
 
-        <!-- Требуемое время готовности -->
+        <!-- Дата требуемой готовности на операцию -->
         <col
-          style="width: 100px"
+          style="width: 110px"
           :data-testid="`${dataTestid}-Table-ColumnReadyTime`"
         />
 
-        <!-- Расчётная дата изготовления -->
+        <!-- Дата планируемой готовности на операцию -->
         <col
           style="width: 120px"
           :data-testid="`${dataTestid}-Table-ColumnCalculateDate`"
@@ -249,7 +249,7 @@
             rowspan="2"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThTimeStart`"
           >
-            Начало работ
+            Начало работ по операции
           </YTableTh>
 
           <YTableTh
@@ -257,7 +257,7 @@
             rowspan="2"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThTimeEnd`"
           >
-            Требуемое время готовности
+            Дата требуемой готовности на операцию
           </YTableTh>
 
           <YTableTh
@@ -265,7 +265,7 @@
             rowspan="2"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThCalculatedDate`"
           >
-            Расчётная дата изготовления
+            Дата планируемой готовности на операцию
           </YTableTh>
 
           <YTableTh
@@ -527,7 +527,7 @@
                 {{ getTimeFromMinute(position.fabricationTime) }}
               </YTableTd>
 
-              <!-- Начало работ -->
+              <!-- Начало работ по операции -->
               <YTableTd
                 class="executive-table__td center"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdStartTime`"
@@ -535,7 +535,7 @@
                 {{ position.startTime }}
               </YTableTd>
 
-              <!-- Требуемое время готовности -->
+              <!-- Дата требуемой готовности на операцию -->
               <YTableTd
                 class="executive-table__td center"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdRequiredTime`"
@@ -543,7 +543,7 @@
                 {{ position.requiredTime }}
               </YTableTd>
 
-              <!-- Расчётная дата изготовления -->
+              <!-- Дата планируемой готовности на операцию -->
               <YTableTd
                 class="executive-table__td center"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdCalculatedTime`"
@@ -912,7 +912,7 @@ const handleChangeOrder = (val: {
 }): void => {
   const newIdx = state.oldPositions[val.moved.newIndex].idxByCurrentUser;
 
-  emit('unmount-changed-idx', val.moved.element.operationPositionId, newIdx);
+  emit('unmount-changed-idx', val.moved.element.operationPosId, newIdx);
 };
 
 const selectUser = (position: IExecutiveBodyProps) => {
