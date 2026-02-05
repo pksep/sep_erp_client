@@ -98,7 +98,7 @@
                   data-testid="Authorization-SelectList-Password"
                   @keyup.enter="
                     login({
-                      login: session.login,
+                      tabel: session.tabel,
                       password: state.loginData.password,
                       saveSession: true
                     })
