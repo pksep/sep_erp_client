@@ -1,29 +1,72 @@
 <template>
-  <div class="attach-provider-component">
+  <div class="attach-provider-component" :data-testid>
     <YTableSimple
       v-if="state.entity.providers.length > 0"
       class="table-yui-kit"
+      :data-testid="`${dataTestid}-Table`"
     >
-      <thead class="table-yui-kit__thead">
-        <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="192">ИНН</th>
-          <th class="table-yui-kit__th colored" width="272">Наименование</th>
-          <th class="table-yui-kit__th colored" width="50"></th>
+      <thead
+        class="table-yui-kit__thead"
+        :data-testid="`${dataTestid}-Element-Table-Thead`"
+      >
+        <tr
+          class="table-yui-kit__tr"
+          :data-testid="`${dataTestid}-Element-Thead-TableRow`"
+        >
+          <th
+            class="table-yui-kit__th colored"
+            width="192"
+            :data-testid="`${dataTestid}-Element-Thead-ThInn`"
+          >
+            ИНН
+          </th>
+
+          <th
+            class="table-yui-kit__th colored"
+            width="272"
+            :data-testid="`${dataTestid}-Element-Thead-ThName`"
+          >
+            Наименование
+          </th>
+
+          <th
+            class="table-yui-kit__th colored"
+            width="50"
+            :data-testid="`${dataTestid}-Element-Thead-ThDelete`"
+          ></th>
         </tr>
       </thead>
-      <tbody class="table-yui-kit__tbody">
+
+      <tbody class="table-yui-kit__tbody" :data-testid="`${dataTestid}-Tbody`">
         <tr
           v-for="(provider, i) of state.entity.providers"
           :key="provider.id"
           class="table-yui-kit__tr"
+          :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${provider.id}`"
         >
-          <td class="table-yui-kit__td">{{ provider.inn }}</td>
-          <td class="table-yui-kit__td">{{ provider.name }}</td>
-          <td class="table-yui-kit__td small center">
+          <td
+            class="table-yui-kit__td"
+            :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${provider.id}-TdInn`"
+          >
+            {{ provider.inn }}
+          </td>
+
+          <td
+            class="table-yui-kit__td"
+            :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${provider.id}-TdName`"
+          >
+            {{ provider.name }}
+          </td>
+
+          <td
+            class="table-yui-kit__td small center"
+            :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${provider.id}-TdDelete`"
+          >
             <YButton
               class="table-yui-kit__td__delete-button"
               size="small"
               type="ghost"
+              :data-testid="`${dataTestid}-Element-Table-Tbody-TableRow${provider.id}-TdDelete-Button`"
               @click="deleteProvider(i)"
             >
               <YIcon name="delete-small" />
@@ -40,6 +83,7 @@
         'attach-provider-component__btn': true,
         'no-empty': state.entity.providers?.length
       }"
+      :data-testid="`${dataTestid}-Button`"
       @click="state.showSelectProviderModal = true"
     >
       <template v-slot:left-icon>
@@ -50,6 +94,7 @@
 
     <ModalListProvider
       v-if="state.showSelectProviderModal"
+      :data-testid="`${dataTestid}-ModalListProvider`"
       :default-providers="state.entity.providers"
       @change="unmountProvidersModal"
       @unmount="state.showSelectProviderModal = false"
@@ -63,7 +108,8 @@ import { IAttachProviderComponent } from '@/components/BaseProvider/interfaces/i
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 
 const props = withDefaults(defineProps<IAttachProviderComponent>(), {
-  editable: false
+  editable: false,
+  dataTestid: 'AttachProvidersComponent'
 });
 
 const state = reactive({

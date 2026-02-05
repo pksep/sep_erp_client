@@ -30,6 +30,6 @@ export interface IGeneralTableProviderProps {
   allProvider: any[];
 }
 
-export interface IAttachProviderComponent {
+export interface IAttachProviderComponent extends IDataTestidProp {
   editable?: boolean;
 }

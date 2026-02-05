@@ -1,8 +1,9 @@
 <template>
-  <div class="tables">
+  <div class="tables" :data-testid>
     <PaginationTable
       title="Тип"
       :count="state.allEquipmentTypeCount"
+      :data-testid="`${dataTestid}-TableType`"
       :filter-params="state.filterParams"
       :item-id="state.selectEntities.itemId"
       :items="state.allEquipmentType"
@@ -18,6 +19,7 @@
     <PaginationTable
       title="Подтип"
       :count="state.allEquipmentSubtypeCount"
+      :data-testid="`${dataTestid}-TableSubType`"
       :filter-params="state.filterParams"
       :item-id="state.selectEntities.itemId"
       :items="state.allEquipmentSubtype"
@@ -32,6 +34,7 @@
     <PaginationTable
       title="Наименование (Марка/Типоразмер)"
       :count="state.allEquipmentCount"
+      :data-testid="`${dataTestid}-TableEntity`"
       :filter-params="state.filterParams"
       :item-id="state.selectEntities.itemId"
       :items="state.allEquipment"
@@ -67,6 +70,7 @@ import { ITableEquipmentList } from '@/components/Equipment/interfaces/interface
 import { ModelEquipment } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<ITableEquipmentList>(), {
+  dataTestid: 'TableEquipmentList',
   hiddenIds: () => [],
   isFilters: true,
   isSortedByAttention: false,
