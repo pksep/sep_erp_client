@@ -602,7 +602,10 @@ const createTechProcess = async (): Promise<ModelTechProcess> => {
 const banned = async (): Promise<void> => {
   if (!state.selectedOperation) return;
   await operationStore.banOperation(state.selectedOperation.id);
-  state.operations = [...operationStore.allOperationNewList];
+
+  state.operations = state.operations.filter(
+    operation => operation.id !== state.selectedOperation.id
+  );
   state.selectedOperation = null;
   state.banDialogOpen = false;
 };
