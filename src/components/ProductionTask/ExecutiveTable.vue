@@ -250,7 +250,7 @@
             class="executive-table__td center"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            {{ item.startTime }}
+            {{ item?.startTime || '-' }}
           </YTableTd>
 
           <!-- Дата Требуемой готовности на операцию -->
@@ -258,7 +258,7 @@
             class="executive-table__td center"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            {{ item.calculatedTime }}
+            {{ item.requiredTime }}
           </YTableTd>
 
           <!-- Дата планируемой готовности на операцию -->
@@ -266,7 +266,7 @@
             class="executive-table__td center"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            {{ item.requiredTime }}
+            {{ item.calculatedTime }}
           </YTableTd>
 
           <!-- Расчетное время выполнения ч/мин -->

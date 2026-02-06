@@ -248,12 +248,12 @@
 
             <!-- Дата требуемой готовности на операцию -->
             <YTableTd class="executive-table__td center">
-              {{ position.calculatedCreateTime }}
+              {{ position.planReadyTime }}
             </YTableTd>
 
             <!-- Расчётная дата изготовления -->
             <YTableTd class="executive-table__td center">
-              {{ position.planReadyTime }}
+              {{ position.calculatedCreateTime }}
             </YTableTd>
 
             <!-- Расчётное время выполнения ч/мин -->
