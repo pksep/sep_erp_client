@@ -136,8 +136,6 @@ const unmountsSaveUser = async (
 
       state.userData = newUser;
       showMessage('', 'Пользователь успешно обновлен', 's');
-    } else {
-      showMessage('', 'Ошибка обновления пользователя', 'e');
     }
 
     state.loader = false;
