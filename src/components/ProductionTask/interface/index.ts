@@ -101,7 +101,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   positionDescription?: string;
 }
 
-export interface IExecutiveTableProps {
+export interface IExecutiveTableProps extends IDataTestidProp {
   items: IExecutiveTableItem[];
   isShowExtensionTime?: boolean;
 }
@@ -123,7 +123,7 @@ export interface IExecutiveTableEmit {
   (e: 'unmount-reset-executer', operationPosId: number): void;
 }
 
-export interface IExecutiveBodyProps {
+export interface IExecutiveBodyProps extends IDataTestidProp {
   id?: number;
   numberTask: string;
   tasks?: IExecutiveTableItem[];

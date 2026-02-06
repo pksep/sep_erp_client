@@ -1,12 +1,28 @@
 <template>
-  <BasePage class="task-by-equipment">
+  <BasePage class="task-by-equipment" data-testid="TaskByEquipment">
     <template #title> Производственные задания по оборудованию </template>
 
     <template #default>
-      <div id="task-by-equipment-content" class="task-by-equipment__content">
-        <div class="task-by-equipment__label">
-          <div class="task-by-equipment__label-title">Оборудование:</div>
-          <div class="task-by-equipment__equipment">
+      <div
+        id="task-by-equipment-content"
+        class="task-by-equipment__content"
+        data-testid="TaskByEquipment-Content"
+      >
+        <div
+          class="task-by-equipment__label"
+          data-testid="TaskByEquipment-Content-Label"
+        >
+          <div
+            class="task-by-equipment__label-title"
+            data-testid="TaskByEquipment-Content-Label-Title"
+          >
+            Оборудование:
+          </div>
+
+          <div
+            class="task-by-equipment__equipment"
+            data-testid="TaskByEquipment-Content-Label-Name"
+          >
             {{ state.data.equipment?.name }}
           </div>
         </div>
@@ -14,12 +30,14 @@
         <YButton
           id="task-by-equipment-print"
           class="task-by-equipment__button"
+          data-testid="TaskByEquipment-Content-ButtonPrint"
           size="small"
           @click="handlePrint"
         >
           <template #left-icon>
             <YIcon
               class="task-by-equipment__icon"
+              data-testid="TaskByEquipment-Content-ButtonPrint-Icon"
               height="16"
               name="printer"
               width="16"
@@ -29,16 +47,25 @@
           <template #default> Печать </template>
         </YButton>
 
-        <div v-if="!state.loader" class="task-by-equipment__list">
+        <div
+          v-if="!state.loader"
+          class="task-by-equipment__list"
+          data-testid="TaskByEquipment-Content-List"
+        >
           <ExecutiveBody
             v-for="(task, idx) in state.positions"
             :key="idx"
             v-bind="task"
             is-show-extension-time
+            :data-testid="`TaskByEquipment-Content-List-ExecutiveBody${idx}`"
           />
         </div>
 
-        <Loader v-else data-testid="TaskByEquipment-Loader" />
+        <Loader
+          v-else
+          class="task-by-equipment__loader"
+          data-testid="TaskByEquipment-Loader"
+        />
       </div>
     </template>
   </BasePage>

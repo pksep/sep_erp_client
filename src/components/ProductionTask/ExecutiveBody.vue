@@ -1,25 +1,49 @@
 <template>
-  <div class="executive-body">
-    <div class="executive-body__title">
+  <div class="executive-body" :data-testid>
+    <div class="executive-body__title" :data-testid="`${dataTestid}-Title`">
       Прозводственное задание {{ numberTask }}
     </div>
 
-    <div class="executive-body__info">
-      <div class="executive-body__column">
-        <div v-if="executer" class="executive-body__label">
-          <div class="executive-body__label-name">Сотрудник:</div>
+    <div class="executive-body__info" :data-testid="`${dataTestid}-Info`">
+      <div
+        class="executive-body__column"
+        :data-testid="`${dataTestid}-Info-Column`"
+      >
+        <div
+          v-if="executer"
+          class="executive-body__label"
+          :data-testid="`${dataTestid}-Info-Column-LabelEmployee`"
+        >
+          <div
+            class="executive-body__label-name"
+            :data-testid="`${dataTestid}-Info-Column-LabelEmployee-PreName`"
+          >
+            Сотрудник:
+          </div>
 
-          <div class="executive-body__employee">
+          <div
+            class="executive-body__employee"
+            :data-testid="`${dataTestid}-Info-Column-LabelEmployee-Name`"
+          >
             {{ executer }}
           </div>
         </div>
 
-        <div class="executive-body__label">
-          <div class="executive-body__label-name">Дата выполнения:</div>
+        <div
+          class="executive-body__label"
+          :data-testid="`${dataTestid}-Info-Column-LabelDate`"
+        >
+          <div
+            class="executive-body__label-name"
+            :data-testid="`${dataTestid}-Info-Column-LabelDate-PreName`"
+          >
+            Дата выполнения:
+          </div>
 
           <YCalendar
             class="executive-body__calendar"
             disabled
+            :data-testid="`${dataTestid}-Info-Column-LabelDate-Date`"
             :set-date="state.dateExecution"
           />
         </div>
@@ -29,12 +53,17 @@
         v-model="state.description"
         class="executive-body__description minor"
         readonly
+        :data-testid="`${dataTestid}-Info-Description`"
       />
     </div>
 
-    <div class="executive-body__table-wrapper">
+    <div
+      class="executive-body__table-wrapper"
+      :data-testid="`${dataTestid}-TableWrapper`"
+    >
       <ExecutiveTable
         class="executive-body__table"
+        :data-testid="`${dataTestid}-Table`"
         :is-show-extension-time
         :items="tasks"
       />
@@ -52,7 +81,8 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IExecutiveBodyProps>(), {
-  isShowExtensionTime: false
+  isShowExtensionTime: false,
+  dataTestid: 'ExecutiveBody'
 });
 
 const state = reactive<{
