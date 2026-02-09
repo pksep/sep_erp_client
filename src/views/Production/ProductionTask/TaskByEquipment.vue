@@ -96,7 +96,7 @@ import {
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const route = useRoute();
 const router = useRouter();
@@ -135,7 +135,9 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItem => {
     attention: item.mainEntity?.attention || false,
     discontinued: item.mainEntity?.discontinued || false,
     image: item.mainEntity?.avaPath,
-    dateShipment: returnFirstDate(item),
+    dateShipment: item.timeToPrepare
+      ? getTimeFromMinute(item.timeToPrepare)
+      : '-',
     countByProductionTask: item.orderedByCurrentTask,
     operation: item.operationQuantity || 0,
     remaining: leftToDo(item),
@@ -152,12 +154,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItem => {
     timeToPrepare: getTimeToProduction(item),
     productionTaskId: item.productionTaskId,
     productionOperationType: operationTypeAssign[item.operationPosType],
-    requiredTime: item.calculateNeedsTime
-      ? getLocalDateAndTime(item.calculateNeedsTime, true)
-      : '-',
-    calculatedTime: item.calculatedCreateTime
-      ? getLocalDateAndTime(item.calculatedCreateTime, true)
-      : '-',
+    requiredTime: item.planReadyTime,
+    calculatedTime: item.calculatedCreateTime,
     startTime: ''
   };
 };
@@ -178,12 +176,6 @@ const getType = (item: any): [IzdType, string] => {
   }
 
   return [IzdType.detal, 'Д'];
-};
-
-const returnFirstDate = (entity: any): string => {
-  const { shipment } = entity;
-
-  return getLocalDate(shipment?.date_shipments, '-');
 };
 
 const leftToDo = (item: any): number => {

@@ -80,15 +80,15 @@
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
-          Начало работ
+          Начало работ по операции
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
-          Требуемое время готовности
+          Дата требуемой готовности на операцию
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
-          Расчётная дата изготовления
+          Дата планируемой готовности на операцию
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
@@ -241,19 +241,36 @@
               {{ position.timeToPrepareDeficit }}
             </YTableTd>
 
-            <!-- Начало работ -->
+            <!-- Начало работ по операции -->
             <YTableTd class="executive-table__td center">
               {{ position.startTime }}
             </YTableTd>
 
-            <!-- Требуемое время готовности -->
+            <!-- Дата требуемой готовности на операцию -->
             <YTableTd class="executive-table__td center">
-              {{ position.calculatedCreateTime }}
+              {{
+                position.planReadyTime
+                  ? getLocalDateAndTime(position.planReadyTime, true)
+                  : '-'
+              }}
             </YTableTd>
 
-            <!-- Расчётная дата изготовления -->
-            <YTableTd class="executive-table__td center">
-              {{ position.calculateNeedsTime }}
+            <!-- Дата планируемой готовности на операцию -->
+            <YTableTd
+              class="executive-table__td center"
+              :class="{
+                'executive-table__td_danger':
+                  position.calculatedCreateTime && position.planReadyTime
+                    ? new Date(position.calculatedCreateTime) >
+                      new Date(position.planReadyTime)
+                    : false
+              }"
+            >
+              {{
+                position.calculatedCreateTime
+                  ? getLocalDateAndTime(position.calculatedCreateTime, true)
+                  : '-'
+              }}
             </YTableTd>
 
             <!-- Расчётное время выполнения ч/мин -->
@@ -524,6 +541,7 @@ import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import draggableComponent from 'vuedraggable';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -744,7 +762,8 @@ defineExpose({ refreshPositions });
 
 .executive-table__col_execute-date,
 .executive-table__col_date-finished,
-.executive-table__cell:first-child {
+.executive-table__cell:first-child,
+.executive-table__col_required-time {
   width: 110px;
 }
 
@@ -780,8 +799,7 @@ defineExpose({ refreshPositions });
 .executive-table__col_remaining,
 .executive-table__col_operation,
 .executive-table__col_count-finished,
-.executive-table__cell:last-child,
-.executive-table__col_required-time {
+.executive-table__cell:last-child {
   width: 100px;
 }
 
@@ -845,6 +863,10 @@ th.executive-table__th {
 .executive-table__td_bold {
   font-weight: 700;
   font-size: 16px;
+}
+
+.executive-table__td_danger {
+  color: var(--error-dark-color);
 }
 
 .executive-table__row_result {

@@ -73,6 +73,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   idx: number;
   assembleId?: number;
   metalloworkinId?: number;
+  planReadyTime?: string;
   type: IzdType;
   operationPosId: number;
   typeLabel: ProductTypeEnum;
@@ -191,7 +192,7 @@ export interface IExecutiveBodyTotalProps {
   timeToPrepare: number;
 }
 
-export interface IExecutiveContentProps {
+export interface IExecutiveContentProps extends IDataTestidProp {
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
 }
