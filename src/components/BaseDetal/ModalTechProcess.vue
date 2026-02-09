@@ -539,6 +539,7 @@ const unmountCloseModal = (): void => {
   state.isShowInstrumentInformation = false;
   state.historyShow = false;
   state.isShowInstrumentInformation = false;
+  state.operationShow = false;
   state.banDialogOpen = false;
   state.showItemId = null;
   state.showItemType = null;
