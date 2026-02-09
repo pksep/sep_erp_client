@@ -1,3 +1,27 @@
+# [1.1.0](https://github.com/pksep/sep_erp_client/compare/v1.0.2...v1.1.0) (2026-02-09)
+
+
+### Bug Fixes
+
+* auhorization ([42bd521](https://github.com/pksep/sep_erp_client/commit/42bd5217a0acb16a32b65672b12b372a965745b1))
+* authorization size ([a5a12c7](https://github.com/pksep/sep_erp_client/commit/a5a12c76cd5738d38e4cf9556ef9be5b76fc2672))
+* figure change to a component ([2bc371f](https://github.com/pksep/sep_erp_client/commit/2bc371ffbd97dc10f605cba71b9c426154433054))
+* login form and authorization sizes ([922798e](https://github.com/pksep/sep_erp_client/commit/922798e3946df250d2c10313aeee33a9e96709a6))
+* margin top and sizes ([e726e5a](https://github.com/pksep/sep_erp_client/commit/e726e5a3e0e67ccb840b701aa9d809295bb6d43a))
+* margin-bottom and more ([c5bdcd2](https://github.com/pksep/sep_erp_client/commit/c5bdcd2bf440e0e7e24b0ba3a99e9f6d2c51711d))
+* margin-top size error ([aa583d6](https://github.com/pksep/sep_erp_client/commit/aa583d60620c0a90e0492d7e0c6ec2c155280e29))
+* minor bugs of authorization ([90fec9e](https://github.com/pksep/sep_erp_client/commit/90fec9e15cf4bba74482faed04a1b87c8f6a6106))
+* mobile auth layout with active toolbar ([9bd88eb](https://github.com/pksep/sep_erp_client/commit/9bd88eb0afc2c6d5c93f009f2d8d32bfd6c9381b))
+* remove comment about height ([a1f7091](https://github.com/pksep/sep_erp_client/commit/a1f709155bf36e10d18e239b569dc932686105fc))
+* resolve merge conflicts and convert rem units to pixels ([324ab06](https://github.com/pksep/sep_erp_client/commit/324ab0636d571d51ca7db49183bfb08fb916e5b2))
+
+
+### Features
+
+* mobile version of auth ([279ad6e](https://github.com/pksep/sep_erp_client/commit/279ad6ee1bc45929f424054286483b7e31b464d5))
+* px error scroll ([444acd4](https://github.com/pksep/sep_erp_client/commit/444acd4a6c8482827b58bcbbe37c303887fed296))
+* Refine authorization layout and BEM classes ([f962af4](https://github.com/pksep/sep_erp_client/commit/f962af40ceff2d0547c9c800899fef20ae7379fb))
+
 ## [1.0.2](https://github.com/pksep/sep_erp_client/compare/v1.0.1...v1.0.2) (2026-01-26)
 
 
