@@ -127,12 +127,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItem => {
     timeToPrepare: getTimeToProduction(item),
     productionTaskId: item.productionTaskId,
     productionOperationType: operationTypeAssign[item.operationPosType],
-    requiredTime: item.planReadyTime
-      ? getLocalDateAndTime(item.planReadyTime, true)
-      : '-',
-    calculatedTime: item.calculatedCreateTime
-      ? getLocalDateAndTime(item.calculatedCreateTime, true)
-      : '-',
+    requiredTime: item.planReadyTime,
+    calculatedTime: item.calculatedCreateTime,
     startTime: ''
   };
 };

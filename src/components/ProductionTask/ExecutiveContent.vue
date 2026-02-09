@@ -540,15 +540,30 @@
                 class="executive-table__td center"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdRequiredTime`"
               >
-                {{ position.calculatedTime }}
+                {{
+                  position.calculatedTime
+                    ? getLocalDateAndTime(position.calculatedTime, true)
+                    : '-'
+                }}
               </YTableTd>
 
               <!-- Дата планируемой готовности на операцию -->
               <YTableTd
                 class="executive-table__td center"
+                :class="{
+                  'executive-table__td_danger':
+                    position.calculatedTime && position.requiredTime
+                      ? new Date(position.calculatedTime) >
+                        new Date(position.requiredTime)
+                      : false
+                }"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdCalculatedTime`"
               >
-                {{ position.requiredTime }}
+                {{
+                  position.requiredTime
+                    ? getLocalDateAndTime(position.requiredTime, true)
+                    : '-'
+                }}
               </YTableTd>
 
               <!-- Кол-во заказанное по ПЗ -->
@@ -877,6 +892,7 @@ import { useRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import { showMessage } from '@/utils';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
@@ -1168,6 +1184,10 @@ button.executive-table__button {
 .executive-table__td_bold {
   font-weight: 700;
   font-size: 16px;
+}
+
+.executive-table__td_danger {
+  color: var(--error-dark-color);
 }
 
 .executive-table__head-row-1 {

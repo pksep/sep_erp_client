@@ -125,12 +125,8 @@ const getTaskByUserItem = (item: any): IExecutiveTableItem => {
     remaining: leftToDo(item, item.productionTaskId),
     productionTaskId: item.productionTaskId,
     productionOperationType: operationTypeAssign[item.producitonTaskType],
-    requiredTime: item.planReadyTime
-      ? getLocalDateAndTime(item.planReadyTime, true)
-      : '-',
+    requiredTime: item.planReadyTime,
     calculatedTime: item.calculatedCreateTime
-      ? getLocalDateAndTime(item.calculatedCreateTime, true)
-      : '-'
   };
 };
 

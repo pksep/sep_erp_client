@@ -258,15 +258,29 @@
             class="executive-table__td center"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            {{ item.requiredTime }}
+            {{
+              item.requiredTime
+                ? getLocalDateAndTime(item.requiredTime, true)
+                : '-'
+            }}
           </YTableTd>
 
           <!-- Дата планируемой готовности на операцию -->
           <YTableTd
             class="executive-table__td center"
+            :class="{
+              'executive-table__td_danger':
+                item.requiredTime && item.calculatedTime
+                  ? new Date(item.requiredTime) < new Date(item.calculatedTime)
+                  : false
+            }"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            {{ item.calculatedTime }}
+            {{
+              item.calculatedTime
+                ? getLocalDateAndTime(item.calculatedTime, true)
+                : '-'
+            }}
           </YTableTd>
 
           <!-- Расчетное время выполнения ч/мин -->
@@ -516,6 +530,7 @@ import ModalMark from '@/components/Sclad/ModalMark.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import TableImage from '@/UI/TableImage.vue';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 
@@ -703,6 +718,10 @@ th.executive-table__th {
 .executive-table__td {
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.executive-table__td_danger {
+  color: var(--error-dark-color);
 }
 
 .executive-table__wrapper {

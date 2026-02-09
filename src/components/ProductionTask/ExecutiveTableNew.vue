@@ -248,12 +248,29 @@
 
             <!-- Дата требуемой готовности на операцию -->
             <YTableTd class="executive-table__td center">
-              {{ position.planReadyTime }}
+              {{
+                position.planReadyTime
+                  ? getLocalDateAndTime(position.planReadyTime, true)
+                  : '-'
+              }}
             </YTableTd>
 
-            <!-- Расчётная дата изготовления -->
-            <YTableTd class="executive-table__td center">
-              {{ position.calculatedCreateTime }}
+            <!-- Дата планируемой готовности на операцию -->
+            <YTableTd
+              class="executive-table__td center"
+              :class="{
+                'executive-table__td_danger':
+                  position.calculatedCreateTime && position.planReadyTime
+                    ? new Date(position.calculatedCreateTime) >
+                      new Date(position.planReadyTime)
+                    : false
+              }"
+            >
+              {{
+                position.calculatedCreateTime
+                  ? getLocalDateAndTime(position.calculatedCreateTime, true)
+                  : '-'
+              }}
             </YTableTd>
 
             <!-- Расчётное время выполнения ч/мин -->
@@ -524,6 +541,7 @@ import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import draggableComponent from 'vuedraggable';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -845,6 +863,10 @@ th.executive-table__th {
 .executive-table__td_bold {
   font-weight: 700;
   font-size: 16px;
+}
+
+.executive-table__td_danger {
+  color: var(--error-dark-color);
 }
 
 .executive-table__row_result {
