@@ -120,7 +120,7 @@
                 @click="() => handleSelect(operation)"
               >
                 <td
-                  class="table-yui-kit__td table-yui-kit__td-center drag-handle"
+                  class="table-yui-kit__td table-yui-kit__td_no-eclipse table-yui-kit__td-center drag-handle"
                   :data-testid="`${props.dataTestid}-Tbody-DragAndDrop${operation.id}`"
                 >
                   <YIcon color="var(--text-light-color)" name="move" />
@@ -862,5 +862,9 @@ th.table-yui-kit__th {
 
 .align-start {
   align-content: start;
+}
+
+table.table-yui-kit .table-yui-kit__td_no-eclipse {
+  text-overflow: initial;
 }
 </style>
