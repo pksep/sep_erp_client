@@ -23,6 +23,17 @@
             :model-value="date"
             @update:model-value="handleChangeTime"
           />
+
+          <YBaseFilter
+            v-model="stateEquipments.equipmentIds"
+            class="task-by-operation__equipment-filter"
+            default-option="Не выбрано"
+            title="Оборудование:"
+            is-posible-to-clear
+            is-search
+            :options="stateEquipments.options"
+            @unmount-pagination="paginateEquipment"
+          />
         </div>
 
         <div class="task-by-operation__list">
@@ -30,6 +41,7 @@
             ref="table"
             class="task-by-operation__table"
             :items="state.positions"
+            :total-info="state.totalInfo"
             :type="ExecutiveTypeEnum.equipment"
             @unmount-change-executer="unmountChangeExecuter"
             @unmount-change-idx="unmountChangePosition"
@@ -67,6 +79,7 @@ import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
+  IExecutiveBodyTotalProps,
   IExecutiveMark,
   IExecutiveTableItemNew,
   IShortOperationItem
@@ -87,6 +100,8 @@ import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import useCalendar from '@/extensions/use-calendar';
+import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import Loader from '@/UI/Loader.vue';
 
 const router = useRouter();
 const {
@@ -103,13 +118,30 @@ const props = defineProps<{
   productionOperationType?: string;
   tOperationId?: string;
   productionTaskIds?: string | string[];
+  equipmentIdsFilter?: string | string;
 }>();
+
+const {
+  loadEquipmentForFilter,
+  paginate: paginateEquipment,
+  state: stateEquipments
+} = useEquipemntesFilter(
+  props.tOperationId ? Number(props.tOperationId) : null,
+  {
+    equipmentIds: props.equipmentIdsFilter
+      ? Array.isArray(props.equipmentIdsFilter)
+        ? props.equipmentIdsFilter
+        : [props.equipmentIdsFilter]
+      : []
+  }
+);
 
 const state = reactive<{
   loader: boolean;
   data: any;
   positions: IExecutiveTableItemNew[];
   currentEndTime: Date | null;
+  totalInfo: IExecutiveBodyTotalProps;
 }>({
   loader: true,
   data: {
@@ -117,7 +149,13 @@ const state = reactive<{
     equipment: { name: '' }
   },
   positions: [],
-  currentEndTime: null
+  currentEndTime: null,
+  totalInfo: {
+    deficitTime: 0,
+    remaining: 0,
+    remainingForPt: 0,
+    timeToPrepare: 0
+  }
 });
 
 const tableRef = useTemplateRef('table');
@@ -280,13 +318,11 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     remaining: item.remainingByProductionTask,
     startTime: startTime ? getLocalDateAndTime(startTime, true) : '-',
     type,
-    calculatedCreateTime: item.calculatedCreateTime
-      ? getLocalDateAndTime(item.calculatedCreateTime, true)
-      : '-',
+    calculatedCreateTime: item.calculatedCreateTime,
     calculateNeedsTime: item.calculateNeedsTime
       ? getLocalDateAndTime(item.calculateNeedsTime, true)
       : '-',
-
+    planReadyTime: item.planReadyTime,
     createTimeMax: item.createTimeMax,
     attention: item.entity.attention,
     description: item.entity.description,
@@ -475,6 +511,23 @@ const setTime = async (): Promise<void> => {
   }
 };
 
+const loadOperation = async (): Promise<void> => {
+  const tOperationId = Number(props.tOperationId);
+  const productionOperationType = props.productionOperationType;
+  const porudciontTaskId = +props.productionTaskIds;
+  state.data = await fetchProductionTaskByTOperation({
+    operationTypeId: tOperationId,
+    taskId: porudciontTaskId,
+    productionOperationType,
+    equipmentIds: stateEquipments.equipmentIds.map(Number)
+  });
+
+  state.positions =
+    state.data.positions?.map(item => getTaskByEquipmentItem(item)) || [];
+
+  setTotalTime();
+};
+
 watch(
   () => date.value,
   async (newVal, oldVal) => {
@@ -487,25 +540,33 @@ watch(
   }
 );
 
+watch(
+  () => stateEquipments.equipmentIds,
+  () => loadOperation(),
+  {
+    deep: true
+  }
+);
+
 const init = async (): Promise<void> => {
   const tOperationId = Number(props.tOperationId);
-  const productionOperationType = props.productionOperationType;
-
   if (!tOperationId) {
     showMessage('', 'Не верно переданы параметры', 'w');
     return router.go(-1);
   }
 
-  state.data = await fetchProductionTaskByTOperation({
-    operationTypeId: tOperationId,
-    taskId: null,
-    productionOperationType
-  });
-
-  state.positions =
-    state.data.positions?.map(item => getTaskByEquipmentItem(item)) || [];
+  await Promise.all([loadEquipmentForFilter(), loadOperation()]);
 
   state.loader = false;
+};
+
+const setTotalTime = (): void => {
+  state.totalInfo = {
+    deficitTime: state?.data?.totalData?.calculatedProductionTime || 0,
+    remaining: state?.data?.totalData?.totalRemaining || 0,
+    remainingForPt: state?.data?.totalData?.totalProductionTaskOrdered || 0,
+    timeToPrepare: state?.data?.totalData?.totalProductionTime || 0
+  };
 };
 
 onMounted(async () => {
@@ -551,5 +612,9 @@ onMounted(async () => {
 
 :deep(.date-picker-close-yui-kit) {
   display: none !important;
+}
+
+.task-by-operation__equipment-filter {
+  --filter-padding: 11px 10px;
 }
 </style>

@@ -48,6 +48,15 @@ export const routes: RouteRecordRaw[] = [
   },
 
   {
+    path: '/testImg',
+    name: 'testImg',
+    component: () => import('@/views/TestPages/TestImg.vue'),
+    meta: {
+      title: 'Тестовая страница изображения'
+    }
+  },
+
+  {
     path: '/resultworks',
     name: 'resultwork',
     component: () => import('@/views/ResultWork/ResultWork.vue'),

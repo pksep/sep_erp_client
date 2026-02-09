@@ -80,15 +80,15 @@
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
-          Начало работ
+          Начало работ по операции
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
-          Требуемое время готовности
+          Дата требуемой готовности на операцию
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
-          Расчётная дата изготовления
+          Дата планируемой готовности на операцию
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
@@ -241,19 +241,36 @@
               {{ position.timeToPrepareDeficit }}
             </YTableTd>
 
-            <!-- Начало работ -->
+            <!-- Начало работ по операции -->
             <YTableTd class="executive-table__td center">
               {{ position.startTime }}
             </YTableTd>
 
-            <!-- Требуемое время готовности -->
+            <!-- Дата требуемой готовности на операцию -->
             <YTableTd class="executive-table__td center">
-              {{ position.calculatedCreateTime }}
+              {{
+                position.planReadyTime
+                  ? getLocalDateAndTime(position.planReadyTime, true)
+                  : '-'
+              }}
             </YTableTd>
 
-            <!-- Расчётная дата изготовления -->
-            <YTableTd class="executive-table__td center">
-              {{ position.calculateNeedsTime }}
+            <!-- Дата планируемой готовности на операцию -->
+            <YTableTd
+              class="executive-table__td center"
+              :class="{
+                'executive-table__td_danger':
+                  position.calculatedCreateTime && position.planReadyTime
+                    ? new Date(position.calculatedCreateTime) >
+                      new Date(position.planReadyTime)
+                    : false
+              }"
+            >
+              {{
+                position.calculatedCreateTime
+                  ? getLocalDateAndTime(position.calculatedCreateTime, true)
+                  : '-'
+              }}
             </YTableTd>
 
             <!-- Расчётное время выполнения ч/мин -->
@@ -407,6 +424,36 @@
         </template>
       </draggableComponent>
 
+      <YTableRow
+        v-if="items.length"
+        class="executive-table__row executive-table__row_result"
+      >
+        <YTableTd
+          class="executive-table__td executive-table__td_bold"
+          colspan="12"
+        >
+          Итого:
+        </YTableTd>
+
+        <YTableTd class="executive-table__td center">
+          {{ getTimeFromMinute(totalInfo?.deficitTime || 0) }}
+        </YTableTd>
+
+        <YTableTd class="executive-table__td center">
+          {{ totalInfo?.remainingForPt || 0 }}
+        </YTableTd>
+
+        <YTableTd class="executive-table__td center">
+          {{ totalInfo?.remaining || 0 }}
+        </YTableTd>
+
+        <YTableTd class="executive-table__td center">
+          {{ getTimeFromMinute(totalInfo?.timeToPrepare || 0) }}
+        </YTableTd>
+
+        <YTableTd class="executive-table__td center" colspan="8" />
+      </YTableRow>
+
       <Teleport to="body">
         <ModalProduct
           :id="state.selectedId"
@@ -488,11 +535,13 @@ import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter'
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
+import { getTimeFromMinute } from '@/utils/time';
 import { showMessage } from '@/utils';
 import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import draggableComponent from 'vuedraggable';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -713,7 +762,8 @@ defineExpose({ refreshPositions });
 
 .executive-table__col_execute-date,
 .executive-table__col_date-finished,
-.executive-table__cell:first-child {
+.executive-table__cell:first-child,
+.executive-table__col_required-time {
   width: 110px;
 }
 
@@ -749,8 +799,7 @@ defineExpose({ refreshPositions });
 .executive-table__col_remaining,
 .executive-table__col_operation,
 .executive-table__col_count-finished,
-.executive-table__cell:last-child,
-.executive-table__col_required-time {
+.executive-table__cell:last-child {
   width: 100px;
 }
 
@@ -809,6 +858,33 @@ th.executive-table__th {
 
 .executive-table__td.executive-table__td_drag {
   cursor: move;
+}
+
+.executive-table__td_bold {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.executive-table__td_danger {
+  color: var(--error-dark-color);
+}
+
+.executive-table__row_result {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  background-color: var(--white);
+}
+
+.executive-table:has(.executive-table__row_result)
+  .executive-table__body
+  .executive-table__row:last-child
+  .executive-table__td {
+  border-bottom: 0.5px solid transparent;
+}
+
+.executive-table__row_result .executive-table__td {
+  --td-min-height: auto;
 }
 
 .executive-table__wrapper {

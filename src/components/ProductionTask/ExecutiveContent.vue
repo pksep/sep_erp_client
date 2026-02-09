@@ -1,158 +1,371 @@
 <template>
-  <div class="executive-content">
-    <YTable class="executive-table">
+  <div class="executive-content" :data-testid>
+    <YTable class="executive-table" :data-testid="`${dataTestid}-Table`">
       <template #colspan>
         <!-- drag -->
-        <col style="width: 50px" />
+        <col
+          style="width: 50px"
+          :data-testid="`${dataTestid}-Table-ColumnDrag`"
+        />
 
         <!-- № -->
-        <col style="width: 38px" />
+        <col
+          style="width: 38px"
+          :data-testid="`${dataTestid}-Table-ColumnNumber`"
+        />
 
         <!-- № ПЗ -->
-        <col style="width: 96px" />
+        <col
+          style="width: 96px"
+          :data-testid="`${dataTestid}-Table-ColumnNumberPZ`"
+        />
 
         <!-- Дата выполнения -->
-        <col style="width: 110px" />
+        <col
+          style="width: 110px"
+          :data-testid="`${dataTestid}-Table-ColumnDate`"
+        />
 
         <!-- Описание -->
-        <col style="width: 150px" />
+        <col
+          style="width: 150px"
+          :data-testid="`${dataTestid}-Table-ColumnDescription`"
+        />
 
         <!-- Создать отметку -->
-        <col style="width: 80px" />
+        <col
+          style="width: 80px"
+          :data-testid="`${dataTestid}-Table-ColumnCreateMark`"
+        />
 
         <!-- тип -->
-        <col style="width: 60px" />
+        <col
+          style="width: 60px"
+          :data-testid="`${dataTestid}-Table-ColumnType`"
+        />
 
         <!-- Изображение -->
-        <col style="width: 140px" />
+        <col
+          style="width: 140px"
+          :data-testid="`${dataTestid}-Table-ColumnImage`"
+        />
 
         <!-- Обозначение -->
-        <col style="width: 140px" />
+        <col
+          style="width: 140px"
+          :data-testid="`${dataTestid}-Table-ColumnDesignation`"
+        />
 
         <!-- Наименование -->
-        <col style="width: 200px" />
+        <col
+          style="width: 200px"
+          :data-testid="`${dataTestid}-Table-ColumnName`"
+        />
 
         <!-- Время изг. дефицитных Д и СБ -->
-        <col style="width: 150px" />
+        <col
+          style="width: 150px"
+          :data-testid="`${dataTestid}-Table-ColumnTime`"
+        />
 
-        <!-- Начало работ -->
-        <col style="width: 100px" />
+        <!-- Начало работ по операции -->
+        <col
+          style="width: 100px"
+          :data-testid="`${dataTestid}-Table-ColumnStartTime`"
+        />
 
-        <!-- Требуемое время готовности -->
-        <col style="width: 100px" />
+        <!-- Дата требуемой готовности на операцию -->
+        <col
+          style="width: 110px"
+          :data-testid="`${dataTestid}-Table-ColumnReadyTime`"
+        />
 
-        <!-- Расчётная дата изготовления -->
-        <col style="width: 120px" />
+        <!-- Дата планируемой готовности на операцию -->
+        <col
+          style="width: 120px"
+          :data-testid="`${dataTestid}-Table-ColumnCalculateDate`"
+        />
 
         <!-- Кол-во заказанное по ПЗ -->
-        <col style="width: 120px" />
+        <col
+          style="width: 120px"
+          :data-testid="`${dataTestid}-Table-ColumnQuantity`"
+        />
 
         <!-- Осталось сделать -->
-        <col style="width: 100px" />
+        <col
+          style="width: 100px"
+          :data-testid="`${dataTestid}-Table-ColumnQuantityLeft`"
+        />
 
         <!-- Время на изготовление ч/мин  -->
-        <col style="width: 140px" />
+        <col
+          style="width: 140px"
+          :data-testid="`${dataTestid}-Table-ColumnTimePerMinute`"
+        />
 
         <!-- Операции -->
-        <col style="width: 100px" />
+        <col
+          style="width: 100px"
+          :data-testid="`${dataTestid}-Table-ColumnOperations`"
+        />
 
         <!-- Предыдущая операция -->
-        <col style="width: 150px" />
+        <col
+          style="width: 150px"
+          :data-testid="`${dataTestid}-Table-ColumnPreviousOperation`"
+        />
 
         <!-- Текущая операция -->
-        <col style="width: 130px" />
+        <col
+          style="width: 130px"
+          :data-testid="`${dataTestid}-Table-ColumnCurrentOperation`"
+        />
 
         <!-- Следующая операция -->
-        <col style="width: 130px" />
+        <col
+          style="width: 130px"
+          :data-testid="`${dataTestid}-Table-ColumnNextOperation`"
+        />
 
         <!-- Исполнитель -->
-        <col style="width: 140px" />
+        <col
+          style="width: 140px"
+          :data-testid="`${dataTestid}-Table-ColumnExecutor`"
+        />
 
         <!-- Дата исполнения -->
-        <col style="width: 110px" />
+        <col
+          style="width: 110px"
+          :data-testid="`${dataTestid}-Table-ColumnExecutorDate`"
+        />
 
         <!-- Время ч/мин -->
-        <col style="width: 130px" />
+        <col
+          style="width: 130px"
+          :data-testid="`${dataTestid}-Table-ColumnTimePerMinute`"
+        />
 
         <!-- Кол-во, собрано -->
-        <col style="width: 100px" />
+        <col
+          style="width: 100px"
+          :data-testid="`${dataTestid}-Table-ColumnQuantity`"
+        />
       </template>
 
       <template #head>
         <YHeadTableRow
           class="executive-table__head-row executive-table__head-row-1"
+          :data-testid="`${dataTestid}-Table-HeadRow1`"
         >
-          <YTableTh class="executive-table__th" rowspan="2" />
-          <YTableTh class="executive-table__th" rowspan="2">№</YTableTh>
-          <YTableTh class="executive-table__th" rowspan="2">№ ПЗ</YTableTh>
-          <YTableTh class="executive-table__th" rowspan="2"
-            >Дата выполнения</YTableTh
-          >
-          <YTableTh class="executive-table__th" rowspan="2">Описание</YTableTh>
-          <YTableTh class="executive-table__th" rowspan="2"
-            >Создать отметку</YTableTh
-          >
-          <YTableTh class="executive-table__th" rowspan="2">Тип</YTableTh>
-          <YTableTh class="executive-table__th" rowspan="2"
-            >Изображение</YTableTh
-          >
-          <YTableTh class="executive-table__th" rowspan="2"
-            >Обозначение</YTableTh
-          >
-          <YTableTh class="executive-table__th" rowspan="2"
-            >Наименование</YTableTh
-          >
-          <YTableTh class="executive-table__th" rowspan="2"
-            >Время изг. дефицитных Д и СБ</YTableTh
-          >
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThNumber`"
+          />
 
-          <YTableTh class="executive-table__th" rowspan="2">
-            Начало работ
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThNumberPZ`"
+          >
+            №
           </YTableTh>
 
-          <YTableTh class="executive-table__th p-5" rowspan="2">
-            Требуемое время готовности
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThDate`"
+          >
+            № ПЗ
           </YTableTh>
 
-          <YTableTh class="executive-table__th" rowspan="2"
-            >Расчётная дата изготовления</YTableTh
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThDate`"
           >
-          <YTableTh class="executive-table__th" rowspan="2"
-            >Кол-во заказанное по ПЗ</YTableTh
+            Дата выполнения
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThDescription`"
           >
-          <YTableTh class="executive-table__th" rowspan="2"
-            >Осталось сделать</YTableTh
+            Описание
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThCreateMark`"
           >
-          <YTableTh class="executive-table__th p-5" rowspan="2"
-            >Время <br />
-            на изготовление ч/мин</YTableTh
+            Создать отметку
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThType`"
           >
-          <YTableTh class="executive-table__th" rowspan="2">Операции</YTableTh>
-          <YTableTh class="executive-table__th" rowspan="2"
-            >Предыдущая операция</YTableTh
+            Тип
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThImage`"
           >
-          <YTableTh class="executive-table__th" rowspan="2"
-            >Текущая операция</YTableTh
+            Изображение
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThDesignation`"
           >
-          <YTableTh class="executive-table__th" rowspan="2"
-            >Следующая операция</YTableTh
+            Обозначение
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThName`"
           >
-          <YTableTh class="executive-table__th" rowspan="2"
-            >Исполнитель</YTableTh
+            Наименование
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThTime`"
           >
-          <YTableTh class="executive-table__th" colspan="3"
-            >Отметки о выполнении</YTableTh
+            Время изг. дефицитных Д и СБ
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThTimeStart`"
           >
+            Начало работ по операции
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th p-5"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThTimeEnd`"
+          >
+            Дата требуемой готовности на операцию
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThCalculatedDate`"
+          >
+            Дата планируемой готовности на операцию
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThQuantity`"
+          >
+            Кол-во заказанное по ПЗ
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThRemaining`"
+          >
+            Осталось сделать
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th p-5"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThTimeProduction`"
+          >
+            Время на изготовление ч/мин
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThOperations`"
+          >
+            Операции
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThPreviousOperation`"
+          >
+            Предыдущая операция
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThCurrentOperation`"
+          >
+            Текущая операция
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThNextOperation`"
+          >
+            Следующая операция
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThExecutor`"
+          >
+            Исполнитель
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            colspan="3"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThMarks`"
+          >
+            Отметки о выполнении
+          </YTableTh>
         </YHeadTableRow>
 
         <YHeadTableRow
           class="executive-table__head-row executive-table__head-row-2"
+          :data-testid="`${dataTestid}-Table-HeadRow2`"
         >
-          <YTableTh class="executive-table__th">Дата исполнения</YTableTh>
-          <YTableTh class="executive-table__th" style="padding-inline: 40px"
-            >Время ч/мин</YTableTh
+          <YTableTh
+            class="executive-table__th"
+            :data-testid="`${dataTestid}-Table-HeadRow2-ThDateExecute`"
           >
-          <YTableTh class="executive-table__th">Кол-во, собрано</YTableTh>
+            Дата исполнения
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            style="padding-inline: 40px"
+            :data-testid="`${dataTestid}-Table-HeadRow2-ThTimeExecute`"
+          >
+            Время ч/мин
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            :data-testid="`${dataTestid}-Table-HeadRow2-ThQuantity`"
+          >
+            Кол-во, собрано
+          </YTableTh>
         </YHeadTableRow>
       </template>
 
@@ -165,36 +378,61 @@
           item-key="idxByCurrentUser"
           style="display: contents"
           tag="tbody"
+          :data-testid="`${dataTestid}-Tbody`"
           @change="handleChangeOrder"
         >
           <template #item="{ element: position, index: pIdx }">
-            <YTableRow class="executive-table__row">
+            <YTableRow
+              class="executive-table__row"
+              :data-testid="`${dataTestid}-Tbody-Row${pIdx}`"
+            >
               <!-- drag -->
               <YTableTd
                 class="executive-table__td drag-handle"
-                data-testid="CommonTable-Row-Select"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag`"
               >
-                <div class="center_block" style="height: 100%">
-                  <YIcon color="var(--text-light-color)" name="move" />
+                <div
+                  class="center_block"
+                  style="height: 100%"
+                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div`"
+                >
+                  <YIcon
+                    color="var(--text-light-color)"
+                    name="move"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div-IconMove`"
+                  />
                 </div>
               </YTableTd>
+
               <!-- № -->
-              <YTableTd class="executive-table__td center">
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdNumber`"
+              >
                 {{ pIdx + 1 }}
               </YTableTd>
 
               <!-- № ПЗ -->
-              <YTableTd class="executive-table__td center">
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdNumberTask`"
+              >
                 {{ position.numberTask }}
               </YTableTd>
 
               <!-- Дата выполнения -->
-              <YTableTd class="executive-table__td center">
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDateExecute`"
+              >
                 {{ position.dateExecution }}
               </YTableTd>
 
               <!-- Описание -->
-              <YTableTd class="executive-table__td">
+              <YTableTd
+                class="executive-table__td"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDescription`"
+              >
                 {{ position.productionTaskDescription }}
               </YTableTd>
 
@@ -202,11 +440,16 @@
               <YTableTd
                 id="executive-table__td_mark"
                 class="executive-table__td"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMark`"
               >
-                <div class="center_block">
+                <div
+                  class="center_block"
+                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMark-Div`"
+                >
                   <YButton
                     class="executive-table__button"
                     type="ghost"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMark-Div-Button`"
                     @click="handleClickCreateMark(position)"
                   >
                     <YIcon
@@ -214,44 +457,61 @@
                       height="16"
                       name="open-document"
                       width="16"
+                      :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMark-Div-Button-Icon`"
                     />
                   </YButton>
                 </div>
               </YTableTd>
 
               <!-- Тип -->
-              <YTableTd class="executive-table__td">
-                <div class="center_block">
+              <YTableTd
+                class="executive-table__td"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdType`"
+              >
+                <div
+                  class="center_block"
+                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdType-Div`"
+                >
                   <YBadges
                     class="executive-table__badges"
                     type="contrast-blue"
                     disabled
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdType-Div-Badges`"
                     :text="position.typeLabel"
                   />
                 </div>
               </YTableTd>
 
               <!-- Изображение -->
-              <YTableTd class="executive-table__td">
+              <YTableTd
+                class="executive-table__td"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdImage`"
+              >
                 <TableImage
                   class="executive-table__table-image"
                   :ava-alt="position.name"
                   :ava-path="position.image"
+                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdImage-TableImage`"
                 />
               </YTableTd>
 
               <!-- Обозначение -->
-              <YTableTd class="executive-table__td">
+              <YTableTd
+                class="executive-table__td"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDesignation`"
+              >
                 {{ position.designation }}
               </YTableTd>
 
               <!-- Наименование -->
               <YTableTd
                 class="executive-table__td link"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdName`"
                 @click.stop="handleClickName(position)"
               >
                 <TableNameCell
                   :attention="position.attention"
+                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdName-TableNameCell`"
                   :description="position.description"
                   :discontinued="position.discontinued"
                 >
@@ -260,43 +520,80 @@
               </YTableTd>
 
               <!-- Время изг. дефицитных Д/СБ -->
-              <YTableTd class="executive-table__td center">{{
-                getTimeFromMinute(position.fabricationTime)
-              }}</YTableTd>
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdTimeFabrication`"
+              >
+                {{ getTimeFromMinute(position.fabricationTime) }}
+              </YTableTd>
 
-              <!-- Начало работ -->
-              <YTableTd class="executive-table__td center">
+              <!-- Начало работ по операции -->
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdStartTime`"
+              >
                 {{ position.startTime }}
               </YTableTd>
 
-              <!-- Требуемое время готовности -->
-              <YTableTd class="executive-table__td center">
-                {{ position.requiredTime }}
+              <!-- Дата требуемой готовности на операцию -->
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdRequiredTime`"
+              >
+                {{
+                  position.calculatedTime
+                    ? getLocalDateAndTime(position.calculatedTime, true)
+                    : '-'
+                }}
               </YTableTd>
 
-              <!-- Расчётная дата изготовления -->
-              <YTableTd class="executive-table__td center">
-                {{ position.calculatedTime }}
+              <!-- Дата планируемой готовности на операцию -->
+              <YTableTd
+                class="executive-table__td center"
+                :class="{
+                  'executive-table__td_danger':
+                    position.calculatedTime && position.requiredTime
+                      ? new Date(position.calculatedTime) >
+                        new Date(position.requiredTime)
+                      : false
+                }"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdCalculatedTime`"
+              >
+                {{
+                  position.requiredTime
+                    ? getLocalDateAndTime(position.requiredTime, true)
+                    : '-'
+                }}
               </YTableTd>
 
               <!-- Кол-во заказанное по ПЗ -->
-              <YTableTd class="executive-table__td center">
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdCountByProductionTask`"
+              >
                 {{ position?.countByProductionTask || '-' }}
               </YTableTd>
 
               <!-- Осталось сделать -->
-              <YTableTd class="executive-table__td center">
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdRemaining`"
+              >
                 {{ position.remaining }}
               </YTableTd>
 
               <!-- Время на изготовление ч/мин -->
-              <YTableTd class="executive-table__td center">
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdTimeFabricationMinute`"
+              >
                 {{ getTimeFromMinute(position.createTimeMax) }}
               </YTableTd>
 
               <!-- Операции -->
               <YTableTd
                 class="executive-table__td center link"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdOperation`"
                 @click="handleClickOperation(position)"
               >
                 {{ position.operation }}
@@ -305,6 +602,7 @@
               <TableTdOperation
                 class="executive-table__td executive-table__td-operation"
                 :count="position.prevOperation?.total"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-PrevOperation`"
                 :finished-count="position.prevOperation?.complited"
               >
                 {{ position.prevOperation.name }}
@@ -313,6 +611,7 @@
               <TableTdOperation
                 class="executive-table__td executive-table__td-operation"
                 :count="position.currentOperation?.total"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-CurrentOperation`"
                 :finished-count="position.currentOperation?.complited"
               >
                 {{ position.currentOperation.name }}
@@ -321,17 +620,25 @@
               <TableTdOperation
                 class="executive-table__td executive-table__td-operation"
                 :count="position.nextOperation?.total"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-NextOperation`"
                 :finished-count="position.nextOperation?.complited"
               >
                 {{ position.nextOperation.name }}
               </TableTdOperation>
 
               <!-- Исполнитель -->
-              <YTableTd class="executive-table__td">
-                <div class="center_block">
+              <YTableTd
+                class="executive-table__td"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible`"
+              >
+                <div
+                  class="center_block"
+                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div`"
+                >
                   <span
                     v-if="!!position.responsibleUser?.login"
                     class="link left"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Login`"
                     @click="handleOpenProfile(position.responsibleUser?.id)"
                   >
                     {{ position.responsibleUser?.login }}
@@ -342,6 +649,7 @@
                     class="select-button no-print"
                     size="small"
                     type="secondary"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Choose`"
                     @click.stop="selectUser(position)"
                   >
                     Выбрать
@@ -352,6 +660,7 @@
                     class="reset-button no-print"
                     size="small"
                     type="secondary"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Reset`"
                     @click.stop="selectUser(position)"
                   >
                     <YIcon height="18" name="reset" width="18" />
@@ -360,29 +669,111 @@
               </YTableTd>
 
               <!-- marks -->
-              <YTableTd class="executive-table__td center p-0" colspan="3">
-                <div v-if="position.marks.length" class="marks">
+              <YTableTd
+                class="executive-table__td center p-0"
+                colspan="3"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMarks`"
+              >
+                <div
+                  v-if="position.marks.length"
+                  class="marks"
+                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMarks-Div`"
+                >
                   <div
                     v-for="(mark, idx) in position.marks"
                     :key="idx"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMarks-Div-Mark${mark.id}`"
                     @click="handleClickMark(position, mark)"
                   >
-                    <div class="center_block">{{ mark.dateExecution }}</div>
-                    <div class="center_block">{{ mark.timeExecution }}</div>
-                    <div class="center_block">{{ mark.countComplited }}</div>
+                    <div
+                      class="center_block"
+                      :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMarks-Div-Mark${mark.id}-DateExecute`"
+                    >
+                      {{ mark.dateExecution }}
+                    </div>
+
+                    <div
+                      class="center_block"
+                      :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMarks-Div-Mark${mark.id}-TimeExecute`"
+                    >
+                      {{ mark.timeExecution }}
+                    </div>
+
+                    <div
+                      class="center_block"
+                      :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMarks-Div-Mark${mark.id}-CountComplited`"
+                    >
+                      {{ mark.countComplited }}
+                    </div>
                   </div>
                 </div>
-                <div v-else class="marks">
-                  <div>
-                    <div class="center_block">-</div>
-                    <div class="center_block">-</div>
-                    <div class="center_block">-</div>
+
+                <div
+                  v-else
+                  class="marks"
+                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMarks-Div`"
+                >
+                  <div
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMarks-Div-Empty`"
+                  >
+                    <div
+                      class="center_block"
+                      :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMarks-Div-Empty-DateExecute`"
+                    >
+                      -
+                    </div>
+
+                    <div
+                      class="center_block"
+                      :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMarks-Div-Empty-TimeExecute`"
+                    >
+                      -
+                    </div>
+
+                    <div
+                      class="center_block"
+                      :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMarks-Div-Empty-CountComplited`"
+                    >
+                      -
+                    </div>
                   </div>
                 </div>
               </YTableTd>
             </YTableRow>
           </template>
         </Draggable>
+
+        <YTableRow
+          v-if="positions.length"
+          class="executive-table__row executive-table__row_result"
+        >
+          <YTableTd
+            class="executive-table__td executive-table__td_bold"
+            colspan="10"
+          >
+            Итого:
+          </YTableTd>
+
+          <YTableTd class="executive-table__td center">
+            {{ getTimeFromMinute(totalInfo?.deficitTime || 0) }}
+          </YTableTd>
+
+          <YTableTd class="executive-table__td" colspan="3" />
+
+          <YTableTd class="executive-table__td center">
+            {{ totalInfo?.remainingForPt || 0 }}
+          </YTableTd>
+
+          <YTableTd class="executive-table__td center">
+            {{ totalInfo?.remaining || 0 }}
+          </YTableTd>
+
+          <YTableTd class="executive-table__td center">
+            {{ getTimeFromMinute(totalInfo?.timeToPrepare || 0) }}
+          </YTableTd>
+
+          <YTableTd class="executive-table__td" colspan="8" />
+        </YTableRow>
       </template>
     </YTable>
   </div>
@@ -391,10 +782,17 @@
     id="task-by-user-print"
     class="task-by-user__button"
     size="small"
+    :data-testid="`${dataTestid}-PrintButton`"
     @click="handlePrint"
   >
     <template #left-icon>
-      <YIcon class="task-by-user__icon" height="16" name="printer" width="16" />
+      <YIcon
+        class="task-by-user__icon"
+        height="16"
+        name="printer"
+        width="16"
+        :data-testid="`${dataTestid}-PrintButton-Icon`"
+      />
     </template>
 
     <template #default> Печать </template>
@@ -404,32 +802,43 @@
   <Teleport to="body">
     <ModalCbed
       :id="state.selectedId"
+      :data-testid="`${dataTestid}-ModalCbed`"
       :open="state.isShowCbedModal"
       @unmount="unmountCloseModal"
     />
+
     <ModalProduct
       :id="state.selectedId"
+      :data-testid="`${dataTestid}-ModalProduct`"
       :open="state.isShowProductModal"
       @unmount="unmountCloseModal"
     />
+
     <ModalDetal
       v-if="state.isShowDetalModal"
       :id="state.selectedId"
       :key="state.keyModal"
+      :data-testid="`${dataTestid}-ModalDetal`"
       @unmount="unmountCloseModal"
     />
+
     <ModalOperationPathMetaloworking
+      :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
       :metaloworking-id="state.selectedId"
       :open="state.isShowMetalloworkingOperationModal"
       @unmount-close="unmountCloseModal"
     />
+
     <ModalOperationPath
       :assemble-id="state.selectedId"
+      :data-testid="`${dataTestid}-ModalOperationPathAssemble`"
       :open="state.isShowAssembleOperationModal"
       @unmount-close="unmountCloseModal"
     />
+
     <ModalMark
       :id="state?.selectedMarkItem?.id"
+      :data-testid="`${dataTestid}-ModalMark`"
       :mark-id="state?.selectedMarkId"
       :open="state?.isShowMarkModal"
       :operation-id="state?.selectedMarkItem?.currentOperation?.id"
@@ -443,6 +852,7 @@
     />
 
     <ModalListUser
+      :data-testid="`${dataTestid}-ModalListUser`"
       :get-one="true"
       :open-modal="state.showModalUser"
       @close="state.showModalUser = false"
@@ -481,6 +891,8 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { useRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
+import { showMessage } from '@/utils';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
@@ -488,7 +900,9 @@ const emit = defineEmits<IExecutiveContentEmit>();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
 
-const props = defineProps<IExecutiveContentProps>();
+const props = withDefaults(defineProps<IExecutiveContentProps>(), {
+  dataTestid: 'ExecutiveContent'
+});
 
 const state = reactive({
   positions: JSON.parse(JSON.stringify(props.positions)),
@@ -514,7 +928,7 @@ const handleChangeOrder = (val: {
 }): void => {
   const newIdx = state.oldPositions[val.moved.newIndex].idxByCurrentUser;
 
-  emit('unmount-changed-idx', val.moved.element.operationPositionId, newIdx);
+  emit('unmount-changed-idx', val.moved.element.operationPosId, newIdx);
 };
 
 const selectUser = (position: IExecutiveBodyProps) => {
@@ -591,6 +1005,11 @@ const handleClickOperation = (item: IExecutiveTableItem) => {
 };
 
 const handleClickCreateMark = (item: IExecutiveTableItem) => {
+  if (item.type !== IzdType.detal && item.currentOperation?.idx === 1) {
+    showMessage('', 'Невозможно создать отметку для данной операции', 'w');
+    return;
+  }
+
   state.selectedMarkItem = item;
   state.isShowMarkModal = true;
   state.keyModal++;
@@ -755,12 +1174,35 @@ button.executive-table__button {
   }
 }
 
+.executive-table:has(.executive-table__row_result)
+  .table-yui-kit__body
+  .executive-table__row:last-child
+  .executive-table__td {
+  border-bottom: 0.5px solid transparent;
+}
+
+.executive-table__td_bold {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.executive-table__td_danger {
+  color: var(--error-dark-color);
+}
+
 .executive-table__head-row-1 {
   height: 30px;
 }
 
 .executive-table__head-row-2 {
   height: 50px;
+}
+
+.executive-table__row_result {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  background-color: var(--white);
 }
 
 .operation {

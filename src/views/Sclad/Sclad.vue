@@ -224,16 +224,6 @@
         <h3>Аналитика</h3>
 
         <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'averageConsumption', true)"
-          class="main-container-sclad__link"
-          data-testid="Sclad-averageConsumption"
-          style="padding-inline: 0"
-          :to="{ name: 'consumptionall' }"
-        >
-          {{ $tt('sclad.consumption') }}
-        </router-link>
-
-        <router-link
           v-if="hasRoleAcess('sclad', 'read', 'warehouseConsumption', true)"
           data-testid="Sclad-warehouseConsumption"
           :to="{ name: 'consumptionsclad' }"

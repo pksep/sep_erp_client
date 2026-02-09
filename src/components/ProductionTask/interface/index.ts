@@ -17,6 +17,7 @@ import {
 
 export interface IShortOperationItem {
   id: number;
+  idx?: number;
   name: string;
   typeOperationId: number;
   total?: number;
@@ -46,6 +47,7 @@ export interface IExecutiveTableItem {
   dateShipment: string;
   countByProductionTask: number;
   remaining: number;
+  remainingByProductionTask?: number;
   timeToPrepare: string;
   operation: number;
   productionTaskId: number;
@@ -71,6 +73,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   idx: number;
   assembleId?: number;
   metalloworkinId?: number;
+  planReadyTime?: string;
   type: IzdType;
   operationPosId: number;
   typeLabel: ProductTypeEnum;
@@ -99,7 +102,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   positionDescription?: string;
 }
 
-export interface IExecutiveTableProps {
+export interface IExecutiveTableProps extends IDataTestidProp {
   items: IExecutiveTableItem[];
   isShowExtensionTime?: boolean;
 }
@@ -107,6 +110,7 @@ export interface IExecutiveTableProps {
 export interface IExecutiveTableNewProps extends IDataTestidProp {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
+  totalInfo?: IExecutiveBodyTotalProps;
 }
 
 export interface IExecutiveTableEmit {
@@ -120,7 +124,7 @@ export interface IExecutiveTableEmit {
   (e: 'unmount-reset-executer', operationPosId: number): void;
 }
 
-export interface IExecutiveBodyProps {
+export interface IExecutiveBodyProps extends IDataTestidProp {
   id?: number;
   numberTask: string;
   tasks?: IExecutiveTableItem[];
@@ -181,7 +185,15 @@ export interface IExecutiveContentItem
   calculatedTime?: string;
 }
 
-export interface IExecutiveContentProps {
+export interface IExecutiveBodyTotalProps {
+  deficitTime: number;
+  remainingForPt: number;
+  remaining: number;
+  timeToPrepare: number;
+}
+
+export interface IExecutiveContentProps extends IDataTestidProp {
+  totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
 }
 

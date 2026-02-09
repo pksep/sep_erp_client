@@ -1,32 +1,73 @@
 <template>
-  <BasePage class="task-by-user">
+  <BasePage class="task-by-user" data-testid="TaskByUser">
     <template #title> Производственные задания для пользователя </template>
 
     <template #default>
-      <div id="task-by-user-content" class="task-by-user__content">
-        <div class="task-by-user__label">
-          <div class="task-by-user__label-title">Сотрудник:</div>
-          <div class="task-by-user__employee">{{ state.data.user?.login }}</div>
+      <div
+        id="task-by-user-content"
+        class="task-by-user__content"
+        data-testid="TaskByUser-Content"
+      >
+        <div
+          class="task-by-user__label"
+          data-testid="TaskByUser-Content-LabelEmployee"
+        >
+          <div
+            class="task-by-user__label-title"
+            data-testid="TaskByUser-Content-LabelEmployee-Title"
+          >
+            Сотрудник:
+          </div>
+
+          <div
+            class="task-by-user__employee"
+            data-testid="TaskByUser-Content-LabelEmployee-Login"
+          >
+            {{ state.data.user?.login }}
+          </div>
         </div>
-        <div class="task-by-user__label">
-          <div class="task-by-user__label-title">Дата:</div>
 
-          <YCalendar is-small :set-date="date" @change="handleChangeDate" />
+        <div
+          class="task-by-user__label"
+          data-testid="TaskByUser-Content-LabelDateTime"
+        >
+          <div
+            class="task-by-user__label-title"
+            data-testid="TaskByUser-Content-LabelDateTime-Title"
+          >
+            Дата:
+          </div>
 
-          <div class="task-by-user__label-title">Время:</div>
+          <YCalendar
+            data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
+            is-small
+            :set-date="date"
+            @change="handleChangeDate"
+          />
+
+          <div
+            class="task-by-user__label-title"
+            data-testid="TaskByUser-Content-LabelDateTime-Time"
+          >
+            Время:
+          </div>
 
           <YTimePicker
+            data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
             hide-clear-button
             :model-value="date"
             @update:model-value="handleChangeTime"
           />
         </div>
+
         <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />
 
-        <div class="task-by-user__list">
+        <div class="task-by-user__list" data-testid="TaskByUser-Content-List">
           <ExecutiveContent
             ref="executiveContent"
+            :data-testid="`TaskByUser-Content-List-ExecutiveContent`"
             :positions="state.positions"
+            :total-info="state.totalInfo"
             @unmount-changed-idx="unmountChangeIndex"
           />
         </div>
@@ -43,6 +84,7 @@ import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import {
+  IExecutiveBodyTotalProps,
   IExecutiveContentItem,
   IExecutiveMark,
   IShortOperationItem
@@ -77,13 +119,20 @@ const state = reactive<{
   positions: IExecutiveContentItem[];
   loader: boolean;
   data: any;
+  totalInfo: IExecutiveBodyTotalProps;
 }>({
   loader: true,
   data: {
     positions: [],
     user: { login: '' }
   },
-  positions: []
+  positions: [],
+  totalInfo: {
+    deficitTime: 0,
+    remaining: 0,
+    remainingForPt: 0,
+    timeToPrepare: 0
+  }
 });
 
 const executiveContent = useTemplateRef('executiveContent');
@@ -102,6 +151,8 @@ const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
 
     state.positions =
       state.data.positions?.map(item => getProductionTaskProps(item)) || [];
+
+    setTotalTime();
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -153,6 +204,7 @@ const getOperation = (
   myQuantity: number
 ): IShortOperationItem => {
   return {
+    idx: dataOperation?.idx || 0,
     id: dataOperation.id,
     typeOperationId: dataOperation.tOperationId,
     name: dataOperation.fullName,
@@ -162,7 +214,8 @@ const getOperation = (
 };
 
 const getTimeToProduction = (item: any): string => {
-  const operation = item.userOperations?.current;
+  const operation = item.mainOperation;
+
   if (!operation) return getTimeFromMinute(0);
   const timeInMinute = worksHors(operation, item.myQuantity);
 
@@ -228,12 +281,8 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     startTime: position.startTime
       ? getLocalDateAndTime(position.startTime, true)
       : '-',
-    calculatedTime: position.calculateNeedsTime
-      ? getLocalDateAndTime(position.calculateNeedsTime, true)
-      : '-',
+    calculatedTime: position.planReadyTime,
     requiredTime: position.calculatedCreateTime
-      ? getLocalDateAndTime(position.calculatedCreateTime, true)
-      : '-'
   };
 };
 
@@ -283,7 +332,18 @@ const init = async () => {
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
 
+  setTotalTime();
+
   state.loader = false;
+};
+
+const setTotalTime = (): void => {
+  state.totalInfo = {
+    deficitTime: state?.data?.totalData?.totalChildDeficit || 0,
+    remaining: state?.data?.totalData?.totalRemaining || 0,
+    remainingForPt: state?.data?.totalData?.totalProductionTaskOrdered || 0,
+    timeToPrepare: state?.data?.totalData?.totalProductionTime || 0
+  };
 };
 
 watch(

@@ -1,28 +1,25 @@
 <template>
   <main class="authorization" data-testid="Authorization">
+    <AuthorizationFigure
+      class="authorization-logo__mobile"
+      data-testid="Authorization-Figure"
+      variant="login"
+    />
     <section
-      class="authorization__block relative"
+      class="authorization__block authorization__block--relative"
       data-testid="Authorization-Section"
     >
       <NewYearLights />
       <article
         v-if="state.sessions?.length && state.isNotLogin"
-        class="authorization__sessions"
+        class="authorization__block-sessions"
         data-testid="Authorization-Section-Sessions"
       >
-        <figure
-          class="authorization__logo-figure relative"
-          data-testid="Authorization-Section-SessionsFigure"
-        >
-          <picture data-testid="Authorization-SessionsFigure-Picture">
-            <img
-              alt="логотип sep-erp"
-              data-testid="Authorization-SessionsFigure-PictureImage"
-              src="@/assets/icons/LogotypeWhite.png"
-            />
-            <SantaHat />
-          </picture>
-        </figure>
+        <AuthorizationFigure
+          class="authorization-logo__session-figure"
+          data-testid="Authorization-Figure"
+          variant="session"
+        />
         <h1
           class="authorization__sessions-heading"
           data-testid="Authorization-Sessions-Title"
@@ -85,7 +82,7 @@
                   {{ session.login }}
                 </h3>
                 <p
-                  class="authorization__account-description"
+                  class="authorization__block-sessions__account__description"
                   data-testid="Authorization-SelectList-Description"
                 >
                   {{ session.tabel }}
@@ -101,7 +98,7 @@
                   data-testid="Authorization-SelectList-Password"
                   @keyup.enter="
                     login({
-                      login: session.login,
+                      tabel: session.tabel,
                       password: state.loginData.password,
                       saveSession: true
                     })
@@ -131,6 +128,10 @@
         <LoginForm
           v-model="state.loginData"
           data-testid="Authorization-LoginForm"
+          :class="[
+            'authorization__block-sessions-login',
+            { 'authorization__block-sessions-login--page': !state.isNotLogin }
+          ]"
           @unmount="login"
         >
           <template #header>
@@ -190,10 +191,10 @@ import { type NavigationFailure, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 
+import AuthorizationFigure from '@/components/Authorization/AuthorizationFigure.vue';
 import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
 import Avatar from '@/UI/Avatar/Avatar.vue';
-import SantaHat from '@/UI/Holidays/SantaHat.vue';
 import NewYearLights from '@/UI/Holidays/NewYearLights.vue';
 
 const usersStore = useUsersStore();
@@ -308,17 +309,27 @@ onMounted(async () => {
 
 <style scoped>
 main.authorization {
-  padding: 55px;
+  --max-padding: 55px;
+  --toolbar-height: 36px;
+  padding: var(--max-padding);
   display: grid;
+  height: 100vh;
   grid-template-rows: 1fr;
   background-color: #d8e7fd;
+  transition:
+    padding 0.3s ease-in,
+    transform 0.3s ease-in;
+}
+
+main.authorization:has(.authorization__toolbar) {
+  padding-bottom: calc(var(--max-padding) + var(--toolbar-height));
 }
 
 section.authorization__block {
   border-radius: 25px;
   padding: 45px 10px;
   padding-block: 44px;
-  min-height: calc(100vh - 2 * 55px);
+  min-height: calc(100dvh - 2 * var(--max-padding));
   background: var(--white);
   overflow: hidden;
 }
@@ -333,11 +344,12 @@ section.authorization__block {
   }
 }
 
-article.authorization__sessions {
-  --background: rgba(255, 255, 255, 0.5);
+article.authorization__block-sessions {
   --radius: 20px;
-  display: grid;
+  --background: rgba(255, 255, 255, 0.5);
+  max-width: 725px;
   height: calc(100% - 25px);
+  display: grid;
   margin: 25px auto 0;
   justify-content: center;
   justify-items: center;
@@ -345,7 +357,6 @@ article.authorization__sessions {
   gap: 25px;
   padding: 40px;
   background: var(--gradient4);
-  width: 725px;
   border-radius: 25px;
 }
 
@@ -365,14 +376,14 @@ article.authorization__sessions {
 }
 
 .authorization__account,
-:deep(.authorization__account-header) {
-  --width: 467px;
+:deep(.select-list-yui-kit__current.authorization__account-header) {
+  --width: var(--selection-width, 461px);
   cursor: pointer;
-  padding: 15px 25px !important;
-  border: 0 !important;
+  padding: 16.5px 15px;
+  border: 0;
   background-color: var(--background);
   border-radius: var(--radius, 20px);
-  display: grid !important;
+  display: grid;
   backdrop-filter: blur(30px);
   row-gap: 10px;
   column-gap: 15px;
@@ -410,7 +421,7 @@ article.authorization__sessions {
   align-items: center;
   grid-template-columns: 0.1fr 0.9fr;
   margin-bottom: -5px;
-  padding: 15px 25px;
+  padding: 15px;
 }
 
 .authorization__account--create :deep(.authorization__account-title) {
@@ -465,7 +476,7 @@ figure.authorization__logo-figure {
 }
 
 .authorization__account-section {
-  --width: 467px;
+  --width: var(--selection-width, 461px);
   user-select: none;
 }
 
@@ -553,14 +564,167 @@ figure.authorization__logo-figure {
   gap: 10px;
 }
 
-@media (max-width: 767px) {
-  main.authorization {
+.authorization-logo__mobile {
+  display: none;
+}
+
+.authorization__block-sessions-login--page :deep(.authorization__block--login) {
+  margin-top: 40px;
+  margin-bottom: 70px;
+}
+
+@keyframes --remove-padding-zoom {
+  from {
+    scale: 0;
+    padding: var(--max-padding);
+  }
+  to {
+    scale: 1;
     padding: 0;
   }
+}
 
+@media screen and (width <= 480px) {
+  main.authorization {
+    --max-padding: 15px;
+    --toolbar-height: 6px;
+    padding: 0;
+    padding-inline: 16px;
+    grid-template-rows: auto;
+    padding-block: var(--padding-block);
+    overflow: hidden;
+    height: 100dvh;
+    transform: --remove-padding-zoom 0.4s ease-out forwards;
+  }
+
+  :deep(.authorization__block--login) {
+    font-size: 16px;
+  }
+
+  article.authorization__block-sessions {
+    min-height: calc(100vh - 2 * var(--max-padding) - 149px);
+    height: auto;
+  }
+
+  main.authorization:has(.authorization__toolbar) {
+    --padding-block: 0;
+    padding-inline: 0;
+    background-color: var(--white);
+    .authorization-logo__session-figure {
+      display: block;
+    }
+    .authorization-figure__logo--login {
+      display: none;
+    }
+    & figure.authorization-logo__mobile {
+      display: none;
+    }
+    & section.authorization__block:has(.authorization__block-sessions-login) {
+      .new-year-lights {
+        display: none;
+      }
+    }
+  }
+  .authorization__toolbar {
+    margin-top: 20px;
+  }
+  main.authorization:not(:has(.authorization__toolbar)) {
+    & :deep(.authorization-figure__logo--login) {
+      display: none;
+    }
+  }
+  :deep(.authorization__block__figure.authorization-logo__mobile) {
+    display: block;
+    justify-self: end;
+    align-self: start;
+    margin-top: 40px;
+  }
   section.authorization__block {
-    padding-left: 80px;
-    overflow: auto;
+    min-height: auto;
+    position: initial;
+    height: min-content;
+    & h2.authorization__block-sessions__subheading {
+      font-size: 30.4px;
+    }
+  }
+
+  :deep(.select-list-yui-kit__list.authorization__account-login) {
+    padding: 16px;
+  }
+
+  section.authorization__block:not(:has(.authorization__toolbar)) {
+    padding: 0;
+    margin-top: -120px;
+    & :deep(.authorization__block__login) {
+      margin-bottom: 15.2px;
+    }
+  }
+
+  .authorization__block-sessions-login--page
+    :deep(.authorization__block--login) {
+    height: calc(100dvh - 268px);
+    align-content: start;
+  }
+
+  .login-form.authorization__block-sessions-login
+    :deep(
+      header.login-form__header > figure.authorization-figure__logo--login
+    ) {
+    margin-right: 0px;
+  }
+
+  :deep(.authorization__nav-button--back) {
+    margin-top: -24px;
+  }
+  .authorization__block-sessions
+    > .authorization__block__figure--session.authorization-logo__session-figure {
+    margin-top: 25px;
+  }
+  .authorization__block-sessions__account {
+    --width: 332px;
+  }
+  .authorization__block-sessions__account-info__section {
+    --width: 332px;
+  }
+  article.authorization__block-sessions {
+    --selection-width: calc(100vh / 2 - 98px);
+    padding: 15px;
+  }
+  .authorization__sessions-subheading {
+    font-size: 30px;
+  }
+  section.authorization__block:has(.authorization__toolbar) {
+    padding: 45px 10px;
+    padding-top: 30px;
+    &:deep(.authorization__block__login) {
+      margin-top: 63px;
+      margin-bottom: 93px;
+    }
+  }
+}
+
+@media (width <= 384px) {
+  main.authorization {
+    --max-padding: 0px;
+  }
+  article.authorization__block-sessions {
+    --selection-width: calc(100vh / 2 - 42px);
+  }
+  main.authorization:has(.authorization__toolbar) {
+    overflow: scroll;
+    padding-bottom: 0;
+  }
+  .authorization__toolbar {
+    margin-top: 15px;
+  }
+  h1.authorization__sessions-heading {
+    font-size: 22px;
+  }
+  .authorization__sessions-subheading {
+    font-size: 22px;
+  }
+  section.authorization__block:not(:has(.authorization__toolbar)) {
+    margin-top: 0;
   }
 }
 </style>

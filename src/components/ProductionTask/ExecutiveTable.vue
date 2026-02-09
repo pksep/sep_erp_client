@@ -1,10 +1,14 @@
 <template>
-  <YTable class="executive-table">
+  <YTable class="executive-table" :data-testid>
     <template #head>
-      <YHeadTableRow class="executive-table__head-row">
+      <YHeadTableRow
+        class="executive-table__head-row"
+        :data-testid="`${dataTestid}-HeadRow1`"
+      >
         <YTableTh
           class="executive-table__th executive-table__th_number"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
         >
           №
         </YTableTh>
@@ -13,6 +17,7 @@
           id="executive-table__th_mark"
           class="executive-table__th executive-table__th_mark"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThMark`"
         >
           Создать отметку
         </YTableTh>
@@ -20,6 +25,7 @@
         <YTableTh
           class="executive-table__th executive-table__th_type"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThType`"
         >
           Тип
         </YTableTh>
@@ -27,6 +33,7 @@
         <YTableTh
           class="executive-table__th executive-table__th_image"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThImage`"
         >
           Изображение
         </YTableTh>
@@ -34,6 +41,7 @@
         <YTableTh
           class="executive-table__th executive-table__th_designation"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThDesignation`"
         >
           Обозначение
         </YTableTh>
@@ -41,36 +49,46 @@
         <YTableTh
           class="executive-table__th executive-table__th_name"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThName`"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
-          v-if="isShowExtensionTime"
-          class="executive-table__th executive-table__th_required-time"
+          class="executive-table__th executive-table__th_startTime"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThRequiredTime`"
         >
-          Требуемое время готовности
+          Начало работ по операции
         </YTableTh>
 
         <YTableTh
-          v-if="isShowExtensionTime"
-          class="executive-table__th executive-table__th_calculated-date"
+          class="executive-table__th executive-table__th_required-time"
           rowspan="2"
         >
-          Расчётная дата изготовления
+          Дата Требуемой готовности на операцию
+        </YTableTh>
+
+        <YTableTh
+          class="executive-table__th executive-table__th_calculated-date"
+          rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThCalculatedDate`"
+        >
+          Дата планируемой готовности на операцию
         </YTableTh>
 
         <YTableTh
           class="executive-table__th executive-table__th_date-shipment"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThDateShipment`"
         >
-          Дата плановой отгрузки
+          Расчетное время выполнения ч/мин
         </YTableTh>
 
         <YTableTh
           class="executive-table__th executive-table__th_count-by-production-task"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThCountByProductionTask`"
         >
           Кол-во заказанное по ПЗ
         </YTableTh>
@@ -78,6 +96,7 @@
         <YTableTh
           class="executive-table__th executive-table__th_remaining"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThRemaining`"
         >
           Осталось сделать
         </YTableTh>
@@ -85,6 +104,7 @@
         <YTableTh
           class="executive-table__th executive-table__th_time-to-prepare"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThTimeToPrepare`"
         >
           Время на изготовление ч/мин
         </YTableTh>
@@ -92,6 +112,7 @@
         <YTableTh
           class="executive-table__th executive-table__th_operation"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThOperation`"
         >
           Операции
         </YTableTh>
@@ -99,6 +120,7 @@
         <YTableTh
           class="executive-table__th executive-table__th_prev-operation"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThPrevOperation`"
         >
           Предыдущая операция
         </YTableTh>
@@ -106,6 +128,7 @@
         <YTableTh
           class="executive-table__th executive-table__th_current-operation"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThCurrentOperation`"
         >
           Текущая операция
         </YTableTh>
@@ -113,6 +136,7 @@
         <YTableTh
           class="executive-table__th executive-table__th_next-operation"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThNextOperation`"
         >
           Следующая операция
         </YTableTh>
@@ -120,26 +144,33 @@
         <YTableTh
           class="executive-table__th executive-table__th_mark-of-completion"
           colspan="3"
+          :data-testid="`${dataTestid}-HeadRow1-ThMarkOfCompletion`"
         >
           Отметки о выполнении
         </YTableTh>
       </YHeadTableRow>
 
-      <YHeadTableRow class="executive-table__head-row">
+      <YHeadTableRow
+        class="executive-table__head-row"
+        :data-testid="`${dataTestid}-HeadRow2`"
+      >
         <YTableTh
           class="executive-table__th executive-table__th_date-execution"
+          :data-testid="`${dataTestid}-HeadRow2-ThDateExecute`"
         >
           Дата исполнения
         </YTableTh>
 
         <YTableTh
           class="executive-table__th executive-table__th_time-execution"
+          :data-testid="`${dataTestid}-HeadRow2-ThTimeExecute`"
         >
           Время ч/мин
         </YTableTh>
 
         <YTableTh
           class="executive-table__th executive-table__th_count-complited"
+          :data-testid="`${dataTestid}-HeadRow2-ThCountComplited`"
         >
           Кол-во, собрано
         </YTableTh>
@@ -148,10 +179,14 @@
 
     <template #body>
       <template v-for="(item, idx) in items" :key="item.id">
-        <YTableRow class="executive-table__row">
+        <YTableRow
+          class="executive-table__row"
+          :data-testid="`${dataTestid}-Row${item.id}`"
+        >
           <!-- № -->
           <YTableTd
             class="executive-table__td center"
+            :data-testid="`${dataTestid}-Row${item.id}-Number`"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
             {{ idx + 1 }}
@@ -162,12 +197,17 @@
           <YTableTd
             id="executive-table__td_mark"
             class="executive-table__td"
+            :data-testid="`${dataTestid}-Row${item.id}-CreateMark`"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            <div class="executive-table__wrapper">
+            <div
+              class="executive-table__wrapper"
+              :data-testid="`${dataTestid}-Row${item.id}-CreateMark-Wrapper`"
+            >
               <YButton
                 class="executive-table__button"
                 type="ghost"
+                :data-testid="`${dataTestid}-Row${item.id}-CreateMark-Button`"
                 @click="handleClickCreateMark(item)"
               >
                 <YIcon
@@ -175,6 +215,7 @@
                   height="16"
                   name="open-document"
                   width="16"
+                  :data-testid="`${dataTestid}-Row${item.id}-CreateMark-Button-Icon`"
                 />
               </YButton>
             </div>
@@ -183,13 +224,18 @@
           <!-- Тип -->
           <YTableTd
             class="executive-table__td"
+            :data-testid="`${dataTestid}-Row${item.id}-Type`"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            <div class="executive-table__wrapper">
+            <div
+              class="executive-table__wrapper"
+              :data-testid="`${dataTestid}-Row${item.id}-Type-Wrapper`"
+            >
               <YBadges
                 class="executive-table__badges"
                 type="contrast-blue"
                 disabled
+                :data-testid="`${dataTestid}-Row${item.id}-Type-Badges`"
                 :text="item.typeLabel"
               />
             </div>
@@ -198,13 +244,18 @@
           <!-- Изображение -->
           <YTableTd
             class="executive-table__td"
+            :data-testid="`${dataTestid}-Row${item.id}-Image`"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            <div class="executive-table__wrapper">
+            <div
+              class="executive-table__wrapper"
+              :data-testid="`${dataTestid}-Row${item.id}-Image-Wrapper`"
+            >
               <TableImage
                 class="executive-table__table-image"
                 :ava-alt="item.name"
                 :ava-path="item.image"
+                :data-testid="`${dataTestid}-Row${item.id}-Image-TableImage`"
               />
             </div>
           </YTableTd>
@@ -212,6 +263,7 @@
           <!-- Обозначение -->
           <YTableTd
             class="executive-table__td"
+            :data-testid="`${dataTestid}-Row${item.id}-Designation`"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
             {{ item.designation }}
@@ -220,47 +272,64 @@
           <!-- Наименование -->
           <YTableTd
             class="executive-table__td link"
+            :data-testid="`${dataTestid}-Row${item.id}-Name`"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
             @click.stop="handleClickName(item)"
           >
-            <div class="executive-table__name-wrapper">
-              <div class="executive-table__name">
-                {{ item.name }}
-              </div>
-
-              <div class="executive-table__icons">
-                <AlertTriangle
-                  v-if="item?.attention"
-                  :text="item?.description"
-                  @click.stop
-                />
-
-                <DiscontinuedIcon v-if="item.discontinued" @click.stop />
-              </div>
-            </div>
+            <TableNameCell
+              :attention="item.attention"
+              :data-testid="`${dataTestid}-Row${item.id}-Name-TableNameCell`"
+              :description="item?.description"
+              :discontinued="item.discontinued"
+            >
+              {{ item.name }}
+            </TableNameCell>
           </YTableTd>
 
-          <!-- Требуемое время готовности -->
+          <!-- Начало работ по операции -->
           <YTableTd
-            v-if="isShowExtensionTime"
             class="executive-table__td center"
+            :data-testid="`${dataTestid}-Row${item.id}-RequiredTime`"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            {{ item.calculatedTime }}
+            {{ item?.startTime || '-' }}
           </YTableTd>
 
-          <!-- Расчётная дата изготовления -->
+          <!-- Дата Требуемой готовности на операцию -->
           <YTableTd
-            v-if="isShowExtensionTime"
             class="executive-table__td center"
+            :data-testid="`${dataTestid}-Row${item.id}-DateShipment`"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            {{ item.requiredTime }}
+            {{
+              item.requiredTime
+                ? getLocalDateAndTime(item.requiredTime, true)
+                : '-'
+            }}
           </YTableTd>
 
-          <!-- Дата плановой отгрузки -->
+          <!-- Дата планируемой готовности на операцию -->
           <YTableTd
             class="executive-table__td center"
+            :class="{
+              'executive-table__td_danger':
+                item.requiredTime && item.calculatedTime
+                  ? new Date(item.requiredTime) < new Date(item.calculatedTime)
+                  : false
+            }"
+            :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
+          >
+            {{
+              item.calculatedTime
+                ? getLocalDateAndTime(item.calculatedTime, true)
+                : '-'
+            }}
+          </YTableTd>
+
+          <!-- Расчетное время выполнения ч/мин -->
+          <YTableTd
+            class="executive-table__td center"
+            :data-testid="`${dataTestid}-Row${item.id}-DateShipment`"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
             {{ item.dateShipment }}
@@ -269,6 +338,7 @@
           <!-- Кол-во заказанное по ПЗ -->
           <YTableTd
             class="executive-table__td center"
+            :data-testid="`${dataTestid}-Row${item.id}-CountByProductionTask`"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
             {{ item.countByProductionTask }}
@@ -277,6 +347,7 @@
           <!-- Осталось сделать -->
           <YTableTd
             class="executive-table__td center"
+            :data-testid="`${dataTestid}-Row${item.id}-Remaining`"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
             {{ item.remaining }}</YTableTd
@@ -285,6 +356,7 @@
           <!-- Время на изготовление ч/мин -->
           <YTableTd
             class="executive-table__td center"
+            :data-testid="`${dataTestid}-Row${item.id}-TimeToPrepare`"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
             {{ item.timeToPrepare }}
@@ -293,6 +365,7 @@
           <!-- Операции -->
           <YTableTd
             class="executive-table__td center link"
+            :data-testid="`${dataTestid}-Row${item.id}-Operation`"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
             @click="handleClickOperation(item)"
           >
@@ -300,106 +373,37 @@
           </YTableTd>
 
           <!-- Предыдущая операция -->
-          <YTableTd
-            v-if="item.prevOperation"
-            class="executive-table__td executive-table__td-operation"
-            :class="{
-              'executive-table__td-operation_complited':
-                item.prevOperation.total === item.prevOperation.complited,
-              'executive-table__td-operation_in-work':
-                item.prevOperation.complited > 0 &&
-                item.prevOperation.complited < item.prevOperation.total
-            }"
+          <TableTdOperation
+            class="executive-table__td"
+            :count="item?.prevOperation?.total"
+            :data-testid="`${dataTestid}-Row${item.id}-PrevOperation`"
+            :finished-count="item?.prevOperation?.complited"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            <div class="executive-table__operation">
-              <div class="executive-table__operation-name">
-                {{ item.prevOperation.name }}
-              </div>
-
-              <div class="executive-table__operation-count">
-                ({{ item.prevOperation.complited }}/{{
-                  item.prevOperation.total
-                }})
-              </div>
-            </div>
-          </YTableTd>
-
-          <YTableTd
-            v-else
-            class="executive-table__td executive-table__td-operation center"
-            :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
-          >
-            -
-          </YTableTd>
+            {{ item.prevOperation.name }}
+          </TableTdOperation>
 
           <!-- Текущая операция -->
-          <YTableTd
-            v-if="item.currentOperation"
-            class="executive-table__td executive-table__td-operation"
-            :class="{
-              'executive-table__td-operation_complited':
-                item.currentOperation.total === item.currentOperation.complited,
-              'executive-table__td-operation_in-work':
-                item.currentOperation.complited > 0 &&
-                item.currentOperation.complited < item.currentOperation.total
-            }"
+          <TableTdOperation
+            class="executive-table__td"
+            :count="item?.currentOperation?.total"
+            :data-testid="`${dataTestid}-Row${item.id}-CurrentOperation`"
+            :finished-count="item?.currentOperation?.complited"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            <div class="executive-table__operation">
-              <div class="executive-table__operation-name">
-                {{ item.currentOperation.name }}
-              </div>
-
-              <div class="executive-table__operation-count">
-                ({{ item.currentOperation.complited }}/{{
-                  item.currentOperation.total
-                }})
-              </div>
-            </div>
-          </YTableTd>
-
-          <YTableTd
-            v-else
-            class="executive-table__td executive-table__td-operation center"
-            :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
-          >
-            -
-          </YTableTd>
+            {{ item.currentOperation.name }}
+          </TableTdOperation>
 
           <!-- Следующая операция -->
-          <YTableTd
-            v-if="item.nextOperation"
-            class="executive-table__td executive-table__td-operation"
-            :class="{
-              'executive-table__td-operation_complited':
-                item.nextOperation.total <= item.nextOperation.complited,
-              'executive-table__td-operation_in-work':
-                item.nextOperation.complited > 0 &&
-                item.nextOperation.complited < item.nextOperation.total
-            }"
+          <TableTdOperation
+            class="executive-table__td"
+            :count="item?.nextOperation?.total"
+            :data-testid="`${dataTestid}-Row${item.id}-NextOperation`"
+            :finished-count="item?.nextOperation?.complited"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
-            <div class="executive-table__operation">
-              <div class="executive-table__operation-name">
-                {{ item.nextOperation.name }}
-              </div>
-
-              <div class="executive-table__operation-count">
-                ({{ item.nextOperation.complited }}/{{
-                  item.nextOperation.total
-                }})
-              </div>
-            </div>
-          </YTableTd>
-
-          <YTableTd
-            v-else
-            class="executive-table__td executive-table__td-operation center"
-            :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
-          >
-            -
-          </YTableTd>
+            {{ item.nextOperation.name }}
+          </TableTdOperation>
         </YTableRow>
 
         <template v-if="item.marks.length">
@@ -407,20 +411,30 @@
             v-for="(mark, idx) in item.marks"
             :key="idx"
             class="executive-table__row executive-table__row_mark"
+            :data-testid="`${dataTestid}-Row${item.id}-Mark${idx}`"
             @click="handleClickMark(item, mark)"
           >
             <!-- Дата исполнения -->
-            <YTableTd class="executive-table__td center">
+            <YTableTd
+              class="executive-table__td center"
+              :data-testid="`${dataTestid}-Row${item.id}-Mark${idx}-DateExecution`"
+            >
               {{ mark.dateExecution }}
             </YTableTd>
 
             <!-- Время ч/мин -->
-            <YTableTd class="executive-table__td center">
+            <YTableTd
+              class="executive-table__td center"
+              :data-testid="`${dataTestid}-Row${item.id}-Mark${idx}-TimeExecution`"
+            >
               {{ mark.timeExecution }}
             </YTableTd>
 
             <!-- Кол-во, собрано -->
-            <YTableTd class="executive-table__td center">
+            <YTableTd
+              class="executive-table__td center"
+              :data-testid="`${dataTestid}-Row${item.id}-Mark${idx}-CountComplited`"
+            >
               {{ mark.countComplited }}
             </YTableTd>
           </YTableRow>
@@ -429,38 +443,52 @@
         <YTableRow
           v-else
           class="executive-table__row executive-table__row_mark"
+          :data-testid="`${dataTestid}-Row${item.id}-Mark`"
         >
           <!-- Дата исполнения -->
-          <YTableTd class="executive-table__td center" />
+          <YTableTd
+            class="executive-table__td center"
+            :data-testid="`${dataTestid}-Row${item.id}-Mark-DateExecution`"
+          />
 
           <!-- Время ч/мин -->
-          <YTableTd class="executive-table__td center" />
+          <YTableTd
+            class="executive-table__td center"
+            :data-testid="`${dataTestid}-Row${item.id}-Mark-TimeExecution`"
+          />
 
           <!-- Кол-во, собрано -->
-          <YTableTd class="executive-table__td center" />
+          <YTableTd
+            class="executive-table__td center"
+            :data-testid="`${dataTestid}-Row${item.id}-Mark-CountComplited`"
+          />
         </YTableRow>
       </template>
 
       <Teleport to="body">
         <ModalCbed
           :id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalCbed`"
           :open="state.isShowCbedModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
           :id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalProduct`"
           :open="state.isShowProductModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalDetal
           :id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalDetal`"
           :open="state.isShowDetalModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking
+          :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
           :metaloworking-id="state.selectedId"
           :open="state.isShowMetalloworkingOperationModal"
           @unmount-close="unmountCloseModal"
@@ -468,12 +496,14 @@
 
         <ModalOperationPath
           :assemble-id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalOperationPath`"
           :open="state.isShowAssembleOperationModal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalMark
           :id="state.selectedMarkItem?.id"
+          :data-testid="`${dataTestid}-ModalMark`"
           :mark-id="state?.selectedMarkId"
           :open="state?.isShowMarkModal"
           :operation-id="state?.selectedMarkItem?.currentOperation?.id"
@@ -502,9 +532,10 @@ import {
   IExecutiveTableProps
 } from '@/components/ProductionTask/interface';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 
@@ -653,7 +684,7 @@ th.executive-table__th {
 .executive-table__th_remaining,
 .executive-table__th_operation,
 .executive-table__th_count-complited,
-.executive-table__th_required-time {
+.executive-table__th_startTime {
   width: 100px;
 }
 
@@ -676,7 +707,8 @@ th.executive-table__th {
   width: 340px;
 }
 
-.executive-table__th_date-execution {
+.executive-table__th_date-execution,
+.executive-table__th_required-time {
   width: 110px;
 }
 
@@ -691,6 +723,10 @@ th.executive-table__th {
 .executive-table__td {
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.executive-table__td_danger {
+  color: var(--error-dark-color);
 }
 
 .executive-table__wrapper {

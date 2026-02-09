@@ -32,6 +32,8 @@ export const useCreateProductionTaskState = (
     dueDate: new Date(),
     inModal: !!options.props.productionTaskId,
     searchStr: '',
+    readinesstoComplectationIds: [],
+    countReadinessToComplectation: 0,
     deficitFilter: ProductionTaskDeficitFilterEnum.all
   });
 
