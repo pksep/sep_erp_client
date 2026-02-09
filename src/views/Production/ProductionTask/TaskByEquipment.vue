@@ -69,7 +69,7 @@ import {
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const route = useRoute();
 const router = useRouter();
