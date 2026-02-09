@@ -163,9 +163,13 @@ export const useCreateProductionTaskFunctions = (
       state.items = [];
     } else {
       if (getProductionTask?.value) {
+        const oldItems = JSON.parse(JSON.stringify(state.items));
+
         state.items = getProductionTask.value.map((item, index) => ({
           ...item,
           isSelected: state.items[index]?.isSelected || false,
+          myQuantity:
+            oldItems.find(i => i.id === item.id)?.myQuantity || item.myQuantity,
           typeIzd: item.type_izd || EntityTypes.detal
         }));
         state.allCount = getProductionTaskCount.value;
