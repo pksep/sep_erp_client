@@ -63,13 +63,22 @@
               v-model="state.choosenCategory"
               class="modal-history-action__filter"
             />
+
+            <YButton
+              class="modal-history-action__button"
+              :disabled="isDisabledResetButton"
+              @click="handleResetButton"
+            >
+              Сбросить
+            </YButton>
           </div>
         </div>
 
         <YTable
           v-if="stateActions.actions.length"
-          class="table-yui-kit"
+          class="modal-history-action__table table-action__table"
           :data-testid="`${props.dataTestid}-Table`"
+          @unmount-scroll="formatedCallPagination"
         >
           <template #head>
             <YHeadTableRow
@@ -227,6 +236,18 @@
         />
       </div>
     </template>
+
+    <template #bottom>
+      <div class="modal-history-action__bottom">
+        <YButton
+          class="modal-history-action__button"
+          type="outline"
+          @click="handleClose"
+        >
+          Закрыть
+        </YButton>
+      </div>
+    </template>
   </ModalRight>
 </template>
 <script setup lang="ts">
@@ -237,7 +258,7 @@
  * Кликнул на "добавить заказ" => "поставщик"
  */
 
-import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { computed, reactive, useTemplateRef, watch } from 'vue';
 import {
   ActionEntityTypes,
   ActionWithParsedTextType,
@@ -253,7 +274,7 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { useFilesStore } from '@/stores/documents.js';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import { showMessage } from '@/utils';
+import { areDatesEqual, showMessage } from '@/utils';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
@@ -267,6 +288,7 @@ import { isClientError } from '@pksep/reqi';
 import FilterUser from '@/UI/Filters/FilterUser.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useActionTable from '@/extensions/actions/use-action-table';
+import { IRangeForDatePicker } from '@/utils/interface';
 
 const handleClose = () => {
   closeModal();
@@ -279,17 +301,24 @@ const props = withDefaults(defineProps<IModalHistoryActionProps>(), {
 });
 const emits = defineEmits<IYModalEmit>();
 
-const { range, handleChange } = useCalendar({
-  defaultRange: {
-    start: new Date(),
-    end: new Date()
-  }
+const defaultRange: IRangeForDatePicker = {
+  start: new Date(),
+  end: new Date()
+};
+
+const {
+  range,
+  handleChange,
+  reset: resetRange
+} = useCalendar({
+  defaultRange
 });
 
 const {
   state: stateActions,
   fetchActions: fetchActionsTable,
-  clearActions
+  clearActions,
+  callPagination
 } = useActionTable();
 
 const state = reactive<{
@@ -351,6 +380,24 @@ const contentRef = useTemplateRef('modalHistoryActionContent');
 const isExtensionType = computed(() =>
   allowedExtensionType.includes(props.type)
 );
+
+const isDisabledResetButton = computed(() => {
+  let isDefault = true;
+
+  if (isDefault)
+    isDefault =
+      (state.choosenCategory as string) === '' ||
+      state.choosenCategory === null;
+
+  if (isDefault)
+    isDefault =
+      areDatesEqual(new Date(), range.value.start) &&
+      areDatesEqual(new Date(), range.value.end);
+
+  if (isDefault) isDefault = state.responsibleId.length === 0;
+
+  return isDefault;
+});
 
 const unmountCloseModal = (): void => {
   state.isShowCompanyModal = false;
@@ -467,6 +514,13 @@ const handleOpenUserModal = (id?: number): void => {
   state.isShowUserModal = true;
 };
 
+/** сбрасывает фильтры */
+const handleResetButton = (): void => {
+  state.choosenCategory = null;
+  state.responsibleId = [];
+  resetRange();
+};
+
 const setEventOnMarks = (): void => {
   if (!contentRef.value) return;
 
@@ -575,7 +629,25 @@ const getKeysArray = (
   );
 };
 
+const formatedCallPagination = (event: Event): void => {
+  const type =
+    (state.choosenCategory as string) === '' ? null : state.choosenCategory;
+  const usersIds = state.responsibleId.length
+    ? state.responsibleId.map(id => Number(id))
+    : undefined;
+
+  callPagination(event, {
+    typeObject: props.type,
+    idObject: props.entityId,
+    offset: state.offset,
+    responsibleId: usersIds,
+    rangeDate: isExtensionType.value ? range.value : null,
+    relativeActionType: type
+  });
+};
+
 const reset = (): void => {
+  handleResetButton();
   clearActions();
 };
 
@@ -594,7 +666,7 @@ watch(
       return closeModal();
     }
     if (props.open) {
-      // await fetchActions();
+      await fetchActions();
 
       state.openModal = true;
     } else {
@@ -602,24 +674,9 @@ watch(
     }
   }
 );
-
-onMounted(async () => {
-  reset();
-  await fetchActions();
-
-  if (props.open === undefined) {
-    state.openModal = true;
-  }
-});
 </script>
 
 <style scoped>
-table.table-yui-kit {
-  margin: 0;
-  border: 0;
-  width: 100%;
-}
-
 .modal-history-action__information-title {
   color: var(--primary-color);
 }
@@ -648,6 +705,15 @@ tbody tr.table-yui-kit__tr:first-child {
   & td.table-yui-kit__td {
     padding-block: 11px;
   }
+}
+
+.modal-history-action__table {
+  min-height: 400px;
+  height: calc(100vh - 370px);
+}
+
+:deep(.modal-right__main_with-bottom) {
+  --modal-right-vertical-padding: 0px;
 }
 
 :deep(.table-yui-kit__td p) {
@@ -686,6 +752,11 @@ tbody tr.table-yui-kit__tr:first-child {
 }
 
 .modal-history-action__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.modal-history-action__bottom {
   display: flex;
   justify-content: center;
 }

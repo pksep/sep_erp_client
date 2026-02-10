@@ -24,10 +24,16 @@ const useCalendar = (
     }
   };
 
+  const reset = (): void => {
+    date.value = options.defaultDate;
+    range.value = options.defaultRange;
+  };
+
   return {
     range,
     date,
-    handleChange
+    handleChange,
+    reset
   };
 };
 

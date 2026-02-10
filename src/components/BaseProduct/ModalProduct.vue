@@ -405,9 +405,8 @@
     @unmount="unmountTechProcess"
   />
   <ModalHistoryAction
-    v-if="!!state.selectedProduct"
     :data-testid="`${props.dataTestid}-ModalHistoryAction`"
-    :entity-id="state.selectedProduct.id"
+    :entity-id="state?.selectedProduct?.id"
     :name="state.historyActionName"
     :open="state.historyShow"
     :type="ActionEntityTypes.product"

@@ -120,7 +120,6 @@
     </section>
 
     <ModalHistoryAction
-      v-if="!!state.getOneMaterial"
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :entity-id="state.getOneMaterial.id"
       :name="state.historyActionName"

@@ -160,7 +160,6 @@
   />
 
   <ModalHistoryAction
-    v-if="!!state.entityType"
     :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     :entity-id="state.izd?.id"
     :name="state.historyActionName"

@@ -112,7 +112,6 @@
     </section>
 
     <ModalHistoryAction
-      v-if="!!state.equipment"
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :entity-id="state.equipment.id"
       :name="state.historyActionName"
