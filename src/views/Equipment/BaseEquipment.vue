@@ -2,15 +2,32 @@
   <BasePage>
     <template #title>База Оборудования</template>
     <template #default>
-      <TableEquipmentList />
-      <div v-if="state.hasAcess" class="action-btns">
-        <YButton size="small" @click="$router.push({ name: 'equipment-add' })">
-          <template v-slot:left-icon>
-            <YIcon height="16" name="plus" width="16" />
-          </template>
-          Создать
-        </YButton>
+      <TableEquipmentList data-testid="BaseEquipment" />
+
+      <div
+        v-if="state.hasAcess"
+        class="action-btns"
+        data-testid="BaseEquipment-ActionsButtons"
+      >
         <YButton
+          data-testid="BaseEquipment-ActionsButtons-Add"
+          size="small"
+          @click="$router.push({ name: 'equipment-add' })"
+        >
+          <template v-slot:left-icon>
+            <YIcon
+              data-testid="BaseEquipment-ActionsButtons-Add-Icon"
+              height="16"
+              name="plus"
+              width="16"
+            />
+          </template>
+
+          <template #default> Создать </template>
+        </YButton>
+
+        <YButton
+          data-testid="BaseEquipment-ActionsButtons-Copy"
           size="small"
           :disabled="!state.equipment"
           @click="
@@ -24,11 +41,19 @@
           "
         >
           <template v-slot:left-icon>
-            <YIcon height="16" name="plus" width="16" />
+            <YIcon
+              data-testid="BaseEquipment-ActionsButtons-Copy-Icon"
+              height="16"
+              name="plus"
+              width="16"
+            />
           </template>
-          Создать копированием
+
+          <template #default> Создать копированием </template>
         </YButton>
+
         <YButton
+          data-testid="BaseEquipment-ActionsButtons-Edit"
           size="small"
           :disabled="!state.equipment"
           @click="
@@ -42,20 +67,40 @@
           "
         >
           <template v-slot:left-icon>
-            <YIcon height="16" name="editing" width="16" />
+            <YIcon
+              data-testid="BaseEquipment-ActionsButtons-Edit-Icon"
+              height="16"
+              name="editing"
+              width="16"
+            />
           </template>
-          Редактировать
+
+          <template #default> Редактировать </template>
         </YButton>
-        <YButton size="small" :disabled="!state.equipment" @click="openBan">
+
+        <YButton
+          data-testid="BaseEquipment-ActionsButtons-Archive"
+          size="small"
+          :disabled="!state.equipment"
+          @click="openBan"
+        >
           <template v-slot:left-icon>
-            <YIcon height="16" name="archive" width="16" />
+            <YIcon
+              data-testid="BaseEquipment-ActionsButtons-Archive-Icon"
+              height="16"
+              name="archive"
+              width="16"
+            />
           </template>
-          Архив
+
+          <template #default> Архив </template>
         </YButton>
       </div>
     </template>
   </BasePage>
+
   <ModalConfirm
+    data-testid="BaseEquipment-BanDialog"
     :open="state.banDialogOpen"
     @unmount-close="state.banDialogOpen = false"
     @unmount-confirm="banned"

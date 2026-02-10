@@ -1,10 +1,16 @@
 <template>
-  <YTableTd class="table-td-operation" :class="tdClass">
-    <div class="table-td-operation__wrapper">
+  <YTableTd class="table-td-operation" :class="tdClass" :data-testid>
+    <div
+      class="table-td-operation__wrapper"
+      :data-testid="`${dataTestid}-Wrapper`"
+    >
       <template v-if="!isEmpty">
         <slot></slot>
 
-        <div class="table-td-operation__count">
+        <div
+          class="table-td-operation__count"
+          :data-testid="`${dataTestid}-Wrapper-Count`"
+        >
           ({{ finishedCount }}/{{ count }})
         </div>
       </template>
@@ -22,7 +28,9 @@ defineOptions({
   name: 'TableTdOperation'
 });
 
-const props = defineProps<ITableTdOperationProps>();
+const props = withDefaults(defineProps<ITableTdOperationProps>(), {
+  dataTestid: 'TableTdOperation'
+});
 
 const isStartedOperation = computed(
   () =>
