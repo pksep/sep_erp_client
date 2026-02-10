@@ -152,11 +152,16 @@ watch(
   ],
   () => {
     let isDefault = true;
-    if (isDefault) isDefault = (state.choosenCategory as string) === '';
+    if (isDefault)
+      isDefault =
+        (state.choosenCategory as string) === '' ||
+        state.choosenCategory === null;
+
     if (isDefault)
       isDefault =
         areDatesEqual(new Date(), range.value.start) &&
         areDatesEqual(new Date(), range.value.end);
+
     if (isDefault) isDefault = state.choosenUser.length === 0;
     state.isDefaultValue = isDefault;
     changeFilters();

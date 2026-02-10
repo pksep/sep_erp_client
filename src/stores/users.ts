@@ -12,6 +12,7 @@ import {
 import { IUser, IUserData } from '@/stores/interfaces/users';
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 import serverApi from '@/utils/api/server-api';
+import useUsers from '@/api/users';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
@@ -108,19 +109,14 @@ export const useUsersStore = defineStore('users', {
      * @param {GetAllUsersDto} data
      * @returns {Promise<ModelUser[] | null>}
      */
-    async getAllUsers(data: GetAllUsersDto): Promise<ModelUser[] | null> {
+    async getAllUsers(data: GetAllUsersDto): Promise<ModelUser[]> {
       // Если пользователи уже есть - возвращаем созраненный результат
-      const { light = false, checkedCache = false, includeRole = false } = data;
+      const { checkedCache = false } = data;
 
       if (checkedCache && this._users.length) return this._users;
 
-      const result = await serverApi.get(
-        `/users/list/${light}/${includeRole}`,
-        {
-          parsed: true
-        }
-      );
-      if (!result) return null;
+      const result = await useUsers().fetchGetAllUsers(data);
+      if (!result) return [];
 
       this.updateUsers(result);
       return result;

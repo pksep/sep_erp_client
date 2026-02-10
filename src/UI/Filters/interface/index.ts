@@ -35,3 +35,5 @@ export interface IFilterTypeEmit<T> {
 export interface IFilterActionTypeProps extends IDataTestidProp {
   includeCategory?: ActionEntityTypes[];
 }
+
+export interface IFilterUserProps extends IDataTestidProp {}
