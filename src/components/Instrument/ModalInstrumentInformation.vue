@@ -127,7 +127,7 @@
       :name="state.historyActionName"
       :open="state.historyShow"
       :type="ActionEntityTypes.detal"
-      @close="state.historyShow = false"
+      @unmount-close="state.historyShow = false"
     />
   </ModalRight>
 </template>

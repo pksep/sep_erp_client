@@ -164,7 +164,7 @@
           </template>
         </YTable>
 
-        <p v-else>Нет сохраненных действий пользователей</p>
+        <p v-else class="center">Нет сохраненных действий пользователей</p>
 
         <MiniLoader v-if="state.loader" />
 
@@ -708,8 +708,7 @@ tbody tr.table-yui-kit__tr:first-child {
 }
 
 .modal-history-action__table {
-  min-height: 400px;
-  height: calc(100vh - 370px);
+  max-height: calc(100vh - 370px);
 }
 
 :deep(.modal-right__main_with-bottom) {

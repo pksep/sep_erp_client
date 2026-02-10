@@ -232,7 +232,7 @@
       :name="[{ key: 'Сотрудник:', value: user.initial }]"
       :open="state.isShowHistoryModal"
       :type="ActionEntityTypes.user"
-      @close="unmountsModal"
+      @unmount-close="unmountsModal"
     />
 
     <Loader v-if="state.loader" />

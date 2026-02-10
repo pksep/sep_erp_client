@@ -209,6 +209,12 @@
             :open="state.isShowUserModal"
             @unmount-close="unmountCloseModal"
           />
+
+          <ModalInformation
+            :id="state.entityId"
+            :open="state.isShowEquipmentModal"
+            @unmount-close="unmountCloseModal"
+          />
         </Teleport>
       </template>
     </YTableNew>
@@ -235,6 +241,7 @@ import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
 import ModalMark from '../Sclad/ModalMark.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
+import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 
 defineOptions({
   name: 'TableAction'
@@ -261,6 +268,7 @@ const state = reactive<{
   isShowDetalModal: boolean;
   isShowTechProcessModal: boolean;
   isShowUserModal: boolean;
+  isShowEquipmentModal: boolean;
   openPopover: {
     [key: number]: boolean;
   };
@@ -299,6 +307,7 @@ const state = reactive<{
   isShowTechProcessModal: false,
   isShowDetalModal: false,
   isShowUserModal: false,
+  isShowEquipmentModal: false,
   openPopover: {}
 });
 
@@ -314,6 +323,7 @@ const unmountCloseModal = (): void => {
   state.isShowFileModal = false;
   state.isShowMarkModal = false;
   state.isShowTechProcessModal = false;
+  state.isShowEquipmentModal = false;
   state.userId = null;
   state.isShowUserModal = false;
 };
@@ -349,7 +359,8 @@ const getIsLinkClass = (item: ModelActions): boolean => {
     ActionEntityTypes.shipment,
     ActionEntityTypes.waybill,
     ActionEntityTypes.shcomplit,
-    ActionEntityTypes.mark
+    ActionEntityTypes.mark,
+    ActionEntityTypes.equipment
   ];
 
   return isLinkType.includes(item.type_object);
@@ -400,6 +411,11 @@ const handleClickOnName = (action: ModelActions): void => {
     case ActionEntityTypes.mark:
       state.isShowMarkModal = true;
       state.entityId = action.mark_id;
+      break;
+
+    case ActionEntityTypes.equipment:
+      state.entityId = action.equipment_id;
+      if (state.entityId) state.isShowEquipmentModal = true;
       break;
 
     default:

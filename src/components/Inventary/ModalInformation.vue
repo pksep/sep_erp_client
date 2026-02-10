@@ -118,7 +118,7 @@
       :name="state.historyActionName"
       :open="state.historyShow"
       :type="ActionEntityTypes.inventary"
-      @close="state.historyShow = false"
+      @unmount-close="state.historyShow = false"
     />
   </YModal>
 </template>

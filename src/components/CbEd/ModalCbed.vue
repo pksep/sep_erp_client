@@ -415,7 +415,7 @@
     :name="state.historyActionName"
     :open="state.historyShow"
     :type="ActionEntityTypes.cbed"
-    @close="state.historyShow = false"
+    @unmount-close="state.historyShow = false"
   />
 </template>
 <script setup lang="ts">
