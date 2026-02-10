@@ -44,10 +44,13 @@ const setFiles = async () => {
     photoPreloadUrl(
       file,
       async res => {
+        console.log('rese', res);
+
         if (
           res.type === 'movi' ||
           res.type === 'img' ||
-          res.typename === 'pdf'
+          res.typename === 'pdf' ||
+          (res.type === 'doc' && res.typename === 'mov')
         ) {
           if (file.path) {
             const loadFile = await getLoadFile(file.path);
