@@ -73,7 +73,6 @@ import HeadFilter from '@/views/Production/ProductionTask/CreateProductionTask/H
 import { ICreateProductionTask } from './interfaces/interface';
 import { handleScroll } from '@/utils/pagination';
 import { StockOrderType } from '@pksep/zod-shared';
-import MiniLoader from '@/UI/MiniLoader.vue';
 
 import { useCreateProductionTaskFunctions } from '@/views/Production/ProductionTask/CreateProductionTask/extenstions/use-create-production-task-functions';
 import { ICreateProductionTaskState } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/production-task-extenstions';
