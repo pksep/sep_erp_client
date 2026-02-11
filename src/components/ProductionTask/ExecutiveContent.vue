@@ -374,7 +374,7 @@
           v-model="state.positions"
           class="table-yui-kit__body"
           group="positions"
-          handle=".drag-handle"
+          handle=".drag-handle_active"
           item-key="idxByCurrentUser"
           style="display: contents"
           tag="tbody"
@@ -389,6 +389,9 @@
               <!-- drag -->
               <YTableTd
                 class="executive-table__td drag-handle"
+                :class="{
+                  'drag-handle_active': position.type !== IzdType.detal
+                }"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag`"
               >
                 <div
@@ -397,7 +400,6 @@
                   :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div`"
                 >
                   <YIcon
-                    color="var(--text-light-color)"
                     name="move"
                     :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div-IconMove`"
                   />
@@ -1080,10 +1082,11 @@ defineExpose({
   gap: 15px;
   background-color: var(--white);
   border-radius: 10px;
+  height: calc(100vh - 310px);
 }
 
 .executive-table {
-  height: calc(100vh - 340px);
+  max-height: calc(100vh - 340px);
 }
 
 .task-by-user__button {
@@ -1221,5 +1224,13 @@ button.executive-table__button {
 .executive-table__table-image {
   --width: 85px;
   --height: 76px;
+}
+
+.drag-handle {
+  color: var(--border-color);
+}
+
+.drag-handle_active {
+  color: var(--text-light-color);
 }
 </style>

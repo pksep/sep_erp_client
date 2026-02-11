@@ -28,7 +28,7 @@
         </div>
 
         <div
-          class="task-by-user__label"
+          class="task-by-user__filter"
           data-testid="TaskByUser-Content-LabelDateTime"
         >
           <div
@@ -39,6 +39,7 @@
           </div>
 
           <YCalendar
+            class="task-by-user__date"
             data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
             is-small
             :set-date="date"
@@ -58,6 +59,8 @@
             :model-value="date"
             @update:model-value="handleChangeTime"
           />
+
+          <YCalendar is-range :range @change="handleChangeRange" />
         </div>
 
         <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />
@@ -105,6 +108,7 @@ import { isClientError } from '@pksep/reqi';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { ProductTypeEnum } from '@/utils/enums';
+import { IRangeForDatePicker } from '@/utils/interface';
 
 const route = useRoute();
 const router = useRouter();
@@ -113,6 +117,15 @@ const { date, handleChange } = useCalendar({
   defaultDate: await productionTaskStore
     .getStartTime(+route.params.userId)
     .then(res => new Date(res?.time || Date.now()))
+});
+
+const defaultRange: IRangeForDatePicker = {
+  start: new Date(),
+  end: new Date()
+};
+
+const { range, handleChange: handleChangeRange } = useCalendar({
+  defaultRange
 });
 
 const state = reactive<{
@@ -368,9 +381,16 @@ watch(
 }
 .task-by-user__label {
   display: flex;
+  font-size: 18px;
   gap: 10px;
+  align-items: center;
+}
+
+.task-by-user__filter {
+  display: flex;
   font-size: 18px;
   max-height: 44px;
+  gap: 10px;
   align-items: center;
 }
 
@@ -392,7 +412,7 @@ watch(
   min-height: fit-content;
 }
 
-:deep(.date-picker-close-yui-kit) {
+.task-by-user__date:deep(.date-picker-close-yui-kit) {
   display: none !important;
 }
 </style>
