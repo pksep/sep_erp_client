@@ -12,6 +12,7 @@ import {
 import { IUser, IUserData } from '@/stores/interfaces/users';
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 import serverApi from '@/utils/api/server-api';
+import { showMessage } from '@/utils';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
@@ -54,28 +55,28 @@ export const useUsersStore = defineStore('users', {
       };
     },
     async updateUser(data: FormData): Promise<IUserData> {
-      const res = await serverApi.post(`/users/update`, data, {
-        parsed: true
-      });
+      try {
+        const res = await serverApi.post(`/users/update`, data, {
+          parsed: true
+        });
 
-      if (res && typeof res.id === 'number') {
-        const sessionKey = `userSession-${res.id}`;
-        const existing = cookies.get(sessionKey);
-        if (existing) {
-          const updatedSession = {
-            id: res.id,
-            tabel: res.tabel,
-            login: res.login,
-            image: res.image
-          };
-          cookies.set(sessionKey, updatedSession, { maxAge: 86400 });
-          // also update in-memory sessionHistory if currently loaded
-          if (this._sessionHistory && this._sessionHistory.id === res.id) {
-            this._sessionHistory = updatedSession;
+        if (res && typeof res.id === 'number') {
+          const sessionKey = `userSession-${res.id}`;
+          const existing = cookies.get(sessionKey);
+          if (existing) {
+            const updatedSession = {
+              id: res.id,
+              tabel: res.tabel,
+              login: res.login,
+              image: res.image
+            };
+            cookies.set(sessionKey, updatedSession, { maxAge: 86400 });
+            // also update in-memory sessionHistory if currently loaded
+            if (this._sessionHistory && this._sessionHistory.id === res.id) {
+              this._sessionHistory = updatedSession;
+            }
           }
-        }
 
-        try {
           const authStore = useAuthStore();
           const currentAuth = authStore._auth;
           if (currentAuth && currentAuth.id === res.id) {
@@ -96,12 +97,14 @@ export const useUsersStore = defineStore('users', {
               cookies.set(sessionKey, updatedSession, { maxAge: 86400 });
             }
           }
-        } catch {
-          return;
         }
-      }
 
-      return res;
+        return res;
+      } catch (error) {
+        showMessage('', error.message, 'e');
+
+        return null;
+      }
     },
     /**
      * Получаем и возвращаем всех актуальных пользователей

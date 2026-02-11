@@ -89,6 +89,8 @@ import {
   IzdType,
   ModelMarks,
   ModelOperation,
+  OperationTime,
+  StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
 import { getTimeFromMinute } from '@/utils/time';
@@ -297,14 +299,27 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
 
   const timeToPrepareDeficit = item.metalloworkingTime + item.assembleTime;
 
+  let startTime;
+
+  const createTime = new OperationTime(
+    item.currentOperation,
+    item.remainingByProductionTask
+  ).count;
+
   if (state.currentEndTime) {
-    state.currentEndTime = calculateEndDate(
-      state.currentEndTime,
-      item.createTimeMax
-    );
+    startTime = state.currentEndTime;
+
+    state.currentEndTime = calculateEndDate(state.currentEndTime, createTime);
   } else {
-    state.currentEndTime = calculateEndDate(date.value, item.createTimeMax);
+    state.currentEndTime = calculateEndDate(date.value, item.createTime);
   }
+
+  const correctCreateTime =
+    item.producitonTaskType === StockOrderType.ass
+      ? item.calculatedCreateTime
+      : startTime
+        ? calculateEndDate(startTime, createTime)
+        : '-';
 
   return {
     typeLabel,
@@ -313,13 +328,11 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     remaining: item.remainingByProductionTask,
     startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
     type,
-    calculatedCreateTime: item.calculatedCreateTime
-      ? getLocalDateAndTime(item.calculatedCreateTime, true)
-      : '-',
+    calculatedCreateTime: correctCreateTime,
     calculateNeedsTime: item.calculateNeedsTime
       ? getLocalDateAndTime(item.calculateNeedsTime, true)
       : '-',
-
+    planReadyTime: item.planReadyTime,
     createTimeMax: item.createTimeMax,
     attention: item.entity.attention,
     description: item.entity.description,
@@ -511,9 +524,10 @@ const setTime = async (): Promise<void> => {
 const loadOperation = async (): Promise<void> => {
   const tOperationId = Number(props.tOperationId);
   const productionOperationType = props.productionOperationType;
+  const porudciontTaskId = +props.productionTaskIds;
   state.data = await fetchProductionTaskByTOperation({
     operationTypeId: tOperationId,
-    taskId: null,
+    taskId: porudciontTaskId,
     productionOperationType,
     equipmentIds: stateEquipments.equipmentIds.map(Number)
   });
