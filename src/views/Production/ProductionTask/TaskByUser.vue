@@ -259,7 +259,7 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     name: position.entity?.name,
     attention: position.entity?.attention || false,
     discontinued: position.entity?.discontinued || false,
-    image: position.entity?.ava_path,
+    image: position.entity?.avaPath,
     dateShipment: returnFirstDate(position),
     countByProductionTask: position.myQuantity,
     operation: position.operationQuantity || 0,
