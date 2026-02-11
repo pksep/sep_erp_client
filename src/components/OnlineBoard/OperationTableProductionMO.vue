@@ -363,11 +363,12 @@
         </YTableTd>
 
         <!-- Заказано по ПЗ МО -->
+
         <YTableTd
           class="center"
           data-testid="OperationTable-tdOrderedProductionTaskMO"
         >
-          {{ item.actualCountByProduction?.quantity || 0 }}
+          {{ item.shipmentByProductionTask || 0 }}
         </YTableTd>
 
         <!-- Заказано -->
