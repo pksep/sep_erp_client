@@ -29,6 +29,7 @@
     >
       <YSwitch
         class="create-production-task__switch"
+        :disabled="state.loader"
         :items="types"
         @change="handleSwitch"
       />
@@ -48,11 +49,6 @@
           @scroll="callPagination"
           @unmount-change-position="items => unmountPosition(items)"
           @unmount-search="searchStr => handleSearch(searchStr)"
-        />
-
-        <MiniLoader
-          v-if="state.loader && state.items.length === 0"
-          data-testid="CreateProductionTask-ModalLoader"
         />
       </div>
     </div>
