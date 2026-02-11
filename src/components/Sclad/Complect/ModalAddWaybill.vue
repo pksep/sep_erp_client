@@ -2346,8 +2346,15 @@ const trueStatus = () => {
 const openOperationPathMetall = (detal: any): void => {
   const metal = detal.metaloworking;
 
-  if (metal?.detal?.techProcesses)
-    metal.tech_process = metal.detal.techProcesses;
+  if (detal.production_ordered <= 0) {
+    return showMessage(
+      '',
+      'Деталь не заказана на производство, не возможно открыть операцию',
+      'w'
+    );
+  }
+
+  if (detal?.techProcesses) metal.tech_process = detal.techProcesses;
 
   if (!metal?.tech_process?.operations)
     return showMessage('', 'Нет операций в технологическом процессе!', 'w');
