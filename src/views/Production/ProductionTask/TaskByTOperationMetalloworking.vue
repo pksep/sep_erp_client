@@ -89,6 +89,8 @@ import {
   IzdType,
   ModelMarks,
   ModelOperation,
+  OperationTime,
+  StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
 import { getTimeFromMinute } from '@/utils/time';
@@ -299,17 +301,26 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
 
   let startTime;
 
+  const createTime = new OperationTime(
+    item.currentOperation,
+    item.remainingByProductionTask
+  ).count;
+
   if (state.currentEndTime) {
     startTime = state.currentEndTime;
 
-    state.currentEndTime = calculateEndDate(
-      state.currentEndTime,
-      item.createTimeMax
-    );
+    state.currentEndTime = calculateEndDate(state.currentEndTime, createTime);
   } else {
     startTime = calculateEndDate(date.value, 0);
-    state.currentEndTime = calculateEndDate(date.value, item.createTimeMax);
+    state.currentEndTime = calculateEndDate(date.value, createTime);
   }
+
+  const correctCreateTime =
+    item.producitonTaskType === StockOrderType.ass
+      ? item.calculatedCreateTime
+      : startTime
+        ? calculateEndDate(startTime, createTime)
+        : '-';
 
   return {
     typeLabel,
@@ -317,8 +328,9 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     entityId: item.entity.id,
     remaining: item.remainingByProductionTask,
     startTime: startTime ? getLocalDateAndTime(startTime, true) : '-',
+
     type,
-    calculatedCreateTime: item.calculatedCreateTime,
+    calculatedCreateTime: correctCreateTime,
     calculateNeedsTime: item.calculateNeedsTime
       ? getLocalDateAndTime(item.calculateNeedsTime, true)
       : '-',
