@@ -23,7 +23,6 @@ console.log('PATH_TO_SERVER: ', PATH_TO_SERVER);
 console.log('PATH_TO_SOCKET: ', PATH_TO_SOCKET);
 console.log('PATH_TO_FILE_CDN: ', PATH_TO_FILE_CDN);
 console.log('PATH_TO_SOLIDWORKS', PATH_TO_SOLIDWORKS);
-console.log('TYPESENSE_API_KEY', TYPESENSE_API_KEY);
 console.log('TYPESENSE_TIMEOUT_SECONDS', TYPESENSE_TIMEOUT_SECONDS);
 console.log('TYPESENSE_URL', TYPESENSE_URL);
 console.log('import.meta.env.VITE_IS_SERVER', import.meta.env.VITE_IS_SERVER);
