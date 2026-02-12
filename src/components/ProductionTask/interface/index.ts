@@ -12,7 +12,8 @@ import {
   IzdType,
   ModelProductionTask,
   ModelUser,
-  ProductionOperationType
+  ProductionOperationType,
+  StockOrderType
 } from '@pksep/zod-shared';
 
 export interface IShortOperationItem {
@@ -115,6 +116,7 @@ export interface IExecutiveTableNewProps extends IDataTestidProp {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
   totalInfo?: IExecutiveBodyTotalProps;
+  productType: StockOrderType;
 }
 
 export interface IExecutiveTableEmit {
