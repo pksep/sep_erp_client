@@ -80,7 +80,6 @@
 </template>
 
 <script setup lang="ts">
-import { useProductionTaskStore } from '@/stores/production-task';
 import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
@@ -114,12 +113,16 @@ import useFilters from '@/extensions/filters/use-filter';
 
 const route = useRoute();
 const router = useRouter();
-const productionTaskStore = useProductionTaskStore();
-const { fetchGetTaskByUser } = useProductionTask();
+const {
+  fetchGetTaskByUser,
+  fetchGetStartTimeByUserID,
+  fetchSetOrderIndex,
+  fetchSetStartTimeByUserId
+} = useProductionTask();
 const { date, handleChange } = useCalendar({
-  defaultDate: await productionTaskStore
-    .getStartTime(+route.params.userId)
-    .then(res => new Date(res?.time || Date.now()))
+  defaultDate: await fetchGetStartTimeByUserID(+route.params.userId).then(
+    res => new Date(res?.time || Date.now())
+  )
 });
 
 const { setQueries } = useFilters();
@@ -176,7 +179,7 @@ const executiveContent = useTemplateRef('executiveContent');
 const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
   try {
     state.loader = true;
-    await productionTaskStore.setOrderIndex(idx, id);
+    await fetchSetOrderIndex(idx, id);
     await getData();
 
     state.positions =
@@ -337,7 +340,7 @@ const handleChangeDate = (newDate: Date): void => {
 const setTime = async (): Promise<void> => {
   const userId = Number(route.params.userId);
 
-  await productionTaskStore.setStartTime({
+  await fetchSetStartTimeByUserId({
     userId,
     time: date.value.toString()
   });
