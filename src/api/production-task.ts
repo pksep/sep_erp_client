@@ -47,7 +47,7 @@ const useProductionTask = () => {
   };
 
   /**
-   * Вовзращает стартовую дату по id типа операции
+   * Вовзращает стартовую дату по id оборудования
    * @param equipmentId
    * @returns
    */
@@ -64,7 +64,7 @@ const useProductionTask = () => {
   };
 
   /**
-   * Устанавливает новую дату старта по id типа операции
+   * Устанавливает новую дату старта по id оборудования
    * @param equipmentId
    * @param time
    * @returns
@@ -87,6 +87,12 @@ const useProductionTask = () => {
     return res;
   };
 
+  /**
+   * Изменяет очередь операции
+   * @param operationPosId
+   * @param detalIdx
+   * @returns
+   */
   const fetchChangeDetalIdxByOperationPosId = async (
     operationPosId: number,
     detalIdx: number

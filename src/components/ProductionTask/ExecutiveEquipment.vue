@@ -355,12 +355,12 @@
 
     <template #body-group>
       <draggableComponent
+        v-model="state.positions"
         class="executive-table__body"
         group="tasks"
         handle=".drag-handle_active"
-        item-key="idx"
+        item-key="detalIdx"
         tag="tbody"
-        :list="items"
         @change="handleChangeOrder"
       >
         <template #item="{ element: item, index: idx }">
@@ -796,7 +796,7 @@ import TableImage from '@/UI/TableImage.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import draggableComponent from 'vuedraggable';
 
 defineOptions({
@@ -822,6 +822,8 @@ const state = reactive<{
   isShowMetalloworkingOperationModal: boolean;
   isShowAssembleOperationModal: boolean;
   isShowMarkModal: boolean;
+  oldPositions: IExecutiveTableItem[];
+  positions: IExecutiveTableItem[];
 }>({
   isShowCbedModal: false,
   isShowDetalModal: false,
@@ -832,7 +834,9 @@ const state = reactive<{
   selectedMarkItem: null,
   selectedMarkId: null,
   selectedId: null,
-  selectedType: null
+  selectedType: null,
+  oldPositions: [],
+  positions: []
 });
 
 const unmountCloseModal = (): void => {
@@ -866,6 +870,22 @@ const handleClickName = (item: IExecutiveTableItem): void => {
   }
 };
 
+const init = (): void => {
+  state.positions = JSON.parse(JSON.stringify(props.items));
+
+  state.oldPositions = JSON.parse(JSON.stringify(props.items));
+};
+
+watch(
+  () => props.items,
+  () => {
+    init();
+  },
+  {
+    immediate: true
+  }
+);
+
 const handleClickOperation = (item: IExecutiveTableItem): void => {
   state.selectedId = item.id;
   if (item.productionOperationType === ProductionOperationType.metalworking) {
@@ -897,6 +917,10 @@ const handleChangeOrder = (val: {
 
   emit('unmount-change-idx', val.moved.element.operationPosId, newIdx);
 };
+
+defineExpose({
+  init
+});
 </script>
 
 <style scoped>

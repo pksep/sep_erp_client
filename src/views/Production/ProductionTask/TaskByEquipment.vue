@@ -69,9 +69,11 @@
           data-testid="TaskByEquipment-Content-List"
         >
           <ExecutiveEquipment
+            ref="table"
             class="task-by-equipment__table"
             :items="state.tasks"
             :total-info="state.totalInfo"
+            @unmount-change-idx="unmountChangeIndex"
           />
         </div>
 
@@ -107,7 +109,7 @@
 
 <script setup lang="ts">
 import { useProductionTaskStore } from '@/stores/production-task';
-import { onMounted, reactive, watch } from 'vue';
+import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -129,7 +131,7 @@ import {
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
 import useCalendar from '@/extensions/use-calendar';
 import { IRangeForDatePicker } from 'local-packages/sep-yui/dist';
@@ -141,7 +143,8 @@ const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
 const {
   fetchGetStartTimeDetalByEquipmentId,
-  fetchSetStartTimeDetalByEquipmentId
+  fetchSetStartTimeDetalByEquipmentId,
+  fetchChangeDetalIdxByOperationPosId
 } = useProductionTask();
 const { date, handleChange } = useCalendar({
   defaultDate: await fetchGetStartTimeDetalByEquipmentId(
@@ -158,6 +161,8 @@ const { range, handleChange: handleChangeRange } = useCalendar({
   defaultRange
 });
 
+const equipmentId = Number(route.params.equipmentId);
+const taskId = Number(route.params.taskId);
 const state = reactive<{
   loader: boolean;
   data: any;
@@ -177,6 +182,41 @@ const state = reactive<{
     timeToPrepare: 0
   }
 });
+
+const executiveTable = useTemplateRef<InstanceType<
+  typeof ExecutiveEquipment
+> | null>('table');
+
+const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
+  const userId = Number(route.params.userId);
+  const taskId = Number(route.params.taskId);
+
+  try {
+    state.loader = true;
+    await fetchChangeDetalIdxByOperationPosId(idx, id);
+    state.data = await productionTaskStore.fetchGetTaskByUser({
+      userId,
+      taskId
+    });
+
+    state.tasks =
+      state.data.positions?.map(item => getProductionTaskProps(item)) || [];
+
+    setTotalTime();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+    }
+
+    // Если произошла ошибка изменения индекса, то устанавливаем уже переданные данные в компонент
+    // чтобы вернуть позиции ошибки
+    if (executiveTable.value) {
+      executiveTable.value.init();
+    }
+  } finally {
+    state.loader = false;
+  }
+};
 
 const handleChangeTime = (newDate: Date): void => {
   date.value = new Date(newDate);
@@ -258,7 +298,7 @@ const getTaskByEquipmentItem = (item: IGetByEquipment): IExecutiveTableItem => {
     productionOperationType: operationTypeAssign[item.operationPosType],
     requiredTime: item.planReadyTime,
     calculatedTime: item.calculatedCreateTime,
-    startTime: ''
+    startTime: item?.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
   };
 };
 
@@ -278,6 +318,10 @@ const getTotalInfo = (positions: IGetByEquipment): IExecutiveBodyTotalProps => {
   });
 
   return totalInfo;
+};
+
+const setTotalTime = (): void => {
+  state.totalInfo = getTotalInfo(state.data.positions);
 };
 
 const getType = (item: any): [IzdType, string] => {
@@ -382,9 +426,6 @@ const handlePrint = (): void => {
 };
 
 const init = async (): Promise<void> => {
-  const equipmentId = Number(route.params.equipmentId);
-  const taskId = Number(route.params.taskId);
-
   if (!equipmentId) {
     showMessage('', 'Не верно переданы параметры', 'w');
     return router.go(-1);
@@ -397,7 +438,7 @@ const init = async (): Promise<void> => {
     });
 
     state.tasks = getProductionTaskBody(state.data.positions);
-    state.totalInfo = getTotalInfo(state.data.positions);
+    setTotalTime();
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
