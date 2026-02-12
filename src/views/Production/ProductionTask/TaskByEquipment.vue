@@ -27,6 +27,60 @@
           </div>
         </div>
 
+        <div
+          class="task-by-equipment__filter"
+          data-testid="TaskByUser-Content-LabelDateTime"
+        >
+          <div
+            class="task-by-equipment__label-title"
+            data-testid="TaskByUser-Content-LabelDateTime-Title"
+          >
+            Дата:
+          </div>
+
+          <YCalendar
+            class="task-by-equipment__date"
+            data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
+            is-small
+            :set-date="date"
+            @change="handleChangeDate"
+          />
+
+          <div
+            class="task-by-equipment__label-title"
+            data-testid="TaskByUser-Content-LabelDateTime-Time"
+          >
+            Время:
+          </div>
+
+          <YTimePicker
+            data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
+            hide-clear-button
+            :model-value="date"
+            @update:model-value="handleChangeTime"
+          />
+
+          <YCalendar is-range :range @change="handleChangeRange" />
+        </div>
+
+        <div
+          v-if="!state.loader"
+          class="task-by-equipment__list"
+          data-testid="TaskByEquipment-Content-List"
+        >
+          <ExecutiveEquipment
+            class="task-by-equipment__table"
+            :items="state.tasks"
+            :total-info="state.totalInfo"
+          />
+        </div>
+
+        <Loader
+          v-else
+          class="task-by-equipment__loader"
+          data-testid="TaskByEquipment-Loader"
+        />
+
         <YButton
           id="task-by-equipment-print"
           class="task-by-equipment__button"
@@ -46,26 +100,6 @@
 
           <template #default> Печать </template>
         </YButton>
-
-        <div
-          v-if="!state.loader"
-          class="task-by-equipment__list"
-          data-testid="TaskByEquipment-Content-List"
-        >
-          <ExecutiveBody
-            v-for="(task, idx) in state.positions"
-            :key="idx"
-            v-bind="task"
-            is-show-extension-time
-            :data-testid="`TaskByEquipment-Content-List-ExecutiveBody${idx}`"
-          />
-        </div>
-
-        <Loader
-          v-else
-          class="task-by-equipment__loader"
-          data-testid="TaskByEquipment-Loader"
-        />
       </div>
     </template>
   </BasePage>
@@ -73,13 +107,12 @@
 
 <script setup lang="ts">
 import { useProductionTaskStore } from '@/stores/production-task';
-import { onMounted, reactive } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ExecutiveBody from '@/components/ProductionTask/ExecutiveBody.vue';
 import {
-  IExecutiveBodyProps,
+  IExecutiveBodyTotalProps,
   IExecutiveMark,
   IExecutiveTableItem,
   IShortOperationItem
@@ -97,25 +130,75 @@ import {
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
+import useCalendar from '@/extensions/use-calendar';
+import { IRangeForDatePicker } from 'local-packages/sep-yui/dist';
 
 const route = useRoute();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
+const { date, handleChange } = useCalendar({
+  defaultDate: await productionTaskStore
+    .getStartTime(+route.params.userId)
+    .then(res => new Date(res?.time || Date.now()))
+});
+
+const defaultRange: IRangeForDatePicker = {
+  start: new Date(),
+  end: new Date()
+};
+
+const { range, handleChange: handleChangeRange } = useCalendar({
+  defaultRange
+});
 
 const state = reactive<{
-  positions: IExecutiveBodyProps[];
   loader: boolean;
   data: any;
+  tasks: IExecutiveTableItem[];
+  totalInfo: IExecutiveBodyTotalProps;
 }>({
   loader: true,
   data: {
     positions: [],
     equipment: { name: '' }
   },
-  positions: []
+  tasks: [],
+  totalInfo: {
+    deficitTime: 0,
+    remaining: 0,
+    remainingForPt: 0,
+    timeToPrepare: 0
+  }
 });
 
-const getTaskByEquipmentItem = (item: any): IExecutiveTableItem => {
+const handleChangeTime = (newDate: Date): void => {
+  date.value = new Date(newDate);
+};
+
+const handleChangeDate = (newDate: Date): void => {
+  const hours = date.value.getHours();
+  const minuts = date.value.getMinutes();
+
+  const formatedDate = new Date(
+    newDate.getFullYear(),
+    newDate.getMonth(),
+    newDate.getDate(),
+    hours,
+    minuts
+  );
+  handleChange(formatedDate);
+};
+
+const setTime = async (): Promise<void> => {
+  // const userId = Number(route.params.userId);
+  // await productionTaskStore.setStartTime({
+  //   userId,
+  //   time: date.value.toString()
+  // });
+};
+
+const getTaskByEquipmentItem = (item: IGetByEquipment): IExecutiveTableItem => {
   const [type, typeLabel] = getType(item);
 
   const operationTypeAssign = {
@@ -129,6 +212,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItem => {
     id: item.productionEntityId,
     entityId: item.mainEntity.id,
     description: item.mainEntity?.description,
+    positionDescription: item?.productionTaskDescription,
     shipmentId: item.mainShipment?.id,
     designation: item.mainEntity?.designation,
     name: item.mainEntity?.name,
@@ -138,6 +222,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItem => {
     dateShipment: item.timeToPrepare
       ? getTimeFromMinute(item.timeToPrepare)
       : '-',
+    dateExecution: getLocalDate(item?.productionTaskDueData, '-'),
     countByProductionTask: item.orderedByCurrentTask,
     operation: item.operationQuantity || 0,
     remaining: leftToDo(item),
@@ -151,13 +236,31 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItem => {
       ? getOperation(item.nextOperation, item.orderedByCurrentTask)
       : null,
     marks: item.mainOperation?.marks?.map(getMark) || [],
-    timeToPrepare: getTimeToProduction(item),
+    timeToPrepare: getTimeFromMinute(getTimeToProduction(item)),
     productionTaskId: item.productionTaskId,
     productionOperationType: operationTypeAssign[item.operationPosType],
     requiredTime: item.planReadyTime,
     calculatedTime: item.calculatedCreateTime,
     startTime: ''
   };
+};
+
+const getTotalInfo = (positions: IGetByEquipment): IExecutiveBodyTotalProps => {
+  const totalInfo: IExecutiveBodyTotalProps = {
+    deficitTime: 0,
+    remaining: 0,
+    remainingForPt: 0,
+    timeToPrepare: 0
+  };
+
+  positions.forEach(item => {
+    totalInfo.deficitTime += getTimeToProduction(item);
+    totalInfo.remaining += leftToDo(item);
+    totalInfo.remainingForPt += item.orderedByCurrentTask;
+    totalInfo.timeToPrepare += item.timeToPrepare;
+  });
+
+  return totalInfo;
 };
 
 const getType = (item: any): [IzdType, string] => {
@@ -201,12 +304,12 @@ const getOperation = (
   };
 };
 
-const getTimeToProduction = (item: any): string => {
+const getTimeToProduction = (item: any): number => {
   const operation = item.mainOperation;
   if (!operation) getTimeFromMinute(0);
   const timeInMinute = worksHors(operation, item.orderedByCurrentTask);
 
-  return getTimeFromMinute(timeInMinute);
+  return timeInMinute;
 };
 
 const getMark = (mark: ModelMarks): IExecutiveMark => {
@@ -224,34 +327,9 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
  */
 const getProductionTaskBody = (
   positions: IGetByEquipment[]
-): IExecutiveBodyProps[] => {
-  // map для группировки по ПЗ
-  const mapByPt = new Map<number, IGetByEquipment[]>();
-
-  // Группируем по id ПЗ
-  positions.forEach(item => {
-    const arr = mapByPt.get(item.productionTaskId);
-    if (arr) {
-      arr.push(item);
-    } else {
-      mapByPt.set(item.productionTaskId, [item]);
-    }
-  });
-
-  const tasks: IExecutiveBodyProps[] = [];
-  // Проходимся по каждой группировке
-  for (const [ptId, items] of mapByPt.entries()) {
-    // Формируем блок
-    const task: IExecutiveBodyProps = {
-      numberTask: `№ ${ptId} от ${getLocalDate(items[0].productionTaskCreatedAt, '-')}`,
-      // Формируем позицию
-      tasks: items.map(getTaskByEquipmentItem),
-      dateExecution: new Date(items[0].productionTaskDueData),
-      descripiton: items[0].productionTaskDescription
-    };
-
-    tasks.push(task);
-  }
+): IExecutiveTableItem[] => {
+  let tasks: IExecutiveTableItem[] = [];
+  tasks = positions.map(getTaskByEquipmentItem);
 
   return tasks;
 };
@@ -286,7 +364,7 @@ const handlePrint = (): void => {
   });
 };
 
-onMounted(async () => {
+const init = async (): Promise<void> => {
   const equipmentId = Number(route.params.equipmentId);
   const taskId = Number(route.params.taskId);
 
@@ -300,23 +378,50 @@ onMounted(async () => {
     taskId
   });
 
-  state.positions = getProductionTaskBody(state.data.positions);
-
+  state.tasks = getProductionTaskBody(state.data.positions);
+  state.totalInfo = getTotalInfo(state.data.positions);
   state.loader = false;
+};
+
+watch(
+  () => date.value,
+  async (newVal, oldVal) => {
+    if (oldVal && newVal.toString() !== oldVal.toString()) {
+      await setTime();
+    }
+
+    init();
+  },
+  { immediate: true }
+);
+
+onMounted(async () => {
+  init();
 });
 </script>
 
 <style scoped>
-.task-by-equipment__content,
-.task-by-equipment__list {
+.task-by-equipment__content {
   display: flex;
   flex-direction: column;
   gap: 15px;
 }
+
+.task-by-equipment__list {
+  padding: 15px;
+  border-radius: 10px;
+  background-color: var(--white);
+  height: calc(100vh - 310px);
+}
+
 .task-by-equipment__label {
   display: flex;
   gap: 10px;
   font-size: 18px;
+}
+
+.task-by-equipment__table {
+  max-height: calc(100vh - 344px);
 }
 
 .task-by-equipment__equipment {
@@ -325,6 +430,27 @@ onMounted(async () => {
 }
 
 .task-by-equipment__button {
-  align-self: flex-start;
+  align-self: flex-end;
+}
+
+.task-by-equipment__filter {
+  display: flex;
+  font-size: 18px;
+  max-height: 44px;
+  gap: 10px;
+  align-items: center;
+}
+
+:deep(.date-picker-yui-kit__header-btn_table-view) {
+  padding: 9px 10px !important;
+}
+
+:deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
+  padding: 0;
+  min-height: fit-content;
+}
+
+.task-by-equipment__date:deep(.date-picker-close-yui-kit) {
+  display: none !important;
 }
 </style>

@@ -62,7 +62,7 @@
           :data-testid="`${dataTestid}-Table-ColumnName`"
         />
 
-        <!-- Время изг. дефицитных Д и СБ -->
+        <!-- Время изг. дефицитных Д/СБ -->
         <col
           style="width: 150px"
           :data-testid="`${dataTestid}-Table-ColumnTime`"
@@ -241,7 +241,7 @@
             rowspan="2"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThTime`"
           >
-            Время изг. дефицитных Д и СБ
+            Время изг. дефицитных Д/СБ
           </YTableTh>
 
           <YTableTh

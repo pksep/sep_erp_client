@@ -37,6 +37,7 @@ export interface IExecutiveTableItem {
   entityId: number;
   productionOperationType: ProductionOperationType;
   attention: boolean;
+  positionDescription?: string;
   description?: string;
   discontinued: boolean;
   shipmentId: number;
@@ -45,8 +46,10 @@ export interface IExecutiveTableItem {
   designation: string;
   name: string;
   dateShipment: string;
+  dateExecution: string;
   countByProductionTask: number;
   remaining: number;
+  idxByCurrentEquipment?: number;
   remainingByProductionTask?: number;
   timeToPrepare: string;
   operation: number;
@@ -105,6 +108,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
 export interface IExecutiveTableProps extends IDataTestidProp {
   items: IExecutiveTableItem[];
   isShowExtensionTime?: boolean;
+  totalInfo?: IExecutiveBodyTotalProps;
 }
 
 export interface IExecutiveTableNewProps extends IDataTestidProp {
@@ -234,4 +238,8 @@ export interface ITablePTByEntityTask {
 
 export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
   tasks: ITablePTByEntityTask[];
+}
+
+export interface IExecutiveEquipmentEmit {
+  (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
 }
