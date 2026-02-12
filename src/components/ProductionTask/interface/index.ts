@@ -130,30 +130,6 @@ export interface IExecutiveTableEmit {
   (e: 'unmount-reset-executer', operationPosId: number): void;
 }
 
-export interface IExecutiveBodyProps extends IDataTestidProp {
-  id?: number;
-  numberTask: string;
-  tasks?: IExecutiveTableItem[];
-  task?: IExecutiveTableItem;
-  timeForStart?: string;
-  executer?: string;
-  dateExecution: Date;
-  descripiton?: string;
-  relativeTime?: number;
-  idxByCurrentUser?: number;
-  quantityMax?: number;
-  createTimeMax?: number;
-  endDate?: Date;
-  productionOperationpositionId?: number;
-  fabricationTime?: number;
-  operationPosId?: number;
-
-  isShowExtensionTime?: boolean;
-
-  calculateNeedsTime?: string;
-  calculatedCreateTime?: string;
-}
-
 export interface IExecutiveContentItem
   extends IAttentionState,
     IDiscontinuedState {
