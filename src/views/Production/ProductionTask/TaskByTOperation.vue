@@ -474,12 +474,19 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.task-by-operation__content,
-.task-by-operation__list {
+.task-by-operation__content {
   display: flex;
   flex-direction: column;
   gap: 15px;
 }
+
+.task-by-operation__list {
+  background-color: var(--white);
+  padding: 15px;
+  border-radius: 10px;
+  height: calc(100vh - 310px);
+}
+
 .task-by-operation__label {
   display: flex;
   align-items: center;
@@ -488,7 +495,7 @@ onMounted(async () => {
 }
 
 .task-by-operation__table {
-  max-height: calc(100vh - 310px);
+  max-height: calc(100vh - 345px);
 }
 
 .task-by-operation__equipment {

@@ -865,8 +865,8 @@
 
 <script setup lang="ts">
 import {
-  IExecutiveBodyProps,
   IExecutiveContentEmit,
+  IExecutiveContentItem,
   IExecutiveContentProps,
   IExecutiveMark,
   IExecutiveTableItem
@@ -926,14 +926,14 @@ const state = reactive({
 });
 
 const handleChangeOrder = (val: {
-  moved: { oldIndex: number; newIndex: number; element: IExecutiveBodyProps };
+  moved: { oldIndex: number; newIndex: number; element: IExecutiveContentItem };
 }): void => {
   const newIdx = state.oldPositions[val.moved.newIndex].idxByCurrentUser;
 
   emit('unmount-changed-idx', val.moved.element.operationPosId, newIdx);
 };
 
-const selectUser = (position: IExecutiveBodyProps) => {
+const selectUser = (position: IExecutiveContentItem) => {
   state.selectedPosition = position;
   state.showModalUser = true;
 };

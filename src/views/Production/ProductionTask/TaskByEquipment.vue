@@ -138,9 +138,7 @@ const route = useRoute();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
 const { date, handleChange } = useCalendar({
-  defaultDate: await productionTaskStore
-    .getStartTime(+route.params.userId)
-    .then(res => new Date(res?.time || Date.now()))
+  defaultDate: new Date()
 });
 
 const defaultRange: IRangeForDatePicker = {
@@ -396,7 +394,7 @@ watch(
 );
 
 onMounted(async () => {
-  init();
+  // init();
 });
 </script>
 

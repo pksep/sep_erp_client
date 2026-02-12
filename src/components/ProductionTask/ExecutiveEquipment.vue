@@ -903,8 +903,6 @@ const handleChangeOrder = (val: {
 .executive-table {
   color: var(--text-color);
 }
-.executive-table__head-row {
-}
 
 .executive-table__head-row:nth-child(2) .executive-table__th:first-child {
   border-left: 0.5px solid var(--border-color);
