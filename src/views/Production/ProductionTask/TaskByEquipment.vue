@@ -210,7 +210,7 @@ const executiveTable = useTemplateRef<InstanceType<
 const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
   try {
     state.loader = true;
-    await fetchChangeDetalIdxByOperationPosId(idx, id);
+    await fetchChangeDetalIdxByOperationPosId(id, idx);
     init();
   } catch (error) {
     if (isClientError(error)) {

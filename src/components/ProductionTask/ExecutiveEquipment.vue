@@ -372,7 +372,7 @@
             <YTableTd
               class="executive-table__td drag-handle"
               :class="{
-                'drag-handle_active': item.type !== IzdType.detal
+                'drag-handle_active': item.type === IzdType.detal
               }"
               :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag`"
             >
