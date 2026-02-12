@@ -1,10 +1,21 @@
 import {
+  GetProductionTaskByEquipmentDtoZodType,
   GetProductionTaskByOperationDto,
   IGetByOperation,
+  ModelEquipment,
   ModelStartDetalTime,
-  ModelTypeOperation
+  ModelTypeOperation,
+  IGetByEquipment,
+  IGetByUser,
+  ITotalTimeData,
+  GetProductionTaskByUserDtoZodType,
+  ModelUser,
+  ModelProductionTask,
+  QueueResponseType,
+  SetStartTimeDtoZodType
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 const useProductionTask = () => {
   /**
@@ -18,11 +29,78 @@ const useProductionTask = () => {
     positions: IGetByOperation[];
     operation: ModelTypeOperation;
   }> => {
-    const res = await serverApi.post(`/production-task/by-operation`, data, {
-      parsed: true
-    });
+    let range = undefined;
+
+    if (data?.range?.start || data?.range?.end) {
+      range = getTimeForRequest(data.range);
+    }
+
+    const res = await serverApi.post(
+      `/production-task/by-operation`,
+      { ...data, range },
+      {
+        parsed: true
+      }
+    );
 
     return res;
+  };
+
+  /**
+   * Возвращает оборудование и опрации, которые прикреплены к нему
+   * @param data
+   * @returns
+   */
+  const fetchGetTaskByEquipment = (
+    data: GetProductionTaskByEquipmentDtoZodType
+  ): Promise<{
+    positions: IGetByEquipment[];
+    equipment: ModelEquipment;
+  }> => {
+    let range = undefined;
+
+    if (data?.range?.start || data?.range?.end) {
+      range = getTimeForRequest(data.range);
+    }
+
+    const response = serverApi.post(
+      `/production-task/by-equipment`,
+      { ...data, range },
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
+  /**
+   * Возвращает пользователя и операции, которые прикреплены к нему
+   * @param data
+   * @returns
+   */
+  const fetchGetTaskByUser = (
+    data: GetProductionTaskByUserDtoZodType
+  ): Promise<{
+    positions: IGetByUser[];
+    totalData: ITotalTimeData;
+    user: ModelUser;
+  }> => {
+    let range = undefined;
+
+    if (data?.range?.start || data?.range?.end) {
+      range = getTimeForRequest(data.range);
+    }
+
+    const response = serverApi.post(
+      `/production-task/by-user`,
+      { ...data, range },
+      {
+        parsed: true
+      }
+    );
+
+    return response;
   };
 
   /**
@@ -47,15 +125,15 @@ const useProductionTask = () => {
   };
 
   /**
-   * Вовзращает стартовую дату по id типа операции
-   * @param typeOperationId
+   * Вовзращает стартовую дату по id оборудования
+   * @param equipmentId
    * @returns
    */
-  const fetchGetStartTimeDetalByOperationId = async (
-    typeOperationId: number
+  const fetchGetStartTimeDetalByEquipmentId = async (
+    equipmentId: number
   ): Promise<ModelStartDetalTime> => {
     const res = await serverApi.get(
-      `/production-task/get/start/time/detal/${typeOperationId}`,
+      `/production-task/get/start/time/detal/${equipmentId}`,
       {
         parsed: true
       }
@@ -64,19 +142,34 @@ const useProductionTask = () => {
   };
 
   /**
-   * Устанавливает новую дату старта по id типа операции
-   * @param typeOperationId
+   * Получаем стартовую дату по id пользователя
+   * @param userId
+   * @returns
+   */
+  const fetchGetStartTimeByUserID = async (userId: number) => {
+    const res = await serverApi.get(
+      `/production-task/get/start/time/${userId}`,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
+  /**
+   * Устанавливает новую дату старта по id оборудования
+   * @param equipmentId
    * @param time
    * @returns
    */
-  const fetchSetStartTimeDetalByOperationId = async (
-    typeOperationId: number,
+  const fetchSetStartTimeDetalByEquipmentId = async (
+    equipmentId: number,
     time: string
   ): Promise<ModelStartDetalTime> => {
     const res = await serverApi.post(
       `/production-task/set/start/time/detal`,
       {
-        typeOperationId,
+        equipmentId,
         time
       },
       {
@@ -87,6 +180,48 @@ const useProductionTask = () => {
     return res;
   };
 
+  /**
+   * Устанавливает нвую дату старта по id пользователя
+   * @param data
+   * @returns
+   */
+  const fetchSetStartTimeByUserId = async (
+    data: SetStartTimeDtoZodType
+  ): Promise<void> => {
+    const res = await serverApi.post(`/production-task/set/start/time`, data, {
+      parsed: true
+    });
+
+    return res;
+  };
+
+  /**
+   * Изменяет очередь по opreationPosId
+   * @param id
+   * @param index
+   * @returns
+   */
+  const fetchSetOrderIndex = async (
+    idx: number,
+    operationPosId: number
+  ): Promise<QueueResponseType<ModelProductionTask>> => {
+    const res = await serverApi.put(
+      `/production-task/change/index/${idx}/${operationPosId}`,
+      undefined,
+      {
+        parsed: true
+      }
+    );
+
+    return res;
+  };
+
+  /**
+   * Изменяет очередь операции
+   * @param operationPosId
+   * @param detalIdx
+   * @returns
+   */
   const fetchChangeDetalIdxByOperationPosId = async (
     operationPosId: number,
     detalIdx: number
@@ -105,9 +240,14 @@ const useProductionTask = () => {
   return {
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,
-    fetchGetStartTimeDetalByOperationId,
-    fetchSetStartTimeDetalByOperationId,
-    fetchChangeDetalIdxByOperationPosId
+    fetchGetStartTimeDetalByEquipmentId,
+    fetchSetStartTimeDetalByEquipmentId,
+    fetchChangeDetalIdxByOperationPosId,
+    fetchGetTaskByEquipment,
+    fetchGetTaskByUser,
+    fetchGetStartTimeByUserID,
+    fetchSetOrderIndex,
+    fetchSetStartTimeByUserId
   };
 };
 

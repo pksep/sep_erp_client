@@ -62,7 +62,7 @@
           :data-testid="`${dataTestid}-Table-ColumnName`"
         />
 
-        <!-- Время изг. дефицитных Д и СБ -->
+        <!-- Время изг. дефицитных Д/СБ -->
         <col
           style="width: 150px"
           :data-testid="`${dataTestid}-Table-ColumnTime`"
@@ -241,7 +241,7 @@
             rowspan="2"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThTime`"
           >
-            Время изг. дефицитных Д и СБ
+            Время изг. дефицитных Д/СБ
           </YTableTh>
 
           <YTableTh
@@ -374,7 +374,7 @@
           v-model="state.positions"
           class="table-yui-kit__body"
           group="positions"
-          handle=".drag-handle"
+          handle=".drag-handle_active"
           item-key="idxByCurrentUser"
           style="display: contents"
           tag="tbody"
@@ -389,6 +389,11 @@
               <!-- drag -->
               <YTableTd
                 class="executive-table__td drag-handle"
+                :class="{
+                  'drag-handle_active':
+                    position.type !== IzdType.detal &&
+                    position?.currentOperation?.typeOperationId !== 26
+                }"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag`"
               >
                 <div
@@ -397,7 +402,6 @@
                   :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div`"
                 >
                   <YIcon
-                    color="var(--text-light-color)"
                     name="move"
                     :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div-IconMove`"
                   />
@@ -410,6 +414,7 @@
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdNumber`"
               >
                 {{ pIdx + 1 }}
+                {{}}
               </YTableTd>
 
               <!-- № ПЗ -->
@@ -863,8 +868,8 @@
 
 <script setup lang="ts">
 import {
-  IExecutiveBodyProps,
   IExecutiveContentEmit,
+  IExecutiveContentItem,
   IExecutiveContentProps,
   IExecutiveMark,
   IExecutiveTableItem
@@ -924,14 +929,14 @@ const state = reactive({
 });
 
 const handleChangeOrder = (val: {
-  moved: { oldIndex: number; newIndex: number; element: IExecutiveBodyProps };
+  moved: { oldIndex: number; newIndex: number; element: IExecutiveContentItem };
 }): void => {
   const newIdx = state.oldPositions[val.moved.newIndex].idxByCurrentUser;
 
-  emit('unmount-changed-idx', val.moved.element.operationPosId, newIdx);
+  emit('unmount-changed-idx', val.moved.element.operationPositionId, newIdx);
 };
 
-const selectUser = (position: IExecutiveBodyProps) => {
+const selectUser = (position: IExecutiveContentItem) => {
   state.selectedPosition = position;
   state.showModalUser = true;
 };
@@ -1080,10 +1085,11 @@ defineExpose({
   gap: 15px;
   background-color: var(--white);
   border-radius: 10px;
+  height: calc(100vh - 310px);
 }
 
 .executive-table {
-  height: calc(100vh - 340px);
+  max-height: calc(100vh - 340px);
 }
 
 .task-by-user__button {
@@ -1221,5 +1227,13 @@ button.executive-table__button {
 .executive-table__table-image {
   --width: 85px;
   --height: 76px;
+}
+
+.drag-handle {
+  color: var(--border-color);
+}
+
+.drag-handle_active {
+  color: var(--text-light-color);
 }
 </style>

@@ -1,7 +1,7 @@
 <template>
   <YTable class="executive-table">
     <template #colspan>
-      <col class="executive-table__col executive-table__col_draggable" />
+      <!-- <col class="executive-table__col executive-table__col_draggable" /> -->
       <col class="executive-table__col executive-table__col_number" />
       <col class="executive-table__col executive-table__col_numbe-pt" />
       <col class="executive-table__col executive-table__col_execute-date" />
@@ -43,7 +43,7 @@
 
     <template #head>
       <YHeadTableRow class="executive-table__head-row">
-        <YTableTh class="executive-table__th" rowspan="2" />
+        <!-- <YTableTh class="executive-table__th" rowspan="2" /> -->
 
         <YTableTh class="executive-table__th" rowspan="2"> № </YTableTh>
 
@@ -139,290 +139,281 @@
       </YHeadTableRow>
     </template>
 
-    <template #body-group>
-      <draggableComponent
-        class="executive-table__body"
-        group="tasks"
-        handle=".executive-table__td_drag"
-        item-key="idx"
-        tag="tbody"
-        :list="state.positons"
-        @change="handleChangeOrder"
+    <template #body>
+      <YTableRow
+        v-for="(position, pIdx) in state.positons"
+        :key="`${position.id}-${position.entityId}`"
+        class="executive-table__row"
       >
-        <template #item="{ element: position, index: pIdx }">
-          <YTableRow class="executive-table__row">
-            <!-- Перетаскивание -->
-            <YTableTd class="executive-table__td executive-table__td_drag">
+        <!-- Перетаскивание -->
+        <!-- <YTableTd class="executive-table__td executive-table__td_drag">
               <div class="executive-table__wrapper">
                 <YIcon color="var(--grey4)" name="move" />
               </div>
-            </YTableTd>
+            </YTableTd> -->
 
-            <!-- № -->
-            <YTableTd class="executive-table__td center">
-              {{ pIdx + 1 }}
-            </YTableTd>
+        <!-- № -->
+        <YTableTd class="executive-table__td center">
+          {{ pIdx + 1 }}
+        </YTableTd>
 
-            <!-- № ПЗ -->
-            <YTableTd class="executive-table__td center">
-              {{ position.id }}
-            </YTableTd>
+        <!-- № ПЗ -->
+        <YTableTd class="executive-table__td center">
+          {{ position.id }}
+        </YTableTd>
 
-            <!-- Дата выполнения -->
-            <YTableTd class="executive-table__td center">
-              {{ position.dateExecution }}
-            </YTableTd>
+        <!-- Дата выполнения -->
+        <YTableTd class="executive-table__td center">
+          {{ position.dateExecution }}
+        </YTableTd>
 
-            <!-- Описание -->
-            <YTableTd class="executive-table__td">
-              {{ position.positionDescription }}
-            </YTableTd>
+        <!-- Описание -->
+        <YTableTd class="executive-table__td">
+          {{ position.positionDescription }}
+        </YTableTd>
 
-            <!-- Создать отметку -->
-            <YTableTd class="executive-table__td">
-              <div class="executive-table__wrapper">
+        <!-- Создать отметку -->
+        <YTableTd class="executive-table__td">
+          <div class="executive-table__wrapper">
+            <YButton
+              class="executive-table__button"
+              type="ghost"
+              @click="handleClickCreateMark(position)"
+            >
+              <YIcon
+                class="executive-table__icon"
+                height="16"
+                name="open-document"
+                width="16"
+              />
+            </YButton>
+          </div>
+        </YTableTd>
+
+        <!-- Тип -->
+        <YTableTd v-if="false" class="executive-table__td">
+          <div class="executive-table__wrapper">
+            <YBadges
+              class="executive-table__badges"
+              type="contrast-blue"
+              disabled
+              :text="position.typeLabel"
+            />
+          </div>
+        </YTableTd>
+
+        <!-- Изображение -->
+        <YTableTd class="executive-table__td">
+          <TableImage
+            class="executive-table__image"
+            :ava-alt="position.imageName"
+            :ava-path="position.imageUrl"
+          />
+        </YTableTd>
+
+        <!-- Обозначение -->
+        <YTableTd class="executive-table__td">
+          {{ position.designation }}
+        </YTableTd>
+
+        <!-- Наименование -->
+        <YTableTd
+          class="executive-table__td link"
+          @click="handleClickOnName(position)"
+        >
+          <TableNameCell
+            :attention="position.attention"
+            :description="position.description"
+            :discontinued="position.discontinued"
+          >
+            {{ position.nameEntity }}
+          </TableNameCell>
+        </YTableTd>
+
+        <!-- Время изг. дефицитных Д и СБ -->
+        <YTableTd v-if="false" class="executive-table__td center">
+          {{ position.timeToPrepareDeficit }}
+        </YTableTd>
+
+        <!-- Начало работ по операции -->
+        <YTableTd class="executive-table__td center">
+          {{ position.startTime }}
+        </YTableTd>
+
+        <!-- Дата требуемой готовности на операцию -->
+        <YTableTd class="executive-table__td center">
+          {{
+            position.planReadyTime
+              ? getLocalDateAndTime(position.planReadyTime, true)
+              : '-'
+          }}
+        </YTableTd>
+
+        <!-- Дата планируемой готовности на операцию -->
+        <YTableTd
+          class="executive-table__td center"
+          :class="{
+            'executive-table__td_danger':
+              position.calculatedCreateTime && position.planReadyTime
+                ? new Date(position.calculatedCreateTime) <
+                  new Date(position.planReadyTime)
+                : false
+          }"
+        >
+          {{
+            position.calculatedCreateTime
+              ? getLocalDateAndTime(position.calculatedCreateTime, true)
+              : '-'
+          }}
+        </YTableTd>
+
+        <!-- Расчётное время выполнения ч/мин -->
+        <YTableTd class="executive-table__td center">
+          {{ position.calculatedTimeToPrepare }}
+        </YTableTd>
+
+        <!-- Кол-во заказанное по ПЗ -->
+        <YTableTd class="executive-table__td center">
+          {{ position.quantityByPt }}
+        </YTableTd>
+
+        <!-- Осталось сделать -->
+        <YTableTd class="executive-table__td center">
+          {{ position.remaining }}
+        </YTableTd>
+
+        <!-- Время на изготовление ч/мин -->
+        <YTableTd class="executive-table__td center">
+          {{ position.timeToPrepare }}
+        </YTableTd>
+
+        <!-- Операции -->
+        <YTableTd
+          class="executive-table__td center link"
+          @click="handleClickOnOperation(position)"
+        >
+          {{ position.operations }}
+        </YTableTd>
+
+        <!-- Предыдущая операция -->
+        <TableTdOperation
+          class="executive-table__td"
+          :count="position?.prevOperation?.total"
+          :finished-count="position?.prevOperation?.complited"
+        >
+          {{ position?.prevOperation?.name }}
+        </TableTdOperation>
+
+        <!-- Текущая операция -->
+        <TableTdOperation
+          class="executive-table__td"
+          :count="position?.currentOperation?.total"
+          :finished-count="position?.currentOperation?.complited"
+        >
+          {{ position?.currentOperation?.name }}
+        </TableTdOperation>
+
+        <!-- Следующая операция -->
+        <TableTdOperation
+          class="executive-table__td"
+          :count="position?.nextOperation?.total"
+          :finished-count="position?.nextOperation?.complited"
+        >
+          {{ position?.nextOperation?.name }}
+        </TableTdOperation>
+
+        <!-- Сущность (Оборудование / пользователь) -->
+        <YTableTd class="executive-table__td">
+          <YBaseFilter
+            class="executive-table__equipment-filter"
+            is-search
+            is-use-anchor
+            :options="stateEquipment.options"
+            @change="
+              (id: string) => handleChangeExecuter(position.operationPosId, id)
+            "
+            @unmount-pagination="paginate"
+          >
+            <template #body="slotBodyProps">
+              <div
+                v-if="position.executerEntity"
+                class="executive-table__executer-wrapper"
+              >
+                <div
+                  class="executive-table__executer link"
+                  @click="handleClickOnExecuter(position)"
+                >
+                  {{ position?.executerEntity?.label }}
+                </div>
+
                 <YButton
-                  class="executive-table__button"
-                  type="ghost"
-                  @click="handleClickCreateMark(position)"
+                  class="executive-table__executer-button"
+                  size="little"
+                  type="secondary"
+                  @click="
+                    () => {
+                      handleResetExecuter(position.operationPosId);
+                      slotBodyProps.closeOpenList();
+                    }
+                  "
                 >
                   <YIcon
-                    class="executive-table__icon"
+                    class="executive-table__executer-icon"
                     height="16"
-                    name="open-document"
+                    name="reset"
                     width="16"
                   />
                 </YButton>
               </div>
-            </YTableTd>
 
-            <!-- Тип -->
-            <YTableTd v-if="false" class="executive-table__td">
-              <div class="executive-table__wrapper">
-                <YBadges
-                  class="executive-table__badges"
-                  type="contrast-blue"
-                  disabled
-                  :text="position.typeLabel"
-                />
-              </div>
-            </YTableTd>
-
-            <!-- Изображение -->
-            <YTableTd class="executive-table__td">
-              <TableImage
-                class="executive-table__image"
-                :ava-alt="position.imageName"
-                :ava-path="position.imageUrl"
-              />
-            </YTableTd>
-
-            <!-- Обозначение -->
-            <YTableTd class="executive-table__td">
-              {{ position.designation }}
-            </YTableTd>
-
-            <!-- Наименование -->
-            <YTableTd
-              class="executive-table__td link"
-              @click="handleClickOnName(position)"
-            >
-              <TableNameCell
-                :attention="position.attention"
-                :description="position.description"
-                :discontinued="position.discontinued"
-              >
-                {{ position.nameEntity }}
-              </TableNameCell>
-            </YTableTd>
-
-            <!-- Время изг. дефицитных Д и СБ -->
-            <YTableTd v-if="false" class="executive-table__td center">
-              {{ position.timeToPrepareDeficit }}
-            </YTableTd>
-
-            <!-- Начало работ по операции -->
-            <YTableTd class="executive-table__td center">
-              {{ position.startTime }}
-            </YTableTd>
-
-            <!-- Дата требуемой готовности на операцию -->
-            <YTableTd class="executive-table__td center">
-              {{
-                position.planReadyTime
-                  ? getLocalDateAndTime(position.planReadyTime, true)
-                  : '-'
-              }}
-            </YTableTd>
-
-            <!-- Дата планируемой готовности на операцию -->
-            <YTableTd
-              class="executive-table__td center"
-              :class="{
-                'executive-table__td_danger':
-                  position.calculatedCreateTime && position.planReadyTime
-                    ? new Date(position.calculatedCreateTime) <
-                      new Date(position.planReadyTime)
-                    : false
-              }"
-            >
-              {{
-                position.calculatedCreateTime
-                  ? getLocalDateAndTime(position.calculatedCreateTime, true)
-                  : '-'
-              }}
-            </YTableTd>
-
-            <!-- Расчётное время выполнения ч/мин -->
-            <YTableTd class="executive-table__td center">
-              {{ position.calculatedTimeToPrepare }}
-            </YTableTd>
-
-            <!-- Кол-во заказанное по ПЗ -->
-            <YTableTd class="executive-table__td center">
-              {{ position.quantityByPt }}
-            </YTableTd>
-
-            <!-- Осталось сделать -->
-            <YTableTd class="executive-table__td center">
-              {{ position.remaining }}
-            </YTableTd>
-
-            <!-- Время на изготовление ч/мин -->
-            <YTableTd class="executive-table__td center">
-              {{ position.timeToPrepare }}
-            </YTableTd>
-
-            <!-- Операции -->
-            <YTableTd
-              class="executive-table__td center link"
-              @click="handleClickOnOperation(position)"
-            >
-              {{ position.operations }}
-            </YTableTd>
-
-            <!-- Предыдущая операция -->
-            <TableTdOperation
-              class="executive-table__td"
-              :count="position?.prevOperation?.total"
-              :finished-count="position?.prevOperation?.complited"
-            >
-              {{ position?.prevOperation?.name }}
-            </TableTdOperation>
-
-            <!-- Текущая операция -->
-            <TableTdOperation
-              class="executive-table__td"
-              :count="position?.currentOperation?.total"
-              :finished-count="position?.currentOperation?.complited"
-            >
-              {{ position?.currentOperation?.name }}
-            </TableTdOperation>
-
-            <!-- Следующая операция -->
-            <TableTdOperation
-              class="executive-table__td"
-              :count="position?.nextOperation?.total"
-              :finished-count="position?.nextOperation?.complited"
-            >
-              {{ position?.nextOperation?.name }}
-            </TableTdOperation>
-
-            <!-- Сущность (Оборудование / пользователь) -->
-            <YTableTd class="executive-table__td">
-              <YBaseFilter
-                class="executive-table__equipment-filter"
-                is-search
-                is-use-anchor
-                :options="stateEquipment.options"
-                @change="
-                  (id: string) =>
-                    handleChangeExecuter(position.operationPosId, id)
-                "
-                @unmount-pagination="paginate"
-              >
-                <template #body="slotBodyProps">
-                  <div
-                    v-if="position.executerEntity"
-                    class="executive-table__executer-wrapper"
-                  >
-                    <div
-                      class="executive-table__executer link"
-                      @click="handleClickOnExecuter(position)"
-                    >
-                      {{ position?.executerEntity?.label }}
-                    </div>
-
-                    <YButton
-                      class="executive-table__executer-button"
-                      size="little"
-                      type="secondary"
-                      @click="
-                        () => {
-                          handleResetExecuter(position.operationPosId);
-                          slotBodyProps.closeOpenList();
-                        }
-                      "
-                    >
-                      <YIcon
-                        class="executive-table__executer-icon"
-                        height="16"
-                        name="reset"
-                        width="16"
-                      />
-                    </YButton>
-                  </div>
-
-                  <div v-else class="executive-table__executer-empty">
-                    <YButton
-                      class="executive-table__executer-button"
-                      size="little"
-                      type="secondary"
-                      @click="slotBodyProps.closeOpenList"
-                    >
-                      Выбрать
-                    </YButton>
-                  </div>
-                </template>
-              </YBaseFilter>
-            </YTableTd>
-
-            <!-- Дата исполнения -->
-            <YTableTd
-              class="executive-table__td executive-table__td_mark center"
-              colspan="3"
-            >
-              <div v-if="position.marks.length" class="executive-table__marks">
-                <div
-                  v-for="(mark, idx) in position.marks"
-                  :key="idx"
-                  class="executive-table__mark"
+              <div v-else class="executive-table__executer-empty">
+                <YButton
+                  class="executive-table__executer-button"
+                  size="little"
+                  type="secondary"
+                  @click="slotBodyProps.closeOpenList"
                 >
-                  <div class="executive-table__cell">
-                    {{ mark.dateExecution }}
-                  </div>
+                  Выбрать
+                </YButton>
+              </div>
+            </template>
+          </YBaseFilter>
+        </YTableTd>
 
-                  <div class="executive-table__cell">
-                    {{ mark.timeExecution }}
-                  </div>
-
-                  <div class="executive-table__cell">
-                    {{ mark.countComplited }}
-                  </div>
-                </div>
+        <!-- Дата исполнения -->
+        <YTableTd
+          class="executive-table__td executive-table__td_mark center"
+          colspan="3"
+        >
+          <div v-if="position.marks.length" class="executive-table__marks">
+            <div
+              v-for="(mark, idx) in position.marks"
+              :key="idx"
+              class="executive-table__mark"
+            >
+              <div class="executive-table__cell">
+                {{ mark.dateExecution }}
               </div>
 
-              <div v-else class="executive-table__mark">
-                <div class="executive-table__cell">-</div>
-
-                <div class="executive-table__cell">-</div>
-
-                <div class="executive-table__cell">-</div>
+              <div class="executive-table__cell">
+                {{ mark.timeExecution }}
               </div>
-            </YTableTd>
-          </YTableRow>
-        </template>
-      </draggableComponent>
+
+              <div class="executive-table__cell">
+                {{ mark.countComplited }}
+              </div>
+            </div>
+          </div>
+
+          <div v-else class="executive-table__mark">
+            <div class="executive-table__cell">-</div>
+
+            <div class="executive-table__cell">-</div>
+
+            <div class="executive-table__cell">-</div>
+          </div>
+        </YTableTd>
+      </YTableRow>
 
       <YTableRow
         v-if="items.length"
@@ -508,7 +499,7 @@
           :t-operation-id="
             state.selectedMarkItem?.currentOperation?.typeOperationId
           "
-          :type-izd="ProductionOperationType.metalworking"
+          :type-izd="assigneTypeItem[props.productType]"
           @close="unmountCloseModal"
         />
       </Teleport>
@@ -537,10 +528,13 @@ import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import { showMessage } from '@/utils';
-import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
+import {
+  IzdType,
+  ProductionOperationType,
+  StockOrderType
+} from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import draggableComponent from 'vuedraggable';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 defineOptions({
@@ -553,6 +547,11 @@ const props = withDefaults(defineProps<IExecutiveTableNewProps>(), {
 const emit = defineEmits<IExecutiveTableEmit>();
 
 const route = useRoute();
+
+const assigneTypeItem = {
+  [StockOrderType.ass]: ProductionOperationType.assembly,
+  [StockOrderType.metall]: ProductionOperationType.metalworking
+};
 
 // получаем текущий тип операции
 const typeOperationId = route.query?.tOperationId;
@@ -680,26 +679,6 @@ const handleClickOnExecuter = (position: IExecutiveTableItemNew): void => {
 const handleClickCreateMark = (item: IExecutiveTableItemNew) => {
   state.selectedMarkItem = item;
   state.isShowMarkModal = true;
-};
-
-/**
- * Обрабатывает изменени позиции в таблице
- *
- * отправляет событие родителю
- * @param val
- */
-const handleChangeOrder = (val: {
-  moved: {
-    oldIndex: number;
-    newIndex: number;
-    element: IExecutiveTableItemNew;
-  };
-}): void => {
-  emit(
-    'unmount-change-idx',
-    val.moved.element.operationPosId,
-    val.moved.newIndex
-  );
 };
 
 /**
