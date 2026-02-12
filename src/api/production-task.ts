@@ -5,7 +5,11 @@ import {
   ModelEquipment,
   ModelStartDetalTime,
   ModelTypeOperation,
-  IGetByEquipment
+  IGetByEquipment,
+  IGetByUser,
+  ITotalTimeData,
+  GetProductionTaskByUserDtoZodType,
+  ModelUser
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 
@@ -40,6 +44,25 @@ const useProductionTask = () => {
     equipment: ModelEquipment;
   }> => {
     const response = serverApi.post(`/production-task/by-equipment`, data, {
+      parsed: true
+    });
+
+    return response;
+  };
+
+  /**
+   * Возвращает пользователя и операции, которые прикреплены к нему
+   * @param data
+   * @returns
+   */
+  const fetchGetTaskByUser = (
+    data: GetProductionTaskByUserDtoZodType
+  ): Promise<{
+    positions: IGetByUser[];
+    totalData: ITotalTimeData;
+    user: ModelUser;
+  }> => {
+    const response = serverApi.post(`/production-task/by-user`, data, {
       parsed: true
     });
 
@@ -135,7 +158,8 @@ const useProductionTask = () => {
     fetchGetStartTimeDetalByEquipmentId,
     fetchSetStartTimeDetalByEquipmentId,
     fetchChangeDetalIdxByOperationPosId,
-    fetchGetTaskByEquipment
+    fetchGetTaskByEquipment,
+    fetchGetTaskByUser
   };
 };
 

@@ -81,7 +81,7 @@
 
 <script setup lang="ts">
 import { useProductionTaskStore } from '@/stores/production-task';
-import { reactive, useTemplateRef, watch } from 'vue';
+import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -109,24 +109,47 @@ import { getTimeMinutes } from '@/utils/date/default-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { ProductTypeEnum } from '@/utils/enums';
 import { IRangeForDatePicker } from '@/utils/interface';
+import useProductionTask from '@/api/production-task';
+import useFilters from '@/extensions/filters/use-filter';
 
 const route = useRoute();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
+const { fetchGetTaskByUser } = useProductionTask();
 const { date, handleChange } = useCalendar({
   defaultDate: await productionTaskStore
     .getStartTime(+route.params.userId)
     .then(res => new Date(res?.time || Date.now()))
 });
 
+const { setQueries } = useFilters();
+
+const props = defineProps<{
+  startDate?: string | null;
+  endDate?: string | null;
+  taskId: string | null;
+  userId: string | null;
+}>();
+
 const defaultRange: IRangeForDatePicker = {
-  start: new Date(),
-  end: new Date()
+  start: props.startDate
+    ? new Date(props.startDate)
+    : props.startDate === null
+      ? null
+      : new Date(),
+  end: props.endDate
+    ? new Date(props.endDate)
+    : props.endDate === null
+      ? null
+      : new Date()
 };
 
 const { range, handleChange: handleChangeRange } = useCalendar({
   defaultRange
 });
+
+const userId = Number(props.userId);
+const taskId = Number(props.taskId);
 
 const state = reactive<{
   positions: IExecutiveContentItem[];
@@ -151,16 +174,10 @@ const state = reactive<{
 const executiveContent = useTemplateRef('executiveContent');
 
 const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
-  const userId = Number(route.params.userId);
-  const taskId = Number(route.params.taskId);
-
   try {
     state.loader = true;
     await productionTaskStore.setOrderIndex(idx, id);
-    state.data = await productionTaskStore.fetchGetTaskByUser({
-      userId,
-      taskId
-    });
+    await getData();
 
     state.positions =
       state.data.positions?.map(item => getProductionTaskProps(item)) || [];
@@ -326,21 +343,21 @@ const setTime = async (): Promise<void> => {
   });
 };
 
-const init = async () => {
-  const userId = Number(route.params.userId);
-  const taskId = Number(route.params.taskId);
+const getData = async (): Promise<void> => {
+  if (!userId) return;
 
-  if (!userId) {
-    showMessage('', 'Не верно переданы параметры', 'w');
-    return router.go(-1);
-  }
-
-  state.loader = true;
-
-  state.data = await productionTaskStore.fetchGetTaskByUser({
+  state.data = await fetchGetTaskByUser({
     userId,
-    taskId
+    taskId,
+    range: range.value
   });
+};
+
+const init = async () => {
+  state.loader = true;
+  if (!userId) return;
+
+  await getData();
 
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
@@ -359,6 +376,22 @@ const setTotalTime = (): void => {
   };
 };
 
+/**
+ * Устанавливаем данные для фильтров, чтобы при обновление страницы они сохранились
+ */
+const setPath = (): void => {
+  setQueries({
+    startDate: range.value?.start ? range.value?.start.toString() : null,
+
+    endDate: range.value?.end ? range.value?.end.toString() : null
+  });
+};
+
+watch([() => range.value.start, () => range.value.end], () => {
+  init();
+  setPath();
+});
+
 watch(
   () => date.value,
   async (newVal, oldVal) => {
@@ -370,6 +403,15 @@ watch(
   },
   { immediate: true }
 );
+
+onMounted(() => {
+  console.log('props', props);
+
+  if (!userId) {
+    showMessage('', 'Не верно переданы параметры', 'w');
+    return router.go(-1);
+  }
+});
 </script>
 
 <style scoped>

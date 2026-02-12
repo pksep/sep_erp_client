@@ -180,8 +180,8 @@ const { range, handleChange: handleChangeRange } = useCalendar({
   defaultRange
 });
 
-const equipmentId = Number(route.params.equipmentId);
-const taskId = Number(route.params.taskId);
+const equipmentId = Number(props.equipmentId);
+const taskId = Number(props.taskId);
 
 const state = reactive<{
   loader: boolean;
@@ -475,7 +475,7 @@ const setPath = (): void => {
   });
 };
 
-watch(range, () => {
+watch([() => range.value.start, () => range.value.end], () => {
   init();
   setPath();
 });

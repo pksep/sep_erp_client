@@ -25,7 +25,19 @@ const productionTaskChildren: RouteRecordRaw[] = [
     path: 'task-by-user/:taskId/:userId',
     name: 'task-by-user',
     component: () => import('@/views/Production/ProductionTask/TaskByUser.vue'),
-    props: true,
+    props: route => ({
+      // Фильтр старта даты
+      startDate: route.query.startDate,
+
+      // Фильтр окончания даты
+      endDate: route.query.endDate,
+
+      // Производственное задание
+      taskId: route.params.taskId,
+
+      // Пользователь
+      userId: route.params.userId
+    }),
     meta: { title: 'Производственное задание для пользователя' }
   },
 
