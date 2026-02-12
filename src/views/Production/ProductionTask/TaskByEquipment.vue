@@ -108,7 +108,6 @@
 </template>
 
 <script setup lang="ts">
-import { useProductionTaskStore } from '@/stores/production-task';
 import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
@@ -137,24 +136,44 @@ import useCalendar from '@/extensions/use-calendar';
 import { IRangeForDatePicker } from 'local-packages/sep-yui/dist';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
+import useFilters from '@/extensions/filters/use-filter';
 
 const route = useRoute();
 const router = useRouter();
-const productionTaskStore = useProductionTaskStore();
+
 const {
   fetchGetStartTimeDetalByEquipmentId,
   fetchSetStartTimeDetalByEquipmentId,
-  fetchChangeDetalIdxByOperationPosId
+  fetchChangeDetalIdxByOperationPosId,
+  fetchGetTaskByEquipment
 } = useProductionTask();
+
 const { date, handleChange } = useCalendar({
   defaultDate: await fetchGetStartTimeDetalByEquipmentId(
     +route.params.equipmentId
   ).then(res => new Date(res?.time || Date.now()))
 });
 
+const { setQueries } = useFilters();
+
+const props = defineProps<{
+  startDate?: string | null;
+  endDate?: string | null;
+  taskId: string | null;
+  equipmentId: string | null;
+}>();
+
 const defaultRange: IRangeForDatePicker = {
-  start: new Date(),
-  end: new Date()
+  start: props.startDate
+    ? new Date(props.startDate)
+    : props.startDate === null
+      ? null
+      : new Date(),
+  end: props.endDate
+    ? new Date(props.endDate)
+    : props.endDate === null
+      ? null
+      : new Date()
 };
 
 const { range, handleChange: handleChangeRange } = useCalendar({
@@ -163,6 +182,7 @@ const { range, handleChange: handleChangeRange } = useCalendar({
 
 const equipmentId = Number(route.params.equipmentId);
 const taskId = Number(route.params.taskId);
+
 const state = reactive<{
   loader: boolean;
   data: any;
@@ -188,20 +208,10 @@ const executiveTable = useTemplateRef<InstanceType<
 > | null>('table');
 
 const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
-  const userId = Number(route.params.userId);
-  const taskId = Number(route.params.taskId);
-
   try {
     state.loader = true;
     await fetchChangeDetalIdxByOperationPosId(idx, id);
-    state.data = await productionTaskStore.fetchGetTaskByUser({
-      userId,
-      taskId
-    });
-
-    state.tasks = getProductionTaskBody(state.data.positions);
-
-    setTotalTime();
+    init();
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -236,7 +246,6 @@ const handleChangeDate = (newDate: Date): void => {
 };
 
 const setTime = async (): Promise<void> => {
-  const equipmentId = Number(route.params.equipmentId);
   try {
     await fetchSetStartTimeDetalByEquipmentId(
       equipmentId,
@@ -424,17 +433,22 @@ const handlePrint = (): void => {
   });
 };
 
-const init = async (): Promise<void> => {
-  if (!equipmentId) {
-    showMessage('', 'Не верно переданы параметры', 'w');
-    return router.go(-1);
-  }
+const getData = async (): Promise<void> => {
+  state.data = await fetchGetTaskByEquipment({
+    equipmentId,
+    taskId,
+    range: range.value
+  });
+};
 
+/**
+ * Инициализация данных
+ */
+const init = async (): Promise<void> => {
   try {
-    state.data = await productionTaskStore.fetchGetTaskByEquipment({
-      equipmentId,
-      taskId
-    });
+    state.loader = true;
+
+    await getData();
 
     state.tasks = getProductionTaskBody(state.data.positions);
     setTotalTime();
@@ -450,6 +464,22 @@ const init = async (): Promise<void> => {
   }
 };
 
+/**
+ * Устанавливаем данные для фильтров, чтобы при обновление страницы они сохранились
+ */
+const setPath = (): void => {
+  setQueries({
+    startDate: range.value?.start ? range.value?.start.toString() : null,
+
+    endDate: range.value?.end ? range.value?.end.toString() : null
+  });
+};
+
+watch(range, () => {
+  init();
+  setPath();
+});
+
 watch(
   () => date.value,
   async (newVal, oldVal) => {
@@ -463,7 +493,10 @@ watch(
 );
 
 onMounted(async () => {
-  // init();
+  if (!props.equipmentId || props.equipmentId === 'null') {
+    showMessage('', 'Не верно переданы параметры', 'w');
+    return router.go(-1);
+  }
 });
 </script>
 

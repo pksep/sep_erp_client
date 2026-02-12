@@ -34,7 +34,19 @@ const productionTaskChildren: RouteRecordRaw[] = [
     name: 'task-by-equipment',
     component: () =>
       import('@/views/Production/ProductionTask/TaskByEquipment.vue'),
-    props: true,
+    props: route => ({
+      // Фильтр старта даты
+      startDate: route.query.startDate,
+
+      // Фильтр окончания даты
+      endDate: route.query.endDate,
+
+      // Производственное задание
+      taskId: route.params.taskId,
+
+      // Оборудование
+      equipmentId: route.params.equipmentId
+    }),
     meta: { title: 'Производственное задание для оборудованию' }
   },
 
