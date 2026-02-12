@@ -48,14 +48,14 @@ const useProductionTask = () => {
 
   /**
    * Вовзращает стартовую дату по id типа операции
-   * @param typeOperationId
+   * @param equipmentId
    * @returns
    */
-  const fetchGetStartTimeDetalByOperationId = async (
-    typeOperationId: number
+  const fetchGetStartTimeDetalByEquipmentId = async (
+    equipmentId: number
   ): Promise<ModelStartDetalTime> => {
     const res = await serverApi.get(
-      `/production-task/get/start/time/detal/${typeOperationId}`,
+      `/production-task/get/start/time/detal/${equipmentId}`,
       {
         parsed: true
       }
@@ -65,18 +65,18 @@ const useProductionTask = () => {
 
   /**
    * Устанавливает новую дату старта по id типа операции
-   * @param typeOperationId
+   * @param equipmentId
    * @param time
    * @returns
    */
-  const fetchSetStartTimeDetalByOperationId = async (
-    typeOperationId: number,
+  const fetchSetStartTimeDetalByEquipmentId = async (
+    equipmentId: number,
     time: string
   ): Promise<ModelStartDetalTime> => {
     const res = await serverApi.post(
       `/production-task/set/start/time/detal`,
       {
-        typeOperationId,
+        equipmentId,
         time
       },
       {
@@ -105,8 +105,8 @@ const useProductionTask = () => {
   return {
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,
-    fetchGetStartTimeDetalByOperationId,
-    fetchSetStartTimeDetalByOperationId,
+    fetchGetStartTimeDetalByEquipmentId,
+    fetchSetStartTimeDetalByEquipmentId,
     fetchChangeDetalIdxByOperationPosId
   };
 };

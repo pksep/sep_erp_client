@@ -133,12 +133,20 @@ import { getLocalDate } from '@/utils/date/date-to-locale';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
 import useCalendar from '@/extensions/use-calendar';
 import { IRangeForDatePicker } from 'local-packages/sep-yui/dist';
+import useProductionTask from '@/api/production-task';
+import { isClientError } from '@pksep/reqi';
 
 const route = useRoute();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
+const {
+  fetchGetStartTimeDetalByEquipmentId,
+  fetchSetStartTimeDetalByEquipmentId
+} = useProductionTask();
 const { date, handleChange } = useCalendar({
-  defaultDate: new Date()
+  defaultDate: await fetchGetStartTimeDetalByEquipmentId(
+    +route.params.equipmentId
+  ).then(res => new Date(res?.time || Date.now()))
 });
 
 const defaultRange: IRangeForDatePicker = {
@@ -189,11 +197,20 @@ const handleChangeDate = (newDate: Date): void => {
 };
 
 const setTime = async (): Promise<void> => {
-  // const userId = Number(route.params.userId);
-  // await productionTaskStore.setStartTime({
-  //   userId,
-  //   time: date.value.toString()
-  // });
+  const equipmentId = Number(route.params.equipmentId);
+  try {
+    await fetchSetStartTimeDetalByEquipmentId(
+      equipmentId,
+      date.value.toString()
+    );
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 const getTaskByEquipmentItem = (item: IGetByEquipment): IExecutiveTableItem => {
@@ -217,6 +234,8 @@ const getTaskByEquipmentItem = (item: IGetByEquipment): IExecutiveTableItem => {
     attention: item.mainEntity?.attention || false,
     discontinued: item.mainEntity?.discontinued || false,
     image: item.mainEntity?.avaPath,
+    operationPosId: item?.operationPostionsId,
+    idxByCurrentEquipment: item?.detalIdx,
     dateShipment: item.timeToPrepare
       ? getTimeFromMinute(item.timeToPrepare)
       : '-',
@@ -252,10 +271,10 @@ const getTotalInfo = (positions: IGetByEquipment): IExecutiveBodyTotalProps => {
   };
 
   positions.forEach(item => {
-    totalInfo.deficitTime += getTimeToProduction(item);
+    totalInfo.deficitTime += item.timeToPrepare;
     totalInfo.remaining += leftToDo(item);
     totalInfo.remainingForPt += item.orderedByCurrentTask;
-    totalInfo.timeToPrepare += item.timeToPrepare;
+    totalInfo.timeToPrepare += getTimeToProduction(item);
   });
 
   return totalInfo;
@@ -305,7 +324,7 @@ const getOperation = (
 const getTimeToProduction = (item: any): number => {
   const operation = item.mainOperation;
   if (!operation) getTimeFromMinute(0);
-  const timeInMinute = worksHors(operation, item.orderedByCurrentTask);
+  const timeInMinute = worksHors(operation, item.remainingByProductionTask);
 
   return timeInMinute;
 };
@@ -371,14 +390,24 @@ const init = async (): Promise<void> => {
     return router.go(-1);
   }
 
-  state.data = await productionTaskStore.fetchGetTaskByEquipment({
-    equipmentId,
-    taskId
-  });
+  try {
+    state.data = await productionTaskStore.fetchGetTaskByEquipment({
+      equipmentId,
+      taskId
+    });
 
-  state.tasks = getProductionTaskBody(state.data.positions);
-  state.totalInfo = getTotalInfo(state.data.positions);
-  state.loader = false;
+    state.tasks = getProductionTaskBody(state.data.positions);
+    state.totalInfo = getTotalInfo(state.data.positions);
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.loader = false;
+  }
 };
 
 watch(
