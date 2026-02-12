@@ -96,7 +96,7 @@ import {
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const route = useRoute();
 const router = useRouter();
@@ -156,7 +156,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItem => {
     productionOperationType: operationTypeAssign[item.operationPosType],
     requiredTime: item.planReadyTime,
     calculatedTime: item.calculatedCreateTime,
-    startTime: ''
+    startTime: getLocalDateAndTime(item.startTime, true)
   };
 };
 

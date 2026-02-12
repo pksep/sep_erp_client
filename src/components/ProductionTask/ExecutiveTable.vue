@@ -285,7 +285,6 @@
               {{ item.name }}
             </TableNameCell>
           </YTableTd>
-
           <!-- Начало работ по операции -->
           <YTableTd
             class="executive-table__td center"
