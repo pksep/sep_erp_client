@@ -324,6 +324,8 @@ export const useCreateProductionTaskFunctions = (
   ): Promise<void> => {
     const value = switchAction(item);
     state.deficitFilter = value;
+    state.allCount = 0;
+    state.items = [];
 
     await unmountRefreshFilter(state.filterObject);
   };
