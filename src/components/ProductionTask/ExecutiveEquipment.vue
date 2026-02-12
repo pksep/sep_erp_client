@@ -359,7 +359,7 @@
         class="executive-table__body"
         group="tasks"
         handle=".drag-handle_active"
-        item-key="detalIdx"
+        item-key="operationPosId"
         tag="tbody"
         @change="handleChangeOrder"
       >
