@@ -178,8 +178,6 @@ const executiveContent = useTemplateRef('executiveContent');
 
 const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
   try {
-    console.log('id', id, idx);
-
     state.loader = true;
     await fetchSetOrderIndex(idx, id);
     await getData();
