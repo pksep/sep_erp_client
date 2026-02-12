@@ -178,6 +178,8 @@ const executiveContent = useTemplateRef('executiveContent');
 
 const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
   try {
+    console.log('id', id, idx);
+
     state.loader = true;
     await fetchSetOrderIndex(idx, id);
     await getData();
@@ -239,7 +241,7 @@ const getOperation = (
   return {
     idx: dataOperation?.idx || 0,
     id: dataOperation.id,
-    typeOperationId: dataOperation.tOperationId,
+    typeOperationId: dataOperation.name,
     name: dataOperation.fullName,
     complited: dataOperation.countCreated,
     total: myQuantity
@@ -408,8 +410,6 @@ watch(
 );
 
 onMounted(() => {
-  console.log('props', props);
-
   if (!userId) {
     showMessage('', 'Не верно переданы параметры', 'w');
     return router.go(-1);

@@ -390,7 +390,9 @@
               <YTableTd
                 class="executive-table__td drag-handle"
                 :class="{
-                  'drag-handle_active': position.type !== IzdType.detal
+                  'drag-handle_active':
+                    position.type !== IzdType.detal &&
+                    position?.currentOperation?.typeOperationId !== 26
                 }"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag`"
               >
@@ -412,6 +414,7 @@
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdNumber`"
               >
                 {{ pIdx + 1 }}
+                {{}}
               </YTableTd>
 
               <!-- № ПЗ -->
@@ -930,7 +933,7 @@ const handleChangeOrder = (val: {
 }): void => {
   const newIdx = state.oldPositions[val.moved.newIndex].idxByCurrentUser;
 
-  emit('unmount-changed-idx', val.moved.element.operationPosId, newIdx);
+  emit('unmount-changed-idx', val.moved.element.operationPositionId, newIdx);
 };
 
 const selectUser = (position: IExecutiveContentItem) => {

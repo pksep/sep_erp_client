@@ -15,6 +15,7 @@ import {
   SetStartTimeDtoZodType
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 const useProductionTask = () => {
   /**
@@ -28,9 +29,19 @@ const useProductionTask = () => {
     positions: IGetByOperation[];
     operation: ModelTypeOperation;
   }> => {
-    const res = await serverApi.post(`/production-task/by-operation`, data, {
-      parsed: true
-    });
+    let range = undefined;
+
+    if (data?.range?.start || data?.range?.end) {
+      range = getTimeForRequest(data.range);
+    }
+
+    const res = await serverApi.post(
+      `/production-task/by-operation`,
+      { ...data, range },
+      {
+        parsed: true
+      }
+    );
 
     return res;
   };
@@ -46,9 +57,19 @@ const useProductionTask = () => {
     positions: IGetByEquipment[];
     equipment: ModelEquipment;
   }> => {
-    const response = serverApi.post(`/production-task/by-equipment`, data, {
-      parsed: true
-    });
+    let range = undefined;
+
+    if (data?.range?.start || data?.range?.end) {
+      range = getTimeForRequest(data.range);
+    }
+
+    const response = serverApi.post(
+      `/production-task/by-equipment`,
+      { ...data, range },
+      {
+        parsed: true
+      }
+    );
 
     return response;
   };
@@ -65,9 +86,19 @@ const useProductionTask = () => {
     totalData: ITotalTimeData;
     user: ModelUser;
   }> => {
-    const response = serverApi.post(`/production-task/by-user`, data, {
-      parsed: true
-    });
+    let range = undefined;
+
+    if (data?.range?.start || data?.range?.end) {
+      range = getTimeForRequest(data.range);
+    }
+
+    const response = serverApi.post(
+      `/production-task/by-user`,
+      { ...data, range },
+      {
+        parsed: true
+      }
+    );
 
     return response;
   };
@@ -175,7 +206,7 @@ const useProductionTask = () => {
     operationPosId: number
   ): Promise<QueueResponseType<ModelProductionTask>> => {
     const res = await serverApi.put(
-      `api/production-task/change/index/${idx}/${operationPosId}`,
+      `/production-task/change/index/${idx}/${operationPosId}`,
       undefined,
       {
         parsed: true
