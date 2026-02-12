@@ -12,8 +12,13 @@ export interface IModalUncomplectKitProps extends IDataTestidProp, IYModal {
 }
 
 export interface IModalAddNewWaybillProps extends IDataTestidProp, IYModal {
+  // Накладная либо по assemble, либо по cbed либо по product id
+  // Assemble - по заказау
+  // cbed и product -  несут информативный характер и не имеют полноты информации
   assemblyId?: number;
-  typeOpen?: 'see' | 'add';
+  cbedId?: number;
+  productId?: number;
+  typeOpen?: 'see' | 'add' | 'change';
 }
 
 export interface IModalListWaybillForStockProps
