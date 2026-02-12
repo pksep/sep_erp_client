@@ -1,6 +1,7 @@
 import serverApi from '@/utils/api/server-api';
 import {
   GetDeficitDtoZodType,
+  GetOneCbedDtoZodType,
   IResponseRowsPagination,
   ModelCbed
 } from '@pksep/zod-shared';
@@ -28,9 +29,30 @@ const useCbed = () => {
     return res;
   };
 
+  /**
+   * Возвращает cbed по id
+   * @param data
+   * @returns
+   */
+  const fetchById = async (data: GetOneCbedDtoZodType): Promise<ModelCbed> => {
+    const res = await serverApi.post(
+      `/cbed/one/`,
+      {
+        id: data.id,
+        modelsInclude: JSON.stringify(data?.modelsInclude || []),
+        attributes: JSON.stringify(data?.attributes || [])
+      },
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
   return {
     fetchPaginateDeficit,
-    fetchGetRelativesProductionTask
+    fetchGetRelativesProductionTask,
+    fetchById
   };
 };
 

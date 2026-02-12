@@ -1,5 +1,9 @@
 <template>
-  <YModal v-bind="props" class="short-information__modal" @close="closeModal">
+  <ModalRight
+    v-bind="props"
+    class="short-information__modal"
+    @unmount-close="closeModal"
+  >
     <ModalLoader v-if="state.loader" />
     <section
       v-else-if="state.getOneMaterial && state.getOneMaterial?.name"
@@ -128,7 +132,7 @@
       :type="ActionEntityTypes.material"
       @close="state.historyShow = false"
     />
-  </YModal>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -154,6 +158,7 @@ import { checkIsArrayExist } from '@/utils';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const materialStore = useMaterialStore();
 const router = useRouter();

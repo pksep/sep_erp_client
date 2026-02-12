@@ -1,5 +1,10 @@
 <template>
-  <YModal class="modal-confirm" v-bind="props" @close="closeModal">
+  <YModal
+    class="modal-confirm"
+    v-bind="props"
+    @close="closeModal"
+    @end-animation="unmountEndAnimation"
+  >
     <div
       class="modal-confirm__content"
       :data-testid="`${props.dataTestid}-Content`"
@@ -71,6 +76,7 @@ const props = withDefaults(defineProps<IModalConfirm>(), {
 const emit = defineEmits<{
   (e: 'unmount-close'): void;
   (e: 'unmount-confirm'): void;
+  (e: 'unmount-end-animation'): void;
 }>();
 
 const state = reactive<{
@@ -78,6 +84,10 @@ const state = reactive<{
 }>({
   openModal: false
 });
+
+const unmountEndAnimation = (): void => {
+  emit('unmount-end-animation');
+};
 
 const closeModal = () => {
   state.openModal = false;
