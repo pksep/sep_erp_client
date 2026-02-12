@@ -199,8 +199,7 @@ const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
       taskId
     });
 
-    state.tasks =
-      state.data.positions?.map(item => getProductionTaskProps(item)) || [];
+    state.tasks = getProductionTaskBody(state.data.positions);
 
     setTotalTime();
   } catch (error) {
