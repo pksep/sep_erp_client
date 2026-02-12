@@ -120,7 +120,7 @@
                 @click="() => handleSelect(operation)"
               >
                 <td
-                  class="table-yui-kit__td table-yui-kit__td-center drag-handle"
+                  class="table-yui-kit__td table-yui-kit__td_no-eclipse table-yui-kit__td-center drag-handle"
                   :data-testid="`${props.dataTestid}-Tbody-DragAndDrop${operation.id}`"
                 >
                   <YIcon color="var(--text-light-color)" name="move" />
@@ -387,7 +387,7 @@
       :id="state.showItemId"
       :data-testid="`${props.dataTestid}-ModalInstrumentInformation`"
       :open="state.isShowInstrumentInformation"
-      @unmount-close="closeItemModal"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalInformation
@@ -396,7 +396,7 @@
       "
       :id="state.showItemId"
       :data-testid="`${props.dataTestid}-ModalInformation`"
-      @unmount="closeItemModal"
+      @unmount="unmountCloseModal"
     />
 
     <ModalAddOperation
@@ -405,21 +405,22 @@
       :open="state.operationShow"
       :operation="state.selectedOperation"
       :tech-process-id="techProcessId"
-      @unmount-close="state.operationShow = false"
+      @unmount-close="unmountCloseModal"
       @unmount-save="unmountSaveOperation"
     />
+
     <ModalHistoryAction
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :entity-id="props.techProcessId"
       :name="[]"
       :open="state.historyShow"
       :type="ActionEntityTypes.tech_process"
-      @unmount-close="state.historyShow = false"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalConfirm
       :open="state.banDialogOpen"
-      @unmount-close="state.banDialogOpen = false"
+      @unmount-close="unmountCloseModal"
       @unmount-confirm="banned"
     >
       <template #title>Архив</template>
@@ -429,6 +430,15 @@
           state.selectedOperation?.full_name
         }}”?
       </template>
+    </ModalConfirm>
+
+    <ModalConfirm
+      :open="state.isShowConfirm"
+      @unmount-close="unmountCloseModal"
+      @unmount-confirm="unmountConfirmClose"
+      @unmount-end-animation="unmountEndAnimationConfirm"
+    >
+      Изменения не будут применены, продолжить?
     </ModalConfirm>
   </YModal>
 </template>
@@ -441,7 +451,7 @@
  */
 
 import { showMessage } from '@/utils/';
-import { isEmpty } from 'lodash';
+import { isEmpty, isEqual } from 'lodash';
 import {
   ActionEntityTypes,
   IzdType,
@@ -477,6 +487,8 @@ const props = withDefaults(defineProps<IModalTechProcessProps>(), {
 const state = reactive({
   operationShow: false,
   historyShow: false,
+  isShowConfirm: false,
+  hasAccessToCloseConfirm: false,
   banDialogOpen: false,
   openModal: false,
   isShowInstrumentInformation: false,
@@ -485,6 +497,7 @@ const state = reactive({
   formData: null,
   selectedOperation: null,
   description: '',
+  initialDescription: '',
   documents: props.documents,
   operations: [],
 
@@ -518,18 +531,36 @@ const unmountSaveOperation = (operation: ModelOperation): void => {
   }
 };
 
+/**
+ * Закрывает модальные окна
+ */
+const unmountCloseModal = (): void => {
+  state.isShowConfirm = false;
+  state.isShowInstrumentInformation = false;
+  state.historyShow = false;
+  state.isShowInstrumentInformation = false;
+  state.operationShow = false;
+  state.banDialogOpen = false;
+  state.showItemId = null;
+  state.showItemType = null;
+};
+
+const unmountConfirmClose = (): void => {
+  state.hasAccessToCloseConfirm = true;
+  unmountCloseModal();
+};
+
+const unmountEndAnimationConfirm = (): void => {
+  if (state.hasAccessToCloseConfirm) emits('close');
+  state.hasAccessToCloseConfirm = false;
+};
+
 const openItemModal = (id: number, type: ActionEntityTypes) => {
   state.showItemId = id;
   state.showItemType = type;
 
   if (state.showItemType === ActionEntityTypes.instrument)
     state.isShowInstrumentInformation = true;
-};
-
-const closeItemModal = () => {
-  state.isShowInstrumentInformation = false;
-  state.showItemId = null;
-  state.showItemType = null;
 };
 
 const handleSelect = (operation: ModelOperation) => {
@@ -551,6 +582,17 @@ const openHistory = (): void => {
 };
 
 const closeModal = () => {
+  const arrIdsInitial = allOperationNewLis.value.map(operation => operation.id);
+  const newIdsInitial = state.operations.map(operation => operation.id);
+
+  const isChangeOrder = !isEqual(arrIdsInitial, newIdsInitial);
+  const isChangeDescription = state.description !== state.initialDescription;
+
+  if (isChangeOrder || isChangeDescription) {
+    state.isShowConfirm = true;
+    return;
+  }
+
   emits('close');
 };
 
@@ -569,7 +611,7 @@ const saveTechProcess = async () => {
     showMessage('', 'Не удалось обновить Технологический процесс', 'e');
   }
 
-  closeModal();
+  emits('close');
 };
 
 const createTechProcess = async (): Promise<ModelTechProcess> => {
@@ -602,7 +644,10 @@ const createTechProcess = async (): Promise<ModelTechProcess> => {
 const banned = async (): Promise<void> => {
   if (!state.selectedOperation) return;
   await operationStore.banOperation(state.selectedOperation.id);
-  state.operations = [...operationStore.allOperationNewList];
+
+  state.operations = state.operations.filter(
+    operation => operation.id !== state.selectedOperation.id
+  );
   state.selectedOperation = null;
   state.banDialogOpen = false;
 };
@@ -633,6 +678,7 @@ const updateVarilables = async () => {
     if (res.operations) operationStore.allOperationMutations(res.operations);
 
     state.description = res.description;
+    state.initialDescription = res.description;
   } catch (err) {
     console.error(err);
     operationStore.removeOperationStorage();
@@ -816,5 +862,9 @@ th.table-yui-kit__th {
 
 .align-start {
   align-content: start;
+}
+
+table.table-yui-kit .table-yui-kit__td_no-eclipse {
+  text-overflow: initial;
 }
 </style>
