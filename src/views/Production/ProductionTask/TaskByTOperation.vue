@@ -94,6 +94,7 @@ import useCalendar from '@/extensions/use-calendar';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import Loader from '@/UI/Loader.vue';
 import { IRangeForDatePicker } from '@/utils/interface';
+import useFilters from '@/extensions/filters/use-filter';
 
 const router = useRouter();
 const {
@@ -101,20 +102,32 @@ const {
   fetchSetEquipmentToProductionTaskItem,
   fetchChangeDetalIdxByOperationPosId
 } = useProductionTask();
-const defaultRange: IRangeForDatePicker = {
-  start: new Date(),
-  end: new Date()
-};
-const { range, handleChange } = useCalendar({
-  defaultRange
-});
 
 const props = defineProps<{
   productionOperationType?: StockOrderType;
   tOperationId?: string;
   productionTaskIds?: string | string[];
   equipmentIdsFilter?: string | string;
+  startDate?: string | null;
+  endDate?: string | null;
 }>();
+const { setQueries } = useFilters();
+
+const defaultRange: IRangeForDatePicker = {
+  start: props.startDate
+    ? new Date(props.startDate)
+    : props.startDate === null
+      ? null
+      : new Date(),
+  end: props.endDate
+    ? new Date(props.endDate)
+    : props.endDate === null
+      ? null
+      : new Date()
+};
+const { range, handleChange } = useCalendar({
+  defaultRange
+});
 
 const {
   loadEquipmentForFilter,
@@ -431,7 +444,8 @@ const loadOperation = async (): Promise<void> => {
     operationTypeId: tOperationId,
     taskId: porudciontTaskId,
     productionOperationType,
-    equipmentIds: stateEquipments.equipmentIds.map(Number)
+    equipmentIds: stateEquipments.equipmentIds.map(Number),
+    range: range.value
   });
 
   state.positions =
@@ -440,6 +454,22 @@ const loadOperation = async (): Promise<void> => {
   setTotalTime();
   state.loader = false;
 };
+
+/**
+ * Устанавливаем данные для фильтров, чтобы при обновление страницы они сохранились
+ */
+const setPath = (): void => {
+  setQueries({
+    startDate: range.value?.start ? range.value?.start.toString() : null,
+
+    endDate: range.value?.end ? range.value?.end.toString() : null
+  });
+};
+
+watch([() => range.value.start, () => range.value.end], () => {
+  loadOperation();
+  setPath();
+});
 
 watch(
   () => stateEquipments.equipmentIds,
@@ -479,7 +509,6 @@ onMounted(async () => {
   flex-direction: column;
   gap: 15px;
 }
-
 .task-by-operation__list {
   background-color: var(--white);
   padding: 15px;
