@@ -2354,7 +2354,11 @@ const openOperationPathMetall = (detal: any): void => {
     );
   }
 
-  if (detal?.techProcesses) metal.tech_process = detal.techProcesses;
+  if (detal?.techProcesses) {
+    metal.tech_process = detal.techProcesses;
+  } else if (metal?.detal?.techProcesses) {
+    metal.tech_process = metal.detal.techProcesses;
+  }
 
   if (!metal?.tech_process?.operations)
     return showMessage('', 'Нет операций в технологическом процессе!', 'w');
