@@ -306,8 +306,13 @@ watch(
   () => props.open,
   () => {
     clearData();
-    state.isDisabledAdd = true;
-    watchList(props.list);
+    if (props.open) {
+      state.isDisabledAdd = true;
+      watchList(props.list);
+    } else {
+      state.idsToIgnore = [];
+      state.selected = null;
+    }
   }
 );
 
