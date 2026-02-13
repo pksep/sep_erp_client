@@ -117,9 +117,13 @@
 
                 <!-- Наименование -->
                 <YTableTd
+                  class="link"
                   :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
+                  @click="handleClickOnName(hist)"
                 >
-                  Name
+                  {{
+                    hist?.product?.name || hist?.cbed?.name || hist?.detal?.name
+                  }}
                 </YTableTd>
 
                 <!-- Тип -->
@@ -274,6 +278,24 @@
         @unmount-close="unmountCloseModal"
       />
 
+      <ModalDetal
+        :id="state.selectedId"
+        :open="state.isShowDetalModal"
+        @unmount="unmountCloseModal"
+      />
+
+      <ModalCbed
+        :id="state.selectedId"
+        :open="state.isShowCbedModal"
+        @unmount="unmountCloseModal"
+      />
+
+      <ModalProduct
+        :id="state.selectedId"
+        :open="state.isShowProductModal"
+        @unmount="unmountCloseModal"
+      />
+
       <Loader
         v-if="state.loader"
         data-testid="MovementObject-MovementObject-Loader-Loading"
@@ -297,10 +319,20 @@ import { handleScroll } from '@/utils/pagination';
 import { printFromHtml } from '@/utils/print/print-from-html';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import { useRouter } from 'vue-router';
-import { EntityTypes, IzdType, openInNewTab } from '@pksep/zod-shared';
+import {
+  EntityTypes,
+  IzdType,
+  ModelCbed,
+  ModelDetal,
+  ModelProduct,
+  openInNewTab
+} from '@pksep/zod-shared';
 import { useShipmentStore } from '@/stores/shipments';
 import { nextTick } from 'process';
 import { ProductTypeEnum } from '@/utils/enums';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 
 const router = useRouter();
 const movementObjectStore = useMovementObjectStore();
@@ -318,6 +350,10 @@ const state = reactive({
   data: null,
   isPrint: false,
   isShowShComplitModal: false,
+  isShowDetalModal: false,
+  isShowProductModal: false,
+  isShowCbedModal: false,
+  selectedId: null,
   shComplitId: null,
   date: {
     start: null,
@@ -343,29 +379,19 @@ const state = reactive({
   isCanFetch: true
 });
 
-const wrapDate = (range: IRangeForDatePicker): void => {
-  if (range.start === null) {
-    state.date.end = range.end || new Date(8.64e15);
-    state.date.start = new Date(0);
-    return;
-  }
-  if (range.end === null) {
-    state.date.start = range.start || new Date(0);
-    state.date.end = new Date(8.64e15);
-    return;
-  }
-  state.date = range;
+const unmountCloseModal = (): void => {
+  state.isShowShComplitModal = false;
+  state.isShowWaybillModal = false;
+  state.isShowCbedModal = false;
+  state.isShowDetalModal = false;
+  state.isShowProductModal = false;
+  state.selectedId = null;
 };
 
 const unmountDate = async (range: IRangeForDatePicker): Promise<void> => {
   state.range = range;
   wrapDate(state.range);
   await fetchHistory();
-};
-
-const clearHistory = (): void => {
-  state.page = 0;
-  movementObjectStore.clearMovementObjectHistory();
 };
 
 const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
@@ -389,6 +415,35 @@ const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
 
   clearHistory();
   await fetchHistory();
+};
+
+/**
+ * Обрабатывает клик по наименованию
+ *
+ * Открывает модальное окно элемента
+ * @param item
+ */
+const handleClickOnName = (item: {
+  product?: ModelProduct;
+  cbed?: ModelCbed;
+  detal?: ModelDetal;
+  type: IzdType;
+}) => {
+  state.selectedId = item.product?.id || item.cbed?.id || item.detal?.id;
+
+  switch (item.type) {
+    case IzdType.cbed:
+      state.isShowCbedModal = true;
+      break;
+
+    case IzdType.product:
+      state.isShowProductModal = true;
+      break;
+
+    case IzdType.detal:
+      state.isShowDetalModal = true;
+      break;
+  }
 };
 
 const handleClickShComplit = async (id: number): Promise<void> => {
@@ -415,6 +470,25 @@ const handleClickRevision = (id: number, type: string): void => {
   openInNewTab(route.fullPath);
 };
 
+const clearHistory = (): void => {
+  state.page = 0;
+  movementObjectStore.clearMovementObjectHistory();
+};
+
+const wrapDate = (range: IRangeForDatePicker): void => {
+  if (range.start === null) {
+    state.date.end = range.end || new Date(8.64e15);
+    state.date.start = new Date(0);
+    return;
+  }
+  if (range.end === null) {
+    state.date.start = range.start || new Date(0);
+    state.date.end = new Date(8.64e15);
+    return;
+  }
+  state.date = range;
+};
+
 const fetchHistory = async (): Promise<void> => {
   if (!state.isCanFetch) return;
   state.isCanFetch = false;
@@ -425,8 +499,7 @@ const fetchHistory = async (): Promise<void> => {
   await movementObjectStore.fetchOneObjectHistory({
     byParents: state.byParents,
     date: state.date,
-    page: state.page,
-    isCheckChildrens: true
+    page: state.page
   });
 
   nextTick(() => {
@@ -455,11 +528,6 @@ const callPagination = (event: Event): void => {
 const printPage = (): void => {
   state.isPrint = true;
   printFromHtml('#movement-object');
-};
-
-const unmountCloseModal = (): void => {
-  state.isShowShComplitModal = false;
-  state.isShowWaybillModal = false;
 };
 
 const openComing = (waybillId: number): void => {
