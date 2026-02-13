@@ -2344,7 +2344,11 @@ const trueStatus = () => {
 };
 
 const openOperationPathMetall = (detal: any): void => {
-  const metal = detal.metaloworking;
+  let metal = detal.metaloworking;
+
+  if (props.cbedId || props.productId) {
+    if (detal.metaloworking?.length) metal = detal.metaloworking[0];
+  }
 
   if (detal.production_ordered <= 0) {
     return showMessage(
