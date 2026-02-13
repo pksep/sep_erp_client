@@ -18,7 +18,8 @@ import {
   OrderTypeEnum,
   precentWorksAsOperation,
   IFiltersByParents,
-  EntityTypes
+  EntityTypes,
+  ModelDetal
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
@@ -295,12 +296,11 @@ const useMetalloworkinTable = (options?: {
       calculateNeedsTime: string;
     }
   ): IMetalloworkingExtensionTableItem => {
-    const productionOperationTas =
-      item.production_task?.[0]?.production_operation_pos?.find(
-        operation => operation.id === item.id
-      );
+    const orderedByProduction = item?.production_operation_pos.reduce(
+      (sum: number, item: ModelDetal) => sum + item.quantity,
+      0
+    );
 
-    const orderedByProduction = productionOperationTas?.quantity || 0;
     const ordered = moreMinusNum(item?.kolvo_shipments - item?.kolvo_create);
 
     const totalTime = calculateTotalProductionTime(
