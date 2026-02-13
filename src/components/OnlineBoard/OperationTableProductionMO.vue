@@ -341,7 +341,7 @@
         >
           {{ getLocalDateAndTime(item.calculateNeedsTime, true) }}
         </YTableTd>
-        <YTableTd class="center" v-else data-testid="OperationTable-tdPlanDate">
+        <YTableTd v-else class="center" data-testid="OperationTable-tdPlanDate">
           {{ getLocalDateAndTime(item.calculateNeedsTime, true) }}
         </YTableTd>
         <!-- Изменить ПЗ по МО -->
@@ -563,7 +563,6 @@ import {
   ModelOperation,
   ModelMarks,
   IGetDeficitsDetalByProductionTask,
-  calculateEndDate,
   EntityTypes,
   IzdType
 } from '@pksep/zod-shared';
