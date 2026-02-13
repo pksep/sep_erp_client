@@ -329,23 +329,21 @@
 
         <!-- Расчетная дата изготовления -->
         <YTableTd
+          v-if="item?.calculateNeedsTime"
           data-testid="OperationTable-tdPlanDate"
           :class="[
             'center',
-            calculateEndDate(new Date(), item.totalTime).getTime() >
+            new Date(item?.calculateNeedsTime)?.getTime() >
             new Date(item.startTime).getTime()
               ? 'color_red'
               : 'color_green'
           ]"
         >
-          {{
-            getLocalDateAndTime(
-              calculateEndDate(new Date(), item.totalTime),
-              true
-            )
-          }}
+          {{ getLocalDateAndTime(item.calculateNeedsTime, true) }}
         </YTableTd>
-
+        <YTableTd class="center" v-else data-testid="OperationTable-tdPlanDate">
+          {{ getLocalDateAndTime(item.calculateNeedsTime, true) }}
+        </YTableTd>
         <!-- Изменить ПЗ по МО -->
         <YTableTd
           class="center"
