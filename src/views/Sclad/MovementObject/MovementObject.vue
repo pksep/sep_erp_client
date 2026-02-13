@@ -44,17 +44,54 @@
                   №
                 </YTableTh>
 
-                <template
-                  v-for="item of state.movementTableItems.header"
-                  :key="item.label"
+                <YTableTh
+                  class="movement-object-table__th_date"
+                  :data-testid="`DeficitCbed-TableHeader-Date`"
                 >
-                  <YTableTh
-                    :class="`${transformToClasses(item.label, ['movement-object', 'table'])}`"
-                    :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
-                  >
-                    {{ $tt(item.label) }}
-                  </YTableTh>
-                </template>
+                  Дата и время создания
+                </YTableTh>
+
+                <YTableTh
+                  class="movement-object-table__th_name"
+                  :data-testid="`DeficitCbed-TableHeader-Name`"
+                >
+                  Наименование
+                </YTableTh>
+
+                <YTableTh
+                  class="movement-object-table__th_type"
+                  :data-testid="`DeficitCbed-TableHeader-Type`"
+                >
+                  Тип
+                </YTableTh>
+
+                <YTableTh
+                  class="movement-object-table__th_start-remaining"
+                  :data-testid="`DeficitCbed-TableHeader-StartRemaining`"
+                >
+                  Начальный остаток
+                </YTableTh>
+
+                <YTableTh
+                  class="movement-object-table__th_income"
+                  :data-testid="`DeficitCbed-TableHeader-Income`"
+                >
+                  Приход/Расход
+                </YTableTh>
+
+                <YTableTh
+                  class="movement-object-table__th_end-remaining"
+                  :data-testid="`DeficitCbed-TableHeader-EndRemaining`"
+                >
+                  Конечный остаток
+                </YTableTh>
+
+                <YTableTh
+                  class="movement-object-table__th_base"
+                  :data-testid="`DeficitCbed-TableHeader-Base`"
+                >
+                  Основание
+                </YTableTh>
               </YHeadTableRowNew>
             </template>
 
@@ -78,7 +115,35 @@
                   {{ getLocalDateAndTime(hist.createdAt) }}
                 </YTableTd>
 
-                <!-- Приход -->
+                <!-- Наименование -->
+                <YTableTd
+                  :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
+                >
+                  Name
+                </YTableTd>
+
+                <!-- Тип -->
+                <YTableTd
+                  :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
+                >
+                  <div class="movement-object__wrapper">
+                    <YBadges
+                      class="movement-object__badges"
+                      type="contrast-blue"
+                      :text="assigneType[hist.type]"
+                    />
+                  </div>
+                </YTableTd>
+
+                <!-- Начальный остаток -->
+                <YTableTd
+                  class="center"
+                  :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
+                >
+                  {{ hist.remindsBefore }}
+                </YTableTd>
+
+                <!-- Приход / Расход -->
                 <YTableTd
                   class="center"
                   :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
@@ -98,16 +163,8 @@
                     </span>
                   </template>
 
-                  <template v-else> 0 </template>
-                </YTableTd>
-
-                <!-- Расход -->
-                <YTableTd
-                  class="movement-object__table__td-consumption center"
-                  :data-testid="`MovementObject-TableCell-Outgoing${hist.id}`"
-                >
                   <span
-                    v-if="hist.consumption && hist.consumption > 0"
+                    v-else-if="hist.consumption && hist.consumption > 0"
                     class="movement-object__table__td-consumption"
                   >
                     {{ hist.consumption }}
@@ -117,7 +174,7 @@
                   <template v-else> 0 </template>
                 </YTableTd>
 
-                <!-- Остаток -->
+                <!-- Конечный остаток -->
                 <YTableTd
                   class="movement-object__table__td-outgoing center"
                   :data-testid="`MovementObject-MovementObject-TableCell-Balance${hist.id}`"
@@ -126,7 +183,6 @@
                 </YTableTd>
 
                 <!-- Основание -->
-
                 <template v-if="hist.sh_complit_id">
                   <YTableTd
                     class="link"
@@ -229,9 +285,6 @@
 import { showMessage } from '@/utils';
 import { reactive, computed, onUnmounted, onMounted } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
-import { movementTableItems } from './movements-items';
-import { transformToClasses } from '@/utils/translate';
-import { toPascalCase } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { $tt } from '@/utils/translate';
 
@@ -244,13 +297,20 @@ import { handleScroll } from '@/utils/pagination';
 import { printFromHtml } from '@/utils/print/print-from-html';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import { useRouter } from 'vue-router';
-import { EntityTypes, openInNewTab } from '@pksep/zod-shared';
+import { EntityTypes, IzdType, openInNewTab } from '@pksep/zod-shared';
 import { useShipmentStore } from '@/stores/shipments';
 import { nextTick } from 'process';
+import { ProductTypeEnum } from '@/utils/enums';
 
 const router = useRouter();
 const movementObjectStore = useMovementObjectStore();
 const shipmentsStore = useShipmentStore();
+
+const assigneType = {
+  [IzdType.product]: ProductTypeEnum.product,
+  [IzdType.cbed]: ProductTypeEnum.cbed,
+  [IzdType.detal]: ProductTypeEnum.detal
+};
 
 const state = reactive({
   loader: false,
@@ -275,7 +335,6 @@ const state = reactive({
   movementObjectsHistory: computed(
     () => movementObjectStore.movementObjectsHistory
   ),
-  movementTableItems,
   byParents: {
     productIds: [],
     cbedIds: [],
@@ -366,7 +425,8 @@ const fetchHistory = async (): Promise<void> => {
   await movementObjectStore.fetchOneObjectHistory({
     byParents: state.byParents,
     date: state.date,
-    page: state.page
+    page: state.page,
+    isCheckChildrens: true
   });
 
   nextTick(() => {
@@ -480,23 +540,28 @@ onUnmounted(() => {
     width: 45px;
   }
 
-  & th.movement-object-table__th-dateTime {
+  & th.movement-object-table__th_date {
     width: 300px;
   }
 
-  & th.movement-object-table__th-incoming {
+  & th.movement-object-table__th_name {
+    width: 400px;
+  }
+
+  & th.movement-object-table__th_type {
+    width: 70px;
+  }
+
+  & th.movement-object-table__th_start-remaining,
+  & th.movement-object-table__th_end-remaining {
     width: 125px;
   }
 
-  & th.movement-object-table__th-outgoing {
-    width: 125px;
+  & th.movement-object-table__th_income {
+    width: 150px;
   }
 
-  & th.movement-object-table__th-balance {
-    width: 125px;
-  }
-
-  & th.movement-object-table__th-base {
+  & th.movement-object-table__th_base {
     width: 400px;
   }
 }
@@ -546,6 +611,11 @@ span.movement-object__table__td-consumption {
 
 button.editor-buttons__button.button-yui-kit {
   height: 40px;
+}
+
+.movement-object__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>
 
