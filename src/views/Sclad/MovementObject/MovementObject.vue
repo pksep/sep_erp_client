@@ -21,8 +21,8 @@
             class="movement-object__calendar"
             data-testid="MovementObject-MovementObject-DatePicterRange"
             is-range
-            :range="state.range"
-            @change="unmountDate"
+            :range
+            @change="handleChange"
           />
         </div>
 
@@ -305,7 +305,7 @@
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils';
-import { reactive, computed, onUnmounted, onMounted } from 'vue';
+import { reactive, computed, onUnmounted, onMounted, watch } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { $tt } from '@/utils/translate';
@@ -313,7 +313,6 @@ import { $tt } from '@/utils/translate';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import type { IRangeForDatePicker } from '@pksep/yui';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { handleScroll } from '@/utils/pagination';
 import { printFromHtml } from '@/utils/print/print-from-html';
@@ -333,10 +332,14 @@ import { ProductTypeEnum } from '@/utils/enums';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import useCalendar from '@/extensions/use-calendar';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 const router = useRouter();
 const movementObjectStore = useMovementObjectStore();
 const shipmentsStore = useShipmentStore();
+
+const { range, handleChange } = useCalendar();
 
 const assigneType = {
   [IzdType.product]: ProductTypeEnum.product,
@@ -356,10 +359,6 @@ const state = reactive({
   selectedId: null,
   shComplitId: null,
   date: {
-    start: null,
-    end: null
-  },
-  range: {
     start: null,
     end: null
   },
@@ -386,12 +385,6 @@ const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
   state.isShowProductModal = false;
   state.selectedId = null;
-};
-
-const unmountDate = async (range: IRangeForDatePicker): Promise<void> => {
-  state.range = range;
-  wrapDate(state.range);
-  await fetchHistory();
 };
 
 const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
@@ -470,35 +463,26 @@ const handleClickRevision = (id: number, type: string): void => {
   openInNewTab(route.fullPath);
 };
 
+watch([() => range.value.start, () => range.value.end], () => {
+  clearHistory();
+  fetchHistory();
+});
+
 const clearHistory = (): void => {
   state.page = 0;
   movementObjectStore.clearMovementObjectHistory();
-};
-
-const wrapDate = (range: IRangeForDatePicker): void => {
-  if (range.start === null) {
-    state.date.end = range.end || new Date(8.64e15);
-    state.date.start = new Date(0);
-    return;
-  }
-  if (range.end === null) {
-    state.date.start = range.start || new Date(0);
-    state.date.end = new Date(8.64e15);
-    return;
-  }
-  state.date = range;
 };
 
 const fetchHistory = async (): Promise<void> => {
   if (!state.isCanFetch) return;
   state.isCanFetch = false;
   state.loader = true;
-  if (state.range?.start === null && state.range?.end === null) {
-    wrapDate(state.date);
-  }
+
+  const date = getTimeForRequest(range.value);
+
   await movementObjectStore.fetchOneObjectHistory({
     byParents: state.byParents,
-    date: state.date,
+    date,
     page: state.page
   });
 
