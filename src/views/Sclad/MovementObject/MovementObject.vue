@@ -483,7 +483,8 @@ const fetchHistory = async (): Promise<void> => {
   await movementObjectStore.fetchOneObjectHistory({
     byParents: state.byParents,
     date,
-    page: state.page
+    page: state.page,
+    isCheckChildrens: true
   });
 
   nextTick(() => {
