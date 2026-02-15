@@ -7,7 +7,12 @@
     :open="state.openModal"
     @close="destroyModalF"
   >
-    <template #title> {{ $t('orderList.title') }} </template>
+    <template #title>
+      <div style="display: flex; align-items: center; gap: 10px">
+        {{ $t('orderList.title') }}
+        <TourButton tour-id="modal-shipments-to-ized" />
+      </div>
+    </template>
 
     <template #default>
       <section
@@ -37,6 +42,7 @@
           <p
             v-if="type !== EntityTypes.material"
             class="modal-shipments-to-ized__info"
+            data-testid="ModalShipmentsToIzed-Info-Designation"
           >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t('orderList.info.designation') }}:
@@ -55,6 +61,7 @@
           <div
             v-if="props.type !== EntityTypes.product"
             class="modal-shipments-to-ized__info"
+            data-testid="ModalShipmentsToIzed-Info-Demand"
           >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t('orderList.info.demandByStorageOrder') }}:
@@ -70,7 +77,7 @@
 
           <div
             class="modal-shipments-to-ized__info"
-            data-testid="ModalShipmentsToIzed-CountOfSclad"
+            data-testid="ModalShipmentsToIzed-Info-QuantityInStock"
           >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t('orderList.info.quantityInStock') }}:
@@ -85,7 +92,7 @@
           </div>
           <div
             class="modal-shipments-to-ized__info"
-            data-testid="ModalShipmentsToIzed-CountOfSclad"
+            data-testid="ModalShipmentsToIzed-Info-QuantityInKit"
           >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t('orderList.info.quantityInKit') }}:
@@ -93,14 +100,13 @@
 
             <span
               class="modal-shipments-to-ized__info-value"
-              data-testid="ModalShipmentsToIzed-CountOfSclad-Quantity"
             >
               {{ state.izdels?.in_kit }}
             </span>
           </div>
           <div
             class="modal-shipments-to-ized__info"
-            data-testid="ModalShipmentsToIzed-CountOfSclad"
+            data-testid="ModalShipmentsToIzed-Info-FreeQuantity"
           >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t('orderList.info.freeQuantity') }}:
@@ -108,7 +114,6 @@
 
             <span
               class="modal-shipments-to-ized__info-value"
-              data-testid="ModalShipmentsToIzed-CountOfSclad-Quantity"
             >
               {{ moreMinusNum(state.izdels?.quantity - state.izdels?.in_kit) }}
             </span>
@@ -680,6 +685,11 @@ import { showMessage } from '@/utils';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
+import TourButton from '@/UI/TourButton.vue';
+import { useTour } from '@/extensions/use-tour';
+import { modalShipmentsToIzedTour } from './modal-shipments-to-ized.tour';
+
+useTour('modal-shipments-to-ized', modalShipmentsToIzedTour);
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

@@ -1,6 +1,11 @@
 <template>
   <BasePage id="online-tablo" class="main" data-testid="OnlineBoard-main">
-    <template #title>Онлайн табло для МО по ПЗ Сборки</template>
+    <template #title>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        Онлайн табло для МО по ПЗ Сборки
+        <TourButton tour-id="board-production-mo" />
+      </div>
+    </template>
     <div class="header-block">
       <BoardFilters
         data-testid="OnlineBoard-boardFilters"
@@ -64,6 +69,11 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import OperationTableProductionMO from '@/components/OnlineBoard/OperationTableProductionMO.vue';
+import TourButton from '@/UI/TourButton.vue';
+import { useTour } from '@/extensions/use-tour';
+import { boardProductionMOTour } from '@/views/OnlineBoard/board-production-mo.tour';
+
+useTour('board-production-mo', boardProductionMOTour);
 
 const productionTaskStore = useProductionTaskStore();
 

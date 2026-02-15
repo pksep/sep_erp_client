@@ -3,8 +3,9 @@
     <div class="filter">
       <div>
         <YTooltip
+          id="board-filter-calendar"
           position="top-center"
-          style="z-index: 999"
+          style="z-index: 10"
           :hint="tooltipTextDate"
         >
           <YCalendar
@@ -14,6 +15,7 @@
           />
         </YTooltip>
         <YBaseFilter
+          id="board-filter-employees"
           v-model="state.defaultOption"
           default-option="Все"
           style="min-width: 146px; width: fit-content"
@@ -24,6 +26,7 @@
           @change="handleSelectUser"
         />
         <YBaseFilter
+          id="board-filter-operations"
           v-model="state.defaultSelectedOperations"
           class="board-filters__operation-filter"
           default-option="Все"
@@ -51,6 +54,7 @@
       </div>
       <div>
         <OrderFilter
+          id="board-filter-orders"
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
           @unmount-open="unmountOpenOrderFilter"
@@ -58,12 +62,14 @@
           @unmount-type="typeOrderFiltering"
         />
         <ParentFilter
+          id="board-filter-parents"
           class="board-filters__parent-filter"
           multiple
           :is-show-detal="workingType === StockOrderType.metall ? true : false"
           @unmount-select="unmountParentFilter"
         />
         <ProductionFilter
+          id="board-filter-production"
           class="board-filters__production-filter"
           data-testid="BoardFilters-ProductionFilter"
           @unmount-select="selectProductionTask"

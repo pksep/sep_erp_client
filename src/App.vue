@@ -24,26 +24,36 @@
   <template v-if="!state.renderApplication">
     <Authorization />
   </template>
-  <VOnboardingWrapper
-    ref="wrapper"
-    :options="{
-      labels: {
-        previousButton: 'Назад',
-        nextButton: 'Далее',
-        finishButton: 'Завершить'
-      }
-    }"
-    :steps="onboardingStore.activeTour"
-    @exit="onFinish"
-    @finish="onFinish"
-  />
+  <dialog
+    ref="tourDialog"
+    class="tour-dialog"
+    @close.prevent
+    @cancel.prevent
+  >
+    <VOnboardingWrapper
+      ref="wrapper"
+      :options="{
+        labels: {
+          previousButton: 'Назад',
+          nextButton: 'Далее',
+          finishButton: 'Завершить'
+        },
+        overlay: {
+          preventOverlayInteraction: false
+        }
+      }"
+      :steps="onboardingStore.activeTour"
+      @exit="onFinish"
+      @finish="onFinish"
+    />
+  </dialog>
 </template>
 <script setup lang="ts">
 import '@/assets/style/style.css';
 import HeadersNav from '@/UI/HeaderNav.vue';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
-import { computed, reactive, watch, ref, nextTick } from 'vue';
+import { computed, reactive, watch, ref, nextTick, onMounted, onUnmounted } from 'vue';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications';
 import PushNotification from '@/UI/PushNotification';
 import { useAuthStore } from '@/stores/auth';
@@ -63,20 +73,62 @@ const globalStore = useGlobalStore();
 const onboardingStore = useOnboardingStore();
 
 const wrapper = ref(null);
+const tourDialog = ref<HTMLDialogElement | null>(null);
 const { start } = useVOnboarding(wrapper);
+
+// Глобальный слушатель: при выполнении тура, предотвращает закрытие модального окна при клике на
+// прозрачный слой модального окна. Модальное окно имеет pointer-events:none, поэтому клики проходят
+// через него и закрывают YModal, вызывая @click.self close.
+const handleTourClick = (event: Event) => {
+  if (!onboardingStore.isTourRunning) return;
+  const target = event.target as HTMLElement;
+  // Пропускаем только клики, которые приходят непосредственно на прозрачный слой модального окна
+  // (не на само туровый модальное окно, потому что оно имеет pointer-events:none). Это предотвращает
+  // обработку @click.self YModal'а.
+  if (target.tagName === 'DIALOG' && !target.classList.contains('tour-dialog')) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+};
+
+onMounted(() => {
+  // Фаза захвата, чтобы мы перехватывали до обработчиков компонентов
+  document.addEventListener('click', handleTourClick, true);
+  document.addEventListener('mousedown', handleTourClick, true);
+  document.addEventListener('pointerdown', handleTourClick, true);
+});
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleTourClick, true);
+  document.removeEventListener('mousedown', handleTourClick, true);
+  document.removeEventListener('pointerdown', handleTourClick, true);
+});
 
 watch(
   () => onboardingStore.isTourRunning,
   async val => {
     if (val) {
       await nextTick();
+      // Открываем туровый диалог в верхнем слое, чтобы он отображался поверх всех других диалогов
+      if (tourDialog.value && !tourDialog.value.open) {
+        tourDialog.value.showModal();
+      }
       start();
+    } else {
+      // Закрываем туровый диалог при завершении тура, чтобы разблокировать интерфейс
+      if (tourDialog.value?.open) {
+        tourDialog.value.close();
+      }
     }
   }
 );
 
 const onFinish = () => {
   onboardingStore.stopTour();
+  // Безопасность: убедимся, что диалог закрыт
+  if (tourDialog.value?.open) {
+    tourDialog.value.close();
+  }
 };
 
 const state = reactive({
@@ -216,5 +268,41 @@ input[type='checkbox'] {
   font-size: 14px !important;
   font-weight: 600 !important;
   margin: 0 !important;
+}
+
+/* Tour dialog: transparent container that enters the browser top layer via showModal() */
+.tour-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tour-dialog::backdrop {
+  background: transparent;
+}
+
+.tour-dialog[open] {
+  display: block;
+}
+
+/* v-onboarding: ensure wrapper covers viewport */
+[data-v-onboarding-wrapper] {
+  position: fixed !important;
+  inset: 0 !important;
+  pointer-events: auto !important;
+}
+
+.v-onboarding-item,
+.v-onboarding-item__popover {
+  pointer-events: auto !important;
 }
 </style>

@@ -1,5 +1,9 @@
 import { TourStep } from '@/stores/onboarding';
 
+/**
+ * @title Настройки
+ * @type Страница
+ */
 export const settingsTour: TourStep[] = [
   {
     attachTo: { element: '#settings-header' },
