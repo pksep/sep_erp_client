@@ -24,13 +24,26 @@
   <template v-if="!state.renderApplication">
     <Authorization />
   </template>
+  <VOnboardingWrapper 
+    ref="wrapper" 
+    :steps="onboardingStore.activeTour"
+    :options="{
+      labels: {
+        previousButton: 'Назад',
+        nextButton: 'Далее',
+        finishButton: 'Завершить'
+      }
+    }"
+    @finish="onFinish"
+    @exit="onFinish"
+  />
 </template>
 <script setup lang="ts">
 import '@/assets/style/style.css';
 import HeadersNav from '@/UI/HeaderNav.vue';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch, ref, nextTick } from 'vue';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications';
 import PushNotification from '@/UI/PushNotification';
 import { useAuthStore } from '@/stores/auth';
@@ -38,12 +51,30 @@ import { RouteLocation, useRoute, useRouter } from 'vue-router';
 import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 import { useNavigationStore } from './stores/navigation';
 import { useGlobalStore } from '@/stores/global';
+import { VOnboardingWrapper, useVOnboarding } from 'v-onboarding';
+import { useOnboardingStore } from '@/stores/onboarding';
+import 'v-onboarding/dist/style.css';
 
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const navigationStore = useNavigationStore();
 const globalStore = useGlobalStore();
+const onboardingStore = useOnboardingStore();
+
+const wrapper = ref(null);
+const { start, finish } = useVOnboarding(wrapper);
+
+watch(() => onboardingStore.isTourRunning, async (val) => {
+  if (val) {
+    await nextTick();
+    start();
+  }
+});
+
+const onFinish = () => {
+  onboardingStore.stopTour();
+};
 
 const state = reactive({
   renderApplication: computed(
@@ -175,5 +206,12 @@ input[type='checkbox'] {
       padding-left: 60px;
     }
   }
+}
+
+/* v-onboarding: уменьшение заголовка шага */
+.v-onboarding-item__header-title {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
 }
 </style>

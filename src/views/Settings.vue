@@ -1,6 +1,11 @@
 <template>
   <BasePage>
-    <template #title> Настройки </template>
+    <template #title>
+      <div id="settings-header" style="display: flex; align-items: center; gap: 10px;">
+        Настройки
+        <TourButton tour-id="settings-page" />
+      </div>
+    </template>
 
     <template #default>
       <div class="settings-block" data-testid="SettingsPage">
@@ -182,6 +187,11 @@ import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { Card } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import TourButton from '@/UI/TourButton.vue';
+import { useTour } from '@/extensions/use-tour';
+import { settingsTour } from '@/views/Settings/settings.tour';
+
+useTour('settings-page', settingsTour);
 
 const authStore = useAuthStore();
 const state = reactive({
