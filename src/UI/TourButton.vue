@@ -3,15 +3,15 @@
     <slot>
       <!-- Default Icon if no slot provided -->
       <svg
+        class="feather feather-help-circle"
         fill="none"
         height="24"
         stroke="currentColor"
-        stroke-width="2"
         stroke-linecap="round"
-        viewBox="0 0 24 24"
         stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
         width="24"
-        class="feather feather-help-circle"
         xmlns="http://www.w3.org/2000/svg"
       >
         <circle cx="12" cy="12" r="10" />
