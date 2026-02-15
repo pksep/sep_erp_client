@@ -63,7 +63,7 @@ const globalStore = useGlobalStore();
 const onboardingStore = useOnboardingStore();
 
 const wrapper = ref(null);
-const { start, finish } = useVOnboarding(wrapper);
+const { start } = useVOnboarding(wrapper);
 
 watch(
   () => onboardingStore.isTourRunning,
