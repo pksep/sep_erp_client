@@ -1,7 +1,10 @@
 <template>
   <BasePage>
     <template #title>
-      <div id="settings-header" style="display: flex; align-items: center; gap: 10px;">
+      <div
+        id="settings-header"
+        style="display: flex; align-items: center; gap: 10px"
+      >
         Настройки
         <TourButton tour-id="settings-page" />
       </div>

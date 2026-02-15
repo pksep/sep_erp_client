@@ -24,9 +24,8 @@
   <template v-if="!state.renderApplication">
     <Authorization />
   </template>
-  <VOnboardingWrapper 
-    ref="wrapper" 
-    :steps="onboardingStore.activeTour"
+  <VOnboardingWrapper
+    ref="wrapper"
     :options="{
       labels: {
         previousButton: 'Назад',
@@ -34,8 +33,9 @@
         finishButton: 'Завершить'
       }
     }"
-    @finish="onFinish"
+    :steps="onboardingStore.activeTour"
     @exit="onFinish"
+    @finish="onFinish"
   />
 </template>
 <script setup lang="ts">
@@ -65,12 +65,15 @@ const onboardingStore = useOnboardingStore();
 const wrapper = ref(null);
 const { start, finish } = useVOnboarding(wrapper);
 
-watch(() => onboardingStore.isTourRunning, async (val) => {
-  if (val) {
-    await nextTick();
-    start();
+watch(
+  () => onboardingStore.isTourRunning,
+  async val => {
+    if (val) {
+      await nextTick();
+      start();
+    }
   }
-});
+);
 
 const onFinish = () => {
   onboardingStore.stopTour();

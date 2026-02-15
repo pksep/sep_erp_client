@@ -47,7 +47,6 @@ app.config.errorHandler = (err, instance, trace) => {
   console.error(instance?.$options?.__name, '|', trace, '\n', err);
 };
 
-
 app
   .use(piniaStore)
   .use(i18n)
