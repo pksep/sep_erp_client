@@ -98,9 +98,7 @@
               {{ $t('orderList.info.quantityInKit') }}:
             </span>
 
-            <span
-              class="modal-shipments-to-ized__info-value"
-            >
+            <span class="modal-shipments-to-ized__info-value">
               {{ state.izdels?.in_kit }}
             </span>
           </div>
@@ -112,9 +110,7 @@
               {{ $t('orderList.info.freeQuantity') }}:
             </span>
 
-            <span
-              class="modal-shipments-to-ized__info-value"
-            >
+            <span class="modal-shipments-to-ized__info-value">
               {{ moreMinusNum(state.izdels?.quantity - state.izdels?.in_kit) }}
             </span>
           </div>

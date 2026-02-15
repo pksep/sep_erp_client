@@ -24,12 +24,7 @@
   <template v-if="!state.renderApplication">
     <Authorization />
   </template>
-  <dialog
-    ref="tourDialog"
-    class="tour-dialog"
-    @close.prevent
-    @cancel.prevent
-  >
+  <dialog ref="tourDialog" class="tour-dialog" @cancel.prevent @close.prevent>
     <VOnboardingWrapper
       ref="wrapper"
       :options="{
@@ -53,7 +48,15 @@ import '@/assets/style/style.css';
 import HeadersNav from '@/UI/HeaderNav.vue';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
-import { computed, reactive, watch, ref, nextTick, onMounted, onUnmounted } from 'vue';
+import {
+  computed,
+  reactive,
+  watch,
+  ref,
+  nextTick,
+  onMounted,
+  onUnmounted
+} from 'vue';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications';
 import PushNotification from '@/UI/PushNotification';
 import { useAuthStore } from '@/stores/auth';
@@ -85,7 +88,10 @@ const handleTourClick = (event: Event) => {
   // Пропускаем только клики, которые приходят непосредственно на прозрачный слой модального окна
   // (не на само туровый модальное окно, потому что оно имеет pointer-events:none). Это предотвращает
   // обработку @click.self YModal'а.
-  if (target.tagName === 'DIALOG' && !target.classList.contains('tour-dialog')) {
+  if (
+    target.tagName === 'DIALOG' &&
+    !target.classList.contains('tour-dialog')
+  ) {
     event.stopPropagation();
     event.preventDefault();
   }

@@ -1,7 +1,7 @@
 <template>
   <BasePage id="online-tablo" class="main" data-testid="OnlineBoard-main">
     <template #title>
-      <div style="display: flex; align-items: center; gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 10px">
         Онлайн табло для МО по ПЗ Сборки
         <TourButton tour-id="board-production-mo" />
       </div>
