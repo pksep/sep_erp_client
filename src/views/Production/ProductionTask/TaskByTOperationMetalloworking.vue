@@ -12,17 +12,7 @@
         </div>
 
         <div class="task-by-operation__label">
-          <div class="task-by-user__label-title">Дата:</div>
-
-          <YCalendar is-small :set-date="date" @change="handleChangeDate" />
-
-          <div class="task-by-user__label-title">Время:</div>
-
-          <YTimePicker
-            hide-clear-button
-            :model-value="date"
-            @update:model-value="handleChangeTime"
-          />
+          <YCalendar is-range :range @change="handleChange" />
 
           <YBaseFilter
             v-model="stateEquipments.equipmentIds"
@@ -41,6 +31,7 @@
             ref="table"
             class="task-by-operation__table"
             :items="state.positions"
+            :product-type="productionOperationType"
             :total-info="state.totalInfo"
             :type="ExecutiveTypeEnum.equipment"
             @unmount-change-executer="unmountChangeExecuter"
@@ -85,11 +76,9 @@ import {
   IShortOperationItem
 } from '@/components/ProductionTask/interface';
 import {
-  calculateEndDate,
   IzdType,
   ModelMarks,
   ModelOperation,
-  OperationTime,
   StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
@@ -104,24 +93,41 @@ import { isClientError } from '@pksep/reqi';
 import useCalendar from '@/extensions/use-calendar';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import Loader from '@/UI/Loader.vue';
+import { IRangeForDatePicker } from '@/utils/interface';
+import useFilters from '@/extensions/filters/use-filter';
 
 const router = useRouter();
 const {
   fetchProductionTaskByTOperation,
   fetchSetEquipmentToProductionTaskItem,
-  fetchGetStartTimeDetalByOperationId,
-  fetchSetStartTimeDetalByOperationId,
   fetchChangeDetalIdxByOperationPosId
 } = useProductionTask();
 
-const { date, handleChange } = useCalendar();
-
 const props = defineProps<{
-  productionOperationType?: string;
+  productionOperationType?: StockOrderType;
   tOperationId?: string;
   productionTaskIds?: string | string[];
   equipmentIdsFilter?: string | string;
+  startDate?: string | null;
+  endDate?: string | null;
 }>();
+const { setQueries } = useFilters();
+
+const defaultRange: IRangeForDatePicker = {
+  start: props.startDate
+    ? new Date(props.startDate)
+    : props.startDate === null
+      ? null
+      : new Date(),
+  end: props.endDate
+    ? new Date(props.endDate)
+    : props.endDate === null
+      ? null
+      : new Date()
+};
+const { range, handleChange } = useCalendar({
+  defaultRange
+});
 
 const {
   loadEquipmentForFilter,
@@ -145,7 +151,7 @@ const state = reactive<{
   currentEndTime: Date | null;
   totalInfo: IExecutiveBodyTotalProps;
 }>({
-  loader: true,
+  loader: false,
   data: {
     positions: [],
     equipment: { name: '' }
@@ -259,24 +265,6 @@ const changeEquipmentInPosition = async (
   }
 };
 
-const handleChangeDate = (newDate: Date): void => {
-  const hours = date.value.getHours();
-  const minuts = date.value.getMinutes();
-
-  const formatedDate = new Date(
-    newDate.getFullYear(),
-    newDate.getMonth(),
-    newDate.getDate(),
-    hours,
-    minuts
-  );
-  handleChange(formatedDate);
-};
-
-const handleChangeTime = (newDate: Date): void => {
-  date.value = new Date(newDate);
-};
-
 /**
  * Изменяет очердь позиции в основном массиве данных
  * @param operationPosId
@@ -299,38 +287,15 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
 
   const timeToPrepareDeficit = item.metalloworkingTime + item.assembleTime;
 
-  let startTime;
-
-  const createTime = new OperationTime(
-    item.currentOperation,
-    item.remainingByProductionTask
-  ).count;
-
-  if (state.currentEndTime) {
-    startTime = state.currentEndTime;
-
-    state.currentEndTime = calculateEndDate(state.currentEndTime, createTime);
-  } else {
-    startTime = calculateEndDate(date.value, 0);
-    state.currentEndTime = calculateEndDate(date.value, createTime);
-  }
-
-  const correctCreateTime =
-    item.producitonTaskType === StockOrderType.ass
-      ? item.calculatedCreateTime
-      : startTime
-        ? calculateEndDate(startTime, createTime)
-        : '-';
-
   return {
     typeLabel,
     designation: item.entity.designation,
     entityId: item.entity.id,
     remaining: item.remainingByProductionTask,
-    startTime: startTime ? getLocalDateAndTime(startTime, true) : '-',
+    startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
 
     type,
-    calculatedCreateTime: correctCreateTime,
+    calculatedCreateTime: item.calculatedCreateTime,
     calculateNeedsTime: item.calculateNeedsTime
       ? getLocalDateAndTime(item.calculateNeedsTime, true)
       : '-',
@@ -386,24 +351,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
  * Заглушка установки стартового времени, пока на бэке не напишут
  */
 const setStartTime = (): void => {
-  let startTime;
-
-  state.currentEndTime = null;
-
   state.positions.forEach(item => {
-    if (state.currentEndTime) {
-      startTime = state.currentEndTime;
-
-      state.currentEndTime = calculateEndDate(
-        state.currentEndTime,
-        item.createTimeMax
-      );
-    } else {
-      startTime = calculateEndDate(date.value, 0);
-      state.currentEndTime = calculateEndDate(date.value, item.createTimeMax);
-    }
-
-    item.startTime = startTime ? getLocalDateAndTime(startTime, true) : '-';
+    item.startTime = '-';
   });
 };
 
@@ -486,44 +435,8 @@ const handlePrint = (): void => {
   });
 };
 
-const initTime = async (): Promise<void> => {
-  if (!props.tOperationId) return;
-
-  try {
-    const typeOperationId = Number(props.tOperationId);
-
-    const time = await fetchGetStartTimeDetalByOperationId(typeOperationId);
-
-    date.value = new Date(time?.time || Date.now());
-  } catch (error) {
-    if (isClientError(error)) {
-      return showMessage('Ошибка получения времени', error.message, 'e');
-    }
-
-    throw error;
-  }
-};
-
-const setTime = async (): Promise<void> => {
-  if (!props.tOperationId || !date.value) return;
-
-  try {
-    const typeOperationId = Number(props.tOperationId);
-
-    await fetchSetStartTimeDetalByOperationId(
-      typeOperationId,
-      date.value.toString()
-    );
-  } catch (error) {
-    if (isClientError(error)) {
-      return showMessage('Ошибка изменения времени', error.message, 'e');
-    }
-
-    throw error;
-  }
-};
-
 const loadOperation = async (): Promise<void> => {
+  state.loader = true;
   const tOperationId = Number(props.tOperationId);
   const productionOperationType = props.productionOperationType;
   const porudciontTaskId = +props.productionTaskIds;
@@ -531,26 +444,32 @@ const loadOperation = async (): Promise<void> => {
     operationTypeId: tOperationId,
     taskId: porudciontTaskId,
     productionOperationType,
-    equipmentIds: stateEquipments.equipmentIds.map(Number)
+    equipmentIds: stateEquipments.equipmentIds.map(Number),
+    range: range.value
   });
 
   state.positions =
     state.data.positions?.map(item => getTaskByEquipmentItem(item)) || [];
 
   setTotalTime();
+  state.loader = false;
 };
 
-watch(
-  () => date.value,
-  async (newVal, oldVal) => {
-    state.currentEndTime = null;
-    if (oldVal && newVal.toString() !== oldVal.toString()) {
-      await setTime();
-    }
+/**
+ * Устанавливаем данные для фильтров, чтобы при обновление страницы они сохранились
+ */
+const setPath = (): void => {
+  setQueries({
+    startDate: range.value?.start ? range.value?.start.toString() : null,
 
-    init();
-  }
-);
+    endDate: range.value?.end ? range.value?.end.toString() : null
+  });
+};
+
+watch([() => range.value.start, () => range.value.end], () => {
+  loadOperation();
+  setPath();
+});
 
 watch(
   () => stateEquipments.equipmentIds,
@@ -568,8 +487,6 @@ const init = async (): Promise<void> => {
   }
 
   await Promise.all([loadEquipmentForFilter(), loadOperation()]);
-
-  state.loader = false;
 };
 
 const setTotalTime = (): void => {
@@ -582,17 +499,23 @@ const setTotalTime = (): void => {
 };
 
 onMounted(async () => {
-  initTime();
+  init();
 });
 </script>
 
 <style scoped>
-.task-by-operation__content,
-.task-by-operation__list {
+.task-by-operation__content {
   display: flex;
   flex-direction: column;
   gap: 15px;
 }
+.task-by-operation__list {
+  background-color: var(--white);
+  padding: 15px;
+  border-radius: 10px;
+  height: calc(100vh - 310px);
+}
+
 .task-by-operation__label {
   display: flex;
   align-items: center;
@@ -601,7 +524,7 @@ onMounted(async () => {
 }
 
 .task-by-operation__table {
-  max-height: calc(100vh - 310px);
+  max-height: calc(100vh - 345px);
 }
 
 .task-by-operation__equipment {
@@ -620,10 +543,6 @@ onMounted(async () => {
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
   padding: 0;
   min-height: fit-content;
-}
-
-:deep(.date-picker-close-yui-kit) {
-  display: none !important;
 }
 
 .task-by-operation__equipment-filter {

@@ -12,7 +12,8 @@ import {
   IzdType,
   ModelProductionTask,
   ModelUser,
-  ProductionOperationType
+  ProductionOperationType,
+  StockOrderType
 } from '@pksep/zod-shared';
 
 export interface IShortOperationItem {
@@ -37,6 +38,7 @@ export interface IExecutiveTableItem {
   entityId: number;
   productionOperationType: ProductionOperationType;
   attention: boolean;
+  positionDescription?: string;
   description?: string;
   discontinued: boolean;
   shipmentId: number;
@@ -45,8 +47,10 @@ export interface IExecutiveTableItem {
   designation: string;
   name: string;
   dateShipment: string;
+  dateExecution: string;
   countByProductionTask: number;
   remaining: number;
+  idxByCurrentEquipment?: number;
   remainingByProductionTask?: number;
   timeToPrepare: string;
   operation: number;
@@ -105,12 +109,14 @@ export interface IExecutiveTableItemNew extends IStateEntity {
 export interface IExecutiveTableProps extends IDataTestidProp {
   items: IExecutiveTableItem[];
   isShowExtensionTime?: boolean;
+  totalInfo?: IExecutiveBodyTotalProps;
 }
 
 export interface IExecutiveTableNewProps extends IDataTestidProp {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
   totalInfo?: IExecutiveBodyTotalProps;
+  productType: StockOrderType;
 }
 
 export interface IExecutiveTableEmit {
@@ -122,30 +128,6 @@ export interface IExecutiveTableEmit {
     executerLabel: string
   ): void;
   (e: 'unmount-reset-executer', operationPosId: number): void;
-}
-
-export interface IExecutiveBodyProps extends IDataTestidProp {
-  id?: number;
-  numberTask: string;
-  tasks?: IExecutiveTableItem[];
-  task?: IExecutiveTableItem;
-  timeForStart?: string;
-  executer?: string;
-  dateExecution: Date;
-  descripiton?: string;
-  relativeTime?: number;
-  idxByCurrentUser?: number;
-  quantityMax?: number;
-  createTimeMax?: number;
-  endDate?: Date;
-  productionOperationpositionId?: number;
-  fabricationTime?: number;
-  operationPosId?: number;
-
-  isShowExtensionTime?: boolean;
-
-  calculateNeedsTime?: string;
-  calculatedCreateTime?: string;
 }
 
 export interface IExecutiveContentItem
@@ -234,4 +216,8 @@ export interface ITablePTByEntityTask {
 
 export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
   tasks: ITablePTByEntityTask[];
+}
+
+export interface IExecutiveEquipmentEmit {
+  (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
 }

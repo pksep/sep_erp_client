@@ -13,7 +13,9 @@ const taskByToperationMetalloworkingRoute: RouteRecordRaw = {
     productionOperationType: route.query.productionOperationType,
     tOperationId: route.query.tOperationId,
     productionTaskIds: route.query.productionTaskIds,
-    equipmentIdsFilter: route.query.equipmentIdsFilter
+    equipmentIdsFilter: route.query.equipmentIdsFilter,
+    startDate: route.query.startDate,
+    endDate: route.query.endDate
   })
 };
 
