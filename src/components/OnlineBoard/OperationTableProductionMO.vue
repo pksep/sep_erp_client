@@ -393,6 +393,7 @@
           :key="`oper_${operInx}`"
           :count="operation.actualCount"
           :date-execute="operation.endTime"
+          :execution-time="operation.minutesToDo"
           :finished-count="operation.markCreated"
           :is-show-material-info="operInx === 0"
           :start-time="item.startTime"
