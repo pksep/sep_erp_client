@@ -2344,7 +2344,11 @@ const trueStatus = () => {
 };
 
 const openOperationPathMetall = (detal: any): void => {
-  const metal = detal.metaloworking;
+  let metal = detal.metaloworking;
+
+  if (props.cbedId || props.productId) {
+    if (detal.metaloworking?.length) metal = detal.metaloworking[0];
+  }
 
   if (detal.production_ordered <= 0) {
     return showMessage(
@@ -2354,7 +2358,11 @@ const openOperationPathMetall = (detal: any): void => {
     );
   }
 
-  if (detal?.techProcesses) metal.tech_process = detal.techProcesses;
+  if (metal?.detal?.techProcesses) {
+    metal.tech_process = metal.detal.techProcesses;
+  } else if (detal?.techProcesses) {
+    metal.tech_process = detal.techProcesses;
+  }
 
   if (!metal?.tech_process?.operations)
     return showMessage('', 'Нет операций в технологическом процессе!', 'w');

@@ -375,7 +375,7 @@
           class="table-yui-kit__body"
           group="positions"
           handle=".drag-handle_active"
-          item-key="idxByCurrentUser"
+          item-key="operationPositionId"
           style="display: contents"
           tag="tbody"
           :data-testid="`${dataTestid}-Tbody`"
