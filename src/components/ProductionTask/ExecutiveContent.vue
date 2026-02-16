@@ -604,26 +604,23 @@
                 {{ position.operation }}
               </YTableTd>
 
-              <TableTdOperationExtension
-                :id="position.prevOperation?.id"
+              <TableTdOperation
                 class="executive-table__td executive-table__td-operation"
                 :count="position.prevOperation?.total"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-PrevOperation`"
-                :date-execute="new Date(position.calculatedTime)"
                 :finished-count="position.prevOperation?.complited"
               >
                 {{ position.prevOperation.name }}
-              </TableTdOperationExtension>
+              </TableTdOperation>
 
-              <TableTdOperationExtension
-                :id="position.prevOperation?.id"
+              <TableTdOperation
                 class="executive-table__td executive-table__td-operation"
                 :count="position.currentOperation?.total"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-CurrentOperation`"
                 :finished-count="position.currentOperation?.complited"
               >
                 {{ position.currentOperation.name }}
-              </TableTdOperationExtension>
+              </TableTdOperation>
 
               <TableTdOperation
                 class="executive-table__td executive-table__td-operation"
@@ -901,7 +898,6 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();

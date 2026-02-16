@@ -3,7 +3,8 @@ import {
   IAttentionState,
   IDiscontinuedState,
   ITableEmit,
-  ITableProps
+  ITableProps,
+  IYModal
 } from '@/UI/interfaces/interfaces';
 import { ProductTypeEnum } from '@/utils/enums';
 import { IStateEntity } from '@/utils/interface';
@@ -220,4 +221,30 @@ export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
 
 export interface IExecutiveEquipmentEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
+}
+
+export interface IModalOperationByPt extends IYModal {
+  operationId: number | undefined;
+}
+
+export interface IOperationTableByPtOperation {
+  id: number;
+  name: string;
+  timeToPrepare: number;
+  complited: number;
+  startTime: string;
+  requiredTime: string;
+  plannedTime: string;
+}
+
+export interface IOperationByPtTableItem {
+  id: number;
+  number: string;
+  operations: IOperationTableByPtOperation[];
+}
+
+export interface IOperationByPtTableProps extends IDataTestidProp {
+  items: IOperationByPtTableItem[];
+  // По каком id открыли таблицу
+  fromId?: number;
 }

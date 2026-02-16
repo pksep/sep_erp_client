@@ -14,16 +14,20 @@
           />
 
           <YTooltip
+            v-if="id"
             class="table-td-operation__tootlip table-td-operation__tootlip"
             hint-class="table-td-operation__hint_planed"
             position="bottom-left"
             :hint="tooltipPlannedTime"
           >
-            <div class="table-td-operation__time">0/0</div>
+            <div class="table-td-operation__time">
+              {{ getTimeFromMinute(executionTime || 0) }}
+            </div>
           </YTooltip>
         </div>
 
         <YTooltip
+          v-if="id"
           class="table-td-operation__tootlip"
           position="bottom-left"
           :hint="tootlipCount"
@@ -37,15 +41,25 @@
         </YTooltip>
       </div>
 
-      <div class="table-td-operation__name">
-        <template v-if="!isEmpty">
+      <template v-if="!isEmpty">
+        <div
+          class="table-td-operation__name link"
+          @click="handleClickOnOperation"
+        >
           <slot></slot>
-        </template>
+        </div>
+      </template>
 
-        <template v-else> - </template>
-      </div>
+      <template v-else> - </template>
 
-      <div v-if="dateExecute" class="table-td-operation__date">
+      <div
+        v-if="dateExecute"
+        class="table-td-operation__date"
+        :class="{
+          'table-td-operation__date_red':
+            new Date(dateExecute) > new Date(startTime)
+        }"
+      >
         {{ getLocalDateAndTime(dateExecute, true) }}
       </div>
 
@@ -60,6 +74,7 @@
         </div>
 
         <YTooltip
+          v-if="isShowMaterialInfo && id"
           class="table-td-operation__tootlip"
           position="bottom-left"
           :hint="tooltipStorage"
@@ -104,8 +119,12 @@
 </template>
 
 <script setup lang="ts">
-import { ITableTdOperationExtensionProps } from '@/UI/Table/interface';
+import {
+  ITableTdOperationEmit,
+  ITableTdOperationExtensionProps
+} from '@/UI/Table/interface';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeFromMinute } from '@/utils/time';
 import { computed } from 'vue';
 
 defineOptions({
@@ -113,8 +132,12 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<ITableTdOperationExtensionProps>(), {
-  dataTestid: 'TableTdOperation'
+  dataTestid: 'TableTdOperation',
+  isShowMaterialInfo: false,
+  dateExecute: undefined
 });
+
+const emit = defineEmits<ITableTdOperationEmit>();
 
 const isStartedOperation = computed(
   () =>
@@ -156,6 +179,10 @@ const tdClass = computed(() => [
     'table-td-operation_empty': isEmpty.value
   }
 ]);
+
+const handleClickOnOperation = (): void => {
+  emit('unmount-click', props.id);
+};
 </script>
 
 <style scoped>
@@ -170,6 +197,7 @@ const tdClass = computed(() => [
   top: 0;
   left: 0;
   height: 100%;
+  min-width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -248,6 +276,7 @@ const tdClass = computed(() => [
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  padding-bottom: 1px;
 
   font-size: 14px;
 }
@@ -261,7 +290,8 @@ const tdClass = computed(() => [
   color: var(--success-color);
 }
 
-.table-td-operation__icon_cross {
+.table-td-operation__icon_cross,
+.table-td-operation__date_red {
   color: var(--error-dark-color);
 }
 </style>

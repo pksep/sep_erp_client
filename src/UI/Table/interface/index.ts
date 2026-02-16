@@ -22,7 +22,10 @@ export interface ITableTdOperationProps extends IDataTestidProp {
 export interface ITableTdOperationExtensionProps
   extends ITableTdOperationProps {
   id: number | undefined;
-  dateExecute?: Date | undefined;
+  executionTime?: number | undefined;
+  dateExecute?: Date | string | undefined;
+  startTime?: Date | string | undefined;
+  isShowMaterialInfo?: boolean;
 }
 
 export interface ITableTdOperationEmit {

@@ -387,64 +387,19 @@
         </YTableTd>
 
         <!-- Операции -->
-        <YTableTd
+        <TableTdOperationExtension
           v-for="(operation, operInx) of drawOperations(item)"
+          :id="operation.id"
           :key="`oper_${operInx}`"
-          data-testid="OperationTable-tdOperations"
-          :class="{
-            center: true,
-            operation: true,
-            'founded-operation': props.typeOperationIds?.includes(
-              operation.name
-            ),
-            [calculateOperationStyle(operation.markCreated, item.actualCount)]:
-              true
-          }"
-          :style="{
-            hyphens: 'auto',
-            background: !operation && 'var(--button-neutral-color)',
-            borderColor: operation
-              ? 'var(--border-color)'
-              : 'var(--border-color)'
-          }"
+          :count="operation.actualCount"
+          :date-execute="operation.endTime"
+          :finished-count="operation.markCreated"
+          :is-show-material-info="operInx === 0"
+          :start-time="item.startTime"
+          @unmount-click="handleClickOnOperation"
         >
-          <p v-if="!operation">-</p>
-          <div v-else>
-            <p>
-              {{ operation.full_name }}
-            </p>
-
-            <span
-              >({{ operation.markCreated }}/{{ operation.actualCount }})</span
-            >
-
-            <div class="center_block">
-              <YTooltip
-                hint="Время выполнения 1 шт ч/мин"
-                position="bottom-left"
-              >
-                <div class="center_block" style="margin-block: 0">
-                  <YIcon height="13" name="time" width="13" />
-                </div>
-              </YTooltip>
-
-              <span class="operation-duration-time">
-                ({{ getTimeFromMinute(operation.minutesToDo) }})
-              </span>
-            </div>
-
-            <span
-              :class="[
-                'operation-end-time',
-                new Date(operation.endTime) > new Date(item.startTime)
-                  ? 'color_red'
-                  : 'color_green'
-              ]"
-            >
-              {{ getLocalDateAndTime(operation.endTime, true) }}
-            </span>
-          </div>
-        </YTableTd>
+          {{ operation.full_name }}
+        </TableTdOperationExtension>
 
         <!-- Все по заказу склада -->
         <YTableTd
@@ -553,6 +508,12 @@
           :type="IzdType.detal"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalOperationByPt
+          :open="state.isShowOperationByPtModal"
+          :operation-id="state.selectedId"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -587,6 +548,8 @@ import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import ModalNeedShipmentsToSclad from '../Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
+import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
+import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -627,6 +590,7 @@ const state = reactive({
   selectProduct: null,
   selectDetalId: null,
   selectNeedShipmentDetalId: null,
+  selectedId: null,
 
   openDetal: false,
   entityTypeForShipment: StockOrderType.metall,
@@ -637,7 +601,8 @@ const state = reactive({
   selectProductionTaskId: null,
   showOperationPathModal: false,
   isShowOrdersModal: false,
-  isShowProductionTaskByParentsModal: false
+  isShowProductionTaskByParentsModal: false,
+  isShowOperationByPtModal: false
 });
 
 const unmountBanMark = (mark: ModelMarks): void => {
@@ -672,17 +637,6 @@ const drawOperations = (item: IGetDeficitsDetalByProductionTask) => {
   return operations;
 };
 
-const calculateOperationStyle = (
-  markCreated: number,
-  actualCount: number
-): string => {
-  return markCreated >= actualCount
-    ? 'success_operation'
-    : markCreated === 0
-      ? 'work_operation'
-      : 'process_operation';
-};
-
 const openModal = (detalId: number) => {
   state.openDetal = true;
   state.selectDetalId = detalId;
@@ -706,6 +660,15 @@ const unmountCloseModal = (): void => {
   state.isShowOrdersModal = false;
   state.isShowProductionTaskByParentsModal = false;
   state.selectDetalId = null;
+  state.isShowOperationByPtModal = false;
+  state.selectedId = null;
+};
+
+const handleClickOnOperation = (id: number): void => {
+  console.log('operation:', id);
+
+  state.selectedId = id;
+  state.isShowOperationByPtModal = true;
 };
 
 const openOperationPath = (entity: IGetDeficitsDetalByProductionTask) => {
