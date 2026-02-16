@@ -64,46 +64,48 @@
       </div>
 
       <div class="table-td-operation__icons">
-        <div class="table-td-operation__icon-wrapper">
-          <YIcon
-            class="table-td-operation__icon"
-            height="16"
-            name="time-attention"
-            width="16"
-          />
-        </div>
-
-        <YTooltip
-          v-if="isShowMaterialInfo && id"
-          class="table-td-operation__tootlip"
-          position="bottom-left"
-          :hint="tooltipStorage"
-        >
+        <template v-if="id">
           <div class="table-td-operation__icon-wrapper">
             <YIcon
               class="table-td-operation__icon"
-              height="18"
-              name="materials"
-              width="18"
-            />
-
-            <YIcon
-              v-if="isExistOnStorage"
-              class="table-td-operation__icon table-td-operation__icon_plus"
-              height="18"
-              name="plus"
-              width="18"
-            />
-
-            <YIcon
-              v-else
-              class="table-td-operation__icon table-td-operation__icon_cross"
-              height="18"
-              name="cross-large"
-              width="18"
+              height="16"
+              name="time-attention"
+              width="16"
             />
           </div>
-        </YTooltip>
+
+          <YTooltip
+            v-if="isShowMaterialInfo"
+            class="table-td-operation__tootlip"
+            position="bottom-left"
+            :hint="tooltipStorage"
+          >
+            <div class="table-td-operation__icon-wrapper">
+              <YIcon
+                class="table-td-operation__icon"
+                height="18"
+                name="materials"
+                width="18"
+              />
+
+              <YIcon
+                v-if="isExistOnStorage"
+                class="table-td-operation__icon table-td-operation__icon_plus"
+                height="18"
+                name="plus"
+                width="18"
+              />
+
+              <YIcon
+                v-else
+                class="table-td-operation__icon table-td-operation__icon_cross"
+                height="18"
+                name="cross-large"
+                width="18"
+              />
+            </div>
+          </YTooltip>
+        </template>
 
         <div class="table-td-operation__icon-wrapper">
           <YIcon
