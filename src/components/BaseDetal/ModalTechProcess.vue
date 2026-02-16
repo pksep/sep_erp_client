@@ -263,6 +263,7 @@
           </Draggable>
         </table>
       </div>
+
       <div
         class="modal-tech-process__table-btns"
         :data-testid="`${props.dataTestid}-Buttons`"
@@ -270,6 +271,7 @@
         <YButton
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-ButtonCreate`"
+          :disabled="!state.isCanUpdatedTechProcess"
           @click="openCreateInformation"
         >
           <template #left-icon>
@@ -277,6 +279,7 @@
           </template>
           Добавить операцию
         </YButton>
+
         <YButton
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-ButtonUpdate`"
@@ -288,11 +291,13 @@
           </template>
           Редактировать
         </YButton>
+
         <YButton
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-ButtonUpdate`"
           :disabled="
             !state.selectedOperation?.id ||
+            !state.isCanUpdatedTechProcess ||
             (state.selectedOperation?.idx === 1 &&
               props.entityType !== IzdType.detal)
           "
@@ -303,6 +308,14 @@
           </template>
           Архив
         </YButton>
+      </div>
+
+      <div
+        v-if="!state.isCanUpdatedTechProcess"
+        class="modal-tech-process__attention"
+      >
+        Вы не можете менять технологический процесс, если
+        {{ nameEntity }} находится в ПЗ
       </div>
     </section>
 
@@ -402,6 +415,7 @@
     <ModalAddOperation
       :data-testid="`${props.dataTestid}-ModalAddOperation`"
       :entity-type="props.entityType"
+      :is-can-update-tech-process="state.isCanUpdatedTechProcess"
       :open="state.operationShow"
       :operation="state.selectedOperation"
       :tech-process-id="techProcessId"
@@ -462,7 +476,7 @@ import Draggable from 'vuedraggable';
 import { computed, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
-import { useTechProcess } from '@/stores/techprocess';
+import { useTechProcess as useTechProcessStore } from '@/stores/techprocess';
 import { IModalTechProcessProps } from '@/components/BaseDetal/interfaces/interfaces';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
@@ -471,10 +485,13 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import print from 'print-js';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation';
+import { isClientError } from '@pksep/reqi';
+import useTechProcess from '@/api/tech-process';
 
 type typeOfItem = ActionEntityTypes | null;
 
-const techProcessStore = useTechProcess();
+const techProcessStore = useTechProcessStore();
+const { fetchGetTechProcess } = useTechProcess();
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 
@@ -500,6 +517,7 @@ const state = reactive({
   initialDescription: '',
   documents: props.documents,
   operations: [],
+  isCanUpdatedTechProcess: false,
 
   getTypeOperations: computed(() => operationStore.getTypeOperations),
   hasAcess: computed(() =>
@@ -508,6 +526,22 @@ const state = reactive({
 });
 
 const allOperationNewLis = computed(() => operationStore.allOperationNewList);
+
+const nameEntity = computed(() => {
+  switch (props.entityType) {
+    case IzdType.product:
+      return 'изделие';
+
+    case IzdType.cbed:
+      return 'сборка';
+
+    case IzdType.detal:
+      return 'деталь';
+
+    default:
+      return 'изделие';
+  }
+});
 
 /**
  * Обрабатывает вызов emit внутри modalAddOperation unmount-save
@@ -672,16 +706,23 @@ const checkMove = ({ draggedContext, relatedContext }) => {
 
 const updateVarilables = async () => {
   try {
-    const res = await techProcessStore.fetchTechProcess(props.techProcessId);
+    const res = await fetchGetTechProcess(props.techProcessId);
 
     if (!res) return 0;
+
+    state.isCanUpdatedTechProcess = res.isCanUpdated;
+
     if (res.operations) operationStore.allOperationMutations(res.operations);
 
     state.description = res.description;
     state.initialDescription = res.description;
   } catch (err) {
-    console.error(err);
+    if (isClientError(err)) {
+      return showMessage('', err.message, 'e');
+    }
     operationStore.removeOperationStorage();
+    console.error(err);
+    throw err;
   }
 };
 
@@ -709,6 +750,7 @@ const reset = (): void => {
   state.description = '';
   state.documents = props.documents;
   state.operations = [];
+  state.isCanUpdatedTechProcess = false;
 };
 
 watch(
@@ -866,5 +908,10 @@ th.table-yui-kit__th {
 
 table.table-yui-kit .table-yui-kit__td_no-eclipse {
   text-overflow: initial;
+}
+
+.modal-tech-process__attention {
+  color: var(--error-color);
+  font-size: 14px;
 }
 </style>

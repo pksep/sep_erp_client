@@ -540,12 +540,14 @@ import { RecourcesEntityEnum } from '@/utils/enums';
 import ModalRight from '@/UI/ModalRight.vue';
 import { storeToRefs } from 'pinia';
 import useOperation from '@/api/operation';
+import { isClientError } from '@pksep/reqi';
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const { fetchOneOperationById, createOperation, updateOperation } =
   useOperation();
 const props = withDefaults(defineProps<IModalAddOperationProps>(), {
-  techProcessId: null
+  techProcessId: null,
+  isCanUpdateTechProcess: false
 });
 const emits = defineEmits<IModalAddOperationEmit>();
 const defaultOption = ref(null);
@@ -607,10 +609,11 @@ const contentRef = useTemplateRef<HTMLElement | null>('content');
 const unwrapTitle = (objectItems: ModelOperation[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.name + '', value: item.name + '' }));
 
-const handleSelect = selectedName => {
+const handleSelect = (selectedName: string): void => {
   const typeOperation = getTypeOperations.value.find(
     t => t.name === selectedName
   );
+
   state.name = typeOperation.id;
   state.preTime = typeOperation.preTimeMinute;
   state.helperTime = typeOperation.helperTimeMinute;
@@ -776,7 +779,14 @@ const init = async (): Promise<void> => {
 
     await Promise.all(promises);
   } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
     console.error(error);
+
+    throw error;
   } finally {
     state.loader = false;
   }

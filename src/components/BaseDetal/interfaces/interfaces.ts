@@ -16,6 +16,7 @@ export interface IModalAddOperationProps extends IDataTestidProp, IYModal {
   operation: any;
   entityType: IzdType;
   techProcessId: number | null | undefined;
+  isCanUpdateTechProcess: boolean;
 }
 
 export interface IModalAddOperationEmit extends IYModalEmit {
