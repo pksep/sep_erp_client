@@ -74,7 +74,7 @@
                   >
                     {{
                       state.ass?.cbed?.designation ||
-                      state.product.designation ||
+                      state?.product?.designation ||
                       '-'
                     }}
                   </YTableTd>
@@ -91,6 +91,7 @@
                         state.ass?.cbed?.discontinued ||
                         state.product?.discontinued
                       "
+                      :is-link="false"
                     >
                       {{ state.ass?.cbed?.name || state.product.name || '-' }}
                     </TableNameCell>
