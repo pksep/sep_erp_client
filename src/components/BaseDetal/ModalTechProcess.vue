@@ -1,9 +1,10 @@
 <template>
-  <YModal
+  <ModalRight
     class="modal-tech-process"
     :data-tesid="props.dataTestid"
+    :loader="state.loader"
     :open="props.open"
-    @close="closeModal"
+    @unmount-close="closeModal"
   >
     <h3
       class="modal-tech-process__title"
@@ -103,7 +104,7 @@
           <Draggable
             class="table-yui-kit__body"
             group="operations"
-            handle=".drag-handle"
+            handle=".drag-handle_active"
             item-key="id"
             tag="tbody"
             :data-testid="`${props.dataTestid}-Tbody`"
@@ -121,6 +122,9 @@
               >
                 <td
                   class="table-yui-kit__td table-yui-kit__td_no-eclipse table-yui-kit__td-center drag-handle"
+                  :class="{
+                    'drag-handle_active': state.isCanUpdatedTechProcess
+                  }"
                   :data-testid="`${props.dataTestid}-Tbody-DragAndDrop${operation.id}`"
                 >
                   <YIcon color="var(--text-light-color)" name="move" />
@@ -366,35 +370,47 @@
       </div>
     </section>
 
-    <div
-      class="modal-tech-process__section-btns"
-      :data-testid="`${props.dataTestid}-Section-Buttons`"
-    >
-      <YButton
-        type="outline"
-        :data-testid="`${props.dataTestid}-Button-Cancel`"
-        @click="closeModal"
-        >Отменить</YButton
+    <template #bottom>
+      <div
+        class="modal-tech-process__section-btns"
+        :data-testid="`${props.dataTestid}-Section-Buttons`"
       >
-      <YButton
-        class="print-button"
-        type="outline"
-        :data-testid="`${props.dataTestid}-Button-Print`"
-        @click="printPage"
-      >
-        <template v-slot:left-icon>
-          <YIcon height="16" name="printer" width="16" />
-        </template>
-        Печать
-      </YButton>
-      <YButton
-        v-if="state.hasAcess"
-        :data-testid="`${props.dataTestid}-Button-Save`"
-        @click="saveTechProcess"
-      >
-        Сохранить
-      </YButton>
-    </div>
+        <div class="modal-tech-process__btns-section"></div>
+
+        <div class="modal-tech-process__btns-section">
+          <YButton
+            type="outline"
+            :data-testid="`${props.dataTestid}-Button-Cancel`"
+            @click="closeModal"
+          >
+            Отменить
+          </YButton>
+
+          <YButton
+            v-if="state.hasAcess"
+            :data-testid="`${props.dataTestid}-Button-Save`"
+            @click="saveTechProcess"
+          >
+            Сохранить
+          </YButton>
+        </div>
+
+        <div class="modal-tech-process__btns-section">
+          <YButton
+            class="print-button"
+            type="outline"
+            :data-testid="`${props.dataTestid}-Button-Print`"
+            @click="printPage"
+          >
+            <template #left-icon>
+              <YIcon height="16" name="printer" width="16" />
+            </template>
+
+            <template #default> Печать </template>
+          </YButton>
+        </div>
+      </div>
+    </template>
 
     <ModalInstrumentInformation
       :id="state.showItemId"
@@ -454,7 +470,7 @@
     >
       Изменения не будут применены, продолжить?
     </ModalConfirm>
-  </YModal>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -488,6 +504,7 @@ import ModalInformation from '@/components/Equipment/ModalInformation';
 import { isClientError } from '@pksep/reqi';
 import useTechProcess from '@/api/tech-process';
 import useOperation from '@/api/operation';
+import ModalRight from '@/UI/ModalRight.vue';
 
 type typeOfItem = ActionEntityTypes | null;
 
@@ -520,6 +537,7 @@ const state = reactive({
   documents: props.documents,
   operations: [],
   isCanUpdatedTechProcess: false,
+  loader: false,
 
   getTypeOperations: computed(() => operationStore.getTypeOperations),
   hasAcess: computed(() =>
@@ -779,18 +797,24 @@ watch(
   () => props.open,
   async () => {
     if (props.open) {
-      await operationStore.getAllTypeOperations();
+      try {
+        state.loader = true;
+        await operationStore.getAllTypeOperations();
 
-      // если технологический процесс уже создан - получаем его
-      if (props.techProcessId) {
-        await updateVarilables();
-      } else {
-        operationStore.allOperationMutations([]);
-        state.description = '';
-        await createTechProcess();
+        // если технологический процесс уже создан - получаем его
+        if (props.techProcessId) {
+          await updateVarilables();
+        } else {
+          operationStore.allOperationMutations([]);
+          state.description = '';
+          await createTechProcess();
+          state.isCanUpdatedTechProcess = true;
+        }
+
+        setOperationsList();
+      } finally {
+        state.loader = false;
       }
-
-      setOperationsList();
     } else {
       reset();
     }
@@ -825,9 +849,6 @@ th.table-yui-kit__th {
   display: grid;
   width: 80%;
   overflow-x: hidden;
-  & > :deep(.modal-yui-kit__modal-content) {
-    padding: 30px;
-  }
 }
 
 .modal-tech-process__textarea {
@@ -864,27 +885,20 @@ th.table-yui-kit__th {
 }
 
 .modal-tech-process__section-btns {
-  --shadow2: 0px 0px 22px 0px #00000012;
-  display: grid;
-  border: none;
-  place-content: center;
-  grid-auto-flow: column;
-  position: sticky;
-  bottom: 30px;
-  left: 30px;
-  right: 30px;
-  background: var(--white);
-  box-shadow: var(--shadow2);
-  padding: 15px;
-  margin-top: 10px;
-  top: calc(100vh - 112px);
+  display: flex;
+  justify-content: space-between;
   gap: 20px;
+}
 
-  & .print-button {
-    position: absolute;
-    right: 15px;
-    top: 15px;
-  }
+.modal-tech-process__btns-section {
+  flex: 1 1 0;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.modal-tech-process__btns-section:last-child {
+  justify-content: flex-end;
 }
 
 :deep(textarea) {
