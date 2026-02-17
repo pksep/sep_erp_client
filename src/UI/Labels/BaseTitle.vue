@@ -27,7 +27,7 @@ defineOptions({
 
 const props = defineProps<IBaseTitleProps>();
 
-const emit = defineEmits<IBaseTitleEmit>();
+defineEmits<IBaseTitleEmit>();
 </script>
 
 <style scoped>

@@ -22,7 +22,7 @@ const props = withDefaults(defineProps<IBasePageProps>(), {
   dataTestid: 'BasePage'
 });
 
-const emit = defineEmits<IBasePageEmit>();
+defineEmits<IBasePageEmit>();
 
 defineOptions({
   name: 'BasePage'
