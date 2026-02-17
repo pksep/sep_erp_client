@@ -48,6 +48,13 @@ export const useAssembleTable = ({
     { label: 'name' }
   ];
 
+  const assemblyScladTablePartialItems = [
+    { label: 'ordered' },
+    { label: 'startTime' },
+    { label: 'dateByUrgency' },
+    { label: 'datePlanOrdered' }
+  ];
+
   const assemblyTablePartialItems = [
     { label: 'ordered' },
     { label: 'startTime' },
@@ -83,7 +90,7 @@ export const useAssembleTable = ({
         {
           label: 'orderedByPz'
         },
-        ...assemblyTablePartialItems,
+        ...assemblyScladTablePartialItems,
         {
           label: 'orderDemand',
           labelTooltip: 'orderDemandTooltip'
