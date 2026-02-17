@@ -239,6 +239,7 @@ const unAuth = () => authStore.unAuth();
 :root {
   --v-onboarding-overlay-fill: var(--background-color-40);
   --v-onboarding-overlay-opacity: 1;
+  --v-onboarding-step-arrow-size: 0px;
 }
 
 .btn-sub-group {
