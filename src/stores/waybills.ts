@@ -1,3 +1,4 @@
+import serverApi from '@/utils/api/server-api';
 import Req, { Reqi } from '@/utils/req';
 import {
   CreateWaybillDtoZodType,
@@ -22,26 +23,13 @@ export const useWaybillsStore = defineStore('waybills', {
     async fetchPushWaybillCreate(
       data: CreateWaybillDtoZodType
     ): Promise<ModelWaybill> {
-      try {
-        const res = await Req(`api/waybill/create`, {
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          },
-          method: 'POST',
-          body: JSON.stringify(data)
-        });
+      const res = await serverApi.post('/waybill/create', data, {
+        parsed: true
+      });
 
-        if (!res) {
-          return null;
-        }
-
-        const waybill = await this.fetchWaybillById(res.data.id);
-        this._waybills.unshift(waybill);
-        return waybill;
-      } catch (error) {
-        return null;
-      }
+      const waybill = await this.fetchWaybillById(res.data.id);
+      this._waybills.unshift(waybill);
+      return waybill;
     },
 
     async fetchWaybill(data): Promise<IPaginationReturnData<ModelWaybill>> {
