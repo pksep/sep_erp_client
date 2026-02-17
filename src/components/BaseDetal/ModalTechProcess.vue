@@ -487,6 +487,7 @@ import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentI
 import ModalInformation from '@/components/Equipment/ModalInformation';
 import { isClientError } from '@pksep/reqi';
 import useTechProcess from '@/api/tech-process';
+import useOperation from '@/api/operation';
 
 type typeOfItem = ActionEntityTypes | null;
 
@@ -494,6 +495,7 @@ const techProcessStore = useTechProcessStore();
 const { fetchGetTechProcess } = useTechProcess();
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
+const { fetchBanOperation } = useOperation();
 
 const emits = defineEmits(['unmount', 'close']);
 
@@ -675,15 +677,35 @@ const createTechProcess = async (): Promise<ModelTechProcess> => {
   return res;
 };
 
+/**
+ * Обрабатывает вызов emit внутри modalBanOperation подтверждения
+ *
+ * Отправляет запрос на архивацию выбранной операции
+ */
 const banned = async (): Promise<void> => {
   if (!state.selectedOperation) return;
-  await operationStore.banOperation(state.selectedOperation.id);
+  try {
+    // Запрос на архивацию
+    await fetchBanOperation(state.selectedOperation.id);
 
-  state.operations = state.operations.filter(
-    operation => operation.id !== state.selectedOperation.id
-  );
-  state.selectedOperation = null;
-  state.banDialogOpen = false;
+    // Убираем операцию из списка
+    state.operations = state.operations.filter(
+      operation => operation.id !== state.selectedOperation.id
+    );
+
+    // обнуляем выбранную операцию
+    state.selectedOperation = null;
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    // Закрываем модальное окно подтверждения
+    state.banDialogOpen = false;
+  }
 };
 
 const printPage = () => {
