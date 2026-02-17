@@ -41,5 +41,5 @@ jobs:
           username: ${{ secrets.PROD_SSH_USER }}
           key: ${{ secrets.PROD_SSH_KEY }}
           script: |
-            cd ~/Desktop/zerocracy/sep-erp-server/sep_erp_server
+            cd ~/Desktop/zerocracy/sep-erp-client/sep_erp_client
             git pull
