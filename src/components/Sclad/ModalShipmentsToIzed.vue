@@ -679,7 +679,6 @@ import { showMessage } from '@/utils';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import TourButton from '@/UI/TourButton.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalShipmentsToIzedTour } from './modal-shipments-to-ized.tour';
 import { useOnboardingStore } from '@/stores/onboarding';
