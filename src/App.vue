@@ -37,12 +37,61 @@
           preventOverlayInteraction: false,
           padding: 10,
           borderRadius: 10
+        },
+        popper: {
+          modifiers: [
+            {
+              name: 'offset',
+              options: { offset: [0, 22] } // [skid, distance]
+            }
+          ]
         }
       }"
       :steps="onboardingStore.activeTour"
       @exit="onFinish"
       @finish="onFinish"
-    />
+    >
+      <template #default="{ step, next, previous, exit, isFirst, isLast }">
+        <VOnboardingStep class="base-tour-step">
+          <div class="base-tour">
+            <div class="base-tour__main">
+              <div class="base-tour__top">
+                <div class="base-tour__title">
+                  {{ step.content?.title }}
+                </div>
+
+                <YIcon
+                  class="base-tour__icon"
+                  height="16"
+                  name="cross-large"
+                  width="16"
+                  @click="exit"
+                />
+              </div>
+            </div>
+
+            <div class="base-tour__text">
+              {{ step.content?.description }}
+            </div>
+
+            <div class="base-tour__buttons">
+              <YButton
+                v-if="!isFirst"
+                class="base-tour__button"
+                type="secondary"
+                @click="previous"
+              >
+                Назад
+              </YButton>
+
+              <YButton class="base-tour__button" @click="next">
+                {{ isLast ? 'Закрыть' : 'Далее' }}
+              </YButton>
+            </div>
+          </div>
+        </VOnboardingStep>
+      </template>
+    </VOnboardingWrapper>
   </dialog>
 </template>
 <script setup lang="ts">
@@ -66,7 +115,11 @@ import { RouteLocation, useRoute, useRouter } from 'vue-router';
 import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 import { useNavigationStore } from './stores/navigation';
 import { useGlobalStore } from '@/stores/global';
-import { VOnboardingWrapper, useVOnboarding } from 'v-onboarding';
+import {
+  VOnboardingStep,
+  VOnboardingWrapper,
+  useVOnboarding
+} from 'v-onboarding';
 import { useOnboardingStore } from '@/stores/onboarding';
 import 'v-onboarding/dist/style.css';
 
@@ -317,5 +370,64 @@ input[type='checkbox'] {
 .v-onboarding-item,
 .v-onboarding-item__popover {
   pointer-events: auto !important;
+}
+
+.base-tour {
+  max-width: 300px;
+
+  padding: 20px;
+
+  border-radius: 15px;
+  border: 1px solid var(--primary-color);
+
+  background-color: var(--white);
+  gap: 20px;
+}
+.base-tour,
+.base-tour__main {
+  display: flex;
+  flex-direction: column;
+}
+
+.base-tour__main {
+  gap: 15px;
+}
+
+.base-tour__top {
+  display: flex;
+  justify-content: space-between;
+}
+
+.base-tour__title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.base-tour__icon {
+  color: var(--text-color);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.base-tour__text {
+  font-size: 14px;
+  color: var(--text-neutral-color);
+}
+
+.base-tour__buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.base-tour__button {
+  flex: 1 1 0;
+  display: flex;
+  justify-content: center;
+}
+
+.base-tour-step svg {
+  stroke-width: 1px;
+  stroke: var(--primary-color);
 }
 </style>
