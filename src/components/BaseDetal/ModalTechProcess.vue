@@ -936,4 +936,14 @@ table.table-yui-kit .table-yui-kit__td_no-eclipse {
   color: var(--error-color);
   font-size: 14px;
 }
+
+.drag-handle {
+  color: var(--border-color);
+  cursor: default;
+}
+
+.drag-handle_active {
+  cursor: move;
+  color: var(--text-light-color);
+}
 </style>
