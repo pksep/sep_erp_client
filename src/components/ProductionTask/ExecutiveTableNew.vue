@@ -250,7 +250,7 @@
           :class="{
             'executive-table__td_danger':
               position.calculatedCreateTime && position.planReadyTime
-                ? new Date(position.calculatedCreateTime) <
+                ? new Date(position.calculatedCreateTime) >
                   new Date(position.planReadyTime)
                 : false
           }"
