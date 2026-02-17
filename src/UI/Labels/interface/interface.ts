@@ -1,0 +1,9 @@
+import { IDataTestidProp } from '@/utils/types/types';
+
+export interface IBaseTitleProps extends IDataTestidProp {
+  onUnmountSupport?: () => void;
+}
+
+export interface IBaseTitleEmit {
+  (e: 'unmount-support'): void;
+}
