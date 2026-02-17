@@ -6,12 +6,10 @@
     :loader="state.loader"
     :open="state.openModal"
     @close="destroyModalF"
+    @unmount-support="startTour"
   >
     <template #title>
-      <div style="display: flex; align-items: center; gap: 10px">
-        {{ $t('orderList.title') }}
-        <TourButton tour-id="modal-shipments-to-ized" />
-      </div>
+      {{ $t('orderList.title') }}
     </template>
 
     <template #default>
@@ -684,12 +682,15 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import TourButton from '@/UI/TourButton.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalShipmentsToIzedTour } from './modal-shipments-to-ized.tour';
+import { useOnboardingStore } from '@/stores/onboarding';
 
 useTour('modal-shipments-to-ized', modalShipmentsToIzedTour);
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
+const onboardingStore = useOnboardingStore();
+
 const authStore = useAuthStore();
 const { fetchShipmentAndOrders } = useMaterials();
 
@@ -838,6 +839,10 @@ const getDeliveriesList = (
   });
 
   return result;
+};
+
+const startTour = () => {
+  onboardingStore.runTour('modal-shipments-to-ized');
 };
 
 const computedShipments = async (): Promise<void> => {

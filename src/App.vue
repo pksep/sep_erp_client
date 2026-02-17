@@ -34,7 +34,9 @@
           finishButton: 'Завершить'
         },
         overlay: {
-          preventOverlayInteraction: false
+          preventOverlayInteraction: false,
+          padding: 10,
+          borderRadius: 10
         }
       }"
       :steps="onboardingStore.activeTour"
@@ -181,6 +183,11 @@ const unAuth = () => authStore.unAuth();
 
 <style src="@vueform/multiselect/themes/default.css"></style>
 <style>
+:root {
+  --v-onboarding-overlay-fill: var(--background-color-40);
+  --v-onboarding-overlay-opacity: 1;
+}
+
 .btn-sub-group {
   display: flex;
   gap: 10px;

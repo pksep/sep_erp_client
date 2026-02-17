@@ -37,6 +37,7 @@
           v-if="$slots['title']"
           class="modal-right__title"
           :data-testid="`${props.dataTestid}-Main-Title`"
+          @unmount-support="props.onUnmountSupport"
         >
           <slot name="title"></slot>
         </BaseTitle>
@@ -78,6 +79,7 @@ const emit = defineEmits<{
   (e: 'unmount-close'): void;
   (e: 'unmount-unmounted'): void;
   (e: 'unmount-end-animation'): void;
+  (e: 'unmount-support'): void;
 }>();
 
 const state = reactive<{

@@ -22,6 +22,7 @@ export interface IYModal extends IDataTestidProp {
   height?: string;
   animateType?: string;
   position?: 'center' | 'right';
+  onUnmountSupport?: () => void;
 }
 
 export interface IYModalEmit {
