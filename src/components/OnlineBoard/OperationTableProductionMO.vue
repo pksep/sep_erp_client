@@ -550,7 +550,6 @@ import {
   ModelOperation,
   ModelMarks,
   IGetDeficitsDetalByProductionTask,
-  calculateEndDate,
   EntityTypes,
   IzdType
 } from '@pksep/zod-shared';
