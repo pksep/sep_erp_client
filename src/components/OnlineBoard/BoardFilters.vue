@@ -17,8 +17,8 @@
         </YTooltip>
         <YBaseFilter
           id="board-filter-employees"
-          data-tour-id="BoardFilters-Employees"
           v-model="state.defaultOption"
+          data-tour-id="BoardFilters-Employees"
           default-option="Все"
           style="min-width: 146px; width: fit-content"
           title="Сотрудники:"
@@ -29,9 +29,9 @@
         />
         <YBaseFilter
           id="board-filter-operations"
-          data-tour-id="BoardFilters-Operations"
           v-model="state.defaultSelectedOperations"
           class="board-filters__operation-filter"
+          data-tour-id="BoardFilters-Operations"
           default-option="Все"
           no-option-text="Все"
           title="Тип операции:"

@@ -11,7 +11,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Онлайн табло по ПЗ',
       description:
-          'Страница отображает текущее состояние производственных заданий.'
+        'Страница отображает текущее состояние производственных заданий.'
     }
   },
   {
@@ -26,7 +26,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Фильтр по сотрудникам',
       description:
-          'Фильтрация данных по конкретному сотруднику. Можно выбрать одного или нескольких.'
+        'Фильтрация данных по конкретному сотруднику. Можно выбрать одного или нескольких.'
     }
   },
   {
@@ -34,7 +34,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Тип операции',
       description:
-          'Фильтрация по типу технологической операции (токарная, фрезерная и т.д.).'
+        'Фильтрация по типу технологической операции (токарная, фрезерная и т.д.).'
     }
   },
   {
@@ -42,7 +42,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Готовность к комплектации',
       description:
-          'Показать только позиции, готовые к комплектации (все операции выполнены).'
+        'Показать только позиции, готовые к комплектации (все операции выполнены).'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -58,7 +58,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Фильтр по родителям',
       description:
-          'Фильтрация по родительским изделиям, сборочным единицам и деталям.'
+        'Фильтрация по родительским изделиям, сборочным единицам и деталям.'
     }
   },
   {
@@ -73,7 +73,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Тип производства',
       description:
-          'Переключение между режимами "Металлообработка" и "Сборка". В зависимости от выбора меняется состав колонок и фильтров.'
+        'Переключение между режимами "Металлообработка" и "Сборка". В зависимости от выбора меняется состав колонок и фильтров.'
     }
   },
   {
@@ -98,7 +98,9 @@ export const onlineBoardProductionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProduction-th-number-order"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProduction-th-number-order"]'
+    },
     content: {
       title: 'Номер ПЗ',
       description: 'Номер производственного задания.'
@@ -117,7 +119,8 @@ export const onlineBoardProductionTour: TourStep[] = [
     },
     content: {
       title: 'Действия (ПЗ)',
-      description: 'Дополнительные действия, связанные с производственным заданием.'
+      description:
+        'Дополнительные действия, связанные с производственным заданием.'
     }
   },
   {
@@ -128,7 +131,9 @@ export const onlineBoardProductionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProduction-thDesignation"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProduction-thDesignation"]'
+    },
     content: {
       title: 'Обозначение',
       description: 'Конструкторское обозначение детали.'
@@ -139,7 +144,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-          'Название детали. Клик по наименованию может открывать карточку детали.'
+        'Название детали. Клик по наименованию может открывать карточку детали.'
     }
   },
   {
@@ -151,14 +156,18 @@ export const onlineBoardProductionTour: TourStep[] = [
     options: { forType: StockOrderType.ass }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProduction-thUrgencyDate"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProduction-thUrgencyDate"]'
+    },
     content: {
       title: 'Дата по срочности',
       description: 'Дата, определяющая срочность выполнения заказа.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProduction-startTime"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProduction-startTime"]'
+    },
     content: {
       title: 'Начало работ',
       description: 'Дата и время фактического начала работ.'
@@ -184,7 +193,9 @@ export const onlineBoardProductionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProduction-thPlanDate"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProduction-thPlanDate"]'
+    },
     content: {
       title: 'Дата плановой отгрузки',
       description: 'Запланированная дата отгрузки готовой продукции.'
@@ -196,16 +207,19 @@ export const onlineBoardProductionTour: TourStep[] = [
     },
     content: {
       title: 'Заказано по ПЗ',
-      description: 'Количество, заказанное в рамках текущего производственного задания.'
+      description:
+        'Количество, заказанное в рамках текущего производственного задания.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProduction-thOrderedByAllProduction"]'
+      element:
+        '[data-tour-id="OperationTableProduction-thOrderedByAllProduction"]'
     },
     content: {
       title: 'Заказано по всем ПЗ',
-      description: 'Общее количество, заказанное во всех производственных заданиях.'
+      description:
+        'Общее количество, заказанное во всех производственных заданиях.'
     }
   },
   {
@@ -219,11 +233,13 @@ export const onlineBoardProductionTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProduction-thRendessToComplectation"]'
+      element:
+        '[data-tour-id="OperationTableProduction-thRendessToComplectation"]'
     },
     content: {
       title: 'Готово к комплектации',
-      description: 'Количество изделий, полностью готовых к передаче на комплектацию.'
+      description:
+        'Количество изделий, полностью готовых к передаче на комплектацию.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -233,32 +249,43 @@ export const onlineBoardProductionTour: TourStep[] = [
     },
     content: {
       title: 'Количество операций',
-      description: 'Общее количество технологических операций для данной детали.'
+      description:
+        'Общее количество технологических операций для данной детали.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProduction-thOperations"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProduction-thOperations"]'
+    },
     content: {
       title: 'Операции',
-      description: 'Детальная информация по каждой технологической операции (статус, выполнение).'
+      description:
+        'Детальная информация по каждой технологической операции (статус, выполнение).'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProduction-thItemTime"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProduction-thItemTime"]'
+    },
     content: {
       title: 'Время выполнения - 1 шт',
       description: 'Нормативное время выполнения одной единицы продукции.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProduction-thAllTime"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProduction-thAllTime"]'
+    },
     content: {
       title: 'Время выполнения - Все',
-      description: 'Общее нормативное время выполнения всего заказанного количества.'
+      description:
+        'Общее нормативное время выполнения всего заказанного количества.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProduction-thLeftTime"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProduction-thLeftTime"]'
+    },
     content: {
       title: 'Время выполнения - Осталось',
       description: 'Расчетное время, оставшееся до завершения всех работ.'
