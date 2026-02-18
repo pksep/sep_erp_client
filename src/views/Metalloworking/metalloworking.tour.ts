@@ -65,7 +65,9 @@ export const metalloworkingTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="MetalloworkingTable-HeadRow-Number"]' },
+    attachTo: {
+      element: '[data-tour-id="MetalloworkingTable-HeadRow-Number"]'
+    },
     content: {
       title: '№',
       description: 'Порядковый номер строки в текущем списке.'
@@ -119,7 +121,8 @@ export const metalloworkingTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="MetalloworkingTable-HeadRow-OrderedByProduction"]'
+      element:
+        '[data-tour-id="MetalloworkingTable-HeadRow-OrderedByProduction"]'
     },
     content: {
       title: 'Заказано по ПЗ',
@@ -221,8 +224,7 @@ export const metalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Metalloworking-PrintButton"]' },
     content: {
       title: 'Экспорт в EXCEL',
-      description:
-        'Скачивание текущего списка заданий в формате Excel (.xlsx).'
+      description: 'Скачивание текущего списка заданий в формате Excel (.xlsx).'
     }
   },
   {

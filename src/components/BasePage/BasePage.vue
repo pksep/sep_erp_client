@@ -4,6 +4,7 @@
       <BaseTitle
         v-if="$slots.title"
         class="base-page__title"
+        data-tour-id="BasePage-Title"
         :data-testid="`${props.dataTestid}-Title`"
         @unmount-support="props.onUnmountSupport"
       >

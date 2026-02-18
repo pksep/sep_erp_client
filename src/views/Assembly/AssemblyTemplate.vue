@@ -16,10 +16,10 @@
       >
         <YButton
           class="order-filter__build no-print"
+          data-tour-id="Assembly-DetalByOperation"
           size="small"
           type="outline"
           :data-testid="`${props.dataTestid}-Filters-ButtonAssemblyByOperation`"
-          data-tour-id="Assembly-DetalByOperation"
           @click="openBuildOperation"
         >
           Сборка по операциям
@@ -27,8 +27,8 @@
 
         <OrderFilter
           class="order-filter"
-          :data-testid="`${props.dataTestid}-Filters-OrderFilter`"
           data-tour-id="Assembly-OrderFilter"
+          :data-testid="`${props.dataTestid}-Filters-OrderFilter`"
           :subtype-entity="[IzdType.cbed, IzdType.product]"
           @unmount-select="orderFiltering"
           @unmount-type="typeOrderFiltering"
@@ -40,19 +40,19 @@
         >
           <ParentFilter
             class="assembly_parent-filter"
+            data-tour-id="Assembly-ParentFilter"
             is-one
             multiple
             :data-testid="`${props.dataTestid}-ParentFilter`"
-            data-tour-id="Assembly-ParentFilter"
             :is-show-detal="false"
             @unmount-select="unmountParentFilter"
           />
 
           <YFilterTag
             class="assembly__filter-type"
+            data-tour-id="Assembly-TypeFilter"
             title="Тип: "
             :data-testid="`${props.dataTestid}-Filters-Status`"
-            data-tour-id="Assembly-TypeFilter"
             :multiply="false"
             :options="state.sortTypes"
             :selected-values="[state.sortTypeValue]"
@@ -62,10 +62,10 @@
           <YFilterTag
             v-if="props.type === AssemblyTableTypeEnum.assembly"
             class="assembly__readines"
+            data-tour-id="Assembly-ReadinessFilter"
             title="Готовность к сборке: "
             show-clear-button
             :data-testid="`${props.dataTestid}-Filters-Status`"
-            data-tour-id="Assembly-ReadinessFilter"
             :multiply="false"
             :options="state.sortReadinesTypes"
             :selected-values="[state.sortReadiness]"
@@ -74,9 +74,9 @@
 
           <YBaseFilter
             v-model="state.choosenUsers"
+            data-tour-id="Assembly-ExecutorFilter"
             default-option="Все"
             title="Исполнители:"
-            data-tour-id="Assembly-ExecutorFilter"
             is-posible-to-clear
             is-search
             is-show-mini-options
@@ -101,9 +101,9 @@
           >
             <Chip
               v-model="state.isReadnessToComplectation"
+              data-tour-id="Assembly-ChipReadiness"
               name="readness"
               :disabled="!state.getComplectIds.length"
-              data-tour-id="Assembly-ChipReadiness"
               :value="true"
             >
               Готовность к комплектации ({{ state.getComplectIds.length }})
@@ -111,9 +111,9 @@
 
             <Chip
               v-model="state.notOrderedByProductionTask"
+              data-tour-id="Assembly-ChipNotOrdered"
               name="notOrdered"
               :value="true"
-              data-tour-id="Assembly-ChipNotOrdered"
             >
               Не заказано по ПЗ ({{ state.notOrderedAssembleCount }})
             </Chip>
@@ -137,9 +137,9 @@
                 >
                   <YCheckbox
                     class="assembly-table__checkbox"
+                    data-tour-id="AssemblyTable-HeadRow-TotalCheckbox"
                     size="small"
                     :data-testid="`${props.dataTestid}-TableHeader-CheckboxSelectAll`"
-                    data-tour-id="AssemblyTable-HeadRow-TotalCheckbox"
                     :disabled="state.assemblyBodyItems.length === 0"
                     :model-value="
                       state.checkAss.size === state.assemblyBodyItems.length &&
@@ -152,8 +152,8 @@
                 <YTableTh
                   id="assembly-table-popover"
                   class="assembly__table-th assemble__table-th__popover no-print"
-                  :data-testid="`${props.dataTestid}-TableHead-Popover`"
                   data-tour-id="AssemblyTable-HeadRow-Popover"
+                  :data-testid="`${props.dataTestid}-TableHead-Popover`"
                 />
 
                 <template
@@ -169,7 +169,6 @@
                         : true
                     "
                     :id="`assembly-table-${item.label}`"
-                    :data-tour-id="`AssemblyTable-HeadRow-${item.label}`"
                     class="assembly__table-th"
                     :class="[
                       `assembly__table-${item.label}`,
@@ -181,6 +180,7 @@
                       }
                     ]"
                     :data-testid="`${props.dataTestid}-TableHead-${toPascalCase(item.label)}`"
+                    :data-tour-id="`AssemblyTable-HeadRow-${item.label}`"
                   >
                     <YTooltip
                       v-if="item.labelTooltip"
@@ -578,9 +578,9 @@
           >
             <YButton
               class="assembly__button"
+              data-tour-id="Assembly-ColumnButton"
               size="small"
               :data-testid="`${props.dataTestid}-Button-PrintColumns`"
-              data-tour-id="Assembly-ColumnButton"
               :disabled="state.choosePrint"
               @click="openChoosePrint"
             >
@@ -590,10 +590,10 @@
           </YTooltip>
 
           <YButton
+            data-tour-id="Assembly-PrintButton"
             size="small"
             disabled
             :data-testid="`${props.dataTestid}-Button-ExportToExcel`"
-            data-tour-id="Assembly-PrintButton"
             @click="exportToExcel"
           >
             Экспорт в EXCEL
@@ -601,9 +601,9 @@
 
           <YButton
             class="assembly__button"
+            data-tour-id="Assembly-ArchiveButton"
             size="small"
             :data-testid="`${props.dataTestid}-Button-Archive`"
-            data-tour-id="Assembly-ArchiveButton"
             :disabled="state.checkAss.size === 0"
             @click="openBanDialog"
           >
