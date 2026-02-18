@@ -98,7 +98,7 @@
               "
             >
               <BodyUserByProductionTask
-                v-if="state.isProductionOpen"
+                v-if="state.isProductionOpen || isProductionLoaded"
                 class="production__user-by-production production__body"
                 data-testid="Production-Container-Row-Accordion-UserByProductionTask-Body"
               />
@@ -115,7 +115,7 @@
               "
             >
               <BodyEquipmentByProductionTask
-                v-if="state.isEquipmentsOpen"
+                v-if="state.isEquipmentsOpen || isEquipmentLoaded"
                 class="production__user-by-production production__body"
                 data-testid="Production-Container-Row-Accordion-EquipmentByProductionTask-Body"
               />
@@ -146,7 +146,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, onBeforeMount } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { EnumSubdivision } from '@pksep/zod-shared';
@@ -159,6 +159,9 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const authStore = useAuthStore();
 const productionTaskStore = useProductionTaskStore();
+
+const isProductionLoaded = ref(false);
+const isEquipmentLoaded = ref(false);
 
 const state = reactive({
   hasRoleAcess: computed(() => authStore.hasRoleAccess),
@@ -177,6 +180,16 @@ const state = reactive({
   isResultOpen: true,
   isEquipmentsOpen: false
 });
+
+watch(
+  () => [state.isProductionOpen, state.isEquipmentsOpen],
+  ([isProductionOpen, isEquipmentsOpen]) => {
+    if (isProductionOpen) isProductionLoaded.value = true;
+    if (isEquipmentsOpen) isEquipmentLoaded.value = true;
+  },
+  { immediate: true }
+);
+
 
 const unmountToggleAccordion = (
   isOpen: boolean,
