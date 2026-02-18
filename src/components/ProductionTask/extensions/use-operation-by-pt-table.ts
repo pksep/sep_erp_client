@@ -4,7 +4,7 @@ import {
   IOperationTableByPtOperation
 } from '@/components/ProductionTask/interface';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { StockOrderType } from '@pksep/zod-shared';
+import { StockOrderType, worksHors } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 const useOperationByPtTable = (options?: IExtenstionOptions) => {
@@ -77,7 +77,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       plannedTime: item.calculatedCreateTime,
       name: item.fullName,
       requiredTime: item.planReadyTime,
-      timeToPrepare: 0,
+      timeToPrepare: worksHors(item),
       type: item.type,
       equipmentId: item.equipmentId,
       userId: item.userId
