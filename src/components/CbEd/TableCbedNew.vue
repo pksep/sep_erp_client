@@ -19,12 +19,14 @@
         <YTableTh
           class="table-cbed__designation"
           data-testid="TableCbed-TableHead-Designation"
+          data-tour-id="BaseProducts-TableCbed-Th-Designation"
         >
           Обозначение
         </YTableTh>
         <YTableTh
           class="table-cbed__name"
           data-testid="TableCbed-TableHead-Name"
+          data-tour-id="BaseProducts-TableCbed-Th-Name"
         >
           Наименование
         </YTableTh>

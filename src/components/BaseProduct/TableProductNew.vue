@@ -18,18 +18,21 @@
         <YTableTh
           class="table-product__designation"
           data-testid="TableProduct-TableHead-Designation"
+          data-tour-id="BaseProducts-TableProduct-Th-Designation"
         >
           Обозначение
         </YTableTh>
         <YTableTh
           class="table-product__articl"
           data-testid="TableProduct-TableHead-Article"
+          data-tour-id="BaseProducts-TableProduct-Th-Article"
         >
           Артикул
         </YTableTh>
         <YTableTh
           class="table-product__name"
           data-testid="TableProduct-TableHead-Name"
+          data-tour-id="BaseProducts-TableProduct-Th-Name"
         >
           Наименование
         </YTableTh>

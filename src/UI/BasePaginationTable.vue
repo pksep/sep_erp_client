@@ -5,7 +5,9 @@
     class="data-items"
     :data-testid="`BasePaginationTable-DataItems-${props.type}`"
   >
-    <span :data-testid="`BasePaginationTable-Quantity-${props.type}`"
+    <span
+      data-tour-id="BaseProducts-Table-Quantity"
+      :data-testid="`BasePaginationTable-Quantity-${props.type}`"
       >Кол-во:
       <span
         class="data-items__count"
@@ -14,7 +16,10 @@
         {{ props.totalItemsCount }}
       </span>
     </span>
-    <span :data-testid="`BasePaginationTable-NoOperation-${props.type}`">
+    <span
+      data-tour-id="BaseProducts-Table-NoOperation"
+      :data-testid="`BasePaginationTable-NoOperation-${props.type}`"
+    >
       Без операций:
       <span
         class="data-items__count"
@@ -55,6 +60,7 @@
           <YSearch
             v-model="state.searchData"
             data-testid="BasePaginationTable-Thead-SearchInput"
+            data-tour-id="BaseProducts-Table-Search"
             show-history
             :placeholder="props.placeholder"
             @enter="handleSearch"
