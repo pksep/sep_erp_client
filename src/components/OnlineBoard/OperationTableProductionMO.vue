@@ -333,17 +333,18 @@
           data-testid="OperationTable-tdPlanDate"
           :class="[
             'center',
-            calculateEndDate(new Date(), item.totalTime).getTime() >
-            new Date(item.startTime).getTime()
-              ? 'color_red'
-              : 'color_green'
+            item.calculateNeedsTime
+              ? new Date(item.calculateNeedsTime).getTime() >
+                new Date(item.startTime).getTime()
+                ? 'color_red'
+                : 'color_green'
+              : ''
           ]"
         >
           {{
-            getLocalDateAndTime(
-              calculateEndDate(new Date(), item.totalTime),
-              true
-            )
+            item.calculateNeedsTime
+              ? getLocalDateAndTime(item.calculateNeedsTime, true)
+              : '-'
           }}
 
           <YIcon
