@@ -26,10 +26,10 @@ export interface ITableTdOperationExtensionProps
   executionTime?: number | undefined;
   dateExecute?: Date | string | undefined;
   startTime?: Date | string | undefined;
-  nextStartTime?: Date | string | undefined;
+  isCorrectDate?: boolean;
   isShowMaterialInfo?: boolean;
+  calculateNeedsTime?: Date | string | undefined;
   isHasMaterial?: boolean;
-  planedTime?: string | null;
 }
 
 export interface ITableTdOperationEmit {

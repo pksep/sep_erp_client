@@ -5,7 +5,7 @@
       :data-testid="`${dataTestid}-Wrapper`"
     >
       <div class="table-td-operation__info">
-        <div class="table-td-operation__time-wrapper">
+        <div v-if="id" class="table-td-operation__time-wrapper">
           <YIcon
             class="table-td-operation__icon"
             height="12"
@@ -14,7 +14,6 @@
           />
 
           <YTooltip
-            v-if="id"
             class="table-td-operation__tootlip table-td-operation__tootlip"
             hint-class="table-td-operation__hint_planed"
             position="bottom-left"
@@ -106,17 +105,17 @@
               />
             </div>
           </YTooltip>
-        </template>
 
-        <div class="table-td-operation__icon-wrapper">
-          <YIcon
-            v-if="isNotExistTime"
-            class="table-td-operation__icon"
-            height="18"
-            name="time-error"
-            width="18"
-          />
-        </div>
+          <div class="table-td-operation__icon-wrapper">
+            <YIcon
+              v-if="isNotExistTime"
+              class="table-td-operation__icon"
+              height="18"
+              name="time-error"
+              width="18"
+            />
+          </div>
+        </template>
       </div>
     </div>
   </YTableTd>
@@ -162,8 +161,8 @@ const isEmpty = computed(
 );
 
 const isTimeAttention = computed(() => {
-  if (props.planedTime && props.nextStartTime) {
-    return new Date(props.planedTime) > new Date(props.nextStartTime);
+  if (props.calculateNeedsTime) {
+    return !props.isCorrectDate;
   }
 
   return false;
