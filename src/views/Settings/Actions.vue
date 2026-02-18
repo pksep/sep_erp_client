@@ -1,6 +1,6 @@
 <template>
   <BasePage class="actions">
-    <template #title>Действия пользователей</template>
+    <template #title>История изменений</template>
 
     <template #default>
       <div class="actions__content">
