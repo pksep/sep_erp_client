@@ -64,9 +64,10 @@
       </div>
 
       <div class="table-td-operation__icons">
-        <template v-if="isTimeAttention">
+        <template v-if="id">
           <div class="table-td-operation__icon-wrapper">
             <YIcon
+              v-if="isTimeAttention"
               class="table-td-operation__icon"
               height="16"
               name="time-attention"

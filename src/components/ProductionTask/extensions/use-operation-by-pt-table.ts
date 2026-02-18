@@ -4,7 +4,7 @@ import {
   IOperationTableByPtOperation
 } from '@/components/ProductionTask/interface';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { StockOrderType, s } from '@pksep/zod-shared';
+import { StockOrderType } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 const useOperationByPtTable = (options?: IExtenstionOptions) => {
