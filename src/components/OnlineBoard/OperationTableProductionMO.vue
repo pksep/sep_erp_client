@@ -48,14 +48,14 @@
           data-testid="OperationTable-thProductionTaskNumber"
           rowspan="2"
           style="height: 30px"
-          >Номер Пз сборки</YTableTh
+          >Номер ПЗ сборки</YTableTh
         >
 
         <YTableTh
           data-testid="OperationTable-thProductionTaskFinishDate"
           rowspan="2"
           style="height: 30px"
-          >Дата выполнения Пз</YTableTh
+          >Дата выполнения ПЗ</YTableTh
         >
 
         <YTableTh
@@ -270,14 +270,14 @@
           {{ inx + 1 }}
         </YTableTd>
 
-        <!-- Номер Пз сборки -->
+        <!-- Номер ПЗ сборки -->
         <YTableTd
           class="center"
           data-testid="OperationTable-tdProductionTaskNumber"
           >{{ item.productionTaskId }}</YTableTd
         >
 
-        <!-- Дата выполнения Пз -->
+        <!-- Дата выполнения ПЗ -->
         <YTableTd
           class="center"
           data-testid="OperationTable-tdProductionTaskFinishDate"
@@ -329,23 +329,21 @@
 
         <!-- Расчетная дата изготовления -->
         <YTableTd
+          v-if="item?.calculateNeedsTime"
           data-testid="OperationTable-tdPlanDate"
           :class="[
             'center',
-            calculateEndDate(new Date(), item.totalTime).getTime() >
+            new Date(item?.calculateNeedsTime)?.getTime() >
             new Date(item.startTime).getTime()
               ? 'color_red'
               : 'color_green'
           ]"
         >
-          {{
-            getLocalDateAndTime(
-              calculateEndDate(new Date(), item.totalTime),
-              true
-            )
-          }}
+          {{ getLocalDateAndTime(item.calculateNeedsTime, true) }}
         </YTableTd>
-
+        <YTableTd v-else class="center" data-testid="OperationTable-tdPlanDate">
+          {{ getLocalDateAndTime(item.calculateNeedsTime, true) }}
+        </YTableTd>
         <!-- Изменить ПЗ по МО -->
         <YTableTd
           class="center"
@@ -565,7 +563,6 @@ import {
   ModelOperation,
   ModelMarks,
   IGetDeficitsDetalByProductionTask,
-  calculateEndDate,
   EntityTypes,
   IzdType
 } from '@pksep/zod-shared';
