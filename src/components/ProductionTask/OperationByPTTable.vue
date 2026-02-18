@@ -103,7 +103,7 @@
             class="operation-by-pt-table__td center"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-Complited`"
           >
-            {{ operation.complited }}
+            {{ operation.complited }} / {{ operation.ordered }}
           </YTableTd>
 
           <!-- Начало работ по операции -->

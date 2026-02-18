@@ -36,7 +36,8 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
         for (const operations of ptMap.values()) {
           const item: IOperationByPtTableItem = getItem(
             operations[0],
-            operations
+            operations,
+            res.mainEntity.ordered
           );
 
           items.push(item);
@@ -58,17 +59,19 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
 
   const getItem = (
     item: ITaskByOperations,
-    operations: ITaskByOperations[]
+    operations: ITaskByOperations[],
+    ordered: number
   ): IOperationByPtTableItem => {
     return {
       id: item.productionTaskId,
       number: item.productionTaskId,
-      operations: operations.map(getOperation)
+      operations: operations.map(operation => getOperation(operation, ordered))
     };
   };
 
   const getOperation = (
-    item: ITaskByOperations
+    item: ITaskByOperations,
+    ordered: number
   ): IOperationTableByPtOperation => {
     return {
       id: item.operationId,
@@ -79,6 +82,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       requiredTime: item.planReadyTime,
       timeToPrepare: worksHors(item),
       type: item.type,
+      ordered,
       equipmentId: item.equipmentId,
       userId: item.userId
     };

@@ -236,6 +236,7 @@ export interface IOperationTableByPtOperation {
   equipmentId: number | null;
   timeToPrepare: number;
   complited: number;
+  ordered: number;
   startTime: string;
   requiredTime: string;
   plannedTime: string | null;
