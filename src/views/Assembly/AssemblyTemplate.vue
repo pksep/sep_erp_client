@@ -1,6 +1,14 @@
 <template>
-  <BasePage id="assembly-template" :data-testid="props.dataTestid">
-    <template #title> {{ $tt(`views.${props.type}.title`) }}</template>
+  <BasePage
+    id="assembly-template"
+    :data-testid="props.dataTestid"
+    @unmount-support="startThisTour"
+  >
+    <template #title>
+      <span data-tour-id="Assembly-Main">
+        {{ $tt(`views.${props.type}.title`) }}
+      </span>
+    </template>
     <div class="assembly-order">
       <div
         class="order-filter__with-filters"
@@ -11,6 +19,7 @@
           size="small"
           type="outline"
           :data-testid="`${props.dataTestid}-Filters-ButtonAssemblyByOperation`"
+          data-tour-id="Assembly-DetalByOperation"
           @click="openBuildOperation"
         >
           Сборка по операциям
@@ -19,6 +28,7 @@
         <OrderFilter
           class="order-filter"
           :data-testid="`${props.dataTestid}-Filters-OrderFilter`"
+          data-tour-id="Assembly-OrderFilter"
           :subtype-entity="[IzdType.cbed, IzdType.product]"
           @unmount-select="orderFiltering"
           @unmount-type="typeOrderFiltering"
@@ -33,6 +43,7 @@
             is-one
             multiple
             :data-testid="`${props.dataTestid}-ParentFilter`"
+            data-tour-id="Assembly-ParentFilter"
             :is-show-detal="false"
             @unmount-select="unmountParentFilter"
           />
@@ -41,6 +52,7 @@
             class="assembly__filter-type"
             title="Тип: "
             :data-testid="`${props.dataTestid}-Filters-Status`"
+            data-tour-id="Assembly-TypeFilter"
             :multiply="false"
             :options="state.sortTypes"
             :selected-values="[state.sortTypeValue]"
@@ -53,6 +65,7 @@
             title="Готовность к сборке: "
             show-clear-button
             :data-testid="`${props.dataTestid}-Filters-Status`"
+            data-tour-id="Assembly-ReadinessFilter"
             :multiply="false"
             :options="state.sortReadinesTypes"
             :selected-values="[state.sortReadiness]"
@@ -63,6 +76,7 @@
             v-model="state.choosenUsers"
             default-option="Все"
             title="Исполнители:"
+            data-tour-id="Assembly-ExecutorFilter"
             is-posible-to-clear
             is-search
             is-show-mini-options
@@ -89,6 +103,7 @@
               v-model="state.isReadnessToComplectation"
               name="readness"
               :disabled="!state.getComplectIds.length"
+              data-tour-id="Assembly-ChipReadiness"
               :value="true"
             >
               Готовность к комплектации ({{ state.getComplectIds.length }})
@@ -98,6 +113,7 @@
               v-model="state.notOrderedByProductionTask"
               name="notOrdered"
               :value="true"
+              data-tour-id="Assembly-ChipNotOrdered"
             >
               Не заказано по ПЗ ({{ state.notOrderedAssembleCount }})
             </Chip>
@@ -123,6 +139,7 @@
                     class="assembly-table__checkbox"
                     size="small"
                     :data-testid="`${props.dataTestid}-TableHeader-CheckboxSelectAll`"
+                    data-tour-id="AssemblyTable-HeadRow-TotalCheckbox"
                     :disabled="state.assemblyBodyItems.length === 0"
                     :model-value="
                       state.checkAss.size === state.assemblyBodyItems.length &&
@@ -136,6 +153,7 @@
                   id="assembly-table-popover"
                   class="assembly__table-th assemble__table-th__popover no-print"
                   :data-testid="`${props.dataTestid}-TableHead-Popover`"
+                  data-tour-id="AssemblyTable-HeadRow-Popover"
                 />
 
                 <template
@@ -151,6 +169,7 @@
                         : true
                     "
                     :id="`assembly-table-${item.label}`"
+                    :data-tour-id="`AssemblyTable-HeadRow-${item.label}`"
                     class="assembly__table-th"
                     :class="[
                       `assembly__table-${item.label}`,
@@ -561,6 +580,7 @@
               class="assembly__button"
               size="small"
               :data-testid="`${props.dataTestid}-Button-PrintColumns`"
+              data-tour-id="Assembly-ColumnButton"
               :disabled="state.choosePrint"
               @click="openChoosePrint"
             >
@@ -573,6 +593,7 @@
             size="small"
             disabled
             :data-testid="`${props.dataTestid}-Button-ExportToExcel`"
+            data-tour-id="Assembly-PrintButton"
             @click="exportToExcel"
           >
             Экспорт в EXCEL
@@ -582,6 +603,7 @@
             class="assembly__button"
             size="small"
             :data-testid="`${props.dataTestid}-Button-Archive`"
+            data-tour-id="Assembly-ArchiveButton"
             :disabled="state.checkAss.size === 0"
             @click="openBanDialog"
           >
@@ -705,10 +727,12 @@
 <script setup lang="ts">
 import * as XLSX from 'xlsx';
 import { random } from 'lodash';
-import { showMessage, toPascalCase } from '@/utils/';
+import { showMessage, toPascalCase } from '@/utils';
 import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleTable } from './extenstions/use-assembly-table';
+import { useTour } from '@/extensions/use-tour';
+import { assemblyTour } from './assembly.tour';
 
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
@@ -777,6 +801,8 @@ const props = withDefaults(defineProps<IAssemblyTemplateProps>(), {
 const { assemblyTableBodyItem, assemblyTableHeaderItems } = useAssembleTable({
   type: props.type
 });
+
+const { startThisTour } = useTour('Assembly-Tour', assemblyTour);
 
 const state = reactive({
   description: '',
