@@ -13,7 +13,7 @@
     </div>
 
     <CopyIcon
-      v-if="isCanCopy && valueRef?.innerText"
+      v-if="isCanCopy"
       class="row-label__copy"
       :content="valueRef ? valueRef.innerText : ''"
       :data-testid="`${dataTestid}-copyIcon`"
