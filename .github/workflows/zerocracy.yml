@@ -10,7 +10,7 @@ concurrency:
 jobs:
   zerocracy:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 60 # Увеличено, так как проект большой
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
@@ -19,7 +19,7 @@ jobs:
 
       - name: Restore Factbase
         run: |
-          git fetch origin gh-pages
+          git fetch origin gh-pages --depth=1
           git checkout origin/gh-pages -- erpclient.fb || echo "Factbase not found, starting fresh"
 
       - name: Run Judges
@@ -29,6 +29,7 @@ jobs:
           github-token: ${{ secrets.ZEROCRACY_PAT }}
           repositories: pksep/sep_erp_client
           factbase: erpclient.fb
+          sqlite-cache: true # Ускоряет работу и экономит лимиты API
 
       - name: Generate Pages
         uses: zerocracy/pages-action@0.7.0
@@ -37,7 +38,9 @@ jobs:
           factbase: erpclient.fb
 
       - name: Prepare Deployment
-        run: cp erpclient.fb pages/
+        run: |
+          mkdir -p pages
+          cp erpclient.fb pages/ || true
 
       - name: Deploy to GH Pages
         uses: JamesIves/github-pages-deploy-action@v4.6.0
@@ -54,4 +57,6 @@ jobs:
           key: ${{ secrets.PROD_SSH_KEY }}
           script: |
             cd ~/Desktop/zerocracy/sep-erp-client/sep_erp_client
-            git pull
+            # Принудительно забираем обновления отчетов и базы
+            git fetch origin gh-pages
+            git reset --hard origin/gh-pages
