@@ -6,7 +6,7 @@
         :data-testid="`${dataTestid}-HeadRow`"
       >
         <YTableTh
-          class="operation-by-pt-table__th operation-by-pt-table__th_ number"
+          class="operation-by-pt-table__th operation-by-pt-table__th_number"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
         >
           № ПЗ
@@ -64,7 +64,7 @@
         >
           <!-- № ПЗ -->
           <YTableTd
-            class="operation-by-pt-table__td"
+            class="operation-by-pt-table__td center"
             :data-testid="`${dataTestid}-Row-${pt.id}-Number`"
             :rowspan="pt.operations.length + 1"
           >
@@ -73,55 +73,73 @@
         </YTableRow>
 
         <YTableRow
-          class="operation-by-pt-table__row"
+          v-for="operation in pt.operations"
+          :key="operation.id"
+          class="operation-by-pt-table__row operation-by-pt-table__row_operation"
+          :class="{
+            'operation-by-pt-table__row_active': operation.id === fromId
+          }"
           :data-testid="`${dataTestid}-RowOperation-${pt.id}`"
         >
           <!-- Наименование операции -->
           <YTableTd
-            class="operation-by-pt-table__td"
+            class="operation-by-pt-table__td link"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-Name`"
+            @click="handleClickOnName(operation, pt.id)"
           >
-            1
+            {{ operation.name }}
           </YTableTd>
 
           <!-- Время выполнения 1 шт ч/мин -->
           <YTableTd
-            class="operation-by-pt-table__td"
+            class="operation-by-pt-table__td center"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-TimePerItem`"
           >
-            1
+            {{ operation.timeToPrepare }}
           </YTableTd>
 
           <!-- Сделано -->
           <YTableTd
-            class="operation-by-pt-table__td"
+            class="operation-by-pt-table__td center"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-Complited`"
           >
-            1
+            {{ operation.complited }}
           </YTableTd>
 
           <!-- Начало работ по операции -->
           <YTableTd
-            class="operation-by-pt-table__td"
+            class="operation-by-pt-table__td center"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-StartTime`"
           >
-            1
+            {{
+              operation.startTime
+                ? getLocalDateAndTime(operation.startTime, true)
+                : '-'
+            }}
           </YTableTd>
 
           <!-- Дата требуемой готовности на операцию -->
           <YTableTd
-            class="operation-by-pt-table__td"
+            class="operation-by-pt-table__td center"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-RequiredTime`"
           >
-            1
+            {{
+              operation.requiredTime
+                ? getLocalDateAndTime(operation.requiredTime, true)
+                : '-'
+            }}
           </YTableTd>
 
           <!-- Дата планируемой готовности на операцию -->
           <YTableTd
-            class="operation-by-pt-table__td"
+            class="operation-by-pt-table__td center"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-PlanTime`"
           >
-            1
+            {{
+              operation.plannedTime
+                ? getLocalDateAndTime(operation.plannedTime, true)
+                : '-'
+            }}
           </YTableTd>
         </YTableRow>
       </template>
@@ -130,9 +148,103 @@
 </template>
 
 <script setup lang="ts">
-import { IOperationByPtTableProps } from '@/components/ProductionTask/interface';
+import {
+  IOperationByPtTableProps,
+  IOperationTableByPtOperation
+} from '@/components/ProductionTask/interface';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
+import { RouteLocationResolved, useRouter } from 'vue-router';
 
-defineProps<IOperationByPtTableProps>();
+const router = useRouter();
+
+withDefaults(defineProps<IOperationByPtTableProps>(), {
+  dataTestid: 'OperationByPTTable'
+});
+
+const handleClickOnName = (
+  item: IOperationTableByPtOperation,
+  taskId?: number | null
+): void => {
+  let route: RouteLocationResolved;
+  if (item.type === StockOrderType.metall) {
+    route = router.resolve({
+      name: 'task-by-equipment',
+      params: {
+        taskId,
+        equipmentId: item.equipmentId
+      }
+    });
+  } else {
+    route = router.resolve({
+      name: 'task-by-user',
+      params: {
+        taskId,
+        userId: item.userId
+      }
+    });
+  }
+
+  openInNewTab(route.fullPath);
+};
 </script>
 
-<style scoped></style>
+<style scoped>
+.operation-by-pt-table {
+}
+.operation-by-pt-table__head-row {
+}
+
+th.operation-by-pt-table__th {
+  line-height: 100%;
+  height: 66px;
+  --th-horizontal-padding: 5px;
+}
+.operation-by-pt-table__th_number {
+  width: 115px;
+}
+
+.operation-by-pt-table__th_name {
+  width: 220px;
+}
+
+.operation-by-pt-table__th_time-per-item {
+  width: 105px;
+}
+
+.operation-by-pt-table__th_complited {
+  width: 70px;
+}
+
+.operation-by-pt-table__th_start-time {
+  width: 95px;
+}
+
+.operation-by-pt-table__th_required-time {
+  width: 135px;
+}
+
+.operation-by-pt-table__th_plan-time {
+  width: 150px;
+}
+
+.operation-by-pt-table__row {
+}
+
+.operation-by-pt-table__row_active {
+  background-color: var(--background-primary-color);
+}
+
+.operation-by-pt-table__row:first-child
+  + .operation-by-pt-table__row_operation
+  .operation-by-pt-table__td {
+  border-top: 0.5px solid transparent;
+}
+
+.operation-by-pt-table__row_operation .operation-by-pt-table__td {
+  border-left: 0.5px solid var(--border-color);
+}
+
+.operation-by-pt-table__td {
+}
+</style>

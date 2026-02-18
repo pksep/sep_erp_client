@@ -12,7 +12,10 @@ import {
   ModelUser,
   ModelProductionTask,
   QueueResponseType,
-  SetStartTimeDtoZodType
+  SetStartTimeDtoZodType,
+  StockOrderType,
+  EntityTypes,
+  ITaskByOperations
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -237,6 +240,36 @@ const useProductionTask = () => {
     return res;
   };
 
+  /**
+   * Возвращает задачи с операциями
+   * @param entityId
+   * @param entityType
+   * @returns
+   */
+  const fetchTaskByOperation = async (
+    entityId: number,
+    entityType: StockOrderType
+  ): Promise<{
+    mainEntity: {
+      designation: string;
+      id: number;
+      name: string;
+      ordered: number;
+      totalProductionTaskOrdered: number;
+      type: EntityTypes;
+    };
+    allOperationPositions: ITaskByOperations[];
+  }> => {
+    const response = await serverApi.get(
+      `/production-task/tasks/operations/${entityType}/${entityId}`,
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
   return {
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,
@@ -247,7 +280,8 @@ const useProductionTask = () => {
     fetchGetTaskByUser,
     fetchGetStartTimeByUserID,
     fetchSetOrderIndex,
-    fetchSetStartTimeByUserId
+    fetchSetStartTimeByUserId,
+    fetchTaskByOperation
   };
 };
 

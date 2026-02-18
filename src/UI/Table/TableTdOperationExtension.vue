@@ -64,7 +64,7 @@
       </div>
 
       <div class="table-td-operation__icons">
-        <template v-if="id">
+        <template v-if="isTimeAttention">
           <div class="table-td-operation__icon-wrapper">
             <YIcon
               class="table-td-operation__icon"
@@ -89,7 +89,7 @@
               />
 
               <YIcon
-                v-if="isExistOnStorage"
+                v-if="isHasMaterial"
                 class="table-td-operation__icon table-td-operation__icon_plus"
                 height="18"
                 name="plus"
@@ -109,6 +109,7 @@
 
         <div class="table-td-operation__icon-wrapper">
           <YIcon
+            v-if="isNotExistTime"
             class="table-td-operation__icon"
             height="18"
             name="time-error"
@@ -136,7 +137,8 @@ defineOptions({
 const props = withDefaults(defineProps<ITableTdOperationExtensionProps>(), {
   dataTestid: 'TableTdOperation',
   isShowMaterialInfo: false,
-  dateExecute: undefined
+  dateExecute: undefined,
+  isHasMaterial: false
 });
 
 const emit = defineEmits<ITableTdOperationEmit>();
@@ -158,7 +160,15 @@ const isEmpty = computed(
   () => props.count === undefined || props.count === null
 );
 
-const isExistOnStorage = computed(() => false);
+const isTimeAttention = computed(() => {
+  if (props.planedTime && props.nextStartTime) {
+    return new Date(props.planedTime) > new Date(props.nextStartTime);
+  }
+
+  return false;
+});
+
+const isNotExistTime = computed(() => !props.mainTime || props.mainTime <= 0);
 
 const tootlipCount = computed(
   () => `Сделано ${props.finishedCount || 0} из ${props.count || 0}`
@@ -169,7 +179,7 @@ const tooltipPlannedTime = computed(
 );
 
 const tooltipStorage = computed(() => {
-  if (isExistOnStorage.value) return 'Материал есть на складе';
+  if (props.isHasMaterial) return 'Материал есть на складе';
   return 'Материал недостаточно для производства';
 });
 

@@ -11,40 +11,44 @@
     <template #default>
       <div class="modal-operation-by-pt__main">
         <div class="modal-operation-by-pt__info">
-          <div class="modal-operation-by-pt__label-wrapper">
-            <div class="modal-operation-by-pt__label">Для {{}}:</div>
+          <RowLabel class="modal-operation-by-pt__label" is-can-copy>
+            <template #title> Для {{ entityTypeLabel }}: </template>
 
-            <div class="modal-operation-by-pt__value"></div>
+            <template #default>
+              {{ state.name }}
+            </template>
+          </RowLabel>
 
-            <CopyIcon class="modal-operation-by-pt__copy" content="" />
-          </div>
+          <RowLabel class="modal-operation-by-pt__label" is-can-copy>
+            <template #title> Обозначение: </template>
 
-          <div class="modal-operation-by-pt__label-wrapper">
-            <div class="modal-operation-by-pt__label">Обозначение:</div>
+            <template #default>
+              {{ state.designation }}
+            </template>
+          </RowLabel>
 
-            <div class="modal-operation-by-pt__value"></div>
+          <RowLabel class="modal-operation-by-pt__label">
+            <template #title> Заказано: </template>
 
-            <CopyIcon class="modal-operation-by-pt__copy" content="" />
-          </div>
+            <template #default>
+              {{ state.ordered }}
+            </template>
+          </RowLabel>
 
-          <div class="modal-operation-by-pt__label-wrapper">
-            <div class="modal-operation-by-pt__label">Заказано:</div>
+          <RowLabel class="modal-operation-by-pt__label">
+            <template #title> Заказано по ПЗ: </template>
 
-            <div class="modal-operation-by-pt__value"></div>
-
-            <CopyIcon class="modal-operation-by-pt__copy" content="" />
-          </div>
-
-          <div class="modal-operation-by-pt__label-wrapper">
-            <div class="modal-operation-by-pt__label">Заказано по ПЗ:</div>
-
-            <div class="modal-operation-by-pt__value"></div>
-
-            <CopyIcon class="modal-operation-by-pt__copy" content="" />
-          </div>
+            <template #default>
+              {{ state.totalOrdereByPT }}
+            </template>
+          </RowLabel>
         </div>
 
-        <OperationByPTTable class="modal-operation-by-pt__table" :items="[]" />
+        <OperationByPTTable
+          class="modal-operation-by-pt__table"
+          :from-id="operationId"
+          :items="stateOperationByPt.items"
+        />
       </div>
     </template>
 
@@ -52,6 +56,7 @@
       <div class="modal-operation-by-pt__bottom">
         <YButton
           class="modal-operation-by-pt__button"
+          type="outline"
           @click="$emit('unmount-close')"
         >
           Закрыть
@@ -62,15 +67,104 @@
 </template>
 
 <script setup lang="ts">
+import useOperationByPtTable from '@/components/ProductionTask/extensions/use-operation-by-pt-table';
 import { IModalOperationByPt } from '@/components/ProductionTask/interface';
 import OperationByPTTable from '@/components/ProductionTask/OperationByPTTable.vue';
-import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
+import RowLabel from '@/UI/Labels/RowLabel.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import { showMessage } from '@/utils';
+import { isClientError } from '@pksep/reqi';
+import { EntityTypes } from '@pksep/zod-shared';
+import { computed, reactive, watch } from 'vue';
 
-defineProps<IModalOperationByPt>();
+const { state: stateOperationByPt, fetchTaskByOperation } =
+  useOperationByPtTable();
 
-defineEmits<IYModalEmit>();
+const props = defineProps<IModalOperationByPt>();
+
+const emit = defineEmits<IYModalEmit>();
+
+const state = reactive<{
+  name: string;
+  designation: string;
+  ordered: number;
+  totalOrdereByPT: number;
+  typeEntity: EntityTypes;
+}>({
+  designation: '',
+  name: '',
+  ordered: 0,
+  totalOrdereByPT: 0,
+  typeEntity: EntityTypes.detal
+});
+
+const entityTypeLabel = computed<string>(() => {
+  switch (state.typeEntity) {
+    case EntityTypes.product:
+      return 'изделия';
+
+    case EntityTypes.detal:
+      return 'детали';
+
+    case EntityTypes.cbed:
+      return 'сборки';
+
+    default:
+      return 'детали';
+  }
+});
+
+const handleCloseModal = (): void => {
+  emit('unmount-close');
+};
+
+/**
+ * Сбрасывает состояние модального окна
+ */
+const reset = (): void => {
+  state.name = '';
+  state.designation = '';
+  state.ordered = 0;
+  state.totalOrdereByPT = 0;
+};
+
+/**
+ * Инициализирует модальное окно
+ */
+const init = async (): Promise<void> => {
+  if (!props.entityId || !props.entityType) {
+    showMessage('', 'Нет данных', 'w');
+    handleCloseModal();
+    return;
+  }
+
+  try {
+    const res = await fetchTaskByOperation(props.entityId, props.entityType);
+
+    state.name = res.mainEntity.name;
+    state.designation = res.mainEntity.designation;
+    state.ordered = res.mainEntity.ordered;
+    state.totalOrdereByPT = res.mainEntity.totalProductionTaskOrdered;
+    state.typeEntity = res.mainEntity.type;
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  }
+};
+watch(
+  () => props.open,
+  () => {
+    if (props.open) {
+      init();
+    } else {
+      reset();
+    }
+  }
+);
 </script>
 
 <style scoped>
@@ -79,9 +173,15 @@ defineEmits<IYModalEmit>();
   width: 100%;
 }
 .modal-operation-by-pt__main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .modal-operation-by-pt__info {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .modal-operation-by-pt__label-wrapper {
@@ -100,6 +200,8 @@ defineEmits<IYModalEmit>();
 }
 
 .modal-operation-by-pt__bottom {
+  display: flex;
+  justify-content: center;
 }
 
 .modal-operation-by-pt__button {

@@ -396,8 +396,18 @@
           :execution-time="operation.minutesToDo"
           :finished-count="operation.markCreated"
           :is-show-material-info="operInx === 0"
+          :main-time="operation.mainTime"
+          :next-start-time="drawOperations(item)?.[operInx + 1]?.startTime"
+          :planed-time="operation.calculateNeedsTime"
           :start-time="item.startTime"
-          @unmount-click="handleClickOnOperation"
+          @unmount-click="
+            operationId =>
+              handleClickOnOperation(
+                operationId,
+                item.metalloworkingDetalId,
+                StockOrderType.metall
+              )
+          "
         >
           {{ operation.full_name }}
         </TableTdOperationExtension>
@@ -511,6 +521,8 @@
         />
 
         <ModalOperationByPt
+          :entity-id="state.selectedEntityId"
+          :entity-type="state.selecteEntityType"
           :open="state.isShowOperationByPtModal"
           :operation-id="state.selectedId"
           @unmount-close="unmountCloseModal"
@@ -592,6 +604,8 @@ const state = reactive({
   selectDetalId: null,
   selectNeedShipmentDetalId: null,
   selectedId: null,
+  selectedEntityId: null,
+  selecteEntityType: null,
 
   openDetal: false,
   entityTypeForShipment: StockOrderType.metall,
@@ -663,12 +677,18 @@ const unmountCloseModal = (): void => {
   state.selectDetalId = null;
   state.isShowOperationByPtModal = false;
   state.selectedId = null;
+  state.selecteEntityType = null;
+  state.selectedEntityId = null;
 };
 
-const handleClickOnOperation = (id: number): void => {
-  console.log('operation:', id);
-
-  state.selectedId = id;
+const handleClickOnOperation = (
+  operationId: number,
+  entityId: number,
+  entityType: StockOrderType
+): void => {
+  state.selectedId = operationId;
+  state.selecteEntityType = entityType;
+  state.selectedEntityId = entityId;
   state.isShowOperationByPtModal = true;
 };
 

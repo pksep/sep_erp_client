@@ -224,17 +224,22 @@ export interface IExecutiveEquipmentEmit {
 }
 
 export interface IModalOperationByPt extends IYModal {
-  operationId: number | undefined;
+  operationId?: number | undefined;
+  entityId: number | undefined;
+  entityType: StockOrderType | undefined;
 }
 
 export interface IOperationTableByPtOperation {
   id: number;
   name: string;
+  userId: number | null;
+  equipmentId: number | null;
   timeToPrepare: number;
   complited: number;
   startTime: string;
   requiredTime: string;
-  plannedTime: string;
+  plannedTime: string | null;
+  type: StockOrderType;
 }
 
 export interface IOperationByPtTableItem {
