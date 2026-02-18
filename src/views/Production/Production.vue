@@ -98,6 +98,7 @@
               "
             >
               <BodyUserByProductionTask
+                v-if="state.isProductionOpen"
                 class="production__user-by-production production__body"
                 data-testid="Production-Container-Row-Accordion-UserByProductionTask-Body"
               />
@@ -114,6 +115,7 @@
               "
             >
               <BodyEquipmentByProductionTask
+                v-if="state.isEquipmentsOpen"
                 class="production__user-by-production production__body"
                 data-testid="Production-Container-Row-Accordion-EquipmentByProductionTask-Body"
               />
@@ -171,9 +173,9 @@ const state = reactive({
 
   subdivisonType: EnumSubdivision.Assemble,
   selectUserIds: [],
-  isProductionOpen: true,
+  isProductionOpen: false,
   isResultOpen: true,
-  isEquipmentsOpen: true
+  isEquipmentsOpen: false
 });
 
 const unmountToggleAccordion = (
@@ -183,22 +185,6 @@ const unmountToggleAccordion = (
   localStorage.setItem(key, String(isOpen));
   state[key] = isOpen;
 };
-
-const getLocalStorage = (): void => {
-  const isProductionOpen = localStorage.getItem('isProductionOpen');
-  const isResultOpen = localStorage.getItem('isResultOpen');
-  const isEquipmentsOpen = localStorage.getItem('isEquipmentsOpen');
-
-  state.isProductionOpen =
-    isProductionOpen !== null ? isProductionOpen !== 'false' : true;
-  state.isResultOpen = isResultOpen !== null ? isResultOpen !== 'false' : true;
-  state.isEquipmentsOpen =
-    isEquipmentsOpen !== null ? isEquipmentsOpen !== 'false' : true;
-};
-
-onBeforeMount(() => {
-  getLocalStorage();
-});
 </script>
 
 <style scoped>
