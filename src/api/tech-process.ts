@@ -1,5 +1,5 @@
 import serverApi from '@/utils/api/server-api';
-import { ModelTechProcessWithOpetions } from '@pksep/zod-shared';
+import { TechProcessWithOptions } from '@pksep/zod-shared';
 
 const useTechProcess = () => {
   /**
@@ -9,7 +9,7 @@ const useTechProcess = () => {
    */
   const fetchGetTechProcess = async (
     id: number
-  ): Promise<ModelTechProcessWithOpetions> => {
+  ): Promise<TechProcessWithOptions> => {
     const response = await serverApi.get(`/tech-process/${id}`, {
       parsed: true
     });
