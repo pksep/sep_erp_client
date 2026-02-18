@@ -18,7 +18,7 @@ importers:
         specifier: ^0.0.26
         version: 0.0.26
       '@pksep/yui':
-        specifier: ^0.1.193
+        specifier: 0.1.193
         version: 0.1.193(@floating-ui/dom@1.7.5)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.19.0(@tiptap/core@3.19.0(@tiptap/pm@3.19.0))(@tiptap/pm@3.19.0))(@tiptap/pm@3.19.0)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.28(typescript@5.6.3))
       '@pksep/zod-shared':
         specifier: ^0.0.507
@@ -30,25 +30,25 @@ importers:
         specifier: ^1.15.0
         version: 1.15.0
       '@tiptap/core':
-        specifier: ^3.18.0
+        specifier: ^3.19.0
         version: 3.19.0(@tiptap/pm@3.19.0)
       '@tiptap/extension-image':
-        specifier: ^3.18.0
+        specifier: ^3.19.0
         version: 3.19.0(@tiptap/core@3.19.0(@tiptap/pm@3.19.0))
       '@tiptap/extension-link':
-        specifier: ^3.18.0
+        specifier: ^3.19.0
         version: 3.19.0(@tiptap/core@3.19.0(@tiptap/pm@3.19.0))(@tiptap/pm@3.19.0)
       '@tiptap/extension-placeholder':
-        specifier: ^3.18.0
+        specifier: ^3.19.0
         version: 3.19.0(@tiptap/extensions@3.19.0(@tiptap/core@3.19.0(@tiptap/pm@3.19.0))(@tiptap/pm@3.19.0))
       '@tiptap/pm':
-        specifier: ^3.18.0
+        specifier: ^3.19.0
         version: 3.19.0
       '@tiptap/starter-kit':
-        specifier: ^3.18.0
+        specifier: ^3.19.0
         version: 3.19.0
       '@tiptap/vue-3':
-        specifier: ^3.18.0
+        specifier: ^3.19.0
         version: 3.19.0(@floating-ui/dom@1.7.5)(@tiptap/core@3.19.0(@tiptap/pm@3.19.0))(@tiptap/pm@3.19.0)(vue@3.5.28(typescript@5.6.3))
       '@vue-flow/core':
         specifier: ^1.48.2
@@ -84,7 +84,7 @@ importers:
         specifier: ^2.4.2
         version: 2.4.2
       qrcode.vue:
-        specifier: ^3.7.1
+        specifier: ^3.8.0
         version: 3.8.0(vue@3.5.28(typescript@5.6.3))
       socket.io-client:
         specifier: ^4.8.3
@@ -105,7 +105,7 @@ importers:
         specifier: ^2.12.2
         version: 2.12.2(axios@1.13.5)(sortablejs@1.14.0)(universal-cookie@7.2.2)(vue@3.5.28(typescript@5.6.3))
       vue:
-        specifier: ^3.5.27
+        specifier: ^3.5.28
         version: 3.5.28(typescript@5.6.3)
       vue-eslint-parser:
         specifier: ^9.4.3
@@ -145,7 +145,7 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(semantic-release@25.0.3(typescript@5.6.3))
       '@semantic-release/github':
-        specifier: ^12.0.3
+        specifier: ^12.0.6
         version: 12.0.6(semantic-release@25.0.3(typescript@5.6.3))
       '@types/lodash':
         specifier: ^4.17.23
