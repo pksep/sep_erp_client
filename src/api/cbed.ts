@@ -1,3 +1,4 @@
+import { GetIncludeCbedDto } from '@/stores/dto/cbed.dto';
 import serverApi from '@/utils/api/server-api';
 import {
   GetDeficitDtoZodType,
@@ -50,10 +51,21 @@ const useCbed = () => {
     return res;
   };
 
+  const fetchIncludesCbed = async (
+    data: GetIncludeCbedDto
+  ): Promise<ModelCbed> => {
+    const response = await serverApi.post(`/cbed/getinclude/${data.id}`, data, {
+      parsed: true
+    });
+
+    return response;
+  };
+
   return {
     fetchPaginateDeficit,
     fetchGetRelativesProductionTask,
-    fetchById
+    fetchById,
+    fetchIncludesCbed
   };
 };
 
