@@ -4,6 +4,7 @@
       <div>
         <YTooltip
           id="board-filter-calendar"
+          data-tour-id="BoardFilters-Calendar"
           position="top-center"
           style="z-index: 10"
           :hint="tooltipTextDate"
@@ -16,6 +17,7 @@
         </YTooltip>
         <YBaseFilter
           id="board-filter-employees"
+          data-tour-id="BoardFilters-Employees"
           v-model="state.defaultOption"
           default-option="Все"
           style="min-width: 146px; width: fit-content"
@@ -27,6 +29,7 @@
         />
         <YBaseFilter
           id="board-filter-operations"
+          data-tour-id="BoardFilters-Operations"
           v-model="state.defaultSelectedOperations"
           class="board-filters__operation-filter"
           default-option="Все"
@@ -42,6 +45,7 @@
           v-if="props.workingType === StockOrderType.ass"
           v-model="state.filterObject.isReadnessToComplectation"
           class="board-filters__redness"
+          data-tour-id="BoardFilters-Readiness"
           name="rendess"
           :value="true"
         >
@@ -57,6 +61,7 @@
           id="board-filter-orders"
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
+          data-tour-id="BoardFilters-OrderFilter"
           @unmount-open="unmountOpenOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="typeOrderFiltering"
@@ -64,6 +69,7 @@
         <ParentFilter
           id="board-filter-parents"
           class="board-filters__parent-filter"
+          data-tour-id="BoardFilters-Parents"
           multiple
           :is-show-detal="workingType === StockOrderType.metall ? true : false"
           @unmount-select="unmountParentFilter"

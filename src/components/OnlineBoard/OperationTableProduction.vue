@@ -93,12 +93,14 @@
           <YTableTh
             class="no-print"
             data-testid="OperationTableProduction-Popover"
+            data-tour-id="OperationTableProduction-Popover"
             rowspan="2"
             style="height: 30px"
           />
 
           <YTableTh
             data-testid="OperationTableProduction-thNumber"
+            data-tour-id="OperationTableProduction-thNumber"
             rowspan="2"
             style="height: 30px"
             >№</YTableTh
@@ -106,6 +108,7 @@
 
           <YTableTh
             data-testid="OperationTableProduction-th-number-order"
+            data-tour-id="OperationTableProduction-th-number-order"
             rowspan="2"
             style="height: 30px"
           >
@@ -114,6 +117,7 @@
 
           <YTableTh
             data-testid="OperationTableProduction-th-date"
+            data-tour-id="OperationTableProduction-th-date"
             rowspan="2"
             style="height: 30px"
           >
@@ -123,6 +127,7 @@
           <YTableTh
             class="no-print"
             data-testid="OperationTableProduction-Prodoction-Popover"
+            data-tour-id="OperationTableProduction-Prodoction-Popover"
             rowspan="2"
             style="height: 30px"
           />
@@ -130,6 +135,7 @@
           <YTableTh
             id="th8"
             data-testid="OperationTableProduction-thImage"
+            data-tour-id="OperationTableProduction-thImage"
             rowspan="2"
             style="height: 30px"
           >
@@ -138,6 +144,7 @@
 
           <YTableTh
             data-testid="OperationTableProduction-thDesignation"
+            data-tour-id="OperationTableProduction-thDesignation"
             rowspan="2"
             style="height: 30px"
           >
@@ -145,6 +152,7 @@
           </YTableTh>
           <YTableTh
             data-testid="OperationTableProduction-thName"
+            data-tour-id="OperationTableProduction-thName"
             rowspan="2"
             style="height: 30px"
             >Наименование</YTableTh
@@ -153,6 +161,7 @@
           <YTableTh
             v-if="props.workingType === StockOrderType.ass"
             data-testid="OperationTableProduction-thType"
+            data-tour-id="OperationTableProduction-thType"
             rowspan="2"
             style="height: 30px"
           >
@@ -161,6 +170,7 @@
 
           <YTableTh
             data-testid="OperationTableProduction-thUrgencyDate"
+            data-tour-id="OperationTableProduction-thUrgencyDate"
             rowspan="2"
             style="height: 30px"
           >
@@ -170,6 +180,7 @@
           <YTableTh
             v-if="props.workingType === StockOrderType.ass"
             data-testid="OperationTableProduction-startTime"
+            data-tour-id="OperationTableProduction-startTime"
             rowspan="2"
             style="height: 30px"
           >
@@ -178,6 +189,7 @@
 
           <YTableTh
             data-testid="OperationTableProduction-calculateNeedsTime"
+            data-tour-id="OperationTableProduction-calculateNeedsTime"
             rowspan="2"
             style="height: 30px"
           >
@@ -186,6 +198,7 @@
 
           <YTableTh
             data-testid="OperationTableProduction-calculatedCreateTime"
+            data-tour-id="OperationTableProduction-calculatedCreateTime"
             rowspan="2"
             style="height: 30px"
           >
@@ -194,6 +207,7 @@
 
           <YTableTh
             data-testid="OperationTableProduction-thPlanDate"
+            data-tour-id="OperationTableProduction-thPlanDate"
             rowspan="2"
             style="height: 30px"
           >
@@ -202,6 +216,7 @@
 
           <YTableTh
             data-testid="OperationTableProduction-thOrdered"
+            data-tour-id="OperationTableProduction-thOrderedByProduction"
             rowspan="2"
             style="padding-inline: 5px; height: 30px"
           >
@@ -209,6 +224,7 @@
           </YTableTh>
           <YTableTh
             data-testid="OperationTableProduction-thOrdered"
+            data-tour-id="OperationTableProduction-thOrderedByAllProduction"
             rowspan="2"
             style="padding-inline: 5px; height: 30px"
           >
@@ -216,6 +232,7 @@
           </YTableTh>
           <YTableTh
             data-testid="OperationTableProduction-thOrdered"
+            data-tour-id="OperationTableProduction-thOrderedTotal"
             rowspan="2"
             style="height: 30px"
             >Заказано</YTableTh
@@ -224,6 +241,7 @@
           <YTableTh
             v-if="props.workingType === StockOrderType.ass"
             data-testid="OperationTableProduction-thRendessToComplectation"
+            data-tour-id="OperationTableProduction-thRendessToComplectation"
             rowspan="2"
             style="height: 30px"
           >
@@ -232,6 +250,7 @@
 
           <YTableTh
             data-testid="OperationTableProduction-thOperations-count"
+            data-tour-id="OperationTableProduction-thOperations-count"
             rowspan="2"
             style="height: 30px"
             >Операции</YTableTh
@@ -239,6 +258,7 @@
 
           <YTableTh
             data-testid="OperationTableProduction-thOperations"
+            data-tour-id="OperationTableProduction-thOperations"
             rowspan="2"
             style="height: 30px"
             :colspan="getMaxLengthOperation"
@@ -262,6 +282,7 @@
           <YTableTh
             class="operation-table__th operation-table__cell_per-item"
             data-testid="OperationTableProduction-thItemTime"
+            data-tour-id="OperationTableProduction-thItemTime"
             style="
               color: var(--primary-color);
               height: 50px;
@@ -274,6 +295,7 @@
           <YTableTh
             class="operation-table__th operation-table__cell_total"
             data-testid="OperationTableProduction-thAllTime"
+            data-tour-id="OperationTableProduction-thAllTime"
             style="
               color: var(--primary-color);
               height: 50px;
@@ -286,6 +308,7 @@
           <YTableTh
             class="operation-table__th operation-table__cell_left"
             data-testid="OperationTableProduction-thLeftTime"
+            data-tour-id="OperationTableProduction-thLeftTime"
             style="
               color: var(--primary-color);
               height: 50px;
@@ -301,6 +324,7 @@
         <YSearch
           v-model="state.searchString"
           data-testid="OperationTable-SearchInput"
+          data-tour-id="OperationTable-SearchInput"
           placeholder="Поиск по обозначению и наименованию"
           style="width: 590px"
           show-history

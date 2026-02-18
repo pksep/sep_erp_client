@@ -1,5 +1,5 @@
 <template>
-  <div class="production-filter" :class="filterClass">
+  <div class="production-filter" :class="filterClass" data-tour-id="ProductionFilter">
     <div class="production-filter__header" @click="handleClick">
       <YIcon
         class="production-filter__icon"
