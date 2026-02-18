@@ -26,6 +26,7 @@
   </template>
   <dialog ref="tourDialog" class="tour-dialog" @cancel.prevent @close.prevent>
     <VOnboardingWrapper
+      v-if="onboardingStore.isTourRunning"
       ref="wrapper"
       :options="{
         labels: {
@@ -47,6 +48,7 @@
           ]
         }
       }"
+      v-model:index="onboardingStore.currentStep"
       :steps="onboardingStore.activeTour"
       @exit="onFinish"
       @finish="onFinish"
@@ -132,12 +134,19 @@ const onboardingStore = useOnboardingStore();
 
 const wrapper = ref(null);
 const tourDialog = ref<HTMLDialogElement | null>(null);
-const { start, goToStep } = useVOnboarding(wrapper);
+const { start, finish } = useVOnboarding(wrapper);
 
 const handleKeydown = (event: KeyboardEvent) => {
   if (onboardingStore.isTourRunning && event.key === 'Enter') {
     event.preventDefault();
-    goToStep(n => n + 1);
+    console.log('Enter pressed. Current step:', onboardingStore.currentStep, 'Total:', onboardingStore.activeTour.length);
+    if (onboardingStore.currentStep >= onboardingStore.activeTour.length - 1) {
+      console.log('Last step reached. Stopping tour...');
+      onboardingStore.stopTour();
+    } else {
+      console.log('Going to next step...');
+      onboardingStore.currentStep++;
+    }
   }
 };
 
@@ -185,6 +194,7 @@ watch(
       }
       start();
     } else {
+      finish();
       // Закрываем туровый диалог при завершении тура, чтобы разблокировать интерфейс
       if (tourDialog.value?.open) {
         tourDialog.value.close();

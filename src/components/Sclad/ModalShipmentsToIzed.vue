@@ -2,6 +2,7 @@
   <ModalRight
     class="modal-shipments-to-ized"
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
+    data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"
     width="758px"
     :loader="state.loader"
     :open="state.openModal"
@@ -22,6 +23,7 @@
             v-if="state.izdels"
             class="modal-shipments-to-ized__info"
             data-testid="ModalShipmentsToIzed-Type-Name"
+            data-tour-id="ModalShipmentsToIzed-Type-Name"
           >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t(`orderList.info.${props.type}`) }}:
@@ -41,6 +43,7 @@
             v-if="type !== EntityTypes.material"
             class="modal-shipments-to-ized__info"
             data-testid="ModalShipmentsToIzed-Info-Designation"
+            data-tour-id="ModalShipmentsToIzed-Info-Designation"
           >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t('orderList.info.designation') }}:
@@ -60,6 +63,7 @@
             v-if="props.type !== EntityTypes.product"
             class="modal-shipments-to-ized__info"
             data-testid="ModalShipmentsToIzed-Info-Demand"
+            data-tour-id="ModalShipmentsToIzed-Info-Demand"
           >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t('orderList.info.demandByStorageOrder') }}:
@@ -76,6 +80,7 @@
           <div
             class="modal-shipments-to-ized__info"
             data-testid="ModalShipmentsToIzed-Info-QuantityInStock"
+            data-tour-id="ModalShipmentsToIzed-Info-QuantityInStock"
           >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t('orderList.info.quantityInStock') }}:
@@ -91,6 +96,7 @@
           <div
             class="modal-shipments-to-ized__info"
             data-testid="ModalShipmentsToIzed-Info-QuantityInKit"
+            data-tour-id="ModalShipmentsToIzed-Info-QuantityInKit"
           >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t('orderList.info.quantityInKit') }}:
@@ -103,6 +109,7 @@
           <div
             class="modal-shipments-to-ized__info"
             data-testid="ModalShipmentsToIzed-Info-FreeQuantity"
+            data-tour-id="ModalShipmentsToIzed-Info-FreeQuantity"
           >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t('orderList.info.freeQuantity') }}:
@@ -118,6 +125,7 @@
           <span
             class="modal-shipments-to-ized__block-title"
             data-testid="ModalShipmentsToIzed-Title-Block"
+            data-tour-id="ModalShipmentsToIzed-Title-Block"
           >
             {{ $t('orderList.blockTitle.customerOrder') }}
           </span>
@@ -131,6 +139,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-Order"
+                    data-tour-id="ModalShipmentsToIzed-Thead-Order"
                   >
                     {{ $t('orderList.table.headers.number') }}
                   </YTableTh>
@@ -138,6 +147,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-DateOrder"
+                    data-tour-id="ModalShipmentsToIzed-Thead-DateOrder"
                   >
                     {{ $t('orderList.table.headers.dateOrder') }}
                   </YTableTh>
@@ -145,6 +155,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-DateByShipments"
+                    data-tour-id="ModalShipmentsToIzed-Thead-DateByShipments"
                   >
                     {{ $t('orderList.table.headers.dateUrgency') }}
                   </YTableTh>
@@ -152,6 +163,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-DatePlanShipping"
+                    data-tour-id="ModalShipmentsToIzed-Thead-DatePlanShipping"
                   >
                     {{ $t('orderList.table.headers.datePlane') }}
                   </YTableTh>
@@ -159,6 +171,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-ColvoOrder"
+                    data-tour-id="ModalShipmentsToIzed-Thead-ColvoOrder"
                   >
                     {{ $t('orderList.table.headers.countProduct') }}
                   </YTableTh>
@@ -166,6 +179,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-DeficitOrder"
+                    data-tour-id="ModalShipmentsToIzed-Thead-DeficitOrder"
                   >
                     {{ $t('orderList.table.headers.deficit') }}
                   </YTableTh>
@@ -236,6 +250,7 @@
             <p
               class="modal-shipments-to-ized__count"
               data-testid="ModalShipmentsToIzed-TotalLabel"
+              data-tour-id="ModalShipmentsToIzed-TotalLabel"
             >
               {{ $t('orderList.totals.total') }}: {{ state.allKolvo }}
             </p>
@@ -258,6 +273,7 @@
           <p
             class="modal-shipments-to-ized__block-title"
             data-testid="ModalShipmentsToIzed-TitleSclad-Orders"
+            data-tour-id="ModalShipmentsToIzed-TitleSclad-Orders"
           >
             {{ $t('orderList.blockTitle.storageOrder') }}
           </p>
@@ -271,6 +287,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Number"
+                    data-tour-id="ModalShipmentsToIzed-TheadSclad-Number"
                   >
                     {{ $t('orderList.table.headers.number') }}
                   </YTableTh>
@@ -278,6 +295,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Date"
+                    data-tour-id="ModalShipmentsToIzed-TheadSclad-Date"
                   >
                     {{ $t('orderList.table.headers.dateOrder') }}
                   </YTableTh>
@@ -285,6 +303,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Colvo"
+                    data-tour-id="ModalShipmentsToIzed-TheadSclad-Colvo"
                   >
                     {{ $t('orderList.table.headers.countProduct') }}
                   </YTableTh>
@@ -292,6 +311,7 @@
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Capitalized"
+                    data-tour-id="ModalShipmentsToIzed-TheadSclad-Capitalized"
                   >
                     {{ $t('orderList.table.headers.arrivedOnOrder') }}
                   </YTableTh>
@@ -348,6 +368,7 @@
               <p
                 class="modal-shipments-to-ized__count"
                 data-testid="ModalShipmentsToIzed-ScladTotalLabel1"
+                data-tour-id="ModalShipmentsToIzed-ScladTotalLabel1"
               >
                 {{ $t('orderList.totals.totalByOrders') }}:
                 {{ state.allKolvoSclad }}
@@ -356,6 +377,7 @@
               <p
                 class="modal-shipments-to-ized__count"
                 data-testid="ModalShipmentsToIzed-ScladTotal-Label2"
+                data-tour-id="ModalShipmentsToIzed-ScladTotal-Label2"
               >
                 {{ $t('orderList.totals.remaining') }}:
                 {{ state.allKolvoLeftToDo }}
@@ -380,6 +402,7 @@
           <p
             class="modal-shipments-to-ized__block-title"
             data-testid="ModalShipmentsToIzed-ProductionTask-Title"
+            data-tour-id="ModalShipmentsToIzed-ProductionTask-Title"
           >
             {{ $t('orderList.blockTitle.productionTasks') }}
           </p>
@@ -395,6 +418,7 @@
                 <YTableTh
                   class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Number"
+                  data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Number"
                 >
                   {{ $t('orderList.table.headers.number') }}
                 </YTableTh>
@@ -402,6 +426,7 @@
                 <YTableTh
                   class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Date"
+                  data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Date"
                 >
                   {{ $t('orderList.table.headers.dateCreate') }}
                 </YTableTh>
@@ -409,6 +434,7 @@
                 <YTableTh
                   class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Colvo"
+                  data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Colvo"
                 >
                   {{ $t('orderList.table.headers.countTask') }}
                 </YTableTh>
@@ -416,6 +442,7 @@
                 <YTableTh
                   class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Capitalized"
+                  data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Capitalized"
                 >
                   {{ $t('orderList.table.headers.pz') }}
                 </YTableTh>
@@ -852,7 +879,10 @@ const computedShipments = async (): Promise<void> => {
     switch (props.type) {
       case EntityTypes.detal:
         {
-          state.izdels = await detalStore.getOneDetal({ id: props.id });
+          state.izdels = await detalStore.getOneDetal({ 
+            id: props.id,
+            modelsInclude: []
+          });
           const { shipments, stock_orders_items } =
             await detalStore.fetchGetShipmentsAndOrders(props.id);
           WI = stock_orders_items || [];
@@ -861,7 +891,10 @@ const computedShipments = async (): Promise<void> => {
         break;
       case EntityTypes.cbed:
         {
-          state.izdels = await cbedStore.getOneCbEdById({ id: props.id });
+          state.izdels = await cbedStore.getOneCbEdById({
+            id: props.id,
+            modelsInclude: []
+          });
           const { shipments, stock_orders_items } =
             await cbedStore.fetchGetShipmentsAndOrders(props.id);
           WI = stock_orders_items || [];
@@ -871,7 +904,8 @@ const computedShipments = async (): Promise<void> => {
       case EntityTypes.product:
         {
           state.izdels = await productStore.getAllProductById({
-            id: props.id
+            id: props.id,
+            modelsInclude: []
           });
           const { shipments, stock_orders_items } =
             await productStore.fetchIncludesProduct({

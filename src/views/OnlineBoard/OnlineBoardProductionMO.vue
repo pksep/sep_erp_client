@@ -3,6 +3,7 @@
     id="online-tablo"
     class="main"
     data-testid="OnlineBoard-main"
+    data-tour-id="OnlineBoardProductionMO-Main"
     @unmount-support="startTour"
   >
     <template #title> Онлайн табло для МО по ПЗ Сборки </template>
@@ -39,6 +40,7 @@
     <div class="action-buttons" data-testid="OnlineBoard-btnControl">
       <YButton
         data-testid="OnlineBoard-PrintButton"
+        data-tour-id="OnlineBoardProductionMO-PrintButton"
         size="small"
         @click="printPage"
       >

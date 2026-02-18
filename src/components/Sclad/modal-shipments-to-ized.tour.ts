@@ -9,7 +9,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
 
   // 1. Наименование
   {
-    attachTo: { element: '[data-testid="ModalShipmentsToIzed-Type-Name"]' },
+    attachTo: { element: '[data-tour-id="ModalShipmentsToIzed-Type-Name"]' },
     content: {
       title: 'Для Детали',
       description:
@@ -19,7 +19,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 2. Обозначение
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-Info-Designation"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-Info-Designation"]'
     },
     content: {
       title: 'Обозначение',
@@ -29,7 +29,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   },
   // 3. Потребность по заказам склада
   {
-    attachTo: { element: '[data-testid="ModalShipmentsToIzed-Info-Demand"]' },
+    attachTo: { element: '[data-tour-id="ModalShipmentsToIzed-Info-Demand"]' },
     content: {
       title: 'Потребность по заказам склада',
       description:
@@ -39,7 +39,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 4. Количество на складе
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-Info-QuantityInStock"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-Info-QuantityInStock"]'
     },
     content: {
       title: 'Количество на складе',
@@ -50,7 +50,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 5. В наборах
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-Info-QuantityInKit"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-Info-QuantityInKit"]'
     },
     content: {
       title: 'В наборах',
@@ -61,7 +61,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 6. Свободное кол-во
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-Info-FreeQuantity"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-Info-FreeQuantity"]'
     },
     content: {
       title: 'Свободное кол-во',
@@ -74,7 +74,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
 
   // 7. Заголовок секции
   {
-    attachTo: { element: '[data-testid="ModalShipmentsToIzed-Title-Block"]' },
+    attachTo: { element: '[data-tour-id="ModalShipmentsToIzed-Title-Block"]' },
     content: {
       title: 'Заказы покупателей',
       description:
@@ -83,7 +83,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   },
   // 8. Столбец «№ Заказа» (покупатели)
   {
-    attachTo: { element: '[data-testid="ModalShipmentsToIzed-Thead-Order"]' },
+    attachTo: { element: '[data-tour-id="ModalShipmentsToIzed-Thead-Order"]' },
     content: {
       title: '№ Заказа',
       description:
@@ -93,7 +93,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 9. Столбец «Дата заказа»
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-Thead-DateOrder"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-Thead-DateOrder"]'
     },
     content: {
       title: 'Дата заказа',
@@ -104,7 +104,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 10. Столбец «Дата по срочности»
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-Thead-DateByShipments"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-Thead-DateByShipments"]'
     },
     content: {
       title: 'Дата по срочности',
@@ -115,7 +115,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 11. Столбец «Дата плановой отгрузки»
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-Thead-DatePlanShipping"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-Thead-DatePlanShipping"]'
     },
     content: {
       title: 'Дата плановой отгрузки',
@@ -126,7 +126,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 12. Столбец «Кол-во изделий на заказ»
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-Thead-ColvoOrder"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-Thead-ColvoOrder"]'
     },
     content: {
       title: 'Кол-во изделий на заказ',
@@ -137,7 +137,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 13. Столбец «Дефицит на заказ»
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-Thead-DeficitOrder"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-Thead-DeficitOrder"]'
     },
     content: {
       title: 'Дефицит на заказ',
@@ -147,7 +147,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   },
   // 14. Итого по заказам покупателей
   {
-    attachTo: { element: '[data-testid="ModalShipmentsToIzed-TotalLabel"]' },
+    attachTo: { element: '[data-tour-id="ModalShipmentsToIzed-TotalLabel"]' },
     content: {
       title: 'Всего',
       description: 'Суммарное количество позиции по всем заказам покупателей.'
@@ -159,7 +159,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 15. Секция «Заказы склада»
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-TitleSclad-Orders"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-TitleSclad-Orders"]'
     },
     content: {
       title: 'Заказы склада',
@@ -170,7 +170,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 16. Столбец «№ Заказа» (склад)
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-TheadSclad-Number"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-Number"]'
     },
     content: {
       title: '№ Заказа',
@@ -181,7 +181,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 17. Столбец «Дата заказа» (склад)
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-TheadSclad-Date"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-Date"]'
     },
     content: {
       title: 'Дата заказа',
@@ -191,7 +191,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 18. Столбец «Кол-во изделий на заказ» (склад)
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-TheadSclad-Colvo"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-Colvo"]'
     },
     content: {
       title: 'Кол-во изделий на заказ',
@@ -201,7 +201,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 19. Столбец «Оприходовано по заказу»
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-TheadSclad-Capitalized"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-Capitalized"]'
     },
     content: {
       title: 'Оприходовано по заказу',
@@ -212,7 +212,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 20. Всего по заказам
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-ScladTotalLabel1"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-ScladTotalLabel1"]'
     },
     content: {
       title: 'Всего по заказам',
@@ -222,7 +222,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 21. Осталось сделать
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-ScladTotal-Label2"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-ScladTotal-Label2"]'
     },
     content: {
       title: 'Осталось сделать',
@@ -236,7 +236,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 21. Секция «Производственные задания»
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-ProductionTask-Title"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-ProductionTask-Title"]'
     },
     content: {
       title: 'Производственные задания',
@@ -247,7 +247,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 22. Столбец «№ Заказа» (ПЗ)
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-ProductionTask-Row-Number"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Number"]'
     },
     content: {
       title: '№ Заказа',
@@ -258,7 +258,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 23. Столбец «Дата создания» (ПЗ)
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-ProductionTask-Row-Date"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Date"]'
     },
     content: {
       title: 'Дата создания',
@@ -268,7 +268,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   // 24. Столбец «Кол-во на заказ» (ПЗ)
   {
     attachTo: {
-      element: '[data-testid="ModalShipmentsToIzed-ProductionTask-Row-Colvo"]'
+      element: '[data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Colvo"]'
     },
     content: {
       title: 'Кол-во на заказ',
@@ -280,7 +280,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   {
     attachTo: {
       element:
-        '[data-testid="ModalShipmentsToIzed-ProductionTask-Row-Capitalized"]'
+        '[data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Capitalized"]'
     },
     content: {
       title: 'Сделано в ПЗ',
