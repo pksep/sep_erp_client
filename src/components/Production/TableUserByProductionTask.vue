@@ -22,12 +22,14 @@
       >
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_popover"
+          data-tour-id="UserTable-Th-Actions"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Popover`"
         />
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_tabel-number"
+          data-tour-id="UserTable-Th-Tabel"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-TabelNumber`"
         >
@@ -36,6 +38,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_name"
+          data-tour-id="UserTable-Th-Name"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Name`"
         >
@@ -60,6 +63,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_operations"
+          data-tour-id="UserTable-Th-Operations"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Operations`"
         >
@@ -73,6 +77,7 @@
       >
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-position"
+          data-tour-id="UserTable-Th-Workload-CountPos"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
         >
           <YTooltip
@@ -88,6 +93,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-entity"
+          data-tour-id="UserTable-Th-Workload-CountEntity"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
         >
           <YTooltip
@@ -103,6 +109,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
+          data-tour-id="UserTable-Th-Workload-TimeStorage"
           :data-testid="`${dataTestid}-HeadRow-Sub-StorageTime`"
         >
           Время, ч/мин ЗС
@@ -110,6 +117,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
+          data-tour-id="UserTable-Th-Workload-TimePT"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
           Время, ч/мин ПЗ
@@ -117,6 +125,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-position"
+          data-tour-id="UserTable-Th-Current-CountPos"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
         >
           <YTooltip
@@ -132,6 +141,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-entity"
+          data-tour-id="UserTable-Th-Current-CountEntity"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
         >
           <YTooltip
@@ -147,6 +157,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
+          data-tour-id="UserTable-Th-Current-TimeStorage"
           :data-testid="`${dataTestid}-HeadRow-Sub-StorageTime`"
         >
           Время, ч/мин ЗС
@@ -154,6 +165,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
+          data-tour-id="UserTable-Th-Current-TimePT"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
           Время, ч/мин ПЗ

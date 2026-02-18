@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="production" data-testid="Production">
+  <BasePage
+    id="production"
+    class="production"
+    data-testid="Production"
+    @unmount-support="startTour"
+  >
     <template #title> Производство </template>
 
     <template #default>
@@ -8,6 +13,7 @@
           <RouterLink
             class="poduction__link"
             data-testid="Production-Container-Nav-Metalloworking"
+            data-tour-id="Production-Nav-Metal"
             :to="{ name: 'metalloworking' }"
           >
             <YCard
@@ -21,6 +27,7 @@
           <RouterLink
             class="poduction__link"
             data-testid="Production-Container-Nav-Assembly"
+            data-tour-id="Production-Nav-Assembly"
             :to="{ name: 'assembly' }"
           >
             <YCard
@@ -34,6 +41,7 @@
           <RouterLink
             class="poduction__link"
             data-testid="Production-Container-Nav-ProductionTask"
+            data-tour-id="Production-Nav-Tasks"
             :to="{ name: 'production-task' }"
           >
             <YCard
@@ -48,6 +56,7 @@
           <RouterLink
             class="poduction__link"
             data-testid="Production-Container-Nav-OnlineBoard"
+            data-tour-id="Production-Nav-OnlineBoard"
             :to="{ name: 'production-online-board' }"
           >
             <YCard
@@ -61,6 +70,7 @@
           <RouterLink
             class="poduction__link"
             data-testid="Production-Container-Nav-OnlineBoardProduction"
+            data-tour-id="Production-Nav-OnlineBoard-PT"
             :to="{ name: 'production-board-production' }"
           >
             <YCard
@@ -74,6 +84,7 @@
           <RouterLink
             class="poduction__link"
             data-testid="Production-Container-Nav-OnlineBoardProductionMO"
+            data-tour-id="Production-Nav-OnlineBoard-MO"
             :to="{ name: 'production-board-production-mo' }"
           >
             <YCard
@@ -90,6 +101,7 @@
             <Accordion
               class="production__accordion"
               data-testid="Production-Container-Row-Accordion-UserByProductionTask"
+              data-tour-id="Production-Accordion-Users"
               title="Пользователи по производственным заданиям"
               :open="state.isProductionOpen"
               :type="AccordionTypeEnum.white"
@@ -106,6 +118,7 @@
             <Accordion
               class="production__accordion"
               data-testid="Production-Container-Row-Accordion-EquipmentByProductionTask"
+              data-tour-id="Production-Accordion-Equipment"
               title="Оборудование по производственным заданиям металлообработки"
               :open="state.isEquipmentsOpen"
               :type="AccordionTypeEnum.white"
@@ -124,6 +137,7 @@
             <Accordion
               class="production__accordion"
               data-testid="Production-Container-Row-Accordion-ResultWork"
+              data-tour-id="Production-Accordion-Results"
               title="Результаты работ"
               :open="state.isResultOpen"
               :type="AccordionTypeEnum.white"
@@ -144,7 +158,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, onBeforeMount } from 'vue';
+import { computed, reactive, onBeforeMount, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { EnumSubdivision } from '@pksep/zod-shared';
@@ -154,9 +168,12 @@ import BodyUserByProductionTask from '@/components/Production/BodyUserByProducti
 import BodyEquipmentByProductionTask from '@/components/Production/BodyEquipmentByProductionTask.vue';
 import BodyProductionResultWork from '@/components/Production/BodyProductionResultWork.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import { useOnboardingStore } from '@/stores/onboarding';
+import { productionTour } from '@/views/Production/production.tour';
 
 const authStore = useAuthStore();
 const productionTaskStore = useProductionTaskStore();
+const onboardingStore = useOnboardingStore();
 
 const state = reactive({
   hasRoleAcess: computed(() => authStore.hasRoleAccess),
@@ -198,6 +215,14 @@ const getLocalStorage = (): void => {
 
 onBeforeMount(() => {
   getLocalStorage();
+});
+
+const startTour = () => {
+  onboardingStore.runTour('production');
+};
+
+onMounted(() => {
+  onboardingStore.registerTour('production', productionTour);
 });
 </script>
 

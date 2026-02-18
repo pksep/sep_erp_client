@@ -19,12 +19,14 @@
       >
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_popover"
+          data-tour-id="EquipmentTable-Th-Actions"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Popover`"
         />
 
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_name"
+          data-tour-id="EquipmentTable-Th-Name"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Name`"
         >
@@ -49,6 +51,7 @@
 
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_operations"
+          data-tour-id="EquipmentTable-Th-Operations"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Operations`"
         >
@@ -62,6 +65,7 @@
       >
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_count-position"
+          data-tour-id="EquipmentTable-Th-Workload-CountPos"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
         >
           Кол-во позиций
@@ -69,6 +73,7 @@
 
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_count-entity"
+          data-tour-id="EquipmentTable-Th-Workload-CountEntity"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
         >
           Кол-во сущностей
@@ -76,6 +81,7 @@
 
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_time"
+          data-tour-id="EquipmentTable-Th-Workload-Time"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
           Время, ч/мин
@@ -83,6 +89,7 @@
 
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_count-position"
+          data-tour-id="EquipmentTable-Th-Current-CountPos"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
         >
           Кол-во позиций
@@ -90,6 +97,7 @@
 
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_count-entity"
+          data-tour-id="EquipmentTable-Th-Current-CountEntity"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
         >
           Кол-во сущностей
@@ -97,6 +105,7 @@
 
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_time"
+          data-tour-id="EquipmentTable-Th-Current-Time"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
           Время, ч/мин

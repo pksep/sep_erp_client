@@ -19,6 +19,7 @@
 
     <YButton
       class="body-equipment-by-production-task__button"
+      data-tour-id="EquipmentTask-Print"
       size="small"
       :data-testid="`${dataTestid}-ButtonPrint`"
       @click="handlePrint"

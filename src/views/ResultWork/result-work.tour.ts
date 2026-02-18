@@ -43,7 +43,8 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-Clear"]' },
     content: {
       title: 'Сбросить',
-      description: 'Очистка всех примененных фильтров и возврат к исходному списку.'
+      description:
+        'Очистка всех примененных фильтров и возврат к исходному списку.'
     }
   },
 
@@ -59,7 +60,8 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow1-More"]' },
     content: {
       title: 'Примечание',
-      description: 'Иконка индикации наличия примечания. Нажмите, чтобы прочитать комментарий к работе.'
+      description:
+        'Иконка индикации наличия примечания. Нажмите, чтобы прочитать комментарий к работе.'
     }
   },
   {
@@ -80,7 +82,8 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow1-Employee"]' },
     content: {
       title: 'Сотрудник',
-      description: 'ФИО исполнителя. Нажмите, чтобы открыть краткую информацию о сотруднике.'
+      description:
+        'ФИО исполнителя. Нажмите, чтобы открыть краткую информацию о сотруднике.'
     }
   },
   {
@@ -114,7 +117,9 @@ export const resultWorkTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ResultWork-TheadRow2-Designation-2"]' },
+    attachTo: {
+      element: '[data-tour-id="ResultWork-TheadRow2-Designation-2"]'
+    },
     content: {
       title: 'Обозначение',
       description: 'Чертежный номер или артикул.'
@@ -140,7 +145,8 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow1-Timeinmark"]' },
     content: {
       title: 'Время по отметке',
-      description: 'Фактическое время, затраченное на выполнение согласно системе фиксации.'
+      description:
+        'Фактическое время, затраченное на выполнение согласно системе фиксации.'
     }
   },
 
