@@ -132,7 +132,14 @@ const onboardingStore = useOnboardingStore();
 
 const wrapper = ref(null);
 const tourDialog = ref<HTMLDialogElement | null>(null);
-const { start } = useVOnboarding(wrapper);
+const { start, goToStep } = useVOnboarding(wrapper);
+
+const handleKeydown = (event: KeyboardEvent) => {
+  if (onboardingStore.isTourRunning && event.key === 'Enter') {
+    event.preventDefault();
+    goToStep(n => n + 1);
+  }
+};
 
 // Глобальный слушатель: при выполнении тура, предотвращает закрытие модального окна при клике на
 // прозрачный слой модального окна. Модальное окно имеет pointer-events:none, поэтому клики проходят
@@ -157,12 +164,14 @@ onMounted(() => {
   document.addEventListener('click', handleTourClick, true);
   document.addEventListener('mousedown', handleTourClick, true);
   document.addEventListener('pointerdown', handleTourClick, true);
+  document.addEventListener('keydown', handleKeydown);
 });
 
 onUnmounted(() => {
   document.removeEventListener('click', handleTourClick, true);
   document.removeEventListener('mousedown', handleTourClick, true);
   document.removeEventListener('pointerdown', handleTourClick, true);
+  document.removeEventListener('keydown', handleKeydown);
 });
 
 watch(
