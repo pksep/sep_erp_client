@@ -74,7 +74,7 @@
                   >
                     {{
                       state.ass?.cbed?.designation ||
-                      state.product.designation ||
+                      state?.product?.designation ||
                       '-'
                     }}
                   </YTableTd>
@@ -91,6 +91,7 @@
                         state.ass?.cbed?.discontinued ||
                         state.product?.discontinued
                       "
+                      :is-link="false"
                     >
                       {{ state.ass?.cbed?.name || state.product.name || '-' }}
                     </TableNameCell>
@@ -2115,7 +2116,7 @@ const productStore = useProductStore();
 const router = useRouter();
 const { fetchById: fetchProductById, fetchGetInclude: fetchGetProductInclude } =
   useProduct();
-const { fetchById: fetchCbedById } = useCbed();
+const { fetchById: fetchCbedById, fetchIncludesCbed } = useCbed();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   typeOpen: 'see'
@@ -2329,9 +2330,18 @@ const falseStatus = () => {
 };
 
 const openOperationPathAssembly = cbed => {
-  const ass = cbed?.assemble;
+  let ass = cbed?.assemble;
+
+  if (props.cbedId || props.productId) {
+    if (cbed.assemble?.length) ass = cbed.assemble[0];
+  }
+
   if (!ass) return showMessage('', 'СБ не отправлена на сборку', 'i');
-  if (ass?.cbed?.techProcesses) ass.tech_process = ass.cbed.techProcesses;
+  if (ass?.cbed?.techProcesses) {
+    ass.tech_process = ass.cbed.techProcesses;
+  } else if (cbed.techProcesses) {
+    ass.tech_process = cbed.techProcesses;
+  }
 
   if (!ass?.tech_process?.operations)
     return showMessage('', 'Открыть операцию нельзя', 'w');
@@ -2586,7 +2596,8 @@ const getCbedByIds = async (ids: number[]): Promise<ModelCbed[]> => {
   for (const id of ids) {
     promises.push(async () => {
       const cbed = await fetchCbedById({
-        id
+        id,
+        modelsInclude: [ModuleInclude.assemble, ModuleInclude.techProcess]
       });
 
       cbeds.push(cbed);
@@ -2632,13 +2643,13 @@ const initByCbedId = async () => {
   try {
     const promise = [
       // Получаем актульные заказы
-      // (async () => {
-      //   const include = await fetchGetProductInclude(props.productId, {
-      //     includes: ['shipments', 'documents']
-      //   });
-      //   state.shipmentsList = include.shipments;
-      //   state.documents = include?.documents || [];
-      // })(),
+      (async () => {
+        const include = await fetchIncludesCbed({
+          id: props.cbedId,
+          includes: ['documents']
+        });
+        state.documents = include?.documents || [];
+      })(),
 
       // Получаем данные по продукту
       (async () => {
@@ -2648,7 +2659,8 @@ const initByCbedId = async () => {
             ModuleInclude.cbed,
             ModuleInclude.detal,
             ModuleInclude.material
-          ]
+          ],
+          isExtension: true
         });
 
         // Продукт
@@ -2790,16 +2802,6 @@ const initDocuments = async (): Promise<void> => {
     }
 
     return;
-  }
-
-  // По cbed
-  if (props.cbedId) {
-    const res = await cbedStore.fetchIncludesCbed({
-      id: props.cbedId,
-      includes: ['documents']
-    });
-
-    state.documents = res?.documents || [];
   }
 };
 
