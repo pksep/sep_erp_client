@@ -879,7 +879,7 @@ const computedShipments = async (): Promise<void> => {
     switch (props.type) {
       case EntityTypes.detal:
         {
-          state.izdels = await detalStore.getOneDetal({ 
+          state.izdels = await detalStore.getOneDetal({
             id: props.id,
             modelsInclude: []
           });

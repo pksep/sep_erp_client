@@ -30,7 +30,10 @@
       <col style="width: 105px" />
     </template>
     <template #head>
-      <YHeadTableRow data-testid="OperationTable-theadRow" data-tour-id="OperationTableProductionMO-TheadRow">
+      <YHeadTableRow
+        data-testid="OperationTable-theadRow"
+        data-tour-id="OperationTableProductionMO-TheadRow"
+      >
         <YTableTh
           class="no-print"
           data-testid="OperationTable-Popover"

@@ -59,14 +59,18 @@ export const boardProductionMOTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-SearchInput"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-SearchInput"]'
+    },
     content: {
       title: 'Поиск',
       description: 'Поиск по обозначению и наименованию детали.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-Popover"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-Popover"]'
+    },
     content: {
       title: 'Действия',
       description:
@@ -74,7 +78,9 @@ export const boardProductionMOTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-thNumber"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thNumber"]'
+    },
     content: {
       title: '№',
       description: 'Порядковый номер строки в таблице.'
@@ -82,7 +88,8 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProductionMO-thProductionTaskNumber"]'
+      element:
+        '[data-tour-id="OperationTableProductionMO-thProductionTaskNumber"]'
     },
     content: {
       title: 'Номер ПЗ сборки',
@@ -92,7 +99,8 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProductionMO-thProductionTaskFinishDate"]'
+      element:
+        '[data-tour-id="OperationTableProductionMO-thProductionTaskFinishDate"]'
     },
     content: {
       title: 'Дата выполнения ПЗ',
@@ -100,28 +108,36 @@ export const boardProductionMOTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-thResponsible"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thResponsible"]'
+    },
     content: {
       title: 'Сотрудник сборки',
       description: 'Ответственный сотрудник, назначенный на выполнение задания.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-thStartDate"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thStartDate"]'
+    },
     content: {
       title: 'Начало работ',
       description: 'Дата и время начала работ по данной позиции.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-thImage"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thImage"]'
+    },
     content: {
       title: 'Изображение',
       description: 'Фотография или чертёж детали.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-thDesignation"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thDesignation"]'
+    },
     content: {
       title: 'Обозначение',
       description: 'Конструкторское обозначение детали.'
@@ -136,14 +152,18 @@ export const boardProductionMOTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-thUrgencyDate"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thUrgencyDate"]'
+    },
     content: {
       title: 'Требуемое время готовности',
       description: 'Крайний срок, к которому деталь должна быть готова.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-thPlanDate"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thPlanDate"]'
+    },
     content: {
       title: 'Расчётная дата изготовления',
       description:
@@ -152,7 +172,8 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProductionMO-thEditProductionTaskMO"]'
+      element:
+        '[data-tour-id="OperationTableProductionMO-thEditProductionTaskMO"]'
     },
     content: {
       title: 'Изменить ПЗ по МО',
@@ -161,7 +182,9 @@ export const boardProductionMOTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-thNeedDeficitCount"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thNeedDeficitCount"]'
+    },
     content: {
       title: 'Дефицит по ПЗ',
       description:
@@ -170,7 +193,8 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProductionMO-thOrderedProductionTaskMO"]'
+      element:
+        '[data-tour-id="OperationTableProductionMO-thOrderedProductionTaskMO"]'
     },
     content: {
       title: 'Заказано по ПЗ МО',
@@ -179,14 +203,18 @@ export const boardProductionMOTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-thOrdered"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thOrdered"]'
+    },
     content: {
       title: 'Заказано',
       description: 'Общее количество заказанных деталей.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-thOperations-count"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thOperations-count"]'
+    },
     content: {
       title: 'Количество операций',
       description:
@@ -194,7 +222,9 @@ export const boardProductionMOTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-thOperations"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thOperations"]'
+    },
     content: {
       title: 'Операции',
       description: `Столбец содержит информацию о текущих операциях:
@@ -216,28 +246,36 @@ export const boardProductionMOTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-thItemTime"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thItemTime"]'
+    },
     content: {
       title: 'Время выполнения - 1 шт',
       description: 'Время выполнения одной единицы продукции.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-thAllTime"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thAllTime"]'
+    },
     content: {
       title: 'Время выполнения - Все',
       description: 'Общее время выполнения всего заказа.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTableProductionMO-thLeftTime"]' },
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thLeftTime"]'
+    },
     content: {
       title: 'Время выполнения - Оставшиеся',
       description: 'Оставшееся время до завершения работ.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OnlineBoardProductionMO-PrintButton"]' },
+    attachTo: {
+      element: '[data-tour-id="OnlineBoardProductionMO-PrintButton"]'
+    },
     content: {
       title: 'Печать',
       description: 'Печать текущего состояния табло.'

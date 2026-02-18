@@ -1,5 +1,11 @@
 <template>
-  <BasePage id="online-tablo" class="main" data-testid="OnlineBoard-main">
+  <BasePage
+    id="online-tablo"
+    class="main"
+    data-testid="OnlineBoard-main"
+    data-tour-id="OnlineBoard-Main"
+    @unmount-support="startTour"
+  >
     <template #title>Онлайн табло</template>
     <div class="header-block">
       <BoardFilters
@@ -17,6 +23,7 @@
     >
       <YSwitch
         class="switch"
+        data-tour-id="OnlineBoard-Switch"
         :default-value="state.switchDefaulValue"
         :items="types"
         @change="filterTypeWorkers"
@@ -24,6 +31,7 @@
       <OperationTable
         :key="state.keyOperationTable"
         data-testid="OnlineBoard-operationTable"
+        data-tour-id="OnlineBoard-Table"
         :items="state.getOnlineBoardItems"
         :page="state.page"
         :search-string="state.searchString"
@@ -41,6 +49,7 @@
     <div class="action-buttons no-print" data-testid="OnlineBoard-btnControl">
       <YButton
         data-testid="OnlineBoard-PrintButton"
+        data-tour-id="OnlineBoard-PrintButton"
         size="small"
         @click="printPage"
       >
@@ -57,7 +66,7 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
-import { computed, nextTick, reactive } from 'vue';
+import { computed, nextTick, reactive, onMounted, watch } from 'vue';
 import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { ModelOperation, StockOrderType } from '@pksep/zod-shared';
@@ -68,8 +77,29 @@ import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 import { getTimeForRequest } from '@/utils/date/default-date';
+import { useOnboardingStore } from '@/stores/onboarding';
+import { onlineBoardTour } from '@/views/OnlineBoard/online-board.tour';
 
 const productionTaskStore = useProductionTaskStore();
+const onboardingStore = useOnboardingStore();
+
+const updateTour = () => {
+  const steps = onlineBoardTour.filter(step => {
+    if (step.options?.forType) {
+      return step.options.forType === state.workingType;
+    }
+    return true;
+  });
+  onboardingStore.registerTour('online-board', steps);
+};
+
+onMounted(() => {
+  updateTour();
+});
+
+const startTour = () => {
+  onboardingStore.runTour('online-board');
+};
 
 const swtichItems: ISwtichItem<StockOrderType>[] = [
   {
@@ -127,6 +157,13 @@ const state = reactive<{
   totalRemainingTime: 0
 });
 
+watch(
+  () => state.workingType,
+  () => {
+    updateTour();
+  }
+);
+
 const tooltipForCalendar = computed(() => {
   if (state.workingType === StockOrderType.ass) {
     return 'Начало работ';
@@ -176,7 +213,8 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     byOrder: state.filters.byOrder,
     childrenByProductionTaskIds:
       state.filters.childrenByProductionTaskIds || [],
-    userByProductioinTask: state.filters.userByProductioinTask
+    userByProductioinTask: state.filters.userByProductioinTask,
+    isComplect: false
   };
 
   if (state.workingType === StockOrderType.ass) {

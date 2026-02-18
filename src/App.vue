@@ -28,6 +28,7 @@
     <VOnboardingWrapper
       v-if="onboardingStore.isTourRunning"
       ref="wrapper"
+      v-model:index="onboardingStore.currentStep"
       :options="{
         labels: {
           previousButton: 'Назад',
@@ -48,7 +49,6 @@
           ]
         }
       }"
-      v-model:index="onboardingStore.currentStep"
       :steps="onboardingStore.activeTour"
       @exit="onFinish"
       @finish="onFinish"
@@ -139,12 +139,9 @@ const { start, finish } = useVOnboarding(wrapper);
 const handleKeydown = (event: KeyboardEvent) => {
   if (onboardingStore.isTourRunning && event.key === 'Enter') {
     event.preventDefault();
-    console.log('Enter pressed. Current step:', onboardingStore.currentStep, 'Total:', onboardingStore.activeTour.length);
     if (onboardingStore.currentStep >= onboardingStore.activeTour.length - 1) {
-      console.log('Last step reached. Stopping tour...');
       onboardingStore.stopTour();
     } else {
-      console.log('Going to next step...');
       onboardingStore.currentStep++;
     }
   }
