@@ -5,15 +5,22 @@ on:
   workflow_dispatch:
 concurrency:
   group: zerocracy
-  cancel-in-progress: false
+  cancel-in-progress: true
+
 jobs:
   zerocracy:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Restore Factbase
+        run: |
+          git fetch origin gh-pages
+          git checkout origin/gh-pages -- erpclient.fb || echo "Factbase not found, starting fresh"
 
       - name: Run Judges
         uses: zerocracy/judges-action@0.17.11
@@ -29,11 +36,16 @@ jobs:
           github-token: ${{ secrets.ZEROCRACY_PAT }}
           factbase: erpclient.fb
 
+      - name: Prepare Deployment
+        run: cp erpclient.fb pages/
+
       - name: Deploy to GH Pages
         uses: JamesIves/github-pages-deploy-action@v4.6.0
         with:
+          branch: gh-pages
           folder: pages
           clean: false
+
       - name: Update code on server
         uses: appleboy/ssh-action@v1.0.3
         with:
