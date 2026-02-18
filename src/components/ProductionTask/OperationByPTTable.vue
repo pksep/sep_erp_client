@@ -13,6 +13,13 @@
         </YTableTh>
 
         <YTableTh
+          class="operation-by-pt-table__th operation-by-pt-table__th_ordered-by-pt"
+          :data-testid="`${dataTestid}-HeadRow-ThOrderedByPT`"
+        >
+          Заказано по ПЗ
+        </YTableTh>
+
+        <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_name"
           :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
@@ -30,7 +37,7 @@
           class="operation-by-pt-table__th operation-by-pt-table__th_complited"
           :data-testid="`${dataTestid}-HeadRow-ThComplited`"
         >
-          Сделано
+          Сделано по ПЗ
         </YTableTh>
 
         <YTableTh
@@ -81,6 +88,14 @@
           }"
           :data-testid="`${dataTestid}-RowOperation-${pt.id}`"
         >
+          <!-- Заказано по ПЗ -->
+          <YTableTd
+            class="operation-by-pt-table__td center"
+            :data-testid="`${dataTestid}-RowOperation-${pt.id}-Complited`"
+          >
+            {{ operation.ordered }}
+          </YTableTd>
+
           <!-- Наименование операции -->
           <YTableTd
             class="operation-by-pt-table__td link"
@@ -98,12 +113,12 @@
             {{ getTimeFromMinute(operation.timeToPrepare) }}
           </YTableTd>
 
-          <!-- Сделано -->
+          <!-- Сделано по ПЗ -->
           <YTableTd
             class="operation-by-pt-table__td center"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-Complited`"
           >
-            {{ operation.complited }} / {{ operation.ordered }}
+            {{ operation.complited }}
           </YTableTd>
 
           <!-- Начало работ по операции -->
@@ -201,24 +216,20 @@ th.operation-by-pt-table__th {
   height: 66px;
   --th-horizontal-padding: 5px;
 }
+
 .operation-by-pt-table__th_number {
-  width: 115px;
+  width: 110px;
 }
 
 .operation-by-pt-table__th_name {
   width: 220px;
 }
 
-.operation-by-pt-table__th_time-per-item {
-  width: 105px;
-}
-
-.operation-by-pt-table__th_complited {
-  width: 70px;
-}
-
+.operation-by-pt-table__th_time-per-item,
+.operation-by-pt-table__th_ordered-by-pt,
+.operation-by-pt-table__th_complited,
 .operation-by-pt-table__th_start-time {
-  width: 95px;
+  width: 105px;
 }
 
 .operation-by-pt-table__th_required-time {

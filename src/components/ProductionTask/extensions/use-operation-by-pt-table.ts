@@ -37,7 +37,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
           const item: IOperationByPtTableItem = getItem(
             operations[0],
             operations,
-            res.mainEntity.ordered
+            res.mainEntity.totalProductionTaskOrdered
           );
 
           items.push(item);
