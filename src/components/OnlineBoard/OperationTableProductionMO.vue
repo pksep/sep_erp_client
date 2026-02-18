@@ -395,6 +395,7 @@
           :date-execute="operation.endTime"
           :execution-time="operation.minutesToDo"
           :finished-count="operation.markCreated"
+          :is-has-material="item.isHasMaterial"
           :is-show-material-info="operInx === 0"
           :main-time="operation.mainTime"
           :next-start-time="drawOperations(item)?.[operInx + 1]?.startTime"

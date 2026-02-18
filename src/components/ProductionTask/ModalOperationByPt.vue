@@ -1,6 +1,7 @@
 <template>
   <ModalRight
     class="modal-operation-by-pt"
+    :loader="state.loader"
     :open
     @unmount-close="$emit('unmount-close')"
     @unmount-end-animation="$emit('unmount-end-animation')"
@@ -79,7 +80,20 @@ import { EntityTypes } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 const { state: stateOperationByPt, fetchTaskByOperation } =
-  useOperationByPtTable();
+  useOperationByPtTable({
+    decorators: {
+      fetch(calle) {
+        return async () => {
+          try {
+            state.loader = true;
+            return await calle();
+          } finally {
+            state.loader = false;
+          }
+        };
+      }
+    }
+  });
 
 const props = defineProps<IModalOperationByPt>();
 
@@ -91,12 +105,14 @@ const state = reactive<{
   ordered: number;
   totalOrdereByPT: number;
   typeEntity: EntityTypes;
+  loader: boolean;
 }>({
   designation: '',
   name: '',
   ordered: 0,
   totalOrdereByPT: 0,
-  typeEntity: EntityTypes.detal
+  typeEntity: EntityTypes.detal,
+  loader: false
 });
 
 const entityTypeLabel = computed<string>(() => {
@@ -127,6 +143,7 @@ const reset = (): void => {
   state.designation = '';
   state.ordered = 0;
   state.totalOrdereByPT = 0;
+  stateOperationByPt.items = [];
 };
 
 /**
