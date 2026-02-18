@@ -329,6 +329,7 @@
 
         <!-- Расчетная дата изготовления -->
         <YTableTd
+          class="operation-table-production-mo__td"
           data-testid="OperationTable-tdPlanDate"
           :class="[
             'center',
@@ -344,6 +345,14 @@
               true
             )
           }}
+
+          <YIcon
+            v-if="item.isHasIncorrectDate"
+            class="operation-table-production-mo__icon operation-table-production-mo__icon_time"
+            height="16"
+            name="time-attention"
+            width="16"
+          />
         </YTableTd>
 
         <!-- Изменить ПЗ по МО -->
@@ -822,5 +831,16 @@ td.operation-table__cell_left,
 .operation-table__image {
   --width: 100px;
   --height: 100px;
+}
+
+.operation-table-production-mo__td {
+  position: relative;
+}
+
+.operation-table-production-mo__icon_time {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  color: var(--text-color);
 }
 </style>
