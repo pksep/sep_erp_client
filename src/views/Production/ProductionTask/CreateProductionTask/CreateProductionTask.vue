@@ -411,7 +411,6 @@ const handleUnmountPositions = () => {
 
 :deep(.create-production-task .filter) {
   gap: 15px;
-  margin: 5px 0 15px;
 }
 
 :deep(.step-3 fieldset.input-yui-kit .input-yui-kit__input) {
