@@ -38,6 +38,7 @@ const useCbed = () => {
     const res = await serverApi.post(
       `/cbed/one/`,
       {
+        ...data,
         id: data.id,
         modelsInclude: JSON.stringify(data?.modelsInclude || []),
         attributes: JSON.stringify(data?.attributes || [])

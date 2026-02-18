@@ -2649,7 +2649,8 @@ const initByCbedId = async () => {
             ModuleInclude.cbed,
             ModuleInclude.detal,
             ModuleInclude.material
-          ]
+          ],
+          isExtension: true
         });
 
         // Продукт
