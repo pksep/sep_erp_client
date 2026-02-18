@@ -35,7 +35,7 @@
             class="table-td-operation__count"
             :data-testid="`${dataTestid}-Wrapper-Count`"
           >
-            ({{ finishedCount }}/{{ count }})
+            {{ finishedCount }}/{{ count }}
           </div>
         </YTooltip>
       </div>

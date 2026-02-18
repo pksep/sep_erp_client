@@ -414,6 +414,7 @@
           @unmount-click="
             operationId =>
               handleClickOnOperation(
+                item.shipmentByProductionTask || 0,
                 operationId,
                 item.metalloworkingDetalId,
                 StockOrderType.metall
@@ -692,10 +693,15 @@ const unmountCloseModal = (): void => {
 };
 
 const handleClickOnOperation = (
+  shipmentByProductionTask?: number,
   operationId: number,
   entityId: number,
   entityType: StockOrderType
 ): void => {
+  if (!shipmentByProductionTask || shipmentByProductionTask === 0) {
+    showMessage('', 'Деталь не заказана в ПЗ', 'w');
+    return;
+  }
   state.selectedId = operationId;
   state.selecteEntityType = entityType;
   state.selectedEntityId = entityId;
