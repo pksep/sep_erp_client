@@ -95,7 +95,7 @@
             class="operation-by-pt-table__td center"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-TimePerItem`"
           >
-            {{ operation.timeToPrepare }}
+            {{ getTimeFromMinute(operation.timeToPrepare) }}
           </YTableTd>
 
           <!-- Сделано -->
@@ -153,6 +153,7 @@ import {
   IOperationTableByPtOperation
 } from '@/components/ProductionTask/interface';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeFromMinute } from '@/utils/time';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 
