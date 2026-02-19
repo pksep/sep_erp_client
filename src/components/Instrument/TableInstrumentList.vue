@@ -7,6 +7,7 @@
   <div class="switch">
     <YSwitch
       class="switch__block"
+      data-tour-id="BaseTools-InstanceSwitch"
       :default-value="state.instruments[state.instanceType]"
       :items="state.instruments"
       @change="({ index }) => instansTools(index)"
@@ -14,6 +15,7 @@
   </div>
   <div class="tables">
     <PaginationTable
+      data-tour-id="BaseTools-TableType"
       title="Тип (Инструмента или оснастки)"
       :count="state.allTypeInstrumentCount"
       :filter-params="state.filterParams"
@@ -30,6 +32,7 @@
     />
 
     <PaginationTable
+      data-tour-id="BaseTools-TableSubtype"
       title="Подтип"
       :count="state.allSubtypeInstrumentCount"
       :filter-params="state.filterParams"
@@ -46,6 +49,7 @@
     />
 
     <PaginationTable
+      data-tour-id="BaseTools-TableInstrument"
       title="Наименование (Марка/Типоразмер)"
       :count="state.allInstrumentCount"
       :filter-params="state.filterParams"
@@ -100,7 +104,8 @@ const state = reactive({
   filterParams: {
     isSortedByAttention: false,
     isSortedByDate: false,
-    isSortedByOwn: false
+    isSortedByOwn: false,
+    isDiscontinued: false
   },
   instruments: ['Все', 'Инструмент', 'Оснастка', 'Мерительный инструмент'],
   unmountPagination: {

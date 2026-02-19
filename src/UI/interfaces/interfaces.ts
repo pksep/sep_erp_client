@@ -180,6 +180,7 @@ export interface IPaginationTableProps extends IDataTestidProp {
   typeId?: number | null;
   itemId?: number | null;
   filterParams?: IFilterBaseDetal;
+  dataTourId?: string;
 }
 
 export interface IQuickFilterProps extends IDataTestidProp {

@@ -10,7 +10,7 @@ export const baseProductsTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="BaseProducts-Filter-Attention"]' },
+    attachTo: { element: '[data-tour-id="Filter-Attention"]' },
     content: {
       title: 'Фильтр по отметке',
       description:
@@ -18,21 +18,21 @@ export const baseProductsTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="BaseProducts-Filter-Date"]' },
+    attachTo: { element: '[data-tour-id="Filter-Date"]' },
     content: {
       title: 'Сортировка по дате',
       description: 'Упорядочивает список по дате создания.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="BaseProducts-Filter-Own"]' },
+    attachTo: { element: '[data-tour-id="Filter-Own"]' },
     content: {
       title: 'Показать мои',
       description: 'Оставляет в списке только те элементы, которые создали вы.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="BaseProducts-Filter-Discontinued"]' },
+    attachTo: { element: '[data-tour-id="Filter-Discontinued"]' },
     content: {
       title: 'Снято с производства',
       description:
@@ -118,7 +118,7 @@ export const baseProductsTour: TourStep[] = [
   {
     attachTo: {
       element:
-        '[data-tour-id="BaseProducts-Table-Cbed"] [data-tour-id="BaseProducts-Table-Quantity"]'
+        '[data-tour-id="BaseProducts-Table-Cbed"] [data-tour-id="BaseCbed-Table-Quantity"]'
     },
     content: {
       title: 'Количество сборок',
@@ -128,7 +128,7 @@ export const baseProductsTour: TourStep[] = [
   {
     attachTo: {
       element:
-        '[data-tour-id="BaseProducts-Table-Cbed"] [data-tour-id="BaseProducts-Table-NoOperation"]'
+        '[data-tour-id="BaseProducts-Table-Cbed"] [data-tour-id="BaseCbed-Table-NoOperation"]'
     },
     content: {
       title: 'Сборки без операций',
@@ -139,7 +139,7 @@ export const baseProductsTour: TourStep[] = [
   {
     attachTo: {
       element:
-        '[data-tour-id="BaseProducts-Table-Cbed"] [data-tour-id="BaseProducts-Table-Search"]'
+        '[data-tour-id="BaseProducts-Table-Cbed"] [data-tour-id="BaseCbed-Table-Search"]'
     },
     content: {
       title: 'Поиск сборок',
@@ -174,7 +174,7 @@ export const baseProductsTour: TourStep[] = [
   {
     attachTo: {
       element:
-        '[data-tour-id="BaseProducts-Table-Detal"] [data-tour-id="BaseProducts-Table-Quantity"]'
+        '[data-tour-id="BaseProducts-Table-Detal"] [data-tour-id="BaseDetal-Table-Quantity"]'
     },
     content: {
       title: 'Количество деталей',
@@ -184,7 +184,7 @@ export const baseProductsTour: TourStep[] = [
   {
     attachTo: {
       element:
-        '[data-tour-id="BaseProducts-Table-Detal"] [data-tour-id="BaseProducts-Table-NoOperation"]'
+        '[data-tour-id="BaseProducts-Table-Detal"] [data-tour-id="BaseDetal-Table-NoOperation"]'
     },
     content: {
       title: 'Детали без операций',
@@ -194,7 +194,7 @@ export const baseProductsTour: TourStep[] = [
   {
     attachTo: {
       element:
-        '[data-tour-id="BaseProducts-Table-Detal"] [data-tour-id="BaseProducts-Table-Search"]'
+        '[data-tour-id="BaseProducts-Table-Detal"] [data-tour-id="BaseDetal-Table-Search"]'
     },
     content: {
       title: 'Поиск деталей',

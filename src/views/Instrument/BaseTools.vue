@@ -1,17 +1,22 @@
 <template>
-  <BasePage>
+  <BasePage data-tour-id="BaseTools-Main" @unmount-support="startThisTour">
     <template #title>База инструмента и оснастки</template>
 
     <template #default>
       <TableInstrumentList />
       <div v-if="state.hasAcess" class="action-btns">
-        <YButton size="small" @click="$router.push({ name: 'instrument-add' })">
+        <YButton
+          data-tour-id="BaseTools-CreateBtn"
+          size="small"
+          @click="$router.push({ name: 'instrument-add' })"
+        >
           <template v-slot:left-icon>
             <YIcon height="16" name="plus" width="16" />
           </template>
           Создать
         </YButton>
         <YButton
+          data-tour-id="BaseTools-CreateCopyBtn"
           size="small"
           :disabled="!state.getOneNameInstrument"
           @click="
@@ -30,6 +35,7 @@
           Создать копированием
         </YButton>
         <YButton
+          data-tour-id="BaseTools-EditBtn"
           size="small"
           :disabled="!state.getOneNameInstrument"
           @click="
@@ -48,6 +54,7 @@
           Редактировать
         </YButton>
         <YButton
+          data-tour-id="BaseTools-ArchiveBtn"
           size="small"
           :disabled="!state.getOneNameInstrument"
           @click="openBan"
@@ -82,9 +89,12 @@ import { useAuthStore } from '@/stores/auth';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import { useTour } from '@/extensions/use-tour';
+import { baseToolsTour } from './base-tools.tour';
 
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
+const { startThisTour } = useTour('base-tools-tour', baseToolsTour);
 const state = reactive({
   itemFiles: null,
   showFile: false,

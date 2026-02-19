@@ -1,11 +1,12 @@
 <template>
-  <BasePage>
+  <BasePage data-tour-id="BaseMaterials-Main" @unmount-support="startThisTour">
     <template #title>База материалов</template>
 
     <template #default>
       <MaterialTableList light @unmount-set="unmountSetMaterial" />
       <div v-if="state.hasAcess" class="action-btns">
         <YButton
+          data-tour-id="BaseMaterials-CreateBtn"
           size="small"
           type="primary"
           @click="$router.push({ name: 'material-add' })"
@@ -16,6 +17,7 @@
           Создать
         </YButton>
         <YButton
+          data-tour-id="BaseMaterials-CreateCopyBtn"
           size="small"
           type="primary"
           :disabled="!state.isSelected"
@@ -35,6 +37,7 @@
           Создать копированием
         </YButton>
         <YButton
+          data-tour-id="BaseMaterials-EditBtn"
           size="small"
           type="primary"
           :disabled="!state.isSelected"
@@ -54,6 +57,7 @@
           Редактировать
         </YButton>
         <YButton
+          data-tour-id="BaseMaterials-ArchiveBtn"
           size="small"
           type="primary"
           :disabled="!state.isSelected"
@@ -93,10 +97,13 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import type { ModelMaterial } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import { useTour } from '@/extensions/use-tour';
+import { baseMaterialsTour } from './basematerials.tour';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const router = useRouter();
+const { startThisTour } = useTour('base-materials-tour', baseMaterialsTour);
 
 const state = reactive({
   loader: false,
