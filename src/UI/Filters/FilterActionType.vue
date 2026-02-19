@@ -46,14 +46,15 @@ const props = withDefaults(defineProps<IFilterActionTypeProps>(), {
     ActionEntityTypes.waybill,
     ActionEntityTypes.deliveries,
     ActionEntityTypes.production_task,
-    ActionEntityTypes.type_operation
+    ActionEntityTypes.type_operation,
+    ActionEntityTypes.revision
   ]
 });
 
 const model = defineModel<ActionEntityTypes>();
 
 const options = computed(() => {
-  const result: IOption<ActionEntityTypes>[] = [];
+  let result: IOption<ActionEntityTypes>[] = [];
 
   for (const key of props.includeCategory) {
     const i18nValue = $tt('entityNames', key);
@@ -65,6 +66,8 @@ const options = computed(() => {
       value: $tt('entityNames', key)
     });
   }
+
+  result = result.sort((a, b) => a.value.localeCompare(b.value));
 
   return result;
 });

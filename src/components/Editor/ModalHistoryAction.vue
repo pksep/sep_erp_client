@@ -33,7 +33,7 @@
             class="modal-history-action__information-title"
             :data-testid="`${props.dataTestid}-Information-Title${inx}`"
           >
-            {{ name.key }}
+            Тип сущности:
           </span>
 
           <span
@@ -90,7 +90,7 @@
                 width="160"
                 :data-testid="`${props.dataTestid}-Thead-Date`"
               >
-                Дата
+                Дата и время
               </YTableTh>
 
               <YTableTh

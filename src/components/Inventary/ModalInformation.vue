@@ -114,7 +114,7 @@
 
     <ModalHistoryAction
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
-      :entity-id="state.inventary.id"
+      :entity-id="state?.inventary?.id"
       :name="state.historyActionName"
       :open="state.historyShow"
       :type="ActionEntityTypes.inventary"

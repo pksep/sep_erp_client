@@ -210,9 +210,27 @@
             @unmount-close="unmountCloseModal"
           />
 
-          <ModalInformation
+          <ModalInformationEquipment
             :id="state.entityId"
             :open="state.isShowEquipmentModal"
+            @unmount-close="unmountCloseModal"
+          />
+
+          <ModalMaterialInformation
+            :id="state.entityId"
+            :open="state.isShowMaterialModal"
+            @unmount-close="unmountCloseModal"
+          />
+
+          <ModalInformationInventary
+            :id="state.entityId"
+            :open="state.isShowInventaryModal"
+            @unmount-close="unmountCloseModal"
+          />
+
+          <ModalInstrumentInformation
+            :id="state.entityId"
+            :open="state.isShowInstrumentModal"
             @unmount-close="unmountCloseModal"
           />
         </Teleport>
@@ -241,7 +259,10 @@ import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
 import ModalMark from '../Sclad/ModalMark.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
-import ModalInformation from '@/components/Equipment/ModalInformation.vue';
+import ModalInformationEquipment from '@/components/Equipment/ModalInformation.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import ModalInformationInventary from '@/components/Inventary/ModalInformation.vue';
+import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 
 defineOptions({
   name: 'TableAction'
@@ -269,6 +290,9 @@ const state = reactive<{
   isShowTechProcessModal: boolean;
   isShowUserModal: boolean;
   isShowEquipmentModal: boolean;
+  isShowMaterialModal: boolean;
+  isShowInventaryModal: boolean;
+  isShowInstrumentModal: boolean;
   openPopover: {
     [key: number]: boolean;
   };
@@ -308,6 +332,9 @@ const state = reactive<{
   isShowDetalModal: false,
   isShowUserModal: false,
   isShowEquipmentModal: false,
+  isShowMaterialModal: false,
+  isShowInstrumentModal: false,
+  isShowInventaryModal: false,
   openPopover: {}
 });
 
@@ -324,6 +351,9 @@ const unmountCloseModal = (): void => {
   state.isShowMarkModal = false;
   state.isShowTechProcessModal = false;
   state.isShowEquipmentModal = false;
+  state.isShowMaterialModal = false;
+  state.isShowInstrumentModal = false;
+  state.isShowInventaryModal = false;
   state.userId = null;
   state.isShowUserModal = false;
 };
@@ -360,7 +390,10 @@ const getIsLinkClass = (item: ModelActions): boolean => {
     ActionEntityTypes.waybill,
     ActionEntityTypes.shcomplit,
     ActionEntityTypes.mark,
-    ActionEntityTypes.equipment
+    ActionEntityTypes.equipment,
+    ActionEntityTypes.material,
+    ActionEntityTypes.inventary,
+    ActionEntityTypes.document
   ];
 
   return isLinkType.includes(item.type_object);
@@ -416,6 +449,21 @@ const handleClickOnName = (action: ModelActions): void => {
     case ActionEntityTypes.equipment:
       state.entityId = action.equipment_id;
       if (state.entityId) state.isShowEquipmentModal = true;
+      break;
+
+    case ActionEntityTypes.material:
+      state.entityId = action.material_id;
+      if (state.entityId) state.isShowMaterialModal = true;
+      break;
+
+    case ActionEntityTypes.instrument:
+      state.entityId = action.instrument_id;
+      if (state.entityId) state.isShowInstrumentModal = true;
+      break;
+
+    case ActionEntityTypes.inventary:
+      state.entityId = action.inventary_id;
+      if (state.entityId) state.isShowInventaryModal = true;
       break;
 
     default:
