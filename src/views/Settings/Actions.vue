@@ -179,24 +179,28 @@ watch(
     () => range.value.end
   ],
   () => {
-    let isDefault = true;
-    if (isDefault)
-      isDefault =
-        (state.choosenCategory as string) === '' ||
-        state.choosenCategory === null;
-
-    if (isDefault)
-      isDefault =
-        areDatesEqual(new Date(), range.value.start) &&
-        areDatesEqual(new Date(), range.value.end);
-
-    if (isDefault) isDefault = state.choosenUser.length === 0;
-    state.isDefaultValue = isDefault;
+    checkDefaultFilters();
     changeFilters();
 
     setPath();
   }
 );
+
+const checkDefaultFilters = (): void => {
+  let isDefault = true;
+  if (isDefault)
+    isDefault =
+      (state.choosenCategory as string) === '' ||
+      state.choosenCategory === null;
+
+  if (isDefault)
+    isDefault =
+      areDatesEqual(new Date(), range.value.start) &&
+      areDatesEqual(new Date(), range.value.end);
+
+  if (isDefault) isDefault = state.choosenUser.length === 0;
+  state.isDefaultValue = isDefault;
+};
 
 const formatedCallPagination = (event: Event): void => {
   const type =
@@ -279,6 +283,8 @@ onMounted(async () => {
 
     setInitialUserOptions()
   ]);
+
+  checkDefaultFilters();
 
   state.loader = false;
 });
