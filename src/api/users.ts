@@ -23,8 +23,22 @@ const useUsers = () => {
     return response;
   };
 
+  /**
+   * Возвращает пользователя по id
+   * @param id
+   * @returns
+   */
+  const fetchGetUserById = async (id: number): Promise<ModelUser> => {
+    const response = await serverApi.get(`/users/${id}`, {
+      parsed: true
+    });
+
+    return response;
+  };
+
   return {
-    fetchGetAllUsers
+    fetchGetAllUsers,
+    fetchGetUserById
   };
 };
 

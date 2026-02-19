@@ -70,15 +70,39 @@ import useActionTable from '@/extensions/actions/use-action-table';
 import TableAction from '@/components/Actions/TableAction.vue';
 import type { TCroppedUser } from '@/stores/interfaces/users';
 import type { OptionsObject } from '@pksep/yui';
-import { areDatesEqual } from '@/utils';
+import { areDatesEqual, showMessage } from '@/utils';
 import FilterActionType from '@/UI/Filters/FilterActionType.vue';
-import { ActionEntityTypes } from '@pksep/zod-shared';
+import { ActionEntityTypes, ModelUser } from '@pksep/zod-shared';
+import useFilters from '@/extensions/filters/use-filter';
+import { IRangeForDatePicker } from '@/utils/interface';
+import useUsers from '@/api/users';
+import { isClientError } from '@pksep/reqi';
+
+const { setQueries } = useFilters();
+const { fetchGetUserById } = useUsers();
+
+const props = defineProps<{
+  startDate: string | null;
+  endDate: string | null;
+  responsibleUserIds?: string | string[] | null;
+  typeEntity?: ActionEntityTypes | null;
+}>();
+
+const defaultRange: IRangeForDatePicker = {
+  start: props.startDate
+    ? new Date(props.startDate)
+    : props.startDate === null
+      ? null
+      : undefined,
+  end: props.endDate
+    ? new Date(props.endDate)
+    : props.endDate === null
+      ? null
+      : undefined
+};
 
 const { range, handleChange } = useCalendar({
-  defaultRange: {
-    start: new Date(),
-    end: new Date()
-  }
+  defaultRange
 });
 
 const choosenIdUser = computed(() => state.choosenUser.map(id => Number(id)));
@@ -91,8 +115,12 @@ const state = reactive<{
   isDefaultValue: boolean;
   loader: boolean;
 }>({
-  choosenCategory: null,
-  choosenUser: [],
+  choosenCategory: props.typeEntity || null,
+  choosenUser: props.responsibleUserIds
+    ? Array.isArray(props.responsibleUserIds)
+      ? props.responsibleUserIds
+      : [props.responsibleUserIds]
+    : [],
   isDefaultValue: true,
   isShowUserChose: false,
   optionsUser: [],
@@ -165,6 +193,8 @@ watch(
     if (isDefault) isDefault = state.choosenUser.length === 0;
     state.isDefaultValue = isDefault;
     changeFilters();
+
+    setPath();
   }
 );
 
@@ -182,6 +212,15 @@ const formatedCallPagination = (event: Event): void => {
   });
 };
 
+const setPath = (): void => {
+  setQueries({
+    startDate: range.value?.start ? range.value?.start.toString() : null,
+    endDate: range.value?.end ? range.value?.end.toString() : null,
+    typeEntity: state.choosenCategory,
+    responsibleUserIds: state.choosenUser
+  });
+};
+
 const resetFilters = (): void => {
   range.value = {
     start: new Date(),
@@ -193,13 +232,53 @@ const resetFilters = (): void => {
   state.isDefaultValue = true;
 };
 
+/**
+ * Подгружает пользователей из state и устанавливает для них options в фильтр
+ */
+const setInitialUserOptions = async (): Promise<void> => {
+  try {
+    if (!state.choosenUser.length) return;
+    const users: ModelUser[] = [];
+
+    const promises = [];
+    for (const idString of state.choosenUser) {
+      promises.push(
+        (async () => {
+          const user = await fetchGetUserById(+idString);
+
+          if (user) users.push(user);
+        })()
+      );
+    }
+
+    await Promise.all(promises);
+
+    state.optionsUser = users.map(user => ({
+      key: String(user.id),
+      value: user.login
+    }));
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+};
+
 onMounted(async () => {
   state.loader = true;
   clearActions();
-  await fetchActions({
-    typeObject: null,
-    rangeDate: range.value
-  });
+  await Promise.all([
+    fetchActions({
+      rangeDate: range.value,
+      responsibleId: state.choosenUser.map(Number) || undefined,
+      typeObject: state.choosenCategory
+    }),
+
+    setInitialUserOptions()
+  ]);
 
   state.loader = false;
 });
