@@ -2,9 +2,9 @@
   <div>
     <BasePaginationTable
       ref="basePaginationTable"
+      data-tour-id="BaseCbed-Table"
       title="Сборочная единица (Тип СБ)"
       type="cbed"
-      data-tour-id="BaseCbed-Table"
       :is-show-responsibleFilter="false"
       :items-length="state.allCbed?.length || 0"
       :light="props.light"

@@ -2,8 +2,8 @@
   <div>
     <BasePaginationTable
       ref="basePaginationTable"
-      type="product"
       data-tour-id="BaseProducts-Table"
+      type="product"
       :is-show-responsible-filter="false"
       :items-length="state.allProduct?.length || 0"
       :light="props.light"

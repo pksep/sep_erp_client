@@ -2,9 +2,9 @@
   <div>
     <BasePaginationTable
       ref="basePaginationTable"
+      data-tour-id="BaseDetal-Table"
       title="Деталь (Тип Д)"
       type="detal"
-      data-tour-id="BaseDetal-Table"
       :is-show-responsible-filter="false"
       :items-length="state.allDetal?.length || 0"
       :light="props.light"
