@@ -15,7 +15,8 @@ import {
   SetStartTimeDtoZodType,
   StockOrderType,
   EntityTypes,
-  ITaskByOperations
+  ITaskByOperations,
+  UpdateProductionTaskREsponsibleDtoZodType
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -119,6 +120,25 @@ const useProductionTask = () => {
     const res = await serverApi.put(
       `/production-task/set/equipment/${opertionPosId}/${equipmentId}`,
       undefined,
+      {
+        parsed: true
+      }
+    );
+
+    return res;
+  };
+
+  /**
+   * Меняет исполнителя в задаче
+   * @param data
+   * @returns
+   */
+  const fetchSetResponsibleToProductionTaskItem = async (
+    data: UpdateProductionTaskREsponsibleDtoZodType
+  ): Promise<boolean> => {
+    const res = await serverApi.post(
+      `/production-task/responsible/operation/pos`,
+      data,
       {
         parsed: true
       }
@@ -281,7 +301,8 @@ const useProductionTask = () => {
     fetchGetStartTimeByUserID,
     fetchSetOrderIndex,
     fetchSetStartTimeByUserId,
-    fetchTaskByOperation
+    fetchTaskByOperation,
+    fetchSetResponsibleToProductionTaskItem
   };
 };
 

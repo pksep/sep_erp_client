@@ -48,7 +48,11 @@
         <OperationByPTTable
           class="modal-operation-by-pt__table"
           :from-id="operationId"
+          :from-p-t-id="productionTaskId"
           :items="stateOperationByPt.items"
+          :type="entityType"
+          @unmount-change-executer="unmountChangeExecuter"
+          @unmount-reset-executer="unmountResetExecuter"
         />
       </div>
     </template>
@@ -68,6 +72,8 @@
 </template>
 
 <script setup lang="ts">
+import useProductionTask from '@/api/production-task';
+import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import useOperationByPtTable from '@/components/ProductionTask/extensions/use-operation-by-pt-table';
 import { IModalOperationByPt } from '@/components/ProductionTask/interface';
 import OperationByPTTable from '@/components/ProductionTask/OperationByPTTable.vue';
@@ -94,6 +100,11 @@ const { state: stateOperationByPt, fetchTaskByOperation } =
       }
     }
   });
+
+const {
+  fetchSetEquipmentToProductionTaskItem,
+  fetchSetResponsibleToProductionTaskItem
+} = useProductionTask();
 
 const props = defineProps<IModalOperationByPt>();
 
@@ -130,6 +141,105 @@ const entityTypeLabel = computed<string>(() => {
       return 'детали';
   }
 });
+
+/**
+ * Обрабатывает событие выбора из таблицы
+ *
+ * Заменяет значение исполнителя (оборудование) в задаче
+ * @param idTask
+ */
+const unmountChangeExecuter = (
+  operationPosId: number,
+  executerId: number,
+  executerLabel: string
+): void => {
+  const task = stateOperationByPt.items
+    .flatMap(item => item.operations)
+    .find(item => item.operationPosId === operationPosId);
+
+  if (!task) return;
+
+  try {
+    if (task.executerType === ExecutiveTypeEnum.equipment) {
+      changeEquipmentInPosition(task.operationPosId, executerId);
+      task.executerEntity = {
+        id: executerId,
+        label: executerLabel
+      };
+    }
+
+    if (task.executerType === ExecutiveTypeEnum.user) {
+      changeResponsibleInPosition(task.productionOperationId, executerId);
+
+      const tasks = stateOperationByPt.items
+        .flatMap(item => item.operations)
+        .filter(
+          item => item.productionOperationId === task.productionOperationId
+        );
+
+      tasks.forEach(item => {
+        item.executerEntity = {
+          id: executerId,
+          label: executerLabel
+        };
+      });
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+    }
+  }
+};
+
+/**
+ * Сбрасывает исполнителя задачи (оборудование)
+ * @param idTask
+ */
+const unmountResetExecuter = async (operationPosId: number): Promise<void> => {
+  // Находим позицию
+  const task = stateOperationByPt.items
+    .flatMap(item => item.operations)
+    .find(item => item.operationPosId === operationPosId);
+
+  if (!task) return;
+
+  // Сбрасываем позицию
+  task.executerEntity = null;
+  // Отправляем запрос на свервер на сброс
+  changeEquipmentInPosition(task.operationPosId, null);
+};
+
+/**
+ * Изменяет оборудование в позиции задачи
+ * @param operationPosId
+ * @param equipmentId
+ */
+const changeEquipmentInPosition = async (
+  operationPosId: number,
+  equipmentId: number | null
+): Promise<void> => {
+  try {
+    state.loader = true;
+    await fetchSetEquipmentToProductionTaskItem(operationPosId, equipmentId);
+  } finally {
+    state.loader = false;
+  }
+};
+
+const changeResponsibleInPosition = async (
+  operationPosId: number,
+  responsibleId: number | null
+): Promise<void> => {
+  try {
+    state.loader = true;
+    await fetchSetResponsibleToProductionTaskItem({
+      productionPosId: operationPosId,
+      userId: responsibleId
+    });
+  } finally {
+    state.loader = false;
+  }
+};
 
 const handleCloseModal = (): void => {
   emit('unmount-close');
@@ -186,7 +296,7 @@ watch(
 
 <style scoped>
 .modal-operation-by-pt {
-  max-width: 1100px;
+  max-width: 1220px;
   width: 100%;
 }
 .modal-operation-by-pt__main {
@@ -214,7 +324,7 @@ watch(
 }
 
 .modal-operation-by-pt__table {
-  width: 100%;
+  max-width: 1160px;
 }
 
 .modal-operation-by-pt__bottom {

@@ -244,8 +244,10 @@
                 },
                 {
                   value: 'Производственные задания',
-                  function: () =>
-                    (state.selectProductionTaskId = item.productionTaskId)
+                  function: () => {
+                    state.selectProductionTaskId = item.productionTaskId;
+                    state.isShowProductionTaskModal = true;
+                  }
                 },
                 {
                   value: 'Принадлежность',
@@ -414,10 +416,11 @@
           @unmount-click="
             operationId =>
               handleClickOnOperation(
-                item.shipmentByProductionTask || 0,
                 operationId,
+                item.productionTaskId,
                 item.metalloworkingDetalId,
-                StockOrderType.metall
+                StockOrderType.metall,
+                item.shipmentByProductionTask || 0
               )
           "
         >
@@ -514,8 +517,8 @@
 
         <ModalOneProductionTaskNew
           :id="state.selectProductionTaskId"
-          :open="!!state.selectProductionTaskId"
-          @unmount-close="state.selectProductionTaskId = null"
+          :open="state.isShowProductionTaskModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalNeedShipmentsToSclad
@@ -537,6 +540,7 @@
           :entity-type="state.selecteEntityType"
           :open="state.isShowOperationByPtModal"
           :operation-id="state.selectedId"
+          :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>
@@ -628,6 +632,7 @@ const state = reactive({
   showOperationPathModal: false,
   isShowOrdersModal: false,
   isShowProductionTaskByParentsModal: false,
+  isShowProductionTaskModal: false,
   isShowOperationByPtModal: false
 });
 
@@ -687,16 +692,19 @@ const unmountCloseModal = (): void => {
   state.isShowProductionTaskByParentsModal = false;
   state.selectDetalId = null;
   state.isShowOperationByPtModal = false;
+  state.isShowProductionTaskModal = false;
   state.selectedId = null;
   state.selecteEntityType = null;
   state.selectedEntityId = null;
+  state.selectProductionTaskId = null;
 };
 
 const handleClickOnOperation = (
-  shipmentByProductionTask?: number,
   operationId: number,
+  productionTaskId: number,
   entityId: number,
-  entityType: StockOrderType
+  entityType: StockOrderType,
+  shipmentByProductionTask?: number
 ): void => {
   if (!shipmentByProductionTask || shipmentByProductionTask === 0) {
     showMessage('', 'Деталь не заказана в ПЗ', 'w');
@@ -705,6 +713,7 @@ const handleClickOnOperation = (
   state.selectedId = operationId;
   state.selecteEntityType = entityType;
   state.selectedEntityId = entityId;
+  state.selectProductionTaskId = productionTaskId;
   state.isShowOperationByPtModal = true;
 };
 

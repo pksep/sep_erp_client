@@ -1,5 +1,7 @@
 import useProductionTask from '@/api/production-task';
+import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
+  IExecutiveTableItemAbstact,
   IOperationByPtTableItem,
   IOperationTableByPtOperation
 } from '@/components/ProductionTask/interface';
@@ -36,8 +38,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
         for (const operations of ptMap.values()) {
           const item: IOperationByPtTableItem = getItem(
             operations[0],
-            operations,
-            res.mainEntity.totalProductionTaskOrdered
+            operations
           );
 
           items.push(item);
@@ -59,32 +60,57 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
 
   const getItem = (
     item: ITaskByOperations,
-    operations: ITaskByOperations[],
-    ordered: number
+    operations: ITaskByOperations[]
   ): IOperationByPtTableItem => {
     return {
       id: item.productionTaskId,
       number: item.productionTaskId,
-      operations: operations.map(operation => getOperation(operation, ordered))
+      orderedByPt: item.quantityMax,
+      operations: operations.map(operation => getOperation(operation))
     };
   };
 
   const getOperation = (
-    item: ITaskByOperations,
-    ordered: number
+    item: ITaskByOperations
   ): IOperationTableByPtOperation => {
+    let executerEntity: IExecutiveTableItemAbstact | null = null;
+    let executerType: ExecutiveTypeEnum = ExecutiveTypeEnum.user;
+
+    if (item.type === StockOrderType.metall) {
+      if (item.equipmentId) {
+        executerEntity = {
+          id: item.equipmentId,
+          label: item.equipmentName
+        };
+      }
+
+      executerType = ExecutiveTypeEnum.equipment;
+    } else if (item.type === StockOrderType.ass) {
+      if (item.userId) {
+        executerEntity = {
+          id: item.userId,
+          label: item.userLogin
+        };
+      }
+
+      executerType = ExecutiveTypeEnum.user;
+    }
     return {
       id: item.operationId,
+      operationPosId: item.operationPositionId,
       complited: +item.countCreated,
       startTime: item.startTime,
+      typeOperationId: item.name,
+      productionOperationId: item.productionOperationId,
       plannedTime: item.calculatedCreateTime,
       name: item.fullName,
       requiredTime: item.planReadyTime,
       timeToPrepare: worksHors(item),
       type: item.type,
-      ordered,
       equipmentId: item.equipmentId,
-      userId: item.userId
+      userId: item.userId,
+      executerEntity,
+      executerType
     };
   };
 
