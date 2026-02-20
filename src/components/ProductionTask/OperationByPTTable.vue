@@ -379,6 +379,15 @@ const handleClickOnName = (
 ): void => {
   let route: RouteLocationResolved;
   if (item.type === StockOrderType.metall) {
+    if (!item.equipmentId) {
+      showMessage(
+        '',
+        'Не возможно перейти к пз по оборудованию. Нет оборудования',
+        'w'
+      );
+
+      return;
+    }
     route = router.resolve({
       name: 'task-by-equipment',
       params: {
