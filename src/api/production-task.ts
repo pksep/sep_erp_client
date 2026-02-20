@@ -14,11 +14,11 @@ import {
   QueueResponseType,
   SetStartTimeDtoZodType,
   StockOrderType,
-  UpdateProductionTaskREsponsibleDtoZodType
+  UpdateProductionTaskREsponsibleDtoZodType,
+  IgetTaskByOperations
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
-import { IResponseTaskByOperation } from '@/api/interface/interface';
 
 const useProductionTask = () => {
   /**
@@ -267,10 +267,11 @@ const useProductionTask = () => {
    */
   const fetchTaskByOperation = async (
     entityId: number,
-    entityType: StockOrderType
-  ): Promise<IResponseTaskByOperation> => {
+    entityType: StockOrderType,
+    operationId: number
+  ): Promise<IgetTaskByOperations> => {
     const response = await serverApi.get(
-      `/production-task/tasks/operations/${entityType}/${entityId}`,
+      `/production-task/tasks/operations/${entityType}/${entityId}/${operationId}`,
       {
         parsed: true
       }

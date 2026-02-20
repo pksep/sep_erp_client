@@ -20,10 +20,11 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
 
   const fetchTaskByOperation = async (
     id: number,
-    type: StockOrderType
+    type: StockOrderType,
+    operationId: number
   ): Promise<any | null> => {
-    const func = async (): Promise<any | null> => {
-      const res = await fetchTaskByOperationApi(id, type);
+    const func = async (): Promise<IgetTaskByOperations | null> => {
+      const res = await fetchTaskByOperationApi(id, type, operationId);
 
       const ptMap = new Map<number, ITaskByOperations[]>();
 
