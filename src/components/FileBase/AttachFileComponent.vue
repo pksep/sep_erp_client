@@ -119,12 +119,20 @@ watch(
   }
 );
 
+watch(
+  entity,
+  () => {
+    state.entity.documents = entity.value || [];
+  },
+  { immediate: true }
+);
+
 onMounted(() => {
-  state.entity = { documents: entity };
+  state.entity.documents = entity.value || [];
 });
 
 onUnmounted(() => {
-  state.entity = { documents: [] };
+  state.entity.documents = [];
 });
 </script>
 
