@@ -368,6 +368,7 @@
 
                 <!-- Расчётная дата изготовления -->
                 <YTableTd
+                  v-if="type === AssemblyTableTypeEnum.assembly"
                   class="center"
                   data-testid="OperationTable-tdEstimateDate"
                   :class="{

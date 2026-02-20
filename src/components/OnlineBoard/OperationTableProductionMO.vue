@@ -48,14 +48,14 @@
           data-testid="OperationTable-thProductionTaskNumber"
           rowspan="2"
           style="height: 30px"
-          >Номер Пз сборки</YTableTh
+          >Номер ПЗ сборки</YTableTh
         >
 
         <YTableTh
           data-testid="OperationTable-thProductionTaskFinishDate"
           rowspan="2"
           style="height: 30px"
-          >Дата выполнения Пз</YTableTh
+          >Дата выполнения ПЗ</YTableTh
         >
 
         <YTableTh
@@ -272,14 +272,14 @@
           {{ inx + 1 }}
         </YTableTd>
 
-        <!-- Номер Пз сборки -->
+        <!-- Номер ПЗ сборки -->
         <YTableTd
           class="center"
           data-testid="OperationTable-tdProductionTaskNumber"
           >{{ item.productionTaskId }}</YTableTd
         >
 
-        <!-- Дата выполнения Пз -->
+        <!-- Дата выполнения ПЗ -->
         <YTableTd
           class="center"
           data-testid="OperationTable-tdProductionTaskFinishDate"
