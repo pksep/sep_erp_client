@@ -86,9 +86,9 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
 
       executerType = ExecutiveTypeEnum.equipment;
     } else if (item.type === StockOrderType.ass) {
-      if (item.userId) {
+      if (item.responsibleUserId) {
         executerEntity = {
-          id: item.userId,
+          id: item.responsibleUserId,
           label: item.userLogin
         };
       }

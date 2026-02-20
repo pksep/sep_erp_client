@@ -100,8 +100,7 @@
           :key="operation.id"
           class="operation-by-pt-table__row operation-by-pt-table__row_operation"
           :class="{
-            'operation-by-pt-table__row_active':
-              operation.id === fromId && fromPTId === pt.id
+            'operation-by-pt-table__row_active': operation.id === fromId
           }"
           :data-testid="`${dataTestid}-RowOperation-${pt.id}`"
         >

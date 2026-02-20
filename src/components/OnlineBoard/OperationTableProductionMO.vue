@@ -709,6 +709,7 @@ const handleClickOnOperation = (
     showMessage('', 'Деталь не заказана в ПЗ', 'w');
     return;
   }
+
   state.selectedId = operationId;
   state.selecteEntityType = entityType;
   state.selectedEntityId = entityId;
