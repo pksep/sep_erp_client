@@ -161,7 +161,7 @@ const isEmpty = computed(
 );
 
 const isTimeAttention = computed(() => {
-  if (props.calculateNeedsTime) {
+  if (props.dateExecute) {
     return !props.isCorrectDate;
   }
 

@@ -28,7 +28,6 @@ export interface ITableTdOperationExtensionProps
   startTime?: Date | string | undefined;
   isCorrectDate?: boolean;
   isShowMaterialInfo?: boolean;
-  calculateNeedsTime?: Date | string | undefined;
   isHasMaterial?: boolean;
 }
 
