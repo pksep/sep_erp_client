@@ -162,6 +162,8 @@ const unmountChangeExecuter = (
   try {
     if (task.executerType === ExecutiveTypeEnum.equipment) {
       changeEquipmentInPosition(task.operationPosId, executerId);
+
+      task.equipmentId = executerId;
       task.executerEntity = {
         id: executerId,
         label: executerLabel
