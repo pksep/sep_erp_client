@@ -2,6 +2,7 @@
   <div class="filters">
     <p v-if="props.label">{{ props.label }}</p>
     <button
+      data-tour-id="BaseCompany-Filter-Features-Date"
       :class="[`filters__btn`, { active: state.isSortedByDate }]"
       @click="
         () => {
@@ -13,6 +14,7 @@
       Сортировать по дате создания
     </button>
     <button
+      data-tour-id="BaseCompany-Filter-Features-Attention"
       :class="[`filters__btn`, { active: state.isSortedByAttention }]"
       @click="
         () => {
@@ -25,6 +27,7 @@
     </button>
 
     <button
+      data-tour-id="BaseCompany-Filter-Features-Own"
       :class="[`filters__btn`, { active: state.isSortedByOwn }]"
       :disabled="props.disableSortByOwn"
       @click="

@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="base_contact">
+  <BasePage
+    class="base_contact"
+    data-testid="BaseContacts"
+    data-tour-id="BaseContact-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>База контактов</template>
 
     <template #default>
@@ -9,6 +14,7 @@
           <div>
             <FilterType
               is="companyType"
+              data-tour-id="BaseContact-Filter-Type"
               label="По типу:"
               placeholder="Тип:"
               @change="unmountFilterTypes"
@@ -37,6 +43,7 @@
           <div class="base_contact__content__buttons">
             <YButton
               class="base_contact__content__button"
+              data-tour-id="BaseContact-Buttons-Create"
               size="small"
               type="primary"
               @click="state.showModal = true"
@@ -47,6 +54,7 @@
               Создать
             </YButton>
             <YButton
+              data-tour-id="BaseContact-Buttons-Archive"
               size="small"
               type="primary"
               :disabled="!state.selectedIds.length"
@@ -96,8 +104,12 @@ import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { ModelCompany } from '@pksep/zod-shared';
+import { useTour } from '@/extensions/use-tour';
+import { contactBaseTour } from './contactbase.tour';
 
 const authStore = useAuthStore();
+const { startThisTour } = useTour('contact-base-tour', contactBaseTour);
+
 const state = reactive({
   hasAccess: computed(() =>
     authStore.hasRoleAccess('contactBase', 'changeEverything')

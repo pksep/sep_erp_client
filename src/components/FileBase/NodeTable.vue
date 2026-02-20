@@ -2,6 +2,7 @@
   <div class="node-table" :data-testid="props.dataTestid">
     <div
       class="node-table__accessory"
+      data-tour-id="BaseFile-AccessoriesWrapper"
       :data-testid="`${props.dataTestid}-Accessory-Wrapper`"
     >
       <template
@@ -12,6 +13,7 @@
         "
       >
         <Accessory
+          data-tour-id="BaseFile-Accessories"
           :data-testid="`${props.dataTestid}-Accessory`"
           :items="props.file"
         />

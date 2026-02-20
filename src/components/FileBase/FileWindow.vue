@@ -1,9 +1,14 @@
 <template>
   <div>
-    <div class="file-window__filters" :data-testid="props.dataTestid">
+    <div
+      class="file-window__filters"
+      data-tour-id="BaseFile-Filters"
+      :data-testid="props.dataTestid"
+    >
       <YSwitch
         ref="allFilesLink"
         class="file-window__switch"
+        data-tour-id="BaseFile-Switch"
         :data-testid="`${props.dataTestid}-Switch`"
         :default-value="state.defaultCategory"
         :items="state.category"
@@ -12,6 +17,7 @@
 
       <YDropdown
         class="file-window__dropdown"
+        data-tour-id="BaseFile-Dropdown"
         :data-testid="`${props.dataTestid}-Dropdown`"
         :default-option="state.dropdownDefaultValue"
         :options="Object.values(state.fileTypeMap)"
@@ -20,6 +26,7 @@
     </div>
 
     <UniTable
+      data-tour-id="BaseFile-Table"
       translation-prefix="fileTable"
       :class="['file-window__table-wrapper', { 'in-modal': props.inModal }]"
       :data="state.data"
