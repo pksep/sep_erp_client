@@ -719,43 +719,51 @@ const handleCreateWaybill = async (): Promise<void> => {
   if (props.type === WaybilTypeComingEnums.provider)
     return showMessage('', 'Пока что данный функционал не работает', 'i');
   state.loader = true;
-  const documentsIds = state.documents.map(document => document.id);
 
-  if (props.type === WaybilTypeComingEnums.cbed) {
-    for (const coming of state.choosedComing) {
-      if (!coming.kitsSelected) {
-        const kits = await getKitsByAssembleId(coming.id, coming.maxCreateKol);
-        kits.filter(kit => kit.countToReceived > 0);
+  try {
+    const documentsIds = state.documents.map(document => document.id);
 
-        coming.kitsSelected = kits.map(kit => ({
-          id: kit.id,
-          count_to_received: Number(kit.countToReceived)
-        }));
+    if (props.type === WaybilTypeComingEnums.cbed) {
+      for (const coming of state.choosedComing) {
+        if (!coming.kitsSelected) {
+          const kits = await getKitsByAssembleId(
+            coming.id,
+            coming.maxCreateKol
+          );
+          kits.filter(kit => kit.countToReceived > 0);
+
+          coming.kitsSelected = kits.map(kit => ({
+            id: kit.id,
+            count_to_received: Number(kit.countToReceived)
+          }));
+        }
       }
     }
-  }
 
-  const productList = getProductList(state.choosedComing);
+    const productList = getProductList(state.choosedComing);
 
-  if (productList.length === 0) {
-    state.loader = false;
-    return showMessage('', 'Выберите позиции для прихода', 'w');
-  }
+    if (productList.length === 0) {
+      state.loader = false;
+      return showMessage('', 'Выберите позиции для прихода', 'w');
+    }
 
-  const res = await waybillStore.fetchPushWaybillCreate({
-    sclad: state.isSclad,
-    documentsIds: documentsIds,
-    productList,
-    typeComing: props.type,
-    description: state.description,
-    // TODO при верстке поставщиков - поменять
-    providerId: null
-  });
+    const res = await waybillStore.fetchPushWaybillCreate({
+      sclad: state.isSclad,
+      documentsIds: documentsIds,
+      productList,
+      typeComing: props.type,
+      description: state.description,
+      // TODO при верстке поставщиков - поменять
+      providerId: null
+    });
 
-  if (res !== null) {
     showMessage('', 'Приход создан', 's');
     state.loader = false;
     emit('unmount-create', res);
+  } catch (error: any) {
+    showMessage('', error?.message || 'Не удалось создать приход', 'e');
+  } finally {
+    state.loader = false;
   }
 };
 

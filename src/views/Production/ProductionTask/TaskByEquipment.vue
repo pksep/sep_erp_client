@@ -133,10 +133,10 @@ import printJS from 'print-js';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
 import useCalendar from '@/extensions/use-calendar';
-import { IRangeForDatePicker } from 'local-packages/sep-yui/dist';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import useFilters from '@/extensions/filters/use-filter';
+import { IRangeForDatePicker } from '@/utils/interface';
 
 const route = useRoute();
 const router = useRouter();

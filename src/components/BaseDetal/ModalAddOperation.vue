@@ -51,6 +51,7 @@
                     default-option="Не выбран"
                     title="Тип операции:"
                     is-search
+                    :disabled="!isCanUpdateTechProcess"
                     :options="unwrapTitle(getTypeOperations)"
                     @change="handleSelect"
                   />
@@ -540,12 +541,14 @@ import { RecourcesEntityEnum } from '@/utils/enums';
 import ModalRight from '@/UI/ModalRight.vue';
 import { storeToRefs } from 'pinia';
 import useOperation from '@/api/operation';
+import { isClientError } from '@pksep/reqi';
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const { fetchOneOperationById, createOperation, updateOperation } =
   useOperation();
 const props = withDefaults(defineProps<IModalAddOperationProps>(), {
-  techProcessId: null
+  techProcessId: null,
+  isCanUpdateTechProcess: false
 });
 const emits = defineEmits<IModalAddOperationEmit>();
 const defaultOption = ref(null);
@@ -607,10 +610,11 @@ const contentRef = useTemplateRef<HTMLElement | null>('content');
 const unwrapTitle = (objectItems: ModelOperation[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.name + '', value: item.name + '' }));
 
-const handleSelect = selectedName => {
+const handleSelect = (selectedName: string): void => {
   const typeOperation = getTypeOperations.value.find(
     t => t.name === selectedName
   );
+
   state.name = typeOperation.id;
   state.preTime = typeOperation.preTimeMinute;
   state.helperTime = typeOperation.helperTimeMinute;
@@ -669,61 +673,71 @@ const setAttachment = (res: any) => {
 };
 
 const saveOperation = async (): Promise<void> => {
-  if (!state.formData) state.formData = new FormData();
+  try {
+    if (!state.formData) state.formData = new FormData();
 
-  if (state.name === null) {
-    showMessage('', 'Выберите тип операции', 'w');
-    return;
-  }
+    if (state.name === null) {
+      showMessage('', 'Выберите тип операции', 'w');
+      return;
+    }
 
-  if (!props.techProcessId) {
-    showMessage('', 'Выберите Технологический процесс', 'w');
-    return;
-  }
+    if (!props.techProcessId) {
+      showMessage('', 'Выберите Технологический процесс', 'w');
+      return;
+    }
 
-  state.formData.append('name', state.name);
-  state.formData.append('preTime', state.preTime);
-  state.formData.append('helperTime', state.helperTime);
-  state.formData.append('mainTime', state.mainTime);
-  state.formData.append('techProcessId', props.techProcessId);
-  state.formData.append(
-    'generalCountTime',
-    Number(state.preTime) + Number(state.helperTime) + Number(state.mainTime)
-  );
-  state.formData.append('description', state.description);
-  state.formData.append(
-    'instrumentList',
-    state.instrumentList.length ? JSON.stringify(state.instrumentList) : null
-  );
-  state.formData.append(
-    'instrumentMerList',
-    state.instrumentMerList.length
-      ? JSON.stringify(state.instrumentMerList)
-      : null
-  );
-  state.formData.append(
-    'instrumentOsnList',
-    state.instrumentOsnList.length
-      ? JSON.stringify(state.instrumentOsnList)
-      : null
-  );
-  state.formData.append(
-    'eqList',
-    state.eqList.length ? JSON.stringify(state.eqList) : null
-  );
-  let res;
-  if (props.operation?.id && state.id) {
-    state.formData.append('id', state.id);
-    res = await updateOperation(state.formData);
-  } else {
-    res = await createOperation(state.formData);
-  }
-  state.formData = new FormData();
+    state.formData.append('name', state.name);
+    state.formData.append('preTime', state.preTime);
+    state.formData.append('helperTime', state.helperTime);
+    state.formData.append('mainTime', state.mainTime);
+    state.formData.append('techProcessId', props.techProcessId);
+    state.formData.append(
+      'generalCountTime',
+      Number(state.preTime) + Number(state.helperTime) + Number(state.mainTime)
+    );
+    state.formData.append('description', state.description);
+    state.formData.append(
+      'instrumentList',
+      state.instrumentList.length ? JSON.stringify(state.instrumentList) : null
+    );
+    state.formData.append(
+      'instrumentMerList',
+      state.instrumentMerList.length
+        ? JSON.stringify(state.instrumentMerList)
+        : null
+    );
+    state.formData.append(
+      'instrumentOsnList',
+      state.instrumentOsnList.length
+        ? JSON.stringify(state.instrumentOsnList)
+        : null
+    );
+    state.formData.append(
+      'eqList',
+      state.eqList.length ? JSON.stringify(state.eqList) : null
+    );
+    let res;
+    if (props.operation?.id && state.id) {
+      state.formData.append('id', state.id);
+      res = await updateOperation(state.formData);
+    } else {
+      res = await createOperation(state.formData);
+    }
+    state.formData = new FormData();
 
-  if (res) {
-    emits('unmount-save', res);
+    if (res) {
+      emits('unmount-save', res);
+    }
+    closeModal();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  } finally {
+    closeModal();
   }
-  closeModal();
 };
 
 const addAttachment = (type: typeOfAttachment) => {
@@ -776,7 +790,14 @@ const init = async (): Promise<void> => {
 
     await Promise.all(promises);
   } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
     console.error(error);
+
+    throw error;
   } finally {
     state.loader = false;
   }

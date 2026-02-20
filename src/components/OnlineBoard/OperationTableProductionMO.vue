@@ -22,7 +22,7 @@
       <col style="width: 90px" />
       <col style="width: 90px" />
       <col style="width: 90px" />
-      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 140px" />
+      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 135px" />
       <col style="width: 90px" />
       <col style="width: 90px" />
       <col style="width: 90px" />
@@ -48,14 +48,14 @@
           data-testid="OperationTable-thProductionTaskNumber"
           rowspan="2"
           style="height: 30px"
-          >Номер Пз сборки</YTableTh
+          >Номер ПЗ сборки</YTableTh
         >
 
         <YTableTh
           data-testid="OperationTable-thProductionTaskFinishDate"
           rowspan="2"
           style="height: 30px"
-          >Дата выполнения Пз</YTableTh
+          >Дата выполнения ПЗ</YTableTh
         >
 
         <YTableTh
@@ -244,8 +244,10 @@
                 },
                 {
                   value: 'Производственные задания',
-                  function: () =>
-                    (state.selectProductionTaskId = item.productionTaskId)
+                  function: () => {
+                    state.selectProductionTaskId = item.productionTaskId;
+                    state.isShowProductionTaskModal = true;
+                  }
                 },
                 {
                   value: 'Принадлежность',
@@ -270,14 +272,14 @@
           {{ inx + 1 }}
         </YTableTd>
 
-        <!-- Номер Пз сборки -->
+        <!-- Номер ПЗ сборки -->
         <YTableTd
           class="center"
           data-testid="OperationTable-tdProductionTaskNumber"
           >{{ item.productionTaskId }}</YTableTd
         >
 
-        <!-- Дата выполнения Пз -->
+        <!-- Дата выполнения ПЗ -->
         <YTableTd
           class="center"
           data-testid="OperationTable-tdProductionTaskFinishDate"
@@ -329,21 +331,31 @@
 
         <!-- Расчетная дата изготовления -->
         <YTableTd
+          class="operation-table-production-mo__td"
           data-testid="OperationTable-tdPlanDate"
           :class="[
             'center',
-            calculateEndDate(new Date(), item.totalTime).getTime() >
-            new Date(item.startTime).getTime()
-              ? 'color_red'
-              : 'color_green'
+            item.calculateNeedsTime
+              ? new Date(item.calculateNeedsTime).getTime() >
+                new Date(item.startTime).getTime()
+                ? 'color_red'
+                : 'color_green'
+              : ''
           ]"
         >
           {{
-            getLocalDateAndTime(
-              calculateEndDate(new Date(), item.totalTime),
-              true
-            )
+            item.calculateNeedsTime
+              ? getLocalDateAndTime(item.calculateNeedsTime, true)
+              : '-'
           }}
+
+          <YIcon
+            v-if="item.isHasIncorrectDate"
+            class="operation-table-production-mo__icon operation-table-production-mo__icon_time"
+            height="16"
+            name="time-attention"
+            width="16"
+          />
         </YTableTd>
 
         <!-- Изменить ПЗ по МО -->
@@ -387,64 +399,32 @@
         </YTableTd>
 
         <!-- Операции -->
-        <YTableTd
+        <TableTdOperationExtension
           v-for="(operation, operInx) of drawOperations(item)"
+          :id="operation.id"
           :key="`oper_${operInx}`"
-          data-testid="OperationTable-tdOperations"
-          :class="{
-            center: true,
-            operation: true,
-            'founded-operation': props.typeOperationIds?.includes(
-              operation.name
-            ),
-            [calculateOperationStyle(operation.markCreated, item.actualCount)]:
-              true
-          }"
-          :style="{
-            hyphens: 'auto',
-            background: !operation && 'var(--button-neutral-color)',
-            borderColor: operation
-              ? 'var(--border-color)'
-              : 'var(--border-color)'
-          }"
+          :count="operation.actualCount"
+          :date-execute="operation.calculateNeedsTime"
+          :execution-time="operation.minutesToDo"
+          :finished-count="operation.markCreated"
+          :is-correct-date="operation.isCorrectDate"
+          :is-has-material="item.isHasMaterial"
+          :is-show-material-info="operInx === 0"
+          :main-time="operation.mainTime"
+          :start-time="item.startTime"
+          @unmount-click="
+            operationId =>
+              handleClickOnOperation(
+                operationId,
+                item.productionTaskId,
+                item.metalloworkingDetalId,
+                StockOrderType.metall,
+                item.shipmentByProductionTask || 0
+              )
+          "
         >
-          <p v-if="!operation">-</p>
-          <div v-else>
-            <p>
-              {{ operation.full_name }}
-            </p>
-
-            <span
-              >({{ operation.markCreated }}/{{ operation.actualCount }})</span
-            >
-
-            <div class="center_block">
-              <YTooltip
-                hint="Время выполнения 1 шт ч/мин"
-                position="bottom-left"
-              >
-                <div class="center_block" style="margin-block: 0">
-                  <YIcon height="13" name="time" width="13" />
-                </div>
-              </YTooltip>
-
-              <span class="operation-duration-time">
-                ({{ getTimeFromMinute(operation.minutesToDo) }})
-              </span>
-            </div>
-
-            <span
-              :class="[
-                'operation-end-time',
-                new Date(operation.endTime) > new Date(item.startTime)
-                  ? 'color_red'
-                  : 'color_green'
-              ]"
-            >
-              {{ getLocalDateAndTime(operation.endTime, true) }}
-            </span>
-          </div>
-        </YTableTd>
+          {{ operation.full_name }}
+        </TableTdOperationExtension>
 
         <!-- Все по заказу склада -->
         <YTableTd
@@ -536,8 +516,8 @@
 
         <ModalOneProductionTaskNew
           :id="state.selectProductionTaskId"
-          :open="!!state.selectProductionTaskId"
-          @unmount-close="state.selectProductionTaskId = null"
+          :open="state.isShowProductionTaskModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalNeedShipmentsToSclad
@@ -553,6 +533,15 @@
           :type="IzdType.detal"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalOperationByPt
+          :entity-id="state.selectedEntityId"
+          :entity-type="state.selecteEntityType"
+          :open="state.isShowOperationByPtModal"
+          :operation-id="state.selectedId"
+          :production-task-id="state.selectProductionTaskId"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -565,7 +554,6 @@ import {
   ModelOperation,
   ModelMarks,
   IGetDeficitsDetalByProductionTask,
-  calculateEndDate,
   EntityTypes,
   IzdType
 } from '@pksep/zod-shared';
@@ -587,6 +575,8 @@ import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import ModalNeedShipmentsToSclad from '../Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
+import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
+import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -627,6 +617,9 @@ const state = reactive({
   selectProduct: null,
   selectDetalId: null,
   selectNeedShipmentDetalId: null,
+  selectedId: null,
+  selectedEntityId: null,
+  selecteEntityType: null,
 
   openDetal: false,
   entityTypeForShipment: StockOrderType.metall,
@@ -637,7 +630,9 @@ const state = reactive({
   selectProductionTaskId: null,
   showOperationPathModal: false,
   isShowOrdersModal: false,
-  isShowProductionTaskByParentsModal: false
+  isShowProductionTaskByParentsModal: false,
+  isShowProductionTaskModal: false,
+  isShowOperationByPtModal: false
 });
 
 const unmountBanMark = (mark: ModelMarks): void => {
@@ -672,17 +667,6 @@ const drawOperations = (item: IGetDeficitsDetalByProductionTask) => {
   return operations;
 };
 
-const calculateOperationStyle = (
-  markCreated: number,
-  actualCount: number
-): string => {
-  return markCreated >= actualCount
-    ? 'success_operation'
-    : markCreated === 0
-      ? 'work_operation'
-      : 'process_operation';
-};
-
 const openModal = (detalId: number) => {
   state.openDetal = true;
   state.selectDetalId = detalId;
@@ -706,6 +690,31 @@ const unmountCloseModal = (): void => {
   state.isShowOrdersModal = false;
   state.isShowProductionTaskByParentsModal = false;
   state.selectDetalId = null;
+  state.isShowOperationByPtModal = false;
+  state.isShowProductionTaskModal = false;
+  state.selectedId = null;
+  state.selecteEntityType = null;
+  state.selectedEntityId = null;
+  state.selectProductionTaskId = null;
+};
+
+const handleClickOnOperation = (
+  operationId: number,
+  productionTaskId: number,
+  entityId: number,
+  entityType: StockOrderType,
+  shipmentByProductionTask?: number
+): void => {
+  if (!shipmentByProductionTask || shipmentByProductionTask === 0) {
+    showMessage('', 'Деталь не заказана в ПЗ', 'w');
+    return;
+  }
+
+  state.selectedId = operationId;
+  state.selecteEntityType = entityType;
+  state.selectedEntityId = entityId;
+  state.selectProductionTaskId = productionTaskId;
+  state.isShowOperationByPtModal = true;
 };
 
 const openOperationPath = (entity: IGetDeficitsDetalByProductionTask) => {
@@ -837,5 +846,16 @@ td.operation-table__cell_left,
 .operation-table__image {
   --width: 100px;
   --height: 100px;
+}
+
+.operation-table-production-mo__td {
+  position: relative;
+}
+
+.operation-table-production-mo__icon_time {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  color: var(--text-color);
 }
 </style>
