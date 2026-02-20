@@ -22,7 +22,7 @@
       <col style="width: 90px" />
       <col style="width: 90px" />
       <col style="width: 90px" />
-      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 140px" />
+      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 135px" />
       <col style="width: 90px" />
       <col style="width: 90px" />
       <col style="width: 90px" />

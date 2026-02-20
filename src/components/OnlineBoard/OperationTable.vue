@@ -64,7 +64,7 @@
       <col style="width: 90px" />
 
       <!-- Список операций -->
-      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
+      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 135px" />
 
       <!-- 1 шт -->
       <col style="width: 90px" />

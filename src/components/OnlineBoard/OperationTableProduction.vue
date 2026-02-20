@@ -965,16 +965,6 @@ const handleSearch = (val: string) => {
   emit('unmount-search', val);
 };
 
-const calculateOperationStyle = (
-  markCreated: number,
-  actualCount: number
-): string => {
-  return markCreated >= actualCount
-    ? 'success_operation'
-    : markCreated === 0
-      ? 'work_operation'
-      : 'process_operation';
-};
 const openModal = item => {
   if (props.workingType === StockOrderType.metall) {
     state.openDetal = true;
