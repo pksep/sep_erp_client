@@ -190,7 +190,6 @@ watch(
   { immediate: true }
 );
 
-
 const unmountToggleAccordion = (
   isOpen: boolean,
   key: 'isProductionOpen' | 'isResultOpen' | 'isEquipmentsOpen'

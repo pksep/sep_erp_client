@@ -12,10 +12,13 @@ import {
   ModelUser,
   ModelProductionTask,
   QueueResponseType,
-  SetStartTimeDtoZodType
+  SetStartTimeDtoZodType,
+  StockOrderType,
+  UpdateProductionTaskREsponsibleDtoZodType
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
+import { IResponseTaskByOperation } from '@/api/interface/interface';
 
 const useProductionTask = () => {
   /**
@@ -116,6 +119,25 @@ const useProductionTask = () => {
     const res = await serverApi.put(
       `/production-task/set/equipment/${opertionPosId}/${equipmentId}`,
       undefined,
+      {
+        parsed: true
+      }
+    );
+
+    return res;
+  };
+
+  /**
+   * Меняет исполнителя в задаче
+   * @param data
+   * @returns
+   */
+  const fetchSetResponsibleToProductionTaskItem = async (
+    data: UpdateProductionTaskREsponsibleDtoZodType
+  ): Promise<boolean> => {
+    const res = await serverApi.post(
+      `/production-task/responsible/operation/pos`,
+      data,
       {
         parsed: true
       }
@@ -237,6 +259,26 @@ const useProductionTask = () => {
     return res;
   };
 
+  /**
+   * Возвращает задачи с операциями
+   * @param entityId
+   * @param entityType
+   * @returns
+   */
+  const fetchTaskByOperation = async (
+    entityId: number,
+    entityType: StockOrderType
+  ): Promise<IResponseTaskByOperation> => {
+    const response = await serverApi.get(
+      `/production-task/tasks/operations/${entityType}/${entityId}`,
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
   return {
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,
@@ -247,7 +289,9 @@ const useProductionTask = () => {
     fetchGetTaskByUser,
     fetchGetStartTimeByUserID,
     fetchSetOrderIndex,
-    fetchSetStartTimeByUserId
+    fetchSetStartTimeByUserId,
+    fetchTaskByOperation,
+    fetchSetResponsibleToProductionTaskItem
   };
 };
 
