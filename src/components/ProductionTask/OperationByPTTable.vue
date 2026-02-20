@@ -99,10 +99,6 @@
           v-for="operation in pt.operations"
           :key="operation.id"
           class="operation-by-pt-table__row operation-by-pt-table__row_operation"
-          :class="{
-            'operation-by-pt-table__row_active':
-              operation.id === fromId && fromPTId === pt.id
-          }"
           :data-testid="`${dataTestid}-RowOperation-${pt.id}`"
         >
           <!-- Наименование операции -->

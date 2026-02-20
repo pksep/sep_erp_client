@@ -51,71 +51,73 @@
 
       <template v-else> - </template>
 
-      <div
-        v-if="dateExecute"
-        class="table-td-operation__date"
-        :class="{
-          'table-td-operation__date_red':
-            new Date(dateExecute) > new Date(startTime)
-        }"
-      >
-        {{ getLocalDateAndTime(dateExecute, true) }}
-      </div>
+      <div class="table-td-operation__bottom">
+        <div
+          v-if="dateExecute"
+          class="table-td-operation__date"
+          :class="{
+            'table-td-operation__date_red':
+              new Date(dateExecute) > new Date(startTime)
+          }"
+        >
+          {{ getLocalDateAndTime(dateExecute, true) }}
+        </div>
 
-      <div class="table-td-operation__icons">
-        <template v-if="id">
-          <div class="table-td-operation__icon-wrapper">
-            <YIcon
-              v-if="isTimeAttention"
-              class="table-td-operation__icon"
-              height="16"
-              name="time-attention"
-              width="16"
-            />
-          </div>
-
-          <YTooltip
-            v-if="isShowMaterialInfo"
-            class="table-td-operation__tootlip"
-            position="bottom-left"
-            :hint="tooltipStorage"
-          >
+        <div class="table-td-operation__icons">
+          <template v-if="id">
             <div class="table-td-operation__icon-wrapper">
               <YIcon
+                v-if="isTimeAttention"
+                class="table-td-operation__icon"
+                height="16"
+                name="time-attention"
+                width="16"
+              />
+            </div>
+
+            <YTooltip
+              v-if="isShowMaterialInfo"
+              class="table-td-operation__tootlip"
+              position="bottom-left"
+              :hint="tooltipStorage"
+            >
+              <div class="table-td-operation__icon-wrapper">
+                <YIcon
+                  class="table-td-operation__icon"
+                  height="18"
+                  name="materials"
+                  width="18"
+                />
+
+                <YIcon
+                  v-if="isHasMaterial"
+                  class="table-td-operation__icon table-td-operation__icon_plus"
+                  height="18"
+                  name="plus"
+                  width="18"
+                />
+
+                <YIcon
+                  v-else
+                  class="table-td-operation__icon table-td-operation__icon_cross"
+                  height="18"
+                  name="cross-large"
+                  width="18"
+                />
+              </div>
+            </YTooltip>
+
+            <div class="table-td-operation__icon-wrapper">
+              <YIcon
+                v-if="isNotExistTime"
                 class="table-td-operation__icon"
                 height="18"
-                name="materials"
-                width="18"
-              />
-
-              <YIcon
-                v-if="isHasMaterial"
-                class="table-td-operation__icon table-td-operation__icon_plus"
-                height="18"
-                name="plus"
-                width="18"
-              />
-
-              <YIcon
-                v-else
-                class="table-td-operation__icon table-td-operation__icon_cross"
-                height="18"
-                name="cross-large"
+                name="time-error"
                 width="18"
               />
             </div>
-          </YTooltip>
-
-          <div class="table-td-operation__icon-wrapper">
-            <YIcon
-              v-if="isNotExistTime"
-              class="table-td-operation__icon"
-              height="18"
-              name="time-error"
-              width="18"
-            />
-          </div>
-        </template>
+          </template>
+        </div>
       </div>
     </div>
   </YTableTd>
@@ -240,6 +242,8 @@ const handleClickOnOperation = (): void => {
   display: flex;
   justify-content: space-between;
 
+  gap: 5px;
+
   font-size: 12px;
   font-weight: 700;
 }
@@ -262,10 +266,15 @@ const handleClickOnOperation = (): void => {
 .table-td-operation__wrapper {
 }
 
+.table-td-operation__date {
+  font-size: 12px;
+}
+
 .table-td-operation__icons {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-height: 18px;
 }
 
 .table-td-operation__icons .table-td-operation__icon-wrapper {

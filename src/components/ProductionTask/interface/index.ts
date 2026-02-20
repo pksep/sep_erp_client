@@ -227,8 +227,7 @@ export interface IExecutiveEquipmentEmit {
 }
 
 export interface IModalOperationByPt extends IYModal {
-  operationId?: number | undefined;
-  productionTaskId?: number | undefined;
+  operationId: number | undefined;
   entityId: number | undefined;
   entityType: StockOrderType | undefined;
 }
@@ -261,9 +260,6 @@ export interface IOperationByPtTableItem {
 export interface IOperationByPtTableProps extends IDataTestidProp {
   type: StockOrderType;
   items: IOperationByPtTableItem[];
-  // По каком id открыли таблицу
-  fromId?: number;
-  fromPTId?: number;
 }
 
 export interface IOperationByPtTableEmit extends IExecuterEmit {}

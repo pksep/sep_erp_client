@@ -135,7 +135,11 @@ const getOnlineBoardItems = computed(() => {
         tableData.push({
           ...prod,
           calculateNeedsTime: item.calculateNeedsTime,
-          calculatedCreateTime: item.calculatedCreateTime
+          calculatedCreateTime: item.calculatedCreateTime,
+          workingType: item.working_type,
+          isHasMaterial: item.isHasMaterial,
+          isHasIncorrectDate: item.isHasIncorrectDate,
+          productionTaskId: item.id
         });
       });
   });

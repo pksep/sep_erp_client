@@ -22,7 +22,7 @@
       <col style="width: 90px" />
       <col style="width: 90px" />
       <col style="width: 90px" />
-      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 140px" />
+      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 135px" />
       <col style="width: 90px" />
       <col style="width: 90px" />
       <col style="width: 90px" />
@@ -709,6 +709,7 @@ const handleClickOnOperation = (
     showMessage('', 'Деталь не заказана в ПЗ', 'w');
     return;
   }
+
   state.selectedId = operationId;
   state.selecteEntityType = entityType;
   state.selectedEntityId = entityId;
