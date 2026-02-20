@@ -45,16 +45,105 @@
           </RowLabel>
         </div>
 
-        <OperationByPTTable
-          class="modal-operation-by-pt__table"
-          :from-id="operationId"
-          :from-p-t-id="productionTaskId"
-          :items="stateOperationByPt.items"
-          :type="entityType"
-          @unmount-change-executer="unmountChangeExecuter"
-          @unmount-reset-executer="unmountResetExecuter"
-        />
+        <div class="modal-operation-by-pt__block">
+          <div class="modal-operation-by-pt__block-title">Операция</div>
+
+          <YTable
+            class="modal-operation-by-pt__table modal-operation-by-pt__table_operation"
+          >
+            <template #head>
+              <YHeadTableRow class="modal-operation-by-pt__head-row">
+                <YTableTh
+                  class="modal-operation-by-pt__th modal-operation-by-pt__th_number"
+                >
+                  № ПЗ
+                </YTableTh>
+
+                <YTableTh
+                  class="modal-operation-by-pt__th modal-operation-by-pt__th_time-to-prepare"
+                >
+                  Время на изготовление ч/мин
+                </YTableTh>
+
+                <YTableTh
+                  class="modal-operation-by-pt__th modal-operation-by-pt__th_main-time"
+                >
+                  Основное время
+                </YTableTh>
+
+                <YTableTh
+                  class="modal-operation-by-pt__th modal-operation-by-pt__th_plan-time"
+                >
+                  Дата планируемой готовности на пред. операцию
+                </YTableTh>
+
+                <YTableTh
+                  class="modal-operation-by-pt__th modal-operation-by-pt__th_start-time"
+                >
+                  Начало работ по операции
+                </YTableTh>
+              </YHeadTableRow>
+            </template>
+
+            <template #body>
+              <YTableRow class="modal-operation-by-pt__row">
+                <!-- № ПЗ -->
+                <YTableTd class="modal-operation-by-pt__td center">
+                  1
+                </YTableTd>
+
+                <!-- Время на изготовление ч/мин -->
+                <YTableTd class="modal-operation-by-pt__td center">
+                  1
+                </YTableTd>
+
+                <!-- Основное время -->
+                <YTableTd class="modal-operation-by-pt__td link center">
+                  1
+                </YTableTd>
+
+                <!-- Дата планируемой готовности на пред. операцию -->
+                <YTableTd class="modal-operation-by-pt__td center">
+                  1
+                </YTableTd>
+
+                <!-- Начало работ по операции -->
+                <YTableTd class="modal-operation-by-pt__td center">
+                  1
+                </YTableTd>
+              </YTableRow>
+            </template>
+          </YTable>
+        </div>
+
+        <div class="modal-operation-by-pt__block">
+          <div class="modal-operation-by-pt__block-title">
+            Остальной технологический процесс
+          </div>
+
+          <OperationByPTTable
+            class="modal-operation-by-pt__table"
+            :from-id="operationId"
+            :from-p-t-id="productionTaskId"
+            :items="stateOperationByPt.items"
+            :type="entityType"
+            @unmount-change-executer="unmountChangeExecuter"
+            @unmount-reset-executer="unmountResetExecuter"
+          />
+        </div>
       </div>
+
+      <ModalOperationPathMetaloworking
+        :metaloworking-id="state.metaloworkingId"
+        :open="state.isShowOperationPathModal"
+        @unmount-close="unmountCloseModal"
+      />
+
+      <ModalOperationPath
+        :assemble-id="state.assembleId"
+        :open="state.isShowAssembleOperationPathModal"
+        @unmount-close="unmountCloseModal"
+      />
     </template>
 
     <template #bottom>
@@ -117,13 +206,21 @@ const state = reactive<{
   totalOrdereByPT: number;
   typeEntity: EntityTypes;
   loader: boolean;
+  isShowAssembleOperationPathModal: boolean;
+  assembleId: number;
+  isShowOperationPathModal: boolean;
+  metaloworkingId: number;
 }>({
   designation: '',
   name: '',
   ordered: 0,
   totalOrdereByPT: 0,
   typeEntity: EntityTypes.detal,
-  loader: false
+  loader: false,
+  assembleId: null,
+  isShowAssembleOperationPathModal: false,
+  isShowOperationPathModal: false,
+  metaloworkingId: null
 });
 
 const entityTypeLabel = computed<string>(() => {
@@ -141,6 +238,13 @@ const entityTypeLabel = computed<string>(() => {
       return 'детали';
   }
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowAssembleOperationPathModal = false;
+  state.isShowOperationPathModal = false;
+  state.assembleId = null;
+  state.metaloworkingId = null;
+};
 
 /**
  * Обрабатывает событие выбора из таблицы
@@ -301,16 +405,22 @@ watch(
   max-width: 1220px;
   width: 100%;
 }
+
 .modal-operation-by-pt__main {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
-
+.modal-operation-by-pt__block,
 .modal-operation-by-pt__info {
   display: flex;
   flex-direction: column;
   gap: 15px;
+}
+
+.modal-operation-by-pt__block-title {
+  font-size: 18px;
+  color: var(--text-color);
 }
 
 .modal-operation-by-pt__label-wrapper {
@@ -335,5 +445,39 @@ watch(
 }
 
 .modal-operation-by-pt__button {
+}
+
+.modal-operation-by-pt {
+}
+
+.modal-operation-by-pt__head-row {
+}
+
+.modal-operation-by-pt__table_operation {
+  max-width: 745px;
+}
+
+th.modal-operation-by-pt__th {
+  line-height: 100%;
+  height: 66px;
+}
+.modal-operation-by-pt__th_number {
+  width: 130px;
+}
+
+.modal-operation-by-pt__th_time-to-prepare,
+.modal-operation-by-pt__th_main-time,
+.modal-operation-by-pt__th_start-time {
+  width: 150px;
+}
+
+.modal-operation-by-pt__th_plan-time {
+  width: 160px;
+}
+
+.modal-operation-by-pt__row {
+}
+
+.modal-operation-by-pt__td {
 }
 </style>
