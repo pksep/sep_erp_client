@@ -3,7 +3,8 @@ import {
   IAttentionState,
   IDiscontinuedState,
   ITableEmit,
-  ITableProps
+  ITableProps,
+  IYModal
 } from '@/UI/interfaces/interfaces';
 import { ProductTypeEnum } from '@/utils/enums';
 import { IStateEntity } from '@/utils/interface';
@@ -119,8 +120,7 @@ export interface IExecutiveTableNewProps extends IDataTestidProp {
   productType: StockOrderType;
 }
 
-export interface IExecutiveTableEmit {
-  (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
+export interface IExecuterEmit {
   (
     e: 'unmount-change-executer',
     operationPosId: number,
@@ -128,6 +128,10 @@ export interface IExecutiveTableEmit {
     executerLabel: string
   ): void;
   (e: 'unmount-reset-executer', operationPosId: number): void;
+}
+
+export interface IExecutiveTableEmit extends IExecuterEmit {
+  (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
 }
 
 export interface IExecutiveContentItem
@@ -221,3 +225,45 @@ export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
 export interface IExecutiveEquipmentEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
 }
+
+export interface IModalOperationByPt extends IYModal {
+  operationId?: number | undefined;
+  productionTaskId?: number | undefined;
+  entityId: number | undefined;
+  entityType: StockOrderType | undefined;
+}
+
+export interface IOperationTableByPtOperation {
+  id: number;
+  operationPosId: number;
+  productionOperationId: number;
+  name: string;
+  userId: number | null;
+  equipmentId: number | null;
+  timeToPrepare: number;
+  complited: number;
+  startTime: string;
+  requiredTime: string;
+  plannedTime: string | null;
+  type: StockOrderType;
+  executerEntity: IExecutiveTableItemAbstact | null;
+  executerType: ExecutiveTypeEnum;
+  typeOperationId?: number;
+}
+
+export interface IOperationByPtTableItem {
+  id: number;
+  number: string;
+  orderedByPt: number;
+  operations: IOperationTableByPtOperation[];
+}
+
+export interface IOperationByPtTableProps extends IDataTestidProp {
+  type: StockOrderType;
+  items: IOperationByPtTableItem[];
+  // По каком id открыли таблицу
+  fromId?: number;
+  fromPTId?: number;
+}
+
+export interface IOperationByPtTableEmit extends IExecuterEmit {}

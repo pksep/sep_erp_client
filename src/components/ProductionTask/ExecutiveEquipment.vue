@@ -534,7 +534,7 @@
               :class="{
                 'executive-table__td_danger':
                   item.requiredTime && item.calculatedTime
-                    ? new Date(item.requiredTime) >
+                    ? new Date(item.requiredTime) <
                       new Date(item.calculatedTime)
                     : false
               }"
