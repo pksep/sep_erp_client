@@ -251,16 +251,10 @@
         </div>
       </div>
 
-      <ModalOperationPathMetaloworking
-        :metaloworking-id="props.entityId"
-        :open="state.isShowOperationPathModal"
-        @unmount-close="unmountCloseModal"
-      />
-
-      <ModalOperationPath
-        :assemble-id="props.entityId"
-        :open="state.isShowAssembleOperationPathModal"
-        @unmount-close="unmountCloseModal"
+      <ModalTechProcess
+        :open="state.isShowTechProcessModal"
+        :tech-process-id="state.techProcessId"
+        @close="unmountCloseModal"
       />
 
       <ModalInformation
@@ -300,9 +294,8 @@
 
 <script setup lang="ts">
 import useProductionTask from '@/api/production-task';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation.vue';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import useOperationByPtTable from '@/components/ProductionTask/extensions/use-operation-by-pt-table';
 import {
@@ -366,6 +359,7 @@ const state = reactive<{
   loader: boolean;
   typeOperationId: number;
   operationPosId: number;
+  techProcessId: number;
   operationEnitity: {
     ptId: number;
     id: number;
@@ -374,7 +368,7 @@ const state = reactive<{
     planedTime: string;
     startTime: string;
   };
-  isShowOperationPathModal: boolean;
+  isShowTechProcessModal: boolean;
   isShowAssembleOperationPathModal: boolean;
   isShowEquipmentModal: boolean;
   isShowUserModal: boolean;
@@ -389,9 +383,10 @@ const state = reactive<{
   typeEntity: EntityTypes.detal,
   loader: false,
   typeOperationId: null,
+  techProcessId: null,
   operationPosId: null,
   isShowAssembleOperationPathModal: false,
-  isShowOperationPathModal: false,
+  isShowTechProcessModal: false,
   isShowEquipmentModal: false,
   isShowUserModal: false,
   isShowChooseUserModal: false,
@@ -410,7 +405,7 @@ const state = reactive<{
 
 const unmountCloseModal = (): void => {
   state.isShowAssembleOperationPathModal = false;
-  state.isShowOperationPathModal = false;
+  state.isShowTechProcessModal = false;
   state.isShowEquipmentModal = false;
   state.isShowUserModal = false;
   state.selectedId = null;
@@ -607,11 +602,7 @@ const handleSelectUser = (): void => {
 };
 
 const handleClickOnMainTime = (): void => {
-  if (props.entityType === StockOrderType.metall) {
-    state.isShowOperationPathModal = true;
-  } else {
-    state.isShowAssembleOperationPathModal = true;
-  }
+  state.isShowTechProcessModal = true;
 };
 
 /**
@@ -659,6 +650,7 @@ const reset = (): void => {
   state.totalOrdereByPT = 0;
   stateOperationByPt.items = [];
   state.typeOperationId = null;
+  state.techProcessId = null;
   state.operationEnitity = {
     id: null,
     ptId: null,
@@ -701,6 +693,7 @@ const init = async (): Promise<void> => {
       timeToPrepare: res.mainEntity.createTime
     };
     state.operationPosId = res.mainEntity.operationPositionId;
+    state.techProcessId = res.mainEntity.techProcessIds;
 
     if (props.entityType === StockOrderType.metall) {
       if (res.mainEntity.equipment)

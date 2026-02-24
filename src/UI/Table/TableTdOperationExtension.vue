@@ -315,4 +315,10 @@ const handleClickOnOperation = (): void => {
 .table-td-operation__date_red {
   color: var(--error-dark-color);
 }
+
+.table-td-operation__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
 </style>
