@@ -124,11 +124,11 @@ watch(
     if (authStore.getAuth.image) {
       try {
         const res = await getLoadFile(authStore.getAuth.image);
-        if (res && res.url) {
+        if (res) {
           try {
-            const response = await fetch(res.url);
+            const response = await fetch(res);
             if (response.ok) {
-              context.value.user.avatar = res.url;
+              context.value.user.avatar = res;
             } else {
               context.value.user.avatar = '/img/avatar.svg';
             }

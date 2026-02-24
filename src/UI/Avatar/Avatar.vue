@@ -30,7 +30,7 @@ watch(
     }
     if (props.src) {
       const res = await getLoadFile(props.src);
-      image.value = res.url;
+      image.value = res;
     } else {
       image.value = null;
     }
