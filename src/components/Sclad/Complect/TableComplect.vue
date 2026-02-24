@@ -383,16 +383,30 @@
             :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
-            {{ item.totalTime }}
+            {{
+              item.totalTime ? getLocalDateAndTime(item.totalTime, true) : '-'
+            }}
           </YTableTd>
 
           <!-- Расчётная дата изготовления -->
           <YTableTd
             class="table-complect__td center"
+            :class="[
+              item.requiredTime && item.totalTime
+                ? new Date(item.requiredTime).getTime() >
+                  new Date(item.totalTime).getTime()
+                  ? 'color_red'
+                  : ''
+                : ''
+            ]"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
-            {{ item.requiredTime }}
+            {{
+              item.requiredTime
+                ? getLocalDateAndTime(item.requiredTime, true)
+                : '-'
+            }}
           </YTableTd>
 
           <!-- Дата по срочности -->

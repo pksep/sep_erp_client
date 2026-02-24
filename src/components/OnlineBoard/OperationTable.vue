@@ -356,6 +356,14 @@
         <YTableTd
           class="center operation-table__td"
           data-testid="OperationTable-tdEstimateDate"
+          :class="[
+            item.calculateNeedsTime && item.calculatedCreateTime
+              ? new Date(item.calculateNeedsTime).getTime() >
+                new Date(item.calculatedCreateTime).getTime()
+                ? 'color_red'
+                : ''
+              : ''
+          ]"
         >
           {{
             item.calculateNeedsTime

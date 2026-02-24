@@ -371,9 +371,16 @@
                   v-if="type === AssemblyTableTypeEnum.assembly"
                   class="center"
                   data-testid="OperationTable-tdEstimateDate"
-                  :class="{
-                    'no-print': !state.checkColumns.has('estimateDate')
-                  }"
+                  :class="[
+                    {
+                      'no-print': !state.checkColumns.has('estimateDate'),
+                      color_red:
+                        assemble.totalTime && assemble.prevStartTime
+                          ? new Date(assemble.totalTime).getTime() >
+                            new Date(assemble.prevStartTime).getTime()
+                          : false
+                    }
+                  ]"
                 >
                   {{ assemble.totalTime }}
                 </YTableTd>

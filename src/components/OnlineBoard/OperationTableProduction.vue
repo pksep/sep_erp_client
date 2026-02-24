@@ -494,6 +494,15 @@
             <YTableTd
               class="operation-table-production__td center"
               data-testid="OperationTableProduction-tdUrgencyDate"
+              :class="[
+                productionItem.calculateNeedsTime &&
+                productionItem.calculatedCreateTime
+                  ? new Date(productionItem.calculateNeedsTime).getTime() >
+                    new Date(productionItem.calculatedCreateTime).getTime()
+                    ? 'color_red'
+                    : ''
+                  : ''
+              ]"
               :rowspan="1"
             >
               {{

@@ -330,6 +330,14 @@
         <!-- Расчётная дата изготовления -->
         <YTableTd
           class="metalloworking-table__td center"
+          :class="[
+            item.calculateNeedsTime && item.calculatedCreateTime
+              ? new Date(item.calculateNeedsTime).getTime() >
+                new Date(item.calculatedCreateTime).getTime()
+                ? 'color_red'
+                : '
+              : ''
+          ]"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
           {{ item.calculateNeedsTime }}

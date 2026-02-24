@@ -253,6 +253,14 @@
           <!-- Дата планируемой готовности на операцию -->
           <YTableTd
             class="operation-by-pt-table__td center"
+            :class="[
+              operation.plannedTime && operation.requiredTime
+                ? new Date(operation.plannedTime).getTime() >
+                  new Date(operation.requiredTime).getTime()
+                  ? 'color_red'
+                  : ''
+                : ''
+            ]"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-PlanTime`"
           >
             {{
