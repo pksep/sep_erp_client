@@ -2,7 +2,7 @@
   <YAvatar
     alt="avatar"
     class="avatar"
-    default-image="/img/avatar.svg"
+    :default-image="DEFAULT_AVATAR"
     :url="image"
   />
 </template>
@@ -11,6 +11,7 @@
 import { ref, watch } from 'vue';
 import { IAvatarProps } from './interface';
 import useFile from '@/extensions/file/use-file';
+import { DEFAULT_AVATAR } from '@/utils/path';
 
 const { getLoadFile } = useFile();
 
