@@ -823,6 +823,13 @@ watch(
     immediate: true
   }
 );
+
+watch(
+  () => props.documents,
+  () => {
+    state.documents = props.documents;
+  }
+);
 </script>
 
 <style scoped>
