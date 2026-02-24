@@ -306,21 +306,6 @@ const init = (): void => {
     ...item,
     popover: [
       {
-        value: 'Редактор оборудования',
-        function: () => {
-          const { href } = router.resolve({
-            name: 'equipment-edit',
-            params: {
-              copy: 'false',
-              id: item.id
-            }
-          });
-
-          window.open(href, '_blank');
-        }
-      },
-
-      {
         value: 'ПЗ по оборудованию',
         function: () => {
           const { href } = router.resolve({

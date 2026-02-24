@@ -7,10 +7,7 @@
       <col class="executive-table__col executive-table__col_execute-date" />
       <col class="executive-table__col executive-table__col_description" />
       <col class="executive-table__col executive-table__col_create-mark" />
-      <col
-        v-if="false"
-        class="executive-table__col executive-table__col_type"
-      />
+      <col class="executive-table__col executive-table__col_type" />
       <col class="executive-table__col executive-table__col_image" />
       <col class="executive-table__col executive-table__col_designation" />
       <col class="executive-table__col executive-table__col_name" />
@@ -59,9 +56,7 @@
           Создать отметку
         </YTableTh>
 
-        <YTableTh v-if="false" class="executive-table__th" rowspan="2">
-          Тип
-        </YTableTh>
+        <YTableTh class="executive-table__th" rowspan="2"> Тип </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
           Изображение
@@ -191,7 +186,7 @@
         </YTableTd>
 
         <!-- Тип -->
-        <YTableTd v-if="false" class="executive-table__td">
+        <YTableTd class="executive-table__td">
           <div class="executive-table__wrapper">
             <YBadges
               class="executive-table__badges"
@@ -255,7 +250,7 @@
           :class="{
             'executive-table__td_danger':
               position.calculatedCreateTime && position.planReadyTime
-                ? new Date(position.calculatedCreateTime) <
+                ? new Date(position.calculatedCreateTime) >
                   new Date(position.planReadyTime)
                 : false
           }"
