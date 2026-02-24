@@ -66,13 +66,20 @@
         <div class="table-td-operation__icons">
           <template v-if="id">
             <div class="table-td-operation__icon-wrapper">
-              <YIcon
+              <YTooltip
                 v-if="isTimeAttention"
-                class="table-td-operation__icon"
-                height="16"
-                name="time-attention"
-                width="16"
-              />
+                class="table-td-operation__tooltip"
+                hint-class="table-td-operation__hint_late"
+                position="bottom-left"
+                :hint="tooltipLateIcon"
+              >
+                <YIcon
+                  class="table-td-operation__icon"
+                  height="16"
+                  name="time-attention"
+                  width="16"
+                />
+              </YTooltip>
             </div>
 
             <YTooltip
@@ -108,13 +115,19 @@
             </YTooltip>
 
             <div class="table-td-operation__icon-wrapper">
-              <YIcon
-                v-if="isNotExistTime"
-                class="table-td-operation__icon"
-                height="18"
-                name="time-error"
-                width="18"
-              />
+              <YTooltip
+                class="table-td-operation__tooltip"
+                position="bottom-left"
+                :hint="tooltipNotExistTime"
+              >
+                <YIcon
+                  v-if="isNotExistTime"
+                  class="table-td-operation__icon"
+                  height="18"
+                  name="time-error"
+                  width="18"
+                />
+              </YTooltip>
             </div>
           </template>
         </div>
@@ -178,6 +191,15 @@ const tootlipCount = computed(
 
 const tooltipPlannedTime = computed(
   () => `Дата планируемой готовности на операцию`
+);
+
+const tooltipLateIcon = computed(
+  () =>
+    'Дата планируемой готовности на операцию позднее даты начала на след. операции'
+);
+
+const tooltipNotExistTime = computed(
+  () => `В операции отсутствует основное время`
 );
 
 const tooltipStorage = computed(() => {
@@ -307,6 +329,11 @@ const handleClickOnOperation = (): void => {
   text-align: center;
 }
 
+:global(.table-td-operation__hint_late) {
+  width: 339px !important;
+  text-align: center;
+}
+
 .table-td-operation__icon_plus {
   color: var(--success-color);
 }
@@ -320,5 +347,9 @@ const handleClickOnOperation = (): void => {
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+
+.table-td-operation__tooltip {
+  display: flex;
 }
 </style>
