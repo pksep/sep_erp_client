@@ -335,7 +335,7 @@
               ? new Date(item.calculateNeedsTime).getTime() >
                 new Date(item.calculatedCreateTime).getTime()
                 ? 'color_red'
-                : '
+                : ''
               : ''
           ]"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
