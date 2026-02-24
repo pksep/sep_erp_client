@@ -20,6 +20,12 @@
           :data-testid="`${dataTestid}-Table-ColumnNumberPZ`"
         />
 
+        <!-- Исполнитель -->
+        <col
+          style="width: 140px"
+          :data-testid="`${dataTestid}-Table-ColumnExecutor`"
+        />
+
         <!-- Дата выполнения -->
         <col
           style="width: 110px"
@@ -128,12 +134,6 @@
           :data-testid="`${dataTestid}-Table-ColumnNextOperation`"
         />
 
-        <!-- Исполнитель -->
-        <col
-          style="width: 140px"
-          :data-testid="`${dataTestid}-Table-ColumnExecutor`"
-        />
-
         <!-- Дата исполнения -->
         <col
           style="width: 110px"
@@ -178,6 +178,14 @@
             :data-testid="`${dataTestid}-Table-HeadRow1-ThDate`"
           >
             № ПЗ
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThExecutor`"
+          >
+            Исполнитель
           </YTableTh>
 
           <YTableTh
@@ -326,14 +334,6 @@
 
           <YTableTh
             class="executive-table__th"
-            rowspan="2"
-            :data-testid="`${dataTestid}-Table-HeadRow1-ThExecutor`"
-          >
-            Исполнитель
-          </YTableTh>
-
-          <YTableTh
-            class="executive-table__th"
             colspan="3"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThMarks`"
           >
@@ -423,6 +423,48 @@
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdNumberTask`"
               >
                 {{ position.numberTask }}
+              </YTableTd>
+
+              <!-- Исполнитель -->
+              <YTableTd
+                class="executive-table__td"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible`"
+              >
+                <div
+                  class="center_block"
+                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div`"
+                >
+                  <span
+                    v-if="!!position.responsibleUser?.login"
+                    class="link left"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Login`"
+                    @click="handleOpenProfile(position.responsibleUser?.id)"
+                  >
+                    {{ position.responsibleUser?.login }}
+                  </span>
+
+                  <YButton
+                    v-else
+                    class="select-button no-print"
+                    size="small"
+                    type="secondary"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Choose`"
+                    @click.stop="selectUser(position)"
+                  >
+                    Выбрать
+                  </YButton>
+
+                  <YButton
+                    v-if="!!position.responsibleUser?.login"
+                    class="reset-button no-print"
+                    size="small"
+                    type="secondary"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Reset`"
+                    @click.stop="selectUser(position)"
+                  >
+                    <YIcon height="18" name="reset" width="18" />
+                  </YButton>
+                </div>
               </YTableTd>
 
               <!-- Дата выполнения -->
@@ -630,48 +672,6 @@
               >
                 {{ position.nextOperation.name }}
               </TableTdOperation>
-
-              <!-- Исполнитель -->
-              <YTableTd
-                class="executive-table__td"
-                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible`"
-              >
-                <div
-                  class="center_block"
-                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div`"
-                >
-                  <span
-                    v-if="!!position.responsibleUser?.login"
-                    class="link left"
-                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Login`"
-                    @click="handleOpenProfile(position.responsibleUser?.id)"
-                  >
-                    {{ position.responsibleUser?.login }}
-                  </span>
-
-                  <YButton
-                    v-else
-                    class="select-button no-print"
-                    size="small"
-                    type="secondary"
-                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Choose`"
-                    @click.stop="selectUser(position)"
-                  >
-                    Выбрать
-                  </YButton>
-
-                  <YButton
-                    v-if="!!position.responsibleUser?.login"
-                    class="reset-button no-print"
-                    size="small"
-                    type="secondary"
-                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Reset`"
-                    @click.stop="selectUser(position)"
-                  >
-                    <YIcon height="18" name="reset" width="18" />
-                  </YButton>
-                </div>
-              </YTableTd>
 
               <!-- marks -->
               <YTableTd
