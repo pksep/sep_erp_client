@@ -34,9 +34,17 @@ export const useOnboardingStore = defineStore('onboarding', () => {
 
   const runTour = (tourId?: string) => {
     if (tourId && registeredTours.value.has(tourId)) {
-      activeTour.value = registeredTours.value.get(tourId)!;
+      const allSteps = registeredTours.value.get(tourId)!;
+
+      const visibleSteps = allSteps.filter(step => {
+        const selector = step.attachTo?.element;
+        if (!selector) return true;
+        return !!document.querySelector(selector);
+      });
+
+      activeTour.value = visibleSteps;
       currentStep.value = 0;
-      isTourRunning.value = true;
+      isTourRunning.value = visibleSteps.length > 0;
     }
   };
 

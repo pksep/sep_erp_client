@@ -200,6 +200,32 @@ watch(
   }
 );
 
+// Следим за текущим шагом: если элемент шага не найден в DOM, пропускаем шаг вперёд.
+// Это защищает от зависания тура, если элемент исчезает в процессе навигации.
+watch(
+  () => onboardingStore.currentStep,
+  async newStep => {
+    if (!onboardingStore.isTourRunning) return;
+    // Ждём отрисовки DOM
+    await nextTick();
+    await new Promise(resolve => requestAnimationFrame(resolve));
+
+    const step = onboardingStore.activeTour[newStep];
+    if (!step) return;
+
+    const selector = step.attachTo?.element;
+    if (selector && !document.querySelector(selector)) {
+      // Элемент не найден — пропускаем
+      if (newStep >= onboardingStore.activeTour.length - 1) {
+        // Последний шаг — завершаем тур
+        onboardingStore.stopTour();
+      } else {
+        onboardingStore.currentStep = newStep + 1;
+      }
+    }
+  }
+);
+
 const onFinish = () => {
   onboardingStore.stopTour();
   // Безопасность: убедимся, что диалог закрыт
