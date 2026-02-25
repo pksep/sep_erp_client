@@ -60,11 +60,23 @@ const useOperation = () => {
     return result;
   };
 
+  /**
+   * Перемещает операцию в архив
+   */
+  const fetchBanOperation = async (id: number): Promise<void> => {
+    const res = await serverApi.delete(`/operation/operation/${id}`, {
+      parsed: true
+    });
+
+    return res;
+  };
+
   return {
     getAllTypeOperations,
     updateOperation,
     createOperation,
-    fetchOneOperationById
+    fetchOneOperationById,
+    fetchBanOperation
   };
 };
 

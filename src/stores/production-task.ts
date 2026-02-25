@@ -25,7 +25,6 @@ import {
   ResultWorksData,
   StockOrderType,
   UpdateProductionTaskDtoZodType,
-  UpdateStatusProductionTaskEnumDtoZodType,
   SetStartTimeDtoZodType,
   UpdateProductionTaskREsponsibleDtoZodType,
   IUnicalEquipments,
@@ -160,25 +159,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       } else {
         this.refreshOnlineBoardProductionMOItems(result.rows, result.count);
       }
-
-      return result;
-    },
-
-    async fetchOnlineBoardProductionReadnessToComplectation(
-      data: OnlineBoardWorkingDtoZodType
-    ): Promise<number[]> {
-      const result = await Reqi(`api/online-board/production/list/complect`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (!result) return null;
-
-      this._countOnlineBoardProductionReandessToComplectation = result.length;
 
       return result;
     },

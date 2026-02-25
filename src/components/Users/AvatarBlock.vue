@@ -64,7 +64,7 @@ const getAvailableImg = async (): Promise<void> => {
   const response = await getLoadFile(state.formatedUrl);
 
   if (response) {
-    state.formatedUrl = response.url;
+    state.formatedUrl = response;
   }
 };
 

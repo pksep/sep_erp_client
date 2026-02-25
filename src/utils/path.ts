@@ -16,6 +16,7 @@ const TYPESENSE_API_KEY = import.meta.env.VITE_TYPESENSE_API_KEY;
 const TYPESENSE_TIMEOUT_SECONDS = import.meta.env
   .VITE_TYPESENSE_TIMEOUT_SECONDS;
 const TYPESENSE_URL = import.meta.env.VITE_TYPESENSE_URL;
+const DEFAULT_AVATAR = '/img/avatar.svg';
 
 console.log('import.meta.env.PROD: ', import.meta.env.PROD);
 console.log('PATH_TO_SERVER: ', PATH_TO_SERVER);
@@ -31,7 +32,8 @@ export {
   PATH_TO_FILE_CDN,
   TYPESENSE_API_KEY,
   TYPESENSE_TIMEOUT_SECONDS,
-  TYPESENSE_URL
+  TYPESENSE_URL,
+  DEFAULT_AVATAR
 };
 
 export default PATH_TO_SERVER;

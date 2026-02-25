@@ -7,3 +7,7 @@ export interface IBaseTitleProps extends IDataTestidProp {
 export interface IBaseTitleEmit {
   (e: 'unmount-support'): void;
 }
+
+export interface IRowLabelProps extends IDataTestidProp {
+  isCanCopy?: boolean;
+}

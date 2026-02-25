@@ -110,6 +110,7 @@
               "
             >
               <BodyUserByProductionTask
+                v-if="state.isProductionOpen || isProductionLoaded"
                 class="production__user-by-production production__body"
                 data-testid="Production-Container-Row-Accordion-UserByProductionTask-Body"
               />
@@ -127,6 +128,7 @@
               "
             >
               <BodyEquipmentByProductionTask
+                v-if="state.isEquipmentsOpen || isEquipmentLoaded"
                 class="production__user-by-production production__body"
                 data-testid="Production-Container-Row-Accordion-EquipmentByProductionTask-Body"
               />
@@ -158,7 +160,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, onBeforeMount, onMounted } from 'vue';
+import { computed, reactive, onBeforeMount, onMounted, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { EnumSubdivision } from '@pksep/zod-shared';
@@ -175,6 +177,9 @@ const authStore = useAuthStore();
 const productionTaskStore = useProductionTaskStore();
 const onboardingStore = useOnboardingStore();
 
+const isProductionLoaded = ref(false);
+const isEquipmentLoaded = ref(false);
+
 const state = reactive({
   hasRoleAcess: computed(() => authStore.hasRoleAccess),
   getAllTaskForAllUser: computed(
@@ -188,10 +193,19 @@ const state = reactive({
 
   subdivisonType: EnumSubdivision.Assemble,
   selectUserIds: [],
-  isProductionOpen: true,
+  isProductionOpen: false,
   isResultOpen: true,
-  isEquipmentsOpen: true
+  isEquipmentsOpen: false
 });
+
+watch(
+  () => [state.isProductionOpen, state.isEquipmentsOpen],
+  ([isProductionOpen, isEquipmentsOpen]) => {
+    if (isProductionOpen) isProductionLoaded.value = true;
+    if (isEquipmentsOpen) isEquipmentLoaded.value = true;
+  },
+  { immediate: true }
+);
 
 const unmountToggleAccordion = (
   isOpen: boolean,
@@ -231,8 +245,6 @@ onMounted(() => {
   overflow-y: scroll;
 }
 
-.production {
-}
 .production__container,
 .production__accordions {
   display: flex;
