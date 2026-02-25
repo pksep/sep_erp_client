@@ -19,6 +19,12 @@
         :data-testid="`${dataTestid}-Table-ColumnNumberPZ`"
       />
 
+      <!-- Оборудование -->
+      <col
+        style="width: 140px"
+        :data-testid="`${dataTestid}-Table-Equipment`"
+      />
+
       <!-- Дата выполнения -->
       <col
         style="width: 110px"
@@ -171,6 +177,14 @@
           :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
         >
           № ПЗ
+        </YTableTh>
+
+        <YTableTh
+          class="executive-table__th executive-table__th_equipment"
+          rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThEquipment`"
+        >
+          Оборудование
         </YTableTh>
 
         <YTableTh
@@ -402,6 +416,78 @@
               :data-testid="`${dataTestid}-Row${item.id}-Number`"
             >
               {{ item.productionTaskId }}
+            </YTableTd>
+
+            <!-- Оборудование -->
+            <YTableTd
+              class="executive-table__td center"
+              :data-testid="`${dataTestid}-Row${item.id}-Equipment`"
+            >
+              <YBaseFilter
+                class="executive-table__equipment-filter"
+                is-search
+                is-use-anchor
+                :options="
+                  stateEquipment.optionsByTypeOperationId[
+                    item.currentOperation.typeOperationId
+                  ] || []
+                "
+                @change="
+                  (id: string) => handleChangeExecuter(item.operationPosId, id)
+                "
+                @unmount-open.once="
+                  handleLoadOptionsEquipment(
+                    item.currentOperation.typeOperationId
+                  )
+                "
+                @unmount-pagination="
+                  paginate(item.currentOperation.typeOperationId)
+                "
+              >
+                <template #body="slotBodyProps">
+                  <div
+                    v-if="item.executerEntity"
+                    class="executive-table__executer-wrapper"
+                  >
+                    <div
+                      class="executive-table__executer link"
+                      @click="handleClickOnExecuter(item)"
+                    >
+                      {{ item?.executerEntity?.label }}
+                    </div>
+
+                    <YButton
+                      class="executive-table__executer-button"
+                      size="little"
+                      type="secondary"
+                      @click="
+                        () => {
+                          handleResetExecuter(item.operationPosId);
+                          slotBodyProps.closeOpenList();
+                        }
+                      "
+                    >
+                      <YIcon
+                        class="executive-table__executer-icon"
+                        height="16"
+                        name="reset"
+                        width="16"
+                      />
+                    </YButton>
+                  </div>
+
+                  <div v-else class="executive-table__executer-empty">
+                    <YButton
+                      class="executive-table__executer-button"
+                      size="little"
+                      type="secondary"
+                      @click="slotBodyProps.closeOpenList"
+                    >
+                      Выбрать
+                    </YButton>
+                  </div>
+                </template>
+              </YBaseFilter>
             </YTableTd>
 
             <!-- Дата выполнения -->
@@ -783,6 +869,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
   IExecutiveEquipmentEmit,
   IExecutiveMark,
@@ -790,9 +877,11 @@ import {
   IExecutiveTableProps
 } from '@/components/ProductionTask/interface';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
+import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
+import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
@@ -808,6 +897,13 @@ const props = withDefaults(defineProps<IExecutiveTableProps>(), {
 });
 
 const emit = defineEmits<IExecutiveEquipmentEmit>();
+
+const {
+  loadEquipmentForFilter,
+  paginate,
+  state: stateEquipment,
+  getEquipmentById
+} = useEquipemntesFilter();
 
 const isMarkModalUpdate = computed(() => Boolean(state.selectedMarkId));
 
@@ -902,6 +998,30 @@ const handleClickCreateMark = (item: IExecutiveTableItem): void => {
   state.isShowMarkModal = true;
 };
 
+const handleChangeExecuter = (
+  operationPosId: number,
+  executerId: string
+): void => {
+  const executer = getEquipmentById(executerId);
+
+  if (!executer) {
+    showMessage('', 'Не возможно найти исполнителя', 'e');
+    return;
+  }
+
+  emit('unmount-change-executer', operationPosId, +executerId, executer.name);
+};
+
+/**
+ * Обрабатывает особый клик на кнопку "Сбросить"
+ *
+ * Отправляет событие родителю на сброс исполнителя
+ * @param idTask
+ */
+const handleResetExecuter = (operationPosId: number): void => {
+  emit('unmount-reset-executer', operationPosId);
+};
+
 const handleClickMark = (
   item: IExecutiveTableItem,
   mark: IExecutiveMark
@@ -918,6 +1038,30 @@ const handleChangeOrder = (val: {
   emit('unmount-change-idx', val.moved.element.operationPosId, newIdx);
 };
 
+const handleLoadOptionsEquipment = (typeOperationId: number): void => {
+  if (
+    !stateEquipment.optionsByTypeOperationId?.[typeOperationId] ||
+    stateEquipment.optionsByTypeOperationId?.[typeOperationId]?.length === 0
+  ) {
+    loadEquipmentForFilter(typeOperationId);
+  }
+};
+
+/**
+ * Обрабатывает клик по исполнителю
+ *
+ * Открывает модально окно исполнителя (пользователя / оборудования)
+ * @param position
+ */
+const handleClickOnExecuter = (position: IExecutiveTableItem): void => {
+  if (!position.executerEntity) return;
+
+  state.selectedId = position.executerEntity.id;
+
+  if (position.executerType === ExecutiveTypeEnum.equipment) {
+    // state.isShowEquipmentModal = true;
+  }
+};
 defineExpose({
   init
 });
@@ -1120,5 +1264,16 @@ button.executive-table__button {
   z-index: 1;
   bottom: 0;
   background-color: var(--white);
+}
+
+.executive-table__executer-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+.executive-table__executer-empty {
+  display: flex;
+  justify-content: center;
 }
 </style>

@@ -470,7 +470,10 @@ const unmountChangeExecuter = (
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
+      return;
     }
+
+    throw error;
   }
 };
 
