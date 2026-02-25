@@ -26,7 +26,6 @@ import {
   StockOrderType,
   UpdateProductionTaskDtoZodType,
   SetStartTimeDtoZodType,
-  UpdateProductionTaskREsponsibleDtoZodType,
   IUnicalEquipments,
   CreateProductionOperationPosZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
@@ -309,21 +308,6 @@ export const useProductionTaskStore = defineStore('production_task', {
 
     async getStartTime(userId: number) {
       const result = await Reqi(`api/production-task/get/start/time/${userId}`);
-      return result;
-    },
-
-    async setResponsible(data: UpdateProductionTaskREsponsibleDtoZodType) {
-      const result = await Reqi(
-        `api/production-task/responsible/operation/pos`,
-        {
-          method: 'POST',
-          body: JSON.stringify(data),
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          }
-        }
-      );
       return result;
     },
 
