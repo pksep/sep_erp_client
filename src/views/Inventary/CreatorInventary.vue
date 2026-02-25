@@ -269,7 +269,7 @@ const serhPType = inv => {
 
 const filterUsers = (val: string): void => {
   state.entity.responsible =
-    state.getUsers.find(item => item.initial === val)?.id || 0;
+    state.getUsers.find(item => item.login === val)?.id || 0;
 };
 
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
