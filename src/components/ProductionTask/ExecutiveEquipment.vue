@@ -858,6 +858,7 @@
 
         <ModalShipmentsToIzed
           :id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalShipmentsToIzed`"
           :open="state.isShowOrdersModal"
           :type="state.selectedType"
           @unmount-close="unmountCloseModal"

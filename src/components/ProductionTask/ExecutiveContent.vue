@@ -8,6 +8,12 @@
           :data-testid="`${dataTestid}-Table-ColumnDrag`"
         />
 
+        <!-- popover -->
+        <col
+          style="width: 28px"
+          :data-testid="`${dataTestid}-Table-ColumnPopover`"
+        />
+
         <!-- № -->
         <col
           style="width: 38px"
@@ -161,7 +167,13 @@
           <YTableTh
             class="executive-table__th"
             rowspan="2"
-            :data-testid="`${dataTestid}-Table-HeadRow1-ThNumber`"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThDrag`"
+          />
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThPopover`"
           />
 
           <YTableTh
@@ -404,6 +416,34 @@
                   <YIcon
                     name="move"
                     :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div-IconMove`"
+                  />
+                </div>
+              </YTableTd>
+
+              <!-- Popopover -->
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Row${position.id}-Popover`"
+                @click.stop="togglePopover(position.id)"
+              >
+                <div
+                  class="executive-table__wrapper"
+                  :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+                >
+                  <YPopover
+                    class="executive-table__popover"
+                    :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+                    :is-show="statePopover.popoverOpen[position.id]"
+                    :options="[
+                      {
+                        value: 'Список заказов',
+                        function: () => {
+                          openShipmentsModal(position);
+                        }
+                      }
+                    ]"
+                    @click.stop="togglePopover(position.id)"
+                    @close="closePopover"
                   />
                 </div>
               </YTableTd>
@@ -841,6 +881,13 @@
       @unmount-close="unmountCloseModal"
     />
 
+    <ModalShipmentsToIzed
+      :id="state.selectedId"
+      :open="state.isShowOrdersModal"
+      :type="state.selectedType"
+      @unmount-close="unmountCloseModal"
+    />
+
     <ModalMark
       :id="state?.selectedMarkItem?.id"
       :data-testid="`${dataTestid}-ModalMark`"
@@ -898,12 +945,16 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import usePopover from '@/extensions/popover/use-popover';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
 
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
+
+const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   dataTestid: 'ExecutiveContent'
@@ -921,6 +972,7 @@ const state = reactive({
   isShowDetalModal: false,
   isShowMetalloworkingOperationModal: false,
   isShowAssembleOperationModal: false,
+  isShowOrdersModal: false,
   isShowMarkModal: false,
   keyModal: 0,
 
@@ -962,6 +1014,7 @@ const unmountCloseModal = () => {
   state.isShowMetalloworkingOperationModal = false;
   state.isShowAssembleOperationModal = false;
   state.isShowMarkModal = false;
+  state.isShowOrdersModal = false;
   state.selectedMarkItem = null;
   state.selectedMarkId = null;
   state.selectedId = null;
@@ -1070,6 +1123,12 @@ const handleOpenProfile = (id: number): void => {
     }
   });
   openInNewTab(route.fullPath);
+};
+
+const openShipmentsModal = (item: IExecutiveTableItem): void => {
+  state.selectedId = item.entityId;
+  state.isShowOrdersModal = true;
+  state.selectedType = item.type;
 };
 
 defineExpose({
@@ -1235,5 +1294,10 @@ button.executive-table__button {
 
 .drag-handle_active {
   color: var(--text-light-color);
+}
+
+.executive-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

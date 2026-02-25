@@ -2,6 +2,7 @@
   <YTable class="executive-table">
     <template #colspan>
       <!-- <col class="executive-table__col executive-table__col_draggable" /> -->
+      <col class="executive-table__col executive-table__col_popover" />
       <col class="executive-table__col executive-table__col_number" />
       <col class="executive-table__col executive-table__col_numbe-pt" />
       <col class="executive-table__col executive-table__col_by-abstract" />
@@ -42,6 +43,8 @@
     <template #head>
       <YHeadTableRow class="executive-table__head-row">
         <!-- <YTableTh class="executive-table__th" rowspan="2" /> -->
+
+        <YTableTh class="executive-table__th" rowspan="2" />
 
         <YTableTh class="executive-table__th" rowspan="2"> № </YTableTh>
 
@@ -147,6 +150,34 @@
                 <YIcon color="var(--grey4)" name="move" />
               </div>
             </YTableTd> -->
+
+        <!-- Popopover -->
+        <YTableTd
+          class="executive-table__td center"
+          :data-testid="`${dataTestid}-Row${position.id}-Popover`"
+          @click.stop="togglePopover(position.id)"
+        >
+          <div
+            class="executive-table__wrapper"
+            :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+          >
+            <YPopover
+              class="executive-table__popover"
+              :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+              :is-show="statePopover.popoverOpen[position.id]"
+              :options="[
+                {
+                  value: 'Список заказов',
+                  function: () => {
+                    openShipmentsModal(position);
+                  }
+                }
+              ]"
+              @click.stop="togglePopover(position.id)"
+              @close="closePopover"
+            />
+          </div>
+        </YTableTd>
 
         <!-- № -->
         <YTableTd class="executive-table__td center">
@@ -454,6 +485,13 @@
           @unmount="unmountCloseModal"
         />
 
+        <ModalShipmentsToIzed
+          :id="state.selectedId"
+          :open="state.isShowOrdersModal"
+          :type="state.selectedType"
+          @unmount-close="unmountCloseModal"
+        />
+
         <ModalDetal
           :id="state.selectedId"
           :open="state.isShowDetalModal"
@@ -532,6 +570,8 @@ import {
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import usePopover from '@/extensions/popover/use-popover';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -548,6 +588,8 @@ const assigneTypeItem = {
   [StockOrderType.ass]: ProductionOperationType.assembly,
   [StockOrderType.metall]: ProductionOperationType.metalworking
 };
+
+const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 // получаем текущий тип операции
 const typeOperationId = route.query?.tOperationId;
@@ -569,7 +611,10 @@ const state = reactive<{
   isShowOperationMetalloworkingModal: boolean;
   isShowEquipmentModal: boolean;
   isShowUserModal: boolean;
+  isShowOrdersModal: boolean;
   selectedId: null | number;
+  selectedType: IzdType | null;
+
   selectedMarkItem: IExecutiveTableItemNew | null;
   isShowMarkModal: boolean;
 }>({
@@ -578,9 +623,11 @@ const state = reactive<{
   isShowDetalModal: false,
   isShowOperationPathModal: false,
   isShowOperationMetalloworkingModal: false,
+  isShowOrdersModal: false,
   isShowEquipmentModal: false,
   isShowUserModal: false,
   selectedId: null,
+  selectedType: null,
   positons: JSON.parse(JSON.stringify(props.items)),
   isShowMarkModal: false,
   selectedMarkItem: null
@@ -599,7 +646,9 @@ const unmountCloseModal = (): void => {
   state.isShowEquipmentModal = false;
   state.isShowUserModal = false;
   state.isShowMarkModal = false;
+  state.isShowOrdersModal = false;
   state.selectedId = null;
+  state.selectedType = null;
 };
 
 watch(
@@ -714,6 +763,12 @@ const refreshPositions = (): void => {
   state.positons = JSON.parse(JSON.stringify(props.items));
 };
 
+const openShipmentsModal = (item: IExecutiveTableItemNew): void => {
+  state.selectedId = item.entityId;
+  state.isShowOrdersModal = true;
+  state.selectedType = item.type;
+};
+
 onMounted(() => {
   // Подгружаем данные по фильтру оборудованию
   loadEquipmentForFilter();
@@ -725,6 +780,10 @@ defineExpose({ refreshPositions });
 <style scoped>
 .executive-table__col_draggable {
   width: 32px;
+}
+
+.executive-table__col_popover {
+  width: 28px;
 }
 
 .executive-table__col_number {
