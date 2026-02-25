@@ -2,8 +2,11 @@
   <YTable class="executive-table">
     <template #colspan>
       <!-- <col class="executive-table__col executive-table__col_draggable" /> -->
+      <col class="executive-table__col executive-table__col_popover" />
       <col class="executive-table__col executive-table__col_number" />
       <col class="executive-table__col executive-table__col_numbe-pt" />
+      <col class="executive-table__col executive-table__col_by-abstract" />
+
       <col class="executive-table__col executive-table__col_execute-date" />
       <col class="executive-table__col executive-table__col_description" />
       <col class="executive-table__col executive-table__col_create-mark" />
@@ -32,7 +35,6 @@
         class="executive-table__col executive-table__col_current-operation"
       />
       <col class="executive-table__col executive-table__col_next-operation" />
-      <col class="executive-table__col executive-table__col_by-abstract" />
       <col class="executive-table__col executive-table__col_date-finished" />
       <col class="executive-table__col executive-table__col_time" />
       <col class="executive-table__col executive-table__col_count-finished" />
@@ -42,9 +44,15 @@
       <YHeadTableRow class="executive-table__head-row">
         <!-- <YTableTh class="executive-table__th" rowspan="2" /> -->
 
+        <YTableTh class="executive-table__th" rowspan="2" />
+
         <YTableTh class="executive-table__th" rowspan="2"> № </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2"> № ПЗ </YTableTh>
+
+        <YTableTh class="executive-table__th" rowspan="2">
+          {{ executerThLabel }}
+        </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
           Дата выполнения
@@ -116,10 +124,6 @@
           Следующая операция
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
-          {{ executerThLabel }}
-        </YTableTh>
-
         <YTableTh class="executive-table__th" colspan="3" rowspan="1">
           Отметки о выполнении
         </YTableTh>
@@ -147,6 +151,34 @@
               </div>
             </YTableTd> -->
 
+        <!-- Popopover -->
+        <YTableTd
+          class="executive-table__td center"
+          :data-testid="`${dataTestid}-Row${position.id}-Popover`"
+          @click.stop="togglePopover(position.operationPosId, $event)"
+        >
+          <div
+            class="executive-table__wrapper"
+            :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+          >
+            <YPopover
+              class="executive-table__popover"
+              :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+              :is-show="statePopover.popoverOpen[position.operationPosId]"
+              :options="[
+                {
+                  value: 'Список заказов',
+                  function: () => {
+                    openShipmentsModal(position);
+                  }
+                }
+              ]"
+              @click.stop="togglePopover(position.operationPosId, $event)"
+              @close="closePopover"
+            />
+          </div>
+        </YTableTd>
+
         <!-- № -->
         <YTableTd class="executive-table__td center">
           {{ pIdx + 1 }}
@@ -155,6 +187,64 @@
         <!-- № ПЗ -->
         <YTableTd class="executive-table__td center">
           {{ position.id }}
+        </YTableTd>
+
+        <!-- Сущность (Оборудование / пользователь) -->
+        <YTableTd class="executive-table__td">
+          <YBaseFilter
+            class="executive-table__equipment-filter"
+            is-search
+            is-use-anchor
+            :options="stateEquipment.options"
+            @change="
+              (id: string) => handleChangeExecuter(position.operationPosId, id)
+            "
+            @unmount-pagination="paginate"
+          >
+            <template #body="slotBodyProps">
+              <div
+                v-if="position.executerEntity"
+                class="executive-table__executer-wrapper"
+              >
+                <div
+                  class="executive-table__executer link"
+                  @click="handleClickOnExecuter(position)"
+                >
+                  {{ position?.executerEntity?.label }}
+                </div>
+
+                <YButton
+                  class="executive-table__executer-button"
+                  size="little"
+                  type="secondary"
+                  @click="
+                    () => {
+                      handleResetExecuter(position.operationPosId);
+                      slotBodyProps.closeOpenList();
+                    }
+                  "
+                >
+                  <YIcon
+                    class="executive-table__executer-icon"
+                    height="16"
+                    name="reset"
+                    width="16"
+                  />
+                </YButton>
+              </div>
+
+              <div v-else class="executive-table__executer-empty">
+                <YButton
+                  class="executive-table__executer-button"
+                  size="little"
+                  type="secondary"
+                  @click="slotBodyProps.closeOpenList"
+                >
+                  Выбрать
+                </YButton>
+              </div>
+            </template>
+          </YBaseFilter>
         </YTableTd>
 
         <!-- Дата выполнения -->
@@ -317,64 +407,6 @@
           {{ position?.nextOperation?.name }}
         </TableTdOperation>
 
-        <!-- Сущность (Оборудование / пользователь) -->
-        <YTableTd class="executive-table__td">
-          <YBaseFilter
-            class="executive-table__equipment-filter"
-            is-search
-            is-use-anchor
-            :options="stateEquipment.options"
-            @change="
-              (id: string) => handleChangeExecuter(position.operationPosId, id)
-            "
-            @unmount-pagination="paginate"
-          >
-            <template #body="slotBodyProps">
-              <div
-                v-if="position.executerEntity"
-                class="executive-table__executer-wrapper"
-              >
-                <div
-                  class="executive-table__executer link"
-                  @click="handleClickOnExecuter(position)"
-                >
-                  {{ position?.executerEntity?.label }}
-                </div>
-
-                <YButton
-                  class="executive-table__executer-button"
-                  size="little"
-                  type="secondary"
-                  @click="
-                    () => {
-                      handleResetExecuter(position.operationPosId);
-                      slotBodyProps.closeOpenList();
-                    }
-                  "
-                >
-                  <YIcon
-                    class="executive-table__executer-icon"
-                    height="16"
-                    name="reset"
-                    width="16"
-                  />
-                </YButton>
-              </div>
-
-              <div v-else class="executive-table__executer-empty">
-                <YButton
-                  class="executive-table__executer-button"
-                  size="little"
-                  type="secondary"
-                  @click="slotBodyProps.closeOpenList"
-                >
-                  Выбрать
-                </YButton>
-              </div>
-            </template>
-          </YBaseFilter>
-        </YTableTd>
-
         <!-- Дата исполнения -->
         <YTableTd
           class="executive-table__td executive-table__td_mark center"
@@ -451,6 +483,13 @@
           :id="state.selectedId"
           :open="state.isShowCbedModal"
           @unmount="unmountCloseModal"
+        />
+
+        <ModalShipmentsToIzed
+          :id="state.selectedId"
+          :open="state.isShowOrdersModal"
+          :type="state.selectedType"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalDetal
@@ -531,6 +570,8 @@ import {
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import usePopover from '@/extensions/popover/use-popover';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -547,6 +588,8 @@ const assigneTypeItem = {
   [StockOrderType.ass]: ProductionOperationType.assembly,
   [StockOrderType.metall]: ProductionOperationType.metalworking
 };
+
+const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 // получаем текущий тип операции
 const typeOperationId = route.query?.tOperationId;
@@ -568,7 +611,10 @@ const state = reactive<{
   isShowOperationMetalloworkingModal: boolean;
   isShowEquipmentModal: boolean;
   isShowUserModal: boolean;
+  isShowOrdersModal: boolean;
   selectedId: null | number;
+  selectedType: IzdType | null;
+
   selectedMarkItem: IExecutiveTableItemNew | null;
   isShowMarkModal: boolean;
 }>({
@@ -577,9 +623,11 @@ const state = reactive<{
   isShowDetalModal: false,
   isShowOperationPathModal: false,
   isShowOperationMetalloworkingModal: false,
+  isShowOrdersModal: false,
   isShowEquipmentModal: false,
   isShowUserModal: false,
   selectedId: null,
+  selectedType: null,
   positons: JSON.parse(JSON.stringify(props.items)),
   isShowMarkModal: false,
   selectedMarkItem: null
@@ -598,7 +646,9 @@ const unmountCloseModal = (): void => {
   state.isShowEquipmentModal = false;
   state.isShowUserModal = false;
   state.isShowMarkModal = false;
+  state.isShowOrdersModal = false;
   state.selectedId = null;
+  state.selectedType = null;
 };
 
 watch(
@@ -713,6 +763,12 @@ const refreshPositions = (): void => {
   state.positons = JSON.parse(JSON.stringify(props.items));
 };
 
+const openShipmentsModal = (item: IExecutiveTableItemNew): void => {
+  state.selectedId = item.entityId;
+  state.isShowOrdersModal = true;
+  state.selectedType = item.type;
+};
+
 onMounted(() => {
   // Подгружаем данные по фильтру оборудованию
   loadEquipmentForFilter();
@@ -724,6 +780,10 @@ defineExpose({ refreshPositions });
 <style scoped>
 .executive-table__col_draggable {
   width: 32px;
+}
+
+.executive-table__col_popover {
+  width: 28px;
 }
 
 .executive-table__col_number {
