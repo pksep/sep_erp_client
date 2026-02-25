@@ -341,12 +341,8 @@ const useMetalloworkinTable = (options?: {
       ordered,
       orderedByProduction,
       readness: Number(item?.precentCreated),
-      calculatedCreateTime: item.calculatedCreateTime
-        ? getLocalDateAndTime(item.calculatedCreateTime, true)
-        : '-',
+      calculatedCreateTime: item.calculatedCreateTime,
       calculateNeedsTime: item.calculateNeedsTime
-        ? getLocalDateAndTime(item.calculateNeedsTime, true)
-        : '-'
     };
   };
 

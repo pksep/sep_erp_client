@@ -324,7 +324,11 @@
           class="metalloworking-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
-          {{ item.calculatedCreateTime }}
+          {{
+            item.calculatedCreateTime
+              ? getLocalDateAndTime(item.calculatedCreateTime, true)
+              : '-'
+          }}
         </YTableTd>
 
         <!-- Расчётная дата изготовления -->
@@ -340,7 +344,11 @@
           ]"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
-          {{ item.calculateNeedsTime }}
+          {{
+            item.calculateNeedsTime
+              ? getLocalDateAndTime(item.calculateNeedsTime, true)
+              : '-'
+          }}
         </YTableTd>
 
         <!-- Заказано по ПЗ -->
@@ -518,6 +526,7 @@ import ModalDescription from '@/UI/ModalDescription.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import {
   IzdType,
   ModelDocuments,
