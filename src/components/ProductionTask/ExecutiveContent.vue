@@ -454,7 +454,6 @@
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdNumber`"
               >
                 {{ pIdx + 1 }}
-                {{}}
               </YTableTd>
 
               <!-- № ПЗ -->
@@ -939,7 +938,6 @@ import printJS from 'print-js';
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
-import { useProductionTaskStore } from '@/stores/production-task';
 import { useRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
@@ -952,7 +950,6 @@ defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
 
 const router = useRouter();
-const productionTaskStore = useProductionTaskStore();
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
@@ -996,12 +993,12 @@ const selectUser = (position: IExecutiveContentItem) => {
 const unmountUserModal = async (user: ModelUser) => {
   if (!user) return;
 
-  await productionTaskStore.setResponsible({
-    userId: user.id,
-    productionPosId: state.selectedPosition.productionOperationpositionId
-  });
-
-  state.selectedPosition.responsibleUser = user;
+  emit(
+    'unmount-change-executer',
+    state.selectedPosition.operationPositionId,
+    +user.id,
+    user.login
+  );
 
   state.selectedPosition = null;
   state.showModalUser = false;

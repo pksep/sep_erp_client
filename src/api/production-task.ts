@@ -135,9 +135,9 @@ const useProductionTask = () => {
   const fetchSetResponsibleToProductionTaskItem = async (
     data: UpdateProductionTaskREsponsibleDtoZodType
   ): Promise<boolean> => {
-    const res = await serverApi.post(
-      `/production-task/responsible/operation/pos`,
-      data,
+    const res = await serverApi.put(
+      `/production-task/set/responsible/${data.productionPosId}/${data.userId}`,
+      undefined,
       {
         parsed: true
       }
