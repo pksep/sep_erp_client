@@ -431,36 +431,23 @@ const unmountChangeExecuter = (
   try {
     if (task.executerType === ExecutiveTypeEnum.equipment) {
       changeEquipmentInPosition(task.operationPosId, executerId);
-
-      task.equipmentId = executerId;
-      task.executerEntity = {
-        id: executerId,
-        label: executerLabel
-      };
-
-      if (operationPosId === state.operationPosId) {
-        state.executerEntity = {
-          id: executerId,
-          label: executerLabel
-        };
-      }
     }
 
     if (task.executerType === ExecutiveTypeEnum.user) {
-      changeResponsibleInPosition(task.productionOperationId, executerId);
+      changeResponsibleInPosition(task.operationPosId, executerId);
+    }
 
-      const tasks = stateOperationByPt.items
-        .flatMap(item => item.operations)
-        .filter(
-          item => item.productionOperationId === task.productionOperationId
-        );
+    task.equipmentId = executerId;
+    task.executerEntity = {
+      id: executerId,
+      label: executerLabel
+    };
 
-      tasks.forEach(item => {
-        item.executerEntity = {
-          id: executerId,
-          label: executerLabel
-        };
-      });
+    if (operationPosId === state.operationPosId) {
+      state.executerEntity = {
+        id: executerId,
+        label: executerLabel
+      };
     }
   } catch (error) {
     if (isClientError(error)) {

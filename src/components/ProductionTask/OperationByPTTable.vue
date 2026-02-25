@@ -181,7 +181,7 @@
 
             <div v-else class="operation-by-pt-table__executer-wrapper">
               <span
-                v-if="!!operation.executerEntity?.label"
+                v-if="operation.executerEntity?.label"
                 class="link left"
                 @click="handleClickOnExecuter(operation)"
               >
@@ -189,7 +189,7 @@
               </span>
 
               <YButton
-                v-if="false"
+                v-else
                 class="select-button no-print"
                 size="small"
                 type="secondary"
@@ -199,7 +199,7 @@
               </YButton>
 
               <YButton
-                v-if="false"
+                v-if="operation.executerEntity"
                 class="reset-button no-print"
                 size="small"
                 type="secondary"
