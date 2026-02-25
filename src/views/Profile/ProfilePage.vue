@@ -135,6 +135,10 @@ const unmountsSaveUser = async (
       const newUser = await userStore.getUserById(res.id);
 
       state.userData = newUser;
+      if (newUser.id === authStore.getAuth?.id) {
+        authStore.updateAuth({ auth: newUser });
+      }
+
       showMessage('', 'Пользователь успешно обновлен', 's');
     }
 
