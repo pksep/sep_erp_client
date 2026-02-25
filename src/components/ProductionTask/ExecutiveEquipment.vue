@@ -7,6 +7,12 @@
         :data-testid="`${dataTestid}-Table-ColumnDrag`"
       />
 
+      <!-- popover -->
+      <col
+        style="width: 28px"
+        :data-testid="`${dataTestid}-Table-ColumnPopover`"
+      />
+
       <!-- № -->
       <col
         style="width: 68px"
@@ -161,6 +167,12 @@
           class="executive-table__th executive-table__th_drag"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
+        />
+
+        <YTableTh
+          class="executive-table__th executive-table__th_popover"
+          rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThPopover`"
         />
 
         <YTableTh
@@ -398,6 +410,34 @@
                 <YIcon
                   name="move"
                   :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag-Div-IconMove`"
+                />
+              </div>
+            </YTableTd>
+
+            <!-- Popopover -->
+            <YTableTd
+              class="executive-table__td center"
+              :data-testid="`${dataTestid}-Row${item.id}-Popover`"
+              @click.stop="togglePopover(item.id)"
+            >
+              <div
+                class="executive-table__wrapper"
+                :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
+              >
+                <YPopover
+                  class="executive-table__popover"
+                  :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
+                  :is-show="statePopover.popoverOpen[item.id]"
+                  :options="[
+                    {
+                      value: 'Список заказов',
+                      function: () => {
+                        openShipmentsModal(item);
+                      }
+                    }
+                  ]"
+                  @click.stop="togglePopover(item.id)"
+                  @close="closePopover"
                 />
               </div>
             </YTableTd>
@@ -816,6 +856,20 @@
           @unmount="unmountCloseModal"
         />
 
+        <ModalShipmentsToIzed
+          :id="state.selectedId"
+          :open="state.isShowOrdersModal"
+          :type="state.selectedType"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalInformation
+          :id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalEquipment`"
+          :open="state.isShowEquipmentModal"
+          @unmount-close="unmountCloseModal"
+        />
+
         <ModalProduct
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalProduct`"
@@ -868,6 +922,7 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
@@ -877,7 +932,9 @@ import {
   IExecutiveTableProps
 } from '@/components/ProductionTask/interface';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import usePopover from '@/extensions/popover/use-popover';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
@@ -905,6 +962,8 @@ const {
   getEquipmentById
 } = useEquipemntesFilter();
 
+const { closePopover, togglePopover, state: statePopover } = usePopover();
+
 const isMarkModalUpdate = computed(() => Boolean(state.selectedMarkId));
 
 const state = reactive<{
@@ -917,6 +976,8 @@ const state = reactive<{
   isShowDetalModal: boolean;
   isShowMetalloworkingOperationModal: boolean;
   isShowAssembleOperationModal: boolean;
+  isShowOrdersModal: boolean;
+  isShowEquipmentModal: boolean;
   isShowMarkModal: boolean;
   oldPositions: IExecutiveTableItem[];
   positions: IExecutiveTableItem[];
@@ -926,6 +987,8 @@ const state = reactive<{
   isShowProductModal: false,
   isShowMetalloworkingOperationModal: false,
   isShowAssembleOperationModal: false,
+  isShowOrdersModal: false,
+  isShowEquipmentModal: false,
   isShowMarkModal: false,
   selectedMarkItem: null,
   selectedMarkId: null,
@@ -941,6 +1004,8 @@ const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
   state.isShowMetalloworkingOperationModal = false;
   state.isShowAssembleOperationModal = false;
+  state.isShowOrdersModal = false;
+  state.isShowEquipmentModal = false;
   state.isShowMarkModal = false;
   state.selectedMarkItem = null;
   state.selectedMarkId = null;
@@ -1059,9 +1124,16 @@ const handleClickOnExecuter = (position: IExecutiveTableItem): void => {
   state.selectedId = position.executerEntity.id;
 
   if (position.executerType === ExecutiveTypeEnum.equipment) {
-    // state.isShowEquipmentModal = true;
+    state.isShowEquipmentModal = true;
   }
 };
+
+const openShipmentsModal = (item: IExecutiveTableItem): void => {
+  state.selectedId = item.entityId;
+  state.isShowOrdersModal = true;
+  state.selectedType = item.type;
+};
+
 defineExpose({
   init
 });
