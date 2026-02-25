@@ -1,9 +1,9 @@
 <template>
-  <YModal
+  <BaseModal
     v-bind="props"
     class="modal-cropped-avatar"
     :data-testid="`ModalCroppedAvatar-${id}`"
-    @close="closeModal"
+    @unmount-close="closeModal"
   >
     <div
       class="modal-cropped-avatar__content"
@@ -84,12 +84,13 @@
         </div>
       </div>
     </div>
-  </YModal>
+  </BaseModal>
 </template>
 
 <script setup lang="ts">
 import BaseCropper from '@/components/BaseCropper/BaseCropper.vue';
 import { IModalCropperdAvatar } from '@/components/Users/interfaces/interfaces';
+import BaseModal from '@/UI/Modal/BaseModal.vue';
 import useRange from '@/extensions/use-range';
 import getChangedNameFile from '@/utils/file/get-changed-name-file';
 import {
@@ -178,18 +179,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-dialog.modal-cropped-avatar {
-  --ease: inherit;
-  position: fixed;
-
-  width: max-content;
-  margin-right: auto;
-
-  display: flex;
-  align-items: center;
-  background-color: transparent;
-}
-
 .modal-cropped-avatar__content,
 .modal-cropped-avatar__main,
 .modal-cropped-avatar__cropped {
