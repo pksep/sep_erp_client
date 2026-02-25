@@ -220,9 +220,13 @@ export const useCreateProductionTaskFunctions = (
       };
     });
 
-    if (state.productionOperationType === StockOrderType.metall) {
-      for (const pos of productionOperationPos) {
-        for (const element of pos.operationPositions) {
+    for (const pos of productionOperationPos) {
+      for (const element of pos.operationPositions) {
+        if (!element.employeeId) {
+          return showMessage('', 'Выберите сотрудника для операций', 'e');
+        }
+
+        if (state.productionOperationType === StockOrderType.metall) {
           if (!element.equipmentId) {
             return showMessage('', 'Выберите оборудование для операций', 'e');
           }
@@ -248,7 +252,7 @@ export const useCreateProductionTaskFunctions = (
       result = await productionTaskStore.fetchCreateProductionTask(data);
       if (result) {
         showMessage('', 'Производственное задание успешно создано', 's');
-        // setTimeout(() => window.location.reload(), 1000);
+        setTimeout(() => window.location.reload(), 1000);
       } else {
         showMessage('', 'Ошибка при создании', 'e');
       }
