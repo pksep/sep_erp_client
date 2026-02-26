@@ -34,6 +34,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="type === IzdType.material"
           class="complectation-table__th complectation-table__th_measure"
           :data-testid="`${dataTestid}-HeadRow-ThMeasure`"
         >
@@ -160,7 +161,10 @@
         </YTableTd>
 
         <!-- ЕИ -->
-        <YTableTd class="complectation-table__td center">
+        <YTableTd
+          v-if="type === IzdType.material"
+          class="complectation-table__td center"
+        >
           {{ item.unit }}
         </YTableTd>
 
