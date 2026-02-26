@@ -39,6 +39,7 @@ import { IModalOperationProps } from './interfaces/modal-operation';
 import POTableByTypeOperation from '@/views/Production/ProductionTask/POTableByTypeOperation.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { computed, ref, watch } from 'vue';
+import { StockOrderType } from '@pksep/zod-shared';
 
 const emits = defineEmits(['unmount-close']);
 const props = defineProps<IModalOperationProps>();
@@ -49,7 +50,11 @@ const isDisableSave = computed(
   () =>
     !props.operation.productionOperatioins.every(
       item => item.selectedUsers.length > 0
-    )
+    ) ||
+    (props.workType === StockOrderType.metall &&
+      !props.operation.productionOperatioins.every(
+        item => item.selectedEquipments.length > 0
+      ))
 );
 
 const unmountClose = () => {

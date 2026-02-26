@@ -220,6 +220,20 @@ export const useCreateProductionTaskFunctions = (
       };
     });
 
+    for (const pos of productionOperationPos) {
+      for (const element of pos.operationPositions) {
+        if (!element.employeeId) {
+          return showMessage('', 'Выберите сотрудника для операций', 'e');
+        }
+
+        if (state.productionOperationType === StockOrderType.metall) {
+          if (!element.equipmentId) {
+            return showMessage('', 'Выберите оборудование для операций', 'e');
+          }
+        }
+      }
+    }
+
     const data = isNew
       ? {
           dueDate: state.dueDate,
