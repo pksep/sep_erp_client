@@ -141,8 +141,6 @@ export const useAssembleTable = ({
         completionToBuild: `${item.collected}/${transmittedMinusAccepted(item)}`,
         timeComplete: getTimeMinutes(totalTime),
         totalTime: item?.calculateNeedsTime
-          ? getLocalDateAndTime(item.calculateNeedsTime, true)
-          : '-'
       };
     } else if (type === AssemblyTableTypeEnum.assemblySclad) {
       const getNeeds =
@@ -156,10 +154,7 @@ export const useAssembleTable = ({
         orderDemand: getNeeds,
         deficit: item?.cbed?.deficit,
         countOfSclad: item?.cbed?.quantity,
-        totalTime: getLocalDateAndTime(
-          calculateEndDate(new Date(), totalTime),
-          true
-        )
+        totalTime: calculateEndDate(new Date(), totalTime)
       };
     }
   };

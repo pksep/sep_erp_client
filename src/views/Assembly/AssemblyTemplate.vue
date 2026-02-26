@@ -381,7 +381,11 @@
                     )
                   ]"
                 >
-                  {{ assemble.totalTime }}
+                  {{
+                    assemble.totalTime
+                      ? getLocalDateAndTime(assemble.totalTime, true)
+                      : '-'
+                  }}
                 </YTableTd>
 
                 <YTableTd
@@ -753,7 +757,8 @@ import {
   ProductionOperationType,
   precentWorksAsOperation,
   ModelAssemble,
-  IFiltersByByOrder
+  IFiltersByByOrder,
+  calculateEndDate
 } from '@pksep/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
