@@ -757,8 +757,7 @@ import {
   ProductionOperationType,
   precentWorksAsOperation,
   ModelAssemble,
-  IFiltersByByOrder,
-  calculateEndDate
+  IFiltersByByOrder
 } from '@pksep/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
