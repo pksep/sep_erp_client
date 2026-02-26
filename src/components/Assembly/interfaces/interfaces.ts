@@ -2,6 +2,7 @@ import {
   ActionEntityTypes,
   AssembleStatus,
   EntityTypes,
+  IzdType,
   ModelAssemble,
   ModelOperation
 } from '@pksep/zod-shared';
@@ -14,6 +15,10 @@ export interface IComplectationTableProps extends IDataTestidProp {
   collected?: number;
   techProcessId?: number;
   entityType?: ActionEntityTypes;
+}
+
+export interface ICOmplectationTableNewProps extends IDataTestidProp {
+  type: IzdType;
 }
 
 export interface IModalOperationPathProps extends IDataTestidProp, IYModal {
