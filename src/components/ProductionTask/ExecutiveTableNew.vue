@@ -381,31 +381,93 @@
         </YTableTd>
 
         <!-- Предыдущая операция -->
-        <TableTdOperation
+        <TableTdOperationExtension
+          :id="position?.prevOperation?.id"
           class="executive-table__td"
           :count="position?.prevOperation?.total"
+          :date-execute="position?.prevOperation?.dateExecute"
+          :execution-time="position?.prevOperation?.executionTime"
           :finished-count="position?.prevOperation?.complited"
+          :is-correct-date="position?.prevOperation?.isCorrectDate"
+          :is-has-material="position?.prevOperation?.isHasMaterial"
+          :is-show-material-info="
+            (position.prevOperation ? true : false) &&
+            position.type === IzdType.detal
+          "
+          :main-time="position?.prevOperation?.mainTime"
+          @unmount-click="
+            operationId =>
+              handleClickOnOperationCell(
+                operationId,
+                position.id,
+                position.assembleId || position.metalloworkinId,
+                position.assembleId
+                  ? StockOrderType.ass
+                  : StockOrderType.metall,
+                position.quantityByPt
+              )
+          "
         >
           {{ position?.prevOperation?.name }}
-        </TableTdOperation>
+        </TableTdOperationExtension>
 
         <!-- Текущая операция -->
-        <TableTdOperation
+        <TableTdOperationExtension
+          :id="position?.currentOperation?.id"
           class="executive-table__td"
           :count="position?.currentOperation?.total"
+          :date-execute="position?.currentOperation?.dateExecute"
+          :execution-time="position?.currentOperation?.executionTime"
           :finished-count="position?.currentOperation?.complited"
+          :is-correct-date="position?.currentOperation?.isCorrectDate"
+          :is-has-material="position?.currentOperation?.isHasMaterial"
+          :is-show-material-info="
+            (position.prevOperation ? false : true) &&
+            position.type === IzdType.detal
+          "
+          :main-time="position?.currentOperation?.mainTime"
+          @unmount-click="
+            operationId =>
+              handleClickOnOperationCell(
+                operationId,
+                position.id,
+                position.assembleId || position.metalloworkinId,
+                position.assembleId
+                  ? StockOrderType.ass
+                  : StockOrderType.metall,
+                position.quantityByPt
+              )
+          "
         >
           {{ position?.currentOperation?.name }}
-        </TableTdOperation>
+        </TableTdOperationExtension>
 
         <!-- Следующая операция -->
-        <TableTdOperation
+        <TableTdOperationExtension
+          :id="position?.nextOperation?.id"
           class="executive-table__td"
           :count="position?.nextOperation?.total"
+          :date-execute="position?.nextOperation?.dateExecute"
+          :execution-time="position?.nextOperation?.executionTime"
           :finished-count="position?.nextOperation?.complited"
+          :is-correct-date="position?.nextOperation?.isCorrectDate"
+          :is-has-material="position?.nextOperation?.isHasMaterial"
+          :main-time="position?.nextOperation?.mainTime"
+          @unmount-click="
+            operationId =>
+              handleClickOnOperationCell(
+                operationId,
+                position.id,
+                position.assembleId || position.metalloworkinId,
+                position.assembleId
+                  ? StockOrderType.ass
+                  : StockOrderType.metall,
+                position.quantityByPt
+              )
+          "
         >
           {{ position?.nextOperation?.name }}
-        </TableTdOperation>
+        </TableTdOperationExtension>
 
         <!-- Дата исполнения -->
         <YTableTd
@@ -536,6 +598,15 @@
           :type-izd="assigneTypeItem[props.productType]"
           @close="unmountCloseModal"
         />
+
+        <ModalOperationByPt
+          :entity-id="state.selectedEntityId"
+          :entity-type="state.selecteEntityType"
+          :open="state.isShowOperationByPtModal"
+          :operation-id="state.selectedId"
+          :production-task-id="state.selectProductionTaskId"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -558,7 +629,6 @@ import ModalMark from '@/components/Sclad/ModalMark.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import { showMessage } from '@/utils';
@@ -572,6 +642,8 @@ import { useRoute } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
+import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -612,8 +684,12 @@ const state = reactive<{
   isShowEquipmentModal: boolean;
   isShowUserModal: boolean;
   isShowOrdersModal: boolean;
+  isShowOperationByPtModal: boolean;
   selectedId: null | number;
   selectedType: IzdType | null;
+  selecteEntityType: StockOrderType | null;
+  selectedEntityId: null | number;
+  selectProductionTaskId: null | number;
 
   selectedMarkItem: IExecutiveTableItemNew | null;
   isShowMarkModal: boolean;
@@ -625,12 +701,16 @@ const state = reactive<{
   isShowOperationMetalloworkingModal: false,
   isShowOrdersModal: false,
   isShowEquipmentModal: false,
+  isShowOperationByPtModal: false,
   isShowUserModal: false,
   selectedId: null,
   selectedType: null,
   positons: JSON.parse(JSON.stringify(props.items)),
   isShowMarkModal: false,
-  selectedMarkItem: null
+  selectedMarkItem: null,
+  selectedEntityId: null,
+  selecteEntityType: null,
+  selectProductionTaskId: null
 });
 
 const executerThLabel = computed(() =>
@@ -644,6 +724,7 @@ const unmountCloseModal = (): void => {
   state.isShowOperationMetalloworkingModal = false;
   state.isShowOperationPathModal = false;
   state.isShowEquipmentModal = false;
+  state.isShowOperationByPtModal = false;
   state.isShowUserModal = false;
   state.isShowMarkModal = false;
   state.isShowOrdersModal = false;
@@ -754,6 +835,30 @@ const handleChangeExecuter = (
  */
 const handleResetExecuter = (operationPosId: number): void => {
   emit('unmount-reset-executer', operationPosId);
+};
+
+const handleClickOnOperationCell = (
+  operationId: number,
+  productionTaskId: number,
+  entityId: number,
+  entityType: StockOrderType,
+  shipmentByProductionTask?: number
+): void => {
+  if (!shipmentByProductionTask || shipmentByProductionTask === 0) {
+    showMessage('', 'Деталь не заказана в ПЗ', 'w');
+    return;
+  }
+
+  if (!entityId) {
+    showMessage('', 'Ошибка открытия модального окна', 'w');
+    return;
+  }
+
+  state.selectedId = operationId;
+  state.selecteEntityType = entityType;
+  state.selectedEntityId = entityId;
+  state.selectProductionTaskId = productionTaskId;
+  state.isShowOperationByPtModal = true;
 };
 
 /**
