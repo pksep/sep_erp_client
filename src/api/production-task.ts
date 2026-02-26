@@ -12,7 +12,8 @@ import {
   ModelUser,
   ModelProductionTask,
   QueueResponseType,
-  SetStartTimeDtoZodType
+  SetStartTimeDtoZodType,
+  GetPercentCreatedByProductionTasksDtoZodType
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -237,6 +238,19 @@ const useProductionTask = () => {
     return res;
   };
 
+  const fetchNeedsByProductionTask = async (
+    data: GetPercentCreatedByProductionTasksDtoZodType
+  ): Promise<number> => {
+    const result = await serverApi.get(
+      `/production-task/shipment/${data.productionType}/${data.id}`,
+      {
+        parsed: true
+      }
+    );
+
+    return result;
+  };
+
   return {
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,
@@ -247,7 +261,8 @@ const useProductionTask = () => {
     fetchGetTaskByUser,
     fetchGetStartTimeByUserID,
     fetchSetOrderIndex,
-    fetchSetStartTimeByUserId
+    fetchSetStartTimeByUserId,
+    fetchNeedsByProductionTask
   };
 };
 

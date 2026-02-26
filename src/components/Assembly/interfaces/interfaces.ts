@@ -17,8 +17,30 @@ export interface IComplectationTableProps extends IDataTestidProp {
   entityType?: ActionEntityTypes;
 }
 
+export interface IComplectationTableItem {
+  id: number;
+  type: IzdType;
+  name: string;
+  designation: string;
+  image: string;
+  percent: number;
+  unit: string;
+  opeartionCount: number;
+  calculatedTimePreapare?: string;
+  calculatedTimeComplectation?: string;
+  calculatedTimeDelivery?: string;
+  countPerCbed: number;
+  freeCount: number;
+  demandByPT: number;
+  deficitByPT: number;
+  demandByStorage: number;
+  totalDeficit: number;
+  demandByShipment: number;
+}
+
 export interface ICOmplectationTableNewProps extends IDataTestidProp {
   type: IzdType;
+  items: IComplectationTableItem[];
 }
 
 export interface IModalOperationPathProps extends IDataTestidProp, IYModal {

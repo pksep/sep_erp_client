@@ -6,7 +6,11 @@
     @close="closeModal"
   >
     <template #title>Производственный путь</template>
-    <div v-if="!state.loader" id="spec_table">
+    <div
+      v-if="!state.loader"
+      id="spec_table"
+      class="modal-operatiin-path__main"
+    >
       <Information
         v-if="!!state.fetchedAssemble?.cbed"
         data-testid="ModalOperationPath-InformationCbed"
@@ -15,10 +19,7 @@
         :entity-type="state.typeIzd"
         :tech-process-id="state.fetchedAssembleTechProcess?.id"
       />
-      <div
-        data-testid="ModalOperationPath-OperationTable-Wrapper"
-        style="margin: 20px 0"
-      >
+      <div data-testid="ModalOperationPath-OperationTable-Wrapper">
         <OperationTable
           v-if="state.fetchedAssembleTechProcess"
           ref="refsOperationTable"
@@ -38,11 +39,25 @@
       <ComplectationTable
         v-if="state.fetchedAssemble?.cbed"
         data-testid="ModalOperationPath-ComplectationTable"
-        style="margin-bottom: 100px"
         :collected="state.fetchedAssemble?.collected"
         :entity="state.fetchedAssemble?.cbed"
         :entity-type="state.fetchedAssemble?.type_izd"
       />
+
+      <Accordion title="Сборки">
+        <ComplectationTableNew
+          :items="stateComplectTable.cbeds"
+          :type="IzdType.cbed"
+        />
+      </Accordion>
+
+      <Accordion title="Детали">
+        <ComplectationTableNew
+          :items="stateComplectTable.detals"
+          :type="IzdType.detal"
+        />
+      </Accordion>
+
       <div
         id="button_control"
         class="action-buttons"
@@ -110,9 +125,14 @@ import {
 } from '@/components/Assembly/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
-import { ActionEntityTypes, ModelOperation } from '@pksep/zod-shared';
+import { ActionEntityTypes, IzdType, ModelOperation } from '@pksep/zod-shared';
+import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
+import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
+import Accordion from '@/UI/Accordion/Accordion.vue';
 
 const assembleStore = useAssembleStore();
+const { initComplectationTable, state: stateComplectTable } =
+  useComplectationTable();
 
 const emits = defineEmits<IModalOperationPathEmit>();
 
@@ -197,6 +217,12 @@ const initialize = async () => {
 
   state.fetchedAssembleTechProcess = assemble?.cbed?.techProcesses || null;
   state.fetchedAssemble = assemble;
+
+  await initComplectationTable(
+    assemble.type_izd as IzdType,
+    assemble.cbed,
+    assemble.collected
+  );
 
   state.loader = false;
 };
@@ -310,5 +336,11 @@ h4 {
 
 .medium {
   height: 50px;
+}
+
+.modal-operatiin-path__main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 </style>
