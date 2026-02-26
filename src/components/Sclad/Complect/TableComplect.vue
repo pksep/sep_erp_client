@@ -391,14 +391,7 @@
           <!-- Расчётная дата изготовления -->
           <YTableTd
             class="table-complect__td center"
-            :class="[
-              item.requiredTime && item.totalTime
-                ? new Date(item.requiredTime).getTime() >
-                  new Date(item.totalTime).getTime()
-                  ? 'color_red'
-                  : ''
-                : ''
-            ]"
+            :class="[getAlertDateClass(item.requiredTime, item.totalTime)]"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
@@ -733,6 +726,7 @@ import {
 import { computed, onMounted, reactive, watch } from 'vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 
 defineOptions({
   name: 'TableComplectNew'

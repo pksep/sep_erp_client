@@ -495,13 +495,10 @@
               class="operation-table-production__td center"
               data-testid="OperationTableProduction-tdUrgencyDate"
               :class="[
-                productionItem.calculateNeedsTime &&
-                productionItem.calculatedCreateTime
-                  ? new Date(productionItem.calculateNeedsTime).getTime() >
-                    new Date(productionItem.calculatedCreateTime).getTime()
-                    ? 'color_red'
-                    : ''
-                  : ''
+                getAlertDateClass(
+                  productionItem.calculateNeedsTime,
+                  productionItem.calculatedCreateTime
+                )
               ]"
               :rowspan="1"
             >
@@ -765,6 +762,7 @@ import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();

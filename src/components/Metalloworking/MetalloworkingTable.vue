@@ -335,12 +335,10 @@
         <YTableTd
           class="metalloworking-table__td center"
           :class="[
-            item.calculateNeedsTime && item.calculatedCreateTime
-              ? new Date(item.calculateNeedsTime).getTime() >
-                new Date(item.calculatedCreateTime).getTime()
-                ? 'color_red'
-                : ''
-              : ''
+            getAlertDateClass(
+              item.calculateNeedsTime,
+              item.calculatedCreateTime
+            )
           ]"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
@@ -527,6 +525,7 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import {
   IzdType,
   ModelDocuments,
