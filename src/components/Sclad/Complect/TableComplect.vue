@@ -383,16 +383,23 @@
             :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
-            {{ item.totalTime }}
+            {{
+              item.totalTime ? getLocalDateAndTime(item.totalTime, true) : '-'
+            }}
           </YTableTd>
 
           <!-- Расчётная дата изготовления -->
           <YTableTd
             class="table-complect__td center"
+            :class="[getAlertDateClass(item.requiredTime, item.totalTime)]"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
-            {{ item.requiredTime }}
+            {{
+              item.requiredTime
+                ? getLocalDateAndTime(item.requiredTime, true)
+                : '-'
+            }}
           </YTableTd>
 
           <!-- Дата по срочности -->
@@ -719,6 +726,7 @@ import {
 import { computed, onMounted, reactive, watch } from 'vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 
 defineOptions({
   name: 'TableComplectNew'

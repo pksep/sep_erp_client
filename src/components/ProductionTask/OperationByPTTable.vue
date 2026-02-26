@@ -253,6 +253,9 @@
           <!-- Дата планируемой готовности на операцию -->
           <YTableTd
             class="operation-by-pt-table__td center"
+            :class="[
+              getAlertDateClass(operation.plannedTime, operation.requiredTime)
+            ]"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-PlanTime`"
           >
             {{
@@ -302,6 +305,7 @@ import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import { getTimeFromMinute } from '@/utils/time';
 import { ModelUser, openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed, onMounted, onUnmounted, reactive } from 'vue';
