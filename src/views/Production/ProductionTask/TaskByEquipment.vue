@@ -341,13 +341,28 @@ const getTaskByEquipmentItem = (
     operation: item.operationQuantity || 0,
     remaining: leftToDo(item),
     currentOperation: item.mainOperation
-      ? getOperation(item.mainOperation, item.orderedByCurrentTask)
+      ? getOperation(
+          item.mainOperation,
+          item.orderedByCurrentTask,
+          leftToDo(item),
+          item.isHasMaterial
+        )
       : null,
     prevOperation: item.prevOperation
-      ? getOperation(item.prevOperation, item.orderedByCurrentTask)
+      ? getOperation(
+          item.prevOperation,
+          item.orderedByCurrentTask,
+          leftToDo(item),
+          item.isHasMaterial
+        )
       : null,
     nextOperation: item.nextOperation
-      ? getOperation(item.nextOperation, item.orderedByCurrentTask)
+      ? getOperation(
+          item.nextOperation,
+          item.orderedByCurrentTask,
+          leftToDo(item),
+          item.isHasMaterial
+        )
       : null,
     marks: item.mainOperation?.marks?.map(getMark) || [],
     timeToPrepare: getTimeFromMinute(getTimeToProduction(item)),
@@ -410,15 +425,29 @@ const leftToDo = (item: any): number => {
 };
 
 const getOperation = (
-  dataOperation: ModelOperation & { countCreated: number; fullName: string },
-  orderedByCurrentTask: number
+  dataOperation: ModelOperation & {
+    countCreated: number;
+    calculateNeedsTime: string;
+    isCorrectDate: boolean;
+    startTime: string;
+    fullName: string;
+  },
+  myQuantity: number,
+  remaining: number,
+  isHasMaterial: boolean
 ): IShortOperationItem => {
   return {
     id: dataOperation.id,
     typeOperationId: dataOperation.name,
     name: dataOperation.fullName,
     complited: dataOperation.countCreated,
-    total: orderedByCurrentTask
+    total: myQuantity,
+    dateExecute: dataOperation.calculateNeedsTime,
+    executionTime: worksHors(dataOperation, remaining),
+    mainTime: dataOperation.mainTime,
+    isCorrectDate: dataOperation.isCorrectDate,
+    isHasMaterial,
+    startTime: dataOperation.startTime
   };
 };
 
