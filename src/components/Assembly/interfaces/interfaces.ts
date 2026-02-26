@@ -25,7 +25,7 @@ export interface IComplectationTableItem {
   image: string;
   percent: number;
   unit: string;
-  opeartionCount: number;
+  opeartionCount?: number;
   calculatedTimePreapare?: string;
   calculatedTimeComplectation?: string;
   calculatedTimeDelivery?: string;

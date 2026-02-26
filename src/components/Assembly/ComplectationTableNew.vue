@@ -41,6 +41,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="type === IzdType.cbed || type === IzdType.detal"
           class="complectation-table__th complectation-table__th_operation"
           :data-testid="`${dataTestid}-HeadRow-ThOperation`"
         >
@@ -165,6 +166,7 @@
 
         <!-- Операции -->
         <YTableTd
+          v-if="type === IzdType.cbed || type === IzdType.detal"
           class="complectation-table__td link center"
           @click="handleClickOnOperation(item)"
         >

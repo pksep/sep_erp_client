@@ -258,8 +258,7 @@ const useComplectationTable = () => {
                 listItemQuantity
               ),
               freeCount: Math.max(material.quantity - material.in_kit, 0),
-              percent: 0,
-              opeartionCount: 0
+              percent: 0
             });
           }
         } catch (e) {
@@ -313,7 +312,6 @@ const useComplectationTable = () => {
               listItemQuantity
             ),
             freeCount: Math.max(material.quantity - material.in_kit, 0),
-            opeartionCount: 0,
             percent: 0
           });
         }
