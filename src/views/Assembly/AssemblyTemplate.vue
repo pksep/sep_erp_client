@@ -373,13 +373,12 @@
                   data-testid="OperationTable-tdEstimateDate"
                   :class="[
                     {
-                      'no-print': !state.checkColumns.has('estimateDate'),
-                      color_red:
-                        assemble.totalTime && assemble.prevStartTime
-                          ? new Date(assemble.totalTime).getTime() >
-                            new Date(assemble.prevStartTime).getTime()
-                          : false
-                    }
+                      'no-print': !state.checkColumns.has('estimateDate')
+                    },
+                    getAlertDateClass(
+                      assemble.totalTime,
+                      assemble.prevStartTime
+                    )
                   ]"
                 >
                   {{ assemble.totalTime }}
@@ -768,6 +767,7 @@ import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 import printJS from 'print-js';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
