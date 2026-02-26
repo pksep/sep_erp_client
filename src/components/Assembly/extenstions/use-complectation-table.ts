@@ -321,12 +321,24 @@ const useComplectationTable = () => {
     }
   };
 
+  const resetComplectationTable = (): void => {
+    state.cbeds = [];
+    state.detals = [];
+    state.pokMaterials = [];
+    state.materials = [];
+    state.shipmentQuantity = 0;
+    state.needByParent = 0;
+    state.collectedParent = 0;
+    state.productionOrdered = 0;
+  };
+
   return {
     state,
     getPercentComplect,
     calculateDeficitByProductionTask,
     getMesureShortName,
-    initComplectationTable
+    initComplectationTable,
+    resetComplectationTable
   };
 };
 

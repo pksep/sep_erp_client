@@ -44,17 +44,31 @@
         :entity-type="state.fetchedAssemble?.type_izd"
       />
 
-      <Accordion title="Сборки">
+      <Accordion title="Сборки" open>
         <ComplectationTableNew
           :items="stateComplectTable.cbeds"
           :type="IzdType.cbed"
         />
       </Accordion>
 
-      <Accordion title="Детали">
+      <Accordion title="Детали" open>
         <ComplectationTableNew
           :items="stateComplectTable.detals"
           :type="IzdType.detal"
+        />
+      </Accordion>
+
+      <Accordion title="Стандартные или покупные детали" open>
+        <ComplectationTableNew
+          :items="stateComplectTable.pokMaterials"
+          :type="IzdType.material"
+        />
+      </Accordion>
+
+      <Accordion title="Расходные материалы" open>
+        <ComplectationTableNew
+          :items="stateComplectTable.materials"
+          :type="IzdType.material"
         />
       </Accordion>
 
@@ -131,8 +145,11 @@ import useComplectationTable from '@/components/Assembly/extenstions/use-complec
 import Accordion from '@/UI/Accordion/Accordion.vue';
 
 const assembleStore = useAssembleStore();
-const { initComplectationTable, state: stateComplectTable } =
-  useComplectationTable();
+const {
+  initComplectationTable,
+  state: stateComplectTable,
+  resetComplectationTable
+} = useComplectationTable();
 
 const emits = defineEmits<IModalOperationPathEmit>();
 
@@ -235,6 +252,7 @@ watch(
   () => props.open,
   async () => {
     if (!props.open) {
+      resetComplectationTable();
       return;
     }
     if (!props.assembleId) return closeModal();
