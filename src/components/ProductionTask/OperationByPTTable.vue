@@ -189,7 +189,7 @@
               </span>
 
               <YButton
-                v-else
+                v-if="false"
                 class="select-button no-print"
                 size="small"
                 type="secondary"
@@ -199,7 +199,7 @@
               </YButton>
 
               <YButton
-                v-if="operation.executerEntity"
+                v-if="false"
                 class="reset-button no-print"
                 size="small"
                 type="secondary"

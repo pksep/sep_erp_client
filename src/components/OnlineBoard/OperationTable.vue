@@ -429,7 +429,9 @@
           :finished-count="operation.markCreated"
           :is-correct-date="operation.isCorrectDate"
           :is-has-material="item.isHasMaterial"
-          :is-show-material-info="operInx === 0"
+          :is-show-material-info="
+            operInx === 0 && props.workingType === StockOrderType.metall
+          "
           :main-time="operation.mainTime"
           :start-time="item.startTime"
           @unmount-click="

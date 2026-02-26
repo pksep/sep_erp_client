@@ -73,6 +73,7 @@
             class="task-by-equipment__table"
             :items="state.tasks"
             :total-info="state.totalInfo"
+            @unmount-change-executer="unmountChangeExecuter"
             @unmount-change-idx="unmountChangeIndex"
           />
         </div>
@@ -126,7 +127,8 @@ import {
   ProductionOperationType,
   StockOrderType,
   worksHors,
-  IGetByEquipment
+  IGetByEquipment,
+  ModelEquipment
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
@@ -137,6 +139,7 @@ import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@/utils/interface';
+import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 
 const route = useRoute();
 const router = useRouter();
@@ -147,6 +150,8 @@ const {
   fetchChangeDetalIdxByOperationPosId,
   fetchGetTaskByEquipment
 } = useProductionTask();
+
+const { fetchSetEquipmentToProductionTaskItem } = useProductionTask();
 
 const { date, handleChange } = useCalendar({
   defaultDate: await fetchGetStartTimeDetalByEquipmentId(
@@ -245,6 +250,42 @@ const handleChangeDate = (newDate: Date): void => {
   handleChange(formatedDate);
 };
 
+/**
+ * Обрабатывает событие выбора из таблицы
+ *
+ * Заменяет значение исполнителя (оборудование) в задаче
+ * @param idTask
+ */
+const unmountChangeExecuter = (
+  operationPosId: number,
+  executerId: number
+): void => {
+  const task = state.tasks.find(item => item.operationPosId === operationPosId);
+
+  if (!task) return;
+
+  if (executerId === task?.executerEntity?.id) return;
+
+  try {
+    fetchSetEquipmentToProductionTaskItem(task.operationPosId, executerId);
+
+    state.tasks = state.tasks.filter(
+      item => item.operationPosId !== operationPosId
+    );
+
+    if (executiveTable.value) {
+      executiveTable.value.init();
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+};
+
 const setTime = async (): Promise<void> => {
   try {
     await fetchSetStartTimeDetalByEquipmentId(
@@ -261,7 +302,10 @@ const setTime = async (): Promise<void> => {
   }
 };
 
-const getTaskByEquipmentItem = (item: IGetByEquipment): IExecutiveTableItem => {
+const getTaskByEquipmentItem = (
+  item: IGetByEquipment,
+  equipment: ModelEquipment
+): IExecutiveTableItem => {
   const [type, typeLabel] = getType(item);
 
   const operationTypeAssign = {
@@ -284,6 +328,11 @@ const getTaskByEquipmentItem = (item: IGetByEquipment): IExecutiveTableItem => {
     image: item.mainEntity?.avaPath,
     operationPosId: item?.operationPostionsId,
     idxByCurrentEquipment: item?.detalIdx,
+    executerType: ExecutiveTypeEnum.equipment,
+    executerEntity: {
+      id: equipment.id,
+      label: equipment.name
+    },
     dateShipment: item.timeToPrepare
       ? getTimeFromMinute(item.timeToPrepare)
       : '-',
@@ -366,7 +415,7 @@ const getOperation = (
 ): IShortOperationItem => {
   return {
     id: dataOperation.id,
-    typeOperationId: dataOperation.tOperationId,
+    typeOperationId: dataOperation.name,
     name: dataOperation.fullName,
     complited: dataOperation.countCreated,
     total: orderedByCurrentTask
@@ -395,10 +444,11 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
  * @param positions
  */
 const getProductionTaskBody = (
-  positions: IGetByEquipment[]
+  positions: IGetByEquipment[],
+  equipment: ModelEquipment
 ): IExecutiveTableItem[] => {
   let tasks: IExecutiveTableItem[] = [];
-  tasks = positions.map(getTaskByEquipmentItem);
+  tasks = positions.map(item => getTaskByEquipmentItem(item, equipment));
 
   return tasks;
 };
@@ -450,7 +500,10 @@ const init = async (): Promise<void> => {
 
     await getData();
 
-    state.tasks = getProductionTaskBody(state.data.positions);
+    state.tasks = getProductionTaskBody(
+      state.data.positions,
+      state.data.equipment
+    );
     setTotalTime();
   } catch (error) {
     if (isClientError(error)) {

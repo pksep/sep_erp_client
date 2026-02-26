@@ -18,8 +18,8 @@ importers:
         specifier: ^0.0.26
         version: 0.0.26
       '@pksep/yui':
-        specifier: 0.1.193
-        version: 0.1.193(@floating-ui/dom@1.7.5)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.20.0(@tiptap/core@3.20.0(@tiptap/pm@3.20.0))(@tiptap/pm@3.20.0))(@tiptap/pm@3.20.0)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.29(typescript@5.6.3))
+        specifier: 0.1.198
+        version: 0.1.198(@floating-ui/dom@1.7.5)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.20.0(@tiptap/core@3.20.0(@tiptap/pm@3.20.0))(@tiptap/pm@3.20.0))(@tiptap/pm@3.20.0)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.29(typescript@5.6.3))
       '@pksep/zod-shared':
         specifier: ^0.0.506
         version: 0.0.506
@@ -726,6 +726,7 @@ packages:
   '@pksep/reqi@0.0.26':
     resolution: {integrity: sha512-nv5833CIwHOhVnNEweGCm7rayLjBAK7zXUNBANPDepZHapH5R4dz1oo3unI0J9dVjfwJ97Xk7hPhH988L/5jnQ==}
 
+<<<<<<< HEAD
   '@pksep/yui@0.1.193':
     resolution: {integrity: sha512-dK0cb4MYUW3n4aLd8kAi5ZVq+pQPLf9YClbSrQw5ZKkdOQd4ldbyEG6TfzsqnZkk8pATivf5v4kf76v61KpcsQ==}
     peerDependencies:
@@ -733,6 +734,15 @@ packages:
 
   '@pksep/zod-shared@0.0.506':
     resolution: {integrity: sha512-UTHTftiiWI9Lw2yURDja+FSDEX4atQM1EBuiFfXaYWyxJ4YM2pWQMnreLmTIzHAhr7iXXDaZ/rPnEcanMLISVA==}
+=======
+  '@pksep/yui@0.1.198':
+    resolution: {integrity: sha512-szN2YycVm41iIBm9sevMcBVH/YpvwfADLQ6JFJfg++JKGYlxi88ROvsFXv6gOPPJbPpw6vZmmqjU2KJ/OrdzYw==}
+    peerDependencies:
+      vue: '>=3'
+
+  '@pksep/zod-shared@0.0.507':
+    resolution: {integrity: sha512-i2D6vQ4Z3+0zovtGFkTrO99UddrJaFKI5GbiQ5zKhxfeBUSzJWjTnLwT2AVuwJjF83EVpXBlOKIaWFJhE2sYCA==}
+>>>>>>> canary
 
   '@pnpm/config.env-replace@1.1.0':
     resolution: {integrity: sha512-htyl8TWnKL7K/ESFa1oW2UB5lVDxuF5DpM7tBi6Hu2LNL3mWkIzNLG6N4zoCUP1lCKNxWy/3iu8mS8MvToGd6w==}
@@ -5486,7 +5496,11 @@ snapshots:
       content-type: 1.0.5
       lz-string: 1.5.0
 
+<<<<<<< HEAD
   '@pksep/yui@0.1.193(@floating-ui/dom@1.7.5)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.20.0(@tiptap/core@3.20.0(@tiptap/pm@3.20.0))(@tiptap/pm@3.20.0))(@tiptap/pm@3.20.0)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.29(typescript@5.6.3))':
+=======
+  '@pksep/yui@0.1.198(@floating-ui/dom@1.7.5)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.20.0(@tiptap/core@3.20.0(@tiptap/pm@3.20.0))(@tiptap/pm@3.20.0))(@tiptap/pm@3.20.0)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.29(typescript@5.6.3))':
+>>>>>>> canary
     dependencies:
       '@floating-ui/vue': 1.1.10(vue@3.5.29(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.8

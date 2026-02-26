@@ -591,7 +591,7 @@
               :is-has-material="productionItem?.isHasMaterial"
               :is-show-material-info="
                 operInx === 0 &&
-                productionItem.workingType !== StockOrderType.metall
+                productionItem.workingType === StockOrderType.metall
               "
               :main-time="productionItem.operations?.[operInx]?.mainTime"
               :start-time="productionItem?.startTime"

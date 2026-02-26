@@ -65,6 +65,8 @@ export interface IExecutiveTableItem {
   responsibleUser?: ModelUser;
   requiredTime?: string;
   calculatedTime?: string;
+  executerType?: ExecutiveTypeEnum;
+  executerEntity?: IExecutiveTableItemAbstact | null;
 }
 
 // Сущность пользователя или оборудования
@@ -224,6 +226,13 @@ export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
 
 export interface IExecutiveEquipmentEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
+  (
+    e: 'unmount-change-executer',
+    operationPosId: number,
+    executerId: number,
+    executerLabel: string
+  ): void;
+  (e: 'unmount-reset-executer', operationPosId: number): void;
 }
 
 export interface IModalOperationByPt extends IYModal {

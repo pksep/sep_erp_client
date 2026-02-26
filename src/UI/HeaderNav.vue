@@ -43,6 +43,7 @@ import HeaderSearch from '@/UI/HeaderSearch.vue';
 import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
 import { MenuTypeEnum } from '@pksep/yui';
+import { DEFAULT_AVATAR } from '@/utils/path';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -53,14 +54,15 @@ const state = reactive({
   getAuth: computed(() => authStore.getAuth),
   chatUrl: computed(
     () => import.meta.env.VITE_CHAT_URL + '?token=' + state.getAuth.token
-  )
+  ),
+  avatarUrl: DEFAULT_AVATAR
 });
 
 const context = computed(() => ({
   user: {
     name: authStore.getAuth.login,
     role: authStore.getAuth.role?.name,
-    avatar: '/img/avatar.svg'
+    avatar: state.avatarUrl
   },
   categories: [
     MenuTypeEnum.profile,
@@ -119,32 +121,32 @@ const unmountQrAuth = (): void => {
 };
 
 watch(
-  () => authStore.getAuth,
-  async () => {
-    if (authStore.getAuth.image) {
+  () => authStore.getAuth?.image,
+  async newImage => {
+    if (newImage) {
       try {
-        const res = await getLoadFile(authStore.getAuth.image);
-        if (res && res.url) {
+        const res = await getLoadFile(newImage);
+        if (res) {
           try {
-            const response = await fetch(res.url);
+            const response = await fetch(res);
             if (response.ok) {
-              context.value.user.avatar = res.url;
+              state.avatarUrl = res;
             } else {
-              context.value.user.avatar = '/img/avatar.svg';
+              state.avatarUrl = DEFAULT_AVATAR;
             }
           } catch (fetchError) {
             console.error('Error fetching avatar:', fetchError);
-            context.value.user.avatar = '/img/avatar.svg';
+            state.avatarUrl = DEFAULT_AVATAR;
           }
         } else {
-          context.value.user.avatar = '/img/avatar.svg';
+          state.avatarUrl = DEFAULT_AVATAR;
         }
       } catch (error) {
         console.error('Error loading avatar:', error);
-        context.value.user.avatar = '/img/avatar.svg';
+        state.avatarUrl = DEFAULT_AVATAR;
       }
     } else {
-      context.value.user.avatar = '/img/avatar.svg';
+      state.avatarUrl = DEFAULT_AVATAR;
     }
   },
   { immediate: true }
