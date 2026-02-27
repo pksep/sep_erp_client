@@ -477,7 +477,7 @@
                     v-if="!!position.responsibleUser?.login"
                     class="link left"
                     :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Login`"
-                    @click="handleOpenProfile(position.responsibleUser?.id)"
+                    @click="handleClickOnUser(position.responsibleUser?.id)"
                   >
                     {{ position.responsibleUser?.login }}
                   </span>
@@ -909,6 +909,12 @@
       @close="state.showModalUser = false"
       @unmount="unmountUserModal"
     />
+
+    <ModalUserInfo
+      :id="state.selectedId"
+      :open="state.isShowUserModal"
+      @unmount-close="unmountCloseModal"
+    />
   </Teleport>
 </template>
 
@@ -928,28 +934,21 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import TableImage from '@/UI/TableImage.vue';
-import {
-  IzdType,
-  ModelUser,
-  openInNewTab,
-  ProductionOperationType
-} from '@pksep/zod-shared';
+import { IzdType, ModelUser, ProductionOperationType } from '@pksep/zod-shared';
 import printJS from 'print-js';
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
-import { useRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
-
-const router = useRouter();
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
@@ -969,6 +968,7 @@ const state = reactive({
   isShowDetalModal: false,
   isShowMetalloworkingOperationModal: false,
   isShowAssembleOperationModal: false,
+  isShowUserModal: false,
   isShowOrdersModal: false,
   isShowMarkModal: false,
   keyModal: 0,
@@ -1012,6 +1012,7 @@ const unmountCloseModal = () => {
   state.isShowAssembleOperationModal = false;
   state.isShowMarkModal = false;
   state.isShowOrdersModal = false;
+  state.isShowUserModal = false;
   state.selectedMarkItem = null;
   state.selectedMarkId = null;
   state.selectedId = null;
@@ -1112,14 +1113,9 @@ const handlePrint = (): void => {
   style.remove();
 };
 
-const handleOpenProfile = (id: number): void => {
-  const route = router.resolve({
-    name: 'profile',
-    params: {
-      id
-    }
-  });
-  openInNewTab(route.fullPath);
+const handleClickOnUser = (id: number): void => {
+  state.selectedId = id;
+  state.isShowUserModal = true;
 };
 
 const openShipmentsModal = (item: IExecutiveTableItem): void => {
