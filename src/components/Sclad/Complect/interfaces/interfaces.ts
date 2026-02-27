@@ -1,6 +1,6 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IzdType, ModelComment } from '@pksep/zod-shared';
+import { IzdType, ModelComment, ModelOperation } from '@pksep/zod-shared';
 import { ITableEmit, IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IModalComplectKitProps extends IDataTestidProp, IYModal {
@@ -62,6 +62,7 @@ export interface ITableComplectItem extends IComment {
   dateUrgency: string;
   dataShipment: string;
   operations: number;
+  operationsArr: ModelOperation[];
   deficits?: number;
   status: number;
   readness: number;

@@ -353,7 +353,7 @@
 
           <TableIsNotExistTimeIcon
             v-if="getAlertIsNotExistMainTime(item?.operationsArr)"
-            class="operation-table-production__icon operation-table-production__icon_not-exist"
+            class="metalloworking-table__icon metalloworking-table__icon_not-exist"
           />
         </YTableTd>
 
@@ -868,5 +868,12 @@ th.metalloworking-table__th_selected {
 
 .metalloworking-table__icons {
   display: flex;
+}
+
+.metalloworking-table__icon_not-exist {
+  color: var(--text-color);
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
 }
 </style>
