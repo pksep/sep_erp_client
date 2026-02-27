@@ -424,7 +424,9 @@
               <YTableTd
                 class="executive-table__td center"
                 :data-testid="`${dataTestid}-Row${position.id}-Popover`"
-                @click.stop="togglePopover(position.id)"
+                @click.stop="
+                  togglePopover(position.operationPositionId, $event)
+                "
               >
                 <div
                   class="executive-table__wrapper"
@@ -433,7 +435,9 @@
                   <YPopover
                     class="executive-table__popover"
                     :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
-                    :is-show="statePopover.popoverOpen[position.id]"
+                    :is-show="
+                      statePopover.popoverOpen[position.operationPositionId]
+                    "
                     :options="[
                       {
                         value: 'Список заказов',
@@ -442,7 +446,9 @@
                         }
                       }
                     ]"
-                    @click.stop="togglePopover(position.id)"
+                    @click.stop="
+                      togglePopover(position.operationPositionId, $event)
+                    "
                     @close="closePopover"
                   />
                 </div>

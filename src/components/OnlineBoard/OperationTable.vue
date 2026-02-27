@@ -356,6 +356,12 @@
         <YTableTd
           class="center operation-table__td"
           data-testid="OperationTable-tdEstimateDate"
+          :class="[
+            getAlertDateClass(
+              item.calculateNeedsTime,
+              item.calculatedCreateTime
+            )
+          ]"
         >
           {{
             item.calculateNeedsTime
@@ -588,6 +594,7 @@ import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 
 const props = defineProps<IOperationTabelProps>();
 

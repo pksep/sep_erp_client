@@ -15,7 +15,8 @@ import {
   SetStartTimeDtoZodType,
   StockOrderType,
   UpdateProductionTaskREsponsibleDtoZodType,
-  IgetTaskByOperations
+  IgetTaskByOperations,
+  CreateProductionOperationPosZodType
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -280,6 +281,20 @@ const useProductionTask = () => {
     return response;
   };
 
+  const fetchAddingProductionTaskPosition = async (
+    data: CreateProductionOperationPosZodType
+  ): Promise<void> => {
+    const response = serverApi.post(
+      `/production-task/create/operation/pos`,
+      data,
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
   return {
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,
@@ -292,7 +307,8 @@ const useProductionTask = () => {
     fetchSetOrderIndex,
     fetchSetStartTimeByUserId,
     fetchTaskByOperation,
-    fetchSetResponsibleToProductionTaskItem
+    fetchSetResponsibleToProductionTaskItem,
+    fetchAddingProductionTaskPosition
   };
 };
 

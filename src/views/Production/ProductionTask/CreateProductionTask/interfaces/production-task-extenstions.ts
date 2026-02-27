@@ -30,6 +30,7 @@ export interface IUniqueOperation {
 
 export interface ICreateProductionTaskState {
   loader: boolean;
+  isFectching: boolean;
   items: IProductionTaskItem[];
   openOrderFilter: boolean;
   allCount: number;
