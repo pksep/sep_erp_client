@@ -13,6 +13,7 @@
     <div
       v-if="!state.loader"
       id="spec_table"
+      class="modal-operation-path-metalloworking__main"
       data-testid="ModalOperationPathMetaloworking-LoadingBlock"
     >
       <Information
@@ -23,6 +24,7 @@
         :entity-type="ActionEntityTypes.detal"
         :tech-process-id="state.fetchedMetaloworkingProcess?.id"
       />
+
       <div
         class="operation_table"
         data-testid="ModalOperationPathMetaloworking-OperationTable-Wrapper"
@@ -47,13 +49,16 @@
           У данной детали нет активного тех процесса
         </h3>
       </div>
-      <ComplectationTable
-        v-if="!!state.fetchedMetaloworking?.detal"
-        data-testid="ModalOperationPath-ComplectationTable"
-        style="margin-bottom: 100px"
-        :entity="state.fetchedMetaloworking?.detal"
-        :entity-type="ActionEntityTypes.detal"
-      />
+
+      <Accordion title="Расходные материалы" open>
+        <ComplectationTableNew
+          :items="stateComplectTable.materials"
+          :type="IzdType.material"
+        />
+      </Accordion>
+    </div>
+
+    <template #bottom>
       <div
         id="button_control"
         class="action-buttons"
@@ -92,7 +97,7 @@
           </YButton>
         </YTooltip>
       </div>
-    </div>
+    </template>
   </ModalRight>
 </template>
 <script setup lang="ts">
@@ -112,16 +117,25 @@ import {
 import print from 'print-js';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
-import ComplectationTable from '@/components/Assembly/ComplectationTable.vue';
 import {
   ActionEntityTypes,
+  IzdType,
   ModelMarks,
   ModelOperation
 } from '@pksep/zod-shared';
 import MiniLoader from '@/UI/MiniLoader.vue';
+import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
+import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
+import Accordion from '@/UI/Accordion/Accordion.vue';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits<IModalOperationPathMetaloworkingEmit>();
+
+const {
+  initComplectationTable,
+  state: stateComplectTable,
+  resetComplectationTable
+} = useComplectationTable();
 
 const props = withDefaults(
   defineProps<IModalOperationPathMetaloworkingProps>(),
@@ -227,6 +241,8 @@ const initialize = async () => {
     state.fetchedMetaloworking = { detal: props.detal };
   }
 
+  await initComplectationTable(IzdType.detal, state.fetchedMetaloworking.detal);
+
   try {
     if (props.detal) {
       const izd = props.detal;
@@ -261,6 +277,8 @@ watch(
     if (props.open) {
       if (!props.metaloworkingId) return closeModal();
       await initialize();
+    } else {
+      resetComplectationTable();
     }
   },
   {
@@ -349,19 +367,18 @@ table th {
 }
 
 .action-buttons {
-  position: sticky;
-  z-index: 9;
-  width: 1573px;
-  height: 80px;
   border-radius: 10px;
   display: flex;
   justify-content: end;
   align-items: center;
   gap: 15px;
-  padding: 15px;
-  bottom: 30px;
-  box-shadow: 0 0 22px 0 #00000012;
   background-color: var(--white);
+}
+
+.modal-operation-path-metalloworking__main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .medium {
