@@ -26,7 +26,6 @@ import {
   StockOrderType,
   UpdateProductionTaskDtoZodType,
   SetStartTimeDtoZodType,
-  UpdateProductionTaskREsponsibleDtoZodType,
   IUnicalEquipments,
   CreateProductionOperationPosZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
@@ -312,21 +311,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
-    async setResponsible(data: UpdateProductionTaskREsponsibleDtoZodType) {
-      const result = await Reqi(
-        `api/production-task/responsible/operation/pos`,
-        {
-          method: 'POST',
-          body: JSON.stringify(data),
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          }
-        }
-      );
-      return result;
-    },
-
     async setOrderIndex(idx: number, operationPosId: number) {
       const result: QueueResponseType<ModelProductionTask> = await Reqi(
         `api/production-task/change/index/${idx}/${operationPosId}`,
@@ -398,8 +382,14 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
-    async fetchGetTaskForAllEquipment(): Promise<IUnicalEquipments[]> {
-      const result = await Reqi(`api/production-task/for-all-equipments`);
+    async fetchGetTaskForAllEquipment(
+      typeOperationId?: string | number
+    ): Promise<IUnicalEquipments[]> {
+      let row = `api/production-task/for-all-equipments`;
+      if (typeOperationId)
+        row = `api/production-task/for-all-equipments?typeOperationId=${typeOperationId}`;
+
+      const result = await Reqi(row);
       if (result) this.refreshAllTaskForAllEquipment(result);
 
       return result;

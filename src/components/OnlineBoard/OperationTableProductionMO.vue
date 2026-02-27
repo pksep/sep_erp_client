@@ -335,12 +335,7 @@
           data-testid="OperationTable-tdPlanDate"
           :class="[
             'center',
-            item.calculateNeedsTime
-              ? new Date(item.calculateNeedsTime).getTime() >
-                new Date(item.startTime).getTime()
-                ? 'color_red'
-                : 'color_green'
-              : ''
+            getAlertDateClass(item.calculateNeedsTime, item.startTime)
           ]"
         >
           {{
@@ -577,6 +572,7 @@ import ModalNeedShipmentsToSclad from '../Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 
 const props = defineProps<IOperationTabelProps>();
 

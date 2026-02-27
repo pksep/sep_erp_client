@@ -335,7 +335,7 @@ const serhPType = inst => {
 
 const filterUsers = (val: string): void => {
   state.entity.responsible =
-    state.getUsers.find(item => item.initial === val)?.id || 0;
+    state.getUsers.find(item => item.login === val)?.id || 0;
 };
 
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
@@ -441,6 +441,7 @@ const save = async (): Promise<void> => {
     'companyIds',
     JSON.stringify(state.entity.providers.map(p => p.id))
   );
+
   state.formData.append('responsibleUserId', state.entity.responsible || null);
 
   const files = state.entity.documents.map(file => file.id);

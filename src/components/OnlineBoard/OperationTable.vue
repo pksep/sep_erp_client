@@ -356,6 +356,12 @@
         <YTableTd
           class="center operation-table__td"
           data-testid="OperationTable-tdEstimateDate"
+          :class="[
+            getAlertDateClass(
+              item.calculateNeedsTime,
+              item.calculatedCreateTime
+            )
+          ]"
         >
           {{
             item.calculateNeedsTime
@@ -423,7 +429,9 @@
           :finished-count="operation.markCreated"
           :is-correct-date="operation.isCorrectDate"
           :is-has-material="item.isHasMaterial"
-          :is-show-material-info="operInx === 0"
+          :is-show-material-info="
+            operInx === 0 && props.workingType === StockOrderType.metall
+          "
           :main-time="operation.mainTime"
           :start-time="item.startTime"
           @unmount-click="
@@ -586,6 +594,7 @@ import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 
 const props = defineProps<IOperationTabelProps>();
 

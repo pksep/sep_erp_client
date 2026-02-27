@@ -1,5 +1,10 @@
 import serverApi from '@/utils/api/server-api';
-import { ModelOperation, ModelTypeOperation } from '@pksep/zod-shared';
+import {
+  ITypeOperationInWork,
+  ModelOperation,
+  ModelTypeOperation,
+  StockOrderType
+} from '@pksep/zod-shared';
 
 const useOperation = () => {
   /**
@@ -71,12 +76,27 @@ const useOperation = () => {
     return res;
   };
 
+  /**
+   * Возвращает типы операции по типу работ (металлообработка | сборка)
+   * @param type
+   */
+  const fetchGetAllTypeOperationsStatic = async (
+    type: StockOrderType
+  ): Promise<ITypeOperationInWork[]> => {
+    const res = await serverApi.get(`/operation/typeoperation/static/${type}`, {
+      parsed: true
+    });
+
+    return res;
+  };
+
   return {
     getAllTypeOperations,
     updateOperation,
     createOperation,
     fetchOneOperationById,
-    fetchBanOperation
+    fetchBanOperation,
+    fetchGetAllTypeOperationsStatic
   };
 };
 

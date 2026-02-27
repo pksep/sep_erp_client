@@ -43,6 +43,7 @@ import HeaderSearch from '@/UI/HeaderSearch.vue';
 import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
 import { MenuTypeEnum } from '@pksep/yui';
+import { DEFAULT_AVATAR } from '@/utils/path';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -53,14 +54,15 @@ const state = reactive({
   getAuth: computed(() => authStore.getAuth),
   chatUrl: computed(
     () => import.meta.env.VITE_CHAT_URL + '?token=' + state.getAuth.token
-  )
+  ),
+  avatarUrl: DEFAULT_AVATAR
 });
 
 const context = computed(() => ({
   user: {
     name: authStore.getAuth.login,
     role: authStore.getAuth.role?.name,
-    avatar: '/img/avatar.svg'
+    avatar: state.avatarUrl
   },
   categories: [
     MenuTypeEnum.profile,
@@ -119,32 +121,22 @@ const unmountQrAuth = (): void => {
 };
 
 watch(
-  () => authStore.getAuth,
-  async () => {
-    if (authStore.getAuth.image) {
-      try {
-        const res = await getLoadFile(authStore.getAuth.image);
-        if (res && res.url) {
-          try {
-            const response = await fetch(res.url);
-            if (response.ok) {
-              context.value.user.avatar = res.url;
-            } else {
-              context.value.user.avatar = '/img/avatar.svg';
-            }
-          } catch (fetchError) {
-            console.error('Error fetching avatar:', fetchError);
-            context.value.user.avatar = '/img/avatar.svg';
-          }
-        } else {
-          context.value.user.avatar = '/img/avatar.svg';
-        }
-      } catch (error) {
-        console.error('Error loading avatar:', error);
-        context.value.user.avatar = '/img/avatar.svg';
-      }
-    } else {
-      context.value.user.avatar = '/img/avatar.svg';
+  () => authStore.getAuth?.image,
+  async newImage => {
+    state.avatarUrl = DEFAULT_AVATAR;
+
+    if (!newImage) return;
+
+    try {
+      const fileUrl = await getLoadFile(newImage);
+      if (!fileUrl) return;
+
+      const response = await fetch(fileUrl);
+      if (!response.ok) return;
+
+      state.avatarUrl = fileUrl;
+    } catch (err) {
+      console.error('Error loading avatar:', err);
     }
   },
   { immediate: true }

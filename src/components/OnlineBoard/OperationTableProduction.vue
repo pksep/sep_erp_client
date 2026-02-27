@@ -494,6 +494,12 @@
             <YTableTd
               class="operation-table-production__td center"
               data-testid="OperationTableProduction-tdUrgencyDate"
+              :class="[
+                getAlertDateClass(
+                  productionItem.calculateNeedsTime,
+                  productionItem.calculatedCreateTime
+                )
+              ]"
               :rowspan="1"
             >
               {{
@@ -585,7 +591,7 @@
               :is-has-material="productionItem?.isHasMaterial"
               :is-show-material-info="
                 operInx === 0 &&
-                productionItem.workingType !== StockOrderType.metall
+                productionItem.workingType === StockOrderType.metall
               "
               :main-time="productionItem.operations?.[operInx]?.mainTime"
               :start-time="productionItem?.startTime"
@@ -756,6 +762,7 @@ import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();

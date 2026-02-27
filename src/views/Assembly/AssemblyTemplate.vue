@@ -371,11 +371,21 @@
                   v-if="type === AssemblyTableTypeEnum.assembly"
                   class="center"
                   data-testid="OperationTable-tdEstimateDate"
-                  :class="{
-                    'no-print': !state.checkColumns.has('estimateDate')
-                  }"
+                  :class="[
+                    {
+                      'no-print': !state.checkColumns.has('estimateDate')
+                    },
+                    getAlertDateClass(
+                      assemble.totalTime,
+                      assemble.prevStartTime
+                    )
+                  ]"
                 >
-                  {{ assemble.totalTime }}
+                  {{
+                    assemble.totalTime
+                      ? getLocalDateAndTime(assemble.totalTime, true)
+                      : '-'
+                  }}
                 </YTableTd>
 
                 <YTableTd
@@ -761,6 +771,7 @@ import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 import printJS from 'print-js';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

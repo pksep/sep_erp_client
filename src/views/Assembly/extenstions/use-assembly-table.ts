@@ -13,7 +13,7 @@ import {
 } from '../interfaces/interfaces';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 type ModifiedAssemble = ModelAssemble & {
   cbed: { orderedByPz: number };
@@ -141,8 +141,6 @@ export const useAssembleTable = ({
         completionToBuild: `${item.collected}/${transmittedMinusAccepted(item)}`,
         timeComplete: getTimeMinutes(totalTime),
         totalTime: item?.calculateNeedsTime
-          ? getLocalDateAndTime(item.calculateNeedsTime, true)
-          : '-'
       };
     } else if (type === AssemblyTableTypeEnum.assemblySclad) {
       const getNeeds =
@@ -156,10 +154,7 @@ export const useAssembleTable = ({
         orderDemand: getNeeds,
         deficit: item?.cbed?.deficit,
         countOfSclad: item?.cbed?.quantity,
-        totalTime: getLocalDateAndTime(
-          calculateEndDate(new Date(), totalTime),
-          true
-        )
+        totalTime: calculateEndDate(new Date(), totalTime)
       };
     }
   };
