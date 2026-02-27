@@ -31,52 +31,70 @@ const changeSlide = (id: number): void => {
   sliderRef.value?.setSlide(index);
 };
 
-const setFiles = async () => {
-  if (!props.data) return 0;
-
-  // Принимает параметры name, path, (ban*)
-  state.files = [];
-  for (const file of props.data) {
-    if (file.ban) continue;
-    if (file?.name?.indexOf('_archive_', 1) !== -1) continue;
-    if (file?.path?.indexOf('_archive_', 1) !== -1) continue;
-
+const processFile = async (file: any) => {
+  return new Promise(resolve => {
     photoPreloadUrl(
       file,
       async res => {
-        if (
-          res.type === 'movi' ||
-          res.type === 'img' ||
-          res.typename === 'pdf'
-        ) {
-          if (file.path) {
-            const loadFile = await getLoadFile(file.path);
-            let newItem;
-            if (loadFile) {
-              newItem = {
-                id: file.id,
-                path: loadFile,
-                type: res.type,
-                name: file.name
-              };
-            } else {
-              newItem = {
-                id: file.id,
-                path: file.path,
-                type: res.type,
-                name: file.name
-              };
-            }
+        const isMedia =
+          res.type === 'movi' || res.type === 'img' || res.typename === 'pdf';
 
-            state.files.push(newItem);
-          }
+        if (isMedia && file.path) {
+          const loadFile = await getLoadFile(file.path);
+          return resolve({
+            id: file.id,
+            path: loadFile || file.path,
+            type: res.type,
+            name: file.name,
+            ava: file.ava,
+            createdAt: file.createdAt
+          });
         }
+        resolve(null);
       },
       true
     );
+  });
+};
+
+const setFiles = async () => {
+  if (!props.data?.length) return 0;
+
+  // сортирует по ava (по убыванию) и createdAt (от новых к старым).
+  const sortedData = [...props.data]
+    .filter(
+      file =>
+        !file.ban &&
+        file.name?.indexOf('_archive_', 1) === -1 &&
+        file.path?.indexOf('_archive_', 1) === -1
+    )
+    .sort((a, b) => {
+      if (b.ava !== a.ava) return Number(b.ava) - Number(a.ava);
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+
+  if (!sortedData.length) return 0;
+
+  state.files = [];
+  const [head, ...tail] = sortedData;
+
+  // обрабатываем файл для быстрой загрузки начального слайда
+  const firstItem: any = await processFile(head);
+  if (firstItem) {
+    state.files.push(firstItem);
+    state.show = true;
+    changeSlide(firstItem.id);
   }
 
-  state.show = true;
+  // оставшиеся файлы обрабатываем параллельно
+  if (tail.length) {
+    const others = await Promise.all(tail.map(f => processFile(f)));
+    state.files.push(...others.filter(Boolean));
+    if (!state.show) {
+      state.show = true;
+      changeSlide(state.files[0]?.id);
+    }
+  }
 };
 
 defineExpose({
