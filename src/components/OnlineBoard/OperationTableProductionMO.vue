@@ -325,7 +325,10 @@
         </YTableTd>
 
         <!-- Требуемое время готовности -->
-        <YTableTd class="center" data-testid="OperationTable-tdUrgencyDate">
+        <YTableTd
+          class="center operation-table-production-mo__td"
+          data-testid="OperationTable-tdUrgencyDate"
+        >
           {{ item.startTime ? getLocalDateAndTime(item.startTime, true) : '-' }}
         </YTableTd>
 
@@ -335,7 +338,12 @@
           data-testid="OperationTable-tdPlanDate"
           :class="[
             'center',
-            getAlertDateClass(item.calculateNeedsTime, item.startTime)
+            getAlertDateClass(item.calculateNeedsTime, item.startTime),
+            {
+              color_red: getAlertIsNotExistMainTime(
+                item.detalTechProcess?.operations
+              )
+            }
           ]"
         >
           {{
@@ -350,6 +358,11 @@
             height="16"
             name="time-attention"
             width="16"
+          />
+
+          <TableIsNotExistTimeIcon
+            v-if="getAlertIsNotExistMainTime(item.detalTechProcess?.operations)"
+            class="operation-table-production-mo__icon operation-table-production-mo__icon_not-exist"
           />
         </YTableTd>
 
@@ -573,6 +586,8 @@ import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParen
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -848,10 +863,19 @@ td.operation-table__cell_left,
   position: relative;
 }
 
+.operation-table-production-mo__icon {
+  color: var(--text-color);
+}
+
 .operation-table-production-mo__icon_time {
   position: absolute;
   left: 8px;
   bottom: 8px;
-  color: var(--text-color);
+}
+
+.operation-table-production-mo__icon_not-exist {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
 }
 </style>

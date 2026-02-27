@@ -251,6 +251,7 @@ export interface IOperationTableByPtOperation {
   timeToPrepare: number;
   complited: number;
   startTime: string;
+  mainTime: number;
   requiredTime: string;
   plannedTime: string | null;
   type: StockOrderType;

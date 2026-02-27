@@ -110,6 +110,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       type: item.type,
       equipmentId: item.equipmentId,
       userId: item.userId,
+      mainTime: item.mainTime,
       executerEntity,
       executerType
     };
