@@ -8,7 +8,7 @@
   />
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue';
+import { nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { IMediaSliderProps } from '@/components/FileBase/interfaces/interfaces';
 import { photoPreloadUrl } from '@pksep/zod-shared';
 import useFile from '@/extensions/file/use-file';
@@ -60,41 +60,46 @@ const processFile = async (file: any) => {
 const setFiles = async () => {
   if (!props.data?.length) return 0;
 
-  // сортирует по ava (по убыванию) и createdAt (от новых к старым).
-  const sortedData = [...props.data]
-    .filter(
-      file =>
-        !file.ban &&
-        file.name?.indexOf('_archive_', 1) === -1 &&
-        file.path?.indexOf('_archive_', 1) === -1
-    )
-    .sort((a, b) => {
-      if (b.ava !== a.ava) return Number(b.ava) - Number(a.ava);
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    });
+  const filteredData = props.data.filter(
+    file =>
+      !file.ban &&
+      file.name?.indexOf('_archive_', 1) === -1 &&
+      file.path?.indexOf('_archive_', 1) === -1
+  );
 
-  if (!sortedData.length) return 0;
+  if (!filteredData.length) return 0;
 
-  state.files = [];
-  const [head, ...tail] = sortedData;
+  // сортируем файлы по аватару (по убыванию) и дате создания, если аватаров несколько (от новых к старым)
+  const avatar = [...filteredData].sort((a, b) => {
+    if (b.ava !== a.ava) return Number(b.ava) - Number(a.ava);
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  })[0];
 
-  // обрабатываем файл для быстрой загрузки начального слайда
-  const firstItem: any = await processFile(head);
-  if (firstItem) {
-    state.files.push(firstItem);
+  const avatarIndex = filteredData.indexOf(avatar);
+  const processedAvatar: any = await processFile(avatar);
+
+  if (processedAvatar) {
+    // обрабатываем аватар для быстрой загрузки начального слайда
+    state.files = [processedAvatar];
     state.show = true;
-    changeSlide(firstItem.id);
+    await nextTick();
+    changeSlide(processedAvatar.id);
   }
 
   // оставшиеся файлы обрабатываем параллельно
-  if (tail.length) {
-    const others = await Promise.all(tail.map(f => processFile(f)));
-    state.files.push(...others.filter(Boolean));
-    if (!state.show) {
-      state.show = true;
-      changeSlide(state.files[0]?.id);
-    }
+  const othersPromises = filteredData.map((file, index) =>
+    index === avatarIndex ? Promise.resolve(processedAvatar) : processFile(file)
+  );
+
+  const allProcessed = await Promise.all(othersPromises);
+  state.files = allProcessed.filter(Boolean);
+
+  if (!state.show && state.files.length) {
+    state.show = true;
   }
+
+  await nextTick();
+  changeSlide(avatar.id);
 };
 
 defineExpose({
@@ -105,7 +110,6 @@ watch(
   () => props.data,
   async () => {
     await setFiles();
-    changeSlide(state.files[0]?.id);
   },
   { deep: true }
 );
