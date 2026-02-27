@@ -192,6 +192,12 @@
               <YTableTd
                 class="center"
                 data-testid="OperationPathInfo-Tbody-FullName"
+                :class="[
+                  getAlertDateClass(
+                    obj.operation.calculateNeedsTime,
+                    obj.operation.planReadyDate
+                  )
+                ]"
                 :rowspan="obj.operation.rowSpan"
               >
                 {{
@@ -403,6 +409,7 @@ import { useTechProcess } from '@/stores/techprocess';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();

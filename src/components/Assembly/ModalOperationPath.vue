@@ -36,14 +36,6 @@
         </h3>
       </div>
 
-      <ComplectationTable
-        v-if="state.fetchedAssemble?.cbed"
-        data-testid="ModalOperationPath-ComplectationTable"
-        :collected="state.fetchedAssemble?.collected"
-        :entity="state.fetchedAssemble?.cbed"
-        :entity-type="state.fetchedAssemble?.type_izd"
-      />
-
       <Accordion title="Сборки" open>
         <ComplectationTableNew
           :items="stateComplectTable.cbeds"
@@ -128,7 +120,6 @@
  * Кликнул на ячейку в колонке Операции "Иконка крестика"
  */
 
-import ComplectationTable from '@/components/Assembly/ComplectationTable.vue';
 import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
 import { reactive, ref, watch } from 'vue';
 import print from 'print-js';

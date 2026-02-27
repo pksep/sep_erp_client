@@ -12,6 +12,7 @@ import {
   ModelCbed,
   ModelDetal,
   ModelTechProcess,
+  ModuleInclude,
   moreMinusNum,
   returnKolvoCreateWorking
 } from '@pksep/zod-shared';
@@ -139,7 +140,8 @@ const useComplectationTable = () => {
 
           for (const listCbedItem of listCbed) {
             const cbed = await fetchById({
-              id: listCbedItem.id
+              id: listCbedItem.id,
+              modelsInclude: [ModuleInclude.assemble, ModuleInclude.techProcess]
             });
             if (!cbed) continue;
 
@@ -155,6 +157,8 @@ const useComplectationTable = () => {
               unit: getMesureShortName(listCbedItem.measureId),
               image: cbed.ava_path,
               demandByPT: listCbedItem.quantity * state.needByParent,
+              calculatedTimePreapare: cbed.calculateNeedsTime,
+              calculatedTimeComplectation: cbed.calculateComplectNeedsTime,
               demandByShipment: state.shipmentQuantity * listCbedItem.quantity,
               totalDeficit: cbed.deficit,
               demandByStorage: state.productionOrdered * listCbedItem.quantity,
@@ -177,7 +181,7 @@ const useComplectationTable = () => {
           for (const listDetalItem of det) {
             const detal = await fetchGetDetal({
               id: listDetalItem.id,
-              modelsInclude: []
+              modelsInclude: [ModuleInclude.metaloworking]
             });
             if (!detal) continue;
 
@@ -195,6 +199,7 @@ const useComplectationTable = () => {
               name: listDetalItem.name,
               countPerCbed: listDetalItem.quantity,
               unit: getMesureShortName(listDetalItem.measureId),
+              calculatedTimePreapare: detal.calculateNeedsTime,
               demandByShipment: state.shipmentQuantity * listDetalItem.quantity,
               totalDeficit: detal.deficit,
               demandByPT: listDetalItem.quantity * state.needByParent,

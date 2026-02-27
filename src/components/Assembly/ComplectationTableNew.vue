@@ -182,11 +182,7 @@
           v-if="type === IzdType.material"
           class="complectation-table__td center"
         >
-          {{
-            item.calculatedTimeDelivery
-              ? getLocalDateAndTime(item.calculatedTimeDelivery, true)
-              : '-'
-          }}
+          {{ getLocalDateAndTime(item.calculatedTimeDelivery, true) }}
         </YTableTd>
 
         <!-- Расчётная дата изготовления -->
@@ -194,11 +190,7 @@
           v-if="type === IzdType.cbed || type === IzdType.detal"
           class="complectation-table__td center"
         >
-          {{
-            item.calculatedTimePreapare
-              ? getLocalDateAndTime(item.calculatedTimePreapare, true)
-              : '-'
-          }}
+          {{ getLocalDateAndTime(item.calculatedTimePreapare, true) }}
         </YTableTd>
 
         <!-- Расчётная дата комплектации -->
@@ -206,11 +198,7 @@
           v-if="type === IzdType.cbed"
           class="complectation-table__td center"
         >
-          {{
-            item.calculatedTimeComplectation
-              ? getLocalDateAndTime(item.calculatedTimeComplectation, true)
-              : '-'
-          }}
+          {{ getLocalDateAndTime(item.calculatedTimeComplectation, true) }}
         </YTableTd>
 
         <!-- Кол-во на 1 СБ -->
