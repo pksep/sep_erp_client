@@ -144,7 +144,9 @@
               <YButton
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
-                :disabled="!isOperationsWithUsers(operations)"
+                :disabled="
+                  !isOperationsWithUsers(operations) || state.isFectching
+                "
                 @click="addingProductionTask(operations)"
               >
                 Сохранить ПЗ

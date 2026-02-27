@@ -77,7 +77,7 @@
         <col style="width: 90px" />
 
         <!-- Список операций -->
-        <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
+        <col v-for="i in getMaxLengthOperation" :key="i" style="width: 135px" />
 
         <!-- 1 шт -->
         <col style="width: 90px" />
@@ -492,8 +492,14 @@
 
             <!-- Расчётная дата изготовления -->
             <YTableTd
-              class="center"
+              class="operation-table-production__td center"
               data-testid="OperationTableProduction-tdUrgencyDate"
+              :class="[
+                getAlertDateClass(
+                  productionItem.calculateNeedsTime,
+                  productionItem.calculatedCreateTime
+                )
+              ]"
               :rowspan="1"
             >
               {{
@@ -501,6 +507,14 @@
                   ? getLocalDateAndTime(productionItem.calculateNeedsTime, true)
                   : '-'
               }}
+
+              <YIcon
+                v-if="productionItem.isHasIncorrectDate"
+                class="operation-table-production__icon operation-table-production__icon_time"
+                height="16"
+                name="time-attention"
+                width="16"
+              />
             </YTableTd>
 
             <!-- Дата плановой отгрузки -->
@@ -557,63 +571,43 @@
             </YTableTd>
 
             <!-- Операции -->
-            <YTableTd
+            <TableTdOperationExtension
               v-for="operInx of [...Array(getMaxLengthOperation).keys()]"
+              :id="productionItem.operations?.[operInx]?.id"
               :key="`oper_${operInx}`"
-              data-testid="OperationTableProduction-tdOperations"
-              :class="{
-                center: true,
-                operation: true,
-                'founded-operation': props.typeOperationIds?.includes(
-                  productionItem.operations?.[operInx]?.name
-                ),
-                [calculateOperationStyle(
-                  productionItem.operations?.[operInx]?.markCreated,
-                  productionItem.actualCount
-                )]: true
-              }"
-              :rowspan="1"
-              :style="{
-                hyphens: 'auto',
-                background:
-                  !productionItem.operations?.[operInx] &&
-                  'var(--button-neutral-color)',
-                borderColor: productionItem.operations?.[operInx]
-                  ? 'var(--border-color)'
-                  : 'var(--border-color)'
-              }"
+              :count="productionItem.operations?.[operInx]?.actualCount"
+              :date-execute="
+                productionItem.operations?.[operInx]?.calculateNeedsTime
+              "
+              :execution-time="
+                productionItem.operations?.[operInx]?.minutesToDo
+              "
+              :finished-count="
+                productionItem.operations?.[operInx]?.markCreated
+              "
+              :is-correct-date="
+                productionItem.operations?.[operInx]?.isCorrectDate
+              "
+              :is-has-material="productionItem?.isHasMaterial"
+              :is-show-material-info="
+                operInx === 0 &&
+                productionItem.workingType === StockOrderType.metall
+              "
+              :main-time="productionItem.operations?.[operInx]?.mainTime"
+              :start-time="productionItem?.startTime"
+              @unmount-click="
+                operationId =>
+                  handleClickOnOperation(
+                    operationId,
+                    productionItem.productionTaskId,
+                    productionItem?.id,
+                    productionItem.workingType,
+                    productionItem.actualCountByProductionTotal || 0
+                  )
+              "
             >
-              <p v-if="!productionItem.operations?.[operInx]">-</p>
-
-              <div v-else>
-                <p>
-                  {{ productionItem.operations?.[operInx]?.full_name }}
-                </p>
-
-                <span
-                  >({{ productionItem.operations?.[operInx]?.markCreated }}/{{
-                    productionItem.operations?.[operInx]?.actualCount
-                  }})</span
-                >
-                <div class="center_block">
-                  <YTooltip
-                    hint="Время выполнения 1 шт ч/мин"
-                    position="bottom-left"
-                  >
-                    <div class="center_block" style="margin-top: 0">
-                      <YIcon height="13" name="time" width="13" />
-                    </div>
-                  </YTooltip>
-                  ({{
-                    getTimeFromMinute(
-                      productionItem.operations?.[operInx]?.mainTime +
-                        productionItem.operations?.[operInx]?.helperTime +
-                        productionItem.operations?.[operInx]?.preTime
-                    )
-                  }})
-                </div>
-              </div>
-            </YTableTd>
+              {{ productionItem.operations?.[operInx]?.full_name }}
+            </TableTdOperationExtension>
 
             <!-- 1 шт -->
             <YTableTd
@@ -720,6 +714,15 @@
       @unmount-change-options="unmountChangeOperations"
       @unmount-close="closeOperationModal"
     />
+
+    <ModalOperationByPt
+      :entity-id="state.selectedEntityId"
+      :entity-type="state.selecteEntityType"
+      :open="state.isShowOperationByPtModal"
+      :operation-id="state.selectedId"
+      :production-task-id="state.selectProductionTaskId"
+      @unmount-close="unmountCloseModal"
+    />
   </div>
 </template>
 
@@ -757,6 +760,9 @@ import usePopover from '@/extensions/popover/use-popover';
 import TableImage from '@/UI/TableImage.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
+import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
@@ -807,6 +813,11 @@ const state = reactive({
   showOperationPathModal: false,
   isShowAssembleOperationModal: false,
   assembleId: null,
+  selectedId: null,
+  selecteEntityType: null,
+  selectedEntityId: null,
+  selectProductionTaskId: null,
+  isShowOperationByPtModal: false,
 
   tdSelect: null,
   openProduct: false,
@@ -818,6 +829,14 @@ const state = reactive({
   searchString: props.searchString,
   getAllCount: computed(() => productionTaskStore.getOnlineBoardProductionCount)
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowOperationByPtModal = false;
+  state.selectedId = null;
+  state.selecteEntityType = null;
+  state.selectedEntityId = null;
+  state.selectProductionTaskId = null;
+};
 
 const unmountBanMark = (mark: ModelMarks): void => {
   if (state.metaloworkingId)
@@ -832,6 +851,30 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
 
   if (state.assembleId)
     emit('unmount-change-operations', operations, state.assembleId);
+};
+
+const handleClickOnOperation = (
+  operationId: number,
+  productionTaskId: number,
+  entityId: number,
+  entityType: StockOrderType,
+  shipmentByProductionTask?: number
+): void => {
+  if (!shipmentByProductionTask || shipmentByProductionTask === 0) {
+    showMessage('', 'Деталь не заказана в ПЗ', 'w');
+    return;
+  }
+
+  if (!entityId) {
+    showMessage('', 'Ошибка открытия модального окна', 'w');
+    return;
+  }
+
+  state.selectedId = operationId;
+  state.selecteEntityType = entityType;
+  state.selectedEntityId = entityId;
+  state.selectProductionTaskId = productionTaskId;
+  state.isShowOperationByPtModal = true;
 };
 
 const openPopover = (id: string): void => {
@@ -929,16 +972,6 @@ const handleSearch = (val: string) => {
   emit('unmount-search', val);
 };
 
-const calculateOperationStyle = (
-  markCreated: number,
-  actualCount: number
-): string => {
-  return markCreated >= actualCount
-    ? 'success_operation'
-    : markCreated === 0
-      ? 'work_operation'
-      : 'process_operation';
-};
 const openModal = item => {
   if (props.workingType === StockOrderType.metall) {
     state.openDetal = true;
@@ -1078,5 +1111,16 @@ td.operation-table__cell_left,
 .operation-table__image {
   --width: 100px;
   --height: 100px;
+}
+
+.operation-table-production__td {
+  position: relative;
+}
+
+.operation-table-production__icon_time {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  color: var(--text-color);
 }
 </style>
