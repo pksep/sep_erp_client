@@ -199,6 +199,12 @@ export interface ITaskTableEmit extends ITableEmit {
 
 export interface IExecutiveContentEmit {
   (e: 'unmount-changed-idx', id: number, idx: number): void;
+  (
+    e: 'unmount-change-executer',
+    operationPosId: number,
+    executerId: number,
+    executerLabel: string
+  ): void;
 }
 
 export interface ITablePTByEntityItem
