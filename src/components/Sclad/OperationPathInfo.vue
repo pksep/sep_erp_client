@@ -176,7 +176,7 @@
                 data-testid="OperationPathInfo-Tbody-FullName"
                 :rowspan="obj.operation.rowSpan"
               >
-                -
+                {{ getLocalDateAndTime(obj.operation.startTime, true) }}
               </YTableTd>
 
               <!-- Дата требуемой готовности на операцию -->
@@ -185,7 +185,7 @@
                 data-testid="OperationPathInfo-Tbody-FullName"
                 :rowspan="obj.operation.rowSpan"
               >
-                -
+                {{ getLocalDateAndTime(obj.operation.planReadyDate, true) }}
               </YTableTd>
 
               <!-- Дата планируемой готовности на операцию -->
@@ -194,7 +194,9 @@
                 data-testid="OperationPathInfo-Tbody-FullName"
                 :rowspan="obj.operation.rowSpan"
               >
-                -
+                {{
+                  getLocalDateAndTime(obj.operation.calculateNeedsTime, true)
+                }}
               </YTableTd>
 
               <!-- Норма времени на 1 шт.,час -->
@@ -400,7 +402,7 @@ import {
 import { useTechProcess } from '@/stores/techprocess';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { getTimeFromMinute } from '@/utils/time';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
