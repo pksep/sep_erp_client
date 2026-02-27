@@ -338,7 +338,10 @@
             getAlertDateClass(
               item.calculateNeedsTime,
               item.calculatedCreateTime
-            )
+            ),
+            {
+              color_red: getAlertIsNotExistMainTime(item?.operationsArr)
+            }
           ]"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
@@ -347,6 +350,11 @@
               ? getLocalDateAndTime(item.calculateNeedsTime, true)
               : '-'
           }}
+
+          <TableIsNotExistTimeIcon
+            v-if="getAlertIsNotExistMainTime(item?.operationsArr)"
+            class="operation-table-production__icon operation-table-production__icon_not-exist"
+          />
         </YTableTd>
 
         <!-- Заказано по ПЗ -->
@@ -521,11 +529,13 @@ import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import ModalDescription from '@/UI/ModalDescription.vue';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import {
   IzdType,
   ModelDocuments,
