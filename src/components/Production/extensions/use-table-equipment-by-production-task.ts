@@ -1,48 +1,83 @@
 import { useProductionTaskStore } from '@/stores/production-task';
+import useTypeOperationFilter from '@/UI/Filters/extension/use-type-operation-filter';
+import { showMessage } from '@/utils';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { printFromHtml } from '@/utils/print/print-from-html';
+import { isClientError } from '@pksep/reqi';
 import { StockOrderType } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
-import { onMounted, onUnmounted, reactive } from 'vue';
+import { onMounted, onUnmounted, reactive, watch } from 'vue';
 
 const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
   const productionTaskStore = useProductionTaskStore();
   const { getAllTaskForAllEquipment } = storeToRefs(productionTaskStore);
-
   const state = reactive<{
     isScrolling: boolean;
     items: any[];
     orderType: StockOrderType;
+    typeOperationId: string;
+    isFetching: boolean;
   }>({
     isScrolling: false,
+    isFetching: false,
     items: [],
-    orderType: StockOrderType.ass
+    orderType: StockOrderType.ass,
+    typeOperationId: ''
   });
+  const { state: stateTypeOperationFilter, setOptions } =
+    useTypeOperationFilter();
+
+  watch(
+    () => state.typeOperationId,
+    () => {
+      clearPagination();
+      fetchTasks();
+    }
+  );
 
   const fetchTasks = async (): Promise<any | null> => {
-    const func = async (): Promise<any | null> => {
-      const res = await productionTaskStore.fetchGetTaskForAllEquipment();
+    if (state.isFetching) return;
 
-      if (!res) return;
+    state.isFetching = true;
 
-      state.items = getAllTaskForAllEquipment.value.map(getTableItem);
+    try {
+      const func = async (): Promise<any | null> => {
+        const res = await productionTaskStore.fetchGetTaskForAllEquipment(
+          state.typeOperationId
+        );
 
-      return res;
-    };
+        if (!res) return;
 
-    if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
+        state.items = getAllTaskForAllEquipment.value.map(getTableItem);
 
-      return res;
+        return res;
+      };
+
+      if (options?.decorators?.fetch) {
+        const res = await options.decorators.fetch(func)();
+
+        return res;
+      }
+
+      return await func();
+    } catch (error) {
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+        return;
+      }
+
+      throw error;
+    } finally {
+      state.isFetching = false;
     }
-
-    return await func();
   };
 
   const clearPagination = (): void => {
     const func = (): void => {
       productionTaskStore.cleanProductionTask();
+
+      state.items = [];
     };
 
     if (options?.decorators?.clearPagination) {
@@ -80,7 +115,7 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
 
   onMounted(async () => {
     clearPagination();
-    await fetchTasks();
+    await Promise.all([fetchTasks(), setOptions()]);
   });
 
   onUnmounted(() => {
@@ -91,7 +126,8 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
     state,
     clearPagination,
     fetchTasks,
-    handlePrint
+    handlePrint,
+    stateTypeOperationFilter
   };
 };
 

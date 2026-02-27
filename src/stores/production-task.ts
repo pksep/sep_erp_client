@@ -398,8 +398,14 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
-    async fetchGetTaskForAllEquipment(): Promise<IUnicalEquipments[]> {
-      const result = await Reqi(`api/production-task/for-all-equipments`);
+    async fetchGetTaskForAllEquipment(
+      typeOperationId?: string | number
+    ): Promise<IUnicalEquipments[]> {
+      let row = `api/production-task/for-all-equipments`;
+      if (typeOperationId)
+        row = `api/production-task/for-all-equipments?typeOperationId=${typeOperationId}`;
+
+      const result = await Reqi(row);
       if (result) this.refreshAllTaskForAllEquipment(result);
 
       return result;
