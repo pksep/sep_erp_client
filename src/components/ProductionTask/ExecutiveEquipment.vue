@@ -637,6 +637,7 @@
             <!-- Начало работ по операции -->
             <YTableTd
               class="executive-table__td center"
+              :class="[getStartTimeClass(item.startTime, item.calculatedTime)]"
               :data-testid="`${dataTestid}-Row${item.id}-RequiredTime`"
             >
               {{ item?.startTime || '-' }}
@@ -940,7 +941,8 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 import { getTimeFromMinute } from '@/utils/time';
 import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
