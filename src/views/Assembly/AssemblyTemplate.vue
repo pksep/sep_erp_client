@@ -347,9 +347,13 @@
                   v-if="type === AssemblyTableTypeEnum.assembly"
                   class="center"
                   data-testid="OperationTable-tdStartTime"
-                  :class="{
-                    'no-print': !state.checkColumns.has('startTime')
-                  }"
+                  :class="[
+                    { 'no-print': !state.checkColumns.has('startTime') },
+                    getStartTimeClass(
+                      assemble.startTime,
+                      assemble.prevStartTime
+                    )
+                  ]"
                 >
                   {{ getLocalDateAndTime(assemble.startTime, true) || '-' }}
                 </YTableTd>
@@ -772,6 +776,7 @@ import Chip from '@/UI/Chips/Chip.vue';
 import printJS from 'print-js';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
