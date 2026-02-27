@@ -82,10 +82,10 @@ const { setQueries } = useFilters();
 const { fetchGetUserById } = useUsers();
 
 const props = defineProps<{
-  startDate: string | null;
-  endDate: string | null;
-  responsibleUserIds?: string | string[] | null;
-  typeEntity?: ActionEntityTypes | null;
+  startDate: string | null | undefined;
+  endDate: string | null | undefined;
+  responsibleUserIds?: string | string[] | null | undefined;
+  typeEntity?: ActionEntityTypes | null | undefined;
 }>();
 
 const defaultRange: IRangeForDatePicker = {
@@ -93,12 +93,12 @@ const defaultRange: IRangeForDatePicker = {
     ? new Date(props.startDate)
     : props.startDate === null
       ? null
-      : undefined,
+      : new Date(),
   end: props.endDate
     ? new Date(props.endDate)
     : props.endDate === null
       ? null
-      : undefined
+      : new Date()
 };
 
 const { range, handleChange } = useCalendar({
@@ -274,10 +274,15 @@ const setInitialUserOptions = async (): Promise<void> => {
 onMounted(async () => {
   state.loader = true;
   clearActions();
+
+  const usersIds = state.choosenUser.length
+    ? state.choosenUser.map(id => Number(id))
+    : undefined;
+
   await Promise.all([
     fetchActions({
       rangeDate: range.value,
-      responsibleId: state.choosenUser.map(Number) || undefined,
+      responsibleId: usersIds,
       typeObject: state.choosenCategory
     }),
 

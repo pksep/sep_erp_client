@@ -69,7 +69,7 @@
           >
             <YPopover
               class="table-action__popover"
-              tooltip="Документы"
+              tooltip="Цепочка событий"
               tooltip-position="top-left"
               :data-testid="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
               :is-show="state.openPopover[action.id]"
