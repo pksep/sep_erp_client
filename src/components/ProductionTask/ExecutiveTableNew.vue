@@ -323,7 +323,9 @@
         <!-- Начало работ по операции -->
         <YTableTd
           class="executive-table__td center"
-          :class="[getStartTimeClass(position.startTime, position.calculatedCreateTime)]"
+          :class="[
+            getStartTimeClass(position.startTime, position.firstPlanReadyDate)
+          ]"
         >
           {{ position.startTime }}
         </YTableTd>

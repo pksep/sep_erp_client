@@ -637,7 +637,9 @@
             <!-- Начало работ по операции -->
             <YTableTd
               class="executive-table__td center"
-              :class="[getStartTimeClass(item.startTime, item.calculatedTime)]"
+              :class="[
+                getStartTimeClass(item.startTime, item.firstPlanReadyDate)
+              ]"
               :data-testid="`${dataTestid}-Row${item.id}-RequiredTime`"
             >
               {{ item?.startTime || '-' }}

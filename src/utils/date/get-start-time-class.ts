@@ -1,7 +1,6 @@
 const getStartTimeClass = (
   startTime?: string | Date,
-  prevStartTime?: string | Date,
-  prevDuration?: number
+  firstPlanReadyDate?: string | Date
 ): string => {
   if (!startTime) return '';
 
@@ -14,20 +13,11 @@ const getStartTimeClass = (
   }
 
   // Условие 2: Наложение на предыдущую операцию
-  if (prevStartTime) {
-    const prevStart = new Date(prevStartTime).getTime();
+  if (firstPlanReadyDate) {
+    const firstPlanReady = new Date(firstPlanReadyDate).getTime();
 
-    if (prevDuration !== undefined) {
-      const prevEnd = prevStart + prevDuration * 60 * 1000;
-      // Если текущая операция начинается раньше, чем закончилась предыдущая
-      if (start < prevEnd) {
-        return 'color_red';
-      }
-    } else {
-      // Если длительность не указана, трактуем prevStartTime как границу (напр. расчетное время)
-      if (start < prevStart) {
-        return 'color_red';
-      }
+    if (start < firstPlanReady) {
+      return 'color_red';
     }
   }
 

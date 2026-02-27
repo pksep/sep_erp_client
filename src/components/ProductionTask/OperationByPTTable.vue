@@ -229,16 +229,13 @@
           <!-- Начало работ по операции -->
           <YTableTd
             class="operation-by-pt-table__td center"
-            :data-testid="`${dataTestid}-RowOperation-${pt.id}-StartTime`"
             :class="[
               getStartTimeClass(
                 operation.startTime,
-                pt.operations[pt.operations.indexOf(operation) - 1]
-                  ?.startTime,
-                pt.operations[pt.operations.indexOf(operation) - 1]
-                  ?.timeToPrepare
+                operation.firstPlanReadyDate
               )
             ]"
+            :data-testid="`${dataTestid}-RowOperation-${pt.id}-StartTime`"
           >
             {{
               operation.startTime

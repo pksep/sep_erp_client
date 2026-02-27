@@ -339,7 +339,7 @@
           v-if="props.workingType === StockOrderType.ass"
           class="center"
           data-testid="OperationTable-tdStartTime"
-          :class="[getStartTimeClass(item.startTime, item.calculatedCreateTime)]"
+          :class="[getStartTimeClass(item.startTime, item.firstPlanReadyDate)]"
         >
           {{ getLocalDateAndTime(item.startTime, true) }}
         </YTableTd>

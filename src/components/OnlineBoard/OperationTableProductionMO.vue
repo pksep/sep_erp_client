@@ -294,9 +294,11 @@
         <!-- Начало работ -->
         <YTableTd
           class="center"
-          :class="[getStartTimeClass(item.startTime, item.calculateNeedsTime)]"
           data-testid="OperationTable-tdStartDate"
-          >{{ item.startTime ? getLocalDateAndTime(item.startTime, true) : '-' }}</YTableTd
+          :class="[getStartTimeClass(item.startTime, item.firstPlanReadyDate)]"
+          >{{
+            item.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
+          }}</YTableTd
         >
 
         <!-- Изображение -->

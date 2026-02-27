@@ -464,8 +464,13 @@
             <YTableTd
               v-if="props.workingType === StockOrderType.ass"
               class="center"
-              :class="[getStartTimeClass(productionItem.startTime, productionItem.calculatedCreateTime)]"
               data-testid="OperationTableProduction-tdUrgencyDate"
+              :class="[
+                getStartTimeClass(
+                  productionItem.startTime,
+                  productionItem.firstPlanReadyDate
+                )
+              ]"
               :rowspan="1"
             >
               {{
