@@ -29,6 +29,7 @@ export interface IComplectationTableItem {
   calculatedTimePreapare?: string;
   calculatedTimeComplectation?: string;
   calculatedTimeDelivery?: string;
+  requiredTime?: string;
   countPerCbed: number;
   freeCount: number;
   demandByPT: number;

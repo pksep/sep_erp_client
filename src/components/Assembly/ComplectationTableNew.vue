@@ -66,6 +66,14 @@
         </YTableTh>
 
         <YTableTh
+          v-if="type === IzdType.cbed || type === IzdType.detal"
+          class="complectation-table__th complectation-table__th_calc-date-prepare"
+          :data-testid="`${dataTestid}-HeadRow-ThCalcDatePrepare`"
+        >
+          Требуемое дата изготовления
+        </YTableTh>
+
+        <YTableTh
           v-if="type === IzdType.cbed"
           class="complectation-table__th complectation-table__th_calc-date-complect"
           :data-testid="`${dataTestid}-HeadRow-ThCalcDateComplect`"
@@ -191,6 +199,14 @@
           class="complectation-table__td center"
         >
           {{ getLocalDateAndTime(item.calculatedTimePreapare, true) }}
+        </YTableTd>
+
+        <!-- Требуемая дата изготовления -->
+        <YTableTd
+          v-if="type === IzdType.cbed || type === IzdType.detal"
+          class="complectation-table__td center"
+        >
+          {{ getLocalDateAndTime(item.requiredTime, true) }}
         </YTableTd>
 
         <!-- Расчётная дата комплектации -->
