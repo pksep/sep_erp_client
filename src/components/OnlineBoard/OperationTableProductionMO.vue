@@ -411,7 +411,7 @@
             operationId =>
               handleClickOnOperation(
                 operationId,
-                item.productionTaskId,
+                item.detalProductionTaskId,
                 item.metalloworkingDetalId,
                 StockOrderType.metall,
                 item.shipmentByProductionTask || 0
@@ -534,6 +534,7 @@
           :entity-type="state.selecteEntityType"
           :open="state.isShowOperationByPtModal"
           :operation-id="state.selectedId"
+          :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>
