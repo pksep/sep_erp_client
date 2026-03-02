@@ -292,9 +292,14 @@
         }}</YTableTd>
 
         <!-- Начало работ -->
-        <YTableTd class="center" data-testid="OperationTable-tdStartDate">{{
-          item.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
-        }}</YTableTd>
+        <YTableTd
+          class="center"
+          data-testid="OperationTable-tdStartDate"
+          :class="[getStartTimeClass(item.startTime, item.firstPlanReadyDate)]"
+          >{{
+            item.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
+          }}</YTableTd
+        >
 
         <!-- Изображение -->
         <YTableTd class="center" data-testid="OperationTable-tdImage">
@@ -588,6 +593,7 @@ import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.v
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 const props = defineProps<IOperationTabelProps>();
 

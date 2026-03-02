@@ -637,6 +637,9 @@
             <!-- Начало работ по операции -->
             <YTableTd
               class="executive-table__td center"
+              :class="[
+                getStartTimeClass(item.startTime, item.firstPlanReadyDate)
+              ]"
               :data-testid="`${dataTestid}-Row${item.id}-RequiredTime`"
             >
               {{ item?.startTime || '-' }}
@@ -949,6 +952,7 @@ import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 import { getTimeFromMinute } from '@/utils/time';
 import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';

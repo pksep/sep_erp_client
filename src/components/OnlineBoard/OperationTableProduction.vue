@@ -465,6 +465,12 @@
               v-if="props.workingType === StockOrderType.ass"
               class="center"
               data-testid="OperationTableProduction-tdUrgencyDate"
+              :class="[
+                getStartTimeClass(
+                  productionItem.startTime,
+                  productionItem.firstPlanReadyDate
+                )
+              ]"
               :rowspan="1"
             >
               {{
@@ -775,6 +781,7 @@ import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.v
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
