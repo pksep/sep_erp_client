@@ -164,9 +164,9 @@ const useComplectationTable = () => {
               totalDeficit: cbed.deficit,
               demandByStorage: state.productionOrdered * listCbedItem.quantity,
               opeartionCount: techProcesses.operations.length,
-              deficitByPT: calculateDeficitByProductionTask(
-                cbed,
-                listCbedItem.quantity
+              deficitByPT: Math.min(
+                calculateDeficitByProductionTask(cbed, listCbedItem.quantity),
+                0
               ),
               freeCount: Math.max(cbed.quantity - cbed.in_kit, 0),
               percent
@@ -207,9 +207,9 @@ const useComplectationTable = () => {
               demandByPT: listDetalItem.quantity * state.needByParent,
               demandByStorage: state.productionOrdered * listDetalItem.quantity,
               opeartionCount: techProcesses.operations.length,
-              deficitByPT: calculateDeficitByProductionTask(
-                detal,
-                listDetalItem.quantity
+              deficitByPT: Math.min(
+                calculateDeficitByProductionTask(detal, listDetalItem.quantity),
+                0
               ),
               freeCount: Math.max(detal.quantity - detal.in_kit, 0),
               percent
@@ -259,10 +259,10 @@ const useComplectationTable = () => {
               demandByPT: listPokDetItem.quantity * state.needByParent,
               demandByShipment: shipmentsKolvo,
               totalDeficit: material.deficit,
-              demandByStorage: 0,
-              deficitByPT: calculateDeficitByProductionTask(
-                material,
-                listItemQuantity
+              demandByStorage: material.deficit_by_sclad,
+              deficitByPT: Math.min(
+                calculateDeficitByProductionTask(material, listItemQuantity),
+                0
               ),
               freeCount: Math.max(material.quantity - material.in_kit, 0),
               percent: 0
@@ -312,11 +312,11 @@ const useComplectationTable = () => {
             unit: getMesureShortName(materialListItem.measureId),
             demandByShipment: shipmentsKolvo,
             totalDeficit: material.deficit,
-            demandByStorage: 0,
+            demandByStorage: material.deficit_by_sclad,
             demandByPT: materialListItem.quantity * state.needByParent,
-            deficitByPT: calculateDeficitByProductionTask(
-              material,
-              listItemQuantity
+            deficitByPT: Math.min(
+              calculateDeficitByProductionTask(material, listItemQuantity),
+              0
             ),
             freeCount: Math.max(material.quantity - material.in_kit, 0),
             percent: 0
