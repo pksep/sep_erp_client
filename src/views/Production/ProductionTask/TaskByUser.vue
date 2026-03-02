@@ -28,7 +28,7 @@
         </div>
 
         <div
-          class="task-by-user__label"
+          class="task-by-user__filter"
           data-testid="TaskByUser-Content-LabelDateTime"
         >
           <div
@@ -39,6 +39,7 @@
           </div>
 
           <YCalendar
+            class="task-by-user__date"
             data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
             is-small
             :set-date="date"
@@ -58,6 +59,8 @@
             :model-value="date"
             @update:model-value="handleChangeTime"
           />
+
+          <YCalendar is-range :range @change="handleChangeRange" />
         </div>
 
         <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />
@@ -68,6 +71,7 @@
             :data-testid="`TaskByUser-Content-List-ExecutiveContent`"
             :positions="state.positions"
             :total-info="state.totalInfo"
+            @unmount-change-executer="unmountChangeResponsible"
             @unmount-changed-idx="unmountChangeIndex"
           />
         </div>
@@ -77,8 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { useProductionTaskStore } from '@/stores/production-task';
-import { reactive, useTemplateRef, watch } from 'vue';
+import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -105,15 +108,53 @@ import { isClientError } from '@pksep/reqi';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { ProductTypeEnum } from '@/utils/enums';
+import { IRangeForDatePicker } from '@/utils/interface';
+import useProductionTask from '@/api/production-task';
+import useFilters from '@/extensions/filters/use-filter';
 
 const route = useRoute();
 const router = useRouter();
-const productionTaskStore = useProductionTaskStore();
+const {
+  fetchGetTaskByUser,
+  fetchGetStartTimeByUserID,
+  fetchSetOrderIndex,
+  fetchSetStartTimeByUserId,
+  fetchSetResponsibleToProductionTaskItem
+} = useProductionTask();
 const { date, handleChange } = useCalendar({
-  defaultDate: await productionTaskStore
-    .getStartTime(+route.params.userId)
-    .then(res => new Date(res?.time || Date.now()))
+  defaultDate: await fetchGetStartTimeByUserID(+route.params.userId).then(
+    res => new Date(res?.time || Date.now())
+  )
 });
+
+const { setQueries } = useFilters();
+
+const props = defineProps<{
+  startDate?: string | null;
+  endDate?: string | null;
+  taskId: string | null;
+  userId: string | null;
+}>();
+
+const defaultRange: IRangeForDatePicker = {
+  start: props.startDate
+    ? new Date(props.startDate)
+    : props.startDate === null
+      ? null
+      : new Date(),
+  end: props.endDate
+    ? new Date(props.endDate)
+    : props.endDate === null
+      ? null
+      : new Date()
+};
+
+const { range, handleChange: handleChangeRange } = useCalendar({
+  defaultRange
+});
+
+const userId = Number(props.userId);
+const taskId = Number(props.taskId);
 
 const state = reactive<{
   positions: IExecutiveContentItem[];
@@ -138,16 +179,10 @@ const state = reactive<{
 const executiveContent = useTemplateRef('executiveContent');
 
 const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
-  const userId = Number(route.params.userId);
-  const taskId = Number(route.params.taskId);
-
   try {
     state.loader = true;
-    await productionTaskStore.setOrderIndex(idx, id);
-    state.data = await productionTaskStore.fetchGetTaskByUser({
-      userId,
-      taskId
-    });
+    await fetchSetOrderIndex(idx, id);
+    await getData();
 
     state.positions =
       state.data.positions?.map(item => getProductionTaskProps(item)) || [];
@@ -163,6 +198,41 @@ const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
     if (executiveContent) {
       executiveContent.value.init();
     }
+  } finally {
+    state.loader = false;
+  }
+};
+
+const unmountChangeResponsible = async (
+  operationPosId: number,
+  userId: number
+): Promise<void> => {
+  try {
+    state.loader = true;
+
+    const task = state.positions.find(
+      item => item.operationPositionId === operationPosId
+    );
+
+    if (!task) return;
+
+    await fetchSetResponsibleToProductionTaskItem({
+      productionPosId: operationPosId,
+      userId
+    });
+
+    state.positions = state.positions.filter(
+      item => item.operationPositionId !== operationPosId
+    );
+
+    init();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   } finally {
     state.loader = false;
   }
@@ -200,15 +270,19 @@ const leftToDo = (item: any): number => {
 };
 
 const getOperation = (
-  dataOperation: ModelOperation & { countCreated: number; fullName: string },
+  dataOperation: ModelOperation & {
+    countCreated: number;
+    fullName: string;
+  },
   myQuantity: number
 ): IShortOperationItem => {
   return {
     idx: dataOperation?.idx || 0,
     id: dataOperation.id,
-    typeOperationId: dataOperation.tOperationId,
+    typeOperationId: dataOperation.name,
     name: dataOperation.fullName,
     complited: dataOperation.countCreated,
+    mainTime: dataOperation.mainTime,
     total: myQuantity
   };
 };
@@ -259,10 +333,11 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     name: position.entity?.name,
     attention: position.entity?.attention || false,
     discontinued: position.entity?.discontinued || false,
-    image: position.entity?.ava_path,
+    image: position.entity?.avaPath,
     dateShipment: returnFirstDate(position),
     countByProductionTask: position.myQuantity,
     operation: position.operationQuantity || 0,
+    operationArr: position?.techProcess?.operations || [],
     remaining: leftToDo(position),
     currentOperation: position.mainOperation
       ? getOperation(position.mainOperation, position.myQuantity)
@@ -307,27 +382,27 @@ const handleChangeDate = (newDate: Date): void => {
 const setTime = async (): Promise<void> => {
   const userId = Number(route.params.userId);
 
-  await productionTaskStore.setStartTime({
+  await fetchSetStartTimeByUserId({
     userId,
     time: date.value.toString()
   });
 };
 
-const init = async () => {
-  const userId = Number(route.params.userId);
-  const taskId = Number(route.params.taskId);
+const getData = async (): Promise<void> => {
+  if (!userId) return;
 
-  if (!userId) {
-    showMessage('', 'Не верно переданы параметры', 'w');
-    return router.go(-1);
-  }
-
-  state.loader = true;
-
-  state.data = await productionTaskStore.fetchGetTaskByUser({
+  state.data = await fetchGetTaskByUser({
     userId,
-    taskId
+    taskId,
+    range: range.value
   });
+};
+
+const init = async () => {
+  state.loader = true;
+  if (!userId) return;
+
+  await getData();
 
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
@@ -346,6 +421,22 @@ const setTotalTime = (): void => {
   };
 };
 
+/**
+ * Устанавливаем данные для фильтров, чтобы при обновление страницы они сохранились
+ */
+const setPath = (): void => {
+  setQueries({
+    startDate: range.value?.start ? range.value?.start.toString() : null,
+
+    endDate: range.value?.end ? range.value?.end.toString() : null
+  });
+};
+
+watch([() => range.value.start, () => range.value.end], () => {
+  init();
+  setPath();
+});
+
 watch(
   () => date.value,
   async (newVal, oldVal) => {
@@ -357,6 +448,13 @@ watch(
   },
   { immediate: true }
 );
+
+onMounted(() => {
+  if (!userId) {
+    showMessage('', 'Не верно переданы параметры', 'w');
+    return router.go(-1);
+  }
+});
 </script>
 
 <style scoped>
@@ -368,9 +466,16 @@ watch(
 }
 .task-by-user__label {
   display: flex;
+  font-size: 18px;
   gap: 10px;
+  align-items: center;
+}
+
+.task-by-user__filter {
+  display: flex;
   font-size: 18px;
   max-height: 44px;
+  gap: 10px;
   align-items: center;
 }
 
@@ -392,7 +497,7 @@ watch(
   min-height: fit-content;
 }
 
-:deep(.date-picker-close-yui-kit) {
+.task-by-user__date:deep(.date-picker-close-yui-kit) {
   display: none !important;
 }
 </style>

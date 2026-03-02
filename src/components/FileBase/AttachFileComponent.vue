@@ -76,7 +76,7 @@ const props = withDefaults(defineProps<IAttachFileComponent>(), {
   dataTestid: 'AttachFileComponent'
 });
 
-const entity = defineModel();
+const entity = defineModel<ModelDocuments[]>();
 const state = reactive({
   isEdit: props.editable,
   fileModal: false,
@@ -106,6 +106,8 @@ const unmountFileModal = (res): void => {
       ...file,
       path: file.path
     }));
+
+  entity.value = state.entity.documents;
 };
 
 const addFileModal = (): void => {
@@ -119,12 +121,20 @@ watch(
   }
 );
 
+watch(
+  entity,
+  () => {
+    state.entity.documents = entity.value || [];
+  },
+  { immediate: true }
+);
+
 onMounted(() => {
-  state.entity = { documents: entity };
+  state.entity.documents = entity.value || [];
 });
 
 onUnmounted(() => {
-  state.entity = { documents: [] };
+  state.entity.documents = [];
 });
 </script>
 

@@ -1,6 +1,6 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IzdType, ModelComment } from '@pksep/zod-shared';
+import { IzdType, ModelComment, ModelOperation } from '@pksep/zod-shared';
 import { ITableEmit, IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IModalComplectKitProps extends IDataTestidProp, IYModal {
@@ -12,8 +12,13 @@ export interface IModalUncomplectKitProps extends IDataTestidProp, IYModal {
 }
 
 export interface IModalAddNewWaybillProps extends IDataTestidProp, IYModal {
+  // Накладная либо по assemble, либо по cbed либо по product id
+  // Assemble - по заказау
+  // cbed и product -  несут информативный характер и не имеют полноты информации
   assemblyId?: number;
-  typeOpen?: 'see' | 'add';
+  cbedId?: number;
+  productId?: number;
+  typeOpen?: 'see' | 'add' | 'change';
 }
 
 export interface IModalListWaybillForStockProps
@@ -57,6 +62,7 @@ export interface ITableComplectItem extends IComment {
   dateUrgency: string;
   dataShipment: string;
   operations: number;
+  operationsArr: ModelOperation[];
   deficits?: number;
   status: number;
   readness: number;
@@ -66,6 +72,7 @@ export interface ITableComplectItem extends IComment {
   startTime?: string;
   totalTime?: string;
   requiredTime?: string;
+  firstPlanReadyDate?: string;
 }
 
 interface IPopoverOption {

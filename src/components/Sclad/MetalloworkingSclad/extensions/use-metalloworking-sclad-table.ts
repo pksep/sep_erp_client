@@ -14,6 +14,7 @@ import {
   EntityTypes,
   IFiltersByByOrder,
   IFiltersByParents,
+  ModelDetal,
   ModelMetaloworking,
   ModelTechProcess,
   moreMinusNum,
@@ -286,12 +287,11 @@ const useMetalloworkinScladTable = (options?: {
       precentCreated: string;
     }
   ): IMetalloworkingScladExtensionTableItem => {
-    const productionOperationTas =
-      item.production_task?.[0]?.production_operation_pos?.find(
-        operation => operation.id === item.id
-      );
+    const orderedByProduction = item?.production_operation_pos.reduce(
+      (sum: number, item: ModelDetal) => sum + item.quantity,
+      0
+    );
 
-    const orderedByProduction = productionOperationTas?.quantity || 0;
     return {
       countOnWarehouse: item?.detal?.quantity || 0,
       dateByUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),

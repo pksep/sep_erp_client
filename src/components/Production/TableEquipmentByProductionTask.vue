@@ -126,7 +126,7 @@
             >
               <YPopover
                 class="table-equipment-by-production-task__popover"
-                tooltip="Редактор оборудования и др."
+                tooltip="ПЗ по оборудованию"
                 :data-testid="`${dataTestid}-Row${item.id}-Popover-Popover`"
                 :is-show="statePopover.popoverOpen[item.id]"
                 :options="item.popover"
@@ -305,21 +305,6 @@ const init = (): void => {
   state.items = props.items.map(item => ({
     ...item,
     popover: [
-      {
-        value: 'Редактор оборудования',
-        function: () => {
-          const { href } = router.resolve({
-            name: 'equipment-edit',
-            params: {
-              copy: 'false',
-              id: item.id
-            }
-          });
-
-          window.open(href, '_blank');
-        }
-      },
-
       {
         value: 'ПЗ по оборудованию',
         function: () => {

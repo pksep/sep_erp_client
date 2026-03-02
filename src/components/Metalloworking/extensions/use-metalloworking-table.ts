@@ -18,7 +18,8 @@ import {
   OrderTypeEnum,
   precentWorksAsOperation,
   IFiltersByParents,
-  EntityTypes
+  EntityTypes,
+  ModelDetal
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
@@ -26,7 +27,7 @@ import printJS from 'print-js';
 import { $tt } from '@/utils/translate';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -295,12 +296,11 @@ const useMetalloworkinTable = (options?: {
       calculateNeedsTime: string;
     }
   ): IMetalloworkingExtensionTableItem => {
-    const productionOperationTas =
-      item.production_task?.[0]?.production_operation_pos?.find(
-        operation => operation.id === item.id
-      );
+    const orderedByProduction = item?.production_operation_pos.reduce(
+      (sum: number, item: ModelDetal) => sum + item.quantity,
+      0
+    );
 
-    const orderedByProduction = productionOperationTas?.quantity || 0;
     const ordered = moreMinusNum(item?.kolvo_shipments - item?.kolvo_create);
 
     const totalTime = calculateTotalProductionTime(
@@ -341,12 +341,9 @@ const useMetalloworkinTable = (options?: {
       ordered,
       orderedByProduction,
       readness: Number(item?.precentCreated),
-      calculatedCreateTime: item.calculatedCreateTime
-        ? getLocalDateAndTime(item.calculatedCreateTime, true)
-        : '-',
-      calculateNeedsTime: item.calculateNeedsTime
-        ? getLocalDateAndTime(item.calculateNeedsTime, true)
-        : '-'
+      calculatedCreateTime: item.calculatedCreateTime,
+      calculateNeedsTime: item.calculateNeedsTime,
+      operationsArr: item?.detal?.techProcesses?.operations
     };
   };
 

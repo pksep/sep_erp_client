@@ -34,6 +34,7 @@ export const useCreateProductionTaskState = (
     searchStr: '',
     readinesstoComplectationIds: [],
     countReadinessToComplectation: 0,
+    isFectching: false,
     deficitFilter: ProductionTaskDeficitFilterEnum.all
   });
 

@@ -144,7 +144,9 @@
               <YButton
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
-                :disabled="!isOperationsWithUsers(operations)"
+                :disabled="
+                  !isOperationsWithUsers(operations) || state.isFectching
+                "
                 @click="addingProductionTask(operations)"
               >
                 Сохранить ПЗ
@@ -411,7 +413,6 @@ const handleUnmountPositions = () => {
 
 :deep(.create-production-task .filter) {
   gap: 15px;
-  margin: 5px 0 15px;
 }
 
 :deep(.step-3 fieldset.input-yui-kit .input-yui-kit__input) {

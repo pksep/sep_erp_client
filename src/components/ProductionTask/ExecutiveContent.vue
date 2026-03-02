@@ -8,6 +8,12 @@
           :data-testid="`${dataTestid}-Table-ColumnDrag`"
         />
 
+        <!-- popover -->
+        <col
+          style="width: 28px"
+          :data-testid="`${dataTestid}-Table-ColumnPopover`"
+        />
+
         <!-- № -->
         <col
           style="width: 38px"
@@ -18,6 +24,12 @@
         <col
           style="width: 96px"
           :data-testid="`${dataTestid}-Table-ColumnNumberPZ`"
+        />
+
+        <!-- Исполнитель -->
+        <col
+          style="width: 140px"
+          :data-testid="`${dataTestid}-Table-ColumnExecutor`"
         />
 
         <!-- Дата выполнения -->
@@ -62,7 +74,7 @@
           :data-testid="`${dataTestid}-Table-ColumnName`"
         />
 
-        <!-- Время изг. дефицитных Д и СБ -->
+        <!-- Время изг. дефицитных Д/СБ -->
         <col
           style="width: 150px"
           :data-testid="`${dataTestid}-Table-ColumnTime`"
@@ -128,12 +140,6 @@
           :data-testid="`${dataTestid}-Table-ColumnNextOperation`"
         />
 
-        <!-- Исполнитель -->
-        <col
-          style="width: 140px"
-          :data-testid="`${dataTestid}-Table-ColumnExecutor`"
-        />
-
         <!-- Дата исполнения -->
         <col
           style="width: 110px"
@@ -161,7 +167,13 @@
           <YTableTh
             class="executive-table__th"
             rowspan="2"
-            :data-testid="`${dataTestid}-Table-HeadRow1-ThNumber`"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThDrag`"
+          />
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThPopover`"
           />
 
           <YTableTh
@@ -178,6 +190,14 @@
             :data-testid="`${dataTestid}-Table-HeadRow1-ThDate`"
           >
             № ПЗ
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThExecutor`"
+          >
+            Исполнитель
           </YTableTh>
 
           <YTableTh
@@ -241,7 +261,7 @@
             rowspan="2"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThTime`"
           >
-            Время изг. дефицитных Д и СБ
+            Время изг. дефицитных Д/СБ
           </YTableTh>
 
           <YTableTh
@@ -326,14 +346,6 @@
 
           <YTableTh
             class="executive-table__th"
-            rowspan="2"
-            :data-testid="`${dataTestid}-Table-HeadRow1-ThExecutor`"
-          >
-            Исполнитель
-          </YTableTh>
-
-          <YTableTh
-            class="executive-table__th"
             colspan="3"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThMarks`"
           >
@@ -374,8 +386,8 @@
           v-model="state.positions"
           class="table-yui-kit__body"
           group="positions"
-          handle=".drag-handle"
-          item-key="idxByCurrentUser"
+          handle=".drag-handle_active"
+          item-key="operationPositionId"
           style="display: contents"
           tag="tbody"
           :data-testid="`${dataTestid}-Tbody`"
@@ -389,6 +401,11 @@
               <!-- drag -->
               <YTableTd
                 class="executive-table__td drag-handle"
+                :class="{
+                  'drag-handle_active':
+                    position.type !== IzdType.detal &&
+                    position?.currentOperation?.typeOperationId !== 26
+                }"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag`"
               >
                 <div
@@ -397,9 +414,42 @@
                   :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div`"
                 >
                   <YIcon
-                    color="var(--text-light-color)"
                     name="move"
                     :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div-IconMove`"
+                  />
+                </div>
+              </YTableTd>
+
+              <!-- Popopover -->
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Row${position.id}-Popover`"
+                @click.stop="
+                  togglePopover(position.operationPositionId, $event)
+                "
+              >
+                <div
+                  class="executive-table__wrapper"
+                  :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+                >
+                  <YPopover
+                    class="executive-table__popover"
+                    :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+                    :is-show="
+                      statePopover.popoverOpen[position.operationPositionId]
+                    "
+                    :options="[
+                      {
+                        value: 'Список заказов',
+                        function: () => {
+                          openShipmentsModal(position);
+                        }
+                      }
+                    ]"
+                    @click.stop="
+                      togglePopover(position.operationPositionId, $event)
+                    "
+                    @close="closePopover"
                   />
                 </div>
               </YTableTd>
@@ -418,6 +468,48 @@
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdNumberTask`"
               >
                 {{ position.numberTask }}
+              </YTableTd>
+
+              <!-- Исполнитель -->
+              <YTableTd
+                class="executive-table__td"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible`"
+              >
+                <div
+                  class="center_block"
+                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div`"
+                >
+                  <span
+                    v-if="!!position.responsibleUser?.login"
+                    class="link left"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Login`"
+                    @click="handleClickOnUser(position.responsibleUser?.id)"
+                  >
+                    {{ position.responsibleUser?.login }}
+                  </span>
+
+                  <YButton
+                    v-else
+                    class="select-button no-print"
+                    size="small"
+                    type="secondary"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Choose`"
+                    @click.stop="selectUser(position)"
+                  >
+                    Выбрать
+                  </YButton>
+
+                  <YButton
+                    v-if="!!position.responsibleUser?.login"
+                    class="reset-button no-print"
+                    size="small"
+                    type="secondary"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Reset`"
+                    @click.stop="selectUser(position)"
+                  >
+                    <YIcon height="18" name="reset" width="18" />
+                  </YButton>
+                </div>
               </YTableTd>
 
               <!-- Дата выполнения -->
@@ -551,11 +643,11 @@
               <YTableTd
                 class="executive-table__td center"
                 :class="{
-                  'executive-table__td_danger':
-                    position.calculatedTime && position.requiredTime
-                      ? new Date(position.calculatedTime) >
-                        new Date(position.requiredTime)
-                      : false
+                  'executive-table__td_danger': getAlertDateClass(
+                    position.requiredTime,
+                    position.calculatedTime
+                  ),
+                  color_red: getAlertIsNotExistMainTime(position.operationArr)
                 }"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdCalculatedTime`"
               >
@@ -564,6 +656,11 @@
                     ? getLocalDateAndTime(position.requiredTime, true)
                     : '-'
                 }}
+
+                <TableIsNotExistTimeIcon
+                  v-if="getAlertIsNotExistMainTime(position.operationArr)"
+                  class="executive-table__icon executive-table__icon_not-exist"
+                />
               </YTableTd>
 
               <!-- Кол-во заказанное по ПЗ -->
@@ -625,48 +722,6 @@
               >
                 {{ position.nextOperation.name }}
               </TableTdOperation>
-
-              <!-- Исполнитель -->
-              <YTableTd
-                class="executive-table__td"
-                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible`"
-              >
-                <div
-                  class="center_block"
-                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div`"
-                >
-                  <span
-                    v-if="!!position.responsibleUser?.login"
-                    class="link left"
-                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Login`"
-                    @click="handleOpenProfile(position.responsibleUser?.id)"
-                  >
-                    {{ position.responsibleUser?.login }}
-                  </span>
-
-                  <YButton
-                    v-else
-                    class="select-button no-print"
-                    size="small"
-                    type="secondary"
-                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Choose`"
-                    @click.stop="selectUser(position)"
-                  >
-                    Выбрать
-                  </YButton>
-
-                  <YButton
-                    v-if="!!position.responsibleUser?.login"
-                    class="reset-button no-print"
-                    size="small"
-                    type="secondary"
-                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Reset`"
-                    @click.stop="selectUser(position)"
-                  >
-                    <YIcon height="18" name="reset" width="18" />
-                  </YButton>
-                </div>
-              </YTableTd>
 
               <!-- marks -->
               <YTableTd
@@ -749,7 +804,7 @@
         >
           <YTableTd
             class="executive-table__td executive-table__td_bold"
-            colspan="10"
+            colspan="12"
           >
             Итого:
           </YTableTd>
@@ -836,6 +891,13 @@
       @unmount-close="unmountCloseModal"
     />
 
+    <ModalShipmentsToIzed
+      :id="state.selectedId"
+      :open="state.isShowOrdersModal"
+      :type="state.selectedType"
+      @unmount-close="unmountCloseModal"
+    />
+
     <ModalMark
       :id="state?.selectedMarkItem?.id"
       :data-testid="`${dataTestid}-ModalMark`"
@@ -858,13 +920,19 @@
       @close="state.showModalUser = false"
       @unmount="unmountUserModal"
     />
+
+    <ModalUserInfo
+      :id="state.selectedId"
+      :open="state.isShowUserModal"
+      @unmount-close="unmountCloseModal"
+    />
   </Teleport>
 </template>
 
 <script setup lang="ts">
 import {
-  IExecutiveBodyProps,
   IExecutiveContentEmit,
+  IExecutiveContentItem,
   IExecutiveContentProps,
   IExecutiveMark,
   IExecutiveTableItem
@@ -877,28 +945,26 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import TableImage from '@/UI/TableImage.vue';
-import {
-  IzdType,
-  ModelUser,
-  openInNewTab,
-  ProductionOperationType
-} from '@pksep/zod-shared';
+import { IzdType, ModelUser, ProductionOperationType } from '@pksep/zod-shared';
 import printJS from 'print-js';
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
-import { useProductionTaskStore } from '@/stores/production-task';
-import { useRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import usePopover from '@/extensions/popover/use-popover';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
 
-const router = useRouter();
-const productionTaskStore = useProductionTaskStore();
+const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   dataTestid: 'ExecutiveContent'
@@ -916,6 +982,8 @@ const state = reactive({
   isShowDetalModal: false,
   isShowMetalloworkingOperationModal: false,
   isShowAssembleOperationModal: false,
+  isShowUserModal: false,
+  isShowOrdersModal: false,
   isShowMarkModal: false,
   keyModal: 0,
 
@@ -924,14 +992,14 @@ const state = reactive({
 });
 
 const handleChangeOrder = (val: {
-  moved: { oldIndex: number; newIndex: number; element: IExecutiveBodyProps };
+  moved: { oldIndex: number; newIndex: number; element: IExecutiveContentItem };
 }): void => {
   const newIdx = state.oldPositions[val.moved.newIndex].idxByCurrentUser;
 
-  emit('unmount-changed-idx', val.moved.element.operationPosId, newIdx);
+  emit('unmount-changed-idx', val.moved.element.operationPositionId, newIdx);
 };
 
-const selectUser = (position: IExecutiveBodyProps) => {
+const selectUser = (position: IExecutiveContentItem) => {
   state.selectedPosition = position;
   state.showModalUser = true;
 };
@@ -939,12 +1007,12 @@ const selectUser = (position: IExecutiveBodyProps) => {
 const unmountUserModal = async (user: ModelUser) => {
   if (!user) return;
 
-  await productionTaskStore.setResponsible({
-    userId: user.id,
-    productionPosId: state.selectedPosition.productionOperationpositionId
-  });
-
-  state.selectedPosition.responsibleUser = user;
+  emit(
+    'unmount-change-executer',
+    state.selectedPosition.operationPositionId,
+    +user.id,
+    user.login
+  );
 
   state.selectedPosition = null;
   state.showModalUser = false;
@@ -957,6 +1025,8 @@ const unmountCloseModal = () => {
   state.isShowMetalloworkingOperationModal = false;
   state.isShowAssembleOperationModal = false;
   state.isShowMarkModal = false;
+  state.isShowOrdersModal = false;
+  state.isShowUserModal = false;
   state.selectedMarkItem = null;
   state.selectedMarkId = null;
   state.selectedId = null;
@@ -1057,14 +1127,15 @@ const handlePrint = (): void => {
   style.remove();
 };
 
-const handleOpenProfile = (id: number): void => {
-  const route = router.resolve({
-    name: 'profile',
-    params: {
-      id
-    }
-  });
-  openInNewTab(route.fullPath);
+const handleClickOnUser = (id: number): void => {
+  state.selectedId = id;
+  state.isShowUserModal = true;
+};
+
+const openShipmentsModal = (item: IExecutiveTableItem): void => {
+  state.selectedId = item.entityId;
+  state.isShowOrdersModal = true;
+  state.selectedType = item.type;
 };
 
 defineExpose({
@@ -1080,10 +1151,11 @@ defineExpose({
   gap: 15px;
   background-color: var(--white);
   border-radius: 10px;
+  height: calc(100vh - 310px);
 }
 
 .executive-table {
-  height: calc(100vh - 340px);
+  max-height: calc(100vh - 340px);
 }
 
 .task-by-user__button {
@@ -1142,6 +1214,10 @@ button.executive-table__button {
 
   background-color: var(--background-light-color);
   color: var(--primary-color);
+}
+
+.executive-table__td {
+  position: relative;
 }
 
 .executive-table__td .marks {
@@ -1221,5 +1297,18 @@ button.executive-table__button {
 .executive-table__table-image {
   --width: 85px;
   --height: 76px;
+}
+
+.drag-handle {
+  color: var(--border-color);
+}
+
+.drag-handle_active {
+  color: var(--text-light-color);
+}
+
+.executive-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

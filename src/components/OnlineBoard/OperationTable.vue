@@ -64,7 +64,7 @@
       <col style="width: 90px" />
 
       <!-- Список операций -->
-      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
+      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 135px" />
 
       <!-- 1 шт -->
       <col style="width: 90px" />
@@ -337,14 +337,18 @@
         <!-- Начало работ -->
         <YTableTd
           v-if="props.workingType === StockOrderType.ass"
-          class="center"
+          class="center operation-table__td"
           data-testid="OperationTable-tdStartTime"
+          :class="[getStartTimeClass(item.startTime, item.firstPlanReadyDate)]"
         >
           {{ getLocalDateAndTime(item.startTime, true) }}
         </YTableTd>
 
         <!-- Требуемое время готовности -->
-        <YTableTd class="center" data-testid="OperationTable-tdStartTime">
+        <YTableTd
+          class="center operation-table__td"
+          data-testid="OperationTable-tdStartTime"
+        >
           {{
             item.calculatedCreateTime
               ? getLocalDateAndTime(item.calculatedCreateTime, true)
@@ -353,12 +357,41 @@
         </YTableTd>
 
         <!-- Расчётная дата изготовления -->
-        <YTableTd class="center" data-testid="OperationTable-tdEstimateDate">
+        <YTableTd
+          class="center operation-table__td"
+          data-testid="OperationTable-tdEstimateDate"
+          :class="[
+            getAlertDateClass(
+              item.calculateNeedsTime,
+              item.calculatedCreateTime
+            ),
+            {
+              color_red: getAlertIsNotExistMainTime(
+                item.entity?.techProcesses?.operations
+              )
+            }
+          ]"
+        >
           {{
             item.calculateNeedsTime
               ? getLocalDateAndTime(item.calculateNeedsTime, true)
               : '-'
           }}
+
+          <YIcon
+            v-if="item.isHasIncorrectDate"
+            class="operation-table__icon operation-table__icon_time"
+            height="16"
+            name="time-attention"
+            width="16"
+          />
+
+          <TableIsNotExistTimeIcon
+            v-if="
+              getAlertIsNotExistMainTime(item.entity?.techProcesses?.operations)
+            "
+            class="operation-table__icon operation-table__icon_not-exist"
+          />
         </YTableTd>
 
         <!-- Дата по срочности -->
@@ -402,55 +435,34 @@
         </YTableTd>
 
         <!-- Операции -->
-        <YTableTd
+        <TableTdOperationExtension
           v-for="(operation, operInx) of drawOperations(item)"
+          :id="operation.id"
           :key="`oper_${operInx}`"
-          data-testid="OperationTable-tdOperations"
-          :class="{
-            center: true,
-            operation: true,
-            'founded-operation': props.typeOperationIds?.includes(
-              operation.name
-            ),
-            [calculateOperationStyle(operation.markCreated, item.actualCount)]:
-              true
-          }"
-          :style="{
-            hyphens: 'auto',
-            background: !operation && 'var(--button-neutral-color)',
-            borderColor: operation
-              ? 'var(--border-color)'
-              : 'var(--border-color)'
-          }"
+          :count="operation.actualCount"
+          :date-execute="operation.calculateNeedsTime"
+          :execution-time="operation.minutesToDo"
+          :finished-count="operation.markCreated"
+          :is-correct-date="operation.isCorrectDate"
+          :is-has-material="item.isHasMaterial"
+          :is-show-material-info="
+            operInx === 0 && props.workingType === StockOrderType.metall
+          "
+          :main-time="operation.mainTime"
+          :start-time="item.startTime"
+          @unmount-click="
+            operationId =>
+              handleClickOnOperation(
+                operationId,
+                item?.actualCountByProduction?.id,
+                item.id,
+                props.workingType,
+                item.actualCountByProduction?.quantity || 0
+              )
+          "
         >
-          <p v-if="!operation">-</p>
-          <div v-else>
-            <p>
-              {{ operation.full_name }}
-            </p>
-
-            <span
-              >({{ operation.markCreated }}/{{ operation.actualCount }})</span
-            >
-
-            <div class="center_block">
-              <YTooltip
-                hint="Время выполнения 1 шт ч/мин"
-                position="bottom-left"
-              >
-                <div class="center_block" style="margin-top: 0">
-                  <YIcon height="13" name="time" width="13" />
-                </div>
-              </YTooltip>
-
-              ({{
-                getTimeFromMinute(
-                  operation.mainTime + operation.helperTime + operation.preTime
-                )
-              }})
-            </div>
-          </div>
-        </YTableTd>
+          {{ operation.full_name }}
+        </TableTdOperationExtension>
 
         <!-- 1 шт -->
         <YTableTd
@@ -553,6 +565,15 @@
     @unmount-close="closeOperationModal"
     @unmount-mark-ban="unmountBanMark"
   />
+
+  <ModalOperationByPt
+    :entity-id="state.selectedEntityId"
+    :entity-type="state.selecteEntityType"
+    :open="state.isShowOperationByPtModal"
+    :operation-id="state.selectedId"
+    :production-task-id="state.selectProductionTaskId"
+    @unmount-close="unmountCloseModal"
+  />
 </template>
 
 <script setup lang="ts">
@@ -587,6 +608,12 @@ import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
+import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -632,6 +659,12 @@ const state = reactive({
 
   pathCDN: computed(() => PATH_TO_FILE_CDN),
 
+  selectedId: null,
+  selecteEntityType: null,
+  selectedEntityId: null,
+  selectProductionTaskId: null,
+  isShowOperationByPtModal: false,
+
   tdSelect: null,
   openProduct: false,
   openDetal: false,
@@ -661,6 +694,32 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
 
   if (state.assembleId)
     emit('unmount-change-operations', operations, state.assembleId);
+};
+
+const unmountCloseModal = (): void => {
+  state.isShowOperationByPtModal = false;
+  state.selectedId = null;
+  state.selecteEntityType = null;
+  state.selectedEntityId = null;
+  state.selectProductionTaskId = null;
+};
+
+const handleClickOnOperation = (
+  operationId: number,
+  productionTaskId: number,
+  entityId: number,
+  entityType: StockOrderType,
+  shipmentByProductionTask?: number
+): void => {
+  if (!shipmentByProductionTask || shipmentByProductionTask === 0) {
+    showMessage('', 'Деталь не заказана в ПЗ', 'w');
+    return;
+  }
+  state.selectedId = operationId;
+  state.selecteEntityType = entityType;
+  state.selectedEntityId = entityId;
+  state.selectProductionTaskId = productionTaskId;
+  state.isShowOperationByPtModal = true;
 };
 
 const getExecutionTime = (
@@ -696,25 +755,15 @@ const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
   }, 0);
 };
 
-const drawOperations = ({ operations }) => {
-  const differenseSize = getMaxLengthOperation.value - operations.length;
+const drawOperations = ({ entity }) => {
+  const differenseSize =
+    getMaxLengthOperation.value - entity?.techProcesses?.operations.length;
   if (differenseSize) {
     const generateEmptyOperation = new Array(differenseSize).fill(0);
-    return operations.concat(generateEmptyOperation);
+    return entity?.techProcesses?.operations.concat(generateEmptyOperation);
   }
 
-  return operations;
-};
-
-const calculateOperationStyle = (
-  markCreated: number,
-  actualCount: number
-): string => {
-  return markCreated >= actualCount
-    ? 'success_operation'
-    : markCreated === 0
-      ? 'work_operation'
-      : 'process_operation';
+  return entity?.techProcesses?.operations;
 };
 
 const returnFirstDate = productionEntity => {
@@ -890,6 +939,26 @@ td.operation-table__cell_left,
 
 .operation-table__row_result > td.operation-table__td {
   bottom: 0;
+}
+
+.operation-table__td {
+  position: relative;
+}
+
+.operation-table__icon {
+  color: var(--text-color);
+}
+
+.operation-table__icon_time {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+}
+
+.operation-table__icon_not-exist {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
 }
 
 .operation-table__td_result {
