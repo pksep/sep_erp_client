@@ -270,10 +270,17 @@ const useProductionTask = () => {
   const fetchTaskByOperation = async (
     entityId: number,
     entityType: StockOrderType,
-    operationId: number
+    operationId: number,
+    productionId?: number
   ): Promise<IgetTaskByOperations> => {
-    const response = await serverApi.get(
-      `/production-task/tasks/operations/${entityType}/${entityId}/${operationId}`,
+    const response = await serverApi.post(
+      `/production-task/tasks/operations`,
+      {
+        entityType: entityType,
+        productionEntityId: entityId,
+        operationId: operationId,
+        productionTaskId: productionId
+      },
       {
         parsed: true
       }

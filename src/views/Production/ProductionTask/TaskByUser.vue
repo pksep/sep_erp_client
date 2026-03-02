@@ -137,16 +137,8 @@ const props = defineProps<{
 }>();
 
 const defaultRange: IRangeForDatePicker = {
-  start: props.startDate
-    ? new Date(props.startDate)
-    : props.startDate === null
-      ? null
-      : new Date(),
-  end: props.endDate
-    ? new Date(props.endDate)
-    : props.endDate === null
-      ? null
-      : new Date()
+  start: props.startDate ? new Date(props.startDate) : null,
+  end: props.endDate ? new Date(props.endDate) : null
 };
 
 const { range, handleChange: handleChangeRange } = useCalendar({
@@ -270,16 +262,29 @@ const leftToDo = (item: any): number => {
 };
 
 const getOperation = (
-  dataOperation: ModelOperation & { countCreated: number; fullName: string },
-  myQuantity: number
+  dataOperation: ModelOperation & {
+    countCreated: number;
+    calculateNeedsTime: string;
+    isCorrectDate: boolean;
+    startTime: string;
+    fullName: string;
+  },
+  myQuantity: number,
+  remaining: number,
+  isHasMaterial: boolean
 ): IShortOperationItem => {
   return {
-    idx: dataOperation?.idx || 0,
     id: dataOperation.id,
     typeOperationId: dataOperation.name,
     name: dataOperation.fullName,
     complited: dataOperation.countCreated,
-    total: myQuantity
+    total: myQuantity,
+    dateExecute: dataOperation.calculateNeedsTime,
+    executionTime: worksHors(dataOperation, remaining),
+    mainTime: dataOperation.mainTime,
+    isCorrectDate: dataOperation.isCorrectDate,
+    isHasMaterial,
+    startTime: dataOperation.startTime
   };
 };
 
@@ -333,15 +338,31 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     dateShipment: returnFirstDate(position),
     countByProductionTask: position.myQuantity,
     operation: position.operationQuantity || 0,
+    operationArr: position?.techProcess?.operations || [],
     remaining: leftToDo(position),
     currentOperation: position.mainOperation
-      ? getOperation(position.mainOperation, position.myQuantity)
+      ? getOperation(
+          position.mainOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     prevOperation: position.prevOperation
-      ? getOperation(position.prevOperation, position.myQuantity)
+      ? getOperation(
+          position.prevOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     nextOperation: position.nextOperation
-      ? getOperation(position.nextOperation, position.myQuantity)
+      ? getOperation(
+          position.nextOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     marks: position.mainOperation?.marks?.map(getMark) || [],
     timeToPrepare: getTimeToProduction(position),

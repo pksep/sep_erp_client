@@ -115,19 +115,7 @@
             </YTooltip>
 
             <div class="table-td-operation__icon-wrapper">
-              <YTooltip
-                class="table-td-operation__tooltip"
-                position="bottom-left"
-                :hint="tooltipNotExistTime"
-              >
-                <YIcon
-                  v-if="isNotExistTime"
-                  class="table-td-operation__icon"
-                  height="18"
-                  name="time-error"
-                  width="18"
-                />
-              </YTooltip>
+              <TableIsNotExistTimeIcon v-if="isNotExistTime" />
             </div>
           </template>
         </div>
@@ -141,6 +129,7 @@ import {
   ITableTdOperationEmit,
   ITableTdOperationExtensionProps
 } from '@/UI/Table/interface';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import { computed } from 'vue';
@@ -196,10 +185,6 @@ const tooltipPlannedTime = computed(
 const tooltipLateIcon = computed(
   () =>
     'Дата планируемой готовности на операцию позднее даты начала на след. операции'
-);
-
-const tooltipNotExistTime = computed(
-  () => `В операции отсутствует основное время`
 );
 
 const tooltipStorage = computed(() => {
