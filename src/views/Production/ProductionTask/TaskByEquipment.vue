@@ -339,6 +339,7 @@ const getTaskByEquipmentItem = (
     dateExecution: getLocalDate(item?.productionTaskDueData, '-'),
     countByProductionTask: item.orderedByCurrentTask,
     operation: item.operationQuantity || 0,
+    operationArr: item?.techProcess?.operations || [],
     remaining: leftToDo(item),
     currentOperation: item.mainOperation
       ? getOperation(
@@ -368,8 +369,8 @@ const getTaskByEquipmentItem = (
     timeToPrepare: getTimeFromMinute(getTimeToProduction(item)),
     productionTaskId: item.productionTaskId,
     productionOperationType: operationTypeAssign[item.operationPosType],
-    requiredTime: item.planReadyTime,
-    calculatedTime: item.calculatedCreateTime,
+    requiredTime: item.planReadyTime.toString(),
+    calculatedTime: item.calculatedCreateTime.toString(),
     startTime: item?.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
   };
 };

@@ -292,9 +292,14 @@
         }}</YTableTd>
 
         <!-- Начало работ -->
-        <YTableTd class="center" data-testid="OperationTable-tdStartDate">{{
-          item.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
-        }}</YTableTd>
+        <YTableTd
+          class="center"
+          data-testid="OperationTable-tdStartDate"
+          :class="[getStartTimeClass(item.startTime, item.firstPlanReadyDate)]"
+          >{{
+            item.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
+          }}</YTableTd
+        >
 
         <!-- Изображение -->
         <YTableTd class="center" data-testid="OperationTable-tdImage">
@@ -325,7 +330,10 @@
         </YTableTd>
 
         <!-- Требуемое время готовности -->
-        <YTableTd class="center" data-testid="OperationTable-tdUrgencyDate">
+        <YTableTd
+          class="center operation-table-production-mo__td"
+          data-testid="OperationTable-tdUrgencyDate"
+        >
           {{ item.startTime ? getLocalDateAndTime(item.startTime, true) : '-' }}
         </YTableTd>
 
@@ -335,12 +343,12 @@
           data-testid="OperationTable-tdPlanDate"
           :class="[
             'center',
-            item.calculateNeedsTime
-              ? new Date(item.calculateNeedsTime).getTime() >
-                new Date(item.startTime).getTime()
-                ? 'color_red'
-                : 'color_green'
-              : ''
+            getAlertDateClass(item.calculateNeedsTime, item.startTime),
+            {
+              color_red: getAlertIsNotExistMainTime(
+                item.detalTechProcess?.operations
+              )
+            }
           ]"
         >
           {{
@@ -355,6 +363,11 @@
             height="16"
             name="time-attention"
             width="16"
+          />
+
+          <TableIsNotExistTimeIcon
+            v-if="getAlertIsNotExistMainTime(item.detalTechProcess?.operations)"
+            class="operation-table-production-mo__icon operation-table-production-mo__icon_not-exist"
           />
         </YTableTd>
 
@@ -577,6 +590,10 @@ import ModalNeedShipmentsToSclad from '../Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -852,10 +869,19 @@ td.operation-table__cell_left,
   position: relative;
 }
 
+.operation-table-production-mo__icon {
+  color: var(--text-color);
+}
+
 .operation-table-production-mo__icon_time {
   position: absolute;
   left: 8px;
   bottom: 8px;
-  color: var(--text-color);
+}
+
+.operation-table-production-mo__icon_not-exist {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
 }
 </style>

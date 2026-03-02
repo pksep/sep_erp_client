@@ -355,6 +355,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
           item.isHasMaterial
         )
       : null,
+    operationsArr: item?.techProcesses?.operations || [],
     marks:
       item.currentOperation?.marks?.filter(item => !item.ban).map(getMark) ||
       [],

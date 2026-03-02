@@ -13,9 +13,11 @@ import {
   ModelProductionTask,
   QueueResponseType,
   SetStartTimeDtoZodType,
+  GetPercentCreatedByProductionTasksDtoZodType,
   StockOrderType,
   UpdateProductionTaskREsponsibleDtoZodType,
-  IgetTaskByOperations
+  IgetTaskByOperations,
+  CreateProductionOperationPosZodType
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -135,9 +137,9 @@ const useProductionTask = () => {
   const fetchSetResponsibleToProductionTaskItem = async (
     data: UpdateProductionTaskREsponsibleDtoZodType
   ): Promise<boolean> => {
-    const res = await serverApi.post(
-      `/production-task/responsible/operation/pos`,
-      data,
+    const res = await serverApi.put(
+      `/production-task/set/responsible/${data.productionPosId}/${data.userId}`,
+      undefined,
       {
         parsed: true
       }
@@ -280,6 +282,32 @@ const useProductionTask = () => {
     return response;
   };
 
+  const fetchNeedsByProductionTask = async (
+    data: GetPercentCreatedByProductionTasksDtoZodType
+  ): Promise<number> => {
+    const result = await serverApi.get(
+      `/production-task/shipment/${data.productionType}/${data.id}`,
+      {
+        parsed: true
+      }
+    );
+    return result;
+  };
+
+  const fetchAddingProductionTaskPosition = async (
+    data: CreateProductionOperationPosZodType
+  ): Promise<void> => {
+    const response = serverApi.post(
+      `/production-task/create/operation/pos`,
+      data,
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
   return {
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,
@@ -291,8 +319,10 @@ const useProductionTask = () => {
     fetchGetStartTimeByUserID,
     fetchSetOrderIndex,
     fetchSetStartTimeByUserId,
+    fetchNeedsByProductionTask,
     fetchTaskByOperation,
-    fetchSetResponsibleToProductionTaskItem
+    fetchSetResponsibleToProductionTaskItem,
+    fetchAddingProductionTaskPosition
   };
 };
 

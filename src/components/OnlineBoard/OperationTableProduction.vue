@@ -465,6 +465,12 @@
               v-if="props.workingType === StockOrderType.ass"
               class="center"
               data-testid="OperationTableProduction-tdUrgencyDate"
+              :class="[
+                getStartTimeClass(
+                  productionItem.startTime,
+                  productionItem.firstPlanReadyDate
+                )
+              ]"
               :rowspan="1"
             >
               {{
@@ -476,7 +482,7 @@
 
             <!-- Требуемое время готовности -->
             <YTableTd
-              class="center"
+              class="operation-table-production__td center"
               data-testid="OperationTableProduction-tdUrgencyDate"
               :rowspan="1"
             >
@@ -494,6 +500,17 @@
             <YTableTd
               class="operation-table-production__td center"
               data-testid="OperationTableProduction-tdUrgencyDate"
+              :class="[
+                getAlertDateClass(
+                  productionItem.calculateNeedsTime,
+                  productionItem.calculatedCreateTime
+                ),
+                {
+                  color_red: getAlertIsNotExistMainTime(
+                    productionItem.operations
+                  )
+                }
+              ]"
               :rowspan="1"
             >
               {{
@@ -508,6 +525,11 @@
                 height="16"
                 name="time-attention"
                 width="16"
+              />
+
+              <TableIsNotExistTimeIcon
+                v-if="getAlertIsNotExistMainTime(productionItem.operations)"
+                class="operation-table-production__icon operation-table-production__icon_not-exist"
               />
             </YTableTd>
 
@@ -756,6 +778,10 @@ import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
@@ -1110,10 +1136,19 @@ td.operation-table__cell_left,
   position: relative;
 }
 
+.operation-table-production__icon {
+  color: var(--text-color);
+}
+
 .operation-table-production__icon_time {
   position: absolute;
   left: 8px;
   bottom: 8px;
-  color: var(--text-color);
+}
+
+.operation-table-production__icon_not-exist {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
 }
 </style>

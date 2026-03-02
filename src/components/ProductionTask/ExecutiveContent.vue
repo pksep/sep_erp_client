@@ -460,7 +460,6 @@
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdNumber`"
               >
                 {{ pIdx + 1 }}
-                {{}}
               </YTableTd>
 
               <!-- № ПЗ -->
@@ -484,7 +483,7 @@
                     v-if="!!position.responsibleUser?.login"
                     class="link left"
                     :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Login`"
-                    @click="handleOpenProfile(position.responsibleUser?.id)"
+                    @click="handleClickOnUser(position.responsibleUser?.id)"
                   >
                     {{ position.responsibleUser?.login }}
                   </span>
@@ -644,11 +643,11 @@
               <YTableTd
                 class="executive-table__td center"
                 :class="{
-                  'executive-table__td_danger':
-                    position.calculatedTime && position.requiredTime
-                      ? new Date(position.calculatedTime) <
-                        new Date(position.requiredTime)
-                      : false
+                  'executive-table__td_danger': getAlertDateClass(
+                    position.requiredTime,
+                    position.calculatedTime
+                  ),
+                  color_red: getAlertIsNotExistMainTime(position.operationArr)
                 }"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdCalculatedTime`"
               >
@@ -657,6 +656,11 @@
                     ? getLocalDateAndTime(position.requiredTime, true)
                     : '-'
                 }}
+
+                <TableIsNotExistTimeIcon
+                  v-if="getAlertIsNotExistMainTime(position.operationArr)"
+                  class="executive-table__icon executive-table__icon_not-exist"
+                />
               </YTableTd>
 
               <!-- Кол-во заказанное по ПЗ -->
@@ -844,7 +848,7 @@
         >
           <YTableTd
             class="executive-table__td executive-table__td_bold"
-            colspan="10"
+            colspan="12"
           >
             Итого:
           </YTableTd>
@@ -969,6 +973,12 @@
       :production-task-id="state.selectProductionTaskId"
       @unmount-close="unmountCloseModal"
     />
+
+    <ModalUserInfo
+      :id="state.selectedId"
+      :open="state.isShowUserModal"
+      @unmount-close="unmountCloseModal"
+    />
   </Teleport>
 </template>
 
@@ -991,7 +1001,6 @@ import TableImage from '@/UI/TableImage.vue';
 import {
   IzdType,
   ModelUser,
-  openInNewTab,
   ProductionOperationType,
   StockOrderType
 } from '@pksep/zod-shared';
@@ -999,8 +1008,6 @@ import printJS from 'print-js';
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
-import { useProductionTaskStore } from '@/stores/production-task';
-import { useRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
@@ -1008,12 +1015,12 @@ import usePopover from '@/extensions/popover/use-popover';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
-
-const router = useRouter();
-const productionTaskStore = useProductionTaskStore();
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
@@ -1036,6 +1043,7 @@ const state = reactive({
   isShowDetalModal: false,
   isShowMetalloworkingOperationModal: false,
   isShowAssembleOperationModal: false,
+  isShowUserModal: false,
   isShowOrdersModal: false,
   isShowMarkModal: false,
   isShowOperationByPtModal: false,
@@ -1061,12 +1069,12 @@ const selectUser = (position: IExecutiveContentItem) => {
 const unmountUserModal = async (user: ModelUser) => {
   if (!user) return;
 
-  await productionTaskStore.setResponsible({
-    userId: user.id,
-    productionPosId: state.selectedPosition.productionOperationpositionId
-  });
-
-  state.selectedPosition.responsibleUser = user;
+  emit(
+    'unmount-change-executer',
+    state.selectedPosition.operationPositionId,
+    +user.id,
+    user.login
+  );
 
   state.selectedPosition = null;
   state.showModalUser = false;
@@ -1081,6 +1089,7 @@ const unmountCloseModal = () => {
   state.isShowOperationByPtModal = false;
   state.isShowMarkModal = false;
   state.isShowOrdersModal = false;
+  state.isShowUserModal = false;
   state.selectedMarkItem = null;
   state.selectedMarkId = null;
   state.selectedId = null;
@@ -1205,14 +1214,9 @@ const handlePrint = (): void => {
   style.remove();
 };
 
-const handleOpenProfile = (id: number): void => {
-  const route = router.resolve({
-    name: 'profile',
-    params: {
-      id
-    }
-  });
-  openInNewTab(route.fullPath);
+const handleClickOnUser = (id: number): void => {
+  state.selectedId = id;
+  state.isShowUserModal = true;
 };
 
 const openShipmentsModal = (item: IExecutiveTableItem): void => {
@@ -1297,6 +1301,10 @@ button.executive-table__button {
 
   background-color: var(--background-light-color);
   color: var(--primary-color);
+}
+
+.executive-table__td {
+  position: relative;
 }
 
 .executive-table__td .marks {

@@ -181,7 +181,7 @@
 
             <div v-else class="operation-by-pt-table__executer-wrapper">
               <span
-                v-if="!!operation.executerEntity?.label"
+                v-if="operation.executerEntity?.label"
                 class="link left"
                 @click="handleClickOnExecuter(operation)"
               >
@@ -189,7 +189,7 @@
               </span>
 
               <YButton
-                v-if="false"
+                v-else
                 class="select-button no-print"
                 size="small"
                 type="secondary"
@@ -199,7 +199,7 @@
               </YButton>
 
               <YButton
-                v-if="false"
+                v-if="operation.executerEntity"
                 class="reset-button no-print"
                 size="small"
                 type="secondary"
@@ -229,6 +229,12 @@
           <!-- Начало работ по операции -->
           <YTableTd
             class="operation-by-pt-table__td center"
+            :class="[
+              getStartTimeClass(
+                operation.startTime,
+                operation.firstPlanReadyDate
+              )
+            ]"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-StartTime`"
           >
             {{
@@ -253,6 +259,12 @@
           <!-- Дата планируемой готовности на операцию -->
           <YTableTd
             class="operation-by-pt-table__td center"
+            :class="[
+              getAlertDateClass(operation.plannedTime, operation.requiredTime),
+              {
+                color_red: !operation.mainTime
+              }
+            ]"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-PlanTime`"
           >
             {{
@@ -260,6 +272,12 @@
                 ? getLocalDateAndTime(operation.plannedTime, true)
                 : '-'
             }}
+
+            <TableIsNotExistTimeIcon
+              v-if="!operation.mainTime"
+              class="operation-by-pt-table__icon operation-by-pt-table__icon_not-exist"
+              position="bottom-right"
+            />
           </YTableTd>
         </YTableRow>
       </template>
@@ -300,8 +318,11 @@ import {
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 import { getTimeFromMinute } from '@/utils/time';
 import { ModelUser, openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed, onMounted, onUnmounted, reactive } from 'vue';
@@ -537,6 +558,7 @@ th.operation-by-pt-table__th {
 }
 
 .operation-by-pt-table__td {
+  position: relative;
 }
 
 .operation-by-pt-table__executer-wrapper {
@@ -558,5 +580,12 @@ th.operation-by-pt-table__th {
 .operation-by-pt-table__executer-empty {
   display: flex;
   justify-content: center;
+}
+
+.operation-by-pt-table__icon_not-exist {
+  color: var(--text-color);
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
 }
 </style>

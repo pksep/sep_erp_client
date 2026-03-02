@@ -71,6 +71,7 @@
             :data-testid="`TaskByUser-Content-List-ExecutiveContent`"
             :positions="state.positions"
             :total-info="state.totalInfo"
+            @unmount-change-executer="unmountChangeResponsible"
             @unmount-changed-idx="unmountChangeIndex"
           />
         </div>
@@ -117,7 +118,8 @@ const {
   fetchGetTaskByUser,
   fetchGetStartTimeByUserID,
   fetchSetOrderIndex,
-  fetchSetStartTimeByUserId
+  fetchSetStartTimeByUserId,
+  fetchSetResponsibleToProductionTaskItem
 } = useProductionTask();
 const { date, handleChange } = useCalendar({
   defaultDate: await fetchGetStartTimeByUserID(+route.params.userId).then(
@@ -196,6 +198,41 @@ const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
     if (executiveContent) {
       executiveContent.value.init();
     }
+  } finally {
+    state.loader = false;
+  }
+};
+
+const unmountChangeResponsible = async (
+  operationPosId: number,
+  userId: number
+): Promise<void> => {
+  try {
+    state.loader = true;
+
+    const task = state.positions.find(
+      item => item.operationPositionId === operationPosId
+    );
+
+    if (!task) return;
+
+    await fetchSetResponsibleToProductionTaskItem({
+      productionPosId: operationPosId,
+      userId
+    });
+
+    state.positions = state.positions.filter(
+      item => item.operationPositionId !== operationPosId
+    );
+
+    init();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   } finally {
     state.loader = false;
   }
@@ -309,6 +346,7 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     dateShipment: returnFirstDate(position),
     countByProductionTask: position.myQuantity,
     operation: position.operationQuantity || 0,
+    operationArr: position?.techProcess?.operations || [],
     remaining: leftToDo(position),
     currentOperation: position.mainOperation
       ? getOperation(
