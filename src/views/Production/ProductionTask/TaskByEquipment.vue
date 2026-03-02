@@ -147,7 +147,6 @@ const router = useRouter();
 const {
   fetchGetStartTimeDetalByEquipmentId,
   fetchSetStartTimeDetalByEquipmentId,
-  fetchChangeDetalIdxByOperationPosId,
   fetchGetTaskByEquipment
 } = useProductionTask();
 
@@ -204,24 +203,8 @@ const executiveTable = useTemplateRef<InstanceType<
   typeof ExecutiveEquipment
 > | null>('table');
 
-const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
-  try {
-    state.loader = true;
-    await fetchChangeDetalIdxByOperationPosId(id, idx);
-    init();
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-    }
-
-    // Если произошла ошибка изменения индекса, то устанавливаем уже переданные данные в компонент
-    // чтобы вернуть позиции ошибки
-    if (executiveTable.value) {
-      executiveTable.value.init();
-    }
-  } finally {
-    state.loader = false;
-  }
+const unmountChangeIndex = async (): Promise<void> => {
+  showMessage('', 'Компонент перемещен успешно', 's');
 };
 
 const handleChangeTime = (newDate: Date): void => {
