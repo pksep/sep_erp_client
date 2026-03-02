@@ -662,11 +662,7 @@
                   item.calculatedTime,
                   item.requiredTime
                 ),
-                color_red: getAlertIsNotExistMainTime([
-                  item.prevOperation,
-                  item.currentOperation,
-                  item.nextOperation
-                ])
+                color_red: getAlertIsNotExistMainTime(item.operationArr)
               }"
             >
               {{
@@ -676,13 +672,7 @@
               }}
 
               <TableIsNotExistTimeIcon
-                v-if="
-                  getAlertIsNotExistMainTime([
-                    item.prevOperation,
-                    item.currentOperation,
-                    item.nextOperation
-                  ])
-                "
+                v-if="getAlertIsNotExistMainTime(item.operationArr)"
                 class="executive-table__icon executive-table__icon_not-exist"
               />
             </YTableTd>
@@ -839,7 +829,7 @@
       >
         <YTableTd
           class="executive-table__td executive-table__td_bold"
-          colspan="13"
+          colspan="15"
         >
           Итого:
         </YTableTd>
