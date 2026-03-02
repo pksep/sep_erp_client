@@ -174,6 +174,11 @@ const useEquipemntesFilter = (
     state.page = 0;
     state.options = [];
     state.equipments = [];
+    state.equipmentIds = [];
+    state.equipmentsByTypeOperationId = {};
+    state.optionsByTypeOperationId = {};
+    state.pageByTypeOperationId = {};
+    state.totalCountByTypeOperationId = {};
   };
 
   /**
