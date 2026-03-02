@@ -71,6 +71,7 @@ export interface ITableComplectItem extends IComment {
   startTime?: string;
   totalTime?: string;
   requiredTime?: string;
+  firstPlanReadyDate?: string;
 }
 
 interface IPopoverOption {

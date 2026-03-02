@@ -229,6 +229,12 @@
           <!-- Начало работ по операции -->
           <YTableTd
             class="operation-by-pt-table__td center"
+            :class="[
+              getStartTimeClass(
+                operation.startTime,
+                operation.firstPlanReadyDate
+              )
+            ]"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-StartTime`"
           >
             {{
@@ -306,6 +312,7 @@ import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter'
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 import { getTimeFromMinute } from '@/utils/time';
 import { ModelUser, openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed, onMounted, onUnmounted, reactive } from 'vue';

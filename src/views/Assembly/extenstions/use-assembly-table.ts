@@ -127,6 +127,7 @@ export const useAssembleTable = ({
       ordered: item?.cbed?.production_ordered,
       startTime: item.startTime,
       prevStartTime: item.calculatedCreateTime,
+      firstPlanReadyDate: item.firstPlanReadyDate,
       estimateDate: new Date(),
       dateByUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
       datePlanOrdered: compareShipmentWorkingDate(item),
