@@ -264,18 +264,27 @@ const leftToDo = (item: any): number => {
 const getOperation = (
   dataOperation: ModelOperation & {
     countCreated: number;
+    calculateNeedsTime: string;
+    isCorrectDate: boolean;
+    startTime: string;
     fullName: string;
   },
-  myQuantity: number
+  myQuantity: number,
+  remaining: number,
+  isHasMaterial: boolean
 ): IShortOperationItem => {
   return {
-    idx: dataOperation?.idx || 0,
     id: dataOperation.id,
     typeOperationId: dataOperation.name,
     name: dataOperation.fullName,
     complited: dataOperation.countCreated,
+    total: myQuantity,
+    dateExecute: dataOperation.calculateNeedsTime,
+    executionTime: worksHors(dataOperation, remaining),
     mainTime: dataOperation.mainTime,
-    total: myQuantity
+    isCorrectDate: dataOperation.isCorrectDate,
+    isHasMaterial,
+    startTime: dataOperation.startTime
   };
 };
 
@@ -332,13 +341,28 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     operationArr: position?.techProcess?.operations || [],
     remaining: leftToDo(position),
     currentOperation: position.mainOperation
-      ? getOperation(position.mainOperation, position.myQuantity)
+      ? getOperation(
+          position.mainOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     prevOperation: position.prevOperation
-      ? getOperation(position.prevOperation, position.myQuantity)
+      ? getOperation(
+          position.prevOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     nextOperation: position.nextOperation
-      ? getOperation(position.nextOperation, position.myQuantity)
+      ? getOperation(
+          position.nextOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     marks: position.mainOperation?.marks?.map(getMark) || [],
     timeToPrepare: getTimeToProduction(position),
