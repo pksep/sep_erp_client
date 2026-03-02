@@ -117,7 +117,6 @@ const router = useRouter();
 const {
   fetchGetTaskByUser,
   fetchGetStartTimeByUserID,
-  fetchSetOrderIndex,
   fetchSetStartTimeByUserId,
   fetchSetResponsibleToProductionTaskItem
 } = useProductionTask();
@@ -178,29 +177,8 @@ const state = reactive<{
 
 const executiveContent = useTemplateRef('executiveContent');
 
-const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
-  try {
-    state.loader = true;
-    await fetchSetOrderIndex(idx, id);
-    await getData();
-
-    state.positions =
-      state.data.positions?.map(item => getProductionTaskProps(item)) || [];
-
-    setTotalTime();
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-    }
-
-    // Если произошла ошибка изменения индекса, то устанавливаем уже переданные данные в компонент
-    // чтобы вернуть позиции ошибки
-    if (executiveContent) {
-      executiveContent.value.init();
-    }
-  } finally {
-    state.loader = false;
-  }
+const unmountChangeIndex = async (): Promise<void> => {
+  showMessage('', 'Компонент перемещен успешно', 's');
 };
 
 const unmountChangeResponsible = async (

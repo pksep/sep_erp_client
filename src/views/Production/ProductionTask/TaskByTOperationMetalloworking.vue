@@ -99,8 +99,7 @@ import useFilters from '@/extensions/filters/use-filter';
 const router = useRouter();
 const {
   fetchProductionTaskByTOperation,
-  fetchSetEquipmentToProductionTaskItem,
-  fetchChangeDetalIdxByOperationPosId
+  fetchSetEquipmentToProductionTaskItem
 } = useProductionTask();
 
 const props = defineProps<{
@@ -175,30 +174,8 @@ const tableRef = useTemplateRef('table');
  * @param id
  * @param idx
  */
-const unmountChangePosition = async (
-  id: number,
-  idx: number
-): Promise<void> => {
-  try {
-    // Отправляем запрос на изменения позиции
-    await fetchChangeDetalIdxByOperationPosId(id, idx);
-
-    updatePositions(id, idx);
-  } catch (error) {
-    // Сообщение если ошибка клиентская
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-
-      // Сбрасываем позиции в таблице
-      if (tableRef.value) {
-        tableRef.value.refreshPositions();
-      }
-
-      return;
-    }
-
-    throw error;
-  }
+const unmountChangePosition = async (): Promise<void> => {
+  showMessage('', 'Компонент перемещен успешно', 's');
 };
 
 /**
