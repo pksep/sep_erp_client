@@ -156,7 +156,10 @@ const useComplectationTable = () => {
               countPerCbed: listCbedItem.quantity,
               unit: getMesureShortName(listCbedItem.measureId),
               image: cbed.ava_path,
-              demandByPT: listCbedItem.quantity * state.needByParent,
+              demandByPT: Math.min(
+                listCbedItem.quantity * state.needByParent,
+                0
+              ),
               calculatedTimePreapare: cbed.calculateNeedsTime,
               calculatedTimeComplectation: cbed.calculateComplectNeedsTime,
               requiredTime: cbed.calculatedCreateTime,
@@ -164,9 +167,9 @@ const useComplectationTable = () => {
               totalDeficit: cbed.deficit,
               demandByStorage: state.productionOrdered * listCbedItem.quantity,
               opeartionCount: techProcesses.operations.length,
-              deficitByPT: calculateDeficitByProductionTask(
-                cbed,
-                listCbedItem.quantity
+              deficitByPT: Math.min(
+                calculateDeficitByProductionTask(cbed, listCbedItem.quantity),
+                0
               ),
               freeCount: Math.max(cbed.quantity - cbed.in_kit, 0),
               percent
@@ -205,11 +208,12 @@ const useComplectationTable = () => {
               demandByShipment: state.shipmentQuantity * listDetalItem.quantity,
               totalDeficit: detal.deficit,
               demandByPT: listDetalItem.quantity * state.needByParent,
+
               demandByStorage: state.productionOrdered * listDetalItem.quantity,
               opeartionCount: techProcesses.operations.length,
-              deficitByPT: calculateDeficitByProductionTask(
-                detal,
-                listDetalItem.quantity
+              deficitByPT: Math.min(
+                calculateDeficitByProductionTask(detal, listDetalItem.quantity),
+                0
               ),
               freeCount: Math.max(detal.quantity - detal.in_kit, 0),
               percent
@@ -256,13 +260,16 @@ const useComplectationTable = () => {
               name: listPokDetItem.name,
               countPerCbed: listPokDetItem.quantity,
               unit: getMesureShortName(listPokDetItem.measureId),
-              demandByPT: listPokDetItem.quantity * state.needByParent,
+              demandByPT: Math.min(
+                listPokDetItem.quantity * state.needByParent,
+                0
+              ),
               demandByShipment: shipmentsKolvo,
               totalDeficit: material.deficit,
               demandByStorage: 0,
-              deficitByPT: calculateDeficitByProductionTask(
-                material,
-                listItemQuantity
+              deficitByPT: Math.min(
+                calculateDeficitByProductionTask(material, listItemQuantity),
+                0
               ),
               freeCount: Math.max(material.quantity - material.in_kit, 0),
               percent: 0
@@ -313,10 +320,13 @@ const useComplectationTable = () => {
             demandByShipment: shipmentsKolvo,
             totalDeficit: material.deficit,
             demandByStorage: 0,
-            demandByPT: materialListItem.quantity * state.needByParent,
-            deficitByPT: calculateDeficitByProductionTask(
-              material,
-              listItemQuantity
+            demandByPT: Math.min(
+              materialListItem.quantity * state.needByParent,
+              0
+            ),
+            deficitByPT: Math.min(
+              calculateDeficitByProductionTask(material, listItemQuantity),
+              0
             ),
             freeCount: Math.max(material.quantity - material.in_kit, 0),
             percent: 0
