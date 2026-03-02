@@ -643,11 +643,11 @@
               <YTableTd
                 class="executive-table__td center"
                 :class="{
-                  'executive-table__td_danger':
-                    position.calculatedTime && position.requiredTime
-                      ? new Date(position.calculatedTime) <
-                        new Date(position.requiredTime)
-                      : false
+                  'executive-table__td_danger': getAlertDateClass(
+                    position.requiredTime,
+                    position.calculatedTime
+                  ),
+                  color_red: getAlertIsNotExistMainTime(position.operationArr)
                 }"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdCalculatedTime`"
               >
@@ -656,6 +656,11 @@
                     ? getLocalDateAndTime(position.requiredTime, true)
                     : '-'
                 }}
+
+                <TableIsNotExistTimeIcon
+                  v-if="getAlertIsNotExistMainTime(position.operationArr)"
+                  class="executive-table__icon executive-table__icon_not-exist"
+                />
               </YTableTd>
 
               <!-- Кол-во заказанное по ПЗ -->
@@ -799,7 +804,7 @@
         >
           <YTableTd
             class="executive-table__td executive-table__td_bold"
-            colspan="10"
+            colspan="12"
           >
             Итого:
           </YTableTd>
@@ -952,6 +957,9 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
@@ -1206,6 +1214,10 @@ button.executive-table__button {
 
   background-color: var(--background-light-color);
   color: var(--primary-color);
+}
+
+.executive-table__td {
+  position: relative;
 }
 
 .executive-table__td .marks {
