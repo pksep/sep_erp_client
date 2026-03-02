@@ -72,7 +72,7 @@
         <YButton
           data-testid="ModalOperationPath-btn-Update"
           type="outline"
-          @click="initialize()"
+          @click="handleClickRefresh()"
         >
           Обновить
         </YButton>
@@ -178,6 +178,11 @@ const unmountSelectMark = mark => {
 
   state.selectedOperation = null;
   state.markSelected = mark;
+};
+
+const handleClickRefresh = async (): Promise<void> => {
+  resetComplectationTable();
+  initialize();
 };
 
 const addMarkChild = () => {
