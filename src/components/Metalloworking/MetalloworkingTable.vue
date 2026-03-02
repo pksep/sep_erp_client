@@ -843,6 +843,7 @@ th.metalloworking-table__th_selected {
 }
 
 .metalloworking-table__td {
+  position: relative;
   --td-vertical-padding: 4px;
   hyphens: auto;
   overflow-wrap: anywhere;

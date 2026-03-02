@@ -27,6 +27,10 @@ const tooltipNotExistTime = computed(
 
 <style scoped>
 .table-is-not-exist-time-icon__tooltip {
+  color: var(--text-color);
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
   display: flex;
 }
 </style>
