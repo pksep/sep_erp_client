@@ -340,6 +340,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     nextOperation: item.nextOperation
       ? getOperation(item.nextOperation, item.myQuantity)
       : null,
+    operationsArr: item?.techProcesses?.operations || [],
     marks:
       item.currentOperation?.marks?.filter(item => !item.ban).map(getMark) ||
       [],

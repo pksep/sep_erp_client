@@ -236,6 +236,7 @@ const useAssembleComplectTable = (
       dateUrgency: getLocalDate(assemble?.shipment?.date_by_urgency, '-'),
       dataShipment: compareShipmentWorkingDate(assemble),
       operations: assemble?.cbed?.techProcesses?.operations?.length || 0,
+      operationsArr: assemble?.cbed?.techProcesses?.operations,
       status: Number(assemble.precentCreated),
       entityId: assemble.cbed_id,
       readness,

@@ -342,19 +342,28 @@
         <!-- Дата планируемой готовности на операцию -->
         <YTableTd
           class="executive-table__td center"
-          :class="{
-            'executive-table__td_danger':
-              position.calculatedCreateTime && position.planReadyTime
-                ? new Date(position.calculatedCreateTime) >
-                  new Date(position.planReadyTime)
-                : false
-          }"
+          :class="[
+            {
+              'executive-table__td_danger':
+                position.calculatedCreateTime && position.planReadyTime
+                  ? new Date(position.calculatedCreateTime) >
+                    new Date(position.planReadyTime)
+                  : false,
+
+              color_red: getAlertIsNotExistMainTime(position.operationsArr)
+            }
+          ]"
         >
           {{
             position.calculatedCreateTime
               ? getLocalDateAndTime(position.calculatedCreateTime, true)
               : '-'
           }}
+
+          <TableIsNotExistTimeIcon
+            v-if="getAlertIsNotExistMainTime(position.operationsArr)"
+            class="executive-table__icon executive-table__icon_not-exist"
+          />
         </YTableTd>
 
         <!-- Расчётное время выполнения ч/мин -->
@@ -453,7 +462,7 @@
       >
         <YTableTd
           class="executive-table__td executive-table__td_bold"
-          colspan="12"
+          colspan="14"
         >
           Итого:
         </YTableTd>
@@ -578,6 +587,8 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getStartTimeClass from '@/utils/date/get-start-time-class';
 import usePopover from '@/extensions/popover/use-popover';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -883,6 +894,7 @@ th.executive-table__th {
 }
 
 .executive-table__td {
+  position: relative;
   --td-min-height: 136px;
   /* Размеры изображения в строке */
   --width: 85px;

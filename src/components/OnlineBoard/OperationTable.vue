@@ -337,7 +337,7 @@
         <!-- Начало работ -->
         <YTableTd
           v-if="props.workingType === StockOrderType.ass"
-          class="center"
+          class="center operation-table__td"
           data-testid="OperationTable-tdStartTime"
           :class="[getStartTimeClass(item.startTime, item.isHasIncorrectTime)]"
         >
@@ -345,7 +345,10 @@
         </YTableTd>
 
         <!-- Требуемое время готовности -->
-        <YTableTd class="center" data-testid="OperationTable-tdStartTime">
+        <YTableTd
+          class="center operation-table__td"
+          data-testid="OperationTable-tdStartTime"
+        >
           {{
             item.calculatedCreateTime
               ? getLocalDateAndTime(item.calculatedCreateTime, true)
@@ -361,7 +364,12 @@
             getAlertDateClass(
               item.calculateNeedsTime,
               item.calculatedCreateTime
-            )
+            ),
+            {
+              color_red: getAlertIsNotExistMainTime(
+                item.entity?.techProcesses?.operations
+              )
+            }
           ]"
         >
           {{
@@ -376,6 +384,13 @@
             height="16"
             name="time-attention"
             width="16"
+          />
+
+          <TableIsNotExistTimeIcon
+            v-if="
+              getAlertIsNotExistMainTime(item.entity?.techProcesses?.operations)
+            "
+            class="operation-table__icon operation-table__icon_not-exist"
           />
         </YTableTd>
 
@@ -596,6 +611,8 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 const props = defineProps<IOperationTabelProps>();
@@ -928,11 +945,20 @@ td.operation-table__cell_left,
   position: relative;
 }
 
+.operation-table__icon {
+  color: var(--text-color);
+}
+
 .operation-table__icon_time {
   position: absolute;
   left: 8px;
   bottom: 8px;
-  color: var(--text-color);
+}
+
+.operation-table__icon_not-exist {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
 }
 
 .operation-table__td_result {

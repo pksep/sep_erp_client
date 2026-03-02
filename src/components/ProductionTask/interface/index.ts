@@ -11,6 +11,7 @@ import { IStateEntity } from '@/utils/interface';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   IzdType,
+  ModelOperation,
   ModelProductionTask,
   ModelUser,
   ProductionOperationType,
@@ -24,6 +25,7 @@ export interface IShortOperationItem {
   typeOperationId: number;
   total?: number;
   complited?: number;
+  mainTime: number;
 }
 
 export interface IExecutiveMark {
@@ -55,6 +57,7 @@ export interface IExecutiveTableItem {
   remainingByProductionTask?: number;
   timeToPrepare: string;
   operation: number;
+  operationArr: ModelOperation[];
   productionTaskId: number;
   operationPosId?: number;
   startTime: string;
@@ -105,6 +108,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
+  operationsArr: ModelOperation[];
   executerEntity?: IExecutiveTableItemAbstact | null;
   executerType: ExecutiveTypeEnum;
   marks: IExecutiveMark[];
@@ -160,6 +164,7 @@ export interface IExecutiveContentItem
   remaining: number;
   timeToPrepare: string;
   operation: number;
+  operationArr: ModelOperation[];
   productionTaskId: number;
   operationPosId: number;
   startTime: string;
@@ -251,6 +256,7 @@ export interface IModalOperationByPt extends IYModal {
   operationId: number | undefined;
   entityId: number | undefined;
   entityType: StockOrderType | undefined;
+  productionTaskId?: number | undefined;
 }
 
 export interface IOperationTableByPtOperation {
@@ -263,6 +269,7 @@ export interface IOperationTableByPtOperation {
   timeToPrepare: number;
   complited: number;
   startTime: string;
+  mainTime: number;
   requiredTime: string;
   plannedTime: string | null;
   type: StockOrderType;

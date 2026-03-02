@@ -270,7 +270,10 @@ const leftToDo = (item: any): number => {
 };
 
 const getOperation = (
-  dataOperation: ModelOperation & { countCreated: number; fullName: string },
+  dataOperation: ModelOperation & {
+    countCreated: number;
+    fullName: string;
+  },
   myQuantity: number
 ): IShortOperationItem => {
   return {
@@ -279,6 +282,7 @@ const getOperation = (
     typeOperationId: dataOperation.name,
     name: dataOperation.fullName,
     complited: dataOperation.countCreated,
+    mainTime: dataOperation.mainTime,
     total: myQuantity
   };
 };
@@ -333,6 +337,7 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     dateShipment: returnFirstDate(position),
     countByProductionTask: position.myQuantity,
     operation: position.operationQuantity || 0,
+    operationArr: position?.techProcess?.operations || [],
     remaining: leftToDo(position),
     currentOperation: position.mainOperation
       ? getOperation(position.mainOperation, position.myQuantity)

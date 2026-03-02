@@ -394,7 +394,12 @@
           <!-- Расчётная дата изготовления -->
           <YTableTd
             class="table-complect__td center"
-            :class="[getAlertDateClass(item.requiredTime, item.totalTime)]"
+            :class="[
+              getAlertDateClass(item.requiredTime, item.totalTime),
+              {
+                color_red: getAlertIsNotExistMainTime(item?.operationsArr)
+              }
+            ]"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
@@ -403,6 +408,11 @@
                 ? getLocalDateAndTime(item.requiredTime, true)
                 : '-'
             }}
+
+            <TableIsNotExistTimeIcon
+              v-if="getAlertIsNotExistMainTime(item?.operationsArr)"
+              class="table-complect__icon table-complect__icon_not-exist"
+            />
           </YTableTd>
 
           <!-- Дата по срочности -->
@@ -730,6 +740,8 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 defineOptions({
@@ -1032,6 +1044,7 @@ th.table-complect__th {
 }
 
 .table-complect__td {
+  position: relative;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -1077,5 +1090,12 @@ th.table-complect__th {
   max-height: 85px;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.table-complect__icon_not-exist {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  color: var(--text-color);
 }
 </style>

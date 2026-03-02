@@ -661,11 +661,11 @@
             <YTableTd
               class="executive-table__td center"
               :class="{
-                'executive-table__td_danger':
-                  item.requiredTime && item.calculatedTime
-                    ? new Date(item.requiredTime) <
-                      new Date(item.calculatedTime)
-                    : false
+                'executive-table__td_danger': getAlertDateClass(
+                  item.calculatedTime,
+                  item.requiredTime
+                ),
+                color_red: getAlertIsNotExistMainTime(item.operationArr)
               }"
             >
               {{
@@ -673,6 +673,11 @@
                   ? getLocalDateAndTime(item.calculatedTime, true)
                   : '-'
               }}
+
+              <TableIsNotExistTimeIcon
+                v-if="getAlertIsNotExistMainTime(item.operationArr)"
+                class="executive-table__icon executive-table__icon_not-exist"
+              />
             </YTableTd>
 
             <!-- Расчетное время выполнения ч/мин -->
@@ -827,7 +832,7 @@
       >
         <YTableTd
           class="executive-table__td executive-table__td_bold"
-          colspan="13"
+          colspan="15"
         >
           Итого:
         </YTableTd>
@@ -939,11 +944,14 @@ import ModalMark from '@/components/Sclad/ModalMark.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import usePopover from '@/extensions/popover/use-popover';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import getStartTimeClass from '@/utils/date/get-start-time-class';
 import { getTimeFromMinute } from '@/utils/time';
 import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
@@ -1242,6 +1250,7 @@ th.executive-table__th {
 }
 
 .executive-table__td {
+  position: relative;
   hyphens: auto;
   overflow-wrap: anywhere;
 }

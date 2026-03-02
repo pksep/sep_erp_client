@@ -61,11 +61,19 @@ const useCbed = () => {
     return response;
   };
 
+  const fetchGetOneCbedTechProcess = async (id: number) => {
+    const res = await serverApi.get(`/cbed/tech-process/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
   return {
     fetchPaginateDeficit,
     fetchGetRelativesProductionTask,
     fetchById,
-    fetchIncludesCbed
+    fetchIncludesCbed,
+    fetchGetOneCbedTechProcess
   };
 };
 

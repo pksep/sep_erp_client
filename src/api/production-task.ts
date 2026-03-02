@@ -13,6 +13,7 @@ import {
   ModelProductionTask,
   QueueResponseType,
   SetStartTimeDtoZodType,
+  GetPercentCreatedByProductionTasksDtoZodType,
   StockOrderType,
   UpdateProductionTaskREsponsibleDtoZodType,
   IgetTaskByOperations,
@@ -269,16 +270,35 @@ const useProductionTask = () => {
   const fetchTaskByOperation = async (
     entityId: number,
     entityType: StockOrderType,
-    operationId: number
+    operationId: number,
+    productionId?: number
   ): Promise<IgetTaskByOperations> => {
-    const response = await serverApi.get(
-      `/production-task/tasks/operations/${entityType}/${entityId}/${operationId}`,
+    const response = await serverApi.post(
+      `/production-task/tasks/operations`,
+      {
+        entityType: entityType,
+        productionEntityId: entityId,
+        operationId: operationId,
+        productionTaskId: productionId
+      },
       {
         parsed: true
       }
     );
 
     return response;
+  };
+
+  const fetchNeedsByProductionTask = async (
+    data: GetPercentCreatedByProductionTasksDtoZodType
+  ): Promise<number> => {
+    const result = await serverApi.get(
+      `/production-task/shipment/${data.productionType}/${data.id}`,
+      {
+        parsed: true
+      }
+    );
+    return result;
   };
 
   const fetchAddingProductionTaskPosition = async (
@@ -306,6 +326,7 @@ const useProductionTask = () => {
     fetchGetStartTimeByUserID,
     fetchSetOrderIndex,
     fetchSetStartTimeByUserId,
+    fetchNeedsByProductionTask,
     fetchTaskByOperation,
     fetchSetResponsibleToProductionTaskItem,
     fetchAddingProductionTaskPosition

@@ -260,7 +260,10 @@
           <YTableTd
             class="operation-by-pt-table__td center"
             :class="[
-              getAlertDateClass(operation.plannedTime, operation.requiredTime)
+              getAlertDateClass(operation.plannedTime, operation.requiredTime),
+              {
+                color_red: !operation.mainTime
+              }
             ]"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-PlanTime`"
           >
@@ -269,6 +272,12 @@
                 ? getLocalDateAndTime(operation.plannedTime, true)
                 : '-'
             }}
+
+            <TableIsNotExistTimeIcon
+              v-if="!operation.mainTime"
+              class="operation-by-pt-table__icon operation-by-pt-table__icon_not-exist"
+              position="bottom-right"
+            />
           </YTableTd>
         </YTableRow>
       </template>
@@ -309,6 +318,7 @@ import {
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
@@ -548,6 +558,7 @@ th.operation-by-pt-table__th {
 }
 
 .operation-by-pt-table__td {
+  position: relative;
 }
 
 .operation-by-pt-table__executer-wrapper {
@@ -569,5 +580,12 @@ th.operation-by-pt-table__th {
 .operation-by-pt-table__executer-empty {
   display: flex;
   justify-content: center;
+}
+
+.operation-by-pt-table__icon_not-exist {
+  color: var(--text-color);
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
 }
 </style>
