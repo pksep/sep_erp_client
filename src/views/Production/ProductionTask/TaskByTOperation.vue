@@ -113,16 +113,8 @@ const props = defineProps<{
 const { setQueries } = useFilters();
 
 const defaultRange: IRangeForDatePicker = {
-  start: props.startDate
-    ? new Date(props.startDate)
-    : props.startDate === null
-      ? null
-      : new Date(),
-  end: props.endDate
-    ? new Date(props.endDate)
-    : props.endDate === null
-      ? null
-      : new Date()
+  start: props.startDate ? new Date(props.startDate) : null,
+  end: props.endDate ? new Date(props.endDate) : null
 };
 const { range, handleChange } = useCalendar({
   defaultRange
@@ -290,14 +282,30 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     positionDescription: item.productionTaskDescription,
 
     currentOperation: item.currentOperation
-      ? getOperation(item.currentOperation, item.myQuantity)
+      ? getOperation(
+          item.currentOperation,
+          item.myQuantity,
+          item.remainingByProductionTask,
+          item.isHasMaterial
+        )
       : null,
     prevOperation: item.prevOperation
-      ? getOperation(item.prevOperation, item.myQuantity)
+      ? getOperation(
+          item.prevOperation,
+          item.myQuantity,
+          item.remainingByProductionTask,
+          item.isHasMaterial
+        )
       : null,
     nextOperation: item.nextOperation
-      ? getOperation(item.nextOperation, item.myQuantity)
+      ? getOperation(
+          item.nextOperation,
+          item.myQuantity,
+          item.remainingByProductionTask,
+          item.isHasMaterial
+        )
       : null,
+    operationsArr: item?.techProcesses?.operations || [],
     marks:
       item.currentOperation?.marks?.filter(item => !item.ban).map(getMark) ||
       [],
@@ -325,15 +333,28 @@ const getType = (type: IzdType): [IzdType, ProductTypeEnum] => {
 };
 
 const getOperation = (
-  dataOperation: ModelOperation & { createCount: number },
-  myQuantity: number
+  dataOperation: ModelOperation & {
+    createCount: number;
+    calculateNeedsTime: string;
+    isCorrectDate: boolean;
+    startTime: string;
+  },
+  myQuantity: number,
+  remaining: number,
+  isHasMaterial: boolean
 ): IShortOperationItem => {
   return {
     id: dataOperation.id,
     typeOperationId: dataOperation.tOperationId,
     name: dataOperation.full_name,
     complited: dataOperation.createCount,
-    total: myQuantity
+    total: myQuantity,
+    dateExecute: dataOperation.calculateNeedsTime,
+    executionTime: worksHors(dataOperation, remaining),
+    mainTime: dataOperation.mainTime,
+    isCorrectDate: dataOperation.isCorrectDate,
+    isHasMaterial,
+    startTime: dataOperation.startTime
   };
 };
 
