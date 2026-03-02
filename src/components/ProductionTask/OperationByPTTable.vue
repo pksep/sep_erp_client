@@ -232,7 +232,7 @@
             :class="[
               getStartTimeClass(
                 operation.startTime,
-                operation.isHasIncorrectTime
+                operation.isHasIncorrectDate
               )
             ]"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-StartTime`"

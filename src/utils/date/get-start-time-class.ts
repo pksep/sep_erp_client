@@ -1,6 +1,6 @@
 const getStartTimeClass = (
   startTime?: string | Date,
-  isHasIncorrectTime?: boolean
+  isHasIncorrectDate?: boolean
 ): string => {
   if (!startTime) return '';
 
@@ -13,7 +13,7 @@ const getStartTimeClass = (
   }
 
   // Условие 2: Наложение на предыдущую операцию
-  if (isHasIncorrectTime) {
+  if (isHasIncorrectDate) {
     return 'color_red';
   }
 

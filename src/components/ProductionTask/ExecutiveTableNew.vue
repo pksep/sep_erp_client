@@ -324,7 +324,7 @@
         <YTableTd
           class="executive-table__td center"
           :class="[
-            getStartTimeClass(position.startTime, position.isHasIncorrectTime)
+            getStartTimeClass(position.startTime, position.isHasIncorrectDate)
           ]"
         >
           {{ position.startTime }}

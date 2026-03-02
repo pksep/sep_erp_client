@@ -73,7 +73,7 @@ export interface ITableComplectItem extends IComment {
   totalTime?: string;
   requiredTime?: string;
   firstPlanReadyDate?: string;
-  isHasIncorrectTime?: boolean;
+  isHasIncorrectDate?: boolean;
 }
 
 interface IPopoverOption {

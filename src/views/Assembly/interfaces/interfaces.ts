@@ -28,7 +28,7 @@ export interface AssembleTableBodyItem {
   prevStartTime?: string | Date;
   totalTime?: string | Date;
   firstPlanReadyDate?: string | Date;
-  isHasIncorrectTime?: boolean;
+  isHasIncorrectDate?: boolean;
 }
 
 export type TableHeaderItems = Array<{
