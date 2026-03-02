@@ -468,7 +468,7 @@
               :class="[
                 getStartTimeClass(
                   productionItem.startTime,
-                  productionItem.firstPlanReadyDate
+                  productionItem.isHasIncorrectTime
                 )
               ]"
               :rowspan="1"

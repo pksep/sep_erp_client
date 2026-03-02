@@ -133,7 +133,8 @@ export const useAssembleTable = ({
       datePlanOrdered: compareShipmentWorkingDate(item),
       operations: item?.cbed?.techProcesses?.operations?.length || 0,
       completionPercent: Number(item?.precentCreated) || 0,
-      quantityToComplect: Number(item?.quantityToComplect) || 0
+      quantityToComplect: Number(item?.quantityToComplect) || 0,
+      isHasIncorrectTime: item.isHasIncorrectTime,
     };
     if (type === AssemblyTableTypeEnum.assembly) {
       return {

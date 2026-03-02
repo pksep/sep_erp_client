@@ -295,7 +295,7 @@
         <YTableTd
           class="center"
           data-testid="OperationTable-tdStartDate"
-          :class="[getStartTimeClass(item.startTime, item.firstPlanReadyDate)]"
+          :class="[getStartTimeClass(item.startTime, item.isHasIncorrectTime)]"
           >{{
             item.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
           }}</YTableTd

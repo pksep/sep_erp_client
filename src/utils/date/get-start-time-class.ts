@@ -1,6 +1,6 @@
 const getStartTimeClass = (
   startTime?: string | Date,
-  firstPlanReadyDate?: string | Date
+  isHasIncorrectTime?: boolean
 ): string => {
   if (!startTime) return '';
 
@@ -13,12 +13,8 @@ const getStartTimeClass = (
   }
 
   // Условие 2: Наложение на предыдущую операцию
-  if (firstPlanReadyDate) {
-    const firstPlanReady = new Date(firstPlanReadyDate).getTime();
-
-    if (start < firstPlanReady) {
-      return 'color_red';
-    }
+  if (isHasIncorrectTime) {
+    return 'color_red';
   }
 
   return '';

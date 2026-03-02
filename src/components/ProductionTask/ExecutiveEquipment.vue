@@ -638,7 +638,7 @@
             <YTableTd
               class="executive-table__td center"
               :class="[
-                getStartTimeClass(item.startTime, item.firstPlanReadyDate)
+                getStartTimeClass(item.startTime, item.isHasIncorrectTime)
               ]"
               :data-testid="`${dataTestid}-Row${item.id}-RequiredTime`"
             >

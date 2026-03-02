@@ -68,6 +68,7 @@ export interface IExecutiveTableItem {
   executerType?: ExecutiveTypeEnum;
   executerEntity?: IExecutiveTableItemAbstact | null;
   firstPlanReadyDate?: string | null;
+  isHasIncorrectTime?: boolean | null;
 }
 
 // Сущность пользователя или оборудования
@@ -109,6 +110,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   marks: IExecutiveMark[];
   positionDescription?: string;
   firstPlanReadyDate?: string | null;
+  isHasIncorrectTime?: boolean | null;
 }
 
 export interface IExecutiveTableProps extends IDataTestidProp {
@@ -174,6 +176,7 @@ export interface IExecutiveContentItem
   responsibleUser?: ModelUser;
   calculatedTime?: string;
   firstPlanReadyDate?: string | null;
+  isHasIncorrectTime?: boolean | null;
 }
 
 export interface IExecutiveBodyTotalProps {
@@ -267,6 +270,7 @@ export interface IOperationTableByPtOperation {
   executerType: ExecutiveTypeEnum;
   typeOperationId?: number;
   firstPlanReadyDate?: string | null;
+  isHasIncorrectTime?: boolean | null;
 }
 
 export interface IOperationByPtTableItem {

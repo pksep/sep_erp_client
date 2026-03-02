@@ -372,7 +372,7 @@
           <YTableTd
             class="table-complect__td center"
             :class="[
-              getStartTimeClass(item.startTime, item.firstPlanReadyDate)
+              getStartTimeClass(item.startTime, item.isHasIncorrectTime)
             ]"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"

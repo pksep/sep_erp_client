@@ -351,7 +351,7 @@
                     { 'no-print': !state.checkColumns.has('startTime') },
                     getStartTimeClass(
                       assemble.startTime,
-                      assemble.firstPlanReadyDate
+                      assemble.isHasIncorrectTime
                     )
                   ]"
                 >
