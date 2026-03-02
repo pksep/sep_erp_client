@@ -156,10 +156,7 @@ const useComplectationTable = () => {
               countPerCbed: listCbedItem.quantity,
               unit: getMesureShortName(listCbedItem.measureId),
               image: cbed.ava_path,
-              demandByPT: Math.min(
-                listCbedItem.quantity * state.needByParent,
-                0
-              ),
+              demandByPT: listCbedItem.quantity * state.needByParent,
               calculatedTimePreapare: cbed.calculateNeedsTime,
               calculatedTimeComplectation: cbed.calculateComplectNeedsTime,
               requiredTime: cbed.calculatedCreateTime,
@@ -208,7 +205,6 @@ const useComplectationTable = () => {
               demandByShipment: state.shipmentQuantity * listDetalItem.quantity,
               totalDeficit: detal.deficit,
               demandByPT: listDetalItem.quantity * state.needByParent,
-
               demandByStorage: state.productionOrdered * listDetalItem.quantity,
               opeartionCount: techProcesses.operations.length,
               deficitByPT: Math.min(
@@ -260,13 +256,10 @@ const useComplectationTable = () => {
               name: listPokDetItem.name,
               countPerCbed: listPokDetItem.quantity,
               unit: getMesureShortName(listPokDetItem.measureId),
-              demandByPT: Math.min(
-                listPokDetItem.quantity * state.needByParent,
-                0
-              ),
+              demandByPT: listPokDetItem.quantity * state.needByParent,
               demandByShipment: shipmentsKolvo,
               totalDeficit: material.deficit,
-              demandByStorage: 0,
+              demandByStorage: material.deficit_by_sclad,
               deficitByPT: Math.min(
                 calculateDeficitByProductionTask(material, listItemQuantity),
                 0
@@ -319,11 +312,8 @@ const useComplectationTable = () => {
             unit: getMesureShortName(materialListItem.measureId),
             demandByShipment: shipmentsKolvo,
             totalDeficit: material.deficit,
-            demandByStorage: 0,
-            demandByPT: Math.min(
-              materialListItem.quantity * state.needByParent,
-              0
-            ),
+            demandByStorage: material.deficit_by_sclad,
+            demandByPT: materialListItem.quantity * state.needByParent,
             deficitByPT: Math.min(
               calculateDeficitByProductionTask(material, listItemQuantity),
               0
