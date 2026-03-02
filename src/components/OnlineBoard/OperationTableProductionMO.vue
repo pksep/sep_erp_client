@@ -534,7 +534,6 @@
           :entity-type="state.selecteEntityType"
           :open="state.isShowOperationByPtModal"
           :operation-id="state.selectedId"
-          :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>

@@ -245,6 +245,7 @@ export interface IModalOperationByPt extends IYModal {
   operationId: number | undefined;
   entityId: number | undefined;
   entityType: StockOrderType | undefined;
+  productionTaskId?: number | undefined;
 }
 
 export interface IOperationTableByPtOperation {

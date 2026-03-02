@@ -242,7 +242,15 @@
                 </YTableTd>
 
                 <!-- Дата планируемой готовности на операцию -->
-                <YTableTd class="modal-operation-by-pt__td center">
+                <YTableTd
+                  class="modal-operation-by-pt__td center"
+                  :class="[
+                    getAlertDateClass(
+                      state.operationEnitity.planedTime,
+                      state.operationEnitity.requiredTime
+                    )
+                  ]"
+                >
                   {{
                     getLocalDateAndTime(state.operationEnitity.planedTime, true)
                   }}
@@ -328,6 +336,7 @@ import RowLabel from '@/UI/Labels/RowLabel.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import { getTimeFromMinute } from '@/utils/time';
 import { isClientError } from '@pksep/reqi';
 import {
@@ -733,7 +742,8 @@ const init = async (): Promise<void> => {
     const res = await fetchTaskByOperation(
       props.entityId,
       props.entityType,
-      props.operationId
+      props.operationId,
+      props.productionTaskId
     );
 
     state.name = res.mainEntity.name;
