@@ -339,6 +339,7 @@
           v-if="props.workingType === StockOrderType.ass"
           class="center"
           data-testid="OperationTable-tdStartTime"
+          :class="[getStartTimeClass(item.startTime, item.firstPlanReadyDate)]"
         >
           {{ getLocalDateAndTime(item.startTime, true) }}
         </YTableTd>
@@ -595,6 +596,7 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 const props = defineProps<IOperationTabelProps>();
 

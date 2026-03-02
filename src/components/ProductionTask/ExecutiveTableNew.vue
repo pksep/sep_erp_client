@@ -321,7 +321,12 @@
         </YTableTd>
 
         <!-- Начало работ по операции -->
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          class="executive-table__td center"
+          :class="[
+            getStartTimeClass(position.startTime, position.firstPlanReadyDate)
+          ]"
+        >
           {{ position.startTime }}
         </YTableTd>
 
@@ -570,6 +575,7 @@ import {
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 import usePopover from '@/extensions/popover/use-popover';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 

@@ -371,6 +371,9 @@
           <!-- Начало работ -->
           <YTableTd
             class="table-complect__td center"
+            :class="[
+              getStartTimeClass(item.startTime, item.firstPlanReadyDate)
+            ]"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
@@ -727,6 +730,7 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 defineOptions({
   name: 'TableComplectNew'
