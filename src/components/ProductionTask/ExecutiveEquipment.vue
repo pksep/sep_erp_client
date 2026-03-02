@@ -943,7 +943,7 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getStartTimeClass from '@/utils/date/get-start-time-class';
 import { getTimeFromMinute } from '@/utils/time';
 import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
