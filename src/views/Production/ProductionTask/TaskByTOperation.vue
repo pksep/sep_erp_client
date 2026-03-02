@@ -65,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -165,8 +165,6 @@ const state = reactive<{
   }
 });
 
-const tableRef = useTemplateRef('table');
-
 /**
  * Обрабатывает изменение позиции задачи
  *
@@ -242,23 +240,6 @@ const changeEquipmentInPosition = async (
   }
 };
 
-/**
- * Изменяет очердь позиции в основном массиве данных
- * @param operationPosId
- * @param newIdx
- */
-const updatePositions = (operationPosId: number, newIdx: number) => {
-  const oldIndex = state.positions.findIndex(
-    p => p.operationPosId === operationPosId
-  );
-  if (oldIndex === -1) return;
-
-  const [moved] = state.positions.splice(oldIndex, 1);
-  state.positions.splice(newIdx, 0, moved);
-
-  setStartTime();
-};
-
 const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
   const [type, typeLabel] = getType(item.entityType);
 
@@ -322,15 +303,6 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       [],
     timeToPrepare: getTimeToProduction(item)
   };
-};
-
-/**
- * Заглушка установки стартового времени, пока на бэке не напишут
- */
-const setStartTime = (): void => {
-  state.positions.forEach(item => {
-    item.startTime = '-';
-  });
 };
 
 const getType = (type: IzdType): [IzdType, ProductTypeEnum] => {
