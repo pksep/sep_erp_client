@@ -137,16 +137,8 @@ const props = defineProps<{
 }>();
 
 const defaultRange: IRangeForDatePicker = {
-  start: props.startDate
-    ? new Date(props.startDate)
-    : props.startDate === null
-      ? null
-      : new Date(),
-  end: props.endDate
-    ? new Date(props.endDate)
-    : props.endDate === null
-      ? null
-      : new Date()
+  start: props.startDate ? new Date(props.startDate) : null,
+  end: props.endDate ? new Date(props.endDate) : null
 };
 
 const { range, handleChange: handleChangeRange } = useCalendar({
