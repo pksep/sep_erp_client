@@ -705,6 +705,10 @@
                 :execution-time="position?.prevOperation?.executionTime"
                 :finished-count="position.prevOperation?.complited"
                 :is-correct-date="position?.prevOperation?.isCorrectDate"
+                :is-show-material-info="
+                  (position.prevOperation ? true : false) &&
+                  position.type === IzdType.detal
+                "
                 :main-time="position?.prevOperation?.mainTime"
                 @unmount-click="
                   operationId =>
@@ -729,6 +733,10 @@
                 :execution-time="position?.currentOperation?.executionTime"
                 :finished-count="position.currentOperation?.complited"
                 :is-correct-date="position?.currentOperation?.isCorrectDate"
+                :is-show-material-info="
+                  (position.prevOperation ? false : true) &&
+                  position.type === IzdType.detal
+                "
                 :main-time="position?.currentOperation?.mainTime"
                 @unmount-click="
                   operationId =>

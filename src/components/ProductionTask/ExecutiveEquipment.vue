@@ -796,10 +796,6 @@
               :finished-count="item?.nextOperation?.complited"
               :is-correct-date="item?.nextOperation?.isCorrectDate"
               :is-has-material="item?.nextOperation?.isHasMaterial"
-              :is-show-material-info="
-                (item.prevOperation ? false : true) &&
-                item.type === IzdType.detal
-              "
               :main-time="item?.nextOperation?.mainTime"
               @unmount-click="
                 operationId =>
