@@ -429,7 +429,7 @@
             operationId =>
               handleClickOnOperation(
                 operationId,
-                item.productionTaskId,
+                item.detalProductionTaskId,
                 item.metalloworkingDetalId,
                 StockOrderType.metall,
                 item.shipmentByProductionTask || 0

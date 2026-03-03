@@ -38,6 +38,9 @@
                     state.typeOperationId
                   ] || []
                 "
+                @change="
+                  (id: string) => handleChangeExecuter(state.operationPosId, id)
+                "
               >
                 <template #body="slotBodyProps">
                   <div
@@ -52,13 +55,12 @@
                     </div>
 
                     <YButton
-                      v-if="false"
+                      v-if="state.executerEntity"
                       class="modal-operation-by-pt__executer-button"
                       size="little"
                       type="secondary"
                       @click="
                         () => {
-                          handleResetExecuter(state.operationPosId);
                           slotBodyProps.closeOpenList();
                         }
                       "
@@ -72,12 +74,7 @@
                     </YButton>
                   </div>
 
-                  <div v-else></div>
-
-                  <div
-                    v-if="false"
-                    class="modal-operation-by-pt__executer-empty"
-                  >
+                  <div v-else class="modal-operation-by-pt__executer-empty">
                     <YButton
                       class="modal-operation-by-pt__executer-button"
                       size="little"
@@ -109,7 +106,7 @@
                 </span>
 
                 <YButton
-                  v-if="false"
+                  v-if="!state?.executerEntity"
                   class="select-button no-print"
                   size="small"
                   type="secondary"
@@ -119,7 +116,7 @@
                 </YButton>
 
                 <YButton
-                  v-if="false"
+                  v-else
                   class="reset-button no-print"
                   size="small"
                   type="secondary"
@@ -175,7 +172,7 @@
                 </YTableTh>
 
                 <YTableTh
-                  class="modal-operation-by-pt__th modal-operation-by-pt__th_plan-time"
+                  class="modal-operation-by-pt__th modal-operation-by-pt__th_plan-time-before"
                 >
                   Дата планируемой готовности на пред. операцию
                 </YTableTh>
@@ -184,6 +181,18 @@
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_start-time"
                 >
                   Начало работ по операции
+                </YTableTh>
+
+                <YTableTh
+                  class="modal-operation-by-pt__th modal-operation-by-pt__th_required-time"
+                >
+                  Дата требуемой готовности на операцию
+                </YTableTh>
+
+                <YTableTh
+                  class="modal-operation-by-pt__th modal-operation-by-pt__th_plan-time"
+                >
+                  Дата планируемой готовности на операцию
                 </YTableTh>
               </YHeadTableRow>
             </template>
@@ -211,24 +220,39 @@
                 <!-- Дата планируемой готовности на пред. операцию -->
                 <YTableTd class="modal-operation-by-pt__td center">
                   {{
-                    state.operationEnitity?.planedTime
-                      ? getLocalDateAndTime(
-                          state.operationEnitity.planedTime,
-                          true
-                        )
-                      : '-'
+                    getLocalDateAndTime(state.operationEnitity.planedTime, true)
                   }}
                 </YTableTd>
 
                 <!-- Начало работ по операции -->
                 <YTableTd class="modal-operation-by-pt__td center">
                   {{
-                    state.operationEnitity?.startTime
-                      ? getLocalDateAndTime(
-                          state.operationEnitity.startTime,
-                          true
-                        )
-                      : '-'
+                    getLocalDateAndTime(state.operationEnitity.startTime, true)
+                  }}
+                </YTableTd>
+
+                <!-- Дата требуемой готовности на операцию -->
+                <YTableTd class="modal-operation-by-pt__td center">
+                  {{
+                    getLocalDateAndTime(
+                      state.operationEnitity.requiredTime,
+                      true
+                    )
+                  }}
+                </YTableTd>
+
+                <!-- Дата планируемой готовности на операцию -->
+                <YTableTd
+                  class="modal-operation-by-pt__td center"
+                  :class="[
+                    getAlertDateClass(
+                      state.operationEnitity.planedTime,
+                      state.operationEnitity.requiredTime
+                    )
+                  ]"
+                >
+                  {{
+                    getLocalDateAndTime(state.operationEnitity.planedTime, true)
                   }}
                 </YTableTd>
               </YTableRow>
@@ -236,11 +260,10 @@
           </YTable>
         </div>
 
-        <div class="modal-operation-by-pt__block">
-          <div class="modal-operation-by-pt__block-title">
-            Остальной технологический процесс
-          </div>
-
+        <Accordion
+          title="Остальной технологический процесс"
+          :type="AccordionTypeEnum.minor"
+        >
           <OperationByPTTable
             class="modal-operation-by-pt__table"
             :items="stateOperationByPt.items"
@@ -248,7 +271,7 @@
             @unmount-change-executer="unmountChangeExecuter"
             @unmount-reset-executer="unmountResetExecuter"
           />
-        </div>
+        </Accordion>
       </div>
 
       <ModalTechProcess
@@ -306,11 +329,14 @@ import OperationByPTTable from '@/components/ProductionTask/OperationByPTTable.v
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import Accordion from '@/UI/Accordion/Accordion.vue';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import RowLabel from '@/UI/Labels/RowLabel.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import { getTimeFromMinute } from '@/utils/time';
 import { isClientError } from '@pksep/reqi';
 import {
@@ -340,7 +366,12 @@ const { state: stateOperationByPt, fetchTaskByOperation } =
 
 const router = useRouter();
 
-const { state: stateEquipment, resetParams } = useEquipemntesFilter();
+const {
+  state: stateEquipment,
+  resetParams,
+  loadEquipmentForFilter,
+  getEquipmentById
+} = useEquipemntesFilter();
 
 const {
   fetchSetEquipmentToProductionTaskItem,
@@ -365,7 +396,9 @@ const state = reactive<{
     id: number;
     timeToPrepare: number;
     mainTime: number;
+    planedTimePrev: string;
     planedTime: string;
+    requiredTime: string;
     startTime: string;
   };
   isShowTechProcessModal: boolean;
@@ -398,6 +431,8 @@ const state = reactive<{
     id: null,
     mainTime: 0,
     planedTime: '',
+    planedTimePrev: '',
+    requiredTime: '',
     startTime: '',
     timeToPrepare: 0
   }
@@ -487,30 +522,76 @@ const unmountResetExecuter = async (operationPosId: number): Promise<void> => {
  * @param user
  */
 const unmountUserModal = async (user: ModelUser) => {
-  console.log(user);
+  if (user.id === state.executerEntity?.id) return;
+
+  try {
+    await changeResponsibleInPosition(state.operationPosId, user.id);
+
+    state.executerEntity = {
+      id: user.id,
+      label: user.login
+    };
+
+    const task = stateOperationByPt.items
+      .flatMap(item => item.operations)
+      .find(item => item.operationPosId === state.operationPosId);
+
+    if (!task) return;
+
+    task.executerEntity = {
+      id: +user.id,
+      label: user.login
+    };
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    } else {
+      throw error;
+    }
+  }
 };
 
-// Функционал на будущее
-// const handleChangeExecuter = (
-//   operationPosId: number,
-//   executerId: string
-// ): void => {
-//   const executer = getEquipmentById(executerId);
+const handleChangeExecuter = async (
+  operationPosId: number,
+  executerId: string
+): Promise<void> => {
+  if (+executerId === state.executerEntity?.id) return;
 
-//   if (!executer) {
-//     showMessage('', 'Не возможно найти исполнителя', 'e');
-//     return;
-//   }
-// };
+  const executer = getEquipmentById(executerId);
 
-// const handleLoadOptionsEquipment = (typeOperationId: number): void => {
-//   if (
-//     !stateEquipment.optionsByTypeOperationId?.[typeOperationId] ||
-//     stateEquipment.optionsByTypeOperationId?.[typeOperationId]?.length === 0
-//   ) {
-//     loadEquipmentForFilter(typeOperationId);
-//   }
-// };
+  if (!executer) {
+    showMessage('', 'Не возможно найти исполнителя', 'e');
+    return;
+  }
+
+  try {
+    await changeEquipmentInPosition(operationPosId, +executerId);
+
+    state.executerEntity = {
+      id: +executerId,
+      label: executer.name
+    };
+
+    const task = stateOperationByPt.items
+      .flatMap(item => item.operations)
+      .find(item => item.operationPosId === operationPosId);
+
+    if (!task) return;
+
+    task.executerEntity = {
+      id: +executerId,
+      label: executer.name
+    };
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    } else {
+      throw error;
+    }
+  }
+};
 
 const handleClickOnName = (): void => {
   let route: RouteLocationResolved;
@@ -572,16 +653,6 @@ const handleClickOnExecuter = (): void => {
   if (state.executerType === ExecutiveTypeEnum.equipment) {
     state.isShowEquipmentModal = true;
   }
-};
-
-/**
- * Обрабатывает особый клик на кнопку "Сбросить"
- *
- * Отправляет событие родителю на сброс исполнителя
- * @param idTask
- */
-const handleResetExecuter = (operationPosId: number): void => {
-  console.log(operationPosId);
 };
 
 /**
@@ -648,8 +719,12 @@ const reset = (): void => {
     mainTime: 0,
     planedTime: '',
     startTime: '',
+    planedTimePrev: '',
+    requiredTime: '',
     timeToPrepare: 0
   };
+
+  state.executerEntity = null;
   resetParams();
 };
 
@@ -667,7 +742,8 @@ const init = async (): Promise<void> => {
     const res = await fetchTaskByOperation(
       props.entityId,
       props.entityType,
-      props.operationId
+      props.operationId,
+      props.productionTaskId
     );
 
     state.name = res.mainEntity.name;
@@ -679,12 +755,16 @@ const init = async (): Promise<void> => {
       id: res.mainEntity.id,
       ptId: res.mainEntity.productionTaskId,
       mainTime: res.mainEntity.mainTime,
-      planedTime: res.mainEntity.prevcalculatedCreateTime,
+      planedTime: res.mainEntity.calculateNeedsTime,
+      requiredTime: res.mainEntity.calculatedCreateTime,
+      planedTimePrev: res.mainEntity.prevСalculateNeedsTime,
       startTime: res.mainEntity.startTime,
       timeToPrepare: res.mainEntity.createTime
     };
     state.operationPosId = res.mainEntity.operationPositionId;
     state.techProcessId = res.mainEntity.techProcessIds;
+
+    loadEquipmentForFilter(state.typeOperationId);
 
     if (props.entityType === StockOrderType.metall) {
       if (res.mainEntity.equipment)
@@ -759,7 +839,7 @@ watch(
 }
 
 .modal-operation-by-pt__table {
-  max-width: 1160px;
+  max-width: 1130px;
 }
 
 .modal-operation-by-pt__bottom {
@@ -777,10 +857,12 @@ watch(
 }
 
 .modal-operation-by-pt__table_operation {
-  max-width: 745px;
+  width: 100%;
+  max-width: 1045px;
 }
 
 th.modal-operation-by-pt__th {
+  --th-horizontal-padding: 5px;
   line-height: 100%;
   height: 66px;
 }
@@ -790,11 +872,13 @@ th.modal-operation-by-pt__th {
 
 .modal-operation-by-pt__th_time-to-prepare,
 .modal-operation-by-pt__th_main-time,
-.modal-operation-by-pt__th_start-time {
+.modal-operation-by-pt__th_start-time,
+.modal-operation-by-pt__th_required-time,
+.modal-operation-by-pt__th_plan-time {
   width: 150px;
 }
 
-.modal-operation-by-pt__th_plan-time {
+.modal-operation-by-pt__th_plan-time-before {
   width: 160px;
 }
 
