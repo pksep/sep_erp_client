@@ -1,6 +1,6 @@
 import useOperation from '@/api/operation';
 import { IOption } from '@/components/interface';
-import { StockOrderType } from '@pksep/zod-shared';
+import { ModelTypeOperation, StockOrderType } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 const useTypeOperationFilter = (type?: StockOrderType) => {
@@ -13,16 +13,25 @@ const useTypeOperationFilter = (type?: StockOrderType) => {
     options: []
   });
 
-  const setOptions = async (): Promise<void> => {
+  /**
+   * Устанавливает в options типы операций
+   *
+   * Если передан массив, то будет устанавливатся из него, иначе будет получен с сервера полный список типов операций
+   *
+   * Если задан type, то будут выдаваться только опредленного типа операции ass | metall
+   * @param options
+   */
+  const setOptions = async (options?: ModelTypeOperation[]): Promise<void> => {
+    let res: ModelTypeOperation[] = options;
     if (type) {
-      const res = await fetchGetAllTypeOperationsStatic(type);
+      if (!options) res = await fetchGetAllTypeOperationsStatic(type);
 
       state.options = res.map(item => ({
         value: item.name,
         key: String(item.id)
       }));
     } else {
-      const res = await getAllTypeOperations(true);
+      if (!options) res = await getAllTypeOperations(true);
 
       state.options = res.map(item => ({
         value: item.name,

@@ -444,6 +444,13 @@
                         function: () => {
                           openShipmentsModal(position);
                         }
+                      },
+
+                      {
+                        value: 'ПЗ по родителям',
+                        function: () => {
+                          openModalPTByParents(position);
+                        }
                       }
                     ]"
                     @click.stop="
@@ -982,6 +989,13 @@
       @unmount-close="unmountCloseModal"
     />
 
+    <ModalProductionTaskByParents
+      :id="state.selectedEntityId"
+      :open="state.isShowPTByParentModal"
+      :type="state.selectedType"
+      @unmount-close="unmountCloseModal"
+    />
+
     <ModalUserInfo
       :id="state.selectedId"
       :open="state.isShowUserModal"
@@ -1026,6 +1040,7 @@ import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.v
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
@@ -1051,6 +1066,7 @@ const state = reactive({
   isShowDetalModal: false,
   isShowMetalloworkingOperationModal: false,
   isShowAssembleOperationModal: false,
+  isShowPTByParentModal: false,
   isShowUserModal: false,
   isShowOrdersModal: false,
   isShowMarkModal: false,
@@ -1098,6 +1114,7 @@ const unmountCloseModal = () => {
   state.isShowMarkModal = false;
   state.isShowOrdersModal = false;
   state.isShowUserModal = false;
+  state.isShowPTByParentModal = false;
   state.selectedMarkItem = null;
   state.selectedMarkId = null;
   state.selectedId = null;
@@ -1225,6 +1242,12 @@ const handlePrint = (): void => {
 const handleClickOnUser = (id: number): void => {
   state.selectedId = id;
   state.isShowUserModal = true;
+};
+
+const openModalPTByParents = (item: IExecutiveTableItem): void => {
+  state.selectedEntityId = item.entityId;
+  state.selectedType = item.type;
+  state.isShowPTByParentModal = true;
 };
 
 const openShipmentsModal = (item: IExecutiveTableItem): void => {
