@@ -322,6 +322,7 @@
         <!-- Требуемое время готовности -->
         <YTableTd
           class="metalloworking-table__td center"
+          :class="[item.isPlanReadyDateAlert ? 'color_red' : '']"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
           {{
@@ -340,7 +341,9 @@
               item.calculatedCreateTime
             ),
             {
-              color_red: getAlertIsNotExistMainTime(item?.operationsArr)
+              color_red:
+                getAlertIsNotExistMainTime(item?.operationsArr) ||
+                item.isCalculateNeedsDateAlert
             }
           ]"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"

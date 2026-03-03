@@ -363,9 +363,10 @@
                   v-if="type === AssemblyTableTypeEnum.assembly"
                   class="center"
                   data-testid="OperationTable-tdStartTime"
-                  :class="{
-                    'no-print': !state.checkColumns.has('prevStartTime')
-                  }"
+                  :class="[
+                    { 'no-print': !state.checkColumns.has('prevStartTime') },
+                    assemble.isPlanReadyDateAlert ? 'color_red' : ''
+                  ]"
                 >
                   {{ getLocalDateAndTime(assemble.prevStartTime, true) || '-' }}
                 </YTableTd>
@@ -383,11 +384,10 @@
                       assemble.totalTime,
                       assemble.prevStartTime
                     ),
-                    ,
                     {
-                      color_red: getAlertIsNotExistMainTime(
-                        assemble?.operationsArr
-                      )
+                      color_red:
+                        getAlertIsNotExistMainTime(assemble?.operationsArr) ||
+                        assemble.isCalculateNeedsDateAlert
                     }
                   ]"
                 >

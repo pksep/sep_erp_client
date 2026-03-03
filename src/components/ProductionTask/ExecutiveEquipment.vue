@@ -648,6 +648,7 @@
             <!-- Дата Требуемой готовности на операцию -->
             <YTableTd
               class="executive-table__td center"
+              :class="[item.isPlanReadyDateAlert ? 'color_red' : '']"
               :data-testid="`${dataTestid}-Row${item.id}-DateShipment`"
             >
               {{
@@ -665,7 +666,9 @@
                   item.calculatedTime,
                   item.requiredTime
                 ),
-                color_red: getAlertIsNotExistMainTime(item.operationArr)
+                color_red:
+                  getAlertIsNotExistMainTime(item.operationArr) ||
+                  item.isCalculateNeedsDateAlert
               }"
             >
               {{

@@ -29,6 +29,8 @@ export interface ITableTdOperationExtensionProps
   isCorrectDate?: boolean;
   isShowMaterialInfo?: boolean;
   isHasMaterial?: boolean;
+  isPlanReadyDateAlert?: boolean;
+  isCalculateNeedsDateAlert?: boolean;
 }
 
 export interface ITableTdOperationEmit {

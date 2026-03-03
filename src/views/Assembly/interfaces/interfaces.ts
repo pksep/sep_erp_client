@@ -28,6 +28,8 @@ export interface AssembleTableBodyItem {
   prevStartTime?: string | Date;
   totalTime?: string | Date;
   firstPlanReadyDate?: string | Date;
+  isPlanReadyDateAlert?: boolean;
+  isCalculateNeedsDateAlert?: boolean;
 }
 
 export type TableHeaderItems = Array<{

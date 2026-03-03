@@ -31,6 +31,8 @@ export interface IShortOperationItem {
   isHasMaterial?: boolean;
   mainTime?: number;
   startTime?: string;
+  isPlanReadyDateAlert?: boolean;
+  isCalculateNeedsDateAlert?: boolean;
 }
 
 export interface IExecutiveMark {
@@ -76,6 +78,8 @@ export interface IExecutiveTableItem {
   executerType?: ExecutiveTypeEnum;
   executerEntity?: IExecutiveTableItemAbstact | null;
   firstPlanReadyDate?: string | null;
+  isPlanReadyDateAlert?: boolean;
+  isCalculateNeedsDateAlert?: boolean;
 }
 
 // Сущность пользователя или оборудования
@@ -118,6 +122,8 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   marks: IExecutiveMark[];
   positionDescription?: string;
   firstPlanReadyDate?: string | null;
+  isPlanReadyDateAlert?: boolean;
+  isCalculateNeedsDateAlert?: boolean;
 }
 
 export interface IExecutiveTableProps extends IDataTestidProp {
@@ -184,6 +190,8 @@ export interface IExecutiveContentItem
   responsibleUser?: ModelUser;
   calculatedTime?: string;
   firstPlanReadyDate?: string | null;
+  isPlanReadyDateAlert?: boolean;
+  isCalculateNeedsDateAlert?: boolean;
 }
 
 export interface IExecutiveBodyTotalProps {
@@ -279,6 +287,8 @@ export interface IOperationTableByPtOperation {
   executerType: ExecutiveTypeEnum;
   typeOperationId?: number;
   firstPlanReadyDate?: string | null;
+  isPlanReadyDateAlert?: boolean;
+  isCalculateNeedsDateAlert?: boolean;
 }
 
 export interface IOperationByPtTableItem {

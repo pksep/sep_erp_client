@@ -139,6 +139,8 @@ export interface IMetalloworkingTableItem {
   calculateNeedsTime: string;
   calculatedCreateTime: string;
   operationsArr: ModelOperation[];
+  isPlanReadyDateAlert?: boolean;
+  isCalculateNeedsDateAlert?: boolean;
 }
 
 export interface IMetalloworkingExtensionTableItem

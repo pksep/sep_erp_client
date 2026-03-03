@@ -247,6 +247,7 @@
           <!-- Дата требуемой готовности на операцию -->
           <YTableTd
             class="operation-by-pt-table__td center"
+            :class="[operation.isPlanReadyDateAlert ? 'color_red' : '']"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-RequiredTime`"
           >
             {{
@@ -262,7 +263,8 @@
             :class="[
               getAlertDateClass(operation.plannedTime, operation.requiredTime),
               {
-                color_red: !operation.mainTime
+                color_red:
+                  !operation.mainTime || operation.isCalculateNeedsDateAlert
               }
             ]"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-PlanTime`"

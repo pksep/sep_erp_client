@@ -134,7 +134,9 @@ export const useAssembleTable = ({
       operations: item?.cbed?.techProcesses?.operations?.length || 0,
       operationsArr: item?.cbed?.techProcesses?.operations,
       completionPercent: Number(item?.precentCreated) || 0,
-      quantityToComplect: Number(item?.quantityToComplect) || 0
+      quantityToComplect: Number(item?.quantityToComplect) || 0,
+      isPlanReadyDateAlert: item.isPlanReadyDateAlert,
+      isCalculateNeedsDateAlert: item.isCalculateNeedsDateAlert
     };
     if (type === AssemblyTableTypeEnum.assembly) {
       return {
