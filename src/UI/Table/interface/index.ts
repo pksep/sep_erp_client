@@ -25,6 +25,7 @@ export interface ITableTdOperationExtensionProps
   mainTime: number | undefined;
   executionTime?: number | undefined;
   dateExecute?: Date | string | undefined;
+  prevDateExecute?: Date | string | undefined;
   startTime?: Date | string | undefined;
   isCorrectDate?: boolean;
   isShowMaterialInfo?: boolean;

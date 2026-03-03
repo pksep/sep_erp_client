@@ -57,7 +57,10 @@
           class="table-td-operation__date"
           :class="{
             'table-td-operation__date_red':
-              new Date(dateExecute) > new Date(startTime)
+              isDateAtteintion ||
+              isPrevDateLate ||
+              isNotExistTime ||
+              isTimeAttention
           }"
         >
           {{ getLocalDateAndTime(dateExecute, true) }}
@@ -66,20 +69,10 @@
         <div class="table-td-operation__icons">
           <template v-if="id">
             <div class="table-td-operation__icon-wrapper">
-              <YTooltip
+              <TableTimeAttentionIcon
                 v-if="isTimeAttention"
                 class="table-td-operation__tooltip"
-                hint-class="table-td-operation__hint_late"
-                position="bottom-left"
-                :hint="tooltipLateIcon"
-              >
-                <YIcon
-                  class="table-td-operation__icon"
-                  height="16"
-                  name="time-attention"
-                  width="16"
-                />
-              </YTooltip>
+              />
             </div>
 
             <YTooltip
@@ -115,7 +108,10 @@
             </YTooltip>
 
             <div class="table-td-operation__icon-wrapper">
-              <TableIsNotExistTimeIcon v-if="isNotExistTime" />
+              <TableIsNotExistTimeIcon
+                v-if="isNotExistTime"
+                class="table-td-operation__tooltip"
+              />
             </div>
           </template>
         </div>
@@ -130,7 +126,9 @@ import {
   ITableTdOperationExtensionProps
 } from '@/UI/Table/interface';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import { getTimeFromMinute } from '@/utils/time';
 import { computed } from 'vue';
 
@@ -173,6 +171,15 @@ const isTimeAttention = computed(() => {
 });
 
 const isNotExistTime = computed(() => !props.mainTime || props.mainTime <= 0);
+const isPrevDateLate = computed<boolean>(() => {
+  if (!props.prevDateExecute) return false;
+
+  return new Date(props.dateExecute) < new Date(props.prevDateExecute);
+});
+
+const isDateAtteintion = computed<boolean>(() => {
+  return Boolean(getAlertDateClass(props.dateExecute, props.startTime));
+});
 
 const tootlipCount = computed(
   () => `Сделано ${props.finishedCount || 0} из ${props.count || 0}`
@@ -332,9 +339,5 @@ const handleClickOnOperation = (): void => {
   display: flex;
   flex-direction: column;
   gap: 5px;
-}
-
-.table-td-operation__tooltip {
-  display: flex;
 }
 </style>
