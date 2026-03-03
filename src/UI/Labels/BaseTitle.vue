@@ -1,6 +1,6 @@
 <template>
-  <div class="base-title">
-    <h3 class="base-title__title">
+  <div class="base-title" :data-testid>
+    <h3 class="base-title__title" :data-testid="`${dataTestid}-Name`">
       <slot />
     </h3>
 
@@ -10,6 +10,7 @@
       height="24"
       name="support"
       width="24"
+      :data-testid="`${dataTestid}-Icon`"
       @click="$emit('unmount-support')"
     />
   </div>
@@ -25,7 +26,9 @@ defineOptions({
   name: 'BaseTitle'
 });
 
-const props = defineProps<IBaseTitleProps>();
+const props = withDefaults(defineProps<IBaseTitleProps>(), {
+  dataTestid: 'BaseTitle'
+});
 
 defineEmits<IBaseTitleEmit>();
 </script>
