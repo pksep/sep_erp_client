@@ -3,7 +3,7 @@
     class="table-time-attention-icon"
     hint-class="table-time-attention-icon__hint_late"
     position="bottom-left"
-    :hint="tooltipLateIcon"
+    :hint="tooltip"
   >
     <YIcon
       class="table-time-attention-icon__icon"
@@ -15,15 +15,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-
 defineOptions({
   name: 'TableTimeAttentionIcon'
 });
 
-const tooltipLateIcon = computed(
-  () =>
-    'Дата планируемой готовности на операцию позднее даты начала на след. операции'
+withDefaults(
+  defineProps<{
+    tooltip?: string;
+  }>(),
+  {
+    tooltip:
+      'Дата планируемой готовности на операцию позднее даты начала на след. операции'
+  }
 );
 </script>
 
