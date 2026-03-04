@@ -506,9 +506,9 @@
                   productionItem.calculatedCreateTime
                 ),
                 {
-                  color_red: getAlertIsNotExistMainTime(
-                    productionItem.operations
-                  )
+                  color_red:
+                    getAlertIsNotExistMainTime(productionItem.operations) ||
+                    productionItem.isHasIncorrectDate
                 }
               ]"
               :rowspan="1"
@@ -519,12 +519,9 @@
                   : '-'
               }}
 
-              <YIcon
+              <TableTimeAttentionIcon
                 v-if="productionItem.isHasIncorrectDate"
-                class="operation-table-production__icon operation-table-production__icon_time"
-                height="16"
-                name="time-attention"
-                width="16"
+                class="operation-table-production__icon_time"
               />
 
               <TableIsNotExistTimeIcon
@@ -782,6 +779,7 @@ import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import getStartTimeClass from '@/utils/date/get-start-time-class';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();

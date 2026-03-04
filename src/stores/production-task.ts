@@ -29,7 +29,8 @@ import {
   IUnicalEquipments,
   CreateProductionOperationPosZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
-  IGetDeficitsDetalByProductionTask
+  IGetDeficitsDetalByProductionTask,
+  ModelTypeOperation
 } from '@pksep/zod-shared';
 
 export const useProductionTaskStore = defineStore('production_task', {
@@ -311,18 +312,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
-    async setOrderIndex(idx: number, operationPosId: number) {
-      const result: QueueResponseType<ModelProductionTask> = await Reqi(
-        `api/production-task/change/index/${idx}/${operationPosId}`,
-        {
-          method: 'Put'
-        }
-      );
-      if (!result) return null;
-
-      return result.data;
-    },
-
     async fetchGetTaskByEquipment(
       data: GetProductionTaskByEquipmentDtoZodType
     ) {
@@ -384,13 +373,18 @@ export const useProductionTaskStore = defineStore('production_task', {
 
     async fetchGetTaskForAllEquipment(
       typeOperationId?: string | number
-    ): Promise<IUnicalEquipments[]> {
+    ): Promise<{
+      operations: ModelTypeOperation[];
+      unicalEquipmentsArray: IUnicalEquipments[];
+    }> {
       let row = `api/production-task/for-all-equipments`;
       if (typeOperationId)
         row = `api/production-task/for-all-equipments?typeOperationId=${typeOperationId}`;
 
       const result = await Reqi(row);
-      if (result) this.refreshAllTaskForAllEquipment(result);
+
+      if (result)
+        this.refreshAllTaskForAllEquipment(result.unicalEquipmentsArray);
 
       return result;
     },

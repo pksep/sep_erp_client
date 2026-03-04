@@ -357,12 +357,9 @@
               : '-'
           }}
 
-          <YIcon
+          <TableTimeAttentionIcon
             v-if="item.isHasIncorrectDate"
-            class="operation-table-production-mo__icon operation-table-production-mo__icon_time"
-            height="16"
-            name="time-attention"
-            width="16"
+            class="operation-table-production-mo__icon_time"
           />
 
           <TableIsNotExistTimeIcon
@@ -424,6 +421,9 @@
           :is-has-material="item.isHasMaterial"
           :is-show-material-info="operInx === 0"
           :main-time="operation.mainTime"
+          :prev-date-execute="
+            drawOperations(item)?.[operInx - 1]?.calculateNeedsTime
+          "
           :start-time="item.startTime"
           @unmount-click="
             operationId =>
@@ -594,6 +594,7 @@ import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import getStartTimeClass from '@/utils/date/get-start-time-class';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 
 const props = defineProps<IOperationTabelProps>();
 

@@ -65,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -99,8 +99,7 @@ import useFilters from '@/extensions/filters/use-filter';
 const router = useRouter();
 const {
   fetchProductionTaskByTOperation,
-  fetchSetEquipmentToProductionTaskItem,
-  fetchChangeDetalIdxByOperationPosId
+  fetchSetEquipmentToProductionTaskItem
 } = useProductionTask();
 
 const props = defineProps<{
@@ -114,16 +113,8 @@ const props = defineProps<{
 const { setQueries } = useFilters();
 
 const defaultRange: IRangeForDatePicker = {
-  start: props.startDate
-    ? new Date(props.startDate)
-    : props.startDate === null
-      ? null
-      : new Date(),
-  end: props.endDate
-    ? new Date(props.endDate)
-    : props.endDate === null
-      ? null
-      : new Date()
+  start: props.startDate ? new Date(props.startDate) : null,
+  end: props.endDate ? new Date(props.endDate) : null
 };
 const { range, handleChange } = useCalendar({
   defaultRange
@@ -166,8 +157,6 @@ const state = reactive<{
   }
 });
 
-const tableRef = useTemplateRef('table');
-
 /**
  * Обрабатывает изменение позиции задачи
  *
@@ -175,30 +164,8 @@ const tableRef = useTemplateRef('table');
  * @param id
  * @param idx
  */
-const unmountChangePosition = async (
-  id: number,
-  idx: number
-): Promise<void> => {
-  try {
-    // Отправляем запрос на изменения позиции
-    await fetchChangeDetalIdxByOperationPosId(id, idx);
-
-    updatePositions(id, idx);
-  } catch (error) {
-    // Сообщение если ошибка клиентская
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-
-      // Сбрасываем позиции в таблице
-      if (tableRef.value) {
-        tableRef.value.refreshPositions();
-      }
-
-      return;
-    }
-
-    throw error;
-  }
+const unmountChangePosition = async (): Promise<void> => {
+  showMessage('', 'Компонент перемещен успешно', 's');
 };
 
 /**
@@ -265,23 +232,6 @@ const changeEquipmentInPosition = async (
   }
 };
 
-/**
- * Изменяет очердь позиции в основном массиве данных
- * @param operationPosId
- * @param newIdx
- */
-const updatePositions = (operationPosId: number, newIdx: number) => {
-  const oldIndex = state.positions.findIndex(
-    p => p.operationPosId === operationPosId
-  );
-  if (oldIndex === -1) return;
-
-  const [moved] = state.positions.splice(oldIndex, 1);
-  state.positions.splice(newIdx, 0, moved);
-
-  setStartTime();
-};
-
 const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
   const [type, typeLabel] = getType(item.entityType);
 
@@ -332,13 +282,28 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     positionDescription: item.productionTaskDescription,
 
     currentOperation: item.currentOperation
-      ? getOperation(item.currentOperation, item.myQuantity)
+      ? getOperation(
+          item.currentOperation,
+          item.myQuantity,
+          item.remainingByProductionTask,
+          item.isHasMaterial
+        )
       : null,
     prevOperation: item.prevOperation
-      ? getOperation(item.prevOperation, item.myQuantity)
+      ? getOperation(
+          item.prevOperation,
+          item.myQuantity,
+          item.remainingByProductionTask,
+          item.isHasMaterial
+        )
       : null,
     nextOperation: item.nextOperation
-      ? getOperation(item.nextOperation, item.myQuantity)
+      ? getOperation(
+          item.nextOperation,
+          item.myQuantity,
+          item.remainingByProductionTask,
+          item.isHasMaterial
+        )
       : null,
     operationsArr: item?.techProcesses?.operations || [],
     marks:
@@ -346,15 +311,6 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       [],
     timeToPrepare: getTimeToProduction(item)
   };
-};
-
-/**
- * Заглушка установки стартового времени, пока на бэке не напишут
- */
-const setStartTime = (): void => {
-  state.positions.forEach(item => {
-    item.startTime = '-';
-  });
 };
 
 const getType = (type: IzdType): [IzdType, ProductTypeEnum] => {
@@ -377,15 +333,28 @@ const getType = (type: IzdType): [IzdType, ProductTypeEnum] => {
 };
 
 const getOperation = (
-  dataOperation: ModelOperation & { createCount: number },
-  myQuantity: number
+  dataOperation: ModelOperation & {
+    createCount: number;
+    calculateNeedsTime: string;
+    isCorrectDate: boolean;
+    startTime: string;
+  },
+  myQuantity: number,
+  remaining: number,
+  isHasMaterial: boolean
 ): IShortOperationItem => {
   return {
     id: dataOperation.id,
     typeOperationId: dataOperation.tOperationId,
     name: dataOperation.full_name,
     complited: dataOperation.createCount,
-    total: myQuantity
+    total: myQuantity,
+    dateExecute: dataOperation.calculateNeedsTime,
+    executionTime: worksHors(dataOperation, remaining),
+    mainTime: dataOperation.mainTime,
+    isCorrectDate: dataOperation.isCorrectDate,
+    isHasMaterial,
+    startTime: dataOperation.startTime
   };
 };
 

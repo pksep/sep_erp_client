@@ -25,7 +25,12 @@ export interface IShortOperationItem {
   typeOperationId: number;
   total?: number;
   complited?: number;
-  mainTime: number;
+  dateExecute?: string;
+  executionTime?: number;
+  isCorrectDate?: boolean;
+  isHasMaterial?: boolean;
+  mainTime?: number;
+  startTime?: string;
 }
 
 export interface IExecutiveMark {

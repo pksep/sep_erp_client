@@ -147,7 +147,6 @@ const router = useRouter();
 const {
   fetchGetStartTimeDetalByEquipmentId,
   fetchSetStartTimeDetalByEquipmentId,
-  fetchChangeDetalIdxByOperationPosId,
   fetchGetTaskByEquipment
 } = useProductionTask();
 
@@ -169,16 +168,8 @@ const props = defineProps<{
 }>();
 
 const defaultRange: IRangeForDatePicker = {
-  start: props.startDate
-    ? new Date(props.startDate)
-    : props.startDate === null
-      ? null
-      : new Date(),
-  end: props.endDate
-    ? new Date(props.endDate)
-    : props.endDate === null
-      ? null
-      : new Date()
+  start: props.startDate ? new Date(props.startDate) : null,
+  end: props.endDate ? new Date(props.endDate) : null
 };
 
 const { range, handleChange: handleChangeRange } = useCalendar({
@@ -212,24 +203,8 @@ const executiveTable = useTemplateRef<InstanceType<
   typeof ExecutiveEquipment
 > | null>('table');
 
-const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
-  try {
-    state.loader = true;
-    await fetchChangeDetalIdxByOperationPosId(id, idx);
-    init();
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-    }
-
-    // Если произошла ошибка изменения индекса, то устанавливаем уже переданные данные в компонент
-    // чтобы вернуть позиции ошибки
-    if (executiveTable.value) {
-      executiveTable.value.init();
-    }
-  } finally {
-    state.loader = false;
-  }
+const unmountChangeIndex = async (): Promise<void> => {
+  showMessage('', 'Компонент перемещен успешно', 's');
 };
 
 const handleChangeTime = (newDate: Date): void => {
@@ -290,7 +265,7 @@ const setTime = async (): Promise<void> => {
   try {
     await fetchSetStartTimeDetalByEquipmentId(
       equipmentId,
-      date.value.toString()
+      date.value?.toString() || undefined
     );
   } catch (error) {
     if (isClientError(error)) {
@@ -342,20 +317,35 @@ const getTaskByEquipmentItem = (
     operationArr: item?.techProcess?.operations || [],
     remaining: leftToDo(item),
     currentOperation: item.mainOperation
-      ? getOperation(item.mainOperation, item.orderedByCurrentTask)
+      ? getOperation(
+          item.mainOperation,
+          item.orderedByCurrentTask,
+          leftToDo(item),
+          item.isHasMaterial
+        )
       : null,
     prevOperation: item.prevOperation
-      ? getOperation(item.prevOperation, item.orderedByCurrentTask)
+      ? getOperation(
+          item.prevOperation,
+          item.orderedByCurrentTask,
+          leftToDo(item),
+          item.isHasMaterial
+        )
       : null,
     nextOperation: item.nextOperation
-      ? getOperation(item.nextOperation, item.orderedByCurrentTask)
+      ? getOperation(
+          item.nextOperation,
+          item.orderedByCurrentTask,
+          leftToDo(item),
+          item.isHasMaterial
+        )
       : null,
     marks: item.mainOperation?.marks?.map(getMark) || [],
     timeToPrepare: getTimeFromMinute(getTimeToProduction(item)),
     productionTaskId: item.productionTaskId,
     productionOperationType: operationTypeAssign[item.operationPosType],
-    requiredTime: item.planReadyTime.toString(),
-    calculatedTime: item.calculatedCreateTime.toString(),
+    requiredTime: item?.planReadyTime?.toString() || '',
+    calculatedTime: item?.calculatedCreateTime?.toString() || '',
     startTime: item?.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
   };
 };
@@ -411,15 +401,29 @@ const leftToDo = (item: any): number => {
 };
 
 const getOperation = (
-  dataOperation: ModelOperation & { countCreated: number; fullName: string },
-  orderedByCurrentTask: number
+  dataOperation: ModelOperation & {
+    countCreated: number;
+    calculateNeedsTime: string;
+    isCorrectDate: boolean;
+    startTime: string;
+    fullName: string;
+  },
+  myQuantity: number,
+  remaining: number,
+  isHasMaterial: boolean
 ): IShortOperationItem => {
   return {
     id: dataOperation.id,
     typeOperationId: dataOperation.name,
     name: dataOperation.fullName,
     complited: dataOperation.countCreated,
-    total: orderedByCurrentTask
+    total: myQuantity,
+    dateExecute: dataOperation.calculateNeedsTime,
+    executionTime: worksHors(dataOperation, remaining),
+    mainTime: dataOperation.mainTime,
+    isCorrectDate: dataOperation.isCorrectDate,
+    isHasMaterial,
+    startTime: dataOperation.startTime
   };
 };
 

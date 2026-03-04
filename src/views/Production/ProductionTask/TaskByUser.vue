@@ -117,7 +117,6 @@ const router = useRouter();
 const {
   fetchGetTaskByUser,
   fetchGetStartTimeByUserID,
-  fetchSetOrderIndex,
   fetchSetStartTimeByUserId,
   fetchSetResponsibleToProductionTaskItem
 } = useProductionTask();
@@ -137,16 +136,8 @@ const props = defineProps<{
 }>();
 
 const defaultRange: IRangeForDatePicker = {
-  start: props.startDate
-    ? new Date(props.startDate)
-    : props.startDate === null
-      ? null
-      : new Date(),
-  end: props.endDate
-    ? new Date(props.endDate)
-    : props.endDate === null
-      ? null
-      : new Date()
+  start: props.startDate ? new Date(props.startDate) : null,
+  end: props.endDate ? new Date(props.endDate) : null
 };
 
 const { range, handleChange: handleChangeRange } = useCalendar({
@@ -178,29 +169,8 @@ const state = reactive<{
 
 const executiveContent = useTemplateRef('executiveContent');
 
-const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
-  try {
-    state.loader = true;
-    await fetchSetOrderIndex(idx, id);
-    await getData();
-
-    state.positions =
-      state.data.positions?.map(item => getProductionTaskProps(item)) || [];
-
-    setTotalTime();
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-    }
-
-    // Если произошла ошибка изменения индекса, то устанавливаем уже переданные данные в компонент
-    // чтобы вернуть позиции ошибки
-    if (executiveContent) {
-      executiveContent.value.init();
-    }
-  } finally {
-    state.loader = false;
-  }
+const unmountChangeIndex = async (): Promise<void> => {
+  showMessage('', 'Компонент перемещен успешно', 's');
 };
 
 const unmountChangeResponsible = async (
@@ -272,18 +242,27 @@ const leftToDo = (item: any): number => {
 const getOperation = (
   dataOperation: ModelOperation & {
     countCreated: number;
+    calculateNeedsTime: string;
+    isCorrectDate: boolean;
+    startTime: string;
     fullName: string;
   },
-  myQuantity: number
+  myQuantity: number,
+  remaining: number,
+  isHasMaterial: boolean
 ): IShortOperationItem => {
   return {
-    idx: dataOperation?.idx || 0,
     id: dataOperation.id,
     typeOperationId: dataOperation.name,
     name: dataOperation.fullName,
     complited: dataOperation.countCreated,
+    total: myQuantity,
+    dateExecute: dataOperation.calculateNeedsTime,
+    executionTime: worksHors(dataOperation, remaining),
     mainTime: dataOperation.mainTime,
-    total: myQuantity
+    isCorrectDate: dataOperation.isCorrectDate,
+    isHasMaterial,
+    startTime: dataOperation.startTime
   };
 };
 
@@ -340,13 +319,28 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     operationArr: position?.techProcess?.operations || [],
     remaining: leftToDo(position),
     currentOperation: position.mainOperation
-      ? getOperation(position.mainOperation, position.myQuantity)
+      ? getOperation(
+          position.mainOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     prevOperation: position.prevOperation
-      ? getOperation(position.prevOperation, position.myQuantity)
+      ? getOperation(
+          position.prevOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     nextOperation: position.nextOperation
-      ? getOperation(position.nextOperation, position.myQuantity)
+      ? getOperation(
+          position.nextOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     marks: position.mainOperation?.marks?.map(getMark) || [],
     timeToPrepare: getTimeToProduction(position),
