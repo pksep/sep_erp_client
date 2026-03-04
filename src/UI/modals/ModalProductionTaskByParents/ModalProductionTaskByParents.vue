@@ -147,8 +147,17 @@
             class="modal-production-task-by-parents__table"
             :data-testid="`${dataTestid}-Content-BlockTable-Table`"
             :tasks="state.tasks"
+            @unmount-click-pt="handleOpenProductionTask"
           />
         </div>
+
+        <Teleport to="body">
+          <ModalOneProductionTaskNew
+            :id="state.selectedProductionTaskId"
+            :open="state.isShowProductionTaskModal"
+            @unmount-close="unmountCloseProductionTask"
+          />
+        </Teleport>
       </div>
     </template>
   </ModalRight>
@@ -163,6 +172,7 @@ import { ITablePTByEntityTask } from '@/components/ProductionTask/interface';
 import TablePTByEntity from '@/components/ProductionTask/TablePTByEntity.vue';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import {
   IModalProductionTaskByParentsEmit,
   IModalProductionTaskByParentsProps
@@ -212,6 +222,8 @@ const state = reactive<{
   quantityOnStock: number;
   loader: boolean;
   tasks: ITablePTByEntityTask[];
+  selectedProductionTaskId: number | null;
+  isShowProductionTaskModal: boolean;
 }>({
   name: '',
   designation: '',
@@ -219,7 +231,9 @@ const state = reactive<{
   deficitByPTParents: 0,
   quantityOnStock: 0,
   loader: false,
-  tasks: []
+  tasks: [],
+  selectedProductionTaskId: null,
+  isShowProductionTaskModal: false
 });
 
 const typeLabel = computed(() => {
@@ -308,6 +322,16 @@ watch(
     }
   }
 );
+
+const handleOpenProductionTask = (id: number): void => {
+  state.selectedProductionTaskId = id;
+  state.isShowProductionTaskModal = true;
+};
+
+const unmountCloseProductionTask = (): void => {
+  state.isShowProductionTaskModal = false;
+  state.selectedProductionTaskId = null;
+};
 </script>
 
 <style scoped>

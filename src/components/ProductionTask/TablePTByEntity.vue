@@ -75,6 +75,7 @@
         <YTableRow
           class="table-pt-by-entity__row table-pt-by-entity__row_pt"
           :data-testid="`${dataTestid}-Row${task.id}`"
+          @click="$emit('unmount-click-pt', task.id)"
         >
           <!-- № -->
           <YTableTd
@@ -118,6 +119,7 @@
           :key="`${task.id}-${item.id}`"
           class="table-pt-by-entity__row table-pt-by-entity__row_entity"
           :data-testid="`${dataTestid}-Row${task.id}+${item.id}`"
+          @click="$emit('unmount-click-pt', task.id)"
         >
           <!-- Тип -->
           <YTableTd
@@ -207,6 +209,7 @@
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import {
+  ITablePTByEntityEmit,
   ITablePTByEntityItem,
   ITablePTByEntityProps
 } from '@/components/ProductionTask/interface';
@@ -219,9 +222,9 @@ defineOptions({
   name: 'TablePTByEntity'
 });
 
-withDefaults(defineProps<ITablePTByEntityProps>(), {
-  dataTestid: 'TablePTByEntity'
-});
+defineProps<ITablePTByEntityProps>();
+
+defineEmits<ITablePTByEntityEmit>();
 
 const state = reactive<{
   selectedId: number | null;

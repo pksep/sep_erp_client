@@ -239,6 +239,10 @@ export interface ITablePTByEntityTask {
   items: ITablePTByEntityItem[];
 }
 
+export interface ITablePTByEntityEmit {
+  (e: 'unmount-click-pt', id: number): void;
+}
+
 export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
   tasks: ITablePTByEntityTask[];
 }
