@@ -176,33 +176,39 @@
                 data-testid="OperationPathInfo-Tbody-FullName"
                 :rowspan="obj.operation.rowSpan"
               >
-                <RouterLink
-                  v-if="props?.izdeles?.detal"
-                  class="link"
-                  :to="{
-                    name: 'task-by-equipment',
-                    params: {
-                      equipmentId: obj.operation?.equipmentId || 'null',
-                      taskId: 'null'
-                    }
-                  }"
-                >
-                  {{ getLocalDateAndTime(obj.operation.startTime, true) }}
-                </RouterLink>
+                <template v-if="obj.operation.startTime">
+                  <RouterLink
+                    v-if="props?.izdeles?.detal"
+                    class="link"
+                    :to="{
+                      name: 'task-by-equipment',
+                      params: {
+                        equipmentId: obj.operation?.equipmentId || 'null',
+                        taskId: 'null'
+                      }
+                    }"
+                  >
+                    {{ getLocalDateAndTime(obj.operation.startTime, true) }}
+                  </RouterLink>
 
-                <RouterLink
-                  v-else
-                  class="link"
-                  :to="{
-                    name: 'task-by-user',
-                    params: {
-                      userId: obj.operation?.userId || 'null',
-                      taskId: 'null'
-                    }
-                  }"
-                >
+                  <RouterLink
+                    v-else
+                    class="link"
+                    :to="{
+                      name: 'task-by-user',
+                      params: {
+                        userId: obj.operation?.userId || 'null',
+                        taskId: 'null'
+                      }
+                    }"
+                  >
+                    {{ getLocalDateAndTime(obj.operation.startTime, true) }}
+                  </RouterLink>
+                </template>
+
+                <div v-else>
                   {{ getLocalDateAndTime(obj.operation.startTime, true) }}
-                </RouterLink>
+                </div>
               </YTableTd>
 
               <!-- Дата требуемой готовности на операцию -->

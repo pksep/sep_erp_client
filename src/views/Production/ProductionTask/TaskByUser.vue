@@ -82,7 +82,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, useTemplateRef, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
@@ -144,9 +144,6 @@ const { range, handleChange: handleChangeRange } = useCalendar({
   defaultRange
 });
 
-const userId = Number(props.userId);
-const taskId = Number(props.taskId);
-
 const state = reactive<{
   positions: IExecutiveContentItem[];
   loader: boolean;
@@ -195,7 +192,8 @@ const unmountChangeResponsible = async (
       item => item.operationPositionId !== operationPosId
     );
 
-    init();
+    const userIdpage = Number(route.params.userId);
+    init(userIdpage);
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -382,7 +380,10 @@ const setTime = async (): Promise<void> => {
   });
 };
 
-const getData = async (): Promise<void> => {
+const getData = async (userId: number): Promise<void> => {
+  const taskId =
+    route.params.taskId === 'null' ? null : Number(route.params.taskId);
+
   if (!userId) return;
 
   state.data = await fetchGetTaskByUser({
@@ -392,11 +393,11 @@ const getData = async (): Promise<void> => {
   });
 };
 
-const init = async () => {
+const init = async (userId: number) => {
   state.loader = true;
   if (!userId) return;
 
-  await getData();
+  await getData(userId);
 
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
@@ -426,8 +427,18 @@ const setPath = (): void => {
   });
 };
 
+const reset = (): void => {
+  state.data = {
+    positions: [],
+    user: { login: '' }
+  };
+  state.positions = [];
+  executiveContent.value?.unmountCloseModal();
+};
+
 watch([() => range.value.start, () => range.value.end], () => {
-  init();
+  const userId = Number(route.params.userId);
+  init(userId);
   setPath();
 });
 
@@ -437,13 +448,22 @@ watch(
     if (oldVal && newVal.toString() !== oldVal.toString()) {
       await setTime();
     }
+    const userId = Number(route.params.userId);
 
-    init();
+    init(userId);
   },
   { immediate: true }
 );
 
+onBeforeRouteUpdate(to => {
+  reset();
+
+  const userId = Number(to.params.userId);
+  init(userId);
+});
+
 onMounted(() => {
+  const userId = Number(route.params.userId);
   if (!userId) {
     showMessage('', 'Не верно переданы параметры', 'w');
     return router.go(-1);

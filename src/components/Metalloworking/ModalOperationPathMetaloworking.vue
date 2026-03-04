@@ -3,7 +3,7 @@
     width="1633px"
     :data-testid="props.dataTestid"
     :open
-    @close="closeModal"
+    @unmount-close="closeModal"
   >
     <template #title>Производственный путь</template>
     <MiniLoader
@@ -240,8 +240,6 @@ const initialize = async () => {
     state.fetchedMetaloworkingProcess = props.detal?.techProcesses || null;
     state.fetchedMetaloworking = { detal: props.detal };
   }
-
-  console.log(state.fetchedMetaloworkingProcess, state.fetchedMetaloworking);
 
   await initComplectationTable(IzdType.detal, state.fetchedMetaloworking.detal);
 
