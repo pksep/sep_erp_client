@@ -171,6 +171,13 @@
                   function: () => {
                     openShipmentsModal(position);
                   }
+                },
+
+                {
+                  value: 'ПЗ по родителям',
+                  function: () => {
+                    openModalPTByParents(position);
+                  }
                 }
               ]"
               @click.stop="togglePopover(position.operationPosId, $event)"
@@ -621,6 +628,13 @@
           :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalProductionTaskByParents
+          :id="state.selectedEntityId"
+          :open="state.isShowPTByParentModal"
+          :type="state.selectedType"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -661,6 +675,7 @@ import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue'
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -699,6 +714,7 @@ const state = reactive<{
   isShowOperationPathModal: boolean;
   isShowOperationMetalloworkingModal: boolean;
   isShowEquipmentModal: boolean;
+  isShowPTByParentModal: boolean;
   isShowUserModal: boolean;
   isShowOrdersModal: boolean;
   isShowOperationByPtModal: boolean;
@@ -720,6 +736,7 @@ const state = reactive<{
   isShowEquipmentModal: false,
   isShowOperationByPtModal: false,
   isShowUserModal: false,
+  isShowPTByParentModal: false,
   selectedId: null,
   selectedType: null,
   positons: JSON.parse(JSON.stringify(props.items)),
@@ -742,6 +759,7 @@ const unmountCloseModal = (): void => {
   state.isShowOperationPathModal = false;
   state.isShowEquipmentModal = false;
   state.isShowOperationByPtModal = false;
+  state.isShowPTByParentModal = false;
   state.isShowUserModal = false;
   state.isShowMarkModal = false;
   state.isShowOrdersModal = false;
@@ -883,6 +901,12 @@ const handleClickOnOperationCell = (
  */
 const refreshPositions = (): void => {
   state.positons = JSON.parse(JSON.stringify(props.items));
+};
+
+const openModalPTByParents = (item: IExecutiveTableItemNew): void => {
+  state.selectedEntityId = item.entityId;
+  state.selectedType = item.type;
+  state.isShowPTByParentModal = true;
 };
 
 const openShipmentsModal = (item: IExecutiveTableItemNew): void => {

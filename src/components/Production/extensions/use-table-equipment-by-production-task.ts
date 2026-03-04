@@ -51,6 +51,8 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
 
         state.items = getAllTaskForAllEquipment.value.map(getTableItem);
 
+        if (stateTypeOperationFilter.options.length === 0)
+          setOptions(res.operations);
         return res;
       };
 
@@ -115,7 +117,7 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
 
   onMounted(async () => {
     clearPagination();
-    await Promise.all([fetchTasks(), setOptions()]);
+    await Promise.all([fetchTasks()]);
   });
 
   onUnmounted(() => {
