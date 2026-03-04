@@ -255,6 +255,11 @@ const init = async (): Promise<void> => {
         res = await fetchGetRelativesProductionTaskByMaterial(props.id);
         break;
 
+      case IzdType.product:
+        showMessage('', 'Для изделия нет ПЗ по родителям', 'w');
+        unmountClose();
+        break;
+
       default:
         showMessage('', 'Невозможно получить данные', 'e');
         unmountClose();

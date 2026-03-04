@@ -105,7 +105,7 @@
           <YTableTd
             class="operation-by-pt-table__td link"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-Name`"
-            @click="handleClickOnName(operation, pt.id)"
+            @click="handleClickOnName(operation, null)"
           >
             {{ operation.name }}
           </YTableTd>
@@ -410,7 +410,7 @@ const handleClickOnName = (
     route = router.resolve({
       name: 'task-by-equipment',
       params: {
-        taskId,
+        taskId: taskId ? taskId : 'null',
         equipmentId: item.equipmentId
       }
     });
@@ -418,7 +418,7 @@ const handleClickOnName = (
     route = router.resolve({
       name: 'task-by-user',
       params: {
-        taskId,
+        taskId: taskId ? taskId : 'null',
         userId: item.userId
       }
     });

@@ -268,6 +268,13 @@
           @unmount="unmountCloseModal"
         />
 
+        <ModalMaterialInformation
+          v-if="type === IzdType.material"
+          :id="state.selectedId"
+          :open="state.isShowMaterialModal"
+          @unmount-close="unmountCloseModal"
+        />
+
         <ModalOperationPath
           v-if="type === IzdType.cbed"
           :assemble-id="state.selectedId"
@@ -296,6 +303,7 @@ import {
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -319,11 +327,13 @@ const state = reactive<{
   isShowModalCbed: boolean;
   isShowModalDetal: boolean;
   isShowModalOperationPath: boolean;
+  isShowMaterialModal: boolean;
   selectedId: number;
 }>({
   isShowModalCbed: false,
   isShowModalDetal: false,
   isShowModalOperationPath: false,
+  isShowMaterialModal: false,
   selectedId: null
 });
 
@@ -331,6 +341,7 @@ const unmountCloseModal = (): void => {
   state.isShowModalCbed = false;
   state.isShowModalDetal = false;
   state.isShowModalOperationPath = false;
+  state.isShowMaterialModal = false;
   state.selectedId = null;
 };
 
@@ -344,6 +355,9 @@ const handleClickOnName = (id: number): void => {
     case IzdType.detal:
       state.isShowModalDetal = true;
       break;
+
+    case IzdType.material:
+      state.isShowMaterialModal = true;
   }
 };
 
