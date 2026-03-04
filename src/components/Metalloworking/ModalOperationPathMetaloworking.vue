@@ -241,6 +241,8 @@ const initialize = async () => {
     state.fetchedMetaloworking = { detal: props.detal };
   }
 
+  console.log(state.fetchedMetaloworkingProcess, state.fetchedMetaloworking);
+
   await initComplectationTable(IzdType.detal, state.fetchedMetaloworking.detal);
 
   try {
