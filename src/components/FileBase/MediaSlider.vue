@@ -37,7 +37,10 @@ const processFile = async (file: any) => {
       file,
       async res => {
         const isMedia =
-          res.type === 'movi' || res.type === 'img' || res.typename === 'pdf';
+          res.type === 'movi' ||
+          res.type === 'img' ||
+          res.typename === 'pdf' ||
+          (res.type === 'doc' && res.typename === 'mov');
 
         if (isMedia && file.path) {
           const loadFile = await getLoadFile(file.path);
