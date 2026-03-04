@@ -180,6 +180,7 @@
                   <RouterLink
                     v-if="props?.izdeles?.detal"
                     class="link"
+                    target="_blank"
                     :to="{
                       name: 'task-by-equipment',
                       params: {
@@ -194,6 +195,7 @@
                   <RouterLink
                     v-else
                     class="link"
+                    target="_blank"
                     :to="{
                       name: 'task-by-user',
                       params: {
