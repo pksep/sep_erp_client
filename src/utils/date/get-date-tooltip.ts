@@ -1,13 +1,22 @@
-const getDateTooltip = <T extends (...args: any[]) => string | boolean>(
-  items: [calle: T, tooltip: string][]
+const getDateTooltip = (
+  items: [calle: string | boolean, tooltip: string][]
 ): string => {
   console.log(items);
 
-  // const tooltip = '';
-  // for (const [func, tooltip] of items) {
-  //   const res = func();
-  // }
-  return '';
+  let result = '';
+  let idx = 0;
+  for (const [calle, tooltip] of items) {
+    if (calle === true || calle !== '') {
+      if (idx === 0) {
+        result = tooltip;
+      } else {
+        result += `. ${tooltip}`;
+      }
+    }
+
+    idx++;
+  }
+  return result;
 };
 
 export default getDateTooltip;
