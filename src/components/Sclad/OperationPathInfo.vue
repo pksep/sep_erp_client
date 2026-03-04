@@ -640,9 +640,7 @@ const openPopover = (id: number): void => {
 const setTechProcess = async () => {
   if (!props.tp?.id) return 0;
   state.loader = true;
-  const techprocess = await techProcessStore.fetchTechProcess(props.tp?.id);
-
-  console.log('tesch precess', techprocess);
+  const techprocess = await techProcessStore;
 
   state.loader = false;
   state.operation_list = (techprocess as any)?.operations || [];
