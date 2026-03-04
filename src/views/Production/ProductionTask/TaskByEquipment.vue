@@ -344,8 +344,8 @@ const getTaskByEquipmentItem = (
     timeToPrepare: getTimeFromMinute(getTimeToProduction(item)),
     productionTaskId: item.productionTaskId,
     productionOperationType: operationTypeAssign[item.operationPosType],
-    requiredTime: item.planReadyTime?.toString(),
-    calculatedTime: item.calculatedCreateTime?.toString(),
+    requiredTime: item?.planReadyTime?.toString() || '',
+    calculatedTime: item?.calculatedCreateTime?.toString() || '',
     startTime: item?.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
   };
 };
