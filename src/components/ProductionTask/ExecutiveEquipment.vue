@@ -434,6 +434,13 @@
                       function: () => {
                         openShipmentsModal(item);
                       }
+                    },
+
+                    {
+                      value: 'ПЗ по родителям',
+                      function: () => {
+                        openModalPTByParents(item);
+                      }
                     }
                   ]"
                   @click.stop="togglePopover(item.id)"
@@ -992,6 +999,13 @@
           :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalProductionTaskByParents
+          :id="state.selectedEntityId"
+          :open="state.isShowPTByParentModal"
+          :type="state.selectedType"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -1033,6 +1047,7 @@ import {
 } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 import draggableComponent from 'vuedraggable';
+import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -1065,6 +1080,7 @@ const state = reactive<{
   isShowDetalModal: boolean;
   isShowMetalloworkingOperationModal: boolean;
   isShowAssembleOperationModal: boolean;
+  isShowPTByParentModal: boolean;
   isShowOrdersModal: boolean;
   isShowEquipmentModal: boolean;
   isShowMarkModal: boolean;
@@ -1080,6 +1096,7 @@ const state = reactive<{
   isShowProductModal: false,
   isShowMetalloworkingOperationModal: false,
   isShowAssembleOperationModal: false,
+  isShowPTByParentModal: false,
   isShowOrdersModal: false,
   isShowEquipmentModal: false,
   isShowMarkModal: false,
@@ -1105,6 +1122,7 @@ const unmountCloseModal = (): void => {
   state.isShowEquipmentModal = false;
   state.isShowMarkModal = false;
   state.isShowOperationByPtModal = false;
+  state.isShowPTByParentModal = false;
   state.selectedMarkItem = null;
   state.selectedMarkId = null;
   state.selectedId = null;
@@ -1251,6 +1269,12 @@ const handleClickOnExecuter = (position: IExecutiveTableItem): void => {
   if (position.executerType === ExecutiveTypeEnum.equipment) {
     state.isShowEquipmentModal = true;
   }
+};
+
+const openModalPTByParents = (item: IExecutiveTableItem): void => {
+  state.selectedEntityId = item.entityId;
+  state.selectedType = item.type;
+  state.isShowPTByParentModal = true;
 };
 
 const openShipmentsModal = (item: IExecutiveTableItem): void => {
