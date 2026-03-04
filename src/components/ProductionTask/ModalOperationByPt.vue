@@ -618,7 +618,7 @@ const handleClickOnName = (): void => {
     route = router.resolve({
       name: 'task-by-equipment',
       params: {
-        taskId: state.operationEnitity.ptId,
+        taskId: 'null',
         equipmentId: state.executerEntity.id
       }
     });
@@ -626,7 +626,7 @@ const handleClickOnName = (): void => {
     route = router.resolve({
       name: 'task-by-user',
       params: {
-        taskId: state.operationEnitity.ptId,
+        taskId: 'null',
         userId: state.executerEntity.id
       }
     });
