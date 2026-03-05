@@ -176,7 +176,41 @@
                 data-testid="OperationPathInfo-Tbody-FullName"
                 :rowspan="obj.operation.rowSpan"
               >
-                {{ getLocalDateAndTime(obj.operation.startTime, true) }}
+                <template v-if="obj.operation.startTime">
+                  <RouterLink
+                    v-if="props?.izdeles?.detal"
+                    class="link"
+                    target="_blank"
+                    :to="{
+                      name: 'task-by-equipment',
+                      params: {
+                        equipmentId: obj.operation?.equipmentId || 'null',
+                        taskId: 'null'
+                      }
+                    }"
+                  >
+                    {{ getLocalDateAndTime(obj.operation.startTime, true) }}
+                  </RouterLink>
+
+                  <RouterLink
+                    v-else
+                    class="link"
+                    target="_blank"
+                    :to="{
+                      name: 'task-by-user',
+                      params: {
+                        userId: obj.operation?.userId || 'null',
+                        taskId: 'null'
+                      }
+                    }"
+                  >
+                    {{ getLocalDateAndTime(obj.operation.startTime, true) }}
+                  </RouterLink>
+                </template>
+
+                <div v-else>
+                  {{ getLocalDateAndTime(obj.operation.startTime, true) }}
+                </div>
               </YTableTd>
 
               <!-- Дата требуемой готовности на операцию -->
