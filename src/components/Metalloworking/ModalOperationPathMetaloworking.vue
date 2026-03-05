@@ -3,7 +3,7 @@
     width="1633px"
     :data-testid="props.dataTestid"
     :open
-    @close="closeModal"
+    @unmount-close="closeModal"
   >
     <template #title>Производственный путь</template>
     <MiniLoader
