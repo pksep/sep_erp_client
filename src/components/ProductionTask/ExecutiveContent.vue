@@ -1259,7 +1259,8 @@ const openShipmentsModal = (item: IExecutiveTableItem): void => {
 };
 
 defineExpose({
-  init
+  init,
+  unmountCloseModal
 });
 </script>
 
