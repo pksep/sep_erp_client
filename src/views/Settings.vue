@@ -1,9 +1,8 @@
 <template>
-  <BasePage @unmount-support="startThisTour">
+  <BasePage @unmount-support="startThisTour" data-tour-id="SettingsPage-Header">
     <template #title>
       <div
         id="settings-header"
-        data-tour-id="SettingsPage-Header"
         style="display: flex; align-items: center; gap: 10px"
       >
         Настройки

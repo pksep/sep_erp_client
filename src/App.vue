@@ -86,7 +86,7 @@
                 Назад
               </YButton>
 
-              <YButton class="base-tour__button" @click="next">
+              <YButton id="tour-next-btn" class="base-tour__button" @click="next">
                 {{ isLast ? 'Закрыть' : 'Далее' }}
               </YButton>
             </div>
@@ -136,13 +136,23 @@ const wrapper = ref(null);
 const tourDialog = ref<HTMLDialogElement | null>(null);
 const { start, finish } = useVOnboarding(wrapper);
 
-const handleKeydown = (event: KeyboardEvent) => {
+const handleGlobalKeydown = (event: KeyboardEvent) => {
   if (onboardingStore.isTourRunning && event.key === 'Enter') {
     event.preventDefault();
-    if (onboardingStore.currentStep >= onboardingStore.activeTour.length - 1) {
-      onboardingStore.stopTour();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    
+    // Программно нажимаем кнопку "Далее" / "Закрыть", чтобы запустить всю нативную логику
+    const nextBtn = document.getElementById('tour-next-btn');
+    if (nextBtn) {
+      nextBtn.click();
     } else {
-      onboardingStore.currentStep++;
+      // Фолбэк, если кнопки почему-то нет
+      if (onboardingStore.currentStep >= onboardingStore.activeTour.length - 1) {
+        onboardingStore.stopTour();
+      } else {
+        onboardingStore.currentStep++;
+      }
     }
   }
 };
@@ -170,20 +180,19 @@ onMounted(() => {
   document.addEventListener('click', handleTourClick, true);
   document.addEventListener('mousedown', handleTourClick, true);
   document.addEventListener('pointerdown', handleTourClick, true);
-  document.addEventListener('keydown', handleKeydown);
 });
 
 onUnmounted(() => {
   document.removeEventListener('click', handleTourClick, true);
   document.removeEventListener('mousedown', handleTourClick, true);
   document.removeEventListener('pointerdown', handleTourClick, true);
-  document.removeEventListener('keydown', handleKeydown);
 });
 
 watch(
   () => onboardingStore.isTourRunning,
   async val => {
     if (val) {
+      window.addEventListener('keydown', handleGlobalKeydown, true);
       await nextTick();
       // Открываем туровый диалог в верхнем слое, чтобы он отображался поверх всех других диалогов
       if (tourDialog.value && !tourDialog.value.open) {
@@ -191,6 +200,7 @@ watch(
       }
       start();
     } else {
+      window.removeEventListener('keydown', handleGlobalKeydown, true);
       finish();
       // Закрываем туровый диалог при завершении тура, чтобы разблокировать интерфейс
       if (tourDialog.value?.open) {

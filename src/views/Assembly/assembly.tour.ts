@@ -78,6 +78,16 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="Assembly-ScrollTable"]'
+    },
+    content: {
+      title: 'Поиск',
+      description:
+        'Поиск по Наименованию и обозначению.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-TotalCheckbox"]'
     },
     content: {

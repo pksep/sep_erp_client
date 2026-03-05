@@ -3,9 +3,10 @@
     id="assembly-template"
     :data-testid="props.dataTestid"
     @unmount-support="startThisTour"
+    data-tour-id="Assembly-Main"
   >
     <template #title>
-      <span data-tour-id="Assembly-Main">
+      <span>
         {{ $tt(`views.${props.type}.title`) }}
       </span>
     </template>
@@ -206,6 +207,7 @@
                 data-testid="${props.dataTestid}-TableHead-Search"
                 show-history
                 :placeholder="$tt(`views.assembly.placeholder`)"
+                data-tour-id="Assembly-ScrollTable"
                 @enter="handleSearch"
               />
             </template>
