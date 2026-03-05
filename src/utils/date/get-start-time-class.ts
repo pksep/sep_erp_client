@@ -1,31 +1,20 @@
-const parseDate = (value: string): Date => {
-  const [datePart, timePart] = value.split(' ');
-  const [day, month, year] = datePart.split('.').map(Number);
-  const [hours = 0, minutes = 0] = (timePart || '').split(':').map(Number);
+import { convertToTimestamp } from './date-to-timestamp';
 
-  return new Date(year, month - 1, day, hours, minutes);
-};
-
+/**
+ * Возвращает CSS-класс для отображения времени начала работ.
+ * Условия:
+ * - Если время начала уже прошло относительно текущего времени — возвращается `color_red`
+ * - Если операция накладывается на предыдущую (`isHasIncorrectDate`) — возвращается `color_red`
+ */
 const getStartTimeClass = (
   startTime?: string | Date,
   isHasIncorrectDate?: boolean
 ): string => {
   if (!startTime) return '';
 
-  const start =
-    typeof startTime === 'string'
-      ? parseDate(startTime).getTime()
-      : startTime.getTime();
+  const startTimestamp = convertToTimestamp(startTime);
 
-  const now = Date.now();
-
-  // Условие 1: Опоздание (начало работ в прошлом относительно 'сейчас')
-  if (start < now) {
-    return 'color_red';
-  }
-
-  // Условие 2: Наложение на предыдущую операцию
-  if (isHasIncorrectDate) {
+  if (startTimestamp < Date.now() || isHasIncorrectDate) {
     return 'color_red';
   }
 
