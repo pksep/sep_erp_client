@@ -82,8 +82,7 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Поиск',
-      description:
-        'Поиск по Наименованию и обозначению.'
+      description: 'Поиск по Наименованию и обозначению.'
     }
   },
   {

@@ -1,5 +1,5 @@
 <template>
-  <BasePage @unmount-support="startThisTour" data-tour-id="SettingsPage-Header">
+  <BasePage data-tour-id="SettingsPage-Header" @unmount-support="startThisTour">
     <template #title>
       <div
         id="settings-header"

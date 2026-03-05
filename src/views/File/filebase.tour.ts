@@ -101,7 +101,8 @@ export const fileBaseTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseFile-Buttons-ChangeBan"]' },
     content: {
       title: 'Архив',
-      description: 'Перемещение файла из архива (Файл станет доступным для использования).'
+      description:
+        'Перемещение файла из архива (Файл станет доступным для использования).'
     }
   },
   {

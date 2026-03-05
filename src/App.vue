@@ -86,7 +86,11 @@
                 Назад
               </YButton>
 
-              <YButton id="tour-next-btn" class="base-tour__button" @click="next">
+              <YButton
+                id="tour-next-btn"
+                class="base-tour__button"
+                @click="next"
+              >
                 {{ isLast ? 'Закрыть' : 'Далее' }}
               </YButton>
             </div>
@@ -141,14 +145,17 @@ const handleGlobalKeydown = (event: KeyboardEvent) => {
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-    
+
     // Программно нажимаем кнопку "Далее" / "Закрыть", чтобы запустить всю нативную логику
     const nextBtn = document.getElementById('tour-next-btn');
     if (nextBtn) {
       nextBtn.click();
     } else {
       // Фолбэк, если кнопки почему-то нет
-      if (onboardingStore.currentStep >= onboardingStore.activeTour.length - 1) {
+      if (
+        onboardingStore.currentStep >=
+        onboardingStore.activeTour.length - 1
+      ) {
         onboardingStore.stopTour();
       } else {
         onboardingStore.currentStep++;

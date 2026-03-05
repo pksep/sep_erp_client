@@ -1,9 +1,9 @@
 <template>
   <BasePage
     id="assembly-template"
+    data-tour-id="Assembly-Main"
     :data-testid="props.dataTestid"
     @unmount-support="startThisTour"
-    data-tour-id="Assembly-Main"
   >
     <template #title>
       <span>
@@ -205,9 +205,9 @@
               <YSearch
                 class="large-table__search"
                 data-testid="${props.dataTestid}-TableHead-Search"
+                data-tour-id="Assembly-ScrollTable"
                 show-history
                 :placeholder="$tt(`views.assembly.placeholder`)"
-                data-tour-id="Assembly-ScrollTable"
                 @enter="handleSearch"
               />
             </template>
