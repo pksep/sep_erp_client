@@ -106,7 +106,7 @@ import useCalendar from '@/extensions/use-calendar';
 import Loader from '@/UI/Loader.vue';
 import { isClientError } from '@pksep/reqi';
 import { getTimeMinutes } from '@/utils/date/default-date';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { ProductTypeEnum } from '@/utils/enums';
 import { IRangeForDatePicker } from '@/utils/interface';
 import useProductionTask from '@/api/production-task';
@@ -345,9 +345,7 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     operationPosId: position.operationPosId,
     productionOperationType: operationTypeAssign[position.operationPosType],
     responsibleUser: position.responsibleUser,
-    startTime: position.startTime
-      ? getLocalDateAndTime(position.startTime, true)
-      : '-',
+    startTime: position.startTime,
     isHasIncorrectDate: position.isHasIncorrectDate,
     calculatedTime: position.planReadyTime,
     requiredTime: position.calculatedCreateTime

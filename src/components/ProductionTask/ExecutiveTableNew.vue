@@ -334,7 +334,11 @@
             getStartTimeClass(position.startTime, position.isHasIncorrectDate)
           ]"
         >
-          {{ position.startTime }}
+          {{
+            position.startTime
+              ? getLocalDateAndTime(position.startTime, true)
+              : '-'
+          }}
         </YTableTd>
 
         <!-- Дата требуемой готовности на операцию -->

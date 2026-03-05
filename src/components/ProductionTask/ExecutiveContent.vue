@@ -629,9 +629,19 @@
               <!-- Начало работ по операции -->
               <YTableTd
                 class="executive-table__td center"
+                :class="[
+                  getStartTimeClass(
+                    position.startTime,
+                    position.isHasIncorrectDate
+                  )
+                ]"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdStartTime`"
               >
-                {{ position.startTime }}
+                {{
+                  position.startTime
+                    ? getLocalDateAndTime(position.startTime, true)
+                    : '-'
+                }}
               </YTableTd>
 
               <!-- Дата требуемой готовности на операцию -->
@@ -1043,6 +1053,7 @@ import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
