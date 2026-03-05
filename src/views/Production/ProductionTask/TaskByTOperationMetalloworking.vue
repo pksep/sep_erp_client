@@ -250,6 +250,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       ? getLocalDateAndTime(item.calculateNeedsTime, true)
       : '-',
     planReadyTime: item.planReadyTime,
+    isHasIncorrectDate: item.isHasIncorrectDate,
     createTimeMax: item.createTimeMax,
     attention: item.entity.attention,
     description: item.entity.description,

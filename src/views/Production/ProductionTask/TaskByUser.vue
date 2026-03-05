@@ -350,6 +350,7 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     startTime: position.startTime
       ? getLocalDateAndTime(position.startTime, true)
       : '-',
+    isHasIncorrectDate: position.isHasIncorrectDate,
     calculatedTime: position.planReadyTime,
     requiredTime: position.calculatedCreateTime
   };

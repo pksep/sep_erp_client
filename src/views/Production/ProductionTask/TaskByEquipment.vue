@@ -346,6 +346,7 @@ const getTaskByEquipmentItem = (
     productionOperationType: operationTypeAssign[item.operationPosType],
     requiredTime: item?.planReadyTime?.toString() || '',
     calculatedTime: item?.calculatedCreateTime?.toString() || '',
+    isHasIncorrectDate: item.isHasIncorrectDate,
     startTime: item?.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
   };
 };
