@@ -197,6 +197,7 @@ const useAssembleComplectTable = (
         assemblyKits?: ModelAssembleKit[];
         calculatedCreateTime: string;
         calculateNeedsTime: string;
+        isHasIncorrectDate?: boolean;
       }
   ): ITableComplectItem => {
     let readness = 0;
@@ -251,7 +252,8 @@ const useAssembleComplectTable = (
       comment: assemble.comment,
       startTime: assemble.startTime || null,
       totalTime: assemble.calculatedCreateTime,
-      requiredTime: assemble.calculateNeedsTime
+      requiredTime: assemble.calculateNeedsTime,
+      isHasIncorrectDate: assemble.isHasIncorrectDate
     };
   };
 
