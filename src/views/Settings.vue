@@ -1,12 +1,20 @@
 <template>
-  <BasePage>
-    <template #title> Настройки </template>
+  <BasePage data-tour-id="SettingsPage-Header" @unmount-support="startThisTour">
+    <template #title>
+      <div
+        id="settings-header"
+        style="display: flex; align-items: center; gap: 10px"
+      >
+        Настройки
+      </div>
+    </template>
 
     <template #default>
       <div class="settings-block" data-testid="SettingsPage">
         <router-link
           v-if="state.hasRoleAcess('settings', 'read', 'employees', true)"
           data-testid="SettingsPage-Link-Emploee"
+          data-tour-id="SettingsPage-Link-Emploee"
           :to="{ name: 'employee' }"
         >
           <Card class="setting-card" data-testid="SettingsPage-Card-Staff">
@@ -16,6 +24,7 @@
 
         <router-link
           data-testid="SettingsPage-Link-Edizm"
+          data-tour-id="SettingsPage-Link-Edizm"
           :to="{ name: 'edizm' }"
         >
           <Card class="setting-card">
@@ -26,6 +35,7 @@
         <router-link
           v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
           data-testid="SettingsPage-Link-Materials1"
+          data-tour-id="SettingsPage-Link-Materials1"
           :to="{ name: 'materials', params: { instance: 1 } }"
         >
           <Card class="setting-card">
@@ -35,6 +45,7 @@
         <router-link
           v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
           data-testid="SettingsPage-Link-Materials2"
+          data-tour-id="SettingsPage-Link-Materials2"
           :to="{ name: 'materials', params: { instance: 2 } }"
         >
           <Card class="setting-card">
@@ -45,6 +56,7 @@
         <router-link
           v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
           data-testid="SettingsPage-Link-Materials3"
+          data-tour-id="SettingsPage-Link-Materials3"
           :to="{ name: 'materials', params: { instance: 3 } }"
         >
           <Card class="setting-card">
@@ -55,6 +67,7 @@
         <router-link
           v-if="state.hasRoleAcess('settings', 'read', 'operations', true)"
           data-testid="SettingsPage-Link-Opertechproc"
+          data-tour-id="SettingsPage-Link-Opertechproc"
           :to="{ name: 'opertechproc' }"
         >
           <Card class="setting-card">
@@ -69,6 +82,7 @@
             state.hasRoleAcess('settings', 'read', 'toolsAndAccessories', true)
           "
           data-testid="SettingsPage-Link-Instrosn"
+          data-tour-id="SettingsPage-Link-Instrosn"
           :to="{ name: 'instrosn' }"
         >
           <Card class="setting-card">
@@ -79,6 +93,7 @@
         <router-link
           v-if="state.hasRoleAcess('settings', 'read', 'equipment', true)"
           data-testid="SettingsPage-Link-Baseoborud"
+          data-tour-id="SettingsPage-Link-Baseoborud"
           :to="{ name: 'baseoborud' }"
         >
           <Card class="setting-card">
@@ -96,6 +111,7 @@
             )
           "
           data-testid="SettingsPage-Link-Basetech"
+          data-tour-id="SettingsPage-Link-Basetech"
           :to="{ name: 'basetech' }"
         >
           <Card class="setting-card">
@@ -106,6 +122,7 @@
         <router-link
           v-if="state.hasRoleAcess('settings', 'read', 'deficit', true)"
           data-testid="SettingsPage-Link-Diffsklad"
+          data-tour-id="SettingsPage-Link-Diffsklad"
           :to="{ name: 'diffsklad' }"
         >
           <Card class="setting-card">
@@ -116,6 +133,7 @@
         <router-link
           v-if="state.hasRoleAcess('settings', 'read', 'timeTracking', true)"
           data-testid="SettingsPage-Link-Uthetwtime"
+          data-tour-id="SettingsPage-Link-Uthetwtime"
           :to="{ name: 'uthetwtime' }"
         >
           <Card class="setting-card">
@@ -126,6 +144,7 @@
         <router-link
           v-if="state.hasRoleAcess('settings', 'read', 'roles', true)"
           data-testid="SettingsPage-Link-Rolesuser"
+          data-tour-id="SettingsPage-Link-Rolesuser"
           :to="{ name: 'rolesuser' }"
         >
           <Card class="setting-card">
@@ -138,6 +157,7 @@
             state.hasRoleAcess('settings', 'read', 'positionEmployees', true)
           "
           data-testid="SettingsPage-Link-Dolznuser"
+          data-tour-id="SettingsPage-Link-Dolznuser"
           :to="{ name: 'dolznuser' }"
         >
           <Card class="setting-card">
@@ -148,6 +168,7 @@
         <router-link
           v-if="state.hasRoleAcess('settings', 'read', 'normHours', true)"
           data-testid="SettingsPage-Link-Pricehors"
+          data-tour-id="SettingsPage-Link-Pricehors"
           :to="{ name: 'pricehors' }"
         >
           <Card class="setting-card">
@@ -157,6 +178,7 @@
 
         <router-link
           data-testid="SettingsPage-Link-Savebasedata"
+          data-tour-id="SettingsPage-Link-Savebasedata"
           :to="{ name: 'savebasedata' }"
         >
           <Card class="setting-card">
@@ -166,6 +188,7 @@
 
         <router-link
           data-testid="SettingsPage-Link-Actions"
+          data-tour-id="SettingsPage-Link-Actions"
           :to="{ name: 'actions' }"
         >
           <Card class="setting-card">
@@ -182,6 +205,10 @@ import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { Card } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import { useTour } from '@/extensions/use-tour';
+import { settingsTour } from '@/views/Settings/settings.tour';
+
+const { startThisTour } = useTour('settings-page', settingsTour);
 
 const authStore = useAuthStore();
 const state = reactive({

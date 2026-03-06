@@ -6,6 +6,7 @@
   />
   <div class="tables">
     <PaginationTable
+      data-tour-id="BaseInventary-TableType"
       title="Тип"
       :count="state.getTypeInventaryCount"
       :filter-params="state.filterParams"
@@ -20,6 +21,7 @@
       @unmount-clear-items="clearInventaryType"
     />
     <PaginationTable
+      data-tour-id="BaseInventary-TableSubtype"
       title="Подтип"
       :count="state.getSubtypeInventaryCount"
       :filter-params="state.filterParams"
@@ -34,6 +36,7 @@
       @unmount-clear-items="clearInventarySubtype"
     />
     <PaginationTable
+      data-tour-id="BaseInventary-TableEntity"
       title="Наименование (Марка/Типоразмер)"
       :count="state.getInventaryCount"
       :filter-params="state.filterParams"

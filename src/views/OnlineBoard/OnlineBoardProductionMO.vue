@@ -1,6 +1,12 @@
 <template>
-  <BasePage id="online-tablo" class="main" data-testid="OnlineBoard-main">
-    <template #title>Онлайн табло для МО по ПЗ Сборки</template>
+  <BasePage
+    id="online-tablo"
+    class="main"
+    data-testid="OnlineBoard-main"
+    data-tour-id="OnlineBoardProductionMO-Main"
+    @unmount-support="startTour"
+  >
+    <template #title> Онлайн табло для МО по ПЗ Сборки </template>
     <div class="header-block">
       <BoardFilters
         data-testid="OnlineBoard-boardFilters"
@@ -34,6 +40,7 @@
     <div class="action-buttons" data-testid="OnlineBoard-btnControl">
       <YButton
         data-testid="OnlineBoard-PrintButton"
+        data-tour-id="OnlineBoardProductionMO-PrintButton"
         size="small"
         @click="printPage"
       >
@@ -64,8 +71,15 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import OperationTableProductionMO from '@/components/OnlineBoard/OperationTableProductionMO.vue';
+import { useTour } from '@/extensions/use-tour';
+import { boardProductionMOTour } from '@/views/OnlineBoard/board-production-mo.tour';
+import { useOnboardingStore } from '@/stores/onboarding';
+
+useTour('board-production-mo', boardProductionMOTour);
 
 const productionTaskStore = useProductionTaskStore();
+
+const onboardingStore = useOnboardingStore();
 
 const state = reactive<{
   page: number;
@@ -167,6 +181,10 @@ const handleSearch = (q: string) => {
 const handlePaginate = (page: number) => {
   state.page = page;
   unmountRefreshFilter();
+};
+
+const startTour = () => {
+  onboardingStore.runTour('board-production-mo');
 };
 
 const printPage = () => {

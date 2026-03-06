@@ -15,6 +15,7 @@ export interface IUniTableProps<T extends { styleClass?: ClassValue }>
     searchString?: string;
   };
   translationPrefix?: string;
+  dataTourId?: string;
 }
 
 export interface IUniTableEmits<T> {

@@ -33,13 +33,14 @@
         :class="classMain"
         :data-testid="`${props.dataTestid}-Main`"
       >
-        <h4
+        <BaseTitle
           v-if="$slots['title']"
           class="modal-right__title"
           :data-testid="`${props.dataTestid}-Main-Title`"
+          @unmount-support="props.onUnmountSupport"
         >
           <slot name="title"></slot>
-        </h4>
+        </BaseTitle>
 
         <slot></slot>
       </div>
@@ -59,6 +60,7 @@
 import { computed, onMounted, onUnmounted, reactive, useSlots } from 'vue';
 import type { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 
 defineOptions({
   name: 'ModalRight'
@@ -77,6 +79,7 @@ const emit = defineEmits<{
   (e: 'unmount-close'): void;
   (e: 'unmount-unmounted'): void;
   (e: 'unmount-end-animation'): void;
+  (e: 'unmount-support'): void;
 }>();
 
 const state = reactive<{
@@ -156,9 +159,7 @@ onMounted(() => {
 }
 .modal-right__title {
   margin: 0;
-  color: var(--text-color, #000);
-  font-size: 20px;
-  font-weight: 700;
+  --base-title-font-size: 20px;
 }
 
 .modal-right__bottom {
