@@ -26,4 +26,5 @@ export interface IBasePaginationTableProps {
   listDetal?: listItem[];
   placeholder?: string;
   loader?: boolean;
+  dataTourId?: string;
 }

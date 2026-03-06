@@ -9,17 +9,32 @@
     </template>
     <template #head>
       <YHeadTableRow data-testid="TaskByUsersTable-Headr-TableRow">
-        <YTableTh data-testid="TaskByUsersTable-TableHeader-Popover" />
-        <YTableTh data-testid="TaskByUsersTable-TableHeader-TableNumber">
+        <YTableTh
+          data-testid="TaskByUsersTable-TableHeader-Popover"
+          data-tour-id="ProductionTask-Executors-thPopover"
+        />
+        <YTableTh
+          data-testid="TaskByUsersTable-TableHeader-TableNumber"
+          data-tour-id="ProductionTask-Executors-thTabel"
+        >
           Табельный номер
         </YTableTh>
-        <YTableTh data-testid="TaskByUsersTable-TableHeader-UserName"
-          >ФИО</YTableTh
+        <YTableTh
+          data-testid="TaskByUsersTable-TableHeader-UserName"
+          data-tour-id="ProductionTask-Executors-thName"
         >
-        <YTableTh data-testid="TaskByUsersTable-TableHeader-PositionLength">
+          ФИО
+        </YTableTh>
+        <YTableTh
+          data-testid="TaskByUsersTable-TableHeader-PositionLength"
+          data-tour-id="ProductionTask-Executors-thCount"
+        >
           Кол-во позиций
         </YTableTh>
-        <YTableTh data-testid="TaskByUsersTable-TableHeader-RequiredTime">
+        <YTableTh
+          data-testid="TaskByUsersTable-TableHeader-RequiredTime"
+          data-tour-id="ProductionTask-Executors-thTime"
+        >
           Необходимое время на ПЗ ч/мин
         </YTableTh>
       </YHeadTableRow>
@@ -83,15 +98,19 @@ const {
 
 const router = useRouter();
 
-const props = defineProps({
-  userPositions: {
-    type: Array,
-    default: () => []
-  },
-  productionTaskId: {
-    type: Number
-  }
-});
+interface ITaskByUser {
+  id: number;
+  tabel: string;
+  login: string;
+  positionLength: number;
+  requiredTime: number;
+}
+
+const props = defineProps<{
+  userPositions: ITaskByUser[];
+  productionTaskId?: number;
+  dataTestid?: string;
+}>();
 
 const handleOpenTask = (
   taskId: number | string = 'null',

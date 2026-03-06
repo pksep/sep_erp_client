@@ -22,6 +22,9 @@
           <YTableTh
             class="table-yui-kit__th base-pagination-table__th"
             :data-testid="`${props.dataTestid}-Thead-Title`"
+            :data-tour-id="
+              props.dataTourId ? `${props.dataTourId}-Title` : 'Table-Title'
+            "
             >{{ title }}</YTableTh
           >
         </YHeadTableRowNew>
@@ -33,6 +36,9 @@
           placeholder="Поиск по наименованию"
           show-history
           :data-testid="`${props.dataTestid}-SearchInput`"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-Search` : 'Table-Search'
+          "
           @choosed="handleSearch"
           @enter="handleSearch"
           @input="scrollToTop"
@@ -94,7 +100,8 @@ const props = withDefaults(defineProps<IPaginationTableProps>(), {
   attention: false,
   hide_filter_responsibil: true,
   instans: 0,
-  dataTestid: 'PaginationTable'
+  dataTestid: 'PaginationTable',
+  dataTourId: ''
 });
 
 const state = reactive({

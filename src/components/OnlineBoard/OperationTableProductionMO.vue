@@ -2,6 +2,7 @@
   <YTable
     class="operation-table"
     data-testid="OperationTable-table"
+    data-tour-id="OperationTableProductionMO-Table"
     :column-count="20 + getMaxLengthOperation"
     @unmount-scroll="handlePaginate"
   >
@@ -29,16 +30,21 @@
       <col style="width: 105px" />
     </template>
     <template #head>
-      <YHeadTableRow data-testid="OperationTable-theadRow">
+      <YHeadTableRow
+        data-testid="OperationTable-theadRow"
+        data-tour-id="OperationTableProductionMO-TheadRow"
+      >
         <YTableTh
           class="no-print"
           data-testid="OperationTable-Popover"
+          data-tour-id="OperationTableProductionMO-Popover"
           rowspan="2"
           style="height: 30px"
         />
 
         <YTableTh
           data-testid="OperationTable-thNumber"
+          data-tour-id="OperationTableProductionMO-thNumber"
           rowspan="2"
           style="height: 30px"
           >№</YTableTh
@@ -46,6 +52,7 @@
 
         <YTableTh
           data-testid="OperationTable-thProductionTaskNumber"
+          data-tour-id="OperationTableProductionMO-thProductionTaskNumber"
           rowspan="2"
           style="height: 30px"
           >Номер ПЗ сборки</YTableTh
@@ -53,6 +60,7 @@
 
         <YTableTh
           data-testid="OperationTable-thProductionTaskFinishDate"
+          data-tour-id="OperationTableProductionMO-thProductionTaskFinishDate"
           rowspan="2"
           style="height: 30px"
           >Дата выполнения ПЗ</YTableTh
@@ -60,6 +68,7 @@
 
         <YTableTh
           data-testid="OperationTable-thResponsible"
+          data-tour-id="OperationTableProductionMO-thResponsible"
           rowspan="2"
           style="height: 30px"
           >Сотрудник сборки</YTableTh
@@ -67,6 +76,7 @@
 
         <YTableTh
           data-testid="OperationTable-thStartDate"
+          data-tour-id="OperationTableProductionMO-thStartDate"
           rowspan="2"
           style="height: 30px"
           >Начало работ</YTableTh
@@ -74,6 +84,7 @@
 
         <YTableTh
           data-testid="OperationTable-thImage"
+          data-tour-id="OperationTableProductionMO-thImage"
           rowspan="2"
           style="height: 30px"
           >Изображение</YTableTh
@@ -81,6 +92,7 @@
 
         <YTableTh
           data-testid="OperationTable-thDesignation"
+          data-tour-id="OperationTableProductionMO-thDesignation"
           rowspan="2"
           style="height: 30px"
           >Обозначение</YTableTh
@@ -88,6 +100,7 @@
 
         <YTableTh
           data-testid="OperationTable-thName"
+          data-tour-id="OperationTableProductionMO-thName"
           rowspan="2"
           style="height: 30px"
           >Наименование</YTableTh
@@ -95,6 +108,7 @@
 
         <YTableTh
           data-testid="OperationTable-thUrgencyDate"
+          data-tour-id="OperationTableProductionMO-thUrgencyDate"
           rowspan="2"
           style="height: 30px"
           >Требуемое время готовности</YTableTh
@@ -102,6 +116,7 @@
 
         <YTableTh
           data-testid="OperationTable-thPlanDate"
+          data-tour-id="OperationTableProductionMO-thPlanDate"
           rowspan="2"
           style="height: 30px"
           >Расчетная дата изготовления</YTableTh
@@ -109,6 +124,7 @@
 
         <YTableTh
           data-testid="OperationTable-thEditProductionTaskMO"
+          data-tour-id="OperationTableProductionMO-thEditProductionTaskMO"
           rowspan="2"
           style="height: 30px"
           >Изменить ПЗ по МО</YTableTh
@@ -116,6 +132,7 @@
 
         <YTableTh
           data-testid="OperationTable-thNeedDeficitCount"
+          data-tour-id="OperationTableProductionMO-thNeedDeficitCount"
           rowspan="2"
           style="height: 30px"
           >Дефицит по ПЗ</YTableTh
@@ -123,6 +140,7 @@
 
         <YTableTh
           data-testid="OperationTable-thOrderedProductionTaskMO"
+          data-tour-id="OperationTableProductionMO-thOrderedProductionTaskMO"
           rowspan="2"
           style="height: 30px"
           >Заказано по ПЗ МО</YTableTh
@@ -130,6 +148,7 @@
 
         <YTableTh
           data-testid="OperationTable-thOrdered"
+          data-tour-id="OperationTableProductionMO-thOrdered"
           rowspan="2"
           style="height: 30px"
           >Заказано</YTableTh
@@ -137,6 +156,7 @@
 
         <YTableTh
           data-testid="OperationTable-thOperations-count"
+          data-tour-id="OperationTableProductionMO-thOperations-count"
           rowspan="2"
           style="height: 30px"
         >
@@ -145,6 +165,7 @@
 
         <YTableTh
           data-testid="OperationTable-thOperations"
+          data-tour-id="OperationTableProductionMO-thOperations"
           rowspan="2"
           style="height: 30px"
           :colspan="getMaxLengthOperation"
@@ -154,6 +175,7 @@
 
         <YTableTh
           data-testid="OperationTable-thOperations-allProductionTaskCount"
+          data-tour-id="OperationTableProductionMO-thOperations-allProductionTaskCount"
           rowspan="2"
           style="height: 30px"
         >
@@ -164,6 +186,7 @@
           class="operation-table__th operation-table__th_time"
           colspan="3"
           data-testid="OperationTable-thExecutionTime"
+          data-tour-id="OperationTableProductionMO-thExecutionTime"
           style="height: 30px"
         >
           Время выполнения, ч/мин
@@ -177,6 +200,7 @@
         <YTableTh
           class="operation-table__th operation-table__cell_per-item"
           data-testid="OperationTable-thItemTime"
+          data-tour-id="OperationTableProductionMO-thItemTime"
           style="
             color: var(--primary-color);
             height: 50px;
@@ -189,6 +213,7 @@
         <YTableTh
           class="operation-table__th operation-table__cell_total"
           data-testid="OperationTable-thAllTime"
+          data-tour-id="OperationTableProductionMO-thAllTime"
           style="
             color: var(--primary-color);
             height: 50px;
@@ -200,6 +225,7 @@
         <YTableTh
           class="operation-table__th operation-table__cell_left"
           data-testid="OperationTable-thLeftTime"
+          data-tour-id="OperationTableProductionMO-thLeftTime"
           style="color: var(--primary-color); height: 50px"
         >
           Оставшиеся
@@ -212,6 +238,7 @@
         v-model="state.searchString"
         class="no-print"
         data-testid="OperationTable-SearchInput"
+        data-tour-id="OperationTableProductionMO-SearchInput"
         placeholder="Поиск по обозначению и наименованию"
         style="width: 590px"
         show-history

@@ -1,8 +1,14 @@
 <template>
-  <BasePage id="issue-shipment" data-testid="IssueShipment">
+  <BasePage
+    id="issue-shipment"
+    data-testid="IssueShipment"
+    data-tour-id="IssueShipment-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> Задачи на отгрузку </template>
     <ShipmentsTableBlock
       data-testid="IssueShipment-ShipmentsTableBlock-Main"
+      data-tour-id="IssueShipment-ShipmentsTableBlock"
       is-show-kit-remnants
       :is-sclad="false"
       :is-show-plus="false"
@@ -17,6 +23,7 @@
       <YButton
         class="action-btns__btn"
         data-testid="IssueShipment-ActionsButtons-AddOrder"
+        data-tour-id="IssueShipment-Buttons-AddOrder"
         size="small"
         type="primary"
         @click="
@@ -34,6 +41,7 @@
 
       <YButton
         data-testid="IssueShipment-ActionsButtons-EditOrder"
+        data-tour-id="IssueShipment-Buttons-EditOrder"
         size="small"
         type="primary"
         :disabled="!state.selectShipments"
@@ -56,6 +64,7 @@
 
       <YButton
         data-testid="IssueShipment-ActionsButtons-Print"
+        data-tour-id="IssueShipment-Buttons-Print"
         size="small"
         type="primary"
         @click="printPage"
@@ -68,6 +77,7 @@
 
       <YButton
         data-testid="IssueShipment-ActionsButtons-Archive"
+        data-tour-id="IssueShipment-Buttons-Archive"
         size="small"
         type="primary"
         :disabled="!state.selectShipments"
@@ -119,10 +129,13 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { ModelShipments } from '@pksep/zod-shared';
 import print from 'print-js';
+import { useTour } from '@/extensions/use-tour';
+import { issueShipmentTour } from './issue-shipment.tour';
 
 const router = useRouter();
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
+const { startThisTour } = useTour('issue-shipment-tour', issueShipmentTour);
 const state = reactive({
   selectShipments: null,
   tr: null,

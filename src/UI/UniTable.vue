@@ -1,5 +1,9 @@
 <template>
-  <div class="uni-table__wrapper" :data-testid="`${props.dataTestid}-Wrapper`">
+  <div
+    class="uni-table__wrapper"
+    :data-testid="`${props.dataTestid}-Wrapper`"
+    :data-tour-id="props.dataTourId"
+  >
     <YTable
       ref="tableRef"
       :class="`uni-table__table ${props.data.type}`"
@@ -16,6 +20,11 @@
             <YTableTh
               :class="`uni-table__th uni-table__${item.label}`"
               :data-testid="`${props.dataTestid}-TableHead-${toPascalCase(item.label)}`"
+              :data-tour-id="
+                props.dataTourId
+                  ? `${props.dataTourId}-${toPascalCase(item.label)}`
+                  : 'Header-Row-TableHead'
+              "
             >
               <YCheckbox
                 v-if="item.label === 'checkbox'"
@@ -37,6 +46,11 @@
           v-model="state.searchString"
           class="large-table__search"
           show-history
+          :data-tour-id="
+            props.dataTourId
+              ? `${props.dataTourId}-Search`
+              : 'Header-Row-Search'
+          "
           :placeholder="props.data.placeholder"
           @enter="unmountSearch"
         />

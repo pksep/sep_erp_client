@@ -4,6 +4,7 @@
       <p v-if="props.label">{{ props.label }}</p>
       <YButton
         class="filters_by_company__button"
+        data-tour-id="BaseContact-Filter-Company-Btn"
         size="small"
         type="outline"
         pill

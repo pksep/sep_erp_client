@@ -11,7 +11,10 @@
     <template #head>
       <YHeadTableRow>
         <YTableTh class="table-contacts__th">
-          <div class="table-contacts__wrapper">
+          <div
+            class="table-contacts__wrapper"
+            data-tour-id="BaseContact-Table-Check"
+          >
             <YCheckbox
               size="small"
               :model-value="isCheckedAll()"
@@ -20,15 +23,35 @@
           </div>
         </YTableTh>
 
-        <YTableTh class="table-contacts__th">ФИО</YTableTh>
+        <YTableTh
+          class="table-contacts__th"
+          data-tour-id="BaseContact-Table-FIO"
+          >ФИО</YTableTh
+        >
 
-        <YTableTh class="table-contacts__th">Компания</YTableTh>
+        <YTableTh
+          class="table-contacts__th"
+          data-tour-id="BaseContact-Table-Company"
+          >Компания</YTableTh
+        >
 
-        <YTableTh class="table-contacts__th">E-mail</YTableTh>
+        <YTableTh
+          class="table-contacts__th"
+          data-tour-id="BaseContact-Table-Email"
+          >E-mail</YTableTh
+        >
 
-        <YTableTh class="table-contacts__th">Тип</YTableTh>
+        <YTableTh
+          class="table-contacts__th"
+          data-tour-id="BaseContact-Table-Type"
+          >Тип</YTableTh
+        >
 
-        <YTableTh class="table-contacts__th">Дата создания</YTableTh>
+        <YTableTh
+          class="table-contacts__th"
+          data-tour-id="BaseContact-Table-Date"
+          >Дата создания</YTableTh
+        >
       </YHeadTableRow>
     </template>
 
@@ -36,6 +59,7 @@
       <YSearch
         v-model="state.searchString"
         class="table-contacts__search"
+        data-tour-id="BaseContact-Table-Search"
         show-history
         :placeholder="`Поиск по ФИО`"
         @enter="keySearch"

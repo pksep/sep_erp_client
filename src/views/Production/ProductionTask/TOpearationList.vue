@@ -6,6 +6,7 @@
         :key="item.tOperationId"
         class="type-operation"
         data-testid="TOperationList-OperationItem"
+        data-tour-id="ProductionTask-TOperation-Item"
         :to="{
           name: nameRoute,
           query: {
