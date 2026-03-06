@@ -8,6 +8,12 @@
           :data-testid="`${dataTestid}-Table-ColumnDrag`"
         />
 
+        <!-- popover -->
+        <col
+          style="width: 28px"
+          :data-testid="`${dataTestid}-Table-ColumnPopover`"
+        />
+
         <!-- № -->
         <col
           style="width: 38px"
@@ -18,6 +24,12 @@
         <col
           style="width: 96px"
           :data-testid="`${dataTestid}-Table-ColumnNumberPZ`"
+        />
+
+        <!-- Исполнитель -->
+        <col
+          style="width: 140px"
+          :data-testid="`${dataTestid}-Table-ColumnExecutor`"
         />
 
         <!-- Дата выполнения -->
@@ -128,12 +140,6 @@
           :data-testid="`${dataTestid}-Table-ColumnNextOperation`"
         />
 
-        <!-- Исполнитель -->
-        <col
-          style="width: 140px"
-          :data-testid="`${dataTestid}-Table-ColumnExecutor`"
-        />
-
         <!-- Дата исполнения -->
         <col
           style="width: 110px"
@@ -161,7 +167,13 @@
           <YTableTh
             class="executive-table__th"
             rowspan="2"
-            :data-testid="`${dataTestid}-Table-HeadRow1-ThNumber`"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThDrag`"
+          />
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThPopover`"
           />
 
           <YTableTh
@@ -178,6 +190,14 @@
             :data-testid="`${dataTestid}-Table-HeadRow1-ThDate`"
           >
             № ПЗ
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThExecutor`"
+          >
+            Исполнитель
           </YTableTh>
 
           <YTableTh
@@ -326,14 +346,6 @@
 
           <YTableTh
             class="executive-table__th"
-            rowspan="2"
-            :data-testid="`${dataTestid}-Table-HeadRow1-ThExecutor`"
-          >
-            Исполнитель
-          </YTableTh>
-
-          <YTableTh
-            class="executive-table__th"
             colspan="3"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThMarks`"
           >
@@ -408,13 +420,53 @@
                 </div>
               </YTableTd>
 
+              <!-- Popopover -->
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Row${position.id}-Popover`"
+                @click.stop="
+                  togglePopover(position.operationPositionId, $event)
+                "
+              >
+                <div
+                  class="executive-table__wrapper"
+                  :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+                >
+                  <YPopover
+                    class="executive-table__popover"
+                    :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+                    :is-show="
+                      statePopover.popoverOpen[position.operationPositionId]
+                    "
+                    :options="[
+                      {
+                        value: 'Список заказов',
+                        function: () => {
+                          openShipmentsModal(position);
+                        }
+                      },
+
+                      {
+                        value: 'ПЗ по родителям',
+                        function: () => {
+                          openModalPTByParents(position);
+                        }
+                      }
+                    ]"
+                    @click.stop="
+                      togglePopover(position.operationPositionId, $event)
+                    "
+                    @close="closePopover"
+                  />
+                </div>
+              </YTableTd>
+
               <!-- № -->
               <YTableTd
                 class="executive-table__td center"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdNumber`"
               >
                 {{ pIdx + 1 }}
-                {{}}
               </YTableTd>
 
               <!-- № ПЗ -->
@@ -423,6 +475,48 @@
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdNumberTask`"
               >
                 {{ position.numberTask }}
+              </YTableTd>
+
+              <!-- Исполнитель -->
+              <YTableTd
+                class="executive-table__td"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible`"
+              >
+                <div
+                  class="center_block"
+                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div`"
+                >
+                  <span
+                    v-if="!!position.responsibleUser?.login"
+                    class="link left"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Login`"
+                    @click="handleClickOnUser(position.responsibleUser?.id)"
+                  >
+                    {{ position.responsibleUser?.login }}
+                  </span>
+
+                  <YButton
+                    v-else
+                    class="select-button no-print"
+                    size="small"
+                    type="secondary"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Choose`"
+                    @click.stop="selectUser(position)"
+                  >
+                    Выбрать
+                  </YButton>
+
+                  <YButton
+                    v-if="!!position.responsibleUser?.login"
+                    class="reset-button no-print"
+                    size="small"
+                    type="secondary"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Reset`"
+                    @click.stop="selectUser(position)"
+                  >
+                    <YIcon height="18" name="reset" width="18" />
+                  </YButton>
+                </div>
               </YTableTd>
 
               <!-- Дата выполнения -->
@@ -556,11 +650,11 @@
               <YTableTd
                 class="executive-table__td center"
                 :class="{
-                  'executive-table__td_danger':
-                    position.calculatedTime && position.requiredTime
-                      ? new Date(position.calculatedTime) <
-                        new Date(position.requiredTime)
-                      : false
+                  'executive-table__td_danger': getAlertDateClass(
+                    position.requiredTime,
+                    position.calculatedTime
+                  ),
+                  color_red: getAlertIsNotExistMainTime(position.operationArr)
                 }"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdCalculatedTime`"
               >
@@ -569,6 +663,11 @@
                     ? getLocalDateAndTime(position.requiredTime, true)
                     : '-'
                 }}
+
+                <TableIsNotExistTimeIcon
+                  v-if="getAlertIsNotExistMainTime(position.operationArr)"
+                  class="executive-table__icon executive-table__icon_not-exist"
+                />
               </YTableTd>
 
               <!-- Кол-во заказанное по ПЗ -->
@@ -604,74 +703,85 @@
                 {{ position.operation }}
               </YTableTd>
 
-              <TableTdOperation
+              <TableTdOperationExtension
+                :id="position?.prevOperation?.id"
                 class="executive-table__td executive-table__td-operation"
                 :count="position.prevOperation?.total"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-PrevOperation`"
+                :date-execute="position?.prevOperation?.dateExecute"
+                :execution-time="position?.prevOperation?.executionTime"
                 :finished-count="position.prevOperation?.complited"
+                :is-correct-date="position?.prevOperation?.isCorrectDate"
+                :is-show-material-info="
+                  (position.prevOperation ? true : false) &&
+                  position.type === IzdType.detal
+                "
+                :main-time="position?.prevOperation?.mainTime"
+                @unmount-click="
+                  operationId =>
+                    handleClickOnOperationCell(
+                      operationId,
+                      position.productionTaskId,
+                      position.id,
+                      StockOrderType.ass,
+                      position.countByProductionTask
+                    )
+                "
               >
                 {{ position.prevOperation.name }}
-              </TableTdOperation>
+              </TableTdOperationExtension>
 
-              <TableTdOperation
+              <TableTdOperationExtension
+                :id="position?.currentOperation?.id"
                 class="executive-table__td executive-table__td-operation"
                 :count="position.currentOperation?.total"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-CurrentOperation`"
+                :date-execute="position?.currentOperation?.dateExecute"
+                :execution-time="position?.currentOperation?.executionTime"
                 :finished-count="position.currentOperation?.complited"
+                :is-correct-date="position?.currentOperation?.isCorrectDate"
+                :is-show-material-info="
+                  (position.prevOperation ? false : true) &&
+                  position.type === IzdType.detal
+                "
+                :main-time="position?.currentOperation?.mainTime"
+                @unmount-click="
+                  operationId =>
+                    handleClickOnOperationCell(
+                      operationId,
+                      position.productionTaskId,
+                      position.id,
+                      StockOrderType.ass,
+                      position.countByProductionTask
+                    )
+                "
               >
                 {{ position.currentOperation.name }}
-              </TableTdOperation>
+              </TableTdOperationExtension>
 
-              <TableTdOperation
+              <TableTdOperationExtension
+                :id="position?.nextOperation?.id"
                 class="executive-table__td executive-table__td-operation"
                 :count="position.nextOperation?.total"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-NextOperation`"
+                :date-execute="position.nextOperation?.dateExecute"
+                :execution-time="position?.nextOperation?.executionTime"
                 :finished-count="position.nextOperation?.complited"
+                :is-correct-date="position?.nextOperation?.isCorrectDate"
+                :main-time="position?.nextOperation?.mainTime"
+                @unmount-click="
+                  operationId =>
+                    handleClickOnOperationCell(
+                      operationId,
+                      position.productionTaskId,
+                      position.id,
+                      StockOrderType.ass,
+                      position.countByProductionTask
+                    )
+                "
               >
                 {{ position.nextOperation.name }}
-              </TableTdOperation>
-
-              <!-- Исполнитель -->
-              <YTableTd
-                class="executive-table__td"
-                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible`"
-              >
-                <div
-                  class="center_block"
-                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div`"
-                >
-                  <span
-                    v-if="!!position.responsibleUser?.login"
-                    class="link left"
-                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Login`"
-                    @click="handleOpenProfile(position.responsibleUser?.id)"
-                  >
-                    {{ position.responsibleUser?.login }}
-                  </span>
-
-                  <YButton
-                    v-else
-                    class="select-button no-print"
-                    size="small"
-                    type="secondary"
-                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Choose`"
-                    @click.stop="selectUser(position)"
-                  >
-                    Выбрать
-                  </YButton>
-
-                  <YButton
-                    v-if="!!position.responsibleUser?.login"
-                    class="reset-button no-print"
-                    size="small"
-                    type="secondary"
-                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Reset`"
-                    @click.stop="selectUser(position)"
-                  >
-                    <YIcon height="18" name="reset" width="18" />
-                  </YButton>
-                </div>
-              </YTableTd>
+              </TableTdOperationExtension>
 
               <!-- marks -->
               <YTableTd
@@ -754,7 +864,7 @@
         >
           <YTableTd
             class="executive-table__td executive-table__td_bold"
-            colspan="10"
+            colspan="12"
           >
             Итого:
           </YTableTd>
@@ -841,6 +951,13 @@
       @unmount-close="unmountCloseModal"
     />
 
+    <ModalShipmentsToIzed
+      :id="state.selectedId"
+      :open="state.isShowOrdersModal"
+      :type="state.selectedType"
+      @unmount-close="unmountCloseModal"
+    />
+
     <ModalMark
       :id="state?.selectedMarkItem?.id"
       :data-testid="`${dataTestid}-ModalMark`"
@@ -862,6 +979,28 @@
       :open-modal="state.showModalUser"
       @close="state.showModalUser = false"
       @unmount="unmountUserModal"
+    />
+
+    <ModalOperationByPt
+      :entity-id="state.selectedEntityId"
+      :entity-type="state.selecteEntityType"
+      :open="state.isShowOperationByPtModal"
+      :operation-id="state.selectedId"
+      :production-task-id="state.selectProductionTaskId"
+      @unmount-close="unmountCloseModal"
+    />
+
+    <ModalProductionTaskByParents
+      :id="state.selectedEntityId"
+      :open="state.isShowPTByParentModal"
+      :type="state.selectedType"
+      @unmount-close="unmountCloseModal"
+    />
+
+    <ModalUserInfo
+      :id="state.selectedId"
+      :open="state.isShowUserModal"
+      @unmount-close="unmountCloseModal"
     />
   </Teleport>
 </template>
@@ -885,25 +1024,30 @@ import TableImage from '@/UI/TableImage.vue';
 import {
   IzdType,
   ModelUser,
-  openInNewTab,
-  ProductionOperationType
+  ProductionOperationType,
+  StockOrderType
 } from '@pksep/zod-shared';
 import printJS from 'print-js';
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
-import { useProductionTaskStore } from '@/stores/production-task';
-import { useRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import usePopover from '@/extensions/popover/use-popover';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
+import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
+import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
 
-const router = useRouter();
-const productionTaskStore = useProductionTaskStore();
+const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   dataTestid: 'ExecutiveContent'
@@ -914,6 +1058,9 @@ const state = reactive({
   oldPositions: JSON.parse(JSON.stringify(props.positions)),
   selectedId: null,
   selectedType: null,
+  selectedEntityId: null,
+  selecteEntityType: null,
+  selectProductionTaskId: null,
   selectedMarkItem: null,
   selectedMarkId: null,
   isShowCbedModal: false,
@@ -921,7 +1068,11 @@ const state = reactive({
   isShowDetalModal: false,
   isShowMetalloworkingOperationModal: false,
   isShowAssembleOperationModal: false,
+  isShowPTByParentModal: false,
+  isShowUserModal: false,
+  isShowOrdersModal: false,
   isShowMarkModal: false,
+  isShowOperationByPtModal: false,
   keyModal: 0,
 
   showModalUser: false,
@@ -944,12 +1095,12 @@ const selectUser = (position: IExecutiveContentItem) => {
 const unmountUserModal = async (user: ModelUser) => {
   if (!user) return;
 
-  await productionTaskStore.setResponsible({
-    userId: user.id,
-    productionPosId: state.selectedPosition.productionOperationpositionId
-  });
-
-  state.selectedPosition.responsibleUser = user;
+  emit(
+    'unmount-change-executer',
+    state.selectedPosition.operationPositionId,
+    +user.id,
+    user.login
+  );
 
   state.selectedPosition = null;
   state.showModalUser = false;
@@ -961,7 +1112,11 @@ const unmountCloseModal = () => {
   state.isShowDetalModal = false;
   state.isShowMetalloworkingOperationModal = false;
   state.isShowAssembleOperationModal = false;
+  state.isShowOperationByPtModal = false;
   state.isShowMarkModal = false;
+  state.isShowOrdersModal = false;
+  state.isShowUserModal = false;
+  state.isShowPTByParentModal = false;
   state.selectedMarkItem = null;
   state.selectedMarkId = null;
   state.selectedId = null;
@@ -1007,6 +1162,30 @@ const handleClickOperation = (item: IExecutiveTableItem) => {
   if (item.productionOperationType === ProductionOperationType.assembly) {
     state.isShowAssembleOperationModal = true;
   }
+};
+
+const handleClickOnOperationCell = (
+  operationId: number,
+  productionTaskId: number,
+  entityId: number,
+  entityType: StockOrderType,
+  shipmentByProductionTask?: number
+): void => {
+  if (!shipmentByProductionTask || shipmentByProductionTask === 0) {
+    showMessage('', 'Деталь не заказана в ПЗ', 'w');
+    return;
+  }
+
+  if (!entityId) {
+    showMessage('', 'Ошибка открытия модального окна', 'w');
+    return;
+  }
+
+  state.selectedId = operationId;
+  state.selecteEntityType = entityType;
+  state.selectedEntityId = entityId;
+  state.selectProductionTaskId = productionTaskId;
+  state.isShowOperationByPtModal = true;
 };
 
 const handleClickCreateMark = (item: IExecutiveTableItem) => {
@@ -1062,18 +1241,26 @@ const handlePrint = (): void => {
   style.remove();
 };
 
-const handleOpenProfile = (id: number): void => {
-  const route = router.resolve({
-    name: 'profile',
-    params: {
-      id
-    }
-  });
-  openInNewTab(route.fullPath);
+const handleClickOnUser = (id: number): void => {
+  state.selectedId = id;
+  state.isShowUserModal = true;
+};
+
+const openModalPTByParents = (item: IExecutiveTableItem): void => {
+  state.selectedEntityId = item.entityId;
+  state.selectedType = item.type;
+  state.isShowPTByParentModal = true;
+};
+
+const openShipmentsModal = (item: IExecutiveTableItem): void => {
+  state.selectedId = item.entityId;
+  state.isShowOrdersModal = true;
+  state.selectedType = item.type;
 };
 
 defineExpose({
-  init
+  init,
+  unmountCloseModal
 });
 </script>
 
@@ -1148,6 +1335,10 @@ button.executive-table__button {
 
   background-color: var(--background-light-color);
   color: var(--primary-color);
+}
+
+.executive-table__td {
+  position: relative;
 }
 
 .executive-table__td .marks {
@@ -1235,5 +1426,10 @@ button.executive-table__button {
 
 .drag-handle_active {
   color: var(--text-light-color);
+}
+
+.executive-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

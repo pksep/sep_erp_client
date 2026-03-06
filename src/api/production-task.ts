@@ -13,9 +13,11 @@ import {
   ModelProductionTask,
   QueueResponseType,
   SetStartTimeDtoZodType,
+  GetPercentCreatedByProductionTasksDtoZodType,
   StockOrderType,
   UpdateProductionTaskREsponsibleDtoZodType,
-  IgetTaskByOperations
+  IgetTaskByOperations,
+  CreateProductionOperationPosZodType
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -135,9 +137,9 @@ const useProductionTask = () => {
   const fetchSetResponsibleToProductionTaskItem = async (
     data: UpdateProductionTaskREsponsibleDtoZodType
   ): Promise<boolean> => {
-    const res = await serverApi.post(
-      `/production-task/responsible/operation/pos`,
-      data,
+    const res = await serverApi.put(
+      `/production-task/set/responsible/${data.productionPosId}/${data.userId}`,
+      undefined,
       {
         parsed: true
       }
@@ -268,10 +270,43 @@ const useProductionTask = () => {
   const fetchTaskByOperation = async (
     entityId: number,
     entityType: StockOrderType,
-    operationId: number
+    operationId: number,
+    productionId?: number
   ): Promise<IgetTaskByOperations> => {
-    const response = await serverApi.get(
-      `/production-task/tasks/operations/${entityType}/${entityId}/${operationId}`,
+    const response = await serverApi.post(
+      `/production-task/tasks/operations`,
+      {
+        entityType: entityType,
+        productionEntityId: entityId,
+        operationId: operationId,
+        productionTaskId: productionId
+      },
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
+  const fetchNeedsByProductionTask = async (
+    data: GetPercentCreatedByProductionTasksDtoZodType
+  ): Promise<number> => {
+    const result = await serverApi.get(
+      `/production-task/shipment/${data.productionType}/${data.id}`,
+      {
+        parsed: true
+      }
+    );
+    return result;
+  };
+
+  const fetchAddingProductionTaskPosition = async (
+    data: CreateProductionOperationPosZodType
+  ): Promise<void> => {
+    const response = serverApi.post(
+      `/production-task/create/operation/pos`,
+      data,
       {
         parsed: true
       }
@@ -291,8 +326,10 @@ const useProductionTask = () => {
     fetchGetStartTimeByUserID,
     fetchSetOrderIndex,
     fetchSetStartTimeByUserId,
+    fetchNeedsByProductionTask,
     fetchTaskByOperation,
-    fetchSetResponsibleToProductionTaskItem
+    fetchSetResponsibleToProductionTaskItem,
+    fetchAddingProductionTaskPosition
   };
 };
 

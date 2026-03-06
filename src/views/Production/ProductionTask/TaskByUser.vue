@@ -71,6 +71,7 @@
             :data-testid="`TaskByUser-Content-List-ExecutiveContent`"
             :positions="state.positions"
             :total-info="state.totalInfo"
+            @unmount-change-executer="unmountChangeResponsible"
             @unmount-changed-idx="unmountChangeIndex"
           />
         </div>
@@ -81,7 +82,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, useTemplateRef, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
@@ -116,8 +117,8 @@ const router = useRouter();
 const {
   fetchGetTaskByUser,
   fetchGetStartTimeByUserID,
-  fetchSetOrderIndex,
-  fetchSetStartTimeByUserId
+  fetchSetStartTimeByUserId,
+  fetchSetResponsibleToProductionTaskItem
 } = useProductionTask();
 const { date, handleChange } = useCalendar({
   defaultDate: await fetchGetStartTimeByUserID(+route.params.userId).then(
@@ -135,24 +136,13 @@ const props = defineProps<{
 }>();
 
 const defaultRange: IRangeForDatePicker = {
-  start: props.startDate
-    ? new Date(props.startDate)
-    : props.startDate === null
-      ? null
-      : new Date(),
-  end: props.endDate
-    ? new Date(props.endDate)
-    : props.endDate === null
-      ? null
-      : new Date()
+  start: props.startDate ? new Date(props.startDate) : null,
+  end: props.endDate ? new Date(props.endDate) : null
 };
 
 const { range, handleChange: handleChangeRange } = useCalendar({
   defaultRange
 });
-
-const userId = Number(props.userId);
-const taskId = Number(props.taskId);
 
 const state = reactive<{
   positions: IExecutiveContentItem[];
@@ -176,26 +166,41 @@ const state = reactive<{
 
 const executiveContent = useTemplateRef('executiveContent');
 
-const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
+const unmountChangeIndex = async (): Promise<void> => {
+  showMessage('', 'Компонент перемещен успешно', 's');
+};
+
+const unmountChangeResponsible = async (
+  operationPosId: number,
+  userId: number
+): Promise<void> => {
   try {
     state.loader = true;
-    await fetchSetOrderIndex(idx, id);
-    await getData();
 
-    state.positions =
-      state.data.positions?.map(item => getProductionTaskProps(item)) || [];
+    const task = state.positions.find(
+      item => item.operationPositionId === operationPosId
+    );
 
-    setTotalTime();
+    if (!task) return;
+
+    await fetchSetResponsibleToProductionTaskItem({
+      productionPosId: operationPosId,
+      userId
+    });
+
+    state.positions = state.positions.filter(
+      item => item.operationPositionId !== operationPosId
+    );
+
+    const userIdpage = Number(route.params.userId);
+    init(userIdpage);
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
+      return;
     }
 
-    // Если произошла ошибка изменения индекса, то устанавливаем уже переданные данные в компонент
-    // чтобы вернуть позиции ошибки
-    if (executiveContent) {
-      executiveContent.value.init();
-    }
+    throw error;
   } finally {
     state.loader = false;
   }
@@ -233,16 +238,29 @@ const leftToDo = (item: any): number => {
 };
 
 const getOperation = (
-  dataOperation: ModelOperation & { countCreated: number; fullName: string },
-  myQuantity: number
+  dataOperation: ModelOperation & {
+    countCreated: number;
+    calculateNeedsTime: string;
+    isCorrectDate: boolean;
+    startTime: string;
+    fullName: string;
+  },
+  myQuantity: number,
+  remaining: number,
+  isHasMaterial: boolean
 ): IShortOperationItem => {
   return {
-    idx: dataOperation?.idx || 0,
     id: dataOperation.id,
     typeOperationId: dataOperation.name,
     name: dataOperation.fullName,
     complited: dataOperation.countCreated,
-    total: myQuantity
+    total: myQuantity,
+    dateExecute: dataOperation.calculateNeedsTime,
+    executionTime: worksHors(dataOperation, remaining),
+    mainTime: dataOperation.mainTime,
+    isCorrectDate: dataOperation.isCorrectDate,
+    isHasMaterial,
+    startTime: dataOperation.startTime
   };
 };
 
@@ -296,15 +314,31 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     dateShipment: returnFirstDate(position),
     countByProductionTask: position.myQuantity,
     operation: position.operationQuantity || 0,
+    operationArr: position?.techProcess?.operations || [],
     remaining: leftToDo(position),
     currentOperation: position.mainOperation
-      ? getOperation(position.mainOperation, position.myQuantity)
+      ? getOperation(
+          position.mainOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     prevOperation: position.prevOperation
-      ? getOperation(position.prevOperation, position.myQuantity)
+      ? getOperation(
+          position.prevOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     nextOperation: position.nextOperation
-      ? getOperation(position.nextOperation, position.myQuantity)
+      ? getOperation(
+          position.nextOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     marks: position.mainOperation?.marks?.map(getMark) || [],
     timeToPrepare: getTimeToProduction(position),
@@ -346,7 +380,10 @@ const setTime = async (): Promise<void> => {
   });
 };
 
-const getData = async (): Promise<void> => {
+const getData = async (userId: number): Promise<void> => {
+  const taskId =
+    route.params.taskId === 'null' ? null : Number(route.params.taskId);
+
   if (!userId) return;
 
   state.data = await fetchGetTaskByUser({
@@ -356,11 +393,11 @@ const getData = async (): Promise<void> => {
   });
 };
 
-const init = async () => {
+const init = async (userId: number) => {
   state.loader = true;
   if (!userId) return;
 
-  await getData();
+  await getData(userId);
 
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
@@ -390,8 +427,18 @@ const setPath = (): void => {
   });
 };
 
+const reset = (): void => {
+  state.data = {
+    positions: [],
+    user: { login: '' }
+  };
+  state.positions = [];
+  executiveContent.value?.unmountCloseModal();
+};
+
 watch([() => range.value.start, () => range.value.end], () => {
-  init();
+  const userId = Number(route.params.userId);
+  init(userId);
   setPath();
 });
 
@@ -401,13 +448,22 @@ watch(
     if (oldVal && newVal.toString() !== oldVal.toString()) {
       await setTime();
     }
+    const userId = Number(route.params.userId);
 
-    init();
+    init(userId);
   },
   { immediate: true }
 );
 
+onBeforeRouteUpdate(to => {
+  reset();
+
+  const userId = Number(to.params.userId);
+  init(userId);
+});
+
 onMounted(() => {
+  const userId = Number(route.params.userId);
   if (!userId) {
     showMessage('', 'Не верно переданы параметры', 'w');
     return router.go(-1);

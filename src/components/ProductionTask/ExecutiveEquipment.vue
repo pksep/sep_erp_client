@@ -7,6 +7,12 @@
         :data-testid="`${dataTestid}-Table-ColumnDrag`"
       />
 
+      <!-- popover -->
+      <col
+        style="width: 28px"
+        :data-testid="`${dataTestid}-Table-ColumnPopover`"
+      />
+
       <!-- № -->
       <col
         style="width: 68px"
@@ -17,6 +23,12 @@
       <col
         style="width: 90px"
         :data-testid="`${dataTestid}-Table-ColumnNumberPZ`"
+      />
+
+      <!-- Оборудование -->
+      <col
+        style="width: 140px"
+        :data-testid="`${dataTestid}-Table-Equipment`"
       />
 
       <!-- Дата выполнения -->
@@ -158,6 +170,12 @@
         />
 
         <YTableTh
+          class="executive-table__th executive-table__th_popover"
+          rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThPopover`"
+        />
+
+        <YTableTh
           class="executive-table__th executive-table__th_number"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
@@ -171,6 +189,14 @@
           :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
         >
           № ПЗ
+        </YTableTh>
+
+        <YTableTh
+          class="executive-table__th executive-table__th_equipment"
+          rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThEquipment`"
+        >
+          Оборудование
         </YTableTh>
 
         <YTableTh
@@ -388,6 +414,41 @@
               </div>
             </YTableTd>
 
+            <!-- Popopover -->
+            <YTableTd
+              class="executive-table__td center"
+              :data-testid="`${dataTestid}-Row${item.id}-Popover`"
+              @click.stop="togglePopover(item.id)"
+            >
+              <div
+                class="executive-table__wrapper"
+                :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
+              >
+                <YPopover
+                  class="executive-table__popover"
+                  :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
+                  :is-show="statePopover.popoverOpen[item.id]"
+                  :options="[
+                    {
+                      value: 'Список заказов',
+                      function: () => {
+                        openShipmentsModal(item);
+                      }
+                    },
+
+                    {
+                      value: 'ПЗ по родителям',
+                      function: () => {
+                        openModalPTByParents(item);
+                      }
+                    }
+                  ]"
+                  @click.stop="togglePopover(item.id)"
+                  @close="closePopover"
+                />
+              </div>
+            </YTableTd>
+
             <!-- № -->
             <YTableTd
               class="executive-table__td center"
@@ -402,6 +463,78 @@
               :data-testid="`${dataTestid}-Row${item.id}-Number`"
             >
               {{ item.productionTaskId }}
+            </YTableTd>
+
+            <!-- Оборудование -->
+            <YTableTd
+              class="executive-table__td center"
+              :data-testid="`${dataTestid}-Row${item.id}-Equipment`"
+            >
+              <YBaseFilter
+                class="executive-table__equipment-filter"
+                is-search
+                is-use-anchor
+                :options="
+                  stateEquipment.optionsByTypeOperationId[
+                    item.currentOperation.typeOperationId
+                  ] || []
+                "
+                @change="
+                  (id: string) => handleChangeExecuter(item.operationPosId, id)
+                "
+                @unmount-open.once="
+                  handleLoadOptionsEquipment(
+                    item.currentOperation.typeOperationId
+                  )
+                "
+                @unmount-pagination="
+                  paginate(item.currentOperation.typeOperationId)
+                "
+              >
+                <template #body="slotBodyProps">
+                  <div
+                    v-if="item.executerEntity"
+                    class="executive-table__executer-wrapper"
+                  >
+                    <div
+                      class="executive-table__executer link"
+                      @click="handleClickOnExecuter(item)"
+                    >
+                      {{ item?.executerEntity?.label }}
+                    </div>
+
+                    <YButton
+                      class="executive-table__executer-button"
+                      size="little"
+                      type="secondary"
+                      @click="
+                        () => {
+                          handleResetExecuter(item.operationPosId);
+                          slotBodyProps.closeOpenList();
+                        }
+                      "
+                    >
+                      <YIcon
+                        class="executive-table__executer-icon"
+                        height="16"
+                        name="reset"
+                        width="16"
+                      />
+                    </YButton>
+                  </div>
+
+                  <div v-else class="executive-table__executer-empty">
+                    <YButton
+                      class="executive-table__executer-button"
+                      size="little"
+                      type="secondary"
+                      @click="slotBodyProps.closeOpenList"
+                    >
+                      Выбрать
+                    </YButton>
+                  </div>
+                </template>
+              </YBaseFilter>
             </YTableTd>
 
             <!-- Дата выполнения -->
@@ -511,6 +644,9 @@
             <!-- Начало работ по операции -->
             <YTableTd
               class="executive-table__td center"
+              :class="[
+                getStartTimeClass(item.startTime, item.firstPlanReadyDate)
+              ]"
               :data-testid="`${dataTestid}-Row${item.id}-RequiredTime`"
             >
               {{ item?.startTime || '-' }}
@@ -532,11 +668,11 @@
             <YTableTd
               class="executive-table__td center"
               :class="{
-                'executive-table__td_danger':
-                  item.requiredTime && item.calculatedTime
-                    ? new Date(item.requiredTime) <
-                      new Date(item.calculatedTime)
-                    : false
+                'executive-table__td_danger': getAlertDateClass(
+                  item.calculatedTime,
+                  item.requiredTime
+                ),
+                color_red: getAlertIsNotExistMainTime(item.operationArr)
               }"
             >
               {{
@@ -544,6 +680,11 @@
                   ? getLocalDateAndTime(item.calculatedTime, true)
                   : '-'
               }}
+
+              <TableIsNotExistTimeIcon
+                v-if="getAlertIsNotExistMainTime(item.operationArr)"
+                class="executive-table__icon executive-table__icon_not-exist"
+              />
             </YTableTd>
 
             <!-- Расчетное время выполнения ч/мин -->
@@ -588,34 +729,96 @@
             </YTableTd>
 
             <!-- Предыдущая операция -->
-            <TableTdOperation
+            <TableTdOperationExtension
+              :id="item?.prevOperation?.id"
               class="executive-table__td"
               :count="item?.prevOperation?.total"
               :data-testid="`${dataTestid}-Row${item.id}-PrevOperation`"
+              :date-execute="item?.prevOperation?.dateExecute"
+              :execution-time="item?.prevOperation?.executionTime"
               :finished-count="item?.prevOperation?.complited"
+              :is-correct-date="item?.prevOperation?.isCorrectDate"
+              :is-has-material="item?.prevOperation?.isHasMaterial"
+              :is-show-material-info="
+                (item.prevOperation ? true : false) &&
+                item.type === IzdType.detal
+              "
+              :main-time="item?.prevOperation?.mainTime"
+              @unmount-click="
+                operationId =>
+                  handleClickOnOperation(
+                    operationId,
+                    item.productionTaskId,
+                    item?.id,
+                    item.type === IzdType.detal
+                      ? StockOrderType.metall
+                      : StockOrderType.ass,
+                    item.countByProductionTask || 0
+                  )
+              "
             >
               {{ item.prevOperation.name }}
-            </TableTdOperation>
+            </TableTdOperationExtension>
 
             <!-- Текущая операция -->
-            <TableTdOperation
+            <TableTdOperationExtension
+              :id="item?.currentOperation?.id"
               class="executive-table__td"
               :count="item?.currentOperation?.total"
               :data-testid="`${dataTestid}-Row${item.id}-CurrentOperation`"
+              :date-execute="item?.currentOperation?.dateExecute"
+              :execution-time="item?.currentOperation?.executionTime"
               :finished-count="item?.currentOperation?.complited"
+              :is-correct-date="item?.currentOperation?.isCorrectDate"
+              :is-has-material="item?.currentOperation?.isHasMaterial"
+              :is-show-material-info="
+                (item.prevOperation ? false : true) &&
+                item.type === IzdType.detal
+              "
+              :main-time="item?.currentOperation?.mainTime"
+              @unmount-click="
+                operationId =>
+                  handleClickOnOperation(
+                    operationId,
+                    item.productionTaskId,
+                    item?.id,
+                    item.type === IzdType.detal
+                      ? StockOrderType.metall
+                      : StockOrderType.ass,
+                    item.countByProductionTask || 0
+                  )
+              "
             >
               {{ item.currentOperation.name }}
-            </TableTdOperation>
+            </TableTdOperationExtension>
 
             <!-- Следующая операция -->
-            <TableTdOperation
+            <TableTdOperationExtension
+              :id="item?.nextOperation?.id"
               class="executive-table__td"
               :count="item?.nextOperation?.total"
               :data-testid="`${dataTestid}-Row${item.id}-NextOperation`"
+              :date-execute="item?.nextOperation?.dateExecute"
+              :execution-time="item?.nextOperation?.executionTime"
               :finished-count="item?.nextOperation?.complited"
+              :is-correct-date="item?.nextOperation?.isCorrectDate"
+              :is-has-material="item?.nextOperation?.isHasMaterial"
+              :main-time="item?.nextOperation?.mainTime"
+              @unmount-click="
+                operationId =>
+                  handleClickOnOperation(
+                    operationId,
+                    item.productionTaskId,
+                    item?.id,
+                    item.type === IzdType.detal
+                      ? StockOrderType.metall
+                      : StockOrderType.ass,
+                    item.countByProductionTask || 0
+                  )
+              "
             >
               {{ item.nextOperation.name }}
-            </TableTdOperation>
+            </TableTdOperationExtension>
 
             <!-- marks -->
             <YTableTd
@@ -698,7 +901,7 @@
       >
         <YTableTd
           class="executive-table__td executive-table__td_bold"
-          colspan="13"
+          colspan="15"
         >
           Итого:
         </YTableTd>
@@ -728,6 +931,21 @@
           :data-testid="`${dataTestid}-ModalCbed`"
           :open="state.isShowCbedModal"
           @unmount="unmountCloseModal"
+        />
+
+        <ModalShipmentsToIzed
+          :id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalShipmentsToIzed`"
+          :open="state.isShowOrdersModal"
+          :type="state.selectedType"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalInformation
+          :id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalEquipment`"
+          :open="state.isShowEquipmentModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalProduct
@@ -772,6 +990,22 @@
           :update="isMarkModalUpdate"
           @close="unmountCloseModal"
         />
+
+        <ModalOperationByPt
+          :entity-id="state.selectedEntityId"
+          :entity-type="state.selecteEntityType"
+          :open="state.isShowOperationByPtModal"
+          :operation-id="state.selectedId"
+          :production-task-id="state.selectProductionTaskId"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalProductionTaskByParents
+          :id="state.selectedEntityId"
+          :open="state.isShowPTByParentModal"
+          :type="state.selectedType"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -782,22 +1016,38 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
   IExecutiveEquipmentEmit,
   IExecutiveMark,
   IExecutiveTableItem,
   IExecutiveTableProps
 } from '@/components/ProductionTask/interface';
+import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import usePopover from '@/extensions/popover/use-popover';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableTdOperation from '@/UI/Table/TableTdOperation.vue';
+import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
+import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 import { getTimeFromMinute } from '@/utils/time';
-import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
+import {
+  IzdType,
+  ProductionOperationType,
+  StockOrderType
+} from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 import draggableComponent from 'vuedraggable';
+import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -808,6 +1058,15 @@ const props = withDefaults(defineProps<IExecutiveTableProps>(), {
 });
 
 const emit = defineEmits<IExecutiveEquipmentEmit>();
+
+const {
+  loadEquipmentForFilter,
+  paginate,
+  state: stateEquipment,
+  getEquipmentById
+} = useEquipemntesFilter();
+
+const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const isMarkModalUpdate = computed(() => Boolean(state.selectedMarkId));
 
@@ -821,20 +1080,34 @@ const state = reactive<{
   isShowDetalModal: boolean;
   isShowMetalloworkingOperationModal: boolean;
   isShowAssembleOperationModal: boolean;
+  isShowPTByParentModal: boolean;
+  isShowOrdersModal: boolean;
+  isShowEquipmentModal: boolean;
   isShowMarkModal: boolean;
+  isShowOperationByPtModal: boolean;
   oldPositions: IExecutiveTableItem[];
   positions: IExecutiveTableItem[];
+  selectedEntityId: number | null;
+  selecteEntityType: StockOrderType | null;
+  selectProductionTaskId: number | null;
 }>({
   isShowCbedModal: false,
   isShowDetalModal: false,
   isShowProductModal: false,
   isShowMetalloworkingOperationModal: false,
   isShowAssembleOperationModal: false,
+  isShowPTByParentModal: false,
+  isShowOrdersModal: false,
+  isShowEquipmentModal: false,
   isShowMarkModal: false,
+  isShowOperationByPtModal: false,
   selectedMarkItem: null,
   selectedMarkId: null,
   selectedId: null,
   selectedType: null,
+  selectedEntityId: null,
+  selecteEntityType: null,
+  selectProductionTaskId: null,
   oldPositions: [],
   positions: []
 });
@@ -845,11 +1118,18 @@ const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
   state.isShowMetalloworkingOperationModal = false;
   state.isShowAssembleOperationModal = false;
+  state.isShowOrdersModal = false;
+  state.isShowEquipmentModal = false;
   state.isShowMarkModal = false;
+  state.isShowOperationByPtModal = false;
+  state.isShowPTByParentModal = false;
   state.selectedMarkItem = null;
   state.selectedMarkId = null;
   state.selectedId = null;
   state.selectedType = null;
+  state.selectedEntityId = null;
+  state.selecteEntityType = null;
+  state.selectProductionTaskId = null;
 };
 
 const handleClickName = (item: IExecutiveTableItem): void => {
@@ -902,6 +1182,54 @@ const handleClickCreateMark = (item: IExecutiveTableItem): void => {
   state.isShowMarkModal = true;
 };
 
+const handleChangeExecuter = (
+  operationPosId: number,
+  executerId: string
+): void => {
+  const executer = getEquipmentById(executerId);
+
+  if (!executer) {
+    showMessage('', 'Не возможно найти исполнителя', 'e');
+    return;
+  }
+
+  emit('unmount-change-executer', operationPosId, +executerId, executer.name);
+};
+
+const handleClickOnOperation = (
+  operationId: number,
+  productionTaskId: number,
+  entityId: number,
+  entityType: StockOrderType,
+  shipmentByProductionTask?: number
+): void => {
+  if (!shipmentByProductionTask || shipmentByProductionTask === 0) {
+    showMessage('', 'Деталь не заказана в ПЗ', 'w');
+    return;
+  }
+
+  if (!entityId) {
+    showMessage('', 'Ошибка открытия модального окна', 'w');
+    return;
+  }
+
+  state.selectedId = operationId;
+  state.selecteEntityType = entityType;
+  state.selectedEntityId = entityId;
+  state.selectProductionTaskId = productionTaskId;
+  state.isShowOperationByPtModal = true;
+};
+
+/**
+ * Обрабатывает особый клик на кнопку "Сбросить"
+ *
+ * Отправляет событие родителю на сброс исполнителя
+ * @param idTask
+ */
+const handleResetExecuter = (operationPosId: number): void => {
+  emit('unmount-reset-executer', operationPosId);
+};
+
 const handleClickMark = (
   item: IExecutiveTableItem,
   mark: IExecutiveMark
@@ -918,8 +1246,46 @@ const handleChangeOrder = (val: {
   emit('unmount-change-idx', val.moved.element.operationPosId, newIdx);
 };
 
+const handleLoadOptionsEquipment = (typeOperationId: number): void => {
+  if (
+    !stateEquipment.optionsByTypeOperationId?.[typeOperationId] ||
+    stateEquipment.optionsByTypeOperationId?.[typeOperationId]?.length === 0
+  ) {
+    loadEquipmentForFilter(typeOperationId);
+  }
+};
+
+/**
+ * Обрабатывает клик по исполнителю
+ *
+ * Открывает модально окно исполнителя (пользователя / оборудования)
+ * @param position
+ */
+const handleClickOnExecuter = (position: IExecutiveTableItem): void => {
+  if (!position.executerEntity) return;
+
+  state.selectedId = position.executerEntity.id;
+
+  if (position.executerType === ExecutiveTypeEnum.equipment) {
+    state.isShowEquipmentModal = true;
+  }
+};
+
+const openModalPTByParents = (item: IExecutiveTableItem): void => {
+  state.selectedEntityId = item.entityId;
+  state.selectedType = item.type;
+  state.isShowPTByParentModal = true;
+};
+
+const openShipmentsModal = (item: IExecutiveTableItem): void => {
+  state.selectedId = item.entityId;
+  state.isShowOrdersModal = true;
+  state.selectedType = item.type;
+};
+
 defineExpose({
-  init
+  init,
+  unmountCloseModal
 });
 </script>
 
@@ -1021,6 +1387,7 @@ th.executive-table__th {
 }
 
 .executive-table__td {
+  position: relative;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -1120,5 +1487,16 @@ button.executive-table__button {
   z-index: 1;
   bottom: 0;
   background-color: var(--white);
+}
+
+.executive-table__executer-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+.executive-table__executer-empty {
+  display: flex;
+  justify-content: center;
 }
 </style>

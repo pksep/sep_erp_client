@@ -123,30 +123,20 @@ const unmountQrAuth = (): void => {
 watch(
   () => authStore.getAuth?.image,
   async newImage => {
-    if (newImage) {
-      try {
-        const res = await getLoadFile(newImage);
-        if (res) {
-          try {
-            const response = await fetch(res);
-            if (response.ok) {
-              state.avatarUrl = res;
-            } else {
-              state.avatarUrl = DEFAULT_AVATAR;
-            }
-          } catch (fetchError) {
-            console.error('Error fetching avatar:', fetchError);
-            state.avatarUrl = DEFAULT_AVATAR;
-          }
-        } else {
-          state.avatarUrl = DEFAULT_AVATAR;
-        }
-      } catch (error) {
-        console.error('Error loading avatar:', error);
-        state.avatarUrl = DEFAULT_AVATAR;
-      }
-    } else {
-      state.avatarUrl = DEFAULT_AVATAR;
+    state.avatarUrl = DEFAULT_AVATAR;
+
+    if (!newImage) return;
+
+    try {
+      const fileUrl = await getLoadFile(newImage);
+      if (!fileUrl) return;
+
+      const response = await fetch(fileUrl);
+      if (!response.ok) return;
+
+      state.avatarUrl = fileUrl;
+    } catch (err) {
+      console.error('Error loading avatar:', err);
     }
   },
   { immediate: true }

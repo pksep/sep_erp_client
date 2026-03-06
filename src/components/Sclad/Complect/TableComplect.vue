@@ -371,6 +371,9 @@
           <!-- Начало работ -->
           <YTableTd
             class="table-complect__td center"
+            :class="[
+              getStartTimeClass(item.startTime, item.firstPlanReadyDate)
+            ]"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
@@ -383,16 +386,33 @@
             :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
-            {{ item.totalTime }}
+            {{
+              item.totalTime ? getLocalDateAndTime(item.totalTime, true) : '-'
+            }}
           </YTableTd>
 
           <!-- Расчётная дата изготовления -->
           <YTableTd
             class="table-complect__td center"
+            :class="[
+              getAlertDateClass(item.requiredTime, item.totalTime),
+              {
+                color_red: getAlertIsNotExistMainTime(item?.operationsArr)
+              }
+            ]"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
-            {{ item.requiredTime }}
+            {{
+              item.requiredTime
+                ? getLocalDateAndTime(item.requiredTime, true)
+                : '-'
+            }}
+
+            <TableIsNotExistTimeIcon
+              v-if="getAlertIsNotExistMainTime(item?.operationsArr)"
+              class="table-complect__icon table-complect__icon_not-exist"
+            />
           </YTableTd>
 
           <!-- Дата по срочности -->
@@ -719,6 +739,10 @@ import {
 import { computed, onMounted, reactive, watch } from 'vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 defineOptions({
   name: 'TableComplectNew'
@@ -1020,6 +1044,7 @@ th.table-complect__th {
 }
 
 .table-complect__td {
+  position: relative;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -1065,5 +1090,12 @@ th.table-complect__th {
   max-height: 85px;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.table-complect__icon_not-exist {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  color: var(--text-color);
 }
 </style>

@@ -78,7 +78,7 @@
             <YTableTd
               class="link"
               data-testid="ModalAddWaybill-WaybillDetails-NameCell"
-              @click="state.openEntityId = state.izd.id"
+              @click="handleClickOnName(state.izd.id)"
             >
               {{ state.izd?.name || '-' }}
               <DiscontinuedIcon v-if="state.izd?.discontinued" />
@@ -123,26 +123,27 @@
   </div>
 
   <ModalCbed
-    v-if="!!state.openEntityId && state.entityType === ActionEntityTypes.cbed"
+    v-if="state.entityType === ActionEntityTypes.cbed"
     :id="state.openEntityId"
     data-testid="TableCbed-Modal"
-    @unmount="state.openEntityId = null"
+    :open="state.isShowCbedModal"
+    @unmount="unmountCloseModal"
   />
 
   <ModalDetal
-    v-if="!!state.openEntityId && state.entityType === ActionEntityTypes.detal"
+    v-if="state.entityType === ActionEntityTypes.detal"
     :id="state.openEntityId"
     data-testid="TableDetal-Modal"
-    @unmount="state.openEntityId = null"
+    :open="state.isShowDetalModal"
+    @unmount="unmountCloseModal"
   />
 
   <ModalProduct
-    v-if="
-      !!state.openEntityId && state.entityType === ActionEntityTypes.product
-    "
+    v-if="state.entityType === ActionEntityTypes.product"
     :id="state.openEntityId"
     data-testid="TableProduct-Modal"
-    @unmount="state.openEntityId = null"
+    :open="state.isShowProductModal"
+    @unmount="unmountCloseModal"
   />
 
   <ModalShipments
@@ -216,6 +217,9 @@ const state = reactive({
   openPopover: {},
   izd: null,
   openEntityId: null,
+  isShowCbedModal: false,
+  isShowDetalModal: false,
+  isShowProductModal: false,
   shipmentsKolvo: 0,
   allKolvo: 0,
   allKolvoLeftToDo: 0,
@@ -236,6 +240,24 @@ const state = reactive({
     }
   ])
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowDetalModal = false;
+  state.isShowProductModal = false;
+  state.openEntityId = null;
+};
+
+const handleClickOnName = (id: number): void => {
+  state.openEntityId = id;
+  if (state.entityType === ActionEntityTypes.cbed) {
+    state.isShowCbedModal = true;
+  } else if (state.entityType === ActionEntityTypes.detal) {
+    state.isShowDetalModal = true;
+  } else if (state.entityType === ActionEntityTypes.product) {
+    state.isShowProductModal = true;
+  }
+};
 
 const getTypeObject = (is: string): string => {
   switch (is) {

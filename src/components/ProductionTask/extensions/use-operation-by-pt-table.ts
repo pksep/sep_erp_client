@@ -21,10 +21,16 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
   const fetchTaskByOperation = async (
     id: number,
     type: StockOrderType,
-    operationId: number
+    operationId: number,
+    productionId?: number
   ): Promise<any | null> => {
     const func = async (): Promise<IgetTaskByOperations | null> => {
-      const res = await fetchTaskByOperationApi(id, type, operationId);
+      const res = await fetchTaskByOperationApi(
+        id,
+        type,
+        operationId,
+        productionId
+      );
 
       const ptMap = new Map<number, ITaskByOperations[]>();
 
@@ -87,9 +93,9 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
 
       executerType = ExecutiveTypeEnum.equipment;
     } else if (item.type === StockOrderType.ass) {
-      if (item.responsibleUserId) {
+      if (item.userId) {
         executerEntity = {
-          id: item.responsibleUserId,
+          id: item.userId,
           label: item.userLogin
         };
       }
@@ -103,13 +109,14 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       startTime: item.startTime,
       typeOperationId: item.name,
       productionOperationId: item.productionOperationId,
-      plannedTime: item.calculatedCreateTime,
+      plannedTime: item.calculateNeedsTime,
       name: item.fullName,
       requiredTime: item.planReadyTime,
       timeToPrepare: worksHors(item),
       type: item.type,
       equipmentId: item.equipmentId,
       userId: item.userId,
+      mainTime: item.mainTime,
       executerEntity,
       executerType
     };

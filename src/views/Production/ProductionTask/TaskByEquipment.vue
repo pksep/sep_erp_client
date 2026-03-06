@@ -73,6 +73,7 @@
             class="task-by-equipment__table"
             :items="state.tasks"
             :total-info="state.totalInfo"
+            @unmount-change-executer="unmountChangeExecuter"
             @unmount-change-idx="unmountChangeIndex"
           />
         </div>
@@ -109,7 +110,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, useTemplateRef, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
@@ -126,7 +127,8 @@ import {
   ProductionOperationType,
   StockOrderType,
   worksHors,
-  IGetByEquipment
+  IGetByEquipment,
+  ModelEquipment
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
@@ -137,6 +139,7 @@ import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@/utils/interface';
+import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 
 const route = useRoute();
 const router = useRouter();
@@ -144,9 +147,10 @@ const router = useRouter();
 const {
   fetchGetStartTimeDetalByEquipmentId,
   fetchSetStartTimeDetalByEquipmentId,
-  fetchChangeDetalIdxByOperationPosId,
   fetchGetTaskByEquipment
 } = useProductionTask();
+
+const { fetchSetEquipmentToProductionTaskItem } = useProductionTask();
 
 const { date, handleChange } = useCalendar({
   defaultDate: await fetchGetStartTimeDetalByEquipmentId(
@@ -164,24 +168,13 @@ const props = defineProps<{
 }>();
 
 const defaultRange: IRangeForDatePicker = {
-  start: props.startDate
-    ? new Date(props.startDate)
-    : props.startDate === null
-      ? null
-      : new Date(),
-  end: props.endDate
-    ? new Date(props.endDate)
-    : props.endDate === null
-      ? null
-      : new Date()
+  start: props.startDate ? new Date(props.startDate) : null,
+  end: props.endDate ? new Date(props.endDate) : null
 };
 
 const { range, handleChange: handleChangeRange } = useCalendar({
   defaultRange
 });
-
-const equipmentId = Number(props.equipmentId);
-const taskId = Number(props.taskId);
 
 const state = reactive<{
   loader: boolean;
@@ -207,24 +200,8 @@ const executiveTable = useTemplateRef<InstanceType<
   typeof ExecutiveEquipment
 > | null>('table');
 
-const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
-  try {
-    state.loader = true;
-    await fetchChangeDetalIdxByOperationPosId(id, idx);
-    init();
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-    }
-
-    // Если произошла ошибка изменения индекса, то устанавливаем уже переданные данные в компонент
-    // чтобы вернуть позиции ошибки
-    if (executiveTable.value) {
-      executiveTable.value.init();
-    }
-  } finally {
-    state.loader = false;
-  }
+const unmountChangeIndex = async (): Promise<void> => {
+  showMessage('', 'Компонент перемещен успешно', 's');
 };
 
 const handleChangeTime = (newDate: Date): void => {
@@ -245,11 +222,48 @@ const handleChangeDate = (newDate: Date): void => {
   handleChange(formatedDate);
 };
 
+/**
+ * Обрабатывает событие выбора из таблицы
+ *
+ * Заменяет значение исполнителя (оборудование) в задаче
+ * @param idTask
+ */
+const unmountChangeExecuter = (
+  operationPosId: number,
+  executerId: number
+): void => {
+  const task = state.tasks.find(item => item.operationPosId === operationPosId);
+
+  if (!task) return;
+
+  if (executerId === task?.executerEntity?.id) return;
+
+  try {
+    fetchSetEquipmentToProductionTaskItem(task.operationPosId, executerId);
+
+    state.tasks = state.tasks.filter(
+      item => item.operationPosId !== operationPosId
+    );
+
+    if (executiveTable.value) {
+      executiveTable.value.init();
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+};
+
 const setTime = async (): Promise<void> => {
   try {
+    const equipmentId = Number(route.params.equipmentId);
     await fetchSetStartTimeDetalByEquipmentId(
       equipmentId,
-      date.value.toString()
+      date.value?.toString() || undefined
     );
   } catch (error) {
     if (isClientError(error)) {
@@ -261,7 +275,10 @@ const setTime = async (): Promise<void> => {
   }
 };
 
-const getTaskByEquipmentItem = (item: IGetByEquipment): IExecutiveTableItem => {
+const getTaskByEquipmentItem = (
+  item: IGetByEquipment,
+  equipment: ModelEquipment
+): IExecutiveTableItem => {
   const [type, typeLabel] = getType(item);
 
   const operationTypeAssign = {
@@ -284,28 +301,49 @@ const getTaskByEquipmentItem = (item: IGetByEquipment): IExecutiveTableItem => {
     image: item.mainEntity?.avaPath,
     operationPosId: item?.operationPostionsId,
     idxByCurrentEquipment: item?.detalIdx,
+    executerType: ExecutiveTypeEnum.equipment,
+    executerEntity: {
+      id: equipment.id,
+      label: equipment.name
+    },
     dateShipment: item.timeToPrepare
       ? getTimeFromMinute(item.timeToPrepare)
       : '-',
     dateExecution: getLocalDate(item?.productionTaskDueData, '-'),
     countByProductionTask: item.orderedByCurrentTask,
     operation: item.operationQuantity || 0,
+    operationArr: item?.techProcess?.operations || [],
     remaining: leftToDo(item),
     currentOperation: item.mainOperation
-      ? getOperation(item.mainOperation, item.orderedByCurrentTask)
+      ? getOperation(
+          item.mainOperation,
+          item.orderedByCurrentTask,
+          leftToDo(item),
+          item.isHasMaterial
+        )
       : null,
     prevOperation: item.prevOperation
-      ? getOperation(item.prevOperation, item.orderedByCurrentTask)
+      ? getOperation(
+          item.prevOperation,
+          item.orderedByCurrentTask,
+          leftToDo(item),
+          item.isHasMaterial
+        )
       : null,
     nextOperation: item.nextOperation
-      ? getOperation(item.nextOperation, item.orderedByCurrentTask)
+      ? getOperation(
+          item.nextOperation,
+          item.orderedByCurrentTask,
+          leftToDo(item),
+          item.isHasMaterial
+        )
       : null,
     marks: item.mainOperation?.marks?.map(getMark) || [],
     timeToPrepare: getTimeFromMinute(getTimeToProduction(item)),
     productionTaskId: item.productionTaskId,
     productionOperationType: operationTypeAssign[item.operationPosType],
-    requiredTime: item.planReadyTime,
-    calculatedTime: item.calculatedCreateTime,
+    requiredTime: item?.planReadyTime?.toString() || '',
+    calculatedTime: item?.calculatedCreateTime?.toString() || '',
     startTime: item?.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
   };
 };
@@ -361,15 +399,29 @@ const leftToDo = (item: any): number => {
 };
 
 const getOperation = (
-  dataOperation: ModelOperation & { countCreated: number; fullName: string },
-  orderedByCurrentTask: number
+  dataOperation: ModelOperation & {
+    countCreated: number;
+    calculateNeedsTime: string;
+    isCorrectDate: boolean;
+    startTime: string;
+    fullName: string;
+  },
+  myQuantity: number,
+  remaining: number,
+  isHasMaterial: boolean
 ): IShortOperationItem => {
   return {
     id: dataOperation.id,
-    typeOperationId: dataOperation.tOperationId,
+    typeOperationId: dataOperation.name,
     name: dataOperation.fullName,
     complited: dataOperation.countCreated,
-    total: orderedByCurrentTask
+    total: myQuantity,
+    dateExecute: dataOperation.calculateNeedsTime,
+    executionTime: worksHors(dataOperation, remaining),
+    mainTime: dataOperation.mainTime,
+    isCorrectDate: dataOperation.isCorrectDate,
+    isHasMaterial,
+    startTime: dataOperation.startTime
   };
 };
 
@@ -395,10 +447,11 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
  * @param positions
  */
 const getProductionTaskBody = (
-  positions: IGetByEquipment[]
+  positions: IGetByEquipment[],
+  equipment: ModelEquipment
 ): IExecutiveTableItem[] => {
   let tasks: IExecutiveTableItem[] = [];
-  tasks = positions.map(getTaskByEquipmentItem);
+  tasks = positions.map(item => getTaskByEquipmentItem(item, equipment));
 
   return tasks;
 };
@@ -433,7 +486,9 @@ const handlePrint = (): void => {
   });
 };
 
-const getData = async (): Promise<void> => {
+const getData = async (equipmentId: number): Promise<void> => {
+  const taskId =
+    route.params.taskId === 'null' ? null : Number(route.params.taskId);
   state.data = await fetchGetTaskByEquipment({
     equipmentId,
     taskId,
@@ -444,13 +499,16 @@ const getData = async (): Promise<void> => {
 /**
  * Инициализация данных
  */
-const init = async (): Promise<void> => {
+const init = async (equipmentId: number): Promise<void> => {
   try {
     state.loader = true;
 
-    await getData();
+    await getData(equipmentId);
 
-    state.tasks = getProductionTaskBody(state.data.positions);
+    state.tasks = getProductionTaskBody(
+      state.data.positions,
+      state.data.equipment
+    );
     setTotalTime();
   } catch (error) {
     if (isClientError(error)) {
@@ -462,6 +520,15 @@ const init = async (): Promise<void> => {
   } finally {
     state.loader = false;
   }
+};
+
+const reset = (): void => {
+  state.data = {
+    positions: [],
+    equipment: { name: '' }
+  };
+  state.tasks = [];
+  executiveTable.value?.unmountCloseModal();
 };
 
 /**
@@ -476,7 +543,8 @@ const setPath = (): void => {
 };
 
 watch([() => range.value.start, () => range.value.end], () => {
-  init();
+  const equipmentId = Number(route.params.equipmentId);
+  init(equipmentId);
   setPath();
 });
 
@@ -486,11 +554,18 @@ watch(
     if (oldVal && newVal.toString() !== oldVal.toString()) {
       await setTime();
     }
+    const equipmentId = Number(route.params.equipmentId);
 
-    init();
+    init(equipmentId);
   },
   { immediate: true }
 );
+
+onBeforeRouteUpdate(to => {
+  const equipmentId = Number(to.params.equipmentId);
+  reset();
+  init(equipmentId);
+});
 
 onMounted(async () => {
   if (!props.equipmentId || props.equipmentId === 'null') {

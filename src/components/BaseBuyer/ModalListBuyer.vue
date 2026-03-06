@@ -16,7 +16,7 @@
         placeholder="Тип:"
         show-clear-button
         :data-testid="`${props.dataTestid}-FilterType`"
-        :selected-values="[props.typeCompany]"
+        :selected-values="state.params.filterByTypes"
         @change="unmountFilterTypes"
       />
 

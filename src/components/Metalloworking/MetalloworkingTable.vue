@@ -342,15 +342,37 @@
           class="metalloworking-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
-          {{ item.calculatedCreateTime }}
+          {{
+            item.calculatedCreateTime
+              ? getLocalDateAndTime(item.calculatedCreateTime, true)
+              : '-'
+          }}
         </YTableTd>
 
         <!-- Расчётная дата изготовления -->
         <YTableTd
           class="metalloworking-table__td center"
+          :class="[
+            getAlertDateClass(
+              item.calculateNeedsTime,
+              item.calculatedCreateTime
+            ),
+            {
+              color_red: getAlertIsNotExistMainTime(item?.operationsArr)
+            }
+          ]"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
-          {{ item.calculateNeedsTime }}
+          {{
+            item.calculateNeedsTime
+              ? getLocalDateAndTime(item.calculateNeedsTime, true)
+              : '-'
+          }}
+
+          <TableIsNotExistTimeIcon
+            v-if="getAlertIsNotExistMainTime(item?.operationsArr)"
+            class="metalloworking-table__icon metalloworking-table__icon_not-exist"
+          />
         </YTableTd>
 
         <!-- Заказано по ПЗ -->
@@ -525,9 +547,13 @@ import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import ModalDescription from '@/UI/ModalDescription.vue';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import {
   IzdType,
   ModelDocuments,
@@ -835,6 +861,7 @@ th.metalloworking-table__th_selected {
 }
 
 .metalloworking-table__td {
+  position: relative;
   --td-vertical-padding: 4px;
   hyphens: auto;
   overflow-wrap: anywhere;
@@ -860,5 +887,12 @@ th.metalloworking-table__th_selected {
 
 .metalloworking-table__icons {
   display: flex;
+}
+
+.metalloworking-table__icon_not-exist {
+  color: var(--text-color);
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
 }
 </style>

@@ -1,0 +1,457 @@
+<template>
+  <YTable class="complectation-table" :data-testid>
+    <template #head>
+      <YHeadTableRow
+        class="complectation-table__head-row"
+        :data-testid="`${dataTestid}-HeadRow`"
+      >
+        <YTableTh
+          class="complectation-table__th complectation-table__th_image"
+          :data-testid="`${dataTestid}-HeadRow-ThImage`"
+        >
+          Изображение
+        </YTableTh>
+
+        <YTableTh
+          class="complectation-table__th complectation-table__th_designation"
+          :data-testid="`${dataTestid}-HeadRow-ThDesignation`"
+        >
+          Обозначение
+        </YTableTh>
+
+        <YTableTh
+          class="complectation-table__th complectation-table__th_name"
+          :data-testid="`${dataTestid}-HeadRow-ThName`"
+        >
+          Наименование
+        </YTableTh>
+
+        <YTableTh
+          class="complectation-table__th complectation-table__th_percent"
+          :data-testid="`${dataTestid}-HeadRow-ThPercent`"
+        >
+          Процент выполнения
+        </YTableTh>
+
+        <YTableTh
+          v-if="type === IzdType.material"
+          class="complectation-table__th complectation-table__th_measure"
+          :data-testid="`${dataTestid}-HeadRow-ThMeasure`"
+        >
+          ЕИ
+        </YTableTh>
+
+        <YTableTh
+          v-if="type === IzdType.cbed || type === IzdType.detal"
+          class="complectation-table__th complectation-table__th_operation"
+          :data-testid="`${dataTestid}-HeadRow-ThOperation`"
+        >
+          Операции
+        </YTableTh>
+
+        <YTableTh
+          v-if="type === IzdType.material"
+          class="complectation-table__th complectation-table__th_calc-date-supply"
+          :data-testid="`${dataTestid}-HeadRow-ThCalcDateSupply`"
+        >
+          Расчётная дата поставки
+        </YTableTh>
+
+        <YTableTh
+          v-if="type === IzdType.cbed || type === IzdType.detal"
+          class="complectation-table__th complectation-table__th_calc-date-prepare"
+          :data-testid="`${dataTestid}-HeadRow-ThCalcDatePrepare`"
+        >
+          Расчётная дата изготовления
+        </YTableTh>
+
+        <YTableTh
+          v-if="type === IzdType.cbed"
+          class="complectation-table__th complectation-table__th_calc-date-complect"
+          :data-testid="`${dataTestid}-HeadRow-ThCalcDateComplect`"
+        >
+          Расчётная дата комплектации
+        </YTableTh>
+
+        <YTableTh
+          v-if="type === IzdType.cbed || type === IzdType.detal"
+          class="complectation-table__th complectation-table__th_calc-date-prepare"
+          :data-testid="`${dataTestid}-HeadRow-ThCalcDatePrepare`"
+        >
+          Требуемое дата изготовления
+        </YTableTh>
+
+        <YTableTh
+          class="complectation-table__th complectation-table__th_count-per-sb"
+          :data-testid="`${dataTestid}-HeadRow-ThCountPerSb`"
+        >
+          Кол-во на 1 СБ
+        </YTableTh>
+
+        <YTableTh
+          class="complectation-table__th complectation-table__th_free-count"
+          :data-testid="`${dataTestid}-HeadRow-ThFreeCount`"
+        >
+          Свободное кол-во
+        </YTableTh>
+
+        <YTableTh
+          class="complectation-table__th complectation-table__th_demand-by-pt"
+          :data-testid="`${dataTestid}-HeadRow-ThDemandByPt`"
+        >
+          Потребность по ПЗ
+        </YTableTh>
+
+        <YTableTh
+          class="complectation-table__th complectation-table__th_deficit-by-pt"
+          :data-testid="`${dataTestid}-HeadRow-ThDeficitByPt`"
+        >
+          Дефицит по ПЗ
+        </YTableTh>
+
+        <YTableTh
+          class="complectation-table__th complectation-table__th_demand-by-sclad"
+          :data-testid="`${dataTestid}-HeadRow-ThDemandBySclad`"
+        >
+          Потребность по заказам склада
+        </YTableTh>
+
+        <YTableTh
+          class="complectation-table__th complectation-table__th_total-deficit"
+          :data-testid="`${dataTestid}-HeadRow-ThTotalDeficit`"
+        >
+          Дефицит всего
+        </YTableTh>
+
+        <YTableTh
+          class="complectation-table__th complectation-table__th_demand-by-shipment"
+          :data-testid="`${dataTestid}-HeadRow-ThDemandByShipment`"
+        >
+          Потребность по заказам покупателя
+        </YTableTh>
+      </YHeadTableRow>
+    </template>
+
+    <template #body>
+      <YTableRow
+        v-for="item of items"
+        :key="item.id"
+        class="complectation-table__row"
+      >
+        <!-- Изображение -->
+        <YTableTd class="complectation-table__td">
+          <TableImage
+            class="complectation-table__image"
+            :ava-alt="item.name"
+            :ava-path="item.image"
+          />
+        </YTableTd>
+
+        <!-- Обозначение -->
+        <YTableTd class="complectation-table__td">
+          {{ item.designation }}
+        </YTableTd>
+
+        <!-- Наименование -->
+        <YTableTd
+          class="complectation-table__td link"
+          @click="handleClickOnName(item.id)"
+        >
+          {{ item.name }}
+        </YTableTd>
+
+        <!-- Процент выполнения -->
+        <YTableTd class="complectation-table__td">
+          <div class="complectation-table__wrapper">
+            <YCircularProgress :percent="item.percent" />
+            {{ item.percent + '%' }}
+          </div>
+        </YTableTd>
+
+        <!-- ЕИ -->
+        <YTableTd
+          v-if="type === IzdType.material"
+          class="complectation-table__td center"
+        >
+          {{ item.unit }}
+        </YTableTd>
+
+        <!-- Операции -->
+        <YTableTd
+          v-if="type === IzdType.cbed || type === IzdType.detal"
+          class="complectation-table__td link center"
+          @click="handleClickOnOperation(item)"
+        >
+          {{ item.opeartionCount }}
+        </YTableTd>
+
+        <!-- Расчётная дата поставки -->
+        <YTableTd
+          v-if="type === IzdType.material"
+          class="complectation-table__td center"
+        >
+          {{ getLocalDateAndTime(item.calculatedTimeDelivery, true) }}
+        </YTableTd>
+
+        <!-- Расчётная дата изготовления -->
+        <YTableTd
+          v-if="type === IzdType.cbed || type === IzdType.detal"
+          class="complectation-table__td center"
+        >
+          {{ getLocalDateAndTime(item.calculatedTimePreapare, true) }}
+        </YTableTd>
+
+        <!-- Расчётная дата комплектации -->
+        <YTableTd
+          v-if="type === IzdType.cbed"
+          class="complectation-table__td center"
+        >
+          {{ getLocalDateAndTime(item.calculatedTimeComplectation, true) }}
+        </YTableTd>
+
+        <!-- Требуемая дата изготовления -->
+        <YTableTd
+          v-if="type === IzdType.cbed || type === IzdType.detal"
+          class="complectation-table__td center"
+        >
+          {{ getLocalDateAndTime(item.requiredTime, true) }}
+        </YTableTd>
+
+        <!-- Кол-во на 1 СБ -->
+        <YTableTd class="complectation-table__td center">
+          {{ item.countPerCbed }}
+        </YTableTd>
+
+        <!-- Свободное кол-во -->
+        <YTableTd class="complectation-table__td center">
+          {{ item.freeCount }}
+        </YTableTd>
+
+        <!-- Потребность по ПЗ -->
+        <YTableTd class="complectation-table__td center">
+          {{ item.demandByPT }}
+        </YTableTd>
+
+        <!-- Дефицит по ПЗ -->
+        <YTableTd class="complectation-table__td center">
+          {{ item.deficitByPT }}
+        </YTableTd>
+
+        <!-- Потребность по заказам склада -->
+        <YTableTd class="complectation-table__td center">
+          {{ item.demandByStorage }}
+        </YTableTd>
+
+        <!-- Дефицит всего -->
+        <YTableTd class="complectation-table__td center">
+          {{ item.totalDeficit }}
+        </YTableTd>
+
+        <!-- Потребность по заказам покупателя -->
+        <YTableTd class="complectation-table__td center">
+          {{ item.demandByShipment }}
+        </YTableTd>
+      </YTableRow>
+
+      <Teleport to="body">
+        <ModalCbed
+          v-if="type === IzdType.cbed"
+          :id="state.selectedId"
+          :open="state.isShowModalCbed"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalDetal
+          v-if="type === IzdType.detal"
+          :id="state.selectedId"
+          :open="state.isShowModalDetal"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalMaterialInformation
+          v-if="type === IzdType.material"
+          :id="state.selectedId"
+          :open="state.isShowMaterialModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalOperationPath
+          v-if="type === IzdType.cbed"
+          :assemble-id="state.selectedId"
+          :open="state.isShowModalOperationPath"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalOperationPathMetaloworking
+          v-if="type === IzdType.detal"
+          :metaloworking-id="state.selectedId"
+          :open="state.isShowModalOperationPath"
+          @unmount-close="unmountCloseModal"
+        />
+      </Teleport>
+    </template>
+  </YTable>
+</template>
+
+<script setup lang="ts">
+import useAssemble from '@/api/assemble';
+import useMetalloworking from '@/api/metalloworking';
+import {
+  IComplectationTableItem,
+  ICOmplectationTableNewProps
+} from '@/components/Assembly/interfaces/interfaces';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import TableImage from '@/UI/TableImage.vue';
+import { showMessage } from '@/utils';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { isClientError } from '@pksep/reqi';
+import { IzdType } from '@pksep/zod-shared';
+import { reactive } from 'vue';
+
+defineOptions({
+  name: 'ComplectationTableNew'
+});
+
+const { fetchAssembleByIzdIdLight } = useAssemble();
+const { fetchMetalloworkingByDetalIdLight } = useMetalloworking();
+
+const props = withDefaults(defineProps<ICOmplectationTableNewProps>(), {
+  dataTestid: 'ComplectationTableNew'
+});
+
+const state = reactive<{
+  isShowModalCbed: boolean;
+  isShowModalDetal: boolean;
+  isShowModalOperationPath: boolean;
+  isShowMaterialModal: boolean;
+  selectedId: number;
+}>({
+  isShowModalCbed: false,
+  isShowModalDetal: false,
+  isShowModalOperationPath: false,
+  isShowMaterialModal: false,
+  selectedId: null
+});
+
+const unmountCloseModal = (): void => {
+  state.isShowModalCbed = false;
+  state.isShowModalDetal = false;
+  state.isShowModalOperationPath = false;
+  state.isShowMaterialModal = false;
+  state.selectedId = null;
+};
+
+const handleClickOnName = (id: number): void => {
+  state.selectedId = id;
+  switch (props.type) {
+    case IzdType.cbed:
+      state.isShowModalCbed = true;
+      break;
+
+    case IzdType.detal:
+      state.isShowModalDetal = true;
+      break;
+
+    case IzdType.material:
+      state.isShowMaterialModal = true;
+  }
+};
+
+const handleClickOnOperation = async (
+  item: IComplectationTableItem
+): Promise<void> => {
+  try {
+    let productionItem;
+    if (!item?.id) return;
+    if (item.type === IzdType.cbed) {
+      productionItem = await fetchAssembleByIzdIdLight(item.id, IzdType.cbed);
+    } else if (item.type === IzdType.detal) {
+      productionItem = await fetchMetalloworkingByDetalIdLight(item.id);
+    }
+
+    if (!productionItem?.id)
+      return showMessage('', 'Сущность не заказана!', 'w');
+
+    state.selectedId = productionItem.id;
+    state.isShowModalOperationPath = true;
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+};
+</script>
+
+<style scoped>
+.complectation-table {
+}
+.complectation-table__head-row {
+}
+
+th.complectation-table__th {
+  line-height: 100%;
+  height: 66px;
+
+  --th-horizontal-padding: 5px;
+}
+.complectation-table__th_image {
+  width: 140px;
+}
+
+.complectation-table__th_designation {
+  width: 170px;
+}
+
+.complectation-table__th_name {
+  width: 480px;
+}
+.complectation-table__th_calc-date-supply,
+.complectation-table__th_calc-date-prepare,
+.complectation-table__th_percent {
+  width: 115px;
+}
+
+.complectation-table__th_measure {
+  width: 90px;
+}
+
+.complectation-table__th_total-deficit,
+.complectation-table__th_free-count,
+.complectation-table__th_operation {
+  width: 100px;
+}
+
+.complectation-table__th_demand-by-shipment,
+.complectation-table__th_demand-by-sclad,
+.complectation-table__th_deficit-by-pt,
+.complectation-table__th_demand-by-pt,
+.complectation-table__th_calc-date-complect {
+  width: 120px;
+}
+
+.complectation-table__th_count-per-sb {
+  width: 130px;
+}
+
+.complectation-table__row {
+}
+
+.complectation-table__td {
+}
+
+.complectation-table__wrapper {
+  display: flex;
+  justify-content: center;
+}
+.complectation-table__image {
+  --width: 86px;
+  --height: 75px;
+}
+</style>

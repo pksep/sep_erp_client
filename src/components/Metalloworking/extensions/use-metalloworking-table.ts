@@ -27,7 +27,7 @@ import printJS from 'print-js';
 import { $tt } from '@/utils/translate';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -341,12 +341,9 @@ const useMetalloworkinTable = (options?: {
       ordered,
       orderedByProduction,
       readness: Number(item?.precentCreated),
-      calculatedCreateTime: item.calculatedCreateTime
-        ? getLocalDateAndTime(item.calculatedCreateTime, true)
-        : '-',
-      calculateNeedsTime: item.calculateNeedsTime
-        ? getLocalDateAndTime(item.calculateNeedsTime, true)
-        : '-'
+      calculatedCreateTime: item.calculatedCreateTime,
+      calculateNeedsTime: item.calculateNeedsTime,
+      operationsArr: item?.detal?.techProcesses?.operations
     };
   };
 

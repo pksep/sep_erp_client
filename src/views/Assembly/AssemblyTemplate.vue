@@ -368,9 +368,13 @@
                   v-if="type === AssemblyTableTypeEnum.assembly"
                   class="center"
                   data-testid="OperationTable-tdStartTime"
-                  :class="{
-                    'no-print': !state.checkColumns.has('startTime')
-                  }"
+                  :class="[
+                    { 'no-print': !state.checkColumns.has('startTime') },
+                    getStartTimeClass(
+                      assemble.startTime,
+                      assemble.firstPlanReadyDate
+                    )
+                  ]"
                 >
                   {{ getLocalDateAndTime(assemble.startTime, true) || '-' }}
                 </YTableTd>
@@ -390,13 +394,34 @@
                 <!-- Расчётная дата изготовления -->
                 <YTableTd
                   v-if="type === AssemblyTableTypeEnum.assembly"
-                  class="center"
+                  class="center assembly-template__td"
                   data-testid="OperationTable-tdEstimateDate"
-                  :class="{
-                    'no-print': !state.checkColumns.has('estimateDate')
-                  }"
+                  :class="[
+                    {
+                      'no-print': !state.checkColumns.has('estimateDate')
+                    },
+                    getAlertDateClass(
+                      assemble.totalTime,
+                      assemble.prevStartTime
+                    ),
+                    ,
+                    {
+                      color_red: getAlertIsNotExistMainTime(
+                        assemble?.operationsArr
+                      )
+                    }
+                  ]"
                 >
-                  {{ assemble.totalTime }}
+                  {{
+                    assemble.totalTime
+                      ? getLocalDateAndTime(assemble.totalTime, true)
+                      : '-'
+                  }}
+
+                  <TableIsNotExistTimeIcon
+                    v-if="getAlertIsNotExistMainTime(assemble?.operationsArr)"
+                    class="assembly-template__icon assembly-template__icon_not-exist"
+                  />
                 </YTableTd>
 
                 <YTableTd
@@ -787,6 +812,10 @@ import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 import printJS from 'print-js';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1778,6 +1807,17 @@ td.assembly__td--long-names {
 
 button.assembly__button {
   gap: 10px;
+}
+
+.assembly-template__td {
+  position: relative;
+}
+
+.assembly-template__icon_not-exist {
+  color: var(--text-color);
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
 }
 
 @media (width <=1646px) {
