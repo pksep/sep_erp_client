@@ -645,11 +645,11 @@
             <YTableTd
               class="executive-table__td center"
               :class="[
-                getStartTimeClass(item.startTime, item.isHasIncorrectDate)
+                getStartTimeClass(item.startTime, item.hasOverlappingStartTime)
               ]"
               :data-testid="`${dataTestid}-Row${item.id}-RequiredTime`"
             >
-              {{ item?.startTime || '-' }}
+              {{ getLocalDateAndTime(item.startTime, true) || '-' }}
             </YTableTd>
 
             <!-- Дата Требуемой готовности на операцию -->

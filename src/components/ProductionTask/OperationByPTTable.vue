@@ -232,7 +232,7 @@
             :class="[
               getStartTimeClass(
                 operation.startTime,
-                operation.isHasIncorrectDate
+                operation.hasOverlappingStartTime
               )
             ]"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-StartTime`"

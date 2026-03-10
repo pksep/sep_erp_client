@@ -136,6 +136,7 @@ export const useAssembleTable = ({
       completionPercent: Number(item?.precentCreated) || 0,
       quantityToComplect: Number(item?.quantityToComplect) || 0,
       isHasIncorrectDate: item.isHasIncorrectDate,
+      hasOverlappingStartTime: item.hasOverlappingStartTime
     };
     if (type === AssemblyTableTypeEnum.assembly) {
       return {

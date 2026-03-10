@@ -372,7 +372,7 @@
           <YTableTd
             class="table-complect__td center"
             :class="[
-              getStartTimeClass(item.startTime, item.isHasIncorrectDate)
+              getStartTimeClass(item.startTime, item.hasOverlappingStartTime)
             ]"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"

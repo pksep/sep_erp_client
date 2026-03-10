@@ -632,7 +632,7 @@
                 :class="[
                   getStartTimeClass(
                     position.startTime,
-                    position.isHasIncorrectDate
+                    position.hasOverlappingStartTime
                   )
                 ]"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdStartTime`"

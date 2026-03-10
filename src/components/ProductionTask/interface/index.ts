@@ -77,6 +77,7 @@ export interface IExecutiveTableItem {
   executerEntity?: IExecutiveTableItemAbstact | null;
   firstPlanReadyDate?: string | null;
   isHasIncorrectDate?: boolean | null;
+  hasOverlappingStartTime?: boolean | null;
 }
 
 // Сущность пользователя или оборудования
@@ -120,6 +121,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   positionDescription?: string;
   firstPlanReadyDate?: string | null;
   isHasIncorrectDate?: boolean | null;
+  hasOverlappingStartTime?: boolean | null;
 }
 
 export interface IExecutiveTableProps extends IDataTestidProp {
@@ -187,6 +189,7 @@ export interface IExecutiveContentItem
   calculatedTime?: string;
   firstPlanReadyDate?: string | null;
   isHasIncorrectDate?: boolean | null;
+  hasOverlappingStartTime?: boolean | null;
 }
 
 export interface IExecutiveBodyTotalProps {
@@ -283,6 +286,7 @@ export interface IOperationTableByPtOperation {
   typeOperationId?: number;
   firstPlanReadyDate?: string | null;
   isHasIncorrectDate?: boolean | null;
+  hasOverlappingStartTime?: boolean | null;
 }
 
 export interface IOperationByPtTableItem {

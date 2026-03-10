@@ -132,7 +132,7 @@ import {
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
 import useCalendar from '@/extensions/use-calendar';
 import useProductionTask from '@/api/production-task';
@@ -345,7 +345,8 @@ const getTaskByEquipmentItem = (
     requiredTime: item?.planReadyTime?.toString() || '',
     calculatedTime: item?.calculatedCreateTime?.toString() || '',
     isHasIncorrectDate: item.isHasIncorrectDate,
-    startTime: item?.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
+    hasOverlappingStartTime: item.hasOverlappingStartTime,
+    startTime: item?.startTime || ''
   };
 };
 

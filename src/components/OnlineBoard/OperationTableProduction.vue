@@ -468,7 +468,7 @@
               :class="[
                 getStartTimeClass(
                   productionItem.startTime,
-                  productionItem.isHasIncorrectDate
+                  productionItem.hasOverlappingStartTime
                 )
               ]"
               :rowspan="1"

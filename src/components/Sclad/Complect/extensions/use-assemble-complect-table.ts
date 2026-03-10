@@ -198,6 +198,7 @@ const useAssembleComplectTable = (
         calculatedCreateTime: string;
         calculateNeedsTime: string;
         isHasIncorrectDate?: boolean;
+        hasOverlappingStartTime?: boolean;
       }
   ): ITableComplectItem => {
     let readness = 0;
@@ -253,7 +254,8 @@ const useAssembleComplectTable = (
       startTime: assemble.startTime || null,
       totalTime: assemble.calculatedCreateTime,
       requiredTime: assemble.calculateNeedsTime,
-      isHasIncorrectDate: assemble.isHasIncorrectDate
+      isHasIncorrectDate: assemble.isHasIncorrectDate,
+      hasOverlappingStartTime: assemble.hasOverlappingStartTime
     };
   };
 

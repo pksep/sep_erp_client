@@ -339,9 +339,11 @@
           v-if="props.workingType === StockOrderType.ass"
           class="center operation-table__td"
           data-testid="OperationTable-tdStartTime"
-          :class="[getStartTimeClass(item.startTime, item.isHasIncorrectDate)]"
+          :class="[
+            getStartTimeClass(item.startTime, item.hasOverlappingStartTime)
+          ]"
         >
-          {{ getLocalDateAndTime(item.startTime, true) }}
+          {{ getLocalDateAndTime(item.startTime, true) || '-' }}
         </YTableTd>
 
         <!-- Требуемое время готовности -->

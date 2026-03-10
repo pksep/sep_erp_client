@@ -251,6 +251,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       : '-',
     planReadyTime: item.planReadyTime,
     isHasIncorrectDate: item.isHasIncorrectDate,
+    hasOverlappingStartTime: item.hasOverlappingStartTime,
     createTimeMax: item.createTimeMax,
     attention: item.entity.attention,
     description: item.entity.description,

@@ -295,7 +295,7 @@
         <YTableTd
           class="center"
           data-testid="OperationTable-tdStartDate"
-          :class="[getStartTimeClass(item.startTime, item.isHasIncorrectDate)]"
+          :class="[getStartTimeClass(item.startTime, item.hasOverlappingStartTime)]"
           >{{
             item.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
           }}</YTableTd

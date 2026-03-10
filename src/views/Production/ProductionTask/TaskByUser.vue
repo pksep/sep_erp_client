@@ -347,6 +347,7 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     responsibleUser: position.responsibleUser,
     startTime: position.startTime,
     isHasIncorrectDate: position.isHasIncorrectDate,
+    hasOverlappingStartTime: position.hasOverlappingStartTime,
     calculatedTime: position.planReadyTime,
     requiredTime: position.calculatedCreateTime
   };

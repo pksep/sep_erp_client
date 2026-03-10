@@ -29,6 +29,7 @@ export interface AssembleTableBodyItem {
   totalTime?: string | Date;
   firstPlanReadyDate?: string | Date;
   isHasIncorrectDate?: boolean;
+  hasOverlappingStartTime?: boolean;
 }
 
 export type TableHeaderItems = Array<{
