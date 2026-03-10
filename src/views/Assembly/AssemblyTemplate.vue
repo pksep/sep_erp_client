@@ -366,7 +366,7 @@
                 <!-- Начало работ -->
                 <YTableTd
                   v-if="type === AssemblyTableTypeEnum.assembly"
-                  class="center"
+                  class="center assembly-template__td"
                   data-testid="OperationTable-tdStartTime"
                   :class="[
                     { 'no-print': !state.checkColumns.has('startTime') },
@@ -377,6 +377,31 @@
                   ]"
                 >
                   {{ getLocalDateAndTime(assemble.startTime, true) || '-' }}
+
+                  <TableTimeAttentionIcon
+                    v-if="
+                      getCheckOverlayStartTime(
+                        assemble.startTime,
+                        assemble.firstPlanReadyDate
+                      ) || getCheckLateStartTime(assemble.startTime)
+                    "
+                    class="assembly-template__icon_time"
+                    :tooltip="
+                      getDateTooltip([
+                        [
+                          getCheckOverlayStartTime(
+                            assemble.startTime,
+                            assemble.firstPlanReadyDate
+                          ),
+                          DateAlertMessage.earlyStartTimeOperation
+                        ],
+                        [
+                          getCheckLateStartTime(assemble.startTime),
+                          DateAlertMessage.earlyStartTime
+                        ]
+                      ])
+                    "
+                  />
                 </YTableTd>
 
                 <!-- Требуемая дата изготовления -->
@@ -417,6 +442,27 @@
                       ? getLocalDateAndTime(assemble.totalTime, true)
                       : '-'
                   }}
+
+                  <TableTimeAttentionIcon
+                    v-if="
+                      getAlertDateClass(
+                        assemble.totalTime,
+                        assemble.prevStartTime
+                      )
+                    "
+                    class="assembly-template__icon_time"
+                    :tooltip="
+                      getDateTooltip([
+                        [
+                          getAlertDateClass(
+                            assemble.totalTime,
+                            assemble.prevStartTime
+                          ),
+                          DateAlertMessage.latePrepare
+                        ]
+                      ])
+                    "
+                  />
 
                   <TableIsNotExistTimeIcon
                     v-if="getAlertIsNotExistMainTime(assemble?.operationsArr)"
@@ -815,7 +861,13 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
-import getStartTimeClass from '@/utils/date/get-start-time-class';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
+import { DateAlertMessage } from '@/utils/enums';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1817,6 +1869,12 @@ button.assembly__button {
   color: var(--text-color);
   position: absolute;
   right: 8px;
+  bottom: 8px;
+}
+
+.assembly-template__icon_time {
+  position: absolute;
+  left: 8px;
   bottom: 8px;
 }
 

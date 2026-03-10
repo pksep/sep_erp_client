@@ -320,13 +320,37 @@
 
         <!-- Начало работ -->
         <YTableTd
-          class="center"
+          class="center operation-table-production-mo__td"
           data-testid="OperationTable-tdStartDate"
           :class="[getStartTimeClass(item.startTime, item.firstPlanReadyDate)]"
-          >{{
-            item.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
-          }}</YTableTd
         >
+          {{ getLocalDateAndTime(item.startTime, true) }}
+
+          <TableTimeAttentionIcon
+            v-if="
+              getCheckOverlayStartTime(
+                item.startTime,
+                item.firstPlanReadyDate
+              ) || getCheckLateStartTime(item.startTime)
+            "
+            class="operation-table__icon_time"
+            :tooltip="
+              getDateTooltip([
+                [
+                  getCheckOverlayStartTime(
+                    item.startTime,
+                    item.firstPlanReadyDate
+                  ),
+                  DateAlertMessage.earlyStartTimeOperation
+                ],
+                [
+                  getCheckLateStartTime(item.startTime),
+                  DateAlertMessage.earlyStartTime
+                ]
+              ])
+            "
+          />
+        </YTableTd>
 
         <!-- Изображение -->
         <YTableTd class="center" data-testid="OperationTable-tdImage">
@@ -385,8 +409,26 @@
           }}
 
           <TableTimeAttentionIcon
-            v-if="item.isHasIncorrectDate"
+            v-if="
+              item.isHasIncorrectDate ||
+              getAlertDateClass(
+                item.calculateNeedsTime,
+                item.calculatedCreateTime
+              )
+            "
             class="operation-table-production-mo__icon_time"
+            :tooltip="
+              getDateTooltip([
+                [item.isHasIncorrectDate, DateAlertMessage.lateNextOperation],
+                [
+                  getAlertDateClass(
+                    item.calculateNeedsTime,
+                    item.calculatedCreateTime
+                  ),
+                  DateAlertMessage.latePrepare
+                ]
+              ])
+            "
           />
 
           <TableIsNotExistTimeIcon
@@ -620,8 +662,13 @@ import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.v
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
-import getStartTimeClass from '@/utils/date/get-start-time-class';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import { DateAlertMessage } from '@/utils/enums';
 
 const props = defineProps<IOperationTabelProps>();
 

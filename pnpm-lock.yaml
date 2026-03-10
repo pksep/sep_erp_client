@@ -103,7 +103,7 @@ importers:
         version: 3.1.2(@popperjs/core@2.11.8)(vue@3.5.29(typescript@5.6.3))
       v-onboarding:
         specifier: ^2.12.2
-        version: 2.12.2(axios@1.13.5)(sortablejs@1.14.0)(universal-cookie@7.2.2)(vue@3.5.29(typescript@5.6.3))
+        version: 2.12.2(axios@1.13.6)(sortablejs@1.14.0)(universal-cookie@7.2.2)(vue@3.5.29(typescript@5.6.3))
       vue:
         specifier: ^3.5.29
         version: 3.5.29(typescript@5.6.3)
@@ -6252,13 +6252,13 @@ snapshots:
       - '@vue/composition-api'
       - vue
 
-  '@vueuse/integrations@10.11.1(axios@1.13.5)(focus-trap@7.8.0)(sortablejs@1.14.0)(universal-cookie@7.2.2)(vue@3.5.29(typescript@5.6.3))':
+  '@vueuse/integrations@10.11.1(axios@1.13.6)(focus-trap@7.8.0)(sortablejs@1.14.0)(universal-cookie@7.2.2)(vue@3.5.29(typescript@5.6.3))':
     dependencies:
       '@vueuse/core': 10.11.1(vue@3.5.29(typescript@5.6.3))
       '@vueuse/shared': 10.11.1(vue@3.5.29(typescript@5.6.3))
       vue-demi: 0.14.10(vue@3.5.29(typescript@5.6.3))
     optionalDependencies:
-      axios: 1.13.5
+      axios: 1.13.6
       focus-trap: 7.8.0
       sortablejs: 1.14.0
       universal-cookie: 7.2.2
@@ -10011,10 +10011,10 @@ snapshots:
       vue: 3.5.29(typescript@5.6.3)
       vue-screen-utils: 1.0.0-beta.13(vue@3.5.29(typescript@5.6.3))
 
-  v-onboarding@2.12.2(axios@1.13.5)(sortablejs@1.14.0)(universal-cookie@7.2.2)(vue@3.5.29(typescript@5.6.3)):
+  v-onboarding@2.12.2(axios@1.13.6)(sortablejs@1.14.0)(universal-cookie@7.2.2)(vue@3.5.29(typescript@5.6.3)):
     dependencies:
       '@popperjs/core': 2.11.8
-      '@vueuse/integrations': 10.11.1(axios@1.13.5)(focus-trap@7.8.0)(sortablejs@1.14.0)(universal-cookie@7.2.2)(vue@3.5.29(typescript@5.6.3))
+      '@vueuse/integrations': 10.11.1(axios@1.13.6)(focus-trap@7.8.0)(sortablejs@1.14.0)(universal-cookie@7.2.2)(vue@3.5.29(typescript@5.6.3))
       focus-trap: 7.8.0
       vue: 3.5.29(typescript@5.6.3)
     transitivePeerDependencies:
