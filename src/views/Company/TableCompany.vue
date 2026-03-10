@@ -11,7 +11,10 @@
     <template #head>
       <YHeadTableRow>
         <YTableTh class="table-company__th">
-          <div class="table-company__wrapper">
+          <div
+            class="table-company__wrapper"
+            data-tour-id="BaseCompany-Table-Check"
+          >
             <YCheckbox
               size="small"
               :model-value="isCheckedAll()"
@@ -20,13 +23,27 @@
           </div>
         </YTableTh>
 
-        <YTableTh class="table-company__th">ИНН</YTableTh>
+        <YTableTh class="table-company__th" data-tour-id="BaseCompany-Table-INN"
+          >ИНН</YTableTh
+        >
 
-        <YTableTh class="table-company__th">Наименование</YTableTh>
+        <YTableTh
+          class="table-company__th"
+          data-tour-id="BaseCompany-Table-Name"
+          >Наименование</YTableTh
+        >
 
-        <YTableTh class="table-company__th">Тип компании</YTableTh>
+        <YTableTh
+          class="table-company__th"
+          data-tour-id="BaseCompany-Table-Type"
+          >Тип компании</YTableTh
+        >
 
-        <YTableTh class="table-company__th">Дата создания</YTableTh>
+        <YTableTh
+          class="table-company__th"
+          data-tour-id="BaseCompany-Table-Date"
+          >Дата создания</YTableTh
+        >
       </YHeadTableRow>
     </template>
 
@@ -34,6 +51,7 @@
       <YSearch
         v-model="state.searchString"
         class="table-company__search"
+        data-tour-id="BaseCompany-Table-Search"
         show-history
         :placeholder="`Поиск по ИНН и наименованию`"
         @enter="keySearch"

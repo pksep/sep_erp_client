@@ -15,6 +15,7 @@
       >
         <YTableTh
           class="table-production-result-work__th"
+          data-tour-id="ResultsTable-Th-Number"
           :data-testid="`${dataTestid}-HeadRow-Number`"
         >
           №
@@ -22,6 +23,7 @@
 
         <YTableTh
           class="table-production-result-work__th"
+          data-tour-id="ResultsTable-Th-Tabel"
           :data-testid="`${dataTestid}-HeadRow-Tabel`"
         >
           Табель
@@ -29,6 +31,7 @@
 
         <YTableTh
           class="table-production-result-work__th"
+          data-tour-id="ResultsTable-Th-Name"
           :data-testid="`${dataTestid}-HeadRow-Name`"
         >
           ФИО
@@ -36,6 +39,7 @@
 
         <YTableTh
           class="table-production-result-work__th"
+          data-tour-id="ResultsTable-Th-CountPos"
           :data-testid="`${dataTestid}-HeadRow-CountPosition`"
         >
           Кол-во позиций
@@ -43,6 +47,7 @@
 
         <YTableTh
           class="table-production-result-work__th"
+          data-tour-id="ResultsTable-Th-CountEntity"
           :data-testid="`${dataTestid}-HeadRow-CountEntity`"
         >
           Кол-во сущностей
@@ -50,6 +55,7 @@
 
         <YTableTh
           class="table-production-result-work__th"
+          data-tour-id="ResultsTable-Th-Time"
           :data-testid="`${dataTestid}-HeadRow-ExecutionTime`"
         >
           Затраченное время ч/мин

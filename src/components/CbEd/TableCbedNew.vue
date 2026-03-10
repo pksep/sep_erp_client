@@ -2,6 +2,7 @@
   <div>
     <BasePaginationTable
       ref="basePaginationTable"
+      data-tour-id="BaseCbed-Table"
       title="Сборочная единица (Тип СБ)"
       type="cbed"
       :is-show-responsibleFilter="false"
@@ -19,12 +20,14 @@
         <YTableTh
           class="table-cbed__designation"
           data-testid="TableCbed-TableHead-Designation"
+          data-tour-id="BaseProducts-TableCbed-Th-Designation"
         >
           Обозначение
         </YTableTh>
         <YTableTh
           class="table-cbed__name"
           data-testid="TableCbed-TableHead-Name"
+          data-tour-id="BaseProducts-TableCbed-Th-Name"
         >
           Наименование
         </YTableTh>

@@ -3,6 +3,8 @@
   <BasePage
     class="productsdb"
     data-testid="BaseProducts-Container-MainContainer"
+    data-tour-id="BaseProducts-Main"
+    @unmount-support="startTour"
   >
     <template #title>База изделий, сборок и деталей</template>
 
@@ -13,6 +15,7 @@
       >
         <Filter
           data-testid="BaseProducts-Filter-Component"
+          data-tour-id="BaseProducts-Filter"
           add-filter-by-discontinued
           disable-sort-by-own
           @unmount="unmountFilterParams"
@@ -24,6 +27,7 @@
       >
         <TableProduct
           data-testid="BaseDetals-Table-Product"
+          data-tour-id="BaseProducts-Table-Product"
           :filter-params="state.filterParams"
           :status="stateSelect.status.product"
           @unmount-dbl-set="handleModalProduct"
@@ -31,6 +35,7 @@
         />
         <TableCbed
           data-testid="BaseDetals-Table-Cbed"
+          data-tour-id="BaseProducts-Table-Cbed"
           :filter-params="state.filterParams"
           :list-cbed="stateSelect.oneProductListCbed"
           :refetch-data="
@@ -42,6 +47,7 @@
         />
         <TableDetal
           data-testid="BaseDetals-Table-Detal"
+          data-tour-id="BaseProducts-Table-Detal"
           :filter-params="state.filterParams"
           :list-detal="stateSelect.oneProductListDetal"
           :refetch-data="
@@ -52,9 +58,14 @@
           @unmount-set="setDetals"
         />
       </section>
-      <div v-if="state.hasAcess" class="productsdb__editing">
+      <div
+        v-if="state.hasAcess"
+        class="productsdb__editing"
+        data-tour-id="BaseProducts-Actions"
+      >
         <YButton
           data-testid="BaseProducts-Button-Create"
+          data-tour-id="BaseProducts-Button-Create"
           size="small"
           type="primary"
           @click="state.dialogOpen = true"
@@ -66,6 +77,7 @@
         </YButton>
         <YButton
           data-testid="BaseProducts-Button-CreateCopy"
+          data-tour-id="BaseProducts-Button-CreateCopy"
           size="small"
           :disabled="stateSelect.isDisabled"
           @click="createCopy"
@@ -77,6 +89,7 @@
         </YButton>
         <YButton
           data-testid="BaseProducts-Button-Edit"
+          data-tour-id="BaseProducts-Button-Edit"
           size="small"
           :disabled="stateSelect.isDisabled"
           @click="edit"
@@ -88,6 +101,7 @@
         </YButton>
         <YButton
           data-testid="BaseProducts-Button-Archive"
+          data-tour-id="BaseProducts-Button-Archive"
           size="small"
           :disabled="stateSelect.isDisabled"
           @click="openBanDialog"
@@ -165,7 +179,7 @@
   />
 </template>
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, watch, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
@@ -185,6 +199,8 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { EntityTypes } from '@pksep/zod-shared';
+import { useOnboardingStore } from '@/stores/onboarding';
+import { baseProductsTour } from '@/views/Product/baseproducts.tour';
 
 import { allowRefetch } from '@/utils/helpers/base-product.utils';
 
@@ -193,6 +209,7 @@ const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const router = useRouter();
+const onboardingStore = useOnboardingStore();
 
 const {
   state: stateSelect,
@@ -312,20 +329,31 @@ const banned = async () => {
   switch (type) {
     case EntityTypes.product:
       await productStore.fetchDeleteProduct(state.selectedItem.id);
+      // @ts-ignore
       await productStore.fetchAllProductOperation();
       break;
     case EntityTypes.cbed:
       await cbedStore.deleteCbedById(state.selectedItem.id);
+      // @ts-ignore
       await cbedStore.getCbEdOperations();
       break;
     default:
       await detalStore.deleteDetelyId(state.selectedItem.id);
+      // @ts-ignore
       await detalStore.fetchAllDetalOperation();
       break;
   }
   stateSelect.isDisabled = true;
   state.banDialogOpen = false;
 };
+
+const startTour = () => {
+  onboardingStore.runTour('baseproducts');
+};
+
+onMounted(() => {
+  onboardingStore.registerTour('baseproducts', baseProductsTour);
+});
 </script>
 
 <style scoped>

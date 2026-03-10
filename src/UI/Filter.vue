@@ -4,6 +4,7 @@
       {{ props.label }}
     </p>
     <button
+      data-tour-id="Filter-Attention"
       :class="[`filters__btn`, { active: state.isSortedByAttention }]"
       :data-testid="`${props.dataTestid}-SortByAttention`"
       @click="
@@ -15,6 +16,7 @@
       Фильтровать по отметке
     </button>
     <button
+      data-tour-id="Filter-Date"
       :class="[`filters__btn`, { active: state.isSortedByDate }]"
       :data-testid="`${props.dataTestid}-SortByDate`"
       @click="
@@ -26,6 +28,7 @@
       Сортировать по дате создания
     </button>
     <button
+      data-tour-id="Filter-Own"
       :class="[`filters__btn`, { active: state.isSortedByOwn }]"
       :data-testid="`${props.dataTestid}-SortByOwn`"
       :disabled="props.disableSortByOwn"
@@ -39,6 +42,7 @@
     </button>
     <button
       v-if="props.addFilterByDiscontinued"
+      data-tour-id="Filter-Discontinued"
       :class="[`filters__btn`, { active: state.isDiscontinued }]"
       :data-testid="`${props.dataTestid}-DominatedProduction`"
       @click="

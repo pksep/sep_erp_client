@@ -110,7 +110,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, useTemplateRef, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
@@ -175,9 +175,6 @@ const defaultRange: IRangeForDatePicker = {
 const { range, handleChange: handleChangeRange } = useCalendar({
   defaultRange
 });
-
-const equipmentId = Number(props.equipmentId);
-const taskId = Number(props.taskId);
 
 const state = reactive<{
   loader: boolean;
@@ -263,6 +260,7 @@ const unmountChangeExecuter = (
 
 const setTime = async (): Promise<void> => {
   try {
+    const equipmentId = Number(route.params.equipmentId);
     await fetchSetStartTimeDetalByEquipmentId(
       equipmentId,
       date.value?.toString() || undefined
@@ -344,8 +342,8 @@ const getTaskByEquipmentItem = (
     timeToPrepare: getTimeFromMinute(getTimeToProduction(item)),
     productionTaskId: item.productionTaskId,
     productionOperationType: operationTypeAssign[item.operationPosType],
-    requiredTime: item.planReadyTime?.toString(),
-    calculatedTime: item.calculatedCreateTime?.toString(),
+    requiredTime: item?.planReadyTime?.toString() || '',
+    calculatedTime: item?.calculatedCreateTime?.toString() || '',
     startTime: item?.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
   };
 };
@@ -488,7 +486,9 @@ const handlePrint = (): void => {
   });
 };
 
-const getData = async (): Promise<void> => {
+const getData = async (equipmentId: number): Promise<void> => {
+  const taskId =
+    route.params.taskId === 'null' ? null : Number(route.params.taskId);
   state.data = await fetchGetTaskByEquipment({
     equipmentId,
     taskId,
@@ -499,11 +499,11 @@ const getData = async (): Promise<void> => {
 /**
  * Инициализация данных
  */
-const init = async (): Promise<void> => {
+const init = async (equipmentId: number): Promise<void> => {
   try {
     state.loader = true;
 
-    await getData();
+    await getData(equipmentId);
 
     state.tasks = getProductionTaskBody(
       state.data.positions,
@@ -522,6 +522,15 @@ const init = async (): Promise<void> => {
   }
 };
 
+const reset = (): void => {
+  state.data = {
+    positions: [],
+    equipment: { name: '' }
+  };
+  state.tasks = [];
+  executiveTable.value?.unmountCloseModal();
+};
+
 /**
  * Устанавливаем данные для фильтров, чтобы при обновление страницы они сохранились
  */
@@ -534,7 +543,8 @@ const setPath = (): void => {
 };
 
 watch([() => range.value.start, () => range.value.end], () => {
-  init();
+  const equipmentId = Number(route.params.equipmentId);
+  init(equipmentId);
   setPath();
 });
 
@@ -544,11 +554,18 @@ watch(
     if (oldVal && newVal.toString() !== oldVal.toString()) {
       await setTime();
     }
+    const equipmentId = Number(route.params.equipmentId);
 
-    init();
+    init(equipmentId);
   },
   { immediate: true }
 );
+
+onBeforeRouteUpdate(to => {
+  const equipmentId = Number(to.params.equipmentId);
+  reset();
+  init(equipmentId);
+});
 
 onMounted(async () => {
   if (!props.equipmentId || props.equipmentId === 'null') {

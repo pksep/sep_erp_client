@@ -1,52 +1,49 @@
 <template>
   <div class="toperations" :data-testid="props.dataTestid ?? 'TOperationList'">
     <div class="block" data-testid="TOperationList-Block">
-      <div
+      <RouterLink
         v-for="item of state.operations"
         :key="item.tOperationId"
         class="type-operation"
         data-testid="TOperationList-OperationItem"
+        data-tour-id="ProductionTask-TOperation-Item"
+        :to="{
+          name: nameRoute,
+          query: {
+            tOperationId: item.tOperationId,
+            productionTaskIds: props.selectProductionTaskId,
+            productionOperationType: props.productionType
+          }
+        }"
         @click="selectTypeOperation(item.tOperationId)"
       >
         <p data-testid="TOperationList-OperationName">
           {{ item.tOperationName }} ({{ item.count }})
         </p>
-      </div>
+      </RouterLink>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { reactive, computed } from 'vue';
-import { useRouter } from 'vue-router';
 import { ITOperationListProps } from './interfaces/toperation-list';
 import { StockOrderType } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<ITOperationListProps>(), {});
 const emits = defineEmits(['click']);
-const router = useRouter();
 
-const selectTypeOperation = (tOperationId: number) => {
-  const query: any = {
-    tOperationId
-  };
-
-  if (props.selectProductionTaskId)
-    query.productionTaskIds = props.selectProductionTaskId;
-  if (props.productionType)
-    query.productionOperationType = props.productionType;
-
+const nameRoute = computed(() => {
   let name = 'production-task-by-toperation';
 
   if (props.productionType === StockOrderType.metall) {
     name = 'task-by-toperation-metalloworking';
   }
 
-  router.push({
-    name,
-    query
-  });
+  return name;
+});
 
+const selectTypeOperation = (tOperationId: number) => {
   emits('click', tOperationId);
 };
 

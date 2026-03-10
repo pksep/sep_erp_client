@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="base_company">
+  <BasePage
+    class="base_company"
+    data-testid="BaseCompany"
+    data-tour-id="BaseCompany-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>База компаний</template>
 
     <template #default>
@@ -9,18 +14,21 @@
           <div>
             <FilterType
               is="companyType"
+              data-tour-id="BaseCompany-Filter-Type"
               label="По типу:"
               placeholder="Тип:"
               @change="unmountFilterTypes"
             />
             <FilterByFeatures
               class="base_company__content__filter_component"
+              data-tour-id="BaseCompany-Filter-Features"
               label="По особенностям:"
               disable-sort-by-own
               @unmount="unmountFilterParams"
             />
             <div class="divider" />
             <FilterByAttachment
+              data-tour-id="BaseCompany-Filter-Attachment"
               label="По поставке/покупке:"
               @unmount="unmountFilterByAttachment"
             />
@@ -34,6 +42,7 @@
           />
           <div class="base_company__content__buttons">
             <YButton
+              data-tour-id="BaseCompany-Buttons-Create"
               size="small"
               type="primary"
               @click="state.showModal = true"
@@ -44,6 +53,7 @@
               Создать
             </YButton>
             <YButton
+              data-tour-id="BaseCompany-Buttons-Archive"
               size="small"
               type="primary"
               :disabled="!state.selectedIds.length"
@@ -92,9 +102,12 @@ import FilterByAttachment from '@/components/Company/FilterByAttachment.vue';
 import { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import { useTour } from '@/extensions/use-tour';
+import { companyBaseTour } from './companybase.tour';
 
 const authStore = useAuthStore();
 const companyStore = useCompanyStore();
+const { startThisTour } = useTour('company-base-tour', companyBaseTour);
 
 const state = reactive({
   hasAccess: computed(() =>
