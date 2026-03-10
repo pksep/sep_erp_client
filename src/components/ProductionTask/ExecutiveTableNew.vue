@@ -335,6 +335,28 @@
           ]"
         >
           {{ position.startTime }}
+
+          <TableTimeAttentionIcon
+            v-if="
+              getStartTimeClass(position.startTime, position.firstPlanReadyDate)
+            "
+            class="executive-table__icon_time"
+            :tooltip="
+              getDateTooltip([
+                [
+                  getCheckOverlayStartTime(
+                    position.startTime,
+                    position.firstPlanReadyDate
+                  ),
+                  DateAlertMessage.earlyStartTimeOperation
+                ],
+                [
+                  getCheckLateStartTime(position.startTime),
+                  DateAlertMessage.earlyStartTime
+                ]
+              ])
+            "
+          />
         </YTableTd>
 
         <!-- Дата требуемой готовности на операцию -->
@@ -351,21 +373,37 @@
           class="executive-table__td center"
           :class="[
             {
-              'executive-table__td_danger':
-                position.calculatedCreateTime && position.planReadyTime
-                  ? new Date(position.calculatedCreateTime) >
-                    new Date(position.planReadyTime)
-                  : false,
+              'executive-table__td_danger': getAlertDateClass(
+                position.calculatedCreateTime,
+                position.planReadyTime
+              ),
 
               color_red: getAlertIsNotExistMainTime(position.operationsArr)
             }
           ]"
         >
-          {{
-            position.calculatedCreateTime
-              ? getLocalDateAndTime(position.calculatedCreateTime, true)
-              : '-'
-          }}
+          {{ getLocalDateAndTime(position.calculatedCreateTime, true) }}
+
+          <TableTimeAttentionIcon
+            v-if="
+              getAlertDateClass(
+                position.calculatedCreateTime,
+                position.planReadyTime
+              )
+            "
+            class="executive-table__icon_time"
+            :tooltip="
+              getDateTooltip([
+                [
+                  getAlertDateClass(
+                    position.calculatedCreateTime,
+                    position.planReadyTime
+                  ),
+                  DateAlertMessage.latePlaned
+                ]
+              ])
+            "
+          />
 
           <TableIsNotExistTimeIcon
             v-if="getAlertIsNotExistMainTime(position.operationsArr)"
@@ -668,7 +706,10 @@ import {
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import getStartTimeClass from '@/utils/date/get-start-time-class';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
 import usePopover from '@/extensions/popover/use-popover';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
@@ -676,6 +717,10 @@ import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.v
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import { DateAlertMessage } from '@/utils/enums';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -1132,5 +1177,11 @@ th.executive-table__th {
 .executive-table__executer-empty {
   display: flex;
   justify-content: center;
+}
+
+.executive-table__icon_time {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
 }
 </style>

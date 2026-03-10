@@ -380,10 +380,10 @@
 
                   <TableTimeAttentionIcon
                     v-if="
-                      getCheckOverlayStartTime(
+                      getStartTimeClass(
                         assemble.startTime,
                         assemble.firstPlanReadyDate
-                      ) || getCheckLateStartTime(assemble.startTime)
+                      )
                     "
                     class="assembly-template__icon_time"
                     :tooltip="

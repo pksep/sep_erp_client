@@ -225,10 +225,45 @@
                 </YTableTd>
 
                 <!-- Начало работ по операции -->
-                <YTableTd class="modal-operation-by-pt__td center">
+                <YTableTd
+                  class="modal-operation-by-pt__td center"
+                  :class="[
+                    getStartTimeClass(
+                      state.operationEnitity.startTime,
+                      state.operationEnitity.firstPlanReadyDate
+                    )
+                  ]"
+                >
                   {{
                     getLocalDateAndTime(state.operationEnitity.startTime, true)
                   }}
+
+                  <TableTimeAttentionIcon
+                    v-if="
+                      getStartTimeClass(
+                        state.operationEnitity.startTime,
+                        state.operationEnitity.firstPlanReadyDate
+                      )
+                    "
+                    class="modal-operation-by-pt__icon_time"
+                    :tooltip="
+                      getDateTooltip([
+                        [
+                          getCheckOverlayStartTime(
+                            state.operationEnitity.startTime,
+                            state.operationEnitity.firstPlanReadyDate
+                          ),
+                          DateAlertMessage.earlyStartTimeOperation
+                        ],
+                        [
+                          getCheckLateStartTime(
+                            state.operationEnitity.startTime
+                          ),
+                          DateAlertMessage.earlyStartTime
+                        ]
+                      ])
+                    "
+                  />
                 </YTableTd>
 
                 <!-- Дата требуемой готовности на операцию -->
@@ -254,6 +289,28 @@
                   {{
                     getLocalDateAndTime(state.operationEnitity.planedTime, true)
                   }}
+
+                  <TableTimeAttentionIcon
+                    v-if="
+                      getAlertDateClass(
+                        state.operationEnitity.planedTime,
+                        state.operationEnitity.requiredTime
+                      )
+                    "
+                    class="modal-operation-by-pt__icon_time"
+                    position="bottom-right"
+                    :tooltip="
+                      getDateTooltip([
+                        [
+                          getAlertDateClass(
+                            state.operationEnitity.planedTime,
+                            state.operationEnitity.requiredTime
+                          ),
+                          DateAlertMessage.latePlaned
+                        ]
+                      ])
+                    "
+                  />
                 </YTableTd>
               </YTableRow>
             </template>
@@ -334,9 +391,16 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import RowLabel from '@/UI/Labels/RowLabel.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
+import { DateAlertMessage } from '@/utils/enums';
 import { getTimeFromMinute } from '@/utils/time';
 import { isClientError } from '@pksep/reqi';
 import {
@@ -400,6 +464,7 @@ const state = reactive<{
     planedTime: string;
     requiredTime: string;
     startTime: string;
+    firstPlanReadyDate: string;
   };
   isShowTechProcessModal: boolean;
   isShowAssembleOperationPathModal: boolean;
@@ -434,6 +499,7 @@ const state = reactive<{
     planedTimePrev: '',
     requiredTime: '',
     startTime: '',
+    firstPlanReadyDate: '',
     timeToPrepare: 0
   }
 });
@@ -721,6 +787,7 @@ const reset = (): void => {
     startTime: '',
     planedTimePrev: '',
     requiredTime: '',
+    firstPlanReadyDate: '',
     timeToPrepare: 0
   };
 
@@ -759,7 +826,8 @@ const init = async (): Promise<void> => {
       requiredTime: res.mainEntity.calculatedCreateTime,
       planedTimePrev: res.mainEntity.prevСalculateNeedsTime,
       startTime: res.mainEntity.startTime,
-      timeToPrepare: res.mainEntity.createTime
+      timeToPrepare: res.mainEntity.createTime,
+      firstPlanReadyDate: res.mainEntity.firstPlanReadyDate
     };
     state.operationPosId = res.mainEntity.operationPositionId;
     state.techProcessId = res.mainEntity.techProcessIds;
@@ -886,6 +954,11 @@ th.modal-operation-by-pt__th {
 }
 
 .modal-operation-by-pt__td {
+  position: relative;
+}
+
+.modal-operation-by-pt__td:has(.modal-operation-by-pt__icon_time) {
+  height: 70px;
 }
 
 .modal-operation-by-pt__executer-wrapper {
@@ -900,5 +973,11 @@ th.modal-operation-by-pt__th {
 
 .modal-operation-by-pt__label_executer :deep(.row-label__label) {
   align-self: auto;
+}
+
+.modal-operation-by-pt__icon_time {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
 }
 </style>

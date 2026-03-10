@@ -327,12 +327,7 @@
           {{ getLocalDateAndTime(item.startTime, true) }}
 
           <TableTimeAttentionIcon
-            v-if="
-              getCheckOverlayStartTime(
-                item.startTime,
-                item.firstPlanReadyDate
-              ) || getCheckLateStartTime(item.startTime)
-            "
+            v-if="getStartTimeClass(item.startTime, item.firstPlanReadyDate)"
             class="operation-table__icon_time"
             :tooltip="
               getDateTooltip([
