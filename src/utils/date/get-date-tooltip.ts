@@ -1,8 +1,11 @@
+/**
+ * Возвращает текст ошибки из массива соответствий [условие ошибки, текст ошибки]
+ * @param items
+ * @returns
+ */
 const getDateTooltip = (
   items: [calle: string | boolean, tooltip: string][]
 ): string => {
-  console.log(items);
-
   let result = '';
   let idx = 0;
   for (const [calle, tooltip] of items) {
