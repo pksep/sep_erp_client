@@ -650,6 +650,28 @@
               :data-testid="`${dataTestid}-Row${item.id}-RequiredTime`"
             >
               {{ item?.startTime || '-' }}
+
+              <TableTimeAttentionIcon
+                v-if="
+                  getStartTimeClass(item.startTime, item.firstPlanReadyDate)
+                "
+                class="executive-table__icon_time"
+                :tooltip="
+                  getDateTooltip([
+                    [
+                      getCheckLateStartTime(item.startTime),
+                      DateAlertMessage.earlyStartTime
+                    ],
+                    [
+                      getCheckOverlayStartTime(
+                        item.startTime,
+                        item.firstPlanReadyDate
+                      ),
+                      DateAlertMessage.earlyStartTimeOperation
+                    ]
+                  ])
+                "
+              />
             </YTableTd>
 
             <!-- Дата Требуемой готовности на операцию -->
@@ -680,6 +702,22 @@
                   ? getLocalDateAndTime(item.calculatedTime, true)
                   : '-'
               }}
+
+              <TableTimeAttentionIcon
+                v-if="getAlertDateClass(item.calculatedTime, item.requiredTime)"
+                class="executive-table__icon_time"
+                :tooltip="
+                  getDateTooltip([
+                    [
+                      getAlertDateClass(
+                        item.calculateNeedsTime,
+                        item.calculatedCreateTime
+                      ),
+                      DateAlertMessage.latePlaned
+                    ]
+                  ])
+                "
+              />
 
               <TableIsNotExistTimeIcon
                 v-if="getAlertIsNotExistMainTime(item.operationArr)"
@@ -1038,7 +1076,10 @@ import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
-import getStartTimeClass from '@/utils/date/get-start-time-class';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
 import { getTimeFromMinute } from '@/utils/time';
 import {
   IzdType,
@@ -1048,6 +1089,9 @@ import {
 import { computed, reactive, watch } from 'vue';
 import draggableComponent from 'vuedraggable';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import { DateAlertMessage } from '@/utils/enums';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -1498,5 +1542,11 @@ button.executive-table__button {
 .executive-table__executer-empty {
   display: flex;
   justify-content: center;
+}
+
+.executive-table__icon_time {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
 }
 </style>

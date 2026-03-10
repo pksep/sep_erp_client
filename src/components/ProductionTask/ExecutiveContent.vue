@@ -629,9 +629,40 @@
               <!-- Начало работ по операции -->
               <YTableTd
                 class="executive-table__td center"
+                :class="[
+                  getStartTimeClass(
+                    position.startTime,
+                    position.firstPlanReadyDate
+                  )
+                ]"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdStartTime`"
               >
                 {{ position.startTime }}
+
+                <TableTimeAttentionIcon
+                  v-if="
+                    getCheckOverlayStartTime(
+                      position.startTime,
+                      position.firstPlanReadyDate
+                    ) || getCheckLateStartTime(position.startTime)
+                  "
+                  class="executive-table__icon_time"
+                  :tooltip="
+                    getDateTooltip([
+                      [
+                        getCheckOverlayStartTime(
+                          position.startTime,
+                          position.firstPlanReadyDate
+                        ),
+                        DateAlertMessage.earlyStartTimeOperation
+                      ],
+                      [
+                        getCheckLateStartTime(position.startTime),
+                        DateAlertMessage.earlyStartTime
+                      ]
+                    ])
+                  "
+                />
               </YTableTd>
 
               <!-- Дата требуемой готовности на операцию -->
@@ -663,6 +694,27 @@
                     ? getLocalDateAndTime(position.requiredTime, true)
                     : '-'
                 }}
+
+                <TableTimeAttentionIcon
+                  v-if="
+                    getAlertDateClass(
+                      position.requiredTime,
+                      position.calculatedTime
+                    )
+                  "
+                  class="executive-table__icon_time"
+                  :tooltip="
+                    getDateTooltip([
+                      [
+                        getAlertDateClass(
+                          position.requiredTime,
+                          position.calculatedTime
+                        ),
+                        DateAlertMessage.latePlaned
+                      ]
+                    ])
+                  "
+                />
 
                 <TableIsNotExistTimeIcon
                   v-if="getAlertIsNotExistMainTime(position.operationArr)"
@@ -1043,6 +1095,13 @@ import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import { DateAlertMessage } from '@/utils/enums';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
@@ -1431,5 +1490,11 @@ button.executive-table__button {
 .executive-table__wrapper {
   display: flex;
   justify-content: center;
+}
+
+.executive-table__icon_time {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
 }
 </style>
