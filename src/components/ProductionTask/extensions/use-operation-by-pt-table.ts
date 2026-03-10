@@ -118,7 +118,8 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       userId: item.userId,
       mainTime: item.mainTime,
       executerEntity,
-      executerType
+      executerType,
+      hasOverlappingStartTime: item.hasOverlappingStartTime
     };
   };
 

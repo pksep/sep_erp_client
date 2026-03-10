@@ -225,7 +225,15 @@
                 </YTableTd>
 
                 <!-- Начало работ по операции -->
-                <YTableTd class="modal-operation-by-pt__td center">
+                <YTableTd
+                  class="modal-operation-by-pt__td center"
+                  :class="[
+                    getStartTimeClass(
+                      state.operationEnitity.startTime,
+                      state.operationEnitity.hasOverlappingStartTime
+                    )
+                  ]"
+                >
                   {{
                     getLocalDateAndTime(state.operationEnitity.startTime, true)
                   }}
@@ -347,6 +355,7 @@ import {
 } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
+import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 const { state: stateOperationByPt, fetchTaskByOperation } =
   useOperationByPtTable({
@@ -400,6 +409,7 @@ const state = reactive<{
     planedTime: string;
     requiredTime: string;
     startTime: string;
+    hasOverlappingStartTime: boolean;
   };
   isShowTechProcessModal: boolean;
   isShowAssembleOperationPathModal: boolean;
@@ -434,7 +444,8 @@ const state = reactive<{
     planedTimePrev: '',
     requiredTime: '',
     startTime: '',
-    timeToPrepare: 0
+    timeToPrepare: 0,
+    hasOverlappingStartTime: false
   }
 });
 
@@ -721,7 +732,8 @@ const reset = (): void => {
     startTime: '',
     planedTimePrev: '',
     requiredTime: '',
-    timeToPrepare: 0
+    timeToPrepare: 0,
+    hasOverlappingStartTime: false
   };
 
   state.executerEntity = null;
@@ -759,7 +771,8 @@ const init = async (): Promise<void> => {
       requiredTime: res.mainEntity.calculatedCreateTime,
       planedTimePrev: res.mainEntity.prevСalculateNeedsTime,
       startTime: res.mainEntity.startTime,
-      timeToPrepare: res.mainEntity.createTime
+      timeToPrepare: res.mainEntity.createTime,
+      hasOverlappingStartTime: res.mainEntity.hasOverlappingStartTime
     };
     state.operationPosId = res.mainEntity.operationPositionId;
     state.techProcessId = res.mainEntity.techProcessIds;
