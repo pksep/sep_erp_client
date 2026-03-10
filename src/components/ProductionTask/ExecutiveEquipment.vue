@@ -659,15 +659,15 @@
                 :tooltip="
                   getDateTooltip([
                     [
+                      getCheckLateStartTime(item.startTime),
+                      DateAlertMessage.earlyStartTime
+                    ],
+                    [
                       getCheckOverlayStartTime(
                         item.startTime,
                         item.firstPlanReadyDate
                       ),
                       DateAlertMessage.earlyStartTimeOperation
-                    ],
-                    [
-                      getCheckLateStartTime(item.startTime),
-                      DateAlertMessage.earlyStartTime
                     ]
                   ])
                 "

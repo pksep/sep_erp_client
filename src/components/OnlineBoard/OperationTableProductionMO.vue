@@ -328,19 +328,19 @@
 
           <TableTimeAttentionIcon
             v-if="getStartTimeClass(item.startTime, item.firstPlanReadyDate)"
-            class="operation-table__icon_time"
+            class="operation-table-production-mo__icon_time"
             :tooltip="
               getDateTooltip([
+                [
+                  getCheckLateStartTime(item.startTime),
+                  DateAlertMessage.earlyStartTime
+                ],
                 [
                   getCheckOverlayStartTime(
                     item.startTime,
                     item.firstPlanReadyDate
                   ),
                   DateAlertMessage.earlyStartTimeOperation
-                ],
-                [
-                  getCheckLateStartTime(item.startTime),
-                  DateAlertMessage.earlyStartTime
                 ]
               ])
             "
