@@ -1,6 +1,8 @@
 <template>
   <YTableTd ref="td" class="validate-td" :data-testid>
-    <slot></slot>
+    <div ref="main" class="validate-td__value">
+      <slot></slot>
+    </div>
 
     <div
       v-if="state.isError"
@@ -26,7 +28,6 @@
 
 <script setup lang="ts">
 import { IValidateTd } from '@/UI/Table/interface';
-import { TableTd } from '@pksep/yui';
 import { reactive } from 'vue';
 import { onMounted } from 'vue';
 import { useTemplateRef } from 'vue';
@@ -36,7 +37,12 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IValidateTd>(), {
-  dataTestid: 'ValidateTd'
+  dataTestid: 'ValidateTd',
+  isAllowEmpty: false,
+  isDate: false,
+  isNotEmpty: false,
+  isNumber: false,
+  isString: false
 });
 
 const state = reactive<{ isError: boolean }>({
@@ -46,65 +52,109 @@ const state = reactive<{ isError: boolean }>({
 const hintMessage =
   'Данные отображаются некорректно. Проводятся работы по устранению ошибки.';
 
-const tdRef = useTemplateRef<InstanceType<typeof TableTd>>('td');
+const mainRef = useTemplateRef<HTMLElement>('main');
+
+/**
+ * Преобразует строковое значение в число.
+ *
+ * Алгоритм:
+ * 1. Проверяем что значение существует.
+ * 2. Убираем пробелы в начале и конце строки.
+ * 3. Пытаемся преобразовать значение в Number.
+ * 4. Проверяем что результат не NaN.
+ *
+ * @param {string | null | undefined} value
+ * Строковое значение числа
+ *
+ * @returns {number | null}
+ * number — если значение является корректным числом
+ * null — если значение отсутствует или не является числом
+ */
+const parseNumber = (value?: string | null): number | null => {
+  if (!value) return null;
+
+  const normalized = value.trim();
+
+  const number = Number(normalized);
+
+  if (Number.isNaN(number)) return null;
+
+  return number;
+};
 
 /**
  * Проверяем является ли значение числом
  */
 const getIsInt = (): boolean => {
-  if (!tdRef.value) return false;
+  const value = getCellValue();
+  return parseNumber(value) !== null;
+};
 
-  const td = tdRef.value.$el as HTMLElement;
+/**
+ * Проверяет что число в ячейке меньше указанного значения.
+ *
+ * Алгоритм:
+ * 1. Получаем значение ячейки.
+ * 2. Преобразуем строку в число через parseNumber.
+ * 3. Если число невалидно — возвращаем false.
+ * 4. Сравниваем число с указанным лимитом.
+ *
+ * @param {number} limit
+ * Число, с которым происходит сравнение
+ *
+ * @returns {boolean}
+ * true — если число меньше limit
+ * false — если число больше, равно или невалидно
+ */
+const getIsLessThanNumber = (limit: number): boolean => {
+  const value = getCellValue();
+  const number = parseNumber(value);
 
-  let isInt = false;
+  if (number === null) return false;
 
-  let counterValues = 0;
-  for (const node of td.childNodes) {
-    if (node.nodeType === Node.TEXT_NODE && node.nodeValue) {
-      if (counterValues === 1) return false;
+  return number < limit;
+};
 
-      const label = node.nodeValue.trim();
+/**
+ * Проверяет что число в ячейке больше указанного значения.
+ *
+ * Алгоритм:
+ * 1. Получаем значение ячейки.
+ * 2. Преобразуем строку в число через parseNumber.
+ * 3. Если число невалидно — возвращаем false.
+ * 4. Сравниваем число с указанным лимитом.
+ *
+ * @param {number} limit
+ * Число, с которым происходит сравнение
+ *
+ * @returns {boolean}
+ * true — если число больше limit
+ * false — если число меньше, равно или невалидно
+ */
+const getIsMoreThanNumber = (limit: number): boolean => {
+  const value = getCellValue();
+  const number = parseNumber(value);
 
-      if (label === '') return false;
+  if (number === null) return false;
 
-      const number: number = Number(label);
-
-      isInt = Number.isInteger(number);
-
-      counterValues++;
-    }
-  }
-
-  return isInt;
+  return number > limit;
 };
 
 /**
  * Проверяем является ли значение строкой
  */
 const getIsString = (): boolean => {
-  if (!tdRef.value) return false;
+  const value = getCellValue();
+  if (!value) return false;
 
-  const td = tdRef.value.$el as HTMLElement;
+  const label = value.trim();
+  if (typeof label !== 'string') return false;
 
-  let counterValues = 0;
-
-  for (const node of td.childNodes) {
-    if (node.nodeType !== Node.TEXT_NODE) continue;
-
-    const label = node.nodeValue?.trim();
-    if (!label) continue;
-
-    counterValues++;
-    if (counterValues > 1) return false;
-
-    if (typeof label !== 'string') return false;
-  }
-
-  return counterValues === 1;
+  return true;
 };
 
 /**
- * Проверяет является ли значение ячейки датой.
+ * Преобразует строковое значение в объект Date.
  *
  * Поддерживаемые форматы:
  * - dd.mm.yyyy
@@ -112,24 +162,30 @@ const getIsString = (): boolean => {
  * - dd.mm.yyyy hh:mm:ss
  *
  * Алгоритм:
- * 1. Получаем текстовое значение ячейки.
- * 2. Проверяем соответствие формату через RegExp.
- * 3. Извлекаем части даты.
- * 4. Проверяем корректность самой даты через объект Date.
+ * 1. Проверяем что значение существует.
+ * 2. Убираем лишние пробелы в начале и конце строки.
+ * 3. Проверяем формат строки через RegExp.
+ * 4. Извлекаем части даты из результата match.
+ * 5. Создаем объект Date.
+ * 6. Проверяем корректность даты через сравнение значений.
  *
- * @returns {boolean}
- * true — если значение является корректной датой
- * false — если значение отсутствует или формат неверный
+ * @param {string | null | undefined} value
+ * Строковое значение даты
+ *
+ * @returns {Date | null}
+ * Date — если строка является корректной датой
+ * null — если формат неверный или дата невалидна
  */
-const getIsDate = (): boolean => {
-  const value = getCellValue();
-  if (!value) return false;
+const parseDate = (value?: string | null): Date | null => {
+  if (!value) return null;
+
+  const normalized = value.trim();
 
   const dateRegex =
     /^(\d{2})\.(\d{2})\.(\d{4})(?: (\d{2}):(\d{2})(?::(\d{2}))?)?$/;
 
-  const match = value.match(dateRegex);
-  if (!match) return false;
+  const match = normalized.match(dateRegex);
+  if (!match) return null;
 
   const [, day, month, year, hour = '0', minute = '0', second = '0'] = match;
 
@@ -142,14 +198,84 @@ const getIsDate = (): boolean => {
 
   const date = new Date(y, m, d, h, min, s);
 
-  return (
+  const isValid =
     date.getFullYear() === y &&
     date.getMonth() === m &&
     date.getDate() === d &&
     date.getHours() === h &&
     date.getMinutes() === min &&
-    date.getSeconds() === s
-  );
+    date.getSeconds() === s;
+
+  return isValid ? date : null;
+};
+
+/**
+ * Проверяет является ли значение ячейки корректной датой.
+ *
+ * Использует функцию parseDate для определения валидности.
+ *
+ * Алгоритм:
+ * 1. Получаем текстовое значение ячейки.
+ * 2. Пытаемся преобразовать его в Date.
+ * 3. Если parseDate вернула null — значение не является датой.
+ *
+ * @returns {boolean}
+ * true — если значение является корректной датой
+ * false — если значение отсутствует или формат неверный
+ */
+const getIsDate = (): boolean => {
+  const value = getCellValue();
+  return parseDate(value) !== null;
+};
+
+/**
+ * Проверяет что дата в ячейке меньше указанной даты.
+ *
+ * Алгоритм:
+ * 1. Получаем значение ячейки.
+ * 2. Преобразуем строку в Date через parseDate.
+ * 3. Если дата невалидна — возвращаем false.
+ * 4. Сравниваем время через getTime().
+ *
+ * @param {Date} limit
+ * Дата, с которой происходит сравнение
+ *
+ * @returns {boolean}
+ * true — если дата меньше limit
+ * false — если дата больше, равна или невалидна
+ */
+const getIsLessThanDate = (limit: Date): boolean => {
+  const value = getCellValue();
+  const date = parseDate(value);
+
+  if (!date) return false;
+
+  return date.getTime() < limit.getTime();
+};
+
+/**
+ * Проверяет что дата в ячейке больше указанной даты.
+ *
+ * Алгоритм:
+ * 1. Получаем значение ячейки.
+ * 2. Преобразуем строку в Date через parseDate.
+ * 3. Если дата невалидна — возвращаем false.
+ * 4. Сравниваем время через getTime().
+ *
+ * @param {Date} limit
+ * Дата, с которой происходит сравнение
+ *
+ * @returns {boolean}
+ * true — если дата больше limit
+ * false — если дата меньше, равна или невалидна
+ */
+const getIsMoreThanDate = (limit: Date): boolean => {
+  const value = getCellValue();
+  const date = parseDate(value);
+
+  if (!date) return false;
+
+  return date.getTime() > limit.getTime();
 };
 
 /**
@@ -168,25 +294,16 @@ const getIsDate = (): boolean => {
  * @returns {string | null}
  */
 const getCellValue = (): string | null => {
-  if (!tdRef.value) return null;
+  if (!mainRef.value) return null;
 
-  const td = tdRef.value.$el as HTMLElement;
+  const value = mainRef.value.innerText.trim();
 
-  const values: string[] = [];
-
-  for (const node of td.childNodes) {
-    if (node.nodeType !== Node.TEXT_NODE) continue;
-
-    const label = node.nodeValue?.trim();
-
-    if (label) {
-      values.push(label);
-    }
-  }
-
-  return values[0] ?? null;
+  return value ?? props.value ?? null;
 };
 
+/**
+ * Проверяем является ли значение пустым
+ */
 const getAllowEmpty = (): boolean => {
   const value = getCellValue();
   if (value === null) return true;
@@ -194,18 +311,130 @@ const getAllowEmpty = (): boolean => {
   if (value === '' || value === '-') return true;
 };
 
+/**
+ * Проверяем является ли значение не пустым
+ */
+const getIsNotEmpty = (): boolean => {
+  const value = getCellValue();
+
+  if (value === null) return false;
+
+  if (value === '') return false;
+
+  return true;
+};
+
 const initCheck = (): void => {
   let isError = false;
+  let messages: Record<string, string> = {};
 
-  if (props.isNumber) isError = !getIsInt();
+  // Проверка на число
+  if (props.isNumber) {
+    isError = !getIsInt();
 
-  if (props.isString) isError = !getIsString();
+    if (isError) {
+      messages = {
+        ...messages,
+        isNumber: 'Должно быть число'
+      };
+    }
+  }
 
-  if (props.isDate) isError = !getIsDate();
+  if (!isError && props.lessThanNumber !== undefined) {
+    const isErrorLessThanNumber = !getIsLessThanNumber(props.lessThanNumber);
+    isError = isErrorLessThanNumber || isError;
 
-  if (props.isAllowEmpty && isError) isError = !getAllowEmpty();
+    if (isErrorLessThanNumber) {
+      messages = {
+        ...messages,
+        lessThanNumber: `Должно быть меньше ${props.lessThanNumber}`
+      };
+    }
+  }
+
+  if (!isError && props.moreThanNumber !== undefined) {
+    const isErrorMoreThanNumber = !getIsMoreThanNumber(props.moreThanNumber);
+    isError = isErrorMoreThanNumber || isError;
+
+    if (isErrorMoreThanNumber) {
+      messages = {
+        ...messages,
+        moreThanNumber: `Должно быть больше ${props.moreThanNumber}`
+      };
+    }
+  }
+
+  // Проверка на строку
+  if (props.isString) {
+    const isErrorString = !getIsString();
+    isError = isErrorString || isError;
+
+    if (isErrorString) {
+      messages = {
+        ...messages,
+        isString: 'Должна быть строка'
+      };
+    }
+  }
+
+  // Проверка на дату
+  if (props.isDate) {
+    const isErrorDate = !getIsDate();
+    isError = isErrorDate || isError;
+    if (isErrorDate) {
+      messages = {
+        ...messages,
+        isDate: 'Должна быть дата'
+      };
+    }
+  }
+
+  // Проверка на то, что дата меньше указанной
+  if (props.lessThanDate) {
+    const isErrorLessThanDate = !getIsLessThanDate(props.lessThanDate);
+    isError = isErrorLessThanDate || isError;
+
+    if (isErrorLessThanDate) {
+      messages = {
+        ...messages,
+        lessThanDate: `Должна быть меньше ${props.lessThanDate}`
+      };
+    }
+  }
+
+  // Проверка на то, что дата больше указанной
+  if (props.moreThanDate) {
+    const isErrorMoreThanDate = !getIsMoreThanDate(props.moreThanDate);
+    isError = isErrorMoreThanDate || isError;
+
+    if (isErrorMoreThanDate) {
+      messages = {
+        ...messages,
+        moreThanDate: `Должна быть больше ${props.moreThanDate}`
+      };
+    }
+  }
+
+  // Допускается ли пустое значение
+  if (props.isAllowEmpty && !props.isNotEmpty && isError)
+    isError = !getAllowEmpty();
+
+  // Проверка на пустоту
+  if (props.isNotEmpty) {
+    const isErrorNotEmpty = !getIsNotEmpty();
+    isError = isErrorNotEmpty || isError;
+
+    if (isErrorNotEmpty) {
+      messages = {
+        ...messages,
+        isNotEmpty: 'Не должно быть пустым'
+      };
+    }
+  }
 
   state.isError = isError;
+
+  console.log(messages);
 };
 
 onMounted(() => {

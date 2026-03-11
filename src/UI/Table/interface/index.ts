@@ -49,8 +49,32 @@ export interface ITableListEmit<T = number> {
 }
 
 export interface IValidateTd extends IDataTestidProp {
+  // tableName: string;
+  // name: string;
+  // id: string | number;
+  // Проверяемое значение.
+  // Используем если вложенный компонент сложный
+  value?: string;
+  // Проверка на число
   isNumber?: boolean;
+  // Проверка числа на то что оно меньше определенного числа
+  // Включает в себя проверку на число
+  lessThanNumber?: number;
+  // Проверка числа на то что оно больше определенного числа
+  // Включает в себя проверку на число
+  moreThanNumber?: number;
+  // Проверка на строку
   isString?: boolean;
+  // Проверку на дату формата dd.mm.yyyy // dd.mm.yyyy hh:mm // dd.mm.yyyy hh:mm:ss
   isDate?: boolean;
+  // Проверка даты на то, что она меньше определенной даты
+  // Включает проверку на дату
+  lessThanDate?: Date;
+  // Проверка даты на то, что она больше определенной даты
+  // Включает проверку на дату
+  moreThanDate?: Date;
+  // допускаются пустые значения `'' || null || undefined || '-'`
   isAllowEmpty?: boolean;
+  // Проверка на то что значение не пустое
+  isNotEmpty?: boolean;
 }

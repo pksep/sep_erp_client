@@ -626,9 +626,11 @@
             </YTableTd>
 
             <!-- Наименование -->
-            <YTableTd
+            <ValidateTd
               class="executive-table__td link"
+              is-not-empty
               :data-testid="`${dataTestid}-Row${item.id}-Name`"
+              :value="item.name"
               @click.stop="handleClickName(item)"
             >
               <TableNameCell
@@ -639,10 +641,10 @@
               >
                 {{ item.name }}
               </TableNameCell>
-            </YTableTd>
+            </ValidateTd>
 
             <!-- Начало работ по операции -->
-            <YTableTd
+            <ValidateTd
               class="executive-table__td center"
               :class="[
                 getStartTimeClass(item.startTime, item.firstPlanReadyDate)
@@ -650,7 +652,7 @@
               :data-testid="`${dataTestid}-Row${item.id}-RequiredTime`"
             >
               {{ item?.startTime || '-' }}
-            </YTableTd>
+            </ValidateTd>
 
             <!-- Дата Требуемой готовности на операцию -->
             <ValidateTd
