@@ -434,7 +434,7 @@ const initCheck = (): void => {
 
   state.isError = isError;
 
-  console.log(messages);
+  if (Object.entries(messages).length && state.isError) console.log(messages);
 };
 
 onMounted(() => {
