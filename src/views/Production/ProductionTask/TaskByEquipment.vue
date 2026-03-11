@@ -313,7 +313,7 @@ const getTaskByEquipmentItem = (
     countByProductionTask: item.orderedByCurrentTask,
     operation: item.operationQuantity || 0,
     operationArr: item?.techProcess?.operations || [],
-    remaining: leftToDo(item),
+    remaining: item.productionEntityId === 256482 ? '-' : leftToDo(item),
     currentOperation: item.mainOperation
       ? getOperation(
           item.mainOperation,

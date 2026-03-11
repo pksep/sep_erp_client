@@ -653,8 +653,10 @@
             </YTableTd>
 
             <!-- Дата Требуемой готовности на операцию -->
-            <YTableTd
+            <ValidateTd
               class="executive-table__td center"
+              is-allow-empty
+              is-date
               :data-testid="`${dataTestid}-Row${item.id}-DateShipment`"
             >
               {{
@@ -662,11 +664,12 @@
                   ? getLocalDateAndTime(item.requiredTime, true)
                   : '-'
               }}
-            </YTableTd>
+            </ValidateTd>
 
             <!-- Дата планируемой готовности на операцию -->
-            <YTableTd
+            <ValidateTd
               class="executive-table__td center"
+              is-date
               :class="{
                 'executive-table__td_danger': getAlertDateClass(
                   item.calculatedTime,
@@ -685,7 +688,7 @@
                 v-if="getAlertIsNotExistMainTime(item.operationArr)"
                 class="executive-table__icon executive-table__icon_not-exist"
               />
-            </YTableTd>
+            </ValidateTd>
 
             <!-- Расчетное время выполнения ч/мин -->
             <YTableTd
@@ -704,11 +707,12 @@
             </YTableTd>
 
             <!-- Осталось сделать -->
-            <YTableTd
+            <ValidateTd
               class="executive-table__td center"
+              is-number
               :data-testid="`${dataTestid}-Row${item.id}-Remaining`"
             >
-              {{ item.remaining }}</YTableTd
+              {{ item.remaining }}</ValidateTd
             >
 
             <!-- Время на изготовление ч/мин -->
@@ -1048,6 +1052,7 @@ import {
 import { computed, reactive, watch } from 'vue';
 import draggableComponent from 'vuedraggable';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
+import ValidateTd from '@/UI/Table/ValidateTd.vue';
 
 defineOptions({
   name: 'ExecutiveTable'

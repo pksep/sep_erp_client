@@ -47,3 +47,10 @@ export interface ITableListProps<T = number> {
 export interface ITableListEmit<T = number> {
   (e: 'unmount-delete', id: T): void;
 }
+
+export interface IValidateTd extends IDataTestidProp {
+  isNumber?: boolean;
+  isString?: boolean;
+  isDate?: boolean;
+  isAllowEmpty?: boolean;
+}
