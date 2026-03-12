@@ -324,26 +324,6 @@
           data-testid="OperationTable-tdStartDate"
         >
           {{ item.startTime ? getLocalDateAndTime(item.startTime, true) : '-' }}
-
-          <TableTimeAttentionIcon
-            v-if="getStartTimeClass(item.startTime, item.hasOverlappingStartTime)"
-            class="operation-table-production-mo__icon_time"
-            :tooltip="
-              getDateTooltip([
-                [
-                  getCheckLateStartTime(item.startTime),
-                  DateAlertMessage.earlyStartTime
-                ],
-                [
-                  getCheckOverlayStartTime(
-                    item.startTime,
-                    item.firstPlanReadyDate
-                  ),
-                  DateAlertMessage.earlyStartTimeOperation
-                ]
-              ])
-            "
-          />
         </YTableTd>
 
         <!-- Изображение -->
