@@ -331,7 +331,10 @@
         <YTableTd
           class="executive-table__td center"
           :class="[
-            getStartTimeClass(position.startTime, position.isHasIncorrectDate)
+            getStartTimeClass(
+              position.startTime,
+              position.hasOverlappingStartTime
+            )
           ]"
         >
           {{
