@@ -21,4 +21,38 @@ const getStartTimeClass = (
   return '';
 };
 
-export default getStartTimeClass;
+/**
+ * Проверка на опаздание (начало работ в прошлом относительно 'сейчас')
+ * @param startTime
+ * @returns
+ */
+const getCheckLateStartTime = (startTime?: string | Date): boolean => {
+  if (!startTime) return false;
+
+  const start = new Date(startTime).getTime();
+  const now = new Date().getTime();
+
+  return start < now;
+};
+
+/**
+ * Проверка наложения на предыдущую операцию
+ * @param startTime
+ * @param firstPlanReadyDate
+ * @returns
+ */
+const getCheckOverlayStartTime = (
+  startTime?: string | Date,
+  firstPlanReadyDate?: string | Date
+): boolean => {
+  if (!startTime) return false;
+
+  if (!firstPlanReadyDate) return false;
+
+  const start = new Date(startTime).getTime();
+  const firstPlanReady = new Date(firstPlanReadyDate).getTime();
+
+  return start < firstPlanReady;
+};
+
+export { getStartTimeClass, getCheckLateStartTime, getCheckOverlayStartTime };

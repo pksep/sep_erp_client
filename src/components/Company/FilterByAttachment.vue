@@ -7,6 +7,7 @@
       <YButton
         class="filters_by_company__button"
         data-testid="FiltersByCompany-Button"
+        data-tour-id="BaseCompany-Filter-Attachment-Btn"
         size="small"
         type="outline"
         pill

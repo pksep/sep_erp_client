@@ -378,6 +378,26 @@
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
             {{ getLocalDateAndTime(item.startTime, true) || '-' }}
+
+            <TableTimeAttentionIcon
+              v-if="getStartTimeClass(item.startTime, item.firstPlanReadyDate)"
+              class="table-complect__icon_time"
+              :tooltip="
+                getDateTooltip([
+                  [
+                    getCheckLateStartTime(item.startTime),
+                    DateAlertMessage.earlyStartTime
+                  ],
+                  [
+                    getCheckOverlayStartTime(
+                      item.startTime,
+                      item.firstPlanReadyDate
+                    ),
+                    DateAlertMessage.earlyStartTimeOperation
+                  ]
+                ])
+              "
+            />
           </YTableTd>
 
           <!-- Требуемое время готовности -->
@@ -408,6 +428,19 @@
                 ? getLocalDateAndTime(item.requiredTime, true)
                 : '-'
             }}
+
+            <TableTimeAttentionIcon
+              v-if="getAlertDateClass(item.requiredTime, item.totalTime)"
+              class="table-complect__icon_time"
+              :tooltip="
+                getDateTooltip([
+                  [
+                    getAlertDateClass(item.requiredTime, item.totalTime),
+                    DateAlertMessage.latePlaned
+                  ]
+                ])
+              "
+            />
 
             <TableIsNotExistTimeIcon
               v-if="getAlertIsNotExistMainTime(item?.operationsArr)"
@@ -742,7 +775,13 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
-import getStartTimeClass from '@/utils/date/get-start-time-class';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import { DateAlertMessage } from '@/utils/enums';
 
 defineOptions({
   name: 'TableComplectNew'
@@ -1097,5 +1136,11 @@ th.table-complect__th {
   bottom: 8px;
   right: 8px;
   color: var(--text-color);
+}
+
+.table-complect__icon_time {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
 }
 </style>

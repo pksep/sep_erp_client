@@ -1,11 +1,12 @@
 <template>
-  <BasePage>
+  <BasePage data-tour-id="BaseInventary-Main" @unmount-support="startThisTour">
     <template #title>База техники и инвентаря</template>
 
     <template #default>
       <TableInventaryList />
       <div v-if="state.hasAcess" class="action-btns">
         <YButton
+          data-tour-id="BaseInventary-CreateBtn"
           size="small"
           type="primary"
           @click="$router.push({ name: 'inventary-create' })"
@@ -16,6 +17,7 @@
           Создать
         </YButton>
         <YButton
+          data-tour-id="BaseInventary-CreateCopyBtn"
           size="small"
           type="primary"
           :disabled="!state.getOneInventary"
@@ -32,6 +34,7 @@
           Создать копированием
         </YButton>
         <YButton
+          data-tour-id="BaseInventary-EditBtn"
           size="small"
           type="primary"
           :disabled="!state.getOneInventary"
@@ -48,6 +51,7 @@
           Редактировать
         </YButton>
         <YButton
+          data-tour-id="BaseInventary-ArchiveBtn"
           size="small"
           type="primary"
           :disabled="!state.getOneInventary"
@@ -85,9 +89,12 @@ import { useAuthStore } from '@/stores/auth';
 import TableInventaryList from '@/components/Inventary/TableInventaryList.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import { useTour } from '@/extensions/use-tour';
+import { inventoryTour } from './inventory.tour';
 
 const authStore = useAuthStore();
 const inventaryStore = useInventaryStore();
+const { startThisTour } = useTour('inventory-tour', inventoryTour);
 
 const state = reactive({
   itemFiles: null,

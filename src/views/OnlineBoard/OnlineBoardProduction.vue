@@ -1,11 +1,17 @@
 <template>
-  <BasePage id="online-tablo" data-testid="OnlineBoardProduction-main">
+  <BasePage
+    id="online-tablo"
+    data-testid="OnlineBoardProduction-main"
+    data-tour-id="OnlineBoardProduction-main"
+    @unmount-support="startThisTour"
+  >
     <template #title>Онлайн табло по ПЗ</template>
 
     <div>
       <div class="header-block">
         <BoardFilters
           data-testid="OnlineBoard-boardFilters"
+          data-tour-id="OnlineBoard-boardFilters"
           :tooltip-text-date="
             state.workingType === StockOrderType.ass
               ? 'Начало работ'
@@ -23,6 +29,7 @@
       >
         <YSwitch
           class="switch"
+          data-tour-id="OnlineBoard-SwitchType"
           :default-value="state.defaultWorkingLabel"
           :items="types"
           @change="filterTypeWorkers"
@@ -30,6 +37,7 @@
         <OperationTableProduction
           :key="state.keyOperationTable"
           data-testid="OnlineBoard-operationTable"
+          data-tour-id="OnlineBoard-operationTable"
           :items="getOnlineBoardItems"
           :page="state.page"
           :search-string="state.searchString"
@@ -48,6 +56,7 @@
       <div class="action-buttons no-print" data-testid="OnlineBoard-btnControl">
         <YButton
           data-testid="OnlineBoard-PrintButton"
+          data-tour-id="OnlineBoard-PrintButton"
           size="small"
           @click="printPage"
         >
@@ -72,11 +81,14 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
-import { computed, nextTick, onMounted, reactive } from 'vue';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { ModelOperation, StockOrderType } from '@pksep/zod-shared';
 import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction.vue';
 import { showMessage } from '@/utils';
+import { useTour } from '@/extensions/use-tour';
+import { useOnboardingStore } from '@/stores/onboarding';
+import { onlineBoardProductionTour } from './online-board-production.tour';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
@@ -99,6 +111,11 @@ const { types, handleSwitch } = useSwitch([
 ]);
 
 const productionTaskStore = useProductionTaskStore();
+const { startThisTour } = useTour(
+  'online-board-production',
+  [] // Инициализируем пустым, так как будем обновлять динамически
+);
+const onboardingStore = useOnboardingStore();
 const route = useRoute();
 const state = reactive({
   page: 0,
@@ -201,7 +218,8 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     byOrder: state.filters.byOrder,
     childrenByProductionTaskIds:
       state.filters.childrenByProductionTaskIds || [],
-    userByProductioinTask: filters?.userByProductioinTask
+    userByProductioinTask: filters?.userByProductioinTask,
+    isComplect: state.filters.isReadnessToComplectation || false
   };
 
   if (filters?.byOrder?.orderId) {
@@ -304,11 +322,29 @@ const filterTypeWorkers = async (choosed: ISwitchEmitItem<StockOrderType>) => {
   await unmountRefreshFilter();
 };
 
+const updateTour = () => {
+  const steps = onlineBoardProductionTour.filter(step => {
+    if (step.options?.forType) {
+      return step.options.forType === state.workingType;
+    }
+    return true;
+  });
+  onboardingStore.registerTour('online-board-production', steps);
+};
+
+watch(
+  () => state.workingType,
+  () => {
+    updateTour();
+  }
+);
+
 onMounted(() => {
   state.defaultWorkingLabel =
     route.query.orderType === StockOrderType.ass
       ? 'Сборка'
       : 'Металлообработка';
+  updateTour();
 });
 </script>
 

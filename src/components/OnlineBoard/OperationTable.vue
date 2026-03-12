@@ -2,6 +2,7 @@
   <YTable
     class="operation-table"
     data-testid="OperationTable-table"
+    data-tour-id="OperationTable-Table"
     :column-count="
       (props.workingType === StockOrderType.ass ? 18 : 15) +
       getMaxLengthOperation
@@ -77,16 +78,21 @@
     </template>
 
     <template #head>
-      <YHeadTableRow data-testid="OperationTable-theadRow">
+      <YHeadTableRow
+        data-testid="OperationTable-theadRow"
+        data-tour-id="OperationTable-TheadRow"
+      >
         <YTableTh
           class="no-print"
           data-testid="OperationTable-Popover"
+          data-tour-id="OperationTable-Popover"
           rowspan="2"
           style="height: 30px"
         />
 
         <YTableTh
           data-testid="OperationTable-thNumber"
+          data-tour-id="OperationTable-thNumber"
           rowspan="2"
           style="height: 30px"
           >№</YTableTh
@@ -94,6 +100,7 @@
 
         <YTableTh
           data-testid="OperationTable-thImage"
+          data-tour-id="OperationTable-thImage"
           rowspan="2"
           style="height: 30px"
           >Изображение</YTableTh
@@ -101,6 +108,7 @@
 
         <YTableTh
           data-testid="OperationTable-thDesignation"
+          data-tour-id="OperationTable-thDesignation"
           rowspan="2"
           style="height: 30px"
           >Обозначение</YTableTh
@@ -108,6 +116,7 @@
 
         <YTableTh
           data-testid="OperationTable-thName"
+          data-tour-id="OperationTable-thName"
           rowspan="2"
           style="height: 30px"
           >Наименование</YTableTh
@@ -116,6 +125,7 @@
         <YTableTh
           v-if="props.workingType === StockOrderType.ass"
           data-testid="OperationTable-thType"
+          data-tour-id="OperationTable-thType"
           rowspan="2"
           style="height: 30px"
         >
@@ -125,6 +135,7 @@
         <YTableTh
           v-if="props.workingType === StockOrderType.ass"
           data-testid="OperationTable-thStartTime"
+          data-tour-id="OperationTable-thStartTime"
           rowspan="2"
           style="height: 30px"
           >Начало работ</YTableTh
@@ -132,6 +143,7 @@
 
         <YTableTh
           data-testid="OperationTable-thNeedTime"
+          data-tour-id="OperationTable-thNeedTime"
           rowspan="2"
           style="height: 30px"
         >
@@ -140,6 +152,7 @@
 
         <YTableTh
           data-testid="OperationTable-thEstimateDate"
+          data-tour-id="OperationTable-thEstimateDate"
           rowspan="2"
           style="height: 30px"
           >Расчётная дата изготовления
@@ -147,6 +160,7 @@
 
         <YTableTh
           data-testid="OperationTable-thUrgencyDate"
+          data-tour-id="OperationTable-thUrgencyDate"
           rowspan="2"
           style="height: 30px"
           >Дата по срочности</YTableTh
@@ -154,6 +168,7 @@
 
         <YTableTh
           data-testid="OperationTable-thPlanDate"
+          data-tour-id="OperationTable-thPlanDate"
           rowspan="2"
           style="height: 30px"
           >Дата плановой отгрузки</YTableTh
@@ -161,6 +176,7 @@
 
         <YTableTh
           data-testid="OperationTable-thOrdered"
+          data-tour-id="OperationTable-thOrderedByProduction"
           rowspan="2"
           style="height: 30px"
           >Заказано по ПЗ</YTableTh
@@ -168,6 +184,7 @@
 
         <YTableTh
           data-testid="OperationTable-thOrdered"
+          data-tour-id="OperationTable-thOrdered"
           rowspan="2"
           style="height: 30px"
           >Заказано</YTableTh
@@ -176,6 +193,7 @@
         <YTableTh
           v-if="props.workingType === StockOrderType.ass"
           data-testid="OperationTable-thRendessToComplectation"
+          data-tour-id="OperationTable-thRendessToComplectation"
           rowspan="2"
           style="height: 30px"
         >
@@ -184,6 +202,7 @@
 
         <YTableTh
           data-testid="OperationTable-thOperations-count"
+          data-tour-id="OperationTable-thOperations-count"
           rowspan="2"
           style="height: 30px"
           >Операции</YTableTh
@@ -191,6 +210,7 @@
 
         <YTableTh
           data-testid="OperationTable-thOperations"
+          data-tour-id="OperationTable-thOperations"
           rowspan="2"
           style="height: 30px"
           :colspan="getMaxLengthOperation"
@@ -202,6 +222,7 @@
           class="operation-table__th operation-table__th_time"
           colspan="3"
           data-testid="OperationTable-thExecutionTime"
+          data-tour-id="OperationTable-thExecutionTime"
           style="height: 30px"
         >
           Время выполнения, ч/мин
@@ -215,6 +236,7 @@
         <YTableTh
           class="operation-table__th operation-table__cell_per-item"
           data-testid="OperationTable-thItemTime"
+          data-tour-id="OperationTable-thItemTime"
           style="
             color: var(--primary-color);
             height: 50px;
@@ -227,6 +249,7 @@
         <YTableTh
           class="operation-table__th operation-table__cell_total"
           data-testid="OperationTable-thAllTime"
+          data-tour-id="OperationTable-thAllTime"
           style="
             color: var(--primary-color);
             height: 50px;
@@ -238,6 +261,7 @@
         <YTableTh
           class="operation-table__th operation-table__cell_left"
           data-testid="OperationTable-thLeftTime"
+          data-tour-id="OperationTable-thLeftTime"
           style="color: var(--primary-color); height: 50px"
         >
           Оставшиеся
@@ -249,6 +273,7 @@
       <YSearch
         v-model="state.searchString"
         data-testid="OperationTable-SearchInput"
+        data-tour-id="OperationTable-SearchInput"
         placeholder="Поиск по обозначению и наименованию"
         style="width: 590px"
         show-history
@@ -344,6 +369,26 @@
           ]"
         >
           {{ getLocalDateAndTime(item.startTime, true) || '-' }}
+
+          <TableTimeAttentionIcon
+            v-if="getStartTimeClass(item.startTime, item.firstPlanReadyDate)"
+            class="operation-table__icon_time"
+            :tooltip="
+              getDateTooltip([
+                [
+                  getCheckLateStartTime(item.startTime),
+                  DateAlertMessage.earlyStartTime
+                ],
+                [
+                  getCheckOverlayStartTime(
+                    item.startTime,
+                    item.firstPlanReadyDate
+                  ),
+                  DateAlertMessage.earlyStartTimeOperation
+                ]
+              ])
+            "
+          />
         </YTableTd>
 
         <!-- Требуемое время готовности -->
@@ -381,8 +426,26 @@
           }}
 
           <TableTimeAttentionIcon
-            v-if="item.isHasIncorrectDate"
+            v-if="
+              item.isHasIncorrectDate ||
+              getAlertDateClass(
+                item.calculateNeedsTime,
+                item.calculatedCreateTime
+              )
+            "
             class="operation-table__icon_time"
+            :tooltip="
+              getDateTooltip([
+                [item.isHasIncorrectDate, DateAlertMessage.lateNextOperation],
+                [
+                  getAlertDateClass(
+                    item.calculateNeedsTime,
+                    item.calculatedCreateTime
+                  ),
+                  DateAlertMessage.latePrepare
+                ]
+              ])
+            "
           />
 
           <TableIsNotExistTimeIcon
@@ -612,8 +675,13 @@ import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue'
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
-import getStartTimeClass from '@/utils/date/get-start-time-class';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import { DateAlertMessage } from '@/utils/enums';
 
 const props = defineProps<IOperationTabelProps>();
 

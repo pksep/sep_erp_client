@@ -1,5 +1,9 @@
 <template>
-  <BasePage data-testid="BaseFile">
+  <BasePage
+    data-testid="BaseFile"
+    data-tour-id="BaseFile-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>База файлов</template>
 
     <template #default>
@@ -7,12 +11,17 @@
         <div data-testid="BaseFile-Section-Wrapper">
           <FileWindow
             data-testid="BaseFile-FileWindow"
+            data-tour-id="BaseFile-FileWindow"
             @change-category-filter="changeBannedFilterType"
             @db-push-file="dbPushFile"
             @get-files-to-click="getFilesToClick"
           />
           <div data-testid="BaseFile-DnD">
-            <div class="base-file-page__dnd" data-testid="BaseFile-FileLoader">
+            <div
+              class="base-file-page__dnd"
+              data-testid="BaseFile-FileLoader"
+              data-tour-id="BaseFile-FileLoader"
+            >
               <FileLoader
                 data-testid="BaseFile-FileLoader-Component"
                 @unmount="unmount"
@@ -25,6 +34,7 @@
             >
               <YButton
                 data-testid="BaseFile-Buttons-Edit"
+                data-tour-id="BaseFile-Buttons-Edit"
                 size="small"
                 :disabled="state.isDisabled"
                 @click="editFile"
@@ -37,16 +47,21 @@
 
               <YButton
                 data-testid="BaseFile-Buttons-Assign"
+                data-tour-id="BaseFile-Buttons-Assign"
                 size="small"
                 :disabled="state.isDisabled"
                 @click="state.showMiniModal = !state.showMiniModal"
               >
+                <template v-slot:left-icon>
+                  <YIcon height="16" name="link" width="16" />
+                </template>
                 Присвоить
               </YButton>
               <template v-if="state.hasAccess">
                 <YButton
                   v-if="state.isBanCategory === FileCategory.ban"
                   data-testid="BaseFile-Buttons-ChangeBan"
+                  data-tour-id="BaseFile-Buttons-ChangeBan"
                   size="small"
                   :disabled="state.isDisabled"
                   @click="changeBanned"
@@ -59,6 +74,7 @@
                 <YButton
                   v-if="state.isBanCategory !== FileCategory.ban"
                   data-testid="BaseFile-Buttons-Ban"
+                  data-tour-id="BaseFile-Buttons-Ban"
                   size="small"
                   :disabled="state.isDisabled"
                   @click="changeBanned"
@@ -82,6 +98,7 @@
         <NodeTable
           v-if="state.itemFiles"
           :key="state.nodeTableKey"
+          data-tour-id="BaseFile-NodeTable"
           :data-testid="`BaseFile-NodeTable${state.nodeTableKey}`"
           :file="state.itemFiles"
         />
@@ -125,11 +142,16 @@ import NodeTable from '@/components/FileBase/NodeTable.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 
+import { useTour } from '@/extensions/use-tour';
+import { fileBaseTour } from './filebase.tour';
+
 import { FileCategory, ModelDocuments } from '@pksep/zod-shared';
 import FileLoader from '@/UI/FileLoader.vue';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
+const { startThisTour } = useTour('filebase-tour', fileBaseTour);
+
 const state = reactive({
   itemFiles: null,
   isBanCategory: '',

@@ -6,6 +6,7 @@
   >
     <YCalendar
       class="body-production-result-work__calendar"
+      data-tour-id="Results-Calendar"
       is-range
       :data-testid="`${dataTestid}-Calendar`"
       :range
@@ -18,6 +19,7 @@
     >
       <YSwitch
         class="body-production-result-work__switch"
+        data-tour-id="Results-Switch"
         :data-testid="`${dataTestid}-TableWrapper-Switch`"
         :items="switchTypes"
         @change="unmountSwitch"
@@ -38,6 +40,7 @@
 
     <YButton
       class="body-production-result-work__button"
+      data-tour-id="Results-Print"
       size="small"
       :data-testid="`${dataTestid}-ButtonPrint`"
       @click="handlePrint"

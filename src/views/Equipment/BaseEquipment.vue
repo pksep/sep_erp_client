@@ -1,5 +1,5 @@
 <template>
-  <BasePage>
+  <BasePage data-tour-id="BaseEquipment-Main" @unmount-support="startThisTour">
     <template #title>База Оборудования</template>
     <template #default>
       <TableEquipmentList data-testid="BaseEquipment" />
@@ -11,6 +11,7 @@
       >
         <YButton
           data-testid="BaseEquipment-ActionsButtons-Add"
+          data-tour-id="BaseEquipment-CreateBtn"
           size="small"
           @click="$router.push({ name: 'equipment-add' })"
         >
@@ -28,6 +29,7 @@
 
         <YButton
           data-testid="BaseEquipment-ActionsButtons-Copy"
+          data-tour-id="BaseEquipment-CreateCopyBtn"
           size="small"
           :disabled="!state.equipment"
           @click="
@@ -54,6 +56,7 @@
 
         <YButton
           data-testid="BaseEquipment-ActionsButtons-Edit"
+          data-tour-id="BaseEquipment-EditBtn"
           size="small"
           :disabled="!state.equipment"
           @click="
@@ -80,6 +83,7 @@
 
         <YButton
           data-testid="BaseEquipment-ActionsButtons-Archive"
+          data-tour-id="BaseEquipment-ArchiveBtn"
           size="small"
           :disabled="!state.equipment"
           @click="openBan"
@@ -120,9 +124,12 @@ import { useAuthStore } from '@/stores/auth';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import { useTour } from '@/extensions/use-tour';
+import { baseEquipmentTour } from './base-equipment.tour';
 
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
+const { startThisTour } = useTour('base-equipment-tour', baseEquipmentTour);
 const state = reactive({
   loader: false,
   itemFiles: null,

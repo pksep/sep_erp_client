@@ -242,6 +242,31 @@
                 ? getLocalDateAndTime(operation.startTime, true)
                 : '-'
             }}
+
+            <TableTimeAttentionIcon
+              v-if="
+                getStartTimeClass(
+                  operation.startTime,
+                  operation.firstPlanReadyDate
+                )
+              "
+              class="operation-by-pt-table__icon_time"
+              :tooltip="
+                getDateTooltip([
+                  [
+                    getCheckOverlayStartTime(
+                      operation.startTime,
+                      operation.firstPlanReadyDate
+                    ),
+                    DateAlertMessage.earlyStartTimeOperation
+                  ],
+                  [
+                    getCheckLateStartTime(operation.startTime),
+                    DateAlertMessage.earlyStartTime
+                  ]
+                ])
+              "
+            />
           </YTableTd>
 
           <!-- Дата требуемой готовности на операцию -->
@@ -272,6 +297,25 @@
                 ? getLocalDateAndTime(operation.plannedTime, true)
                 : '-'
             }}
+
+            <TableTimeAttentionIcon
+              v-if="
+                getAlertDateClass(operation.plannedTime, operation.requiredTime)
+              "
+              class="operation-by-pt-table__icon_time"
+              position="bottom-right"
+              :tooltip="
+                getDateTooltip([
+                  [
+                    getAlertDateClass(
+                      operation.plannedTime,
+                      operation.requiredTime
+                    ),
+                    DateAlertMessage.latePlaned
+                  ]
+                ])
+              "
+            />
 
             <TableIsNotExistTimeIcon
               v-if="!operation.mainTime"
@@ -319,10 +363,16 @@ import ModalListUser from '@/components/Users/ModalListUser.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
-import getStartTimeClass from '@/utils/date/get-start-time-class';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
+import { DateAlertMessage } from '@/utils/enums';
 import { getTimeFromMinute } from '@/utils/time';
 import { ModelUser, openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed, onMounted, onUnmounted, reactive } from 'vue';
@@ -586,6 +636,12 @@ th.operation-by-pt-table__th {
   color: var(--text-color);
   position: absolute;
   right: 8px;
+  bottom: 8px;
+}
+
+.operation-by-pt-table__icon_time {
+  position: absolute;
+  left: 8px;
   bottom: 8px;
 }
 </style>

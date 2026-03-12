@@ -1,13 +1,25 @@
-const getDateTooltip = <T extends (...args: any[]) => string | boolean>(
-  items: [calle: T, tooltip: string][]
+/**
+ * Возвращает текст ошибки из массива соответствий [условие ошибки, текст ошибки]
+ * @param items
+ * @returns
+ */
+const getDateTooltip = (
+  items: [calle: string | boolean, tooltip: string][]
 ): string => {
-  console.log(items);
+  let result = '';
+  let idx = 0;
+  for (const [calle, tooltip] of items) {
+    if (calle === true || calle !== '') {
+      if (idx === 0) {
+        result = tooltip;
+      } else {
+        result += `. ${tooltip}`;
+      }
+    }
 
-  // const tooltip = '';
-  // for (const [func, tooltip] of items) {
-  //   const res = func();
-  // }
-  return '';
+    idx++;
+  }
+  return result;
 };
 
 export default getDateTooltip;

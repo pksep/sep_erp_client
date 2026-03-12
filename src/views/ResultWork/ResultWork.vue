@@ -1,14 +1,22 @@
 <template>
-  <BasePage id="result-work" class="result-work" data-testid="ResultWork">
+  <BasePage
+    id="result-work"
+    class="result-work"
+    data-testid="ResultWork"
+    data-tour-id="ResultWork-Main"
+    @unmount-support="startTour"
+  >
     <template #title> Результаты работы </template>
     <template #default>
       <div class="result-work__content">
         <div
           class="result-work__responsible-block"
           data-testid="ResultWork-ResponsibleBlock"
+          data-tour-id="ResultWork-ResponsibleBlock"
         >
           <YCalendar
             data-testid="ResultWork-ResponsibleBlock-Calendar"
+            data-tour-id="ResultWork-Calendar"
             is-range
             :range
             @change="handleRange"
@@ -18,6 +26,7 @@
             v-model="stateTable.choosenUsers"
             class="result-work__select"
             data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
+            data-tour-id="ResultWork-SelectEmployee"
             default-option="Все"
             title="Сотрудники:"
             is-posible-to-clear
@@ -32,6 +41,7 @@
             v-model="stateTable.selectTypeOperation"
             class="result-work__responsible-select-list"
             data-testid="ResultWork-ResponsibleBlock-SelectOperation"
+            data-tour-id="ResultWork-SelectOperation"
             default-option="Все"
             title="Тип операции:"
             is-posible-to-clear
@@ -42,6 +52,7 @@
 
           <YButton
             data-testid="ResultWork-ResponsibleBlock-Clear"
+            data-tour-id="ResultWork-Clear"
             size="small"
             type="primary"
             :disabled="isClearDisabled"
@@ -51,7 +62,7 @@
           </YButton>
         </div>
 
-        <div class="result-work__table-wrapper">
+        <div class="result-work__table-wrapper" data-tour-id="ResultWork-Table">
           <TableResultWorkers
             :items="stateTable.items"
             :search-value="stateTable.searchString"
@@ -64,6 +75,7 @@
         <YButton
           class="result-work__print-button no-print"
           data-testid="ResultWork-Button-Print"
+          data-tour-id="ResultWork-Print"
           size="small"
           @click="printPage"
         >
@@ -98,6 +110,8 @@ import { areDatesEqual } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useResultWorkTable from '@/components/ResultWork/extensions/use-result-work-table';
 import printJS from 'print-js';
+import { useOnboardingStore } from '@/stores/onboarding';
+import { resultWorkTour } from '@/views/ResultWork/result-work.tour';
 
 const operationStore = useOperationStore();
 
@@ -253,7 +267,14 @@ const clearResponsibleUser = (): void => {
   });
 };
 
+const onboardingStore = useOnboardingStore();
+
+const startTour = () => {
+  onboardingStore.runTour('result-work');
+};
+
 const init = async (): Promise<void> => {
+  onboardingStore.registerTour('result-work', resultWorkTour);
   await Promise.allSettled([initOperation(), initUsersFilter(), fetchMarks()]);
   state.loader = false;
 };

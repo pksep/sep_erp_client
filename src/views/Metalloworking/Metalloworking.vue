@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="metalloworking" data-testid="Metalloworking">
+  <BasePage
+    class="metalloworking"
+    data-testid="Metalloworking"
+    data-tour-id="Metalloworking-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> Металлообработка </template>
 
     <template #default>
@@ -11,6 +16,7 @@
           <YButton
             class="metalloworking__button"
             data-testid="Metalloworking-Content-RowDetal-ButtonDetalByOperation"
+            data-tour-id="Metalloworking-DetalByOperation"
             size="small"
             type="outline"
             @click="handleClickDetalByOperation"
@@ -26,6 +32,7 @@
           <OrderFilter
             class="metalloworking__order"
             data-testid="Metalloworking-Content-WithFilters-OrderFilter"
+            data-tour-id="Metalloworking-OrderFilter"
             :subtype-entity="[IzdType.detal]"
             @unmount-select="unmountSelectOrderFilter"
             @unmount-type="unmountChangeTypeOrderFilter"
@@ -38,6 +45,7 @@
             <ParentFilter
               class="metalloworking__objects"
               data-testid="Metalloworking-Content-WithFilters-Filters-ParentFilter"
+              data-tour-id="Metalloworking-ParentFilter"
               multiple
               @unmount-select="unmountChangePrantData"
             />
@@ -46,6 +54,7 @@
               v-model="stateMetalloworkinTable.usersId"
               class="metalloworking__executor"
               data-testid="Metalloworking-Content-WithFilters-Filters-ExecutorFilter"
+              data-tour-id="Metalloworking-ExecutorFilter"
               default-option="Все"
               title="Исполнитель:"
               is-posible-to-clear
@@ -101,6 +110,7 @@
               <YButton
                 class="metalloworking__button"
                 data-testid="Metalloworking-Content-WithFilters-Buttons-ColumnButton"
+                data-tour-id="Metalloworking-ColumnButton"
                 size="small"
                 :disabled="isOpenSelectTablePrint"
                 @click="handleOpenSelectTablePrint"
@@ -122,6 +132,7 @@
             <YButton
               class="metalloworking__button"
               data-testid="Metalloworking-Content-WithFilters-Buttons-PrintButton"
+              data-tour-id="Metalloworking-PrintButton"
               size="small"
               disabled
             >
@@ -131,6 +142,7 @@
             <YButton
               class="metalloworking__button"
               data-testid="Metalloworking-Content-WithFilters-Buttons-ArchiveButton"
+              data-tour-id="Metalloworking-ArchiveButton"
               size="small"
               :disabled="!isCanToArchive"
               @click="handleClickArchive"
@@ -208,8 +220,12 @@ import MetalloworkingTable from '@/components/Metalloworking/MetalloworkingTable
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { showMessage } from '@/utils';
+import { useTour } from '@/extensions/use-tour';
+import { metalloworkingTour } from './metalloworking.tour';
 
 const authStore = useAuthStore();
+
+const { startThisTour } = useTour('metalloworking-tour', metalloworkingTour);
 
 const {
   handleOpenSelectTablePrint,

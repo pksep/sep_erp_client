@@ -39,6 +39,7 @@
               <YTableTh
                 id="check"
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-Check"
                 width="26"
                 :data-testid="`${props.dataTestid}-Thead-CheckNoSetting`"
               >
@@ -46,6 +47,7 @@
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-Number"
                 width="64"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
               >
@@ -53,6 +55,7 @@
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-Order"
                 width="116"
                 :data-testid="`${props.dataTestid}-Thead-Order`"
               >
@@ -60,6 +63,7 @@
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-Article"
                 width="119"
                 :data-testid="`${props.dataTestid}-Thead-Article`"
               >
@@ -67,6 +71,7 @@
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-Name"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
                 :width="props.inModal ? '190' : '251'"
               >
@@ -74,6 +79,7 @@
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-QuanityPies"
                 width="69"
                 :data-testid="`${props.dataTestid}-Thead-QuanityPies`"
               >
@@ -81,6 +87,7 @@
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-QuanityDays"
                 width="69"
                 :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
               >
@@ -88,6 +95,7 @@
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-RemainDays"
                 width="84"
                 :data-testid="`${props.dataTestid}-Thead-RemainDays`"
               >
@@ -96,6 +104,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-Main"
                 width="179"
                 :data-testid="`${props.dataTestid}-Thead-Main`"
               >
@@ -104,6 +113,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-Buyer"
                 width="179"
                 :data-testid="`${props.dataTestid}-Thead-Buyer`"
               >
@@ -112,6 +122,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-LevelComplectation"
                 width="122"
                 :data-testid="`${props.dataTestid}-Thead-LevelComplectation`"
               >
@@ -120,6 +131,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-Status"
                 width="101"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
@@ -128,6 +140,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-DateByUrgency"
                 :data-testid="`${props.dataTestid}-Thead-DateByUrgency`"
                 :width="props.inModal ? '157' : '181'"
               >
@@ -136,6 +149,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-DatePlannedLoad"
                 style="padding-inline: 10px"
                 width="119"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
@@ -145,6 +159,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-DateFactShipments"
                 width="119"
                 :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
               >
@@ -180,6 +195,7 @@
 
               <YTableTh
                 class="table-yui-kit__th table-yui-kit__cell_time-on-mo colored"
+                data-tour-id="IssueShipment-Table-TimeMetalloworking"
                 width="85"
                 :data-testid="`${props.dataTestid}-Thead-TimeMetalloworking`"
               >
@@ -188,6 +204,7 @@
 
               <YTableTh
                 class="table-yui-kit__th table-yui-kit__cell_time-on-assembly colored"
+                data-tour-id="IssueShipment-Table-TimeAssemble"
                 width="90"
                 :data-testid="`${props.dataTestid}-Thead-TimeAssemble`"
               >
@@ -196,6 +213,7 @@
 
               <YTableTh
                 class="table-yui-kit__th table-yui-kit__cell_total-time colored"
+                data-tour-id="IssueShipment-Table-TimeAtAll"
                 width="120"
                 :data-testid="`${props.dataTestid}-Thead-TimeAtAll`"
               >
@@ -207,6 +225,7 @@
             <YSearch
               v-model="state.searchString"
               class="shipments-table__search"
+              data-tour-id="IssueShipment-Table-Search"
               show-history
               :data-testid="`${props.dataTestid}-Thead-SearchInput`"
               :placeholder="'Поиск по номеру заказа, артиклу или наименованию'"

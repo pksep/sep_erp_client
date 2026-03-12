@@ -642,6 +642,31 @@
                     ? getLocalDateAndTime(position.startTime, true)
                     : '-'
                 }}
+
+                <TableTimeAttentionIcon
+                  v-if="
+                    getCheckOverlayStartTime(
+                      position.startTime,
+                      position.firstPlanReadyDate
+                    ) || getCheckLateStartTime(position.startTime)
+                  "
+                  class="executive-table__icon_time"
+                  :tooltip="
+                    getDateTooltip([
+                      [
+                        getCheckOverlayStartTime(
+                          position.startTime,
+                          position.firstPlanReadyDate
+                        ),
+                        DateAlertMessage.earlyStartTimeOperation
+                      ],
+                      [
+                        getCheckLateStartTime(position.startTime),
+                        DateAlertMessage.earlyStartTime
+                      ]
+                    ])
+                  "
+                />
               </YTableTd>
 
               <!-- Дата требуемой готовности на операцию -->
@@ -673,6 +698,27 @@
                     ? getLocalDateAndTime(position.requiredTime, true)
                     : '-'
                 }}
+
+                <TableTimeAttentionIcon
+                  v-if="
+                    getAlertDateClass(
+                      position.requiredTime,
+                      position.calculatedTime
+                    )
+                  "
+                  class="executive-table__icon_time"
+                  :tooltip="
+                    getDateTooltip([
+                      [
+                        getAlertDateClass(
+                          position.requiredTime,
+                          position.calculatedTime
+                        ),
+                        DateAlertMessage.latePlaned
+                      ]
+                    ])
+                  "
+                />
 
                 <TableIsNotExistTimeIcon
                   v-if="getAlertIsNotExistMainTime(position.operationArr)"
@@ -723,8 +769,8 @@
                 :finished-count="position.prevOperation?.complited"
                 :is-correct-date="position?.prevOperation?.isCorrectDate"
                 :is-show-material-info="
-                  (position.prevOperation ? true : false) &&
-                  position.type === IzdType.detal
+                  position.type === IzdType.detal &&
+                  position?.prevOperation?.id === position?.operationArr[0]?.id
                 "
                 :main-time="position?.prevOperation?.mainTime"
                 @unmount-click="
@@ -751,8 +797,9 @@
                 :finished-count="position.currentOperation?.complited"
                 :is-correct-date="position?.currentOperation?.isCorrectDate"
                 :is-show-material-info="
-                  (position.prevOperation ? false : true) &&
-                  position.type === IzdType.detal
+                  position.type === IzdType.detal &&
+                  position?.currentOperation?.id ===
+                    position?.operationArr[0]?.id
                 "
                 :main-time="position?.currentOperation?.mainTime"
                 @unmount-click="
@@ -1053,7 +1100,13 @@ import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
-import getStartTimeClass from '@/utils/date/get-start-time-class';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import { DateAlertMessage } from '@/utils/enums';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
@@ -1442,5 +1495,11 @@ button.executive-table__button {
 .executive-table__wrapper {
   display: flex;
   justify-content: center;
+}
+
+.executive-table__icon_time {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
 }
 </style>

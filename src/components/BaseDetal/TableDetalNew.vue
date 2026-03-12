@@ -2,6 +2,7 @@
   <div>
     <BasePaginationTable
       ref="basePaginationTable"
+      data-tour-id="BaseDetal-Table"
       title="Деталь (Тип Д)"
       type="detal"
       :is-show-responsible-filter="false"
@@ -19,12 +20,14 @@
         <YTableTh
           class="table-detal__designation"
           data-testid="TableDetal-TableHead-Designation"
+          data-tour-id="BaseProducts-TableDetal-Th-Designation"
         >
           Обозначение
         </YTableTh>
         <YTableTh
           class="table-detal__name"
           data-testid="TableDetal-TableHead-Name"
+          data-tour-id="BaseProducts-TableDetal-Th-Name"
         >
           Наименование
         </YTableTh>

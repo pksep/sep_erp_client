@@ -237,6 +237,33 @@
                   {{
                     getLocalDateAndTime(state.operationEnitity.startTime, true)
                   }}
+
+                  <TableTimeAttentionIcon
+                    v-if="
+                      getStartTimeClass(
+                        state.operationEnitity.startTime,
+                        state.operationEnitity.hasOverlappingStartTime
+                      )
+                    "
+                    class="modal-operation-by-pt__icon_time"
+                    :tooltip="
+                      getDateTooltip([
+                        [
+                          getCheckOverlayStartTime(
+                            state.operationEnitity.startTime,
+                            state.operationEnitity.firstPlanReadyDate
+                          ),
+                          DateAlertMessage.earlyStartTimeOperation
+                        ],
+                        [
+                          getCheckLateStartTime(
+                            state.operationEnitity.startTime
+                          ),
+                          DateAlertMessage.earlyStartTime
+                        ]
+                      ])
+                    "
+                  />
                 </YTableTd>
 
                 <!-- Дата требуемой готовности на операцию -->
@@ -262,6 +289,28 @@
                   {{
                     getLocalDateAndTime(state.operationEnitity.planedTime, true)
                   }}
+
+                  <TableTimeAttentionIcon
+                    v-if="
+                      getAlertDateClass(
+                        state.operationEnitity.planedTime,
+                        state.operationEnitity.requiredTime
+                      )
+                    "
+                    class="modal-operation-by-pt__icon_time"
+                    position="bottom-right"
+                    :tooltip="
+                      getDateTooltip([
+                        [
+                          getAlertDateClass(
+                            state.operationEnitity.planedTime,
+                            state.operationEnitity.requiredTime
+                          ),
+                          DateAlertMessage.latePlaned
+                        ]
+                      ])
+                    "
+                  />
                 </YTableTd>
               </YTableRow>
             </template>
@@ -342,9 +391,16 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import RowLabel from '@/UI/Labels/RowLabel.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
+import { DateAlertMessage } from '@/utils/enums';
 import { getTimeFromMinute } from '@/utils/time';
 import { isClientError } from '@pksep/reqi';
 import {
@@ -355,7 +411,6 @@ import {
 } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
-import getStartTimeClass from '@/utils/date/get-start-time-class';
 
 const { state: stateOperationByPt, fetchTaskByOperation } =
   useOperationByPtTable({
@@ -410,6 +465,7 @@ const state = reactive<{
     requiredTime: string;
     startTime: string;
     hasOverlappingStartTime: boolean;
+    firstPlanReadyDate: string;
   };
   isShowTechProcessModal: boolean;
   isShowAssembleOperationPathModal: boolean;
@@ -445,7 +501,9 @@ const state = reactive<{
     requiredTime: '',
     startTime: '',
     timeToPrepare: 0,
-    hasOverlappingStartTime: false
+    hasOverlappingStartTime: false,
+    firstPlanReadyDate: '',
+    timeToPrepare: 0
   }
 });
 
@@ -733,7 +791,9 @@ const reset = (): void => {
     planedTimePrev: '',
     requiredTime: '',
     timeToPrepare: 0,
-    hasOverlappingStartTime: false
+    hasOverlappingStartTime: false,
+    firstPlanReadyDate: '',
+    timeToPrepare: 0
   };
 
   state.executerEntity = null;
@@ -772,7 +832,7 @@ const init = async (): Promise<void> => {
       planedTimePrev: res.mainEntity.prevСalculateNeedsTime,
       startTime: res.mainEntity.startTime,
       timeToPrepare: res.mainEntity.createTime,
-      hasOverlappingStartTime: res.mainEntity.hasOverlappingStartTime
+      firstPlanReadyDate: res.mainEntity.firstPlanReadyDate
     };
     state.operationPosId = res.mainEntity.operationPositionId;
     state.techProcessId = res.mainEntity.techProcessIds;
@@ -899,6 +959,11 @@ th.modal-operation-by-pt__th {
 }
 
 .modal-operation-by-pt__td {
+  position: relative;
+}
+
+.modal-operation-by-pt__td:has(.modal-operation-by-pt__icon_time) {
+  height: 70px;
 }
 
 .modal-operation-by-pt__executer-wrapper {
@@ -913,5 +978,11 @@ th.modal-operation-by-pt__th {
 
 .modal-operation-by-pt__label_executer :deep(.row-label__label) {
   align-self: auto;
+}
+
+.modal-operation-by-pt__icon_time {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
 }
 </style>

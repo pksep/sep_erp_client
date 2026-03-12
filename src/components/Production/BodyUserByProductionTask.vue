@@ -10,6 +10,7 @@
     >
       <YSwitch
         class="body-user-by-production-task__switch"
+        data-tour-id="UserTask-Switch"
         :data-testid="`${dataTestid}-TableWrapper-Switch`"
         :items="switchTypes"
         @change="handleSwitch"
@@ -31,6 +32,7 @@
 
     <YButton
       class="body-user-by-production-task__button"
+      data-tour-id="UserTask-Print"
       size="small"
       :data-testid="`${dataTestid}-ButtonPrint`"
       @click="handlePrint"
