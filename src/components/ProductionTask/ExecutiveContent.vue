@@ -645,10 +645,10 @@
 
                 <TableTimeAttentionIcon
                   v-if="
-                    getCheckOverlayStartTime(
+                    getStartTimeClass(
                       position.startTime,
-                      position.firstPlanReadyDate
-                    ) || getCheckLateStartTime(position.startTime)
+                      position.hasOverlappingStartTime
+                    )
                   "
                   class="executive-table__icon_time"
                   :tooltip="
