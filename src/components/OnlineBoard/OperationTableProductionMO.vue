@@ -292,14 +292,9 @@
         }}</YTableTd>
 
         <!-- Начало работ -->
-        <YTableTd
-          class="center"
-          data-testid="OperationTable-tdStartDate"
-          :class="[getStartTimeClass(item.startTime, item.hasOverlappingStartTime)]"
-          >{{
-            item.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
-          }}</YTableTd
-        >
+        <YTableTd class="center" data-testid="OperationTable-tdStartDate">{{
+          item.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
+        }}</YTableTd>
 
         <!-- Изображение -->
         <YTableTd class="center" data-testid="OperationTable-tdImage">
