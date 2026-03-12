@@ -25,7 +25,7 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
       const yeasterday = new Date();
       yeasterday.setDate(yeasterday.getDate() - 1);
       const nextDay = new Date();
-      nextDay.setDate(nextDay.getDate() + 7);
+      nextDay.setDate(nextDay.getDate() + 6);
 
       const res = await fetchWorkloadByEntity({
         entityType: type,
