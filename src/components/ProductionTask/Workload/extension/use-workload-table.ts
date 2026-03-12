@@ -3,6 +3,7 @@ import {
   IWorkloadExecuter,
   IWorkloadItem
 } from '@/components/ProductionTask/Workload/interface';
+import { getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import {
   IWorkloadByEntityResponse,
@@ -27,11 +28,16 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
       const nextDay = new Date();
       nextDay.setDate(nextDay.getDate() + 6);
 
+      const range = getTimeForRequest({
+        start: yeasterday,
+        end: nextDay
+      });
+
       const res = await fetchWorkloadByEntity({
         entityType: type,
         range: {
-          start: yeasterday.toString(),
-          end: nextDay.toString()
+          start: range.start.toString(),
+          end: range.end.toString()
         }
       });
 
