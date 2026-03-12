@@ -332,7 +332,8 @@ const getTaskByEquipmentItem = (
     dateExecution: getLocalDate(item?.productionTaskDueData, '-'),
     countByProductionTask: item.orderedByCurrentTask,
     operation: item.operationQuantity || 0,
-    operationArr: item?.techProcess?.operations || [],
+    operationArr:
+      item?.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
     remaining: leftToDo(item),
     currentOperation: item.mainOperation
       ? getOperation(

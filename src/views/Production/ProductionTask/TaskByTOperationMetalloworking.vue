@@ -305,7 +305,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
           item.isHasMaterial
         )
       : null,
-    operationsArr: item?.techProcesses?.operations || [],
+    operationsArr:
+      item?.techProcesses?.operations?.sort((a, b) => a.idx - b.idx) || [],
     marks:
       item.currentOperation?.marks?.filter(item => !item.ban).map(getMark) ||
       [],

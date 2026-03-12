@@ -450,8 +450,8 @@
           :is-correct-date="position?.prevOperation?.isCorrectDate"
           :is-has-material="position?.prevOperation?.isHasMaterial"
           :is-show-material-info="
-            (position.prevOperation ? true : false) &&
-            position.type === IzdType.detal
+            position.type === IzdType.detal &&
+            position?.prevOperation?.id === position?.operationsArr[0]?.id
           "
           :main-time="position?.prevOperation?.mainTime"
           @unmount-click="
@@ -481,8 +481,8 @@
           :is-correct-date="position?.currentOperation?.isCorrectDate"
           :is-has-material="position?.currentOperation?.isHasMaterial"
           :is-show-material-info="
-            (position.prevOperation ? false : true) &&
-            position.type === IzdType.detal
+            position.type === IzdType.detal &&
+            position?.currentOperation?.id === position?.operationsArr[0]?.id
           "
           :main-time="position?.currentOperation?.mainTime"
           @unmount-click="

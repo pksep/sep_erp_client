@@ -765,8 +765,8 @@
                 :finished-count="position.prevOperation?.complited"
                 :is-correct-date="position?.prevOperation?.isCorrectDate"
                 :is-show-material-info="
-                  (position.prevOperation ? true : false) &&
-                  position.type === IzdType.detal
+                  position.type === IzdType.detal &&
+                  position?.prevOperation?.id === position?.operationArr[0]?.id
                 "
                 :main-time="position?.prevOperation?.mainTime"
                 @unmount-click="
@@ -793,8 +793,9 @@
                 :finished-count="position.currentOperation?.complited"
                 :is-correct-date="position?.currentOperation?.isCorrectDate"
                 :is-show-material-info="
-                  (position.prevOperation ? false : true) &&
-                  position.type === IzdType.detal
+                  position.type === IzdType.detal &&
+                  position?.currentOperation?.id ===
+                    position?.operationArr[0]?.id
                 "
                 :main-time="position?.currentOperation?.mainTime"
                 @unmount-click="
