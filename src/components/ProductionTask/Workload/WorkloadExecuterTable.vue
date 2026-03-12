@@ -32,6 +32,11 @@
           :data-testid="`${dataTestid}-HeadRow-ThDate`"
         >
           {{ getLocalDate(date) }}
+
+          <template v-if="getLocalDate(date) === today">
+            <br />
+            (сегодня)
+          </template>
         </YTableTh>
       </YHeadTableRow>
     </template>

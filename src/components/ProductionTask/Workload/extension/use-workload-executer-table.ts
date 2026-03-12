@@ -1,6 +1,6 @@
 import useProductionTask from '@/api/production-task';
 import { IWorkloadExecuter } from '@/components/ProductionTask/Workload/interface';
-import { getTimeForRequest } from '@/utils/date/default-date';
+import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { IWorkloadByEntityResponse, StockOrderType } from '@pksep/zod-shared';
 import { reactive } from 'vue';
@@ -29,8 +29,8 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
       const res = await fetchWorkloadByEntity({
         entityType: type,
         range: {
-          start: range.start.toString(),
-          end: range.end.toString()
+          start: getFormatedDate(range.start),
+          end: getFormatedDate(range.end)
         }
       });
 

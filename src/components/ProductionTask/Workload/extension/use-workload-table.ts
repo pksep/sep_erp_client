@@ -3,7 +3,7 @@ import {
   IWorkloadExecuter,
   IWorkloadItem
 } from '@/components/ProductionTask/Workload/interface';
-import { getTimeForRequest } from '@/utils/date/default-date';
+import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import {
   IWorkloadByEntityResponse,
@@ -36,8 +36,8 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
       const res = await fetchWorkloadByEntity({
         entityType: type,
         range: {
-          start: range.start.toString(),
-          end: range.end.toString()
+          start: getFormatedDate(range.start),
+          end: getFormatedDate(range.end)
         }
       });
 
