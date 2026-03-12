@@ -15,6 +15,8 @@
 </template>
 
 <script setup lang="ts">
+import { DateAlertMessage } from '@/utils/enums';
+
 defineOptions({
   name: 'TableTimeAttentionIcon'
 });
@@ -24,8 +26,7 @@ withDefaults(
     tooltip?: string;
   }>(),
   {
-    tooltip:
-      'Дата планируемой готовности на операцию позднее даты начала на след. операции'
+    tooltip: DateAlertMessage.lateNextOperation
   }
 );
 </script>

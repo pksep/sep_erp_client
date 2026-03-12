@@ -487,7 +487,7 @@
             <!-- Начало работ -->
             <YTableTd
               v-if="props.workingType === StockOrderType.ass"
-              class="center"
+              class="center operation-table-production__td"
               data-testid="OperationTableProduction-tdUrgencyDate"
               :class="[
                 getStartTimeClass(
@@ -502,6 +502,31 @@
                   ? getLocalDateAndTime(productionItem.startTime, true)
                   : '-'
               }}
+
+              <TableTimeAttentionIcon
+                v-if="
+                  getStartTimeClass(
+                    productionItem.startTime,
+                    productionItem.firstPlanReadyDate
+                  )
+                "
+                class="operation-table-production__icon_time"
+                :tooltip="
+                  getDateTooltip([
+                    [
+                      getCheckOverlayStartTime(
+                        productionItem.startTime,
+                        productionItem.firstPlanReadyDate
+                      ),
+                      DateAlertMessage.earlyStartTimeOperation
+                    ],
+                    [
+                      getCheckLateStartTime(productionItem.startTime),
+                      DateAlertMessage.earlyStartTime
+                    ]
+                  ])
+                "
+              />
             </YTableTd>
 
             <!-- Требуемое время готовности -->
@@ -544,8 +569,29 @@
               }}
 
               <TableTimeAttentionIcon
-                v-if="productionItem.isHasIncorrectDate"
+                v-if="
+                  productionItem.isHasIncorrectDate ||
+                  getAlertDateClass(
+                    productionItem.calculateNeedsTime,
+                    productionItem.calculatedCreateTime
+                  )
+                "
                 class="operation-table-production__icon_time"
+                :tooltip="
+                  getDateTooltip([
+                    [
+                      productionItem.isHasIncorrectDate,
+                      DateAlertMessage.lateNextOperation
+                    ],
+                    [
+                      getAlertDateClass(
+                        productionItem.calculateNeedsTime,
+                        productionItem.calculatedCreateTime
+                      ),
+                      DateAlertMessage.latePrepare
+                    ]
+                  ])
+                "
               />
 
               <TableIsNotExistTimeIcon
@@ -802,8 +848,13 @@ import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.v
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
-import getStartTimeClass from '@/utils/date/get-start-time-class';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import { DateAlertMessage } from '@/utils/enums';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
