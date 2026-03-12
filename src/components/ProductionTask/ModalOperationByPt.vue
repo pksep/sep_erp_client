@@ -220,7 +220,10 @@
                 <!-- Дата планируемой готовности на пред. операцию -->
                 <YTableTd class="modal-operation-by-pt__td center">
                   {{
-                    getLocalDateAndTime(state.operationEnitity.planedTime, true)
+                    getLocalDateAndTime(
+                      state.operationEnitity.planedTimePrev,
+                      true
+                    )
                   }}
                 </YTableTd>
 
