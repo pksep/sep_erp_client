@@ -18,13 +18,8 @@ importers:
         specifier: ^0.0.26
         version: 0.0.26
       '@pksep/yui':
-<<<<<<< HEAD
-        specifier: 0.1.204
-        version: 0.1.204(@floating-ui/dom@1.7.6)(@floating-ui/utils@0.2.11)(@tiptap/extensions@3.20.1(@tiptap/core@3.20.1(@tiptap/pm@3.20.1))(@tiptap/pm@3.20.1))(@tiptap/pm@3.20.1)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.30(typescript@5.6.3))
-=======
         specifier: 0.1.211
         version: 0.1.211(@floating-ui/dom@1.7.6)(@floating-ui/utils@0.2.11)(@tiptap/extensions@3.20.1(@tiptap/core@3.20.1(@tiptap/pm@3.20.1))(@tiptap/pm@3.20.1))(@tiptap/pm@3.20.1)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.30(typescript@5.6.3))
->>>>>>> 6c732f4a8c932ccdaf16e637edd8d44028ebd60a
       '@pksep/zod-shared':
         specifier: ^0.0.510
         version: 0.0.510
@@ -4006,7 +4001,6 @@ packages:
     engines: {node: '>=0.6.0', teleport: '>=0.2.0'}
     deprecated: |-
       You or someone you depend on is using Q, the JavaScript Promise library that gave JavaScript developers strong feelings about promises. They can almost certainly migrate to the native JavaScript promise now. Thank you literally everyone for joining me in this bet against the odds. Be excellent to each other.
-
       (For a CapTP with native promises, see @endo/eventual-send and @endo/captp)
 
   qr-creator@1.0.0:
@@ -5547,11 +5541,7 @@ snapshots:
       content-type: 1.0.5
       lz-string: 1.5.0
 
-<<<<<<< HEAD
-  '@pksep/yui@0.1.204(@floating-ui/dom@1.7.6)(@floating-ui/utils@0.2.11)(@tiptap/extensions@3.20.1(@tiptap/core@3.20.1(@tiptap/pm@3.20.1))(@tiptap/pm@3.20.1))(@tiptap/pm@3.20.1)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.30(typescript@5.6.3))':
-=======
   '@pksep/yui@0.1.211(@floating-ui/dom@1.7.6)(@floating-ui/utils@0.2.11)(@tiptap/extensions@3.20.1(@tiptap/core@3.20.1(@tiptap/pm@3.20.1))(@tiptap/pm@3.20.1))(@tiptap/pm@3.20.1)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.30(typescript@5.6.3))':
->>>>>>> 6c732f4a8c932ccdaf16e637edd8d44028ebd60a
     dependencies:
       '@floating-ui/vue': 1.1.11(vue@3.5.30(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.8
@@ -6568,11 +6558,7 @@ snapshots:
     dependencies:
       baseline-browser-mapping: 2.10.0
       caniuse-lite: 1.0.30001778
-<<<<<<< HEAD
-      electron-to-chromium: 1.5.307
-=======
       electron-to-chromium: 1.5.313
->>>>>>> 6c732f4a8c932ccdaf16e637edd8d44028ebd60a
       node-releases: 2.0.36
       update-browserslist-db: 1.2.3(browserslist@4.28.1)
 
