@@ -247,7 +247,7 @@
               v-if="
                 getStartTimeClass(
                   operation.startTime,
-                  operation.firstPlanReadyDate
+                  operation.hasOverlappingStartTime
                 )
               "
               class="operation-by-pt-table__icon_time"
@@ -368,7 +368,8 @@ import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
-import getStartTimeClass, {
+import {
+  getStartTimeClass,
   getCheckLateStartTime,
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';

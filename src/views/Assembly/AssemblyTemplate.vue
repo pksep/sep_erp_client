@@ -382,7 +382,7 @@
                     v-if="
                       getStartTimeClass(
                         assemble.startTime,
-                        assemble.firstPlanReadyDate
+                        assemble.hasOverlappingStartTime
                       )
                     "
                     class="assembly-template__icon_time"
@@ -861,7 +861,8 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
-import getStartTimeClass, {
+import {
+  getStartTimeClass,
   getCheckLateStartTime,
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';

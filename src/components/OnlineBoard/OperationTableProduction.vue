@@ -507,7 +507,7 @@
                 v-if="
                   getStartTimeClass(
                     productionItem.startTime,
-                    productionItem.firstPlanReadyDate
+                    productionItem.hasOverlappingStartTime
                   )
                 "
                 class="operation-table-production__icon_time"
@@ -848,7 +848,8 @@ import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.v
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
-import getStartTimeClass, {
+import {
+  getStartTimeClass,
   getCheckLateStartTime,
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';

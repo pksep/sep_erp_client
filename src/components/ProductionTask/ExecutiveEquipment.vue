@@ -649,11 +649,14 @@
               ]"
               :data-testid="`${dataTestid}-Row${item.id}-RequiredTime`"
             >
-              {{ getLocalDateAndTime(item.startTime, true) || '-'}}
+              {{ getLocalDateAndTime(item.startTime, true) || '-' }}
 
               <TableTimeAttentionIcon
                 v-if="
-                  getStartTimeClass(item.startTime, item.firstPlanReadyDate)
+                  getStartTimeClass(
+                    item.startTime,
+                    item.hasOverlappingStartTime
+                  )
                 "
                 class="executive-table__icon_time"
                 :tooltip="
@@ -1076,7 +1079,8 @@ import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
-import getStartTimeClass, {
+import {
+  getStartTimeClass,
   getCheckLateStartTime,
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';

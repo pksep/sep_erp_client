@@ -345,7 +345,10 @@
 
           <TableTimeAttentionIcon
             v-if="
-              getStartTimeClass(position.startTime, position.firstPlanReadyDate)
+              getStartTimeClass(
+                position.startTime,
+                position.hasOverlappingStartTime
+              )
             "
             class="executive-table__icon_time"
             :tooltip="
@@ -713,7 +716,8 @@ import {
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import getStartTimeClass, {
+import {
+  getStartTimeClass,
   getCheckLateStartTime,
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';

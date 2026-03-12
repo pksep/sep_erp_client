@@ -326,7 +326,7 @@
           {{ item.startTime ? getLocalDateAndTime(item.startTime, true) : '-' }}
 
           <TableTimeAttentionIcon
-            v-if="getStartTimeClass(item.startTime, item.firstPlanReadyDate)"
+            v-if="getStartTimeClass(item.startTime, item.hasOverlappingStartTime)"
             class="operation-table-production-mo__icon_time"
             :tooltip="
               getDateTooltip([
@@ -656,7 +656,8 @@ import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.v
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
-import getStartTimeClass, {
+import {
+  getStartTimeClass,
   getCheckLateStartTime,
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';
