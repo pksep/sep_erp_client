@@ -88,9 +88,17 @@
               executer.daysMap[date]?.normHours !== 0
             "
           >
-            {{ executer.daysMap[date]?.normHours || 0 }}
+            {{
+              executer.daysMap[date]?.normHours
+                ? getTimeHoursFromMinutes(executer.daysMap[date]?.normHours)
+                : 0
+            }}
             /
-            {{ executer.daysMap[date]?.deltaTime || 0 }}
+            {{
+              executer.daysMap[date]?.deltaTime
+                ? getTimeMinutes(executer.daysMap[date]?.deltaTime)
+                : 0
+            }}
           </template>
 
           <template v-else> - </template>
@@ -106,6 +114,10 @@ import {
   IWorkloadExecuterTableProps
 } from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import {
+  getTimeHoursFromMinutes,
+  getTimeMinutes
+} from '@/utils/date/default-date';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
