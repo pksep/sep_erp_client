@@ -1,0 +1,268 @@
+<template>
+  <YTable class="workload-table" :data-testid>
+    <template #head>
+      <YHeadTableRow
+        class="workload-table__head-row"
+        :data-testid="`${dataTestid}-HeadRow`"
+      >
+        <YTableTh
+          class="workload-table__th workload-table__th_operation"
+          :data-testid="`${dataTestid}-HeadRow-ThOperation`"
+        >
+          Операция
+        </YTableTh>
+
+        <YTableTh
+          class="workload-table__th workload-table__th_number"
+          :data-testid="`${dataTestid}-HeadRow-ThNumber`"
+        >
+          №
+        </YTableTh>
+
+        <YTableTh
+          class="workload-table__th workload-table__th_executer"
+          :data-testid="`${dataTestid}-HeadRow-ThExecuter`"
+        >
+          {{ executerLabel }}
+        </YTableTh>
+
+        <YTableTh
+          v-for="date in datesArray"
+          :key="date"
+          class="workload-table__th workload-table__th_date"
+          :class="[
+            {
+              'workload-table__th_past':
+                new Date(date) < new Date() &&
+                !(getLocalDate(date) === getLocalDate(new Date()))
+            }
+          ]"
+          :data-testid="`${dataTestid}-HeadRow-ThDate`"
+        >
+          {{ getLocalDate(date) }}
+
+          <template v-if="getLocalDate(date) === getLocalDate(new Date())">
+            <br />
+            (сегодня)
+          </template>
+        </YTableTh>
+      </YHeadTableRow>
+    </template>
+
+    <template #body>
+      <template v-for="operation in items" :key="operation.typeOperationId">
+        <YTableRow
+          class="workload-table__row workload-table__row_operation"
+          :data-testid="`${dataTestid}-TableRowOperation-${operation.typeOperationId}`"
+        >
+          <YTableTd
+            class="workload-table__td link"
+            :data-testid="`${dataTestid}-TableRowOperation-${operation.typeOperationId}-OperationName`"
+            :rowspan="operation.executers.length + 1"
+            @click="handleClickOnOperation(operation.typeOperationId)"
+          >
+            {{ operation.operationName }}
+          </YTableTd>
+        </YTableRow>
+
+        <YTableRow
+          v-for="(executer, idx) in operation.executers"
+          :key="executer.executer.id"
+          class="workload-table__row workload-table__row_executer"
+          :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}`"
+        >
+          <YTableTd
+            class="workload-table__td center"
+            :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}-Number`"
+          >
+            {{ idx + 1 }}
+          </YTableTd>
+
+          <YTableTd
+            class="workload-table__td link"
+            :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}-Executer`"
+            @click="handleClickOnExecuter(executer.executer.id)"
+          >
+            {{ executer.executer.label }}
+          </YTableTd>
+
+          <YTableTd
+            v-for="date in datesArray"
+            :key="date"
+            class="workload-table__td center"
+            :class="[
+              {
+                'workload-table__td_green':
+                  executer.days.find(d => d?.workDate === date)?.deltaTime >=
+                    0 &&
+                  executer.days.find(d => d?.workDate === date)?.normHours > 0,
+                'workload-table__td_red':
+                  executer.days.find(d => d?.workDate === date)?.deltaTime <
+                    0 ||
+                  (new Date(date) < new Date() &&
+                    !(getLocalDate(date) === getLocalDate(new Date())))
+              }
+            ]"
+            :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}-Date`"
+          >
+            <template
+              v-if="
+                executer.days.find(d => d?.workDate === date) ||
+                executer.days.find(d => d?.workDate === date)
+              "
+            >
+              {{
+                executer.days.find(d => d?.workDate === date)?.normHours || 0
+              }}
+              /
+              {{
+                executer.days.find(d => d?.workDate === date)?.deltaTime || 0
+              }}
+            </template>
+
+            <template v-else> - </template>
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </template>
+  </YTable>
+</template>
+
+<script setup lang="ts">
+import { IWorkloadTableProps } from '@/components/ProductionTask/Workload/interface';
+import { getLocalDate } from '@/utils/date/date-to-locale';
+import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
+import { computed } from 'vue';
+import { RouteLocationResolved, useRouter } from 'vue-router';
+
+defineOptions({
+  name: 'WorkloadTable'
+});
+
+const router = useRouter();
+
+const props = withDefaults(defineProps<IWorkloadTableProps>(), {
+  dataTestid: 'WorkloadTable'
+});
+
+const executerLabel = computed(() => {
+  if (props.type === StockOrderType.ass) return 'Исполнитель';
+  return 'Оборудование';
+});
+
+const datesArray = computed(() => {
+  const dates = Array.from(
+    new Set(
+      props.items
+        .flatMap(i => i.executers)
+        .flatMap(i => i.days)
+        .map(d => d?.workDate)
+    )
+  ).sort();
+
+  return dates;
+});
+
+const handleClickOnOperation = (id: number): void => {
+  let route: RouteLocationResolved;
+  if (props.type === StockOrderType.metall) {
+    route = router.resolve({
+      name: 'task-by-toperation-metalloworking',
+      query: {
+        tOperationId: id
+      }
+    });
+  } else {
+    route = router.resolve({
+      name: 'production-task-by-toperation',
+      query: {
+        tOperationId: id
+      }
+    });
+  }
+
+  openInNewTab(route.fullPath);
+};
+
+const handleClickOnExecuter = (id: number): void => {
+  let route: RouteLocationResolved;
+
+  if (props.type === StockOrderType.metall) {
+    route = router.resolve({
+      name: 'task-by-equipment',
+      params: {
+        taskId: 'null',
+        equipmentId: id
+      }
+    });
+  } else {
+    route = router.resolve({
+      name: 'task-by-user',
+      params: {
+        taskId: 'null',
+        userId: id
+      }
+    });
+  }
+
+  openInNewTab(route.fullPath);
+};
+</script>
+
+<style scoped>
+.workload-table {
+}
+.workload-table__head-row {
+}
+
+th.workload-table__th {
+  height: 66px;
+  line-height: 100%;
+}
+.workload-table__th_operation {
+  width: 300px;
+}
+
+.workload-table__th_number {
+  width: 64px;
+}
+
+.workload-table__th_executer {
+  width: 285px;
+}
+
+.workload-table__th_date {
+  width: 122px;
+}
+
+.workload-table__th_past {
+  background-color: var(--ban-color);
+}
+
+.workload-table__row {
+}
+
+.workload-table__row_operation {
+}
+
+.workload-table__row_operation .workload-table__td {
+  border-right: 0.5px solid var(--border-color);
+}
+
+.workload-table__row:nth-child(2) .workload-table__td {
+  border-top: 0.5px solid transparent;
+}
+
+.workload-table__row_executer {
+}
+
+.workload-table__td {
+}
+
+.workload-table__td_green {
+  background-color: var(--positive-color);
+}
+.workload-table__td_red {
+  background-color: var(--ban-active-color);
+}
+</style>
