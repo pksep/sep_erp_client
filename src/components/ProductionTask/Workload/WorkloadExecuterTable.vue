@@ -1,15 +1,20 @@
 <template>
-  <YTable class="workload-executer-table">
+  <YTable class="workload-executer-table" :data-testid>
     <template #head>
-      <YHeadTableRow class="workload-executer-table__head-row">
+      <YHeadTableRow
+        class="workload-executer-table__head-row"
+        :data-testid="`${dataTestid}-HeadRow`"
+      >
         <YTableTh
           class="workload-executer-table__th workload-executer-table__th_number"
+          :data-testid="`${dataTestid}-HeadRow-ThNumber`"
         >
           №
         </YTableTh>
 
         <YTableTh
           class="workload-executer-table__th workload-executer-table__th_executer"
+          :data-testid="`${dataTestid}-HeadRow-ThExecuter`"
         >
           {{ executerLabel }}
         </YTableTh>
@@ -24,6 +29,7 @@
                 new Date(date) < new Date() && !(getLocalDate(date) === today)
             }
           ]"
+          :data-testid="`${dataTestid}-HeadRow-ThDate`"
         >
           {{ getLocalDate(date) }}
         </YTableTh>
@@ -35,15 +41,20 @@
         v-for="(executer, idx) in itemsPrepared"
         :key="executer.executer.id"
         class="workload-executer-table__row"
+        :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}`"
       >
         <!-- № -->
-        <YTableTd class="workload-executer-table__td center">
+        <YTableTd
+          class="workload-executer-table__td center"
+          :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Number`"
+        >
           {{ idx + 1 }}
         </YTableTd>
 
         <!-- Исполнитель / Оборудование -->
         <YTableTd
           class="workload-executer-table__td link"
+          :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Executer`"
           @click="handleClickOnExecuter(executer.executer.id)"
         >
           {{ executer.executer.label }}
@@ -64,6 +75,7 @@
                 (new Date(date) < new Date() && !(getLocalDate(date) === today))
             }
           ]"
+          :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date`"
         >
           <template
             v-if="

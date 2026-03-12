@@ -29,11 +29,13 @@
 
         <Accordion
           class="task-by-user__accordion"
+          data-testid="TaskByUser-Content-Accordion"
           title="Загрузка оборудования"
           :type="AccordionTypeEnum.white"
         >
           <WorkloadExecuterTable
             class="task-by-user__workload-table"
+            data-testid="TaskByUser-Content-Accordion-WorkloadTable"
             :executers="stateWorkload.items"
             :type="StockOrderType.metall"
           />
