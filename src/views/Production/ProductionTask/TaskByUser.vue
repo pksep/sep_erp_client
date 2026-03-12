@@ -27,6 +27,18 @@
           </div>
         </div>
 
+        <Accordion
+          class="task-by-user__accordion"
+          title="Загрузка оборудования"
+          :type="AccordionTypeEnum.white"
+        >
+          <WorkloadExecuterTable
+            class="task-by-user__workload-table"
+            :executers="stateWorkload.items"
+            :type="StockOrderType.metall"
+          />
+        </Accordion>
+
         <div
           class="task-by-user__filter"
           data-testid="TaskByUser-Content-LabelDateTime"
@@ -111,6 +123,10 @@ import { ProductTypeEnum } from '@/utils/enums';
 import { IRangeForDatePicker } from '@/utils/interface';
 import useProductionTask from '@/api/production-task';
 import useFilters from '@/extensions/filters/use-filter';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import Accordion from '@/UI/Accordion/Accordion.vue';
+import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
+import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 
 const route = useRoute();
 const router = useRouter();
@@ -120,6 +136,9 @@ const {
   fetchSetStartTimeByUserId,
   fetchSetResponsibleToProductionTaskItem
 } = useProductionTask();
+
+const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
+
 const { date, handleChange } = useCalendar({
   defaultDate: await fetchGetStartTimeByUserID(+route.params.userId).then(
     res => new Date(res?.time || Date.now())
@@ -397,6 +416,7 @@ const init = async (userId: number) => {
   state.loader = true;
   if (!userId) return;
 
+  fetchWorkload(StockOrderType.ass);
   await getData(userId);
 
   state.positions =
@@ -477,6 +497,8 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 15px;
+
+  --accordion-title-font-weight: 400;
 }
 .task-by-user__label {
   display: flex;
@@ -513,5 +535,9 @@ onMounted(() => {
 
 .task-by-user__date:deep(.date-picker-close-yui-kit) {
   display: none !important;
+}
+
+.task-by-user__accordion {
+  max-width: 800px;
 }
 </style>

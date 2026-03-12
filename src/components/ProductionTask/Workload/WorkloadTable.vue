@@ -33,15 +33,14 @@
           :class="[
             {
               'workload-table__th_past':
-                new Date(date) < new Date() &&
-                !(getLocalDate(date) === getLocalDate(new Date()))
+                new Date(date) < new Date() && !(getLocalDate(date) === today)
             }
           ]"
           :data-testid="`${dataTestid}-HeadRow-ThDate`"
         >
           {{ getLocalDate(date) }}
 
-          <template v-if="getLocalDate(date) === getLocalDate(new Date())">
+          <template v-if="getLocalDate(date) === today">
             <br />
             (сегодня)
           </template>
@@ -50,11 +49,15 @@
     </template>
 
     <template #body>
-      <template v-for="operation in items" :key="operation.typeOperationId">
+      <template
+        v-for="operation in itemsPrepared"
+        :key="operation.typeOperationId"
+      >
         <YTableRow
           class="workload-table__row workload-table__row_operation"
           :data-testid="`${dataTestid}-TableRowOperation-${operation.typeOperationId}`"
         >
+          <!-- Операция -->
           <YTableTd
             class="workload-table__td link"
             :data-testid="`${dataTestid}-TableRowOperation-${operation.typeOperationId}-OperationName`"
@@ -71,6 +74,7 @@
           class="workload-table__row workload-table__row_executer"
           :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}`"
         >
+          <!-- № -->
           <YTableTd
             class="workload-table__td center"
             :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}-Number`"
@@ -78,6 +82,7 @@
             {{ idx + 1 }}
           </YTableTd>
 
+          <!-- Исполнитель -->
           <YTableTd
             class="workload-table__td link"
             :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}-Executer`"
@@ -86,6 +91,7 @@
             {{ executer.executer.label }}
           </YTableTd>
 
+          <!-- Даты -->
           <YTableTd
             v-for="date in datesArray"
             :key="date"
@@ -93,31 +99,25 @@
             :class="[
               {
                 'workload-table__td_green':
-                  executer.days.find(d => d?.workDate === date)?.deltaTime >=
-                    0 &&
-                  executer.days.find(d => d?.workDate === date)?.normHours > 0,
+                  executer.daysMap[date]?.deltaTime >= 0 &&
+                  executer.daysMap[date]?.normHours > 0,
                 'workload-table__td_red':
-                  executer.days.find(d => d?.workDate === date)?.deltaTime <
-                    0 ||
+                  executer.daysMap[date]?.deltaTime < 0 ||
                   (new Date(date) < new Date() &&
-                    !(getLocalDate(date) === getLocalDate(new Date())))
+                    !(getLocalDate(date) === today))
               }
             ]"
             :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}-Date`"
           >
             <template
               v-if="
-                executer.days.find(d => d?.workDate === date) ||
-                executer.days.find(d => d?.workDate === date)
+                executer.daysMap[date]?.deltaTime !== 0 ||
+                executer.daysMap[date]?.deltaTime !== 0
               "
             >
-              {{
-                executer.days.find(d => d?.workDate === date)?.normHours || 0
-              }}
+              {{ executer.daysMap[date]?.normHours || 0 }}
               /
-              {{
-                executer.days.find(d => d?.workDate === date)?.deltaTime || 0
-              }}
+              {{ executer.daysMap[date]?.deltaTime || 0 }}
             </template>
 
             <template v-else> - </template>
@@ -129,7 +129,10 @@
 </template>
 
 <script setup lang="ts">
-import { IWorkloadTableProps } from '@/components/ProductionTask/Workload/interface';
+import {
+  IWorkloadDay,
+  IWorkloadTableProps
+} from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed } from 'vue';
@@ -161,6 +164,26 @@ const datesArray = computed(() => {
   ).sort();
 
   return dates;
+});
+
+const today = computed(() => getLocalDate(new Date()));
+
+const itemsPrepared = computed(() => {
+  return props.items.map(operation => ({
+    ...operation,
+    executers: operation.executers.map(executer => {
+      const daysMap: Record<string, IWorkloadDay> = {};
+
+      for (const day of executer.days) {
+        daysMap[day.workDate] = day;
+      }
+
+      return {
+        ...executer,
+        daysMap
+      };
+    })
+  }));
 });
 
 const handleClickOnOperation = (id: number): void => {

@@ -27,3 +27,8 @@ export interface IWorkloadTableProps extends IDataTestidProp {
   items: IWorkloadItem[];
   type: StockOrderType;
 }
+
+export interface IWorkloadExecuterTableProps extends IDataTestidProp {
+  executers: IWorkloadExecuter[];
+  type: StockOrderType;
+}
