@@ -367,6 +367,26 @@
           :class="[getStartTimeClass(item.startTime, item.firstPlanReadyDate)]"
         >
           {{ getLocalDateAndTime(item.startTime, true) }}
+
+          <TableTimeAttentionIcon
+            v-if="getStartTimeClass(item.startTime, item.firstPlanReadyDate)"
+            class="operation-table__icon_time"
+            :tooltip="
+              getDateTooltip([
+                [
+                  getCheckLateStartTime(item.startTime),
+                  DateAlertMessage.earlyStartTime
+                ],
+                [
+                  getCheckOverlayStartTime(
+                    item.startTime,
+                    item.firstPlanReadyDate
+                  ),
+                  DateAlertMessage.earlyStartTimeOperation
+                ]
+              ])
+            "
+          />
         </YTableTd>
 
         <!-- Требуемое время готовности -->
@@ -404,8 +424,26 @@
           }}
 
           <TableTimeAttentionIcon
-            v-if="item.isHasIncorrectDate"
+            v-if="
+              item.isHasIncorrectDate ||
+              getAlertDateClass(
+                item.calculateNeedsTime,
+                item.calculatedCreateTime
+              )
+            "
             class="operation-table__icon_time"
+            :tooltip="
+              getDateTooltip([
+                [item.isHasIncorrectDate, DateAlertMessage.lateNextOperation],
+                [
+                  getAlertDateClass(
+                    item.calculateNeedsTime,
+                    item.calculatedCreateTime
+                  ),
+                  DateAlertMessage.latePrepare
+                ]
+              ])
+            "
           />
 
           <TableIsNotExistTimeIcon
@@ -635,8 +673,13 @@ import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue'
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
-import getStartTimeClass from '@/utils/date/get-start-time-class';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import { DateAlertMessage } from '@/utils/enums';
 
 const props = defineProps<IOperationTabelProps>();
 

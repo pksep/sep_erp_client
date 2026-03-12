@@ -314,7 +314,8 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     dateShipment: returnFirstDate(position),
     countByProductionTask: position.myQuantity,
     operation: position.operationQuantity || 0,
-    operationArr: position?.techProcess?.operations || [],
+    operationArr:
+      position?.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
     remaining: leftToDo(position),
     currentOperation: position.mainOperation
       ? getOperation(
