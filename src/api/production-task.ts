@@ -17,7 +17,9 @@ import {
   StockOrderType,
   UpdateProductionTaskREsponsibleDtoZodType,
   IgetTaskByOperations,
-  CreateProductionOperationPosZodType
+  CreateProductionOperationPosZodType,
+  IzdType,
+  ActionEntityTypes
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -315,6 +317,25 @@ const useProductionTask = () => {
     return response;
   };
 
+  const fetchGetRelativeDateForEntity = async (
+    id: number,
+    type: IzdType
+  ): Promise<{
+    relativeDate: Date | null;
+    relativeType: ActionEntityTypes | null;
+    relativeId: number | null;
+    productionOperationPositionsIds: number[];
+  }> => {
+    const response = await serverApi.get(
+      `/production-task/get/relative/date/${type}/${id}`,
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
   return {
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,
@@ -329,7 +350,8 @@ const useProductionTask = () => {
     fetchNeedsByProductionTask,
     fetchTaskByOperation,
     fetchSetResponsibleToProductionTaskItem,
-    fetchAddingProductionTaskPosition
+    fetchAddingProductionTaskPosition,
+    fetchGetRelativeDateForEntity
   };
 };
 

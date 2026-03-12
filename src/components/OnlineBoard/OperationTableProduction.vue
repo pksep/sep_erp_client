@@ -393,6 +393,7 @@
               {{ dateToFormat(convertUTCToLocal(productionItem.dueData)) }}
             </YTableTd>
           </template>
+
           <template v-else-if="!!productionItem.id">
             <!-- Действия -->
             <YTableTd
@@ -531,9 +532,10 @@
 
             <!-- Требуемое время готовности -->
             <YTableTd
-              class="operation-table-production__td center"
+              class="operation-table-production__td center link"
               data-testid="OperationTableProduction-tdUrgencyDate"
               :rowspan="1"
+              @click="handleClickOnRequiredTime(productionItem)"
             >
               {{
                 productionItem.calculatedCreateTime
@@ -806,6 +808,19 @@
       :production-task-id="state.selectProductionTaskId"
       @unmount-close="unmountCloseModal"
     />
+
+    <ModalProductionTaskByParents
+      :id="state.selectedId"
+      :open="state.isShowProductionTaskByParentsModal"
+      :type="state.selecteEntityType"
+      @unmount-close="unmountCloseModal"
+    />
+
+    <ModalShipments
+      :id-shipments="state.selectedId"
+      :open="state.isShowShipmentsModal"
+      @unmount-close="unmountCloseModal"
+    />
   </div>
 </template>
 
@@ -820,7 +835,8 @@ import {
   ModelAssemble,
   ModelOperation,
   ModelMarks,
-  worksHors
+  worksHors,
+  IzdType
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -855,6 +871,8 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { DateAlertMessage } from '@/utils/enums';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
+import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
@@ -910,6 +928,8 @@ const state = reactive({
   selectedEntityId: null,
   selectProductionTaskId: null,
   isShowOperationByPtModal: false,
+  isShowProductionTaskByParentsModal: false,
+  isShowShipmentsModal: false,
 
   tdSelect: null,
   openProduct: false,
@@ -924,6 +944,8 @@ const state = reactive({
 
 const unmountCloseModal = (): void => {
   state.isShowOperationByPtModal = false;
+  state.isShowProductionTaskByParentsModal = false;
+  state.isShowShipmentsModal = false;
   state.selectedId = null;
   state.selecteEntityType = null;
   state.selectedEntityId = null;
@@ -943,6 +965,27 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
 
   if (state.assembleId)
     emit('unmount-change-operations', operations, state.assembleId);
+};
+
+const handleClickOnRequiredTime = (item: any): void => {
+  state.selectedId = item.entity.id;
+  let type: IzdType = IzdType.detal;
+
+  if (item.cbed_id) {
+    type = IzdType.cbed;
+  } else if (item.product_id) {
+    type = IzdType.product;
+  } else if (item.detal_id) {
+    type = IzdType.detal;
+  }
+
+  state.selecteEntityType = type;
+  if (!item.product_id) {
+    state.isShowProductionTaskByParentsModal = true;
+  } else {
+    state.selectedId = item.shipment_id;
+    state.isShowShipmentsModal = true;
+  }
 };
 
 const handleClickOnOperation = (

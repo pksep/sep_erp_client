@@ -407,11 +407,13 @@
                 <!-- Требуемая дата изготовления -->
                 <YTableTd
                   v-if="type === AssemblyTableTypeEnum.assembly"
-                  class="center"
+                  class="center link"
                   data-testid="OperationTable-tdStartTime"
                   :class="{
                     'no-print': !state.checkColumns.has('prevStartTime')
                   }"
+                  @click.stop="handleClickOnRequiredTime(assemble)"
+                  @mousedown.stop
                 >
                   {{ getLocalDateAndTime(assemble.prevStartTime, true) || '-' }}
                 </YTableTd>
@@ -794,6 +796,20 @@
       @close="state.showModalUserList = false"
       @unmount="unmountUser"
     />
+
+    <ModalProductionTaskByParents
+      :id="state.selectedId"
+      :open="state.isShowProductionTaskByParentsModal"
+      :type="state.selecteEntityType"
+      @unmount-close="unmountCloseModal"
+    />
+
+    <ModalShipments
+      :id-shipments="state.selectedId"
+      :open="state.isShowShipmentsModal"
+      @unmount-close="unmountCloseModal"
+    />
+
     <Loader v-if="state.loader" />
   </BasePage>
 </template>
@@ -868,6 +884,8 @@ import getStartTimeClass, {
 import { DateAlertMessage } from '@/utils/enums';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -946,6 +964,11 @@ const state = reactive({
   choosenUsers: [],
   userIds: null,
 
+  selectedId: null,
+  selecteEntityType: null,
+  isShowProductionTaskByParentsModal: false,
+  isShowShipmentsModal: false,
+
   cbedId: null,
   productId: null,
   modalProduct: false,
@@ -967,7 +990,6 @@ const state = reactive({
   searchString: '',
   checkColumns: new Set(),
 
-  isShowShipments: false,
   showShipments: false,
   banDialog: false,
   choosePrint: false,
@@ -1012,6 +1034,10 @@ const unmountUser = (user: TCroppedUser): void => {
 
 const unmountCloseModal = (): void => {
   state.isShowAsembleOperationModal = false;
+  state.isShowProductionTaskByParentsModal = false;
+  state.isShowShipmentsModal = false;
+  state.selectedId = null;
+  state.selecteEntityType = null;
 };
 
 const unmountOperationPath = async (
@@ -1152,6 +1178,17 @@ const returnShipmentsDateModal = ({
     type === AssembleIzdEnum.cbed ? EntityTypes.cbed : EntityTypes.product;
   state.idForSchipment = cbedId;
   state.showShipments = true;
+};
+
+const handleClickOnRequiredTime = (ass: AssembleTableBodyItem): void => {
+  state.selectedId = ass.cbedId;
+  state.selecteEntityType = ass.type;
+  if (state.selecteEntityType !== IzdType.product) {
+    state.isShowProductionTaskByParentsModal = true;
+  } else {
+    state.selectedId = ass.shipmentId;
+    state.isShowShipmentsModal = true;
+  }
 };
 
 const openOperationPath = ({

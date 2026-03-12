@@ -391,8 +391,9 @@
 
         <!-- Требуемое время готовности -->
         <YTableTd
-          class="center operation-table__td"
+          class="center operation-table__td link"
           data-testid="OperationTable-tdStartTime"
+          @click="handleClickOnRequiredTime(item)"
         >
           {{
             item.calculatedCreateTime
@@ -634,6 +635,19 @@
     :production-task-id="state.selectProductionTaskId"
     @unmount-close="unmountCloseModal"
   />
+
+  <ModalProductionTaskByParents
+    :id="state.selectedId"
+    :open="state.isShowProductionTaskByParentsModal"
+    :type="state.selecteEntityType"
+    @unmount-close="unmountCloseModal"
+  />
+
+  <ModalShipments
+    :id-shipments="state.selectedId"
+    :open="state.isShowShipmentsModal"
+    @unmount-close="unmountCloseModal"
+  />
 </template>
 
 <script setup lang="ts">
@@ -646,7 +660,8 @@ import {
   ModelAssemble,
   ModelMetaloworking,
   ModelOperation,
-  ModelMarks
+  ModelMarks,
+  IzdType
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -680,6 +695,8 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
+import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -744,7 +761,9 @@ const state = reactive({
   assembleId: null,
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
-  showAssembleOperationPathModal: false
+  showAssembleOperationPathModal: false,
+  isShowProductionTaskByParentsModal: false,
+  isShowShipmentsModal: false
 });
 
 const unmountBanMark = (mark: ModelMarks): void => {
@@ -768,6 +787,29 @@ const unmountCloseModal = (): void => {
   state.selecteEntityType = null;
   state.selectedEntityId = null;
   state.selectProductionTaskId = null;
+  state.isShowShipmentsModal = false;
+  state.isShowProductionTaskByParentsModal = false;
+};
+
+const handleClickOnRequiredTime = (item: any): void => {
+  state.selectedId = item.entity.id;
+  let type: IzdType = IzdType.detal;
+
+  if (item.cbed_id) {
+    type = IzdType.cbed;
+  } else if (item.product_id) {
+    type = IzdType.product;
+  } else if (item.detal_id) {
+    type = IzdType.detal;
+  }
+
+  state.selecteEntityType = type;
+  if (!item.product_id) {
+    state.isShowProductionTaskByParentsModal = true;
+  } else {
+    state.selectedId = item.shipment.id;
+    state.isShowShipmentsModal = true;
+  }
 };
 
 const handleClickOnOperation = (
@@ -789,7 +831,7 @@ const handleClickOnOperation = (
 };
 
 const getExecutionTime = (
-  item: ModelMetaloworking | ModelAssemble,
+  item: (ModelMetaloworking | ModelAssemble) & { operations: ModelOperation[] },
   isMultyOperationCount: boolean = false
 ) => {
   const operations = item.operations as ModelOperation[];
@@ -804,7 +846,9 @@ const getExecutionTime = (
   );
 };
 
-const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
+const getLeftTime = (
+  item: (ModelMetaloworking | ModelAssemble) & { operations: ModelOperation[] }
+) => {
   const operations = item.operations as ModelOperation[];
 
   return operations.reduce((aggr, operation) => {
