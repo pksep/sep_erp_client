@@ -539,6 +539,14 @@
           :open="state.isShowProductionTaskModal"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalShipments
+          :id-shipments="state.selectShipmentId"
+          :open="state.isShowShipmentModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <Loader v-if="state.loader" />
       </Teleport>
     </template>
   </YTable>
@@ -548,6 +556,7 @@
 import useProductionTask from '@/api/production-task';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import {
   IMetalloworkingExtensionTableItem,
   IMetalloworkingTableEmit,
@@ -562,6 +571,7 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
+import Loader from '@/UI/Loader.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
@@ -624,9 +634,11 @@ const state = reactive<{
   isShowDocument: boolean;
   isShowProductionTaskByParentsModal: boolean;
   isShowProductionTaskModal: boolean;
+  isShowShipmentModal: boolean;
   selectedDetalId: number | null;
   selectDescription: string;
   selectProductionTaskId: number | null;
+  selectShipmentId: number | null;
   selectedDetal: {
     id: number;
     name: string;
@@ -635,6 +647,7 @@ const state = reactive<{
   selectedMetalloworkingId: number | null;
   selectedDocuments: ModelDocuments[];
   selectNeedShipmentDetalId: number | null;
+  loader: boolean;
 }>({
   items: [],
   isTotalSelect: false,
@@ -646,13 +659,16 @@ const state = reactive<{
   isShowDocument: false,
   isShowProductionTaskByParentsModal: false,
   isShowProductionTaskModal: false,
+  isShowShipmentModal: false,
   selectedDetalId: null,
   selectedDetal: null,
   selectProductionTaskId: null,
+  selectShipmentId: null,
   selectDescription: '',
   selectedMetalloworkingId: null,
   selectedDocuments: [],
-  selectNeedShipmentDetalId: null
+  selectNeedShipmentDetalId: null,
+  loader: false
 });
 
 const unmountSearch = (value: string): void => {
@@ -672,6 +688,8 @@ const unmountCloseModal = (): void => {
   state.isShowDocument = false;
   state.isShowProductionTaskByParentsModal = false;
   state.isShowProductionTaskModal = false;
+  state.isShowShipmentModal = false;
+  state.selectShipmentId = null;
   state.selectedDetalId = null;
   state.selectProductionTaskId = null;
   state.selectNeedShipmentDetalId = null;
@@ -732,6 +750,7 @@ const handleClickOnRequiredTime = async (
   item: IMetalloworkingTableItemWithActions
 ): Promise<void> => {
   try {
+    state.loader = true;
     const response = await fetchGetRelativeDateForEntity(
       item.entityId,
       IzdType.detal
@@ -749,11 +768,14 @@ const handleClickOnRequiredTime = async (
         state.isShowProductionTaskByParentsModal = true;
         break;
 
+      case ActionEntityTypes.shipment:
+        state.selectShipmentId = response.relativeId;
+        state.isShowShipmentModal = true;
+        break;
+
       default:
         break;
     }
-
-    console.log('response', response);
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -761,6 +783,8 @@ const handleClickOnRequiredTime = async (
     }
 
     throw error;
+  } finally {
+    state.loader = false;
   }
 };
 

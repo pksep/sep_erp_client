@@ -810,6 +810,12 @@
       @unmount-close="unmountCloseModal"
     />
 
+    <ModalOneProductionTaskNew
+      :id="state.selectedId"
+      :open="state.isShowProductionTaskModal"
+      @unmount-close="unmountCloseModal"
+    />
+
     <Loader v-if="state.loader" />
   </BasePage>
 </template>
@@ -886,6 +892,9 @@ import getDateTooltip from '@/utils/date/get-date-tooltip';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
+import useProductionTask from '@/api/production-task';
+import { isClientError } from '@pksep/reqi';
+import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -894,6 +903,7 @@ const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
+const { fetchGetRelativeDateForEntity } = useProductionTask();
 
 const props = withDefaults(defineProps<IAssemblyTemplateProps>(), {
   dataTestid: 'Assembly',
@@ -913,6 +923,7 @@ const state = reactive({
   showDescriptionModal: false,
 
   isShowAsembleOperationModal: false,
+  isShowProductionTaskModal: false,
 
   idForSchipment: null,
   typeForShipment: null,
@@ -1036,6 +1047,7 @@ const unmountCloseModal = (): void => {
   state.isShowAsembleOperationModal = false;
   state.isShowProductionTaskByParentsModal = false;
   state.isShowShipmentsModal = false;
+  state.isShowProductionTaskModal = false;
   state.selectedId = null;
   state.selecteEntityType = null;
 };
@@ -1180,14 +1192,46 @@ const returnShipmentsDateModal = ({
   state.showShipments = true;
 };
 
-const handleClickOnRequiredTime = (ass: AssembleTableBodyItem): void => {
-  state.selectedId = ass.cbedId;
-  state.selecteEntityType = ass.type;
-  if (state.selecteEntityType !== IzdType.product) {
-    state.isShowProductionTaskByParentsModal = true;
-  } else {
-    state.selectedId = ass.shipmentId;
-    state.isShowShipmentsModal = true;
+const handleClickOnRequiredTime = async (
+  ass: AssembleTableBodyItem
+): Promise<void> => {
+  try {
+    state.loader = true;
+    const response = await fetchGetRelativeDateForEntity(
+      ass.cbedId,
+      IzdType[ass.type]
+    );
+
+    switch (response.relativeType) {
+      case ActionEntityTypes.production_task:
+        state.selectedId = response.relativeId;
+        state.isShowProductionTaskModal = true;
+        break;
+
+      case ActionEntityTypes.cbed:
+      case ActionEntityTypes.product:
+        state.selectedId = ass.cbedId;
+        state.isShowProductionTaskByParentsModal = true;
+        state.selecteEntityType = ass.type;
+        break;
+
+      case ActionEntityTypes.shipment:
+        state.selectedId = response.relativeId;
+        state.isShowShipmentsModal = true;
+        break;
+
+      default:
+        break;
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.loader = false;
   }
 };
 
