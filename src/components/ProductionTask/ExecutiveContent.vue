@@ -482,41 +482,70 @@
                 class="executive-table__td"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible`"
               >
-                <div
-                  class="center_block"
-                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div`"
+                <YBaseFilter
+                  class="executive-table__equipment-filter"
+                  is-search
+                  is-use-anchor
+                  :data-testid="`${dataTestid}-Main-Info-Executer-Filter`"
+                  :options="stateUsers.options"
+                  @change="
+                    (id: string) =>
+                      unmountChangeUser(id, position.operationPositionId)
+                  "
                 >
-                  <span
-                    v-if="!!position.responsibleUser?.login"
-                    class="link left"
-                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Login`"
-                    @click="handleClickOnUser(position.responsibleUser?.id)"
-                  >
-                    {{ position.responsibleUser?.login }}
-                  </span>
+                  <template #body="slotBodyProps">
+                    <div
+                      v-if="!!position.responsibleUser?.login"
+                      class="executive-table__executer-wrapper"
+                      :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Wrapper`"
+                    >
+                      <div
+                        class="executive-table__executer link"
+                        :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Executer`"
+                        @click="handleClickOnUser(position.responsibleUser?.id)"
+                      >
+                        {{ position.responsibleUser?.login }}
+                      </div>
 
-                  <YButton
-                    v-else
-                    class="select-button no-print"
-                    size="small"
-                    type="secondary"
-                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Choose`"
-                    @click.stop="selectUser(position)"
-                  >
-                    Выбрать
-                  </YButton>
+                      <YButton
+                        v-if="!!position.responsibleUser?.login"
+                        class="executive-table__executer-button"
+                        size="little"
+                        type="secondary"
+                        :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Reset`"
+                        @click="
+                          () => {
+                            slotBodyProps.closeOpenList();
+                          }
+                        "
+                      >
+                        <YIcon
+                          class="executive-table__executer-icon"
+                          height="16"
+                          name="reset"
+                          width="16"
+                          :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Reset-Icon`"
+                        />
+                      </YButton>
+                    </div>
 
-                  <YButton
-                    v-if="!!position.responsibleUser?.login"
-                    class="reset-button no-print"
-                    size="small"
-                    type="secondary"
-                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdResponsible-Div-Reset`"
-                    @click.stop="selectUser(position)"
-                  >
-                    <YIcon height="18" name="reset" width="18" />
-                  </YButton>
-                </div>
+                    <div
+                      v-else
+                      class="executive-table__executer-empty"
+                      :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Empty`"
+                    >
+                      <YButton
+                        class="executive-table__executer-button"
+                        size="little"
+                        type="secondary"
+                        :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Empty-Button`"
+                        @click="slotBodyProps.closeOpenList"
+                      >
+                        Выбрать
+                      </YButton>
+                    </div>
+                  </template>
+                </YBaseFilter>
               </YTableTd>
 
               <!-- Дата выполнения -->
@@ -1026,14 +1055,6 @@
       @close="unmountCloseModal"
     />
 
-    <ModalListUser
-      :data-testid="`${dataTestid}-ModalListUser`"
-      :get-one="true"
-      :open-modal="state.showModalUser"
-      @close="state.showModalUser = false"
-      @unmount="unmountUserModal"
-    />
-
     <ModalOperationByPt
       :entity-id="state.selectedEntityId"
       :entity-type="state.selecteEntityType"
@@ -1076,12 +1097,10 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import TableImage from '@/UI/TableImage.vue';
 import {
   IzdType,
-  ModelUser,
   ProductionOperationType,
   StockOrderType
 } from '@pksep/zod-shared';
 import printJS from 'print-js';
-import ModalListUser from '@/components/Users/ModalListUser.vue';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
@@ -1103,11 +1122,19 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
+import useUsersFilter from '@/extensions/users/use-users-filter';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
+
+const {
+  loadUsersForFilter,
+  state: stateUsers,
+  resetParams: resetParamsUsers,
+  getUserById
+} = useUsersFilter();
 
 const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   dataTestid: 'ExecutiveContent'
@@ -1133,10 +1160,7 @@ const state = reactive({
   isShowOrdersModal: false,
   isShowMarkModal: false,
   isShowOperationByPtModal: false,
-  keyModal: 0,
-
-  showModalUser: false,
-  selectedPosition: null
+  keyModal: 0
 });
 
 const handleChangeOrder = (val: {
@@ -1147,23 +1171,18 @@ const handleChangeOrder = (val: {
   emit('unmount-changed-idx', val.moved.element.operationPositionId, newIdx);
 };
 
-const selectUser = (position: IExecutiveContentItem) => {
-  state.selectedPosition = position;
-  state.showModalUser = true;
-};
+const unmountChangeUser = (
+  userId: string,
+  operationPositionId: number
+): void => {
+  const user = getUserById(userId);
 
-const unmountUserModal = async (user: ModelUser) => {
-  if (!user) return;
+  if (!user) {
+    showMessage('', 'Не возможно найти исполнителя', 'e');
+    return;
+  }
 
-  emit(
-    'unmount-change-executer',
-    state.selectedPosition.operationPositionId,
-    +user.id,
-    user.login
-  );
-
-  state.selectedPosition = null;
-  state.showModalUser = false;
+  emit('unmount-change-executer', operationPositionId, +user.id, user.login);
 };
 
 const unmountCloseModal = () => {
@@ -1184,6 +1203,8 @@ const unmountCloseModal = () => {
 };
 
 const init = (): void => {
+  resetParamsUsers();
+  loadUsersForFilter();
   state.positions = JSON.parse(JSON.stringify(props.positions));
 
   state.oldPositions = JSON.parse(JSON.stringify(props.positions));
@@ -1497,5 +1518,10 @@ button.executive-table__button {
   position: absolute;
   left: 8px;
   bottom: 8px;
+}
+
+.executive-table__executer-wrapper {
+  display: flex;
+  gap: 10px;
 }
 </style>

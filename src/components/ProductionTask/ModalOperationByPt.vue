@@ -697,7 +697,6 @@ const unmountResetExecuter = async (operationPosId: number): Promise<void> => {
  */
 const unmountUserModal = async (userId: string) => {
   if (+userId === state.executerEntity?.id) return;
-  console.log('stateUsers.users', stateUsers.options);
 
   const userOption = stateUsers.options.find(user => user.key === userId);
 
