@@ -1,6 +1,7 @@
 <template>
   <ModalRight
     class="modal-operation-by-pt"
+    :data-testid
     :loader="state.loader"
     :open
     @unmount-close="$emit('unmount-close')"
@@ -10,13 +11,26 @@
     <template #title>ПЗ по операциям</template>
 
     <template #default>
-      <div class="modal-operation-by-pt__main">
-        <div class="modal-operation-by-pt__info">
-          <RowLabel class="modal-operation-by-pt__label">
+      <div
+        class="modal-operation-by-pt__main"
+        :data-testid="`${dataTestid}-Main`"
+      >
+        <div
+          class="modal-operation-by-pt__info"
+          :data-testid="`${dataTestid}-Main-Info`"
+        >
+          <RowLabel
+            class="modal-operation-by-pt__label"
+            :data-testid="`${dataTestid}-Main-Info-Name`"
+          >
             <template #title> Операция: </template>
 
             <template #default>
-              <div class="link" @click="handleClickOnName">
+              <div
+                class="link"
+                :data-testid="`${dataTestid}-Main-Info-Name-Link`"
+                @click="handleClickOnName"
+              >
                 {{ state.name }}
               </div>
             </template>
@@ -25,6 +39,7 @@
           <RowLabel
             v-if="props.entityType === StockOrderType.metall"
             class="modal-operation-by-pt__label modal-operation-by-pt__label_executer"
+            :data-testid="`${dataTestid}-Main-Info-Executer`"
           >
             <template #title> Оборудование: </template>
 
@@ -33,6 +48,7 @@
                 class="modal-operation-by-pt__equipment-filter"
                 is-search
                 is-use-anchor
+                :data-testid="`${dataTestid}-Main-Info-Executer-Filter`"
                 :options="
                   stateEquipment.optionsByTypeOperationId[
                     state.typeOperationId
@@ -46,9 +62,11 @@
                   <div
                     v-if="state.executerEntity"
                     class="modal-operation-by-pt__executer-wrapper"
+                    :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Wrapper`"
                   >
                     <div
                       class="modal-operation-by-pt__executer link"
+                      :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Executer`"
                       @click="handleClickOnExecuter()"
                     >
                       {{ state?.executerEntity?.label }}
@@ -59,6 +77,7 @@
                       class="modal-operation-by-pt__executer-button"
                       size="little"
                       type="secondary"
+                      :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Reset`"
                       @click="
                         () => {
                           slotBodyProps.closeOpenList();
@@ -70,15 +89,21 @@
                         height="16"
                         name="reset"
                         width="16"
+                        :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Reset-Icon`"
                       />
                     </YButton>
                   </div>
 
-                  <div v-else class="modal-operation-by-pt__executer-empty">
+                  <div
+                    v-else
+                    class="modal-operation-by-pt__executer-empty"
+                    :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Empty`"
+                  >
                     <YButton
                       class="modal-operation-by-pt__executer-button"
                       size="little"
                       type="secondary"
+                      :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Empty-Button`"
                       @click="slotBodyProps.closeOpenList"
                     >
                       Выбрать
@@ -92,6 +117,7 @@
           <RowLabel
             v-else-if="props.entityType === StockOrderType.ass"
             class="modal-operation-by-pt__label modal-operation-by-pt__label_executer"
+            :data-testid="`${dataTestid}-Main-Info-Executer`"
           >
             <template #title> Исполнитель: </template>
 
@@ -100,6 +126,7 @@
                 class="modal-operation-by-pt__equipment-filter"
                 is-search
                 is-use-anchor
+                :data-testid="`${dataTestid}-Main-Info-Executer-Filter`"
                 :options="stateUsers.options"
                 @change="(id: string) => unmountUserModal(id)"
               >
@@ -107,9 +134,11 @@
                   <div
                     v-if="state.executerEntity"
                     class="modal-operation-by-pt__executer-wrapper"
+                    :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Wrapper`"
                   >
                     <div
                       class="modal-operation-by-pt__executer link"
+                      :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Executer`"
                       @click="handleClickOnExecuter()"
                     >
                       {{ state?.executerEntity?.label }}
@@ -120,6 +149,7 @@
                       class="modal-operation-by-pt__executer-button"
                       size="little"
                       type="secondary"
+                      :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Reset`"
                       @click="
                         () => {
                           slotBodyProps.closeOpenList();
@@ -131,15 +161,21 @@
                         height="16"
                         name="reset"
                         width="16"
+                        :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Reset-Icon`"
                       />
                     </YButton>
                   </div>
 
-                  <div v-else class="modal-operation-by-pt__executer-empty">
+                  <div
+                    v-else
+                    class="modal-operation-by-pt__executer-empty"
+                    :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Empty`"
+                  >
                     <YButton
                       class="modal-operation-by-pt__executer-button"
                       size="little"
                       type="secondary"
+                      :data-testid="`${dataTestid}-Main-Info-Executer-Filter-Empty-Button`"
                       @click="slotBodyProps.closeOpenList"
                     >
                       Выбрать
@@ -150,7 +186,10 @@
             </template>
           </RowLabel>
 
-          <RowLabel class="modal-operation-by-pt__label">
+          <RowLabel
+            class="modal-operation-by-pt__label"
+            :data-testid="`${dataTestid}-Main-Info-Ordered`"
+          >
             <template #title> Заказано: </template>
 
             <template #default>
@@ -158,7 +197,10 @@
             </template>
           </RowLabel>
 
-          <RowLabel class="modal-operation-by-pt__label">
+          <RowLabel
+            class="modal-operation-by-pt__label"
+            :data-testid="`${dataTestid}-Main-Info-TotalOrderedByPT`"
+          >
             <template #title> Заказано по ПЗ: </template>
 
             <template #default>
@@ -167,52 +209,71 @@
           </RowLabel>
         </div>
 
-        <div class="modal-operation-by-pt__block">
-          <div class="modal-operation-by-pt__block-title">Операция</div>
+        <div
+          class="modal-operation-by-pt__block"
+          :data-testid="`${dataTestid}-Operation`"
+        >
+          <div
+            class="modal-operation-by-pt__block-title"
+            :data-testid="`${dataTestid}-Operation-Title`"
+          >
+            Операция
+          </div>
 
           <YTable
             class="modal-operation-by-pt__table modal-operation-by-pt__table_operation"
+            :data-testid="`${dataTestid}-Operation-Table`"
           >
             <template #head>
-              <YHeadTableRow class="modal-operation-by-pt__head-row">
+              <YHeadTableRow
+                class="modal-operation-by-pt__head-row"
+                :data-testid="`${dataTestid}-Operation-Table-Head`"
+              >
                 <YTableTh
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_number"
+                  :data-testid="`${dataTestid}-Operation-Table-Head-ThNumber`"
                 >
                   № ПЗ
                 </YTableTh>
 
                 <YTableTh
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_time-to-prepare"
+                  :data-testid="`${dataTestid}-Operation-Table-Head-ThTimeToPrepare`"
                 >
                   Время на изготовление ч/мин
                 </YTableTh>
 
                 <YTableTh
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_main-time"
+                  :data-testid="`${dataTestid}-Operation-Table-Head-ThMainTime`"
                 >
                   Основное время
                 </YTableTh>
 
                 <YTableTh
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_plan-time-before"
+                  :data-testid="`${dataTestid}-Operation-Table-Head-ThPlanTimeBefore`"
                 >
                   Дата планируемой готовности на пред. операцию
                 </YTableTh>
 
                 <YTableTh
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_start-time"
+                  :data-testid="`${dataTestid}-Operation-Table-Head-ThStartTime`"
                 >
                   Начало работ по операции
                 </YTableTh>
 
                 <YTableTh
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_required-time"
+                  :data-testid="`${dataTestid}-Operation-Table-Head-ThRequiredTime`"
                 >
                   Дата требуемой готовности на операцию
                 </YTableTh>
 
                 <YTableTh
                   class="modal-operation-by-pt__th modal-operation-by-pt__th_plan-time"
+                  :data-testid="`${dataTestid}-Operation-Table-Head-ThPlanTime`"
                 >
                   Дата планируемой готовности на операцию
                 </YTableTh>
@@ -220,27 +281,40 @@
             </template>
 
             <template #body>
-              <YTableRow class="modal-operation-by-pt__row">
+              <YTableRow
+                class="modal-operation-by-pt__row"
+                :data-testid="`${dataTestid}-Operation-Table-Row`"
+              >
                 <!-- № ПЗ -->
-                <YTableTd class="modal-operation-by-pt__td center">
+                <YTableTd
+                  class="modal-operation-by-pt__td center"
+                  :data-testid="`${dataTestid}-Operation-Table-Row-ThNumber`"
+                >
                   {{ state.operationEnitity.ptId }}
                 </YTableTd>
 
                 <!-- Время на изготовление ч/мин -->
-                <YTableTd class="modal-operation-by-pt__td center">
+                <YTableTd
+                  class="modal-operation-by-pt__td center"
+                  :data-testid="`${dataTestid}-Operation-Table-Row-ThTimeToPrepare`"
+                >
                   {{ getTimeFromMinute(state.operationEnitity.timeToPrepare) }}
                 </YTableTd>
 
                 <!-- Основное время -->
                 <YTableTd
                   class="modal-operation-by-pt__td link center"
+                  :data-testid="`${dataTestid}-Operation-Table-Row-ThMainTime`"
                   @click="handleClickOnMainTime"
                 >
                   {{ getTimeFromMinute(state.operationEnitity.mainTime) }}
                 </YTableTd>
 
                 <!-- Дата планируемой готовности на пред. операцию -->
-                <YTableTd class="modal-operation-by-pt__td center">
+                <YTableTd
+                  class="modal-operation-by-pt__td center"
+                  :data-testid="`${dataTestid}-Operation-Table-Row-ThPlanTimeBefore`"
+                >
                   {{
                     getLocalDateAndTime(
                       state.operationEnitity.planedTimePrev,
@@ -258,6 +332,7 @@
                       state.operationEnitity.firstPlanReadyDate
                     )
                   ]"
+                  :data-testid="`${dataTestid}-Operation-Table-Row-ThStartTime`"
                 >
                   {{
                     getLocalDateAndTime(state.operationEnitity.startTime, true)
@@ -271,6 +346,7 @@
                       )
                     "
                     class="modal-operation-by-pt__icon_time"
+                    :data-testid="`${dataTestid}-Operation-Table-Row-ThStartTime-AttentionIcon`"
                     :tooltip="
                       getDateTooltip([
                         [
@@ -292,7 +368,10 @@
                 </YTableTd>
 
                 <!-- Дата требуемой готовности на операцию -->
-                <YTableTd class="modal-operation-by-pt__td center">
+                <YTableTd
+                  class="modal-operation-by-pt__td center"
+                  :data-testid="`${dataTestid}-Operation-Table-Row-ThRequiredTime`"
+                >
                   {{
                     getLocalDateAndTime(
                       state.operationEnitity.requiredTime,
@@ -310,6 +389,7 @@
                       state.operationEnitity.requiredTime
                     )
                   ]"
+                  :data-testid="`${dataTestid}-Operation-Table-Row-ThPlanTime`"
                 >
                   {{
                     getLocalDateAndTime(state.operationEnitity.planedTime, true)
@@ -324,6 +404,7 @@
                     "
                     class="modal-operation-by-pt__icon_time"
                     position="bottom-right"
+                    :data-testid="`${dataTestid}-Operation-Table-Row-ThPlanTime-AttentionIcon`"
                     :tooltip="
                       getDateTooltip([
                         [
@@ -344,10 +425,12 @@
 
         <Accordion
           title="Остальной технологический процесс"
+          :data-testid="`${dataTestid}-Operation-Accordion`"
           :type="AccordionTypeEnum.minor"
         >
           <OperationByPTTable
             class="modal-operation-by-pt__table"
+            :data-testid="`${dataTestid}-OperationByPT-Table`"
             :items="stateOperationByPt.items"
             :type="entityType"
             @unmount-change-executer="unmountChangeExecuter"
@@ -357,6 +440,7 @@
       </div>
 
       <ModalTechProcess
+        :data-testid="`${dataTestid}-ModalTechProcess`"
         :open="state.isShowTechProcessModal"
         :tech-process-id="state.techProcessId"
         @close="unmountCloseModal"
@@ -364,22 +448,28 @@
 
       <ModalInformation
         :id="state.selectedId"
+        :data-testid="`${dataTestid}-ModalInformation`"
         :open="state.isShowEquipmentModal"
         @unmount-close="unmountCloseModal"
       />
 
       <ModalUserInfo
         :id="state.selectedId"
+        :data-testid="`${dataTestid}-ModalUserInfo`"
         :open="state.isShowUserModal"
         @unmount-close="unmountCloseModal"
       />
     </template>
 
     <template #bottom>
-      <div class="modal-operation-by-pt__bottom">
+      <div
+        class="modal-operation-by-pt__bottom"
+        :data-testid="`${dataTestid}-Bottom`"
+      >
         <YButton
           class="modal-operation-by-pt__button"
           type="outline"
+          :data-testid="`${dataTestid}-Bottom-Cancel`"
           @click="$emit('unmount-close')"
         >
           Закрыть

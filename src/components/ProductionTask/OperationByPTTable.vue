@@ -120,6 +120,7 @@
               class="operation-by-pt-table__equipment-filter"
               is-search
               is-use-anchor
+              :data-tesid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter`"
               :options="
                 stateEquipment.optionsByTypeOperationId[
                   operation.typeOperationId
@@ -138,9 +139,11 @@
                 <div
                   v-if="operation.executerEntity"
                   class="operation-by-pt-table__executer-wrapper"
+                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Wrapper`"
                 >
                   <div
                     class="operation-by-pt-table__executer link"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Executer`"
                     @click="handleClickOnExecuter(operation)"
                   >
                     {{ operation?.executerEntity?.label }}
@@ -150,6 +153,7 @@
                     class="operation-by-pt-table__executer-button"
                     size="little"
                     type="secondary"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Reset`"
                     @click="
                       () => {
                         handleResetExecuter(operation.operationPosId);
@@ -162,15 +166,21 @@
                       height="16"
                       name="reset"
                       width="16"
+                      :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Reset-Icon`"
                     />
                   </YButton>
                 </div>
 
-                <div v-else class="operation-by-pt-table__executer-empty">
+                <div
+                  v-else
+                  class="operation-by-pt-table__executer-empty"
+                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty`"
+                >
                   <YButton
                     class="operation-by-pt-table__executer-button"
                     size="little"
                     type="secondary"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty-Button`"
                     @click="slotBodyProps.closeOpenList"
                   >
                     Выбрать
@@ -184,6 +194,7 @@
               class="operation-by-pt-table__equipment-filter"
               is-search
               is-use-anchor
+              :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter`"
               :options="
                 stateUsers.optionsByTypeOperationId[
                   operation.typeOperationId
@@ -200,9 +211,11 @@
                 <div
                   v-if="operation.executerEntity"
                   class="operation-by-pt-table__executer-wrapper"
+                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Wrapper`"
                 >
                   <div
                     class="operation-by-pt-table__executer link"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Executer`"
                     @click="handleClickOnExecuter(operation)"
                   >
                     {{ operation?.executerEntity?.label }}
@@ -212,6 +225,7 @@
                     class="operation-by-pt-table__executer-button"
                     size="little"
                     type="secondary"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Reset`"
                     @click="
                       () => {
                         slotBodyProps.closeOpenList();
@@ -223,15 +237,21 @@
                       height="16"
                       name="reset"
                       width="16"
+                      :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Reset-Icon`"
                     />
                   </YButton>
                 </div>
 
-                <div v-else class="operation-by-pt-table__executer-empty">
+                <div
+                  v-else
+                  class="operation-by-pt-table__executer-empty"
+                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty`"
+                >
                   <YButton
                     class="operation-by-pt-table__executer-button"
                     size="little"
                     type="secondary"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty-Button`"
                     @click="slotBodyProps.closeOpenList"
                   >
                     Выбрать
