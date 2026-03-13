@@ -96,7 +96,7 @@
             <template #title> Исполнитель: </template>
 
             <template #default>
-              <div class="modal-operation-by-pt__executer-wrapper">
+              <!-- <div class="modal-operation-by-pt__executer-wrapper">
                 <span
                   v-if="!!state.executerEntity?.label"
                   class="link left"
@@ -124,7 +124,59 @@
                 >
                   <YIcon height="18" name="reset" width="18" />
                 </YButton>
-              </div>
+              </div> -->
+
+              <YBaseFilter
+                class="modal-operation-by-pt__equipment-filter"
+                is-search
+                is-use-anchor
+                :options="stateUsers.users"
+                @change="(id: string) => unmountUserModal(id)"
+              >
+                <template #body="slotBodyProps">
+                  <div
+                    v-if="state.executerEntity"
+                    class="modal-operation-by-pt__executer-wrapper"
+                  >
+                    <div
+                      class="modal-operation-by-pt__executer link"
+                      @click="handleClickOnExecuter()"
+                    >
+                      {{ state?.executerEntity?.label }}
+                    </div>
+
+                    <YButton
+                      v-if="state.executerEntity"
+                      class="modal-operation-by-pt__executer-button"
+                      size="little"
+                      type="secondary"
+                      @click="
+                        () => {
+                          slotBodyProps.closeOpenList();
+                        }
+                      "
+                    >
+                      <YIcon
+                        class="modal-operation-by-pt__executer-icon"
+                        height="16"
+                        name="reset"
+                        width="16"
+                      />
+                    </YButton>
+                  </div>
+
+                  <div v-else class="modal-operation-by-pt__executer-empty">
+                    <YButton
+                      class="modal-operation-by-pt__executer-button"
+                      size="little"
+                      type="secondary"
+                      @click="slotBodyProps.closeOpenList"
+                    >
+                      Выбрать
+                    </YButton>
+                  </div>
+                </template>
+              </YBaseFilter>
             </template>
           </RowLabel>
 
@@ -351,14 +403,6 @@
         :open="state.isShowUserModal"
         @unmount-close="unmountCloseModal"
       />
-
-      <ModalListUser
-        :data-testid="`${dataTestid}-ModalListUser`"
-        :get-one="true"
-        :open-modal="state.isShowChooseUserModal"
-        @close="unmountCloseModal"
-        @unmount="unmountUserModal"
-      />
     </template>
 
     <template #bottom>
@@ -386,9 +430,9 @@ import {
   IModalOperationByPt
 } from '@/components/ProductionTask/interface';
 import OperationByPTTable from '@/components/ProductionTask/OperationByPTTable.vue';
-import ModalListUser from '@/components/Users/ModalListUser.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import useUsersFilter from '@/extensions/users/use-users-filter';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
@@ -406,12 +450,7 @@ import getStartTimeClass, {
 import { DateAlertMessage } from '@/utils/enums';
 import { getTimeFromMinute } from '@/utils/time';
 import { isClientError } from '@pksep/reqi';
-import {
-  EntityTypes,
-  ModelUser,
-  openInNewTab,
-  StockOrderType
-} from '@pksep/zod-shared';
+import { EntityTypes, openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 
@@ -439,6 +478,8 @@ const {
   loadEquipmentForFilter,
   getEquipmentById
 } = useEquipemntesFilter();
+
+const { loadUsersForFilter, state: stateUsers } = useUsersFilter();
 
 const {
   fetchSetEquipmentToProductionTaskItem,
@@ -590,15 +631,23 @@ const unmountResetExecuter = async (operationPosId: number): Promise<void> => {
  * Обрабатывает выбор исполнителя и отправляет данные в родительский компонент
  * @param user
  */
-const unmountUserModal = async (user: ModelUser) => {
-  if (user.id === state.executerEntity?.id) return;
+const unmountUserModal = async (userId: string) => {
+  if (+userId === state.executerEntity?.id) return;
+  console.log('stateUsers.users', stateUsers.users);
+
+  const userOption = stateUsers.users.find(user => user.key === userId);
+
+  if (!userOption) {
+    showMessage('', 'Не возможно найти исполнителя', 'e');
+    return;
+  }
 
   try {
-    await changeResponsibleInPosition(state.operationPosId, user.id);
+    await changeResponsibleInPosition(state.operationPosId, +userId);
 
     state.executerEntity = {
-      id: user.id,
-      label: user.login
+      id: +userId,
+      label: userOption.value
     };
 
     const task = stateOperationByPt.items
@@ -608,8 +657,8 @@ const unmountUserModal = async (user: ModelUser) => {
     if (!task) return;
 
     task.executerEntity = {
-      id: +user.id,
-      label: user.login
+      id: +userId,
+      label: userOption.value
     };
   } catch (error) {
     if (isClientError(error)) {
@@ -728,9 +777,9 @@ const handleClickOnExecuter = (): void => {
  * Обрабатывает клик по выбору или сбросу исполнителя
  * @param operaion
  */
-const handleSelectUser = (): void => {
-  state.isShowChooseUserModal = true;
-};
+// const handleSelectUser = (): void => {
+//   state.isShowChooseUserModal = true;
+// };
 
 const handleClickOnMainTime = (): void => {
   state.isShowTechProcessModal = true;
@@ -835,7 +884,11 @@ const init = async (): Promise<void> => {
     state.operationPosId = res.mainEntity.operationPositionId;
     state.techProcessId = res.mainEntity.techProcessIds;
 
-    loadEquipmentForFilter(state.typeOperationId);
+    if (props.entityType === StockOrderType.metall) {
+      loadEquipmentForFilter(state.typeOperationId);
+    } else {
+      loadUsersForFilter(state.typeOperationId);
+    }
 
     if (props.entityType === StockOrderType.metall) {
       if (res.mainEntity.equipment)
