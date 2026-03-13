@@ -19,7 +19,7 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
       const yeasterday = new Date();
       yeasterday.setDate(yeasterday.getDate() - 1);
       const nextDay = new Date();
-      nextDay.setDate(nextDay.getDate() + 3);
+      nextDay.setDate(nextDay.getDate() + 4);
 
       const range = getTimeForRequest({
         start: yeasterday,
