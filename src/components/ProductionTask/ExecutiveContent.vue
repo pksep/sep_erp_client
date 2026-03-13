@@ -487,10 +487,19 @@
                   is-search
                   is-use-anchor
                   :data-testid="`${dataTestid}-Main-Info-Executer-Filter`"
-                  :options="stateUsers.options"
+                  :options="
+                    stateUsers.optionsByTypeOperationId[
+                      position.currentOperation.typeOperationId
+                    ] || []
+                  "
                   @change="
                     (id: string) =>
                       unmountChangeUser(id, position.operationPositionId)
+                  "
+                  @unmount-open.once="
+                    handleLoadOptionsUsers(
+                      position.currentOperation.typeOperationId
+                    )
                   "
                 >
                   <template #body="slotBodyProps">
@@ -1129,12 +1138,7 @@ const emit = defineEmits<IExecutiveContentEmit>();
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
-const {
-  loadUsersForFilter,
-  state: stateUsers,
-  resetParams: resetParamsUsers,
-  getUserById
-} = useUsersFilter();
+const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
 const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   dataTestid: 'ExecutiveContent'
@@ -1203,7 +1207,6 @@ const unmountCloseModal = () => {
 };
 
 const init = (): void => {
-  resetParamsUsers();
   loadUsersForFilter();
   state.positions = JSON.parse(JSON.stringify(props.positions));
 
@@ -1283,6 +1286,15 @@ const handleClickCreateMark = (item: IExecutiveTableItem) => {
 const handleClickMark = (item: IExecutiveTableItem, mark: IExecutiveMark) => {
   state.selectedMarkId = mark.id;
   handleClickCreateMark(item);
+};
+
+const handleLoadOptionsUsers = (typeOperationId: number): void => {
+  if (
+    !stateUsers.optionsByTypeOperationId?.[typeOperationId] ||
+    stateUsers.optionsByTypeOperationId?.[typeOperationId]?.length === 0
+  ) {
+    loadUsersForFilter(typeOperationId);
+  }
 };
 
 const handlePrint = (): void => {
