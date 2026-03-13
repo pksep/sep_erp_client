@@ -99,8 +99,9 @@
             :class="[
               {
                 'workload-table__td_green':
-                  executer.daysMap[date]?.deltaTime >= 0 ||
-                  executer.daysMap[date]?.normHours > 0,
+                  executer.daysMap[date]?.deltaTime > 0 ||
+                  (executer.daysMap[date]?.normHours > 0 &&
+                    executer.daysMap[date]?.deltaTime === 0),
                 'workload-table__td_red':
                   executer.daysMap[date]?.deltaTime < 0 ||
                   (new Date(date) < new Date() &&
