@@ -96,7 +96,7 @@
             /
             {{
               executer.daysMap[date]?.deltaTime
-                ? getTimeMinutes(executer.daysMap[date]?.deltaTime)
+                ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
                 : 0
             }}
           </template>
@@ -114,10 +114,7 @@ import {
   IWorkloadExecuterTableProps
 } from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import {
-  getTimeHoursFromMinutes,
-  getTimeMinutes
-} from '@/utils/date/default-date';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
