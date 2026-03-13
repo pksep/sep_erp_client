@@ -197,11 +197,16 @@ th.workload-executer-table__th {
   line-height: 100%;
 }
 .workload-executer-table__th_number {
+  position: sticky;
+  left: 0;
   width: 50px;
 }
 
 .workload-executer-table__th_executer {
+  position: sticky;
+  left: 50px;
   width: 171px;
+  border-right: 0.5px solid var(--border-color);
 }
 
 .workload-executer-table__th_date {
@@ -216,6 +221,28 @@ th.workload-executer-table__th {
 }
 
 .workload-executer-table__td {
+  transition: all 0.2s ease;
+}
+
+.workload-executer-table__td:first-child {
+  position: sticky;
+  left: 0;
+  background-color: var(--white);
+}
+
+.workload-executer-table__td:nth-child(2) {
+  position: sticky;
+  left: 50px;
+  border-right: 0.5px solid var(--border-color);
+  background-color: var(--white);
+}
+
+.workload-executer-table__row:hover
+  :is(
+    .workload-executer-table__td:first-child,
+    .workload-executer-table__td:nth-child(2)
+  ) {
+  background-color: var(--primary-hover-light-color);
 }
 
 .workload-executer-table__td_green {
