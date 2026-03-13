@@ -816,11 +816,19 @@
       @unmount-close="unmountCloseModal"
     />
 
+    <ModalOneProductionTaskNew
+      :id="state.selectProductionTaskId"
+      :open="state.isShowProductionTaskModal"
+      @unmount-close="unmountCloseModal"
+    />
+
     <ModalShipments
       :id-shipments="state.selectedId"
       :open="state.isShowShipmentsModal"
       @unmount-close="unmountCloseModal"
     />
+
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
@@ -873,9 +881,14 @@ import { DateAlertMessage } from '@/utils/enums';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import { isClientError } from '@pksep/reqi';
+import Loader from '@/UI/Loader.vue';
+import useProductionTask from '@/api/production-task';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
+const { fetchGetRelativeDateForEntity } = useProductionTask();
 
 const props = withDefaults(defineProps<IOperationTableProduction>(), {
   items: () => []
@@ -929,7 +942,9 @@ const state = reactive({
   selectProductionTaskId: null,
   isShowOperationByPtModal: false,
   isShowProductionTaskByParentsModal: false,
+  isShowProductionTaskModal: false,
   isShowShipmentsModal: false,
+  loader: false,
 
   tdSelect: null,
   openProduct: false,
@@ -946,6 +961,8 @@ const unmountCloseModal = (): void => {
   state.isShowOperationByPtModal = false;
   state.isShowProductionTaskByParentsModal = false;
   state.isShowShipmentsModal = false;
+  state.isShowProductionTaskModal = false;
+
   state.selectedId = null;
   state.selecteEntityType = null;
   state.selectedEntityId = null;
@@ -967,7 +984,7 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
     emit('unmount-change-operations', operations, state.assembleId);
 };
 
-const handleClickOnRequiredTime = (item: any): void => {
+const handleClickOnRequiredTime = async (item: any): Promise<void> => {
   state.selectedId = item.entity.id;
   let type: IzdType = IzdType.detal;
 
@@ -980,11 +997,39 @@ const handleClickOnRequiredTime = (item: any): void => {
   }
 
   state.selecteEntityType = type;
-  if (!item.product_id) {
-    state.isShowProductionTaskByParentsModal = true;
-  } else {
-    state.selectedId = item.shipment_id;
-    state.isShowShipmentsModal = true;
+  try {
+    state.loader = true;
+    const response = await fetchGetRelativeDateForEntity(item.entity.id, type);
+
+    switch (response.relativeType) {
+      case ActionEntityTypes.production_task:
+        state.selectProductionTaskId = response.relativeId;
+        state.isShowProductionTaskModal = true;
+        break;
+
+      case ActionEntityTypes.cbed:
+      case ActionEntityTypes.product:
+        state.selectedId = item.entity.id;
+        state.isShowProductionTaskByParentsModal = true;
+        break;
+
+      case ActionEntityTypes.shipment:
+        state.selectedId = response.relativeId;
+        state.isShowShipmentsModal = true;
+        break;
+
+      default:
+        break;
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.loader = false;
   }
 };
 
