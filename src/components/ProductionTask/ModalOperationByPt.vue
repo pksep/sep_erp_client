@@ -96,41 +96,11 @@
             <template #title> Исполнитель: </template>
 
             <template #default>
-              <!-- <div class="modal-operation-by-pt__executer-wrapper">
-                <span
-                  v-if="!!state.executerEntity?.label"
-                  class="link left"
-                  @click="handleClickOnExecuter()"
-                >
-                  {{ state.executerEntity.label }}
-                </span>
-
-                <YButton
-                  v-if="!state?.executerEntity"
-                  class="select-button no-print"
-                  size="small"
-                  type="secondary"
-                  @click.stop="handleSelectUser()"
-                >
-                  Выбрать
-                </YButton>
-
-                <YButton
-                  v-else
-                  class="reset-button no-print"
-                  size="small"
-                  type="secondary"
-                  @click.stop="handleSelectUser()"
-                >
-                  <YIcon height="18" name="reset" width="18" />
-                </YButton>
-              </div> -->
-
               <YBaseFilter
                 class="modal-operation-by-pt__equipment-filter"
                 is-search
                 is-use-anchor
-                :options="stateUsers.users"
+                :options="stateUsers.options"
                 @change="(id: string) => unmountUserModal(id)"
               >
                 <template #body="slotBodyProps">
@@ -479,7 +449,11 @@ const {
   getEquipmentById
 } = useEquipemntesFilter();
 
-const { loadUsersForFilter, state: stateUsers } = useUsersFilter();
+const {
+  loadUsersForFilter,
+  state: stateUsers,
+  resetParams: resetParamsUsers
+} = useUsersFilter();
 
 const {
   fetchSetEquipmentToProductionTaskItem,
@@ -633,9 +607,9 @@ const unmountResetExecuter = async (operationPosId: number): Promise<void> => {
  */
 const unmountUserModal = async (userId: string) => {
   if (+userId === state.executerEntity?.id) return;
-  console.log('stateUsers.users', stateUsers.users);
+  console.log('stateUsers.users', stateUsers.options);
 
-  const userOption = stateUsers.users.find(user => user.key === userId);
+  const userOption = stateUsers.options.find(user => user.key === userId);
 
   if (!userOption) {
     showMessage('', 'Не возможно найти исполнителя', 'e');
@@ -773,14 +747,6 @@ const handleClickOnExecuter = (): void => {
   }
 };
 
-/**
- * Обрабатывает клик по выбору или сбросу исполнителя
- * @param operaion
- */
-// const handleSelectUser = (): void => {
-//   state.isShowChooseUserModal = true;
-// };
-
 const handleClickOnMainTime = (): void => {
   state.isShowTechProcessModal = true;
 };
@@ -845,6 +811,7 @@ const reset = (): void => {
 
   state.executerEntity = null;
   resetParams();
+  resetParamsUsers();
 };
 
 /**

@@ -1,20 +1,27 @@
 import useUsers from '@/api/users';
 import { IOption } from '@/components/interface';
 import { useUsersStore } from '@/stores/users';
+import { ModelUser } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 const useUsersFilter = () => {
   const { fetchGetUsersByTypeOperation } = useUsers();
   const { getAllUsers } = useUsersStore();
   const state = reactive<{
-    users: IOption<string>[];
+    options: IOption<string>[];
+    optionsByTypeOperationId: Record<number, IOption<string>[]>;
+    users: ModelUser[];
   }>({
+    options: [],
+    optionsByTypeOperationId: {},
     users: []
   });
 
   const loadUsersForFilter = async (typeOperationId?: number) => {
     let options: IOption<string>[] = [];
     const res = await getAllUsers({ light: true, checkedCache: true });
+
+    state.users = res || [];
 
     if (res) {
       options = res.map(user => ({
@@ -36,12 +43,28 @@ const useUsersFilter = () => {
       options = options.sort(a => (a.used ? -1 : 1));
     }
 
-    state.users = options;
+    state.optionsByTypeOperationId[typeOperationId] = options;
+
+    state.options = options;
+  };
+
+  const resetParams = (): void => {
+    state.options = [];
+    state.optionsByTypeOperationId = {};
+    state.users = [];
+  };
+
+  const getUserById = (id: string | number): ModelUser | undefined => {
+    id = +id;
+
+    return state.users.find(user => user.id === id);
   };
 
   return {
     state,
-    loadUsersForFilter
+    loadUsersForFilter,
+    resetParams,
+    getUserById
   };
 };
 
