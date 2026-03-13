@@ -7,26 +7,67 @@
     @unmount-scroll="handlePaginate"
   >
     <template #colspan>
+      <!-- popover -->
       <col class="no-print" style="width: 28px" />
+
+      <!-- № -->
       <col style="width: 60px" />
+
+      <!-- Номер ПЗ сборки -->
       <col style="width: 70px" />
+
+      <!-- Дата выполнения ПЗ -->
       <col style="width: 100px" />
+
+      <!-- Сотрудник сборки -->
       <col style="width: 140px" />
-      <col style="width: 100px" />
+
+      <!-- Изображение -->
       <col style="width: 145px" />
+
+      <!-- Обозначение -->
       <col style="width: 110px" />
+
+      <!-- Наименование -->
       <col style="width: 185px" />
+
+      <!-- Начало работ -->
       <col style="width: 100px" />
+
+      <!-- Требуемое время готовности -->
+      <col style="width: 100px" />
+
+      <!-- Расчетная дата изготовления -->
       <col style="width: 120px" />
+
+      <!-- Изменить ПЗ по МО -->
       <col style="width: 90px" />
+
+      <!-- Дефицит по ПЗ -->
       <col style="width: 110px" />
+
+      <!-- Заказано по ПЗ МО -->
       <col style="width: 90px" />
+
+      <!-- Заказано -->
       <col style="width: 90px" />
+
+      <!-- Операции кол-во -->
       <col style="width: 90px" />
+
+      <!-- Операции -->
       <col v-for="i in getMaxLengthOperation" :key="i" style="width: 135px" />
+
+      <!-- Все по заказу склада -->
       <col style="width: 90px" />
+
+      <!-- 1 шт -->
       <col style="width: 90px" />
+
+      <!-- Все -->
       <col style="width: 90px" />
+
+      <!-- Оставшиеся -->
       <col style="width: 105px" />
     </template>
     <template #head>
@@ -47,112 +88,126 @@
           data-tour-id="OperationTableProductionMO-thNumber"
           rowspan="2"
           style="height: 30px"
-          >№</YTableTh
         >
+          №
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thProductionTaskNumber"
           data-tour-id="OperationTableProductionMO-thProductionTaskNumber"
           rowspan="2"
           style="height: 30px"
-          >Номер ПЗ сборки</YTableTh
         >
+          Номер ПЗ сборки
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thProductionTaskFinishDate"
           data-tour-id="OperationTableProductionMO-thProductionTaskFinishDate"
           rowspan="2"
           style="height: 30px"
-          >Дата выполнения ПЗ</YTableTh
         >
+          Дата выполнения ПЗ
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thResponsible"
           data-tour-id="OperationTableProductionMO-thResponsible"
           rowspan="2"
           style="height: 30px"
-          >Сотрудник сборки</YTableTh
         >
-
-        <YTableTh
-          data-testid="OperationTable-thStartDate"
-          data-tour-id="OperationTableProductionMO-thStartDate"
-          rowspan="2"
-          style="height: 30px"
-          >Начало работ</YTableTh
-        >
+          Сотрудник сборки
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thImage"
           data-tour-id="OperationTableProductionMO-thImage"
           rowspan="2"
           style="height: 30px"
-          >Изображение</YTableTh
         >
+          Изображение
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thDesignation"
           data-tour-id="OperationTableProductionMO-thDesignation"
           rowspan="2"
           style="height: 30px"
-          >Обозначение</YTableTh
         >
+          Обозначение
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thName"
           data-tour-id="OperationTableProductionMO-thName"
           rowspan="2"
           style="height: 30px"
-          >Наименование</YTableTh
         >
+          Наименование
+        </YTableTh>
+
+        <YTableTh
+          data-testid="OperationTable-thStartDate"
+          data-tour-id="OperationTableProductionMO-thStartDate"
+          rowspan="2"
+          style="height: 30px"
+        >
+          Начало работ
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thUrgencyDate"
           data-tour-id="OperationTableProductionMO-thUrgencyDate"
           rowspan="2"
           style="height: 30px"
-          >Требуемое время готовности</YTableTh
         >
+          Требуемое время готовности
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thPlanDate"
           data-tour-id="OperationTableProductionMO-thPlanDate"
           rowspan="2"
           style="height: 30px"
-          >Расчетная дата изготовления</YTableTh
         >
+          Расчетная дата изготовления
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thEditProductionTaskMO"
           data-tour-id="OperationTableProductionMO-thEditProductionTaskMO"
           rowspan="2"
           style="height: 30px"
-          >Изменить ПЗ по МО</YTableTh
         >
+          Изменить ПЗ по МО
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thNeedDeficitCount"
           data-tour-id="OperationTableProductionMO-thNeedDeficitCount"
           rowspan="2"
           style="height: 30px"
-          >Дефицит по ПЗ</YTableTh
         >
+          Дефицит по ПЗ
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thOrderedProductionTaskMO"
           data-tour-id="OperationTableProductionMO-thOrderedProductionTaskMO"
           rowspan="2"
           style="height: 30px"
-          >Заказано по ПЗ МО</YTableTh
         >
+          Заказано по ПЗ МО
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thOrdered"
           data-tour-id="OperationTableProductionMO-thOrdered"
           rowspan="2"
           style="height: 30px"
-          >Заказано</YTableTh
         >
+          Заказано
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thOperations-count"
@@ -222,6 +277,7 @@
         >
           Все
         </YTableTh>
+
         <YTableTh
           class="operation-table__th operation-table__cell_left"
           data-testid="OperationTable-thLeftTime"
@@ -318,6 +374,34 @@
           item.productionTaskResponsibleUser?.name || '-'
         }}</YTableTd>
 
+        <!-- Изображение -->
+        <YTableTd class="center" data-testid="OperationTable-tdImage">
+          <TableImage
+            class="operation-table__image"
+            :ava-alt="item?.detalAva"
+            :ava-path="item?.detalAva"
+          />
+        </YTableTd>
+
+        <!-- Обозначение -->
+        <YTableTd data-testid="OperationTable-tdDesignation">
+          {{ item.detalDesignation }}
+        </YTableTd>
+
+        <!-- Наименование -->
+        <YTableTd
+          class="link"
+          data-testid="OperationTable-tdName"
+          @click="openModal(item.detalId)"
+        >
+          {{ item.detalName }}
+          <AlertTriangle
+            v-if="item?.entity?.attention"
+            :text="item?.entity?.description"
+          />
+          <DiscontinuedIcon v-if="item.entity?.discontinued" />
+        </YTableTd>
+
         <!-- Начало работ -->
         <YTableTd
           class="center operation-table-production-mo__td"
@@ -345,34 +429,6 @@
               ])
             "
           />
-        </YTableTd>
-
-        <!-- Изображение -->
-        <YTableTd class="center" data-testid="OperationTable-tdImage">
-          <TableImage
-            class="operation-table__image"
-            :ava-alt="item?.detalAva"
-            :ava-path="item?.detalAva"
-          />
-        </YTableTd>
-
-        <!-- Обозначение -->
-        <YTableTd data-testid="OperationTable-tdDesignation">
-          {{ item.detalDesignation }}
-        </YTableTd>
-
-        <!-- Наименование -->
-        <YTableTd
-          class="link"
-          data-testid="OperationTable-tdName"
-          @click="openModal(item.detalId)"
-        >
-          {{ item.detalName }}
-          <AlertTriangle
-            v-if="item?.entity?.attention"
-            :text="item?.entity?.description"
-          />
-          <DiscontinuedIcon v-if="item.entity?.discontinued" />
         </YTableTd>
 
         <!-- Требуемое время готовности -->
