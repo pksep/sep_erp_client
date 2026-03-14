@@ -21,8 +21,8 @@ importers:
         specifier: 0.1.211
         version: 0.1.211(@floating-ui/dom@1.7.6)(@floating-ui/utils@0.2.11)(@tiptap/extensions@3.20.1(@tiptap/core@3.20.1(@tiptap/pm@3.20.1))(@tiptap/pm@3.20.1))(@tiptap/pm@3.20.1)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.30(typescript@5.6.3))
       '@pksep/zod-shared':
-        specifier: ^0.0.506
-        version: 0.0.506
+        specifier: ^0.0.510
+        version: 0.0.510
       '@popperjs/core':
         specifier: ^2.11.8
         version: 2.11.8
@@ -737,8 +737,8 @@ packages:
     peerDependencies:
       vue: '>=3'
 
-  '@pksep/zod-shared@0.0.506':
-    resolution: {integrity: sha512-UTHTftiiWI9Lw2yURDja+FSDEX4atQM1EBuiFfXaYWyxJ4YM2pWQMnreLmTIzHAhr7iXXDaZ/rPnEcanMLISVA==}
+  '@pksep/zod-shared@0.0.510':
+    resolution: {integrity: sha512-OUgk+tQqtDPwTC5dat5f6bxRf8uYw4mWvQoXwGzv+DqYbiBDghoyZEBjiMq5l8vQ5+7u1AvJzaOe/6VQnrIWcA==}
 
   '@pnpm/config.env-replace@1.1.0':
     resolution: {integrity: sha512-htyl8TWnKL7K/ESFa1oW2UB5lVDxuF5DpM7tBi6Hu2LNL3mWkIzNLG6N4zoCUP1lCKNxWy/3iu8mS8MvToGd6w==}
@@ -4001,7 +4001,6 @@ packages:
     engines: {node: '>=0.6.0', teleport: '>=0.2.0'}
     deprecated: |-
       You or someone you depend on is using Q, the JavaScript Promise library that gave JavaScript developers strong feelings about promises. They can almost certainly migrate to the native JavaScript promise now. Thank you literally everyone for joining me in this bet against the odds. Be excellent to each other.
-
       (For a CapTP with native promises, see @endo/eventual-send and @endo/captp)
 
   qr-creator@1.0.0:
@@ -5571,7 +5570,7 @@ snapshots:
       - '@vue/composition-api'
       - typescript
 
-  '@pksep/zod-shared@0.0.506':
+  '@pksep/zod-shared@0.0.510':
     dependencies:
       '@types/lodash': 4.17.24
       lodash: 4.17.23

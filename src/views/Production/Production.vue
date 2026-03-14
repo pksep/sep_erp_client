@@ -97,6 +97,16 @@
         </div>
 
         <div class="production__row" data-testid="Production-Container-Row">
+          <Accordion
+            class="production__accordion"
+            title="Загрузка оборудования"
+            :type="AccordionTypeEnum.white"
+          >
+            <WorkloadBody class="production__workload" />
+          </Accordion>
+        </div>
+
+        <div class="production__row" data-testid="Production-Container-Row">
           <div class="production__accordions">
             <Accordion
               class="production__accordion"
@@ -172,6 +182,7 @@ import BodyProductionResultWork from '@/components/Production/BodyProductionResu
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { productionTour } from '@/views/Production/production.tour';
+import WorkloadBody from '@/components/ProductionTask/Workload/WorkloadBody.vue';
 
 const authStore = useAuthStore();
 const productionTaskStore = useProductionTaskStore();
@@ -267,6 +278,7 @@ onMounted(() => {
 
   overflow: auto;
   scrollbar-width: none;
+  flex-grow: 1;
 }
 
 .production__body {
