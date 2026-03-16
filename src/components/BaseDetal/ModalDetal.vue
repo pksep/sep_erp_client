@@ -2,12 +2,11 @@
   <ModalRight
     class="short-information__modal"
     :data-testid="props.dataTestid"
+    :loader="state.loader"
     :open="state.openModal"
     @unmount-close="closeModal"
   >
-    <ModalLoader v-if="state.loader" data-testid="ModalDetal-Loader" />
     <section
-      v-else-if="!isEmptyF(state.getOneSelectDetal)"
       class="short-information"
       :data-testid="`${props.dataTestid}-SectionInformation`"
     >

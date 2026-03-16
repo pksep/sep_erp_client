@@ -2,18 +2,13 @@
   <ModalRight
     class="short-information__modal"
     :data-testid="props.dataTestid"
+    :loader="state.loader"
     :open="props.open"
     @unmount-close="closeModal"
   >
     <template #default>
       <div class="short-information__content">
-        <ModalLoader
-          v-if="state.loader"
-          class="short-information__loader"
-          data-testid="ModalProduct-Loader"
-        />
         <section
-          v-else-if="state.selectedProduct"
           class="short-information"
           :data-testid="`${props.dataTestid}-Section`"
         >
