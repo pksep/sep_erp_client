@@ -3,6 +3,7 @@ import {
   ITableItemPopover,
   ITableItemSelected,
   ITableItemState,
+  ITableLoadProps,
   ITableProps
 } from '@/UI/interfaces/interfaces';
 import {
@@ -42,7 +43,7 @@ export interface IDeficitDetalTableItemWithAction
     ITableItemPopover,
     ITableItemSelected {}
 
-export interface IDeficitDetalTableProps extends ITableProps {
+export interface IDeficitDetalTableProps extends ITableProps, ITableLoadProps {
   detals: IDeficitDetalTableItem[];
 }
 

@@ -59,9 +59,13 @@ export const useDeficitDetalTable = (
     isCanFetch: boolean;
     items: IDeficitDetalTableItem[];
     countTotalItems: number;
+    loader: boolean;
+    isPaginating: boolean;
   }>({
     isScrolling: false,
     page: 0,
+    isPaginating: false,
+    loader: false,
     searchString: options?.filters?.searchString || '',
     selectEnumDeficit: options?.filters?.statusDeficit || enumDeficit.all,
     selectEnumStatus:
@@ -95,6 +99,7 @@ export const useDeficitDetalTable = (
       setPath();
       if (!state.isCanFetch) return;
       clearPagination();
+      state.loader = true;
       await fetchProductDeficit();
     }
   );
@@ -243,7 +248,12 @@ export const useDeficitDetalTable = (
   const paginationFetch = async (): Promise<void> => {
     state.page = state.page + 1;
 
-    await fetchProductDeficit();
+    state.isPaginating = true;
+    try {
+      await fetchProductDeficit();
+    } finally {
+      state.isPaginating = false;
+    }
   };
 
   const callPagination = (event: Event): void => {
