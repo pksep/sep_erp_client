@@ -6,6 +6,19 @@
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
   >
+    <template #title>
+      <template v-if="!state.isEdit">
+        Подробная информация о компании
+      </template>
+
+      <template v-else-if="state.action === ActionsEnum.create">
+        Создание подробной информации о компании
+      </template>
+
+      <template v-else>
+        Редактирование подробной информации о компании
+      </template>
+    </template>
     <div
       v-if="state.entity"
       class="company-modal"
@@ -16,27 +29,6 @@
         class="company-modal-content"
         :data-testid="`${props.dataTestid}-ModalContent`"
       >
-        <div
-          class="company-modal-content__heading"
-          :data-testid="`${props.dataTestid}-Content-Heading`"
-        >
-          <h3
-            v-if="!state.isEdit"
-            :data-testid="`${props.dataTestid}-ContentHeading-Title`"
-          >
-            Подробная информация о компании
-          </h3>
-          <h3
-            v-else-if="state.action === ActionsEnum.create"
-            :data-testid="`${props.dataTestid}-ContentHeading-Title`"
-          >
-            Создание подробной информации о компании
-          </h3>
-          <h3 v-else :data-testid="`${props.dataTestid}-EditInformation-Title`">
-            Редактирование подробной информации о компании
-          </h3>
-        </div>
-
         <div
           class="company-modal-content__info"
           :data-testid="`${props.dataTestid}-ModalCompany-Info`"
@@ -639,7 +631,6 @@ h4 {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 20px;
-        margin-top: 20px;
 
         & .company-modal-content__info__left {
           & .company-modal-content__info__left__heading {

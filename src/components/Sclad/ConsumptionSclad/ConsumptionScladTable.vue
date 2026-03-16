@@ -267,7 +267,7 @@
 
           <!-- Заказчик -->
           <YTableTd
-            class="consumption-sclad-table__td"
+            class="consumption-sclad-table__td center"
             :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdConsumator`"
           >
             {{ item.consumator }}

@@ -159,6 +159,7 @@ onMounted(() => {
 }
 .modal-right__title {
   margin: 0;
+  font-weight: 700;
   --base-title-font-size: 20px;
 }
 

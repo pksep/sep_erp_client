@@ -351,7 +351,7 @@
           class="modal-tech-process__heading"
           :data-testid="`${props.dataTestid}-Textarea-Title`"
         >
-          Описание / примечание
+          Описание/примечание
         </h4>
         <YTextarea
           v-model="state.description"
