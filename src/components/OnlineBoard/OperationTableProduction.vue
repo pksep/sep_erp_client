@@ -446,13 +446,13 @@
               :rowspan="1"
               @click="openModal(productionItem)"
             >
-              {{ productionItem.entity?.name }}
-              <AlertTriangle
-                v-if="productionItem?.entity?.attention"
-                :text="productionItem?.entity?.description"
-              />
-
-              <DiscontinuedIcon v-if="productionItem.entity?.discontinued" />
+              <TableNameCell
+                :attention="productionItem?.entity?.attention"
+                :description="productionItem?.entity?.description"
+                :discontinued="productionItem?.entity?.discontinued"
+              >
+                {{ productionItem.entity?.name }}
+              </TableNameCell>
             </YTableTd>
 
             <!-- Тип -->
@@ -855,13 +855,11 @@ import {
   IOperationTableProduction,
   IOperationTableProductionEmit
 } from './interfaces/interface';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPathMetaloworking.vue';
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import usePopover from '@/extensions/popover/use-popover';
 import TableImage from '@/UI/TableImage.vue';
@@ -885,6 +883,7 @@ import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductio
 import { isClientError } from '@pksep/reqi';
 import Loader from '@/UI/Loader.vue';
 import useProductionTask from '@/api/production-task';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
@@ -1003,7 +1002,7 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
 
     switch (response.relativeType) {
       case ActionEntityTypes.production_task:
-        state.selectProductionTaskId = response.relativeId;
+        state.selectProductionTaskId = item.productionTaskId;
         state.isShowProductionTaskModal = true;
         break;
 
