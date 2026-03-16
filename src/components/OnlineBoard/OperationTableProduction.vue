@@ -1013,7 +1013,7 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
         break;
 
       case ActionEntityTypes.shipment:
-        state.selectedId = response.relativeId;
+        state.selectedId = item.shipment_id;
         state.isShowShipmentsModal = true;
         break;
 
