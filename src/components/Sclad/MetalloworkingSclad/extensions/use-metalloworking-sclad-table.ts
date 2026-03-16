@@ -16,6 +16,7 @@ import {
   IFiltersByParents,
   ModelDetal,
   ModelMetaloworking,
+  ModelProductionOperationPos,
   ModelTechProcess,
   moreMinusNum,
   OrderTypeEnum,
@@ -285,10 +286,27 @@ const useMetalloworkinScladTable = (options?: {
     item: ModelMetaloworking & {
       tech_process?: ModelTechProcess;
       precentCreated: string;
+      production_operation_pos?: ModelProductionOperationPos[];
+      production_task?: [
+        {
+          production_operation_pos?: ModelProductionOperationPos[];
+        }
+      ];
     }
   ): IMetalloworkingScladExtensionTableItem => {
-    const orderedByProduction = item?.production_operation_pos.reduce(
-      (sum: number, item: ModelDetal) => sum + item.quantity,
+    let productionOperationPos: ModelProductionOperationPos[] = [];
+    if (item.production_task) {
+      const tasks = item.production_task?.[0].production_operation_pos.filter(
+        pos => pos.metall_id === item.id
+      );
+
+      productionOperationPos = tasks || [];
+    } else {
+      productionOperationPos = item.production_operation_pos || [];
+    }
+
+    const orderedByProduction = productionOperationPos.reduce(
+      (sum: number, item: ModelProductionOperationPos) => sum + item.quantity,
       0
     );
 
@@ -451,7 +469,7 @@ const useMetalloworkinScladTable = (options?: {
         body {
           zoom: 0.7;
         }
-        
+
         body .link {
           color: black !important;
           text-decoration:none !important;

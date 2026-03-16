@@ -247,33 +247,14 @@
             @click="handleClickName(item.entityId, item.entityType)"
             @dblclick.stop
           >
-            <div
-              class="consumtion-sclad-table__name-wrapper"
-              :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNameWrapper`"
+            <TableNameCell
+              :attention="item?.attention"
+              :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdName-Name`"
+              :description="item?.description"
+              :discontinued="item.discontinued"
             >
-              <div
-                class="consumtion-sclad-table__name"
-                :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNameName`"
-              >
-                {{ item.name }}
-              </div>
-
-              <div
-                class="consumtion-sclad-table__icons"
-                :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNameIcons`"
-              >
-                <DiscontinuedIcon
-                  v-if="item.discontinued"
-                  :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNameIconsDiscontinued`"
-                />
-
-                <AlertTriangle
-                  v-if="item?.attention"
-                  :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNameIconsAttention`"
-                  :text="item?.description"
-                />
-              </div>
-            </div>
+              {{ item.name }}
+            </TableNameCell>
           </YTableTd>
 
           <!-- Кол-во -->
@@ -348,7 +329,7 @@
           :data-testid="`${props.dataTestid}-ModalOpenFile`"
           :open="state.isShowDocument"
           :parametrs="state.documentParametrs"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalUpComing
@@ -416,6 +397,7 @@ import {
 import { random } from 'lodash';
 import { Table } from '@pksep/yui';
 import { onMounted, reactive, useTemplateRef, watch } from 'vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 defineOptions({
   name: 'ConsumptionScladTable'

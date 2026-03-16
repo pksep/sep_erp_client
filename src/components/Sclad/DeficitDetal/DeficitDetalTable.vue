@@ -466,7 +466,7 @@
           :entity-type="IzdType.detal"
           :open="state.isShowTechProcessModal"
           :tech-process-id="state.techProcessID"
-          @unmount="unmountTechProcess"
+          @close="unmountCloseModal"
         />
 
         <ModalNeedShipmentsToSclad
@@ -569,11 +569,6 @@ const selectedIds = computed(() =>
 
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
-};
-
-// Закрытие модального окна "Технологического процесса"
-const unmountTechProcess = (): void => {
-  state.techProcessID = null;
 };
 
 /**
