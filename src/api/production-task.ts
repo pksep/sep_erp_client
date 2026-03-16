@@ -19,7 +19,9 @@ import {
   IgetTaskByOperations,
   CreateProductionOperationPosZodType,
   IzdType,
-  ActionEntityTypes
+  ActionEntityTypes,
+  WorkloadByEntityDtoZodType,
+  IWorkloadByEntityResponse
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -306,7 +308,7 @@ const useProductionTask = () => {
   const fetchAddingProductionTaskPosition = async (
     data: CreateProductionOperationPosZodType
   ): Promise<void> => {
-    const response = serverApi.post(
+    const response = await serverApi.post(
       `/production-task/create/operation/pos`,
       data,
       {
@@ -336,6 +338,20 @@ const useProductionTask = () => {
     return response;
   };
 
+  const fetchWorkloadByEntity = async (
+    data: WorkloadByEntityDtoZodType
+  ): Promise<IWorkloadByEntityResponse[]> => {
+    const response = await serverApi.post(
+      `/production-task/workload-by-entity`,
+      data,
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
   return {
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,
@@ -351,7 +367,8 @@ const useProductionTask = () => {
     fetchTaskByOperation,
     fetchSetResponsibleToProductionTaskItem,
     fetchAddingProductionTaskPosition,
-    fetchGetRelativeDateForEntity
+    fetchGetRelativeDateForEntity,
+    fetchWorkloadByEntity
   };
 };
 
