@@ -14,7 +14,6 @@ import {
   EntityTypes,
   IFiltersByByOrder,
   IFiltersByParents,
-  ModelDetal,
   ModelMetaloworking,
   ModelProductionOperationPos,
   ModelTechProcess,
@@ -278,6 +277,12 @@ const useMetalloworkinScladTable = (options?: {
     items: (ModelMetaloworking & {
       tech_process?: ModelTechProcess;
       precentCreated: string;
+      production_operation_pos?: ModelProductionOperationPos[];
+      production_task?: [
+        {
+          production_operation_pos?: ModelProductionOperationPos[];
+        }
+      ];
     })[]
   ): IMetalloworkingScladExtensionTableItem[] =>
     items.map(item => getMetalloworkingScladExtensionTableItem(item));

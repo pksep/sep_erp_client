@@ -380,8 +380,6 @@ import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ModalExpendituresComplect from '@/components/Sclad/ConsumptionSclad/ModalExpendituresComplect.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import usePopover from '@/extensions/popover/use-popover';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import {
   IConsumptionItem,
   IConsumptionOrder,
