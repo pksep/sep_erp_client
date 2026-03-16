@@ -120,6 +120,7 @@
               class="operation-by-pt-table__equipment-filter"
               is-search
               is-use-anchor
+              :data-tesid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter`"
               :options="
                 stateEquipment.optionsByTypeOperationId[
                   operation.typeOperationId
@@ -138,9 +139,11 @@
                 <div
                   v-if="operation.executerEntity"
                   class="operation-by-pt-table__executer-wrapper"
+                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Wrapper`"
                 >
                   <div
                     class="operation-by-pt-table__executer link"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Executer`"
                     @click="handleClickOnExecuter(operation)"
                   >
                     {{ operation?.executerEntity?.label }}
@@ -150,6 +153,7 @@
                     class="operation-by-pt-table__executer-button"
                     size="little"
                     type="secondary"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Reset`"
                     @click="
                       () => {
                         handleResetExecuter(operation.operationPosId);
@@ -162,15 +166,21 @@
                       height="16"
                       name="reset"
                       width="16"
+                      :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Reset-Icon`"
                     />
                   </YButton>
                 </div>
 
-                <div v-else class="operation-by-pt-table__executer-empty">
+                <div
+                  v-else
+                  class="operation-by-pt-table__executer-empty"
+                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty`"
+                >
                   <YButton
                     class="operation-by-pt-table__executer-button"
                     size="little"
                     type="secondary"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty-Button`"
                     @click="slotBodyProps.closeOpenList"
                   >
                     Выбрать
@@ -179,35 +189,76 @@
               </template>
             </YBaseFilter>
 
-            <div v-else class="operation-by-pt-table__executer-wrapper">
-              <span
-                v-if="operation.executerEntity?.label"
-                class="link left"
-                @click="handleClickOnExecuter(operation)"
-              >
-                {{ operation.executerEntity.label }}
-              </span>
+            <YBaseFilter
+              v-else
+              class="operation-by-pt-table__equipment-filter"
+              is-search
+              is-use-anchor
+              :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter`"
+              :options="
+                stateUsers.optionsByTypeOperationId[
+                  operation.typeOperationId
+                ] || []
+              "
+              @change="
+                (id: string) => handleChangeUser(operation.operationPosId, id)
+              "
+              @unmount-open.once="
+                handleLoadOptionsUsers(operation.typeOperationId)
+              "
+            >
+              <template #body="slotBodyProps">
+                <div
+                  v-if="operation.executerEntity"
+                  class="operation-by-pt-table__executer-wrapper"
+                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Wrapper`"
+                >
+                  <div
+                    class="operation-by-pt-table__executer link"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Executer`"
+                    @click="handleClickOnExecuter(operation)"
+                  >
+                    {{ operation?.executerEntity?.label }}
+                  </div>
 
-              <YButton
-                v-else
-                class="select-button no-print"
-                size="small"
-                type="secondary"
-                @click.stop="handleSelectUser(operation)"
-              >
-                Выбрать
-              </YButton>
+                  <YButton
+                    class="operation-by-pt-table__executer-button"
+                    size="little"
+                    type="secondary"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Reset`"
+                    @click="
+                      () => {
+                        slotBodyProps.closeOpenList();
+                      }
+                    "
+                  >
+                    <YIcon
+                      class="operation-by-pt-table__executer-icon"
+                      height="16"
+                      name="reset"
+                      width="16"
+                      :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Reset-Icon`"
+                    />
+                  </YButton>
+                </div>
 
-              <YButton
-                v-if="operation.executerEntity"
-                class="reset-button no-print"
-                size="small"
-                type="secondary"
-                @click.stop="handleSelectUser(operation)"
-              >
-                <YIcon height="18" name="reset" width="18" />
-              </YButton>
-            </div>
+                <div
+                  v-else
+                  class="operation-by-pt-table__executer-empty"
+                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty`"
+                >
+                  <YButton
+                    class="operation-by-pt-table__executer-button"
+                    size="little"
+                    type="secondary"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty-Button`"
+                    @click="slotBodyProps.closeOpenList"
+                  >
+                    Выбрать
+                  </YButton>
+                </div>
+              </template>
+            </YBaseFilter>
           </YTableTd>
 
           <!-- Время выполнения 1 шт ч/мин -->
@@ -338,14 +389,6 @@
           :open="state.isShowUserModal"
           @unmount-close="unmountCloseModal"
         />
-
-        <ModalListUser
-          :data-testid="`${dataTestid}-ModalListUser`"
-          :get-one="true"
-          :open-modal="state.isShowChooseUserModal"
-          @close="unmountCloseModal"
-          @unmount="unmountUserModal"
-        />
       </Teleport>
     </template>
   </YTable>
@@ -359,9 +402,9 @@ import {
   IOperationByPtTableProps,
   IOperationTableByPtOperation
 } from '@/components/ProductionTask/interface';
-import ModalListUser from '@/components/Users/ModalListUser.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import useUsersFilter from '@/extensions/users/use-users-filter';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { showMessage } from '@/utils';
@@ -375,8 +418,8 @@ import {
 } from '@/utils/date/get-start-time-class';
 import { DateAlertMessage } from '@/utils/enums';
 import { getTimeFromMinute } from '@/utils/time';
-import { ModelUser, openInNewTab, StockOrderType } from '@pksep/zod-shared';
-import { computed, onMounted, onUnmounted, reactive } from 'vue';
+import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
+import { computed, onUnmounted, reactive } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 
 const router = useRouter();
@@ -395,18 +438,23 @@ const {
   resetParams
 } = useEquipemntesFilter();
 
+const {
+  loadUsersForFilter,
+  resetParams: resetParamsUsers,
+  state: stateUsers,
+  getUserById
+} = useUsersFilter();
+
 const state = reactive<{
   selectedId: number | null;
   selectedOperation: IOperationTableByPtOperation | null;
   isShowEquipmentModal: boolean;
   isShowUserModal: boolean;
-  isShowChooseUserModal: boolean;
 }>({
   selectedId: null,
   selectedOperation: null,
   isShowEquipmentModal: false,
-  isShowUserModal: false,
-  isShowChooseUserModal: false
+  isShowUserModal: false
 });
 
 const labelExecutiveType = computed<string>(() => {
@@ -423,22 +471,7 @@ const labelExecutiveType = computed<string>(() => {
 const unmountCloseModal = (): void => {
   state.isShowEquipmentModal = false;
   state.isShowUserModal = false;
-  state.isShowChooseUserModal = false;
   state.selectedId = null;
-};
-
-/**
- * Обрабатывает выбор исполнителя и отправляет данные в родительский компонент
- * @param user
- */
-const unmountUserModal = async (user: ModelUser) => {
-  if (!state.selectedOperation) return;
-  emit(
-    'unmount-change-executer',
-    state.selectedOperation.operationPosId,
-    +user.id,
-    user.login
-  );
 };
 
 const handleClickOnName = (
@@ -490,12 +523,31 @@ const handleChangeExecuter = (
   emit('unmount-change-executer', operationPosId, +executerId, executer.name);
 };
 
+const handleChangeUser = (operationPosId: number, userId: string): void => {
+  const user = getUserById(userId);
+
+  if (!user) {
+    showMessage('', 'Не возможно найти исполнителя', 'e');
+    return;
+  }
+  emit('unmount-change-executer', operationPosId, +userId, user.login);
+};
+
 const handleLoadOptionsEquipment = (typeOperationId: number): void => {
   if (
     !stateEquipment.optionsByTypeOperationId?.[typeOperationId] ||
     stateEquipment.optionsByTypeOperationId?.[typeOperationId]?.length === 0
   ) {
     loadEquipmentForFilter(typeOperationId);
+  }
+};
+
+const handleLoadOptionsUsers = (typeOperationId: number): void => {
+  if (
+    !stateUsers.optionsByTypeOperationId?.[typeOperationId] ||
+    stateUsers.optionsByTypeOperationId?.[typeOperationId]?.length === 0
+  ) {
+    loadUsersForFilter(typeOperationId);
   }
 };
 
@@ -522,15 +574,6 @@ const handleClickOnExecuter = (
 };
 
 /**
- * Обрабатывает клик по выбору или сбросу исполнителя
- * @param operaion
- */
-const handleSelectUser = (operaion: IOperationTableByPtOperation): void => {
-  state.selectedOperation = operaion;
-  state.isShowChooseUserModal = true;
-};
-
-/**
  * Обрабатывает особый клик на кнопку "Сбросить"
  *
  * Отправляет событие родителю на сброс исполнителя
@@ -540,12 +583,9 @@ const handleResetExecuter = (operationPosId: number): void => {
   emit('unmount-reset-executer', operationPosId);
 };
 
-onMounted(() => {
-  // loadEquipmentForFilter();
-});
-
 onUnmounted(() => {
   resetParams();
+  resetParamsUsers();
 });
 </script>
 

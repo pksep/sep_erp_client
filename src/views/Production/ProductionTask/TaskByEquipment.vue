@@ -27,6 +27,20 @@
           </div>
         </div>
 
+        <Accordion
+          class="task-by-equipment__accordion"
+          data-testid="TaskByEquipment-Content-Accordion"
+          title="Загрузка оборудования"
+          :type="AccordionTypeEnum.white"
+        >
+          <WorkloadExecuterTable
+            class="task-by-equipment__workload-table"
+            data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+            :executers="stateWorkload.items"
+            :type="StockOrderType.metall"
+          />
+        </Accordion>
+
         <div
           class="task-by-equipment__filter"
           data-testid="TaskByUser-Content-LabelDateTime"
@@ -140,6 +154,10 @@ import { isClientError } from '@pksep/reqi';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@/utils/interface';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
+import Accordion from '@/UI/Accordion/Accordion.vue';
+import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 
 const route = useRoute();
 const router = useRouter();
@@ -149,6 +167,8 @@ const {
   fetchSetStartTimeDetalByEquipmentId,
   fetchGetTaskByEquipment
 } = useProductionTask();
+
+const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 
 const { fetchSetEquipmentToProductionTaskItem } = useProductionTask();
 
@@ -506,6 +526,7 @@ const init = async (equipmentId: number): Promise<void> => {
   try {
     state.loader = true;
 
+    fetchWorkload(StockOrderType.metall);
     await getData(equipmentId);
 
     state.tasks = getProductionTaskBody(
@@ -583,6 +604,8 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 15px;
+
+  --accordion-title-font-weight: 400;
 }
 
 .task-by-equipment__list {
@@ -630,5 +653,9 @@ onMounted(async () => {
 
 .task-by-equipment__date:deep(.date-picker-close-yui-kit) {
   display: none !important;
+}
+
+.task-by-equipment__accordion {
+  max-width: 800px;
 }
 </style>

@@ -11,6 +11,11 @@ export const areDatesEqual = (date1: Date, date2: Date): boolean => {
   );
 };
 
+export const getTimeHoursFromMinutes = (minutes: number): string => {
+  const hour = Number(minutes / 60).toFixed(2);
+  return hour;
+};
+
 export const getTimeMinutes = (minutes: number): string => {
   const minutesFormated = Number(Number(minutes).toFixed(2));
   const hour = Number(minutesFormated / 60).toFixed(2);
@@ -38,4 +43,16 @@ export const getTimeForRequest = (
   );
 
   return newRange;
+};
+
+export const getFormatedDate = (date: Date): string => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+
+  const h = String(date.getHours()).padStart(2, '0');
+  const min = String(date.getMinutes()).padStart(2, '0');
+  const s = String(date.getSeconds()).padStart(2, '0');
+
+  return `${y}-${m}-${d} ${h}:${min}:${s}`;
 };
