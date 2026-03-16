@@ -5,7 +5,7 @@ import {
 import useCalendar from '@/extensions/use-calendar';
 import useTransate from '@/extensions/use-translate';
 import { useStockOrderStore } from '@/stores/stock-order';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
