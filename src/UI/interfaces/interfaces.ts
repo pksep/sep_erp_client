@@ -36,6 +36,11 @@ export interface ITableProps<T extends string | number = string> {
   searchValue?: string;
 }
 
+export interface ITableLoadProps {
+  isLoading?: boolean;
+  isPaginating?: boolean;
+}
+
 export interface IModalActionEmit {
   (e: 'unmount-print'): void;
   (e: 'unmount-save'): void;
