@@ -35,8 +35,6 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
       });
 
       state.items = getExecuter(res);
-
-      console.log('res', state.items);
     };
 
     if (options?.decorators?.fetch) {
