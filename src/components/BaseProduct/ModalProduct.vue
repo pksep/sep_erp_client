@@ -462,7 +462,6 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 import Specification from '@/components/Specification/Specification.vue';
-import ModalLoader from '@/UI/ModalLoader.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { reactive, ref, watchEffect, watch, computed } from 'vue';
 import { useProductStore } from '@/stores/product';
