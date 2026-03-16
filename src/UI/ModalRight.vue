@@ -24,6 +24,7 @@
     </div>
 
     <div
+      v-else
       class="modal-right__content"
       :class="classContent"
       :data-testid="`${props.dataTestid}-Content`"

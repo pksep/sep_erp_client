@@ -236,12 +236,14 @@ const useOrderToWayTable = (
   const printOrders = (orders: ModelStockOrder[]) => {
     const ordersToWay = getStockOrdersToWay(orders);
 
+    console.log(ordersToWay);
+
     const printedOrders = ordersToWay.map((order, idx) => ({
       ...order,
       idx: idx + 1,
       type: $tt(`orderToWay.table.body.providerType.${order.type}`),
-      date_order: getLocalDateAndTime(String(order.date_order)),
-      createdAt: getLocalDateAndTime(String(order.createdAt))
+      dateOrder: getLocalDate(String(order.dateOrder)),
+      createdAt: getLocalDate(String(order.createdAt))
     }));
 
     printJS({
@@ -254,7 +256,7 @@ const useOrderToWayTable = (
         },
 
         {
-          field: 'number_order',
+          field: 'numberOrder',
           displayName: $tt('orderToWay.table.headers.number')
         },
 
@@ -267,13 +269,9 @@ const useOrderToWayTable = (
           field: 'type',
           displayName: $tt('orderToWay.table.headers.provider')
         },
-        {
-          field: 'name',
-          displayName: $tt('orderToWay.table.headers.nameProveder')
-        },
 
         {
-          field: 'date_order',
+          field: 'dateOrder',
           displayName: $tt('orderToWay.table.headers.numberWaybillAndDate')
         },
 
@@ -283,7 +281,9 @@ const useOrderToWayTable = (
         }
       ],
       header: 'Заказано/в пути',
-      style: 'td:last-child { text-align: center }'
+      style: `
+      td:last-child, td:first-child, td:nth-child(3), td:nth-child(5) { text-align: center }
+      `
     });
   };
 
@@ -308,6 +308,7 @@ const useOrderToWayTable = (
         tooltips,
         tooltipType,
         createdAt: order.createdAt,
+        dateOrder: order.date_order.toString(),
         id: order.id
       };
     });

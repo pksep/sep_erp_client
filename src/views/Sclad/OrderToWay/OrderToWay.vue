@@ -177,6 +177,8 @@ const handlePrint = (): void => {
     state.selectedIds.includes(order.id)
   );
 
+  console.log(orders);
+
   printOrders(orders);
 };
 
@@ -214,7 +216,7 @@ onUnmounted(() => {
   background-color: var(--white);
 }
 .order-to-way__table {
-  max-height: calc(100vh - 326px);
+  max-height: calc(100vh - 336px);
 
   border-radius: 10px;
 }
