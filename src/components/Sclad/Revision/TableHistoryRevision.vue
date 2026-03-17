@@ -128,6 +128,7 @@ import {
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { nextTick } from 'process';
 
 const scladStore = useScladStore();
 const usersStore = useUsersStore();
@@ -161,7 +162,7 @@ watch(
 watch(
   () => props.entityId,
   async () => {
-    await keySearch('');
+    await nextTick(async () => await keySearch(''));
   }
 );
 
