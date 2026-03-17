@@ -49,13 +49,13 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
   ): IWorkloadExecuter[] => {
     const assigned: Record<number, IWorkloadExecuter> = {};
 
-    const flatArr = items.flatMap(i => i.workloadData);
-
-    for (const item of flatArr) {
+    for (const item of items) {
       const currentItem = assigned[item.responsibleInfo.id];
 
       if (currentItem) {
-        for (const day of item.positionsByDate) {
+        for (const day of item.operationWorkload.flatMap(
+          op => op.positionsByDate
+        )) {
           const currentDay = currentItem.days.find(
             d => d.workDate === day.workDate
           );
@@ -75,15 +75,17 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
             id: item.responsibleInfo.id,
             label: item.responsibleInfo?.login || item.responsibleInfo?.name
           },
-          days: item.positionsByDate.map(day => ({
-            workDate: day.workDate,
-            deltaTime: day.positions.deltaTime,
-            normHours: day.positions.normHours,
-            datesToCheck: day.positions.datesToCheck.map(obj => ({
-              calculateDate: obj.calculateDate.toString(),
-              planReadyDate: obj.planReadyDate.toString()
+          days: item.operationWorkload
+            .flatMap(op => op.positionsByDate)
+            .map(day => ({
+              workDate: day.workDate,
+              deltaTime: day.positions.deltaTime,
+              normHours: day.positions.normHours,
+              datesToCheck: day.positions.datesToCheck.map(obj => ({
+                calculateDate: obj.calculateDate.toString(),
+                planReadyDate: obj.planReadyDate.toString()
+              }))
             }))
-          }))
         };
       }
     }

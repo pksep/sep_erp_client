@@ -9,7 +9,7 @@
           class="workload-table__th workload-table__th_operation"
           :data-testid="`${dataTestid}-HeadRow-ThOperation`"
         >
-          Операция
+          {{ executerLabel }}
         </YTableTh>
 
         <YTableTh
@@ -23,7 +23,7 @@
           class="workload-table__th workload-table__th_executer"
           :data-testid="`${dataTestid}-HeadRow-ThExecuter`"
         >
-          {{ executerLabel }}
+          Операция
         </YTableTh>
 
         <YTableTh
@@ -49,46 +49,43 @@
     </template>
 
     <template #body>
-      <template
-        v-for="operation in itemsPrepared"
-        :key="operation.typeOperationId"
-      >
+      <template v-for="executer in itemsPrepared" :key="executer.executer.id">
         <YTableRow
           class="workload-table__row workload-table__row_operation"
-          :data-testid="`${dataTestid}-TableRowOperation-${operation.typeOperationId}`"
+          :data-testid="`${dataTestid}-TableRowOperation-${executer.executer.id}`"
         >
-          <!-- Операция -->
+          <!-- Оборудование / Исполнитель -->
           <YTableTd
             class="workload-table__td link"
-            :data-testid="`${dataTestid}-TableRowOperation-${operation.typeOperationId}-OperationName`"
-            :rowspan="operation.executers.length + 1"
-            @click="handleClickOnOperation(operation.typeOperationId)"
+            :data-testid="`${dataTestid}-TableRowOperation-${executer.executer.id}-OperationName`"
+            :rowspan="executer.operations.length + 1"
+            @click="handleClickOnExecuter(executer.executer.id)"
           >
-            {{ operation.operationName }}
+            {{ executer.executer.label }}
           </YTableTd>
         </YTableRow>
 
         <YTableRow
-          v-for="(executer, idx) in operation.executers"
-          :key="executer.executer.id"
+          v-for="(operation, idx) in executer.operations"
+          :key="operation.typeOperationId"
           class="workload-table__row workload-table__row_executer"
-          :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}`"
+          :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-${operation.typeOperationId}`"
         >
           <!-- № -->
           <YTableTd
             class="workload-table__td center"
-            :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}-Number`"
+            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-${operation.typeOperationId}-Number`"
           >
             {{ idx + 1 }}
           </YTableTd>
 
-          <!-- Исполнитель -->
+          <!-- Операция -->
           <YTableTd
             class="workload-table__td link"
-            :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}-Executer`"
-            @click="handleClickOnExecuter(executer.executer.id)"
+            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-${operation.typeOperationId}-Executer`"
+            @click="handleClickOnOperation(operation.typeOperationId)"
           >
-            {{ executer.executer.label }}
+            {{ operation.operationName }}
           </YTableTd>
 
           <!-- Даты -->
@@ -99,32 +96,32 @@
             :class="[
               {
                 'workload-table__td_green':
-                  executer.daysMap[date]?.deltaTime > 0 ||
-                  (executer.daysMap[date]?.normHours > 0 &&
-                    executer.daysMap[date]?.deltaTime === 0),
+                  operation.daysMap[date]?.deltaTime > 0 ||
+                  (operation.daysMap[date]?.normHours > 0 &&
+                    operation.daysMap[date]?.deltaTime === 0),
                 'workload-table__td_red':
-                  executer.daysMap[date]?.deltaTime < 0 ||
+                  operation.daysMap[date]?.deltaTime < 0 ||
                   (new Date(date) < new Date() &&
                     !(getLocalDate(date) === today))
               }
             ]"
-            :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}-Date`"
+            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-${operation.typeOperationId}-Date`"
           >
             <template
               v-if="
-                executer.daysMap[date]?.deltaTime !== 0 ||
-                executer.daysMap[date]?.deltaTime !== 0
+                operation.daysMap[date]?.deltaTime !== 0 ||
+                operation.daysMap[date]?.deltaTime !== 0
               "
             >
               {{
-                executer.daysMap[date]?.normHours
-                  ? getTimeHoursFromMinutes(executer.daysMap[date]?.normHours)
+                operation.daysMap[date]?.normHours
+                  ? getTimeHoursFromMinutes(operation.daysMap[date]?.normHours)
                   : 0
               }}
               /
               {{
-                executer.daysMap[date]?.deltaTime
-                  ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
+                operation.daysMap[date]?.deltaTime
+                  ? getTimeHoursFromMinutes(operation.daysMap[date]?.deltaTime)
                   : 0
               }}
             </template>
@@ -167,7 +164,7 @@ const datesArray = computed(() => {
   const dates = Array.from(
     new Set(
       props.items
-        .flatMap(i => i.executers)
+        .flatMap(i => i.operations)
         .flatMap(i => i.days)
         .map(d => d?.workDate)
     )
@@ -179,17 +176,17 @@ const datesArray = computed(() => {
 const today = computed(() => getLocalDate(new Date()));
 
 const itemsPrepared = computed(() => {
-  return props.items.map(operation => ({
-    ...operation,
-    executers: operation.executers.map(executer => {
+  return props.items.map(executer => ({
+    ...executer,
+    operations: executer.operations.map(operation => {
       const daysMap: Record<string, IWorkloadDay> = {};
 
-      for (const day of executer.days) {
+      for (const day of operation.days) {
         daysMap[day.workDate] = day;
       }
 
       return {
-        ...executer,
+        ...operation,
         daysMap
       };
     })
