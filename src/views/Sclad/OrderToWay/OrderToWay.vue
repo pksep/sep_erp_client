@@ -177,8 +177,6 @@ const handlePrint = (): void => {
     state.selectedIds.includes(order.id)
   );
 
-  console.log(orders);
-
   printOrders(orders);
 };
 

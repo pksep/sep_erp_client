@@ -234,15 +234,24 @@ const useOrderToWayTable = (
   };
 
   const printOrders = (orders: ModelStockOrder[]) => {
-    const ordersToWay = getStockOrdersToWay(orders);
+    let ordersToWay = [];
 
-    console.log(ordersToWay);
+    if (state.type === 3) {
+      ordersToWay = getAllDeliveries.value.map(getItemByDelivery);
+    } else {
+      ordersToWay = getStockOrdersToWay(orders);
+    }
 
     const printedOrders = ordersToWay.map((order, idx) => ({
       ...order,
       idx: idx + 1,
-      type: $tt(`orderToWay.table.body.providerType.${order.type}`),
-      dateOrder: getLocalDate(String(order.dateOrder)),
+      type:
+        state.type !== 3
+          ? $tt(`orderToWay.table.body.providerType.${order.type}`)
+          : order.name,
+      dateOrder: order.dateOrder
+        ? getLocalDate(String(order.dateOrder))
+        : order.numberBill,
       createdAt: getLocalDate(String(order.createdAt))
     }));
 
