@@ -30,8 +30,12 @@ const useOrderShipments = (
 
   const state = ref<{
     isScrolling: boolean;
+    loader: boolean;
+    isPaginating: boolean;
   }>({
-    isScrolling: false
+    isScrolling: false,
+    isPaginating: false,
+    loader: false
   });
 
   watch(
@@ -40,6 +44,7 @@ const useOrderShipments = (
       searchString.value = newSearchString;
       page.value = 1;
       useShipment.clearShipments();
+      state.value.loader = true;
       await fetchShipmentPagination();
     }
   );
@@ -56,12 +61,20 @@ const useOrderShipments = (
         options.isLight
       );
 
+      state.value.loader = false;
+
       return res;
     };
 
   const paginationFetch = async (): Promise<void> => {
     page.value++;
-    await fetchShipmentPagination();
+
+    try {
+      state.value.isPaginating = true;
+      await fetchShipmentPagination();
+    } finally {
+      state.value.isPaginating = false;
+    }
   };
 
   const callPagination = (event: Event): void => {
@@ -94,7 +107,8 @@ const useOrderShipments = (
     fetchShipmentPagination,
     callPagination,
     paginationFetch,
-    resetFilter
+    resetFilter,
+    state
   };
 };
 

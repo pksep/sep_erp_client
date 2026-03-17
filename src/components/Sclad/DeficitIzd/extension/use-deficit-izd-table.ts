@@ -43,12 +43,16 @@ export const useDeficitIzdTable = (
     shipmentsIds: number[];
     searchString: string;
     page: number;
+    isPaginating: boolean;
+    loader: boolean;
     typeEntity: OrderTypeEnum;
     items: ModelProductDeficit[];
     itemsTotalCount: number;
   }>({
     isScrolling: false,
     isCanFetch: true,
+    isPaginating: false,
+    loader: false,
     page: 0,
     searchString: options?.filters?.searchString || '',
     selectEnumDeficit: options?.filters?.selectEnumDeficit || enumDeficit.all,
@@ -83,6 +87,7 @@ export const useDeficitIzdTable = (
 
       if (!state.isCanFetch) return;
       clearPagination();
+      state.loader = true;
       await fetchProductDeficit();
     }
   );
@@ -218,7 +223,12 @@ export const useDeficitIzdTable = (
   const paginationFetch = async (): Promise<void> => {
     state.page = state.page + 1;
 
-    await fetchProductDeficit();
+    try {
+      state.isPaginating = true;
+      await fetchProductDeficit();
+    } finally {
+      state.isPaginating = false;
+    }
   };
 
   const callPagination = (event: Event) => {

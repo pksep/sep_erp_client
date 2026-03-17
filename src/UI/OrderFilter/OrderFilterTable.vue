@@ -113,14 +113,30 @@
         </YTableTd>
       </YTableRow>
 
-      <OrderFilterTableRow
-        v-for="item in unSelecteItems"
-        :key="item.id"
-        :data-testid="`${props.dataTestid}-Row-${item.id}`"
-        :item="item"
-        @unmount-click="unmountDblclick(item.id)"
-        @unmount-select="unmountSelect"
-      />
+      <template v-if="isLoading">
+        <YTableRow v-for="l in 5" :key="l" class="order-filter-table__row">
+          <YTableTd v-for="i in 4" :key="i" class="order-filter-table__td">
+            <YSkeleton class="order-filter-table__skeleton" />
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <template v-else>
+        <OrderFilterTableRow
+          v-for="item in unSelecteItems"
+          :key="item.id"
+          :data-testid="`${props.dataTestid}-Row-${item.id}`"
+          :item="item"
+          @unmount-click="unmountDblclick(item.id)"
+          @unmount-select="unmountSelect"
+        />
+      </template>
+
+      <YTableRow v-if="isPaginating" class="order-filter-table__row">
+        <YTableTd v-for="i in 4" :key="i" class="order-filter-table__td">
+          <YSkeleton class="order-filter-table__skeleton" />
+        </YTableTd>
+      </YTableRow>
     </template>
   </YTable>
 </template>
@@ -412,5 +428,9 @@ button.order-filter-table__button {
 }
 .order-filter-table__scroll-wrapper::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Opera */
+}
+
+.order-filter-table__skeleton {
+  min-height: 1lh;
 }
 </style>

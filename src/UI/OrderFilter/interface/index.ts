@@ -1,5 +1,5 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { IYModal } from '@/UI/interfaces/interfaces';
+import { ITableLoadProps, IYModal } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { IzdType, OrderTypeEnum } from '@pksep/zod-shared';
 
@@ -15,7 +15,9 @@ export interface IOrderFilterTableItem {
 export interface IOrderFilterTableItemWithSelect extends IOrderFilterTableItem {
   selected: boolean;
 }
-export interface IOrderFilterTableProps extends IDataTestidProp {
+export interface IOrderFilterTableProps
+  extends IDataTestidProp,
+    ITableLoadProps {
   items: IOrderFilterTableItem[];
   selectedIds?: number[];
   isSingle?: boolean;

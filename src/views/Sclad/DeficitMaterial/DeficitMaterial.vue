@@ -86,6 +86,8 @@
               <DeficitMaterialTable
                 class="deficit-material__table"
                 data-testid="DeficitMaterial-Content-Body-Main-TableWrapper-Table"
+                :is-loading="stateTable.loader"
+                :is-paginating="stateTable.isPaginating"
                 :items="stateTable.items"
                 :search-value="stateTable.searchValue"
                 @unmount-scroll="callPagination"
@@ -124,8 +126,6 @@
         @unmount-close="unmountCloseModal"
         @unmount-create="unmountCreateDelivery"
       />
-
-      <Loader v-if="state.loader" />
     </template>
   </BasePage>
 </template>
@@ -190,11 +190,9 @@ const {
     fetch: calle => {
       return async (...args) => {
         try {
-          state.loader = true;
-
           return await calle(...args);
         } finally {
-          state.loader = false;
+          stateTable.loader = false;
         }
       };
     }
@@ -219,12 +217,10 @@ const {
 });
 
 const state = reactive<{
-  loader: boolean;
   isShowOrderSupply: boolean;
   selectedItems: IDeficitMaterialItem[];
   selectedOriginItems: (TRecourceEntity & { myQuantity?: number })[];
 }>({
-  loader: false,
   isShowOrderSupply: false,
   selectedItems: [],
   selectedOriginItems: []
@@ -346,6 +342,7 @@ const reset = (): void => {
 };
 
 onMounted(() => {
+  stateTable.loader = true;
   fetchMaterials();
 });
 

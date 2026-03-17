@@ -186,6 +186,14 @@
     </template>
 
     <template #body>
+      <template v-if="isLoading">
+        <YTableRow v-for="l in 5" :key="l" class="deficit-material-table__row">
+          <YTableTd v-for="i in 18" :key="i" class="deficit-material-table__td">
+            <YSkeleton class="deficit-material-table__skeleton" />
+          </YTableTd>
+        </YTableRow>
+      </template>
+
       <template v-for="(item, idx) in state.items" :key="item.id">
         <YTableRow
           class="deficit-material-table__row deficit-material-table__row_item"
@@ -363,6 +371,12 @@
           </YTableTd>
         </YTableRow>
       </template>
+
+      <YTableRow v-if="isPaginating" class="deficit-material-table__row">
+        <YTableTd v-for="i in 18" :key="i" class="deficit-material-table__td">
+          <YSkeleton class="deficit-material-table__skeleton" />
+        </YTableTd>
+      </YTableRow>
 
       <Teleport to="body">
         <ModalMaterialInformation
@@ -714,5 +728,13 @@ th.deficit-material-table__th {
   position: sticky !important;
   left: 10px;
   max-width: 580px;
+}
+
+.deficit-material-table__skeleton {
+  min-height: 1lh;
+}
+
+.deficit-material-table__td:nth-child(15) .deficit-material-table__skeleton {
+  min-height: 30px;
 }
 </style>

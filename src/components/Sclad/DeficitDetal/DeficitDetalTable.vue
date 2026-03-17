@@ -1,5 +1,9 @@
 <template>
-  <YTableNew class="deficit-detal-table" @unmount-scroll="unmountScroll">
+  <YTableNew
+    class="deficit-detal-table"
+    :data-testid
+    @unmount-scroll="unmountScroll"
+  >
     <template #head>
       <YHeadTableRowNew
         class="deficit-detal-table__head-row"
@@ -443,6 +447,12 @@
         </YTableRow>
       </template>
 
+      <YTableRow v-if="isPaginating" class="deficit-detal-table__row">
+        <YTableTd v-for="i in 20" :key="i" class="deficit-detal-table__td">
+          <YSkeleton class="deficit-detal-table__skeleton" />
+        </YTableTd>
+      </YTableRow>
+
       <Teleport to="body">
         <ModalDescription
           :data-testid="`DeficitIzd-ModalDescription`"
@@ -533,7 +543,9 @@ const hasAcess = computed(() =>
   authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
 );
 
-const props = defineProps<IDeficitDetalTableProps>();
+const props = withDefaults(defineProps<IDeficitDetalTableProps>(), {
+  dataTestid: 'DeficitDetalTable'
+});
 const emit = defineEmits<IDeficitDetalTableEmit>();
 
 const { $tt } = useTransate();

@@ -54,6 +54,8 @@ const useDeficitCbedTable = (
     items: IDeficitCbedItem[];
     itemsTotalCount: number;
     isCanFetch: boolean;
+    isPaginating: boolean;
+    loader: boolean;
   }>({
     searchValue: options?.filters?.searchValue || '',
     page: 0,
@@ -71,6 +73,8 @@ const useDeficitCbedTable = (
     items: [],
     itemsTotalCount: 0,
     isCanFetch: false,
+    isPaginating: false,
+    loader: false,
     optionsWorking: [
       {
         label: 'Заказано',
@@ -112,6 +116,7 @@ const useDeficitCbedTable = (
       setPath();
       if (!state.isCanFetch) return;
       clearPagination();
+      state.loader = true;
       await fetchCbedDeficit();
     }
   );
@@ -267,7 +272,12 @@ const useDeficitCbedTable = (
   const paginationFetch = async (): Promise<void> => {
     state.page = state.page + 1;
 
-    await fetchCbedDeficit();
+    try {
+      state.isPaginating = true;
+      await fetchCbedDeficit();
+    } finally {
+      state.isPaginating = false;
+    }
   };
 
   const clearPagination = (): void => {
