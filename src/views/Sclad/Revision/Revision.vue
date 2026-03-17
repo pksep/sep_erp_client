@@ -121,7 +121,7 @@
         <TableHistoryRevision
           ref="tableRevisionRef"
           data-testid="Revision-HistoryTable"
-          :selected-item-name="state.selectedItemName"
+          :entity-id="state.selectedObjectId"
           :type-object="state.typeObject"
         />
       </div>

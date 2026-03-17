@@ -159,9 +159,9 @@ watch(
 );
 
 watch(
-  () => props.selectedItemName,
-  async newVal => {
-    await keySearch(newVal);
+  () => props.entityId,
+  async () => {
+    await keySearch('');
   }
 );
 
@@ -184,6 +184,7 @@ const keySearch = async (key: string): Promise<void> => {
 const updateData = async (): Promise<void> => {
   await scladStore.fetchHistoryRevision({
     page: state.page,
+    entityId: props.entityId,
     searchString: state.searchString,
     entityType: props.typeObject
   });
