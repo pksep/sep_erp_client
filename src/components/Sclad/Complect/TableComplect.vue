@@ -775,7 +775,8 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
-import getStartTimeClass, {
+import {
+  getStartTimeClass, 
   getCheckLateStartTime,
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';

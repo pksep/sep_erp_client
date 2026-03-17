@@ -55,6 +55,4 @@ const getCheckOverlayStartTime = (
   return start < firstPlanReady;
 };
 
-export default getStartTimeClass;
-
-export { getCheckLateStartTime, getCheckOverlayStartTime };
+export { getStartTimeClass, getCheckLateStartTime, getCheckOverlayStartTime };

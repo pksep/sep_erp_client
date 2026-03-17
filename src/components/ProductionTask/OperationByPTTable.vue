@@ -351,6 +351,7 @@
 
             <TableTimeAttentionIcon
               v-if="
+                operation.hasOverlappingCalculatedNeedsTime ||
                 getAlertDateClass(operation.plannedTime, operation.requiredTime)
               "
               class="operation-by-pt-table__icon_time"
@@ -363,6 +364,10 @@
                       operation.requiredTime
                     ),
                     DateAlertMessage.latePlaned
+                  ],
+                  [
+                    operation.hasOverlappingCalculatedNeedsTime,
+                    DateAlertMessage.hasOverlappingCalculatedNeedsTime
                   ]
                 ])
               "
@@ -411,7 +416,8 @@ import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
-import getStartTimeClass, {
+import {
+  getStartTimeClass,
   getCheckLateStartTime,
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';

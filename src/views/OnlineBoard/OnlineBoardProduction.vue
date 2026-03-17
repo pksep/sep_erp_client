@@ -156,7 +156,9 @@ const getOnlineBoardItems = computed(() => {
           workingType: item.working_type,
           isHasMaterial: item.isHasMaterial,
           isHasIncorrectDate: item.isHasIncorrectDate,
-          productionTaskId: item.id
+          productionTaskId: item.id,
+          hasOverlappingCalculatedNeedsTime:
+            item.hasOverlappingCalculatedNeedsTime
         });
       });
   });

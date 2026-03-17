@@ -557,7 +557,8 @@
                 {
                   color_red:
                     getAlertIsNotExistMainTime(productionItem.operations) ||
-                    productionItem.isHasIncorrectDate
+                    productionItem.isHasIncorrectDate ||
+                    productionItem.hasOverlappingCalculatedNeedsTime
                 }
               ]"
               :rowspan="1"
@@ -589,6 +590,10 @@
                         productionItem.calculatedCreateTime
                       ),
                       DateAlertMessage.latePrepare
+                    ],
+                    [
+                      productionItem.hasOverlappingCalculatedNeedsTime,
+                      DateAlertMessage.hasOverlappingCalculatedNeedsTime
                     ]
                   ])
                 "
@@ -848,7 +853,8 @@ import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.v
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
-import getStartTimeClass, {
+import {
+  getStartTimeClass,
   getCheckLateStartTime,
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';

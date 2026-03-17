@@ -387,7 +387,12 @@
                     getAlertDateClass(
                       state.operationEnitity.planedTime,
                       state.operationEnitity.requiredTime
-                    )
+                    ),
+                    {
+                      color_red:
+                        state.operationEnitity
+                          .hasOverlappingCalculatedNeedsTime || false
+                    }
                   ]"
                   :data-testid="`${dataTestid}-Operation-Table-Row-ThPlanTime`"
                 >
@@ -413,6 +418,11 @@
                             state.operationEnitity.requiredTime
                           ),
                           DateAlertMessage.latePlaned
+                        ],
+                        [
+                          state.operationEnitity
+                            .hasOverlappingCalculatedNeedsTime,
+                          DateAlertMessage.hasOverlappingCalculatedNeedsTime
                         ]
                       ])
                     "
@@ -503,7 +513,8 @@ import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
-import getStartTimeClass, {
+import {
+  getStartTimeClass,
   getCheckLateStartTime,
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';
@@ -573,6 +584,7 @@ const state = reactive<{
     requiredTime: string;
     startTime: string;
     firstPlanReadyDate: string;
+    hasOverlappingCalculatedNeedsTime: boolean;
   };
   isShowTechProcessModal: boolean;
   isShowAssembleOperationPathModal: boolean;
@@ -608,7 +620,8 @@ const state = reactive<{
     requiredTime: '',
     startTime: '',
     firstPlanReadyDate: '',
-    timeToPrepare: 0
+    timeToPrepare: 0,
+    hasOverlappingCalculatedNeedsTime: false
   }
 });
 
@@ -895,7 +908,8 @@ const reset = (): void => {
     planedTimePrev: '',
     requiredTime: '',
     firstPlanReadyDate: '',
-    timeToPrepare: 0
+    timeToPrepare: 0,
+    hasOverlappingCalculatedNeedsTime: false
   };
 
   state.executerEntity = null;
@@ -935,7 +949,8 @@ const init = async (): Promise<void> => {
       planedTimePrev: res.mainEntity.prevСalculateNeedsTime,
       startTime: res.mainEntity.startTime,
       timeToPrepare: res.mainEntity.createTime,
-      firstPlanReadyDate: res.mainEntity.firstPlanReadyDate
+      firstPlanReadyDate: res.mainEntity.firstPlanReadyDate,
+      hasOverlappingCalculatedNeedsTime: res.mainEntity.hasOverlappingCalculatedNeedsTime
     };
     state.operationPosId = res.mainEntity.operationPositionId;
     state.techProcessId = res.mainEntity.techProcessIds;
