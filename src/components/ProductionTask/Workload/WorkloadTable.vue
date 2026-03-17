@@ -110,7 +110,7 @@
             <template
               v-if="
                 operation.daysMap[date]?.deltaTime !== 0 ||
-                operation.daysMap[date]?.deltaTime !== 0
+                operation.daysMap[date]?.normHours !== 0
               "
             >
               {{
