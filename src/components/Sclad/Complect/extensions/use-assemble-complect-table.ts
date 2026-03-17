@@ -53,9 +53,13 @@ const useAssembleComplectTable = (
     countDisactiveKit: number;
     byParents: IFiltersByParents;
     isFetch: boolean;
+    isPaginating: boolean;
+    loader: boolean;
   }>({
     items: [],
     isScrolling: false,
+    isPaginating: false,
+    loader: false,
     page: 0,
     searchString: '',
     type: 'all',
@@ -84,6 +88,7 @@ const useAssembleComplectTable = (
       if (!state.isFetch) return;
       clearPagination();
       await nextTick();
+      state.loader = true;
       await fetchComplects();
     },
     {
@@ -105,6 +110,7 @@ const useAssembleComplectTable = (
       state.shipmentsIds = [];
       state.stockIds = [];
       clearPagination();
+      state.loader = true;
       await fetchComplects();
       state.isFetch = true;
     }
@@ -138,6 +144,7 @@ const useAssembleComplectTable = (
       });
 
       state.items = getAssembles.value.map(getTableComplectItem);
+      state.loader = false;
     };
 
     if (options?.decorators?.fetch) {
@@ -166,7 +173,12 @@ const useAssembleComplectTable = (
 
   const paginationFetch = async (): Promise<void> => {
     state.page = state.page + 1;
-    await fetchComplects();
+    try {
+      state.isPaginating = true;
+      await fetchComplects();
+    } finally {
+      state.isPaginating = false;
+    }
   };
 
   const callPagination = (event: Event) => {

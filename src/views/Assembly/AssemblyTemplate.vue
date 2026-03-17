@@ -104,7 +104,7 @@
               v-model="state.isReadnessToComplectation"
               data-tour-id="Assembly-ChipReadiness"
               name="readness"
-              :disabled="!state.getComplectIds.length"
+              :disabled="!state.getComplectIds.length || isDiabledFilter"
               :value="true"
             >
               Готовность к комплектации ({{ state.getComplectIds.length }})
@@ -114,6 +114,7 @@
               v-model="state.notOrderedByProductionTask"
               data-tour-id="Assembly-ChipNotOrdered"
               name="notOrdered"
+              :disabled="isDiabledFilter"
               :value="true"
             >
               Не заказано по ПЗ ({{ state.notOrderedAssembleCount }})
@@ -213,6 +214,18 @@
             </template>
 
             <template #body>
+              <template v-if="state.loader">
+                <YTableRow v-for="l in 5" :key="l" class="assemble__row">
+                  <YTableTd
+                    v-for="i in countColumn"
+                    :key="i"
+                    class="assemble__td"
+                  >
+                    <YSkeleton class="assemble__skeleton" />
+                  </YTableTd>
+                </YTableRow>
+              </template>
+
               <YTableRow
                 v-for="assemble of state.assemblyBodyItems"
                 :key="assemble.inx"
@@ -636,6 +649,16 @@
                   {{ assemble?.timeComplete }}
                 </YTableTd>
               </YTableRow>
+
+              <YTableRow v-if="state.isPaginating" class="assemble__row">
+                <YTableTd
+                  v-for="i in countColumn"
+                  :key="i"
+                  class="assemble__td"
+                >
+                  <YSkeleton class="assemble__skeleton" />
+                </YTableTd>
+              </YTableRow>
             </template>
           </YTable>
         </section>
@@ -794,7 +817,6 @@
       @close="state.showModalUserList = false"
       @unmount="unmountUser"
     />
-    <Loader v-if="state.loader" />
   </BasePage>
 </template>
 
@@ -905,6 +927,7 @@ const state = reactive({
   buildOperationKey: random(1, 999),
 
   loader: false,
+  isPaginating: false,
   isReadnessToComplectation: false,
   notOrderedByProductionTask: false,
 
@@ -997,6 +1020,12 @@ const tableHeadersFiled = computed(() => {
     label: item.label
   }));
 });
+
+const countColumn = computed(() =>
+  props.type === AssemblyTableTypeEnum.assemblySclad ? 16 : 18
+);
+
+const isDiabledFilter = computed(() => state.loader || state.isPaginating);
 
 const unmountUser = (user: TCroppedUser): void => {
   state.userInitials = [
@@ -1500,10 +1529,14 @@ const selectUser = (): void => {
 };
 
 const paginationFetch = async () => {
-  state.loader = true;
-  state.currentPage += 1;
-  await updateData();
-  state.loader = false;
+  try {
+    state.currentPage += 1;
+    state.isPaginating = true;
+
+    await updateData();
+  } finally {
+    state.isPaginating = false;
+  }
 };
 
 const callPagination = (event: Event): void => {
@@ -1876,6 +1909,16 @@ button.assembly__button {
   position: absolute;
   left: 8px;
   bottom: 8px;
+}
+
+.assemble__skeleton {
+  min-height: 1lh;
+}
+
+.assemble__td:nth-child(4) .assemble__skeleton {
+  min-height: 76px;
+  width: 85px;
+  margin: 0 auto;
 }
 
 @media (width <=1646px) {
