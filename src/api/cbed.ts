@@ -99,7 +99,7 @@ const useCbed = () => {
       parsed: true
     });
 
-    return res;
+    return res?.data;
   };
 
   /**
