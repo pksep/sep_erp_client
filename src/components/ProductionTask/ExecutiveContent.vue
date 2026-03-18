@@ -98,6 +98,12 @@
           :data-testid="`${dataTestid}-Table-ColumnCalculateDate`"
         />
 
+        <!-- Дельта по времени -->
+        <col
+          style="width: 100px"
+          :data-testid="`${dataTestid}-Table-ColumnDeltaTime`"
+        />
+
         <!-- Кол-во заказанное по ПЗ -->
         <col
           style="width: 120px"
@@ -286,6 +292,14 @@
             :data-testid="`${dataTestid}-Table-HeadRow1-ThCalculatedDate`"
           >
             Дата планируемой готовности на операцию
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThDeltaTime`"
+          >
+            Дельта по времени
           </YTableTh>
 
           <YTableTh
@@ -758,6 +772,14 @@
                   v-if="getAlertIsNotExistMainTime(position.operationArr)"
                   class="executive-table__icon executive-table__icon_not-exist"
                 />
+              </YTableTd>
+
+              <!-- Дельта по времени -->
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDeltaTime`"
+              >
+                {{ getTimeFromMinute(position?.deltaTime) }}
               </YTableTd>
 
               <!-- Кол-во заказанное по ПЗ -->

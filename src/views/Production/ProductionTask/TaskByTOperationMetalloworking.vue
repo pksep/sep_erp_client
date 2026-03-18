@@ -257,6 +257,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     id: item.productionTaskId,
     idx: item.operationPosId,
     operationPosId: item.operationPosId,
+    deltaTime: getTimeFromMinute(item.deltaTime),
     calculatedTimeToPrepare: item.createTimeMax
       ? getTimeFromMinute(item.createTimeMax)
       : '-',
