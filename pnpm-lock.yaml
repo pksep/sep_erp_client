@@ -18,8 +18,8 @@ importers:
         specifier: ^0.0.26
         version: 0.0.26
       '@pksep/yui':
-        specifier: 0.1.213
-        version: 0.1.213(@floating-ui/dom@1.7.6)(@floating-ui/utils@0.2.11)(@tiptap/extensions@3.20.4(@tiptap/core@3.20.4(@tiptap/pm@3.20.4))(@tiptap/pm@3.20.4))(@tiptap/pm@3.20.4)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.30(typescript@5.6.3))
+        specifier: 0.1.214
+        version: 0.1.214(@floating-ui/dom@1.7.6)(@floating-ui/utils@0.2.11)(@tiptap/extensions@3.20.4(@tiptap/core@3.20.4(@tiptap/pm@3.20.4))(@tiptap/pm@3.20.4))(@tiptap/pm@3.20.4)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.30(typescript@5.6.3))
       '@pksep/zod-shared':
         specifier: ^0.0.510
         version: 0.0.510
@@ -732,8 +732,8 @@ packages:
   '@pksep/reqi@0.0.26':
     resolution: {integrity: sha512-nv5833CIwHOhVnNEweGCm7rayLjBAK7zXUNBANPDepZHapH5R4dz1oo3unI0J9dVjfwJ97Xk7hPhH988L/5jnQ==}
 
-  '@pksep/yui@0.1.213':
-    resolution: {integrity: sha512-OAPQe/qsriAMgJ+mlXDKgcJWt5MlfMULv21Q6cyvH9CytwX7EFSZIezYnzbWjkdmdhjxzn4mwqm6VqCvzw9+cA==}
+  '@pksep/yui@0.1.214':
+    resolution: {integrity: sha512-xzt4uId4PJTttm0OBka4RduTmJWjcfDlCvTJQyJGqbKr36poVYTnChA3uONIvubFEB0GNhGYwv2CRcKPUI4Khg==}
     peerDependencies:
       vue: '>=3'
 
@@ -2515,8 +2515,8 @@ packages:
     resolution: {integrity: sha512-CYcENa+FtcUKLmhhqyctpclsq7QF38pKjZHsGNiSQF5r4FtoKDWabFDl3hzaEQMvT1LHEysw5twgLvpYYb4vbw==}
     engines: {node: ^10.12.0 || >=12.0.0}
 
-  flatted@3.4.1:
-    resolution: {integrity: sha512-IxfVbRFVlV8V/yRaGzk0UVIcsKKHMSfYw66T/u4nTwlWteQePsxe//LjudR1AMX4tZW3WFCh3Zqa/sjlqpbURQ==}
+  flatted@3.4.2:
+    resolution: {integrity: sha512-PjDse7RzhcPkIJwy5t7KPWQSZ9cAbzQXcafsetQoD7sOJRQlGikNbx7yZp2OotDnJyrDcbyRq3Ttb18iYOqkxA==}
 
   focus-trap@7.8.0:
     resolution: {integrity: sha512-/yNdlIkpWbM0ptxno3ONTuf+2g318kh2ez3KSeZN5dZ8YC6AAmgeWz+GasYYiBJPFaYcSAPeu4GfhUaChzIJXA==}
@@ -3449,8 +3449,8 @@ packages:
   mz@2.7.0:
     resolution: {integrity: sha512-z81GNO7nnYMEhrGh9LeymoE4+Yr0Wn5McHIZMK5cfQCl+NDX08sCZgUc9/6MHni9IWuFLm1Z3HTCXu2z9fN62Q==}
 
-  nan@2.25.0:
-    resolution: {integrity: sha512-0M90Ag7Xn5KMLLZ7zliPWP3rT90P6PN+IzVFS0VqmnPktBk3700xUVv8Ikm9EUaUE5SDWdp/BIxdENzVznpm1g==}
+  nan@2.26.1:
+    resolution: {integrity: sha512-vodKprLlmaKmraa9E/TxHQwpH4eKYTJbLdeQE49pb9GOmrLs68zESjJu0LQOz1W6JwJmftOWD5Ls4dpd/elQtQ==}
 
   nanoid@3.3.11:
     resolution: {integrity: sha512-N8SpfPUnUp1bK+PMYW8qSWdl9U+wwNWI4QKxOYDy9JAro3WMX7p2OeVRF9v+347pnakNevPmiHhNmZ2HbFA76w==}
@@ -5542,7 +5542,7 @@ snapshots:
       content-type: 1.0.5
       lz-string: 1.5.0
 
-  '@pksep/yui@0.1.213(@floating-ui/dom@1.7.6)(@floating-ui/utils@0.2.11)(@tiptap/extensions@3.20.4(@tiptap/core@3.20.4(@tiptap/pm@3.20.4))(@tiptap/pm@3.20.4))(@tiptap/pm@3.20.4)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.30(typescript@5.6.3))':
+  '@pksep/yui@0.1.214(@floating-ui/dom@1.7.6)(@floating-ui/utils@0.2.11)(@tiptap/extensions@3.20.4(@tiptap/core@3.20.4(@tiptap/pm@3.20.4))(@tiptap/pm@3.20.4))(@tiptap/pm@3.20.4)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.30(typescript@5.6.3))':
     dependencies:
       '@floating-ui/vue': 1.1.11(vue@3.5.30(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.8
@@ -7713,11 +7713,11 @@ snapshots:
 
   flat-cache@3.2.0:
     dependencies:
-      flatted: 3.4.1
+      flatted: 3.4.2
       keyv: 4.5.4
       rimraf: 3.0.2
 
-  flatted@3.4.1: {}
+  flatted@3.4.2: {}
 
   focus-trap@7.8.0:
     dependencies:
@@ -8656,7 +8656,7 @@ snapshots:
       object-assign: 4.1.1
       thenify-all: 1.6.0
 
-  nan@2.25.0: {}
+  nan@2.26.1: {}
 
   nanoid@3.3.11: {}
 
@@ -9828,7 +9828,7 @@ snapshots:
     dependencies:
       bindings: 1.5.0
       bufferstreams: 3.0.0
-      nan: 2.25.0
+      nan: 2.26.1
       node-gyp: 9.4.1
     transitivePeerDependencies:
       - bluebird
