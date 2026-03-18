@@ -1,7 +1,9 @@
 import serverApi from '@/utils/api/server-api';
 import {
   AllStockOrderPaginationDtoZodType,
+  CreateStockOrderDtoZodType,
   GetOneStockOrderDto,
+  IPaginationReturnData,
   ModelStockOrder,
   ModelStockOrderItem,
   ShipmentsListPaginationResponseDto,
@@ -107,13 +109,98 @@ const useStockOrder = () => {
     return res;
   };
 
+  const fetchStockOrdersAll = async (
+    archive = false
+  ): Promise<ModelStockOrder[]> => {
+    const res = await serverApi.get(`/stock-order/all/${archive}`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchStockOrdersPaginationBatch = async (
+    data: AllStockOrderPaginationDtoZodType
+  ): Promise<IPaginationReturnData<ModelStockOrder>> => {
+    const res = await serverApi.post(`/stock-order/pagination`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchStockOrdersWayPagination = async (
+    data: any
+  ): Promise<IPaginationReturnData<ModelStockOrder>> => {
+    const res = await serverApi.post(`/stock-order/order/pagination`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchStockOrdersCount = async (): Promise<number> => {
+    const res = await serverApi.get(`/stock-order/count/`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const createStockOrder = async (
+    data: CreateStockOrderDtoZodType
+  ): Promise<ModelStockOrder> => {
+    const res = await serverApi.post(`/stock-order/`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchStockOrdersByObjectId = async (
+    entityId: number,
+    typeObject: string
+  ): Promise<ModelStockOrderItem[]> => {
+    const res = await serverApi.get(
+      `/stock-order/by_obj_id/${entityId}/${typeObject}`,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
+  const fetchOneStockOrderItem = async (
+    entityId: number
+  ): Promise<ModelStockOrderItem> => {
+    const res = await serverApi.get(`/stock-order/item/${entityId}`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchStockOrderItemsByOrderId = async (
+    stockOrderId: number
+  ): Promise<ModelStockOrderItem[]> => {
+    const res = await serverApi.get(
+      `/stock-order/by-stock-order/${stockOrderId}`,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
   return {
     fetchAllStockOrdersPagination,
     fetchOneStockOrder,
     fetchBannedStockOrder,
     fetchStockOrderItemDelete,
     fetchUpdateStockOrderItem,
-    fetchUpdateStockOrder
+    fetchUpdateStockOrder,
+    fetchStockOrdersAll,
+    fetchStockOrdersPaginationBatch,
+    fetchStockOrdersWayPagination,
+    fetchStockOrdersCount,
+    createStockOrder,
+    fetchStockOrdersByObjectId,
+    fetchOneStockOrderItem,
+    fetchStockOrderItemsByOrderId
   };
 };
 
