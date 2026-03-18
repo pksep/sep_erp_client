@@ -9,16 +9,19 @@
             {{ props.characteristics.length }}
           </td>
         </tr>
+
         <tr v-if="props.characteristics?.width" class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored left">Ш</th>
           <td class="table-yui-kit__td left">мм</td>
           <td class="table-yui-kit__td">{{ props.characteristics.width }}</td>
         </tr>
+
         <tr v-if="props.characteristics?.height" class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored left">В</th>
           <td class="table-yui-kit__td left">мм</td>
           <td class="table-yui-kit__td">{{ props.characteristics.height }}</td>
         </tr>
+
         <tr
           v-if="props.characteristics?.wallThickness"
           class="table-yui-kit__tr"
@@ -29,6 +32,7 @@
             {{ props.characteristics.wallThickness }}
           </td>
         </tr>
+
         <tr
           v-if="props.characteristics?.outsideDiameter"
           class="table-yui-kit__tr"
@@ -39,6 +43,7 @@
             {{ props.characteristics.outsideDiameter }}
           </td>
         </tr>
+
         <tr v-if="props.characteristics?.thickness" class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored left">Т</th>
           <td class="table-yui-kit__td left">мм</td>
@@ -46,6 +51,7 @@
             {{ props.characteristics.thickness }}
           </td>
         </tr>
+
         <tr
           v-if="props.characteristics?.areaCrossSectional"
           class="table-yui-kit__tr"
@@ -56,6 +62,22 @@
             {{ props.characteristics.areaCrossSectional }}
           </td>
         </tr>
+
+        <template v-if="isLoading">
+          <tr v-for="i in loadingCountRow" :key="i" class="table-yui-kit__tr">
+            <th class="table-yui-kit__th colored left">
+              <YSkeleton class="table-zag__skeleton" />
+            </th>
+
+            <td class="table-yui-kit__td left">
+              <YSkeleton class="table-zag__skeleton" />
+            </td>
+
+            <td class="table-yui-kit__td">
+              <YSkeleton class="table-zag__skeleton" />
+            </td>
+          </tr>
+        </template>
       </tbody>
     </table>
   </div>
@@ -65,7 +87,11 @@
 import { ITableZagProps } from '@/components/Metalloworking/interfaces/interfaces';
 import { computed } from 'vue';
 
-const props = withDefaults(defineProps<ITableZagProps>(), {});
+const props = withDefaults(defineProps<ITableZagProps>(), {
+  isLoading: false,
+  loadingCountRow: 3,
+  dataTestid: 'TableZag'
+});
 const isSomeExistValue = computed(
   () =>
     props.characteristics?.length ||
@@ -74,7 +100,8 @@ const isSomeExistValue = computed(
     props.characteristics?.wallThickness ||
     props.characteristics?.outsideDiameter ||
     props.characteristics?.thickness ||
-    props.characteristics?.areaCrossSectional
+    props.characteristics?.areaCrossSectional ||
+    props.isLoading
 );
 </script>
 
@@ -111,5 +138,9 @@ table.table-yui-kit th.table-yui-kit__th:first-child {
 
 .left {
   text-align: left;
+}
+
+.table-zag__skeleton {
+  min-height: 1lh;
 }
 </style>
