@@ -1002,7 +1002,7 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
 
     switch (response.relativeType) {
       case ActionEntityTypes.production_task:
-        state.selectProductionTaskId = item.productionTaskId;
+        state.selectProductionTaskId = response.relativeId;
         state.isShowProductionTaskModal = true;
         break;
 
@@ -1013,7 +1013,7 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
         break;
 
       case ActionEntityTypes.shipment:
-        state.selectedId = item.shipment_id;
+        state.selectedId = response.relativeId;
         state.isShowShipmentsModal = true;
         break;
 
