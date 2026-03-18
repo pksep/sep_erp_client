@@ -3,7 +3,7 @@
     class="operation-table"
     data-testid="OperationTable-table"
     data-tour-id="OperationTableProductionMO-Table"
-    :column-count="20 + getMaxLengthOperation"
+    :column-count="18 + getMaxLengthOperation"
     @unmount-scroll="handlePaginate"
   >
     <template #colspan>
@@ -691,7 +691,7 @@ const emit = defineEmits<IOperationTableEmit>();
 const productionTaskStore = useProductionTaskStore();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 17;
+  let count = 15;
 
   let countOperation = 1;
 
