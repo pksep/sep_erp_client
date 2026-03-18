@@ -977,7 +977,7 @@
         >
           <YTableTd
             class="executive-table__td executive-table__td_bold"
-            colspan="12"
+            colspan="13"
           >
             Итого:
           </YTableTd>

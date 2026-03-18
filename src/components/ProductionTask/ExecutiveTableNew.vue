@@ -630,7 +630,7 @@
       >
         <YTableTd
           class="executive-table__td executive-table__td_bold"
-          colspan="14"
+          colspan="15"
         >
           Итого:
         </YTableTd>
