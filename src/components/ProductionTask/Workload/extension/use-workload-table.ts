@@ -1,13 +1,13 @@
 import useProductionTask from '@/api/production-task';
 import {
-  IWorkloadExecuter,
-  IWorkloadItem
+  IWorkloadItem,
+  IWorkloadOperation
 } from '@/components/ProductionTask/Workload/interface';
 import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import {
   IWorkloadByEntityResponse,
-  IWorkloadData,
+  IWorkloadByOperationData,
   StockOrderType
 } from '@pksep/zod-shared';
 import { reactive } from 'vue';
@@ -51,12 +51,10 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
     return await func();
   };
 
-  const getExecuter = (item: IWorkloadData): IWorkloadExecuter => {
+  const getOperation = (item: IWorkloadByOperationData): IWorkloadOperation => {
     return {
-      executer: {
-        id: item.responsibleInfo.id,
-        label: item.responsibleInfo?.login || item.responsibleInfo?.name
-      },
+      typeOperationId: +item.typeOperationId,
+      operationName: item.operationName,
       days:
         item.positionsByDate?.map(day => ({
           workDate: day.workDate,
@@ -72,9 +70,11 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
 
   const getTableItem = (item: IWorkloadByEntityResponse): IWorkloadItem => {
     return {
-      typeOperationId: +item.typeOperationId,
-      operationName: item.operationName,
-      executers: item.workloadData.map(getExecuter)
+      executer: {
+        id: item.responsibleInfo.id,
+        label: item.responsibleInfo?.login || item.responsibleInfo?.name
+      },
+      operations: item.operationWorkload.map(getOperation)
     };
   };
 

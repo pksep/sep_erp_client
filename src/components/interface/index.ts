@@ -3,6 +3,7 @@ import { OptionsObject } from '@pksep/yui';
 export interface IOption<T> {
   key: T;
   value: string;
+  used?: boolean;
 }
 
 export interface IOptionWithHint extends OptionsObject {
