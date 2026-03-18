@@ -1,9 +1,9 @@
 <template>
-  <YModal
+  <ModalRight
     class="modal-chain"
     :data-testid="props.dataTestid"
     :open="state.openModal"
-    @close="closeModal"
+    @unmount-close="closeModal"
   >
     <ModalLoader v-if="state.loader" data-testid="ModalDetal-Loader" />
     <section
@@ -39,7 +39,7 @@
         :nodes="nodes"
       />
     </section>
-  </YModal>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -57,6 +57,7 @@ import { useActionsStore } from '@/stores/actions';
 import { IModalChainProps } from './interfaces/interfaces';
 import BlockNumberNode from './BlockNumberNode.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const actionStore = useActionsStore();
 
