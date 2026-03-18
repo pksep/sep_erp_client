@@ -17,10 +17,16 @@ export interface IWorkloadExecuter {
   days: IWorkloadDay[];
 }
 
-export interface IWorkloadItem {
+export interface IWorkloadOperation {
   typeOperationId: number;
   operationName: string;
-  executers: IWorkloadExecuter[];
+  days: IWorkloadDay[];
+  daysMap?: Record<string, IWorkloadDay>;
+}
+
+export interface IWorkloadItem {
+  executer: IExecutiveTableItemAbstact;
+  operations: IWorkloadOperation[];
 }
 
 export interface IWorkloadTableProps extends IDataTestidProp {
