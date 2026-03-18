@@ -32,6 +32,14 @@
       @unmount-close="() => (state.authQrModalOpen = false)"
     />
   </Teleport>
+
+  <Teleport to="body">
+    <DownloadChat
+      data-testid="Header-DownloadChat"
+      :open="state.downloadChatModalOpen"
+      @unmount-close="() => (state.downloadChatModalOpen = false)"
+    />
+  </Teleport>
 </template>
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
@@ -42,6 +50,7 @@ import { $tt } from '@/utils/translate';
 import HeaderSearch from '@/UI/HeaderSearch.vue';
 import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
+import DownloadChat from './DownloadChat/DownloadChat.vue';
 import { MenuTypeEnum } from '@pksep/yui';
 import { DEFAULT_AVATAR } from '@/utils/path';
 
@@ -51,6 +60,7 @@ const { getLoadFile } = useFile();
 
 const state = reactive({
   authQrModalOpen: false,
+  downloadChatModalOpen: false,
   getAuth: computed(() => authStore.getAuth),
   chatUrl: computed(
     () => import.meta.env.VITE_CHAT_URL + '?token=' + state.getAuth.token
@@ -67,6 +77,7 @@ const context = computed(() => ({
   categories: [
     MenuTypeEnum.profile,
     MenuTypeEnum.qrAuth,
+    MenuTypeEnum.downloadChat,
     MenuTypeEnum.theme,
     MenuTypeEnum.options,
     MenuTypeEnum.help,
@@ -77,6 +88,7 @@ const context = computed(() => ({
     [MenuTypeEnum.options]: $tt('userMenu.options'),
     [MenuTypeEnum.exit]: $tt('userMenu.exit'),
     [MenuTypeEnum.qrAuth]: $tt('userMenu.qrAuth'),
+    [MenuTypeEnum.downloadChat]: $tt('userMenu.downloadChat'),
     [MenuTypeEnum.theme]: $tt('userMenu.theme'),
     [MenuTypeEnum.help]: $tt('userMenu.help')
   },
@@ -108,6 +120,9 @@ const transitions = (options: string): void => {
     case 'exit':
       emits('exit');
       break;
+    case 'download-chat':
+      unmountDownloadChat();
+      break;
   }
 };
 
@@ -118,6 +133,10 @@ const languageSwitch = (lang: typeof i18n.global.locale): void => {
 
 const unmountQrAuth = (): void => {
   state.authQrModalOpen = true;
+};
+
+const unmountDownloadChat = (): void => {
+  state.downloadChatModalOpen = true;
 };
 
 watch(
