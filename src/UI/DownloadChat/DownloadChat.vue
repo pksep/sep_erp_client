@@ -28,9 +28,9 @@
     </p>
 
     <YSwitch
-      :items="switchContext.items"
-      :default-value="switchContext.defaultValue"
       :data-testid="`${props.dataTestid}-OS-Switch`"
+      :default-value="switchContext.defaultValue"
+      :items="switchContext.items"
       @change="handleChangeOS"
     />
 
