@@ -120,6 +120,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   marks: IExecutiveMark[];
   positionDescription?: string;
   firstPlanReadyDate?: string | null;
+  shipmentId?: number | null | undefined;
 }
 
 export interface IExecutiveTableProps extends IDataTestidProp {
@@ -227,18 +228,21 @@ export interface ITablePTByEntityItem
   extends IAttentionState,
     IDiscontinuedState {
   id: number;
-  type: IzdType;
   typeLabel: string;
   name: string;
   designation: string;
   demand: number;
   deficit: number;
+  type: IzdType;
 }
 
 export interface ITablePTByEntityTask {
   id: number;
   startTime: string;
   dateExecution: string;
+  equipmentId: number | null;
+  userId: number | null;
+  type: IzdType;
   items: ITablePTByEntityItem[];
 }
 

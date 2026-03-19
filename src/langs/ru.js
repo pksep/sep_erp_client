@@ -325,7 +325,7 @@ export default {
     orderedByPz: 'Заказано по ПЗ',
     ordered: 'Заказано',
     startTime: 'Начало работ',
-    calculateNeedsTime: 'Требуемая дата изготовления',
+    calculateNeedsTime: 'Требуемое время готовности',
     calculatedCreateTime: 'Расчётная дата изготовления',
     dateByUrgency: 'Дата по срочности',
     datePlanOrdered: 'Дата плановой отгрузки',
