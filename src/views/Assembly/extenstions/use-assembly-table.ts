@@ -13,7 +13,6 @@ import {
 } from '../interfaces/interfaces';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
-import { getLocalDate } from '@/utils/date/date-to-locale';
 
 type ModifiedAssemble = ModelAssemble & {
   cbed: { orderedByPz: number };

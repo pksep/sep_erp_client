@@ -7,7 +7,6 @@ import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { useUsersStore } from '@/stores/users';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
-import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -249,6 +248,13 @@ const useAssembleComplectTable = (options?: IExtenstionOptions) => {
       status: Number(assemble.precentCreated),
       entityId: assemble.cbed_id,
       readness,
+      attention: assemble?.cbed?.attention || false,
+      comment: null,
+      operationsArr: assemble?.cbed?.techProcesses?.operations || [],
+      orderedByProductionTask: assemble?.cbed?.production_ordered || 0,
+      productionTaskNumber: null,
+      remainingByProductionTask: null,
+
       quantityToComplect: assemble?.quantityToComplect || 0,
       complited: assemble?.collected,
       remaining: moreMinusNum(
