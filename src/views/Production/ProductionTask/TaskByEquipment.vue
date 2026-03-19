@@ -158,6 +158,7 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const route = useRoute();
 const router = useRouter();
@@ -368,7 +369,7 @@ const getTaskByEquipmentItem = (
     startTime: item?.startTime
       ? getLocalDateAndTime(item.startTime, true)
       : '-',
-    deltaTime: getTimeFromMinute(item.deltaTime)
+    deltaTime: getTimeHoursFromMinutes(item.deltaTime)
   };
 };
 

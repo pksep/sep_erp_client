@@ -95,6 +95,7 @@ import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter'
 import Loader from '@/UI/Loader.vue';
 import { IRangeForDatePicker } from '@/utils/interface';
 import useFilters from '@/extensions/filters/use-filter';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const router = useRouter();
 const {
@@ -257,7 +258,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     id: item.productionTaskId,
     idx: item.operationPosId,
     operationPosId: item.operationPosId,
-    deltaTime: getTimeFromMinute(item.deltaTime),
+    deltaTime: getTimeHoursFromMinutes(item.deltaTime),
     calculatedTimeToPrepare: item.createTimeMax
       ? getTimeFromMinute(item.createTimeMax)
       : '-',

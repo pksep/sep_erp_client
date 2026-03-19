@@ -779,7 +779,7 @@
                 class="executive-table__td center"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDeltaTime`"
               >
-                {{ getTimeFromMinute(position?.deltaTime) }}
+                {{ getTimeHoursFromMinutes(position?.deltaTime) }}
               </YTableTd>
 
               <!-- Кол-во заказанное по ПЗ -->
@@ -1154,6 +1154,7 @@ import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import useUsersFilter from '@/extensions/users/use-users-filter';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
