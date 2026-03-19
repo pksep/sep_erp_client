@@ -27,54 +27,57 @@
           </div>
         </div>
 
-        <Accordion
-          class="task-by-equipment__accordion"
-          data-testid="TaskByEquipment-Content-Accordion"
-          title="Загрузка оборудования"
-          :type="AccordionTypeEnum.white"
-        >
-          <WorkloadExecuterTable
-            class="task-by-equipment__workload-table"
-            data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
-            :executers="stateWorkload.items"
-            :type="StockOrderType.metall"
-          />
-        </Accordion>
-
-        <div
-          class="task-by-equipment__filter"
-          data-testid="TaskByUser-Content-LabelDateTime"
-        >
+        <div class="task-by-equipment__row">
           <div
-            class="task-by-equipment__label-title"
-            data-testid="TaskByUser-Content-LabelDateTime-Title"
+            class="task-by-equipment__filter"
+            data-testid="TaskByUser-Content-LabelDateTime"
           >
-            Дата:
+            <div
+              class="task-by-equipment__label-title"
+              data-testid="TaskByUser-Content-LabelDateTime-Title"
+            >
+              Дата:
+            </div>
+
+            <YCalendar
+              class="task-by-equipment__date"
+              data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
+              is-small
+              :set-date="date"
+              @change="handleChangeDate"
+            />
+
+            <div
+              class="task-by-equipment__label-title"
+              data-testid="TaskByUser-Content-LabelDateTime-Time"
+            >
+              Время:
+            </div>
+
+            <YTimePicker
+              data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
+              hide-clear-button
+              :model-value="date"
+              @update:model-value="handleChangeTime"
+            />
+
+            <YCalendar is-range :range @change="handleChangeRange" />
           </div>
 
-          <YCalendar
-            class="task-by-equipment__date"
-            data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
-            is-small
-            :set-date="date"
-            @change="handleChangeDate"
-          />
-
-          <div
-            class="task-by-equipment__label-title"
-            data-testid="TaskByUser-Content-LabelDateTime-Time"
+          <Accordion
+            class="task-by-equipment__accordion"
+            data-testid="TaskByEquipment-Content-Accordion"
+            title="Загрузка оборудования"
+            open
+            :type="AccordionTypeEnum.white"
           >
-            Время:
-          </div>
-
-          <YTimePicker
-            data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
-            hide-clear-button
-            :model-value="date"
-            @update:model-value="handleChangeTime"
-          />
-
-          <YCalendar is-range :range @change="handleChangeRange" />
+            <WorkloadExecuterTable
+              class="task-by-equipment__workload-table"
+              data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+              :executers="stateWorkload.items"
+              :type="StockOrderType.metall"
+            />
+          </Accordion>
         </div>
 
         <div
@@ -528,7 +531,7 @@ const init = async (equipmentId: number): Promise<void> => {
   try {
     state.loader = true;
 
-    fetchWorkload(StockOrderType.metall);
+    fetchWorkload(StockOrderType.metall, { equipmentId });
     await getData(equipmentId);
 
     state.tasks = getProductionTaskBody(
@@ -658,6 +661,16 @@ onMounted(async () => {
 }
 
 .task-by-equipment__accordion {
-  max-width: 800px;
+  width: 100%;
+  min-width: 755px;
+  max-width: 755px;
+}
+
+.task-by-equipment__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 </style>
