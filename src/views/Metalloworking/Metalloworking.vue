@@ -94,7 +94,33 @@
               @unmount-print="handlePrint"
               @unmount-select="unmountSelectColumn"
             />
+
+            <ExportTable
+              v-if="true"
+              class="metalloworking__select-print"
+              :columns="stateMetalloworkinTable.optionsSelectColumn"
+              :elements="stateMetalloworkinTable.items"
+              @unmount-select="unmountSelectColumn"
+            >
+              <template #description>
+                Укажите какие столбцы будут отображаться в таблице
+              </template>
+
+              <template #active-button>
+                <YButton
+                  class="metalloworking__button"
+                  data-testid="Metalloworking-Content-WithFilters-Buttons-PrintButton"
+                  data-tour-id="Metalloworking-PrintButton"
+                  size="small"
+                  @click="handlePrint"
+                >
+                  Сохранить
+                </YButton>
+              </template>
+            </ExportTable>
           </ShiftTransition>
+
+          {{ stateMetalloworkinTable.selectColumns }}
 
           <div
             class="metalloworking__buttons"
@@ -222,8 +248,13 @@ import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { showMessage } from '@/utils';
 import { useTour } from '@/extensions/use-tour';
 import { metalloworkingTour } from './metalloworking.tour';
+import useTablesStore from '@/stores/tables';
+import { storeToRefs } from 'pinia';
 
 const authStore = useAuthStore();
+
+const tablesStore = useTablesStore();
+const { configTables } = storeToRefs(tablesStore);
 
 const { startThisTour } = useTour('metalloworking-tour', metalloworkingTour);
 
@@ -358,6 +389,8 @@ const handleClickArchive = (): void => {
 };
 
 onMounted(async () => {
+  console.log('configTables.value', configTables.value);
+
   clearPagination();
   await fetchOrderPagination();
 });

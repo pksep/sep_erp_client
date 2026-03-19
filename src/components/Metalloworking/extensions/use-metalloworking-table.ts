@@ -19,7 +19,8 @@ import {
   precentWorksAsOperation,
   IFiltersByParents,
   EntityTypes,
-  ModelDetal
+  ModelDetal,
+  tablesEnumConfig
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
@@ -47,16 +48,14 @@ const useMetalloworkinTable = (options?: {
 
   const state = reactive<{
     isScrolling: boolean;
-    optionsSelectColumn: IExportTableItems<
-      keyof (IMetalloworkingTableItem & { number: string })
-    >[];
+    optionsSelectColumn: IExportTableItems<tablesEnumConfig>[];
     items: IMetalloworkingExtensionTableItem[];
     page: number;
     shipmentsIds: number[] | null;
     childrenByProductionTaskIds: number[];
     stockIds: number[];
     searchString: string;
-    selectColumns: Set<keyof (IMetalloworkingTableItem & { number: string })>;
+    selectColumns: Set<tablesEnumConfig>;
     typeEntity: OrderTypeEnum | null;
     isCanWatch: boolean;
     usersOptions: IOptionWithHint[];
@@ -74,70 +73,70 @@ const useMetalloworkinTable = (options?: {
     selectColumns: new Set(),
     optionsSelectColumn: [
       {
-        label: 'number',
-        field: 'number'
+        label: '№',
+        field: tablesEnumConfig.number
       },
       {
-        label: 'image',
-        field: 'image'
+        label: 'Изображение',
+        field: tablesEnumConfig.image
       },
       {
-        label: 'designation',
-        field: 'designation'
+        label: 'Обозначение',
+        field: tablesEnumConfig.designation
       },
       {
-        label: 'name',
-        field: 'name'
+        label: 'Наименование',
+        field: tablesEnumConfig.name
       },
       {
-        label: 'orderedByProduction',
-        field: 'orderedByProduction'
+        label: 'Требуемое время готовности',
+        field: tablesEnumConfig.calculatedCreateTime
       },
       {
-        label: 'ordered',
-        field: 'ordered'
+        label: 'Расчётная дата изготовления',
+        field: tablesEnumConfig.calculateNeedsTime
       },
       {
-        label: 'calculateNeedsTime',
-        field: 'calculateNeedsTime'
+        label: 'Заказано по ПЗ',
+        field: tablesEnumConfig.orderedByProduction
       },
       {
-        label: 'calculatedCreateTime',
-        field: 'calculatedCreateTime'
+        label: 'Заказано',
+        field: tablesEnumConfig.ordered
       },
       {
-        label: 'dateByUrgency',
-        field: 'dateByUrgency'
+        label: 'Дата по срочности',
+        field: tablesEnumConfig.dateByUrgency
       },
       {
-        label: 'dateShipment',
-        field: 'dateShipment'
+        label: 'Дата плановой отгрузки',
+        field: tablesEnumConfig.dateShipment
       },
       {
-        label: 'workpieceParameters',
-        field: 'workpieceParameters'
+        label: 'Параметры заготовки',
+        field: tablesEnumConfig.material
       },
       {
-        label: 'material',
-        field: 'material'
-      },
-
-      {
-        label: 'readness',
-        field: 'readness'
+        label: 'Материал',
+        field: tablesEnumConfig.material
       },
 
       {
-        label: 'operations',
-        field: 'operations'
+        label: 'Операции',
+        field: tablesEnumConfig.operationsLength
       },
       {
-        label: 'timeToProduction',
-        field: 'timeToProduction'
+        label: 'Готовность в %',
+        field: tablesEnumConfig.readyInProcent
+      },
+
+      {
+        label: 'Время на изготовление, ч/мин',
+        field: tablesEnumConfig.timeToProduction
       },
       {
-        label: 'waste',
-        field: 'waste'
+        label: 'Отходы (стружка), кг',
+        field: tablesEnumConfig.waste
       }
     ],
     isCanWatch: true,
@@ -347,9 +346,7 @@ const useMetalloworkinTable = (options?: {
     };
   };
 
-  const unmountSelectColumn = (
-    cols: Set<keyof IMetalloworkingTableItem>
-  ): void => {
+  const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
     state.selectColumns = cols;
   };
 
@@ -456,7 +453,7 @@ const useMetalloworkinTable = (options?: {
   const handlePrint = (): void => {
     let items: Partial<IMetalloworkingTableItem>[] = state.items;
 
-    if (state.selectColumns.has('number'))
+    if (state.selectColumns.has(tablesEnumConfig.number))
       items = items.map((item, idx) => ({
         ...item,
         number: idx + 1

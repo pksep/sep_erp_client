@@ -82,7 +82,11 @@
             <YTableTd
               :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(col.label)}`"
             >
-              {{ $tt(`${props.translationPrefix}.${col.field}`) }}
+              {{
+                props.translationPrefix
+                  ? $tt(`${props.translationPrefix}.${col.field}`)
+                  : col.label
+              }}
             </YTableTd>
           </YTableRow>
         </template>
@@ -102,19 +106,21 @@
         {{ $tt('exportTable.buttons.cancel') }}
       </YButton>
 
-      <YButton
-        class="export-table__table-button export-table__table-button_print"
-        size="medium"
-        :data-testid="`${props.dataTestid}-Buttons-Print`"
-        :disabled="!isCanPrint"
-        @click="handlePrint"
-      >
-        <template #left-icon>
-          <YIcon height="16" name="printer" width="16" />
-        </template>
+      <slot name="active-button">
+        <YButton
+          class="export-table__table-button export-table__table-button_print"
+          size="medium"
+          :data-testid="`${props.dataTestid}-Buttons-Print`"
+          :disabled="!isCanPrint"
+          @click="handlePrint"
+        >
+          <template #left-icon>
+            <YIcon height="16" name="printer" width="16" />
+          </template>
 
-        {{ $tt('exportTable.buttons.print') }}
-      </YButton>
+          {{ $tt('exportTable.buttons.print') }}
+        </YButton>
+      </slot>
     </div>
   </aside>
 </template>
@@ -129,7 +135,6 @@ import type {
   IExportTableItems,
   IExportTableProps
 } from './interface/interface';
-import printJS from 'print-js';
 import { ExportTypesEnum } from './interface/interface';
 
 const props = withDefaults(defineProps<IExportTableProps<T, ExportData>>(), {
@@ -215,33 +220,7 @@ const handleCancel = (): void => {
 };
 
 const handlePrint = (): void => {
-  const columns = state.columns
-    .map(column => {
-      if (state.checkColumns.has(column.field)) {
-        return {
-          field: column.field,
-          displayName: $tt(`${props.translationPrefix}.${column.field}`)
-        };
-      }
-    })
-    .filter(Boolean);
-  if (!props.onUnmountPrint) {
-    printJS({
-      printable: [...props.elements],
-      properties: columns,
-      type: 'json',
-      documentTitle: $tt(`${props.translationPrefix}.export.title`),
-      onPrintDialogClose: () => handleCancel(),
-      style: `
-      @media print {
-        * {
-          text-align: center !important;
-        }
-    `
-    });
-  } else {
-    emits('unmount-print');
-  }
+  emits('unmount-print');
 };
 
 watch(

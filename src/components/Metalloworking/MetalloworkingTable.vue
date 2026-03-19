@@ -39,8 +39,9 @@
           class="metalloworking-table__th metalloworking-table__th_number"
           data-tour-id="MetalloworkingTable-HeadRow-Number"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('number')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.number
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Number`"
         >
@@ -51,8 +52,9 @@
           class="metalloworking-table__th metalloworking-table__th_image"
           data-tour-id="MetalloworkingTable-HeadRow-Image"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('image')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.image
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Image`"
         >
@@ -63,8 +65,9 @@
           class="metalloworking-table__th metalloworking-table__th_designation"
           data-tour-id="MetalloworkingTable-HeadRow-Designation"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('designation')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.designation
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Designation`"
         >
@@ -75,8 +78,9 @@
           class="metalloworking-table__th metalloworking-table__th_name"
           data-tour-id="MetalloworkingTable-HeadRow-Name"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('name')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.name
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Name`"
         >
@@ -87,8 +91,9 @@
           class="metalloworking-table__th metalloworking-table__th_calculate-needs-time"
           data-tour-id="MetalloworkingTable-HeadRow-calculateNeedsTime"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('calculateNeedsTime')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.calculateNeedsTime
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-calculateNeedsTime`"
         >
@@ -100,7 +105,7 @@
           data-tour-id="MetalloworkingTable-HeadRow-calculatedCreateTime"
           :class="{
             'metalloworking-table__th_selected': props.selectedColumns.has(
-              'calculatedCreateTime'
+              tablesEnumConfig.calculatedCreateTime
             )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-calculatedCreateTime`"
@@ -113,7 +118,7 @@
           data-tour-id="MetalloworkingTable-HeadRow-OrderedByProduction"
           :class="{
             'metalloworking-table__th_selected': props.selectedColumns.has(
-              'orderedByProduction'
+              tablesEnumConfig.orderedByProduction
             )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-OrderedByProduction`"
@@ -125,8 +130,9 @@
           class="metalloworking-table__th metalloworking-table__th_orderd"
           data-tour-id="MetalloworkingTable-HeadRow-Ordered"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('ordered')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.ordered
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Ordered`"
         >
@@ -137,8 +143,9 @@
           class="metalloworking-table__th metalloworking-table__th_data-urgency"
           data-tour-id="MetalloworkingTable-HeadRow-DateByUrgency"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('dateByUrgency')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.dateByUrgency
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-DateByUrgency`"
         >
@@ -149,8 +156,9 @@
           class="metalloworking-table__th metalloworking-table__th_data-shipment"
           data-tour-id="MetalloworkingTable-HeadRow-DateShipment"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('dateShipment')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.dateShipment
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
         >
@@ -162,7 +170,7 @@
           data-tour-id="MetalloworkingTable-HeadRow-Workpieces"
           :class="{
             'metalloworking-table__th_selected': props.selectedColumns.has(
-              'workpieceParameters'
+              tablesEnumConfig.material
             )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Workpieces`"
@@ -174,8 +182,9 @@
           class="metalloworking-table__th metalloworking-table__th_material"
           data-tour-id="MetalloworkingTable-HeadRow-Material"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('material')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.material
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Material`"
         >
@@ -186,8 +195,9 @@
           class="metalloworking-table__th metalloworking-table__th_operation"
           data-tour-id="MetalloworkingTable-HeadRow-Operation"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('operations')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.operationsLength
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Operation`"
         >
@@ -198,8 +208,9 @@
           class="metalloworking-table__th metalloworking-table__th_readness"
           data-tour-id="MetalloworkingTable-HeadRow-Readiness"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('readness')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.readyInProcent
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Readness`"
         >
@@ -210,8 +221,9 @@
           class="metalloworking-table__th metalloworking-table__th_time"
           data-tour-id="MetalloworkingTable-HeadRow-Time"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('timeToProduction')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.timeToProduction
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Time`"
         >
@@ -222,8 +234,9 @@
           class="metalloworking-table__th metalloworking-table__th_waste"
           data-tour-id="MetalloworkingTable-HeadRow-Waste"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('waste')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.waste
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Waste`"
         >
@@ -587,7 +600,8 @@ import {
   ModelDocuments,
   ModuleInclude,
   EntityTypes,
-  ActionEntityTypes
+  ActionEntityTypes,
+  tablesEnumConfig
 } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
@@ -930,7 +944,7 @@ th.metalloworking-table__th_time {
 }
 
 th.metalloworking-table__th_selected {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--background-primary-color);
 }
 
 .metalloworking-table__wrapper {

@@ -4,7 +4,8 @@ import {
   ModelDetal,
   ModelDocuments,
   ModelMarks,
-  ModelOperation
+  ModelOperation,
+  tablesEnumConfig
 } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
@@ -158,7 +159,7 @@ export interface IMetalloworkingTableItemWithActions
 }
 
 export interface IMetalloworkingTableProps
-  extends ITableProps<keyof (IMetalloworkingTableItem & { number: string })>,
+  extends ITableProps<tablesEnumConfig>,
     IDataTestidProp {
   items: IMetalloworkingExtensionTableItem[];
 }

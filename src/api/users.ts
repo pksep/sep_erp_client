@@ -1,6 +1,6 @@
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 import serverApi from '@/utils/api/server-api';
-import { ModelUser } from '@pksep/zod-shared';
+import { ModelUser, ModelUserTableConfig } from '@pksep/zod-shared';
 
 const useUsers = () => {
   const fetchGetUsersByTypeOperation = async (
@@ -29,9 +29,24 @@ const useUsers = () => {
     return result;
   };
 
+  /**
+   * Возвращает конфиг таблиц для пользователя
+   * @param id
+   * @returns
+   */
+  const fetchGetTableConfigByUserId = async (
+    id: number
+  ): Promise<ModelUserTableConfig> => {
+    const result = await serverApi.get(`/users/get/table/config/${id}`, {
+      parsed: true
+    });
+    return result;
+  };
+
   return {
     fetchGetUsersByTypeOperation,
-    fetchGetAllUsers
+    fetchGetAllUsers,
+    fetchGetTableConfigByUserId
   };
 };
 
