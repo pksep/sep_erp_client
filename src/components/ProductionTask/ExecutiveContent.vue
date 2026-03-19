@@ -401,10 +401,13 @@
 
       <template #search>
         <YSearch
+          v-model="state.searchValue"
           class="executive-table__search"
           placeholder="Поиск по обозначению и наименованию"
           show-history
           :data-testid="`${dataTestid}-Table-Search`"
+          @choosed="handleSearch"
+          @enter="handleSearch"
         />
       </template>
 
@@ -1177,7 +1180,8 @@ const { closePopover, togglePopover, state: statePopover } = usePopover();
 const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
 const props = withDefaults(defineProps<IExecutiveContentProps>(), {
-  dataTestid: 'ExecutiveContent'
+  dataTestid: 'ExecutiveContent',
+  searchValue: ''
 });
 
 const state = reactive({
@@ -1200,7 +1204,8 @@ const state = reactive({
   isShowOrdersModal: false,
   isShowMarkModal: false,
   isShowOperationByPtModal: false,
-  keyModal: 0
+  keyModal: 0,
+  searchValue: props.searchValue
 });
 
 const countColumn = computed(() => {
@@ -1310,6 +1315,10 @@ const handleClickOnOperationCell = (
   state.selectedEntityId = entityId;
   state.selectProductionTaskId = productionTaskId;
   state.isShowOperationByPtModal = true;
+};
+
+const handleSearch = (value: string): void => {
+  emit('unmount-search', value);
 };
 
 const handleClickCreateMark = (item: IExecutiveTableItem) => {

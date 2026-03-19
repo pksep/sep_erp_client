@@ -21,8 +21,8 @@ importers:
         specifier: 0.1.214
         version: 0.1.214(@floating-ui/dom@1.7.6)(@floating-ui/utils@0.2.11)(@tiptap/extensions@3.20.4(@tiptap/core@3.20.4(@tiptap/pm@3.20.4))(@tiptap/pm@3.20.4))(@tiptap/pm@3.20.4)(@types/react@19.2.14)(typescript@5.6.3)(vue@3.5.30(typescript@5.6.3))
       '@pksep/zod-shared':
-        specifier: ^0.0.510
-        version: 0.0.510
+        specifier: ^0.0.514
+        version: 0.0.514
       '@popperjs/core':
         specifier: ^2.11.8
         version: 2.11.8
@@ -737,8 +737,8 @@ packages:
     peerDependencies:
       vue: '>=3'
 
-  '@pksep/zod-shared@0.0.510':
-    resolution: {integrity: sha512-OUgk+tQqtDPwTC5dat5f6bxRf8uYw4mWvQoXwGzv+DqYbiBDghoyZEBjiMq5l8vQ5+7u1AvJzaOe/6VQnrIWcA==}
+  '@pksep/zod-shared@0.0.514':
+    resolution: {integrity: sha512-oNCGizTd3R9kImJKBvS5IoTMPuZ1t72D+tkRinbQxaytLMBbDFSvnFb+kamaCu0tAMe+rouKZzzsaZx3rGETXg==}
 
   '@pnpm/config.env-replace@1.1.0':
     resolution: {integrity: sha512-htyl8TWnKL7K/ESFa1oW2UB5lVDxuF5DpM7tBi6Hu2LNL3mWkIzNLG6N4zoCUP1lCKNxWy/3iu8mS8MvToGd6w==}
@@ -3449,8 +3449,8 @@ packages:
   mz@2.7.0:
     resolution: {integrity: sha512-z81GNO7nnYMEhrGh9LeymoE4+Yr0Wn5McHIZMK5cfQCl+NDX08sCZgUc9/6MHni9IWuFLm1Z3HTCXu2z9fN62Q==}
 
-  nan@2.26.1:
-    resolution: {integrity: sha512-vodKprLlmaKmraa9E/TxHQwpH4eKYTJbLdeQE49pb9GOmrLs68zESjJu0LQOz1W6JwJmftOWD5Ls4dpd/elQtQ==}
+  nan@2.26.2:
+    resolution: {integrity: sha512-0tTvBTYkt3tdGw22nrAy50x7gpbGCCFH3AFcyS5WiUu7Eu4vWlri1woE6qHBSfy11vksDqkiwjOnlR7WV8G1Hw==}
 
   nanoid@3.3.11:
     resolution: {integrity: sha512-N8SpfPUnUp1bK+PMYW8qSWdl9U+wwNWI4QKxOYDy9JAro3WMX7p2OeVRF9v+347pnakNevPmiHhNmZ2HbFA76w==}
@@ -3528,8 +3528,8 @@ packages:
     resolution: {integrity: sha512-9qny7Z9DsQU8Ou39ERsPU4OZQlSTP47ShQzuKZ6PRXpYLtIFgl/DEBYEXKlvcEa+9tHVcK8CF81Y2V72qaZhWA==}
     engines: {node: '>=18'}
 
-  npm@11.11.1:
-    resolution: {integrity: sha512-asazCodkFdz1ReQzukyzS/DD77uGCIqUFeRG3gtaT8b9UR0ne1m9QOBuMgT72ij1rt7TRrOox4A1WzntMWIuEg==}
+  npm@11.12.0:
+    resolution: {integrity: sha512-xPhOap4ZbJWyd7DAOukP564WFwNSGu/2FeTRFHhiiKthcauxhH/NpkJAQm24xD+cAn8av5tQ00phi98DqtfLsg==}
     engines: {node: ^20.17.0 || >=22.9.0}
     hasBin: true
     bundledDependencies:
@@ -4564,8 +4564,8 @@ packages:
     resolution: {integrity: sha512-TeTSQ6H5YHvpqVwBRcnLDCBnDOHWYu7IvGbHT6N8AOymcr9PJGjc1GTtiWZTYg0NCgYwvnYWEkVChQAr9bjfwA==}
     engines: {node: '>=16'}
 
-  type-fest@5.4.4:
-    resolution: {integrity: sha512-JnTrzGu+zPV3aXIUhnyWJj4z/wigMsdYajGLIYakqyOW1nPllzXEJee0QQbHj+CTIQtXGlAjuK0UY+2xTyjVAw==}
+  type-fest@5.5.0:
+    resolution: {integrity: sha512-PlBfpQwiUvGViBNX84Yxwjsdhd1TUlXr6zjX7eoirtCPIr08NAmxwa+fcYBTeRQxHo9YC9wwF3m9i700sHma8g==}
     engines: {node: '>=20'}
 
   typed-array-buffer@1.0.3:
@@ -5571,7 +5571,7 @@ snapshots:
       - '@vue/composition-api'
       - typescript
 
-  '@pksep/zod-shared@0.0.510':
+  '@pksep/zod-shared@0.0.514':
     dependencies:
       '@types/lodash': 4.17.24
       lodash: 4.17.23
@@ -5749,7 +5749,7 @@ snapshots:
       lodash-es: 4.17.23
       nerf-dart: 1.0.0
       normalize-url: 9.0.0
-      npm: 11.11.1
+      npm: 11.12.0
       rc: 1.2.8
       read-pkg: 10.1.0
       registry-auth-token: 5.1.1
@@ -8656,7 +8656,7 @@ snapshots:
       object-assign: 4.1.1
       thenify-all: 1.6.0
 
-  nan@2.26.1: {}
+  nan@2.26.2: {}
 
   nanoid@3.3.11: {}
 
@@ -8745,7 +8745,7 @@ snapshots:
       path-key: 4.0.0
       unicorn-magic: 0.3.0
 
-  npm@11.11.1: {}
+  npm@11.12.0: {}
 
   npmlog@6.0.2:
     dependencies:
@@ -9198,14 +9198,14 @@ snapshots:
     dependencies:
       find-up-simple: 1.0.1
       read-pkg: 10.1.0
-      type-fest: 5.4.4
+      type-fest: 5.5.0
 
   read-pkg@10.1.0:
     dependencies:
       '@types/normalize-package-data': 2.4.4
       normalize-package-data: 8.0.0
       parse-json: 8.3.0
-      type-fest: 5.4.4
+      type-fest: 5.5.0
       unicorn-magic: 0.4.0
 
   read-pkg@9.0.1:
@@ -9828,7 +9828,7 @@ snapshots:
     dependencies:
       bindings: 1.5.0
       bufferstreams: 3.0.0
-      nan: 2.26.1
+      nan: 2.26.2
       node-gyp: 9.4.1
     transitivePeerDependencies:
       - bluebird
@@ -9856,7 +9856,7 @@ snapshots:
 
   type-fest@4.41.0: {}
 
-  type-fest@5.4.4:
+  type-fest@5.5.0:
     dependencies:
       tagged-tag: 1.0.0
 

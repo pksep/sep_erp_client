@@ -84,9 +84,11 @@
             ref="executiveContent"
             :data-testid="`TaskByUser-Content-List-ExecutiveContent`"
             :positions="state.positions"
+            :search-value="state.searchString"
             :total-info="state.totalInfo"
             @unmount-change-executer="unmountChangeResponsible"
             @unmount-changed-idx="unmountChangeIndex"
+            @unmount-search="unmountSearch"
           />
         </div>
       </div>
@@ -170,6 +172,7 @@ const state = reactive<{
   loader: boolean;
   data: any;
   totalInfo: IExecutiveBodyTotalProps;
+  searchString: string;
 }>({
   loader: true,
   data: {
@@ -182,13 +185,18 @@ const state = reactive<{
     remaining: 0,
     remainingForPt: 0,
     timeToPrepare: 0
-  }
+  },
+  searchString: ''
 });
 
 const executiveContent = useTemplateRef('executiveContent');
 
 const unmountChangeIndex = async (): Promise<void> => {
   showMessage('', 'Компонент перемещен успешно', 's');
+};
+
+const unmountSearch = (value: string): void => {
+  state.searchString = value;
 };
 
 const unmountChangeResponsible = async (
@@ -412,19 +420,32 @@ const getData = async (userId: number): Promise<void> => {
   state.data = await fetchGetTaskByUser({
     userId,
     taskId,
-    range: range.value
+    range: range.value,
+    searchString: state.searchString
   });
 };
+
+const setData = async (userId: number): Promise<void> => {
+  await getData(userId);
+
+  state.positions =
+    state.data.positions?.map(item => getProductionTaskProps(item)) || [];
+};
+
+watch(
+  () => state.searchString,
+  async () => {
+    const userId = Number(route.params.userId);
+    await setData(userId);
+  }
+);
 
 const init = async (userId: number) => {
   state.loader = true;
   if (!userId) return;
 
   fetchWorkload(StockOrderType.ass);
-  await getData(userId);
-
-  state.positions =
-    state.data.positions?.map(item => getProductionTaskProps(item)) || [];
+  await setData(userId);
 
   setTotalTime();
 
