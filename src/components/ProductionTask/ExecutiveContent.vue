@@ -737,7 +737,9 @@
                     position.requiredTime,
                     position.calculatedTime
                   ),
-                  color_red: getAlertIsNotExistMainTime(position.operationArr)
+                  color_red:
+                    getAlertIsNotExistMainTime(position.operationArr) ||
+                    position.hasOverlappingCalculatedNeedsTime
                 }"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdCalculatedTime`"
               >
