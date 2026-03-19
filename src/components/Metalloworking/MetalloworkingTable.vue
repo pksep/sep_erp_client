@@ -371,20 +371,6 @@
               : '-'
           }}
 
-          <TableTimeAttentionIcon
-            v-if="item.hasOverlappingCalculatedNeedsTime"
-            class="metalloworking-table__icon_time "
-            position="bottom-right"
-            :tooltip="
-              getDateTooltip([
-                [
-                  item.hasOverlappingCalculatedNeedsTime,
-                  DateAlertMessage.hasOverlappingCalculatedNeedsTime
-                ]
-              ])
-            "
-          />
-
           <TableIsNotExistTimeIcon
             v-if="getAlertIsNotExistMainTime(item?.operationsArr)"
             class="metalloworking-table__icon metalloworking-table__icon_not-exist"
@@ -565,13 +551,10 @@ import { useDetalStore } from '@/stores/detal';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
-import getDateTooltip from '@/utils/date/get-date-tooltip';
-import { DateAlertMessage } from '@/utils/enums';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import {
   IzdType,
@@ -914,10 +897,4 @@ th.metalloworking-table__th_selected {
   right: 8px;
   bottom: 8px;
 }
-.metalloworking-table__icon_time {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-}
-
 </style>

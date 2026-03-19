@@ -402,10 +402,6 @@
                     position.planReadyTime
                   ),
                   DateAlertMessage.latePlaned
-                ],
-                [
-                  position.hasOverlappingCalculatedNeedsTime,
-                  DateAlertMessage.hasOverlappingCalculatedNeedsTime
                 ]
               ])
             "

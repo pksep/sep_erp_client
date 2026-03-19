@@ -353,7 +353,6 @@
 
             <TableTimeAttentionIcon
               v-if="
-                operation.hasOverlappingCalculatedNeedsTime ||
                 getAlertDateClass(operation.plannedTime, operation.requiredTime)
               "
               class="operation-by-pt-table__icon_time"
@@ -366,10 +365,6 @@
                       operation.requiredTime
                     ),
                     DateAlertMessage.latePlaned
-                  ],
-                  [
-                    operation.hasOverlappingCalculatedNeedsTime,
-                    DateAlertMessage.hasOverlappingCalculatedNeedsTime
                   ]
                 ])
               "

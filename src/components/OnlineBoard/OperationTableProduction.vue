@@ -590,10 +590,6 @@
                         productionItem.calculatedCreateTime
                       ),
                       DateAlertMessage.latePrepare
-                    ],
-                    [
-                      productionItem.hasOverlappingCalculatedNeedsTime,
-                      DateAlertMessage.hasOverlappingCalculatedNeedsTime
                     ]
                   ])
                 "

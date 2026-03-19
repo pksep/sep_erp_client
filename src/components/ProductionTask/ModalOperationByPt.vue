@@ -417,11 +417,6 @@
                             state.operationEnitity.requiredTime
                           ),
                           DateAlertMessage.latePlaned
-                        ],
-                        [
-                          state.operationEnitity
-                            .hasOverlappingCalculatedNeedsTime,
-                          DateAlertMessage.hasOverlappingCalculatedNeedsTime
                         ]
                       ])
                     "

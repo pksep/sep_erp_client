@@ -425,9 +425,7 @@
           }}
 
           <TableTimeAttentionIcon
-            v-if="
-              item.statusFlags.hasOverlappingCalculatedNeedsTime ||
-              item.isHasIncorrectDate ||
+            v-if="item.isHasIncorrectDate ||
               getAlertDateClass(
                 item.calculateNeedsTime,
                 item.calculatedCreateTime
@@ -443,10 +441,6 @@
                     item.calculatedCreateTime
                   ),
                   DateAlertMessage.latePrepare
-                ],
-                [
-                  item.statusFlags.hasOverlappingCalculatedNeedsTime,
-                  DateAlertMessage.hasOverlappingCalculatedNeedsTime
                 ]
               ])
             "

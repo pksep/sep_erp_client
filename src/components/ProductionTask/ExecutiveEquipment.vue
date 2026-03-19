@@ -705,8 +705,7 @@
 
               <TableTimeAttentionIcon
                 v-if="
-                  getAlertDateClass(item.calculatedTime, item.requiredTime) ||
-                  item.hasOverlappingCalculatedNeedsTime
+                  getAlertDateClass(item.calculatedTime, item.requiredTime)
                 "
                 class="executive-table__icon_time"
                 :tooltip="
@@ -717,10 +716,6 @@
                         item.calculatedCreateTime
                       ),
                       DateAlertMessage.latePlaned
-                    ],
-                    [
-                      item.hasOverlappingCalculatedNeedsTime,
-                      DateAlertMessage.hasOverlappingCalculatedNeedsTime
                     ]
                   ])
                 "
