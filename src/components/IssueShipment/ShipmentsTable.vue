@@ -140,15 +140,6 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-DateByUrgency"
-                :data-testid="`${props.dataTestid}-Thead-DateByUrgency`"
-                :width="props.inModal ? '157' : '181'"
-              >
-                Дата по срочности
-              </YTableTh>
-
-              <YTableTh
-                class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DatePlannedLoad"
                 style="padding-inline: 10px"
                 width="119"
@@ -465,23 +456,6 @@
                 />
               </YTableTd>
 
-              <!-- Дата по срочности -->
-              <YTableTd
-                class="table-yui-kit__td left calendar__td"
-                :data-testid="`${props.dataTestid}-Tbody-DateByUrgency${shipments.id}`"
-                :width="props.inModal ? '157' : '181'"
-              >
-                <span v-if="props.inModal || props.isSclad">{{
-                  getLocalDate(shipments.date_by_urgency)
-                }}</span>
-                <UrgencyCalendar
-                  v-else
-                  :data-testid="`${props.dataTestid}-UrgencyCalendar`"
-                  :date="shipments.date_by_urgency"
-                  :shipment-id="shipments.id"
-                />
-              </YTableTd>
-
               <!-- Дата плановой отгрузки -->
               <YTableTd
                 class="table-yui-kit__td left"
@@ -676,7 +650,6 @@ import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
-import UrgencyCalendar from '@/components/IssueShipment/UrgencyCalendar.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import Loader from '@/UI/Loader.vue';
 import { useAssembleStore } from '@/stores/assemble';

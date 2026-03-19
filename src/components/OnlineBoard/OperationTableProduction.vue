@@ -4,7 +4,7 @@
       class="operation-table"
       data-testid="OperationTableProduction-table"
       :column-count="
-        (props.workingType === StockOrderType.ass ? 22 : 19) +
+        (props.workingType === StockOrderType.ass ? 21 : 18) +
         getMaxLengthOperation
       "
       @unmount-scroll="handlePaginate"
@@ -39,9 +39,6 @@
           v-if="props.workingType === StockOrderType.ass"
           style="width: 50px"
         />
-
-        <!-- Дата по срочности -->
-        <col style="width: 100px" />
 
         <!-- Начал работ -->
         <col
@@ -166,15 +163,6 @@
             style="height: 30px"
           >
             Тип
-          </YTableTh>
-
-          <YTableTh
-            data-testid="OperationTableProduction-thUrgencyDate"
-            data-tour-id="OperationTableProduction-thUrgencyDate"
-            rowspan="2"
-            style="height: 30px"
-          >
-            Дата по срочности
           </YTableTh>
 
           <YTableTh
@@ -473,15 +461,6 @@
                   "
                 />
               </div>
-            </YTableTd>
-
-            <!-- Дата по срочности -->
-            <YTableTd
-              class="center"
-              data-testid="OperationTableProduction-tdUrgencyDate"
-              :rowspan="1"
-            >
-              {{ returnUrgencyDate(productionItem) }}
             </YTableTd>
 
             <!-- Начало работ -->
@@ -866,7 +845,7 @@ const props = withDefaults(defineProps<IOperationTableProduction>(), {
 const emit = defineEmits<IOperationTableProductionEmit>();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 16;
+  let count = 15;
   if (props.workingType === StockOrderType.ass) count += 3;
 
   let countOperation = 1;
@@ -993,16 +972,6 @@ const returnFirstDate = productionEntity => {
     ? dateToFormat(
         convertUTCToLocal(
           productionEntity.entity.actual_shipment.date_shipments
-        )
-      )
-    : '-';
-};
-
-const returnUrgencyDate = productionEntity => {
-  return productionEntity?.entity?.actual_shipment?.date_by_urgency
-    ? dateToFormat(
-        convertUTCToLocal(
-          productionEntity.entity.actual_shipment.date_by_urgency
         )
       )
     : '-';

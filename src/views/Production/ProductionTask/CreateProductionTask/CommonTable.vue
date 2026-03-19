@@ -46,9 +46,6 @@
         style="width: 100px"
       />
 
-      <!-- Дата по срочности -->
-      <col style="width: 100px" />
-
       <!-- Дата плановой отгрузки -->
       <col style="width: 100px" />
 
@@ -180,13 +177,6 @@
           data-testid="CommonTable-Header-RequiredTimeToReady"
         >
           Требуемое время готовности
-        </YTableTh>
-
-        <YTableTh
-          class="common-table__th"
-          data-testid="CommonTable-Header-UrgencyDate"
-        >
-          Дата по срочности
         </YTableTh>
 
         <YTableTh
@@ -475,11 +465,6 @@
                     ? getLocalDateAndTime(item.actualStartTime, true)
                     : '-'
                 }}
-              </YTableTd>
-
-              <!-- Дата по срочности -->
-              <YTableTd class="center">
-                {{ getLocalDate(item?.shipment?.date_by_urgency, '-') }}
               </YTableTd>
 
               <!-- Дата плановой отгрузки -->

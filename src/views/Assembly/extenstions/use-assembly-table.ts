@@ -51,7 +51,6 @@ export const useAssembleTable = ({
   const assemblyScladTablePartialItems = [
     { label: 'ordered' },
     { label: 'startTime' },
-    { label: 'dateByUrgency' },
     { label: 'datePlanOrdered' }
   ];
 
@@ -60,7 +59,6 @@ export const useAssembleTable = ({
     { label: 'startTime' },
     { label: 'calculateNeedsTime' },
     { label: 'calculatedCreateTime' },
-    { label: 'dateByUrgency' },
     { label: 'datePlanOrdered' }
   ];
 
@@ -129,7 +127,6 @@ export const useAssembleTable = ({
       prevStartTime: item.calculatedCreateTime,
       firstPlanReadyDate: item.firstPlanReadyDate,
       estimateDate: new Date(),
-      dateByUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
       datePlanOrdered: compareShipmentWorkingDate(item),
       operations: item?.cbed?.techProcesses?.operations?.length || 0,
       operationsArr: item?.cbed?.techProcesses?.operations,

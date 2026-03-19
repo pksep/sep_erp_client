@@ -134,18 +134,6 @@
         </YTableTh>
 
         <YTableTh
-          class="metalloworking-table__th metalloworking-table__th_data-urgency"
-          data-tour-id="MetalloworkingTable-HeadRow-DateByUrgency"
-          :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('dateByUrgency')
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-DateByUrgency`"
-        >
-          Дата по срочности
-        </YTableTh>
-
-        <YTableTh
           class="metalloworking-table__th metalloworking-table__th_data-shipment"
           data-tour-id="MetalloworkingTable-HeadRow-DateShipment"
           :class="{
@@ -389,14 +377,6 @@
           :data-testid="`${props.dataTestid}-Row${idx}-Ordered`"
         >
           {{ item.ordered }}
-        </YTableTd>
-
-        <!-- Дата по срочности -->
-        <YTableTd
-          class="metalloworking-table__td"
-          :data-testid="`${props.dataTestid}-Row${idx}-DateByUrgency`"
-        >
-          {{ item.dateByUrgency }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->

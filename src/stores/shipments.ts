@@ -9,7 +9,6 @@ import {
   ShipmentsPaginateDto,
   UpCreateShipmentsDto,
   differencesShipments,
-  ChangeDateUrgencyDto,
   ModelShipments,
   ShipmentsListPaginationResponseDto,
   ModelShComplit,
@@ -251,18 +250,7 @@ export const useShipmentStore = defineStore('shipments', {
       this.allShipmentsPagination(res);
       return res;
     },
-    async fetchUpdateDateUrgency(data: ChangeDateUrgencyDto): Promise<boolean> {
-      const res = await Req(`api/shipments/urgency`, {
-        method: 'put',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
 
-      return res;
-    },
     async fetchDocumentsShipments(id: number) {
       const res = await Req(`api/shipments/documents/${id}`);
 

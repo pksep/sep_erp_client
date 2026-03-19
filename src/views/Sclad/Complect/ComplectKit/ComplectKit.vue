@@ -171,12 +171,6 @@
                     Расчётная дата изготовления
                   </YTableTh>
                   <YTableTh
-                    data-testid="ComplectKit-TableHeader-DueDate"
-                    rowspan="3"
-                  >
-                    Дата по срочности
-                  </YTableTh>
-                  <YTableTh
                     data-testid="ComplectKit-TableHeader-PlannedShipmentDate"
                     rowspan="3"
                   >
@@ -396,15 +390,6 @@
                           true
                         )
                       }}
-                    </YTableTd>
-
-                    <!-- Дата по срочности -->
-                    <YTableTd
-                      class="center"
-                      data-testid="ComplectKit-TableCell-DueDate"
-                      :rowspan="kitsLength(ass) + 1"
-                    >
-                      {{ returnFirstDate(ass, 'date_by_urgency') }}
                     </YTableTd>
 
                     <!-- Дата плановой отгрузки -->

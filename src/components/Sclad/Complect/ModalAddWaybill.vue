@@ -205,7 +205,6 @@
                 <col style="width: 52px" />
                 <col style="width: 100px" />
                 <col style="width: 100px" />
-                <col style="width: 100px" />
                 <col style="width: 170px" />
                 <col />
               </template>
@@ -221,11 +220,7 @@
                   >
                     № заказа
                   </YTableTh>
-                  <YTableTh
-                    data-testid="ModalAddWaybill-ShipmentDetailsTable-UrgencyDateColumn"
-                  >
-                    Дата по срочности
-                  </YTableTh>
+
                   <YTableTh
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-PlannedShipmentDateColumn"
                   >
@@ -274,13 +269,6 @@
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-OrderNumberCell`"
                   >
                     {{ item.number_order }}
-                  </YTableTd>
-
-                  <YTableTd
-                    class="center"
-                    :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-UrgencyDateCell`"
-                  >
-                    {{ getLocalDate(item?.date_by_urgency) || '-' }}
                   </YTableTd>
 
                   <YTableTd

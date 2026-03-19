@@ -13,13 +13,6 @@
         </YTableTh>
 
         <YTableTh
-          class="table-assembly-orders__th table-assembly-orders__th_urgency-date"
-          :data-testid="`${dataTestid}-HeadRow-UrgencyDate`"
-        >
-          Дата по срочности
-        </YTableTh>
-
-        <YTableTh
           class="table-assembly-orders__th table-assembly-orders__th_planned-shipment-date"
           :data-testid="`${dataTestid}-HeadRow-PlannedShipmentDate`"
         >
@@ -70,14 +63,6 @@
             :data-testid="`${dataTestid}-ShipmentRow${item.id}-NumberOrder`"
           >
             {{ item.numberOrder }}
-          </YTableTd>
-
-          <!-- Дата по срочности -->
-          <YTableTd
-            class="table-assembly-orders__td"
-            :data-testid="`${dataTestid}-ShipmentRow${item.id}-UrgencyDate`"
-          >
-            {{ item.dateUrgency }}
           </YTableTd>
 
           <!-- Дата плановой отгрузки -->
@@ -148,13 +133,6 @@
           >
             № {{ item.numberOrder }}
           </YTableTd>
-
-          <!-- Дата по срочности -->
-          <YTableTd
-            class="table-assembly-orders__td center"
-            :data-testid="`${dataTestid}-StorageRow${item.id}-UrgencyDate`"
-            >-</YTableTd
-          >
 
           <!-- Дата плановой отгрузки -->
           <YTableTd

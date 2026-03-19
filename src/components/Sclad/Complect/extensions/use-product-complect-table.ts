@@ -244,7 +244,6 @@ const useAssembleComplectTable = (options?: IExtenstionOptions) => {
       name: assemble.cbed?.name,
       discontinued: assemble?.cbed?.discontinued || false,
       ordred: assemble.cbed?.production_ordered,
-      dateUrgency: getLocalDate(assemble?.shipment?.date_by_urgency, '-'),
       dataShipment: compareShipmentWorkingDate(assemble),
       operations: assemble?.cbed?.techProcesses?.operations?.length || 0,
       status: Number(assemble.precentCreated),
