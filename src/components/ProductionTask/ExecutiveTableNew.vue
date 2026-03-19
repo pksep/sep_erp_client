@@ -2,41 +2,93 @@
   <YTable class="executive-table">
     <template #colspan>
       <!-- <col class="executive-table__col executive-table__col_draggable" /> -->
+      <!-- popover -->
       <col class="executive-table__col executive-table__col_popover" />
+
+      <!-- № -->
       <col class="executive-table__col executive-table__col_number" />
+
+      <!-- № ПЗ -->
       <col class="executive-table__col executive-table__col_numbe-pt" />
+
+      <!-- Оборудование -->
       <col class="executive-table__col executive-table__col_by-abstract" />
 
+      <!-- Дата выполнения -->
       <col class="executive-table__col executive-table__col_execute-date" />
+
+      <!-- Описание -->
       <col class="executive-table__col executive-table__col_description" />
+
+      <!-- Создать отметку -->
       <col class="executive-table__col executive-table__col_create-mark" />
+
+      <!-- Тип -->
       <col class="executive-table__col executive-table__col_type" />
+
+      <!-- Изображение -->
       <col class="executive-table__col executive-table__col_image" />
+
+      <!-- Обозначение -->
       <col class="executive-table__col executive-table__col_designation" />
+
+      <!-- Наименование -->
       <col class="executive-table__col executive-table__col_name" />
+
       <col
         v-if="false"
         class="executive-table__col executive-table__col_time-work-deficit"
       />
+
+      <!-- Начало работ по операции -->
       <col class="executive-table__col executive-table__col_start-time" />
+
+      <!-- Дата требуемой гтовности на операцию -->
       <col class="executive-table__col executive-table__col_required-time" />
+
+      <!-- Дата планируемой готовности на операцию -->
       <col class="executive-table__col executive-table__col_calculated-time" />
+
+      <!-- Дельта по времени-->
+      <col class="executive-table__col executive-table__col_delta-time" />
+
+      <!-- Расчетное вермя выполнения ч/мин -->
       <col
         class="executive-table__col executive-table__col_calculated-time-execute"
       />
+
+      <!-- Кол-во заказанное по ПЗ -->
       <col class="executive-table__col executive-table__col_quantity-by-pt" />
+
+      <!-- Осталось сделать -->
       <col class="executive-table__col executive-table__col_remaining" />
+
+      <!-- Время на изготовлние ч/мин -->
       <col class="executive-table__col executive-table__col_time-produce" />
+
+      <!-- Операции (кол-во) -->
       <col class="executive-table__col executive-table__col_operation" />
+
+      <!-- Предыдущая перация -->
       <col
         class="executive-table__col executive-table__col_previous-operation"
       />
+
+      <!-- Текущая операция -->
       <col
         class="executive-table__col executive-table__col_current-operation"
       />
+
+      <!-- Следующая операция -->
       <col class="executive-table__col executive-table__col_next-operation" />
+
+      <!-- Дата выполнения -->
       <col class="executive-table__col executive-table__col_date-finished" />
+
+      <!-- Время ч/мин -->
       <col class="executive-table__col executive-table__col_time" />
+
+      <!-- Кол-во, собрано -->
       <col class="executive-table__col executive-table__col_count-finished" />
     </template>
 
@@ -92,6 +144,10 @@
 
         <YTableTh class="executive-table__th" rowspan="2">
           Дата планируемой готовности на операцию
+        </YTableTh>
+
+        <YTableTh class="executive-table__th" rowspan="2">
+          Дельта по времени
         </YTableTh>
 
         <YTableTh class="executive-table__th" rowspan="2">
@@ -411,6 +467,11 @@
           />
         </YTableTd>
 
+        <!-- Дельта по времени -->
+        <YTableTd class="executive-table__td center">
+          {{ position.deltaTime }}
+        </YTableTd>
+
         <!-- Расчётное время выполнения ч/мин -->
         <YTableTd class="executive-table__td center">
           {{ position.calculatedTimeToPrepare }}
@@ -569,7 +630,7 @@
       >
         <YTableTd
           class="executive-table__td executive-table__td_bold"
-          colspan="14"
+          colspan="15"
         >
           Итого:
         </YTableTd>
@@ -1024,6 +1085,7 @@ defineExpose({ refreshPositions });
 .executive-table__col_remaining,
 .executive-table__col_operation,
 .executive-table__col_count-finished,
+.executive-table__col_delta-time,
 .executive-table__cell:last-child {
   width: 100px;
 }
@@ -1033,13 +1095,13 @@ defineExpose({ refreshPositions });
   width: 120px;
 }
 
-.executive-table__col_previous-operation {
-  width: 150px;
+.executive-table__col_previous-operation,
+.executive-table__col_current-operation,
+.executive-table__col_next-operation {
+  width: 180px;
 }
 
 .executive-table__col_time,
-.executive-table__col_current-operation,
-.executive-table__col_next-operation,
 .executive-table__cell:nth-child(2) {
   width: 130px;
 }

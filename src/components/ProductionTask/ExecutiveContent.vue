@@ -98,6 +98,12 @@
           :data-testid="`${dataTestid}-Table-ColumnCalculateDate`"
         />
 
+        <!-- Дельта по времени -->
+        <col
+          style="width: 100px"
+          :data-testid="`${dataTestid}-Table-ColumnDeltaTime`"
+        />
+
         <!-- Кол-во заказанное по ПЗ -->
         <col
           style="width: 120px"
@@ -286,6 +292,14 @@
             :data-testid="`${dataTestid}-Table-HeadRow1-ThCalculatedDate`"
           >
             Дата планируемой готовности на операцию
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThDeltaTime`"
+          >
+            Дельта по времени
           </YTableTh>
 
           <YTableTh
@@ -760,6 +774,14 @@
                 />
               </YTableTd>
 
+              <!-- Дельта по времени -->
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDeltaTime`"
+              >
+                {{ getTimeHoursFromMinutes(position?.deltaTime) }}
+              </YTableTd>
+
               <!-- Кол-во заказанное по ПЗ -->
               <YTableTd
                 class="executive-table__td center"
@@ -955,7 +977,7 @@
         >
           <YTableTd
             class="executive-table__td executive-table__td_bold"
-            colspan="12"
+            colspan="13"
           >
             Итого:
           </YTableTd>
@@ -1132,6 +1154,7 @@ import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import useUsersFilter from '@/extensions/users/use-users-filter';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();

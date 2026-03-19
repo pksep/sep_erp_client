@@ -61,6 +61,7 @@ export interface IExecutiveTableItem {
   idxByCurrentEquipment?: number;
   remainingByProductionTask?: number;
   timeToPrepare: string;
+  deltaTime: string;
   operation: number;
   operationArr: ModelOperation[];
   productionTaskId: number;
@@ -105,6 +106,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   quantityByPt: number;
   remaining: number;
   timeToPrepare: string;
+  deltaTime: string;
   operations: number;
   createTimeMax?: number;
   calculateNeedsTime?: string;
@@ -171,6 +173,7 @@ export interface IExecutiveContentItem
   productionTaskId: number;
   operationPosId: number;
   startTime: string;
+  deltaTime: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
