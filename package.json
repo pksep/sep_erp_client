@@ -44,6 +44,7 @@
     "universal-cookie": "^7.2.2",
     "uuid": "^9.0.1",
     "v-calendar": "3.1.2",
+    "v-onboarding": "^2.12.2",
     "vue": "^3.5.28",
     "vue-eslint-parser": "^9.4.3",
     "vue-i18n": "^9.14.5",
