@@ -3,7 +3,7 @@
     class="operation-table"
     data-testid="OperationTable-table"
     data-tour-id="OperationTableProductionMO-Table"
-    :column-count="20 + getMaxLengthOperation"
+    :column-count="18 + getMaxLengthOperation"
     @unmount-scroll="handlePaginate"
   >
     <template #colspan>
@@ -19,9 +19,6 @@
       <!-- Дата выполнения ПЗ -->
       <col style="width: 100px" />
 
-      <!-- Сотрудник сборки -->
-      <col style="width: 140px" />
-
       <!-- Изображение -->
       <col style="width: 145px" />
 
@@ -31,7 +28,7 @@
       <!-- Наименование -->
       <col style="width: 185px" />
 
-      <!-- Начало работ -->
+      <!-- Начало работ по ПЗ сборки -->
       <col style="width: 100px" />
 
       <!-- Требуемое время готовности -->
@@ -39,9 +36,6 @@
 
       <!-- Расчетная дата изготовления -->
       <col style="width: 120px" />
-
-      <!-- Изменить ПЗ по МО -->
-      <col style="width: 90px" />
 
       <!-- Дефицит по ПЗ -->
       <col style="width: 110px" />
@@ -111,15 +105,6 @@
         </YTableTh>
 
         <YTableTh
-          data-testid="OperationTable-thResponsible"
-          data-tour-id="OperationTableProductionMO-thResponsible"
-          rowspan="2"
-          style="height: 30px"
-        >
-          Сотрудник сборки
-        </YTableTh>
-
-        <YTableTh
           data-testid="OperationTable-thImage"
           data-tour-id="OperationTableProductionMO-thImage"
           rowspan="2"
@@ -152,7 +137,7 @@
           rowspan="2"
           style="height: 30px"
         >
-          Начало работ
+          Начало работ по ПЗ сборки
         </YTableTh>
 
         <YTableTh
@@ -171,15 +156,6 @@
           style="height: 30px"
         >
           Расчетная дата изготовления
-        </YTableTh>
-
-        <YTableTh
-          data-testid="OperationTable-thEditProductionTaskMO"
-          data-tour-id="OperationTableProductionMO-thEditProductionTaskMO"
-          rowspan="2"
-          style="height: 30px"
-        >
-          Изменить ПЗ по МО
         </YTableTh>
 
         <YTableTh
@@ -369,11 +345,6 @@
           >{{ getLocalDate(item.productionTaskDueDate) }}</YTableTd
         >
 
-        <!-- Сотрудник сборки Пз -->
-        <YTableTd class="center" data-testid="OperationTable-tdResponsible">{{
-          item.productionTaskResponsibleUser?.name || '-'
-        }}</YTableTd>
-
         <!-- Изображение -->
         <YTableTd class="center" data-testid="OperationTable-tdImage">
           <TableImage
@@ -402,7 +373,7 @@
           <DiscontinuedIcon v-if="item.entity?.discontinued" />
         </YTableTd>
 
-        <!-- Начало работ -->
+        <!-- Начало работ по ПЗ сборки -->
         <YTableTd
           class="center operation-table-production-mo__td"
           data-testid="OperationTable-tdStartDate"
@@ -486,14 +457,6 @@
             v-if="getAlertIsNotExistMainTime(item.detalTechProcess?.operations)"
             class="operation-table-production-mo__icon operation-table-production-mo__icon_not-exist"
           />
-        </YTableTd>
-
-        <!-- Изменить ПЗ по МО -->
-        <YTableTd
-          class="center"
-          data-testid="OperationTable-tdEditProductionTaskMO"
-        >
-          -
         </YTableTd>
 
         <!-- Дефицит по ПЗ -->
@@ -728,7 +691,7 @@ const emit = defineEmits<IOperationTableEmit>();
 const productionTaskStore = useProductionTaskStore();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 17;
+  let count = 15;
 
   let countOperation = 1;
 
