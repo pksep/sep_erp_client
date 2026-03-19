@@ -52,7 +52,6 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
         }
         state.items = items;
       });
-      console.log(res);
       return res;
     };
 

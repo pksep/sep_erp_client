@@ -942,7 +942,6 @@ const init = async (): Promise<void> => {
       props.operationId,
       props.productionTaskId
     );
-    console.log(res);
     state.name = res.mainEntity.name;
     state.ordered = res.mainEntity.ordered;
     state.totalOrdereByPT = res.mainEntity.orderedByTask;
