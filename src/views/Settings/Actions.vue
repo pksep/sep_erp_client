@@ -121,8 +121,8 @@ const changeFilters = async (): Promise<void> => {
     : undefined;
 
   await fetchActions({
-    type_object: type,
-    responsible_id: usersIds,
+    typeObject: type,
+    responsibleId: usersIds,
     rangeDate: range.value
   });
 
@@ -173,8 +173,8 @@ const formatedCallPagination = (event: Event): void => {
     : undefined;
 
   callPagination(event, {
-    type_object: type,
-    responsible_id: usersIds,
+    typeObject: type,
+    responsibleId: usersIds,
     rangeDate: range.value
   });
 };
@@ -194,7 +194,7 @@ onMounted(async () => {
   state.loader = true;
   clearActions();
   await fetchActions({
-    type_object: null,
+    typeObject: null,
     rangeDate: range.value
   });
 

@@ -374,7 +374,8 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     requiredTime: position.calculatedCreateTime,
     hasOverlappingCalculatedNeedsTime:
       position.mainOperation?.statusFlags?.hasOverlappingCalculatedNeedsTime ??
-      false
+      false,
+    deltaTime: position.deltaTime
   };
 };
 
