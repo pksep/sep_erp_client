@@ -97,10 +97,16 @@ defineEmits<IYModalEmit>();
 :deep(.switch-yui-kit-item) {
   height: 50px !important;
   font-size: 20px !important;
+  line-height: 24px !important;
+}
+
+:deep(.switch-yui-kit-item svg) {
+  width: 28px !important;
+  height: 28px !important;
 }
 
 h3.download-chat__title {
-  color: var(--text-black);
+  color: var(--text-color);
   font-size: 20px;
   font-weight: bold;
   margin-top: 24px;
@@ -137,6 +143,11 @@ p.download-chat__version {
 }
 
 .download-chat__container {
+  width: 288px;
+  height: 288px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   border-radius: 10px;
   padding: 30px;
 }
