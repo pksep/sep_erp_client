@@ -378,12 +378,14 @@
                 position.planReadyTime
               ),
 
-              color_red: getAlertIsNotExistMainTime(position.operationsArr)
+              color_red:
+                getAlertIsNotExistMainTime(position.operationsArr) ||
+                position.hasOverlappingCalculatedNeedsTime
             }
           ]"
         >
           {{ getLocalDateAndTime(position.calculatedCreateTime, true) }}
-              {{ fdsfd }}
+
           <TableTimeAttentionIcon
             v-if="
               getAlertDateClass(
@@ -400,6 +402,10 @@
                     position.planReadyTime
                   ),
                   DateAlertMessage.latePlaned
+                ],
+                [
+                  position.hasOverlappingCalculatedNeedsTime,
+                  DateAlertMessage.hasOverlappingCalculatedNeedsTime
                 ]
               ])
             "
@@ -707,7 +713,7 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import {
-  getStartTimeClass, 
+  getStartTimeClass,
   getCheckLateStartTime,
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';

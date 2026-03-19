@@ -445,6 +445,7 @@
 
                   <TableTimeAttentionIcon
                     v-if="
+                      assemble.hasOverlappingCalculatedNeedsTime ||
                       getAlertDateClass(
                         assemble.totalTime,
                         assemble.prevStartTime
@@ -459,6 +460,10 @@
                             assemble.prevStartTime
                           ),
                           DateAlertMessage.latePrepare
+                        ],
+                        [
+                          assemble.hasOverlappingCalculatedNeedsTime,
+                          DateAlertMessage.hasOverlappingCalculatedNeedsTime
                         ]
                       ])
                     "

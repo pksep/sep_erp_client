@@ -368,7 +368,8 @@ const getTaskByEquipmentItem = (
     startTime: item?.startTime
       ? getLocalDateAndTime(item.startTime, true)
       : '-',
-    hasOverlappingCalculatedNeedsTime: item.hasOverlappingCalculatedNeedsTime
+    hasOverlappingCalculatedNeedsTime:
+      item.statusFlags?.hasOverlappingCalculatedNeedsTime ?? false
   };
 };
 

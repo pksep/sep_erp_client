@@ -9,7 +9,8 @@ const getDateTooltip = (
   let result = '';
   let idx = 0;
   for (const [calle, tooltip] of items) {
-    if (calle !== false && calle !== '' && calle != null) {
+    if (calle !== false) {
+      if (!tooltip) return;
       if (idx === 0) {
         result = tooltip;
       } else {

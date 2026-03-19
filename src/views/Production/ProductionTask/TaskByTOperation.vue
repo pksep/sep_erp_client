@@ -250,10 +250,10 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       ? getLocalDateAndTime(item.calculateNeedsTime, true)
       : '-',
     planReadyTime: item.planReadyTime,
-    hasOverlappingCalculatedNeedsTime: item.hasOverlappingCalculatedNeedsTime,
+    hasOverlappingCalculatedNeedsTime:
+      item.statusFlags?.hasOverlappingCalculatedNeedsTime ?? false,
     isHasIncorrectDate: item.isHasIncorrectDate,
     hasOverlappingStartTime: item.hasOverlappingStartTime,
-    hasOverlappingCalculatedNeedsTime: item.hasOverlappingCalculatedNeedsTime,
     createTimeMax: item.createTimeMax,
     attention: item.entity.attention,
     description: item.entity.description,

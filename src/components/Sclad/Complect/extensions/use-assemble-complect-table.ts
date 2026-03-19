@@ -253,7 +253,8 @@ const useAssembleComplectTable = (
       startTime: assemble.startTime || null,
       totalTime: assemble.calculatedCreateTime,
       requiredTime: assemble.calculateNeedsTime,
-      hasOverlappingCalculatedNeedsTime: assemble.hasOverlappingCalculatedNeedsTime
+      hasOverlappingCalculatedNeedsTime:
+        assemble.statusFlags?.hasOverlappingCalculatedNeedsTime ?? false
     };
   };
 

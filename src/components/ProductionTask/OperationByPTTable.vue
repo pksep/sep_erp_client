@@ -338,7 +338,9 @@
             :class="[
               getAlertDateClass(operation.plannedTime, operation.requiredTime),
               {
-                color_red: !operation.mainTime
+                color_red:
+                  !operation.mainTime ||
+                  operation.hasOverlappingCalculatedNeedsTime
               }
             ]"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-PlanTime`"

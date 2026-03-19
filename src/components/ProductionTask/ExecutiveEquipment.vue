@@ -704,7 +704,10 @@
               }}
 
               <TableTimeAttentionIcon
-                v-if="getAlertDateClass(item.calculatedTime, item.requiredTime)"
+                v-if="
+                  getAlertDateClass(item.calculatedTime, item.requiredTime) ||
+                  item.hasOverlappingCalculatedNeedsTime
+                "
                 class="executive-table__icon_time"
                 :tooltip="
                   getDateTooltip([
@@ -714,6 +717,10 @@
                         item.calculatedCreateTime
                       ),
                       DateAlertMessage.latePlaned
+                    ],
+                    [
+                      item.hasOverlappingCalculatedNeedsTime,
+                      DateAlertMessage.hasOverlappingCalculatedNeedsTime
                     ]
                   ])
                 "

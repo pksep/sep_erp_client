@@ -52,7 +52,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
         }
         state.items = items;
       });
-
+      console.log(res);
       return res;
     };
 
@@ -119,7 +119,8 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       mainTime: item.mainTime,
       executerEntity,
       executerType,
-       hasOverlappingCalculatedNeedsTime: item.hasOverlappingCalculatedNeedsTime
+      hasOverlappingCalculatedNeedsTime:
+        item.statusFlags?.hasOverlappingCalculatedNeedsTime ?? false
     };
   };
 

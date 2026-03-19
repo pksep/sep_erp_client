@@ -411,12 +411,10 @@
               item.calculatedCreateTime
             ),
             {
-              color_red: item.hasOverlappingCalculatedNeedsTime || false
-            },
-            {
-              color_red: getAlertIsNotExistMainTime(
-                item.entity?.techProcesses?.operations
-              )
+              color_red:
+                getAlertIsNotExistMainTime(
+                  item.entity?.techProcesses?.operations
+                ) || item.statusFlags.hasOverlappingCalculatedNeedsTime
             }
           ]"
         >
@@ -428,6 +426,7 @@
 
           <TableTimeAttentionIcon
             v-if="
+              item.statusFlags.hasOverlappingCalculatedNeedsTime ||
               item.isHasIncorrectDate ||
               getAlertDateClass(
                 item.calculateNeedsTime,
@@ -446,7 +445,7 @@
                   DateAlertMessage.latePrepare
                 ],
                 [
-                  item.hasOverlappingCalculatedNeedsTime,
+                  item.statusFlags.hasOverlappingCalculatedNeedsTime,
                   DateAlertMessage.hasOverlappingCalculatedNeedsTime
                 ]
               ])

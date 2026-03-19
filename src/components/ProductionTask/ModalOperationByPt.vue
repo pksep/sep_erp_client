@@ -390,8 +390,7 @@
                     ),
                     {
                       color_red:
-                        state.operationEnitity
-                          .hasOverlappingCalculatedNeedsTime || false
+                        state.operationEnitity.hasOverlappingCalculatedNeedsTime
                     }
                   ]"
                   :data-testid="`${dataTestid}-Operation-Table-Row-ThPlanTime`"
@@ -521,7 +520,12 @@ import {
 import { DateAlertMessage } from '@/utils/enums';
 import { getTimeFromMinute } from '@/utils/time';
 import { isClientError } from '@pksep/reqi';
-import { EntityTypes, openInNewTab, StockOrderType } from '@pksep/zod-shared';
+import {
+  EntityTypes,
+  openInNewTab,
+  StockOrderType,
+  IStatusFlags
+} from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 
@@ -594,6 +598,7 @@ const state = reactive<{
   selectedId: number;
   executerEntity: IExecutiveTableItemAbstact | null;
   executerType: ExecutiveTypeEnum | null;
+  statusFlags: IStatusFlags;
 }>({
   name: '',
   ordered: 0,
@@ -621,6 +626,9 @@ const state = reactive<{
     startTime: '',
     firstPlanReadyDate: '',
     timeToPrepare: 0,
+    hasOverlappingCalculatedNeedsTime: false
+  },
+  statusFlags: {
     hasOverlappingCalculatedNeedsTime: false
   }
 });
@@ -934,12 +942,20 @@ const init = async (): Promise<void> => {
       props.operationId,
       props.productionTaskId
     );
-
+    console.log(res);
     state.name = res.mainEntity.name;
     state.ordered = res.mainEntity.ordered;
     state.totalOrdereByPT = res.mainEntity.orderedByTask;
     state.typeEntity = res.mainEntity.type;
     state.typeOperationId = res.mainEntity.typeOperationId;
+
+    // Ищем текущую операцию в списке всех позиций по operationPositionId
+    // чтобы получить флаг пересечения расчётных дат из statusFlags
+    const mainOperationPos = res.allOperationPositions.find(
+      op =>
+        op.operationPositionId === (res.mainEntity as any).operationPositionId
+    );
+
     state.operationEnitity = {
       id: res.mainEntity.id,
       ptId: res.mainEntity.productionTaskId,
@@ -950,7 +966,9 @@ const init = async (): Promise<void> => {
       startTime: res.mainEntity.startTime,
       timeToPrepare: res.mainEntity.createTime,
       firstPlanReadyDate: res.mainEntity.firstPlanReadyDate,
-      hasOverlappingCalculatedNeedsTime: res.mainEntity.hasOverlappingCalculatedNeedsTime
+      hasOverlappingCalculatedNeedsTime:
+        mainOperationPos?.statusFlags?.hasOverlappingCalculatedNeedsTime ??
+        false
     };
     state.operationPosId = res.mainEntity.operationPositionId;
     state.techProcessId = res.mainEntity.techProcessIds;

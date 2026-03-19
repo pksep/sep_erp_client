@@ -449,7 +449,7 @@
             {
               color_red:
                 getAlertIsNotExistMainTime(item.detalTechProcess?.operations) ||
-                item.hasOverlappingCalculatedNeedsTime
+                item.statusFlags?.hasOverlappingCalculatedNeedsTime
             }
           ]"
         >
@@ -462,7 +462,7 @@
           <TableTimeAttentionIcon
             v-if="
               item.isHasIncorrectDate ||
-              item.hasOverlappingCalculatedNeedsTime ||
+              item.statusFlags?.hasOverlappingCalculatedNeedsTime ||
               getAlertDateClass(
                 item.calculateNeedsTime,
                 item.calculatedCreateTime
@@ -481,7 +481,7 @@
                 ],
 
                 [
-                  item.hasOverlappingCalculatedNeedsTime,
+                  item.statusFlags?.hasOverlappingCalculatedNeedsTime,
                   DateAlertMessage.hasOverlappingCalculatedNeedsTime
                 ]
               ])

@@ -158,7 +158,7 @@ const getOnlineBoardItems = computed(() => {
           isHasIncorrectDate: item.isHasIncorrectDate,
           productionTaskId: item.id,
           hasOverlappingCalculatedNeedsTime:
-            item.hasOverlappingCalculatedNeedsTime
+            item.statusFlags?.hasOverlappingCalculatedNeedsTime
         });
       });
   });
