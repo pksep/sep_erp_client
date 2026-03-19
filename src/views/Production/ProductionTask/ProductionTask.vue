@@ -1,5 +1,9 @@
 <template>
-  <BasePage data-testid="ProductionTask-Container">
+  <BasePage
+    data-testid="ProductionTask-Container"
+    data-tour-id="ProductionTask-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> Производственные задания </template>
     <div data-testid="ProductionTask-ButtonContainer">
       <div
@@ -8,6 +12,7 @@
       >
         <YSwitch
           data-testid="ProductionTask-FilterByProductTask"
+          data-tour-id="ProductionTask-TypeSwitch"
           :default-item="false"
           :disabled="state.loader"
           :items="['Все', 'Сборка', 'Металлообработка']"
@@ -25,11 +30,15 @@
         data-testid="ProductionTask-ContentContainer-Block"
       >
         <div class="task-container">
-          <h3 data-testid="ProductionTask-ContentContainer-H3">
+          <h3
+            data-testid="ProductionTask-ContentContainer-H3"
+            data-tour-id="ProductionTask-TableTitle"
+          >
             Таблица по производственным заданиям
           </h3>
 
           <FilterStatus
+            data-tour-id="ProductionTask-StatusFilter"
             style="margin-top: 15px"
             :selected-values="[stateTaskTable.status]"
             @change="unmountChangeStatus"
@@ -61,6 +70,7 @@
         <div data-testid="ProductionTask-ButtonControl-Right">
           <YButton
             data-testid="ProductionTask-CreateButton"
+            data-tour-id="ProductionTask-CreateButton"
             size="small"
             style="margin-left: auto; margin-top: 15px"
             @click="toGoCreateProductionPage"
@@ -76,6 +86,7 @@
         <Accordion
           class="accordion"
           data-testid="ProductionTask-MetalloworkingTOperation-Container"
+          data-tour-id="ProductionTask-Accordion-Metal"
           title="Операции по металлообработке"
           open
           :type="AccordionTypeEnum.white"
@@ -94,6 +105,7 @@
         <Accordion
           class="accordion"
           data-testid="ProductionTask-AssemblyTOperation-Container"
+          data-tour-id="ProductionTask-Accordion-Assembly"
           title="Операции по сборке"
           open
           :type="AccordionTypeEnum.white"
@@ -112,6 +124,7 @@
         <Accordion
           class="accordion"
           data-testid="ProductionTask-Empl-Container"
+          data-tour-id="ProductionTask-Accordion-Executors"
           title="Исполнители"
           open
           :type="AccordionTypeEnum.white"
@@ -163,11 +176,16 @@ import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
+import { useTour } from '@/extensions/use-tour';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { Loader } from '@pksep/yui';
+import { useOnboardingStore } from '@/stores/onboarding';
+import { productionTaskTour } from './production-task.tour';
 
 const router = useRouter();
+const onboardingStore = useOnboardingStore();
+const { startThisTour } = useTour('production-task-tour', productionTaskTour);
 const usersStore = useUsersStore();
 const productionTaskStore = useProductionTaskStore();
 const {
@@ -445,6 +463,7 @@ const init = async (): Promise<void> => {
     filterByProductionTask()
   ];
   await Promise.all(promises);
+  onboardingStore.registerTour('production-task-tour', productionTaskTour);
   setExecuters();
 };
 

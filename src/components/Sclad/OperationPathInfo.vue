@@ -6,18 +6,50 @@
     />
     <YTable v-else data-testid="OperationPathInfo-Table" style="width: auto">
       <template #colspan>
+        <!-- № -->
         <col style="width: 66px" />
+
+        <!-- Операции -->
         <col style="width: 415px" />
+
+        <!-- Начало работ по операции -->
+        <col style="width: 110px" />
+
+        <!-- Дата требуемой готовности на операцию -->
+        <col style="width: 135px" />
+
+        <!-- Дата планируемой готовности на операцию -->
+        <col style="width: 150px" />
+
+        <!-- Норма вр., на 1 шт, ч/мин -->
         <col style="width: 95px" />
+
+        <!-- Норма вр., Итого ч/мин -->
         <col style="width: 95px" />
+
+        <!-- Осталось в номро ч/мин -->
         <col style="width: 100px" />
+
+        <!-- Готовность в % -->
         <col style="width: 105px" />
+
+        <!-- Сделано, шт -->
         <col style="width: 95px" />
+
+        <!-- Осталось сделать, шт -->
         <col style="width: 95px" />
+
+        <!-- popover -->
         <col style="width: 28px" />
+
+        <!-- Дата исполнения -->
         <col style="width: 100px" />
+
+        <!-- Кол-во сделано, шт -->
         <col style="width: 100px" />
-        <col />
+
+        <!-- Исполнтиель -->
+        <col style="width: 160px" />
       </template>
 
       <template #head>
@@ -26,11 +58,12 @@
           style="height: 50px"
         >
           <YTableTh
-            colspan="8"
+            colspan="11"
             data-testid="OperationPathInfo-TableHead-Operations"
           >
-            Операции
+            Принадлежность
           </YTableTh>
+
           <YTableTh colspan="4" data-testid="OperationPathInfo-TableHead-Marks">
             Отметки
           </YTableTh>
@@ -43,8 +76,21 @@
           <YTableTh data-testid="OperationPathInfo-TheadTableRow-Number">
             №
           </YTableTh>
+
           <YTableTh data-testid="OperationPathInfo-Thead-Operation">
             Операции
+          </YTableTh>
+
+          <YTableTh data-testid="OperationPathInfo-Thead-StartTime">
+            Начало работ по операции
+          </YTableTh>
+
+          <YTableTh data-testid="OperationPathInfo-Thead-RequiredTime">
+            Дата требуемой готовности на операцию
+          </YTableTh>
+
+          <YTableTh data-testid="OperationPathInfo-Thead-PlanedTime">
+            Дата планируемой готовности на операцию
           </YTableTh>
 
           <YTableTh data-testid="OperationPathInfo-Thead-TimeForm1">
@@ -59,7 +105,7 @@
             data-testid="OperationPathInfo-Thead-Complete"
             style="padding-inline: 10px"
           >
-            Выполнено в нормо ч/мин
+            Осталось в нормо ч/мин
           </YTableTh>
 
           <YTableTh
@@ -75,6 +121,7 @@
           >
             Сделано, шт
           </YTableTh>
+
           <YTableTh data-testid="OperationPathInfo-Thead-RemainsToDo">
             Осталось сделать, шт.
           </YTableTh>
@@ -121,6 +168,75 @@
                 :rowspan="obj.operation.rowSpan"
               >
                 {{ obj.operation.full_name }}
+              </YTableTd>
+
+              <!-- Начало работ по операции -->
+              <YTableTd
+                class="center"
+                data-testid="OperationPathInfo-Tbody-FullName"
+                :rowspan="obj.operation.rowSpan"
+              >
+                <template v-if="obj.operation.startTime">
+                  <RouterLink
+                    v-if="props?.izdeles?.detal"
+                    class="link"
+                    target="_blank"
+                    :to="{
+                      name: 'task-by-equipment',
+                      params: {
+                        equipmentId: obj.operation?.equipmentId || 'null',
+                        taskId: 'null'
+                      }
+                    }"
+                  >
+                    {{ getLocalDateAndTime(obj.operation.startTime, true) }}
+                  </RouterLink>
+
+                  <RouterLink
+                    v-else
+                    class="link"
+                    target="_blank"
+                    :to="{
+                      name: 'task-by-user',
+                      params: {
+                        userId: obj.operation?.userId || 'null',
+                        taskId: 'null'
+                      }
+                    }"
+                  >
+                    {{ getLocalDateAndTime(obj.operation.startTime, true) }}
+                  </RouterLink>
+                </template>
+
+                <div v-else>
+                  {{ getLocalDateAndTime(obj.operation.startTime, true) }}
+                </div>
+              </YTableTd>
+
+              <!-- Дата требуемой готовности на операцию -->
+              <YTableTd
+                class="center"
+                data-testid="OperationPathInfo-Tbody-FullName"
+                :rowspan="obj.operation.rowSpan"
+              >
+                {{ getLocalDateAndTime(obj.operation.planReadyDate, true) }}
+              </YTableTd>
+
+              <!-- Дата планируемой готовности на операцию -->
+              <YTableTd
+                class="center"
+                data-testid="OperationPathInfo-Tbody-FullName"
+                :class="[
+                  getAlertDateClass(
+                    obj.operation.calculateNeedsTime,
+                    obj.operation.planReadyDate
+                  )
+                ]"
+                :rowspan="obj.operation.rowSpan"
+              >
+                {{
+                  getLocalDateAndTime(obj.operation.calculateNeedsTime, true)
+                }}
               </YTableTd>
 
               <!-- Норма времени на 1 шт.,час -->
@@ -326,7 +442,8 @@ import {
 import { useTechProcess } from '@/stores/techprocess';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { getTimeFromMinute } from '@/utils/time';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
@@ -532,6 +649,7 @@ const setTechProcess = async () => {
   if (!props.tp?.id) return 0;
   state.loader = true;
   const techprocess = await techProcessStore.fetchTechProcess(props.tp?.id);
+
   state.loader = false;
   state.operation_list = (techprocess as any)?.operations || [];
   state.complectOperation = props.isAssembly

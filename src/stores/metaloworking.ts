@@ -1,4 +1,4 @@
-import Req, { Reqi } from '@/utils/req';
+import useMetalloworkingApi from '@/api/metalloworking';
 import { defineStore } from 'pinia';
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
 import {
@@ -28,92 +28,66 @@ export const useMetalworkingStore = defineStore('metalworking', {
     getMetaloworkingsCount: state => state._metaloworkingsCount
   },
   actions: {
-    async fetchMetalloworkShapeBid(data) {
-      const res = await Req(`api/metaloworking/shapebid`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify(data)
-      });
-
-      if (!res) return null;
-
+    async fetchMetalloworkShapeBid(data: any): Promise<any> {
+      const res = await useMetalloworkingApi().shapeBid(data);
       return res;
     },
 
     async fetchMetalloworkingByDetalIdLight(
       detalId: number
-    ): Promise<ModelMetaloworking> {
-      return await Reqi(`api/metaloworking/bydetal/light/${detalId}`);
-    },
-    /**
-     * Получаем полную Задачу склада МО по ID
-     * @param {*} _
-     * @param {*} id
-     * @returns
-     */
-    async fetchMetaloworkingById(id: number): Promise<ModelMetaloworking> {
-      const res = await Reqi(`api/metaloworking/${id}`);
-      return res;
-    },
-    /**
-     * Получаем полную Задачу склада МО по ID
-     * @param {*} _
-     * @param {*} id
-     * @returns
-     */
-    async fetchMetaloworkingByIdLight(id: number): Promise<ModelMetaloworking> {
-      const res = await Req(`api/metaloworking/light/${id}`);
-      if (!res) return null;
+    ): Promise<ModelMetaloworking | null> {
+      const res = await useMetalloworkingApi().fetchMetalloworkingByDetalIdLight(
+        detalId
+      );
 
       return res;
     },
+
+    async fetchMetaloworkingById(
+      id: number
+    ): Promise<ModelMetaloworking | null> {
+      return await useMetalloworkingApi().fetchById(id);
+    },
+
+    async fetchMetaloworkingByIdLight(
+      id: number
+    ): Promise<ModelMetaloworking | null> {
+      const res = await useMetalloworkingApi().fetchByIdLight(id);
+
+      return res;
+    },
+
     async fetchMetaloworkingPagination(
       data: GetMetaloworkingPaginationDtoZodType
-    ): Promise<void> {
-      const res = await Reqi(`api/metaloworking/pagination`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify(data)
-      });
-      this.addMetallworkingPagination(res);
-
+    ): Promise<void | any> {
+      const res = await useMetalloworkingApi().fetchPagination(data);
+      if (res) this.addMetallworkingPagination(res);
       return res;
     },
-    async fetchMetalloworkingDelete(id: number): Promise<ModelMetaloworking> {
-      const res = await Req(`api/metaloworking/${id}`, {
-        method: 'delete'
-      });
+
+    async fetchMetalloworkingDelete(
+      id: number
+    ): Promise<ModelMetaloworking | null> {
+      const res = await useMetalloworkingApi().deleteMetalloworking(id);
       if (!res) return null;
 
       this.deleteMetalloworking(id);
       return res;
     },
-    async fetchCombackMetallowork(id: number): Promise<number> {
-      const res = await Req(`api/metaloworking/comback/${id}`, {
-        method: 'put'
-      });
+
+    async fetchCombackMetallowork(id: number): Promise<number | null> {
+      const res = await useMetalloworkingApi().combackMetallowork(id);
       if (!res) return null;
 
       this.deleteMetalloworking(id);
       return res;
     },
+
     async fetchAllMetalloworkingOperationPagination(
       data: GetMetaloworkingByOperationPaginationDtoZodType
-    ): Promise<IPaginationReturnData<ModelMetaloworkingByOperation>> {
-      const result = await Reqi(`api/metaloworking/pagination/operations`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+    ): Promise<IPaginationReturnData<ModelMetaloworkingByOperation> | null> {
+      const result =
+        await useMetalloworkingApi().fetchOperationPagination(data);
       if (result) this.addMetallworkingPagination(result);
 
       this._metaloworkings = sortProductionItems<ModelMetaloworkingByOperation>(
@@ -129,15 +103,8 @@ export const useMetalworkingStore = defineStore('metalworking', {
 
     async fetchMetaloworkingComing(
       data: GetMetaloworkingComingDtoZodType
-    ): Promise<void> {
-      const res = await Req(`api/metaloworking/coming/pagination`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify(data)
-      });
+    ): Promise<void | any> {
+      const res = await useMetalloworkingApi().fetchComingPagination(data);
       if (!res) return null;
 
       this.addMetallworkingPagination(res);
@@ -147,17 +114,12 @@ export const useMetalworkingStore = defineStore('metalworking', {
         shipmentPath: [['shipment']],
         entityPath: [['detal']]
       });
+
+      return res;
     },
 
-    /**
-     * Получаем excel таблицу Металлообработку в blob
-     * @returns
-     */
-    async fetchExportExcelMetalloworking() {
-      const res = await Req(`api/metaloworking/upload_to_excel`);
-      if (!res) return null;
-
-      const blob = await res.blob();
+    async fetchExportExcelMetalloworking(): Promise<Blob | null> {
+      const blob = await useMetalloworkingApi().exportExcel();
 
       return blob;
     },

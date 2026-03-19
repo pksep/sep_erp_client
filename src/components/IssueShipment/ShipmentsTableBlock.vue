@@ -2,9 +2,11 @@
   <section :data-testid="props.dataTestid">
     <div
       class="shipments_filter"
+      data-tour-id="IssueShipment-Filters"
       :data-testid="`${props.dataTestid}-ShipmentsFilter`"
     >
       <YCalendar
+        data-tour-id="IssueShipment-Filters-Calendar"
         is-range
         :data-testid="`${props.dataTestid}-Calendar`"
         :range="state.rangeToTable"
@@ -12,6 +14,7 @@
       />
       <FilterType
         is="statusType"
+        data-tour-id="IssueShipment-Filters-Status"
         title="Статус:"
         :data-testid="`${props.dataTestid}-FilterType`"
         :max-show-count="1"
@@ -19,6 +22,7 @@
         @change="unmountSortStatus"
       />
       <FilterSelect
+        data-tour-id="IssueShipment-Filters-Buyer"
         title="Покупатели: "
         :data-testid="`${props.dataTestid}-FilterSelect`"
         :is-open-modal="state.showBuyersModal"
@@ -27,6 +31,7 @@
         @click="state.showBuyersModal = true"
       />
       <YButton
+        data-tour-id="IssueShipment-Filters-Clear"
         size="small"
         pill
         :data-testid="`${props.dataTestid}-Clear`"

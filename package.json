@@ -7,6 +7,7 @@
     "start:dev": "vite --mode development --open",
     "build": "vite build",
     "lint": "eslint --fix --ext .js,.ts,.vue src",
+    "docs:generate": "node scripts/generate-docs.cjs",
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
     "start": "vite preview"
   },
@@ -30,7 +31,7 @@
     "@vue/eslint-config-airbnb": "^8.0.0",
     "@vueform/multiselect": "^2.6.11",
     "content-type": "^1.0.5",
-    "core-js": "^3.48.0",
+    "core-js": "^3.49.0",
     "cross-env": "^7.0.3",
     "js-sha256": "^0.11.1",
     "lodash": "^4.17.23",

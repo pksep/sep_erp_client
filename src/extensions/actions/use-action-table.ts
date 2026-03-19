@@ -7,6 +7,7 @@ import {
   ActionWithParsedTextType
 } from '@pksep/zod-shared';
 import useActions from '@/api/actions';
+import { IRangeForDatePicker } from '@pksep/yui';
 
 const useActionTable = (options?: IOptionsUseActionTable) => {
   const { fetchActionsByObject } = useActions();
@@ -34,7 +35,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
       relativeActionType: data.relativeActionType,
       responsibleId: data.responsibleId,
       searchString: data.searchString || searchString.value,
-      rangeDate: getTimeForRequest(data.rangeDate)
+      rangeDate: getTimeForRequest(data.rangeDate as IRangeForDatePicker)
     });
 
     state.actions = [...state.actions, ...res.rows];

@@ -25,13 +25,12 @@ import {
   ResultWorksData,
   StockOrderType,
   UpdateProductionTaskDtoZodType,
-  UpdateStatusProductionTaskEnumDtoZodType,
   SetStartTimeDtoZodType,
-  UpdateProductionTaskREsponsibleDtoZodType,
   IUnicalEquipments,
   CreateProductionOperationPosZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
-  IGetDeficitsDetalByProductionTask
+  IGetDeficitsDetalByProductionTask,
+  ModelTypeOperation
 } from '@pksep/zod-shared';
 
 export const useProductionTaskStore = defineStore('production_task', {
@@ -160,25 +159,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       } else {
         this.refreshOnlineBoardProductionMOItems(result.rows, result.count);
       }
-
-      return result;
-    },
-
-    async fetchOnlineBoardProductionReadnessToComplectation(
-      data: OnlineBoardWorkingDtoZodType
-    ): Promise<number[]> {
-      const result = await Reqi(`api/online-board/production/list/complect`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (!result) return null;
-
-      this._countOnlineBoardProductionReandessToComplectation = result.length;
 
       return result;
     },
@@ -332,33 +312,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
-    async setResponsible(data: UpdateProductionTaskREsponsibleDtoZodType) {
-      const result = await Reqi(
-        `api/production-task/responsible/operation/pos`,
-        {
-          method: 'POST',
-          body: JSON.stringify(data),
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          }
-        }
-      );
-      return result;
-    },
-
-    async setOrderIndex(idx: number, operationPosId: number) {
-      const result: QueueResponseType<ModelProductionTask> = await Reqi(
-        `api/production-task/change/index/${idx}/${operationPosId}`,
-        {
-          method: 'Put'
-        }
-      );
-      if (!result) return null;
-
-      return result.data;
-    },
-
     async fetchGetTaskByEquipment(
       data: GetProductionTaskByEquipmentDtoZodType
     ) {
@@ -418,9 +371,20 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
-    async fetchGetTaskForAllEquipment(): Promise<IUnicalEquipments[]> {
-      const result = await Reqi(`api/production-task/for-all-equipments`);
-      if (result) this.refreshAllTaskForAllEquipment(result);
+    async fetchGetTaskForAllEquipment(
+      typeOperationId?: string | number
+    ): Promise<{
+      operations: ModelTypeOperation[];
+      unicalEquipmentsArray: IUnicalEquipments[];
+    }> {
+      let row = `api/production-task/for-all-equipments`;
+      if (typeOperationId)
+        row = `api/production-task/for-all-equipments?typeOperationId=${typeOperationId}`;
+
+      const result = await Reqi(row);
+
+      if (result)
+        this.refreshAllTaskForAllEquipment(result.unicalEquipmentsArray);
 
       return result;
     },

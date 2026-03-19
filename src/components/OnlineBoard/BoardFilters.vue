@@ -3,8 +3,10 @@
     <div class="filter">
       <div>
         <YTooltip
+          id="board-filter-calendar"
+          data-tour-id="BoardFilters-Calendar"
           position="top-center"
-          style="z-index: 999"
+          style="z-index: 10"
           :hint="tooltipTextDate"
         >
           <YCalendar
@@ -14,7 +16,9 @@
           />
         </YTooltip>
         <YBaseFilter
+          id="board-filter-employees"
           v-model="state.defaultOption"
+          data-tour-id="BoardFilters-Employees"
           default-option="Все"
           style="min-width: 146px; width: fit-content"
           title="Сотрудники:"
@@ -24,8 +28,10 @@
           @change="handleSelectUser"
         />
         <YBaseFilter
+          id="board-filter-operations"
           v-model="state.defaultSelectedOperations"
           class="board-filters__operation-filter"
+          data-tour-id="BoardFilters-Operations"
           default-option="Все"
           no-option-text="Все"
           title="Тип операции:"
@@ -39,6 +45,7 @@
           v-if="props.workingType === StockOrderType.ass"
           v-model="state.filterObject.isReadnessToComplectation"
           class="board-filters__redness"
+          data-tour-id="BoardFilters-Readiness"
           name="rendess"
           :value="true"
         >
@@ -51,19 +58,24 @@
       </div>
       <div>
         <OrderFilter
+          id="board-filter-orders"
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
+          data-tour-id="BoardFilters-OrderFilter"
           @unmount-open="unmountOpenOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="typeOrderFiltering"
         />
         <ParentFilter
+          id="board-filter-parents"
           class="board-filters__parent-filter"
+          data-tour-id="BoardFilters-Parents"
           multiple
           :is-show-detal="workingType === StockOrderType.metall ? true : false"
           @unmount-select="unmountParentFilter"
         />
         <ProductionFilter
+          id="board-filter-production"
           class="board-filters__production-filter"
           data-testid="BoardFilters-ProductionFilter"
           @unmount-select="selectProductionTask"

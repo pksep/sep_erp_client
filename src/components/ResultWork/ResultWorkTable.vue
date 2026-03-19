@@ -32,12 +32,14 @@
         <YTableTh
           class="result-work__table-description"
           data-testid="ResultWork-TheadRow1-More"
+          data-tour-id="ResultWork-TheadRow1-More"
           rowspan="2"
         />
 
         <YTableTh
           class="result-work__table-number"
           data-testid="ResultWork-TheadRow1-Number"
+          data-tour-id="ResultWork-TheadRow1-Number"
           rowspan="2"
         >
           №
@@ -49,6 +51,7 @@
           :class="[`result-work__table-${item.label}`]"
           :colspan="item?.colspan"
           :data-testid="`ResultWork-TheadRow1-${toPascalCase(item.label)}`"
+          :data-tour-id="`ResultWork-TheadRow1-${toPascalCase(item.label)}`"
           :rowspan="item.rowspan || 1"
         >
           {{ $tt(`resultWork.table.${item.label}`) }}
@@ -65,6 +68,7 @@
           scope="col"
           :class="`result-work__table-${item.label}`"
           :data-testid="`ResultWork-TheadRow2-${toPascalCase(item.label)}`"
+          :data-tour-id="`ResultWork-TheadRow2-${toPascalCase(item.label)}-${inx}`"
         >
           <AbbreviatedText
             v-if="item.tooltip"
@@ -84,6 +88,7 @@
           <YSearch
             v-model="stateNew.searchValue"
             class="table-yui-kit__td-search__input"
+            data-tour-id="ResultWork-Table-Search"
             placeholder="Поиск по детали, сборке и изделию"
             show-history
             @choosed="handleSearch"
@@ -230,6 +235,7 @@
           class="result-work__td result-work__td_result"
           colspan="18"
           data-testid="ResultWork-TbodyRowTotal-Result"
+          data-tour-id="ResultWork-TbodyRowTotal-Result"
         >
           Итого:
         </YTableTd>
@@ -237,6 +243,7 @@
         <YTableTd
           class="result-work__td result-work__td_all-time center"
           data-testid="ResultWork-TbodyRowTotal-AllTime"
+          data-tour-id="ResultWork-TbodyRowTotal-Alltime"
         >
           {{ getTimeFromMinute(props.totalTime) }}
         </YTableTd>

@@ -138,6 +138,7 @@ export interface IMetalloworkingTableItem {
   waste: number;
   calculateNeedsTime: string;
   calculatedCreateTime: string;
+  operationsArr: ModelOperation[];
 }
 
 export interface IMetalloworkingExtensionTableItem

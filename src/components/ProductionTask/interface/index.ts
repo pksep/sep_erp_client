@@ -3,16 +3,19 @@ import {
   IAttentionState,
   IDiscontinuedState,
   ITableEmit,
-  ITableProps
+  ITableProps,
+  IYModal
 } from '@/UI/interfaces/interfaces';
 import { ProductTypeEnum } from '@/utils/enums';
 import { IStateEntity } from '@/utils/interface';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   IzdType,
+  ModelOperation,
   ModelProductionTask,
   ModelUser,
-  ProductionOperationType
+  ProductionOperationType,
+  StockOrderType
 } from '@pksep/zod-shared';
 
 export interface IShortOperationItem {
@@ -22,6 +25,12 @@ export interface IShortOperationItem {
   typeOperationId: number;
   total?: number;
   complited?: number;
+  dateExecute?: string;
+  executionTime?: number;
+  isCorrectDate?: boolean;
+  isHasMaterial?: boolean;
+  mainTime?: number;
+  startTime?: string;
 }
 
 export interface IExecutiveMark {
@@ -37,6 +46,7 @@ export interface IExecutiveTableItem {
   entityId: number;
   productionOperationType: ProductionOperationType;
   attention: boolean;
+  positionDescription?: string;
   description?: string;
   discontinued: boolean;
   shipmentId: number;
@@ -45,11 +55,15 @@ export interface IExecutiveTableItem {
   designation: string;
   name: string;
   dateShipment: string;
+  dateExecution: string;
   countByProductionTask: number;
   remaining: number;
+  idxByCurrentEquipment?: number;
   remainingByProductionTask?: number;
   timeToPrepare: string;
+  deltaTime: string;
   operation: number;
+  operationArr: ModelOperation[];
   productionTaskId: number;
   operationPosId?: number;
   startTime: string;
@@ -60,6 +74,9 @@ export interface IExecutiveTableItem {
   responsibleUser?: ModelUser;
   requiredTime?: string;
   calculatedTime?: string;
+  executerType?: ExecutiveTypeEnum;
+  executerEntity?: IExecutiveTableItemAbstact | null;
+  firstPlanReadyDate?: string | null;
 }
 
 // Сущность пользователя или оборудования
@@ -89,6 +106,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   quantityByPt: number;
   remaining: number;
   timeToPrepare: string;
+  deltaTime: string;
   operations: number;
   createTimeMax?: number;
   calculateNeedsTime?: string;
@@ -96,25 +114,28 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
+  operationsArr: ModelOperation[];
   executerEntity?: IExecutiveTableItemAbstact | null;
   executerType: ExecutiveTypeEnum;
   marks: IExecutiveMark[];
   positionDescription?: string;
+  firstPlanReadyDate?: string | null;
 }
 
 export interface IExecutiveTableProps extends IDataTestidProp {
   items: IExecutiveTableItem[];
   isShowExtensionTime?: boolean;
+  totalInfo?: IExecutiveBodyTotalProps;
 }
 
 export interface IExecutiveTableNewProps extends IDataTestidProp {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
   totalInfo?: IExecutiveBodyTotalProps;
+  productType: StockOrderType;
 }
 
-export interface IExecutiveTableEmit {
-  (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
+export interface IExecuterEmit {
   (
     e: 'unmount-change-executer',
     operationPosId: number,
@@ -124,28 +145,8 @@ export interface IExecutiveTableEmit {
   (e: 'unmount-reset-executer', operationPosId: number): void;
 }
 
-export interface IExecutiveBodyProps extends IDataTestidProp {
-  id?: number;
-  numberTask: string;
-  tasks?: IExecutiveTableItem[];
-  task?: IExecutiveTableItem;
-  timeForStart?: string;
-  executer?: string;
-  dateExecution: Date;
-  descripiton?: string;
-  relativeTime?: number;
-  idxByCurrentUser?: number;
-  quantityMax?: number;
-  createTimeMax?: number;
-  endDate?: Date;
-  productionOperationpositionId?: number;
-  fabricationTime?: number;
-  operationPosId?: number;
-
-  isShowExtensionTime?: boolean;
-
-  calculateNeedsTime?: string;
-  calculatedCreateTime?: string;
+export interface IExecutiveTableEmit extends IExecuterEmit {
+  (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
 }
 
 export interface IExecutiveContentItem
@@ -168,9 +169,11 @@ export interface IExecutiveContentItem
   remaining: number;
   timeToPrepare: string;
   operation: number;
+  operationArr: ModelOperation[];
   productionTaskId: number;
   operationPosId: number;
   startTime: string;
+  deltaTime: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
@@ -183,6 +186,7 @@ export interface IExecutiveContentItem
   createTimeMax?: number;
   responsibleUser?: ModelUser;
   calculatedTime?: string;
+  firstPlanReadyDate?: string | null;
 }
 
 export interface IExecutiveBodyTotalProps {
@@ -211,6 +215,12 @@ export interface ITaskTableEmit extends ITableEmit {
 
 export interface IExecutiveContentEmit {
   (e: 'unmount-changed-idx', id: number, idx: number): void;
+  (
+    e: 'unmount-change-executer',
+    operationPosId: number,
+    executerId: number,
+    executerLabel: string
+  ): void;
 }
 
 export interface ITablePTByEntityItem
@@ -235,3 +245,55 @@ export interface ITablePTByEntityTask {
 export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
   tasks: ITablePTByEntityTask[];
 }
+
+export interface IExecutiveEquipmentEmit {
+  (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
+  (
+    e: 'unmount-change-executer',
+    operationPosId: number,
+    executerId: number,
+    executerLabel: string
+  ): void;
+  (e: 'unmount-reset-executer', operationPosId: number): void;
+}
+
+export interface IModalOperationByPt extends IYModal {
+  operationId: number | undefined;
+  entityId: number | undefined;
+  entityType: StockOrderType | undefined;
+  productionTaskId?: number | undefined;
+}
+
+export interface IOperationTableByPtOperation {
+  id: number;
+  operationPosId: number;
+  productionOperationId: number;
+  name: string;
+  userId: number | null;
+  equipmentId: number | null;
+  timeToPrepare: number;
+  complited: number;
+  startTime: string;
+  mainTime: number;
+  requiredTime: string;
+  plannedTime: string | null;
+  type: StockOrderType;
+  executerEntity: IExecutiveTableItemAbstact | null;
+  executerType: ExecutiveTypeEnum;
+  typeOperationId?: number;
+  firstPlanReadyDate?: string | null;
+}
+
+export interface IOperationByPtTableItem {
+  id: number;
+  number: string;
+  orderedByPt: number;
+  operations: IOperationTableByPtOperation[];
+}
+
+export interface IOperationByPtTableProps extends IDataTestidProp {
+  type: StockOrderType;
+  items: IOperationByPtTableItem[];
+}
+
+export interface IOperationByPtTableEmit extends IExecuterEmit {}

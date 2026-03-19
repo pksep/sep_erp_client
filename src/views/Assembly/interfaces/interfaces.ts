@@ -24,6 +24,10 @@ export interface AssembleTableBodyItem {
   deficit?: number | string;
   countOfSclad: number;
   quantityToComplect?: number;
+  startTime?: string | Date;
+  prevStartTime?: string | Date;
+  totalTime?: string | Date;
+  firstPlanReadyDate?: string | Date;
 }
 
 export type TableHeaderItems = Array<{

@@ -8,6 +8,7 @@
   <div class="switch" :data-testid="`${props.dataTestid}-Switch-Wrapper`">
     <YSwitch
       class="switch__block"
+      data-tour-id="BaseMaterials-InstanceSwitch"
       :data-testid="`${props.dataTestid}-Switch`"
       :defaultValue="switchDefaultValue"
       :items="state.materialCategory"
@@ -19,6 +20,7 @@
     :data-testid="`${props.dataTestid}-Table-Wrapper`"
   >
     <PaginationTable
+      data-tour-id="BaseMaterials-TableType"
       :count="state.getMaterialTypesCount"
       :data-testid="`${props.dataTestid}-Table-Type`"
       :filter-params="state.filterParams"
@@ -38,6 +40,7 @@
       @unmount-clear-items="clearTypeMaterial"
     />
     <PaginationTable
+      data-tour-id="BaseMaterials-TableSubtype"
       :count="state.getSubtypeMaterialsCount"
       :data-testid="`${props.dataTestid}-Table-SubType`"
       :filter-params="state.filterParams"
@@ -57,6 +60,7 @@
       @unmount-clear-items="clearSubtypeMaterial"
     />
     <PaginationTable
+      data-tour-id="BaseMaterials-TableMaterial"
       title="Наименование (Марка / типоразмер)"
       :count="state.getAllMaterialsCount"
       :data-testid="`${props.dataTestid}-Table-Item`"

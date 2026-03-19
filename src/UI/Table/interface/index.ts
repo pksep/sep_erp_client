@@ -19,6 +19,23 @@ export interface ITableTdOperationProps extends IDataTestidProp {
   finishedCount: number | undefined;
 }
 
+export interface ITableTdOperationExtensionProps
+  extends ITableTdOperationProps {
+  id: number | undefined;
+  mainTime: number | undefined;
+  executionTime?: number | undefined;
+  dateExecute?: Date | string | undefined;
+  prevDateExecute?: Date | string | undefined;
+  startTime?: Date | string | undefined;
+  isCorrectDate?: boolean;
+  isShowMaterialInfo?: boolean;
+  isHasMaterial?: boolean;
+}
+
+export interface ITableTdOperationEmit {
+  (e: 'unmount-click', id: number): void;
+}
+
 export interface ITableListItem<T = number> {
   id: T;
   name: string;

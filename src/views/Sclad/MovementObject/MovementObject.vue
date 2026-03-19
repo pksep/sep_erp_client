@@ -21,8 +21,8 @@
             class="movement-object__calendar"
             data-testid="MovementObject-MovementObject-DatePicterRange"
             is-range
-            :range="state.range"
-            @change="unmountDate"
+            :range
+            @change="handleChange"
           />
         </div>
 
@@ -38,23 +38,60 @@
                 data-testid="MovementObject-MovementObject-TableHeaderRow"
               >
                 <YTableTh
-                  class="movement-object-table__th-number"
+                  class="movement-object-table__th movement-object-table__th-number"
                   data-testid="MovementObject-MovementObject-TableHeaderNumber"
                 >
                   №
                 </YTableTh>
 
-                <template
-                  v-for="item of state.movementTableItems.header"
-                  :key="item.label"
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_date"
+                  :data-testid="`DeficitCbed-TableHeader-Date`"
                 >
-                  <YTableTh
-                    :class="`${transformToClasses(item.label, ['movement-object', 'table'])}`"
-                    :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
-                  >
-                    {{ $tt(item.label) }}
-                  </YTableTh>
-                </template>
+                  Дата и время создания
+                </YTableTh>
+
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_name"
+                  :data-testid="`DeficitCbed-TableHeader-Name`"
+                >
+                  Наименование
+                </YTableTh>
+
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_type"
+                  :data-testid="`DeficitCbed-TableHeader-Type`"
+                >
+                  Тип
+                </YTableTh>
+
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_start-remaining"
+                  :data-testid="`DeficitCbed-TableHeader-StartRemaining`"
+                >
+                  Начальный остаток
+                </YTableTh>
+
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_income"
+                  :data-testid="`DeficitCbed-TableHeader-Income`"
+                >
+                  Приход / Расход
+                </YTableTh>
+
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_end-remaining"
+                  :data-testid="`DeficitCbed-TableHeader-EndRemaining`"
+                >
+                  Конечный остаток
+                </YTableTh>
+
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_base"
+                  :data-testid="`DeficitCbed-TableHeader-Base`"
+                >
+                  Основание
+                </YTableTh>
               </YHeadTableRowNew>
             </template>
 
@@ -78,7 +115,40 @@
                   {{ getLocalDateAndTime(hist.createdAt) }}
                 </YTableTd>
 
-                <!-- Приход -->
+                <!-- Наименование -->
+                <YTableTd
+                  class="link"
+                  :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
+                  @click="handleClickOnName(hist)"
+                >
+                  {{
+                    hist?.product?.name || hist?.cbed?.name || hist?.detal?.name
+                  }}
+                </YTableTd>
+
+                <!-- Тип -->
+                <YTableTd
+                  :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
+                >
+                  <div class="movement-object__wrapper">
+                    <YBadges
+                      class="movement-object__badges"
+                      type="contrast-blue"
+                      disabled
+                      :text="assigneType[hist.type]"
+                    />
+                  </div>
+                </YTableTd>
+
+                <!-- Начальный остаток -->
+                <YTableTd
+                  class="center"
+                  :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
+                >
+                  {{ hist.remindsBefore }}
+                </YTableTd>
+
+                <!-- Приход / Расход -->
                 <YTableTd
                   class="center"
                   :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
@@ -98,16 +168,8 @@
                     </span>
                   </template>
 
-                  <template v-else> 0 </template>
-                </YTableTd>
-
-                <!-- Расход -->
-                <YTableTd
-                  class="movement-object__table__td-consumption center"
-                  :data-testid="`MovementObject-TableCell-Outgoing${hist.id}`"
-                >
                   <span
-                    v-if="hist.consumption && hist.consumption > 0"
+                    v-else-if="hist.consumption && hist.consumption > 0"
                     class="movement-object__table__td-consumption"
                   >
                     {{ hist.consumption }}
@@ -117,7 +179,7 @@
                   <template v-else> 0 </template>
                 </YTableTd>
 
-                <!-- Остаток -->
+                <!-- Конечный остаток -->
                 <YTableTd
                   class="movement-object__table__td-outgoing center"
                   :data-testid="`MovementObject-MovementObject-TableCell-Balance${hist.id}`"
@@ -126,7 +188,6 @@
                 </YTableTd>
 
                 <!-- Основание -->
-
                 <template v-if="hist.sh_complit_id">
                   <YTableTd
                     class="link"
@@ -218,6 +279,24 @@
         @unmount-close="unmountCloseModal"
       />
 
+      <ModalDetal
+        :id="state.selectedId"
+        :open="state.isShowDetalModal"
+        @unmount="unmountCloseModal"
+      />
+
+      <ModalCbed
+        :id="state.selectedId"
+        :open="state.isShowCbedModal"
+        @unmount="unmountCloseModal"
+      />
+
+      <ModalProduct
+        :id="state.selectedId"
+        :open="state.isShowProductModal"
+        @unmount="unmountCloseModal"
+      />
+
       <Loader
         v-if="state.loader"
         data-testid="MovementObject-MovementObject-Loader-Loading"
@@ -227,30 +306,47 @@
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils';
-import { reactive, computed, onUnmounted, onMounted } from 'vue';
+import { reactive, computed, onUnmounted, onMounted, watch } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
-import { movementTableItems } from './movements-items';
-import { transformToClasses } from '@/utils/translate';
-import { toPascalCase } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { $tt } from '@/utils/translate';
 
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import type { IRangeForDatePicker } from '@pksep/yui';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { handleScroll } from '@/utils/pagination';
 import { printFromHtml } from '@/utils/print/print-from-html';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import { useRouter } from 'vue-router';
-import { EntityTypes, openInNewTab } from '@pksep/zod-shared';
+import {
+  EntityTypes,
+  IzdType,
+  ModelCbed,
+  ModelDetal,
+  ModelProduct,
+  openInNewTab
+} from '@pksep/zod-shared';
 import { useShipmentStore } from '@/stores/shipments';
 import { nextTick } from 'process';
+import { ProductTypeEnum } from '@/utils/enums';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import useCalendar from '@/extensions/use-calendar';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 const router = useRouter();
 const movementObjectStore = useMovementObjectStore();
 const shipmentsStore = useShipmentStore();
+
+const { range, handleChange } = useCalendar();
+
+const assigneType = {
+  [IzdType.product]: ProductTypeEnum.product,
+  [IzdType.cbed]: ProductTypeEnum.cbed,
+  [IzdType.detal]: ProductTypeEnum.detal
+};
 
 const state = reactive({
   loader: false,
@@ -258,12 +354,12 @@ const state = reactive({
   data: null,
   isPrint: false,
   isShowShComplitModal: false,
+  isShowDetalModal: false,
+  isShowProductModal: false,
+  isShowCbedModal: false,
+  selectedId: null,
   shComplitId: null,
   date: {
-    start: null,
-    end: null
-  },
-  range: {
     start: null,
     end: null
   },
@@ -275,7 +371,6 @@ const state = reactive({
   movementObjectsHistory: computed(
     () => movementObjectStore.movementObjectsHistory
   ),
-  movementTableItems,
   byParents: {
     productIds: [],
     cbedIds: [],
@@ -284,29 +379,13 @@ const state = reactive({
   isCanFetch: true
 });
 
-const wrapDate = (range: IRangeForDatePicker): void => {
-  if (range.start === null) {
-    state.date.end = range.end || new Date(8.64e15);
-    state.date.start = new Date(0);
-    return;
-  }
-  if (range.end === null) {
-    state.date.start = range.start || new Date(0);
-    state.date.end = new Date(8.64e15);
-    return;
-  }
-  state.date = range;
-};
-
-const unmountDate = async (range: IRangeForDatePicker): Promise<void> => {
-  state.range = range;
-  wrapDate(state.range);
-  await fetchHistory();
-};
-
-const clearHistory = (): void => {
-  state.page = 0;
-  movementObjectStore.clearMovementObjectHistory();
+const unmountCloseModal = (): void => {
+  state.isShowShComplitModal = false;
+  state.isShowWaybillModal = false;
+  state.isShowCbedModal = false;
+  state.isShowDetalModal = false;
+  state.isShowProductModal = false;
+  state.selectedId = null;
 };
 
 const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
@@ -330,6 +409,35 @@ const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
 
   clearHistory();
   await fetchHistory();
+};
+
+/**
+ * Обрабатывает клик по наименованию
+ *
+ * Открывает модальное окно элемента
+ * @param item
+ */
+const handleClickOnName = (item: {
+  product?: ModelProduct;
+  cbed?: ModelCbed;
+  detal?: ModelDetal;
+  type: IzdType;
+}) => {
+  state.selectedId = item.product?.id || item.cbed?.id || item.detal?.id;
+
+  switch (item.type) {
+    case IzdType.cbed:
+      state.isShowCbedModal = true;
+      break;
+
+    case IzdType.product:
+      state.isShowProductModal = true;
+      break;
+
+    case IzdType.detal:
+      state.isShowDetalModal = true;
+      break;
+  }
 };
 
 const handleClickShComplit = async (id: number): Promise<void> => {
@@ -356,16 +464,26 @@ const handleClickRevision = (id: number, type: string): void => {
   openInNewTab(route.fullPath);
 };
 
+watch([() => range.value.start, () => range.value.end], () => {
+  clearHistory();
+  fetchHistory();
+});
+
+const clearHistory = (): void => {
+  state.page = 0;
+  movementObjectStore.clearMovementObjectHistory();
+};
+
 const fetchHistory = async (): Promise<void> => {
   if (!state.isCanFetch) return;
   state.isCanFetch = false;
   state.loader = true;
-  if (state.range?.start === null && state.range?.end === null) {
-    wrapDate(state.date);
-  }
+
+  const date = getTimeForRequest(range.value);
+
   await movementObjectStore.fetchOneObjectHistory({
     byParents: state.byParents,
-    date: state.date,
+    date,
     page: state.page
   });
 
@@ -395,11 +513,6 @@ const callPagination = (event: Event): void => {
 const printPage = (): void => {
   state.isPrint = true;
   printFromHtml('#movement-object');
-};
-
-const unmountCloseModal = (): void => {
-  state.isShowShComplitModal = false;
-  state.isShowWaybillModal = false;
 };
 
 const openComing = (waybillId: number): void => {
@@ -465,6 +578,11 @@ onUnmounted(() => {
   grid-area: table;
 }
 
+th.movement-object-table__th {
+  line-height: 100%;
+  --th-horizontal-padding: 5px;
+}
+
 .movement-object__table {
   height: calc(100vh - 308px);
 
@@ -480,23 +598,28 @@ onUnmounted(() => {
     width: 45px;
   }
 
-  & th.movement-object-table__th-dateTime {
+  & th.movement-object-table__th_date {
     width: 300px;
   }
 
-  & th.movement-object-table__th-incoming {
+  & th.movement-object-table__th_name {
+    width: 400px;
+  }
+
+  & th.movement-object-table__th_type {
+    width: 70px;
+  }
+
+  & th.movement-object-table__th_start-remaining,
+  & th.movement-object-table__th_end-remaining {
     width: 125px;
   }
 
-  & th.movement-object-table__th-outgoing {
-    width: 125px;
+  & th.movement-object-table__th_income {
+    width: 150px;
   }
 
-  & th.movement-object-table__th-balance {
-    width: 125px;
-  }
-
-  & th.movement-object-table__th-base {
+  & th.movement-object-table__th_base {
     width: 400px;
   }
 }
@@ -546,6 +669,11 @@ span.movement-object__table__td-consumption {
 
 button.editor-buttons__button.button-yui-kit {
   height: 40px;
+}
+
+.movement-object__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>
 

@@ -1,0 +1,115 @@
+import serverApi from '@/utils/api/server-api';
+import {
+  ModelMetaloworking,
+  GetMetaloworkingPaginationDtoZodType,
+  IPaginationReturnData,
+  GetMetaloworkingByOperationPaginationDtoZodType,
+  ModelMetaloworkingByOperation,
+  GetMetaloworkingComingDtoZodType
+} from '@pksep/zod-shared';
+
+const useMetalloworking = () => {
+  const shapeBid = async (data: any): Promise<any> => {
+    const res = await serverApi.post(`/metaloworking/shapebid`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchMetalloworkingByDetalIdLight = async (
+    detalId: number
+  ): Promise<ModelMetaloworking> => {
+    const result = serverApi.get(`/metaloworking/bydetal/light/${detalId}`, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  const fetchById = async (id: number): Promise<ModelMetaloworking> => {
+    const res = await serverApi.get(`/metaloworking/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchByIdLight = async (id: number): Promise<ModelMetaloworking> => {
+    const res = await serverApi.get(`/metaloworking/light/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchPagination = async (
+    data: GetMetaloworkingPaginationDtoZodType
+  ): Promise<IPaginationReturnData<ModelMetaloworking>> => {
+    const res = await serverApi.post(`/metaloworking/pagination`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const deleteMetalloworking = async (
+    id: number
+  ): Promise<ModelMetaloworking> => {
+    const res = await serverApi.delete(`/metaloworking/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const combackMetallowork = async (id: number): Promise<number> => {
+    const res = await serverApi.put(
+      `/metaloworking/comback/${id}`,
+      {},
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
+  const fetchOperationPagination = async (
+    data: GetMetaloworkingByOperationPaginationDtoZodType
+  ): Promise<IPaginationReturnData<ModelMetaloworkingByOperation>> => {
+    const res = await serverApi.post(
+      `/metaloworking/pagination/operations`,
+      data,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
+  const fetchComingPagination = async (
+    data: GetMetaloworkingComingDtoZodType
+  ): Promise<IPaginationReturnData<ModelMetaloworking>> => {
+    const res = await serverApi.post(`/metaloworking/coming/pagination`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const exportExcel = async (): Promise<Blob> => {
+    const res = await serverApi.get(`/metaloworking/upload_to_excel`, {
+      parsed: false
+    });
+    return res.blob();
+  };
+
+  return {
+    shapeBid,
+    fetchById,
+    fetchByIdLight,
+    fetchPagination,
+    deleteMetalloworking,
+    combackMetallowork,
+    fetchOperationPagination,
+    fetchComingPagination,
+    exportExcel,
+    fetchMetalloworkingByDetalIdLight
+  };
+};
+
+export default useMetalloworking;

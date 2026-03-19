@@ -1,6 +1,7 @@
 <template>
   <div class="tables" :data-testid>
     <PaginationTable
+      data-tour-id="BaseEquipment-TableType"
       title="Тип"
       :count="state.allEquipmentTypeCount"
       :data-testid="`${dataTestid}-TableType`"
@@ -17,6 +18,7 @@
     />
 
     <PaginationTable
+      data-tour-id="BaseEquipment-TableSubtype"
       title="Подтип"
       :count="state.allEquipmentSubtypeCount"
       :data-testid="`${dataTestid}-TableSubType`"
@@ -32,6 +34,7 @@
       @unmount-clear-items="clearEquipmentSubtype"
     />
     <PaginationTable
+      data-tour-id="BaseEquipment-TableEntity"
       title="Наименование (Марка/Типоразмер)"
       :count="state.allEquipmentCount"
       :data-testid="`${dataTestid}-TableEntity`"

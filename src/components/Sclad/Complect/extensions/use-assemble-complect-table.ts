@@ -6,7 +6,7 @@ import {
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -236,6 +236,7 @@ const useAssembleComplectTable = (
       dateUrgency: getLocalDate(assemble?.shipment?.date_by_urgency, '-'),
       dataShipment: compareShipmentWorkingDate(assemble),
       operations: assemble?.cbed?.techProcesses?.operations?.length || 0,
+      operationsArr: assemble?.cbed?.techProcesses?.operations,
       status: Number(assemble.precentCreated),
       entityId: assemble.cbed_id,
       readness,
@@ -249,12 +250,8 @@ const useAssembleComplectTable = (
       kits,
       comment: assemble.comment,
       startTime: assemble.startTime || null,
-      totalTime: assemble.calculatedCreateTime
-        ? getLocalDateAndTime(assemble.calculatedCreateTime, true)
-        : '-',
+      totalTime: assemble.calculatedCreateTime,
       requiredTime: assemble.calculateNeedsTime
-        ? getLocalDateAndTime(assemble.calculateNeedsTime, true)
-        : '-'
     };
   };
 

@@ -27,8 +27,22 @@
           </div>
         </div>
 
+        <Accordion
+          class="task-by-user__accordion"
+          data-testid="TaskByUser-Content-Accordion"
+          title="Загрузка оборудования"
+          :type="AccordionTypeEnum.white"
+        >
+          <WorkloadExecuterTable
+            class="task-by-user__workload-table"
+            data-testid="TaskByUser-Content-Accordion-WorkloadTable"
+            :executers="stateWorkload.items"
+            :type="StockOrderType.ass"
+          />
+        </Accordion>
+
         <div
-          class="task-by-user__label"
+          class="task-by-user__filter"
           data-testid="TaskByUser-Content-LabelDateTime"
         >
           <div
@@ -39,6 +53,7 @@
           </div>
 
           <YCalendar
+            class="task-by-user__date"
             data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
             is-small
             :set-date="date"
@@ -58,6 +73,8 @@
             :model-value="date"
             @update:model-value="handleChangeTime"
           />
+
+          <YCalendar is-range :range @change="handleChangeRange" />
         </div>
 
         <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />
@@ -68,6 +85,7 @@
             :data-testid="`TaskByUser-Content-List-ExecutiveContent`"
             :positions="state.positions"
             :total-info="state.totalInfo"
+            @unmount-change-executer="unmountChangeResponsible"
             @unmount-changed-idx="unmountChangeIndex"
           />
         </div>
@@ -77,9 +95,8 @@
 </template>
 
 <script setup lang="ts">
-import { useProductionTaskStore } from '@/stores/production-task';
-import { reactive, useTemplateRef, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
@@ -105,14 +122,47 @@ import { isClientError } from '@pksep/reqi';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { ProductTypeEnum } from '@/utils/enums';
+import { IRangeForDatePicker } from '@/utils/interface';
+import useProductionTask from '@/api/production-task';
+import useFilters from '@/extensions/filters/use-filter';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import Accordion from '@/UI/Accordion/Accordion.vue';
+import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
+import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 
 const route = useRoute();
 const router = useRouter();
-const productionTaskStore = useProductionTaskStore();
+const {
+  fetchGetTaskByUser,
+  fetchGetStartTimeByUserID,
+  fetchSetStartTimeByUserId,
+  fetchSetResponsibleToProductionTaskItem
+} = useProductionTask();
+
+const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
+
 const { date, handleChange } = useCalendar({
-  defaultDate: await productionTaskStore
-    .getStartTime(+route.params.userId)
-    .then(res => new Date(res?.time || Date.now()))
+  defaultDate: await fetchGetStartTimeByUserID(+route.params.userId).then(
+    res => new Date(res?.time || Date.now())
+  )
+});
+
+const { setQueries } = useFilters();
+
+const props = defineProps<{
+  startDate?: string | null;
+  endDate?: string | null;
+  taskId: string | null;
+  userId: string | null;
+}>();
+
+const defaultRange: IRangeForDatePicker = {
+  start: props.startDate ? new Date(props.startDate) : null,
+  end: props.endDate ? new Date(props.endDate) : null
+};
+
+const { range, handleChange: handleChangeRange } = useCalendar({
+  defaultRange
 });
 
 const state = reactive<{
@@ -137,32 +187,41 @@ const state = reactive<{
 
 const executiveContent = useTemplateRef('executiveContent');
 
-const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
-  const userId = Number(route.params.userId);
-  const taskId = Number(route.params.taskId);
+const unmountChangeIndex = async (): Promise<void> => {
+  showMessage('', 'Компонент перемещен успешно', 's');
+};
 
+const unmountChangeResponsible = async (
+  operationPosId: number,
+  userId: number
+): Promise<void> => {
   try {
     state.loader = true;
-    await productionTaskStore.setOrderIndex(idx, id);
-    state.data = await productionTaskStore.fetchGetTaskByUser({
-      userId,
-      taskId
+
+    const task = state.positions.find(
+      item => item.operationPositionId === operationPosId
+    );
+
+    if (!task) return;
+
+    await fetchSetResponsibleToProductionTaskItem({
+      productionPosId: operationPosId,
+      userId
     });
 
-    state.positions =
-      state.data.positions?.map(item => getProductionTaskProps(item)) || [];
+    state.positions = state.positions.filter(
+      item => item.operationPositionId !== operationPosId
+    );
 
-    setTotalTime();
+    const userIdpage = Number(route.params.userId);
+    init(userIdpage);
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
+      return;
     }
 
-    // Если произошла ошибка изменения индекса, то устанавливаем уже переданные данные в компонент
-    // чтобы вернуть позиции ошибки
-    if (executiveContent) {
-      executiveContent.value.init();
-    }
+    throw error;
   } finally {
     state.loader = false;
   }
@@ -200,16 +259,29 @@ const leftToDo = (item: any): number => {
 };
 
 const getOperation = (
-  dataOperation: ModelOperation & { countCreated: number; fullName: string },
-  myQuantity: number
+  dataOperation: ModelOperation & {
+    countCreated: number;
+    calculateNeedsTime: string;
+    isCorrectDate: boolean;
+    startTime: string;
+    fullName: string;
+  },
+  myQuantity: number,
+  remaining: number,
+  isHasMaterial: boolean
 ): IShortOperationItem => {
   return {
-    idx: dataOperation?.idx || 0,
     id: dataOperation.id,
-    typeOperationId: dataOperation.tOperationId,
+    typeOperationId: dataOperation.name,
     name: dataOperation.fullName,
     complited: dataOperation.countCreated,
-    total: myQuantity
+    total: myQuantity,
+    dateExecute: dataOperation.calculateNeedsTime,
+    executionTime: worksHors(dataOperation, remaining),
+    mainTime: dataOperation.mainTime,
+    isCorrectDate: dataOperation.isCorrectDate,
+    isHasMaterial,
+    startTime: dataOperation.startTime
   };
 };
 
@@ -259,19 +331,36 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     name: position.entity?.name,
     attention: position.entity?.attention || false,
     discontinued: position.entity?.discontinued || false,
-    image: position.entity?.ava_path,
+    image: position.entity?.avaPath,
     dateShipment: returnFirstDate(position),
     countByProductionTask: position.myQuantity,
     operation: position.operationQuantity || 0,
+    operationArr:
+      position?.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
     remaining: leftToDo(position),
     currentOperation: position.mainOperation
-      ? getOperation(position.mainOperation, position.myQuantity)
+      ? getOperation(
+          position.mainOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     prevOperation: position.prevOperation
-      ? getOperation(position.prevOperation, position.myQuantity)
+      ? getOperation(
+          position.prevOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     nextOperation: position.nextOperation
-      ? getOperation(position.nextOperation, position.myQuantity)
+      ? getOperation(
+          position.nextOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
       : null,
     marks: position.mainOperation?.marks?.map(getMark) || [],
     timeToPrepare: getTimeToProduction(position),
@@ -282,7 +371,8 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
       ? getLocalDateAndTime(position.startTime, true)
       : '-',
     calculatedTime: position.planReadyTime,
-    requiredTime: position.calculatedCreateTime
+    requiredTime: position.calculatedCreateTime,
+    deltaTime: position.deltaTime
   };
 };
 
@@ -307,27 +397,31 @@ const handleChangeDate = (newDate: Date): void => {
 const setTime = async (): Promise<void> => {
   const userId = Number(route.params.userId);
 
-  await productionTaskStore.setStartTime({
+  await fetchSetStartTimeByUserId({
     userId,
     time: date.value.toString()
   });
 };
 
-const init = async () => {
-  const userId = Number(route.params.userId);
-  const taskId = Number(route.params.taskId);
+const getData = async (userId: number): Promise<void> => {
+  const taskId =
+    route.params.taskId === 'null' ? null : Number(route.params.taskId);
 
-  if (!userId) {
-    showMessage('', 'Не верно переданы параметры', 'w');
-    return router.go(-1);
-  }
+  if (!userId) return;
 
-  state.loader = true;
-
-  state.data = await productionTaskStore.fetchGetTaskByUser({
+  state.data = await fetchGetTaskByUser({
     userId,
-    taskId
+    taskId,
+    range: range.value
   });
+};
+
+const init = async (userId: number) => {
+  state.loader = true;
+  if (!userId) return;
+
+  fetchWorkload(StockOrderType.ass);
+  await getData(userId);
 
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
@@ -346,17 +440,59 @@ const setTotalTime = (): void => {
   };
 };
 
+/**
+ * Устанавливаем данные для фильтров, чтобы при обновление страницы они сохранились
+ */
+const setPath = (): void => {
+  setQueries({
+    startDate: range.value?.start ? range.value?.start.toString() : null,
+
+    endDate: range.value?.end ? range.value?.end.toString() : null
+  });
+};
+
+const reset = (): void => {
+  state.data = {
+    positions: [],
+    user: { login: '' }
+  };
+  state.positions = [];
+  executiveContent.value?.unmountCloseModal();
+};
+
+watch([() => range.value.start, () => range.value.end], () => {
+  const userId = Number(route.params.userId);
+  init(userId);
+  setPath();
+});
+
 watch(
   () => date.value,
   async (newVal, oldVal) => {
     if (oldVal && newVal.toString() !== oldVal.toString()) {
       await setTime();
     }
+    const userId = Number(route.params.userId);
 
-    init();
+    init(userId);
   },
   { immediate: true }
 );
+
+onBeforeRouteUpdate(to => {
+  reset();
+
+  const userId = Number(to.params.userId);
+  init(userId);
+});
+
+onMounted(() => {
+  const userId = Number(route.params.userId);
+  if (!userId) {
+    showMessage('', 'Не верно переданы параметры', 'w');
+    return router.go(-1);
+  }
+});
 </script>
 
 <style scoped>
@@ -365,12 +501,21 @@ watch(
   display: flex;
   flex-direction: column;
   gap: 15px;
+
+  --accordion-title-font-weight: 400;
 }
 .task-by-user__label {
   display: flex;
+  font-size: 18px;
   gap: 10px;
+  align-items: center;
+}
+
+.task-by-user__filter {
+  display: flex;
   font-size: 18px;
   max-height: 44px;
+  gap: 10px;
   align-items: center;
 }
 
@@ -392,7 +537,11 @@ watch(
   min-height: fit-content;
 }
 
-:deep(.date-picker-close-yui-kit) {
+.task-by-user__date:deep(.date-picker-close-yui-kit) {
   display: none !important;
+}
+
+.task-by-user__accordion {
+  max-width: 800px;
 }
 </style>

@@ -2,6 +2,7 @@
   <YTable
     class="operation-table"
     data-testid="OperationTable-table"
+    data-tour-id="OperationTable-Table"
     :column-count="
       (props.workingType === StockOrderType.ass ? 18 : 15) +
       getMaxLengthOperation
@@ -64,7 +65,7 @@
       <col style="width: 90px" />
 
       <!-- Список операций -->
-      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
+      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 135px" />
 
       <!-- 1 шт -->
       <col style="width: 90px" />
@@ -77,16 +78,21 @@
     </template>
 
     <template #head>
-      <YHeadTableRow data-testid="OperationTable-theadRow">
+      <YHeadTableRow
+        data-testid="OperationTable-theadRow"
+        data-tour-id="OperationTable-TheadRow"
+      >
         <YTableTh
           class="no-print"
           data-testid="OperationTable-Popover"
+          data-tour-id="OperationTable-Popover"
           rowspan="2"
           style="height: 30px"
         />
 
         <YTableTh
           data-testid="OperationTable-thNumber"
+          data-tour-id="OperationTable-thNumber"
           rowspan="2"
           style="height: 30px"
           >№</YTableTh
@@ -94,6 +100,7 @@
 
         <YTableTh
           data-testid="OperationTable-thImage"
+          data-tour-id="OperationTable-thImage"
           rowspan="2"
           style="height: 30px"
           >Изображение</YTableTh
@@ -101,6 +108,7 @@
 
         <YTableTh
           data-testid="OperationTable-thDesignation"
+          data-tour-id="OperationTable-thDesignation"
           rowspan="2"
           style="height: 30px"
           >Обозначение</YTableTh
@@ -108,6 +116,7 @@
 
         <YTableTh
           data-testid="OperationTable-thName"
+          data-tour-id="OperationTable-thName"
           rowspan="2"
           style="height: 30px"
           >Наименование</YTableTh
@@ -116,6 +125,7 @@
         <YTableTh
           v-if="props.workingType === StockOrderType.ass"
           data-testid="OperationTable-thType"
+          data-tour-id="OperationTable-thType"
           rowspan="2"
           style="height: 30px"
         >
@@ -125,6 +135,7 @@
         <YTableTh
           v-if="props.workingType === StockOrderType.ass"
           data-testid="OperationTable-thStartTime"
+          data-tour-id="OperationTable-thStartTime"
           rowspan="2"
           style="height: 30px"
           >Начало работ</YTableTh
@@ -132,6 +143,7 @@
 
         <YTableTh
           data-testid="OperationTable-thNeedTime"
+          data-tour-id="OperationTable-thNeedTime"
           rowspan="2"
           style="height: 30px"
         >
@@ -140,6 +152,7 @@
 
         <YTableTh
           data-testid="OperationTable-thEstimateDate"
+          data-tour-id="OperationTable-thEstimateDate"
           rowspan="2"
           style="height: 30px"
           >Расчётная дата изготовления
@@ -147,6 +160,7 @@
 
         <YTableTh
           data-testid="OperationTable-thUrgencyDate"
+          data-tour-id="OperationTable-thUrgencyDate"
           rowspan="2"
           style="height: 30px"
           >Дата по срочности</YTableTh
@@ -154,6 +168,7 @@
 
         <YTableTh
           data-testid="OperationTable-thPlanDate"
+          data-tour-id="OperationTable-thPlanDate"
           rowspan="2"
           style="height: 30px"
           >Дата плановой отгрузки</YTableTh
@@ -161,6 +176,7 @@
 
         <YTableTh
           data-testid="OperationTable-thOrdered"
+          data-tour-id="OperationTable-thOrderedByProduction"
           rowspan="2"
           style="height: 30px"
           >Заказано по ПЗ</YTableTh
@@ -168,6 +184,7 @@
 
         <YTableTh
           data-testid="OperationTable-thOrdered"
+          data-tour-id="OperationTable-thOrdered"
           rowspan="2"
           style="height: 30px"
           >Заказано</YTableTh
@@ -176,6 +193,7 @@
         <YTableTh
           v-if="props.workingType === StockOrderType.ass"
           data-testid="OperationTable-thRendessToComplectation"
+          data-tour-id="OperationTable-thRendessToComplectation"
           rowspan="2"
           style="height: 30px"
         >
@@ -184,6 +202,7 @@
 
         <YTableTh
           data-testid="OperationTable-thOperations-count"
+          data-tour-id="OperationTable-thOperations-count"
           rowspan="2"
           style="height: 30px"
           >Операции</YTableTh
@@ -191,6 +210,7 @@
 
         <YTableTh
           data-testid="OperationTable-thOperations"
+          data-tour-id="OperationTable-thOperations"
           rowspan="2"
           style="height: 30px"
           :colspan="getMaxLengthOperation"
@@ -202,6 +222,7 @@
           class="operation-table__th operation-table__th_time"
           colspan="3"
           data-testid="OperationTable-thExecutionTime"
+          data-tour-id="OperationTable-thExecutionTime"
           style="height: 30px"
         >
           Время выполнения, ч/мин
@@ -215,6 +236,7 @@
         <YTableTh
           class="operation-table__th operation-table__cell_per-item"
           data-testid="OperationTable-thItemTime"
+          data-tour-id="OperationTable-thItemTime"
           style="
             color: var(--primary-color);
             height: 50px;
@@ -227,6 +249,7 @@
         <YTableTh
           class="operation-table__th operation-table__cell_total"
           data-testid="OperationTable-thAllTime"
+          data-tour-id="OperationTable-thAllTime"
           style="
             color: var(--primary-color);
             height: 50px;
@@ -238,6 +261,7 @@
         <YTableTh
           class="operation-table__th operation-table__cell_left"
           data-testid="OperationTable-thLeftTime"
+          data-tour-id="OperationTable-thLeftTime"
           style="color: var(--primary-color); height: 50px"
         >
           Оставшиеся
@@ -249,6 +273,7 @@
       <YSearch
         v-model="state.searchString"
         data-testid="OperationTable-SearchInput"
+        data-tour-id="OperationTable-SearchInput"
         placeholder="Поиск по обозначению и наименованию"
         style="width: 590px"
         show-history
@@ -337,14 +362,38 @@
         <!-- Начало работ -->
         <YTableTd
           v-if="props.workingType === StockOrderType.ass"
-          class="center"
+          class="center operation-table__td"
           data-testid="OperationTable-tdStartTime"
+          :class="[getStartTimeClass(item.startTime, item.firstPlanReadyDate)]"
         >
           {{ getLocalDateAndTime(item.startTime, true) }}
+
+          <TableTimeAttentionIcon
+            v-if="getStartTimeClass(item.startTime, item.firstPlanReadyDate)"
+            class="operation-table__icon_time"
+            :tooltip="
+              getDateTooltip([
+                [
+                  getCheckLateStartTime(item.startTime),
+                  DateAlertMessage.earlyStartTime
+                ],
+                [
+                  getCheckOverlayStartTime(
+                    item.startTime,
+                    item.firstPlanReadyDate
+                  ),
+                  DateAlertMessage.earlyStartTimeOperation
+                ]
+              ])
+            "
+          />
         </YTableTd>
 
         <!-- Требуемое время готовности -->
-        <YTableTd class="center" data-testid="OperationTable-tdStartTime">
+        <YTableTd
+          class="center operation-table__td"
+          data-testid="OperationTable-tdStartTime"
+        >
           {{
             item.calculatedCreateTime
               ? getLocalDateAndTime(item.calculatedCreateTime, true)
@@ -353,12 +402,56 @@
         </YTableTd>
 
         <!-- Расчётная дата изготовления -->
-        <YTableTd class="center" data-testid="OperationTable-tdEstimateDate">
+        <YTableTd
+          class="center operation-table__td"
+          data-testid="OperationTable-tdEstimateDate"
+          :class="[
+            getAlertDateClass(
+              item.calculateNeedsTime,
+              item.calculatedCreateTime
+            ),
+            {
+              color_red: getAlertIsNotExistMainTime(
+                item.entity?.techProcesses?.operations
+              )
+            }
+          ]"
+        >
           {{
             item.calculateNeedsTime
               ? getLocalDateAndTime(item.calculateNeedsTime, true)
               : '-'
           }}
+
+          <TableTimeAttentionIcon
+            v-if="
+              item.isHasIncorrectDate ||
+              getAlertDateClass(
+                item.calculateNeedsTime,
+                item.calculatedCreateTime
+              )
+            "
+            class="operation-table__icon_time"
+            :tooltip="
+              getDateTooltip([
+                [item.isHasIncorrectDate, DateAlertMessage.lateNextOperation],
+                [
+                  getAlertDateClass(
+                    item.calculateNeedsTime,
+                    item.calculatedCreateTime
+                  ),
+                  DateAlertMessage.latePrepare
+                ]
+              ])
+            "
+          />
+
+          <TableIsNotExistTimeIcon
+            v-if="
+              getAlertIsNotExistMainTime(item.entity?.techProcesses?.operations)
+            "
+            class="operation-table__icon operation-table__icon_not-exist"
+          />
         </YTableTd>
 
         <!-- Дата по срочности -->
@@ -402,55 +495,34 @@
         </YTableTd>
 
         <!-- Операции -->
-        <YTableTd
+        <TableTdOperationExtension
           v-for="(operation, operInx) of drawOperations(item)"
+          :id="operation.id"
           :key="`oper_${operInx}`"
-          data-testid="OperationTable-tdOperations"
-          :class="{
-            center: true,
-            operation: true,
-            'founded-operation': props.typeOperationIds?.includes(
-              operation.name
-            ),
-            [calculateOperationStyle(operation.markCreated, item.actualCount)]:
-              true
-          }"
-          :style="{
-            hyphens: 'auto',
-            background: !operation && 'var(--button-neutral-color)',
-            borderColor: operation
-              ? 'var(--border-color)'
-              : 'var(--border-color)'
-          }"
+          :count="operation.actualCount"
+          :date-execute="operation.calculateNeedsTime"
+          :execution-time="operation.minutesToDo"
+          :finished-count="operation.markCreated"
+          :is-correct-date="operation.isCorrectDate"
+          :is-has-material="item.isHasMaterial"
+          :is-show-material-info="
+            operInx === 0 && props.workingType === StockOrderType.metall
+          "
+          :main-time="operation.mainTime"
+          :start-time="item.startTime"
+          @unmount-click="
+            operationId =>
+              handleClickOnOperation(
+                operationId,
+                item?.actualCountByProduction?.id,
+                item.id,
+                props.workingType,
+                item.actualCountByProduction?.quantity || 0
+              )
+          "
         >
-          <p v-if="!operation">-</p>
-          <div v-else>
-            <p>
-              {{ operation.full_name }}
-            </p>
-
-            <span
-              >({{ operation.markCreated }}/{{ operation.actualCount }})</span
-            >
-
-            <div class="center_block">
-              <YTooltip
-                hint="Время выполнения 1 шт ч/мин"
-                position="bottom-left"
-              >
-                <div class="center_block" style="margin-top: 0">
-                  <YIcon height="13" name="time" width="13" />
-                </div>
-              </YTooltip>
-
-              ({{
-                getTimeFromMinute(
-                  operation.mainTime + operation.helperTime + operation.preTime
-                )
-              }})
-            </div>
-          </div>
-        </YTableTd>
+          {{ operation.full_name }}
+        </TableTdOperationExtension>
 
         <!-- 1 шт -->
         <YTableTd
@@ -553,6 +625,15 @@
     @unmount-close="closeOperationModal"
     @unmount-mark-ban="unmountBanMark"
   />
+
+  <ModalOperationByPt
+    :entity-id="state.selectedEntityId"
+    :entity-type="state.selecteEntityType"
+    :open="state.isShowOperationByPtModal"
+    :operation-id="state.selectedId"
+    :production-task-id="state.selectProductionTaskId"
+    @unmount-close="unmountCloseModal"
+  />
 </template>
 
 <script setup lang="ts">
@@ -587,6 +668,18 @@ import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
+import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import { DateAlertMessage } from '@/utils/enums';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -632,6 +725,12 @@ const state = reactive({
 
   pathCDN: computed(() => PATH_TO_FILE_CDN),
 
+  selectedId: null,
+  selecteEntityType: null,
+  selectedEntityId: null,
+  selectProductionTaskId: null,
+  isShowOperationByPtModal: false,
+
   tdSelect: null,
   openProduct: false,
   openDetal: false,
@@ -661,6 +760,32 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
 
   if (state.assembleId)
     emit('unmount-change-operations', operations, state.assembleId);
+};
+
+const unmountCloseModal = (): void => {
+  state.isShowOperationByPtModal = false;
+  state.selectedId = null;
+  state.selecteEntityType = null;
+  state.selectedEntityId = null;
+  state.selectProductionTaskId = null;
+};
+
+const handleClickOnOperation = (
+  operationId: number,
+  productionTaskId: number,
+  entityId: number,
+  entityType: StockOrderType,
+  shipmentByProductionTask?: number
+): void => {
+  if (!shipmentByProductionTask || shipmentByProductionTask === 0) {
+    showMessage('', 'Деталь не заказана в ПЗ', 'w');
+    return;
+  }
+  state.selectedId = operationId;
+  state.selecteEntityType = entityType;
+  state.selectedEntityId = entityId;
+  state.selectProductionTaskId = productionTaskId;
+  state.isShowOperationByPtModal = true;
 };
 
 const getExecutionTime = (
@@ -696,25 +821,15 @@ const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
   }, 0);
 };
 
-const drawOperations = ({ operations }) => {
-  const differenseSize = getMaxLengthOperation.value - operations.length;
+const drawOperations = ({ entity }) => {
+  const differenseSize =
+    getMaxLengthOperation.value - entity?.techProcesses?.operations.length;
   if (differenseSize) {
     const generateEmptyOperation = new Array(differenseSize).fill(0);
-    return operations.concat(generateEmptyOperation);
+    return entity?.techProcesses?.operations.concat(generateEmptyOperation);
   }
 
-  return operations;
-};
-
-const calculateOperationStyle = (
-  markCreated: number,
-  actualCount: number
-): string => {
-  return markCreated >= actualCount
-    ? 'success_operation'
-    : markCreated === 0
-      ? 'work_operation'
-      : 'process_operation';
+  return entity?.techProcesses?.operations;
 };
 
 const returnFirstDate = productionEntity => {
@@ -890,6 +1005,26 @@ td.operation-table__cell_left,
 
 .operation-table__row_result > td.operation-table__td {
   bottom: 0;
+}
+
+.operation-table__td {
+  position: relative;
+}
+
+.operation-table__icon {
+  color: var(--text-color);
+}
+
+.operation-table__icon_time {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+}
+
+.operation-table__icon_not-exist {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
 }
 
 .operation-table__td_result {

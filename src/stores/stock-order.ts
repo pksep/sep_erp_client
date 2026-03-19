@@ -1,5 +1,4 @@
-import useStockOrder from '@/api/stock-order';
-import Req, { Reqi } from '@/utils/req';
+import useStockOrderApi from '@/api/stock-order';
 import {
   differencesShipments,
   GetStockOrderPaginationDto,
@@ -36,37 +35,25 @@ export const useStockOrderStore = defineStore('stock-order', {
   },
   actions: {
     async fetchAllStockOrders(archive = false): Promise<void> {
-      const res = await Reqi(`api/stock-order/all/${archive}`);
-
+      const res = await useStockOrderApi().fetchStockOrdersAll(archive);
       if (res) this.addAllStockOrders(res);
     },
+
     async fetchAllStockOrdersWithPagination(
       data: AllStockOrderPaginationDtoZodType
     ): Promise<IPaginationReturnData<ModelStockOrder> | null> {
-      const res = await Req(`api/stock-order/pagination`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      const res =
+        await useStockOrderApi().fetchStockOrdersPaginationBatch(data);
       if (!res) return null;
 
       this.addAllStockOrdersPagination(res);
       return res;
     },
+
     async fetchAllStockOrdersToWayPagination(
       data: GetStockOrderPaginationDto
-    ): Promise<IResponseRowsPagination<ModelStockOrder> | null> {
-      const res = await Req(`api/stock-order/order/pagination`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+    ): Promise<IResponseRowsPagination<ModelStockOrder> | null | any> {
+      const res = await useStockOrderApi().fetchStockOrdersWayPagination(data);
       if (!res) return null;
 
       this.addAllStockOrdersPagination(res);
@@ -80,8 +67,13 @@ export const useStockOrderStore = defineStore('stock-order', {
       currentPage,
       searchString,
       modelsInclude
-    }): Promise<void> {
-      const res = await useStockOrder().fetchAllStockOrdersPagination({
+    }: {
+      archive?: boolean;
+      currentPage: number;
+      searchString?: string;
+      modelsInclude?: any;
+    }): Promise<void | null> {
+      const res = await useStockOrderApi().fetchAllStockOrdersPagination({
         page: currentPage,
         searchString,
         isArchive: archive,
@@ -91,17 +83,18 @@ export const useStockOrderStore = defineStore('stock-order', {
 
       this.addAllStockOrders(res);
     },
+
     async fetchStockOrdersCount(): Promise<number> {
-      const res = await Req(`api/stock-order/count/`);
+      const res = await useStockOrderApi().fetchStockOrdersCount();
       if (!res) return 0;
 
       return res;
     },
-    async fetchBannedStockOrder(_id: number): Promise<ModelStockOrder> {
-      return await Reqi(`api/stock-order/banned/${_id}`, {
-        method: 'delete'
-      });
+
+    async fetchBannedStockOrder(_id: number): Promise<ModelStockOrder | null> {
+      return await useStockOrderApi().fetchBannedStockOrder(_id);
     },
+
     /**
      * 
      * @param {*} data : {
@@ -123,66 +116,58 @@ export const useStockOrderStore = defineStore('stock-order', {
     async fetchCreateStockOrder(
       data: CreateStockOrderDtoZodType
     ): Promise<ModelStockOrder | null> {
-      const res = await Req(`api/stock-order/`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify(data)
-      });
-
+      const res = await useStockOrderApi().createStockOrder(data);
       if (!res) return null;
 
       return res;
     },
+
     async fetchOneStockOrder(
       dto: GetOneStockOrderDto
     ): Promise<ModelStockOrder | null> {
-      return await useStockOrder().fetchOneStockOrder(dto);
+      return await useStockOrderApi().fetchOneStockOrder(dto);
     },
+
     /**
      *
      * @param {
-     *  id_object: number,
-     *  type_object: 'cbed' | 'product' | 'detal'
+     *  entityId: number,
+     *  typeObject: 'cbed' | 'product' | 'detal'
      * }
      * @returns
      */
     async fetchStockOrderByObject({
       entityId,
       typeObject
-    }): Promise<ModelStockOrderItem[]> {
-      const res = await Req(
-        `api/stock-order/by_obj_id/${entityId}/${typeObject}`
+    }: {
+      entityId: number;
+      typeObject: string;
+    }): Promise<ModelStockOrderItem[] | null> {
+      const res = await useStockOrderApi().fetchStockOrdersByObjectId(
+        entityId,
+        typeObject
       );
       if (!res) return null;
 
       return res;
     },
-    async fetchStockOrderItemDelete(entityId: number): Promise<boolean> {
-      const res = await Req(`api/stock-order/items/${entityId}`, {
-        method: 'delete'
-      });
 
+    async fetchStockOrderItemDelete(entityId: number): Promise<boolean> {
+      const res = await useStockOrderApi().fetchStockOrderItemDelete(entityId);
       return Boolean(res);
     },
-    async getOneStockOrderItem(entityId: number): Promise<ModelStockOrderItem> {
-      const res = await Req(`api/stock-order/item/${entityId}`);
+
+    async getOneStockOrderItem(
+      entityId: number
+    ): Promise<ModelStockOrderItem | null> {
+      const res = await useStockOrderApi().fetchOneStockOrderItem(entityId);
       return res;
     },
 
     async fetchUpdateStockOrderItem(
       data: UpdateStockOrderItemDtoZodType
-    ): Promise<ModelStockOrderItem> {
-      return await Reqi(`api/stock-order/items`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'PUT',
-        body: JSON.stringify(data)
-      });
+    ): Promise<ModelStockOrderItem | null> {
+      return await useStockOrderApi().fetchUpdateStockOrderItem(data);
     },
 
     async fetchUpdateStockOrder(
@@ -191,20 +176,15 @@ export const useStockOrderStore = defineStore('stock-order', {
         description: string;
       }
     ): Promise<ModelStockOrder | null> {
-      return await Reqi(`api/stock-order/update/${id}`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'PUT',
-        body: JSON.stringify(data)
-      });
+      return await useStockOrderApi().fetchUpdateStockOrder(id, data);
     },
 
     async fetchGetStockOrderItemByStockOrerdId(
       stockOrderId: number
-    ): Promise<ModelStockOrderItem[]> {
-      return await Reqi(`api/stock-order/by-stock-order/${stockOrderId}`);
+    ): Promise<ModelStockOrderItem[] | null> {
+      return await useStockOrderApi().fetchStockOrderItemsByOrderId(
+        stockOrderId
+      );
     },
 
     clearStockOrders() {

@@ -20,6 +20,8 @@ import { useFormatPosition } from '@/extensions/production-task/use-format-posit
 import { IRangeForDatePicker } from '@pksep/yui';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
+import useProductionTask from '@/api/production-task';
+import { isClientError } from '@pksep/reqi';
 
 export interface ICreateProductionTaskFunctionsOptions {
   state: ICreateProductionTaskState;
@@ -31,6 +33,8 @@ export const useCreateProductionTaskFunctions = (
   options: ICreateProductionTaskFunctionsOptions
 ) => {
   const { state, props, emits } = options;
+
+  const { fetchAddingProductionTaskPosition } = useProductionTask();
 
   // Массив для элементов свитча
   const switchItem: ISwtichItem<ProductionTaskDeficitFilterEnum>[] = [
@@ -188,6 +192,8 @@ export const useCreateProductionTaskFunctions = (
     isNew: boolean = true,
     operations: ModelProductionOperationPos
   ): Promise<any> => {
+    if (state.isFectching) return;
+    state.isFectching = true;
     const productionOperationPos = useFormatPosition(
       state.selectedPositionPO.map((el, idx) => ({ ...el, idx })),
       operations
@@ -220,6 +226,20 @@ export const useCreateProductionTaskFunctions = (
       };
     });
 
+    for (const pos of productionOperationPos) {
+      for (const element of pos.operationPositions) {
+        if (!element.employeeId) {
+          return showMessage('', 'Выберите сотрудника для операций', 'e');
+        }
+
+        if (state.productionOperationType === StockOrderType.metall) {
+          if (!element.equipmentId) {
+            return showMessage('', 'Выберите оборудование для операций', 'e');
+          }
+        }
+      }
+    }
+
     const data = isNew
       ? {
           dueDate: state.dueDate,
@@ -243,29 +263,37 @@ export const useCreateProductionTaskFunctions = (
         showMessage('', 'Ошибка при создании', 'e');
       }
     } else {
-      const promises = data.productionOperationPos.map(pos =>
-        productionTaskStore.addingProductionTaskPositions({
-          type: state.productionOperationType,
-          production_task_id: data.productionTaskId,
-          operation_positions: pos.operationPositions,
-          quantity: pos.quantity,
-          idx: pos.idx,
-          ass_id: pos.id,
-          metall_id: pos.id
-        })
-      );
+      try {
+        const promises = data.productionOperationPos.map(pos =>
+          fetchAddingProductionTaskPosition({
+            type: state.productionOperationType,
+            production_task_id: data.productionTaskId,
+            operation_positions: pos.operationPositions,
+            quantity: pos.quantity,
+            idx: pos.idx,
+            ass_id: pos.id,
+            metall_id: pos.id
+          })
+        );
 
-      const results = await Promise.all(promises);
-      result = results.every(Boolean);
-      if (result) {
+        await Promise.all(promises);
+
         showMessage('', 'Позиция успешно создано', 's');
         emits('unmount-add-position');
-      } else {
-        showMessage('', 'Ошибка при создания', 'e');
+      } catch (error) {
+        if (isClientError(error)) {
+          showMessage('', error.message, 'e');
+          return;
+        }
+
+        throw error;
+      } finally {
+        state.isFectching = false;
       }
     }
 
     setTimeout(() => (state.loader = false), 1000);
+    state.isFectching = false;
 
     return result;
   };
@@ -324,6 +352,8 @@ export const useCreateProductionTaskFunctions = (
   ): Promise<void> => {
     const value = switchAction(item);
     state.deficitFilter = value;
+    state.allCount = 0;
+    state.items = [];
 
     await unmountRefreshFilter(state.filterObject);
   };

@@ -4,6 +4,17 @@
     class="body-equipment-by-production-task"
     :data-testid
   >
+    <YBaseFilter
+      v-model="stateTable.typeOperationId"
+      default-option="Все"
+      no-option-text="Все"
+      title="Тип операции:"
+      is-posible-to-clear
+      is-search
+      :disabled="stateTable.isFetching"
+      :options="stateTypeOperationFilter.options"
+    />
+
     <div
       class="body-equipment-by-production-task__table-wrapper"
       :data-testid="`${dataTestid}-TableWrapper`"
@@ -19,6 +30,7 @@
 
     <YButton
       class="body-equipment-by-production-task__button"
+      data-tour-id="EquipmentTask-Print"
       size="small"
       :data-testid="`${dataTestid}-ButtonPrint`"
       @click="handlePrint"
@@ -78,7 +90,11 @@ withDefaults(defineProps<IDataTestidProp>(), {
   dataTestid: 'BodyEquipmentByProductionTask'
 });
 
-const { state: stateTable, handlePrint } = useTableEquipmentByProductionTask({
+const {
+  state: stateTable,
+  handlePrint,
+  stateTypeOperationFilter
+} = useTableEquipmentByProductionTask({
   decorators: {
     fetch: calle => {
       return async () => {

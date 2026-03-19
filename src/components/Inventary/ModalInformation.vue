@@ -1,5 +1,9 @@
 <template>
-  <YModal v-bind="props" class="short-information__modal" @close="closeModal">
+  <ModalRight
+    v-bind="props"
+    class="short-information__modal"
+    @unmount-close="closeModal"
+  >
     <section
       v-if="state.inventary && state.inventary.name"
       class="short-information"
@@ -120,7 +124,7 @@
       :type="ActionEntityTypes.inventary"
       @unmount-close="state.historyShow = false"
     />
-  </YModal>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
@@ -134,6 +138,7 @@ import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const emits = defineEmits<IYModalEmit>();
 

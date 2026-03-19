@@ -1,100 +1,140 @@
 <template>
-  <BasePage>
+  <BasePage data-tour-id="BaseEquipment-Main" @unmount-support="startThisTour">
     <template #title>База Оборудования</template>
     <template #default>
-      <TableEquipmentList data-testid="BaseEquipment" />
+      <div class="base-equipment__main">
+        <div class="base-equipment__filters">
+          <Chip
+            v-model="state.isSortedByAttention"
+            class="base-equipment__chip"
+            name="attention"
+            :value="true"
+          >
+            Фильтровать по отметке
+          </Chip>
 
-      <div
-        v-if="state.hasAcess"
-        class="action-btns"
-        data-testid="BaseEquipment-ActionsButtons"
-      >
-        <YButton
-          data-testid="BaseEquipment-ActionsButtons-Add"
-          size="small"
-          @click="$router.push({ name: 'equipment-add' })"
+          <Chip
+            v-model="state.isSortedByDate"
+            class="base-equipment__chip"
+            name="date-create"
+            :value="true"
+          >
+            Сортировать по дате создания
+          </Chip>
+
+          <Chip
+            v-model="state.isSortedByOwn"
+            class="base-equipment__chip"
+            name="own"
+            :value="true"
+          >
+            Показать мои
+          </Chip>
+        </div>
+
+        <TableEquipmentList
+          data-testid="BaseEquipment"
+          :is-sorted-by-attention="state.isSortedByAttention"
+          :is-sorted-by-date="state.isSortedByDate"
+          :is-sorted-by-own="state.isSortedByOwn"
+        />
+
+        <div
+          v-if="state.hasAcess"
+          class="action-btns"
+          data-testid="BaseEquipment-ActionsButtons"
         >
-          <template v-slot:left-icon>
-            <YIcon
-              data-testid="BaseEquipment-ActionsButtons-Add-Icon"
-              height="16"
-              name="plus"
-              width="16"
-            />
-          </template>
+          <YButton
+            data-testid="BaseEquipment-ActionsButtons-Add"
+            data-tour-id="BaseEquipment-CreateBtn"
+            size="small"
+            @click="$router.push({ name: 'equipment-add' })"
+          >
+            <template v-slot:left-icon>
+              <YIcon
+                data-testid="BaseEquipment-ActionsButtons-Add-Icon"
+                height="16"
+                name="plus"
+                width="16"
+              />
+            </template>
 
-          <template #default> Создать </template>
-        </YButton>
+            <template #default> Создать </template>
+          </YButton>
 
-        <YButton
-          data-testid="BaseEquipment-ActionsButtons-Copy"
-          size="small"
-          :disabled="!state.equipment"
-          @click="
-            $router.push({
-              name: 'equipment-edit',
-              params: {
-                copy: 'true',
-                id: state.equipment.id
-              }
-            })
-          "
-        >
-          <template v-slot:left-icon>
-            <YIcon
-              data-testid="BaseEquipment-ActionsButtons-Copy-Icon"
-              height="16"
-              name="plus"
-              width="16"
-            />
-          </template>
+          <YButton
+            data-testid="BaseEquipment-ActionsButtons-Copy"
+            data-tour-id="BaseEquipment-CreateCopyBtn"
+            size="small"
+            :disabled="!state.equipment"
+            @click="
+              $router.push({
+                name: 'equipment-edit',
+                params: {
+                  copy: 'true',
+                  id: state.equipment.id
+                }
+              })
+            "
+          >
+            <template v-slot:left-icon>
+              <YIcon
+                data-testid="BaseEquipment-ActionsButtons-Copy-Icon"
+                height="16"
+                name="plus"
+                width="16"
+              />
+            </template>
 
-          <template #default> Создать копированием </template>
-        </YButton>
+            <template #default> Создать копированием </template>
+          </YButton>
 
-        <YButton
-          data-testid="BaseEquipment-ActionsButtons-Edit"
-          size="small"
-          :disabled="!state.equipment"
-          @click="
-            $router.push({
-              name: 'equipment-edit',
-              params: {
-                copy: 'false',
-                id: state.equipment.id
-              }
-            })
-          "
-        >
-          <template v-slot:left-icon>
-            <YIcon
-              data-testid="BaseEquipment-ActionsButtons-Edit-Icon"
-              height="16"
-              name="editing"
-              width="16"
-            />
-          </template>
+          <YButton
+            data-testid="BaseEquipment-ActionsButtons-Edit"
+            data-tour-id="BaseEquipment-EditBtn"
+            size="small"
+            :disabled="!state.equipment"
+            @click="
+              $router.push({
+                name: 'equipment-edit',
+                params: {
+                  copy: 'false',
+                  id: state.equipment.id
+                }
+              })
+            "
+          >
+            <template v-slot:left-icon>
+              <YIcon
+                data-testid="BaseEquipment-ActionsButtons-Edit-Icon"
+                height="16"
+                name="editing"
+                width="16"
+              />
+            </template>
 
-          <template #default> Редактировать </template>
-        </YButton>
+            <template #default> Редактировать </template>
+          </YButton>
 
-        <YButton
-          data-testid="BaseEquipment-ActionsButtons-Archive"
-          size="small"
-          :disabled="!state.equipment"
-          @click="openBan"
-        >
-          <template v-slot:left-icon>
-            <YIcon
-              data-testid="BaseEquipment-ActionsButtons-Archive-Icon"
-              height="16"
-              name="archive"
-              width="16"
-            />
-          </template>
+          <YButton
+            data-testid="BaseEquipment-ActionsButtons-Archive"
+            data-tour-id="BaseEquipment-ArchiveBtn"
+            size="small"
+            :disabled="!state.equipment"
+            @click="openBan"
+          >
+            <template v-slot:left-icon>
+              <YIcon
+                data-testid="BaseEquipment-ActionsButtons-Archive-Icon"
+                height="16"
+                name="archive"
+                width="16"
+              />
+            </template>
 
-          <template #default> Архив </template>
-        </YButton>
+            <template #default> Архив </template>
+          </YButton>
+        </div>
       </div>
     </template>
   </BasePage>
@@ -120,15 +160,22 @@ import { useAuthStore } from '@/stores/auth';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import { useTour } from '@/extensions/use-tour';
+import { baseEquipmentTour } from './base-equipment.tour';
+import Chip from '@/UI/Chips/Chip.vue';
 
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
+const { startThisTour } = useTour('base-equipment-tour', baseEquipmentTour);
 const state = reactive({
   loader: false,
   itemFiles: null,
   showFile: false,
   showProviders: false,
   banDialogOpen: false,
+  isSortedByAttention: false,
+  isSortedByDate: false,
+  isSortedByOwn: false,
 
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
@@ -162,9 +209,19 @@ h3 {
 }
 
 .action-btns {
-  margin-top: 10px;
   display: flex;
   justify-content: end;
+  gap: 10px;
+}
+
+.base-equipment__main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.base-equipment__filters {
+  display: flex;
   gap: 10px;
 }
 </style>

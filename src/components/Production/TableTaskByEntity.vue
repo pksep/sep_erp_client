@@ -7,6 +7,7 @@
       >
         <YTableTh
           class="table-task-by-entity__th table-task-by-entity__th_number"
+          data-tour-id="EntityTaskTable-Th-Number"
           :data-testid="`${dataTestid}-HeadRow-Number`"
         >
           №
@@ -14,6 +15,7 @@
 
         <YTableTh
           class="table-task-by-entity__th table-task-by-entity__th_number-pt"
+          data-tour-id="EntityTaskTable-Th-PTNumber"
           :data-testid="`${dataTestid}-HeadRow-NumberPT`"
         >
           Номер ПЗ
@@ -21,6 +23,7 @@
 
         <YTableTh
           class="table-task-by-entity__th table-task-by-entity__th_date-create"
+          data-tour-id="EntityTaskTable-Th-DateCreate"
           :data-testid="`${dataTestid}-HeadRow-DateCreate`"
         >
           Дата создания
@@ -28,6 +31,7 @@
 
         <YTableTh
           class="table-task-by-entity__th table-task-by-entity__th_pt-to-assembly-metal"
+          data-tour-id="EntityTaskTable-Th-Type"
           :data-testid="`${dataTestid}-HeadRow-PTToAssemblyMetal`"
         >
           ПЗ на сборку/МО
@@ -35,6 +39,7 @@
 
         <YTableTh
           class="table-task-by-entity__th table-task-by-entity__th_execution-time"
+          data-tour-id="EntityTaskTable-Th-Time"
           :data-testid="`${dataTestid}-HeadRow-ExecutionTime`"
         >
           Время выполнения ч/мин
@@ -42,6 +47,7 @@
 
         <YTableTh
           class="table-task-by-entity__th table-task-by-entity__th_total-percent"
+          data-tour-id="EntityTaskTable-Th-Percent"
           :data-testid="`${dataTestid}-HeadRow-TotalPercent`"
         >
           Общий % выполнения
@@ -49,6 +55,7 @@
 
         <YTableTh
           class="table-task-by-entity__th table-task-by-entity__th_date-execution"
+          data-tour-id="EntityTaskTable-Th-DateExec"
           :data-testid="`${dataTestid}-HeadRow-DateExecution`"
         >
           Дата выполнения
@@ -56,6 +63,7 @@
 
         <YTableTh
           class="table-task-by-entity__th table-task-by-entity__th_description"
+          data-tour-id="EntityTaskTable-Th-Desc"
           :data-testid="`${dataTestid}-HeadRow-Description`"
         >
           Описание

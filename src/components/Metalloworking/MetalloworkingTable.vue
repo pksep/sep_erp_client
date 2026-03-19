@@ -11,6 +11,7 @@
       >
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_checkbox"
+          data-tour-id="MetalloworkingTable-HeadRow-TotalCheckbox"
           :data-testid="`${props.dataTestid}-HeadRow-TotalCheckbox`"
         >
           <div
@@ -30,11 +31,13 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_popover"
+          data-tour-id="MetalloworkingTable-HeadRow-Popover"
           :data-testid="`${props.dataTestid}-HeadRow-Popover`"
         />
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_number"
+          data-tour-id="MetalloworkingTable-HeadRow-Number"
           :class="{
             'metalloworking-table__th_selected':
               props.selectedColumns.has('number')
@@ -46,6 +49,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_image"
+          data-tour-id="MetalloworkingTable-HeadRow-Image"
           :class="{
             'metalloworking-table__th_selected':
               props.selectedColumns.has('image')
@@ -57,6 +61,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_designation"
+          data-tour-id="MetalloworkingTable-HeadRow-Designation"
           :class="{
             'metalloworking-table__th_selected':
               props.selectedColumns.has('designation')
@@ -68,6 +73,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_name"
+          data-tour-id="MetalloworkingTable-HeadRow-Name"
           :class="{
             'metalloworking-table__th_selected':
               props.selectedColumns.has('name')
@@ -79,6 +85,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_calculate-needs-time"
+          data-tour-id="MetalloworkingTable-HeadRow-calculateNeedsTime"
           :class="{
             'metalloworking-table__th_selected':
               props.selectedColumns.has('calculateNeedsTime')
@@ -90,6 +97,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_calculated-create-time"
+          data-tour-id="MetalloworkingTable-HeadRow-calculatedCreateTime"
           :class="{
             'metalloworking-table__th_selected': props.selectedColumns.has(
               'calculatedCreateTime'
@@ -102,6 +110,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_ordered-by-production"
+          data-tour-id="MetalloworkingTable-HeadRow-OrderedByProduction"
           :class="{
             'metalloworking-table__th_selected': props.selectedColumns.has(
               'orderedByProduction'
@@ -114,6 +123,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_orderd"
+          data-tour-id="MetalloworkingTable-HeadRow-Ordered"
           :class="{
             'metalloworking-table__th_selected':
               props.selectedColumns.has('ordered')
@@ -125,6 +135,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_data-urgency"
+          data-tour-id="MetalloworkingTable-HeadRow-DateByUrgency"
           :class="{
             'metalloworking-table__th_selected':
               props.selectedColumns.has('dateByUrgency')
@@ -136,6 +147,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_data-shipment"
+          data-tour-id="MetalloworkingTable-HeadRow-DateShipment"
           :class="{
             'metalloworking-table__th_selected':
               props.selectedColumns.has('dateShipment')
@@ -147,6 +159,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_workpieces"
+          data-tour-id="MetalloworkingTable-HeadRow-Workpieces"
           :class="{
             'metalloworking-table__th_selected': props.selectedColumns.has(
               'workpieceParameters'
@@ -159,6 +172,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_material"
+          data-tour-id="MetalloworkingTable-HeadRow-Material"
           :class="{
             'metalloworking-table__th_selected':
               props.selectedColumns.has('material')
@@ -170,6 +184,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_operation"
+          data-tour-id="MetalloworkingTable-HeadRow-Operation"
           :class="{
             'metalloworking-table__th_selected':
               props.selectedColumns.has('operations')
@@ -181,6 +196,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_readness"
+          data-tour-id="MetalloworkingTable-HeadRow-Readiness"
           :class="{
             'metalloworking-table__th_selected':
               props.selectedColumns.has('readness')
@@ -192,6 +208,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_time"
+          data-tour-id="MetalloworkingTable-HeadRow-Time"
           :class="{
             'metalloworking-table__th_selected':
               props.selectedColumns.has('timeToProduction')
@@ -203,6 +220,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_waste"
+          data-tour-id="MetalloworkingTable-HeadRow-Waste"
           :class="{
             'metalloworking-table__th_selected':
               props.selectedColumns.has('waste')
@@ -324,15 +342,37 @@
           class="metalloworking-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
-          {{ item.calculatedCreateTime }}
+          {{
+            item.calculatedCreateTime
+              ? getLocalDateAndTime(item.calculatedCreateTime, true)
+              : '-'
+          }}
         </YTableTd>
 
         <!-- Расчётная дата изготовления -->
         <YTableTd
           class="metalloworking-table__td center"
+          :class="[
+            getAlertDateClass(
+              item.calculateNeedsTime,
+              item.calculatedCreateTime
+            ),
+            {
+              color_red: getAlertIsNotExistMainTime(item?.operationsArr)
+            }
+          ]"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
-          {{ item.calculateNeedsTime }}
+          {{
+            item.calculateNeedsTime
+              ? getLocalDateAndTime(item.calculateNeedsTime, true)
+              : '-'
+          }}
+
+          <TableIsNotExistTimeIcon
+            v-if="getAlertIsNotExistMainTime(item?.operationsArr)"
+            class="metalloworking-table__icon metalloworking-table__icon_not-exist"
+          />
         </YTableTd>
 
         <!-- Заказано по ПЗ -->
@@ -507,9 +547,13 @@ import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import ModalDescription from '@/UI/ModalDescription.vue';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import {
   IzdType,
   ModelDocuments,
@@ -817,6 +861,7 @@ th.metalloworking-table__th_selected {
 }
 
 .metalloworking-table__td {
+  position: relative;
   --td-vertical-padding: 4px;
   hyphens: auto;
   overflow-wrap: anywhere;
@@ -842,5 +887,12 @@ th.metalloworking-table__th_selected {
 
 .metalloworking-table__icons {
   display: flex;
+}
+
+.metalloworking-table__icon_not-exist {
+  color: var(--text-color);
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
 }
 </style>

@@ -139,7 +139,7 @@
           v-if="typeWorking === StockOrderType.metall"
           class="common-table__th"
           data-testid="CommonTable-Header-NumberPT"
-          >Номер Пз сборки</YTableTh
+          >Номер ПЗ сборки</YTableTh
         >
 
         <YTableTh

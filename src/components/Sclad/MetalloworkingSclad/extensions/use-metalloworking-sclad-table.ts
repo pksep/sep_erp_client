@@ -15,6 +15,7 @@ import {
   IFiltersByByOrder,
   IFiltersByParents,
   ModelMetaloworking,
+  ModelProductionOperationPos,
   ModelTechProcess,
   moreMinusNum,
   OrderTypeEnum,
@@ -276,6 +277,12 @@ const useMetalloworkinScladTable = (options?: {
     items: (ModelMetaloworking & {
       tech_process?: ModelTechProcess;
       precentCreated: string;
+      production_operation_pos?: ModelProductionOperationPos[];
+      production_task?: [
+        {
+          production_operation_pos?: ModelProductionOperationPos[];
+        }
+      ];
     })[]
   ): IMetalloworkingScladExtensionTableItem[] =>
     items.map(item => getMetalloworkingScladExtensionTableItem(item));
@@ -284,14 +291,30 @@ const useMetalloworkinScladTable = (options?: {
     item: ModelMetaloworking & {
       tech_process?: ModelTechProcess;
       precentCreated: string;
+      production_operation_pos?: ModelProductionOperationPos[];
+      production_task?: [
+        {
+          production_operation_pos?: ModelProductionOperationPos[];
+        }
+      ];
     }
   ): IMetalloworkingScladExtensionTableItem => {
-    const productionOperationTas =
-      item.production_task?.[0]?.production_operation_pos?.find(
-        operation => operation.id === item.id
+    let productionOperationPos: ModelProductionOperationPos[] = [];
+    if (item.production_task) {
+      const tasks = item.production_task?.[0].production_operation_pos.filter(
+        pos => pos.metall_id === item.id
       );
 
-    const orderedByProduction = productionOperationTas?.quantity || 0;
+      productionOperationPos = tasks || [];
+    } else {
+      productionOperationPos = item.production_operation_pos || [];
+    }
+
+    const orderedByProduction = productionOperationPos.reduce(
+      (sum: number, item: ModelProductionOperationPos) => sum + item.quantity,
+      0
+    );
+
     return {
       countOnWarehouse: item?.detal?.quantity || 0,
       dateByUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
@@ -451,7 +474,7 @@ const useMetalloworkinScladTable = (options?: {
         body {
           zoom: 0.7;
         }
-        
+
         body .link {
           color: black !important;
           text-decoration:none !important;

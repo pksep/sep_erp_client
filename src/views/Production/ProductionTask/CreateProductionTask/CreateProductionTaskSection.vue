@@ -29,6 +29,7 @@
     >
       <YSwitch
         class="create-production-task__switch"
+        :disabled="state.loader"
         :items="types"
         @change="handleSwitch"
       />
@@ -48,11 +49,6 @@
           @scroll="callPagination"
           @unmount-change-position="items => unmountPosition(items)"
           @unmount-search="searchStr => handleSearch(searchStr)"
-        />
-
-        <MiniLoader
-          v-if="state.loader && state.items.length === 0"
-          data-testid="CreateProductionTask-ModalLoader"
         />
       </div>
     </div>
@@ -77,7 +73,6 @@ import HeadFilter from '@/views/Production/ProductionTask/CreateProductionTask/H
 import { ICreateProductionTask } from './interfaces/interface';
 import { handleScroll } from '@/utils/pagination';
 import { StockOrderType } from '@pksep/zod-shared';
-import MiniLoader from '@/UI/MiniLoader.vue';
 
 import { useCreateProductionTaskFunctions } from '@/views/Production/ProductionTask/CreateProductionTask/extenstions/use-create-production-task-functions';
 import { ICreateProductionTaskState } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/production-task-extenstions';

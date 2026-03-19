@@ -1,14 +1,127 @@
 import serverApi from '@/utils/api/server-api';
 import {
+  ChangeDateUrgencyDto,
+  GetAttributesDto,
+  IPaginationReturnData,
+  ModelShComplit,
   ModelShipments,
+  ShCheckDto,
+  ShipmentCheckPaginationDto,
   ShipmentsListPaginationDto,
-  ShipmentsListPaginationResponseDto
+  ShipmentsListPaginationResponseDto,
+  ShipmentsPaginateDto,
+  UpCreateShipmentsDto
 } from '@pksep/zod-shared';
 
 const useShipments = () => {
+  const fetchCreateShipments = async (
+    data: UpCreateShipmentsDto
+  ): Promise<ModelShipments> => {
+    const res = await serverApi.post(`/shipments`, data, {
+      parsed: true
+    });
+    return res?.data;
+  };
+
+  const createShComplit = async (data: ShCheckDto): Promise<boolean> => {
+    const res = await serverApi.post(`/shipments/shcheck`, data, {
+      parsed: true
+    });
+    return Boolean(res);
+  };
+
+  const fetchShComplitPagination = async (
+    data: ShipmentCheckPaginationDto
+  ): Promise<IPaginationReturnData<ModelShComplit>> => {
+    const res = await serverApi.post(`/shipments/shcheck/pagination`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const createShUpdate = async (data: FormData): Promise<ModelShComplit> => {
+    // serverApi handles FormData automatically if passed as body
+    const res = await serverApi.post(`/shipments/shcheckupdate`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchShComplitById = async (id: number): Promise<ModelShComplit> => {
+    const res = await serverApi.get(`/shipments/shcomplite/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchShComplitByIdHead = async (id: number): Promise<boolean> => {
+    const res = await serverApi.head(`/shipments/shcomplite/${id}`);
+    return res.status === 200;
+  };
+
+  const fetchShComplitAll = async (): Promise<ModelShComplit[]> => {
+    const res = await serverApi.get(`/shipments/shcheck`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const combackComplit = async (id: number): Promise<boolean> => {
+    const res = await serverApi.delete(`/shipments/combackcomplit/${id}`, {
+      parsed: true
+    });
+    return Boolean(res);
+  };
+
+  const updateShipments = async (
+    data: UpCreateShipmentsDto
+  ): Promise<boolean> => {
+    const res = await serverApi.put(`/shipments`, data, {
+      parsed: true
+    });
+    return Boolean(res);
+  };
+
+  const fetchOneShipment = async (id: number): Promise<ModelShipments> => {
+    const res = await serverApi.get(`/shipments/oneships/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchShipmentsPagination = async (
+    data: ShipmentsPaginateDto
+  ): Promise<IPaginationReturnData<ModelShipments>> => {
+    const res = await serverApi.post(`/shipments/pagination`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const deleteShipments = async (id: number): Promise<boolean> => {
+    const res = await serverApi.delete(`/shipments/${id}`, {
+      parsed: true
+    });
+    return Boolean(res);
+  };
+
+  const fetchIncludesFolderSh = async (data: {
+    id: number;
+    includes: string[];
+  }): Promise<ModelShipments> => {
+    const res = await serverApi.post(
+      `/shipments/getinclude/${data.id}/`,
+      data,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
   /**
    * Возвращает заказ по ID
-   * @param entity
+   * @param id
    * @returns
    */
   const fetchAllShipmentsById = async (id: number): Promise<ModelShipments> => {
@@ -16,6 +129,22 @@ const useShipments = () => {
       parsed: true
     });
 
+    return res;
+  };
+
+  const fetchIzdToShipments = async (id: number): Promise<ModelShipments> => {
+    const res = await serverApi.get(`/shipments/one/izd/${id}/`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchAttributes = async (
+    dto: GetAttributesDto
+  ): Promise<ModelShipments[]> => {
+    const res = await serverApi.post(`/shipments/attributes/`, dto, {
+      parsed: true
+    });
     return res;
   };
 
@@ -40,9 +169,42 @@ const useShipments = () => {
     return res;
   };
 
+  const updateDateUrgency = async (
+    data: ChangeDateUrgencyDto
+  ): Promise<boolean> => {
+    const res = await serverApi.put(`/shipments/urgency`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchDocumentsShipments = async (id: number) => {
+    const res = await serverApi.get(`/shipments/documents/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
   return {
+    fetchCreateShipments,
+    createShComplit,
+    fetchShComplitPagination,
+    createShUpdate,
+    fetchShComplitById,
+    fetchShComplitByIdHead,
+    fetchShComplitAll,
+    combackComplit,
+    updateShipments,
+    fetchOneShipment,
+    fetchShipmentsPagination,
+    deleteShipments,
+    fetchIncludesFolderSh,
     fetchAllShipmentsById,
-    fetchAllShipmentsListPagination
+    fetchIzdToShipments,
+    fetchAttributes,
+    fetchAllShipmentsListPagination,
+    updateDateUrgency,
+    fetchDocumentsShipments
   };
 };
 

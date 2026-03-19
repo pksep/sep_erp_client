@@ -28,25 +28,42 @@
 
         <YTableTh
           data-testid="TaskTable-Th-NumberPZ"
+          data-tour-id="ProductionTaskTable-thPZNumber"
           :style="{ 'padding-inline': props.inModal ? '10px' : 0 }"
           >Номер ПЗ</YTableTh
         >
 
-        <YTableTh data-testid="TaskTable-Th-DateCreate">Дата создания</YTableTh>
+        <YTableTh
+          data-testid="TaskTable-Th-DateCreate"
+          data-tour-id="ProductionTaskTable-thDateCreate"
+          >Дата создания</YTableTh
+        >
 
-        <YTableTh data-testid="TaskTable-Th-TypePZ" style="padding-inline: 10px"
+        <YTableTh
+          data-testid="TaskTable-Th-TypePZ"
+          data-tour-id="ProductionTaskTable-thType"
+          style="padding-inline: 10px"
           >ПЗ на Сборку/МО</YTableTh
         >
 
         <YTableTh
           data-testid="TaskTable-Th-DateDone"
+          data-tour-id="ProductionTaskTable-thDueDate"
           :style="{ 'padding-inline': props.inModal ? 0 : '40px' }"
           >Дата выполнения</YTableTh
         >
 
-        <YTableTh data-testid="TaskTable-Th-Description">Описание</YTableTh>
+        <YTableTh
+          data-testid="TaskTable-Th-Description"
+          data-tour-id="ProductionTaskTable-thDescription"
+          >Описание</YTableTh
+        >
 
-        <YTableTh v-if="props.showStatus" data-testid="TaskTable-Th-Status">
+        <YTableTh
+          v-if="props.showStatus"
+          data-testid="TaskTable-Th-Status"
+          data-tour-id="ProductionTaskTable-thStatus"
+        >
           Статус
         </YTableTh>
       </YHeadTableRow>
@@ -56,6 +73,7 @@
       <YSearch
         v-model="state.searchValue"
         class="task-table__search"
+        data-tour-id="ProductionTaskTable-Search"
         placeholder="Поиск по обозначению, наименованию и номеру ПЗ"
         show-history
         @choosed="handleSearch"
