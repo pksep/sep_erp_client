@@ -11,19 +11,36 @@
           </div>
         </div>
 
-        <div class="task-by-operation__label">
-          <YCalendar is-range :range @change="handleChange" />
+        <div class="task-by-operation__row">
+          <div class="task-by-operation__label">
+            <YCalendar is-range :range @change="handleChange" />
 
-          <YBaseFilter
-            v-model="stateEquipments.equipmentIds"
-            class="task-by-operation__equipment-filter"
-            default-option="Не выбрано"
-            title="Оборудование:"
-            is-posible-to-clear
-            is-search
-            :options="stateEquipments.options"
-            @unmount-pagination="paginateEquipment"
-          />
+            <YBaseFilter
+              v-model="stateEquipments.equipmentIds"
+              class="task-by-operation__equipment-filter"
+              default-option="Не выбрано"
+              title="Оборудование:"
+              is-posible-to-clear
+              is-search
+              :options="stateEquipments.options"
+              @unmount-pagination="paginateEquipment"
+            />
+          </div>
+
+          <Accordion
+            class="task-by-operation__accordion"
+            data-testid="TaskByEquipment-Content-Accordion"
+            title="Загрузка оборудования"
+            open
+            :type="AccordionTypeEnum.white"
+          >
+            <WorkloadExecuterTable
+              class="task-by-operation__workload-table"
+              data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+              :executers="stateWorkload.items"
+              :type="StockOrderType.metall"
+            />
+          </Accordion>
         </div>
 
         <div class="task-by-operation__list">
@@ -96,6 +113,10 @@ import Loader from '@/UI/Loader.vue';
 import { IRangeForDatePicker } from '@/utils/interface';
 import useFilters from '@/extensions/filters/use-filter';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
+import Accordion from '@/UI/Accordion/Accordion.vue';
+import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 
 const router = useRouter();
 const {
@@ -135,6 +156,7 @@ const {
       : []
   }
 );
+const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 
 const state = reactive<{
   loader: boolean;
@@ -459,7 +481,13 @@ const init = async (): Promise<void> => {
     return router.go(-1);
   }
 
-  await Promise.all([loadEquipmentForFilter(), loadOperation()]);
+  await Promise.all([
+    loadEquipmentForFilter(),
+    loadOperation(),
+    fetchWorkload(StockOrderType.ass, {
+      typeOperationId: tOperationId
+    })
+  ]);
 };
 
 const setTotalTime = (): void => {
@@ -481,6 +509,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 15px;
+  --accordion-title-font-weight: 400;
 }
 .task-by-operation__list {
   background-color: var(--white);
@@ -520,5 +549,19 @@ onMounted(async () => {
 
 .task-by-operation__equipment-filter {
   --filter-padding: 11px 10px;
+}
+
+.task-by-operation__accordion {
+  width: 100%;
+  min-width: 755px;
+  max-width: 755px;
+}
+
+.task-by-operation__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 </style>
