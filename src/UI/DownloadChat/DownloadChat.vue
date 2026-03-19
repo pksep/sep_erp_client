@@ -29,112 +29,86 @@
 
     <YSwitch
       :data-testid="`${props.dataTestid}-OS-Switch`"
-      :default-value="switchContext.defaultValue"
-      :items="switchContext.items"
+      :default-value="DEFAULT_OS"
+      :items="SWITCH_ITEMS"
       @change="handleChangeOS"
     />
 
     <p
+      v-if="currentVersion"
       class="download-chat__version"
       :data-testid="`${props.dataTestid}-Version`"
     >
-      Версия приложения v1.19.2
+      Версия приложения v{{ currentVersion }}
     </p>
   </YModal>
 </template>
 
 <script setup lang="ts">
+import { computed, onMounted, reactive, ref } from 'vue';
 import QrcodeVue from 'qrcode.vue';
 import type { IYModalEmit } from '../interfaces/interfaces';
 import type { IDownloadChatProps } from './interfaces/interfaces';
-import { computed, ref } from 'vue';
+
+type OS = 'Android' | 'Ios';
 
 const props = withDefaults(defineProps<IDownloadChatProps>(), {});
+defineEmits<IYModalEmit>();
 
-const switchContext = {
-  items: [
-    {
-      value: 'Android',
-      label: 'Загрузить на Android',
-      icon: 'android'
-    },
-    { value: 'Ios', label: 'Загрузить на iOS', icon: 'apple' }
-  ],
-  defaultValue: 'Android'
+const CHAT_URL = import.meta.env.VITE_CHAT_URL;
+const DEFAULT_OS: OS = 'Android';
+
+const OS_CONFIG: Record<OS, { path: string; file: string }> = {
+  Android: {
+    path: 'release/android/app.apk',
+    file: 'release/android/version.txt'
+  },
+  Ios: { path: 'release/ios/app.ipa', file: 'release/ios/version.txt' }
 };
 
-const selectedDownloadPath = ref('release/android/app.apk');
+const SWITCH_ITEMS = [
+  { value: 'Android', label: 'Загрузить на Android', icon: 'android' },
+  { value: 'Ios', label: 'Загрузить на iOS', icon: 'apple' }
+];
+
+const selectedOS = ref<OS>(DEFAULT_OS);
+const versions = reactive<Record<OS, string | null>>({
+  Android: null,
+  Ios: null
+});
 
 const downloadUrl = computed(
-  () => import.meta.env.VITE_CHAT_URL + selectedDownloadPath.value
+  () => `${CHAT_URL}${OS_CONFIG[selectedOS.value].path}`
 );
+const currentVersion = computed(() => versions[selectedOS.value]);
 
 const handleChangeOS = (option: { value: string }): void => {
-  switch (option.value) {
-    case 'Android':
-      selectedDownloadPath.value = 'release/android/app.apk';
-      break;
-    case 'Ios':
-      selectedDownloadPath.value = 'release/ios/app.ipa';
-      break;
+  selectedOS.value = option.value as OS;
+};
+
+const fetchVersion = async (os: OS): Promise<string> => {
+  try {
+    const response = await fetch(`${CHAT_URL}/${OS_CONFIG[os].file}`);
+    if (!response.ok) throw new Error('Fetch failed');
+    return (await response.text()).trim();
+  } catch {
+    return '';
   }
 };
 
-defineEmits<IYModalEmit>();
+onMounted(async () => {
+  const results = await Promise.allSettled([
+    fetchVersion('Android'),
+    fetchVersion('Ios')
+  ]);
+
+  versions.Android =
+    results[0].status === 'fulfilled' ? results[0].value : null;
+  versions.Ios = results[1].status === 'fulfilled' ? results[1].value : null;
+});
 </script>
 
 <style scoped>
-.modal-yui-kit {
-  max-width: fit-content !important;
-}
-
-.switch-yui-kit-list {
-  background-color: var(--blue9) !important;
-  margin-top: 24px !important;
-  width: calc(100% + 30px) !important;
-}
-
-:deep(.switch-yui-kit-item) {
-  height: 50px !important;
-  font-size: 20px !important;
-  line-height: 24px !important;
-}
-
-:deep(.switch-yui-kit-item svg) {
-  width: 28px !important;
-  height: 28px !important;
-}
-
-h3.download-chat__title {
-  color: var(--text-color);
-  font-size: 20px;
-  font-weight: bold;
-  margin-top: 24px;
-  margin-bottom: 10px;
-}
-
-p.download-chat__description {
-  font-size: 18px;
-  color: var(--text-neutral-color);
-  text-align: center;
-  margin: 0;
-  margin-bottom: 8px;
-  padding: 0;
-}
-
-p.download-chat__version {
-  font-size: 16px;
-  color: var(--text-light-color);
-  text-align: center;
-  margin: 24px 0 8px;
-  padding: 0;
-  line-height: 19px;
-}
-
-.modal-yui-kit {
-  max-width: 320px;
-}
-
 :deep(.modal-yui-kit__modal-content) {
   padding: 16px;
   display: grid;
@@ -150,5 +124,47 @@ p.download-chat__version {
   align-items: center;
   border-radius: 10px;
   padding: 30px;
+}
+
+.download-chat__title {
+  color: var(--text-color);
+  font-size: 20px;
+  font-weight: bold;
+  margin-top: 24px;
+  margin-bottom: 10px;
+}
+
+.download-chat__description {
+  font-size: 18px;
+  color: var(--text-neutral-color);
+  text-align: center;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.download-chat__version {
+  font-size: 16px;
+  color: var(--text-light-color);
+  text-align: center;
+  margin: 24px 0 8px;
+  padding: 0;
+  line-height: 19px;
+}
+
+:deep(.switch-yui-kit-list) {
+  background-color: var(--blue9) !important;
+  margin-top: 24px !important;
+  width: calc(100% + 30px) !important;
+}
+
+:deep(.switch-yui-kit-item) {
+  height: 50px !important;
+  font-size: 20px !important;
+  line-height: 24px !important;
+}
+
+:deep(.switch-yui-kit-item svg) {
+  width: 28px !important;
+  height: 28px !important;
 }
 </style>
