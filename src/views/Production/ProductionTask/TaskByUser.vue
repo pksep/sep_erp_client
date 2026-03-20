@@ -60,14 +60,14 @@
               Время:
             </div>
 
-          <div data-tour-id="TaskByUser-Filter-Time">
-            <YTimePicker
-              data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
-              hide-clear-button
-              :model-value="date"
-              @update:model-value="handleChangeTime"
-            />
-          </div>
+            <div data-tour-id="TaskByUser-Filter-Time">
+              <YTimePicker
+                data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
+                hide-clear-button
+                :model-value="date"
+                @update:model-value="handleChangeTime"
+              />
+            </div>
 
             <YCalendar
               data-tour-id="TaskByUser-Filter-Range"

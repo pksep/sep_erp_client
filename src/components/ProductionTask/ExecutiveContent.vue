@@ -1053,9 +1053,9 @@
   <YButton
     id="task-by-user-print"
     class="task-by-user__button"
+    data-tour-id="TaskByUser-PrintButton"
     size="small"
     :data-testid="`${dataTestid}-PrintButton`"
-    data-tour-id="TaskByUser-PrintButton"
     @click="handlePrint"
   >
     <template #left-icon>
