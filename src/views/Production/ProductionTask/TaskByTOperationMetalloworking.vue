@@ -1,23 +1,36 @@
 <template>
-  <BasePage class="task-by-operation">
+  <BasePage
+    class="task-by-operation"
+    data-testid="TaskByTOperationMetalloworking"
+    @unmount-support="startTour"
+  >
     <template #title> Производственные задания по операции </template>
 
     <template #default>
       <div id="task-by-operation-content" class="task-by-operation__content">
         <div class="task-by-operation__label">
           <div class="task-by-operation__label-title">Операция:</div>
-          <div class="task-by-operation__equipment">
+          <div
+            class="task-by-operation__equipment"
+            data-tour-id="TaskByTOperation-Operation"
+          >
             {{ state.data.operation?.name }}
           </div>
         </div>
 
         <div class="task-by-operation__row">
           <div class="task-by-operation__label">
-            <YCalendar is-range :range @change="handleChange" />
+            <YCalendar
+              data-tour-id="TaskByTOperation-DateRange"
+              is-range
+              :range
+              @change="handleChange"
+            />
 
             <YBaseFilter
               v-model="stateEquipments.equipmentIds"
               class="task-by-operation__equipment-filter"
+              data-tour-id="TaskByTOperation-EquipmentFilter"
               default-option="Не выбрано"
               title="Оборудование:"
               is-posible-to-clear
@@ -30,6 +43,7 @@
           <Accordion
             class="task-by-operation__accordion"
             data-testid="TaskByEquipment-Content-Accordion"
+            data-tour-id="TaskByTOperation-Accordion-Workload"
             title="Загрузка оборудования"
             open
             :type="AccordionTypeEnum.white"
@@ -62,6 +76,7 @@
         <YButton
           id="task-by-operation-print"
           class="task-by-operation__button"
+          data-tour-id="TaskByTOperation-Print"
           size="small"
           @click="handlePrint"
         >
@@ -119,8 +134,11 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
+import { useOnboardingStore } from '@/stores/onboarding';
+import { taskByTOperationMetalloworkingTour } from '@/views/Production/ProductionTask/task-by-toperation-metalloworking.tour';
 
 const router = useRouter();
+const onboardingStore = useOnboardingStore();
 const {
   fetchProductionTaskByTOperation,
   fetchSetEquipmentToProductionTaskItem
@@ -506,6 +524,14 @@ const setTotalTime = (): void => {
     remainingForPt: state?.data?.totalData?.totalProductionTaskOrdered || 0,
     timeToPrepare: state?.data?.totalData?.totalProductionTime || 0
   };
+};
+
+const startTour = () => {
+  onboardingStore.registerTour(
+    'task-by-toperation-metalloworking',
+    taskByTOperationMetalloworkingTour
+  );
+  onboardingStore.runTour('task-by-toperation-metalloworking');
 };
 
 onMounted(async () => {

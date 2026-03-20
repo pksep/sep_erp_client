@@ -96,37 +96,89 @@
       <YHeadTableRow class="executive-table__head-row">
         <!-- <YTableTh class="executive-table__th" rowspan="2" /> -->
 
-        <YTableTh class="executive-table__th" rowspan="2" />
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-Popup"
+          rowspan="2"
+        />
 
-        <YTableTh class="executive-table__th" rowspan="2"> № </YTableTh>
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-Number"
+          rowspan="2"
+        >
+          №
+        </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2"> № ПЗ </YTableTh>
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-NumberPT"
+          rowspan="2"
+        >
+          № ПЗ
+        </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-Equipment"
+          rowspan="2"
+        >
           {{ executerThLabel }}
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-DateExecute"
+          rowspan="2"
+        >
           Дата выполнения
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2"> Описание </YTableTh>
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-Description"
+          rowspan="2"
+        >
+          Описание
+        </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-Mark"
+          rowspan="2"
+        >
           Создать отметку
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2"> Тип </YTableTh>
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-Type"
+          rowspan="2"
+        >
+          Тип
+        </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-Image"
+          rowspan="2"
+        >
           Изображение
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-Designation"
+          rowspan="2"
+        >
           Обозначение
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-Name"
+          rowspan="2"
+        >
           Наименование
         </YTableTh>
 
@@ -134,63 +186,132 @@
           Время изг. дефицитных Д и СБ
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-StartTime"
+          rowspan="2"
+        >
           Начало работ по операции
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-RequiredTime"
+          rowspan="2"
+        >
           Дата требуемой готовности на операцию
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-CalculatedDate"
+          rowspan="2"
+        >
           Дата планируемой готовности на операцию
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-DeltaTime"
+          rowspan="2"
+        >
           Дельта по времени
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-DateShipment"
+          rowspan="2"
+        >
           Расчётное время выполнения ч/мин
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-CountByProductionTask"
+          rowspan="2"
+        >
           Кол-во заказанное по ПЗ
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-Remaining"
+          rowspan="2"
+        >
           Осталось сделать
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-TimeToPrepare"
+          rowspan="2"
+        >
           Время на изготовление ч/мин
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2"> Операции </YTableTh>
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-Operation"
+          rowspan="2"
+        >
+          Операции
+        </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-PrevOperation"
+          rowspan="2"
+        >
           Предыдущая операция
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-CurrentOperation"
+          rowspan="2"
+        >
           Текущая операция
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-NextOperation"
+          rowspan="2"
+        >
           Следующая операция
         </YTableTh>
 
-        <YTableTh class="executive-table__th" colspan="3" rowspan="1">
+        <YTableTh
+          class="executive-table__th"
+          colspan="3"
+          rowspan="1"
+        >
           Отметки о выполнении
         </YTableTh>
       </YHeadTableRow>
 
       <YHeadTableRow class="executive-table__head-row">
-        <YTableTh class="executive-table__th"> Дата исполнения </YTableTh>
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-DateExecuteMark"
+        >
+          Дата исполнения
+        </YTableTh>
 
-        <YTableTh class="executive-table__th"> Время ч/мин </YTableTh>
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-TimeExecuteMark"
+        >
+          Время ч/мин
+        </YTableTh>
 
-        <YTableTh class="executive-table__th"> Кол-во, собрано </YTableTh>
+        <YTableTh
+          class="executive-table__th"
+          data-tour-id="ExecutiveTable-Th-CountComplitedMark"
+        >
+          Кол-во, собрано
+        </YTableTh>
       </YHeadTableRow>
     </template>
 
@@ -198,9 +319,9 @@
       <YSearch
         v-model="state.searchString"
         class="executive-table__search"
+        data-tour-id="ExecutiveTable-Search"
         placeholder="Поиск по обозначению и наименованию"
         show-history
-        :data-testid="`${dataTestid}-Table-Search`"
         @choosed="handleSearch"
         @enter="handleSearch"
       />
