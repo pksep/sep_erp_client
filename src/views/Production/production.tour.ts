@@ -98,7 +98,7 @@ export const productionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-0"]' },
+    attachTo: { element: '[data-tour-id="WorkloadTable-Th-Debt"]' },
     content: {
       title: 'Дата',
       description:
@@ -106,7 +106,7 @@ export const productionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-1"]' },
+    attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-0"]' },
     content: {
       title: 'Дата',
       description:
@@ -114,7 +114,7 @@ export const productionTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-2"]' },
+    attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-1"]' },
     content: {
       title: 'Дата',
       description:
