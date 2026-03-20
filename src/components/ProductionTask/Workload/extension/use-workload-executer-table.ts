@@ -1,5 +1,8 @@
 import useProductionTask from '@/api/production-task';
-import { IWorkloadExecuter } from '@/components/ProductionTask/Workload/interface';
+import {
+  IWorkloadDay,
+  IWorkloadExecuter
+} from '@/components/ProductionTask/Workload/interface';
 import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { IWorkloadByEntityResponse, StockOrderType } from '@pksep/zod-shared';
@@ -98,6 +101,30 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
               }))
             }))
         };
+
+        const days: Record<string, IWorkloadDay> = {};
+
+        assigned[item.responsibleInfo.id].days.forEach(day => {
+          if (!days[day.workDate]) {
+            days[day.workDate] = {
+              workDate: day.workDate,
+              deltaTime: 0,
+              normHours: 0,
+              datesToCheck: []
+            };
+          }
+
+          days[day.workDate].deltaTime += day.deltaTime;
+          days[day.workDate].normHours += day.normHours;
+          days[day.workDate].datesToCheck.push(
+            ...day.datesToCheck.map(obj => ({
+              calculateDate: obj.calculateDate.toString(),
+              planReadyDate: obj.planReadyDate.toString()
+            }))
+          );
+        });
+
+        assigned[item.responsibleInfo.id].days = Object.values(days);
       }
     }
 
