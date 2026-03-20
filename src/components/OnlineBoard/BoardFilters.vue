@@ -55,6 +55,15 @@
               : countProductionReandessToComplectation
           }})
         </Chip>
+
+        <Chip v-model="settingsModel" name="settings" :value="true">
+          <YIcon
+            class="metalloworking__icon"
+            height="24"
+            name="settings"
+            width="24"
+          />
+        </Chip>
       </div>
       <div>
         <OrderFilter
@@ -126,6 +135,8 @@ const countReandessToComplectation = computed(
 const countProductionReandessToComplectation = computed(
   () => productionTask.getOnlineBoardProductionReandessToComplectation
 );
+
+const settingsModel = defineModel<boolean>('settings');
 
 const state = reactive<IStateBoardFilter>({
   keyModalUser: null,

@@ -383,8 +383,6 @@ const useMetalloworkinTable = (options?: {
   const unmountOpenSelectTableVisible = (): void => {
     visibleColumns.value.forEach(item => state.selectColumns.add(item));
 
-    console.log('state.selectColumns', state.selectColumns);
-
     handleOpenSelectTableVisible();
   };
 

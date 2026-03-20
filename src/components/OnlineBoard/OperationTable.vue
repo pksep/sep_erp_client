@@ -95,32 +95,48 @@
           data-tour-id="OperationTable-thNumber"
           rowspan="2"
           style="height: 30px"
-          >№</YTableTh
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.number)
+          }"
         >
+          №
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thImage"
           data-tour-id="OperationTable-thImage"
           rowspan="2"
           style="height: 30px"
-          >Изображение</YTableTh
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.image)
+          }"
         >
+          Изображение
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thDesignation"
           data-tour-id="OperationTable-thDesignation"
           rowspan="2"
           style="height: 30px"
-          >Обозначение</YTableTh
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.designation)
+          }"
         >
+          Обозначение
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thName"
           data-tour-id="OperationTable-thName"
           rowspan="2"
           style="height: 30px"
-          >Наименование</YTableTh
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.name)
+          }"
         >
+          Наименование
+        </YTableTh>
 
         <YTableTh
           v-if="props.workingType === StockOrderType.ass"
@@ -128,6 +144,9 @@
           data-tour-id="OperationTable-thType"
           rowspan="2"
           style="height: 30px"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.entityType)
+          }"
         >
           Тип
         </YTableTh>
@@ -138,14 +157,23 @@
           data-tour-id="OperationTable-thStartTime"
           rowspan="2"
           style="height: 30px"
-          >Начало работ</YTableTh
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.startTime)
+          }"
         >
+          Начало работ
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thNeedTime"
           data-tour-id="OperationTable-thNeedTime"
           rowspan="2"
           style="height: 30px"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.calculatedCreateTime
+            )
+          }"
         >
           Требуемое время готовности
         </YTableTh>
@@ -155,6 +183,11 @@
           data-tour-id="OperationTable-thEstimateDate"
           rowspan="2"
           style="height: 30px"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.calculateNeedsTime
+            )
+          }"
           >Расчётная дата изготовления
         </YTableTh>
 
@@ -163,32 +196,50 @@
           data-tour-id="OperationTable-thUrgencyDate"
           rowspan="2"
           style="height: 30px"
-          >Дата по срочности</YTableTh
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.dateByUrgency)
+          }"
         >
+          Дата по срочности
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thPlanDate"
           data-tour-id="OperationTable-thPlanDate"
           rowspan="2"
           style="height: 30px"
-          >Дата плановой отгрузки</YTableTh
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.dateShipment)
+          }"
         >
+          Дата плановой отгрузки
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thOrdered"
           data-tour-id="OperationTable-thOrderedByProduction"
           rowspan="2"
           style="height: 30px"
-          >Заказано по ПЗ</YTableTh
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.deficitByProductionTask
+            )
+          }"
         >
+          Заказано по ПЗ
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thOrdered"
           data-tour-id="OperationTable-thOrdered"
           rowspan="2"
           style="height: 30px"
-          >Заказано</YTableTh
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.ordered)
+          }"
         >
+          Заказано
+        </YTableTh>
 
         <YTableTh
           v-if="props.workingType === StockOrderType.ass"
@@ -196,6 +247,9 @@
           data-tour-id="OperationTable-thRendessToComplectation"
           rowspan="2"
           style="height: 30px"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.readyToComplect)
+          }"
         >
           Готово к комплектации
         </YTableTh>
@@ -205,14 +259,23 @@
           data-tour-id="OperationTable-thOperations-count"
           rowspan="2"
           style="height: 30px"
-          >Операции</YTableTh
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.operationsLength
+            )
+          }"
         >
+          Операции
+        </YTableTh>
 
         <YTableTh
           data-testid="OperationTable-thOperations"
           data-tour-id="OperationTable-thOperations"
           rowspan="2"
           style="height: 30px"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.operationList)
+          }"
           :colspan="getMaxLengthOperation"
         >
           Операции
@@ -224,6 +287,12 @@
           data-testid="OperationTable-thExecutionTime"
           data-tour-id="OperationTable-thExecutionTime"
           style="height: 30px"
+          :class="{
+            'selected-th':
+              selectedColumns.has(tablesEnumConfig.totalTimePerItem) &&
+              selectedColumns.has(tablesEnumConfig.totalTime) &&
+              selectedColumns.has(tablesEnumConfig.totalRemainingTime)
+          }"
         >
           Время выполнения, ч/мин
         </YTableTh>
@@ -242,6 +311,11 @@
             height: 50px;
             border-left: 1px solid var(--border-color);
           "
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.totalTimePerItem
+            )
+          }"
         >
           1 шт
         </YTableTh>
@@ -255,14 +329,23 @@
             height: 50px;
             padding-inline: 22px !important;
           "
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.totalTime)
+          }"
         >
           Все
         </YTableTh>
+
         <YTableTh
           class="operation-table__th operation-table__cell_left"
           data-testid="OperationTable-thLeftTime"
           data-tour-id="OperationTable-thLeftTime"
           style="color: var(--primary-color); height: 50px"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.totalRemainingTime
+            )
+          }"
         >
           Оставшиеся
         </YTableTh>
@@ -671,7 +754,8 @@ import {
   ModelMetaloworking,
   ModelOperation,
   ModelMarks,
-  IzdType
+  IzdType,
+  tablesEnumConfig
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -712,7 +796,7 @@ import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import Loader from '@/UI/Loader.vue';
 
-const props = defineProps<IOperationTabelProps>();
+const props = withDefaults(defineProps<IOperationTabelProps>(), {});
 
 const emit = defineEmits<IOperationTableEmit>();
 

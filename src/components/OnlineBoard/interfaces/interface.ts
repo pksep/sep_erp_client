@@ -12,8 +12,9 @@ import {
 } from '@pksep/zod-shared';
 import { IRangeForDatePicker } from '@pksep/yui';
 import { ComputedRef } from 'vue';
+import { ITableProps } from '@/UI/interfaces/interfaces';
 
-export interface IOperationTabelProps {
+export interface IOperationTabelProps extends ITableProps {
   page: number;
   searchString: string;
   workingType?: StockOrderType;

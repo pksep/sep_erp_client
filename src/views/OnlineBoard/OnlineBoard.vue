@@ -9,6 +9,7 @@
     <template #title>Онлайн табло</template>
     <div class="header-block">
       <BoardFilters
+        v-model:settings="isOpen"
         data-testid="OnlineBoard-boardFilters"
         :tooltip-text-date="tooltipForCalendar"
         :type="OnlineBoardEnum.onlineBoard"
@@ -17,33 +18,64 @@
         @unmount-open-order-filter="unmountOpenOrderFilter"
       />
     </div>
-    <div
-      class="content-block"
-      :class="{ 'content-block-small': state.openOrderFilter }"
-    >
-      <YSwitch
-        class="switch"
-        data-tour-id="OnlineBoard-Switch"
-        :default-value="state.switchDefaulValue"
-        :items="types"
-        @change="filterTypeWorkers"
-      />
-      <OperationTable
-        :key="state.keyOperationTable"
-        data-testid="OnlineBoard-operationTable"
-        data-tour-id="OnlineBoard-Table"
-        :items="state.getOnlineBoardItems"
-        :page="state.page"
-        :search-string="state.searchString"
-        :total-remaining-time="state.totalRemainingTime"
-        :total-time="state.totalTime"
-        :total-time-per-item="state.totalTimePerItem"
-        :type-operation-ids="state.filters?.typeOperationIds"
-        :working-type="state.workingType"
-        @unmount-change-operations="unmountChangeOperations"
-        @unmount-pagination="handlePaginate"
-        @unmount-search="handleSearch"
-      />
+
+    <div class="online-tablo__row">
+      <div
+        class="content-block"
+        :class="{ 'content-block-small': state.openOrderFilter }"
+      >
+        <YSwitch
+          class="switch"
+          data-tour-id="OnlineBoard-Switch"
+          :default-value="state.switchDefaulValue"
+          :items="types"
+          @change="filterTypeWorkers"
+        />
+        <OperationTable
+          :key="state.keyOperationTable"
+          data-testid="OnlineBoard-operationTable"
+          data-tour-id="OnlineBoard-Table"
+          :items="state.getOnlineBoardItems"
+          :page="state.page"
+          :search-string="state.searchString"
+          :selected-columns="state.selectedColumns"
+          :total-remaining-time="state.totalRemainingTime"
+          :total-time="state.totalTime"
+          :total-time-per-item="state.totalTimePerItem"
+          :type-operation-ids="state.filters?.typeOperationIds"
+          :working-type="state.workingType"
+          @unmount-change-operations="unmountChangeOperations"
+          @unmount-pagination="handlePaginate"
+          @unmount-search="handleSearch"
+        />
+      </div>
+
+      <ShiftTransition>
+        <ExportTable
+          v-if="isOpen"
+          class="online-tablo__select"
+          :check-columns="state.selectedColumns"
+          :columns="state.exportColumns"
+          @unmount-cancel="handleClose"
+          @unmount-select="unmountSelectColumn"
+        >
+          <template #description>
+            Укажите какие столбцы будут отображаться в таблице
+          </template>
+
+          <template #active-button>
+            <YButton
+              class="metalloworking__button"
+              data-testid="Metalloworking-Content-WithFilters-Buttons-PrintButton"
+              data-tour-id="Metalloworking-PrintButton"
+              size="small"
+              @click="handleSaveConfig"
+            >
+              Сохранить
+            </YButton>
+          </template>
+        </ExportTable>
+      </ShiftTransition>
     </div>
 
     <div class="action-buttons no-print" data-testid="OnlineBoard-btnControl">
@@ -69,7 +101,11 @@ import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive, onMounted, watch } from 'vue';
 import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { ModelOperation, StockOrderType } from '@pksep/zod-shared';
+import {
+  ModelOperation,
+  StockOrderType,
+  tablesEnumConfig
+} from '@pksep/zod-shared';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -79,9 +115,19 @@ import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { onlineBoardTour } from '@/views/OnlineBoard/online-board.tour';
+import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
+import useTablesStore from '@/stores/tables';
+import { storeToRefs } from 'pinia';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 
 const productionTaskStore = useProductionTaskStore();
 const onboardingStore = useOnboardingStore();
+const tableStore = useTablesStore();
+const { configTables } = storeToRefs(tableStore);
+
+const { isOpen, handleOpen, handleClose } = useExportTable();
 
 const updateTour = () => {
   const steps = onlineBoardTour.filter(step => {
@@ -138,6 +184,8 @@ const state = reactive<{
   totalTimePerItem: number;
   totalTime: number;
   totalRemainingTime: number;
+  selectedColumns: Set<tablesEnumConfig>;
+  exportColumns: IExportTableItems<tablesEnumConfig>[];
 }>({
   page: 0,
   searchString: '',
@@ -154,8 +202,86 @@ const state = reactive<{
     : StockOrderType.metall,
   totalTimePerItem: 0,
   totalTime: 0,
-  totalRemainingTime: 0
+  totalRemainingTime: 0,
+  selectedColumns: new Set(),
+  exportColumns: [
+    {
+      label: '№',
+      field: tablesEnumConfig.number
+    },
+
+    {
+      label: 'Изображение',
+      field: tablesEnumConfig.image
+    },
+
+    {
+      label: 'Обозначение',
+      field: tablesEnumConfig.designation
+    },
+
+    {
+      label: 'Наименование',
+      field: tablesEnumConfig.name
+    },
+
+    {
+      label: 'Требуемое время готовности',
+      field: tablesEnumConfig.calculatedCreateTime
+    },
+
+    {
+      label: 'Расчетная дата изготовления',
+      field: tablesEnumConfig.calculateNeedsTime
+    },
+
+    {
+      label: 'Дата плановой отгрузки',
+      field: tablesEnumConfig.dateShipment
+    },
+
+    {
+      label: 'Заказано по ПЗ',
+      field: tablesEnumConfig.deficitByProductionTask
+    },
+
+    {
+      label: 'Заказано',
+      field: tablesEnumConfig.ordered
+    },
+
+    {
+      label: 'Операции (длина)',
+      field: tablesEnumConfig.operationsLength
+    },
+
+    {
+      label: 'Операции',
+      field: tablesEnumConfig.operationList
+    },
+
+    {
+      label: '1 шт',
+      field: tablesEnumConfig.totalTimePerItem
+    },
+
+    {
+      label: 'Все',
+      field: tablesEnumConfig.totalTime
+    },
+
+    {
+      label: 'Оставшиеся',
+      field: tablesEnumConfig.totalRemainingTime
+    }
+  ]
 });
+
+const visibleColumns = computed<tablesEnumConfig[]>(() =>
+  configTables.value.online_board
+    .filter(item => item.isShow)
+    .map(item => item.columnName)
+);
 
 watch(
   () => state.workingType,
@@ -173,6 +299,10 @@ const tooltipForCalendar = computed(() => {
 });
 const unmountOpenOrderFilter = (open: boolean): void => {
   state.openOrderFilter = open;
+};
+
+const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
+  state.selectColumns = cols;
 };
 
 const unmountRefreshFilter = async (filters?: IFilterObject) => {
@@ -260,12 +390,28 @@ const handlePaginate = (page: number) => {
   unmountRefreshFilter();
 };
 
+const handleOpenSelectedVisible = (): void => {
+  visibleColumns.value.forEach(item => state.selectedColumns.add(item));
+
+  handleOpen();
+};
+
+const handleSaveConfig = async (): Promise<void> => {};
+
 const filterTypeWorkers = async (item: ISwitchEmitItem<StockOrderType>) => {
   state.workingType = handleSwitch(item);
   state.keyOperationTable = uuidv4();
   state.page = 0;
   await unmountRefreshFilter();
 };
+
+watch(isOpen, () => {
+  if (isOpen.value) {
+    {
+      handleOpenSelectedVisible();
+    }
+  }
+});
 
 const printPage = () => {
   state.loader = true;
@@ -330,6 +476,7 @@ const printPage = () => {
   background-color: var(--white);
   padding: 15px;
   border-radius: 5px;
+  overflow: auto;
   /*height: calc(100vh - 340px);*/
 
   &.content-block-small {
@@ -348,5 +495,15 @@ const printPage = () => {
   display: flex;
   justify-content: end;
   margin-top: 15px;
+}
+
+.online-tablo__row {
+  display: flex;
+  gap: 10px;
+}
+
+.online-tablo__select {
+  width: 312px;
+  --export-table-offset: 540px;
 }
 </style>
