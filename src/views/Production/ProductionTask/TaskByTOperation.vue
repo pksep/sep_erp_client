@@ -38,7 +38,7 @@
               class="task-by-operation__workload-table"
               data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
               :executers="stateWorkload.items"
-              :type="StockOrderType.metall"
+              :type="StockOrderType.ass"
             />
           </Accordion>
         </div>
