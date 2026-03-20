@@ -282,11 +282,7 @@
           Следующая операция
         </YTableTh>
 
-        <YTableTh
-          class="executive-table__th"
-          colspan="3"
-          rowspan="1"
-        >
+        <YTableTh class="executive-table__th" colspan="3" rowspan="1">
           Отметки о выполнении
         </YTableTh>
       </YHeadTableRow>
