@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="task-by-user" data-testid="TaskByUser">
+  <BasePage
+    class="task-by-user"
+    data-testid="TaskByUser"
+    @unmount-support="startTour"
+  >
     <template #title> Производственные задания для пользователя </template>
 
     <template #default>
@@ -22,6 +26,7 @@
           <div
             class="task-by-user__employee"
             data-testid="TaskByUser-Content-LabelEmployee-Login"
+            data-tour-id="TaskByUser-Label"
           >
             {{ state.data.user?.login }}
           </div>
@@ -42,6 +47,7 @@
             <YCalendar
               class="task-by-user__date"
               data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
+              data-tour-id="TaskByUser-Filter-Date"
               is-small
               :set-date="date"
               @change="handleChangeDate"
@@ -54,19 +60,27 @@
               Время:
             </div>
 
+          <div data-tour-id="TaskByUser-Filter-Time">
             <YTimePicker
               data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
               hide-clear-button
               :model-value="date"
               @update:model-value="handleChangeTime"
             />
+          </div>
 
-            <YCalendar is-range :range @change="handleChangeRange" />
+            <YCalendar
+              data-tour-id="TaskByUser-Filter-Range"
+              is-range
+              :range
+              @change="handleChangeRange"
+            />
           </div>
 
           <Accordion
             class="task-by-user__accordion"
             data-testid="TaskByUser-Content-Accordion"
+            data-tour-id="TaskByUser-Accordion-Workload"
             title="Загрузка оборудования"
             open
             :type="AccordionTypeEnum.white"
@@ -134,9 +148,12 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
+import { useOnboardingStore } from '@/stores/onboarding';
+import { taskByUserTour } from '@/views/Production/ProductionTask/task-by-user.tour';
 
 const route = useRoute();
 const router = useRouter();
+const onboardingStore = useOnboardingStore();
 const {
   fetchGetTaskByUser,
   fetchGetStartTimeByUserID,
@@ -511,6 +528,11 @@ onBeforeRouteUpdate(to => {
   const userId = Number(to.params.userId);
   init(userId);
 });
+
+const startTour = () => {
+  onboardingStore.registerTour('task-by-user', taskByUserTour);
+  onboardingStore.runTour('task-by-user');
+};
 
 onMounted(() => {
   const userId = Number(route.params.userId);

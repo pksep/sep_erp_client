@@ -60,11 +60,9 @@
               Время:
             </div>
 
-            <div
-              data-tour-id="TaskByEquipment-Filter-Time">
+            <div data-tour-id="TaskByEquipment-Filter-Time">
               <YTimePicker
                 data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
-                
                 hide-clear-button
                 :model-value="date"
                 @update:model-value="handleChangeTime"
