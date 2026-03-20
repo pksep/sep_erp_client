@@ -14,10 +14,17 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
     items: []
   });
 
-  const fetchWorkload = async (type: StockOrderType) => {
+  const fetchWorkload = async (
+    type: StockOrderType,
+    entity?: {
+      userId?: number;
+      equipmentId?: number;
+      typeOperationId?: number;
+    }
+  ) => {
     const func = async (): Promise<void> => {
       const yeasterday = new Date();
-      yeasterday.setDate(yeasterday.getDate() - 1);
+      yeasterday.setDate(yeasterday.getDate());
       const nextDay = new Date();
       nextDay.setDate(nextDay.getDate() + 4);
 
@@ -31,7 +38,8 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
         range: {
           start: getFormatedDate(range.start),
           end: getFormatedDate(range.end)
-        }
+        },
+        ...entity
       });
 
       state.items = getExecuter(res);
@@ -56,6 +64,8 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
         for (const day of item.operationWorkload.flatMap(
           op => op.positionsByDate
         )) {
+          currentItem.isDebt =
+            currentItem.isDebt || item.operationWorkload.some(op => op.debt);
           const currentDay = currentItem.days.find(
             d => d.workDate === day.workDate
           );
@@ -75,6 +85,7 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
             id: item.responsibleInfo.id,
             label: item.responsibleInfo?.login || item.responsibleInfo?.name
           },
+          isDebt: item.operationWorkload.some(op => op.debt),
           days: item.operationWorkload
             .flatMap(op => op.positionsByDate)
             .map(day => ({
