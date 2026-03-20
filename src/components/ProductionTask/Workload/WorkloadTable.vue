@@ -30,7 +30,15 @@
         </YTableTh>
 
         <YTableTh
-          v-for="(date, index) in datesArray"
+          class="workload-table__th workload-table__th_debt workload-table__th_past"
+          :data-testid="`${dataTestid}-HeadRow-ThDate`"
+          :data-tour-id="`WorkloadTable-Th-Debt`"
+        >
+          Задолжность
+        </YTableTh>
+
+        <YTableTh
+          v-for="(date, inx) in datesArray"
           :key="date"
           class="workload-table__th workload-table__th_date"
           :class="[
@@ -40,7 +48,7 @@
             }
           ]"
           :data-testid="`${dataTestid}-HeadRow-ThDate`"
-          :data-tour-id="`WorkloadTable-Th-Date-${index}`"
+          :data-tour-id="`WorkloadTable-Th-Date-${inx}`"
         >
           {{ getLocalDate(date) }}
 
@@ -90,6 +98,19 @@
             @click="handleClickOnOperation(operation.typeOperationId)"
           >
             {{ operation.operationName }}
+          </YTableTd>
+
+          <!-- Задолжность -->
+          <YTableTd
+            class="workload-table__td center workload-table__td_red"
+            :class="{
+              color_red: operation.isDebt
+            }"
+            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-${operation.typeOperationId}-Executer`"
+          >
+            <template v-if="operation.isDebt"> Есть </template>
+
+            <template v-else> Нет </template>
           </YTableTd>
 
           <!-- Даты -->
@@ -272,6 +293,7 @@ th.workload-table__th {
   border-right: 0.5px solid var(--border-color);
 }
 
+.workload-table__th_debt,
 .workload-table__th_date {
   width: 122px;
 }

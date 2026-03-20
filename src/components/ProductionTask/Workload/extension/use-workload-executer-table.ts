@@ -1,5 +1,8 @@
 import useProductionTask from '@/api/production-task';
-import { IWorkloadExecuter } from '@/components/ProductionTask/Workload/interface';
+import {
+  IWorkloadDay,
+  IWorkloadExecuter
+} from '@/components/ProductionTask/Workload/interface';
 import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { IWorkloadByEntityResponse, StockOrderType } from '@pksep/zod-shared';
@@ -14,10 +17,17 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
     items: []
   });
 
-  const fetchWorkload = async (type: StockOrderType) => {
+  const fetchWorkload = async (
+    type: StockOrderType,
+    entity?: {
+      userId?: number;
+      equipmentId?: number;
+      typeOperationId?: number;
+    }
+  ) => {
     const func = async (): Promise<void> => {
       const yeasterday = new Date();
-      yeasterday.setDate(yeasterday.getDate() - 1);
+      yeasterday.setDate(yeasterday.getDate());
       const nextDay = new Date();
       nextDay.setDate(nextDay.getDate() + 4);
 
@@ -31,7 +41,8 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
         range: {
           start: getFormatedDate(range.start),
           end: getFormatedDate(range.end)
-        }
+        },
+        ...entity
       });
 
       state.items = getExecuter(res);
@@ -56,6 +67,8 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
         for (const day of item.operationWorkload.flatMap(
           op => op.positionsByDate
         )) {
+          currentItem.isDebt =
+            currentItem.isDebt || item.operationWorkload.some(op => op.debt);
           const currentDay = currentItem.days.find(
             d => d.workDate === day.workDate
           );
@@ -75,6 +88,7 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
             id: item.responsibleInfo.id,
             label: item.responsibleInfo?.login || item.responsibleInfo?.name
           },
+          isDebt: item.operationWorkload.some(op => op.debt),
           days: item.operationWorkload
             .flatMap(op => op.positionsByDate)
             .map(day => ({
@@ -87,6 +101,30 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
               }))
             }))
         };
+
+        const days: Record<string, IWorkloadDay> = {};
+
+        assigned[item.responsibleInfo.id].days.forEach(day => {
+          if (!days[day.workDate]) {
+            days[day.workDate] = {
+              workDate: day.workDate,
+              deltaTime: 0,
+              normHours: 0,
+              datesToCheck: []
+            };
+          }
+
+          days[day.workDate].deltaTime += day.deltaTime;
+          days[day.workDate].normHours += day.normHours;
+          days[day.workDate].datesToCheck.push(
+            ...day.datesToCheck.map(obj => ({
+              calculateDate: obj.calculateDate.toString(),
+              planReadyDate: obj.planReadyDate.toString()
+            }))
+          );
+        });
+
+        assigned[item.responsibleInfo.id].days = Object.values(days);
       }
     }
 
