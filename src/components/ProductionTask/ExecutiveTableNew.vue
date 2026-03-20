@@ -1,5 +1,5 @@
 <template>
-  <YTable class="executive-table">
+  <YTable class="executive-table" :column-count="countColumn">
     <template #colspan>
       <!-- <col class="executive-table__col executive-table__col_draggable" /> -->
       <!-- popover -->
@@ -192,6 +192,18 @@
 
         <YTableTh class="executive-table__th"> Кол-во, собрано </YTableTh>
       </YHeadTableRow>
+    </template>
+
+    <template #search>
+      <YSearch
+        v-model="state.searchString"
+        class="executive-table__search"
+        placeholder="Поиск по обозначению и наименованию"
+        show-history
+        :data-testid="`${dataTestid}-Table-Search`"
+        @choosed="handleSearch"
+        @enter="handleSearch"
+      />
     </template>
 
     <template #body>
@@ -788,7 +800,8 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IExecutiveTableNewProps>(), {
-  dataTestid: 'ExecutiveTable'
+  dataTestid: 'ExecutiveTable',
+  searchValue: ''
 });
 const emit = defineEmits<IExecutiveTableEmit>();
 
@@ -832,6 +845,7 @@ const state = reactive<{
 
   selectedMarkItem: IExecutiveTableItemNew | null;
   isShowMarkModal: boolean;
+  searchString: string;
 }>({
   isShowCbedModal: false,
   isShowProductModal: false,
@@ -850,7 +864,12 @@ const state = reactive<{
   selectedMarkItem: null,
   selectedEntityId: null,
   selecteEntityType: null,
-  selectProductionTaskId: null
+  selectProductionTaskId: null,
+  searchString: props.searchValue
+});
+
+const countColumn = computed(() => {
+  return 27;
 });
 
 const executerThLabel = computed(() =>
@@ -882,6 +901,10 @@ watch(
     deep: true
   }
 );
+
+const handleSearch = (value: string): void => {
+  emit('unmount-search', value);
+};
 
 /**
  * Обрабатывает клик по наименованию
@@ -1245,5 +1268,11 @@ th.executive-table__th {
   position: absolute;
   left: 8px;
   bottom: 8px;
+}
+
+.executive-table__search {
+  position: sticky !important;
+  left: 10px;
+  max-width: 580px;
 }
 </style>
