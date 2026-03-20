@@ -6,7 +6,12 @@ import {
   IOperationTableByPtOperation
 } from '@/components/ProductionTask/interface';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { StockOrderType, worksHors } from '@pksep/zod-shared';
+import {
+  IgetTaskByOperations,
+  ITaskByOperations,
+  StockOrderType,
+  worksHors
+} from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 const useOperationByPtTable = (options?: IExtenstionOptions) => {
@@ -72,7 +77,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
     return {
       id: item.productionTaskId,
       number: item.productionTaskId,
-      orderedByPt: item.quantityMax,
+      orderedByPt: item.quantity,
       operations: operations.map(operation => getOperation(operation))
     };
   };

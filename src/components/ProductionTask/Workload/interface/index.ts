@@ -14,13 +14,21 @@ export interface IWorkloadDay {
 
 export interface IWorkloadExecuter {
   executer: IExecutiveTableItemAbstact;
+  isDebt: boolean;
   days: IWorkloadDay[];
 }
 
-export interface IWorkloadItem {
+export interface IWorkloadOperation {
   typeOperationId: number;
   operationName: string;
-  executers: IWorkloadExecuter[];
+  isDebt: boolean;
+  days: IWorkloadDay[];
+  daysMap?: Record<string, IWorkloadDay>;
+}
+
+export interface IWorkloadItem {
+  executer: IExecutiveTableItemAbstact;
+  operations: IWorkloadOperation[];
 }
 
 export interface IWorkloadTableProps extends IDataTestidProp {

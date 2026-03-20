@@ -1,5 +1,5 @@
 <template>
-  <YTable class="executive-table" :data-testid>
+  <YTable class="executive-table" :column-count="countColumn" :data-testid>
     <template #colspan>
       <!-- drag -->
       <col
@@ -89,6 +89,12 @@
       <col
         style="width: 120px"
         :data-testid="`${dataTestid}-Table-ColumnReadyTime`"
+      />
+
+      <!-- Дельта по времени -->
+      <col
+        style="width: 100px"
+        :data-testid="`${dataTestid}-Table-ColumnDeltaTime`"
       />
 
       <!-- Расчетное время выполнения -->
@@ -280,6 +286,14 @@
         </YTableTh>
 
         <YTableTh
+          class="executive-table__th executive-table__th_delta-time"
+          rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow1-ThDeltaTme`"
+        >
+          Дельта по времени
+        </YTableTh>
+
+        <YTableTh
           class="executive-table__th executive-table__th_date-shipment"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThDateShipment`"
@@ -377,6 +391,18 @@
           Кол-во, собрано
         </YTableTh>
       </YHeadTableRow>
+    </template>
+
+    <template #search>
+      <YSearch
+        v-model="state.searchString"
+        class="executive-table__search"
+        placeholder="Поиск по обозначению и наименованию"
+        show-history
+        :data-testid="`${dataTestid}-Table-Search`"
+        @choosed="handleSearch"
+        @enter="handleSearch"
+      />
     </template>
 
     <template #body-group>
@@ -725,6 +751,14 @@
               />
             </YTableTd>
 
+            <!-- Дельта по времени -->
+            <YTableTd
+              class="executive-table__td center"
+              :data-testid="`${dataTestid}-Row${item.id}-DeltaTime`"
+            >
+              {{ item.deltaTime }}
+            </YTableTd>
+
             <!-- Расчетное время выполнения ч/мин -->
             <YTableTd
               class="executive-table__td center"
@@ -939,7 +973,7 @@
       >
         <YTableTd
           class="executive-table__td executive-table__td_bold"
-          colspan="15"
+          colspan="16"
         >
           Итого:
         </YTableTd>
@@ -1098,7 +1132,8 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IExecutiveTableProps>(), {
-  isShowExtensionTime: false
+  isShowExtensionTime: false,
+  searchValue: ''
 });
 
 const emit = defineEmits<IExecutiveEquipmentEmit>();
@@ -1134,6 +1169,7 @@ const state = reactive<{
   selectedEntityId: number | null;
   selecteEntityType: StockOrderType | null;
   selectProductionTaskId: number | null;
+  searchString: string;
 }>({
   isShowCbedModal: false,
   isShowDetalModal: false,
@@ -1153,7 +1189,12 @@ const state = reactive<{
   selecteEntityType: null,
   selectProductionTaskId: null,
   oldPositions: [],
-  positions: []
+  positions: [],
+  searchString: props.searchValue
+});
+
+const countColumn = computed(() => {
+  return 27;
 });
 
 const unmountCloseModal = (): void => {
@@ -1192,6 +1233,10 @@ const handleClickName = (item: IExecutiveTableItem): void => {
       state.isShowDetalModal = true;
       break;
   }
+};
+
+const handleSearch = (value: string): void => {
+  emit('unmount-search', value);
 };
 
 const init = (): void => {
@@ -1548,5 +1593,11 @@ button.executive-table__button {
   position: absolute;
   left: 8px;
   bottom: 8px;
+}
+
+.executive-table__search {
+  position: sticky !important;
+  left: 10px;
+  max-width: 580px;
 }
 </style>

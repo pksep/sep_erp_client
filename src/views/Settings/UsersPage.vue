@@ -108,9 +108,13 @@
         @unmount-close="hideConfirm"
         @unmount-confirm="banUser"
       >
-        Вы уверены, что хотите перенести сотрудника “{{
-          state.selectUser.initial
-        }}”в архив?
+        <template #title>Архив</template>
+
+        <template #default>
+          Вы уверены, что хотите перенести сотрудника “{{
+            state.selectUser.initial
+          }}”в архив?
+        </template>
       </ModalConfirm>
 
       <Loader v-if="state.loader" />

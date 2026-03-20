@@ -28,6 +28,7 @@ export interface IOrderToWayTableOrder {
   tooltips: IOrderTooltip[];
   tooltipType: TOrderTypeTooltip;
   tooltipTotalSum?: number;
+  dateOrder?: string;
   name: string;
   sum: string;
   createdAt: string;
