@@ -1,6 +1,10 @@
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 import serverApi from '@/utils/api/server-api';
-import { ModelUser, ModelUserTableConfig } from '@pksep/zod-shared';
+import {
+  ModelUser,
+  ModelUserTableConfig,
+  UpdateUserTableConfigDtoType
+} from '@pksep/zod-shared';
 
 const useUsers = () => {
   const fetchGetUsersByTypeOperation = async (
@@ -43,10 +47,25 @@ const useUsers = () => {
     return result;
   };
 
+  /**
+   * Изменяет конфиг таблиц для пользователя
+   * @param data
+   * @returns
+   */
+  const fetchSetTableConfig = async (
+    data: UpdateUserTableConfigDtoType
+  ): Promise<boolean> => {
+    const result = await serverApi.post(`/users/set/table/config`, data, {
+      parsed: true
+    });
+    return result;
+  };
+
   return {
     fetchGetUsersByTypeOperation,
     fetchGetAllUsers,
-    fetchGetTableConfigByUserId
+    fetchGetTableConfigByUserId,
+    fetchSetTableConfig
   };
 };
 

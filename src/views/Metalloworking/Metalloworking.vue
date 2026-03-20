@@ -64,6 +64,8 @@
               :options="stateMetalloworkinTable.usersOptions"
               @click="unmountClickExecuterFilter"
             />
+
+            <YButton @click="unmountOpenSelectTableVisible"> Выбор </YButton>
           </div>
 
           <div
@@ -96,10 +98,12 @@
             />
 
             <ExportTable
-              v-if="true"
+              v-if="isOpenSelectTableVisible"
               class="metalloworking__select-print"
+              :check-columns="stateMetalloworkinTable.selectColumns"
               :columns="stateMetalloworkinTable.optionsSelectColumn"
               :elements="stateMetalloworkinTable.items"
+              @unmount-cancel="unmountCloseSelectTableVisible"
               @unmount-select="unmountSelectColumn"
             >
               <template #description>
@@ -112,7 +116,7 @@
                   data-testid="Metalloworking-Content-WithFilters-Buttons-PrintButton"
                   data-tour-id="Metalloworking-PrintButton"
                   size="small"
-                  @click="handlePrint"
+                  @click="handleSaveConfig"
                 >
                   Сохранить
                 </YButton>
@@ -248,13 +252,8 @@ import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { showMessage } from '@/utils';
 import { useTour } from '@/extensions/use-tour';
 import { metalloworkingTour } from './metalloworking.tour';
-import useTablesStore from '@/stores/tables';
-import { storeToRefs } from 'pinia';
 
 const authStore = useAuthStore();
-
-const tablesStore = useTablesStore();
-const { configTables } = storeToRefs(tablesStore);
 
 const { startThisTour } = useTour('metalloworking-tour', metalloworkingTour);
 
@@ -271,7 +270,11 @@ const {
   callPagination: unmountScroll,
   clearPagination,
   fetchOrderPagination,
-  handlePrint
+  handlePrint,
+  unmountCloseSelectTableVisible,
+  isOpenSelectTableVisible,
+  unmountOpenSelectTableVisible,
+  handleSaveConfig
 } = useMetalloworkinTable({
   decorators: {
     fetch: calle => {
@@ -389,8 +392,6 @@ const handleClickArchive = (): void => {
 };
 
 onMounted(async () => {
-  console.log('configTables.value', configTables.value);
-
   clearPagination();
   await fetchOrderPagination();
 });

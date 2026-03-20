@@ -30,13 +30,10 @@
                 data-testid="TotalCheckbox-Wrapper"
               >
                 <YCheckbox
+                  v-model="state.totalChecked"
                   data-testid="Checkbox-AllItems"
                   size="small"
                   :disabled="state.columns.length === 0"
-                  :model-value="
-                    state.checkColumns.size === state.columns.length &&
-                    state.columns.length > 0
-                  "
                   @change="handleCheckAll"
                 />
               </div>
@@ -126,7 +123,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends string | number, ExportData">
-import { reactive, computed, watch, ComputedRef } from 'vue';
+import { reactive, computed, watch, ComputedRef, onMounted } from 'vue';
 import { $tt } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
 
@@ -151,13 +148,15 @@ const state = reactive<{
   setInformationOfExport: ComputedRef<string>;
   columns: IExportTableItems<T>[];
   searchString: string;
+  totalChecked: boolean;
 }>({
-  checkColumns: new Set(),
+  checkColumns: props.checkColumns ?? new Set(),
   setInformationOfExport: computed(() =>
     props.type === ExportTypesEnum.pdf ? 'exportTable.pdf' : 'exportTable.excel'
   ),
   columns: [],
-  searchString: ''
+  searchString: '',
+  totalChecked: false
 });
 
 const unmountSelect = (): void => {
@@ -170,6 +169,7 @@ const handleCheckAll = (isSelected: boolean | null): void => {
     state.columns.forEach(item => state.checkColumns.add(item.field));
   } else state.checkColumns.clear();
   unmountSelect();
+  setTotalCheck();
 };
 
 const handleSelect = (id: string | number): void => {
@@ -178,7 +178,15 @@ const handleSelect = (id: string | number): void => {
   } else {
     state.checkColumns.add(id);
   }
+  setTotalCheck();
   unmountSelect();
+};
+
+const setTotalCheck = (): void => {
+  const chekectColumns = Array.from(state.checkColumns);
+
+  state.totalChecked =
+    chekectColumns.length === state.columns.length && chekectColumns.length > 0;
 };
 
 const initColumns = (cols: unknown[]): void => {
@@ -230,6 +238,10 @@ watch(
   },
   { immediate: true }
 );
+
+onMounted(() => {
+  setTotalCheck();
+});
 </script>
 
 <style scoped>

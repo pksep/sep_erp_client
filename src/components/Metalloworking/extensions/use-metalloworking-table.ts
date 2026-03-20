@@ -23,12 +23,14 @@ import {
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
-import { reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import printJS from 'print-js';
 import { $tt } from '@/utils/translate';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import useTablesStore from '@/stores/tables';
+import { ITableConfigItem } from '@/stores/interfaces/tables';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -36,11 +38,19 @@ const useMetalloworkinTable = (options?: {
   };
 }) => {
   const metalWorkingStore = useMetalworkingStore();
+  const tablesStore = useTablesStore();
+  const { configTables } = storeToRefs(tablesStore);
 
   const {
     isOpen: isOpenSelectTablePrint,
     handleClose: handleCloseSelectTablePrint,
     handleOpen: handleOpenSelectTablePrint
+  } = useExportTable();
+
+  const {
+    isOpen: isOpenSelectTableVisible,
+    handleClose: handleCloseSelectTableVisible,
+    handleOpen: handleOpenSelectTableVisible
   } = useExportTable();
 
   const { getMetaloworkings, getMetaloworkingsCount } =
@@ -148,6 +158,12 @@ const useMetalloworkinTable = (options?: {
       detalIds: []
     }
   });
+
+  const visibleColumns = computed<tablesEnumConfig[]>(() =>
+    configTables.value.metalworking
+      .filter(item => item.isShow)
+      .map(item => item.columnName)
+  );
 
   const unmountUpdateByDetalId = async (detalId: number): Promise<void> => {
     const item = state.items.find(item => item.entityId === detalId);
@@ -359,6 +375,19 @@ const useMetalloworkinTable = (options?: {
     handleCloseSelectTablePrint();
   };
 
+  const unmountCloseSelectTableVisible = (): void => {
+    state.selectColumns.clear();
+    handleCloseSelectTableVisible();
+  };
+
+  const unmountOpenSelectTableVisible = (): void => {
+    visibleColumns.value.forEach(item => state.selectColumns.add(item));
+
+    console.log('state.selectColumns', state.selectColumns);
+
+    handleOpenSelectTableVisible();
+  };
+
   const unmountChangePrantData = (
     value: IParentItems | IParentItems[] | null
   ): void => {
@@ -475,6 +504,19 @@ const useMetalloworkinTable = (options?: {
     });
   };
 
+  const handleSaveConfig = async (): Promise<void> => {
+    const items: ITableConfigItem[] = [];
+
+    state.optionsSelectColumn.forEach(item => {
+      items.push({
+        columnName: item.field,
+        isShow: state.selectColumns.has(item.field)
+      });
+    });
+
+    await tablesStore.setConfigTable('metalworking', items);
+  };
+
   return {
     state,
     isOpenSelectTablePrint,
@@ -489,7 +531,11 @@ const useMetalloworkinTable = (options?: {
     fetchOrderPagination,
     paginationFetch,
     unmountArchive,
-    handlePrint
+    handlePrint,
+    unmountCloseSelectTableVisible,
+    isOpenSelectTableVisible,
+    unmountOpenSelectTableVisible,
+    handleSaveConfig
   };
 };
 
