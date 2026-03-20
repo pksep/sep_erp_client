@@ -36,9 +36,8 @@ export const useMetalworkingStore = defineStore('metalworking', {
     async fetchMetalloworkingByDetalIdLight(
       detalId: number
     ): Promise<ModelMetaloworking | null> {
-      const res = await useMetalloworkingApi().fetchMetalloworkingByDetalIdLight(
-        detalId
-      );
+      const res =
+        await useMetalloworkingApi().fetchMetalloworkingByDetalIdLight(detalId);
 
       return res;
     },
