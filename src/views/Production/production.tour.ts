@@ -1,5 +1,9 @@
 import { TourStep } from '@/stores/onboarding';
 
+/**
+ * @title Производство
+ * @type Страница
+ */
 export const productionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="BasePage-Title"]' },
@@ -50,6 +54,71 @@ export const productionTour: TourStep[] = [
     content: {
       title: 'Онлайн табло для МО',
       description: 'Просмотр онлайн табло для металлообработки по ПЗ сборки.'
+    }
+  },
+  // Workload Accordion
+  {
+    attachTo: { element: '[data-tour-id="Production-Accordion-Workload"]' },
+    content: {
+      title: 'Загрузка оборудования',
+      description:
+        'Таблица с информацией о загрузке оборудования и исполнителей по дням.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Workload-Switch"]' },
+    content: {
+      title: 'Переключатель типа',
+      description:
+        'Переключение между режимами "По оборудованию" и "По исполнителю".'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="WorkloadTable-Th-Executer"]' },
+    content: {
+      title: 'Оборудование / Исполнитель',
+      description:
+        'Наименование оборудования или ФИО исполнителя. При клике открывает список задач в новой вкладке.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="WorkloadTable-Th-Number"]' },
+    content: {
+      title: '№',
+      description:
+        'Порядковый номер операции для данного оборудования/исполнителя.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="WorkloadTable-Th-Operation"]' },
+    content: {
+      title: 'Операция',
+      description:
+        'Название операции. При клике открывает список задач по данной операции в новой вкладке.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-0"]' },
+    content: {
+      title: 'Дата',
+      description:
+        'Столбцы с датами. Отображают загрузку в формате: норма времени / отклонение от нормы. Зелёный цвет — норма выполнена, красный — просрочено или отклонение отрицательное. Каждый столбец соответствует определённой дате.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-1"]' },
+    content: {
+      title: 'Дата',
+      description:
+        'Следующий столбец с датой. Показывает загрузку на следующую дату.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-2"]' },
+    content: {
+      title: 'Дата',
+      description:
+        'Столбец с датой. Показывает загрузку на соответствующую дату.'
     }
   },
   // Users Accordion
