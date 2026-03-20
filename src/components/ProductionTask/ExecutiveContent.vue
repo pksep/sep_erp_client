@@ -1,6 +1,10 @@
 <template>
   <div class="executive-content" :data-testid>
-    <YTable class="executive-table" :data-testid="`${dataTestid}-Table`">
+    <YTable
+      class="executive-table"
+      :column-count="countColumn"
+      :data-testid="`${dataTestid}-Table`"
+    >
       <template #colspan>
         <!-- drag -->
         <col
@@ -393,6 +397,18 @@
             Кол-во, собрано
           </YTableTh>
         </YHeadTableRow>
+      </template>
+
+      <template #search>
+        <YSearch
+          v-model="state.searchValue"
+          class="executive-table__search"
+          placeholder="Поиск по обозначению и наименованию"
+          show-history
+          :data-testid="`${dataTestid}-Table-Search`"
+          @choosed="handleSearch"
+          @enter="handleSearch"
+        />
       </template>
 
       <template #body>
@@ -1123,7 +1139,7 @@ import {
   IExecutiveMark,
   IExecutiveTableItem
 } from '@/components/ProductionTask/interface';
-import { reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
@@ -1170,7 +1186,8 @@ const { closePopover, togglePopover, state: statePopover } = usePopover();
 const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
 const props = withDefaults(defineProps<IExecutiveContentProps>(), {
-  dataTestid: 'ExecutiveContent'
+  dataTestid: 'ExecutiveContent',
+  searchValue: ''
 });
 
 const state = reactive({
@@ -1193,7 +1210,12 @@ const state = reactive({
   isShowOrdersModal: false,
   isShowMarkModal: false,
   isShowOperationByPtModal: false,
-  keyModal: 0
+  keyModal: 0,
+  searchValue: props.searchValue
+});
+
+const countColumn = computed(() => {
+  return 27;
 });
 
 const handleChangeOrder = (val: {
@@ -1299,6 +1321,10 @@ const handleClickOnOperationCell = (
   state.selectedEntityId = entityId;
   state.selectProductionTaskId = productionTaskId;
   state.isShowOperationByPtModal = true;
+};
+
+const handleSearch = (value: string): void => {
+  emit('unmount-search', value);
 };
 
 const handleClickCreateMark = (item: IExecutiveTableItem) => {
@@ -1564,5 +1590,11 @@ button.executive-table__button {
 .executive-table__executer-wrapper {
   display: flex;
   gap: 10px;
+}
+
+.executive-table__search {
+  position: sticky !important;
+  left: 10px;
+  max-width: 580px;
 }
 </style>

@@ -404,9 +404,12 @@
 
         <!-- Требуемое время готовности -->
         <YTableTd
-          class="center operation-table-production-mo__td"
+          class="center operation-table-production-mo__td link"
           data-testid="OperationTable-tdUrgencyDate"
-          :class="[{ color_red: item.statusFlags?.hasOverlappingPlanReadyTime }]"
+          :class="[
+            { color_red: item.statusFlags?.hasOverlappingPlanReadyTime }
+          ]"
+          @click="handleClickOnRequiredTime(item)"
         >
           {{ item.startTime ? getLocalDateAndTime(item.startTime, true) : '-' }}
         </YTableTd>
@@ -639,6 +642,14 @@
           :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalShipments
+          :id-shipments="state.selectedId"
+          :open="state.isShowShipmentsModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <Loader v-if="state.loader" />
       </Teleport>
     </template>
   </YTable>
@@ -652,7 +663,8 @@ import {
   ModelMarks,
   IGetDeficitsDetalByProductionTask,
   EntityTypes,
-  IzdType
+  IzdType,
+  ActionEntityTypes
 } from '@pksep/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
@@ -685,11 +697,16 @@ import {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import Loader from '@/UI/Loader.vue';
+import useProductionTask from '@/api/production-task';
+import { isClientError } from '@pksep/reqi';
 
 const props = defineProps<IOperationTabelProps>();
 
 const emit = defineEmits<IOperationTableEmit>();
 
+const { fetchGetRelativeDateForEntity } = useProductionTask();
 const productionTaskStore = useProductionTaskStore();
 
 const dynamicCountColumn = computed<number>(() => {
@@ -728,6 +745,7 @@ const state = reactive({
   selectedId: null,
   selectedEntityId: null,
   selecteEntityType: null,
+  loader: false,
 
   openDetal: false,
   entityTypeForShipment: StockOrderType.metall,
@@ -740,7 +758,8 @@ const state = reactive({
   isShowOrdersModal: false,
   isShowProductionTaskByParentsModal: false,
   isShowProductionTaskModal: false,
-  isShowOperationByPtModal: false
+  isShowOperationByPtModal: false,
+  isShowShipmentsModal: false
 });
 
 const unmountBanMark = (mark: ModelMarks): void => {
@@ -800,10 +819,57 @@ const unmountCloseModal = (): void => {
   state.selectDetalId = null;
   state.isShowOperationByPtModal = false;
   state.isShowProductionTaskModal = false;
+  state.isShowShipmentsModal = false;
   state.selectedId = null;
   state.selecteEntityType = null;
   state.selectedEntityId = null;
   state.selectProductionTaskId = null;
+};
+
+const handleClickOnRequiredTime = async (
+  item: IGetDeficitsDetalByProductionTask
+): Promise<void> => {
+  state.selectedId = item.detalId;
+
+  state.selecteEntityType = IzdType.detal;
+
+  try {
+    state.loader = true;
+    const response = await fetchGetRelativeDateForEntity(
+      item.detalId,
+      IzdType.detal
+    );
+
+    switch (response.relativeType) {
+      case ActionEntityTypes.production_task:
+        state.selectProductionTaskId = response.relativeId;
+        state.isShowProductionTaskModal = true;
+        break;
+
+      case ActionEntityTypes.cbed:
+      case ActionEntityTypes.product:
+        state.selectDetalId = item.detalId;
+        state.isShowProductionTaskByParentsModal = true;
+        break;
+
+      case ActionEntityTypes.shipment:
+        state.selectedId = response.relativeId;
+        state.isShowShipmentsModal = true;
+        break;
+
+      default:
+        break;
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.loader = false;
+  }
 };
 
 const handleClickOnOperation = (
