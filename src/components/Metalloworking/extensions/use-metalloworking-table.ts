@@ -124,7 +124,7 @@ const useMetalloworkinTable = (options?: {
       },
       {
         label: 'Параметры заготовки',
-        field: tablesEnumConfig.material
+        field: tablesEnumConfig.workpieceParameters
       },
       {
         label: 'Материал',

@@ -176,12 +176,12 @@
         </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.material)"
+          v-if="visibleColumns.includes(tablesEnumConfig.workpieceParameters)"
           class="metalloworking-table__th metalloworking-table__th_workpieces"
           data-tour-id="MetalloworkingTable-HeadRow-Workpieces"
           :class="{
             'metalloworking-table__th_selected': props.selectedColumns.has(
-              tablesEnumConfig.material
+              tablesEnumConfig.workpieceParameters
             )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Workpieces`"
@@ -449,7 +449,7 @@
 
         <!-- Параметры заготовки -->
         <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.material)"
+          v-if="visibleColumns.includes(tablesEnumConfig.workpieceParameters)"
           class="metalloworking-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-WorkpieceParameters`"
         >
