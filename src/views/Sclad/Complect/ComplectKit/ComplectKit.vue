@@ -84,7 +84,7 @@
             <YTable
               class="complect-table"
               data-testid="ComplectKit-Table-Main"
-              :column-count="22"
+              :column-count="21"
               @unmount-scroll="callPaginationAssmeble"
             >
               <template #colspan>
@@ -97,7 +97,6 @@
                 <col style="width: 100px" />
                 <col style="width: 100px" />
                 <col style="width: 120px" />
-                <col style="width: 100px" />
                 <col style="width: 100px" />
                 <col style="width: 100px" />
                 <col style="width: 160px" />

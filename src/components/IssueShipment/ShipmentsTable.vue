@@ -547,7 +547,7 @@
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                colspan="15"
+                :colspan="14"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
@@ -576,6 +576,13 @@
               >
                 {{ state.totalTime }}
               </YTableTd>
+
+              <YTableTd
+                v-if="inModal"
+                class="table-yui-kit__td"
+                colspan="3"
+                :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
+              />
             </YTableRow>
           </template>
         </YTable>
