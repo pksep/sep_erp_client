@@ -345,7 +345,9 @@ const useMetalloworkinTable = (options?: {
       calculateNeedsTime: item.calculateNeedsTime,
       operationsArr: item?.detal?.techProcesses?.operations,
       hasOverlappingCalculatedNeedsTime:
-        item?.statusFlags?.hasOverlappingCalculatedNeedsTime ?? false
+        item?.statusFlags?.hasOverlappingCalculatedNeedsTime ?? false,
+      hasOverlappingPlanReadyTime:
+        item?.statusFlags?.hasOverlappingPlanReadyTime ?? false
     };
   };
 

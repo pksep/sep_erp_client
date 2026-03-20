@@ -74,6 +74,7 @@ export interface ITableComplectItem extends IComment {
   requiredTime?: string;
   firstPlanReadyDate?: string;
   hasOverlappingCalculatedNeedsTime?: boolean;
+  hasOverlappingPlanReadyTime?: boolean;
 }
 
 interface IPopoverOption {

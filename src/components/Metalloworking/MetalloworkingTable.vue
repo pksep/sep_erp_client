@@ -340,6 +340,11 @@
         <!-- Требуемое время готовности -->
         <YTableTd
           class="metalloworking-table__td center"
+          :class="[
+            {
+              color_red: item.hasOverlappingPlanReadyTime
+            }
+          ]"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
           {{

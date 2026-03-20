@@ -253,6 +253,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     planReadyTime: item.planReadyTime,
     hasOverlappingCalculatedNeedsTime:
       item.statusFlags?.hasOverlappingCalculatedNeedsTime ?? false,
+    hasOverlappingPlanReadyTime:
+      item.statusFlags?.hasOverlappingPlanReadyTime ?? false,
     createTimeMax: item.createTimeMax,
     attention: item.entity.attention,
     description: item.entity.description,

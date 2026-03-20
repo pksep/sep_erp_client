@@ -720,6 +720,9 @@
               <!-- Дата требуемой готовности на операцию -->
               <YTableTd
                 class="executive-table__td center"
+                :class="{
+                  color_red: position.hasOverlappingPlanReadyTime
+                }"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdRequiredTime`"
               >
                 {{

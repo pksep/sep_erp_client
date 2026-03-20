@@ -409,9 +409,12 @@
                   v-if="type === AssemblyTableTypeEnum.assembly"
                   class="center"
                   data-testid="OperationTable-tdStartTime"
-                  :class="{
-                    'no-print': !state.checkColumns.has('prevStartTime')
-                  }"
+                  :class="[
+                    {
+                      'no-print': !state.checkColumns.has('prevStartTime')
+                    },
+                    { color_red: assemble.hasOverlappingPlanReadyTime }
+                  ]"
                 >
                   {{ getLocalDateAndTime(assemble.prevStartTime, true) || '-' }}
                 </YTableTd>
@@ -431,9 +434,9 @@
                     ),
                     ,
                     {
-                      color_red: getAlertIsNotExistMainTime(
-                        assemble?.operationsArr
-                      )
+                      color_red:
+                        getAlertIsNotExistMainTime(assemble?.operationsArr) ||
+                        assemble.hasOverlappingCalculatedNeedsTime
                     }
                   ]"
                 >
@@ -862,7 +865,7 @@ import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import {
-  getStartTimeClass, 
+  getStartTimeClass,
   getCheckLateStartTime,
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';

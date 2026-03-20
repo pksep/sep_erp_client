@@ -274,7 +274,7 @@
           class="executive-table__th executive-table__th_required-time"
           rowspan="2"
         >
-          Дата Требуемой готовности на операцию
+          Дата требуемой готовности на операцию
         </YTableTh>
 
         <YTableTh
@@ -691,6 +691,9 @@
             <!-- Дата Требуемой готовности на операцию -->
             <YTableTd
               class="executive-table__td center"
+              :class="{
+                color_red: item.hasOverlappingPlanReadyTime
+              }"
               :data-testid="`${dataTestid}-Row${item.id}-DateShipment`"
             >
               {{
@@ -708,7 +711,9 @@
                   item.calculatedTime,
                   item.requiredTime
                 ),
-                color_red: getAlertIsNotExistMainTime(item.operationArr)
+                color_red:
+                  getAlertIsNotExistMainTime(item.operationArr) ||
+                  item.hasOverlappingCalculatedNeedsTime
               }"
             >
               {{
@@ -718,9 +723,7 @@
               }}
 
               <TableTimeAttentionIcon
-                v-if="
-                  getAlertDateClass(item.calculatedTime, item.requiredTime)
-                "
+                v-if="getAlertDateClass(item.calculatedTime, item.requiredTime)"
                 class="executive-table__icon_time"
                 :tooltip="
                   getDateTooltip([

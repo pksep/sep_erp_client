@@ -124,7 +124,9 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       executerEntity,
       executerType,
       hasOverlappingCalculatedNeedsTime:
-        item.statusFlags?.hasOverlappingCalculatedNeedsTime ?? false
+        item.statusFlags?.hasOverlappingCalculatedNeedsTime ?? false,
+      hasOverlappingPlanReadyTime:
+        item.statusFlags?.hasOverlappingPlanReadyTime ?? false
     };
   };
 

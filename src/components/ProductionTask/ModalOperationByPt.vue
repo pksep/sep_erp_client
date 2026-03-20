@@ -370,6 +370,12 @@
                 <!-- Дата требуемой готовности на операцию -->
                 <YTableTd
                   class="modal-operation-by-pt__td center"
+                  :class="[
+                    {
+                      color_red:
+                        state.operationEnitity.hasOverlappingPlanReadyTime
+                    }
+                  ]"
                   :data-testid="`${dataTestid}-Operation-Table-Row-ThRequiredTime`"
                 >
                   {{
@@ -584,6 +590,7 @@ const state = reactive<{
     startTime: string;
     firstPlanReadyDate: string;
     hasOverlappingCalculatedNeedsTime: boolean;
+    hasOverlappingPlanReadyTime: boolean;
   };
   isShowTechProcessModal: boolean;
   isShowAssembleOperationPathModal: boolean;
@@ -621,10 +628,12 @@ const state = reactive<{
     startTime: '',
     firstPlanReadyDate: '',
     timeToPrepare: 0,
-    hasOverlappingCalculatedNeedsTime: false
+    hasOverlappingCalculatedNeedsTime: false,
+    hasOverlappingPlanReadyTime: false
   },
   statusFlags: {
-    hasOverlappingCalculatedNeedsTime: false
+    hasOverlappingCalculatedNeedsTime: false,
+    hasOverlappingPlanReadyTime: false
   }
 });
 
@@ -912,7 +921,8 @@ const reset = (): void => {
     requiredTime: '',
     firstPlanReadyDate: '',
     timeToPrepare: 0,
-    hasOverlappingCalculatedNeedsTime: false
+    hasOverlappingCalculatedNeedsTime: false,
+    hasOverlappingPlanReadyTime: false
   };
 
   state.executerEntity = null;
@@ -962,7 +972,9 @@ const init = async (): Promise<void> => {
       firstPlanReadyDate: res.mainEntity.firstPlanReadyDate,
       hasOverlappingCalculatedNeedsTime:
         mainOperationPos?.statusFlags?.hasOverlappingCalculatedNeedsTime ??
-        false
+        false,
+      hasOverlappingPlanReadyTime:
+        mainOperationPos?.statusFlags?.hasOverlappingPlanReadyTime ?? false
     };
     state.operationPosId = res.mainEntity.operationPositionId;
     state.techProcessId = res.mainEntity.techProcessIds;

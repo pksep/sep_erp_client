@@ -323,6 +323,11 @@
           <!-- Дата требуемой готовности на операцию -->
           <YTableTd
             class="operation-by-pt-table__td center"
+            :class="[
+              {
+                color_red: operation.hasOverlappingPlanReadyTime
+              }
+            ]"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-RequiredTime`"
           >
             {{

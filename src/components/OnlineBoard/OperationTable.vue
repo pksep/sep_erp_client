@@ -393,6 +393,7 @@
         <YTableTd
           class="center operation-table__td"
           data-testid="OperationTable-tdStartTime"
+          :class="[{ color_red: item.statusFlags.hasOverlappingPlanReadyTime }]"
         >
           {{
             item.calculatedCreateTime
@@ -425,7 +426,8 @@
           }}
 
           <TableTimeAttentionIcon
-            v-if="item.isHasIncorrectDate ||
+            v-if="
+              item.isHasIncorrectDate ||
               getAlertDateClass(
                 item.calculateNeedsTime,
                 item.calculatedCreateTime

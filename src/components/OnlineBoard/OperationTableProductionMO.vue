@@ -406,6 +406,7 @@
         <YTableTd
           class="center operation-table-production-mo__td"
           data-testid="OperationTable-tdUrgencyDate"
+          :class="[{ color_red: item.statusFlags?.hasOverlappingPlanReadyTime }]"
         >
           {{ item.startTime ? getLocalDateAndTime(item.startTime, true) : '-' }}
         </YTableTd>

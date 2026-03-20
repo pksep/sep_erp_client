@@ -198,6 +198,7 @@ const useAssembleComplectTable = (
         calculatedCreateTime: string;
         calculateNeedsTime: string;
         hasOverlappingCalculatedNeedsTime?: boolean;
+        hasOverlappingPlanReadyTime?: boolean;
       }
   ): ITableComplectItem => {
     let readness = 0;
@@ -254,7 +255,9 @@ const useAssembleComplectTable = (
       totalTime: assemble.calculatedCreateTime,
       requiredTime: assemble.calculateNeedsTime,
       hasOverlappingCalculatedNeedsTime:
-        assemble.statusFlags?.hasOverlappingCalculatedNeedsTime ?? false
+        assemble.statusFlags?.hasOverlappingCalculatedNeedsTime ?? false,
+      hasOverlappingPlanReadyTime:
+        assemble?.statusFlags?.hasOverlappingPlanReadyTime ?? false
     };
   };
 

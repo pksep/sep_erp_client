@@ -371,6 +371,8 @@ const getTaskByEquipmentItem = (
       : '-',
     hasOverlappingCalculatedNeedsTime:
       item.statusFlags?.hasOverlappingCalculatedNeedsTime ?? false,
+    hasOverlappingPlanReadyTime:
+      item.statusFlags?.hasOverlappingPlanReadyTime ?? false,
     deltaTime: getTimeHoursFromMinutes(item.deltaTime)
   };
 };

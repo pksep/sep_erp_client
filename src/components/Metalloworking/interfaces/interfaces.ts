@@ -140,6 +140,7 @@ export interface IMetalloworkingTableItem {
   calculatedCreateTime: string;
   operationsArr: ModelOperation[];
   hasOverlappingCalculatedNeedsTime: boolean;
+  hasOverlappingPlanReadyTime: boolean;
 }
 
 export interface IMetalloworkingExtensionTableItem

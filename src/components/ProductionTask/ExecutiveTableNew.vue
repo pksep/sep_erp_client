@@ -416,7 +416,10 @@
         </YTableTd>
 
         <!-- Дата требуемой готовности на операцию -->
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          class="executive-table__td center"
+          :class="[{ color_red: position.hasOverlappingPlanReadyTime }]"
+        >
           {{
             position.planReadyTime
               ? getLocalDateAndTime(position.planReadyTime, true)

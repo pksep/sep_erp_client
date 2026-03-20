@@ -533,6 +533,9 @@
             <YTableTd
               class="operation-table-production__td center"
               data-testid="OperationTableProduction-tdUrgencyDate"
+              :class="[
+                { color_red: productionItem.hasOverlappingPlanReadyTime }
+              ]"
               :rowspan="1"
             >
               {{
