@@ -89,9 +89,11 @@
             ref="table"
             class="task-by-equipment__table"
             :items="state.tasks"
+            :search-value="state.searchString"
             :total-info="state.totalInfo"
             @unmount-change-executer="unmountChangeExecuter"
             @unmount-change-idx="unmountChangeIndex"
+            @unmount-search="unmountSearch"
           />
         </div>
 
@@ -205,6 +207,7 @@ const state = reactive<{
   data: any;
   tasks: IExecutiveTableItem[];
   totalInfo: IExecutiveBodyTotalProps;
+  searchString: string;
 }>({
   loader: true,
   data: {
@@ -217,7 +220,8 @@ const state = reactive<{
     remaining: 0,
     remainingForPt: 0,
     timeToPrepare: 0
-  }
+  },
+  searchString: ''
 });
 
 const executiveTable = useTemplateRef<InstanceType<
@@ -226,6 +230,10 @@ const executiveTable = useTemplateRef<InstanceType<
 
 const unmountChangeIndex = async (): Promise<void> => {
   showMessage('', 'Компонент перемещен успешно', 's');
+};
+
+const unmountSearch = (value: string): void => {
+  state.searchString = value;
 };
 
 const handleChangeTime = (newDate: Date): void => {
@@ -520,9 +528,26 @@ const getData = async (equipmentId: number): Promise<void> => {
   state.data = await fetchGetTaskByEquipment({
     equipmentId,
     taskId,
-    range: range.value
+    range: range.value,
+    searchString: state.searchString
   });
 };
+
+const setData = async (equipmentId: number): Promise<void> => {
+  await getData(equipmentId);
+  state.tasks = getProductionTaskBody(
+    state.data.positions,
+    state.data.equipment
+  );
+};
+
+watch(
+  () => state.searchString,
+  async () => {
+    const equipmentId = Number(route.params.equipmentId);
+    await setData(equipmentId);
+  }
+);
 
 /**
  * Инициализация данных
@@ -532,12 +557,8 @@ const init = async (equipmentId: number): Promise<void> => {
     state.loader = true;
 
     fetchWorkload(StockOrderType.metall, { equipmentId });
-    await getData(equipmentId);
 
-    state.tasks = getProductionTaskBody(
-      state.data.positions,
-      state.data.equipment
-    );
+    await setData(equipmentId);
     setTotalTime();
   } catch (error) {
     if (isClientError(error)) {

@@ -49,11 +49,13 @@
             class="task-by-operation__table"
             :items="state.positions"
             :product-type="productionOperationType"
+            :search-value="state.searchString"
             :total-info="state.totalInfo"
             :type="ExecutiveTypeEnum.equipment"
             @unmount-change-executer="unmountChangeExecuter"
             @unmount-change-idx="unmountChangePosition"
             @unmount-reset-executer="unmountResetExecuter"
+            @unmount-search="unmountSearch"
           />
         </div>
 
@@ -165,6 +167,7 @@ const state = reactive<{
   positions: IExecutiveTableItemNew[];
   currentEndTime: Date | null;
   totalInfo: IExecutiveBodyTotalProps;
+  searchString: string;
 }>({
   loader: false,
   data: {
@@ -178,7 +181,8 @@ const state = reactive<{
     remaining: 0,
     remainingForPt: 0,
     timeToPrepare: 0
-  }
+  },
+  searchString: ''
 });
 
 /**
@@ -190,6 +194,10 @@ const state = reactive<{
  */
 const unmountChangePosition = async (): Promise<void> => {
   showMessage('', 'Компонент перемещен успешно', 's');
+};
+
+const unmountSearch = (value: string): void => {
+  state.searchString = value;
 };
 
 /**
@@ -441,7 +449,8 @@ const loadOperation = async (): Promise<void> => {
     taskId: porudciontTaskId,
     productionOperationType,
     equipmentIds: stateEquipments.equipmentIds.map(Number),
-    range: range.value
+    range: range.value,
+    searchString: state.searchString
   });
 
   state.positions =
@@ -468,13 +477,12 @@ watch([() => range.value.start, () => range.value.end], () => {
 });
 
 watch(
-  () => stateEquipments.equipmentIds,
+  [() => stateEquipments.equipmentIds, () => state.searchString],
   () => loadOperation(),
   {
     deep: true
   }
 );
-
 const init = async (): Promise<void> => {
   const tOperationId = Number(props.tOperationId);
   if (!tOperationId) {

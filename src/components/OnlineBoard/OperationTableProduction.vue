@@ -393,6 +393,7 @@
               {{ dateToFormat(convertUTCToLocal(productionItem.dueData)) }}
             </YTableTd>
           </template>
+
           <template v-else-if="!!productionItem.id">
             <!-- Действия -->
             <YTableTd
@@ -445,13 +446,13 @@
               :rowspan="1"
               @click="openModal(productionItem)"
             >
-              {{ productionItem.entity?.name }}
-              <AlertTriangle
-                v-if="productionItem?.entity?.attention"
-                :text="productionItem?.entity?.description"
-              />
-
-              <DiscontinuedIcon v-if="productionItem.entity?.discontinued" />
+              <TableNameCell
+                :attention="productionItem?.entity?.attention"
+                :description="productionItem?.entity?.description"
+                :discontinued="productionItem?.entity?.discontinued"
+              >
+                {{ productionItem.entity?.name }}
+              </TableNameCell>
             </YTableTd>
 
             <!-- Тип -->
@@ -531,9 +532,10 @@
 
             <!-- Требуемое время готовности -->
             <YTableTd
-              class="operation-table-production__td center"
+              class="operation-table-production__td center link"
               data-testid="OperationTableProduction-tdUrgencyDate"
               :rowspan="1"
+              @click="handleClickOnRequiredTime(productionItem)"
             >
               {{
                 productionItem.calculatedCreateTime
@@ -806,6 +808,27 @@
       :production-task-id="state.selectProductionTaskId"
       @unmount-close="unmountCloseModal"
     />
+
+    <ModalProductionTaskByParents
+      :id="state.selectedId"
+      :open="state.isShowProductionTaskByParentsModal"
+      :type="state.selecteEntityType"
+      @unmount-close="unmountCloseModal"
+    />
+
+    <ModalOneProductionTaskNew
+      :id="state.selectProductionTaskId"
+      :open="state.isShowProductionTaskModal"
+      @unmount-close="unmountCloseModal"
+    />
+
+    <ModalShipments
+      :id-shipments="state.selectedId"
+      :open="state.isShowShipmentsModal"
+      @unmount-close="unmountCloseModal"
+    />
+
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
@@ -820,7 +843,8 @@ import {
   ModelAssemble,
   ModelOperation,
   ModelMarks,
-  worksHors
+  worksHors,
+  IzdType
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -831,13 +855,11 @@ import {
   IOperationTableProduction,
   IOperationTableProductionEmit
 } from './interfaces/interface';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPathMetaloworking.vue';
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import usePopover from '@/extensions/popover/use-popover';
 import TableImage from '@/UI/TableImage.vue';
@@ -855,9 +877,17 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { DateAlertMessage } from '@/utils/enums';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
+import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import { isClientError } from '@pksep/reqi';
+import Loader from '@/UI/Loader.vue';
+import useProductionTask from '@/api/production-task';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
+const { fetchGetRelativeDateForEntity } = useProductionTask();
 
 const props = withDefaults(defineProps<IOperationTableProduction>(), {
   items: () => []
@@ -910,6 +940,10 @@ const state = reactive({
   selectedEntityId: null,
   selectProductionTaskId: null,
   isShowOperationByPtModal: false,
+  isShowProductionTaskByParentsModal: false,
+  isShowProductionTaskModal: false,
+  isShowShipmentsModal: false,
+  loader: false,
 
   tdSelect: null,
   openProduct: false,
@@ -924,6 +958,10 @@ const state = reactive({
 
 const unmountCloseModal = (): void => {
   state.isShowOperationByPtModal = false;
+  state.isShowProductionTaskByParentsModal = false;
+  state.isShowShipmentsModal = false;
+  state.isShowProductionTaskModal = false;
+
   state.selectedId = null;
   state.selecteEntityType = null;
   state.selectedEntityId = null;
@@ -943,6 +981,55 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
 
   if (state.assembleId)
     emit('unmount-change-operations', operations, state.assembleId);
+};
+
+const handleClickOnRequiredTime = async (item: any): Promise<void> => {
+  state.selectedId = item.entity.id;
+  let type: IzdType = IzdType.detal;
+
+  if (item.cbed_id) {
+    type = IzdType.cbed;
+  } else if (item.product_id) {
+    type = IzdType.product;
+  } else if (item.detal_id) {
+    type = IzdType.detal;
+  }
+
+  state.selecteEntityType = type;
+  try {
+    state.loader = true;
+    const response = await fetchGetRelativeDateForEntity(item.entity.id, type);
+
+    switch (response.relativeType) {
+      case ActionEntityTypes.production_task:
+        state.selectProductionTaskId = response.relativeId;
+        state.isShowProductionTaskModal = true;
+        break;
+
+      case ActionEntityTypes.cbed:
+      case ActionEntityTypes.product:
+        state.selectedId = item.entity.id;
+        state.isShowProductionTaskByParentsModal = true;
+        break;
+
+      case ActionEntityTypes.shipment:
+        state.selectedId = response.relativeId;
+        state.isShowShipmentsModal = true;
+        break;
+
+      default:
+        break;
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.loader = false;
+  }
 };
 
 const handleClickOnOperation = (

@@ -104,7 +104,20 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/Settings/Actions.vue'),
     meta: {
       title: 'История действий'
-    }
+    },
+    props: route => ({
+      // Начальная дата фильтра
+      startDate: route.query.startDate,
+
+      // Конечная дата фильтра
+      endDate: route.query.endDate,
+
+      // id пользователя в фильтре
+      responsibleUserIds: route.query.responsibleUserIds,
+
+      // тип сущности в фильтре
+      typeEntity: route.query.typeEntity
+    })
   },
   {
     path: '/404',
