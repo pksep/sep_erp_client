@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="task-by-equipment" data-testid="TaskByEquipment">
+  <BasePage
+    class="task-by-equipment"
+    data-testid="TaskByEquipment"
+    @unmount-support="startTour"
+  >
     <template #title> Производственные задания по оборудованию </template>
 
     <template #default>
@@ -22,6 +26,7 @@
           <div
             class="task-by-equipment__equipment"
             data-testid="TaskByEquipment-Content-Label-Name"
+            data-tour-id="TaskByEquipment-Label"
           >
             {{ state.data.equipment?.name }}
           </div>
@@ -42,6 +47,7 @@
             <YCalendar
               class="task-by-equipment__date"
               data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
+              data-tour-id="TaskByEquipment-Filter-Date"
               is-small
               :set-date="date"
               @change="handleChangeDate"
@@ -54,19 +60,29 @@
               Время:
             </div>
 
-            <YTimePicker
-              data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
-              hide-clear-button
-              :model-value="date"
-              @update:model-value="handleChangeTime"
-            />
+            <div
+              data-tour-id="TaskByEquipment-Filter-Time">
+              <YTimePicker
+                data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
+                
+                hide-clear-button
+                :model-value="date"
+                @update:model-value="handleChangeTime"
+              />
+            </div>
 
-            <YCalendar is-range :range @change="handleChangeRange" />
+            <YCalendar
+              data-tour-id="TaskByEquipment-Filter-Range"
+              is-range
+              :range
+              @change="handleChangeRange"
+            />
           </div>
 
           <Accordion
             class="task-by-equipment__accordion"
             data-testid="TaskByEquipment-Content-Accordion"
+            data-tour-id="TaskByEquipment-Accordion-Workload"
             title="Загрузка оборудования"
             open
             :type="AccordionTypeEnum.white"
@@ -107,6 +123,7 @@
           id="task-by-equipment-print"
           class="task-by-equipment__button"
           data-testid="TaskByEquipment-Content-ButtonPrint"
+          data-tour-id="TaskByEquipment-Print"
           size="small"
           @click="handlePrint"
         >
@@ -164,9 +181,12 @@ import WorkloadExecuterTable from '@/components/ProductionTask/Workload/Workload
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import { useOnboardingStore } from '@/stores/onboarding';
+import { taskByEquipmentTour } from '@/views/Production/ProductionTask/task-by-equipment.tour';
 
 const route = useRoute();
 const router = useRouter();
+const onboardingStore = useOnboardingStore();
 
 const {
   fetchGetStartTimeDetalByEquipmentId,
@@ -616,6 +636,11 @@ onBeforeRouteUpdate(to => {
   reset();
   init(equipmentId);
 });
+
+const startTour = () => {
+  onboardingStore.registerTour('task-by-equipment', taskByEquipmentTour);
+  onboardingStore.runTour('task-by-equipment');
+};
 
 onMounted(async () => {
   if (!props.equipmentId || props.equipmentId === 'null') {

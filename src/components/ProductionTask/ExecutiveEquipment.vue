@@ -171,18 +171,21 @@
       >
         <YTableTh
           class="executive-table__th executive-table__th_drag"
+          data-tour-id="ExecutiveTable-Th-Drag"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
         />
 
         <YTableTh
           class="executive-table__th executive-table__th_popover"
+          data-tour-id="ExecutiveTable-Th-Popup"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThPopover`"
         />
 
         <YTableTh
           class="executive-table__th executive-table__th_number"
+          data-tour-id="ExecutiveTable-Th-Number"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
         >
@@ -191,6 +194,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_pt"
+          data-tour-id="ExecutiveTable-Th-NumberPT"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
         >
@@ -199,6 +203,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_equipment"
+          data-tour-id="ExecutiveTable-Th-Equipment"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThEquipment`"
         >
@@ -207,6 +212,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_date-execute"
+          data-tour-id="ExecutiveTable-Th-DateExecute"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
         >
@@ -215,6 +221,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_description"
+          data-tour-id="ExecutiveTable-Th-Description"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
         >
@@ -224,6 +231,7 @@
         <YTableTh
           id="executive-table__th_mark"
           class="executive-table__th executive-table__th_mark"
+          data-tour-id="ExecutiveTable-Th-Mark"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThMark`"
         >
@@ -232,6 +240,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_type"
+          data-tour-id="ExecutiveTable-Th-Type"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThType`"
         >
@@ -240,6 +249,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_image"
+          data-tour-id="ExecutiveTable-Th-Image"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThImage`"
         >
@@ -248,6 +258,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_designation"
+          data-tour-id="ExecutiveTable-Th-Designation"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThDesignation`"
         >
@@ -256,6 +267,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_name"
+          data-tour-id="ExecutiveTable-Th-Name"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThName`"
         >
@@ -264,6 +276,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_startTime"
+          data-tour-id="ExecutiveTable-Th-StartTime"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThRequiredTime`"
         >
@@ -272,6 +285,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_required-time"
+          data-tour-id="ExecutiveTable-Th-RequiredTime"
           rowspan="2"
         >
           Дата Требуемой готовности на операцию
@@ -279,6 +293,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_calculated-date"
+          data-tour-id="ExecutiveTable-Th-CalculatedDate"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThCalculatedDate`"
         >
@@ -287,6 +302,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_delta-time"
+          data-tour-id="ExecutiveTable-Th-DeltaTime"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThDeltaTme`"
         >
@@ -295,6 +311,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_date-shipment"
+          data-tour-id="ExecutiveTable-Th-DateShipment"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThDateShipment`"
         >
@@ -303,6 +320,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_count-by-production-task"
+          data-tour-id="ExecutiveTable-Th-CountByProductionTask"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThCountByProductionTask`"
         >
@@ -311,6 +329,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_remaining"
+          data-tour-id="ExecutiveTable-Th-Remaining"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThRemaining`"
         >
@@ -319,6 +338,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_time-to-prepare"
+          data-tour-id="ExecutiveTable-Th-TimeToPrepare"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThTimeToPrepare`"
         >
@@ -327,6 +347,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_operation"
+          data-tour-id="ExecutiveTable-Th-Operation"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThOperation`"
         >
@@ -335,6 +356,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_prev-operation"
+          data-tour-id="ExecutiveTable-Th-PrevOperation"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThPrevOperation`"
         >
@@ -343,6 +365,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_current-operation"
+          data-tour-id="ExecutiveTable-Th-CurrentOperation"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThCurrentOperation`"
         >
@@ -351,6 +374,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_next-operation"
+          data-tour-id="ExecutiveTable-Th-NextOperation"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThNextOperation`"
         >
@@ -372,6 +396,7 @@
       >
         <YTableTh
           class="executive-table__th executive-table__th_date-execution"
+          data-tour-id="ExecutiveTable-Th-DateExecuteMark"
           :data-testid="`${dataTestid}-HeadRow2-ThDateExecute`"
         >
           Дата исполнения
@@ -379,6 +404,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_time-execution"
+          data-tour-id="ExecutiveTable-Th-TimeExecuteMark"
           :data-testid="`${dataTestid}-HeadRow2-ThTimeExecute`"
         >
           Время ч/мин
@@ -386,6 +412,7 @@
 
         <YTableTh
           class="executive-table__th executive-table__th_count-complited"
+          data-tour-id="ExecutiveTable-Th-CountComplitedMark"
           :data-testid="`${dataTestid}-HeadRow2-ThCountComplited`"
         >
           Кол-во, собрано
@@ -397,6 +424,7 @@
       <YSearch
         v-model="state.searchString"
         class="executive-table__search"
+        data-tour-id="ExecutiveTable-Search"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${dataTestid}-Table-Search`"
