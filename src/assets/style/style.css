@@ -1289,6 +1289,10 @@ div.content-modal-right-menu {
   color: var(--error-dark-color);
 }
 
+.color_red.link {
+  color: var(--error-dark-color) !important;
+}
+
 .color_green {
   color: var(--success-color);
 }
