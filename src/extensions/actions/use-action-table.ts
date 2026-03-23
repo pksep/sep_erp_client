@@ -1,18 +1,16 @@
 import { IOptionsUseActionTable } from '@/extensions/actions/interface';
-import { useActionsStore } from '@/stores/actions';
 import { handleScroll } from '@/utils/pagination';
-import { storeToRefs } from 'pinia';
 import { reactive, ref } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import {
   ActionsByParamDtoZodType,
   ActionWithParsedTextType
 } from '@pksep/zod-shared';
-import { IRangeForDatePicker } from '@/utils/interface';
+import useActions from '@/api/actions';
+import { IRangeForDatePicker } from '@pksep/yui';
 
 const useActionTable = (options?: IOptionsUseActionTable) => {
-  const actionStore = useActionsStore();
-  const { getActions, getActionsCount } = storeToRefs(actionStore);
+  const { fetchActionsByObject } = useActions();
   const searchString = ref<string>('');
   const state = reactive<{
     isScrolling: boolean;
@@ -29,11 +27,12 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
   const fetchActions = async (
     data: ActionsByParamDtoZodType
   ): Promise<void> => {
-    const res = await actionStore.fetchActionsByObject({
+    const res = await fetchActionsByObject({
       typeObject: data.typeObject,
       offset: state.page,
       idObject: data.idObject,
       operationId: data.operationId,
+      relativeActionType: data.relativeActionType,
       responsibleId: data.responsibleId,
       searchString: data.searchString || searchString.value,
       rangeDate: getTimeForRequest(data.rangeDate as IRangeForDatePicker)
@@ -58,7 +57,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
       event,
       fetchFunction: paginationFetch.bind(null, data),
       itemsCount: state.count,
-      itemsLength: getActions.value.length,
+      itemsLength: state.actions.length,
       state,
       scrollElement: '.table-action__table'
     });
@@ -69,12 +68,10 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
   const clearActions = (): void => {
     state.page = 0;
     state.actions = [];
-    actionStore.clearAllActions();
+    state.count = 0;
   };
 
   return {
-    getActions,
-    getActionsCount,
     state,
     fetchActions,
     paginationFetch,

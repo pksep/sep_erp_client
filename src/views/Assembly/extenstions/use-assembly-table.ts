@@ -125,6 +125,7 @@ export const useAssembleTable = ({
       startTime: item.startTime,
       prevStartTime: item.calculatedCreateTime,
       firstPlanReadyDate: item.firstPlanReadyDate,
+      shipmentId: item?.shipment_id,
       estimateDate: new Date(),
       datePlanOrdered: compareShipmentWorkingDate(item),
       operations: item?.cbed?.techProcesses?.operations?.length || 0,

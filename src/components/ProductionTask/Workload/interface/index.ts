@@ -14,12 +14,14 @@ export interface IWorkloadDay {
 
 export interface IWorkloadExecuter {
   executer: IExecutiveTableItemAbstact;
+  isDebt: boolean;
   days: IWorkloadDay[];
 }
 
 export interface IWorkloadOperation {
   typeOperationId: number;
   operationName: string;
+  isDebt: boolean;
   days: IWorkloadDay[];
   daysMap?: Record<string, IWorkloadDay>;
 }

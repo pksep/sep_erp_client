@@ -1,6 +1,6 @@
 <template>
   <BasePage class="actions">
-    <template #title>Действия пользователей</template>
+    <template #title>История изменений</template>
 
     <template #default>
       <div class="actions__content">
@@ -15,7 +15,7 @@
 
           <YBaseFilter
             v-model="state.choosenUser"
-            class="actions__select"
+            class="actions__select actions__select_user"
             default-option="Все"
             title="Сотрудники:"
             is-posible-to-clear
@@ -23,6 +23,11 @@
             is-show-mini-options
             :options="state.optionsUser"
             @click="unmountClickUserFilter"
+          />
+
+          <FilterActionType
+            v-model="state.choosenCategory"
+            class="actions__select actions__select_type"
           />
 
           <YButton
@@ -36,12 +41,6 @@
         </div>
 
         <div class="actions__row">
-          <CategoriesFilters
-            ref="categoriesRef"
-            v-model="state.choosenCategory"
-            class="actions__categories"
-          />
-
           <TableAction
             class="actions__table"
             :actions="stataActions.actions"
@@ -66,34 +65,62 @@
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useCalendar from '@/extensions/use-calendar';
-import { TChooseActionEntityTypes } from '@/components/Actions/interfaces/interfaces';
-import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import useActionTable from '@/extensions/actions/use-action-table';
-import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
 import TableAction from '@/components/Actions/TableAction.vue';
 import type { TCroppedUser } from '@/stores/interfaces/users';
 import type { OptionsObject } from '@pksep/yui';
-import { areDatesEqual } from '@/utils';
+import { areDatesEqual, showMessage } from '@/utils';
+import FilterActionType from '@/UI/Filters/FilterActionType.vue';
+import { ActionEntityTypes, ModelUser } from '@pksep/zod-shared';
+import useFilters from '@/extensions/filters/use-filter';
+import { IRangeForDatePicker } from '@/utils/interface';
+import useUsers from '@/api/users';
+import { isClientError } from '@pksep/reqi';
+
+const { setQueries } = useFilters();
+const { fetchGetUserById } = useUsers();
+
+const props = defineProps<{
+  startDate: string | null | undefined;
+  endDate: string | null | undefined;
+  responsibleUserIds?: string | string[] | null | undefined;
+  typeEntity?: ActionEntityTypes | null | undefined;
+}>();
+
+const defaultRange: IRangeForDatePicker = {
+  start: props.startDate
+    ? new Date(props.startDate)
+    : props.startDate === null
+      ? null
+      : new Date(),
+  end: props.endDate
+    ? new Date(props.endDate)
+    : props.endDate === null
+      ? null
+      : new Date()
+};
 
 const { range, handleChange } = useCalendar({
-  defaultRange: {
-    start: new Date(),
-    end: new Date()
-  }
+  defaultRange
 });
 
 const choosenIdUser = computed(() => state.choosenUser.map(id => Number(id)));
 
 const state = reactive<{
-  choosenCategory: TChooseActionEntityTypes;
+  choosenCategory: ActionEntityTypes;
   optionsUser: OptionsObject[];
   choosenUser: string[];
   isShowUserChose: boolean;
   isDefaultValue: boolean;
   loader: boolean;
 }>({
-  choosenCategory: 'all',
-  choosenUser: [],
+  choosenCategory: props.typeEntity || null,
+  choosenUser: props.responsibleUserIds
+    ? Array.isArray(props.responsibleUserIds)
+      ? props.responsibleUserIds
+      : [props.responsibleUserIds]
+    : [],
   isDefaultValue: true,
   isShowUserChose: false,
   optionsUser: [],
@@ -109,13 +136,11 @@ const {
   loader: state.loader
 });
 
-const categoriesRef =
-  useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef');
-
 const changeFilters = async (): Promise<void> => {
   state.loader = true;
   clearActions();
-  const type = state.choosenCategory === 'all' ? null : state.choosenCategory;
+  const type =
+    (state.choosenCategory as string) === '' ? null : state.choosenCategory;
   const usersIds = state.choosenUser.length
     ? state.choosenUser.map(id => Number(id))
     : undefined;
@@ -154,20 +179,32 @@ watch(
     () => range.value.end
   ],
   () => {
-    let isDefault = true;
-    if (isDefault) isDefault = state.choosenCategory === 'all';
-    if (isDefault)
-      isDefault =
-        areDatesEqual(new Date(), range.value.start) &&
-        areDatesEqual(new Date(), range.value.end);
-    if (isDefault) isDefault = state.choosenUser.length === 0;
-    state.isDefaultValue = isDefault;
+    checkDefaultFilters();
     changeFilters();
+
+    setPath();
   }
 );
 
+const checkDefaultFilters = (): void => {
+  let isDefault = true;
+  if (isDefault)
+    isDefault =
+      (state.choosenCategory as string) === '' ||
+      state.choosenCategory === null;
+
+  if (isDefault)
+    isDefault =
+      areDatesEqual(new Date(), range.value.start) &&
+      areDatesEqual(new Date(), range.value.end);
+
+  if (isDefault) isDefault = state.choosenUser.length === 0;
+  state.isDefaultValue = isDefault;
+};
+
 const formatedCallPagination = (event: Event): void => {
-  const type = state.choosenCategory === 'all' ? null : state.choosenCategory;
+  const type =
+    (state.choosenCategory as string) === '' ? null : state.choosenCategory;
   const usersIds = state.choosenUser.length
     ? state.choosenUser.map(id => Number(id))
     : undefined;
@@ -179,6 +216,15 @@ const formatedCallPagination = (event: Event): void => {
   });
 };
 
+const setPath = (): void => {
+  setQueries({
+    startDate: range.value?.start ? range.value?.start.toString() : null,
+    endDate: range.value?.end ? range.value?.end.toString() : null,
+    typeEntity: state.choosenCategory,
+    responsibleUserIds: state.choosenUser
+  });
+};
+
 const resetFilters = (): void => {
   range.value = {
     start: new Date(),
@@ -186,17 +232,64 @@ const resetFilters = (): void => {
   };
 
   state.choosenUser = [];
-  state.choosenCategory = 'all';
+  state.choosenCategory = null;
   state.isDefaultValue = true;
+};
+
+/**
+ * Подгружает пользователей из state и устанавливает для них options в фильтр
+ */
+const setInitialUserOptions = async (): Promise<void> => {
+  try {
+    if (!state.choosenUser.length) return;
+    const users: ModelUser[] = [];
+
+    const promises = [];
+    for (const idString of state.choosenUser) {
+      promises.push(
+        (async () => {
+          const user = await fetchGetUserById(+idString);
+
+          if (user) users.push(user);
+        })()
+      );
+    }
+
+    await Promise.all(promises);
+
+    state.optionsUser = users.map(user => ({
+      key: String(user.id),
+      value: user.login
+    }));
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 onMounted(async () => {
   state.loader = true;
   clearActions();
-  await fetchActions({
-    typeObject: null,
-    rangeDate: range.value
-  });
+
+  const usersIds = state.choosenUser.length
+    ? state.choosenUser.map(id => Number(id))
+    : undefined;
+
+  await Promise.all([
+    fetchActions({
+      rangeDate: range.value,
+      responsibleId: usersIds,
+      typeObject: state.choosenCategory
+    }),
+
+    setInitialUserOptions()
+  ]);
+
+  checkDefaultFilters();
 
   state.loader = false;
 });
@@ -218,7 +311,7 @@ onMounted(async () => {
 }
 
 .actions__table {
-  --table-action-height: calc(100vh - 246px);
+  --table-action-height: calc(100vh - 250px);
 }
 
 .actions__row {
@@ -240,11 +333,13 @@ onMounted(async () => {
 }
 
 .actions .actions__select {
-  --filter-padding: 11px 10px;
   width: auto;
 }
 
-.actions .actions__select :deep(.filter__options) {
+.actions__select_type {
+}
+
+.actions .actions__select_user :deep(.filter__options) {
   display: none;
 }
 

@@ -24,7 +24,7 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
   const fetchWorkload = async (type: StockOrderType) => {
     const func = async (): Promise<void> => {
       const yeasterday = new Date();
-      yeasterday.setDate(yeasterday.getDate() - 1);
+      yeasterday.setDate(yeasterday.getDate());
       const nextDay = new Date();
       nextDay.setDate(nextDay.getDate() + 6);
 
@@ -55,6 +55,7 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
     return {
       typeOperationId: +item.typeOperationId,
       operationName: item.operationName,
+      isDebt: item.debt,
       days:
         item.positionsByDate?.map(day => ({
           workDate: day.workDate,

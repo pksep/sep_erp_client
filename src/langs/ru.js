@@ -219,7 +219,7 @@ export default {
     positions: 'Должности сотрудников',
     hourlyRate: 'Стоимость норма-часа',
     settings: 'Сохранение баз данных, настроек, истории действий',
-    action: 'История действий'
+    action: 'История изменений'
   },
   leftMenu: {
     generalPage: 'Главная',
@@ -325,7 +325,7 @@ export default {
     orderedByPz: 'Заказано по ПЗ',
     ordered: 'Заказано',
     startTime: 'Начало работ',
-    calculateNeedsTime: 'Требуемая дата изготовления',
+    calculateNeedsTime: 'Требуемое время готовности',
     calculatedCreateTime: 'Расчётная дата изготовления',
     dateByUrgency: 'Дата по срочности',
     datePlanOrdered: 'Дата плановой отгрузки',

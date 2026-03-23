@@ -3,7 +3,7 @@
     class="operation-table"
     data-testid="OperationTable-table"
     data-tour-id="OperationTableProductionMO-Table"
-    :column-count="20 + getMaxLengthOperation"
+    :column-count="18 + getMaxLengthOperation"
     @unmount-scroll="handlePaginate"
   >
     <template #colspan>
@@ -19,9 +19,6 @@
       <!-- Дата выполнения ПЗ -->
       <col style="width: 100px" />
 
-      <!-- Сотрудник сборки -->
-      <col style="width: 140px" />
-
       <!-- Изображение -->
       <col style="width: 145px" />
 
@@ -31,7 +28,7 @@
       <!-- Наименование -->
       <col style="width: 185px" />
 
-      <!-- Начало работ -->
+      <!-- Начало работ по ПЗ сборки -->
       <col style="width: 100px" />
 
       <!-- Требуемое время готовности -->
@@ -39,9 +36,6 @@
 
       <!-- Расчетная дата изготовления -->
       <col style="width: 120px" />
-
-      <!-- Изменить ПЗ по МО -->
-      <col style="width: 90px" />
 
       <!-- Дефицит по ПЗ -->
       <col style="width: 110px" />
@@ -111,15 +105,6 @@
         </YTableTh>
 
         <YTableTh
-          data-testid="OperationTable-thResponsible"
-          data-tour-id="OperationTableProductionMO-thResponsible"
-          rowspan="2"
-          style="height: 30px"
-        >
-          Сотрудник сборки
-        </YTableTh>
-
-        <YTableTh
           data-testid="OperationTable-thImage"
           data-tour-id="OperationTableProductionMO-thImage"
           rowspan="2"
@@ -152,7 +137,7 @@
           rowspan="2"
           style="height: 30px"
         >
-          Начало работ
+          Начало работ по ПЗ сборки
         </YTableTh>
 
         <YTableTh
@@ -171,15 +156,6 @@
           style="height: 30px"
         >
           Расчетная дата изготовления
-        </YTableTh>
-
-        <YTableTh
-          data-testid="OperationTable-thEditProductionTaskMO"
-          data-tour-id="OperationTableProductionMO-thEditProductionTaskMO"
-          rowspan="2"
-          style="height: 30px"
-        >
-          Изменить ПЗ по МО
         </YTableTh>
 
         <YTableTh
@@ -369,11 +345,6 @@
           >{{ getLocalDate(item.productionTaskDueDate) }}</YTableTd
         >
 
-        <!-- Сотрудник сборки Пз -->
-        <YTableTd class="center" data-testid="OperationTable-tdResponsible">{{
-          item.productionTaskResponsibleUser?.name || '-'
-        }}</YTableTd>
-
         <!-- Изображение -->
         <YTableTd class="center" data-testid="OperationTable-tdImage">
           <TableImage
@@ -402,7 +373,7 @@
           <DiscontinuedIcon v-if="item.entity?.discontinued" />
         </YTableTd>
 
-        <!-- Начало работ -->
+        <!-- Начало работ по ПЗ сборки -->
         <YTableTd
           class="center operation-table-production-mo__td"
           data-testid="OperationTable-tdStartDate"
@@ -433,8 +404,9 @@
 
         <!-- Требуемое время готовности -->
         <YTableTd
-          class="center operation-table-production-mo__td"
+          class="center operation-table-production-mo__td link"
           data-testid="OperationTable-tdUrgencyDate"
+          @click="handleClickOnRequiredTime(item)"
         >
           {{ item.startTime ? getLocalDateAndTime(item.startTime, true) : '-' }}
         </YTableTd>
@@ -486,14 +458,6 @@
             v-if="getAlertIsNotExistMainTime(item.detalTechProcess?.operations)"
             class="operation-table-production-mo__icon operation-table-production-mo__icon_not-exist"
           />
-        </YTableTd>
-
-        <!-- Изменить ПЗ по МО -->
-        <YTableTd
-          class="center"
-          data-testid="OperationTable-tdEditProductionTaskMO"
-        >
-          -
         </YTableTd>
 
         <!-- Дефицит по ПЗ -->
@@ -675,6 +639,14 @@
           :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalShipments
+          :id-shipments="state.selectedId"
+          :open="state.isShowShipmentsModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <Loader v-if="state.loader" />
       </Teleport>
     </template>
   </YTable>
@@ -688,7 +660,8 @@ import {
   ModelMarks,
   IGetDeficitsDetalByProductionTask,
   EntityTypes,
-  IzdType
+  IzdType,
+  ActionEntityTypes
 } from '@pksep/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
@@ -720,15 +693,20 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import Loader from '@/UI/Loader.vue';
+import useProductionTask from '@/api/production-task';
+import { isClientError } from '@pksep/reqi';
 
 const props = defineProps<IOperationTabelProps>();
 
 const emit = defineEmits<IOperationTableEmit>();
 
+const { fetchGetRelativeDateForEntity } = useProductionTask();
 const productionTaskStore = useProductionTaskStore();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 17;
+  let count = 15;
 
   let countOperation = 1;
 
@@ -763,6 +741,7 @@ const state = reactive({
   selectedId: null,
   selectedEntityId: null,
   selecteEntityType: null,
+  loader: false,
 
   openDetal: false,
   entityTypeForShipment: StockOrderType.metall,
@@ -775,7 +754,8 @@ const state = reactive({
   isShowOrdersModal: false,
   isShowProductionTaskByParentsModal: false,
   isShowProductionTaskModal: false,
-  isShowOperationByPtModal: false
+  isShowOperationByPtModal: false,
+  isShowShipmentsModal: false
 });
 
 const unmountBanMark = (mark: ModelMarks): void => {
@@ -835,10 +815,57 @@ const unmountCloseModal = (): void => {
   state.selectDetalId = null;
   state.isShowOperationByPtModal = false;
   state.isShowProductionTaskModal = false;
+  state.isShowShipmentsModal = false;
   state.selectedId = null;
   state.selecteEntityType = null;
   state.selectedEntityId = null;
   state.selectProductionTaskId = null;
+};
+
+const handleClickOnRequiredTime = async (
+  item: IGetDeficitsDetalByProductionTask
+): Promise<void> => {
+  state.selectedId = item.detalId;
+
+  state.selecteEntityType = IzdType.detal;
+
+  try {
+    state.loader = true;
+    const response = await fetchGetRelativeDateForEntity(
+      item.detalId,
+      IzdType.detal
+    );
+
+    switch (response.relativeType) {
+      case ActionEntityTypes.production_task:
+        state.selectProductionTaskId = response.relativeId;
+        state.isShowProductionTaskModal = true;
+        break;
+
+      case ActionEntityTypes.cbed:
+      case ActionEntityTypes.product:
+        state.selectDetalId = item.detalId;
+        state.isShowProductionTaskByParentsModal = true;
+        break;
+
+      case ActionEntityTypes.shipment:
+        state.selectedId = response.relativeId;
+        state.isShowShipmentsModal = true;
+        break;
+
+      default:
+        break;
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.loader = false;
+  }
 };
 
 const handleClickOnOperation = (
