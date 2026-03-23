@@ -7,30 +7,37 @@ import {
 } from '@pksep/zod-shared';
 
 const useUsers = () => {
-  const fetchGetUsersByTypeOperation = async (
-    typeOperationId: number
+  /**
+   * Возвзращает всех пользователей
+   * @param dto
+   * @returns
+   */
+  const fetchGetAllUsers = async (
+    dto: GetAllUsersDto
   ): Promise<ModelUser[]> => {
-    const result = await serverApi.get(
-      `/users/by-type-operation/${typeOperationId}`,
+    // Если пользователи уже есть - возвращаем созраненный результат
+    const { light = false, includeRole = false } = dto;
+    const response = await serverApi.get(
+      `/users/list/${light}/${includeRole}`,
       {
         parsed: true
       }
     );
-    return result;
+
+    return response;
   };
 
-  const fetchGetAllUsers = async (
-    data: GetAllUsersDto
-  ): Promise<ModelUser[] | null> => {
-    // Если пользователи уже есть - возвращаем созраненный результат
-    const { light = false, includeRole = false } = data;
-
-    const result = await serverApi.get(`/users/list/${light}/${includeRole}`, {
+  /**
+   * Возвращает пользователя по id
+   * @param id
+   * @returns
+   */
+  const fetchGetUserById = async (id: number): Promise<ModelUser> => {
+    const response = await serverApi.get(`/users/${id}`, {
       parsed: true
     });
-    if (!result) return null;
 
-    return result;
+    return response;
   };
 
   /**
@@ -62,7 +69,6 @@ const useUsers = () => {
   };
 
   return {
-    fetchGetUsersByTypeOperation,
     fetchGetAllUsers,
     fetchGetTableConfigByUserId,
     fetchSetTableConfig
