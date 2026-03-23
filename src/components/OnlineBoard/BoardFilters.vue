@@ -56,13 +56,13 @@
           }})
         </Chip>
 
-        <Chip v-model="settingsModel" name="settings" :value="true">
-          <YIcon
-            class="metalloworking__icon"
-            height="24"
-            name="settings"
-            width="24"
-          />
+        <Chip
+          v-model="settingsModel"
+          class="board-filters__chip"
+          name="settings"
+          :value="true"
+        >
+          <YIcon height="24" name="settings" width="24" />
         </Chip>
       </div>
       <div>
@@ -379,5 +379,9 @@ onMounted(async () => {
 
 .board-filters__operation-filter {
   --width: auto;
+}
+
+.board-filters__chip {
+  color: var(--text-neutral-color);
 }
 </style>

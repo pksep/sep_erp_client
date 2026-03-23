@@ -121,6 +121,7 @@ import { storeToRefs } from 'pinia';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
+import { ITableConfigItem } from '@/stores/interfaces/tables';
 
 const productionTaskStore = useProductionTaskStore();
 const onboardingStore = useOnboardingStore();
@@ -138,10 +139,6 @@ const updateTour = () => {
   });
   onboardingStore.registerTour('online-board', steps);
 };
-
-onMounted(() => {
-  updateTour();
-});
 
 const startTour = () => {
   onboardingStore.runTour('online-board');
@@ -204,77 +201,7 @@ const state = reactive<{
   totalTime: 0,
   totalRemainingTime: 0,
   selectedColumns: new Set(),
-  exportColumns: [
-    {
-      label: '№',
-      field: tablesEnumConfig.number
-    },
-
-    {
-      label: 'Изображение',
-      field: tablesEnumConfig.image
-    },
-
-    {
-      label: 'Обозначение',
-      field: tablesEnumConfig.designation
-    },
-
-    {
-      label: 'Наименование',
-      field: tablesEnumConfig.name
-    },
-
-    {
-      label: 'Требуемое время готовности',
-      field: tablesEnumConfig.calculatedCreateTime
-    },
-
-    {
-      label: 'Расчетная дата изготовления',
-      field: tablesEnumConfig.calculateNeedsTime
-    },
-
-    {
-      label: 'Дата плановой отгрузки',
-      field: tablesEnumConfig.dateShipment
-    },
-
-    {
-      label: 'Заказано по ПЗ',
-      field: tablesEnumConfig.deficitByProductionTask
-    },
-
-    {
-      label: 'Заказано',
-      field: tablesEnumConfig.ordered
-    },
-
-    {
-      label: 'Операции (длина)',
-      field: tablesEnumConfig.operationsLength
-    },
-
-    {
-      label: 'Операции',
-      field: tablesEnumConfig.operationList
-    },
-
-    {
-      label: '1 шт',
-      field: tablesEnumConfig.totalTimePerItem
-    },
-
-    {
-      label: 'Все',
-      field: tablesEnumConfig.totalTime
-    },
-
-    {
-      label: 'Оставшиеся',
-      field: tablesEnumConfig.totalRemainingTime
-    }
-  ]
+  exportColumns: []
 });
 
 const visibleColumns = computed<tablesEnumConfig[]>(() =>
@@ -302,7 +229,7 @@ const unmountOpenOrderFilter = (open: boolean): void => {
 };
 
 const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
-  state.selectColumns = cols;
+  state.selectedColumns = cols;
 };
 
 const unmountRefreshFilter = async (filters?: IFilterObject) => {
@@ -396,13 +323,118 @@ const handleOpenSelectedVisible = (): void => {
   handleOpen();
 };
 
-const handleSaveConfig = async (): Promise<void> => {};
+const handleSaveConfig = async (): Promise<void> => {
+  const items: ITableConfigItem[] = [];
+
+  state.exportColumns.forEach(item => {
+    items.push({
+      columnName: item.field,
+      isShow: state.selectedColumns.has(item.field)
+    });
+  });
+
+  await tableStore.setConfigTable('online_board', items);
+};
 
 const filterTypeWorkers = async (item: ISwitchEmitItem<StockOrderType>) => {
   state.workingType = handleSwitch(item);
+  setSelectedColumnOptions();
   state.keyOperationTable = uuidv4();
   state.page = 0;
   await unmountRefreshFilter();
+};
+
+const setSelectedColumnOptions = (): void => {
+  const items: IExportTableItems<tablesEnumConfig>[] = [
+    {
+      label: '№',
+      field: tablesEnumConfig.number
+    },
+
+    {
+      label: 'Изображение',
+      field: tablesEnumConfig.image
+    },
+
+    {
+      label: 'Обозначение',
+      field: tablesEnumConfig.designation
+    },
+
+    {
+      label: 'Наименование',
+      field: tablesEnumConfig.name
+    },
+
+    {
+      label: 'Требуемое время готовности',
+      field: tablesEnumConfig.calculatedCreateTime
+    },
+
+    {
+      label: 'Расчетная дата изготовления',
+      field: tablesEnumConfig.calculateNeedsTime
+    },
+
+    {
+      label: 'Дата плановой отгрузки',
+      field: tablesEnumConfig.dateShipment
+    },
+
+    {
+      label: 'Заказано по ПЗ',
+      field: tablesEnumConfig.deficitByProductionTask
+    },
+
+    {
+      label: 'Заказано',
+      field: tablesEnumConfig.ordered
+    },
+
+    {
+      label: 'Операции (кол-вол)',
+      field: tablesEnumConfig.operationsLength
+    },
+
+    {
+      label: 'Операции',
+      field: tablesEnumConfig.operationList
+    },
+
+    {
+      label: '1 шт',
+      field: tablesEnumConfig.totalTimePerItem
+    },
+
+    {
+      label: 'Все',
+      field: tablesEnumConfig.totalTime
+    },
+
+    {
+      label: 'Оставшиеся',
+      field: tablesEnumConfig.totalRemainingTime
+    }
+  ];
+
+  if (state.workingType === StockOrderType.ass) {
+    items.splice(4, 0, {
+      label: 'Тип',
+      field: tablesEnumConfig.entityType
+    });
+
+    items.splice(5, 0, {
+      label: 'Начало работ',
+      field: tablesEnumConfig.startTime
+    });
+
+    items.splice(11, 0, {
+      label: 'Готово к комплектации',
+      field: tablesEnumConfig.readyToComplect
+    });
+  }
+
+  state.exportColumns = items;
 };
 
 watch(isOpen, () => {
@@ -449,6 +481,11 @@ const printPage = () => {
     state.loader = false;
   });
 };
+
+onMounted(() => {
+  updateTour();
+  setSelectedColumnOptions();
+});
 </script>
 
 <style scoped>

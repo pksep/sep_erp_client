@@ -14,67 +14,120 @@
       <col class="no-print" style="width: 28px" />
 
       <!-- № -->
-      <col style="width: 60px" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.number)"
+        style="width: 60px"
+      />
 
       <!-- Изображение -->
-      <col style="width: 145px" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.image)"
+        style="width: 145px"
+      />
 
       <!-- Обозначение -->
-      <col style="width: 110px" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.designation)"
+        style="width: 110px"
+      />
 
       <!-- Наименование -->
-      <col style="width: 185px" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.name)"
+        style="width: 185px"
+      />
 
       <!-- тип -->
       <col
-        v-if="props.workingType === StockOrderType.ass"
+        v-if="
+          props.workingType === StockOrderType.ass &&
+          visibleColumns.includes(tablesEnumConfig.entityType)
+        "
         style="width: 50px"
       />
 
       <!-- Начало рбаот -->
       <col
-        v-if="props.workingType === StockOrderType.ass"
+        v-if="
+          props.workingType === StockOrderType.ass &&
+          visibleColumns.includes(tablesEnumConfig.startTime)
+        "
         style="width: 100px"
       />
 
       <!-- Требуемое время готовности -->
-      <col style="width: 100px" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
+        style="width: 100px"
+      />
 
       <!-- Расчётная дата изготовления -->
-      <col style="width: 120px" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
+        style="width: 120px"
+      />
 
       <!-- Дата по срочности -->
-      <col style="width: 100px" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.dateByUrgency)"
+        style="width: 100px"
+      />
 
       <!-- Дата плановой отгрузки -->
-      <col style="width: 100px" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
+        style="width: 100px"
+      />
 
       <!-- Заказано по ПЗ -->
-      <col style="width: 90px" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.deficitByProductionTask)"
+        style="width: 90px"
+      />
 
       <!-- Заказано -->
-      <col style="width: 90px" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
+        style="width: 90px"
+      />
 
       <!-- Готово к комплектации -->
       <col
-        v-if="props.workingType === StockOrderType.ass"
+        v-if="
+          props.workingType === StockOrderType.ass &&
+          visibleColumns.includes(tablesEnumConfig.readyToComplect)
+        "
         style="width: 135px"
       />
 
       <!-- Операции -->
-      <col style="width: 90px" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
+        style="width: 90px"
+      />
 
       <!-- Список операций -->
-      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 135px" />
+      <template v-if="visibleColumns.includes(tablesEnumConfig.operationList)">
+        <col v-for="i in getMaxLengthOperation" :key="i" style="width: 135px" />
+      </template>
 
       <!-- 1 шт -->
-      <col style="width: 90px" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
+        style="width: 90px"
+      />
 
       <!-- Все -->
-      <col style="width: 90px" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
+        style="width: 90px"
+      />
 
       <!-- Оставшиеся -->
-      <col style="width: 105px" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
+        style="width: 105px"
+      />
     </template>
 
     <template #head>
@@ -91,6 +144,7 @@
         />
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.number)"
           data-testid="OperationTable-thNumber"
           data-tour-id="OperationTable-thNumber"
           rowspan="2"
@@ -103,6 +157,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.image)"
           data-testid="OperationTable-thImage"
           data-tour-id="OperationTable-thImage"
           rowspan="2"
@@ -115,6 +170,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.designation)"
           data-testid="OperationTable-thDesignation"
           data-tour-id="OperationTable-thDesignation"
           rowspan="2"
@@ -127,6 +183,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.name)"
           data-testid="OperationTable-thName"
           data-tour-id="OperationTable-thName"
           rowspan="2"
@@ -139,7 +196,10 @@
         </YTableTh>
 
         <YTableTh
-          v-if="props.workingType === StockOrderType.ass"
+          v-if="
+            props.workingType === StockOrderType.ass &&
+            visibleColumns.includes(tablesEnumConfig.entityType)
+          "
           data-testid="OperationTable-thType"
           data-tour-id="OperationTable-thType"
           rowspan="2"
@@ -152,7 +212,10 @@
         </YTableTh>
 
         <YTableTh
-          v-if="props.workingType === StockOrderType.ass"
+          v-if="
+            props.workingType === StockOrderType.ass &&
+            visibleColumns.includes(tablesEnumConfig.startTime)
+          "
           data-testid="OperationTable-thStartTime"
           data-tour-id="OperationTable-thStartTime"
           rowspan="2"
@@ -165,6 +228,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
           data-testid="OperationTable-thNeedTime"
           data-tour-id="OperationTable-thNeedTime"
           rowspan="2"
@@ -179,6 +243,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
           data-testid="OperationTable-thEstimateDate"
           data-tour-id="OperationTable-thEstimateDate"
           rowspan="2"
@@ -192,6 +257,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.dateByUrgency)"
           data-testid="OperationTable-thUrgencyDate"
           data-tour-id="OperationTable-thUrgencyDate"
           rowspan="2"
@@ -204,6 +270,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
           data-testid="OperationTable-thPlanDate"
           data-tour-id="OperationTable-thPlanDate"
           rowspan="2"
@@ -216,6 +283,9 @@
         </YTableTh>
 
         <YTableTh
+          v-if="
+            visibleColumns.includes(tablesEnumConfig.deficitByProductionTask)
+          "
           data-testid="OperationTable-thOrdered"
           data-tour-id="OperationTable-thOrderedByProduction"
           rowspan="2"
@@ -230,6 +300,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
           data-testid="OperationTable-thOrdered"
           data-tour-id="OperationTable-thOrdered"
           rowspan="2"
@@ -242,7 +313,10 @@
         </YTableTh>
 
         <YTableTh
-          v-if="props.workingType === StockOrderType.ass"
+          v-if="
+            props.workingType === StockOrderType.ass &&
+            visibleColumns.includes(tablesEnumConfig.readyToComplect)
+          "
           data-testid="OperationTable-thRendessToComplectation"
           data-tour-id="OperationTable-thRendessToComplectation"
           rowspan="2"
@@ -255,6 +329,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
           data-testid="OperationTable-thOperations-count"
           data-tour-id="OperationTable-thOperations-count"
           rowspan="2"
@@ -269,6 +344,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.operationList)"
           data-testid="OperationTable-thOperations"
           data-tour-id="OperationTable-thOperations"
           rowspan="2"
@@ -282,6 +358,11 @@
         </YTableTh>
 
         <YTableTh
+          v-if="
+            visibleColumns.includes(tablesEnumConfig.totalTimePerItem) ||
+            visibleColumns.includes(tablesEnumConfig.totalTime) ||
+            visibleColumns.includes(tablesEnumConfig.totalRemainingTime)
+          "
           class="operation-table__th operation-table__th_time"
           colspan="3"
           data-testid="OperationTable-thExecutionTime"
@@ -289,8 +370,8 @@
           style="height: 30px"
           :class="{
             'selected-th':
-              selectedColumns.has(tablesEnumConfig.totalTimePerItem) &&
-              selectedColumns.has(tablesEnumConfig.totalTime) &&
+              selectedColumns.has(tablesEnumConfig.totalTimePerItem) ||
+              selectedColumns.has(tablesEnumConfig.totalTime) ||
               selectedColumns.has(tablesEnumConfig.totalRemainingTime)
           }"
         >
@@ -303,6 +384,7 @@
         data-testid="OperationTable-theadRow-2"
       >
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
           class="operation-table__th operation-table__cell_per-item"
           data-testid="OperationTable-thItemTime"
           data-tour-id="OperationTable-thItemTime"
@@ -321,6 +403,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
           class="operation-table__th operation-table__cell_total"
           data-testid="OperationTable-thAllTime"
           data-tour-id="OperationTable-thAllTime"
@@ -337,6 +420,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
           class="operation-table__th operation-table__cell_left"
           data-testid="OperationTable-thLeftTime"
           data-tour-id="OperationTable-thLeftTime"
@@ -394,12 +478,20 @@
         </YTableTd>
 
         <!-- № -->
-        <YTableTd class="center" data-testid="OperationTable-tdNumber">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.number)"
+          class="center"
+          data-testid="OperationTable-tdNumber"
+        >
           {{ inx + 1 }}
         </YTableTd>
 
         <!-- Изображение -->
-        <YTableTd class="center" data-testid="OperationTable-tdImage">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.image)"
+          class="center"
+          data-testid="OperationTable-tdImage"
+        >
           <TableImage
             class="operation-table__image"
             :ava-alt="item?.entity?.name"
@@ -408,12 +500,16 @@
         </YTableTd>
 
         <!-- Обозначение -->
-        <YTableTd data-testid="OperationTable-tdDesignation">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.designation)"
+          data-testid="OperationTable-tdDesignation"
+        >
           {{ item.entity?.designation }}
         </YTableTd>
 
         <!-- Наименование -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.name)"
           class="link"
           data-testid="OperationTable-tdName"
           @click="openModal(item)"
@@ -428,7 +524,10 @@
 
         <!-- Тип -->
         <YTableTd
-          v-if="props.workingType === StockOrderType.ass"
+          v-if="
+            props.workingType === StockOrderType.ass &&
+            visibleColumns.includes(tablesEnumConfig.entityType)
+          "
           data-testid="OperationTable-tdType"
           style="padding: 0"
         >
@@ -444,7 +543,10 @@
 
         <!-- Начало работ -->
         <YTableTd
-          v-if="props.workingType === StockOrderType.ass"
+          v-if="
+            props.workingType === StockOrderType.ass &&
+            visibleColumns.includes(tablesEnumConfig.startTime)
+          "
           class="center operation-table__td"
           data-testid="OperationTable-tdStartTime"
           :class="[getStartTimeClass(item.startTime, item.firstPlanReadyDate)]"
@@ -474,6 +576,7 @@
 
         <!-- Требуемое время готовности -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
           class="center operation-table__td link"
           data-testid="OperationTable-tdStartTime"
           @click="handleClickOnRequiredTime(item)"
@@ -487,6 +590,7 @@
 
         <!-- Расчётная дата изготовления -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
           class="center operation-table__td"
           data-testid="OperationTable-tdEstimateDate"
           :class="[
@@ -539,28 +643,49 @@
         </YTableTd>
 
         <!-- Дата по срочности -->
-        <YTableTd class="center" data-testid="OperationTable-tdUrgencyDate">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.dateByUrgency)"
+          class="center"
+          data-testid="OperationTable-tdUrgencyDate"
+        >
           {{ returnUrgencyDate(item) }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->
-        <YTableTd class="center" data-testid="OperationTable-tdPlanDate">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
+          class="center"
+          data-testid="OperationTable-tdPlanDate"
+        >
           {{ returnFirstDate(item) }}
         </YTableTd>
 
         <!-- Заказано по ПЗ -->
-        <YTableTd class="center" data-testid="OperationTable-tdOrdered">
+        <YTableTd
+          v-if="
+            visibleColumns.includes(tablesEnumConfig.deficitByProductionTask)
+          "
+          class="center"
+          data-testid="OperationTable-tdOrdered"
+        >
           {{ item.actualCountByProduction?.quantity || 0 }}
         </YTableTd>
 
         <!-- Заказано -->
-        <YTableTd class="center" data-testid="OperationTable-tdOrdered-2">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
+          class="center"
+          data-testid="OperationTable-tdOrdered-2"
+        >
           {{ item.actualCount }}
         </YTableTd>
 
         <!-- Готово к комплектации -->
         <YTableTd
-          v-if="props.workingType === StockOrderType.ass"
+          v-if="
+            props.workingType === StockOrderType.ass &&
+            visibleColumns.includes(tablesEnumConfig.readyToComplect)
+          "
           class="center"
           data-testid="OperationTable-rendessToComplectation"
           :rowspan="1"
@@ -570,6 +695,7 @@
 
         <!-- Операции -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
           class="center"
           data-testid="OperationTable-tdOperations-count"
           :class="{ link: !!item.operations?.length }"
@@ -579,37 +705,42 @@
         </YTableTd>
 
         <!-- Операции -->
-        <TableTdOperationExtension
-          v-for="(operation, operInx) of drawOperations(item)"
-          :id="operation.id"
-          :key="`oper_${operInx}`"
-          :count="operation.actualCount"
-          :date-execute="operation.calculateNeedsTime"
-          :execution-time="operation.minutesToDo"
-          :finished-count="operation.markCreated"
-          :is-correct-date="operation.isCorrectDate"
-          :is-has-material="item.isHasMaterial"
-          :is-show-material-info="
-            operInx === 0 && props.workingType === StockOrderType.metall
-          "
-          :main-time="operation.mainTime"
-          :start-time="item.startTime"
-          @unmount-click="
-            operationId =>
-              handleClickOnOperation(
-                operationId,
-                item?.actualCountByProduction?.id,
-                item.id,
-                props.workingType,
-                item.actualCountByProduction?.quantity || 0
-              )
-          "
+        <template
+          v-if="visibleColumns.includes(tablesEnumConfig.operationList)"
         >
-          {{ operation.full_name }}
-        </TableTdOperationExtension>
+          <TableTdOperationExtension
+            v-for="(operation, operInx) of drawOperations(item)"
+            :id="operation.id"
+            :key="`oper_${operInx}`"
+            :count="operation.actualCount"
+            :date-execute="operation.calculateNeedsTime"
+            :execution-time="operation.minutesToDo"
+            :finished-count="operation.markCreated"
+            :is-correct-date="operation.isCorrectDate"
+            :is-has-material="item.isHasMaterial"
+            :is-show-material-info="
+              operInx === 0 && props.workingType === StockOrderType.metall
+            "
+            :main-time="operation.mainTime"
+            :start-time="item.startTime"
+            @unmount-click="
+              operationId =>
+                handleClickOnOperation(
+                  operationId,
+                  item?.actualCountByProduction?.id,
+                  item.id,
+                  props.workingType,
+                  item.actualCountByProduction?.quantity || 0
+                )
+            "
+          >
+            {{ operation.full_name }}
+          </TableTdOperationExtension>
+        </template>
 
         <!-- 1 шт -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
           class="center operation-table__cell_per-item"
           data-testid="OperationTable-tdItemTime"
         >
@@ -618,6 +749,7 @@
 
         <!-- Все по ПЗ -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
           class="center operation-table__cell_total"
           data-testid="OperationTable-tdAllTime"
         >
@@ -626,6 +758,7 @@
 
         <!-- Осталось на ПЗ -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
           class="center operation-table__cell_left"
           data-testid="OperationTable-tdLeftTime"
         >
@@ -647,18 +780,21 @@
         </YTableTd>
 
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
           class="operation-table__td operation-table__cell operation-table__cell_per-item center"
         >
           {{ getTimeFromMinute(totalTimePerItem) }}
         </YTableTd>
 
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
           class="operation-table__td operation-table__cell operation-table__cell_total center"
         >
           {{ getTimeFromMinute(totalTime) }}
         </YTableTd>
 
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
           class="operation-table__td operation-table__cell operation-table__cell_left center"
         >
           {{ getTimeFromMinute(totalRemainingTime) }}
@@ -795,8 +931,13 @@ import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductio
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import Loader from '@/UI/Loader.vue';
+import useTablesStore from '@/stores/tables';
+import { storeToRefs } from 'pinia';
 
 const props = withDefaults(defineProps<IOperationTabelProps>(), {});
+
+const tableStore = useTablesStore();
+const { configTables } = storeToRefs(tableStore);
 
 const emit = defineEmits<IOperationTableEmit>();
 
@@ -804,17 +945,43 @@ const { fetchGetRelativeDateForEntity } = useProductionTask();
 const productionTaskStore = useProductionTaskStore();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 12;
+  const notIncludeColumns = [
+    tablesEnumConfig.totalTimePerItem,
+    tablesEnumConfig.totalTime,
+    tablesEnumConfig.totalRemainingTime
+  ];
 
-  if (props.workingType === StockOrderType.ass) count += 3;
+  const assIncludeColumns = [
+    tablesEnumConfig.startTime,
+    tablesEnumConfig.entityType,
+    tablesEnumConfig.readyToComplect
+  ];
 
-  let countOperation = 1;
+  let count = visibleColumns.value.length;
 
-  for (const item of props.items) {
-    countOperation = Math.max(countOperation, item?.operations?.length || 0);
+  if (props.workingType !== StockOrderType.ass) {
+    assIncludeColumns.forEach(item => {
+      if (visibleColumns.value.includes(item)) {
+        count -= 1;
+      }
+    });
   }
 
-  count += countOperation;
+  if (visibleColumns.value.includes(tablesEnumConfig.operationList)) {
+    let countOperation = 0;
+
+    for (const item of props.items) {
+      countOperation = Math.max(countOperation, item?.operations?.length || 0);
+    }
+
+    count += countOperation;
+  }
+
+  notIncludeColumns.forEach(item => {
+    if (visibleColumns.value.includes(item)) {
+      count -= 1;
+    }
+  });
 
   return count;
 });
@@ -866,6 +1033,12 @@ const state = reactive({
   isShowProductionTaskModal: false,
   isShowShipmentsModal: false
 });
+
+const visibleColumns = computed<tablesEnumConfig[]>(() =>
+  configTables.value.online_board
+    .filter(item => item.isShow)
+    .map(item => item.columnName)
+);
 
 const unmountBanMark = (mark: ModelMarks): void => {
   if (state.metaloworkingId)
@@ -1137,6 +1310,10 @@ th {
   padding-inline: 5px !important;
 }
 
+.operation-table__td {
+  position: relative;
+}
+
 .operation-table__th_time,
 .operation-table__cell_left,
 .operation-table__cell_per-item,
@@ -1178,10 +1355,6 @@ td.operation-table__cell_left,
 
 .operation-table__row_result > td.operation-table__td {
   bottom: 0;
-}
-
-.operation-table__td {
-  position: relative;
 }
 
 .operation-table__icon {
