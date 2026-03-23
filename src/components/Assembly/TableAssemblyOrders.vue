@@ -42,7 +42,7 @@
       >
         <YTableTd
           class="table-assembly-orders__td table-assembly-orders__td_title center"
-          colspan="5"
+          colspan="4"
           :data-testid="`${dataTestid}-ShipmentTitle-Title`"
         >
           Заказы покупателя
@@ -97,7 +97,7 @@
       >
         <YTableTd
           class="table-assembly-orders__td table-assembly-orders__td_total center"
-          colspan="5"
+          colspan="4"
           :data-testid="`${dataTestid}-ShipmentTotal-Total`"
         >
           Всего: {{ totalShipmentCount }}
@@ -110,7 +110,7 @@
       >
         <YTableTd
           class="table-assembly-orders__td table-assembly-orders__td_title center"
-          colspan="5"
+          colspan="4"
           :data-testid="`${dataTestid}-StorageTitle-Title`"
         >
           Заказы склада
@@ -165,7 +165,7 @@
       >
         <YTableTd
           class="table-assembly-orders__td table-assembly-orders__td_total center"
-          colspan="5"
+          colspan="4"
           :data-testid="`${dataTestid}-StorageTotal-Total`"
         >
           Всего: {{ totalStorageCount }}
@@ -248,6 +248,7 @@ const handleClickWorker = (id: number): void => {
 }
 
 th.table-assembly-orders__th {
+  --th-horizontal-padding: 5px;
   height: 66px;
   line-height: 100%;
 }

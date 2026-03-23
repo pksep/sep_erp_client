@@ -1179,6 +1179,12 @@ td.calendar__td {
   width: 120px;
 }
 
+.table-yui-kit__cell_time-on-mo,
+.table-yui-kit__cell_time-on-assembly,
+.table-yui-kit__cell_total-time {
+  position: sticky;
+}
+
 .shipments-content__cell_total-time,
 .shipments-content__cell_time-on-assembly,
 .shipments-content__cell_time-on-work {
@@ -1186,17 +1192,25 @@ td.calendar__td {
 }
 
 .shipments-content__th_remain,
-.shipments-content__cell_total-time {
+.shipments-content__cell_total-time,
+.shipments-content:has(:not(.in-modal)) .table-yui-kit__cell_total-time {
   right: 0;
 }
 
 .shipments-content__th_complete,
-.shipments-content__cell_time-on-assembly {
+.shipments-content__cell_time-on-assembly,
+.shipments-content:has(:not(.in-modal)) .table-yui-kit__cell_time-on-assembly {
   right: 120px;
 }
 
 .shipments-content__th_required,
-.shipments-content__cell_time-on-work {
+.shipments-content__cell_time-on-work,
+.shipments-content:has(:not(.in-modal)) .table-yui-kit__cell_time-on-mo {
+  right: 210px;
+}
+
+.shipments-content:has(.in-modal)
+  :is(.shipments-content__th_required, .shipments-content__cell_time-on-work) {
   right: 240px;
 }
 
