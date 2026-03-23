@@ -56,7 +56,7 @@
           class="online-tablo__select"
           :check-columns="state.selectedColumns"
           :columns="state.exportColumns"
-          @unmount-cancel="handleClose"
+          @unmount-cancel="handleCloseSelectColumns"
           @unmount-select="unmountSelectColumn"
         >
           <template #description>
@@ -336,6 +336,11 @@ const handleSaveConfig = async (): Promise<void> => {
   await tableStore.setConfigTable('online_board', items);
 };
 
+const handleCloseSelectColumns = (): void => {
+  state.selectedColumns = new Set();
+  handleClose();
+};
+
 const filterTypeWorkers = async (item: ISwitchEmitItem<StockOrderType>) => {
   state.workingType = handleSwitch(item);
   setSelectedColumnOptions();
@@ -439,9 +444,9 @@ const setSelectedColumnOptions = (): void => {
 
 watch(isOpen, () => {
   if (isOpen.value) {
-    {
-      handleOpenSelectedVisible();
-    }
+    handleOpenSelectedVisible();
+  } else {
+    handleCloseSelectColumns();
   }
 });
 

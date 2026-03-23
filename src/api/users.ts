@@ -71,7 +71,8 @@ const useUsers = () => {
   return {
     fetchGetAllUsers,
     fetchGetTableConfigByUserId,
-    fetchSetTableConfig
+    fetchSetTableConfig,
+    fetchGetUserById
   };
 };
 

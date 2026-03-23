@@ -3,10 +3,7 @@
     class="operation-table"
     data-testid="OperationTable-table"
     data-tour-id="OperationTable-Table"
-    :column-count="
-      (props.workingType === StockOrderType.ass ? 18 : 15) +
-      getMaxLengthOperation
-    "
+    :column-count="dynamicCountColumn"
     @unmount-scroll="handlePaginate"
   >
     <template #colspan>
@@ -774,7 +771,7 @@
         <!-- Итого -->
         <YTableTd
           class="operation-table__td operation-table__td_result"
-          :colspan="dynamicCountColumn"
+          :colspan="mainCountColumn"
         >
           Итого:
         </YTableTd>
@@ -945,12 +942,6 @@ const { fetchGetRelativeDateForEntity } = useProductionTask();
 const productionTaskStore = useProductionTaskStore();
 
 const dynamicCountColumn = computed<number>(() => {
-  const notIncludeColumns = [
-    tablesEnumConfig.totalTimePerItem,
-    tablesEnumConfig.totalTime,
-    tablesEnumConfig.totalRemainingTime
-  ];
-
   const assIncludeColumns = [
     tablesEnumConfig.startTime,
     tablesEnumConfig.entityType,
@@ -958,6 +949,8 @@ const dynamicCountColumn = computed<number>(() => {
   ];
 
   let count = visibleColumns.value.length;
+
+  // count += 1;
 
   if (props.workingType !== StockOrderType.ass) {
     assIncludeColumns.forEach(item => {
@@ -976,6 +969,17 @@ const dynamicCountColumn = computed<number>(() => {
 
     count += countOperation;
   }
+
+  return count;
+});
+
+const mainCountColumn = computed(() => {
+  let count = dynamicCountColumn.value;
+  const notIncludeColumns = [
+    tablesEnumConfig.totalTimePerItem,
+    tablesEnumConfig.totalTime,
+    tablesEnumConfig.totalRemainingTime
+  ];
 
   notIncludeColumns.forEach(item => {
     if (visibleColumns.value.includes(item)) {
