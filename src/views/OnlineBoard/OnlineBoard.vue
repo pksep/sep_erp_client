@@ -65,9 +65,9 @@
 
           <template #active-button>
             <YButton
-              class="metalloworking__button"
-              data-testid="Metalloworking-Content-WithFilters-Buttons-PrintButton"
-              data-tour-id="Metalloworking-PrintButton"
+              class="online-tablo__button"
+              data-testid="OnlineBoardProduction-Content-WithFilters-Buttons-PrintButton"
+              data-tour-id="OnlineBoardProduction-PrintButton"
               size="small"
               @click="handleSaveConfig"
             >
@@ -318,7 +318,12 @@ const handlePaginate = (page: number) => {
 };
 
 const handleOpenSelectedVisible = (): void => {
-  visibleColumns.value.forEach(item => state.selectedColumns.add(item));
+  visibleColumns.value.forEach(item => {
+    const existinsColumn = state.exportColumns.map(item => item.field);
+    if (existinsColumn.includes(item)) {
+      state.selectedColumns.add(item);
+    }
+  });
 
   handleOpen();
 };

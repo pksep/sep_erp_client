@@ -64,7 +64,9 @@ export interface IBoardFilterProps {
   tooltipTextDate: string | undefined | null;
 }
 
-export interface IOperationTableProduction extends ITotalTimeForOnlineBoard {
+export interface IOperationTableProduction
+  extends ITotalTimeForOnlineBoard,
+    ITableProps {
   items?: any[];
   workingType: StockOrderType;
   searchString?: string;

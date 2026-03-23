@@ -186,7 +186,7 @@ const setTotalCheck = (): void => {
   const chekectColumns = Array.from(state.checkColumns);
 
   state.totalChecked =
-    chekectColumns.length >= state.columns.length && chekectColumns.length > 0;
+    chekectColumns.length === state.columns.length && chekectColumns.length > 0;
 };
 
 const initColumns = (cols: unknown[]): void => {

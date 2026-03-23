@@ -133,7 +133,7 @@
         data-tour-id="OperationTable-TheadRow"
       >
         <YTableTh
-          class="no-print"
+          class="no-print operation-table__th"
           data-testid="OperationTable-Popover"
           data-tour-id="OperationTable-Popover"
           rowspan="2"
@@ -143,6 +143,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.number)"
           data-testid="OperationTable-thNumber"
+          class="operation-table__th"
           data-tour-id="OperationTable-thNumber"
           rowspan="2"
           style="height: 30px"
@@ -159,6 +160,7 @@
           data-tour-id="OperationTable-thImage"
           rowspan="2"
           style="height: 30px"
+          class="operation-table__th"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.image)
           }"
@@ -172,6 +174,7 @@
           data-tour-id="OperationTable-thDesignation"
           rowspan="2"
           style="height: 30px"
+          class="operation-table__th"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.designation)
           }"
@@ -185,6 +188,7 @@
           data-tour-id="OperationTable-thName"
           rowspan="2"
           style="height: 30px"
+          class="operation-table__th"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.name)
           }"
@@ -201,6 +205,7 @@
           data-tour-id="OperationTable-thType"
           rowspan="2"
           style="height: 30px"
+          class="operation-table__th"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.entityType)
           }"
@@ -217,6 +222,7 @@
           data-tour-id="OperationTable-thStartTime"
           rowspan="2"
           style="height: 30px"
+          class="operation-table__th"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.startTime)
           }"
@@ -230,6 +236,7 @@
           data-tour-id="OperationTable-thNeedTime"
           rowspan="2"
           style="height: 30px"
+          class="operation-table__th"
           :class="{
             'selected-th': selectedColumns.has(
               tablesEnumConfig.calculatedCreateTime
@@ -243,6 +250,7 @@
           v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
           data-testid="OperationTable-thEstimateDate"
           data-tour-id="OperationTable-thEstimateDate"
+          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -257,6 +265,7 @@
           v-if="visibleColumns.includes(tablesEnumConfig.dateByUrgency)"
           data-testid="OperationTable-thUrgencyDate"
           data-tour-id="OperationTable-thUrgencyDate"
+          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -270,6 +279,7 @@
           v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
           data-testid="OperationTable-thPlanDate"
           data-tour-id="OperationTable-thPlanDate"
+          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -285,6 +295,7 @@
           "
           data-testid="OperationTable-thOrdered"
           data-tour-id="OperationTable-thOrderedByProduction"
+          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -300,6 +311,7 @@
           v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
           data-testid="OperationTable-thOrdered"
           data-tour-id="OperationTable-thOrdered"
+          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -316,6 +328,7 @@
           "
           data-testid="OperationTable-thRendessToComplectation"
           data-tour-id="OperationTable-thRendessToComplectation"
+          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -329,6 +342,7 @@
           v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
           data-testid="OperationTable-thOperations-count"
           data-tour-id="OperationTable-thOperations-count"
+          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -344,6 +358,7 @@
           v-if="visibleColumns.includes(tablesEnumConfig.operationList)"
           data-testid="OperationTable-thOperations"
           data-tour-id="OperationTable-thOperations"
+          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -1000,6 +1015,12 @@ const getMaxLengthOperation = computed(() => {
   return maxSize;
 });
 
+const visibleColumns = computed<tablesEnumConfig[]>(() =>
+  configTables.value.online_board
+    .filter(item => item.isShow)
+    .map(item => item.columnName)
+);
+
 const state = reactive({
   page: props.page,
   searchString: props.searchString,
@@ -1037,12 +1058,6 @@ const state = reactive({
   isShowProductionTaskModal: false,
   isShowShipmentsModal: false
 });
-
-const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.online_board
-    .filter(item => item.isShow)
-    .map(item => item.columnName)
-);
 
 const unmountBanMark = (mark: ModelMarks): void => {
   if (state.metaloworkingId)
@@ -1289,6 +1304,10 @@ const handlePaginate = () => {
   height: 66px;
 }
 
+th.operation-table__th {
+  hyphens: auto;
+}
+
 .operation {
   padding: 17px 8px;
 
@@ -1308,6 +1327,7 @@ const handlePaginate = () => {
 
 td {
   word-break: break-word;
+  height: 125px;
 }
 
 th {
@@ -1345,16 +1365,28 @@ td.operation-table__cell_left,
 }
 
 .operation-table__th_time,
-.operation-table__cell_left {
+.operation-table__cell_left,
+.operation-table__cell_per-item,
+.operation-table__cell_total {
   right: 0;
 }
 
-.operation-table__cell_per-item {
+.operation-table:has(.operation-table__cell_left).operation-table:has(
+    .operation-table__cell_total
+  )
+  .operation-table__cell_per-item {
   right: 195px;
 }
 
-.operation-table__cell_total {
+.operation-table:has(.operation-table__cell_left) .operation-table__cell_total,
+.operation-table:has(.operation-table__cell_left)
+  .operation-table__cell_per-item {
   right: 105px;
+}
+
+.operation-table:has(.operation-table__cell_total)
+  .operation-table__cell_per-item {
+  right: 90px;
 }
 
 .operation-table__row_result > td.operation-table__td {
