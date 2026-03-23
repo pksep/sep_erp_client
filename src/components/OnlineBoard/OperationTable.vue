@@ -142,8 +142,8 @@
 
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.number)"
-          data-testid="OperationTable-thNumber"
           class="operation-table__th"
+          data-testid="OperationTable-thNumber"
           data-tour-id="OperationTable-thNumber"
           rowspan="2"
           style="height: 30px"
@@ -156,11 +156,11 @@
 
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.image)"
+          class="operation-table__th"
           data-testid="OperationTable-thImage"
           data-tour-id="OperationTable-thImage"
           rowspan="2"
           style="height: 30px"
-          class="operation-table__th"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.image)
           }"
@@ -170,11 +170,11 @@
 
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.designation)"
+          class="operation-table__th"
           data-testid="OperationTable-thDesignation"
           data-tour-id="OperationTable-thDesignation"
           rowspan="2"
           style="height: 30px"
-          class="operation-table__th"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.designation)
           }"
@@ -184,11 +184,11 @@
 
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.name)"
+          class="operation-table__th"
           data-testid="OperationTable-thName"
           data-tour-id="OperationTable-thName"
           rowspan="2"
           style="height: 30px"
-          class="operation-table__th"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.name)
           }"
@@ -201,11 +201,11 @@
             props.workingType === StockOrderType.ass &&
             visibleColumns.includes(tablesEnumConfig.entityType)
           "
+          class="operation-table__th"
           data-testid="OperationTable-thType"
           data-tour-id="OperationTable-thType"
           rowspan="2"
           style="height: 30px"
-          class="operation-table__th"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.entityType)
           }"
@@ -218,11 +218,11 @@
             props.workingType === StockOrderType.ass &&
             visibleColumns.includes(tablesEnumConfig.startTime)
           "
+          class="operation-table__th"
           data-testid="OperationTable-thStartTime"
           data-tour-id="OperationTable-thStartTime"
           rowspan="2"
           style="height: 30px"
-          class="operation-table__th"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.startTime)
           }"
@@ -232,11 +232,11 @@
 
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
+          class="operation-table__th"
           data-testid="OperationTable-thNeedTime"
           data-tour-id="OperationTable-thNeedTime"
           rowspan="2"
           style="height: 30px"
-          class="operation-table__th"
           :class="{
             'selected-th': selectedColumns.has(
               tablesEnumConfig.calculatedCreateTime
@@ -248,9 +248,9 @@
 
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
+          class="operation-table__th"
           data-testid="OperationTable-thEstimateDate"
           data-tour-id="OperationTable-thEstimateDate"
-          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -263,9 +263,9 @@
 
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.dateByUrgency)"
+          class="operation-table__th"
           data-testid="OperationTable-thUrgencyDate"
           data-tour-id="OperationTable-thUrgencyDate"
-          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -277,9 +277,9 @@
 
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
+          class="operation-table__th"
           data-testid="OperationTable-thPlanDate"
           data-tour-id="OperationTable-thPlanDate"
-          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -293,9 +293,9 @@
           v-if="
             visibleColumns.includes(tablesEnumConfig.deficitByProductionTask)
           "
+          class="operation-table__th"
           data-testid="OperationTable-thOrdered"
           data-tour-id="OperationTable-thOrderedByProduction"
-          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -309,9 +309,9 @@
 
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
+          class="operation-table__th"
           data-testid="OperationTable-thOrdered"
           data-tour-id="OperationTable-thOrdered"
-          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -326,9 +326,9 @@
             props.workingType === StockOrderType.ass &&
             visibleColumns.includes(tablesEnumConfig.readyToComplect)
           "
+          class="operation-table__th"
           data-testid="OperationTable-thRendessToComplectation"
           data-tour-id="OperationTable-thRendessToComplectation"
-          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -340,9 +340,9 @@
 
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
+          class="operation-table__th"
           data-testid="OperationTable-thOperations-count"
           data-tour-id="OperationTable-thOperations-count"
-          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
@@ -356,9 +356,9 @@
 
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.operationList)"
+          class="operation-table__th"
           data-testid="OperationTable-thOperations"
           data-tour-id="OperationTable-thOperations"
-          class="operation-table__th"
           rowspan="2"
           style="height: 30px"
           :class="{
