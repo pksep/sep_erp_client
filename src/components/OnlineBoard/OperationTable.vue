@@ -975,15 +975,13 @@ const dynamicCountColumn = computed<number>(() => {
     });
   }
 
+  let countOperation = 1;
   if (visibleColumns.value.includes(tablesEnumConfig.operationList)) {
-    let countOperation = 0;
-
     for (const item of props.items) {
       countOperation = Math.max(countOperation, item?.operations?.length || 0);
     }
-
-    count += countOperation;
   }
+  count += countOperation;
 
   return count;
 });
@@ -1304,7 +1302,7 @@ const handlePaginate = () => {
   height: 66px;
 }
 
-th.operation-table__th {
+th.operation-table__th_time {
   hyphens: auto;
 }
 

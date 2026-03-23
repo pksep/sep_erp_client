@@ -30,6 +30,7 @@
           :items="state.getOnlineBoardItems"
           :page="state.page"
           :search-string="state.searchString"
+          :selected-columns="state.selectedColumns"
           :total-remaining-time="state.totalRemainingTime"
           :total-time="state.totalTime"
           :total-time-per-item="state.totalTimePerItem"
@@ -159,11 +160,96 @@ const state = reactive<{
   totalTime: 0,
   totalRemainingTime: 0,
   selectedColumns: new Set(),
-  exportColumns: []
+  exportColumns: [
+    {
+      label: '№',
+      field: tablesEnumConfig.number
+    },
+
+    {
+      label: 'Номер ПЗ сборки',
+      field: tablesEnumConfig.relativeProductionTaskId
+    },
+
+    {
+      label: 'Дата выполнения ПЗ',
+      field: tablesEnumConfig.productionTaskDueDate
+    },
+
+    {
+      label: 'Изображение',
+      field: tablesEnumConfig.image
+    },
+
+    {
+      label: 'Обозначение',
+      field: tablesEnumConfig.designation
+    },
+
+    {
+      label: 'Наименование',
+      field: tablesEnumConfig.name
+    },
+
+    {
+      label: 'Начало работ по ПЗ сборки',
+      field: tablesEnumConfig.startTime
+    },
+
+    {
+      label: 'Требуемое время готовности',
+      field: tablesEnumConfig.calculatedCreateTime
+    },
+
+    {
+      label: 'Расчетная дата изготовления',
+      field: tablesEnumConfig.calculateNeedsTime
+    },
+
+    {
+      label: 'Дефицит по ПЗ',
+      field: tablesEnumConfig.deficitByProductionTask
+    },
+
+    {
+      label: 'Заказано по ПЗ МО',
+      field: tablesEnumConfig.orderedByProduction
+    },
+
+    {
+      label: 'Заказано',
+      field: tablesEnumConfig.ordered
+    },
+
+    {
+      label: 'Операции (кол-вол)',
+      field: tablesEnumConfig.operationsLength
+    },
+
+    {
+      label: 'Операции',
+      field: tablesEnumConfig.operationList
+    },
+
+    {
+      label: '1 шт',
+      field: tablesEnumConfig.totalTimePerItem
+    },
+
+    {
+      label: 'Все',
+      field: tablesEnumConfig.totalTime
+    },
+
+    {
+      label: 'Оставшиеся',
+      field: tablesEnumConfig.totalRemainingTime
+    }
+  ]
 });
 
 const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.online_board_production
+  configTables.value.metalworking_deficit_by_assemble
     .filter(item => item.isShow)
     .map(item => item.columnName)
 );
@@ -255,7 +341,7 @@ const handleSaveConfig = async (): Promise<void> => {
     });
   });
 
-  await tableStore.setConfigTable('online_board_production', items);
+  await tableStore.setConfigTable('metalworking_deficit_by_assemble', items);
 };
 
 const handleOpenSelectedVisible = (): void => {
