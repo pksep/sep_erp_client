@@ -159,8 +159,7 @@
 
               <YTableTh
                 v-if="props.inModal"
-                class="table-yui-kit__th colored"
-                width="120"
+                class="table-yui-kit__th colored shipments-content__th_required"
                 :data-testid="`${props.dataTestid}-Thead-StartRequired`"
               >
                 Н/Ч требуется
@@ -168,8 +167,7 @@
 
               <YTableTh
                 v-if="props.inModal"
-                class="table-yui-kit__th colored"
-                width="120"
+                class="table-yui-kit__th colored shipments-content__th_complete"
                 :data-testid="`${props.dataTestid}-Thead-StartComplete`"
               >
                 Н/Ч выполнено
@@ -177,8 +175,7 @@
 
               <YTableTh
                 v-if="props.inModal"
-                class="table-yui-kit__th colored"
-                width="120"
+                class="table-yui-kit__th colored shipments-content__th_remain"
                 :data-testid="`${props.dataTestid}-Thead-StartPutIt`"
               >
                 Н/Ч осталось
@@ -479,10 +476,9 @@
                 }}
               </YTableTd>
 
-              <!-- Время на МО ч/мин -->
+              <!-- Н/Ч требуется	-->
               <YTableTd
-                class="table-yui-kit__td table-yui-kit__cell_time-on-mo center"
-                width="85"
+                class="table-yui-kit__td shipments-content__cell_time-on-work center"
                 :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
               >
                 {{
@@ -492,10 +488,9 @@
                 }}
               </YTableTd>
 
-              <!-- Время на сборку ч/мин -->
+              <!-- Н/Ч выполнено -->
               <YTableTd
-                class="table-yui-kit__td table-yui-kit__cell_time-on-assembly center"
-                width="90"
+                class="table-yui-kit__td shipments-content__cell_time-on-assembly center"
                 :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
               >
                 {{
@@ -505,10 +500,9 @@
                 }}
               </YTableTd>
 
-              <!-- Общая трудоемкость ч/мин -->
+              <!-- Н/Ч осталось -->
               <YTableTd
-                class="table-yui-kit__td table-yui-kit__cell_total-time center"
-                width="104"
+                class="table-yui-kit__td shipments-content__cell_total-time center"
                 :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
               >
                 {{ calculateTotalProducitonTime(shipments?.product) }}
@@ -547,31 +541,31 @@
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                :colspan="14"
+                :colspan="enableSelecting ? 15 : 14"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
               </YTableTd>
 
-              <!-- Время на МО ч/мин -->
+              <!-- Н/Ч требуется -->
               <YTableTd
-                class="table-yui-kit__td center table-yui-kit__cell_time-on-mo"
+                class="table-yui-kit__td center shipments-content__cell_time-on-work"
                 :data-testid="`${props.dataTestid}-Tbody-Total-TimeOnMO`"
               >
                 {{ state.totalMetalloworkingTime }}
               </YTableTd>
 
-              <!-- Время на сборку ч/мин -->
+              <!--  Н/Ч выполнено -->
               <YTableTd
-                class="table-yui-kit__td center table-yui-kit__cell_time-on-assembly"
+                class="table-yui-kit__td center shipments-content__cell_time-on-assembly"
                 :data-testid="`${props.dataTestid}-Tbody-Total-TimeOnAssembly`"
               >
                 {{ state.totalAssemblyTime }}
               </YTableTd>
 
-              <!-- Общая трудоемкость ч/мин -->
+              <!-- Н/Ч выполнено -->
               <YTableTd
-                class="table-yui-kit__td center table-yui-kit__cell_total-time"
+                class="table-yui-kit__td center shipments-content__cell_total-time"
                 :data-testid="`${props.dataTestid}-Tbody-Total-TotalTime`"
               >
                 {{ state.totalTime }}
@@ -1175,19 +1169,35 @@ td.calendar__td {
   hyphens: auto;
 }
 
-.table-yui-kit__cell_time-on-assembly,
-.table-yui-kit__cell_time-on-mo,
-.table-yui-kit__cell_total-time {
+.shipments-content__th_complete,
+.shipments-content__th_remain,
+.shipments-content__th_required,
+.shipments-content__cell_time-on-assembly,
+.shipments-content__cell_time-on-work,
+.shipments-content__cell_total-time {
   position: sticky;
+  width: 120px;
+}
+
+.shipments-content__cell_total-time,
+.shipments-content__cell_time-on-assembly,
+.shipments-content__cell_time-on-work {
+  background-color: var(--white);
+}
+
+.shipments-content__th_remain,
+.shipments-content__cell_total-time {
   right: 0;
 }
 
-.table-yui-kit__cell_time-on-assembly {
+.shipments-content__th_complete,
+.shipments-content__cell_time-on-assembly {
   right: 120px;
 }
 
-.table-yui-kit__cell_time-on-mo {
-  right: 210px;
+.shipments-content__th_required,
+.shipments-content__cell_time-on-work {
+  right: 240px;
 }
 
 td:is(
