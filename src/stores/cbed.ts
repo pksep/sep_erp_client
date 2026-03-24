@@ -167,10 +167,16 @@ export const useCbedStore = defineStore('cbed', {
       return result;
     },
     async getCbEdOperations(
-      dto: CbedPaginationDtoZodType
+      dto: Partial<CbedPaginationDtoZodType> = {}
     ): Promise<ModelCbed[]> {
+      const fullDto = {
+        page: 0,
+        listCbed: '[]',
+        ...dto
+      } as CbedPaginationDtoZodType;
+
       try {
-        const res = await useCbed().fetchCbedOperations(dto);
+        const res = await useCbed().fetchCbedOperations(fullDto);
 
         this.setCbedWithOperationCount(res?.length || 0);
 
