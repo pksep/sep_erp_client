@@ -94,18 +94,6 @@
         </YTableTh>
 
         <YTableTh
-          class="table-operation-new__th table-operation-new__th_date-urgency"
-          :class="{
-            'table-operation-new__th_selected':
-              selectedColumns.has('dateUrgency'),
-            'no-print': !selectedColumns.has('dateUrgency')
-          }"
-          :data-testid="`${props.dataTestid}-ThDateUrgency-Element-Modifier`"
-        >
-          Дата по срочности
-        </YTableTh>
-
-        <YTableTh
           class="table-operation-new__th table-operation-new__th_date-shipment"
           :class="{
             'table-operation-new__th_selected':
@@ -406,17 +394,6 @@
           :data-testid="`${props.dataTestid}-TdCount-${item.id}`"
         >
           {{ item.count }}
-        </YTableTd>
-
-        <!-- Дата по срочности -->
-        <YTableTd
-          class="table-operation-new__td"
-          :class="{
-            'no-print': !selectedColumns.has('dateUrgency')
-          }"
-          :data-testid="`${props.dataTestid}-TdDateUrgency-${item.id}`"
-        >
-          {{ item.dateUrgency }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->

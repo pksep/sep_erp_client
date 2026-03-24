@@ -409,7 +409,6 @@ const useDeficitMaterialTable = (
       name: material.name,
       attention: material.attention,
       dateShipment: getLocalDate(material?.shipment?.date_shipments, '-'),
-      dateUrgency: getLocalDate(material?.shipment?.date_by_urgency, '-'),
       description: material.description,
       primaryUnitId: unit.unitTypeId,
       unitItems: units,

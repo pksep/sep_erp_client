@@ -82,7 +82,7 @@
       <YHeadTableRow :data-testid="`${props.dataTestid}-Search-Row`">
         <YTableTh
           class="search"
-          colspan="21"
+          colspan="20"
           :data-testid="`${props.dataTestid}-SearchRow-Search`"
         >
           <YSearch
@@ -251,17 +251,6 @@
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
             {{ assemble.count }}
-          </YTableTd>
-
-          <YTableTd
-            class="center"
-            :class="{
-              'no-print': !props.selected.has('dateByUrgency')
-            }"
-            :data-testid="`${props.dataTestid}-TableBody-DateByUrgency`"
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-          >
-            {{ assemble.dateByUrgency }}
           </YTableTd>
 
           <YTableTd
