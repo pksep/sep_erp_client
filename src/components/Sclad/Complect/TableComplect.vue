@@ -463,7 +463,7 @@
           <!-- Готово к комплектации -->
           <YTableTd
             class="table-complect__td center"
-            :data-testid="`${props.dataTestid}-TableRow${item.id}-QuaantityToComplect`"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-QuantityToComplect`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
             {{ item?.quantityToComplect }}
