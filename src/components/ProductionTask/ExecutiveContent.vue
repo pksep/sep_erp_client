@@ -1900,10 +1900,18 @@ button.executive-table__button {
 }
 
 .executive-content__date-execution-mark {
+  width: 110px;
+}
+
+.executive-content__date-execution-mark:last-child {
   width: 109px;
 }
 
 .executive-content__time-mark {
+  width: 130px;
+}
+
+.executive-content__time-mark:last-child {
   width: 129px;
 }
 

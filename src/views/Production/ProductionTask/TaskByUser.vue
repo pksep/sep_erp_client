@@ -95,6 +95,7 @@
           <div class="task-by-user__list" data-testid="TaskByUser-Content-List">
             <ExecutiveContent
               ref="executiveContent"
+              class="task-by-user__executive-content"
               :data-testid="`TaskByUser-Content-List-ExecutiveContent`"
               :positions="state.positions"
               :search-value="state.searchString"
@@ -679,6 +680,7 @@ onMounted(() => {
 
   --accordion-title-font-weight: 400;
 }
+
 .task-by-user__label {
   display: flex;
   font-size: 18px;
