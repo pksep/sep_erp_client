@@ -351,12 +351,13 @@ export const useDeficitDetalTable = (
   const getNormalTime = (detal: ModelDetalDeficit): string => {
     if (!detal.techProcesses?.id) return '0';
     try {
-      let time = detal.techProcesses.operations.reduce((sum, operation) => {
-        if (operation.ban) return sum;
-        sum += operation.preTime + operation.helperTime + operation.mainTime;
+      let time =
+        detal?.techProcesses?.operations?.reduce((sum, operation) => {
+          if (operation.ban) return sum;
+          sum += operation.preTime + operation.helperTime + operation.mainTime;
 
-        return sum;
-      }, 0);
+          return sum;
+        }, 0) ?? 0;
 
       time = time / 60;
 
