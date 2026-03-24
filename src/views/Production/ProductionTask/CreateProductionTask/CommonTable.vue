@@ -46,9 +46,6 @@
         style="width: 100px"
       />
 
-      <!-- Дата по срочности -->
-      <col style="width: 100px" />
-
       <!-- Дата плановой отгрузки -->
       <col style="width: 100px" />
 
@@ -180,13 +177,6 @@
           data-testid="CommonTable-Header-RequiredTimeToReady"
         >
           Требуемое время готовности
-        </YTableTh>
-
-        <YTableTh
-          class="common-table__th"
-          data-testid="CommonTable-Header-UrgencyDate"
-        >
-          Дата по срочности
         </YTableTh>
 
         <YTableTh
@@ -465,21 +455,18 @@
                 {{ item?.shipment?.number_order || '-' }}
               </YTableTd>
 
+              <!-- Требуемое время готовности -->
               <YTableTd
                 v-if="typeWorking === StockOrderType.metall"
-                class="center"
+                class="center link"
                 data-testid="CommonTable-Row-requiredTimeToReady"
+                @click="handleClickOnRequiredTime(item)"
               >
                 {{
                   item.actualStartTime
                     ? getLocalDateAndTime(item.actualStartTime, true)
                     : '-'
                 }}
-              </YTableTd>
-
-              <!-- Дата по срочности -->
-              <YTableTd class="center">
-                {{ getLocalDate(item?.shipment?.date_by_urgency, '-') }}
               </YTableTd>
 
               <!-- Дата плановой отгрузки -->
@@ -626,62 +613,87 @@
           </YTableRow>
         </template>
       </Draggable>
+
+      <Teleport to="body">
+        <ModalOperationPathMetaloworking
+          v-if="typeWorking === StockOrderType.metall"
+          :data-testid="`CommonTable-ModalOperationPathMetaloworking${state.metalloworkingId}`"
+          :metaloworking-id="state.metalloworkingId"
+          :open="state.isShowMetalloworkinOperationModal"
+          @unmount-close="unmountCloseModal"
+        />
+        <ModalOperationPath
+          v-if="typeWorking === StockOrderType.ass"
+          :assemble-id="state.assemblyId"
+          :data-testid="`CommonTable-ModalOperationPath${state.assemblyId}`"
+          :open="state.isShowAssembleOpearationModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalCbed
+          :id="state.selectEntityId"
+          :data-testid="`CommonTable-ModalCbed${state.selectEntityId}`"
+          :open="state.isShowCbedModal"
+          @unmount="unmountCloseModal"
+        />
+        <ModalProduct
+          :id="state.selectEntityId"
+          :data-testid="`CommonTable-ModalProduct${state.selectEntityId}`"
+          :open="state.isShowProductModal"
+          @unmount="unmountCloseModal"
+        />
+        <ModalDetal
+          :id="state.selectEntityId"
+          :data-testid="`CommonTable-ModalDetal${state.selectEntityId}`"
+          :open="state.isShowDetalModal"
+          @unmount="unmountCloseModal"
+        />
+        <ModalShipmentsToIzed
+          :id="state.selectEntityId"
+          :data-testid="`CommonTable-ModalShipmentsToIzed${state.selectEntityId}`"
+          :open="state.isShowOrders"
+          :type="state.typeForShipment"
+          @unmount-close="unmountCloseModal"
+        />
+        <ModalDescription
+          :data-testid="`CommonTable-ModalDescription${state.selectEntityId}`"
+          :open="state.isShowDescription"
+          :parametrs="state.selectDescription"
+          @unmount-close="unmountCloseModal"
+        />
+        <ModalAttachFileComponent
+          v-model="state.selectedDocuments"
+          :data-testid="`CommonTable-ModalAttachFileComponent${state.selectEntityId}`"
+          :open="state.isShowDocument"
+          @close="unmountCloseModal"
+        />
+
+        <ModalProductionTaskByParents
+          :id="state.selectEntityId"
+          :open="state.isShowProductionTaskByParentsModal"
+          :type="state.selecteEntityType"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalOneProductionTaskNew
+          :id="state.selectEntityId"
+          :open="state.isShowProductionTaskModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalShipments
+          :id-shipments="state.selectEntityId"
+          :open="state.isShowShipmentsModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <Loader v-if="state.loader" />
+      </Teleport>
     </template>
   </YTable>
-  <ModalOperationPathMetaloworking
-    :data-testid="`CommonTable-ModalOperationPathMetaloworking${state.metalloworkingId}`"
-    :metaloworking-id="state.metalloworkingId"
-    :open="state.isShowMetalloworkinOperationModal"
-    @unmount-close="unmountCloseModal"
-  />
-  <ModalOperationPath
-    :assemble-id="state.assemblyId"
-    :data-testid="`CommonTable-ModalOperationPath${state.assemblyId}`"
-    :open="state.isShowAssembleOpearationModal"
-    @unmount-close="unmountCloseModal"
-  />
-
-  <ModalCbed
-    :id="state.selectEntityId"
-    :data-testid="`CommonTable-ModalCbed${state.selectEntityId}`"
-    :open="state.isShowCbedModal"
-    @unmount="unmountCloseModal"
-  />
-  <ModalProduct
-    :id="state.selectEntityId"
-    :data-testid="`CommonTable-ModalProduct${state.selectEntityId}`"
-    :open="state.isShowProductModal"
-    @unmount="unmountCloseModal"
-  />
-  <ModalDetal
-    v-if="state.randomKeyDetalModal"
-    :id="state.selectEntityId"
-    :key="state.randomKeyDetalModal"
-    :data-testid="`CommonTable-ModalDetal${state.selectEntityId}`"
-  />
-  <ModalShipmentsToIzed
-    :id="state.selectEntityId"
-    :data-testid="`CommonTable-ModalShipmentsToIzed${state.selectEntityId}`"
-    :open="state.isShowOrders"
-    :type="state.typeForShipment"
-    @unmount-close="unmountCloseModal"
-  />
-  <ModalDescription
-    :data-testid="`CommonTable-ModalDescription${state.selectEntityId}`"
-    :open="state.isShowDescription"
-    :parametrs="state.selectDescription"
-    @unmount-close="unmountCloseModal"
-  />
-  <ModalAttachFileComponent
-    v-model="state.selectedDocuments"
-    :data-testid="`CommonTable-ModalAttachFileComponent${state.selectEntityId}`"
-    :open="state.isShowDocument"
-    @close="unmountCloseModal"
-  />
 </template>
 
 <script setup lang="ts">
-import { v4 as uuidv4 } from 'uuid';
 import { computed, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
@@ -689,9 +701,10 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { useUsersStore } from '@/stores/users';
 import { ICommonTableProps } from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import {
+  ActionEntityTypes,
   EntityTypes,
   IzdType,
   ModuleInclude,
@@ -713,12 +726,19 @@ import ResetButton from '@/UI/ResetButton.vue';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
+import { isClientError } from '@pksep/reqi';
+import useProductionTask from '@/api/production-task';
+import Loader from '@/UI/Loader.vue';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
+const { fetchGetRelativeDateForEntity } = useProductionTask();
 
 const props = defineProps<ICommonTableProps>();
 
@@ -734,9 +754,14 @@ const state = reactive({
   isShowMetalloworkinOperationModal: false,
   assemblyId: null,
   isShowAssembleOpearationModal: null,
+  isShowProductionTaskByParentsModal: false,
+  isShowProductionTaskModal: false,
+  isShowShipmentsModal: false,
+  isShowDetalModal: false,
+  loader: false,
 
   selectEntityId: null,
-  randomKeyDetalModal: null,
+  selecteEntityType: null,
   isShowCbedModal: false,
   isShowProductModal: false,
 
@@ -788,7 +813,63 @@ const unmountCloseModal = (): void => {
   state.isShowMetalloworkinOperationModal = false;
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
+  state.isShowDetalModal = false;
+  state.isShowShipmentsModal = false;
+  state.isShowProductionTaskModal = false;
+  state.isShowProductionTaskByParentsModal = false;
+  state.selectEntityId = null;
+  state.selecteEntityType = null;
+
   state.metalloworkingId = null;
+};
+
+const handleClickOnRequiredTime = async (item: any): Promise<void> => {
+  let type: IzdType = IzdType.detal;
+  const entityId = item.cbed_id || item.product_id || item.detal_id;
+
+  if (item.cbed_id) {
+    type = IzdType.cbed;
+  } else if (item.product_id) {
+    type = IzdType.product;
+  } else if (item.detal_id) {
+    type = IzdType.detal;
+  }
+
+  state.selecteEntityType = type;
+  try {
+    state.loader = true;
+    const response = await fetchGetRelativeDateForEntity(entityId, type);
+
+    switch (response.relativeType) {
+      case ActionEntityTypes.production_task:
+        state.selectEntityId = response.relativeId;
+        state.isShowProductionTaskModal = true;
+        break;
+
+      case ActionEntityTypes.cbed:
+      case ActionEntityTypes.product:
+        state.selectEntityId = entityId;
+        state.isShowProductionTaskByParentsModal = true;
+        break;
+
+      case ActionEntityTypes.shipment:
+        state.selectEntityId = response.relativeId;
+        state.isShowShipmentsModal = true;
+        break;
+
+      default:
+        break;
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.loader = false;
+  }
 };
 
 const showOperationLength = (entity): void =>
@@ -803,7 +884,7 @@ const openOperationPath = (item): void => {
     state.isShowMetalloworkinOperationModal = true;
   } else {
     state.assemblyId = item.id;
-    state.isShowAssembleOpearationModal = uuidv4();
+    state.isShowAssembleOpearationModal = true;
   }
 };
 
@@ -861,7 +942,7 @@ const openInformationModal = (item): void => {
     return;
   }
 
-  state.randomKeyDetalModal = uuidv4();
+  state.isShowDetalModal = true;
 };
 
 const dragleavePriory = (event, inx: number): void => {

@@ -46,13 +46,6 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-material-table__th deficit-material-table__th_date-urgency"
-          :data-testid="`${dataTestid}-HeadRow-DateUrgencyTh`"
-        >
-          Дата по срочности
-        </YTableTh>
-
-        <YTableTh
           class="deficit-material-table__th deficit-material-table__th_date-shipment"
           :data-testid="`${dataTestid}-HeadRow-DateShipmentTh`"
         >
@@ -248,14 +241,6 @@
             >
               {{ item.name }}
             </TableNameCell>
-          </YTableTd>
-
-          <!-- Дата по срочности -->
-          <YTableTd
-            class="deficit-material-table__td center"
-            :rowspan="item.unitItems?.length + 1"
-          >
-            {{ item.dateUrgency }}
           </YTableTd>
 
           <!-- Дата плановой отгрузки -->

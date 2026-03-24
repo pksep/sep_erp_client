@@ -220,7 +220,7 @@ export default {
     positions: 'Должности сотрудников',
     hourlyRate: 'Стоимость норма-часа',
     settings: 'Сохранение баз данных, настроек, истории действий',
-    action: 'История действий'
+    action: 'История изменений'
   },
   leftMenu: {
     generalPage: 'Главная',
@@ -326,7 +326,7 @@ export default {
     orderedByPz: 'Заказано по ПЗ',
     ordered: 'Заказано',
     startTime: 'Начало работ',
-    calculateNeedsTime: 'Требуемая дата изготовления',
+    calculateNeedsTime: 'Требуемое время готовности',
     calculatedCreateTime: 'Расчётная дата изготовления',
     dateByUrgency: 'Дата по срочности',
     datePlanOrdered: 'Дата плановой отгрузки',
@@ -446,7 +446,6 @@ export default {
     designation: 'Обозначение',
     name: 'Наименование',
     count: 'Кол-во, шт',
-    dateUrgency: 'Дата по срочности',
     dateShipment: 'Дата плановой отгрузки',
     parametrs: 'Параметры заготовки',
     workpiece: 'Заготовка',
@@ -601,7 +600,6 @@ export default {
       headers: {
         order: 'Заказ покупателя из задач на отгрузку',
         storage: 'Заказ склада',
-        urgentDate: 'Дата по сроч-ти',
         planeDate: 'Дата плановой отгрузки'
       },
       placeholder: {
@@ -764,7 +762,6 @@ export default {
       headers: {
         number: '№ Заказа',
         dateOrder: 'Дата заказа',
-        dateUrgency: 'Дата по срочности',
         datePlane: 'Дата плановой отгрузки',
         countProduct: 'Кол-во изделий на заказ',
         countTask: 'Кол-во на заказ',
@@ -831,7 +828,6 @@ export default {
         headers: {
           designation: 'Обозначение',
           name: 'Наименование',
-          dateUrgency: 'Дата по срочности',
           datePlane: 'Дата плановой отгрузки',
           deficit: 'Дефицит',
           orderDemand: 'Потребность...',
@@ -889,7 +885,6 @@ export default {
           designation: 'Обозначение',
           article: 'Артикул',
           name: 'Наименование',
-          dateUrgency: 'Дата по срочности',
           datePlane: 'Дата плановой отгрузки',
           deficit: 'Дефицит',
           orderDemand: 'Потребность...',

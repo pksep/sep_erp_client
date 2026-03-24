@@ -21,7 +21,6 @@ export interface IDeficitObjectItem extends ITableItemState {
   name: string;
   image: string;
   designation: string;
-  dateUrgency: string;
   dateShipment: string;
   ordered?: number;
   completedKits?: number;

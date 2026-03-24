@@ -21,6 +21,7 @@
             {{ props.name }}
           </span>
         </div>
+
         <div
           v-for="(name, inx) of props.name"
           v-else-if="Boolean(props.name)"
@@ -32,8 +33,9 @@
             class="modal-history-action__information-title"
             :data-testid="`${props.dataTestid}-Information-Title${inx}`"
           >
-            {{ name.key }}
+            Тип сущности:
           </span>
+
           <span
             class="modal-history-action__information-text"
             :data-testid="`${props.dataTestid}-Information-Text${inx}`"
@@ -42,10 +44,41 @@
           </span>
         </div>
 
+        <div v-if="isExtensionType" class="modal-history-action__filters">
+          <YCalendar
+            class="modal-history-action__calendar"
+            is-range
+            last-date
+            :range
+            @change="handleChange"
+          />
+
+          <div class="modal-history-action__filters-rows">
+            <FilterUser
+              v-model="state.responsibleId"
+              class="modal-history-action__filter"
+            />
+
+            <FilterActionType
+              v-model="state.choosenCategory"
+              class="modal-history-action__filter"
+            />
+
+            <YButton
+              class="modal-history-action__button"
+              :disabled="isDisabledResetButton"
+              @click="handleResetButton"
+            >
+              Сбросить
+            </YButton>
+          </div>
+        </div>
+
         <YTable
-          v-if="getActions.length"
-          class="table-yui-kit"
+          v-if="stateActions.actions.length"
+          class="modal-history-action__table table-action__table"
           :data-testid="`${props.dataTestid}-Table`"
+          @unmount-scroll="formatedCallPagination"
         >
           <template #head>
             <YHeadTableRow
@@ -54,23 +87,32 @@
             >
               <YTableTh
                 class="modal-history-action__th modal-history-action__th_date"
-                width="185"
+                width="160"
                 :data-testid="`${props.dataTestid}-Thead-Date`"
               >
-                Дата
+                Дата и время
               </YTableTh>
 
               <YTableTh
                 class="modal-history-action__th modal-history-action__th_user"
-                width="210"
+                width="130"
                 :data-testid="`${props.dataTestid}-Thead-User`"
               >
-                Пользователь
+                Сотрудник
+              </YTableTh>
+
+              <YTableTh
+                v-if="isExtensionType"
+                class="modal-history-action__th modal-history-action__th_type"
+                width="150"
+                :data-testid="`${props.dataTestid}-Thead-Type`"
+              >
+                Тип сущности
               </YTableTh>
 
               <YTableTh
                 class="modal-history-action__th modal-history-action__th_job"
-                width="303"
+                width="258"
                 :data-testid="`${props.dataTestid}-Thead-Action`"
               >
                 Действие
@@ -80,7 +122,7 @@
 
           <template #body>
             <YTableRow
-              v-for="action in getActions"
+              v-for="action in stateActions.actions"
               :key="action.id"
               class="modal-history-action__row"
               :data-testid="`${props.dataTestid}-Tbody-TableRow${action.id}`"
@@ -89,8 +131,21 @@
                 {{ parseDateHandle(action.createdAt) }}
               </YTableTd>
 
-              <YTableTd class="modal-history-action__td">
+              <YTableTd
+                class="modal-history-action__td link"
+                @click="handleOpenUserModal(action?.user?.id)"
+              >
                 {{ action?.user?.login }}
+              </YTableTd>
+
+              <YTableTd v-if="isExtensionType" class="modal-history-action__td">
+                <div class="modal-history-action__wrapper">
+                  <YBadges
+                    type="blue"
+                    disabled
+                    :text="$tt('entityNames', action?.type_object)"
+                  />
+                </div>
               </YTableTd>
 
               <YTableTd class="modal-history-action__td">
@@ -109,7 +164,7 @@
           </template>
         </YTable>
 
-        <p v-else>Нет сохраненных действий пользователей</p>
+        <p v-else class="center">Нет сохраненных действий пользователей</p>
 
         <MiniLoader v-if="state.loader" />
 
@@ -173,6 +228,24 @@
           :waybill-id="state.selectedEntityId"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalUserInfo
+          :id="state.selectedEntityId"
+          :open="state.isShowUserModal"
+          @unmount-close="unmountCloseModal"
+        />
+      </div>
+    </template>
+
+    <template #bottom>
+      <div class="modal-history-action__bottom">
+        <YButton
+          class="modal-history-action__button"
+          type="outline"
+          @click="handleClose"
+        >
+          Закрыть
+        </YButton>
       </div>
     </template>
   </ModalRight>
@@ -185,8 +258,7 @@
  * Кликнул на "добавить заказ" => "поставщик"
  */
 
-import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
-import { useActionsStore } from '@/stores/actions';
+import { computed, reactive, useTemplateRef, watch } from 'vue';
 import {
   ActionEntityTypes,
   ActionWithParsedTextType,
@@ -202,7 +274,7 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { useFilesStore } from '@/stores/documents.js';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import { showMessage } from '@/utils';
+import { areDatesEqual, showMessage } from '@/utils';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
@@ -210,12 +282,18 @@ import ModalEquipment from '@/components/Equipment/ModalInformation.vue';
 import ModalInventary from '@/components/Inventary/ModalInformation.vue';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
+import FilterActionType from '@/UI/Filters/FilterActionType.vue';
+import useCalendar from '@/extensions/use-calendar';
+import { isClientError } from '@pksep/reqi';
+import FilterUser from '@/UI/Filters/FilterUser.vue';
+import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
+import useActionTable from '@/extensions/actions/use-action-table';
+import { IRangeForDatePicker } from '@/utils/interface';
 
 const handleClose = () => {
   closeModal();
 };
 
-const actionsStore = useActionsStore();
 const fileStore = useFilesStore();
 
 const props = withDefaults(defineProps<IModalHistoryActionProps>(), {
@@ -223,7 +301,25 @@ const props = withDefaults(defineProps<IModalHistoryActionProps>(), {
 });
 const emits = defineEmits<IYModalEmit>();
 
-const getActions = computed(() => actionsStore.getActions);
+const defaultRange: IRangeForDatePicker = {
+  start: new Date(),
+  end: new Date()
+};
+
+const {
+  range,
+  handleChange,
+  reset: resetRange
+} = useCalendar({
+  defaultRange
+});
+
+const {
+  state: stateActions,
+  fetchActions: fetchActionsTable,
+  clearActions,
+  callPagination
+} = useActionTable();
 
 const state = reactive<{
   openModal: boolean;
@@ -240,9 +336,12 @@ const state = reactive<{
   isShowEquipmentModal: boolean;
   isShowInstrumentModal: boolean;
   isShowWaybillModal: boolean;
+  isShowUserModal: boolean;
   selectedEntityId: number | null;
   selectedFile: ModelDocuments | null;
+  choosenCategory: ActionEntityTypes | null;
   keyModal: number;
+  responsibleId: string[];
 }>({
   openModal: false,
   loader: false,
@@ -258,12 +357,47 @@ const state = reactive<{
   isShowEquipmentModal: false,
   isShowInstrumentModal: false,
   isShowWaybillModal: false,
+  isShowUserModal: false,
   selectedEntityId: null,
   selectedFile: null,
-  keyModal: 0
+  keyModal: 0,
+  choosenCategory: null,
+  responsibleId: []
 });
 
+const allowedExtensionType = [
+  ActionEntityTypes.product,
+  ActionEntityTypes.detal,
+  ActionEntityTypes.cbed,
+  ActionEntityTypes.material,
+  ActionEntityTypes.instrument,
+  ActionEntityTypes.equipment,
+  ActionEntityTypes.inventary
+];
+
 const contentRef = useTemplateRef('modalHistoryActionContent');
+
+const isExtensionType = computed(() =>
+  allowedExtensionType.includes(props.type)
+);
+
+const isDisabledResetButton = computed(() => {
+  let isDefault = true;
+
+  if (isDefault)
+    isDefault =
+      (state.choosenCategory as string) === '' ||
+      state.choosenCategory === null;
+
+  if (isDefault)
+    isDefault =
+      areDatesEqual(new Date(), range.value.start) &&
+      areDatesEqual(new Date(), range.value.end);
+
+  if (isDefault) isDefault = state.responsibleId.length === 0;
+
+  return isDefault;
+});
 
 const unmountCloseModal = (): void => {
   state.isShowCompanyModal = false;
@@ -276,78 +410,115 @@ const unmountCloseModal = (): void => {
   state.isShowEquipmentModal = false;
   state.isShowInstrumentModal = false;
   state.isShowWaybillModal = false;
+  state.isShowUserModal = false;
   state.selectedEntityId = null;
   state.selectedFile = null;
 };
 
+watch([() => state.responsibleId, () => state.choosenCategory, range], () => {
+  state.offset = 0;
+  clearActions();
+
+  fetchActions();
+});
+
 const fetchActions = async () => {
   try {
     state.loader = true;
-    await actionsStore.fetchActionsByObject({
+
+    const usersIds = state.responsibleId.length
+      ? state.responsibleId.map(Number)
+      : undefined;
+
+    const type =
+      (state.choosenCategory as string) === '' ? null : state.choosenCategory;
+
+    await fetchActionsTable({
       typeObject: props.type,
       idObject: props.entityId,
-      offset: state.offset
+      offset: state.offset,
+      responsibleId: usersIds,
+      rangeDate: isExtensionType.value ? range.value : null,
+      relativeActionType: type
     });
 
     setEventOnMarks();
 
     state.loader = false;
   } catch (err) {
-    console.error(err);
+    if (isClientError(err)) {
+      showMessage('', err.message, 'w');
+      return;
+    }
+
+    throw err;
   }
 };
 
-const openCompanyModal = (id: number): void => {
+const handleOpenCompanyModal = (id: number): void => {
   state.selectedEntityId = id;
   state.isShowCompanyModal = true;
   state.keyModal++;
 };
 
-const openFileModal = async (id: number): Promise<void> => {
+const handleOpenFileModal = async (id: number): Promise<void> => {
   const document = await fileStore.fetchFileById(id);
   state.selectedFile = document;
   state.isShowFileModal = true;
   state.keyModal++;
 };
 
-const openDetalModal = (id: number): void => {
+const handleOpenDetalModal = (id: number): void => {
   state.isShowDetalModal = true;
   state.selectedEntityId = id;
 };
 
-const openProductModal = (id: number): void => {
+const handleOpenProductModal = (id: number): void => {
   state.isShowProductModal = true;
   state.selectedEntityId = id;
 };
 
-const openCbedModal = (id: number): void => {
+const handleOpenCbedModal = (id: number): void => {
   state.isShowCbedModal = true;
   state.selectedEntityId = id;
 };
 
-const openMaterialModal = (id: number): void => {
+const handleOpenMaterialModal = (id: number): void => {
   state.isShowMaterialModal = true;
   state.selectedEntityId = id;
 };
 
-const openInventaryModal = (id: number): void => {
+const handleOpenInventaryModal = (id: number): void => {
   state.isShowInventaryModal = true;
   state.selectedEntityId = id;
 };
 
-const openEquipmentModal = (id: number): void => {
+const handleOpenEquipmentModal = (id: number): void => {
   state.isShowEquipmentModal = true;
   state.selectedEntityId = id;
 };
 
-const openInstrumentModal = (id: number): void => {
+const handleOpenInstrumentModal = (id: number): void => {
   state.isShowInstrumentModal = true;
   state.selectedEntityId = id;
 };
 
-const openWaybillModal = (id: number): void => {
+const handleOpenWaybillModal = (id: number): void => {
   state.isShowWaybillModal = true;
   state.selectedEntityId = id;
+};
+
+const handleOpenUserModal = (id?: number): void => {
+  if (!id) return;
+  state.selectedEntityId = id;
+  state.isShowUserModal = true;
+};
+
+/** сбрасывает фильтры */
+const handleResetButton = (): void => {
+  state.choosenCategory = null;
+  state.responsibleId = [];
+  resetRange();
 };
 
 const setEventOnMarks = (): void => {
@@ -356,7 +527,7 @@ const setEventOnMarks = (): void => {
   // Получаем все марки в модальном окне
   const marks = contentRef.value.querySelectorAll('mark');
   // Получаем все замещенные ключи
-  const keys = getKeysArray(getActions.value);
+  const keys = getKeysArray(stateActions.actions);
 
   marks.forEach(mark => {
     // находим ключ для марки
@@ -382,43 +553,43 @@ const setEventOnMarks = (): void => {
     // в заваисимости от типа сущности устанавливаем обработчик открытия модального окна
     switch (keyItem.entityType) {
       case ActionEntityTypes.company:
-        openModalDecorator(openCompanyModal);
+        openModalDecorator(handleOpenCompanyModal);
         break;
 
       case ActionEntityTypes.document:
-        openModalDecorator(openFileModal);
+        openModalDecorator(handleOpenFileModal);
         break;
 
       case ActionEntityTypes.detal:
-        openModalDecorator(openDetalModal);
+        openModalDecorator(handleOpenDetalModal);
         break;
 
       case ActionEntityTypes.product:
-        openModalDecorator(openProductModal);
+        openModalDecorator(handleOpenProductModal);
         break;
 
       case ActionEntityTypes.cbed:
-        openModalDecorator(openCbedModal);
+        openModalDecorator(handleOpenCbedModal);
         break;
 
       case ActionEntityTypes.material:
-        openModalDecorator(openMaterialModal);
+        openModalDecorator(handleOpenMaterialModal);
         break;
 
       case ActionEntityTypes.inventary:
-        openModalDecorator(openInventaryModal);
+        openModalDecorator(handleOpenInventaryModal);
         break;
 
       case ActionEntityTypes.equipment:
-        openModalDecorator(openEquipmentModal);
+        openModalDecorator(handleOpenEquipmentModal);
         break;
 
       case ActionEntityTypes.instrument:
-        openModalDecorator(openInstrumentModal);
+        openModalDecorator(handleOpenInstrumentModal);
         break;
 
       case ActionEntityTypes.waybill:
-        openModalDecorator(openWaybillModal);
+        openModalDecorator(handleOpenWaybillModal);
         break;
 
       default:
@@ -458,6 +629,28 @@ const getKeysArray = (
   );
 };
 
+const formatedCallPagination = (event: Event): void => {
+  const type =
+    (state.choosenCategory as string) === '' ? null : state.choosenCategory;
+  const usersIds = state.responsibleId.length
+    ? state.responsibleId.map(id => Number(id))
+    : undefined;
+
+  callPagination(event, {
+    typeObject: props.type,
+    idObject: props.entityId,
+    offset: state.offset,
+    responsibleId: usersIds,
+    rangeDate: isExtensionType.value ? range.value : null,
+    relativeActionType: type
+  });
+};
+
+const reset = (): void => {
+  handleResetButton();
+  clearActions();
+};
+
 const closeModal = () => {
   emits('unmount-close');
 };
@@ -473,31 +666,17 @@ watch(
       return closeModal();
     }
     if (props.open) {
-      actionsStore.clearAllActions();
       await fetchActions();
 
       state.openModal = true;
+    } else {
+      reset();
     }
   }
 );
-
-onMounted(async () => {
-  actionsStore.clearAllActions();
-  await fetchActions();
-
-  if (props.open === undefined) {
-    state.openModal = true;
-  }
-});
 </script>
 
 <style scoped>
-table.table-yui-kit {
-  margin: 0;
-  border: 0;
-  width: 100%;
-}
-
 .modal-history-action__information-title {
   color: var(--primary-color);
 }
@@ -507,7 +686,6 @@ table.table-yui-kit {
   grid-auto-flow: column;
   justify-content: start;
   gap: 15px;
-  margin-bottom: 15px;
 
   & span {
     font-size: 18px;
@@ -529,11 +707,56 @@ tbody tr.table-yui-kit__tr:first-child {
   }
 }
 
+.modal-history-action__table {
+  max-height: calc(100vh - 370px);
+}
+
+:deep(.modal-right__main_with-bottom) {
+  --modal-right-vertical-padding: 0px;
+}
+
 :deep(.table-yui-kit__td p) {
   margin: 0;
 }
 
 .modal-history-action__text {
   display: inline-block;
+}
+
+.modal-history-action__filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-history-action__filters-rows {
+  display: flex;
+
+  gap: 10px;
+}
+
+.modal-history-action__filter {
+  width: auto;
+}
+
+.modal-history-action__content {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.modal-history-action__calendar :deep(.button-yui-kit) {
+  padding: 0;
+  min-height: auto;
+}
+
+.modal-history-action__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.modal-history-action__bottom {
+  display: flex;
+  justify-content: center;
 }
 </style>

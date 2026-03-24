@@ -52,7 +52,6 @@ const useAssemblyOrders = () => {
       id: data.id,
       companyName: data?.company?.name || '',
       dateShipments: getLocalDate(data.date_shipments, '-'),
-      dateUrgency: getLocalDate(data.date_by_urgency, '-'),
       numberOrder: data.number_order,
       quantity: data.kol
     };

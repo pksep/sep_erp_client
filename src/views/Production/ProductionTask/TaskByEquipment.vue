@@ -27,54 +27,57 @@
           </div>
         </div>
 
-        <Accordion
-          class="task-by-equipment__accordion"
-          data-testid="TaskByEquipment-Content-Accordion"
-          title="Загрузка оборудования"
-          :type="AccordionTypeEnum.white"
-        >
-          <WorkloadExecuterTable
-            class="task-by-equipment__workload-table"
-            data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
-            :executers="stateWorkload.items"
-            :type="StockOrderType.metall"
-          />
-        </Accordion>
-
-        <div
-          class="task-by-equipment__filter"
-          data-testid="TaskByUser-Content-LabelDateTime"
-        >
+        <div class="task-by-equipment__row">
           <div
-            class="task-by-equipment__label-title"
-            data-testid="TaskByUser-Content-LabelDateTime-Title"
+            class="task-by-equipment__filter"
+            data-testid="TaskByUser-Content-LabelDateTime"
           >
-            Дата:
+            <div
+              class="task-by-equipment__label-title"
+              data-testid="TaskByUser-Content-LabelDateTime-Title"
+            >
+              Дата:
+            </div>
+
+            <YCalendar
+              class="task-by-equipment__date"
+              data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
+              is-small
+              :set-date="date"
+              @change="handleChangeDate"
+            />
+
+            <div
+              class="task-by-equipment__label-title"
+              data-testid="TaskByUser-Content-LabelDateTime-Time"
+            >
+              Время:
+            </div>
+
+            <YTimePicker
+              data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
+              hide-clear-button
+              :model-value="date"
+              @update:model-value="handleChangeTime"
+            />
+
+            <YCalendar is-range :range @change="handleChangeRange" />
           </div>
 
-          <YCalendar
-            class="task-by-equipment__date"
-            data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
-            is-small
-            :set-date="date"
-            @change="handleChangeDate"
-          />
-
-          <div
-            class="task-by-equipment__label-title"
-            data-testid="TaskByUser-Content-LabelDateTime-Time"
+          <Accordion
+            class="task-by-equipment__accordion"
+            data-testid="TaskByEquipment-Content-Accordion"
+            title="Загрузка оборудования"
+            open
+            :type="AccordionTypeEnum.white"
           >
-            Время:
-          </div>
-
-          <YTimePicker
-            data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
-            hide-clear-button
-            :model-value="date"
-            @update:model-value="handleChangeTime"
-          />
-
-          <YCalendar is-range :range @change="handleChangeRange" />
+            <WorkloadExecuterTable
+              class="task-by-equipment__workload-table"
+              data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+              :executers="stateWorkload.items"
+              :type="StockOrderType.metall"
+            />
+          </Accordion>
         </div>
 
         <div
@@ -86,9 +89,11 @@
             ref="table"
             class="task-by-equipment__table"
             :items="state.tasks"
+            :search-value="state.searchString"
             :total-info="state.totalInfo"
             @unmount-change-executer="unmountChangeExecuter"
             @unmount-change-idx="unmountChangeIndex"
+            @unmount-search="unmountSearch"
           />
         </div>
 
@@ -158,6 +163,7 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const route = useRoute();
 const router = useRouter();
@@ -201,6 +207,7 @@ const state = reactive<{
   data: any;
   tasks: IExecutiveTableItem[];
   totalInfo: IExecutiveBodyTotalProps;
+  searchString: string;
 }>({
   loader: true,
   data: {
@@ -213,7 +220,8 @@ const state = reactive<{
     remaining: 0,
     remainingForPt: 0,
     timeToPrepare: 0
-  }
+  },
+  searchString: ''
 });
 
 const executiveTable = useTemplateRef<InstanceType<
@@ -222,6 +230,10 @@ const executiveTable = useTemplateRef<InstanceType<
 
 const unmountChangeIndex = async (): Promise<void> => {
   showMessage('', 'Компонент перемещен успешно', 's');
+};
+
+const unmountSearch = (value: string): void => {
+  state.searchString = value;
 };
 
 const handleChangeTime = (newDate: Date): void => {
@@ -365,7 +377,10 @@ const getTaskByEquipmentItem = (
     productionOperationType: operationTypeAssign[item.operationPosType],
     requiredTime: item?.planReadyTime?.toString() || '',
     calculatedTime: item?.calculatedCreateTime?.toString() || '',
-    startTime: item?.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
+    startTime: item?.startTime
+      ? getLocalDateAndTime(item.startTime, true)
+      : '-',
+    deltaTime: getTimeHoursFromMinutes(item.deltaTime)
   };
 };
 
@@ -513,9 +528,26 @@ const getData = async (equipmentId: number): Promise<void> => {
   state.data = await fetchGetTaskByEquipment({
     equipmentId,
     taskId,
-    range: range.value
+    range: range.value,
+    searchString: state.searchString
   });
 };
+
+const setData = async (equipmentId: number): Promise<void> => {
+  await getData(equipmentId);
+  state.tasks = getProductionTaskBody(
+    state.data.positions,
+    state.data.equipment
+  );
+};
+
+watch(
+  () => state.searchString,
+  async () => {
+    const equipmentId = Number(route.params.equipmentId);
+    await setData(equipmentId);
+  }
+);
 
 /**
  * Инициализация данных
@@ -524,13 +556,9 @@ const init = async (equipmentId: number): Promise<void> => {
   try {
     state.loader = true;
 
-    fetchWorkload(StockOrderType.metall);
-    await getData(equipmentId);
+    fetchWorkload(StockOrderType.metall, { equipmentId });
 
-    state.tasks = getProductionTaskBody(
-      state.data.positions,
-      state.data.equipment
-    );
+    await setData(equipmentId);
     setTotalTime();
   } catch (error) {
     if (isClientError(error)) {
@@ -654,6 +682,16 @@ onMounted(async () => {
 }
 
 .task-by-equipment__accordion {
-  max-width: 800px;
+  width: 100%;
+  min-width: 755px;
+  max-width: 755px;
+}
+
+.task-by-equipment__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 </style>
