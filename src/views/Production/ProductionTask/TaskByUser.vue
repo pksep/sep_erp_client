@@ -62,6 +62,15 @@
             />
 
             <YCalendar is-range :range @change="handleChangeRange" />
+
+            <Chip
+              v-model="isOpen"
+              class="task-by-user__chip"
+              name="settings"
+              :value="true"
+            >
+              <YIcon height="24" name="settings" width="24" />
+            </Chip>
           </div>
 
           <Accordion
@@ -82,17 +91,46 @@
 
         <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />
 
-        <div class="task-by-user__list" data-testid="TaskByUser-Content-List">
-          <ExecutiveContent
-            ref="executiveContent"
-            :data-testid="`TaskByUser-Content-List-ExecutiveContent`"
-            :positions="state.positions"
-            :search-value="state.searchString"
-            :total-info="state.totalInfo"
-            @unmount-change-executer="unmountChangeResponsible"
-            @unmount-changed-idx="unmountChangeIndex"
-            @unmount-search="unmountSearch"
-          />
+        <div class="task-by-user__row-table">
+          <div class="task-by-user__list" data-testid="TaskByUser-Content-List">
+            <ExecutiveContent
+              ref="executiveContent"
+              :data-testid="`TaskByUser-Content-List-ExecutiveContent`"
+              :positions="state.positions"
+              :search-value="state.searchString"
+              :selected-columns="state.selectedColumns"
+              :total-info="state.totalInfo"
+              @unmount-change-executer="unmountChangeResponsible"
+              @unmount-changed-idx="unmountChangeIndex"
+              @unmount-search="unmountSearch"
+            />
+          </div>
+
+          <ShiftTransition>
+            <ExportTable
+              v-if="isOpen"
+              class="task-by-user__select"
+              :check-columns="state.selectedColumns"
+              :columns="state.exportColumns"
+              @unmount-cancel="handleCloseSelectColumns"
+              @unmount-select="unmountSelectColumn"
+            >
+              <template #description>
+                Укажите какие столбцы будут отображаться в таблице
+              </template>
+
+              <template #active-button>
+                <YButton
+                  data-testid="TaskByUser-Content-List-Buttons-PrintButton"
+                  data-tour-id="TaskByUser-PrintButton"
+                  size="small"
+                  @click="handleSaveConfig"
+                >
+                  Сохранить
+                </YButton>
+              </template>
+            </ExportTable>
+          </ShiftTransition>
         </div>
       </div>
     </template>
@@ -100,7 +138,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -118,6 +156,7 @@ import {
   moreMinusNum,
   ProductionOperationType,
   StockOrderType,
+  tablesEnumConfig,
   worksHors
 } from '@pksep/zod-shared';
 import { getTimeFromMinute } from '@/utils/time';
@@ -134,6 +173,14 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import useSelectTablePrint from '@/UI/ExportTable/extensions/use-export-table';
+import useTablesStore from '@/stores/tables';
+import { storeToRefs } from 'pinia';
+import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
+import { ITableConfigItem } from '@/stores/interfaces/tables';
+import Chip from '@/UI/Chips/Chip.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -143,6 +190,9 @@ const {
   fetchSetStartTimeByUserId,
   fetchSetResponsibleToProductionTaskItem
 } = useProductionTask();
+const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
+const tableStore = useTablesStore();
+const { configTables } = storeToRefs(tableStore);
 
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 
@@ -176,6 +226,8 @@ const state = reactive<{
   data: any;
   totalInfo: IExecutiveBodyTotalProps;
   searchString: string;
+  selectedColumns: Set<tablesEnumConfig>;
+  exportColumns: IExportTableItems<tablesEnumConfig>[];
 }>({
   loader: true,
   data: {
@@ -189,10 +241,65 @@ const state = reactive<{
     remainingForPt: 0,
     timeToPrepare: 0
   },
-  searchString: ''
+  searchString: '',
+  exportColumns: [
+    { label: '№', field: tablesEnumConfig.number },
+    { label: '№ ПЗ', field: tablesEnumConfig.productionTaskId },
+    { label: 'Исполнитель', field: tablesEnumConfig.responsibleUserName },
+    { label: 'Дата выполнения', field: tablesEnumConfig.productionTaskDueDate },
+    { label: 'Описание', field: tablesEnumConfig.description },
+    { label: 'Создать отметку', field: tablesEnumConfig.createMarkLabel },
+    { label: 'Тип', field: tablesEnumConfig.entityType },
+    { label: 'Изображение', field: tablesEnumConfig.image },
+    { label: 'Обозначение', field: tablesEnumConfig.designation },
+    { label: 'Наименование', field: tablesEnumConfig.name },
+    {
+      label: 'Время изг. дефицитных Д/СБ',
+      field: tablesEnumConfig.deficitChildCreateTime
+    },
+    { label: 'Начало работ по операции', field: tablesEnumConfig.startTime },
+    {
+      label: 'Дата требуемой готовности на операцию',
+      field: tablesEnumConfig.calculatedCreateTime
+    },
+    {
+      label: 'Дата планируемой готовности на операцию',
+      field: tablesEnumConfig.calculateNeedsTime
+    },
+    {
+      label: 'Дельта по времени',
+      field: tablesEnumConfig.deltaTime
+    },
+    {
+      label: 'Кол-во заказанное по ПЗ',
+      field: tablesEnumConfig.orderedByProduction
+    },
+    {
+      label: 'Осталось сделать',
+      field: tablesEnumConfig.remainingByProductionTask
+    },
+    {
+      label: 'Время на изготовление ч/мин',
+      field: tablesEnumConfig.timeToProduction
+    },
+    { label: 'Операции (кол-во)', field: tablesEnumConfig.operationsLength },
+    { label: 'Предыдущая операция', field: tablesEnumConfig.prevOperation },
+    { label: 'Текущая операция', field: tablesEnumConfig.currentOperation },
+    { label: 'Следующая операция', field: tablesEnumConfig.nextOperation },
+    { label: 'Дата исполнения', field: tablesEnumConfig.totalTimePerItem },
+    { label: 'Время ч/мин', field: tablesEnumConfig.totalTime },
+    { label: 'Кол-во, собрано', field: tablesEnumConfig.totalRemainingTime }
+  ],
+  selectedColumns: new Set()
 });
 
 const executiveContent = useTemplateRef('executiveContent');
+
+const visibleColumns = computed<tablesEnumConfig[]>(() =>
+  configTables.value.production_task_by_user
+    .filter(item => item.isShow)
+    .map(item => item.columnName)
+);
 
 const unmountChangeIndex = async (): Promise<void> => {
   showMessage('', 'Компонент перемещен успешно', 's');
@@ -236,6 +343,39 @@ const unmountChangeResponsible = async (
   } finally {
     state.loader = false;
   }
+};
+
+const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
+  state.selectedColumns = cols;
+};
+
+const handleCloseSelectColumns = (): void => {
+  state.selectedColumns = new Set();
+  handleClose();
+};
+
+const handleSaveConfig = async (): Promise<void> => {
+  const items: ITableConfigItem[] = [];
+
+  state.exportColumns.forEach(item => {
+    items.push({
+      columnName: item.field,
+      isShow: state.selectedColumns.has(item.field)
+    });
+  });
+
+  await tableStore.setConfigTable('production_task_by_user', items);
+};
+
+const handleOpenSelectedVisible = (): void => {
+  visibleColumns.value.forEach(item => {
+    const existinsColumn = state.exportColumns.map(item => item.field);
+    if (existinsColumn.includes(item)) {
+      state.selectedColumns.add(item);
+    }
+  });
+
+  handleOpen();
 };
 
 const getType = (item: any): [IzdType, ProductTypeEnum] => {
@@ -492,6 +632,14 @@ watch([() => range.value.start, () => range.value.end], () => {
   setPath();
 });
 
+watch(isOpen, () => {
+  if (isOpen.value) {
+    handleOpenSelectedVisible();
+  } else {
+    handleCloseSelectColumns();
+  }
+});
+
 watch(
   () => date.value,
   async (newVal, oldVal) => {
@@ -526,6 +674,7 @@ onMounted(() => {
 .task-by-user__list {
   display: flex;
   flex-direction: column;
+  overflow: auto;
   gap: 15px;
 
   --accordion-title-font-weight: 400;
@@ -573,11 +722,28 @@ onMounted(() => {
   max-width: 755px;
 }
 
+.task-by-user__row-table,
 .task-by-user__row {
   display: flex;
   justify-content: space-between;
+  gap: 10px;
+}
+
+.task-by-user__row-table {
+  align-items: flex-start;
+}
+
+.task-by-user__row {
   align-items: flex-end;
   flex-wrap: wrap;
-  gap: 10px;
+}
+
+.task-by-user__select {
+  width: 312px;
+  --export-table-offset: 509px;
+}
+
+.task-by-user__chip {
+  color: var(--text-neutral-color);
 }
 </style>
