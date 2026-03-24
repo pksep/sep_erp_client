@@ -96,14 +96,6 @@
         </YTableTh>
 
         <YTableTh
-          class="table-complect__th table-complect__th_date-urgency"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-DateUrgency`"
-        >
-          Дата по срочности
-        </YTableTh>
-
-        <YTableTh
           class="table-complect__th table-complect__th_date-shipment"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-DateShipment`"
@@ -374,7 +366,7 @@
             :class="[
               getStartTimeClass(item.startTime, item.firstPlanReadyDate)
             ]"
-            :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-StartTime`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
             {{ getLocalDateAndTime(item.startTime, true) || '-' }}
@@ -448,15 +440,6 @@
             />
           </YTableTd>
 
-          <!-- Дата по срочности -->
-          <YTableTd
-            class="table-complect__td center"
-            :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
-            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-          >
-            {{ item.dateUrgency }}
-          </YTableTd>
-
           <!-- Дата плановой отгрузки -->
           <YTableTd
             class="table-complect__td center"
@@ -480,7 +463,7 @@
           <!-- Готово к комплектации -->
           <YTableTd
             class="table-complect__td center"
-            :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-QuaantityToComplect`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
             {{ item?.quantityToComplect }}

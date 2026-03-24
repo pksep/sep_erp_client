@@ -56,13 +56,6 @@
 
         <YTableTh
           class="order-filter-table__th order-filter-table__cell"
-          :data-testid="`${props.dataTestid}-Th-UrgentDate`"
-        >
-          {{ $t('orderFilter.table.headers.urgentDate') }}
-        </YTableTh>
-
-        <YTableTh
-          class="order-filter-table__th order-filter-table__cell"
           :data-testid="`${props.dataTestid}-Th-PlaneDate`"
         >
           {{ $t('orderFilter.table.headers.planeDate') }}

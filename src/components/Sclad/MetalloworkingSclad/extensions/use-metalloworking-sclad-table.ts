@@ -317,7 +317,6 @@ const useMetalloworkinScladTable = (options?: {
 
     return {
       countOnWarehouse: item?.detal?.quantity || 0,
-      dateByUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
       dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       discontinued: item?.detal?.discontinued || false,
       attention: item?.detal?.attention || false,

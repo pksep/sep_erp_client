@@ -205,9 +205,8 @@
                 <col style="width: 52px" />
                 <col style="width: 100px" />
                 <col style="width: 100px" />
-                <col style="width: 100px" />
                 <col style="width: 170px" />
-                <col />
+                <col style="width: 60px" />
               </template>
               <template #head>
                 <YHeadTableRow
@@ -221,11 +220,7 @@
                   >
                     № заказа
                   </YTableTh>
-                  <YTableTh
-                    data-testid="ModalAddWaybill-ShipmentDetailsTable-UrgencyDateColumn"
-                  >
-                    Дата по срочности
-                  </YTableTh>
+
                   <YTableTh
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-PlannedShipmentDateColumn"
                   >
@@ -278,13 +273,6 @@
 
                   <YTableTd
                     class="center"
-                    :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-UrgencyDateCell`"
-                  >
-                    {{ getLocalDate(item?.date_by_urgency) || '-' }}
-                  </YTableTd>
-
-                  <YTableTd
-                    class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-PlannedShipmentDateCell`"
                   >
                     {{ getLocalDate(item.date_shipments) || '-' }}
@@ -329,7 +317,7 @@
 
                   <YTableTd
                     class="center"
-                    colspan="5"
+                    colspan="4"
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetLabel"
                   >
                     Набор на склад
@@ -340,7 +328,7 @@
                 >
                   <YTableTh
                     class="th-blue"
-                    colspan="6"
+                    colspan="5"
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-TotalQuantityLabel"
                   >
                     Всего: {{ state.allKolvo }}
@@ -351,7 +339,7 @@
                 >
                   <YTableTh
                     class="th-blue"
-                    colspan="6"
+                    colspan="5"
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-StockOrdersLabel"
                   >
                     Заказы склада
@@ -373,7 +361,6 @@
                     №{{ item?.stock_order?.number_order }}
                   </YTableTd>
                   <YTableTd class="center">-</YTableTd>
-                  <YTableTd class="center">-</YTableTd>
                   <YTableTd
                     class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-StockOrderRow${item.id}-TypeCell`"
@@ -392,7 +379,7 @@
                 >
                   <YTableTh
                     class="th-blue"
-                    colspan="6"
+                    colspan="5"
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-TotalLeftToDoLabel"
                   >
                     Всего: {{ state.allKolvoLeftToDo }}

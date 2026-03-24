@@ -50,13 +50,6 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-detal-table__th deficit-detal-table__th_urgency"
-          data-testid="DeficitIzdTable-HeadRow-DateUrgency"
-        >
-          {{ $t('deficit.detal.table.headers.dateUrgency') }}
-        </YTableTh>
-
-        <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_plane"
           data-testid="DeficitIzdTable-HeadRow-datePlane"
         >
@@ -281,14 +274,6 @@
           >
             {{ detal.name }}
           </TableNameCell>
-        </YTableTd>
-
-        <!-- Дата по срочности -->
-        <YTableTd
-          class="deficit-detal-table__td"
-          :data-testid="`DeficitIzdTable-Row-DateUrgency-${detal.id}`"
-        >
-          {{ detal.dateUrgency }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->
