@@ -95,12 +95,6 @@
         <col v-for="i in getMaxLengthOperation" :key="i" style="width: 135px" />
       </template>
 
-      <!-- Все по заказу склада -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-        style="width: 90px"
-      />
-
       <!-- 1 шт -->
       <col
         v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
@@ -332,19 +326,6 @@
           :colspan="getMaxLengthOperation"
         >
           Операции
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-          data-testid="OperationTable-thOperations-allProductionTaskCount"
-          data-tour-id="OperationTableProductionMO-thOperations-allProductionTaskCount"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.ordered)
-          }"
-        >
-          Все по заказу склада
         </YTableTh>
 
         <YTableTh
@@ -716,15 +697,6 @@
           </TableTdOperationExtension>
         </template>
 
-        <!-- Все по заказу склада -->
-        <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-          class="center"
-          data-testid="OperationTable-tdOperations-allProductionTaskCount"
-        >
-          {{ item.deficitByStockOrder }}
-        </YTableTd>
-
         <!-- 1 шт -->
         <YTableTd
           v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
@@ -920,7 +892,7 @@ const dynamicCountColumn = computed<number>(() => {
 
   let count = visibleColumns.value.length;
 
-  count += 1;
+  // count += 1;
 
   if (props.workingType !== StockOrderType.ass) {
     assIncludeColumns.forEach(item => {
