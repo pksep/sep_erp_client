@@ -1,39 +1,69 @@
 <template>
-  <YTable class="executive-table" :column-count="countColumn">
+  <YTable class="executive-table" :column-count="dynamicCountColumn">
     <template #colspan>
       <!-- <col class="executive-table__col executive-table__col_draggable" /> -->
       <!-- popover -->
       <col class="executive-table__col executive-table__col_popover" />
 
       <!-- № -->
-      <col class="executive-table__col executive-table__col_number" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.number)"
+        class="executive-table__col executive-table__col_number"
+      />
 
       <!-- № ПЗ -->
-      <col class="executive-table__col executive-table__col_numbe-pt" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.productionTaskId)"
+        class="executive-table__col executive-table__col_numbe-pt"
+      />
 
       <!-- Оборудование -->
-      <col class="executive-table__col executive-table__col_by-abstract" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.responsibleEquipment)"
+        class="executive-table__col executive-table__col_by-abstract"
+      />
 
       <!-- Дата выполнения -->
-      <col class="executive-table__col executive-table__col_execute-date" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)"
+        class="executive-table__col executive-table__col_execute-date"
+      />
 
       <!-- Описание -->
-      <col class="executive-table__col executive-table__col_description" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.description)"
+        class="executive-table__col executive-table__col_description"
+      />
 
       <!-- Создать отметку -->
-      <col class="executive-table__col executive-table__col_create-mark" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
+        class="executive-table__col executive-table__col_create-mark"
+      />
 
       <!-- Тип -->
-      <col class="executive-table__col executive-table__col_type" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.entityType)"
+        class="executive-table__col executive-table__col_type"
+      />
 
       <!-- Изображение -->
-      <col class="executive-table__col executive-table__col_image" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.image)"
+        class="executive-table__col executive-table__col_image"
+      />
 
       <!-- Обозначение -->
-      <col class="executive-table__col executive-table__col_designation" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.designation)"
+        class="executive-table__col executive-table__col_designation"
+      />
 
       <!-- Наименование -->
-      <col class="executive-table__col executive-table__col_name" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.name)"
+        class="executive-table__col executive-table__col_name"
+      />
 
       <col
         v-if="false"
@@ -41,55 +71,96 @@
       />
 
       <!-- Начало работ по операции -->
-      <col class="executive-table__col executive-table__col_start-time" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
+        class="executive-table__col executive-table__col_start-time"
+      />
 
       <!-- Дата требуемой гтовности на операцию -->
-      <col class="executive-table__col executive-table__col_required-time" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
+        class="executive-table__col executive-table__col_required-time"
+      />
 
       <!-- Дата планируемой готовности на операцию -->
-      <col class="executive-table__col executive-table__col_calculated-time" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
+        class="executive-table__col executive-table__col_calculated-time"
+      />
 
       <!-- Дельта по времени-->
-      <col class="executive-table__col executive-table__col_delta-time" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.deltaTime)"
+        class="executive-table__col executive-table__col_delta-time"
+      />
 
       <!-- Расчетное вермя выполнения ч/мин -->
       <col
+        v-if="visibleColumns.includes(tablesEnumConfig.calculateAssembleTime)"
         class="executive-table__col executive-table__col_calculated-time-execute"
       />
 
       <!-- Кол-во заказанное по ПЗ -->
-      <col class="executive-table__col executive-table__col_quantity-by-pt" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
+        class="executive-table__col executive-table__col_quantity-by-pt"
+      />
 
       <!-- Осталось сделать -->
-      <col class="executive-table__col executive-table__col_remaining" />
+      <col
+        v-if="
+          visibleColumns.includes(tablesEnumConfig.remainingByProductionTask)
+        "
+        class="executive-table__col executive-table__col_remaining"
+      />
 
       <!-- Время на изготовлние ч/мин -->
-      <col class="executive-table__col executive-table__col_time-produce" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.timeToProduction)"
+        class="executive-table__col executive-table__col_time-produce"
+      />
 
       <!-- Операции (кол-во) -->
-      <col class="executive-table__col executive-table__col_operation" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
+        class="executive-table__col executive-table__col_operation"
+      />
 
       <!-- Предыдущая перация -->
       <col
+        v-if="visibleColumns.includes(tablesEnumConfig.prevOperation)"
         class="executive-table__col executive-table__col_previous-operation"
       />
 
       <!-- Текущая операция -->
       <col
+        v-if="visibleColumns.includes(tablesEnumConfig.currentOperation)"
         class="executive-table__col executive-table__col_current-operation"
       />
 
       <!-- Следующая операция -->
-      <col class="executive-table__col executive-table__col_next-operation" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.nextOperation)"
+        class="executive-table__col executive-table__col_next-operation"
+      />
 
       <!-- Дата выполнения -->
-      <col class="executive-table__col executive-table__col_date-finished" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
+        class="executive-table__col executive-table__col_date-finished"
+      />
 
       <!-- Время ч/мин -->
-      <col class="executive-table__col executive-table__col_time" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
+        class="executive-table__col executive-table__col_time"
+      />
 
       <!-- Кол-во, собрано -->
-      <col class="executive-table__col executive-table__col_count-finished" />
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
+        class="executive-table__col executive-table__col_count-finished"
+      />
     </template>
 
     <template #head>
@@ -98,35 +169,119 @@
 
         <YTableTh class="executive-table__th" rowspan="2" />
 
-        <YTableTh class="executive-table__th" rowspan="2"> № </YTableTh>
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.number)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.number)
+          }"
+        >
+          №
+        </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2"> № ПЗ </YTableTh>
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.productionTaskId)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.productionTaskId
+            )
+          }"
+        >
+          № ПЗ
+        </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.responsibleEquipment)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.responsibleEquipment
+            )
+          }"
+        >
           {{ executerThLabel }}
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.productionTaskDueDate
+            )
+          }"
+        >
           Дата выполнения
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2"> Описание </YTableTh>
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.description)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.description)
+          }"
+        >
+          Описание
+        </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.createMarkLabel)
+          }"
+        >
           Создать отметку
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2"> Тип </YTableTh>
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.entityType)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.entityType)
+          }"
+        >
+          Тип
+        </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.image)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.image)
+          }"
+        >
           Изображение
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.designation)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.designation)
+          }"
+        >
           Обозначение
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.name)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.name)
+          }"
+        >
           Наименование
         </YTableTh>
 
@@ -134,63 +289,210 @@
           Время изг. дефицитных Д и СБ
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.startTime)
+          }"
+        >
           Начало работ по операции
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.calculatedCreateTime
+            )
+          }"
+        >
           Дата требуемой готовности на операцию
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.calculateNeedsTime
+            )
+          }"
+        >
           Дата планируемой готовности на операцию
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.deltaTime)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.deltaTime)
+          }"
+        >
           Дельта по времени
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.calculateAssembleTime)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.calculateAssembleTime
+            )
+          }"
+        >
           Расчётное время выполнения ч/мин
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.orderedByProduction
+            )
+          }"
+        >
           Кол-во заказанное по ПЗ
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="
+            visibleColumns.includes(tablesEnumConfig.remainingByProductionTask)
+          "
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.remainingByProductionTask
+            )
+          }"
+        >
           Осталось сделать
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.timeToProduction)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.timeToProduction
+            )
+          }"
+        >
           Время на изготовление ч/мин
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2"> Операции </YTableTh>
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.operationsLength
+            )
+          }"
+        >
+          Операции
+        </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.prevOperation)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.prevOperation)
+          }"
+        >
           Предыдущая операция
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.currentOperation)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.currentOperation
+            )
+          }"
+        >
           Текущая операция
         </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.nextOperation)"
+          class="executive-table__th"
+          rowspan="2"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.nextOperation)
+          }"
+        >
           Следующая операция
         </YTableTh>
 
-        <YTableTh class="executive-table__th" colspan="3" rowspan="1">
+        <YTableTh
+          v-if="
+            visibleColumns.includes(tablesEnumConfig.totalTimePerItem) ||
+            visibleColumns.includes(tablesEnumConfig.totalTime) ||
+            visibleColumns.includes(tablesEnumConfig.totalRemainingTime)
+          "
+          class="executive-table__th"
+          colspan="3"
+          rowspan="1"
+          :class="{
+            'selected-th':
+              selectedColumns.has(tablesEnumConfig.totalTimePerItem) ||
+              selectedColumns.has(tablesEnumConfig.totalTime) ||
+              selectedColumns.has(tablesEnumConfig.totalRemainingTime)
+          }"
+        >
           Отметки о выполнении
         </YTableTh>
       </YHeadTableRow>
 
       <YHeadTableRow class="executive-table__head-row">
-        <YTableTh class="executive-table__th"> Дата исполнения </YTableTh>
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
+          class="executive-table__th"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.totalTimePerItem
+            )
+          }"
+        >
+          Дата исполнения
+        </YTableTh>
 
-        <YTableTh class="executive-table__th"> Время ч/мин </YTableTh>
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
+          class="executive-table__th"
+          :class="{
+            'selected-th': selectedColumns.has(tablesEnumConfig.totalTime)
+          }"
+        >
+          Время ч/мин
+        </YTableTh>
 
-        <YTableTh class="executive-table__th"> Кол-во, собрано </YTableTh>
+        <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
+          class="executive-table__th"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.totalRemainingTime
+            )
+          }"
+        >
+          Кол-во, собрано
+        </YTableTh>
       </YHeadTableRow>
     </template>
 
@@ -255,17 +557,26 @@
         </YTableTd>
 
         <!-- № -->
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.number)"
+          class="executive-table__td center"
+        >
           {{ pIdx + 1 }}
         </YTableTd>
 
         <!-- № ПЗ -->
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.productionTaskId)"
+          class="executive-table__td center"
+        >
           {{ position.id }}
         </YTableTd>
 
         <!-- Сущность (Оборудование / пользователь) -->
-        <YTableTd class="executive-table__td">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.responsibleEquipment)"
+          class="executive-table__td"
+        >
           <YBaseFilter
             class="executive-table__equipment-filter"
             is-search
@@ -323,17 +634,26 @@
         </YTableTd>
 
         <!-- Дата выполнения -->
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)"
+          class="executive-table__td center"
+        >
           {{ position.dateExecution }}
         </YTableTd>
 
         <!-- Описание -->
-        <YTableTd class="executive-table__td">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.description)"
+          class="executive-table__td"
+        >
           {{ position.positionDescription }}
         </YTableTd>
 
         <!-- Создать отметку -->
-        <YTableTd class="executive-table__td">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
+          class="executive-table__td"
+        >
           <div class="executive-table__wrapper">
             <YButton
               class="executive-table__button"
@@ -351,7 +671,10 @@
         </YTableTd>
 
         <!-- Тип -->
-        <YTableTd class="executive-table__td">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.entityType)"
+          class="executive-table__td"
+        >
           <div class="executive-table__wrapper">
             <YBadges
               class="executive-table__badges"
@@ -363,7 +686,10 @@
         </YTableTd>
 
         <!-- Изображение -->
-        <YTableTd class="executive-table__td">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.image)"
+          class="executive-table__td"
+        >
           <TableImage
             class="executive-table__image"
             :ava-alt="position.imageName"
@@ -372,12 +698,16 @@
         </YTableTd>
 
         <!-- Обозначение -->
-        <YTableTd class="executive-table__td">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.designation)"
+          class="executive-table__td"
+        >
           {{ position.designation }}
         </YTableTd>
 
         <!-- Наименование -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.name)"
           class="executive-table__td link"
           @click="handleClickOnName(position)"
         >
@@ -397,6 +727,7 @@
 
         <!-- Начало работ по операции -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
           class="executive-table__td center"
           :class="[
             getStartTimeClass(position.startTime, position.firstPlanReadyDate)
@@ -428,7 +759,10 @@
         </YTableTd>
 
         <!-- Дата требуемой готовности на операцию -->
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
+          class="executive-table__td center"
+        >
           {{
             position.planReadyTime
               ? getLocalDateAndTime(position.planReadyTime, true)
@@ -438,6 +772,7 @@
 
         <!-- Дата планируемой готовности на операцию -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
           class="executive-table__td center"
           :class="[
             {
@@ -480,32 +815,50 @@
         </YTableTd>
 
         <!-- Дельта по времени -->
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.deltaTime)"
+          class="executive-table__td center"
+        >
           {{ position.deltaTime }}
         </YTableTd>
 
         <!-- Расчётное время выполнения ч/мин -->
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.calculateAssembleTime)"
+          class="executive-table__td center"
+        >
           {{ position.calculatedTimeToPrepare }}
         </YTableTd>
 
         <!-- Кол-во заказанное по ПЗ -->
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
+          class="executive-table__td center"
+        >
           {{ position.quantityByPt }}
         </YTableTd>
 
         <!-- Осталось сделать -->
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          v-if="
+            visibleColumns.includes(tablesEnumConfig.remainingByProductionTask)
+          "
+          class="executive-table__td center"
+        >
           {{ position.remaining }}
         </YTableTd>
 
         <!-- Время на изготовление ч/мин -->
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.timeToProduction)"
+          class="executive-table__td center"
+        >
           {{ position.timeToPrepare }}
         </YTableTd>
 
         <!-- Операции -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
           class="executive-table__td center link"
           @click="handleClickOnOperation(position)"
         >
@@ -514,6 +867,7 @@
 
         <!-- Предыдущая операция -->
         <TableTdOperationExtension
+          v-if="visibleColumns.includes(tablesEnumConfig.prevOperation)"
           :id="position?.prevOperation?.id"
           class="executive-table__td"
           :count="position?.prevOperation?.total"
@@ -545,6 +899,7 @@
 
         <!-- Текущая операция -->
         <TableTdOperationExtension
+          v-if="visibleColumns.includes(tablesEnumConfig.currentOperation)"
           :id="position?.currentOperation?.id"
           class="executive-table__td"
           :count="position?.currentOperation?.total"
@@ -576,6 +931,7 @@
 
         <!-- Следующая операция -->
         <TableTdOperationExtension
+          v-if="visibleColumns.includes(tablesEnumConfig.nextOperation)"
           :id="position?.nextOperation?.id"
           class="executive-table__td"
           :count="position?.nextOperation?.total"
@@ -603,8 +959,9 @@
 
         <!-- Дата исполнения -->
         <YTableTd
+          v-if="markCountColumn"
           class="executive-table__td executive-table__td_mark center"
-          colspan="3"
+          :colspan="markCountColumn"
         >
           <div v-if="position.marks.length" class="executive-table__marks">
             <div
@@ -612,26 +969,56 @@
               :key="idx"
               class="executive-table__mark"
             >
-              <div class="executive-table__cell">
+              <div
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.totalTimePerItem)
+                "
+                class="executive-table__cell executive-table__cell_date-finished"
+              >
                 {{ mark.dateExecution }}
               </div>
 
-              <div class="executive-table__cell">
+              <div
+                v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
+                class="executive-table__cell executive-table__cell_time"
+              >
                 {{ mark.timeExecution }}
               </div>
 
-              <div class="executive-table__cell">
+              <div
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.totalRemainingTime)
+                "
+                class="executive-table__cell executive-table__cell_count-finished"
+              >
                 {{ mark.countComplited }}
               </div>
             </div>
           </div>
 
           <div v-else class="executive-table__mark">
-            <div class="executive-table__cell">-</div>
+            <div
+              v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
+              class="executive-table__cell executive-table__cell_date-finished"
+            >
+              -
+            </div>
 
-            <div class="executive-table__cell">-</div>
+            <div
+              v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
+              class="executive-table__cell executive-table__cell_time"
+            >
+              -
+            </div>
 
-            <div class="executive-table__cell">-</div>
+            <div
+              v-if="
+                visibleColumns.includes(tablesEnumConfig.totalRemainingTime)
+              "
+              class="executive-table__cell executive-table__cell_count-finished"
+            >
+              -
+            </div>
           </div>
         </YTableTd>
       </YTableRow>
@@ -642,28 +1029,46 @@
       >
         <YTableTd
           class="executive-table__td executive-table__td_bold"
-          colspan="15"
+          :colspan="mainCountColumn"
         >
           Итого:
         </YTableTd>
 
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.calculateAssembleTime)"
+          class="executive-table__td center"
+        >
           {{ getTimeFromMinute(totalInfo?.deficitTime || 0) }}
         </YTableTd>
 
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
+          class="executive-table__td center"
+        >
           {{ totalInfo?.remainingForPt || 0 }}
         </YTableTd>
 
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          v-if="
+            visibleColumns.includes(tablesEnumConfig.remainingByProductionTask)
+          "
+          class="executive-table__td center"
+        >
           {{ totalInfo?.remaining || 0 }}
         </YTableTd>
 
-        <YTableTd class="executive-table__td center">
+        <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.timeToProduction)"
+          class="executive-table__td center"
+        >
           {{ getTimeFromMinute(totalInfo?.timeToPrepare || 0) }}
         </YTableTd>
 
-        <YTableTd class="executive-table__td center" colspan="8" />
+        <YTableTd
+          v-if="isExistCountColumns"
+          class="executive-table__td center"
+          :colspan="afterCalcCountColumns"
+        />
       </YTableRow>
 
       <Teleport to="body">
@@ -774,7 +1179,8 @@ import { showMessage } from '@/utils';
 import {
   IzdType,
   ProductionOperationType,
-  StockOrderType
+  StockOrderType,
+  tablesEnumConfig
 } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -794,6 +1200,8 @@ import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import useTablesStore from '@/stores/tables';
+import { storeToRefs } from 'pinia';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -811,6 +1219,9 @@ const assigneTypeItem = {
   [StockOrderType.ass]: ProductionOperationType.assembly,
   [StockOrderType.metall]: ProductionOperationType.metalworking
 };
+
+const tableStore = useTablesStore();
+const { configTables } = storeToRefs(tableStore);
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
@@ -868,8 +1279,78 @@ const state = reactive<{
   searchString: props.searchValue
 });
 
-const countColumn = computed(() => {
-  return 27;
+const markColumns = [
+  tablesEnumConfig.totalTimePerItem,
+  tablesEnumConfig.totalTime,
+  tablesEnumConfig.totalRemainingTime
+];
+
+const beforeCalcTimeColumns = [
+  tablesEnumConfig.number,
+  tablesEnumConfig.productionTaskId,
+  tablesEnumConfig.responsibleEquipment,
+  tablesEnumConfig.productionTaskDueDate,
+  tablesEnumConfig.description,
+  tablesEnumConfig.createMarkLabel,
+  tablesEnumConfig.entityType,
+  tablesEnumConfig.image,
+  tablesEnumConfig.designation,
+  tablesEnumConfig.name,
+  tablesEnumConfig.startTime,
+  tablesEnumConfig.calculatedCreateTime,
+  tablesEnumConfig.calculateNeedsTime,
+  tablesEnumConfig.deltaTime
+];
+
+const afterCalcTimeColumns = [
+  tablesEnumConfig.operationsLength,
+  tablesEnumConfig.prevOperation,
+  tablesEnumConfig.currentOperation,
+  tablesEnumConfig.nextOperation,
+  tablesEnumConfig.totalTimePerItem,
+  tablesEnumConfig.totalTime,
+  tablesEnumConfig.totalRemainingTime
+];
+
+const markCountColumn = computed(() => {
+  return markColumns.filter(item => visibleColumns.value.includes(item)).length;
+});
+
+const isExistCountColumns = computed(
+  () =>
+    visibleColumns.value.includes(tablesEnumConfig.calculateAssembleTime) ||
+    visibleColumns.value.includes(tablesEnumConfig.remainingByProductionTask) ||
+    visibleColumns.value.includes(tablesEnumConfig.orderedByProduction) ||
+    visibleColumns.value.includes(tablesEnumConfig.timeToProduction)
+);
+
+const dynamicCountColumn = computed<number>(() => {
+  let count = visibleColumns.value.length;
+
+  count += 1;
+
+  return count;
+});
+
+const mainCountColumn = computed(() => {
+  let count = dynamicCountColumn.value;
+
+  if (isExistCountColumns.value) {
+    count = 1;
+
+    visibleColumns.value.forEach(item => {
+      if (beforeCalcTimeColumns.includes(item)) count++;
+    });
+  }
+
+  return count;
+});
+const afterCalcCountColumns = computed(() => {
+  let count = 0;
+  visibleColumns.value.forEach(item => {
+    if (afterCalcTimeColumns.includes(item)) count++;
+  });
+  return count;
 });
 
 const executerThLabel = computed(() =>
@@ -891,6 +1372,12 @@ const unmountCloseModal = (): void => {
   state.selectedId = null;
   state.selectedType = null;
 };
+
+const visibleColumns = computed<tablesEnumConfig[]>(() =>
+  configTables.value.production_task_by_operation
+    .filter(item => item.isShow)
+    .map(item => item.columnName)
+);
 
 watch(
   () => props.items,
@@ -1129,6 +1616,10 @@ defineExpose({ refreshPositions });
   width: 130px;
 }
 
+.executive-table__cell_count-finished:last-child {
+  width: 99px;
+}
+
 th.executive-table__th {
   line-height: 100%;
   --th-horizontal-padding: 8px;
@@ -1231,6 +1722,10 @@ th.executive-table__th {
 .executive-table__cell:nth-child(1),
 .executive-table__cell:nth-child(2) {
   border-right: 0.5px solid var(--border-grey);
+}
+
+.executive-table__cell:last-child {
+  border-right: 0.5px solid transparent;
 }
 
 .executive-table__executer-wrapper {
