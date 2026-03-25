@@ -72,9 +72,6 @@ export const useOperationTable = () => {
         label: 'count'
       },
       {
-        label: 'dateByUrgency'
-      },
-      {
         label: 'datePlanOrdered'
       },
       {
@@ -161,7 +158,6 @@ export const useOperationTable = () => {
       attention: item?.entity?.attention,
       articl: item?.entity?.designation,
       count: item?.entity?.production_ordered,
-      dateByUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
       datePlanOrdered: compareShipmentWorkingDate(item),
       operations: item?.tech_process?.operations?.length || 0,
       ...returnStatus(item),

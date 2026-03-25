@@ -87,7 +87,6 @@ export interface IAssemblyTableOperationBodyItem {
   attention?: boolean;
   articl?: string;
   count?: number;
-  dateByUrgency?: string;
   datePlanOrdered?: string;
   operations?: number;
   status: AssembleStatus;
@@ -137,7 +136,6 @@ export interface ITableAssemblyKitProps extends IDataTestidProp {
 export interface ITableAssemblyShipmentOrderItem {
   id: number;
   numberOrder: string;
-  dateUrgency: string;
   dateShipments: string;
   companyName: string;
   quantity: number;

@@ -286,14 +286,14 @@ const handlePrintComplectation = (): void => {
     printable: cloneTable.outerHTML,
     type: 'raw-html',
     documentTitle: 'Полный дефицит на комплектацию',
-    style: ` 
+    style: `
      ${styles}
 
      @page {
           size: A4 landscape !important;
           margin: 10mm
         }
-    
+
       @media print {
         .no-print {
           display: none !important;
@@ -322,7 +322,6 @@ const setIzd = (): void => {
 
   // получаем даты
   const dateShipment = getLocalDate(assembly?.shipment?.date_shipments, '-');
-  const dateUrgency = getLocalDate(assembly?.shipment?.date_by_urgency, '-');
 
   // получаем тип
   const type: IzdType = assembly.product ? IzdType.product : IzdType.cbed;
@@ -331,7 +330,6 @@ const setIzd = (): void => {
     assemblyId: assembly.id,
     completedKits: assembly.collected,
     dateShipment,
-    dateUrgency,
     designation: cbed.designation,
     id: cbed.id,
     name: cbed.name,

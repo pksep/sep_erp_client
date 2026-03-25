@@ -106,18 +106,6 @@
         </YTableTh>
 
         <YTableTh
-          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_data-urgency"
-          :class="{
-            'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('dateByUrgency'),
-            'no-print': !props.selectedColumns.has('dateByUrgency')
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-DateByUrgency`"
-        >
-          Дата по срочности
-        </YTableTh>
-
-        <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_data-shipment"
           :class="{
             'metalloworking-sclad-table__th_selected':
@@ -375,19 +363,6 @@
           :data-testid="`${props.dataTestid}-Row${idx}-Ordered`"
         >
           {{ item.ordered }}
-        </YTableTd>
-
-        <!-- Дата по срочности -->
-        <YTableTd
-          class="metalloworking-sclad-table__td"
-          :class="{
-            'metalloworking-sclad-table__td_selected':
-              props.selectedColumns.has('dateByUrgency'),
-            'no-print': !props.selectedColumns.has('dateByUrgency')
-          }"
-          :data-testid="`${props.dataTestid}-Row${idx}-DateByUrgency`"
-        >
-          {{ item.dateByUrgency }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->
