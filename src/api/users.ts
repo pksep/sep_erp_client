@@ -36,9 +36,27 @@ const useUsers = () => {
     return response;
   };
 
+  /**
+   * Возвращает пользователей прикрепленных к типу операций
+   * @param typeOperationId
+   * @returns
+   */
+  const fetchGetUsersByTypeOperation = async (
+    typeOperationId: number
+  ): Promise<ModelUser[]> => {
+    const result = await serverApi.get(
+      `/users/by-type-operation/${typeOperationId}`,
+      {
+        parsed: true
+      }
+    );
+    return result;
+  };
+
   return {
     fetchGetAllUsers,
-    fetchGetUserById
+    fetchGetUserById,
+    fetchGetUsersByTypeOperation
   };
 };
 
