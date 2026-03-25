@@ -45,7 +45,7 @@
     "uuid": "^9.0.1",
     "v-calendar": "3.1.2",
     "v-onboarding": "^2.12.2",
-    "vue": "^3.5.30",
+    "vue": "^3.5.31",
     "vue-eslint-parser": "^9.4.3",
     "vue-i18n": "^9.14.5",
     "vue-native-websocket": "^2.0.15",

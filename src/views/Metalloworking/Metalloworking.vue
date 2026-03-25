@@ -96,8 +96,6 @@
             />
           </div>
 
-          {{ printedOptionsColumn }}
-
           <ShiftTransition>
             <ExportTable
               v-if="isOpenSelectTablePrint"

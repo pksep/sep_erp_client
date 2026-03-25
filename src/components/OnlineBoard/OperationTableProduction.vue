@@ -432,7 +432,6 @@
               visibleColumns.includes(tablesEnumConfig.totalRemainingTime)
             "
             class="operation-table__th operation-table__th_time"
-            colspan="3"
             data-testid="OperationTableProduction-thExecutionTime"
             style="height: 30px"
             :class="{
@@ -441,6 +440,7 @@
                 selectedColumns.has(tablesEnumConfig.totalTime) ||
                 selectedColumns.has(tablesEnumConfig.totalRemainingTime)
             }"
+            :colspan="markCountColumn"
             >Время выполнения ч.</YTableTh
           >
         </YHeadTableRow>
@@ -1126,6 +1126,15 @@ const props = withDefaults(defineProps<IOperationTableProduction>(), {
 });
 
 const emit = defineEmits<IOperationTableProductionEmit>();
+
+const markColumns = [
+  tablesEnumConfig.totalTimePerItem,
+  tablesEnumConfig.totalTime,
+  tablesEnumConfig.totalRemainingTime
+];
+const markCountColumn = computed(() => {
+  return markColumns.filter(item => visibleColumns.value.includes(item)).length;
+});
 
 const dynamicCountColumn = computed<number>(() => {
   const assIncludeColumns = [

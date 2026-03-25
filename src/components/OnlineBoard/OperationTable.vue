@@ -356,7 +356,6 @@
             visibleColumns.includes(tablesEnumConfig.totalRemainingTime)
           "
           class="operation-table__th operation-table__th_time"
-          colspan="3"
           data-testid="OperationTable-thExecutionTime"
           data-tour-id="OperationTable-thExecutionTime"
           style="height: 30px"
@@ -366,6 +365,7 @@
               selectedColumns.has(tablesEnumConfig.totalTime) ||
               selectedColumns.has(tablesEnumConfig.totalRemainingTime)
           }"
+          :colspan="markCountColumn"
         >
           Время выполнения, ч/мин
         </YTableTh>
@@ -926,6 +926,15 @@ const emit = defineEmits<IOperationTableEmit>();
 
 const { fetchGetRelativeDateForEntity } = useProductionTask();
 const productionTaskStore = useProductionTaskStore();
+
+const markColumns = [
+  tablesEnumConfig.totalTimePerItem,
+  tablesEnumConfig.totalTime,
+  tablesEnumConfig.totalRemainingTime
+];
+const markCountColumn = computed(() => {
+  return markColumns.filter(item => visibleColumns.value.includes(item)).length;
+});
 
 const dynamicCountColumn = computed<number>(() => {
   const assIncludeColumns = [
