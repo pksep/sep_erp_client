@@ -84,7 +84,7 @@
             <YTable
               class="complect-table"
               data-testid="ComplectKit-Table-Main"
-              :column-count="22"
+              :column-count="21"
               @unmount-scroll="callPaginationAssmeble"
             >
               <template #colspan>
@@ -97,7 +97,6 @@
                 <col style="width: 100px" />
                 <col style="width: 100px" />
                 <col style="width: 120px" />
-                <col style="width: 100px" />
                 <col style="width: 100px" />
                 <col style="width: 100px" />
                 <col style="width: 160px" />
@@ -169,12 +168,6 @@
                     rowspan="3"
                   >
                     Расчётная дата изготовления
-                  </YTableTh>
-                  <YTableTh
-                    data-testid="ComplectKit-TableHeader-DueDate"
-                    rowspan="3"
-                  >
-                    Дата по срочности
                   </YTableTh>
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-PlannedShipmentDate"
@@ -396,15 +389,6 @@
                           true
                         )
                       }}
-                    </YTableTd>
-
-                    <!-- Дата по срочности -->
-                    <YTableTd
-                      class="center"
-                      data-testid="ComplectKit-TableCell-DueDate"
-                      :rowspan="kitsLength(ass) + 1"
-                    >
-                      {{ returnFirstDate(ass, 'date_by_urgency') }}
                     </YTableTd>
 
                     <!-- Дата плановой отгрузки -->

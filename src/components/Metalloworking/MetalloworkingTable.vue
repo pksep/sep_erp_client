@@ -148,20 +148,6 @@
         </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.dateByUrgency)"
-          class="metalloworking-table__th metalloworking-table__th_data-urgency"
-          data-tour-id="MetalloworkingTable-HeadRow-DateByUrgency"
-          :class="{
-            'metalloworking-table__th_selected': props.selectedColumns.has(
-              tablesEnumConfig.dateByUrgency
-            )
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-DateByUrgency`"
-        >
-          Дата по срочности
-        </YTableTh>
-
-        <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
           class="metalloworking-table__th metalloworking-table__th_data-shipment"
           data-tour-id="MetalloworkingTable-HeadRow-DateShipment"
@@ -427,15 +413,6 @@
           :data-testid="`${props.dataTestid}-Row${idx}-Ordered`"
         >
           {{ item.ordered }}
-        </YTableTd>
-
-        <!-- Дата по срочности -->
-        <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.dateByUrgency)"
-          class="metalloworking-table__td"
-          :data-testid="`${props.dataTestid}-Row${idx}-DateByUrgency`"
-        >
-          {{ item.dateByUrgency }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->

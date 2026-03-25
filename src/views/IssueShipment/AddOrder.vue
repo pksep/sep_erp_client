@@ -69,14 +69,6 @@
                 :set-date="state.date_shipments"
                 @change="changeDateShipments"
               />
-              <label :data-testid="`${props.dataTestid}-DateByUrgency-Label`"
-                >Дата по срочности:</label
-              >
-              <YCalendar
-                :data-testid="`${props.dataTestid}-DateByUrgency-Calendar`"
-                :set-date="state.date_by_urgency"
-                @change="changeDateByUrgency"
-              />
             </div>
           </div>
 
@@ -458,7 +450,6 @@ const state = reactive({
   documentsData: [],
   date_order: new Date(),
   date_shipments: new Date(),
-  date_by_urgency: null,
   kol: 1,
   bron: false,
   base: '',
@@ -619,10 +610,6 @@ const changeKolForCustom = async () => {
 const editVariable = async () => {
   state.date_order = new Date(state.getOneShipments?.date_order);
   state.date_shipments = new Date(state.getOneShipments?.date_shipments);
-  state.date_by_urgency =
-    state.getOneShipments?.date_by_urgency === null
-      ? null
-      : new Date(state.getOneShipments?.date_by_urgency);
   state.kol = state.getOneShipments?.kol;
   state.bron = state.getOneShipments?.bron;
   state.base = state.getOneShipments?.base;
@@ -703,10 +690,6 @@ const changeDateShipments = (date: Date): void => {
   state.date_shipments = date;
 };
 
-const changeDateByUrgency = (date: Date): void => {
-  state.date_by_urgency = date;
-};
-
 const copyProduct = () => {
   const { href } = router.resolve({
     name: 'product-edit',
@@ -774,7 +757,6 @@ const saveOrder = async () => {
   const data = {
     date_order: state.date_order,
     date_shipments: state.date_shipments,
-    date_by_urgency: state.date_by_urgency,
     kol: state.kol,
     bron: state.bron,
     base: state.base,
@@ -934,10 +916,6 @@ onMounted(async () => {
       state.parentShipment = parentShipment;
       state.date_order = new Date(parentShipment.date_order);
       state.date_shipments = new Date(parentShipment.date_shipments);
-      state.date_by_urgency =
-        parentShipment.date_by_urgency === null
-          ? null
-          : new Date(parentShipment.date_by_urgency);
       state.selectedCompany = parentShipment.company;
       state.description = parentShipment.description;
       state.selectUser = parentShipment.managers?.login;

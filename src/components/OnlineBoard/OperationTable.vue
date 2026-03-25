@@ -64,12 +64,6 @@
         style="width: 120px"
       />
 
-      <!-- Дата по срочности -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.dateByUrgency)"
-        style="width: 100px"
-      />
-
       <!-- Дата плановой отгрузки -->
       <col
         v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
@@ -259,20 +253,6 @@
             )
           }"
           >Расчётная дата изготовления
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.dateByUrgency)"
-          class="operation-table__th"
-          data-testid="OperationTable-thUrgencyDate"
-          data-tour-id="OperationTable-thUrgencyDate"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.dateByUrgency)
-          }"
-        >
-          Дата по срочности
         </YTableTh>
 
         <YTableTh
@@ -652,15 +632,6 @@
             "
             class="operation-table__icon operation-table__icon_not-exist"
           />
-        </YTableTd>
-
-        <!-- Дата по срочности -->
-        <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.dateByUrgency)"
-          class="center"
-          data-testid="OperationTable-tdUrgencyDate"
-        >
-          {{ returnUrgencyDate(item) }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->
@@ -1198,15 +1169,6 @@ const drawOperations = ({ entity }) => {
 const returnFirstDate = productionEntity => {
   return productionEntity?.shipment
     ? dateToFormat(convertUTCToLocal(productionEntity?.shipment.date_shipments))
-    : '-';
-};
-
-const returnUrgencyDate = productionEntity => {
-  return productionEntity?.shipment &&
-    productionEntity?.shipment.date_by_urgency
-    ? dateToFormat(
-        convertUTCToLocal(productionEntity?.shipment.date_by_urgency)
-      )
     : '-';
 };
 

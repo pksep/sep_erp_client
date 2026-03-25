@@ -473,17 +473,6 @@
                 </YTableTd>
 
                 <YTableTd
-                  id="th16"
-                  class="center"
-                  :class="{
-                    'no-print': !state.checkColumns.has('dateByUrgency')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-TdUrgencyDate`"
-                >
-                  {{ assemble.dateByUrgency }}
-                </YTableTd>
-
-                <YTableTd
                   id="th7"
                   class="center"
                   :class="{
@@ -1855,7 +1844,6 @@ th.assembly__table-calculateNeedsTime {
 
 th.assembly__table-datePlanOrdered,
 th.assembly__table-ordered,
-th.assembly__table-dateByUrgency,
 th.assembly__table-startTime {
   width: 100px;
 }
