@@ -161,13 +161,12 @@
   />
 
   <ModalHistoryAction
-    v-if="!!state.entityType"
     :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     :entity-id="state.izd?.id"
     :name="state.historyActionName"
     :open="state.historyShow"
     :type="state.entityType"
-    @close="state.historyShow = false"
+    @unmount-close="state.historyShow = false"
   />
 </template>
 <script setup lang="ts">

@@ -3,7 +3,8 @@ import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface ITableRevisionProps extends IDataTestidProp {
   typeObject?: RevisionEntityTypes;
-  selectedItemName: string;
+  entityId?: number;
+  selectedItemName?: string;
 }
 
 export interface ITableRevisionPaginationProps extends IDataTestidProp {

@@ -108,10 +108,6 @@ const useMetalloworkingTableOperation = (
         field: 'count'
       },
       {
-        label: 'Дата по срочности',
-        field: 'dateUrgency'
-      },
-      {
         label: 'Дата плановой отгрузки',
         field: 'dateShipment'
       },
@@ -316,7 +312,6 @@ const useMetalloworkingTableOperation = (
       currentId: item.current.id,
       currentTypeId: item.current.tOperationId,
       dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
-      dateUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
       designation: item.entity.designation,
       executer: getUser(item),
       documents: item.entity?.documents || [],

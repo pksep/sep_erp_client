@@ -289,14 +289,6 @@
             </TableNameCell>
           </YTableTd>
 
-          <!-- Дата по срочности -->
-          <YTableTd
-            class="deficit-izd-table__td center"
-            :data-testid="`${dataTestid}-Row-DateUrgency`"
-          >
-            {{ product.dateByUrgency }}
-          </YTableTd>
-
           <!-- Дата плановой отгрузки -->
           <YTableTd
             class="deficit-izd-table__td center"
@@ -586,10 +578,6 @@ const setProducts = (): void => {
       product.production_ordered + product.quantity - product.shipments_kolvo <
       0;
     const popoverOptions = getPopoverOption(product);
-
-    const dateByUrgency = product?.shipment?.date_by_urgency
-      ? getLocalDate(product.shipment.date_by_urgency)
-      : '-';
     const datePlane = product?.shipment?.date_shipments
       ? getLocalDate(product.shipment.date_shipments)
       : '-';
@@ -617,7 +605,6 @@ const setProducts = (): void => {
       statusColor,
       status,
       popoverOptions,
-      dateByUrgency,
       datePlane,
       recommendedBalance,
       ...product

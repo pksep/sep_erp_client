@@ -1,4 +1,5 @@
 import { IDataTestidProp } from '@/utils/types/types';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 
 export interface IFilterTypeOption<T> {
   value: T;
@@ -30,3 +31,9 @@ export interface IFilterTypeProps<T> extends IDataTestidProp {
 export interface IFilterTypeEmit<T> {
   (e: 'unmount-change', values: T[]): void;
 }
+
+export interface IFilterActionTypeProps extends IDataTestidProp {
+  includeCategory?: ActionEntityTypes[];
+}
+
+export interface IFilterUserProps extends IDataTestidProp {}

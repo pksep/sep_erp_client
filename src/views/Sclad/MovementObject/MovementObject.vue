@@ -38,56 +38,56 @@
                 data-testid="MovementObject-MovementObject-TableHeaderRow"
               >
                 <YTableTh
-                  class="movement-object-table__th-number"
+                  class="movement-object-table__th movement-object-table__th-number"
                   data-testid="MovementObject-MovementObject-TableHeaderNumber"
                 >
                   №
                 </YTableTh>
 
                 <YTableTh
-                  class="movement-object-table__th_date"
+                  class="movement-object-table__th movement-object-table__th_date"
                   :data-testid="`DeficitCbed-TableHeader-Date`"
                 >
                   Дата и время создания
                 </YTableTh>
 
                 <YTableTh
-                  class="movement-object-table__th_name"
+                  class="movement-object-table__th movement-object-table__th_name"
                   :data-testid="`DeficitCbed-TableHeader-Name`"
                 >
                   Наименование
                 </YTableTh>
 
                 <YTableTh
-                  class="movement-object-table__th_type"
+                  class="movement-object-table__th movement-object-table__th_type"
                   :data-testid="`DeficitCbed-TableHeader-Type`"
                 >
                   Тип
                 </YTableTh>
 
                 <YTableTh
-                  class="movement-object-table__th_start-remaining"
+                  class="movement-object-table__th movement-object-table__th_start-remaining"
                   :data-testid="`DeficitCbed-TableHeader-StartRemaining`"
                 >
                   Начальный остаток
                 </YTableTh>
 
                 <YTableTh
-                  class="movement-object-table__th_income"
+                  class="movement-object-table__th movement-object-table__th_income"
                   :data-testid="`DeficitCbed-TableHeader-Income`"
                 >
-                  Приход/Расход
+                  Приход / Расход
                 </YTableTh>
 
                 <YTableTh
-                  class="movement-object-table__th_end-remaining"
+                  class="movement-object-table__th movement-object-table__th_end-remaining"
                   :data-testid="`DeficitCbed-TableHeader-EndRemaining`"
                 >
                   Конечный остаток
                 </YTableTh>
 
                 <YTableTh
-                  class="movement-object-table__th_base"
+                  class="movement-object-table__th movement-object-table__th_base"
                   :data-testid="`DeficitCbed-TableHeader-Base`"
                 >
                   Основание
@@ -134,6 +134,7 @@
                     <YBadges
                       class="movement-object__badges"
                       type="contrast-blue"
+                      disabled
                       :text="assigneType[hist.type]"
                     />
                   </div>
@@ -575,6 +576,11 @@ onUnmounted(() => {
   background-color: var(--white);
   border-radius: 10px;
   grid-area: table;
+}
+
+th.movement-object-table__th {
+  line-height: 100%;
+  --th-horizontal-padding: 5px;
 }
 
 .movement-object__table {

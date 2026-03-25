@@ -401,15 +401,14 @@ const setOrders = async (): Promise<void> => {
 
   const shipments = await shipmentsStore.fetchAttributes({
     shipmentIds,
-    attributes: ['id', 'number_order', 'date_by_urgency', 'date_shipments']
+    attributes: ['id', 'number_order', 'date_shipments']
   });
 
   if (!shipments) return;
   state.orders = shipments.map(shipment => ({
     id: shipment.id,
     name: shipment.number_order,
-    dateShipment: getLocalDate(shipment.date_by_urgency, '-'),
-    dateUrgency: getLocalDate(shipment.date_shipments, '-')
+    dateShipment: getLocalDate(shipment.date_shipments, '-')
   }));
 };
 

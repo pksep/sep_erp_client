@@ -24,6 +24,7 @@
     </div>
 
     <div
+      v-else
       class="modal-right__content"
       :class="classContent"
       :data-testid="`${props.dataTestid}-Content`"
@@ -159,6 +160,7 @@ onMounted(() => {
 }
 .modal-right__title {
   margin: 0;
+  font-weight: 700;
   --base-title-font-size: 20px;
 }
 

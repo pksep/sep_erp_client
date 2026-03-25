@@ -6,7 +6,6 @@ import {
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
-import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -245,7 +244,6 @@ const useAssembleComplectTable = (
       name: assemble.cbed?.name.trim(),
       discontinued: assemble?.cbed?.discontinued || false,
       ordred: assemble.cbed?.production_ordered,
-      dateUrgency: getLocalDate(assemble?.shipment?.date_by_urgency, '-'),
       dataShipment: compareShipmentWorkingDate(assemble),
       operations: assemble?.cbed?.techProcesses?.operations?.length || 0,
       operationsArr: assemble?.cbed?.techProcesses?.operations,

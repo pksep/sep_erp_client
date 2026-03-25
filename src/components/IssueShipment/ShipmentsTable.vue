@@ -140,15 +140,6 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-DateByUrgency"
-                :data-testid="`${props.dataTestid}-Thead-DateByUrgency`"
-                :width="props.inModal ? '157' : '181'"
-              >
-                Дата по срочности
-              </YTableTh>
-
-              <YTableTh
-                class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DatePlannedLoad"
                 style="padding-inline: 10px"
                 width="119"
@@ -168,8 +159,7 @@
 
               <YTableTh
                 v-if="props.inModal"
-                class="table-yui-kit__th colored"
-                width="120"
+                class="table-yui-kit__th colored shipments-content__th_required"
                 :data-testid="`${props.dataTestid}-Thead-StartRequired`"
               >
                 Н/Ч требуется
@@ -177,8 +167,7 @@
 
               <YTableTh
                 v-if="props.inModal"
-                class="table-yui-kit__th colored"
-                width="120"
+                class="table-yui-kit__th colored shipments-content__th_complete"
                 :data-testid="`${props.dataTestid}-Thead-StartComplete`"
               >
                 Н/Ч выполнено
@@ -186,8 +175,7 @@
 
               <YTableTh
                 v-if="props.inModal"
-                class="table-yui-kit__th colored"
-                width="120"
+                class="table-yui-kit__th colored shipments-content__th_remain"
                 :data-testid="`${props.dataTestid}-Thead-StartPutIt`"
               >
                 Н/Ч осталось
@@ -420,40 +408,13 @@
                   {{ shipments.base ? shortText(shipments.base) : '-' }}
                 </YTableTd>
 
-                <!-- Покупатель -->
+                <!-- Дата плановой отгрузки -->
                 <YTableTd
-                  width="179"
-                  :class="{
-                    'table-yui-kit__td left': true,
-                    link: !!shipments.company
-                  }"
-                  :data-testid="`${props.dataTestid}-Tbody-Buyers${shipments.id}`"
-                  @click.stop="openBuyerModal(shipments.company_id)"
-                  @dblclick.stop="openBuyerModal(shipments.company_id)"
+                  class="table-yui-kit__td left"
+                  width="119"
+                  :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
                 >
-                  {{
-                    shipments.company
-                      ? toShortText(shipments.company.name, 50)
-                      : 'нет'
-                  }}
-                </YTableTd>
-
-                <!-- Уровень комплектации -->
-                <YTableTd
-                  class="table-yui-kit__td"
-                  width="122"
-                  :data-testid="`${props.dataTestid}-Tbody-CircleProgress${shipments.id}`"
-                >
-                  <div
-                    class="td-flex"
-                    :data-testid="`${props.dataTestid}-CircleProgress-Wrapper`"
-                  >
-                    <YCircularProgress
-                      :data-testid="`${props.dataTestid}-CircleProgress`"
-                      :percent="shipments?.lvl_complectation || 0"
-                    />
-                    {{ (shipments?.lvl_complectation || 0) + '%' }}
-                  </div>
+                  {{ getLocalDate(shipments.date_shipments) }}
                 </YTableTd>
 
                 <!-- Статус -->
@@ -480,46 +441,36 @@
                   />
                 </YTableTd>
 
-                <!-- Дата по срочности -->
+                <!-- Н/Ч требуется	-->
                 <YTableTd
-                  class="table-yui-kit__td left calendar__td"
-                  :data-testid="`${props.dataTestid}-Tbody-DateByUrgency${shipments.id}`"
-                  :width="props.inModal ? '157' : '181'"
-                >
-                  <span v-if="props.inModal || props.isSclad">{{
-                    getLocalDate(shipments.date_by_urgency)
-                  }}</span>
-                  <UrgencyCalendar
-                    v-else
-                    :data-testid="`${props.dataTestid}-UrgencyCalendar`"
-                    :date="shipments.date_by_urgency"
-                    :shipment-id="shipments.id"
-                  />
-                </YTableTd>
-
-                <!-- Дата плановой отгрузки -->
-                <YTableTd
-                  class="table-yui-kit__td left"
-                  width="119"
-                  :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
-                >
-                  {{ getLocalDate(shipments.date_shipments) }}
-                </YTableTd>
-
-                <!-- Дата фактической отгрузки -->
-                <YTableTd
-                  class="table-yui-kit__td left"
-                  width="119"
-                  :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
+                  class="table-yui-kit__td shipments-content__cell_time-on-work center"
+                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
                 >
                   {{
-                    shipments.sh_complits?.[0]?.date_shipments_fakt &&
-                    shipments.status === 'Отгружено'
-                      ? getLocalDate(
-                          shipments.sh_complits[0].date_shipments_fakt
-                        )
-                      : '-'
+                    calculateProducitonTime(
+                      shipments?.product?.production_time_metalloworking
+                    )
                   }}
+                </YTableTd>
+
+                <!-- Н/Ч выполнено -->
+                <YTableTd
+                  class="table-yui-kit__td shipments-content__cell_time-on-assembly center"
+                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                >
+                  {{
+                    calculateProducitonTime(
+                      shipments?.product?.production_time_assemble
+                    )
+                  }}
+                </YTableTd>
+
+                <!-- Н/Ч осталось -->
+                <YTableTd
+                  class="table-yui-kit__td shipments-content__cell_total-time center"
+                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                >
+                  {{ calculateTotalProducitonTime(shipments?.product) }}
                 </YTableTd>
 
                 <!-- Время на МО ч/мин -->
@@ -597,35 +548,42 @@
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                colspan="15"
+                :colspan="enableSelecting ? 15 : 14"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
               </YTableTd>
 
-              <!-- Время на МО ч/мин -->
+              <!-- Н/Ч требуется -->
               <YTableTd
-                class="table-yui-kit__td center table-yui-kit__cell_time-on-mo"
+                class="table-yui-kit__td center shipments-content__cell_time-on-work"
                 :data-testid="`${props.dataTestid}-Tbody-Total-TimeOnMO`"
               >
                 {{ state.totalMetalloworkingTime }}
               </YTableTd>
 
-              <!-- Время на сборку ч/мин -->
+              <!--  Н/Ч выполнено -->
               <YTableTd
-                class="table-yui-kit__td center table-yui-kit__cell_time-on-assembly"
+                class="table-yui-kit__td center shipments-content__cell_time-on-assembly"
                 :data-testid="`${props.dataTestid}-Tbody-Total-TimeOnAssembly`"
               >
                 {{ state.totalAssemblyTime }}
               </YTableTd>
 
-              <!-- Общая трудоемкость ч/мин -->
+              <!-- Н/Ч выполнено -->
               <YTableTd
-                class="table-yui-kit__td center table-yui-kit__cell_total-time"
+                class="table-yui-kit__td center shipments-content__cell_total-time"
                 :data-testid="`${props.dataTestid}-Tbody-Total-TotalTime`"
               >
                 {{ state.totalTime }}
               </YTableTd>
+
+              <YTableTd
+                v-if="inModal"
+                class="table-yui-kit__td"
+                colspan="3"
+                :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
+              />
             </YTableRow>
           </template>
         </YTable>
@@ -699,7 +657,6 @@ import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
-import UrgencyCalendar from '@/components/IssueShipment/UrgencyCalendar.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useAssembleStore } from '@/stores/assemble';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -1218,19 +1175,49 @@ td.calendar__td {
   hyphens: auto;
 }
 
-.table-yui-kit__cell_time-on-assembly,
+.shipments-content__th_complete,
+.shipments-content__th_remain,
+.shipments-content__th_required,
+.shipments-content__cell_time-on-assembly,
+.shipments-content__cell_time-on-work,
+.shipments-content__cell_total-time {
+  position: sticky;
+  width: 120px;
+}
+
 .table-yui-kit__cell_time-on-mo,
+.table-yui-kit__cell_time-on-assembly,
 .table-yui-kit__cell_total-time {
   position: sticky;
+}
+
+.shipments-content__cell_total-time,
+.shipments-content__cell_time-on-assembly,
+.shipments-content__cell_time-on-work {
+  background-color: var(--white);
+}
+
+.shipments-content__th_remain,
+.shipments-content__cell_total-time,
+.shipments-content:has(:not(.in-modal)) .table-yui-kit__cell_total-time {
   right: 0;
 }
 
-.table-yui-kit__cell_time-on-assembly {
+.shipments-content__th_complete,
+.shipments-content__cell_time-on-assembly,
+.shipments-content:has(:not(.in-modal)) .table-yui-kit__cell_time-on-assembly {
   right: 120px;
 }
 
-.table-yui-kit__cell_time-on-mo {
+.shipments-content__th_required,
+.shipments-content__cell_time-on-work,
+.shipments-content:has(:not(.in-modal)) .table-yui-kit__cell_time-on-mo {
   right: 210px;
+}
+
+.shipments-content:has(.in-modal)
+  :is(.shipments-content__th_required, .shipments-content__cell_time-on-work) {
+  right: 240px;
 }
 
 td:is(

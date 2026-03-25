@@ -106,10 +106,6 @@ const useMetalloworkinTable = (options?: {
         field: 'calculatedCreateTime'
       },
       {
-        label: 'dateByUrgency',
-        field: 'dateByUrgency'
-      },
-      {
         label: 'dateShipment',
         field: 'dateShipment'
       },
@@ -328,7 +324,6 @@ const useMetalloworkinTable = (options?: {
       attention: item.detal?.attention || false,
       discontinued: item?.detal?.discontinued || false,
       workpieceParameters: workpieceParameters,
-      dateByUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
       operations: item?.tech_process?.operations?.length || 0,
       dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       designation: item?.detal?.designation || '-',

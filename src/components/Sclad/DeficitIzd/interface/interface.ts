@@ -27,7 +27,6 @@ export interface IProductDeficitWithProps extends ModelProductDeficit {
   status: statusWorkingsDeficit.notOrder | statusWorkingsDeficit.order;
   statusColor: TProductDeficitStatus;
   popoverOptions: { value: string; function: () => void }[];
-  dateByUrgency: string;
   datePlane: string;
   recommendedBalance: number;
 }

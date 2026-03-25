@@ -28,7 +28,6 @@ export interface IDeficitCbedItem extends IAttentionState, IDiscontinuedState {
   id: number;
   designation: string;
   name: string;
-  dateByUrgency: string;
   dateByShipment: string;
   deficit: number;
   demand: number;

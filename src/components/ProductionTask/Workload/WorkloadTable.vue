@@ -9,7 +9,7 @@
           class="workload-table__th workload-table__th_operation"
           :data-testid="`${dataTestid}-HeadRow-ThOperation`"
         >
-          Операция
+          {{ executerLabel }}
         </YTableTh>
 
         <YTableTh
@@ -23,17 +23,25 @@
           class="workload-table__th workload-table__th_executer"
           :data-testid="`${dataTestid}-HeadRow-ThExecuter`"
         >
-          {{ executerLabel }}
+          Операция
         </YTableTh>
 
         <YTableTh
-          v-for="date in datesArray"
+          class="workload-table__th workload-table__th_debt workload-table__th_past"
+          :data-testid="`${dataTestid}-HeadRow-ThDate`"
+        >
+          Задолжность
+        </YTableTh>
+
+        <YTableTh
+          v-for="(date, idx) in datesArray"
           :key="date"
           class="workload-table__th workload-table__th_date"
           :class="[
             {
               'workload-table__th_past':
-                new Date(date) < new Date() && !(getLocalDate(date) === today)
+                new Date(date) < new Date() && !(getLocalDate(date) === today),
+              'workload-table__th_first-date': idx === 0
             }
           ]"
           :data-testid="`${dataTestid}-HeadRow-ThDate`"
@@ -49,46 +57,67 @@
     </template>
 
     <template #body>
-      <template
-        v-for="operation in itemsPrepared"
-        :key="operation.typeOperationId"
-      >
+      <template v-for="executer in itemsPrepared" :key="executer.executer.id">
         <YTableRow
           class="workload-table__row workload-table__row_operation"
-          :data-testid="`${dataTestid}-TableRowOperation-${operation.typeOperationId}`"
+          :data-testid="`${dataTestid}-TableRowOperation-${executer.executer.id}`"
         >
-          <!-- Операция -->
+          <!-- Оборудование / Исполнитель -->
           <YTableTd
             class="workload-table__td link"
-            :data-testid="`${dataTestid}-TableRowOperation-${operation.typeOperationId}-OperationName`"
-            :rowspan="operation.executers.length + 1"
-            @click="handleClickOnOperation(operation.typeOperationId)"
-          >
-            {{ operation.operationName }}
-          </YTableTd>
-        </YTableRow>
-
-        <YTableRow
-          v-for="(executer, idx) in operation.executers"
-          :key="executer.executer.id"
-          class="workload-table__row workload-table__row_executer"
-          :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}`"
-        >
-          <!-- № -->
-          <YTableTd
-            class="workload-table__td center"
-            :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}-Number`"
-          >
-            {{ idx + 1 }}
-          </YTableTd>
-
-          <!-- Исполнитель -->
-          <YTableTd
-            class="workload-table__td link"
-            :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}-Executer`"
+            :data-testid="`${dataTestid}-TableRowOperation-${executer.executer.id}-OperationName`"
             @click="handleClickOnExecuter(executer.executer.id)"
           >
             {{ executer.executer.label }}
+          </YTableTd>
+
+          <YTableTd
+            class="workload-table__td workload-table__td_cells"
+            colspan="3"
+          >
+            <div class="workload-table__wrapper">
+              <div
+                class="workload-table__cell workload-table__cell_number center"
+              ></div>
+
+              <div
+                class="workload-table__cell workload-table__cell_operation link"
+              ></div>
+
+              <div
+                class="workload-table__cell workload-table__cell_debt workload-table__td_red center"
+              ></div>
+            </div>
+
+            <div
+              v-for="(operation, idx) in executer.operations"
+              :key="operation.typeOperationId"
+              class="workload-table__cells"
+            >
+              <div
+                class="workload-table__cell workload-table__cell_number center"
+              >
+                {{ idx + 1 }}
+              </div>
+
+              <div
+                class="workload-table__cell workload-table__cell_operation link"
+                @click="handleClickOnOperation(operation.typeOperationId)"
+              >
+                {{ operation.operationName }}
+              </div>
+
+              <div
+                class="workload-table__cell workload-table__cell_debt workload-table__td_red center"
+                :class="{
+                  color_red: operation.isDebt
+                }"
+              >
+                <template v-if="operation.isDebt"> Есть </template>
+
+                <template v-else> Нет </template>
+              </div>
+            </div>
           </YTableTd>
 
           <!-- Даты -->
@@ -108,12 +137,12 @@
                     !(getLocalDate(date) === today))
               }
             ]"
-            :data-testid="`${dataTestid}-TableRowExecuter-${operation.typeOperationId}-${executer.executer.id}-Date`"
+            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${executer.daysMap[date].workDate}`"
           >
             <template
               v-if="
                 executer.daysMap[date]?.deltaTime !== 0 ||
-                executer.daysMap[date]?.deltaTime !== 0
+                executer.daysMap[date]?.normHours !== 0
               "
             >
               {{
@@ -132,6 +161,43 @@
             <template v-else> - </template>
           </YTableTd>
         </YTableRow>
+
+        <!-- <YTableRow
+          v-for="(operation, idx) in executer.operations"
+          :key="operation.typeOperationId"
+          class="workload-table__row workload-table__row_executer"
+          :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-${operation.typeOperationId}`"
+        > -->
+        <!-- № -->
+        <!-- <YTableTd
+            class="workload-table__td center"
+            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-${operation.typeOperationId}-Number`"
+          >
+            {{ idx + 1 }}
+          </YTableTd> -->
+
+        <!-- Операция -->
+        <!-- <YTableTd
+            class="workload-table__td link"
+            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-${operation.typeOperationId}-Executer`"
+            @click="handleClickOnOperation(operation.typeOperationId)"
+          >
+            {{ operation.operationName }}
+          </YTableTd> -->
+
+        <!-- Задолжность -->
+        <!-- <YTableTd
+            class="workload-table__td center workload-table__td_red"
+            :class="{
+              color_red: operation.isDebt
+            }"
+            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-${operation.typeOperationId}-Executer`"
+          >
+            <template v-if="operation.isDebt"> Есть </template>
+
+            <template v-else> Нет </template>
+          </YTableTd>
+        </YTableRow> -->
       </template>
     </template>
   </YTable>
@@ -165,12 +231,7 @@ const executerLabel = computed(() => {
 
 const datesArray = computed(() => {
   const dates = Array.from(
-    new Set(
-      props.items
-        .flatMap(i => i.executers)
-        .flatMap(i => i.days)
-        .map(d => d?.workDate)
-    )
+    new Set(props.items.flatMap(i => i.days).map(d => d?.workDate))
   ).sort();
 
   return dates;
@@ -179,21 +240,17 @@ const datesArray = computed(() => {
 const today = computed(() => getLocalDate(new Date()));
 
 const itemsPrepared = computed(() => {
-  return props.items.map(operation => ({
-    ...operation,
-    executers: operation.executers.map(executer => {
-      const daysMap: Record<string, IWorkloadDay> = {};
+  return props.items.map(executer => {
+    const daysMap: Record<string, IWorkloadDay> = {};
+    for (const day of executer.days) {
+      daysMap[day.workDate] = day;
+    }
 
-      for (const day of executer.days) {
-        daysMap[day.workDate] = day;
-      }
-
-      return {
-        ...executer,
-        daysMap
-      };
-    })
-  }));
+    return {
+      ...executer,
+      daysMap
+    };
+  });
 });
 
 const handleClickOnOperation = (id: number): void => {
@@ -252,6 +309,7 @@ th.workload-table__th {
   height: 66px;
   line-height: 100%;
 }
+
 .workload-table__th_operation {
   position: sticky;
   left: 0;
@@ -268,11 +326,21 @@ th.workload-table__th {
   position: sticky;
   left: 364px;
   width: 285px;
+}
+
+.workload-table__th_debt,
+.workload-table__th_date {
+  width: 122px;
+}
+
+.workload-table__th_debt {
+  position: sticky;
+  left: 649px;
   border-right: 0.5px solid var(--border-color);
 }
 
-.workload-table__th_date {
-  width: 122px;
+.workload-table__th_first-date {
+  border-left: 0.5px solid transparent;
 }
 
 .workload-table__th_past {
@@ -291,30 +359,13 @@ th.workload-table__th {
   background-color: var(--white);
 }
 
-.workload-table__row_executer .workload-table__td:first-child {
-  border-left: 0.5px solid var(--border-color);
-}
-
-.workload-table__row:nth-child(2) .workload-table__td {
-  border-top: 0.5px solid transparent;
-}
-
-.workload-table__row_executer .workload-table__td:first-child {
-  position: sticky;
-  left: 300px;
-  background-color: var(--white);
-}
-
-.workload-table__row_executer .workload-table__td:nth-child(2) {
-  position: sticky;
-  left: 364px;
-  background-color: var(--white);
-  border-right: 0.5px solid var(--border-color);
-}
-
 .workload-table__row:hover
   :is(.workload-table__td:first-child, .workload-table__td:nth-child(2)) {
   background-color: var(--primary-hover-light-color);
+}
+
+.workload-table__row_operation:first-child .workload-table__td {
+  border-top: none;
 }
 
 .workload-table__td {
@@ -326,5 +377,68 @@ th.workload-table__th {
 }
 .workload-table__td_red {
   background-color: var(--ban-active-color);
+}
+
+td.workload-table__td_cells {
+  position: sticky;
+  left: 300px;
+  padding: 0;
+  border: none;
+  border-top: none;
+}
+
+.workload-table__cells {
+  display: flex;
+  height: 100%;
+  min-height: 42px;
+}
+
+.workload-table__wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  width: 100%;
+  display: flex;
+}
+
+.workload-table__cell {
+  padding: 11.5px 8px;
+  display: flex;
+  align-items: center;
+  z-index: 1;
+  background-color: var(--white);
+  border-left: 0.5px solid var(--border-color);
+  border-top: 0.5px solid var(--border-color);
+}
+
+.workload-table__wrapper > .workload-table__cell {
+  border-left: none;
+  border-top: none;
+}
+
+.workload-table__row_operation:first-child
+  .workload-table__cells:nth-child(2)
+  > .workload-table__cell {
+  border-top: 0.5px solid transparent;
+}
+
+.workload-table__cell.workload-table__td_red {
+  background-color: var(--ban-active-color);
+}
+.workload-table__cell_number {
+  justify-content: center;
+  flex: 0.135 0 64px;
+}
+
+.workload-table__cell_operation {
+  flex: 0.605 0 285px;
+}
+
+.workload-table__cell_debt {
+  justify-content: center;
+  flex: 0.26 0 122px;
 }
 </style>

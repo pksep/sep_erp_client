@@ -124,13 +124,12 @@
     </section>
 
     <ModalHistoryAction
-      v-if="!!state.getOneMaterial"
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
-      :entity-id="state.getOneMaterial.id"
+      :entity-id="state?.getOneMaterial?.id"
       :name="state.historyActionName"
       :open="state.historyShow"
       :type="ActionEntityTypes.material"
-      @close="state.historyShow = false"
+      @unmount-close="state.historyShow = false"
     />
   </ModalRight>
 </template>

@@ -347,7 +347,7 @@
           :data-testid="`${props.dataTestid}-ModalOpenFile`"
           :open="state.isShowDocument"
           :parametrs="state.documentParametrs"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalUpComing

@@ -53,13 +53,6 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-cbed-table__th deficit-cbed-table__th_date-urgency"
-          :data-testid="`${dataTestid}-HeadRow-ThDateUrgency`"
-        >
-          Дата срочности
-        </YTableTh>
-
-        <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_date-shipment"
           :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
         >
@@ -273,14 +266,6 @@
             >
               {{ cbed.name }}
             </TableNameCell>
-          </YTableTd>
-
-          <!-- Дата срочности -->
-          <YTableTd
-            class="deficit-cbed-table__td center"
-            :data-testid="`${dataTestid}-Row${cbed.id}-TdUrgencyDate`"
-          >
-            {{ cbed.dateByUrgency }}
           </YTableTd>
 
           <!-- Дата плановой отгрузки -->

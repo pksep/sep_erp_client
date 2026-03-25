@@ -26,14 +26,6 @@
             :selected-values="[stateTable.statusWorking]"
             @change="unmountChangeStatusWorking"
           />
-          <YFilterTag
-            data-testid="DeficitCbed-Filters-Deficits"
-            title="Дефициты: "
-            :multiply="false"
-            :options="stateTable.optionsDeficit"
-            :selected-values="[stateTable.statusDeficit]"
-            @change="unmountChangeStatusDeficit"
-          />
         </div>
         <section
           class="deficit-cbed__section"
@@ -82,7 +74,6 @@
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
 import {
-  enumDeficit,
   IzdType,
   OrderTypeEnum,
   statusWorkingsDeficit
@@ -110,7 +101,6 @@ const authStore = useAuthStore();
 const props = defineProps<{
   q?: string;
   statusWorking?: statusWorkingsDeficit;
-  statusDeficit?: enumDeficit;
   ordersIds?: string | string[];
   orderType?: OrderTypeEnum;
 }>();
@@ -127,7 +117,6 @@ const {
   unmountChangeStockOrderItem,
   unmountDeleteStockOrder,
   unmountDeleteStockOrderItem,
-  unmountChangeStatusDeficit,
   unmountChangeStatusWorking,
   unmountChangeTypeOrderFilter,
   unmountSelectOrderFilter
@@ -135,7 +124,6 @@ const {
   filters: {
     searchValue: props.q,
     statusWorking: props.statusWorking,
-    statusDeficit: props.statusDeficit,
     ordersIds: props.ordersIds
       ? Array.isArray(props.ordersIds)
         ? props.ordersIds.map(order => Number(order))

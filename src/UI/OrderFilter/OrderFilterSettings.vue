@@ -125,7 +125,6 @@ const items = computed<IOrderFilterTableItem[]>(() => {
     return getShipments.value.map<IOrderFilterTableItem>(order => ({
       id: order.id,
       name: order.number_order,
-      urgentDate: order.date_by_urgency,
       planeDate: order.date_shipments,
       buyerName: order.company?.name,
       productName: order.product?.name

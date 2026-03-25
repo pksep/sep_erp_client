@@ -54,13 +54,6 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-detal-table__th deficit-detal-table__th_urgency"
-          data-testid="DeficitIzdTable-HeadRow-DateUrgency"
-        >
-          {{ $t('deficit.detal.table.headers.dateUrgency') }}
-        </YTableTh>
-
-        <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_plane"
           data-testid="DeficitIzdTable-HeadRow-datePlane"
         >
@@ -296,14 +289,6 @@
             </TableNameCell>
           </YTableTd>
 
-          <!-- Дата по срочности -->
-          <YTableTd
-            class="deficit-detal-table__td"
-            :data-testid="`DeficitIzdTable-Row-DateUrgency-${detal.id}`"
-          >
-            {{ detal.dateUrgency }}
-          </YTableTd>
-
           <!-- Дата плановой отгрузки -->
           <YTableTd
             class="deficit-detal-table__td"
@@ -487,7 +472,7 @@
           :entity-type="IzdType.detal"
           :open="state.isShowTechProcessModal"
           :tech-process-id="state.techProcessID"
-          @unmount="unmountTechProcess"
+          @close="unmountCloseModal"
         />
 
         <ModalNeedShipmentsToSclad
@@ -592,11 +577,6 @@ const selectedIds = computed(() =>
 
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
-};
-
-// Закрытие модального окна "Технологического процесса"
-const unmountTechProcess = (): void => {
-  state.techProcessID = null;
 };
 
 /**

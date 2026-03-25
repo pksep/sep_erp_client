@@ -43,7 +43,6 @@ defineEmits<IBaseTitleEmit>();
 .base-title__title {
   margin: 0;
   font-size: var(--base-title-font-size, 18px);
-  font-weight: 400;
   line-height: 100%;
   letter-spacing: 0;
   color: #181818;

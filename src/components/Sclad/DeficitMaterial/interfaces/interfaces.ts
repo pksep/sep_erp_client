@@ -43,7 +43,6 @@ export interface IDeficitMaterialUnitItem {
 export interface IDeficitMaterialItem extends ITableItemState {
   id: number;
   name: string;
-  dateUrgency: string;
   dateShipment: string;
   primaryUnitId: number;
   unitItems: IDeficitMaterialUnitItem[];

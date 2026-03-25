@@ -27,16 +27,6 @@
             :title="`${$t('deficit.detal.filters.titles.status')}:`"
             @change="value => unmountSelectFilter('selectEnumStatus', value)"
           />
-
-          <YFilterTag
-            class="deficit-detal__filter-tag deficit-detal__filter-tag_deficit"
-            data-testid="DeficitIzd-Main-Filters-Deficit"
-            :multiply="false"
-            :options="state.enumDeficit"
-            :selected-values="[stateDeficitDetalTable.selectEnumDeficit]"
-            :title="`${$t('deficit.detal.filters.titles.deficit')}:`"
-            @change="value => unmountSelectFilter('selectEnumDeficit', value)"
-          />
         </div>
 
         <DeficitDetalTable
@@ -85,7 +75,6 @@ import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import { reactive, computed, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import {
-  enumDeficit,
   IzdType,
   ModelDetal,
   OrderTypeEnum,
@@ -102,7 +91,6 @@ const authStore = useAuthStore();
 const props = defineProps<{
   q?: string;
   statusWorking?: statusWorkingsDeficit;
-  statusDeficit?: enumDeficit;
   ordersIds?: string | string[];
   orderType?: OrderTypeEnum;
 }>();
@@ -143,7 +131,6 @@ const {
   filters: {
     searchString: props.q,
     statusWorking: props.statusWorking,
-    statusDeficit: props.statusDeficit,
     ordersIds: props.ordersIds
       ? Array.isArray(props.ordersIds)
         ? props.ordersIds.map(order => Number(order))
@@ -176,18 +163,6 @@ const state = reactive({
       label: 'Не заказано',
       value: statusWorkingsDeficit.notOrder,
       type: 'red'
-    }
-  ],
-  enumDeficit: [
-    {
-      label: 'Общие',
-      value: enumDeficit.common,
-      type: 'blue'
-    },
-    {
-      label: 'По заказам покупателя',
-      value: enumDeficit.customerOrders,
-      type: 'green'
     }
   ],
 

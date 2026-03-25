@@ -40,17 +40,6 @@
 
         <YTableTd
           class="order-filter-table-row__td order-filter-table-row__cell"
-          :data-testid="`OrderFilterTableRow-UrgentDate-${item.id}`"
-        >
-          <template v-if="item.urgentDate">
-            {{ item.urgentDate }}
-          </template>
-
-          <template v-else> - </template>
-        </YTableTd>
-
-        <YTableTd
-          class="order-filter-table-row__td order-filter-table-row__cell"
           :data-testid="`OrderFilterTableRow-PlaneDate-${item.id}`"
         >
           {{ item.planeDate || '-' }}
@@ -76,13 +65,11 @@ defineOptions({
 });
 
 const item = computed<IOrderFilterTableItemWithSelect>(() => {
-  const urgentDate = formatedDate(dateToFormat(props.item.urgentDate));
   const planeDate = formatedDate(dateToFormat(props.item.planeDate));
 
   return {
     ...props.item,
-    planeDate,
-    urgentDate
+    planeDate
   };
 });
 

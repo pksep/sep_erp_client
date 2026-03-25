@@ -96,14 +96,6 @@
         </YTableTh>
 
         <YTableTh
-          class="table-complect__th table-complect__th_date-urgency"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-DateUrgency`"
-        >
-          Дата по срочности
-        </YTableTh>
-
-        <YTableTh
           class="table-complect__th table-complect__th_date-shipment"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-DateShipment`"
@@ -828,7 +820,7 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
-const countCol = computed(() => (props.type === IzdType.cbed ? 25 : 24));
+const countCol = computed(() => (props.type === IzdType.cbed ? 26 : 25));
 
 const state = reactive<{
   isShowCbed: boolean;

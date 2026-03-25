@@ -5,7 +5,7 @@ import {
 import useCalendar from '@/extensions/use-calendar';
 import useTransate from '@/extensions/use-translate';
 import { useStockOrderStore } from '@/stores/stock-order';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -245,14 +245,25 @@ const useOrderToWayTable = (
   };
 
   const printOrders = (orders: ModelStockOrder[]) => {
-    const ordersToWay = getStockOrdersToWay(orders);
+    let ordersToWay = [];
+
+    if (state.type === 3) {
+      ordersToWay = getAllDeliveries.value.map(getItemByDelivery);
+    } else {
+      ordersToWay = getStockOrdersToWay(orders);
+    }
 
     const printedOrders = ordersToWay.map((order, idx) => ({
       ...order,
       idx: idx + 1,
-      type: $tt(`orderToWay.table.body.providerType.${order.type}`),
-      date_order: getLocalDateAndTime(String(order.date_order)),
-      createdAt: getLocalDateAndTime(String(order.createdAt))
+      type:
+        state.type !== 3
+          ? $tt(`orderToWay.table.body.providerType.${order.type}`)
+          : order.name,
+      dateOrder: order.dateOrder
+        ? getLocalDate(String(order.dateOrder))
+        : order.numberBill,
+      createdAt: getLocalDate(String(order.createdAt))
     }));
 
     printJS({
@@ -265,7 +276,7 @@ const useOrderToWayTable = (
         },
 
         {
-          field: 'number_order',
+          field: 'numberOrder',
           displayName: $tt('orderToWay.table.headers.number')
         },
 
@@ -278,13 +289,9 @@ const useOrderToWayTable = (
           field: 'type',
           displayName: $tt('orderToWay.table.headers.provider')
         },
-        {
-          field: 'name',
-          displayName: $tt('orderToWay.table.headers.nameProveder')
-        },
 
         {
-          field: 'date_order',
+          field: 'dateOrder',
           displayName: $tt('orderToWay.table.headers.numberWaybillAndDate')
         },
 
@@ -294,7 +301,9 @@ const useOrderToWayTable = (
         }
       ],
       header: 'Заказано/в пути',
-      style: 'td:last-child { text-align: center }'
+      style: `
+      td:last-child, td:first-child, td:nth-child(3), td:nth-child(5) { text-align: center }
+      `
     });
   };
 
@@ -319,6 +328,7 @@ const useOrderToWayTable = (
         tooltips,
         tooltipType,
         createdAt: order.createdAt,
+        dateOrder: order.date_order.toString(),
         id: order.id
       };
     });

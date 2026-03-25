@@ -2,13 +2,12 @@
   <ModalRight
     class="short-information__modal"
     :data-testid="props.dataTestid"
+    :loader="state.loader"
     :open="props.open"
     @unmount-close="closeModal"
   >
     <template #default>
-      <ModalLoader v-if="state.loader" data-testid="ModalCbed-Loader" />
       <section
-        v-else-if="state.selectedCbEd"
         class="short-information"
         :data-testid="`${props.dataTestid}-Section`"
       >
@@ -424,13 +423,12 @@
       />
 
       <ModalHistoryAction
-        v-if="!!state.selectedCbEd"
         :data-testid="`${props.dataTestid}-ModalHistoryAction`"
-        :entity-id="state.selectedCbEd.id"
+        :entity-id="state?.selectedCbEd?.id"
         :name="state.historyActionName"
         :open="state.historyShow"
         :type="ActionEntityTypes.cbed"
-        @close="state.historyShow = false"
+        @unmount-close="state.historyShow = false"
       />
 
       <ModalAddWaybill
@@ -481,7 +479,6 @@ import {
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory';
 import { checkIsArrayExist } from '@/utils';
-import ModalLoader from '@/UI/ModalLoader.vue';
 import { useRouter } from 'vue-router';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -582,12 +579,10 @@ const unmountTechProcess = tp => {
 
 const createTechProcess = () => {
   state.isShowTechProcessModal = true;
-  state.techProcessKey = random(1, 999);
 };
 
 const showTechProcess = () => {
   state.isShowTechProcessModal = true;
-  state.techProcessKey = random(1, 999);
 };
 
 const calculateProducitonTime = (operationTime: ProductionTimeType): number => {

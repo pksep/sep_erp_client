@@ -4,10 +4,106 @@ import {
   GetOneDetalDtoType,
   IResponseRowsPagination,
   ModelDetal,
-  ModelDetalDeficit
+  ModelDetalDeficit,
+  DetalPaginationDtoType,
+  GetRemainsDetalDtoType,
+  IPaginationReturnData,
+  GetIncludeDetalDtoType,
+  UpCreateDetalDtoType,
+  IGetArchiveEntities
 } from '@pksep/zod-shared';
 
 const useDetal = () => {
+  const fetchAllDetalPagination = async (
+    data: DetalPaginationDtoType
+  ): Promise<IPaginationReturnData<ModelDetal>> => {
+    const res = await serverApi.post(`/detal/pagination`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const checkDesignationUniq = async (
+    designation: string
+  ): Promise<number | boolean> => {
+    const res = await serverApi.post(
+      `/detal/designation/check`,
+      { designation: designation.trim() },
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
+  const fetchDetalRemains = async (
+    data: GetRemainsDetalDtoType
+  ): Promise<IPaginationReturnData<ModelDetal>> => {
+    const res = await serverApi.post(`/detal/sclad/remains`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchIncludes = async (
+    data: GetIncludeDetalDtoType & { id: number }
+  ): Promise<ModelDetal> => {
+    const res = await serverApi.post(`/detal/getinclude/${data.id}`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchShipmentsAndOrders = async (id: number): Promise<ModelDetal> => {
+    const res = await serverApi.get(`/detal/shipments/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const createDetal = async (
+    data: UpCreateDetalDtoType
+  ): Promise<ModelDetal> => {
+    const res = await serverApi.post(`/detal`, data, {
+      parsed: true
+    });
+    return res?.data;
+  };
+
+  const deleteDetal = async (id: number): Promise<ModelDetal> => {
+    const res = await serverApi.delete(`/detal/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const updateDetal = async (
+    data: UpCreateDetalDtoType
+  ): Promise<ModelDetal> => {
+    const res = await serverApi.post(`/detal/update`, data, {
+      parsed: true
+    });
+    return res?.data;
+  };
+
+  const fetchAllDetalsArchive = async (
+    data: IGetArchiveEntities
+  ): Promise<ModelDetal[]> => {
+    const res = await serverApi.post(`/detal/archive/`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchAllDetalOperation = async (
+    dto: DetalPaginationDtoType
+  ): Promise<ModelDetal[]> => {
+    const res = await serverApi.post('/detal/operation/include', dto, {
+      parsed: true
+    });
+    return res;
+  };
+
   /**
    * Возвращает родительские ПЗ по id детали
    * @param id
@@ -70,6 +166,16 @@ const useDetal = () => {
   };
 
   return {
+    fetchAllDetalPagination,
+    checkDesignationUniq,
+    fetchDetalRemains,
+    fetchIncludes,
+    fetchShipmentsAndOrders,
+    createDetal,
+    deleteDetal,
+    updateDetal,
+    fetchAllDetalsArchive,
+    fetchAllDetalOperation,
     fetchGetRelativesProductionTask,
     fetchDetalDeficit,
     fetchGetDetal,

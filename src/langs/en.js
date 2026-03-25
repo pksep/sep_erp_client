@@ -274,7 +274,6 @@ export default {
     designation: 'Обозначение',
     name: 'Наименование',
     count: 'Кол-во, шт',
-    dateUrgency: 'Дата по срочности',
     dateShipment: 'Дата плановой отгрузки',
     parametrs: 'Параметры заготовки',
     workpiece: 'Заготовка',
@@ -380,7 +379,6 @@ export default {
       headers: {
         order: 'Buyer order from shipment tasks',
         storage: 'Warehouse order',
-        urgentDate: 'Urgent date',
         planeDate: 'Planned shipment date'
       },
       placeholder: {
@@ -516,7 +514,6 @@ export default {
       headers: {
         number: '№ Order',
         dateOrder: 'Order date',
-        dateUrgency: 'Date by urgency',
         datePlane: 'Scheduled shipment date',
         countProduct: 'Number of items per order',
         countTask: 'Number per order',
@@ -571,7 +568,6 @@ export default {
         headers: {
           designation: 'Designation',
           name: 'Name',
-          dateUrgency: 'Date by urgency',
           datePlane: 'Sheduled shipment date',
           deficit: 'Deficit',
           orderDemand: 'warehouse order demand',
@@ -631,7 +627,6 @@ export default {
           designation: 'Designation',
           article: 'Article',
           name: 'Name',
-          dateUrgency: 'Date by urgency',
           datePlane: 'Sheduled shipment date',
           deficit: 'Deficit',
           orderDemand: 'Customer order demand',

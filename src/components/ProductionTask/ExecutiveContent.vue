@@ -1,6 +1,10 @@
 <template>
   <div class="executive-content" :data-testid>
-    <YTable class="executive-table" :data-testid="`${dataTestid}-Table`">
+    <YTable
+      class="executive-table"
+      :column-count="countColumn"
+      :data-testid="`${dataTestid}-Table`"
+    >
       <template #colspan>
         <!-- drag -->
         <col
@@ -96,6 +100,12 @@
         <col
           style="width: 120px"
           :data-testid="`${dataTestid}-Table-ColumnCalculateDate`"
+        />
+
+        <!-- Дельта по времени -->
+        <col
+          style="width: 100px"
+          :data-testid="`${dataTestid}-Table-ColumnDeltaTime`"
         />
 
         <!-- Кол-во заказанное по ПЗ -->
@@ -291,6 +301,14 @@
           <YTableTh
             class="executive-table__th"
             rowspan="2"
+            :data-testid="`${dataTestid}-Table-HeadRow1-ThDeltaTime`"
+          >
+            Дельта по времени
+          </YTableTh>
+
+          <YTableTh
+            class="executive-table__th"
+            rowspan="2"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThQuantity`"
           >
             Кол-во заказанное по ПЗ
@@ -379,6 +397,18 @@
             Кол-во, собрано
           </YTableTh>
         </YHeadTableRow>
+      </template>
+
+      <template #search>
+        <YSearch
+          v-model="state.searchValue"
+          class="executive-table__search"
+          placeholder="Поиск по обозначению и наименованию"
+          show-history
+          :data-testid="`${dataTestid}-Table-Search`"
+          @choosed="handleSearch"
+          @enter="handleSearch"
+        />
       </template>
 
       <template #body>
@@ -760,6 +790,14 @@
                 />
               </YTableTd>
 
+              <!-- Дельта по времени -->
+              <YTableTd
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDeltaTime`"
+              >
+                {{ getTimeHoursFromMinutes(position?.deltaTime) }}
+              </YTableTd>
+
               <!-- Кол-во заказанное по ПЗ -->
               <YTableTd
                 class="executive-table__td center"
@@ -955,7 +993,7 @@
         >
           <YTableTd
             class="executive-table__td executive-table__td_bold"
-            colspan="12"
+            colspan="13"
           >
             Итого:
           </YTableTd>
@@ -1096,7 +1134,7 @@ import {
   IExecutiveMark,
   IExecutiveTableItem
 } from '@/components/ProductionTask/interface';
-import { reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
@@ -1132,6 +1170,7 @@ import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import useUsersFilter from '@/extensions/users/use-users-filter';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
@@ -1141,7 +1180,8 @@ const { closePopover, togglePopover, state: statePopover } = usePopover();
 const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
 const props = withDefaults(defineProps<IExecutiveContentProps>(), {
-  dataTestid: 'ExecutiveContent'
+  dataTestid: 'ExecutiveContent',
+  searchValue: ''
 });
 
 const state = reactive({
@@ -1164,7 +1204,12 @@ const state = reactive({
   isShowOrdersModal: false,
   isShowMarkModal: false,
   isShowOperationByPtModal: false,
-  keyModal: 0
+  keyModal: 0,
+  searchValue: props.searchValue
+});
+
+const countColumn = computed(() => {
+  return 27;
 });
 
 const handleChangeOrder = (val: {
@@ -1270,6 +1315,10 @@ const handleClickOnOperationCell = (
   state.selectedEntityId = entityId;
   state.selectProductionTaskId = productionTaskId;
   state.isShowOperationByPtModal = true;
+};
+
+const handleSearch = (value: string): void => {
+  emit('unmount-search', value);
 };
 
 const handleClickCreateMark = (item: IExecutiveTableItem) => {
@@ -1535,5 +1584,11 @@ button.executive-table__button {
 .executive-table__executer-wrapper {
   display: flex;
   gap: 10px;
+}
+
+.executive-table__search {
+  position: sticky !important;
+  left: 10px;
+  max-width: 580px;
 }
 </style>

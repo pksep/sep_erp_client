@@ -6,7 +6,6 @@ import { IzdType, OrderTypeEnum } from '@pksep/zod-shared';
 export interface IOrderFilterTableItem {
   id: number;
   name: string;
-  urgentDate: string | Date;
   planeDate: string | Date;
   productName?: string;
   buyerName?: string;

@@ -75,7 +75,6 @@ export interface IMetalloworkingTableOperationItem {
   designation: string;
   name: string;
   count: number;
-  dateUrgency: string;
   dateShipment: string;
   parametrs: DetalWorkpieceCharacteristics;
   workpiece: string;
@@ -132,7 +131,6 @@ export interface IMetalloworkingTableItem {
   image: string;
   orderedByProduction: number;
   ordered: number;
-  dateByUrgency: string;
   dateShipment: string;
   workpieceParameters: DetalWorkpieceCharacteristics;
   material: string;
