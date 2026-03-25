@@ -22,13 +22,13 @@ export interface IWorkloadOperation {
   typeOperationId: number;
   operationName: string;
   isDebt: boolean;
-  days: IWorkloadDay[];
-  daysMap?: Record<string, IWorkloadDay>;
 }
 
 export interface IWorkloadItem {
   executer: IExecutiveTableItemAbstact;
   operations: IWorkloadOperation[];
+  days: IWorkloadDay[];
+  daysMap?: Record<string, IWorkloadDay>;
 }
 
 export interface IWorkloadTableProps extends IDataTestidProp {

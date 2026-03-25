@@ -33,7 +33,6 @@ export const useDeficitDetalTable = (
     filters?: {
       searchString?: string;
       statusWorking?: statusWorkingsDeficit;
-      statusDeficit?: enumDeficit;
       ordersIds?: number[];
       orderType?: OrderTypeEnum;
     };
@@ -49,7 +48,6 @@ export const useDeficitDetalTable = (
 
   const state = reactive<{
     isScrolling: boolean;
-    selectEnumDeficit: enumDeficit;
     selectEnumStatus: statusWorkingsDeficit;
     stockIds: number[];
     shipmentsIds: number[];
@@ -63,7 +61,6 @@ export const useDeficitDetalTable = (
     isScrolling: false,
     page: 0,
     searchString: options?.filters?.searchString || '',
-    selectEnumDeficit: options?.filters?.statusDeficit || enumDeficit.all,
     selectEnumStatus:
       options?.filters?.statusWorking || statusWorkingsDeficit.all,
     stockIds:
@@ -86,7 +83,6 @@ export const useDeficitDetalTable = (
   watch(
     [
       () => state.searchString,
-      () => state.selectEnumDeficit,
       () => state.selectEnumStatus,
       () => state.stockIds,
       () => state.shipmentsIds
@@ -202,7 +198,7 @@ export const useDeficitDetalTable = (
           try {
             const res = await fetchDetalDeficit({
               statusWorking: state.selectEnumStatus,
-              statusDeficit: state.selectEnumDeficit,
+              statusDeficit: enumDeficit.all,
               shipmentIds: shipmentsIds,
               detalIds: detalIds,
               searchString: state.searchString,
@@ -364,7 +360,6 @@ export const useDeficitDetalTable = (
   const resetFilters = (): void => {
     clearPagination();
     state.searchString = '';
-    state.selectEnumDeficit = enumDeficit.all;
     state.selectEnumStatus = statusWorkingsDeficit.all;
     state.shipmentsIds = [];
     state.stockIds = [];
@@ -378,7 +373,6 @@ export const useDeficitDetalTable = (
 
     setQueries({
       q: state.searchString,
-      statusDeficit: state.selectEnumDeficit,
       statusWorking: state.selectEnumStatus,
       ordersIds: ordersIds.map(order => order.toString()),
       orderType: state.typeEntity

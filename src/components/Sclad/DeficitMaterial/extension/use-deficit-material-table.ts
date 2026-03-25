@@ -40,7 +40,6 @@ const useDeficitMaterialTable = (
     filters?: {
       searchValue?: string;
       selectedStatusWorking?: statusWorkingsDeficit;
-      selectedEnumDeficit?: enumDeficit;
       selectedEntityType?: EnumEntityDeliveryItem;
       selectedEntitySubType?:
         | InstansMaterial
@@ -126,8 +125,6 @@ const useDeficitMaterialTable = (
     searchValue: string;
     statusWorkings: ITagOption<statusWorkingsDeficit>[];
     selectedStatusWorking: statusWorkingsDeficit;
-    enumDeficit: ITagOption<enumDeficit>[];
-    selectedEnumDeficit: enumDeficit;
     isCanFetch: boolean;
     shipmentsIds: number[];
     stockIds: number[];
@@ -153,8 +150,6 @@ const useDeficitMaterialTable = (
         : [],
     selectedStatusWorking:
       options?.filters?.selectedStatusWorking || statusWorkingsDeficit.all,
-    selectedEnumDeficit:
-      options?.filters?.selectedEnumDeficit || enumDeficit.all,
     selectedEntityType:
       options?.filters?.selectedEntityType || EnumEntityDeliveryItem.material,
     selectedEntitySubType:
@@ -172,18 +167,6 @@ const useDeficitMaterialTable = (
         label: 'Не заказано',
         value: statusWorkingsDeficit.notOrder,
         type: 'red'
-      }
-    ],
-    enumDeficit: [
-      {
-        label: 'Общие',
-        value: enumDeficit.common,
-        type: 'blue'
-      },
-      {
-        label: 'Заказы покупателя',
-        value: enumDeficit.customerOrders,
-        type: 'green'
       }
     ]
   });
@@ -220,7 +203,6 @@ const useDeficitMaterialTable = (
     [
       () => state.searchValue,
       () => state.selectedStatusWorking,
-      () => state.selectedEnumDeficit,
       () => state.shipmentsIds,
       () => state.stockIds,
       () => state.entityTypeId,
@@ -322,7 +304,7 @@ const useDeficitMaterialTable = (
 
       const result = await fetchDeficitMaterial({
         statusWorking: state.selectedStatusWorking,
-        statusDeficit: state.selectedEnumDeficit,
+        statusDeficit: enumDeficit.all,
         shipmentIds,
         materialIds,
         typeMaterialIds,
@@ -500,10 +482,6 @@ const useDeficitMaterialTable = (
     state.selectedStatusWorking = value[0];
   };
 
-  const unmountChangeEnumDeficit = (value: enumDeficit[]): void => {
-    state.selectedEnumDeficit = value[0];
-  };
-
   /* Получение id выбранных заказов в фильтре заказа
    */
   const unmountSelectOrderFilter = (ids: number[]): void => {
@@ -563,7 +541,6 @@ const useDeficitMaterialTable = (
         sTypeEntity: state.selectedEntityType,
         sSubtypeEntity: state.selectedEntitySubType.toString(),
         statusWorking: state.selectedStatusWorking,
-        statusDeficit: state.selectedEnumDeficit,
         ordersIds: ordersIds.map(String),
         orderType: state.selectedTypeOrder,
         entityTypeId: state.entityTypeId
@@ -592,7 +569,6 @@ const useDeficitMaterialTable = (
     unmountChangeEntityType,
     unmountChangeEntitySubType,
     unmountChangeStatusWorking,
-    unmountChangeEnumDeficit,
     unmountSelectOrderFilter,
     unmountChangeTypeOrderFilter,
     unmountSelectEntityType,

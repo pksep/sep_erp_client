@@ -35,16 +35,6 @@
               :title="`${$t('deficit.izd.filters.titles.status')}:`"
               @change="unmountChangeStatusWorking"
             />
-
-            <YFilterTag
-              class="deficit-material__filter deficit-material__filter_deficit"
-              data-testid="DeficitMaterial-Content-Body-Filters-Deficit"
-              :multiply="false"
-              :options="stateTable.enumDeficit"
-              :selected-values="[stateTable.selectedEnumDeficit]"
-              :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
-              @change="unmountChangeEnumDeficit"
-            />
           </div>
 
           <div
@@ -137,7 +127,6 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
 import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMaterialTable.vue';
 import {
-  enumDeficit,
   EnumEntityDeliveryItem,
   IzdType,
   ModelDeliveries,
@@ -161,7 +150,6 @@ const props = defineProps<{
   sTypeEntity?: EnumEntityDeliveryItem;
   sSubtypeEntity?: string;
   statusWorking?: statusWorkingsDeficit;
-  statusDeficit?: enumDeficit;
   ordersIds?: string[];
   orderType?: OrderTypeEnum;
   entityTypeId?: string;
@@ -178,7 +166,6 @@ const {
   typeEntityLabel,
   getTableMaterialDeficitItem,
   unmountChangeStatusWorking,
-  unmountChangeEnumDeficit,
   unmountChangeEntityType,
   unmountChangeEntitySubType,
   unmountSelectOrderFilter,
@@ -206,7 +193,6 @@ const {
       ? +props.sSubtypeEntity
       : undefined,
     selectedStatusWorking: props.statusWorking,
-    selectedEnumDeficit: props.statusDeficit,
     selectedOrderIds: props.ordersIds
       ? Array.isArray(props.ordersIds)
         ? props.ordersIds.map(order => Number(order))
