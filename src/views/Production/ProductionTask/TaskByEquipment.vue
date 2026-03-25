@@ -846,6 +846,7 @@ onMounted(async () => {
 }
 
 .task-by-equipment__chip {
+  padding: 9px;
   color: var(--text-neutral-color);
 }
 </style>

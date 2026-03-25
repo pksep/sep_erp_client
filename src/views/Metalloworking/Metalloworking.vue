@@ -96,14 +96,14 @@
             />
           </div>
 
+          {{ printedOptionsColumn }}
+
           <ShiftTransition>
             <ExportTable
               v-if="isOpenSelectTablePrint"
               class="metalloworking__select-print"
               data-testid="Metalloworking-Content-WithFilters-Table-SelectTablePrint"
-              translationPrefix="metalloworkingTable"
-              :columns="stateMetalloworkinTable.optionsSelectColumn"
-              :elements="stateMetalloworkinTable.items"
+              :columns="printedOptionsColumn"
               @unmount-cancel="unmountCloseSelectTablePrint"
               @unmount-print="handlePrint"
               @unmount-select="unmountSelectColumn"
@@ -114,7 +114,6 @@
               class="metalloworking__select-print"
               :check-columns="stateMetalloworkinTable.selectColumns"
               :columns="stateMetalloworkinTable.optionsSelectColumn"
-              :elements="stateMetalloworkinTable.items"
               @unmount-cancel="unmountCloseSelectTableVisiblePage"
               @unmount-select="unmountSelectColumn"
             >
@@ -285,7 +284,8 @@ const {
   unmountCloseSelectTableVisible,
   isOpenSelectTableVisible,
   unmountOpenSelectTableVisible,
-  handleSaveConfig
+  handleSaveConfig,
+  printedOptionsColumn
 } = useMetalloworkinTable({
   decorators: {
     fetch: calle => {
@@ -546,5 +546,6 @@ onBeforeUnmount(async () => {
 .metalloworking__chip {
   color: var(--text-neutral-color);
   max-height: 44px;
+  padding: 9px;
 }
 </style>

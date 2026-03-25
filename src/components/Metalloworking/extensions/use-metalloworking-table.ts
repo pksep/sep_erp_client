@@ -161,6 +161,12 @@ const useMetalloworkinTable = (options?: {
       .map(item => item.columnName)
   );
 
+  const printedOptionsColumn = computed(() => {
+    return state.optionsSelectColumn.filter(item =>
+      visibleColumns.value.includes(item.field)
+    );
+  });
+
   const unmountUpdateByDetalId = async (detalId: number): Promise<void> => {
     const item = state.items.find(item => item.entityId === detalId);
 
@@ -528,7 +534,8 @@ const useMetalloworkinTable = (options?: {
     unmountCloseSelectTableVisible,
     isOpenSelectTableVisible,
     unmountOpenSelectTableVisible,
-    handleSaveConfig
+    handleSaveConfig,
+    printedOptionsColumn
   };
 };
 

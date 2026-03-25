@@ -746,6 +746,7 @@ onMounted(() => {
 }
 
 .task-by-user__chip {
+  padding: 9px;
   color: var(--text-neutral-color);
 }
 </style>

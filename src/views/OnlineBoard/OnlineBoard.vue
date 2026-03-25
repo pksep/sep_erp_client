@@ -348,7 +348,21 @@ const handleCloseSelectColumns = (): void => {
 
 const filterTypeWorkers = async (item: ISwitchEmitItem<StockOrderType>) => {
   state.workingType = handleSwitch(item);
+  let oldExportColumns: IExportTableItems<tablesEnumConfig>[];
+  if (isOpen.value) {
+    oldExportColumns = JSON.parse(JSON.stringify(state.exportColumns));
+  }
   setSelectedColumnOptions();
+  if (isOpen.value) {
+    if (oldExportColumns.length !== state.exportColumns.length) {
+      state.exportColumns.forEach(item => {
+        if (oldExportColumns.find(el => el.field === item.field)) return;
+
+        if (visibleColumns.value.includes(item.field))
+          state.selectedColumns.add(item.field);
+      });
+    }
+  }
   state.keyOperationTable = uuidv4();
   state.page = 0;
   await unmountRefreshFilter();

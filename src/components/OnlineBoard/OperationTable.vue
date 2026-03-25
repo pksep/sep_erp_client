@@ -936,7 +936,7 @@ const dynamicCountColumn = computed<number>(() => {
 
   let count = visibleColumns.value.length;
 
-  // count += 1;
+  count -= 1;
 
   if (props.workingType !== StockOrderType.ass) {
     assIncludeColumns.forEach(item => {

@@ -539,7 +539,20 @@ watch(
   () => state.workingType,
   () => {
     updateTour();
+    const oldExportColumns: IExportTableItems<tablesEnumConfig>[] = JSON.parse(
+      JSON.stringify(state.exportColumns)
+    );
     setSelectedColumnOptions();
+    if (isOpen.value) {
+      if (oldExportColumns.length !== state.exportColumns.length) {
+        state.exportColumns.forEach(item => {
+          if (oldExportColumns.find(el => el.field === item.field)) return;
+
+          if (visibleColumns.value.includes(item.field))
+            state.selectedColumns.add(item.field);
+        });
+      }
+    }
   }
 );
 

@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="BoardFilters-filter">
+  <div class="board-filters" data-testid="BoardFilters-filter">
     <div class="filter">
       <div>
         <YTooltip
@@ -55,15 +55,6 @@
               : countProductionReandessToComplectation
           }})
         </Chip>
-
-        <Chip
-          v-model="settingsModel"
-          class="board-filters__chip"
-          name="settings"
-          :value="true"
-        >
-          <YIcon height="24" name="settings" width="24" />
-        </Chip>
       </div>
       <div>
         <OrderFilter
@@ -89,6 +80,15 @@
           data-testid="BoardFilters-ProductionFilter"
           @unmount-select="selectProductionTask"
         />
+
+        <Chip
+          v-model="settingsModel"
+          class="board-filters__chip"
+          name="settings"
+          :value="true"
+        >
+          <YIcon height="24" name="settings" width="24" />
+        </Chip>
       </div>
     </div>
   </div>
@@ -381,7 +381,8 @@ onMounted(async () => {
   --width: auto;
 }
 
-.board-filters__chip {
+.board-filters .board-filters__chip {
+  padding: 9px;
   color: var(--text-neutral-color);
 }
 </style>
