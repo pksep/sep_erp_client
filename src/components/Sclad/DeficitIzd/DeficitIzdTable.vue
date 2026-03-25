@@ -5,7 +5,7 @@
     @unmount-scroll="unmountScroll"
   >
     <template #head>
-      <YHeadTableRowNew
+      <YHeadTableRow
         class="deficit-izd-table__head-row"
         :data-testid="`${dataTestid}-HeadRow`"
       >
@@ -44,42 +44,35 @@
           class="deficit-izd-table__th"
           :data-testid="`${dataTestid}-HeadRow-Designation`"
         >
-          {{ $t('deficit.izd.table.headers.designation') }}
+          {{ $tt('deficit.izd.table.headers.designation') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
           :data-testid="`${dataTestid}-HeadRow-Article`"
         >
-          {{ $t('deficit.izd.table.headers.article') }}
+          {{ $tt('deficit.izd.table.headers.article') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
           :data-testid="`${dataTestid}-HeadRow-Name`"
         >
-          {{ $t('deficit.izd.table.headers.name') }}
-        </YTableTh>
-
-        <YTableTh
-          class="deficit-izd-table__th"
-          :data-testid="`${dataTestid}-HeadRow-DateUrgency`"
-        >
-          {{ $t('deficit.izd.table.headers.dateUrgency') }}
+          {{ $tt('deficit.izd.table.headers.name') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
           :data-testid="`${dataTestid}-HeadRow-datePlane`"
         >
-          {{ $t('deficit.izd.table.headers.datePlane') }}
+          {{ $tt('deficit.izd.table.headers.datePlane') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
           :data-testid="`${dataTestid}-HeadRow-Deficit`"
         >
-          {{ $t('deficit.izd.table.headers.deficit') }}
+          {{ $tt('deficit.izd.table.headers.deficit') }}
         </YTableTh>
 
         <YTableTh
@@ -90,9 +83,9 @@
             class="deficit-izd-table__tooltip"
             position="top-left"
             :data-testid="`${dataTestid}-HeadRow-OrderDemand-Tooltip`"
-            :hint="$t('deficit.izd.table.tooltip.orderDemand')"
+            :hint="$tt('deficit.izd.table.tooltip.orderDemand')"
           >
-            {{ $t('deficit.izd.table.headers.orderDemand') }}
+            {{ $tt('deficit.izd.table.headers.orderDemand') }}
           </YTooltip>
         </YTableTh>
 
@@ -100,14 +93,14 @@
           class="deficit-izd-table__th"
           :data-testid="`${dataTestid}-HeadRow-Balance`"
         >
-          {{ $t('deficit.izd.table.headers.balance') }}
+          {{ $tt('deficit.izd.table.headers.balance') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
           :data-testid="`${dataTestid}-HeadRow-Status`"
         >
-          {{ $t('deficit.izd.table.headers.status') }}
+          {{ $tt('deficit.izd.table.headers.status') }}
         </YTableTh>
 
         <YTableTh
@@ -118,9 +111,9 @@
             class="deficit-izd-table__tooltip"
             position="top-left"
             :data-testid="`${dataTestid}-HeadRow-MinBalance-Tooltip`"
-            :hint="$t('deficit.izd.table.tooltip.minBalance')"
+            :hint="$tt('deficit.izd.table.tooltip.minBalance')"
           >
-            {{ $t('deficit.izd.table.headers.minBalance') }}
+            {{ $tt('deficit.izd.table.headers.minBalance') }}
           </YTooltip>
         </YTableTh>
 
@@ -132,9 +125,9 @@
             class="deficit-izd-table__tooltip"
             position="top-left"
             :data-testid="`${dataTestid}-HeadRow-recommendendBalance-Tooltip`"
-            :hint="$t('deficit.izd.table.tooltip.recommendedBalance')"
+            :hint="$tt('deficit.izd.table.tooltip.recommendedBalance')"
           >
-            {{ $t('deficit.izd.table.headers.recommendedBalance') }}
+            {{ $tt('deficit.izd.table.headers.recommendedBalance') }}
           </YTooltip>
         </YTableTh>
 
@@ -142,7 +135,7 @@
           class="deficit-izd-table__th"
           :data-testid="`${dataTestid}-HeadRow-StandartTimePerUnit`"
         >
-          {{ $t('deficit.izd.table.headers.standartTimePerUnit') }}
+          {{ $tt('deficit.izd.table.headers.standartTimePerUnit') }}
         </YTableTh>
 
         <YTableTh
@@ -153,9 +146,9 @@
             class="deficit-izd-table__tooltip"
             position="top-left"
             :data-testid="`${dataTestid}-HeadRow-Count-Tooltip`"
-            :hint="$t('deficit.izd.table.tooltip.count')"
+            :hint="$tt('deficit.izd.table.tooltip.count')"
           >
-            {{ $t('deficit.izd.table.headers.count') }}
+            {{ $tt('deficit.izd.table.headers.count') }}
           </YTooltip>
         </YTableTh>
 
@@ -163,7 +156,7 @@
           class="deficit-izd-table__th"
           :data-testid="`${dataTestid}-HeadRow-OrderFromProduction`"
         >
-          {{ $t('deficit.izd.table.headers.orderFromProduction') }}
+          {{ $tt('deficit.izd.table.headers.orderFromProduction') }}
         </YTableTh>
 
         <YTableTh
@@ -174,12 +167,12 @@
             class="deficit-izd-table__tooltip"
             position="top-right"
             :data-testid="`${dataTestid}-HeadRow-RealBalance-Tooltip`"
-            :hint="$t('deficit.izd.table.tooltip.realBalance')"
+            :hint="$tt('deficit.izd.table.tooltip.realBalance')"
           >
-            {{ $t('deficit.izd.table.headers.realBalance') }}
+            {{ $tt('deficit.izd.table.headers.realBalance') }}
           </YTooltip>
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #search>
@@ -188,7 +181,7 @@
         class="deficit-izd-table__search"
         show-history
         :data-testid="`${dataTestid}-Search`"
-        :placeholder="$t('deficit.izd.table.search.placeholder')"
+        :placeholder="$tt('deficit.izd.table.search.placeholder')"
         @choosed="handleSearch"
         @enter="handleSearch"
       />
@@ -197,14 +190,14 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 5" :key="l" class="deficit-izd-table__row">
-          <YTableTd v-for="i in 18" :key="i" class="deficit-izd-table__td">
+          <YTableTd v-for="i in 17" :key="i" class="deficit-izd-table__td">
             <YSkeleton class="deficit-izd-table__skeleton" />
           </YTableTd>
         </YTableRow>
       </template>
 
       <template v-else>
-        <YTableRowNew
+        <YTableRow
           v-for="(product, idx) in state.products"
           :key="product.id"
           class="deficit-izd-table__row"
@@ -244,7 +237,7 @@
                 :data-testid="`${dataTestid}-Row-Actions-Popover`"
                 :is-show="statePopover.popoverOpen[product.id]"
                 :options="product.popoverOptions"
-                :tooltip="$t('deficit.izd.table.tooltip.orderNote')"
+                :tooltip="$tt('deficit.izd.table.tooltip.orderNote')"
                 @close="closePopover(product.id)"
               />
             </div>
@@ -406,11 +399,11 @@
               product.shipments_kolvo
             }}
           </YTableTd>
-        </YTableRowNew>
+        </YTableRow>
       </template>
 
       <YTableRow v-if="isPaginating" class="deficit-izd-table__row">
-        <YTableTd v-for="i in 18" :key="i" class="deficit-izd-table__td">
+        <YTableTd v-for="i in 17" :key="i" class="deficit-izd-table__td">
           <YSkeleton class="deficit-izd-table__skeleton" />
         </YTableTd>
       </YTableRow>

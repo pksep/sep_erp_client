@@ -181,7 +181,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 5" :key="l" class="deficit-cbed-table__row">
-          <YTableTd v-for="i in 17" :key="i" class="deficit-cbed-table__td">
+          <YTableTd v-for="i in 16" :key="i" class="deficit-cbed-table__td">
             <YSkeleton class="deficit-cbed-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -379,7 +379,7 @@
       </template>
 
       <YTableRow v-if="isPaginating" class="deficit-cbed-table__row">
-        <YTableTd v-for="i in 17" :key="i" class="deficit-cbed-table__td">
+        <YTableTd v-for="i in 16" :key="i" class="deficit-cbed-table__td">
           <YSkeleton class="deficit-cbed-table__skeleton" />
         </YTableTd>
       </YTableRow>
@@ -740,7 +740,6 @@ th.deficit-cbed-table__th {
   width: 260px;
 }
 
-.deficit-cbed-table__th_date-urgency,
 .deficit-cbed-table__th_date-shipment {
   width: 100px;
 }

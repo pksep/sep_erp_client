@@ -205,7 +205,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 5" :key="l" class="deficit-detal-table__row">
-          <YTableTd v-for="i in 20" :key="i" class="deficit-detal-table__td">
+          <YTableTd v-for="i in 19" :key="i" class="deficit-detal-table__td">
             <YSkeleton class="deficit-detal-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -433,7 +433,7 @@
       </template>
 
       <YTableRow v-if="isPaginating" class="deficit-detal-table__row">
-        <YTableTd v-for="i in 20" :key="i" class="deficit-detal-table__td">
+        <YTableTd v-for="i in 19" :key="i" class="deficit-detal-table__td">
           <YSkeleton class="deficit-detal-table__skeleton" />
         </YTableTd>
       </YTableRow>
@@ -783,7 +783,6 @@ onUnmounted(() => {
   width: 260px;
 }
 
-.deficit-detal-table__th_urgency,
 .deficit-detal-table__th_plane,
 .deficit-detal-table__th_into-account-cbed-and-product {
   width: 100px;

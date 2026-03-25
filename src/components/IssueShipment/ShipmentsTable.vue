@@ -225,7 +225,7 @@
           <template #body>
             <template v-if="state.loader">
               <YTableRow v-for="l in 5" :key="l" class="shipments-table__row">
-                <YTableTd v-for="i in 18" :key="i" class="shipments-table__td">
+                <YTableTd v-for="i in 17" :key="i" class="shipments-table__td">
                   <YSkeleton class="shipments-table__skeleton" />
                 </YTableTd>
               </YTableRow>
@@ -536,7 +536,7 @@
             </template>
 
             <YTableRow v-if="state.isPaginating" class="shipments-table__row">
-              <YTableTd v-for="i in 18" :key="i" class="shipments-table__td">
+              <YTableTd v-for="i in 17" :key="i" class="shipments-table__td">
                 <YSkeleton class="shipments-table__skeleton" />
               </YTableTd>
             </YTableRow>
@@ -637,7 +637,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { showMessage, toShortText } from '@/utils/';
+import { showMessage } from '@/utils/';
 import {
   IzdType,
   ModelShipments,
@@ -902,11 +902,6 @@ const openDocuments = async (shipments: ModelShipments) => {
       }
     }
   } else showMessage('', 'Документов нет', 'w');
-};
-
-const openBuyerModal = async (buyerId: number) => {
-  state.showModalBuyer = true;
-  state.modalBuyerId = buyerId;
 };
 
 const clearAllFilters = async () => {

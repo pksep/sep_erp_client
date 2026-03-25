@@ -374,6 +374,7 @@ const resetSelected = (): void => {
 
 onBeforeMount(async () => {
   clearPagination();
+  stateDeficitIzdTable.loader = true;
   await fetchProductDeficit();
 });
 

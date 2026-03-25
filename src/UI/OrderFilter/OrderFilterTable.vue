@@ -108,7 +108,7 @@
 
       <template v-if="isLoading">
         <YTableRow v-for="l in 5" :key="l" class="order-filter-table__row">
-          <YTableTd v-for="i in 4" :key="i" class="order-filter-table__td">
+          <YTableTd v-for="i in 3" :key="i" class="order-filter-table__td">
             <YSkeleton class="order-filter-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -126,7 +126,7 @@
       </template>
 
       <YTableRow v-if="isPaginating" class="order-filter-table__row">
-        <YTableTd v-for="i in 4" :key="i" class="order-filter-table__td">
+        <YTableTd v-for="i in 3" :key="i" class="order-filter-table__td">
           <YSkeleton class="order-filter-table__skeleton" />
         </YTableTd>
       </YTableRow>

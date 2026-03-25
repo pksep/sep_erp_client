@@ -264,7 +264,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 5" :key="l" class="table-operation-new__row">
-          <YTableTd v-for="i in 9" :key="i" class="table-operation-new__td">
+          <YTableTd v-for="i in 8" :key="i" class="table-operation-new__td">
             <YSkeleton class="table-operation-new__skeleton" />
           </YTableTd>
 
@@ -373,17 +373,6 @@
             />
           </YTableTd>
 
-          <!-- Дата плановой отгрузки -->
-          <YTableTd
-            class="table-operation-new__td"
-            :class="{
-              'no-print': !selectedColumns.has('dateShipment')
-            }"
-            :data-testid="`${props.dataTestid}-TdDateShipment-${item.id}`"
-          >
-            {{ item.dateShipment }}
-          </YTableTd>
-
           <!-- Обозначение -->
           <YTableTd
             class="table-operation-new__td"
@@ -422,17 +411,6 @@
             :data-testid="`${props.dataTestid}-TdCount-${item.id}`"
           >
             {{ item.count }}
-          </YTableTd>
-
-          <!-- Дата по срочности -->
-          <YTableTd
-            class="table-operation-new__td"
-            :class="{
-              'no-print': !selectedColumns.has('dateUrgency')
-            }"
-            :data-testid="`${props.dataTestid}-TdDateUrgency-${item.id}`"
-          >
-            {{ item.dateUrgency }}
           </YTableTd>
 
           <!-- Дата плановой отгрузки -->
@@ -661,7 +639,7 @@
       </template>
 
       <YTableRow v-if="isPaginating" class="table-operation-new__row">
-        <YTableTd v-for="i in 9" :key="i" class="table-operation-new__td">
+        <YTableTd v-for="i in 8" :key="i" class="table-operation-new__td">
           <YSkeleton class="table-operation-new__skeleton" />
         </YTableTd>
 

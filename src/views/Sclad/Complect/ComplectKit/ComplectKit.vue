@@ -280,7 +280,7 @@
                     class="complect-table__row"
                   >
                     <YTableTd
-                      v-for="i in 22"
+                      v-for="i in 21"
                       :key="i"
                       class="complect-table__td"
                     >
@@ -569,7 +569,7 @@
                   v-if="state.isPaginating"
                   class="complect-table__row"
                 >
-                  <YTableTd v-for="i in 22" :key="i" class="complect-table__td">
+                  <YTableTd v-for="i in 21" :key="i" class="complect-table__td">
                     <YSkeleton class="complect-table__skeleton" />
                   </YTableTd>
                 </YTableRow>
