@@ -34,13 +34,14 @@
         </YTableTh>
 
         <YTableTh
-          v-for="date in datesArray"
+          v-for="(date, idx) in datesArray"
           :key="date"
           class="workload-table__th workload-table__th_date"
           :class="[
             {
               'workload-table__th_past':
-                new Date(date) < new Date() && !(getLocalDate(date) === today)
+                new Date(date) < new Date() && !(getLocalDate(date) === today),
+              'workload-table__th_first-date': idx === 0
             }
           ]"
           :data-testid="`${dataTestid}-HeadRow-ThDate`"
@@ -74,6 +75,20 @@
             class="workload-table__td workload-table__td_cells"
             colspan="3"
           >
+            <div class="workload-table__wrapper">
+              <div
+                class="workload-table__cell workload-table__cell_number center"
+              ></div>
+
+              <div
+                class="workload-table__cell workload-table__cell_operation link"
+              ></div>
+
+              <div
+                class="workload-table__cell workload-table__cell_debt workload-table__td_red center"
+              ></div>
+            </div>
+
             <div
               v-for="(operation, idx) in executer.operations"
               :key="operation.typeOperationId"
@@ -295,14 +310,12 @@ th.workload-table__th {
   line-height: 100%;
 }
 
-.workload-table__cell_operation,
 .workload-table__th_operation {
   position: sticky;
   left: 0;
   width: 300px;
 }
 
-.workload-table__cell_number,
 .workload-table__th_number {
   position: sticky;
   left: 300px;
@@ -313,13 +326,21 @@ th.workload-table__th {
   position: sticky;
   left: 364px;
   width: 285px;
-  border-right: 0.5px solid var(--border-color);
 }
 
-.workload-table__cell_debt,
 .workload-table__th_debt,
 .workload-table__th_date {
   width: 122px;
+}
+
+.workload-table__th_debt {
+  position: sticky;
+  left: 649px;
+  border-right: 0.5px solid var(--border-color);
+}
+
+.workload-table__th_first-date {
+  border-left: 0.5px solid transparent;
 }
 
 .workload-table__th_past {
@@ -338,15 +359,13 @@ th.workload-table__th {
   background-color: var(--white);
 }
 
-.workload-table__row_executer .workload-table__td:first-child {
-  position: sticky;
-  left: 300px;
-  background-color: var(--white);
-}
-
 .workload-table__row:hover
   :is(.workload-table__td:first-child, .workload-table__td:nth-child(2)) {
   background-color: var(--primary-hover-light-color);
+}
+
+.workload-table__row_operation:first-child .workload-table__td {
+  border-top: none;
 }
 
 .workload-table__td {
@@ -361,29 +380,65 @@ th.workload-table__th {
 }
 
 td.workload-table__td_cells {
+  position: sticky;
+  left: 300px;
   padding: 0;
-  height: 40px;
   border: none;
+  border-top: none;
 }
 
 .workload-table__cells {
   display: flex;
   height: 100%;
+  min-height: 42px;
+}
+
+.workload-table__wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  width: 100%;
+  display: flex;
 }
 
 .workload-table__cell {
-  /* min-height: 40px; */
+  padding: 11.5px 8px;
   display: flex;
   align-items: center;
+  z-index: 1;
+  background-color: var(--white);
+  border-left: 0.5px solid var(--border-color);
+  border-top: 0.5px solid var(--border-color);
+}
+
+.workload-table__wrapper > .workload-table__cell {
+  border-left: none;
+  border-top: none;
+}
+
+.workload-table__row_operation:first-child
+  .workload-table__cells:nth-child(2)
+  > .workload-table__cell {
+  border-top: 0.5px solid transparent;
+}
+
+.workload-table__cell.workload-table__td_red {
+  background-color: var(--ban-active-color);
 }
 .workload-table__cell_number {
   justify-content: center;
+  flex: 0.135 0 64px;
 }
 
 .workload-table__cell_operation {
+  flex: 0.605 0 285px;
 }
 
 .workload-table__cell_debt {
   justify-content: center;
+  flex: 0.26 0 122px;
 }
 </style>
