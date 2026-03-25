@@ -19,7 +19,7 @@
           <div class="order-filter-table__cell-wrapper">
             <YTooltip
               position="top-right"
-              :hint="$t('orderFilter.tooltip.resetLabel')"
+              :hint="$tt('orderFilter.tooltip.resetLabel')"
               :is-can-show="disabledReset"
             >
               <YButton
@@ -46,11 +46,11 @@
           :data-testid="`${props.dataTestid}-Th-Order`"
         >
           <template v-if="props.typeEntity === OrderTypeEnum.buyer">
-            {{ $t('orderFilter.table.headers.order') }}
+            {{ $tt('orderFilter.table.headers.order') }}
           </template>
 
           <template v-else-if="props.typeEntity === OrderTypeEnum.sclad">
-            {{ $t('orderFilter.table.headers.storage') }}
+            {{ $tt('orderFilter.table.headers.storage') }}
           </template>
         </YTableTh>
 
@@ -58,7 +58,7 @@
           class="order-filter-table__th order-filter-table__cell"
           :data-testid="`${props.dataTestid}-Th-PlaneDate`"
         >
-          {{ $t('orderFilter.table.headers.planeDate') }}
+          {{ $tt('orderFilter.table.headers.planeDate') }}
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -69,7 +69,7 @@
         class="order-filter-table__search"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
-        :placeholder="$t('orderFilter.table.placeholder.search')"
+        :placeholder="$tt('orderFilter.table.placeholder.search')"
         @choosed="unmountSearch"
         @enter="unmountSearch"
       />
@@ -83,7 +83,7 @@
       >
         <YTableTd
           class="order-filter-table__td order-filter-table__td-selected order-filter-table__td_non-padding"
-          colspan="4"
+          colspan="3"
           :data-testid="`${props.dataTestid}-Td-Selected`"
         >
           <div class="order-filter-table__scroll-wrapper">
@@ -154,6 +154,7 @@ import {
   useTemplateRef,
   watch
 } from 'vue';
+import { $tt } from '@/utils/translate';
 
 defineOptions({
   name: 'OrderFilterTable',
