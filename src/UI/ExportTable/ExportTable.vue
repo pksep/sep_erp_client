@@ -202,11 +202,13 @@ const handleSearch = (key: string): void => {
           key
             .toLowerCase()
             .split(' ')
-            .every(val =>
-              $tt(`${props.translationPrefix}.${col.field}`)
-                .toLowerCase()
-                .includes(val)
-            )
+            .every(val => {
+              const field = props.translationPrefix
+                ? $tt(`${props.translationPrefix}.${col.field}`)
+                : col.label;
+
+              return field.toLowerCase().includes(val);
+            })
         )
       )
     );
