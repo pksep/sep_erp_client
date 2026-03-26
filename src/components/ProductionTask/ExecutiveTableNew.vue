@@ -21,7 +21,9 @@
       <col class="executive-table__col executive-table__col_description" />
 
       <!-- Создать отметку -->
-      <col class="executive-table__col executive-table__col_create-mark" />
+      <col
+        class="executive-table__col executive-table__col_create-mark no-print"
+      />
 
       <!-- Тип -->
       <col class="executive-table__col executive-table__col_type" />
@@ -112,7 +114,7 @@
 
         <YTableTh class="executive-table__th" rowspan="2"> Описание </YTableTh>
 
-        <YTableTh class="executive-table__th" rowspan="2">
+        <YTableTh class="executive-table__th no-print" rowspan="2">
           Создать отметку
         </YTableTh>
 
@@ -333,7 +335,7 @@
         </YTableTd>
 
         <!-- Создать отметку -->
-        <YTableTd class="executive-table__td">
+        <YTableTd class="executive-table__td no-print">
           <div class="executive-table__wrapper">
             <YButton
               class="executive-table__button"

@@ -50,6 +50,7 @@
 
         <!-- Создать отметку -->
         <col
+          class="no-print"
           style="width: 80px"
           :data-testid="`${dataTestid}-Table-ColumnCreateMark`"
         />
@@ -227,7 +228,7 @@
           </YTableTh>
 
           <YTableTh
-            class="executive-table__th"
+            class="executive-table__th no-print"
             rowspan="2"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThCreateMark`"
           >
@@ -606,7 +607,7 @@
               <!-- Создать отметку -->
               <YTableTd
                 id="executive-table__td_mark"
-                class="executive-table__td"
+                class="executive-table__td no-print"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMark`"
               >
                 <div
