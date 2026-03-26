@@ -255,11 +255,11 @@ const useMetalloworkingTableOperation = (
 
   const paginationFetch = async (): Promise<void> => {
     try {
-      state.isPaginating = false;
+      state.isPaginating = true;
       state.page = state.page + 1;
       await fetchOperations();
     } finally {
-      state.isPaginating = true;
+      state.isPaginating = false;
     }
   };
 
