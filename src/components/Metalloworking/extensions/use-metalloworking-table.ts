@@ -20,7 +20,8 @@ import {
   IFiltersByParents,
   EntityTypes,
   ModelDetal,
-  tablesEnumConfig
+  tablesEnumConfig,
+  metalloworkingTableConfig
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, reactive, watch } from 'vue';
@@ -155,10 +156,11 @@ const useMetalloworkinTable = (options?: {
     }
   });
 
-  const visibleColumns = computed<tablesEnumConfig[]>(() =>
-    configTables.value.metalworking
-      .filter(item => item.isShow)
-      .map(item => item.columnName)
+  const visibleColumns = computed<tablesEnumConfig[]>(
+    () =>
+      configTables.value.metalworking
+        ?.filter(item => item.isShow)
+        ?.map(item => item.columnName) || metalloworkingTableConfig
   );
 
   const printedOptionsColumn = computed(() => {

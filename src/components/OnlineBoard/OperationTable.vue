@@ -874,7 +874,8 @@ import {
   ModelOperation,
   ModelMarks,
   IzdType,
-  tablesEnumConfig
+  tablesEnumConfig,
+  onlineBoardTableConfig
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -993,10 +994,11 @@ const getMaxLengthOperation = computed(() => {
   return maxSize;
 });
 
-const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.online_board
-    .filter(item => item.isShow)
-    .map(item => item.columnName)
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value.online_board
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || onlineBoardTableConfig
 );
 
 const state = reactive({

@@ -97,6 +97,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive, watch } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import {
+  metalDeficitByAssembleTableConfig,
   ModelOperation,
   StockOrderType,
   tablesEnumConfig
@@ -248,10 +249,11 @@ const state = reactive<{
   ]
 });
 
-const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.metalworking_deficit_by_assemble
-    .filter(item => item.isShow)
-    .map(item => item.columnName)
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value.metalworking_deficit_by_assemble
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || metalDeficitByAssembleTableConfig
 );
 
 watch(isOpen, () => {

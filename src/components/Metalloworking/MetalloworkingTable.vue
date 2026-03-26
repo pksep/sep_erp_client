@@ -901,8 +901,6 @@ const getItemsWithActions = (
   });
 
 onMounted(() => {
-  console.log('configTables.value', configTables.value);
-
   init();
 });
 </script>

@@ -77,12 +77,11 @@ router.beforeEach(
       }
 
       await isAuth(to, from, next);
-      tablesStore.getConfigTables();
+      await tablesStore.getConfigTables();
     } catch (e) {
       showMessage('', e.message, 'e');
       setTimeout(() => {
         authStore.unAuth();
-        tablesStore.clearConfigTables();
       }, 1000);
     }
   }

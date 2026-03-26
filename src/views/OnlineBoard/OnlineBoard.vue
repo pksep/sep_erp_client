@@ -103,6 +103,7 @@ import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import {
   ModelOperation,
+  onlineBoardTableConfig,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -204,10 +205,11 @@ const state = reactive<{
   exportColumns: []
 });
 
-const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.online_board
-    .filter(item => item.isShow)
-    .map(item => item.columnName)
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value.online_board
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || onlineBoardTableConfig
 );
 
 watch(

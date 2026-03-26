@@ -1071,7 +1071,8 @@ import {
   ModelMarks,
   worksHors,
   IzdType,
-  tablesEnumConfig
+  tablesEnumConfig,
+  onlineBoardProductionTableConfig
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -1145,7 +1146,7 @@ const dynamicCountColumn = computed<number>(() => {
 
   let count = visibleColumns.value.length;
 
-  // count += 1;
+  count += 1;
 
   if (props.workingType !== StockOrderType.ass) {
     assIncludeColumns.forEach(item => {
@@ -1155,7 +1156,7 @@ const dynamicCountColumn = computed<number>(() => {
     });
   }
 
-  let countOperation = 1;
+  let countOperation = 0;
   if (visibleColumns.value.includes(tablesEnumConfig.operationList)) {
     for (const item of props.items) {
       countOperation = Math.max(countOperation, item?.operations?.length || 0);
@@ -1173,6 +1174,8 @@ const mainCountColumn = computed(() => {
     tablesEnumConfig.totalTime,
     tablesEnumConfig.totalRemainingTime
   ];
+
+  if (visibleColumns.value.includes(tablesEnumConfig.operationList)) count--;
 
   notIncludeColumns.forEach(item => {
     if (visibleColumns.value.includes(item)) {
@@ -1193,10 +1196,11 @@ const getMaxLengthOperation = computed(() => {
   return maxSize;
 });
 
-const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.online_board_production
-    .filter(item => item.isShow)
-    .map(item => item.columnName)
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value.online_board_production
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || onlineBoardProductionTableConfig
 );
 
 const state = reactive({

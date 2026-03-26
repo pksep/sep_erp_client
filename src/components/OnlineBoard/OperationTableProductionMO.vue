@@ -834,7 +834,8 @@ import {
   EntityTypes,
   IzdType,
   ActionEntityTypes,
-  tablesEnumConfig
+  tablesEnumConfig,
+  metalDeficitByAssembleTableConfig
 } from '@pksep/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
@@ -892,17 +893,15 @@ const dynamicCountColumn = computed<number>(() => {
 
   let count = visibleColumns.value.length;
 
-  // count += 1;
+  count += 1;
 
-  if (props.workingType !== StockOrderType.ass) {
-    assIncludeColumns.forEach(item => {
-      if (visibleColumns.value.includes(item)) {
-        count -= 1;
-      }
-    });
-  }
+  assIncludeColumns.forEach(item => {
+    if (visibleColumns.value.includes(item)) {
+      count -= 1;
+    }
+  });
 
-  let countOperation = 1;
+  let countOperation = 0;
   if (visibleColumns.value.includes(tablesEnumConfig.operationList)) {
     for (const item of props.items) {
       countOperation = Math.max(
@@ -921,6 +920,8 @@ const mainCountColumn = computed(() => {
 
   count -= countNotIncludeColumns.value;
 
+  if (visibleColumns.value.includes(tablesEnumConfig.operationList)) count--;
+
   return count;
 });
 
@@ -934,10 +935,11 @@ const getMaxLengthOperation = computed(() => {
   return maxSize;
 });
 
-const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.metalworking_deficit_by_assemble
-    .filter(item => item.isShow)
-    .map(item => item.columnName)
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value.metalworking_deficit_by_assemble
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || metalDeficitByAssembleTableConfig
 );
 
 const countNotIncludeColumns = computed(() => {

@@ -136,6 +136,7 @@ import {
   IzdType,
   ModelMarks,
   ModelOperation,
+  productionTaskByOperationTableConfig,
   StockOrderType,
   tablesEnumConfig,
   worksHors
@@ -284,10 +285,11 @@ const state = reactive<{
   ]
 });
 
-const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.production_task_by_operation
-    .filter(item => item.isShow)
-    .map(item => item.columnName)
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value.production_task_by_operation
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || productionTaskByOperationTableConfig
 );
 
 /**

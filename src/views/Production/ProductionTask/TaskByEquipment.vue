@@ -185,7 +185,8 @@ import {
   worksHors,
   IGetByEquipment,
   ModelEquipment,
-  tablesEnumConfig
+  tablesEnumConfig,
+  productionTaskByEquipmentTableConfig
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
@@ -300,9 +301,12 @@ const state = reactive<{
     },
     {
       label: 'Кол-во заказанное по ПЗ',
+      field: tablesEnumConfig.orderedByProduction
+    },
+    {
+      label: 'Осталось сделать',
       field: tablesEnumConfig.remainingByProductionTask
     },
-    { label: 'Осталось сделать', field: tablesEnumConfig.orderedByProduction },
     {
       label: 'Время на изготовление ч/мин',
       field: tablesEnumConfig.timeToProduction
@@ -321,10 +325,11 @@ const executiveTable = useTemplateRef<InstanceType<
   typeof ExecutiveEquipment
 > | null>('table');
 
-const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.production_task_by_equipment
-    .filter(item => item.isShow)
-    .map(item => item.columnName)
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value.production_task_by_equipment
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || productionTaskByEquipmentTableConfig
 );
 
 const unmountChangeIndex = async (): Promise<void> => {

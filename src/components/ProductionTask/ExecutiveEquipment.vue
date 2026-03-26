@@ -124,16 +124,16 @@
 
       <!-- Кол-во заказанное по ПЗ -->
       <col
-        v-if="
-          visibleColumns.includes(tablesEnumConfig.remainingByProductionTask)
-        "
+        v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
         style="width: 120px"
         :data-testid="`${dataTestid}-Table-ColumnQuantity`"
       />
 
       <!-- Осталось сделать -->
       <col
-        v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
+        v-if="
+          visibleColumns.includes(tablesEnumConfig.remainingByProductionTask)
+        "
         style="width: 100px"
         :data-testid="`${dataTestid}-Table-ColumnQuantityLeft`"
       />
@@ -405,14 +405,12 @@
         </YTableTh>
 
         <YTableTh
-          v-if="
-            visibleColumns.includes(tablesEnumConfig.remainingByProductionTask)
-          "
+          v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
           class="executive-table__th executive-table__th_count-by-production-task"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(
-              tablesEnumConfig.remainingByProductionTask
+              tablesEnumConfig.orderedByProduction
             )
           }"
           :data-testid="`${dataTestid}-HeadRow1-ThCountByProductionTask`"
@@ -421,12 +419,14 @@
         </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
+          v-if="
+            visibleColumns.includes(tablesEnumConfig.remainingByProductionTask)
+          "
           class="executive-table__th executive-table__th_remaining"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(
-              tablesEnumConfig.orderedByProduction
+              tablesEnumConfig.remainingByProductionTask
             )
           }"
           :data-testid="`${dataTestid}-HeadRow1-ThRemaining`"
@@ -965,9 +965,7 @@
             <!-- Кол-во заказанное по ПЗ -->
             <YTableTd
               v-if="
-                visibleColumns.includes(
-                  tablesEnumConfig.remainingByProductionTask
-                )
+                visibleColumns.includes(tablesEnumConfig.orderedByProduction)
               "
               class="executive-table__td center"
               :data-testid="`${dataTestid}-Row${item.id}-CountByProductionTask`"
@@ -978,7 +976,9 @@
             <!-- Осталось сделать -->
             <YTableTd
               v-if="
-                visibleColumns.includes(tablesEnumConfig.orderedByProduction)
+                visibleColumns.includes(
+                  tablesEnumConfig.remainingByProductionTask
+                )
               "
               class="executive-table__td center"
               :data-testid="`${dataTestid}-Row${item.id}-Remaining`"
@@ -1357,6 +1357,7 @@ import { getTimeFromMinute } from '@/utils/time';
 import {
   IzdType,
   ProductionOperationType,
+  productionTaskByEquipmentTableConfig,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -1512,10 +1513,11 @@ const afterCalcCountColumns = computed(() => {
   return count;
 });
 
-const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.production_task_by_equipment
-    .filter(item => item.isShow)
-    .map(item => item.columnName)
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value.production_task_by_equipment
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || productionTaskByEquipmentTableConfig
 );
 
 const unmountCloseModal = (): void => {

@@ -1429,6 +1429,7 @@ import TableImage from '@/UI/TableImage.vue';
 import {
   IzdType,
   ProductionOperationType,
+  productionTaskByUserTableConfig,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -1598,10 +1599,11 @@ const afterCountColumn = computed(() => {
   return count;
 });
 
-const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.production_task_by_user
-    .filter(item => item.isShow)
-    .map(item => item.columnName)
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value.production_task_by_user
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || productionTaskByUserTableConfig
 );
 
 const handleChangeOrder = (val: {

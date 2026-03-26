@@ -156,6 +156,7 @@ import {
   ModelOperation,
   moreMinusNum,
   ProductionOperationType,
+  productionTaskByUserTableConfig,
   StockOrderType,
   tablesEnumConfig,
   worksHors
@@ -296,10 +297,11 @@ const state = reactive<{
 
 const executiveContent = useTemplateRef('executiveContent');
 
-const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.production_task_by_user
-    .filter(item => item.isShow)
-    .map(item => item.columnName)
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value.production_task_by_user
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || productionTaskByUserTableConfig
 );
 
 const unmountChangeIndex = async (): Promise<void> => {

@@ -117,6 +117,7 @@ import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import {
   ModelOperation,
+  onlineBoardProductionTableConfig,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -185,10 +186,11 @@ const state = reactive({
   exportColumns: []
 });
 
-const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.online_board_production
-    .filter(item => item.isShow)
-    .map(item => item.columnName)
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value.online_board_production
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || onlineBoardProductionTableConfig
 );
 
 const getOnlineBoardItems = computed(() => {

@@ -1179,6 +1179,7 @@ import { showMessage } from '@/utils';
 import {
   IzdType,
   ProductionOperationType,
+  productionTaskByOperationTableConfig,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -1373,10 +1374,11 @@ const unmountCloseModal = (): void => {
   state.selectedType = null;
 };
 
-const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.production_task_by_operation
-    .filter(item => item.isShow)
-    .map(item => item.columnName)
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value.production_task_by_operation
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || productionTaskByOperationTableConfig
 );
 
 watch(
