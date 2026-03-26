@@ -9,6 +9,7 @@
           data-testid="Rack-PaginationTable"
           type="item"
           :count="state.allRacksCount"
+          :is-loading="state.loader"
           :item-id="state.selectedRackId"
           :items="state.allRacks"
           :show-search="false"
@@ -50,7 +51,6 @@
           </YButton>
         </div>
       </div>
-      <Loader v-if="state.loader" data-testid="Rack-Loader" />
       <ModalConfirm
         :open="state.banDialogOpen"
         @unmount-close="state.banDialogOpen = false"

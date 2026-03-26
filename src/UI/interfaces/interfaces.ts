@@ -168,7 +168,9 @@ export interface IPaginationProps extends IDataTestidProp {
   len?: number;
 }
 
-export interface IPaginationTableProps extends IDataTestidProp {
+export interface IPaginationTableProps
+  extends IDataTestidProp,
+    ITableLoadProps {
   showSearch?: boolean;
   items?: any[];
   type?: string;
