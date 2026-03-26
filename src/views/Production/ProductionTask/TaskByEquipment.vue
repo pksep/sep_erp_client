@@ -67,6 +67,7 @@
               v-model="isOpen"
               class="task-by-equipment__chip"
               name="settings"
+              data-testid="TaskByEquipment-Content-LabelDateTime-Settings"
               :value="true"
             >
               <YIcon height="24" name="settings" width="24" />

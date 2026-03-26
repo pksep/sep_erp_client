@@ -1,23 +1,53 @@
 <template>
-  <BasePage class="task-by-operation">
+  <BasePage
+    class="task-by-operation"
+    data-testid="TaskByOperationMetalloworking"
+  >
     <template #title> Производственные задания по операции </template>
 
     <template #default>
-      <div id="task-by-operation-content" class="task-by-operation__content">
-        <div class="task-by-operation__label">
-          <div class="task-by-operation__label-title">Операция:</div>
-          <div class="task-by-operation__equipment">
+      <div
+        id="task-by-operation-content"
+        class="task-by-operation__content"
+        data-testid="TaskByOperationMetalloworking-Content"
+      >
+        <div
+          class="task-by-operation__label"
+          data-testid="TaskByOperationMetalloworking-Content-OperationLabel"
+        >
+          <div
+            class="task-by-operation__label-title"
+            data-testid="TaskByOperationMetalloworking-Content-OperationLabel-Title"
+          >
+            Операция:
+          </div>
+          <div
+            class="task-by-operation__equipment"
+            data-testid="TaskByOperationMetalloworking-Content-OperationLabel-Name"
+          >
             {{ state.data.operation?.name }}
           </div>
         </div>
 
-        <div class="task-by-operation__row">
-          <div class="task-by-operation__label">
-            <YCalendar is-range :range @change="handleChange" />
+        <div
+          class="task-by-operation__row"
+          data-testid="TaskByOperationMetalloworking-Content-Row"
+        >
+          <div
+            class="task-by-operation__label"
+            data-testid="TaskByOperationMetalloworking-Content-Row-Label"
+          >
+            <YCalendar
+              data-testid="TaskByOperationMetalloworking-Content-Row-Label-DateRange"
+              is-range
+              :range
+              @change="handleChange"
+            />
 
             <YBaseFilter
               v-model="stateEquipments.equipmentIds"
               class="task-by-operation__equipment-filter"
+              data-testid="TaskByOperationMetalloworking-Content-Row-Label-EquipmentFilter"
               default-option="Не выбрано"
               title="Оборудование:"
               is-posible-to-clear
@@ -29,6 +59,7 @@
             <Chip
               v-model="isOpen"
               class="task-by-operation__chip"
+              data-testid="TaskByOperationMetalloworking-Content-Row-Label-Settings"
               name="settings"
               :value="true"
             >
@@ -52,11 +83,18 @@
           </Accordion>
         </div>
 
-        <div class="task-by-operation__row-table">
-          <div class="task-by-operation__list">
+        <div
+          class="task-by-operation__row-table"
+          data-testid="TaskByOperationMetalloworking-Content-RowTable"
+        >
+          <div
+            class="task-by-operation__list"
+            data-testid="TaskByOperationMetalloworking-Content-RowTable-List"
+          >
             <ExecutiveTableNew
               ref="table"
               class="task-by-operation__table"
+              data-testid="TaskByOperationMetalloworking-Content-RowTable-List-Table"
               :items="state.positions"
               :product-type="productionOperationType"
               :search-value="state.searchString"
@@ -74,6 +112,7 @@
             <ExportTable
               v-if="isOpen"
               class="task-by-operation__select"
+              data-testid="TaskByOperationMetalloworking-Content-RowTable-List-Select"
               :check-columns="state.selectedColumns"
               :columns="state.exportColumns"
               @unmount-cancel="handleCloseSelectColumns"
@@ -100,6 +139,7 @@
         <YButton
           id="task-by-operation-print"
           class="task-by-operation__button"
+          data-testid="TaskByOperationMetalloworking-Content-ButtonPrint"
           size="small"
           @click="handlePrint"
         >

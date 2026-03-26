@@ -84,6 +84,7 @@
         <Chip
           v-model="settingsModel"
           class="board-filters__chip"
+          data-testid="BoardFilters-Settings"
           name="settings"
           :value="true"
         >

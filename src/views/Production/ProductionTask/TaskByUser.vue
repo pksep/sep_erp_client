@@ -66,6 +66,7 @@
             <Chip
               v-model="isOpen"
               class="task-by-user__chip"
+              data-testid="TaskByUser-Content-Settings"
               name="settings"
               :value="true"
             >

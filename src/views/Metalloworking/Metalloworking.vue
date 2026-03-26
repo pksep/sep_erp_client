@@ -68,6 +68,7 @@
             <Chip
               v-model="state.isOpenSettings"
               class="metalloworking__chip"
+              data-testid="Metalloworking-Content-WithFilters-Filters-Settings"
               name="settings"
               :value="true"
             >
