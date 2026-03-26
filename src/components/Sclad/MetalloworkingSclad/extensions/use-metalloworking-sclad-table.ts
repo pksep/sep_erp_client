@@ -254,6 +254,8 @@ const useMetalloworkinScladTable = (options?: {
         state.isPaginating = true;
         state.page += 1;
         await fetchOrderPagination();
+      } catch {
+        state.page -= 1;
       } finally {
         state.isPaginating = false;
       }

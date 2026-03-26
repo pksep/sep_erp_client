@@ -344,10 +344,12 @@ const useDeficitMaterialTable = (
   };
 
   const paginationFetch = async (): Promise<void> => {
-    state.page++;
     try {
+      state.page++;
       state.isPaginating = true;
       await fetchMaterials();
+    } catch {
+      state.page--;
     } finally {
       state.isPaginating = false;
     }

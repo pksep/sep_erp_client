@@ -267,6 +267,8 @@ const useDeficitCbedTable = (
     try {
       state.isPaginating = true;
       await fetchCbedDeficit();
+    } catch {
+      state.page--;
     } finally {
       state.isPaginating = false;
     }

@@ -518,11 +518,10 @@ const fetchHistory = async (): Promise<void> => {
     });
   } finally {
     state.loader = false;
+    nextTick(() => {
+      state.isCanFetch = true;
+    });
   }
-
-  nextTick(() => {
-    state.isCanFetch = true;
-  });
 };
 
 const paginationFetch = async (): Promise<any> => {
@@ -532,6 +531,8 @@ const paginationFetch = async (): Promise<any> => {
     state.isPaginating = true;
     const res = await fetchHistory();
     return res;
+  } catch {
+    state.page--;
   } finally {
     state.isPaginating = false;
   }

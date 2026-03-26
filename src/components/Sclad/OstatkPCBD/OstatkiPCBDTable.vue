@@ -239,7 +239,7 @@ const callPagination = event => {
     itemsCount: props.itemsCount,
     itemsLength: props.items.length,
     state: state,
-    scrollElement: `.ostatkipcbd-table__tWable`
+    scrollElement: `.scroll-wrapper__slot`
   });
 };
 

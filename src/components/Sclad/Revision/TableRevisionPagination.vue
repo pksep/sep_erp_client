@@ -350,34 +350,36 @@ const keySearch = async (str: string): Promise<void> => {
 };
 
 const updateData = async (entityId: number = null): Promise<void> => {
-  const paginationData: GetRemainsDtoZodType = {
-    page: state.page,
-    searchString: state.searchString,
-    entityType: props.typeObject,
-    entityId: null
-  };
+  try {
+    const paginationData: GetRemainsDtoZodType = {
+      page: state.page,
+      searchString: state.searchString,
+      entityType: props.typeObject,
+      entityId: null
+    };
 
-  if (entityId) paginationData.entityId = entityId;
+    if (entityId) paginationData.entityId = entityId;
 
-  const result = await scladStore.fetchRemainsPagination(paginationData);
+    const result = await scladStore.fetchRemainsPagination(paginationData);
 
-  if (props.typeObject === RevisionEntityTypes.detal) {
-    detalStore.addDetalPagination(result);
-  } else if (props.typeObject === RevisionEntityTypes.product) {
-    productStore.addProductsPagination(result);
-  } else if (props.typeObject === RevisionEntityTypes.cbed) {
-    cbedStore.addAllCbedPagination(result);
-  } else if (props.typeObject === RevisionEntityTypes.material) {
-    materialStore.pushAllMaterialsPagination(result);
-  } else if (props.typeObject === RevisionEntityTypes.instrument) {
-    instrumentStore.pushAllInstrumentPagination(result);
-  } else if (props.typeObject === RevisionEntityTypes.equipment) {
-    equipmentStore.pushAllEquipmentPagination(result);
-  } else if (props.typeObject === RevisionEntityTypes.inventary) {
-    inventaryStore.pushAllInventaryPagination(result);
+    if (props.typeObject === RevisionEntityTypes.detal) {
+      detalStore.addDetalPagination(result);
+    } else if (props.typeObject === RevisionEntityTypes.product) {
+      productStore.addProductsPagination(result);
+    } else if (props.typeObject === RevisionEntityTypes.cbed) {
+      cbedStore.addAllCbedPagination(result);
+    } else if (props.typeObject === RevisionEntityTypes.material) {
+      materialStore.pushAllMaterialsPagination(result);
+    } else if (props.typeObject === RevisionEntityTypes.instrument) {
+      instrumentStore.pushAllInstrumentPagination(result);
+    } else if (props.typeObject === RevisionEntityTypes.equipment) {
+      equipmentStore.pushAllEquipmentPagination(result);
+    } else if (props.typeObject === RevisionEntityTypes.inventary) {
+      inventaryStore.pushAllInventaryPagination(result);
+    }
+  } finally {
+    state.loader = false;
   }
-
-  state.loader = false;
 };
 
 const paginationFetch = async (): Promise<void> => {
@@ -385,6 +387,8 @@ const paginationFetch = async (): Promise<void> => {
     state.page += 1;
     state.isPaginating = true;
     await updateData();
+  } catch {
+    state.page--;
   } finally {
     state.isPaginating = false;
   }

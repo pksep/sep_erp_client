@@ -222,6 +222,8 @@ export const useDeficitIzdTable = (
     try {
       state.isPaginating = true;
       await fetchProductDeficit();
+    } catch {
+      state.page--;
     } finally {
       state.isPaginating = false;
     }

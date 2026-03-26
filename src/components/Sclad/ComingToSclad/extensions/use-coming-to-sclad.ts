@@ -134,11 +134,12 @@ const useComingToSclad = (
   };
 
   const paginationFetch = async (): Promise<void> => {
-    state.page++;
-    state.isPaginating = true;
     try {
-      state.isPaginating = false;
+      state.page++;
+      state.isPaginating = true;
       await fetchWaybill();
+    } catch {
+      state.page--;
     } finally {
       state.isPaginating = false;
     }

@@ -91,8 +91,10 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
         state.isPaginating = true;
         state.page += 1;
         await fetchShComplitPagination();
+      } catch {
+        state.page -= 1;
       } finally {
-        state.isPaginating = true;
+        state.isPaginating = false;
       }
     }
   };

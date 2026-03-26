@@ -94,9 +94,12 @@ const tableRackRef = ref(null);
 const unmountPaginationFetch = async (data: {
   page: number;
 }): Promise<void> => {
-  state.loader = true;
-  await rackStore.getAllRacks({ page: data.page });
-  state.loader = false;
+  try {
+    state.loader = true;
+    await rackStore.getAllRacks({ page: data.page });
+  } finally {
+    state.loader = false;
+  }
 };
 
 const clearAllRacks = (): void => {

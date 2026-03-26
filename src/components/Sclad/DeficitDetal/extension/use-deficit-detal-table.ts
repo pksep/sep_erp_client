@@ -242,11 +242,12 @@ export const useDeficitDetalTable = (
     };
 
   const paginationFetch = async (): Promise<void> => {
-    state.page = state.page + 1;
-
-    state.isPaginating = true;
     try {
+      state.page = state.page + 1;
+      state.isPaginating = true;
       await fetchProductDeficit();
+    } catch {
+      state.page--;
     } finally {
       state.isPaginating = false;
     }

@@ -67,11 +67,12 @@ const useOrderShipments = (
     };
 
   const paginationFetch = async (): Promise<void> => {
-    page.value++;
-
     try {
+      page.value++;
       state.value.isPaginating = true;
       await fetchShipmentPagination();
+    } catch {
+      page.value--;
     } finally {
       state.value.isPaginating = false;
     }

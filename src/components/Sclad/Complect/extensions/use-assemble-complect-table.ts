@@ -117,33 +117,36 @@ const useAssembleComplectTable = (
 
   const fetchComplects = async (): Promise<void> => {
     const func = async (): Promise<void> => {
-      let orderIds = [];
+      try {
+        let orderIds = [];
 
-      if (state.typeEntity === OrderTypeEnum.buyer) {
-        orderIds = state.shipmentsIds;
-      } else if (state.typeEntity === OrderTypeEnum.sclad) {
-        orderIds = state.stockIds;
+        if (state.typeEntity === OrderTypeEnum.buyer) {
+          orderIds = state.shipmentsIds;
+        } else if (state.typeEntity === OrderTypeEnum.sclad) {
+          orderIds = state.stockIds;
+        }
+
+        let byOrder: IFiltersByByOrder | undefined;
+        if (orderIds.length) {
+          byOrder = {
+            orderId: orderIds,
+            customer: state.typeEntity
+          };
+        }
+
+        await assembleStore.fetchAssemblePlan({
+          type: toValue(assembleType),
+          isShowDeactivate: state.isShowDeactivate,
+          page: state.page,
+          searchString: state.searchString,
+          byParents: state.byParents,
+          byOrder
+        });
+
+        state.items = getAssembles.value.map(getTableComplectItem);
+      } finally {
+        state.loader = false;
       }
-
-      let byOrder: IFiltersByByOrder | undefined;
-      if (orderIds.length) {
-        byOrder = {
-          orderId: orderIds,
-          customer: state.typeEntity
-        };
-      }
-
-      await assembleStore.fetchAssemblePlan({
-        type: toValue(assembleType),
-        isShowDeactivate: state.isShowDeactivate,
-        page: state.page,
-        searchString: state.searchString,
-        byParents: state.byParents,
-        byOrder
-      });
-
-      state.items = getAssembles.value.map(getTableComplectItem);
-      state.loader = false;
     };
 
     if (options?.decorators?.fetch) {
@@ -171,10 +174,12 @@ const useAssembleComplectTable = (
   };
 
   const paginationFetch = async (): Promise<void> => {
-    state.page = state.page + 1;
     try {
+      state.page = state.page + 1;
       state.isPaginating = true;
       await fetchComplects();
+    } catch {
+      state.page--;
     } finally {
       state.isPaginating = false;
     }
