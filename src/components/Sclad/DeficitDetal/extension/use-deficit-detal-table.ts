@@ -364,6 +364,7 @@ export const useDeficitDetalTable = (
       return time.toFixed(2);
     } catch (e) {
       console.error(e);
+      return '0';
     }
   };
 
