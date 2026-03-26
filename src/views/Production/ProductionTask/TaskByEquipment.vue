@@ -212,7 +212,12 @@ const state = reactive<{
   loader: true,
   data: {
     positions: [],
-    equipment: { name: '' }
+    equipment: { name: '' },
+    totalData: {
+      totalProductionTaskOrdered: 0,
+      totalProductionTime: 0,
+      totalRemaining: 0
+    }
   },
   tasks: [],
   totalInfo: {
@@ -392,13 +397,9 @@ const getTotalInfo = (positions: IGetByEquipment): IExecutiveBodyTotalProps => {
     timeToPrepare: 0
   };
 
-  positions.forEach(item => {
-    totalInfo.deficitTime += item.timeToPrepare;
-    totalInfo.remaining += leftToDo(item);
-    totalInfo.remainingForPt += item.orderedByCurrentTask;
-    totalInfo.timeToPrepare += getTimeToProduction(item);
-  });
-
+  totalInfo.remainingForPt = state.data.totalData.totalProductionTaskOrdered;
+  totalInfo.timeToPrepare = state.data.totalData.totalProductionTime;
+  totalInfo.remaining = state.data.totalData.totalRemaining;
   return totalInfo;
 };
 
@@ -541,14 +542,6 @@ const setData = async (equipmentId: number): Promise<void> => {
   );
 };
 
-watch(
-  () => state.searchString,
-  async () => {
-    const equipmentId = Number(route.params.equipmentId);
-    await setData(equipmentId);
-  }
-);
-
 /**
  * Инициализация данных
  */
@@ -575,7 +568,12 @@ const init = async (equipmentId: number): Promise<void> => {
 const reset = (): void => {
   state.data = {
     positions: [],
-    equipment: { name: '' }
+    equipment: { name: '' },
+    totalData: {
+      totalProductionTaskOrdered: 0,
+      totalProductionTime: 0,
+      totalRemaining: 0
+    }
   };
   state.tasks = [];
   executiveTable.value?.unmountCloseModal();
@@ -591,6 +589,14 @@ const setPath = (): void => {
     endDate: range.value?.end ? range.value?.end.toString() : null
   });
 };
+
+watch(
+  () => state.searchString,
+  async () => {
+    const equipmentId = Number(route.params.equipmentId);
+    await setData(equipmentId);
+  }
+);
 
 watch([() => range.value.start, () => range.value.end], () => {
   const equipmentId = Number(route.params.equipmentId);
