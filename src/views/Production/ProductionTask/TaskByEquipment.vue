@@ -389,7 +389,7 @@ const getTaskByEquipmentItem = (
   };
 };
 
-const getTotalInfo = (positions: IGetByEquipment): IExecutiveBodyTotalProps => {
+const getTotalInfo = (): IExecutiveBodyTotalProps => {
   const totalInfo: IExecutiveBodyTotalProps = {
     deficitTime: 0,
     remaining: 0,
@@ -404,7 +404,7 @@ const getTotalInfo = (positions: IGetByEquipment): IExecutiveBodyTotalProps => {
 };
 
 const setTotalTime = (): void => {
-  state.totalInfo = getTotalInfo(state.data.positions);
+  state.totalInfo = getTotalInfo();
 };
 
 const getType = (item: any): [IzdType, string] => {
