@@ -216,7 +216,8 @@ const state = reactive<{
     totalData: {
       totalProductionTaskOrdered: 0,
       totalProductionTime: 0,
-      totalRemaining: 0
+      totalRemaining: 0,
+      totalTimeToPrepare: 0
     }
   },
   tasks: [],
@@ -400,6 +401,7 @@ const getTotalInfo = (): IExecutiveBodyTotalProps => {
   totalInfo.remainingForPt = state.data.totalData.totalProductionTaskOrdered;
   totalInfo.timeToPrepare = state.data.totalData.totalProductionTime;
   totalInfo.remaining = state.data.totalData.totalRemaining;
+  totalInfo.deficitTime = state.data.totalData.totalTimeToPrepare;
   return totalInfo;
 };
 
@@ -572,7 +574,8 @@ const reset = (): void => {
     totalData: {
       totalProductionTaskOrdered: 0,
       totalProductionTime: 0,
-      totalRemaining: 0
+      totalRemaining: 0,
+      totalTimeToPrepare: 0
     }
   };
   state.tasks = [];
