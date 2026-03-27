@@ -398,6 +398,10 @@ header.authorization__header {
   align-items: center;
 }
 
+.login-form__header:has(.authorization-figure__logo--login:first-child) {
+  justify-content: flex-end;
+}
+
 header.login-form__header :deep(.authorization-figure__logo--login) {
   margin: 0;
   margin-right: 40px;
