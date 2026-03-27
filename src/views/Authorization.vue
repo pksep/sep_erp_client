@@ -196,6 +196,7 @@ import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import NewYearLights from '@/UI/Holidays/NewYearLights.vue';
+import { ILoginData } from '@/components/Authorization/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -204,21 +205,31 @@ const router = useRouter();
 
 const emits = defineEmits(['exit']);
 
-const state = reactive({
+const state = reactive<{
+  loginData: ILoginData;
+  loading: boolean;
+  image: string[];
+  isNotLogin: boolean;
+  isDisabledLogin: boolean;
+  sessions: any;
+}>({
   loginData: {
     tabels: [],
     logins: [],
     profiles: [],
-    password: ''
+    password: '',
+    login: '',
+    tabel: '',
+    id: 0
   },
   loading: false,
   image: [],
   isNotLogin: true,
   isDisabledLogin: false,
-  getUsers: computed(() => usersStore.getUsers),
-  getAuth: computed(() => authStore.getAuth),
   sessions: null
 });
+
+const getAuth = computed(() => authStore.getAuth);
 
 const unAuth = (): void => authStore.unAuth();
 
@@ -257,7 +268,7 @@ const login = async (data: {
     router.replace('/');
   }
 
-  if (!state.getAuth?.id) {
+  if (!getAuth.value?.id) {
     unAuth();
     emits('exit');
     return window.location.reload();
@@ -288,7 +299,10 @@ onMounted(async () => {
         .map(String),
       logins: userList.map(item => item.login),
       profiles: userList,
-      password: ''
+      password: '',
+      login: '',
+      tabel: '',
+      id: 0
     };
 
     const sessionForRemove = state.sessions.filter(

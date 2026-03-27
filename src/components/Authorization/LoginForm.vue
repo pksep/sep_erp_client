@@ -2,16 +2,19 @@
   <section class="login-form" :data-testid="props.dataTestid">
     <header class="login-form__header" data-testid="LoginForm-Header">
       <slot name="header" />
+
       <AuthorizationFigure
         class="authorization-figure__logo--login authorization-figure__logo--desktop"
         data-testid="LoginForm-Figure"
         variant="login"
       />
     </header>
+
     <div class="authorization__block--login" data-testid="LoginForm-Block">
       <h1 class="authorization__title" data-testid="LoginForm-Block-Title">
         Вход в ERP-систему
       </h1>
+
       <div
         class="authorization__inputs"
         data-testid="LoginForm-Inputs-TabelNumber"
@@ -22,6 +25,7 @@
           for="tabel"
           >Табельный номер</label
         >
+
         <YCombobox
           id="tabel"
           class="authorization__combobox"
@@ -36,13 +40,16 @@
           @keyup.enter="login"
         />
       </div>
+
       <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
         <label
           class="authorization__label authorization__label--darken"
           data-testid="LoginForm-Login-Label"
           for="initial"
-          >Логин</label
         >
+          Логин
+        </label>
+
         <YCombobox
           id="initial"
           class="authorization__combobox"
@@ -58,11 +65,13 @@
           @keyup.enter="login"
         />
       </div>
+
       <Password
         v-model="loginState.data.password"
         data-testid="LoginForm-Password"
         @keyup.enter="login"
       />
+
       <div
         class="authorization__save-account"
         data-testid="LoginForm-SaveAccount"
@@ -74,6 +83,7 @@
           data-testid="LoginForm-SaveAccount-Checkbox"
           size="big"
         />
+
         <label
           class="authorization__label authorization__label--checkbox"
           data-testid="LoginForm-Checkbox-Label"
@@ -82,6 +92,7 @@
           Запомнить аккаунт
         </label>
       </div>
+
       <YButton
         ref="buttonLoginRef"
         class="authorization__button--login"
@@ -92,8 +103,9 @@
         :disabled="loginState.isDisabledLogin"
         @click="login"
         @keyup.enter="login"
-        >Войти</YButton
       >
+        Войти
+      </YButton>
     </div>
   </section>
 </template>
@@ -102,29 +114,17 @@
 import { reactive, watch, onMounted, ref } from 'vue';
 import Password from '@/components/Authorization/Password';
 import AuthorizationFigure from '@/components/Authorization/AuthorizationFigure.vue';
-import type { IDataTestIdProp } from './interfaces/interfaces';
 import { showMessage } from '@/utils/';
-
-interface Profile {
-  id?: number;
-  login: string;
-  tabel: string;
-}
-
-interface LoginData extends Profile {
-  password: string | null;
-  logins: string[];
-  profiles: Profile[];
-  tabels: string[];
-}
+import { IDataTestidProp } from '@/utils/types/types';
+import { ILoginData } from '@/components/Authorization/interfaces/interfaces';
 
 interface State {
-  data: LoginData;
+  data: ILoginData;
   isSaveSession: boolean;
   isDisabledLogin: boolean;
 }
 
-const props = withDefaults(defineProps<IDataTestIdProp>(), {
+const props = withDefaults(defineProps<IDataTestidProp>(), {
   dataTestid: 'LoginForm'
 });
 
@@ -156,7 +156,7 @@ const loginState = reactive<State>({
 
 const buttonLoginRef = ref(null);
 
-const loginData = defineModel<LoginData | null>();
+const loginData = defineModel<ILoginData | null>();
 
 const findData = (): void => {
   const arrLogins = loginState.data.logins;
@@ -390,6 +390,12 @@ header.authorization__header {
   align-items: center;
   padding: 0 40px;
   width: 100%;
+}
+
+.login-form__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 header.login-form__header :deep(.authorization-figure__logo--login) {
