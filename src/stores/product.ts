@@ -136,10 +136,15 @@ export const useProductStore = defineStore('product', {
     },
 
     async fetchAllProductOperation(
-      dto: ProductPaginationDtoZodType
+      dto: Partial<ProductPaginationDtoZodType> = {}
     ): Promise<ModelProduct[]> {
+      const fullDto = {
+        page: 0,
+        ...dto
+      } as ProductPaginationDtoZodType;
+
       try {
-        const res = await useProductApi().fetchAllProductOperation(dto);
+        const res = await useProductApi().fetchAllProductOperation(fullDto);
         this.setProductWithOperationCount(res?.length || 0);
         return res;
       } catch (error) {

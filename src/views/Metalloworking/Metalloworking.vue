@@ -64,6 +64,21 @@
               :options="stateMetalloworkinTable.usersOptions"
               @click="unmountClickExecuterFilter"
             />
+
+            <Chip
+              v-model="state.isOpenSettings"
+              class="metalloworking__chip"
+              data-testid="Metalloworking-Content-WithFilters-Filters-Settings"
+              name="settings"
+              :value="true"
+            >
+              <YIcon
+                class="metalloworking__icon"
+                height="24"
+                name="settings"
+                width="24"
+              />
+            </Chip>
           </div>
 
           <div
@@ -87,13 +102,36 @@
               v-if="isOpenSelectTablePrint"
               class="metalloworking__select-print"
               data-testid="Metalloworking-Content-WithFilters-Table-SelectTablePrint"
-              translationPrefix="metalloworkingTable"
-              :columns="stateMetalloworkinTable.optionsSelectColumn"
-              :elements="stateMetalloworkinTable.items"
+              :columns="printedOptionsColumn"
               @unmount-cancel="unmountCloseSelectTablePrint"
               @unmount-print="handlePrint"
               @unmount-select="unmountSelectColumn"
             />
+
+            <ExportTable
+              v-if="isOpenSelectTableVisible"
+              class="metalloworking__select-print"
+              :check-columns="stateMetalloworkinTable.selectColumns"
+              :columns="stateMetalloworkinTable.optionsSelectColumn"
+              @unmount-cancel="unmountCloseSelectTableVisiblePage"
+              @unmount-select="unmountSelectColumn"
+            >
+              <template #description>
+                Укажите какие столбцы будут отображаться в таблице
+              </template>
+
+              <template #active-button>
+                <YButton
+                  class="metalloworking__button"
+                  data-testid="Metalloworking-Content-WithFilters-Buttons-PrintButton"
+                  data-tour-id="Metalloworking-PrintButton"
+                  size="small"
+                  @click="handleSaveConfig"
+                >
+                  Сохранить
+                </YButton>
+              </template>
+            </ExportTable>
           </ShiftTransition>
 
           <div
@@ -206,7 +244,7 @@ import {
   OrderTypeEnum,
   ProductionOperationType
 } from '@pksep/zod-shared';
-import { computed, onBeforeUnmount, onMounted, reactive } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -222,6 +260,7 @@ import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { showMessage } from '@/utils';
 import { useTour } from '@/extensions/use-tour';
 import { metalloworkingTour } from './metalloworking.tour';
+import Chip from '@/UI/Chips/Chip.vue';
 
 const authStore = useAuthStore();
 
@@ -240,7 +279,12 @@ const {
   callPagination: unmountScroll,
   clearPagination,
   fetchOrderPagination,
-  handlePrint
+  handlePrint,
+  unmountCloseSelectTableVisible,
+  isOpenSelectTableVisible,
+  unmountOpenSelectTableVisible,
+  handleSaveConfig,
+  printedOptionsColumn
 } = useMetalloworkinTable({
   decorators: {
     fetch: calle => {
@@ -286,6 +330,7 @@ const state = reactive<{
   selectedMetalloworkingIds: number[];
   loader: boolean;
   keyModal: number;
+  isOpenSettings: boolean;
 }>({
   isShowExecuter: false,
   isShowDetalByOperation: false,
@@ -293,7 +338,8 @@ const state = reactive<{
   selectExecuter: null,
   selectedMetalloworkingIds: [],
   loader: false,
-  keyModal: 0
+  keyModal: 0,
+  isOpenSettings: false
 });
 const unmountCloseModal = (): void => {
   state.isShowExecuter = false;
@@ -357,6 +403,22 @@ const handleClickArchive = (): void => {
   state.isShowConfirm = true;
 };
 
+const unmountCloseSelectTableVisiblePage = (): void => {
+  state.isOpenSettings = false;
+  unmountCloseSelectTableVisible();
+};
+
+watch(
+  () => state.isOpenSettings,
+  () => {
+    if (state.isOpenSettings) {
+      unmountOpenSelectTableVisible();
+    } else {
+      unmountCloseSelectTableVisible();
+    }
+  }
+);
+
 onMounted(async () => {
   clearPagination();
   await fetchOrderPagination();
@@ -386,7 +448,7 @@ onBeforeUnmount(async () => {
   width: 100%;
   display: grid;
   gap: 15px 10px;
-  grid-template-columns: var(--order-filter-width) minmax(200px, auto) auto;
+  grid-template-columns: var(--order-filter-width) minmax(200px, auto) 312px;
   /* grid-template-rows: 44px auto auto; */
   grid-template-areas:
     'order filter filter'
@@ -403,7 +465,7 @@ onBeforeUnmount(async () => {
 
 .metalloworking__with-filters:has(.metalloworking__select-print) {
   grid-template-areas:
-    'order filter select'
+    'order filter filter'
     'table table select'
     'footer footer select';
 }
@@ -412,14 +474,14 @@ onBeforeUnmount(async () => {
     .metalloworking__select-print
   ).metalloworking__with-filters:has(.order-filter_open) {
   grid-template-areas:
-    'order filter select'
+    'order filter filter'
     'order table select'
     'order footer select';
 }
 
 .metalloworking__select-print {
   grid-area: select;
-  --export-table-offset: 411px;
+  --export-table-offset: 473px;
   max-width: 312px;
 }
 
@@ -446,7 +508,7 @@ onBeforeUnmount(async () => {
 }
 
 .metalloworking__executor {
-  --width: 200px;
+  --width: max-width;
   --filter-padding: 10.5px 10px;
 }
 
@@ -478,5 +540,11 @@ onBeforeUnmount(async () => {
   display: flex;
   justify-self: end;
   gap: 10px;
+}
+
+.metalloworking__chip {
+  color: var(--text-neutral-color);
+  max-height: 44px;
+  padding: 9px;
 }
 </style>

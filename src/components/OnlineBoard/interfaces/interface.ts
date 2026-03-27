@@ -12,8 +12,9 @@ import {
 } from '@pksep/zod-shared';
 import { IRangeForDatePicker } from '@pksep/yui';
 import { ComputedRef } from 'vue';
+import { ITableProps } from '@/UI/interfaces/interfaces';
 
-export interface IOperationTabelProps {
+export interface IOperationTabelProps extends ITableProps {
   page: number;
   searchString: string;
   workingType?: StockOrderType;
@@ -63,7 +64,9 @@ export interface IBoardFilterProps {
   tooltipTextDate: string | undefined | null;
 }
 
-export interface IOperationTableProduction extends ITotalTimeForOnlineBoard {
+export interface IOperationTableProduction
+  extends ITotalTimeForOnlineBoard,
+    ITableProps {
   items?: any[];
   workingType: StockOrderType;
   searchString?: string;
