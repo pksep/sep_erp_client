@@ -80,6 +80,11 @@ export const useAuthStore = defineStore('auth', {
             message: 'Пользователь авторизован'
           };
         }
+
+        const tableStore = useTablesStore();
+        tableStore.clearConfigTables();
+        tableStore.getConfigTables();
+
         return {
           status: res.status,
           message: 'Произошла ошибка при авторизации'

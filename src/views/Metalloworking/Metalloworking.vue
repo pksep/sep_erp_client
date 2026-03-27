@@ -117,7 +117,7 @@
                   data-tour-id="Metalloworking-PrintButton"
                   size="small"
                   :disabled="isSending"
-                  @click="handleSaveConfig"
+                  @click="unmountSaveConfig"
                 >
                   Сохранить
                 </YButton>
@@ -393,6 +393,12 @@ const handleArchive = async (ids: number[]): Promise<void> => {
 
 const handleClickArchive = (): void => {
   state.isShowConfirm = true;
+};
+
+const unmountSaveConfig = async (): Promise<void> => {
+  await handleSaveConfig();
+
+  unmountCloseSelectTableVisiblePage();
 };
 
 const unmountCloseSelectTableVisiblePage = (): void => {
