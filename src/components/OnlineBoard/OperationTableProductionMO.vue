@@ -937,7 +937,7 @@ const getMaxLengthOperation = computed(() => {
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.metalworking_deficit_by_assemble
+    configTables.value?.metalworking_deficit_by_assemble
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || metalDeficitByAssembleTableConfig
 );

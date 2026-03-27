@@ -40,7 +40,7 @@ const useMetalloworkinTable = (options?: {
 }) => {
   const metalWorkingStore = useMetalworkingStore();
   const tablesStore = useTablesStore();
-  const { configTables } = storeToRefs(tablesStore);
+  const { configTables, isSending } = storeToRefs(tablesStore);
 
   const {
     isOpen: isOpenSelectTablePrint,
@@ -158,7 +158,7 @@ const useMetalloworkinTable = (options?: {
 
   const visibleColumns = computed<tablesEnumConfig[]>(
     () =>
-      configTables.value.metalworking
+      configTables.value?.metalworking
         ?.filter(item => item.isShow)
         ?.map(item => item.columnName) || metalloworkingTableConfig
   );
@@ -516,6 +516,8 @@ const useMetalloworkinTable = (options?: {
     });
 
     await tablesStore.setConfigTable('metalworking', items);
+
+    unmountCloseSelectTableVisible();
   };
 
   return {
@@ -537,7 +539,8 @@ const useMetalloworkinTable = (options?: {
     isOpenSelectTableVisible,
     unmountOpenSelectTableVisible,
     handleSaveConfig,
-    printedOptionsColumn
+    printedOptionsColumn,
+    isSending
   };
 };
 

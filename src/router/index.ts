@@ -62,7 +62,6 @@ router.beforeEach(
     next: NavigationGuardNext
   ) => {
     const authStore = useAuthStore();
-    const tablesStore = useTablesStore();
     try {
       routerSseEvents.setStore();
 
@@ -77,7 +76,6 @@ router.beforeEach(
       }
 
       await isAuth(to, from, next);
-      await tablesStore.getConfigTables();
     } catch (e) {
       showMessage('', e.message, 'e');
       setTimeout(() => {
@@ -92,6 +90,15 @@ router.afterEach(async (to: RouteLocationNormalized) => {
   nextTick(() => (document.title = String(title) || 'NPO Автоматив'));
 
   routerSseEvents.updateListener();
+});
+
+router.isReady().then(async () => {
+  const tablesStore = useTablesStore();
+  try {
+    await tablesStore.getConfigTables();
+  } catch (error) {
+    showMessage('', error.message, 'e');
+  }
 });
 
 export default router;

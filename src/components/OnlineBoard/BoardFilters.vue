@@ -81,15 +81,10 @@
           @unmount-select="selectProductionTask"
         />
 
-        <Chip
+        <SettingsChip
           v-model="settingsModel"
-          class="board-filters__chip"
           data-testid="BoardFilters-Settings"
-          name="settings"
-          :value="true"
-        >
-          <YIcon height="24" name="settings" width="24" />
-        </Chip>
+        />
       </div>
     </div>
   </div>
@@ -119,6 +114,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { OnlineBoardEnum } from '@/utils/enums';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import { OptionsObject } from '@/utils/types/types';
+import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 
 const route = useRoute();
 const userStore = useUsersStore();
@@ -380,10 +376,5 @@ onMounted(async () => {
 
 .board-filters__operation-filter {
   --width: auto;
-}
-
-.board-filters .board-filters__chip {
-  padding: 9px;
-  color: var(--text-neutral-color);
 }
 </style>
