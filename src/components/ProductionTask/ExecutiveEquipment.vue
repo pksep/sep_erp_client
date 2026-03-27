@@ -8,12 +8,14 @@
       <!-- drag -->
       <col
         style="width: 50px"
+        class="no-print"
         :data-testid="`${dataTestid}-Table-ColumnDrag`"
       />
 
       <!-- popover -->
       <col
         style="width: 28px"
+        class="no-print"
         :data-testid="`${dataTestid}-Table-ColumnPopover`"
       />
 
@@ -56,6 +58,7 @@
       <col
         v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
         style="width: 80px"
+        class="no-print"
         :data-testid="`${dataTestid}-Table-ColumnCreateMark`"
       />
 
@@ -70,6 +73,7 @@
       <col
         v-if="visibleColumns.includes(tablesEnumConfig.image)"
         style="width: 140px"
+        class="executive-equipment__col_image"
         :data-testid="`${dataTestid}-Table-ColumnImage`"
       />
 
@@ -201,13 +205,13 @@
         :data-testid="`${dataTestid}-HeadRow1`"
       >
         <YTableTh
-          class="executive-table__th executive-table__th_drag"
+          class="executive-table__th executive-table__th_drag no-print"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
         />
 
         <YTableTh
-          class="executive-table__th executive-table__th_popover"
+          class="executive-table__th executive-table__th_popover no-print"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThPopover`"
         />
@@ -592,7 +596,7 @@
           >
             <!-- drag -->
             <YTableTd
-              class="executive-table__td drag-handle"
+              class="executive-table__td drag-handle no-print"
               :class="{
                 'drag-handle_active': item.type === IzdType.detal
               }"
@@ -612,7 +616,7 @@
 
             <!-- Popopover -->
             <YTableTd
-              class="executive-table__td center"
+              class="executive-table__td center no-print"
               :data-testid="`${dataTestid}-Row${item.id}-Popover`"
               @click.stop="togglePopover(item.id)"
             >
@@ -1752,6 +1756,7 @@ th.executive-table__th {
 .executive-table__th_designation,
 .executive-table__th_time-to-prepare {
   width: 140px;
+  min-width: 140px;
 }
 
 .executive-table__th_name {
@@ -1936,5 +1941,16 @@ button.executive-table__button {
   position: sticky !important;
   left: 10px;
   max-width: 580px;
+}
+
+@media print {
+  .executive-table__th_image,
+  .executive-equipment__col_image {
+    width: 140px !important;
+  }
+
+  .executive-table__table-image {
+    width: 85px !important;
+  }
 }
 </style>

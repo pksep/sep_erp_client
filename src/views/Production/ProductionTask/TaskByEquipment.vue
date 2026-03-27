@@ -655,6 +655,21 @@ const handlePrint = (): void => {
           color: black !important;
           text-decoration:none !important;
         }
+
+        .no-print{
+          display: none !important;
+        }
+
+        div.table__image-div img.table__image {
+          object-fit: cover;
+          width: 86px !important;
+          height: 75px !important;
+        }
+
+        .executive-equipment__col_image,
+        .executive-table__th_image {
+          width: 140px !important;
+        }
       }
     `
   });

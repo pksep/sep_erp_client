@@ -605,6 +605,10 @@ const handlePrint = (): void => {
           color: black !important;
           text-decoration:none !important;
         }
+
+        .no-print{
+          display: none !important;
+        }
       }
     `
   });

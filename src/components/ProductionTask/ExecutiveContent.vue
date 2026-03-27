@@ -56,6 +56,7 @@
         <!-- Создать отметку -->
         <col
           v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
+          class="no-print"
           style="width: 80px"
           :data-testid="`${dataTestid}-Table-ColumnCreateMark`"
         />
@@ -285,7 +286,7 @@
 
           <YTableTh
             v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
-            class="executive-table__th"
+            class="executive-table__th no-print"
             rowspan="2"
             :class="{
               'selected-th': selectedColumns.has(
@@ -798,7 +799,7 @@
               <YTableTd
                 v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
                 id="executive-table__td_mark"
-                class="executive-table__td"
+                class="executive-table__td no-print"
                 :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdMark`"
               >
                 <div

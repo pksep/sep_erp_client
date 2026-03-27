@@ -155,10 +155,15 @@ export const useDetalStore = defineStore('detal', {
     },
 
     async fetchAllDetalOperation(
-      dto: DetalPaginationDtoType
+      dto: Partial<DetalPaginationDtoType> = {}
     ): Promise<ModelDetal[]> {
+      const fullDto = {
+        page: 0,
+        ...dto
+      } as DetalPaginationDtoType;
+
       try {
-        const res = await useDetalApi().fetchAllDetalOperation(dto);
+        const res = await useDetalApi().fetchAllDetalOperation(fullDto);
         this.setDetalsWithOperationCount(res?.length || 0);
         return res;
       } catch (error) {

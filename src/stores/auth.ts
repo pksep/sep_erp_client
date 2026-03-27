@@ -123,6 +123,15 @@ export const useAuthStore = defineStore('auth', {
         });
       }
     },
+    async logout(): Promise<void> {
+      try {
+        await serverApi.post(`/auth/logout`, {});
+      } catch (error) {
+        console.error('Logout error:', error);
+      } finally {
+        this.unAuth();
+      }
+    },
     unAuth(): void {
       this._auth = null;
       this._roleAccesses = null;

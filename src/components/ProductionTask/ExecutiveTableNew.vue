@@ -38,7 +38,7 @@
       <!-- Создать отметку -->
       <col
         v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
-        class="executive-table__col executive-table__col_create-mark"
+        class="executive-table__col executive-table__col_create-mark no-print"
       />
 
       <!-- Тип -->
@@ -232,7 +232,7 @@
 
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
-          class="executive-table__th"
+          class="executive-table__th no-print"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.createMarkLabel)
@@ -652,7 +652,7 @@
         <!-- Создать отметку -->
         <YTableTd
           v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
-          class="executive-table__td"
+          class="executive-table__td no-print"
         >
           <div class="executive-table__wrapper">
             <YButton
