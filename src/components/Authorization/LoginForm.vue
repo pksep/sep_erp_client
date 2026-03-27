@@ -143,9 +143,9 @@ const emits = defineEmits<
 
 const loginState = reactive<State>({
   data: {
-    login: null,
-    password: null,
-    tabel: null,
+    login: '',
+    password: '',
+    tabel: 'null',
     logins: [],
     profiles: [],
     tabels: []
