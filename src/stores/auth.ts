@@ -1,3 +1,4 @@
+import useTablesStore from '@/stores/tables';
 import serverApi from '@/utils/api/server-api';
 import { defineStore } from 'pinia';
 import Cookies from 'universal-cookie';
@@ -122,10 +123,21 @@ export const useAuthStore = defineStore('auth', {
         });
       }
     },
+    async logout(): Promise<void> {
+      try {
+        await serverApi.post(`/auth/logout`, {});
+      } catch (error) {
+        console.error('Logout error:', error);
+      } finally {
+        this.unAuth();
+      }
+    },
     unAuth(): void {
       this._auth = null;
       this._roleAccesses = null;
       localStorage.removeItem('auth');
+      const tableStore = useTablesStore();
+      tableStore.clearConfigTables();
     },
     setRoleAccesses(role): void {
       this._roleAccesses = role;

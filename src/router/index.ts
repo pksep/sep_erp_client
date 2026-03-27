@@ -11,6 +11,7 @@ import { isAuth } from '@/router/modules/auth';
 import { RouterSseEvents } from '@/router/modules/sse';
 import { useAuthStore } from '@/stores/auth';
 import { showMessage } from '@/utils';
+import useTablesStore from '@/stores/tables';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -61,6 +62,7 @@ router.beforeEach(
     next: NavigationGuardNext
   ) => {
     const authStore = useAuthStore();
+    const tablesStore = useTablesStore();
     try {
       routerSseEvents.setStore();
 
@@ -75,6 +77,7 @@ router.beforeEach(
       }
 
       await isAuth(to, from, next);
+      await tablesStore.getConfigTables();
     } catch (e) {
       showMessage('', e.message, 'e');
       setTimeout(() => {

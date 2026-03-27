@@ -290,7 +290,7 @@ const routesSelect = item => {
   router.push(item);
 };
 
-const unAuth = () => authStore.unAuth();
+const unAuth = () => authStore.logout();
 </script>
 
 <style src="@vueform/multiselect/themes/default.css"></style>

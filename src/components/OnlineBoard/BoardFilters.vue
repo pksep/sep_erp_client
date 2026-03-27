@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="BoardFilters-filter">
+  <div class="board-filters" data-testid="BoardFilters-filter">
     <div class="filter">
       <div>
         <YTooltip
@@ -80,6 +80,16 @@
           data-testid="BoardFilters-ProductionFilter"
           @unmount-select="selectProductionTask"
         />
+
+        <Chip
+          v-model="settingsModel"
+          class="board-filters__chip"
+          data-testid="BoardFilters-Settings"
+          name="settings"
+          :value="true"
+        >
+          <YIcon height="24" name="settings" width="24" />
+        </Chip>
       </div>
     </div>
   </div>
@@ -126,6 +136,8 @@ const countReandessToComplectation = computed(
 const countProductionReandessToComplectation = computed(
   () => productionTask.getOnlineBoardProductionReandessToComplectation
 );
+
+const settingsModel = defineModel<boolean>('settings');
 
 const state = reactive<IStateBoardFilter>({
   keyModalUser: null,
@@ -368,5 +380,10 @@ onMounted(async () => {
 
 .board-filters__operation-filter {
   --width: auto;
+}
+
+.board-filters .board-filters__chip {
+  padding: 9px;
+  color: var(--text-neutral-color);
 }
 </style>
