@@ -75,15 +75,14 @@ export const useAuthStore = defineStore('auth', {
 
         if (auth.id) {
           this.updateAuth({ auth }, data.saveSession);
+          const tableStore = useTablesStore();
+          tableStore.clearConfigTables();
+          tableStore.getConfigTables();
           return {
             status: 201,
             message: 'Пользователь авторизован'
           };
         }
-
-        const tableStore = useTablesStore();
-        tableStore.clearConfigTables();
-        tableStore.getConfigTables();
 
         return {
           status: res.status,
