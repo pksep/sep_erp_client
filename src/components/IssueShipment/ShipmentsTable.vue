@@ -340,10 +340,10 @@
                 </div>
               </YTableTd>
 
-              <!-- Количество шт -->
+              <!-- Потребность по заказам покупателя  -->
               <YTableTd
                 class="table-yui-kit__td center"
-                width="69"
+                width="110"
                 :data-testid="`${props.dataTestid}-Product-Kol${shipments.id}`"
               >
                 {{ shipments.kol }}
