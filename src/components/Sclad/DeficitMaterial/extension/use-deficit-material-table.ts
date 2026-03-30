@@ -133,6 +133,8 @@ const useDeficitMaterialTable = (
     selectedTypeOrder: OrderTypeEnum;
     entityTypeId: number | undefined;
     entitySubtypeId: number | undefined;
+    loader: boolean;
+    isPaginating: boolean;
   }>({
     originItems: [],
     items: [],
@@ -157,6 +159,8 @@ const useDeficitMaterialTable = (
     selectedTypeOrder: OrderTypeEnum.buyer,
     entitySubtypeId: options?.filters?.entitySubtypeId || undefined,
     entityTypeId: options?.filters?.entityTypeId || undefined,
+    isPaginating: false,
+    loader: false,
     statusWorkings: [
       {
         label: 'Заказано',
@@ -248,6 +252,7 @@ const useDeficitMaterialTable = (
     if (!state.isCanFetch) return;
 
     clearPagination();
+    state.loader = true;
     await fetchMaterials();
   };
 
@@ -339,8 +344,15 @@ const useDeficitMaterialTable = (
   };
 
   const paginationFetch = async (): Promise<void> => {
-    state.page++;
-    await fetchMaterials();
+    try {
+      state.page++;
+      state.isPaginating = true;
+      await fetchMaterials();
+    } catch {
+      state.page--;
+    } finally {
+      state.isPaginating = false;
+    }
   };
 
   const clearPagination = (): void => {

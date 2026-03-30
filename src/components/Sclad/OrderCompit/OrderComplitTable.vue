@@ -1,53 +1,69 @@
 <template>
-  <YTableNew class="order-complit-table" @unmount-scroll="unmountScroll">
+  <YTableNew
+    class="order-complit-table"
+    :data-testid
+    @unmount-scroll="unmountScroll"
+  >
     <template #head>
-      <YHeadTableRowNew class="order-complit-table__head-row">
+      <YHeadTableRowNew
+        class="order-complit-table__head-row"
+        :data-testid="`${dataTestid}-HeadRow`"
+      >
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_popover"
+          :data-testid="`${dataTestid}-HeadRow-ThPopover`"
         />
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_number"
+          :data-testid="`${dataTestid}-HeadRow-ThNumber`"
         >
           №
         </YTableTh>
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_shipment-date"
+          :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
         >
           {{ $t('orderComplit.table.headers.dateShipment') }}
         </YTableTh>
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_number-shipment"
+          :data-testid="`${dataTestid}-HeadRow-ThNumberShipment`"
         >
           {{ $t('orderComplit.table.headers.numberShipment') }}
         </YTableTh>
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_popover"
+          :data-testid="`${dataTestid}-HeadRow-ThPopoverProduct`"
         />
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_buyer"
+          :data-testid="`${dataTestid}-HeadRow-ThBuyer`"
         >
           {{ $t('orderComplit.table.headers.buyer') }}
         </YTableTh>
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_number-order"
+          :data-testid="`${dataTestid}-HeadRow-ThNumberOrder`"
         >
           {{ $t('orderComplit.table.headers.numberOrder') }}
         </YTableTh>
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_article"
+          :data-testid="`${dataTestid}-HeadRow-ThArticle`"
         >
           {{ $t('orderComplit.table.headers.article') }}
         </YTableTh>
 
         <YTableTh
           class="order-complit-table__th order-complit-table__cell_name"
+          :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
           {{ $t('orderComplit.table.headers.name') }}
         </YTableTh>
@@ -58,6 +74,7 @@
       <YSearch
         class="order-complit-table__search"
         show-history
+        :data-testid="`${dataTestid}-Search`"
         :placeholder="$t('orderComplit.table.search.placeholder')"
         @choosed="unmountSearch"
         @enter="unmountSearch"
@@ -65,113 +82,155 @@
     </template>
 
     <template #body>
-      <template
-        v-for="(shComplit, idx) in state.shComplits"
-        :key="shComplit.id"
-      >
-        <YTableRowNew
-          class="order-complit-table__row order-complit-table__row_complit"
-          @click="handleOpenComplit(shComplit)"
-        >
-          <YTableTd
-            class="order-complit-table__td"
-            :rowspan="shComplit.shipped_shipments?.length + 1"
-            @click.stop="togglePopoverComplit(shComplit.id, $event)"
-          >
-            <div class="order-complit-table__wrapper">
-              <YPopover
-                class="order-complit-table__popover"
-                :is-show="stateComplitPopover.popoverOpen[shComplit.id]"
-                :options="shComplit.popovers"
-                :tooltip="$t('orderComplit.table.tooltip.note')"
-                @close="closePopoverComplit(shComplit.id)"
-              />
-            </div>
+      <template v-if="isLoading">
+        <YTableRow v-for="l in 5" :key="l" class="order-complit-table__row">
+          <YTableTd v-for="i in 9" :key="i" class="order-complit-table__td">
+            <YSkeleton class="order-complit-table__skeleton" />
           </YTableTd>
-
-          <YTableTd
-            class="order-complit-table__td order-complit-table__td_center"
-            :rowspan="shComplit.shipped_shipments?.length + 1"
-          >
-            {{ idx + 1 }}
-          </YTableTd>
-
-          <YTableTd
-            class="order-complit-table__td"
-            :rowspan="shComplit.shipped_shipments?.length + 1"
-          >
-            {{ dateToFormat(convertUTCToLocal(shComplit.date_shipments_fakt)) }}
-          </YTableTd>
-
-          <YTableTd
-            class="order-complit-table__td"
-            :rowspan="shComplit.shipped_shipments?.length + 1"
-          >
-            {{ shComplit.number_complit }}
-          </YTableTd>
-        </YTableRowNew>
-
-        <YTableRowNew
-          v-for="shipment in shComplit.shipments"
-          :key="shipment.id"
-          class="order-complit-table__row"
-        >
-          <YTableTd
-            class="order-complit-table__td"
-            @click.stop="
-              togglePopoverComplectation(
-                `${shComplit.id}-${shipment.id}`,
-                $event
-              )
-            "
-          >
-            <div class="order-complit-table__wrapper">
-              <YPopover
-                class="order-complit-table__popover"
-                :is-show="
-                  stateComplectationPopover.popoverOpen[
-                    `${shComplit.id}-${shipment.id}`
-                  ]
-                "
-                :options="shipment.popovers"
-                :tooltip="$t('orderComplit.table.tooltip.complectation')"
-                @close="
-                  closePopoverComplectation(`${shComplit.id}-${shipment.id}`)
-                "
-              />
-            </div>
-          </YTableTd>
-
-          <YTableTd class="order-complit-table__td">
-            {{ shipment?.buyer?.name || shipment?.company.name || 'На склад' }}
-          </YTableTd>
-
-          <YTableTd
-            class="order-complit-table__td order-complit-table__td_center"
-          >
-            {{ shipment?.number_order || 'Нет номера' }}
-          </YTableTd>
-
-          <YTableTd
-            class="order-complit-table__td order-complit-table__td_center"
-          >
-            {{ shipment?.product?.articl }}
-          </YTableTd>
-
-          <YTableTd
-            class="order-complit-table__td order-complit-table__td_link"
-            @click="handleOpenProduct(shipment.productId)"
-          >
-            <TableNameCell
-              :attention="shipment?.product?.attention"
-              :description="shipment?.product?.description"
-              :discontinued="shipment?.product?.discontinued"
-            >
-              {{ shipment?.product?.name }}
-            </TableNameCell>
-          </YTableTd>
-        </YTableRowNew>
+        </YTableRow>
       </template>
+
+      <template v-else>
+        <template
+          v-for="(shComplit, idx) in state.shComplits"
+          :key="shComplit.id"
+        >
+          <YTableRow
+            class="order-complit-table__row order-complit-table__row_complit"
+            :data-testid="`${dataTestid}-RowComplit-${shComplit.id}`"
+            @click="handleOpenComplit(shComplit)"
+          >
+            <YTableTd
+              class="order-complit-table__td"
+              :data-testid="`${dataTestid}-RowComplit-${shComplit.id}-TdPopover`"
+              :rowspan="shComplit.shipped_shipments?.length + 1"
+              @click.stop="togglePopoverComplit(shComplit.id, $event)"
+            >
+              <div
+                class="order-complit-table__wrapper"
+                :data-testid="`${dataTestid}-RowComplit-${shComplit.id}-TdPopover-Wrapper`"
+              >
+                <YPopover
+                  class="order-complit-table__popover"
+                  :data-testid="`${dataTestid}-RowComplit-${shComplit.id}-TdPopover-Wrapper-Popover`"
+                  :is-show="stateComplitPopover.popoverOpen[shComplit.id]"
+                  :options="shComplit.popovers"
+                  :tooltip="$t('orderComplit.table.tooltip.note')"
+                  @close="closePopoverComplit(shComplit.id)"
+                />
+              </div>
+            </YTableTd>
+
+            <YTableTd
+              class="order-complit-table__td order-complit-table__td_center"
+              :data-testid="`${dataTestid}-RowComplit-${shComplit.id}-TdNumber`"
+              :rowspan="shComplit.shipped_shipments?.length + 1"
+            >
+              {{ idx + 1 }}
+            </YTableTd>
+
+            <YTableTd
+              class="order-complit-table__td"
+              :data-testid="`${dataTestid}-RowComplit-${shComplit.id}-TdDateShipment`"
+              :rowspan="shComplit.shipped_shipments?.length + 1"
+            >
+              {{
+                dateToFormat(convertUTCToLocal(shComplit.date_shipments_fakt))
+              }}
+            </YTableTd>
+
+            <YTableTd
+              class="order-complit-table__td"
+              :data-testid="`${dataTestid}-RowComplit-${shComplit.id}-TdNumberShipment`"
+              :rowspan="shComplit.shipped_shipments?.length + 1"
+            >
+              {{ shComplit.number_complit }}
+            </YTableTd>
+          </YTableRow>
+
+          <YTableRow
+            v-for="shipment in shComplit.shipments"
+            :key="shipment.id"
+            class="order-complit-table__row"
+            :data-testid="`${dataTestid}-RowShipment-${shipment.id}`"
+          >
+            <YTableTd
+              class="order-complit-table__td"
+              :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdPopover`"
+              @click.stop="
+                togglePopoverComplectation(
+                  `${shComplit.id}-${shipment.id}`,
+                  $event
+                )
+              "
+            >
+              <div
+                class="order-complit-table__wrapper"
+                :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdPopover-Wrapper`"
+              >
+                <YPopover
+                  class="order-complit-table__popover"
+                  :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdPopover-Wrapper-Popover`"
+                  :is-show="
+                    stateComplectationPopover.popoverOpen[
+                      `${shComplit.id}-${shipment.id}`
+                    ]
+                  "
+                  :options="shipment.popovers"
+                  :tooltip="$t('orderComplit.table.tooltip.complectation')"
+                  @close="
+                    closePopoverComplectation(`${shComplit.id}-${shipment.id}`)
+                  "
+                />
+              </div>
+            </YTableTd>
+
+            <YTableTd
+              class="order-complit-table__td"
+              :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdDateShipment`"
+            >
+              {{
+                shipment?.buyer?.name || shipment?.company.name || 'На склад'
+              }}
+            </YTableTd>
+
+            <YTableTd
+              class="order-complit-table__td order-complit-table__td_center"
+              :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdNumberShipment`"
+            >
+              {{ shipment?.number_order || 'Нет номера' }}
+            </YTableTd>
+
+            <YTableTd
+              class="order-complit-table__td order-complit-table__td_center"
+              :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdNumberShipment`"
+            >
+              {{ shipment?.product?.articl }}
+            </YTableTd>
+
+            <YTableTd
+              class="order-complit-table__td order-complit-table__td_link"
+              :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdNameProduct`"
+              @click="handleOpenProduct(shipment.productId)"
+            >
+              <TableNameCell
+                :attention="shipment?.product?.attention"
+                :data-testid="`${dataTestid}-RowShipment-${shipment.id}-TdNameProduct-NameCell`"
+                :description="shipment?.product?.description"
+                :discontinued="shipment?.product?.discontinued"
+              >
+                {{ shipment?.product?.name }}
+              </TableNameCell>
+            </YTableTd>
+          </YTableRow>
+        </template>
+      </template>
+
+      <YTableRow v-if="isPaginating" class="order-complit-table__row">
+        <YTableTd v-for="i in 9" :key="i" class="order-complit-table__td">
+          <YSkeleton class="order-complit-table__skeleton" />
+        </YTableTd>
+      </YTableRow>
 
       <teleport to="body">
         <ModalDescription
@@ -198,6 +257,7 @@
         />
         <ModalProduct
           :id="state.selectedProductId"
+          :data-testid="`${dataTestid}-ModalProduct-ProductModal`"
           :open="state.isShowProductModal"
           @unmount="unmountCloseModal"
         />
@@ -247,7 +307,9 @@ const {
   togglePopover: togglePopoverComplectation
 } = usePopover();
 
-const props = defineProps<IOrderComplitTableProps>();
+const props = withDefaults(defineProps<IOrderComplitTableProps>(), {
+  dataTestid: 'OrderComplitTable'
+});
 
 const emit = defineEmits<IOrderComplitTableEmit>();
 
@@ -474,5 +536,9 @@ th.order-complit-table__th {
 
 .order-complit-table__search {
   max-width: 655px;
+}
+
+.order-complit-table__skeleton {
+  min-height: 1lh;
 }
 </style>
