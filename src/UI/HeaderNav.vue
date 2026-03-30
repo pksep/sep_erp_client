@@ -3,7 +3,7 @@
     <div></div>
     <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
-      <a target="_blank" :href="state.chatUrl">
+      <a v-if="state.chatUrl" target="_blank" :href="state.chatUrl">
         <button class="header__icon" data-testid="Header-UserMenu-Message">
           <YIcon name="message" />
         </button>
@@ -51,10 +51,12 @@ const { getLoadFile } = useFile();
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;
 
-const buildChatUrl = (token?: string) => {
+const buildChatUrl = (token?: string): string => {
   if (!token) {
     return CHAT_URL;
   }
+
+  if (!CHAT_URL) return '';
 
   const url = new URL(CHAT_URL);
 
