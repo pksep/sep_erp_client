@@ -294,7 +294,7 @@ export default {
     articl: 'Обозначение',
     type: 'Тип',
     name: 'Наименование',
-    count: 'Кол-во, шт',
+    count: 'Заказано на производстве',
     dateByUrgency: 'Дата по срочности',
     datePlanOrdered: 'Дата плановой отгрузки',
     operation: 'Операции',
