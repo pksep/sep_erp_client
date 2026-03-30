@@ -41,6 +41,8 @@
           <ConsumptionScladTable
             class="consumption-sclad__table"
             data-testid="ConsumptionSclad-Content-Table"
+            :is-loading="stateTable.loader"
+            :is-paginating="stateTable.isPaginating"
             :orders="stateTable.items"
             @unmount-save-waybill="unmountChangeWaybill"
             @unmount-scroll="callPagination"
@@ -67,13 +69,11 @@
           <template #default> Печать </template>
         </YButton>
       </div>
-
-      <Loader v-if="state.loader" data-testid="ConsumptionSclad-Loader" />
     </template>
   </BasePage>
 </template>
 <script setup lang="ts">
-import { onMounted, onUnmounted, reactive } from 'vue';
+import { onMounted, onUnmounted } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterType from '@/UI/Filters/FilterType.vue';
 import useConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
@@ -93,22 +93,10 @@ const {
   decorators: {
     fetch: calle => {
       return async () => {
-        try {
-          state.loader = true;
-
-          return await calle();
-        } finally {
-          state.loader = false;
-        }
+        return await calle();
       };
     }
   }
-});
-
-const state = reactive<{
-  loader: boolean;
-}>({
-  loader: false
 });
 
 const printPage = () => {
@@ -134,6 +122,7 @@ const printPage = () => {
 };
 
 onMounted(async () => {
+  stateTable.loader = true;
   await fetchConsumptions();
 });
 

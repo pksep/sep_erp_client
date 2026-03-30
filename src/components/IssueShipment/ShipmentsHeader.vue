@@ -73,16 +73,6 @@
             getLocalDate(state.getOneShipments?.date_shipments)
           }}</span>
         </div>
-        <div :data-testid="`${props.dataTestid}-DateByUrgency-Wrapper`">
-          <span
-            class="shipments_header_component__content__additional__title"
-            :data-testid="`${props.dataTestid}-DateByUrgency-Title`"
-            >Дата по срочности:</span
-          >
-          <span :data-testid="`${props.dataTestid}-DateByUrgency-Date`">{{
-            getLocalDate(state.getOneShipments?.date_by_urgency)
-          }}</span>
-        </div>
         <div :data-testid="`${props.dataTestid}-DateShipments-Wrapper`">
           <span
             class="shipments_header_component__content__additional__title"

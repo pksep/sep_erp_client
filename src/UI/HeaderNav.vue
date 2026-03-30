@@ -48,13 +48,29 @@ import { DEFAULT_AVATAR } from '@/utils/path';
 const router = useRouter();
 const authStore = useAuthStore();
 const { getLoadFile } = useFile();
+const CHAT_URL = import.meta.env.VITE_CHAT_URL;
+const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;
+
+const buildChatUrl = (token?: string) => {
+  if (!token) {
+    return CHAT_URL;
+  }
+
+  const url = new URL(CHAT_URL);
+
+  url.searchParams.set('token', token);
+
+  if (CHAT_SERVER_URL) {
+    url.searchParams.set('organization', CHAT_SERVER_URL);
+  }
+
+  return url.toString();
+};
 
 const state = reactive({
   authQrModalOpen: false,
   getAuth: computed(() => authStore.getAuth),
-  chatUrl: computed(
-    () => import.meta.env.VITE_CHAT_URL + '?token=' + state.getAuth.token
-  ),
+  chatUrl: computed(() => buildChatUrl(state.getAuth.token)),
   avatarUrl: DEFAULT_AVATAR
 });
 

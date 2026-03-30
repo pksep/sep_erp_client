@@ -66,9 +66,7 @@
             Готовность к отгрузке в %
           </th>
           <th data-testid="TableKomplect-Header-Status">Статус</th>
-          <th data-testid="TableKomplect-Header-UrgencyDate">
-            Дата по срочности
-          </th>
+
           <th data-testid="TableKomplect-Header-PlannedShipmentDate">
             Дата план. отгрузки
           </th>
@@ -280,6 +278,8 @@
           >
             {{ shipments.status }}
           </td>
+
+          <!-- Статус -->
           <td
             v-if="shipments.status == state.enumShipments[3]"
             class="delete_operation center"
@@ -287,13 +287,7 @@
           >
             {{ shipments.status }}
           </td>
-          <!-- Статус -->
-          <td
-            class="center"
-            :data-testid="`TableKomplect-Cell-DateByUrgency${shipments.id}`"
-          >
-            {{ getLocalDate(shipments.date_by_urgency, '-') }}
-          </td>
+
           <td
             class="center"
             :data-testid="`TableKomplect-Cell-DateShipments${shipments.id}`"

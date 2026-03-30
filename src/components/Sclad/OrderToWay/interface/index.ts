@@ -2,11 +2,14 @@ import {
   IOrderTooltip,
   TOrderTypeTooltip
 } from '@/components/Sclad/Order/interface';
-import { ITableProps } from '@/UI/interfaces/interfaces';
+import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { StockOrderType } from '@pksep/zod-shared';
 
-export interface IOrderToWayTableProps extends ITableProps, IDataTestidProp {
+export interface IOrderToWayTableProps
+  extends ITableProps,
+    IDataTestidProp,
+    ITableLoadProps {
   items: IOrderToWayTableOrder[];
 }
 

@@ -11,11 +11,30 @@ import { isAuth } from '@/router/modules/auth';
 import { RouterSseEvents } from '@/router/modules/sse';
 import { useAuthStore } from '@/stores/auth';
 import { showMessage } from '@/utils';
+import useTablesStore from '@/stores/tables';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: routes as RouteRecordRaw[]
 });
+
+const CHAT_URL = import.meta.env.VITE_CHAT_URL;
+const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;
+
+const buildRedirectUrl = (redirect: string, token: string) => {
+  const url = new URL(redirect, window.location.origin);
+
+  url.searchParams.set('token', token);
+
+  if (
+    CHAT_SERVER_URL &&
+    new URL(CHAT_URL, window.location.origin).origin === url.origin
+  ) {
+    url.searchParams.set('organization', CHAT_SERVER_URL);
+  }
+
+  return url.toString();
+};
 
 router.beforeEach((to, from, next) => {
   if (to.name === 'Редактировать Технику|Инвентарь') {
@@ -53,7 +72,7 @@ router.beforeEach(
       const token = authStore.getAuth?.token;
 
       if (redirect && token) {
-        window.location.href = redirect + '?token=' + token;
+        window.location.href = buildRedirectUrl(redirect, token);
       }
 
       await isAuth(to, from, next);
@@ -71,6 +90,15 @@ router.afterEach(async (to: RouteLocationNormalized) => {
   nextTick(() => (document.title = String(title) || 'NPO Автоматив'));
 
   routerSseEvents.updateListener();
+});
+
+router.isReady().then(async () => {
+  const tablesStore = useTablesStore();
+  try {
+    await tablesStore.getConfigTables();
+  } catch (error) {
+    showMessage('', error.message, 'e');
+  }
 });
 
 export default router;

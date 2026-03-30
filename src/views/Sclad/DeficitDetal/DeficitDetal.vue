@@ -27,22 +27,14 @@
             :title="`${$t('deficit.detal.filters.titles.status')}:`"
             @change="value => unmountSelectFilter('selectEnumStatus', value)"
           />
-
-          <YFilterTag
-            class="deficit-detal__filter-tag deficit-detal__filter-tag_deficit"
-            data-testid="DeficitIzd-Main-Filters-Deficit"
-            :multiply="false"
-            :options="state.enumDeficit"
-            :selected-values="[stateDeficitDetalTable.selectEnumDeficit]"
-            :title="`${$t('deficit.detal.filters.titles.deficit')}:`"
-            @change="value => unmountSelectFilter('selectEnumDeficit', value)"
-          />
         </div>
 
         <DeficitDetalTable
           class="deficit-detal__table"
           data-testid="DeficitIzd-Main-Table"
           :detals="stateDeficitDetalTable.items"
+          :is-loading="stateDeficitDetalTable.loader"
+          :is-paginating="stateDeficitDetalTable.isPaginating"
           :search-value="stateDeficitDetalTable.searchString"
           @unmount-change-stock-order-item="unmountChangeStockOrderItem"
           @unmount-delete-stock-order="unmountDeleteStockOrder"
@@ -73,8 +65,6 @@
         @unmount-close="unmountCloseStartModal"
         @unmount-save="unmountStartProduction"
       />
-
-      <Loader v-if="state.loader" data-testid="DeficitIzd-Loader" />
     </template>
   </BasePage>
 </template>
@@ -85,7 +75,6 @@ import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import { reactive, computed, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import {
-  enumDeficit,
   IzdType,
   ModelDetal,
   OrderTypeEnum,
@@ -102,7 +91,6 @@ const authStore = useAuthStore();
 const props = defineProps<{
   q?: string;
   statusWorking?: statusWorkingsDeficit;
-  statusDeficit?: enumDeficit;
   ordersIds?: string | string[];
   orderType?: OrderTypeEnum;
 }>();
@@ -126,10 +114,9 @@ const {
     fetch: <T extends (...args: any[]) => Promise<any>>(calle: T) => {
       return async (...args: Parameters<T>): Promise<ReturnType<T>> => {
         try {
-          state.loader = true;
           return await calle(...args);
         } finally {
-          state.loader = false;
+          stateDeficitDetalTable.loader = false;
         }
       };
     },
@@ -144,7 +131,6 @@ const {
   filters: {
     searchString: props.q,
     statusWorking: props.statusWorking,
-    statusDeficit: props.statusDeficit,
     ordersIds: props.ordersIds
       ? Array.isArray(props.ordersIds)
         ? props.ordersIds.map(order => Number(order))
@@ -167,7 +153,6 @@ const state = reactive({
 
   toProductionArr: [],
 
-  loader: false,
   statusWorkings: [
     {
       label: 'Заказано',
@@ -178,18 +163,6 @@ const state = reactive({
       label: 'Не заказано',
       value: statusWorkingsDeficit.notOrder,
       type: 'red'
-    }
-  ],
-  enumDeficit: [
-    {
-      label: 'Общие',
-      value: enumDeficit.common,
-      type: 'blue'
-    },
-    {
-      label: 'По заказам покупателя',
-      value: enumDeficit.customerOrders,
-      type: 'green'
     }
   ],
 
@@ -245,6 +218,7 @@ onMounted(async () => {
    * в store могли загрузить не корректные данные и забыть очистить
    */
   clearPagination();
+  stateDeficitDetalTable.loader = true;
   await fetchProductDeficit();
 });
 

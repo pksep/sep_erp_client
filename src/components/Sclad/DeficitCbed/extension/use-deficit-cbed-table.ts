@@ -27,7 +27,6 @@ const useDeficitCbedTable = (
     filters?: {
       searchValue?: string;
       statusWorking?: statusWorkingsDeficit;
-      statusDeficit?: enumDeficit;
       ordersIds?: number[];
       orderType?: OrderTypeEnum;
     };
@@ -46,7 +45,6 @@ const useDeficitCbedTable = (
     page: number;
     statusWorking: statusWorkingsDeficit;
     optionsWorking: ITagOption<statusWorkingsDeficit>[];
-    statusDeficit: enumDeficit;
     optionsDeficit: ITagOption<enumDeficit>[];
     stockIds: number[];
     shipmentsIds: number[];
@@ -54,11 +52,12 @@ const useDeficitCbedTable = (
     items: IDeficitCbedItem[];
     itemsTotalCount: number;
     isCanFetch: boolean;
+    isPaginating: boolean;
+    loader: boolean;
   }>({
     searchValue: options?.filters?.searchValue || '',
     page: 0,
     statusWorking: options?.filters?.statusWorking || statusWorkingsDeficit.all,
-    statusDeficit: options?.filters?.statusDeficit || enumDeficit.all,
     stockIds:
       options?.filters?.orderType === OrderTypeEnum.sclad
         ? options?.filters?.ordersIds || []
@@ -71,6 +70,8 @@ const useDeficitCbedTable = (
     items: [],
     itemsTotalCount: 0,
     isCanFetch: false,
+    isPaginating: false,
+    loader: false,
     optionsWorking: [
       {
         label: 'Заказано',
@@ -103,7 +104,6 @@ const useDeficitCbedTable = (
   watch(
     [
       () => state.searchValue,
-      () => state.statusDeficit,
       () => state.statusWorking,
       () => state.stockIds,
       () => state.shipmentsIds
@@ -112,6 +112,7 @@ const useDeficitCbedTable = (
       setPath();
       if (!state.isCanFetch) return;
       clearPagination();
+      state.loader = true;
       await fetchCbedDeficit();
     }
   );
@@ -146,10 +147,6 @@ const useDeficitCbedTable = (
 
   const unmountChangeStatusWorking = (value: statusWorkingsDeficit[]): void => {
     state.statusWorking = value[0] || statusWorkingsDeficit.all;
-  };
-
-  const unmountChangeStatusDeficit = (value: enumDeficit[]): void => {
-    state.statusDeficit = value[0] || enumDeficit.all;
   };
 
   const fetchCbedDeficit = async (): Promise<
@@ -239,7 +236,7 @@ const useDeficitCbedTable = (
     const func = async (): Promise<IResponseRowsPagination<ModelCbed>> => {
       const res = await fetchPaginateDeficit({
         statusWorking: state.statusWorking,
-        statusDeficit: state.statusDeficit,
+        statusDeficit: enumDeficit.all,
         cbedIds: cbedIds || [],
         shipmentIds: shipmentsIds || [],
         searchString: state.searchValue,
@@ -267,7 +264,14 @@ const useDeficitCbedTable = (
   const paginationFetch = async (): Promise<void> => {
     state.page = state.page + 1;
 
-    await fetchCbedDeficit();
+    try {
+      state.isPaginating = true;
+      await fetchCbedDeficit();
+    } catch {
+      state.page--;
+    } finally {
+      state.isPaginating = false;
+    }
   };
 
   const clearPagination = (): void => {
@@ -314,9 +318,6 @@ const useDeficitCbedTable = (
       designation: cbed.designation,
       dateByShipment: cbed.actual_shipment?.date_shipments
         ? getLocalDate(cbed.actual_shipment.date_shipments)
-        : '-',
-      dateByUrgency: cbed?.actual_shipment?.date_by_urgency
-        ? getLocalDate(cbed.actual_shipment.date_by_urgency)
         : '-',
       attention: cbed.attention,
       discontinued: cbed.discontinued,
@@ -468,7 +469,6 @@ const useDeficitCbedTable = (
 
     setQueries({
       q: state.searchValue,
-      statusDeficit: state.statusDeficit,
       statusWorking: state.statusWorking,
       ordersIds: ordersIds.map(order => order.toString()),
       orderType: state.typeEntity
@@ -488,7 +488,6 @@ const useDeficitCbedTable = (
     unmountDeleteStockOrderItem,
     unmountDeleteStockOrder,
     unmountChangeStatusWorking,
-    unmountChangeStatusDeficit,
     unmountSelectOrderFilter,
     unmountChangeTypeOrderFilter
   };

@@ -4,9 +4,6 @@
       <thead data-testid="ShipmentsTooltip-Thead">
         <tr data-testid="ShipmentsTooltip-Thead-TableRow">
           <th data-testid="ShipmentsTooltip-Thead-Articl">Артикул изделия</th>
-          <th data-testid="ShipmentsTooltip-Thead-DateByUrgency">
-            Дата по срочности
-          </th>
           <th data-testid="ShipmentsTooltip-Thead-DateShipments">
             Дата план. отгрузки
           </th>
@@ -19,9 +16,6 @@
         <tr class="td-row" data-testid="ShipmentsTooltip-Tbody-TableRow">
           <td data-testid="ShipmentsTooltip-Tbody-Articl">
             {{ state.entity?.product?.articl }}
-          </td>
-          <td data-testid="ShipmentsTooltip-Tbody-DateByUrgency">
-            {{ getLocalDate(state.entity?.date_by_urgency) }}
           </td>
           <td data-testid="ShipmentsTooltip-Tbody-DateShipments">
             {{ getLocalDate(state.entity?.date_shipments) }}
