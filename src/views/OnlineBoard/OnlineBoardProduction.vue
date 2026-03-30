@@ -10,6 +10,7 @@
     <div>
       <div class="header-block">
         <BoardFilters
+          v-model:settings="isOpen"
           data-testid="OnlineBoard-boardFilters"
           data-tour-id="OnlineBoard-boardFilters"
           :tooltip-text-date="
@@ -23,34 +24,66 @@
           @unmount-open-order-filter="unmountOpenOrderFilter"
         />
       </div>
-      <div
-        class="content-block"
-        :class="{ 'content-block-small': state.openOrderFilter }"
-      >
-        <YSwitch
-          class="switch"
-          data-tour-id="OnlineBoard-SwitchType"
-          :default-value="state.defaultWorkingLabel"
-          :items="types"
-          @change="filterTypeWorkers"
-        />
-        <OperationTableProduction
-          :key="state.keyOperationTable"
-          data-testid="OnlineBoard-operationTable"
-          data-tour-id="OnlineBoard-operationTable"
-          :items="getOnlineBoardItems"
-          :page="state.page"
-          :search-string="state.searchString"
-          :total-remaining-time="state.totalRemainingTime"
-          :total-time="state.totalTime"
-          :total-time-per-item="state.totalTimePerItem"
-          :type-operation-ids="state.filters?.typeOperationIds"
-          :working-type="state.workingType"
-          @unmount-change-operations="unmountChangeOperations"
-          @unmount-dbclick="dbClickRows"
-          @unmount-pagination="handlePaginate"
-          @unmount-search="handleSearch"
-        />
+
+      <div class="online-tablo__row">
+        <div
+          class="content-block"
+          :class="{ 'content-block-small': state.openOrderFilter }"
+        >
+          <YSwitch
+            class="switch"
+            data-tour-id="OnlineBoard-SwitchType"
+            :default-value="state.defaultWorkingLabel"
+            :items="types"
+            @change="filterTypeWorkers"
+          />
+          <OperationTableProduction
+            :key="state.keyOperationTable"
+            data-testid="OnlineBoard-operationTable"
+            data-tour-id="OnlineBoard-operationTable"
+            :items="getOnlineBoardItems"
+            :page="state.page"
+            :search-string="state.searchString"
+            :selected-columns="state.selectedColumns"
+            :total-remaining-time="state.totalRemainingTime"
+            :total-time="state.totalTime"
+            :total-time-per-item="state.totalTimePerItem"
+            :type-operation-ids="state.filters?.typeOperationIds"
+            :working-type="state.workingType"
+            @unmount-change-operations="unmountChangeOperations"
+            @unmount-dbclick="dbClickRows"
+            @unmount-pagination="handlePaginate"
+            @unmount-search="handleSearch"
+          />
+        </div>
+
+        <ShiftTransition>
+          <ExportTable
+            v-if="isOpen"
+            class="online-tablo__select"
+            :check-columns="state.selectedColumns"
+            :columns="state.exportColumns"
+            @unmount-cancel="handleCloseSelectColumns"
+            @unmount-select="unmountSelectColumn"
+          >
+            <template #description>
+              Укажите какие столбцы будут отображаться в таблице
+            </template>
+
+            <template #active-button>
+              <YButton
+                class="online-tablo__button"
+                data-testid="OnlineBoardProduction-Content-WithFilters-Buttons-PrintButton"
+                data-tour-id="OnlineBoardProduction-PrintButton"
+                size="small"
+                :disabled="isSending"
+                @click="handleSaveConfig"
+              >
+                Сохранить
+              </YButton>
+            </template>
+          </ExportTable>
+        </ShiftTransition>
       </div>
 
       <div class="action-buttons no-print" data-testid="OnlineBoard-btnControl">
@@ -83,7 +116,12 @@ import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { ModelOperation, StockOrderType } from '@pksep/zod-shared';
+import {
+  ModelOperation,
+  onlineBoardProductionTableConfig,
+  StockOrderType,
+  tablesEnumConfig
+} from '@pksep/zod-shared';
 import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction.vue';
 import { showMessage } from '@/utils';
 import { useTour } from '@/extensions/use-tour';
@@ -98,6 +136,13 @@ import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
+import { ITableConfigItem } from '@/stores/interfaces/tables';
+import useTablesStore from '@/stores/tables';
+import { storeToRefs } from 'pinia';
+import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 
 const { types, handleSwitch } = useSwitch([
   {
@@ -109,6 +154,10 @@ const { types, handleSwitch } = useSwitch([
     value: StockOrderType.ass
   }
 ]);
+
+const tableStore = useTablesStore();
+const { configTables, isSending } = storeToRefs(tableStore);
+const { isOpen, handleOpen, handleClose } = useExportTable();
 
 const productionTaskStore = useProductionTaskStore();
 const { startThisTour } = useTour(
@@ -133,8 +182,17 @@ const state = reactive({
   openOrderFilter: false,
   totalTime: 0,
   totalTimePerItem: 0,
-  totalRemainingTime: 0
+  totalRemainingTime: 0,
+  selectedColumns: new Set() as Set<tablesEnumConfig>,
+  exportColumns: []
 });
+
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value?.online_board_production
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || onlineBoardProductionTableConfig
+);
 
 const getOnlineBoardItems = computed(() => {
   const tableData = [];
@@ -264,6 +322,30 @@ const unmountOpenOrderFilter = (open: boolean): void => {
   state.openOrderFilter = open;
 };
 
+const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
+  state.selectedColumns = cols;
+};
+
+const handleCloseSelectColumns = (): void => {
+  state.selectedColumns = new Set();
+  handleClose();
+};
+
+const handleSaveConfig = async (): Promise<void> => {
+  const items: ITableConfigItem[] = [];
+
+  state.exportColumns.forEach(item => {
+    items.push({
+      columnName: item.field,
+      isShow: state.selectedColumns.has(item.field)
+    });
+  });
+
+  await tableStore.setConfigTable('online_board_production', items);
+
+  handleCloseSelectColumns();
+};
+
 const printPage = () => {
   state.loader = true;
 
@@ -302,6 +384,17 @@ const printPage = () => {
   });
 };
 
+const handleOpenSelectedVisible = (): void => {
+  visibleColumns.value.forEach(item => {
+    const existinsColumn = state.exportColumns.map(item => item.field);
+    if (existinsColumn.includes(item)) {
+      state.selectedColumns.add(item);
+    }
+  });
+
+  handleOpen();
+};
+
 const handleSearch = (q: string) => {
   state.keyOperationTable = uuidv4();
   state.searchString = q.trim();
@@ -331,10 +424,140 @@ const updateTour = () => {
   onboardingStore.registerTour('online-board-production', steps);
 };
 
+const setSelectedColumnOptions = (): void => {
+  const items: IExportTableItems<tablesEnumConfig>[] = [
+    {
+      label: '№',
+      field: tablesEnumConfig.number
+    },
+
+    {
+      label: 'Номер ПЗ',
+      field: tablesEnumConfig.productionTaskId
+    },
+
+    {
+      label: 'Дата выполнения',
+      field: tablesEnumConfig.productionTaskDueDate
+    },
+
+    {
+      label: 'Изображение',
+      field: tablesEnumConfig.image
+    },
+
+    {
+      label: 'Обозначение',
+      field: tablesEnumConfig.designation
+    },
+
+    {
+      label: 'Наименование',
+      field: tablesEnumConfig.name
+    },
+
+    {
+      label: 'Требуемое время готовности',
+      field: tablesEnumConfig.calculatedCreateTime
+    },
+
+    {
+      label: 'Расчетная дата изготовления',
+      field: tablesEnumConfig.calculateNeedsTime
+    },
+
+    {
+      label: 'Дата плановой отгрузки',
+      field: tablesEnumConfig.dateShipment
+    },
+
+    {
+      label: 'Заказано по ПЗ',
+      field: tablesEnumConfig.deficitByCurrentProductionTask
+    },
+
+    {
+      label: 'Заказано по всем ПЗ',
+      field: tablesEnumConfig.deficitByProductionTask
+    },
+
+    {
+      label: 'Заказано',
+      field: tablesEnumConfig.ordered
+    },
+
+    {
+      label: 'Операции (кол-вол)',
+      field: tablesEnumConfig.operationsLength
+    },
+
+    {
+      label: 'Операции',
+      field: tablesEnumConfig.operationList
+    },
+
+    {
+      label: '1 шт',
+      field: tablesEnumConfig.totalTimePerItem
+    },
+
+    {
+      label: 'Все',
+      field: tablesEnumConfig.totalTime
+    },
+
+    {
+      label: 'Оставшиеся',
+      field: tablesEnumConfig.totalRemainingTime
+    }
+  ];
+
+  if (state.workingType === StockOrderType.ass) {
+    items.splice(6, 0, {
+      label: 'Тип',
+      field: tablesEnumConfig.entityType
+    });
+
+    items.splice(7, 0, {
+      label: 'Начало работ',
+      field: tablesEnumConfig.startTime
+    });
+
+    items.splice(13, 0, {
+      label: 'Готово к комплектации',
+      field: tablesEnumConfig.readyToComplect
+    });
+  }
+
+  state.exportColumns = items;
+};
+
+watch(isOpen, () => {
+  if (isOpen.value) {
+    handleOpenSelectedVisible();
+  } else {
+    handleCloseSelectColumns();
+  }
+});
+
 watch(
   () => state.workingType,
   () => {
     updateTour();
+    const oldExportColumns: IExportTableItems<tablesEnumConfig>[] = JSON.parse(
+      JSON.stringify(state.exportColumns)
+    );
+    setSelectedColumnOptions();
+    if (isOpen.value) {
+      if (oldExportColumns.length !== state.exportColumns.length) {
+        state.exportColumns.forEach(item => {
+          if (oldExportColumns.find(el => el.field === item.field)) return;
+
+          if (visibleColumns.value.includes(item.field))
+            state.selectedColumns.add(item.field);
+        });
+      }
+    }
   }
 );
 
@@ -344,6 +567,7 @@ onMounted(() => {
       ? 'Сборка'
       : 'Металлообработка';
   updateTour();
+  setSelectedColumnOptions();
 });
 </script>
 
@@ -372,7 +596,8 @@ onMounted(() => {
   background-color: var(--white);
   padding: 15px;
   border-radius: 5px;
-  height: calc(100vh - 340px);
+  /* height: calc(100vh - 340px); */
+  overflow: auto;
 
   &.content-block-small {
     margin-left: 390px;
@@ -390,5 +615,15 @@ onMounted(() => {
   display: flex;
   justify-content: end;
   margin-top: 15px;
+}
+
+.online-tablo__row {
+  display: flex;
+  gap: 10px;
+}
+
+.online-tablo__select {
+  width: 312px;
+  --export-table-offset: 540px;
 }
 </style>
