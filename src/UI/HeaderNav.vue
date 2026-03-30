@@ -3,11 +3,13 @@
     <div></div>
     <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
-      <a target="_blank" :href="state.chatUrl">
-        <button class="header__icon" data-testid="Header-UserMenu-Message">
-          <YIcon name="message" />
-        </button>
-      </a>
+      <button
+        class="header__icon"
+        data-testid="Header-UserMenu-Message"
+        @click="goToChat"
+      >
+        <YIcon name="message" />
+      </button>
       <div
         class="header__icon notification"
         data-testid="Header-UserMenu-Notification"
@@ -28,13 +30,13 @@
     <QrAuth
       data-testid="Header-QrAuth"
       :open="state.authQrModalOpen"
-      :value="state.chatUrl"
+      :value="qrChatUrl"
       @unmount-close="() => (state.authQrModalOpen = false)"
     />
   </Teleport>
 </template>
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
@@ -70,9 +72,21 @@ const buildChatUrl = (token?: string) => {
 const state = reactive({
   authQrModalOpen: false,
   getAuth: computed(() => authStore.getAuth),
-  chatUrl: computed(() => buildChatUrl(state.getAuth.token)),
   avatarUrl: DEFAULT_AVATAR
 });
+
+/** URL для QR-кода — обновляется при открытии модалки */
+const qrChatUrl = ref(buildChatUrl(state.getAuth?.token));
+
+/**
+ * Переход в чат с предварительным обновлением токена
+ */
+const goToChat = async (): Promise<void> => {
+  await authStore.refreshAuth();
+  const freshToken = authStore.getAuth?.token;
+  const url = buildChatUrl(freshToken);
+  window.open(url, '_blank');
+};
 
 const context = computed(() => ({
   user: {
@@ -132,7 +146,13 @@ const languageSwitch = (lang: typeof i18n.global.locale): void => {
   document.documentElement.lang = i18n.global.locale.value;
 };
 
-const unmountQrAuth = (): void => {
+/**
+ * Открытие QR-модалки с предварительным обновлением токена
+ */
+const unmountQrAuth = async (): Promise<void> => {
+  await authStore.refreshAuth();
+  const freshToken = authStore.getAuth?.token;
+  qrChatUrl.value = buildChatUrl(freshToken);
   state.authQrModalOpen = true;
 };
 

@@ -123,6 +123,19 @@ export const useAuthStore = defineStore('auth', {
         });
       }
     },
+    /**
+     * Запрашивает у бэкенда актуальные данные авторизации.
+     */
+    async refreshAuth(): Promise<void> {
+      try {
+        const res = await serverApi.post(`/auth/refresh`, {}, { parsed: true });
+        if (res?.id) {
+          this.updateAuth({ auth: res });
+        }
+      } catch (error) {
+        console.error('Ошибка обновления токена:', error);
+      }
+    },
     async logout(): Promise<void> {
       try {
         await serverApi.post(`/auth/logout`, {});
