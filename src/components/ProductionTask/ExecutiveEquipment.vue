@@ -7,15 +7,15 @@
     <template #colspan>
       <!-- drag -->
       <col
-        style="width: 50px"
         class="no-print"
+        style="width: 50px"
         :data-testid="`${dataTestid}-Table-ColumnDrag`"
       />
 
       <!-- popover -->
       <col
-        style="width: 28px"
         class="no-print"
+        style="width: 28px"
         :data-testid="`${dataTestid}-Table-ColumnPopover`"
       />
 
@@ -57,8 +57,8 @@
       <!-- Создать отметку -->
       <col
         v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
-        style="width: 80px"
         class="no-print"
+        style="width: 80px"
         :data-testid="`${dataTestid}-Table-ColumnCreateMark`"
       />
 
@@ -72,8 +72,8 @@
       <!-- Изображение -->
       <col
         v-if="visibleColumns.includes(tablesEnumConfig.image)"
-        style="width: 140px"
         class="executive-equipment__col_image"
+        style="width: 140px"
         :data-testid="`${dataTestid}-Table-ColumnImage`"
       />
 

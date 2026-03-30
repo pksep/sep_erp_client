@@ -52,11 +52,9 @@ const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;
 
 const buildChatUrl = (token?: string): string => {
-  if (!token) {
-    return CHAT_URL;
-  }
-
   if (!CHAT_URL) return '';
+
+  if (!token) return CHAT_URL;
 
   const url = new URL(CHAT_URL);
 
