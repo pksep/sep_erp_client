@@ -85,10 +85,8 @@ const qrChatUrl = ref(buildChatUrl(state.getAuth?.token));
 const goToChat = async (): Promise<void> => {
   try {
     await authStore.refreshAuth();
-
     const freshToken = authStore.getAuth?.token;
     const url = buildChatUrl(freshToken);
-
     window.open(url, '_blank');
   } catch (error) {
     showMessage('', 'Сессия истекла. Пользователь не авторизирован.', 'e');

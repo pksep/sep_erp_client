@@ -130,8 +130,9 @@ export const useAuthStore = defineStore('auth', {
       try {
         const res = await serverApi.post(`/auth/refresh`, {}, { parsed: true });
         if (res?.id) {
-          this.updateAuth({ auth: res });
+          throw new Error('Ошибка обновления токена.');
         }
+        this.updateAuth({ auth: res });
       } catch (error) {
         console.error('Ошибка обновления токена:', error);
         throw error;
