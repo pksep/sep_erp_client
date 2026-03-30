@@ -88,26 +88,67 @@
               @unmount-scroll="callPaginationAssmeble"
             >
               <template #colspan>
+                <!-- checkbox -->
                 <col style="width: 50px" />
+
+                <!-- № -->
                 <col style="width: 68px" />
+
+                <!-- Изображение -->
                 <col style="width: 140px" />
+
+                <!-- Тип -->
                 <col style="width: 70px" />
+
+                <!-- Обозначение -->
                 <col style="width: 140px" />
+
+                <!-- Наименование -->
                 <col style="width: 256px" />
-                <col style="width: 100px" />
-                <col style="width: 100px" />
+
+                <!-- Заказано на производстве -->
                 <col style="width: 120px" />
+
+                <!-- Начало работ -->
                 <col style="width: 100px" />
+
+                <!-- Расчётная дата изготовления -->
+                <col style="width: 120px" />
+
+                <!-- Дата плановой отгрузки -->
                 <col style="width: 100px" />
+
+                <!-- Собрано -->
+                <col style="width: 100px" />
+
+                <!-- Комментарии -->
                 <col style="width: 160px" />
+
+                <!-- Popover -->
                 <col style="width: 28px" />
+
+                <!-- Кол-во -->
                 <col style="width: 80px" />
+
+                <!-- № заказа -->
                 <col style="width: 145px" />
+
+                <!-- № комлпектации -->
                 <col style="width: 150px" />
+
+                <!-- Сотрудник -->
                 <col style="width: 160px" />
+
+                <!-- Осталось собрать -->
                 <col style="width: 100px" />
+
+                <!-- На складе -->
                 <col style="width: 100px" />
+
+                <!-- Передано на сборку -->
                 <col style="width: 100px" />
+
+                <!-- Осталось передать -->
                 <col style="width: 100px" />
               </template>
               <template #head>
@@ -153,7 +194,7 @@
                     data-testid="ComplectKit-TableHeader-Ordered"
                     rowspan="3"
                   >
-                    Заказано
+                    Заказано на производстве
                   </YTableTh>
                   <YTableTh
                     class="p-5"
