@@ -134,6 +134,7 @@ export const useAuthStore = defineStore('auth', {
         }
       } catch (error) {
         console.error('Ошибка обновления токена:', error);
+        throw error;
       }
     },
     async logout(): Promise<void> {

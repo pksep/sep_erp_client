@@ -46,6 +46,7 @@ import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
 import { MenuTypeEnum } from '@pksep/yui';
 import { DEFAULT_AVATAR } from '@/utils/path';
+import { showMessage } from '@/utils';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -79,13 +80,20 @@ const state = reactive({
 const qrChatUrl = ref(buildChatUrl(state.getAuth?.token));
 
 /**
- * Переход в чат с предварительным обновлением токена
+ * Переход в чат с проверкой и обновлением токена
  */
 const goToChat = async (): Promise<void> => {
-  await authStore.refreshAuth();
-  const freshToken = authStore.getAuth?.token;
-  const url = buildChatUrl(freshToken);
-  window.open(url, '_blank');
+  try {
+    await authStore.refreshAuth();
+
+    const freshToken = authStore.getAuth?.token;
+    const url = buildChatUrl(freshToken);
+
+    window.open(url, '_blank');
+  } catch (error) {
+    showMessage('', 'Сессия истекла. Пользователь не авторизирован.', 'e');
+    authStore.unAuth();
+  }
 };
 
 const context = computed(() => ({
@@ -147,13 +155,18 @@ const languageSwitch = (lang: typeof i18n.global.locale): void => {
 };
 
 /**
- * Открытие QR-модалки с предварительным обновлением токена
+ * Открытие QR-модалки с проверкой и обновлением токена
  */
 const unmountQrAuth = async (): Promise<void> => {
-  await authStore.refreshAuth();
-  const freshToken = authStore.getAuth?.token;
-  qrChatUrl.value = buildChatUrl(freshToken);
-  state.authQrModalOpen = true;
+  try {
+    await authStore.refreshAuth();
+    const freshToken = authStore.getAuth?.token;
+    qrChatUrl.value = buildChatUrl(freshToken);
+    state.authQrModalOpen = true;
+  } catch (error) {
+    showMessage('', 'Сессия истекла. Пользователь не авторизирован.', 'e');
+    authStore.unAuth();
+  }
 };
 
 watch(
