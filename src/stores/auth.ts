@@ -129,7 +129,7 @@ export const useAuthStore = defineStore('auth', {
     async refreshAuth(): Promise<void> {
       try {
         const res = await serverApi.post(`/auth/refresh`, {}, { parsed: true });
-        if (res?.id) {
+        if (!res?.id) {
           throw new Error('Ошибка обновления токена.');
         }
         this.updateAuth({ auth: res });
