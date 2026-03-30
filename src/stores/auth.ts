@@ -103,7 +103,11 @@ export const useAuthStore = defineStore('auth', {
       }
     },
     updateAuth({ auth }, saveSession = false): void {
-      if (!auth?.role || !auth?.role?.accesses) this.unAuth();
+      if (!auth?.role || !auth?.role?.accesses) {
+        this.unAuth();
+        return;
+      }
+
       this.setRoleAccesses({
         ...auth.role,
         accesses: auth.role.accesses
@@ -129,10 +133,9 @@ export const useAuthStore = defineStore('auth', {
     async refreshAuth(): Promise<void> {
       try {
         const res = await serverApi.post(`/auth/refresh`, {}, { parsed: true });
-        if (!res?.id) {
-          throw new Error('Ошибка обновления токена.');
+        if (!res?.ok) {
+          throw new Error('Ошибка обновления токена');
         }
-        this.updateAuth({ auth: res });
       } catch (error) {
         console.error('Ошибка обновления токена:', error);
         throw error;
