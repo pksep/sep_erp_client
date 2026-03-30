@@ -63,15 +63,10 @@
 
             <YCalendar is-range :range @change="handleChangeRange" />
 
-            <Chip
+            <SettingsChip
               v-model="isOpen"
-              class="task-by-equipment__chip"
               data-testid="TaskByEquipment-Content-LabelDateTime-Settings"
-              name="settings"
-              :value="true"
-            >
-              <YIcon height="24" name="settings" width="24" />
-            </Chip>
+            />
           </div>
 
           <Accordion
@@ -146,6 +141,7 @@
           class="task-by-equipment__button"
           data-testid="TaskByEquipment-Content-ButtonPrint"
           size="small"
+          :disabled="isSending"
           @click="handlePrint"
         >
           <template #left-icon>
@@ -211,7 +207,7 @@ import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import useSelectTablePrint from '@/UI/ExportTable/extensions/use-export-table';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
-import Chip from '@/UI/Chips/Chip.vue';
+import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -225,7 +221,7 @@ const {
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 const tableStore = useTablesStore();
-const { configTables } = storeToRefs(tableStore);
+const { configTables, isSending } = storeToRefs(tableStore);
 const { fetchSetEquipmentToProductionTaskItem } = useProductionTask();
 
 const { date, handleChange } = useCalendar({
@@ -328,7 +324,7 @@ const executiveTable = useTemplateRef<InstanceType<
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.production_task_by_equipment
+    configTables.value?.production_task_by_equipment
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || productionTaskByEquipmentTableConfig
 );
@@ -415,6 +411,8 @@ const handleSaveConfig = async (): Promise<void> => {
   });
 
   await tableStore.setConfigTable('production_task_by_equipment', items);
+
+  handleCloseSelectColumns();
 };
 
 const handleOpenSelectedVisible = (): void => {

@@ -670,6 +670,7 @@
             v-for="(operation, operInx) of drawOperations(item)"
             :id="operation.id"
             :key="`oper_${operInx}`"
+            class="operation-table-production-mo__td operation-table-production-mo__td_operation"
             :count="operation.actualCount"
             :date-execute="operation.calculateNeedsTime"
             :execution-time="operation.minutesToDo"
@@ -937,7 +938,7 @@ const getMaxLengthOperation = computed(() => {
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.metalworking_deficit_by_assemble
+    configTables.value?.metalworking_deficit_by_assemble
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || metalDeficitByAssembleTableConfig
 );
@@ -1263,6 +1264,10 @@ td.operation-table__cell_left,
 
 .operation-table-production-mo__td {
   position: relative;
+}
+
+.operation-table-production-mo__td_operation {
+  height: 125px;
 }
 
 .operation-table-production-mo__icon {
