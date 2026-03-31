@@ -47,6 +47,7 @@
           class="board-filters__redness"
           data-tour-id="BoardFilters-Readiness"
           name="rendess"
+          :disabled="isDisabled"
           :value="true"
         >
           Готовность к комплектации ({{

@@ -11,6 +11,7 @@
       <BoardFilters
         v-model:settings="isOpen"
         data-testid="OnlineBoard-boardFilters"
+        :is-disabled="isDisabledFilter"
         :tooltip-text-date="tooltipForCalendar"
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="state.workingType"
@@ -28,6 +29,7 @@
           class="switch"
           data-tour-id="OnlineBoard-Switch"
           :default-value="state.switchDefaulValue"
+          :disabled="isDisabledFilter"
           :items="types"
           @change="filterTypeWorkers"
         />
@@ -215,6 +217,8 @@ const visibleColumns = computed<tablesEnumConfig[]>(
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || onlineBoardTableConfig
 );
+
+const isDisabledFilter = computed(() => state.isLoading || state.isPaginating);
 
 watch(
   () => state.workingType,

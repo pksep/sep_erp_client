@@ -61,6 +61,7 @@ export interface IBoardFilterProps {
   modelsInclude?: ModuleInclude[];
   type: OnlineBoardEnum;
   workingType?: StockOrderType;
+  isDisabled?: boolean;
   tooltipTextDate: string | undefined | null;
 }
 
