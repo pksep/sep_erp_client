@@ -151,7 +151,6 @@ import {
   IzdType,
   ModelMarks,
   ModelOperation,
-  moreMinusNum,
   ProductionOperationType,
   productionTaskByUserTableConfig,
   StockOrderType,

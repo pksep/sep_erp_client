@@ -176,7 +176,6 @@ import {
   IzdType,
   ModelMarks,
   ModelOperation,
-  moreMinusNum,
   ProductionOperationType,
   StockOrderType,
   worksHors,
