@@ -67,7 +67,8 @@ export interface IBoardFilterProps {
 
 export interface IOperationTableProduction
   extends ITotalTimeForOnlineBoard,
-    ITableProps {
+    ITableProps,
+    ITableLoadProps {
   items?: any[];
   workingType: StockOrderType;
   searchString?: string;

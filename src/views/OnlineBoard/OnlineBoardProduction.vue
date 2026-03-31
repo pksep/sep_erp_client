@@ -13,6 +13,7 @@
           v-model:settings="isOpen"
           data-testid="OnlineBoard-boardFilters"
           data-tour-id="OnlineBoard-boardFilters"
+          :is-disabled="isDisabledFilter"
           :tooltip-text-date="
             state.workingType === StockOrderType.ass
               ? 'Начало работ'
@@ -20,7 +21,7 @@
           "
           :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
-          @unmount="unmountRefreshFilter"
+          @unmount="handleFilters"
           @unmount-open-order-filter="unmountOpenOrderFilter"
         />
       </div>
@@ -34,6 +35,7 @@
             class="switch"
             data-tour-id="OnlineBoard-SwitchType"
             :default-value="state.defaultWorkingLabel"
+            :disabled="isDisabledFilter"
             :items="types"
             @change="filterTypeWorkers"
           />
@@ -41,6 +43,8 @@
             :key="state.keyOperationTable"
             data-testid="OnlineBoard-operationTable"
             data-tour-id="OnlineBoard-operationTable"
+            :is-loading="state.isLoading"
+            :is-paginating="state.isPaginating"
             :items="getOnlineBoardItems"
             :page="state.page"
             :search-string="state.searchString"
@@ -101,8 +105,6 @@
       </div>
     </div>
   </BasePage>
-
-  <Loader v-if="state.loader" data-testid="OnlineBoard-Loader" />
 
   <ModalOneProductionTaskNew
     :id="state.selectProductionTaskId"
@@ -175,7 +177,6 @@ const state = reactive({
   defaultWorkingLabel: 'Металлообработка',
   historySearch: null,
   itemReadyToComplectationIds: [],
-  loader: true,
   selectProductionTaskId: null,
   isShowProductionModal: false,
   filters: null,
@@ -183,6 +184,9 @@ const state = reactive({
   totalTime: 0,
   totalTimePerItem: 0,
   totalRemainingTime: 0,
+  items: [],
+  isLoading: false,
+  isPaginating: false,
   selectedColumns: new Set() as Set<tablesEnumConfig>,
   exportColumns: []
 });
@@ -194,10 +198,12 @@ const visibleColumns = computed<tablesEnumConfig[]>(
       ?.map(item => item.columnName) || onlineBoardProductionTableConfig
 );
 
+const isDisabledFilter = computed(() => state.isLoading || state.isPaginating);
+
 const getOnlineBoardItems = computed(() => {
   const tableData = [];
 
-  productionTaskStore.getOnlineBoardProductionItems.forEach((item, inx) => {
+  state.items?.forEach((item, inx) => {
     tableData.push({
       productionCount: item.production.length || 1,
       dueData: item.due_data,
@@ -243,79 +249,84 @@ const dbClickRows = (item: any): void => {
   state.isShowProductionModal = true;
 };
 
-const unmountRefreshFilter = async (filters?: IFilterObject) => {
-  if (filters) {
-    state.filters = filters;
-    state.keyOperationTable = uuidv4();
-    state.page = 0;
-  }
+const unmountRefreshFilter = async (
+  filters?: IFilterObject
+): Promise<any[]> => {
+  try {
+    if (filters) {
+      state.filters = filters;
+      state.keyOperationTable = uuidv4();
+      state.page = 0;
+    }
 
-  state.loader = true;
-  state.historySearch = null;
-  let range;
+    state.historySearch = null;
+    let range;
 
-  if (state.filters.range?.start || state.filters.range?.end) {
-    range = getTimeForRequest(state.filters.range);
-  } else {
-    range = {
-      start: null,
-      end: null
+    if (state.filters.range?.start || state.filters.range?.end) {
+      range = getTimeForRequest(state.filters.range);
+    } else {
+      range = {
+        start: null,
+        end: null
+      };
+    }
+
+    const parametrs = {
+      page: state.page,
+      workingType: state.workingType,
+      typeOperationIds: state.filters.typeOperationIds,
+      employeIds: state.filters.employeIds,
+      range: range,
+      searchStr: state.searchString,
+      productionIds: undefined,
+      byParents: state.filters.byParents,
+      byOrder: state.filters.byOrder,
+      childrenByProductionTaskIds:
+        state.filters.childrenByProductionTaskIds || [],
+      userByProductioinTask: filters?.userByProductioinTask,
+      isComplect: state.filters.isReadnessToComplectation || false
     };
-  }
 
-  const parametrs = {
-    page: state.page,
-    workingType: state.workingType,
-    typeOperationIds: state.filters.typeOperationIds,
-    employeIds: state.filters.employeIds,
-    range: range,
-    searchStr: state.searchString,
-    productionIds: undefined,
-    byParents: state.filters.byParents,
-    byOrder: state.filters.byOrder,
-    childrenByProductionTaskIds:
-      state.filters.childrenByProductionTaskIds || [],
-    userByProductioinTask: filters?.userByProductioinTask,
-    isComplect: state.filters.isReadnessToComplectation || false
-  };
+    if (filters?.byOrder?.orderId) {
+      state.historySearch = {
+        byOrder: {
+          orderId: (filters?.byOrder.orderId as any)?.length
+            ? filters?.byOrder.orderId
+            : [filters?.byOrder.orderId]
+        }
+      };
+    }
 
-  if (filters?.byOrder?.orderId) {
-    state.historySearch = {
-      byOrder: {
-        orderId: (filters?.byOrder.orderId as any)?.length
-          ? filters?.byOrder.orderId
-          : [filters?.byOrder.orderId]
-      }
-    };
-  }
-
-  if (state.workingType === StockOrderType.ass) {
-    if (state.filters.isReadnessToComplectation) {
-      if (!state.itemReadyToComplectationIds.length) {
-        productionTaskStore.clearOnlineBoardProductionItems();
-        state.loader = false;
-        return;
-      } else {
-        parametrs.productionIds = state.itemReadyToComplectationIds;
+    if (state.workingType === StockOrderType.ass) {
+      if (state.filters.isReadnessToComplectation) {
+        if (!state.itemReadyToComplectationIds.length) {
+          productionTaskStore.clearOnlineBoardProductionItems();
+          return;
+        } else {
+          parametrs.productionIds = state.itemReadyToComplectationIds;
+        }
       }
     }
-  }
 
-  const res =
-    await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
+    const res =
+      await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
 
-  if (res) {
-    if (!state.page) {
-      state.itemReadyToComplectationIds = res.complect;
+    if (res) {
+      if (!state.page) {
+        state.itemReadyToComplectationIds = res.complect;
+      }
+      if (res.resultTime) {
+        state.totalTime = res.resultTime.totalTime;
+        state.totalTimePerItem = res.resultTime.totalTimePerItem;
+        state.totalRemainingTime = res.resultTime.totalRemainingTime;
+      }
     }
-    if (res.resultTime) {
-      state.totalTime = res.resultTime.totalTime;
-      state.totalTimePerItem = res.resultTime.totalTimePerItem;
-      state.totalRemainingTime = res.resultTime.totalRemainingTime;
-    }
-  }
 
-  state.loader = false;
+    return res.rows;
+  } finally {
+    state.isLoading = false;
+    state.isPaginating = false;
+  }
 };
 
 const unmountOpenOrderFilter = (open: boolean): void => {
@@ -346,9 +357,15 @@ const handleSaveConfig = async (): Promise<void> => {
   handleCloseSelectColumns();
 };
 
-const printPage = () => {
-  state.loader = true;
+const handleFilters = async (filter?: IFilterObject): Promise<void> => {
+  state.isLoading = true;
 
+  console.log('filters', filter);
+
+  state.items = await unmountRefreshFilter(filter);
+};
+
+const printPage = () => {
   nextTick(() => {
     print({
       printable: 'online-tablo',
@@ -379,8 +396,6 @@ const printPage = () => {
       }
     `
     });
-
-    state.loader = false;
   });
 };
 
@@ -395,22 +410,25 @@ const handleOpenSelectedVisible = (): void => {
   handleOpen();
 };
 
-const handleSearch = (q: string) => {
+const handleSearch = async (q: string): Promise<void> => {
   state.keyOperationTable = uuidv4();
   state.searchString = q.trim();
   state.page = 0;
-  unmountRefreshFilter();
+  state.isLoading = true;
+  state.items = await unmountRefreshFilter();
 };
 
 const handlePaginate = (page: number) => {
   state.page = page;
-  unmountRefreshFilter();
+  state.isPaginating = true;
+  state.items = state.items.concat(unmountRefreshFilter());
 };
 
 const filterTypeWorkers = async (choosed: ISwitchEmitItem<StockOrderType>) => {
   state.workingType = handleSwitch(choosed);
   state.keyOperationTable = uuidv4();
   state.page = 0;
+  state.isLoading = true;
   await unmountRefreshFilter();
 };
 

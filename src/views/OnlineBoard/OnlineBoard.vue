@@ -102,7 +102,14 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
-import { computed, nextTick, reactive, onMounted, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  reactive,
+  onMounted,
+  watch,
+  onUnmounted
+} from 'vue';
 import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import {
@@ -532,6 +539,10 @@ onMounted(() => {
   state.isLoading = true;
   updateTour();
   setSelectedColumnOptions();
+});
+
+onUnmounted(() => {
+  state.items = [];
 });
 </script>
 
