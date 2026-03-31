@@ -404,7 +404,6 @@ header.authorization__header {
 
 header.login-form__header :deep(.authorization-figure__logo--login) {
   margin: 0;
-  margin-right: 40px;
   justify-self: end;
 }
 

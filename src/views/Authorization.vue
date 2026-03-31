@@ -139,7 +139,6 @@
               v-if="!state.isNotLogin"
               class="authorization__nav-button authorization__nav-button--back"
               data-testid="Authorization-Login-ButtonExit"
-              size="large"
               tabindex="0"
               type="ghost"
               @click="state.isNotLogin = true"
@@ -341,7 +340,7 @@ main.authorization:has(.authorization__toolbar) {
 
 section.authorization__block {
   border-radius: 25px;
-  padding: 45px 10px 60px 10px;
+  padding: 45px 50px 60px 50px;
   min-height: calc(100dvh - 2 * var(--max-padding));
   background: var(--white);
   overflow: hidden;
@@ -379,7 +378,7 @@ article.authorization__block-sessions {
 }
 
 section.authorization__block:has(article.authorization__block-sessions) {
-  padding: 70px 10px 50px 10px;
+  padding: 70px 50px 50px 50px;
 }
 
 .authorization__account-scroll {
@@ -581,7 +580,7 @@ figure.authorization__logo-figure {
 
 .authorization__nav-button--back {
   color: var(--tooltip-background-color);
-  padding: 11.5px 13px;
+  /* padding: 11.5px 13px; */
   gap: 10px;
 }
 
