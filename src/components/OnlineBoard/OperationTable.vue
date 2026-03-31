@@ -580,7 +580,7 @@
           <!-- 1 шт -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
-            class="operation-table__td"
+            class="operation-table__td operation-table__cell_per-item"
           >
             <YSkeleton class="operation-table__skeleton" />
           </YTableTd>
@@ -588,7 +588,7 @@
           <!-- Все -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-            class="operation-table__td"
+            class="operation-table__td operation-table__cell_total"
           >
             <YSkeleton class="operation-table__skeleton" />
           </YTableTd>
@@ -596,7 +596,7 @@
           <!-- Оставшиеся -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
-            class="operation-table__td"
+            class="operation-table__td operation-table__cell_left"
           >
             <YSkeleton class="operation-table__skeleton" />
           </YTableTd>
@@ -1045,19 +1045,24 @@
           </YTableTd>
 
           <!-- Операции -->
-          <YTableTd
+          <template
             v-if="visibleColumns.includes(tablesEnumConfig.operationList)"
-            class="operation-table__td"
           >
-            <YSkeleton
-              class="operation-table__skeleton operation-table__skeleton_operation"
-            />
-          </YTableTd>
+            <YTableTd
+              v-for="i in getMaxLengthOperation"
+              :key="i"
+              class="operation-table__td"
+            >
+              <YSkeleton
+                class="operation-table__skeleton operation-table__skeleton_operation"
+              />
+            </YTableTd>
+          </template>
 
           <!-- 1 шт -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
-            class="operation-table__td"
+            class="operation-table__td operation-table__cell_per-item"
           >
             <YSkeleton class="operation-table__skeleton" />
           </YTableTd>
@@ -1065,7 +1070,7 @@
           <!-- Все -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-            class="operation-table__td"
+            class="operation-table__td operation-table__cell_total"
           >
             <YSkeleton class="operation-table__skeleton" />
           </YTableTd>
@@ -1073,7 +1078,7 @@
           <!-- Оставшиеся -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
-            class="operation-table__td"
+            class="operation-table__td operation-table__cell_left"
           >
             <YSkeleton class="operation-table__skeleton" />
           </YTableTd>

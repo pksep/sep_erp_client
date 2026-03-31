@@ -39,7 +39,7 @@
           data-tour-id="OnlineBoard-Table"
           :is-loading="state.isLoading"
           :is-paginating="state.isPaginating"
-          :items="state.getOnlineBoardItems"
+          :items="state.items"
           :page="state.page"
           :search-string="state.searchString"
           :selected-columns="state.selectedColumns"
@@ -176,7 +176,6 @@ const state = reactive<{
   searchString: string;
   filters: IFilterObject | null;
   keyOperationTable: string;
-  getOnlineBoardItems: any;
   itemReadyToComplectationIds: number[];
   workingType: StockOrderType;
   switchDefaulValue: string;
@@ -185,6 +184,7 @@ const state = reactive<{
   totalTimePerItem: number;
   totalTime: number;
   isLoading: boolean;
+  items: any[];
   isPaginating: boolean;
   totalRemainingTime: number;
   selectedColumns: Set<tablesEnumConfig>;
@@ -194,10 +194,10 @@ const state = reactive<{
   searchString: '',
   filters: null,
   keyOperationTable: uuidv4(),
-  getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
   itemReadyToComplectationIds: [],
   workingType: props.orderType || StockOrderType.metall,
   historySearch: null,
+  items: [],
   openOrderFilter: false,
   switchDefaulValue: props.orderType
     ? swtichItems.find(item => item.value === props.orderType).label
@@ -242,7 +242,9 @@ const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
   state.selectedColumns = cols;
 };
 
-const unmountRefreshFilter = async (filters?: IFilterObject) => {
+const unmountRefreshFilter = async (
+  filters?: IFilterObject
+): Promise<any[]> => {
   try {
     if (filters) {
       state.filters = filters;
@@ -305,6 +307,8 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
         state.totalRemainingTime = res.resultTime.totalRemainingTime;
       }
     }
+
+    return res.rows;
   } finally {
     state.isLoading = false;
     state.isPaginating = false;
@@ -318,22 +322,22 @@ const unmountChangeOperations = (
   productionTaskStore.updateOnlineBoardItemOperation(newOperations, taskId);
 };
 
-const handleFilters = (filters?: IFilterObject): void => {
+const handleFilters = async (filters?: IFilterObject): Promise<void> => {
   state.isLoading = true;
-  unmountRefreshFilter(filters);
+  state.items = await unmountRefreshFilter(filters);
 };
 
-const handleSearch = (q: string) => {
+const handleSearch = async (q: string): Promise<void> => {
   state.searchString = q.trim();
   state.page = 0;
   state.isLoading = true;
-  unmountRefreshFilter();
+  state.items = await unmountRefreshFilter();
 };
 
-const handlePaginate = (page: number) => {
+const handlePaginate = async (page: number): Promise<void> => {
   state.page = page;
   state.isPaginating = true;
-  unmountRefreshFilter();
+  // state.items = state.items.concat(await unmountRefreshFilter());
 };
 
 const handleOpenSelectedVisible = (): void => {
@@ -387,7 +391,7 @@ const filterTypeWorkers = async (item: ISwitchEmitItem<StockOrderType>) => {
   state.keyOperationTable = uuidv4();
   state.page = 0;
   state.isLoading = true;
-  await unmountRefreshFilter();
+  state.items = await unmountRefreshFilter();
 };
 
 const setSelectedColumnOptions = (): void => {
@@ -525,6 +529,7 @@ const printPage = () => {
 };
 
 onMounted(() => {
+  state.isLoading = true;
   updateTour();
   setSelectedColumnOptions();
 });
@@ -552,6 +557,7 @@ onMounted(() => {
 }
 
 .content-block {
+  width: 100%;
   background-color: var(--white);
   padding: 15px;
   border-radius: 5px;
