@@ -3,6 +3,7 @@ node_modules
 /dist
 /build
 /local-packages
+pnpm-lock.yaml
 
 # local env files
 .env.*
