@@ -337,7 +337,7 @@ const handleSearch = async (q: string): Promise<void> => {
 const handlePaginate = async (page: number): Promise<void> => {
   state.page = page;
   state.isPaginating = true;
-  // state.items = state.items.concat(await unmountRefreshFilter());
+  state.items = state.items.concat(await unmountRefreshFilter());
 };
 
 const handleOpenSelectedVisible = (): void => {
