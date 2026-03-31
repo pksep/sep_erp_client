@@ -151,7 +151,6 @@ import {
   IzdType,
   ModelMarks,
   ModelOperation,
-  moreMinusNum,
   ProductionOperationType,
   productionTaskByUserTableConfig,
   StockOrderType,
@@ -402,15 +401,6 @@ const returnFirstDate = (entity: any): string => {
   return getLocalDate(shipment?.date_shipments, '-');
 };
 
-const leftToDo = (item: any): number => {
-  const marks = item?.mainOperation?.marks;
-  if (!marks) return item.myQuantity;
-
-  const createByMarks = marks.reduce((curr, mark) => curr + mark.kol, 0);
-
-  return moreMinusNum(item.myQuantity - createByMarks);
-};
-
 const getOperation = (
   dataOperation: ModelOperation & {
     countCreated: number;
@@ -490,7 +480,7 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     operation: position.operationQuantity || 0,
     operationArr:
       position?.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
-    remaining: leftToDo(position),
+    remaining: position.remainingByProductionTask,
     currentOperation: position.mainOperation
       ? getOperation(
           position.mainOperation,
