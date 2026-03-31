@@ -488,12 +488,12 @@ const getTaskByEquipmentItem = (
     operation: item.operationQuantity || 0,
     operationArr:
       item?.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
-    remaining: leftToDo(item),
+    remaining: item.remainingByProductionTask,
     currentOperation: item.mainOperation
       ? getOperation(
           item.mainOperation,
           item.orderedByCurrentTask,
-          leftToDo(item),
+          item.remainingByProductionTask,
           item.isHasMaterial
         )
       : null,
@@ -501,7 +501,7 @@ const getTaskByEquipmentItem = (
       ? getOperation(
           item.prevOperation,
           item.orderedByCurrentTask,
-          leftToDo(item),
+          item.remainingByProductionTask,
           item.isHasMaterial
         )
       : null,
@@ -509,7 +509,7 @@ const getTaskByEquipmentItem = (
       ? getOperation(
           item.nextOperation,
           item.orderedByCurrentTask,
-          leftToDo(item),
+          item.remainingByProductionTask,
           item.isHasMaterial
         )
       : null,
@@ -561,16 +561,6 @@ const getType = (item: any): [IzdType, string] => {
   }
 
   return [IzdType.detal, 'Д'];
-};
-
-const leftToDo = (item: any): number => {
-  const marks = item?.mainOperation?.marks;
-
-  if (!marks) return item.orderedByCurrentTask;
-
-  const createByMarks = marks.reduce((curr, mark) => curr + mark.kol, 0);
-
-  return moreMinusNum(item.orderedByCurrentTask - createByMarks);
 };
 
 const getOperation = (
