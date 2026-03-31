@@ -14,7 +14,7 @@
         :tooltip-text-date="tooltipForCalendar"
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="state.workingType"
-        @unmount="unmountRefreshFilter"
+        @unmount="handleFilters"
         @unmount-open-order-filter="unmountOpenOrderFilter"
       />
     </div>
@@ -35,6 +35,8 @@
           :key="state.keyOperationTable"
           data-testid="OnlineBoard-operationTable"
           data-tour-id="OnlineBoard-Table"
+          :is-loading="state.isLoading"
+          :is-paginating="state.isPaginating"
           :items="state.getOnlineBoardItems"
           :page="state.page"
           :search-string="state.searchString"
@@ -93,7 +95,6 @@
       </YButton>
     </div>
   </BasePage>
-  <Loader v-if="state.loader" data-testid="OnlineBoard-Loader" />
 </template>
 
 <script setup lang="ts">
@@ -178,10 +179,11 @@ const state = reactive<{
   workingType: StockOrderType;
   switchDefaulValue: string;
   historySearch: any;
-  loader: boolean;
   openOrderFilter: boolean;
   totalTimePerItem: number;
   totalTime: number;
+  isLoading: boolean;
+  isPaginating: boolean;
   totalRemainingTime: number;
   selectedColumns: Set<tablesEnumConfig>;
   exportColumns: IExportTableItems<tablesEnumConfig>[];
@@ -194,13 +196,14 @@ const state = reactive<{
   itemReadyToComplectationIds: [],
   workingType: props.orderType || StockOrderType.metall,
   historySearch: null,
-  loader: false,
   openOrderFilter: false,
   switchDefaulValue: props.orderType
     ? swtichItems.find(item => item.value === props.orderType).label
     : StockOrderType.metall,
   totalTimePerItem: 0,
   totalTime: 0,
+  isLoading: false,
+  isPaginating: false,
   totalRemainingTime: 0,
   selectedColumns: new Set(),
   exportColumns: []
@@ -236,70 +239,72 @@ const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
 };
 
 const unmountRefreshFilter = async (filters?: IFilterObject) => {
-  if (filters) {
-    state.filters = filters;
-    state.keyOperationTable = uuidv4();
-    state.page = 0;
-  }
-  state.loader = true;
-  state.historySearch = null;
+  try {
+    if (filters) {
+      state.filters = filters;
+      state.keyOperationTable = uuidv4();
+      state.page = 0;
+    }
+    state.historySearch = null;
 
-  if (filters?.byOrder?.orderId) {
-    state.historySearch = {
-      byOrder: {
-        orderId: (filters?.byOrder.orderId as any)?.length
-          ? filters?.byOrder.orderId
-          : [filters?.byOrder.orderId],
-        customer: filters.byOrder.customer
-      }
+    if (filters?.byOrder?.orderId) {
+      state.historySearch = {
+        byOrder: {
+          orderId: (filters?.byOrder.orderId as any)?.length
+            ? filters?.byOrder.orderId
+            : [filters?.byOrder.orderId],
+          customer: filters.byOrder.customer
+        }
+      };
+    }
+
+    let range = null;
+
+    if (state.filters.range?.start || state.filters.range?.end) {
+      range = getTimeForRequest(state.filters.range);
+    }
+
+    const parametrs = {
+      page: state.page,
+      workingType: state.workingType,
+      typeOperationIds: state.filters.typeOperationIds,
+      employeIds: state.filters.employeIds,
+      range: range,
+      searchStr: state.searchString,
+      byParents: state.filters.byParents,
+      productionIds: undefined,
+      byOrder: state.filters.byOrder,
+      childrenByProductionTaskIds:
+        state.filters.childrenByProductionTaskIds || [],
+      userByProductioinTask: state.filters.userByProductioinTask,
+      isComplect: false
     };
-  }
 
-  let range = null;
-
-  if (state.filters.range?.start || state.filters.range?.end) {
-    range = getTimeForRequest(state.filters.range);
-  }
-
-  const parametrs = {
-    page: state.page,
-    workingType: state.workingType,
-    typeOperationIds: state.filters.typeOperationIds,
-    employeIds: state.filters.employeIds,
-    range: range,
-    searchStr: state.searchString,
-    byParents: state.filters.byParents,
-    productionIds: undefined,
-    byOrder: state.filters.byOrder,
-    childrenByProductionTaskIds:
-      state.filters.childrenByProductionTaskIds || [],
-    userByProductioinTask: state.filters.userByProductioinTask,
-    isComplect: false
-  };
-
-  if (state.workingType === StockOrderType.ass) {
-    if (state.filters.isReadnessToComplectation) {
-      if (!state.itemReadyToComplectationIds.length) {
-        productionTaskStore.clearOnlineBoardItems();
-        return;
-      } else {
-        parametrs.productionIds = state.itemReadyToComplectationIds;
+    if (state.workingType === StockOrderType.ass) {
+      if (state.filters.isReadnessToComplectation) {
+        if (!state.itemReadyToComplectationIds.length) {
+          productionTaskStore.clearOnlineBoardItems();
+          return;
+        } else {
+          parametrs.productionIds = state.itemReadyToComplectationIds;
+        }
       }
     }
-  }
 
-  const res = await productionTaskStore.fetchOnlineBoardItems(parametrs);
+    const res = await productionTaskStore.fetchOnlineBoardItems(parametrs);
 
-  if (res) {
-    state.itemReadyToComplectationIds = res.complect;
-    if (res.resultTime) {
-      state.totalTimePerItem = res.resultTime.totalTimePerItem;
-      state.totalTime = res.resultTime.totalTime;
-      state.totalRemainingTime = res.resultTime.totalRemainingTime;
+    if (res) {
+      state.itemReadyToComplectationIds = res.complect;
+      if (res.resultTime) {
+        state.totalTimePerItem = res.resultTime.totalTimePerItem;
+        state.totalTime = res.resultTime.totalTime;
+        state.totalRemainingTime = res.resultTime.totalRemainingTime;
+      }
     }
+  } finally {
+    state.isLoading = false;
+    state.isPaginating = false;
   }
-
-  state.loader = false;
 };
 
 const unmountChangeOperations = (
@@ -309,14 +314,21 @@ const unmountChangeOperations = (
   productionTaskStore.updateOnlineBoardItemOperation(newOperations, taskId);
 };
 
+const handleFilters = (filters?: IFilterObject): void => {
+  state.isLoading = true;
+  unmountRefreshFilter(filters);
+};
+
 const handleSearch = (q: string) => {
   state.searchString = q.trim();
   state.page = 0;
+  state.isLoading = true;
   unmountRefreshFilter();
 };
 
 const handlePaginate = (page: number) => {
   state.page = page;
+  state.isPaginating = true;
   unmountRefreshFilter();
 };
 
@@ -370,6 +382,7 @@ const filterTypeWorkers = async (item: ISwitchEmitItem<StockOrderType>) => {
   }
   state.keyOperationTable = uuidv4();
   state.page = 0;
+  state.isLoading = true;
   await unmountRefreshFilter();
 };
 
@@ -475,8 +488,6 @@ watch(isOpen, () => {
 });
 
 const printPage = () => {
-  state.loader = true;
-
   nextTick(() => {
     print({
       printable: 'online-tablo',
@@ -506,8 +517,6 @@ const printPage = () => {
       }
     `
     });
-
-    state.loader = false;
   });
 };
 
@@ -543,7 +552,7 @@ onMounted(() => {
   padding: 15px;
   border-radius: 5px;
   overflow: auto;
-  /*height: calc(100vh - 340px);*/
+  height: calc(100vh - 340px);
 
   &.content-block-small {
     margin-left: 390px;
