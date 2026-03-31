@@ -401,7 +401,7 @@ const getTotalInfo = (): IExecutiveBodyTotalProps => {
   totalInfo.remainingForPt = state.data.totalData.totalProductionTaskOrdered;
   totalInfo.timeToPrepare = state.data.totalData.totalProductionTime;
   totalInfo.remaining = state.data.totalData.totalRemaining;
-  totalInfo.deficitTime = state.data.totalData.totalTimeToPrepare;
+  totalInfo.deficitTime = state.data.totalData.calculatedProductionTime;
   return totalInfo;
 };
 
