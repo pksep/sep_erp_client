@@ -21,11 +21,15 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
     page: number;
     searchString: string;
     items: ModelShComplit[];
+    loader: boolean;
+    isPaginating: boolean;
   }>({
     isScrolling: false,
     page: 0,
     searchString: '',
-    items: []
+    items: [],
+    loader: false,
+    isPaginating: false
   });
 
   watch(
@@ -34,6 +38,7 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
       state.searchString = newSearchString;
       state.page = 0;
       clearPagination();
+      state.loader = true;
       await fetchShComplitPagination();
     }
   );
@@ -43,6 +48,7 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
     async () => {
       state.page = 0;
       clearPagination();
+      state.loader = true;
       await fetchShComplitPagination();
     },
     {
@@ -65,6 +71,7 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
       });
 
       state.items = getShComplits.value;
+      state.loader = false;
 
       return res;
     };
@@ -80,8 +87,15 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
 
   const paginationFetch = async (): Promise<void> => {
     if (getShComplits.value.length) {
-      state.page += 1;
-      await fetchShComplitPagination();
+      try {
+        state.isPaginating = true;
+        state.page += 1;
+        await fetchShComplitPagination();
+      } catch {
+        state.page -= 1;
+      } finally {
+        state.isPaginating = false;
+      }
     }
   };
 

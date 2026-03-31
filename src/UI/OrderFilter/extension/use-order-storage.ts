@@ -27,8 +27,12 @@ const useOrderStorage = (
 
   const state = ref<{
     isScrolling: boolean;
+    isPaginating: boolean;
+    loader: boolean;
   }>({
-    isScrolling: false
+    isScrolling: false,
+    isPaginating: false,
+    loader: false
   });
 
   watch(
@@ -37,6 +41,7 @@ const useOrderStorage = (
       searchString.value = newSearchString;
       page.value = 1;
       useStorage.clearStockOrders();
+      state.value.loader = true;
       await fetchAllStockOrdersWithPagination();
     }
   );
@@ -49,12 +54,19 @@ const useOrderStorage = (
       modelsInclude: JSON.stringify(modelsInclude.value)
     });
 
+    state.value.loader = false;
     return res;
   };
 
   const paginationFetch = async (): Promise<void> => {
     page.value++;
-    await fetchAllStockOrdersWithPagination();
+
+    try {
+      state.value.isPaginating = true;
+      await fetchAllStockOrdersWithPagination();
+    } finally {
+      state.value.isPaginating = false;
+    }
   };
 
   const callPagination = (event: Event): void => {
@@ -76,6 +88,7 @@ const useOrderStorage = (
   };
 
   return {
+    state,
     page,
     searchString,
     getStockOrders,

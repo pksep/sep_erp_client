@@ -17,6 +17,8 @@
           <div class="order-complect__table-wrapper">
             <OrderComplitTable
               class="order-complect__table"
+              :is-loading="stateOrderComplitTable.loader"
+              :is-paginating="stateOrderComplitTable.isPaginating"
               :sh-complits="stateOrderComplitTable.items"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
@@ -41,20 +43,15 @@
           </YButton>
         </div>
       </main>
-
-      <Loader v-if="state.loader" data-testid="OrderComplit-Loader-Loading" />
     </template>
   </BasePage>
 </template>
 
 <script setup lang="ts">
-import { reactive, computed, onMounted, onUnmounted } from 'vue';
-import { useShipmentStore } from '@/stores/shipments';
+import { onMounted, onUnmounted } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderComplitTable from '@/components/Sclad/OrderCompit/OrderComplitTable.vue';
 import useOrderComplitTable from '@/components/Sclad/OrderCompit/extensions/use-order-complit-table';
-
-const shipmentsStore = useShipmentStore();
 
 const {
   fetchShComplitPagination,
@@ -68,23 +65,10 @@ const {
   decorators: {
     fetch: calle => {
       return async (...args) => {
-        try {
-          state.loader = true;
-
-          return await calle(...args);
-        } finally {
-          state.loader = false;
-        }
+        return await calle(...args);
       };
     }
   }
-});
-
-const state = reactive({
-  loader: false,
-
-  getShComplits: computed(() => shipmentsStore.getShComplits),
-  getShComplitsCount: computed(() => shipmentsStore.getShComplitsCount)
 });
 
 const unmountSearch = (value: string): void => {
@@ -96,6 +80,7 @@ const updateData = async () => {
 };
 
 onMounted(async () => {
+  stateOrderComplitTable.loader = true;
   await updateData();
 });
 
