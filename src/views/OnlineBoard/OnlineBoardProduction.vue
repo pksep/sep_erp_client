@@ -76,6 +76,7 @@
                 data-testid="OnlineBoardProduction-Content-WithFilters-Buttons-PrintButton"
                 data-tour-id="OnlineBoardProduction-PrintButton"
                 size="small"
+                :disabled="isSending"
                 @click="handleSaveConfig"
               >
                 Сохранить
@@ -155,7 +156,7 @@ const { types, handleSwitch } = useSwitch([
 ]);
 
 const tableStore = useTablesStore();
-const { configTables } = storeToRefs(tableStore);
+const { configTables, isSending } = storeToRefs(tableStore);
 const { isOpen, handleOpen, handleClose } = useExportTable();
 
 const productionTaskStore = useProductionTaskStore();
@@ -188,7 +189,7 @@ const state = reactive({
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.online_board_production
+    configTables.value?.online_board_production
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || onlineBoardProductionTableConfig
 );
@@ -341,6 +342,8 @@ const handleSaveConfig = async (): Promise<void> => {
   });
 
   await tableStore.setConfigTable('online_board_production', items);
+
+  handleCloseSelectColumns();
 };
 
 const printPage = () => {

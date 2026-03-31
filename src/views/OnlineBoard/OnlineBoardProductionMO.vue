@@ -60,6 +60,7 @@
               data-testid="OnlineBoardProductionMO-Content-WithFilters-Buttons-PrintButton"
               data-tour-id="OnlineBoardProductionMO-PrintButton"
               size="small"
+              :disabled="isSending"
               @click="handleSaveConfig"
             >
               Сохранить
@@ -124,7 +125,7 @@ useTour('board-production-mo', boardProductionMOTour);
 const productionTaskStore = useProductionTaskStore();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const tableStore = useTablesStore();
-const { configTables } = storeToRefs(tableStore);
+const { configTables, isSending } = storeToRefs(tableStore);
 
 const onboardingStore = useOnboardingStore();
 
@@ -251,7 +252,7 @@ const state = reactive<{
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.metalworking_deficit_by_assemble
+    configTables.value?.metalworking_deficit_by_assemble
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || metalDeficitByAssembleTableConfig
 );
@@ -344,6 +345,8 @@ const handleSaveConfig = async (): Promise<void> => {
   });
 
   await tableStore.setConfigTable('metalworking_deficit_by_assemble', items);
+
+  handleCloseSelectColumns();
 };
 
 const handleOpenSelectedVisible = (): void => {

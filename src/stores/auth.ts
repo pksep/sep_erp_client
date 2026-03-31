@@ -75,11 +75,15 @@ export const useAuthStore = defineStore('auth', {
 
         if (auth.id) {
           this.updateAuth({ auth }, data.saveSession);
+          const tableStore = useTablesStore();
+          tableStore.clearConfigTables();
+          tableStore.getConfigTables();
           return {
             status: 201,
             message: 'Пользователь авторизован'
           };
         }
+
         return {
           status: res.status,
           message: 'Произошла ошибка при авторизации'
@@ -103,7 +107,11 @@ export const useAuthStore = defineStore('auth', {
       }
     },
     updateAuth({ auth }, saveSession = false): void {
-      if (!auth?.role || !auth?.role?.accesses) this.unAuth();
+      if (!auth?.role || !auth?.role?.accesses) {
+        this.unAuth();
+        return;
+      }
+
       this.setRoleAccesses({
         ...auth.role,
         accesses: auth.role.accesses
@@ -121,6 +129,21 @@ export const useAuthStore = defineStore('auth', {
         cookies.set(`userSession-${auth.id}`, this._sessionHistory, {
           maxAge: 86400
         });
+      }
+    },
+    /**
+     * Запрашивает у бэкенда актуальные данные авторизации.
+     */
+    async refreshAuth(): Promise<void> {
+      try {
+        const res = await serverApi.post(`/auth/refresh`, {}, { parsed: true });
+        if (!res?.id) {
+          throw new Error('Ошибка обновления токена');
+        }
+        this.updateAuth({ auth: res });
+      } catch (error) {
+        console.error('Ошибка обновления токена:', error);
+        throw error;
       }
     },
     async logout(): Promise<void> {

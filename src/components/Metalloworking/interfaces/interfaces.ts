@@ -12,6 +12,7 @@ import {
   ITableEmit,
   ITableItemPopover,
   ITableItemSelected,
+  ITableLoadProps,
   ITableProps,
   ITableSelectEmit,
   IYModal,
@@ -44,6 +45,8 @@ export interface ITableOperationProps extends IDataTestidProp {
 
 export interface ITableZagProps extends IDataTestidProp {
   characteristics: any;
+  isLoading?: boolean;
+  loadingCountRow?: number;
 }
 
 export interface ITableZagMaterialProps extends IDataTestidProp {
@@ -114,7 +117,8 @@ export interface IMetalloworkingTableOperationItemWithAction
 
 export interface IMetalloworkinTableOperationProps
   extends ITableProps<keyof IMetalloworkingTableOperationItem>,
-    IDataTestidProp {
+    IDataTestidProp,
+    ITableLoadProps {
   items: IMetalloworkingTableOperationItemExtenasion[];
 }
 

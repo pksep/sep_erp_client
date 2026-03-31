@@ -77,12 +77,16 @@ const useComingToSclad = (
 
   const state = reactive<{
     isScrolling: boolean;
+    isPaginating: boolean;
+    loader: boolean;
     searchString: string;
     page: number;
     typeComing: WaybilTypeComingEnums;
   }>({
     isScrolling: false,
     page: 0,
+    isPaginating: false,
+    loader: false,
     searchString: options?.filters?.q || '',
     typeComing: options?.filters?.type || WaybilTypeComingEnums.cbed
   });
@@ -91,6 +95,7 @@ const useComingToSclad = (
 
   watch([() => state.searchString, () => state.typeComing], async () => {
     clearPagination();
+    state.loader = true;
     await fetchWaybill();
   });
 
@@ -98,6 +103,7 @@ const useComingToSclad = (
     range,
     async () => {
       clearPagination();
+      state.loader = true;
       await fetchWaybill();
     },
     {
@@ -128,8 +134,15 @@ const useComingToSclad = (
   };
 
   const paginationFetch = async (): Promise<void> => {
-    state.page++;
-    await fetchWaybill();
+    try {
+      state.page++;
+      state.isPaginating = true;
+      await fetchWaybill();
+    } catch {
+      state.page--;
+    } finally {
+      state.isPaginating = false;
+    }
   };
 
   const callPagination = (event: Event): void => {
