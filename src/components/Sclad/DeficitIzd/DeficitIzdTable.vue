@@ -1,23 +1,27 @@
 <template>
-  <YTableNew class="deficit-izd-table" @unmount-scroll="unmountScroll">
+  <YTableNew
+    class="deficit-izd-table"
+    :data-testid
+    @unmount-scroll="unmountScroll"
+  >
     <template #head>
-      <YHeadTableRowNew
+      <YHeadTableRow
         class="deficit-izd-table__head-row"
-        data-testid="DeficitIzdTable-HeadRow"
+        :data-testid="`${dataTestid}-HeadRow`"
       >
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-TotalCheckbox"
+          :data-testid="`${dataTestid}-HeadRow-TotalCheckbox`"
         >
           <div
             class="deficit-izd-table__wrapper"
-            data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper"
+            :data-testid="`${dataTestid}-HeadRow-TotalCheckbox-Wrapper`"
           >
             <YCheckbox
               v-model="state.isAllSelected"
               class="deficit-izd-table__checkbox"
-              data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper-Checkbox"
               size="small"
+              :data-testid="`${dataTestid}-HeadRow-TotalCheckbox-Wrapper-Checkbox`"
               :disabled="isTotalSelectDiable"
               @change="handleChangeAllSelect"
             />
@@ -26,363 +30,383 @@
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-Actions"
+          :data-testid="`${dataTestid}-HeadRow-Actions`"
         />
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-Number"
+          :data-testid="`${dataTestid}-HeadRow-Number`"
         >
           №
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-Designation"
+          :data-testid="`${dataTestid}-HeadRow-Designation`"
         >
-          {{ $t('deficit.izd.table.headers.designation') }}
+          {{ $tt('deficit.izd.table.headers.designation') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-Article"
+          :data-testid="`${dataTestid}-HeadRow-Article`"
         >
-          {{ $t('deficit.izd.table.headers.article') }}
+          {{ $tt('deficit.izd.table.headers.article') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-Name"
+          :data-testid="`${dataTestid}-HeadRow-Name`"
         >
-          {{ $t('deficit.izd.table.headers.name') }}
+          {{ $tt('deficit.izd.table.headers.name') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-datePlane"
+          :data-testid="`${dataTestid}-HeadRow-datePlane`"
         >
-          {{ $t('deficit.izd.table.headers.datePlane') }}
+          {{ $tt('deficit.izd.table.headers.datePlane') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-Deficit"
+          :data-testid="`${dataTestid}-HeadRow-Deficit`"
         >
-          {{ $t('deficit.izd.table.headers.deficit') }}
+          {{ $tt('deficit.izd.table.headers.deficit') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-OrderDemand"
+          :data-testid="`${dataTestid}-HeadRow-OrderDemand`"
         >
           <YTooltip
             class="deficit-izd-table__tooltip"
-            data-testid="DeficitIzdTable-HeadRow-OrderDemand-Tooltip"
             position="top-left"
-            :hint="$t('deficit.izd.table.tooltip.orderDemand')"
+            :data-testid="`${dataTestid}-HeadRow-OrderDemand-Tooltip`"
+            :hint="$tt('deficit.izd.table.tooltip.orderDemand')"
           >
-            {{ $t('deficit.izd.table.headers.orderDemand') }}
+            {{ $tt('deficit.izd.table.headers.orderDemand') }}
           </YTooltip>
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-Balance"
+          :data-testid="`${dataTestid}-HeadRow-Balance`"
         >
-          {{ $t('deficit.izd.table.headers.balance') }}
+          {{ $tt('deficit.izd.table.headers.balance') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-Status"
+          :data-testid="`${dataTestid}-HeadRow-Status`"
         >
-          {{ $t('deficit.izd.table.headers.status') }}
+          {{ $tt('deficit.izd.table.headers.status') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-MinBalance"
+          :data-testid="`${dataTestid}-HeadRow-MinBalance`"
         >
           <YTooltip
             class="deficit-izd-table__tooltip"
-            data-testid="DeficitIzdTable-HeadRow-MinBalance-Tooltip"
             position="top-left"
-            :hint="$t('deficit.izd.table.tooltip.minBalance')"
+            :data-testid="`${dataTestid}-HeadRow-MinBalance-Tooltip`"
+            :hint="$tt('deficit.izd.table.tooltip.minBalance')"
           >
-            {{ $t('deficit.izd.table.headers.minBalance') }}
+            {{ $tt('deficit.izd.table.headers.minBalance') }}
           </YTooltip>
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-ReccomendendBalance"
+          :data-testid="`${dataTestid}-HeadRow-ReccomendendBalance`"
         >
           <YTooltip
             class="deficit-izd-table__tooltip"
-            data-testid="DeficitIzdTable-HeadRow-recommendendBalance-Tooltip"
             position="top-left"
-            :hint="$t('deficit.izd.table.tooltip.recommendedBalance')"
+            :data-testid="`${dataTestid}-HeadRow-recommendendBalance-Tooltip`"
+            :hint="$tt('deficit.izd.table.tooltip.recommendedBalance')"
           >
-            {{ $t('deficit.izd.table.headers.recommendedBalance') }}
+            {{ $tt('deficit.izd.table.headers.recommendedBalance') }}
           </YTooltip>
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-StandartTimePerUnit"
+          :data-testid="`${dataTestid}-HeadRow-StandartTimePerUnit`"
         >
-          {{ $t('deficit.izd.table.headers.standartTimePerUnit') }}
+          {{ $tt('deficit.izd.table.headers.standartTimePerUnit') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-Count"
+          :data-testid="`${dataTestid}-HeadRow-Count`"
         >
           <YTooltip
             class="deficit-izd-table__tooltip"
-            data-testid="DeficitIzdTable-HeadRow-Count-Tooltip"
             position="top-left"
-            :hint="$t('deficit.izd.table.tooltip.count')"
+            :data-testid="`${dataTestid}-HeadRow-Count-Tooltip`"
+            :hint="$tt('deficit.izd.table.tooltip.count')"
           >
-            {{ $t('deficit.izd.table.headers.count') }}
+            {{ $tt('deficit.izd.table.headers.count') }}
           </YTooltip>
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-OrderFromProduction"
+          :data-testid="`${dataTestid}-HeadRow-OrderFromProduction`"
         >
-          {{ $t('deficit.izd.table.headers.orderFromProduction') }}
+          {{ $tt('deficit.izd.table.headers.orderFromProduction') }}
         </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
-          data-testid="DeficitIzdTable-HeadRow-RealBalance"
+          :data-testid="`${dataTestid}-HeadRow-RealBalance`"
         >
           <YTooltip
             class="deficit-izd-table__tooltip"
-            data-testid="DeficitIzdTable-HeadRow-RealBalance-Tooltip"
             position="top-right"
-            :hint="$t('deficit.izd.table.tooltip.realBalance')"
+            :data-testid="`${dataTestid}-HeadRow-RealBalance-Tooltip`"
+            :hint="$tt('deficit.izd.table.tooltip.realBalance')"
           >
-            {{ $t('deficit.izd.table.headers.realBalance') }}
+            {{ $tt('deficit.izd.table.headers.realBalance') }}
           </YTooltip>
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #search>
       <YSearch
         v-model="state.seartchString"
         class="deficit-izd-table__search"
-        data-testid="DeficitIzdTable-Search"
         show-history
-        :placeholder="$t('deficit.izd.table.search.placeholder')"
+        :data-testid="`${dataTestid}-Search`"
+        :placeholder="$tt('deficit.izd.table.search.placeholder')"
         @choosed="handleSearch"
         @enter="handleSearch"
       />
     </template>
 
     <template #body>
-      <YTableRowNew
-        v-for="(product, idx) in state.products"
-        :key="product.id"
-        class="deficit-izd-table__row"
-        data-testid="DeficitIzdTable-Row"
-        @mousedown="handleChangeSelectProduct(!product.isSelect, product)"
-      >
-        <YTableTd
-          class="deficit-izd-table__td"
-          data-testid="DeficitIzdTable-Row-Checkbox"
+      <template v-if="isLoading">
+        <YTableRow v-for="l in 5" :key="l" class="deficit-izd-table__row">
+          <YTableTd v-for="i in 17" :key="i" class="deficit-izd-table__td">
+            <YSkeleton class="deficit-izd-table__skeleton" />
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <template v-else>
+        <YTableRow
+          v-for="(product, idx) in state.products"
+          :key="product.id"
+          class="deficit-izd-table__row"
+          :data-testid="`${dataTestid}-Row`"
+          @mousedown="handleChangeSelectProduct(!product.isSelect, product)"
         >
-          <div
-            class="deficit-izd-table__wrapper"
-            data-testid="DeficitIzdTable-Row-Checkbox-Wrapper"
+          <YTableTd
+            class="deficit-izd-table__td"
+            :data-testid="`${dataTestid}-Row-Checkbox`"
           >
-            <YCheckbox
-              v-model="product.isSelect"
-              class="deficit-izd-table__chekbox"
-              data-testid="DeficitIzdTable-Row-Checkbox-Wrapper-Checkbox"
-              size="small"
-              @change="isSelect => handleChangeSelectProduct(isSelect, product)"
-              @mousedown.stop
-            />
-          </div>
-        </YTableTd>
+            <div
+              class="deficit-izd-table__wrapper"
+              :data-testid="`${dataTestid}-Row-Checkbox-Wrapper`"
+            >
+              <YCheckbox
+                v-model="product.isSelect"
+                class="deficit-izd-table__chekbox"
+                size="small"
+                :data-testid="`${dataTestid}-Row-Checkbox-Wrapper-Checkbox`"
+                @change="
+                  isSelect => handleChangeSelectProduct(isSelect, product)
+                "
+                @mousedown.stop
+              />
+            </div>
+          </YTableTd>
 
-        <YTableTd
-          class="deficit-izd-table__td"
-          data-testid="DeficitIzdTable-Row-Actions"
-          @click.stop="togglePopover(product.id)"
-          @mousedown.stop
-        >
-          <div class="center_block">
-            <YPopover
-              class="deficit-izd-table__popover"
-              data-testid="DeficitIzdTable-Row-Actions-Popover"
-              :is-show="statePopover.popoverOpen[product.id]"
-              :options="product.popoverOptions"
-              :tooltip="$t('deficit.izd.table.tooltip.orderNote')"
-              @close="closePopover(product.id)"
-            />
-          </div>
-        </YTableTd>
-
-        <YTableTd
-          class="deficit-izd-table__td deficit-izd-table__td_center"
-          data-testid="DeficitIzdTable-Row-Number"
-        >
-          {{ idx + 1 }}
-        </YTableTd>
-
-        <!-- Обозначение -->
-        <YTableTd
-          class="deficit-izd-table__td"
-          data-testid="DeficitIzdTable-Row-Designation"
-        >
-          {{ product.designation }}
-        </YTableTd>
-
-        <!-- Артикул -->
-        <YTableTd
-          class="deficit-izd-table__td"
-          data-testid="DeficitIzdTable-Row-Article"
-        >
-          {{ product.articl }}
-        </YTableTd>
-
-        <!-- Наименование -->
-        <YTableTd
-          class="deficit-izd-table__td deficit-izd-table__td_link"
-          data-testid="DeficitIzdTable-Row-Name"
-          @click="handleClickOnName(product.id)"
-          @mousedown.stop
-        >
-          <TableNameCell
-            :attention="product?.attention"
-            :description="product?.description"
-            :discontinued="product?.discontinued"
-          >
-            {{ product.name }}
-          </TableNameCell>
-        </YTableTd>
-
-        <!-- Дата плановой отгрузки -->
-        <YTableTd
-          class="deficit-izd-table__td center"
-          data-testid="DeficitIzdTable-Row-DateShipments"
-        >
-          {{ product.datePlane }}
-        </YTableTd>
-
-        <!-- Дефицит -->
-        <YTableTd
-          class="deficit-izd-table__td deficit-izd-table__td_center"
-          data-testid="DeficitIzdTable-Row-Deficit"
-          :class="{ 'deficit-izd-table__td_deficit': product.isDeficit }"
-        >
-          {{ product.deficit }}
-        </YTableTd>
-
-        <!-- Потребность по заказам покупателя -->
-        <YTableTd
-          class="deficit-izd-table__td deficit-izd-table__td_center deficit-izd-table__td_link"
-          data-testid="DeficitIzdTable-Row-Demand"
-          @click="handleClickOnDemand(product)"
-          @mousedown.stop
-        >
-          <span
-            class="deficit-izd-table__link deficit-izd-table__link_center"
-            data-testid="DeficitIzdTable-Row-Demand-Link"
-          >
-            {{ product.shipments_kolvo }}
-          </span>
-        </YTableTd>
-
-        <!-- Остаток -->
-        <YTableTd
-          class="deficit-izd-table__td deficit-izd-table__td_center"
-          data-testid="DeficitIzdTable-Row-Quantity"
-        >
-          {{ product.quantity }}
-        </YTableTd>
-
-        <!-- Статус -->
-        <YTableTd
-          class="deficit-izd-table__td"
-          data-testid="DeficitIzdTable-Row-Status"
-        >
-          <YBadges
-            v-if="product.shipment?.status"
-            class="deficit-izd-table__badges"
-            data-testid="DeficitIzdTable-Row-Status-Badges"
-            disabled
-            :text="product.status"
-            :type="product.statusColor"
-          />
-        </YTableTd>
-
-        <!-- Мин. остаток -->
-        <YTableTd
-          class="deficit-izd-table__td deficit-izd-table__td_center"
-          data-testid="DeficitIzdTable-Row-MinBalance"
-        >
-          {{ product.min_remaining }}
-        </YTableTd>
-
-        <!-- Рек. остаток -->
-        <YTableTd
-          class="deficit-izd-table__td deficit-izd-table__td_center"
-          data-testid="DeficitIzdTable-Row-RecBalance"
-        >
-          {{ product.recommendedBalance }}
-        </YTableTd>
-
-        <!-- Норма времени на одну единицу -->
-        <YTableTd
-          class="deficit-izd-table__td deficit-izd-table__td_center"
-          data-testid="DeficitIzdTable-Row-Norm"
-        >
-          {{ getTimeFromHour(product.parametrs?.[0]?.znach) }}
-        </YTableTd>
-
-        <!-- СВОЕ -->
-        <YTableTd
-          class="deficit-izd-table__td"
-          data-testid="DeficitIzdTable-Row-MyQuantity"
-        >
-          <YInputNumber
-            v-model="product.myQuantity"
-            class="deficit-izd-table__input minor"
-            data-testid="DeficitIzdTable-Row-MyQuantity-Input"
-            size="small"
-            is-integer
+          <YTableTd
+            class="deficit-izd-table__td"
+            :data-testid="`${dataTestid}-Row-Actions`"
+            @click.stop="togglePopover(product.id)"
             @mousedown.stop
-            @update:modelValue="value => handleInputCount(product, value)"
-          />
-        </YTableTd>
+          >
+            <div class="center_block">
+              <YPopover
+                class="deficit-izd-table__popover"
+                :data-testid="`${dataTestid}-Row-Actions-Popover`"
+                :is-show="statePopover.popoverOpen[product.id]"
+                :options="product.popoverOptions"
+                :tooltip="$tt('deficit.izd.table.tooltip.orderNote')"
+                @close="closePopover(product.id)"
+              />
+            </div>
+          </YTableTd>
 
-        <!-- Заказано на производстве -->
-        <YTableTd
-          class="deficit-izd-table__td deficit-izd-table__td_center"
-          data-testid="DeficitIzdTable-Row-ProductionOrdered"
-        >
-          {{ product.production_ordered }}
-        </YTableTd>
+          <YTableTd
+            class="deficit-izd-table__td deficit-izd-table__td_center"
+            :data-testid="`${dataTestid}-Row-Number`"
+          >
+            {{ idx + 1 }}
+          </YTableTd>
 
-        <!-- Реальный остаток с учетом планируемых отгрузок и планируемого производства -->
-        <YTableTd
-          class="deficit-izd-table__td deficit-izd-table__td_center"
-          data-testid="DeficitIzdTable-Row-RealBalance"
-          :class="{ 'deficit-izd-table__td_deficit': product.isActualDeficit }"
-        >
-          {{
-            product.production_ordered +
-            product.quantity -
-            product.shipments_kolvo
-          }}
+          <!-- Обозначение -->
+          <YTableTd
+            class="deficit-izd-table__td"
+            :data-testid="`${dataTestid}-Row-Designation`"
+          >
+            {{ product.designation }}
+          </YTableTd>
+
+          <!-- Артикул -->
+          <YTableTd
+            class="deficit-izd-table__td"
+            :data-testid="`${dataTestid}-Row-Article`"
+          >
+            {{ product.articl }}
+          </YTableTd>
+
+          <!-- Наименование -->
+          <YTableTd
+            class="deficit-izd-table__td deficit-izd-table__td_link"
+            :data-testid="`${dataTestid}-Row-Name`"
+            @click="handleClickOnName(product.id)"
+            @mousedown.stop
+          >
+            <TableNameCell
+              :attention="product?.attention"
+              :description="product?.description"
+              :discontinued="product?.discontinued"
+            >
+              {{ product.name }}
+            </TableNameCell>
+          </YTableTd>
+
+          <!-- Дата плановой отгрузки -->
+          <YTableTd
+            class="deficit-izd-table__td center"
+            :data-testid="`${dataTestid}-Row-DateShipments`"
+          >
+            {{ product.datePlane }}
+          </YTableTd>
+
+          <!-- Дефицит -->
+          <YTableTd
+            class="deficit-izd-table__td deficit-izd-table__td_center"
+            :class="{ 'deficit-izd-table__td_deficit': product.isDeficit }"
+            :data-testid="`${dataTestid}-Row-Deficit`"
+          >
+            {{ product.deficit }}
+          </YTableTd>
+
+          <!-- Потребность по заказам покупателя -->
+          <YTableTd
+            class="deficit-izd-table__td deficit-izd-table__td_center deficit-izd-table__td_link"
+            :data-testid="`${dataTestid}-Row-Demand`"
+            @click="handleClickOnDemand(product)"
+            @mousedown.stop
+          >
+            <span
+              class="deficit-izd-table__link deficit-izd-table__link_center"
+              :data-testid="`${dataTestid}-Row-Demand-Link`"
+            >
+              {{ product.shipments_kolvo }}
+            </span>
+          </YTableTd>
+
+          <!-- Остаток -->
+          <YTableTd
+            class="deficit-izd-table__td deficit-izd-table__td_center"
+            :data-testid="`${dataTestid}-Row-Quantity`"
+          >
+            {{ product.quantity }}
+          </YTableTd>
+
+          <!-- Статус -->
+          <YTableTd
+            class="deficit-izd-table__td"
+            :data-testid="`${dataTestid}-Row-Status`"
+          >
+            <YBadges
+              v-if="product.shipment?.status"
+              class="deficit-izd-table__badges"
+              disabled
+              :data-testid="`${dataTestid}-Row-Status-Badges`"
+              :text="product.status"
+              :type="product.statusColor"
+            />
+          </YTableTd>
+
+          <!-- Мин. остаток -->
+          <YTableTd
+            class="deficit-izd-table__td deficit-izd-table__td_center"
+            :data-testid="`${dataTestid}-Row-MinBalance`"
+          >
+            {{ product.min_remaining }}
+          </YTableTd>
+
+          <!-- Рек. остаток -->
+          <YTableTd
+            class="deficit-izd-table__td deficit-izd-table__td_center"
+            :data-testid="`${dataTestid}-Row-RecBalance`"
+          >
+            {{ product.recommendedBalance }}
+          </YTableTd>
+
+          <!-- Норма времени на одну единицу -->
+          <YTableTd
+            class="deficit-izd-table__td deficit-izd-table__td_center"
+            :data-testid="`${dataTestid}-Row-Norm`"
+          >
+            {{ getTimeFromHour(+product.parametrs?.[0]?.znach) }}
+          </YTableTd>
+
+          <!-- СВОЕ -->
+          <YTableTd
+            class="deficit-izd-table__td"
+            :data-testid="`${dataTestid}-Row-MyQuantity`"
+          >
+            <YInputNumber
+              v-model="product.myQuantity"
+              class="deficit-izd-table__input minor"
+              size="small"
+              is-integer
+              :data-testid="`${dataTestid}-Row-MyQuantity-Input`"
+              @mousedown.stop
+              @update:modelValue="value => handleInputCount(product, value)"
+            />
+          </YTableTd>
+
+          <!-- Заказано на производстве -->
+          <YTableTd
+            class="deficit-izd-table__td deficit-izd-table__td_center"
+            :data-testid="`${dataTestid}-Row-ProductionOrdered`"
+          >
+            {{ product.production_ordered }}
+          </YTableTd>
+
+          <!-- Реальный остаток с учетом планируемых отгрузок и планируемого производства -->
+          <YTableTd
+            class="deficit-izd-table__td deficit-izd-table__td_center"
+            :class="{
+              'deficit-izd-table__td_deficit': product.isActualDeficit
+            }"
+            :data-testid="`${dataTestid}-Row-RealBalance`"
+          >
+            {{
+              product.production_ordered +
+              product.quantity -
+              product.shipments_kolvo
+            }}
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <YTableRow v-if="isPaginating" class="deficit-izd-table__row">
+        <YTableTd v-for="i in 17" :key="i" class="deficit-izd-table__td">
+          <YSkeleton class="deficit-izd-table__skeleton" />
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
     </template>
   </YTableNew>
 </template>
@@ -407,7 +431,9 @@ defineOptions({
   name: 'DeficitIzdTable'
 });
 
-const props = defineProps<IDeficitIzdTableProps>();
+const props = withDefaults(defineProps<IDeficitIzdTableProps>(), {
+  dataTestid: 'DeficitIzdTable'
+});
 const emit = defineEmits<IDeficitIzdTableEmit>();
 
 const { $tt } = useTransate();
@@ -733,5 +759,13 @@ fieldset.deficit-izd-table__input.input-yui-kit {
 
 .deficit-izd-table__popover {
   height: 100%;
+}
+
+.deficit-izd-table__skeleton {
+  min-height: 1lh;
+}
+
+.deficit-izd-table__td:nth-child(16) .deficit-izd-table__skeleton {
+  min-height: 30px;
 }
 </style>

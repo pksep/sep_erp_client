@@ -36,6 +36,11 @@ export interface ITableProps<T extends string | number = string> {
   searchValue?: string;
 }
 
+export interface ITableLoadProps {
+  isLoading?: boolean;
+  isPaginating?: boolean;
+}
+
 export interface IModalActionEmit {
   (e: 'unmount-print'): void;
   (e: 'unmount-save'): void;
@@ -163,7 +168,9 @@ export interface IPaginationProps extends IDataTestidProp {
   len?: number;
 }
 
-export interface IPaginationTableProps extends IDataTestidProp {
+export interface IPaginationTableProps
+  extends IDataTestidProp,
+    ITableLoadProps {
   showSearch?: boolean;
   items?: any[];
   type?: string;

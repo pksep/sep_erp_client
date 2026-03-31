@@ -1147,8 +1147,6 @@ const dynamicCountColumn = computed<number>(() => {
 
   let count = visibleColumns.value.length;
 
-  count += 1;
-
   if (props.workingType !== StockOrderType.ass) {
     assIncludeColumns.forEach(item => {
       if (visibleColumns.value.includes(item)) {
@@ -1157,7 +1155,7 @@ const dynamicCountColumn = computed<number>(() => {
     });
   }
 
-  let countOperation = 0;
+  let countOperation = 1;
   if (visibleColumns.value.includes(tablesEnumConfig.operationList)) {
     for (const item of props.items) {
       countOperation = Math.max(countOperation, item?.operations?.length || 0);
@@ -1175,8 +1173,6 @@ const mainCountColumn = computed(() => {
     tablesEnumConfig.totalTime,
     tablesEnumConfig.totalRemainingTime
   ];
-
-  if (visibleColumns.value.includes(tablesEnumConfig.operationList)) count--;
 
   notIncludeColumns.forEach(item => {
     if (visibleColumns.value.includes(item)) {
@@ -1199,7 +1195,7 @@ const getMaxLengthOperation = computed(() => {
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.online_board_production
+    configTables.value?.online_board_production
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || onlineBoardProductionTableConfig
 );

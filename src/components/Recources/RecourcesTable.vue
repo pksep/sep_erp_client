@@ -32,22 +32,38 @@
     </template>
 
     <template #body>
-      <YTableRow
-        v-for="item in state.items"
-        :key="item.id"
-        class="resources-table__row"
-        :class="{
-          'table-row_active': item.id === state.selectedId
-        }"
-        :data-testid="`${props.dataTestid}-Row-${item.id}`"
-        @click="handleClick(item.id)"
-        @dblclick="handleDoubleClick(item as T)"
-      >
-        <YTableTd
-          class="resources-table__td"
-          :data-testid="`${props.dataTestid}-Row-${item.id}-Name`"
+      <template v-if="isLoading">
+        <YTableRow v-for="l in 5" :key="l" class="resources-table__row">
+          <YTableTd class="resources-table__td">
+            <YSkeleton class="resources-table__skeleton" />
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <template v-else>
+        <YTableRow
+          v-for="item in state.items"
+          :key="item.id"
+          class="resources-table__row"
+          :class="{
+            'table-row_active': item.id === state.selectedId
+          }"
+          :data-testid="`${props.dataTestid}-Row-${item.id}`"
+          @click="handleClick(item.id)"
+          @dblclick="handleDoubleClick(item as T)"
         >
-          {{ item.name }}
+          <YTableTd
+            class="resources-table__td"
+            :data-testid="`${props.dataTestid}-Row-${item.id}-Name`"
+          >
+            {{ item.name }}
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <YTableRow v-if="isPaginating" class="resources-table__row">
+        <YTableTd class="resources-table__td">
+          <YSkeleton class="resources-table__skeleton" />
         </YTableTd>
       </YTableRow>
     </template>
@@ -143,5 +159,9 @@ th.resources-table__th {
 .resources-table__td {
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.resources-table__skeleton {
+  min-height: 1lh;
 }
 </style>

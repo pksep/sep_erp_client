@@ -48,15 +48,10 @@
               @unmount-pagination="paginateEquipment"
             />
 
-            <Chip
+            <SettingsChip
               v-model="isOpen"
-              class="task-by-operation__chip"
               data-testid="TaskByOperation-Content-Label-Settings"
-              name="settings"
-              :value="true"
-            >
-              <YIcon height="24" name="settings" width="24" />
-            </Chip>
+            />
           </div>
 
           <Accordion
@@ -119,6 +114,7 @@
                   data-testid="TaskByOperation-Content-List-Buttons-PrintButton"
                   data-tour-id="TaskByOperation-PrintButton"
                   size="small"
+                  :disabled="isSending"
                   @click="handleSaveConfig"
                 >
                   Сохранить
@@ -198,7 +194,7 @@ import { storeToRefs } from 'pinia';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
-import Chip from '@/UI/Chips/Chip.vue';
+import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 
 const router = useRouter();
 const {
@@ -208,7 +204,7 @@ const {
 
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const tableStore = useTablesStore();
-const { configTables } = storeToRefs(tableStore);
+const { configTables, isSending } = storeToRefs(tableStore);
 
 const props = defineProps<{
   productionOperationType?: StockOrderType;
@@ -318,7 +314,7 @@ const state = reactive<{
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.production_task_by_operation
+    configTables.value?.production_task_by_operation
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || productionTaskByOperationTableConfig
 );
@@ -401,6 +397,8 @@ const handleSaveConfig = async (): Promise<void> => {
   });
 
   await tableStore.setConfigTable('production_task_by_operation', items);
+
+  handleCloseSelectColumns();
 };
 
 const handleOpenSelectedVisible = (): void => {

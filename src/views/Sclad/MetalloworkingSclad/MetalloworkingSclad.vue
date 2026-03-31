@@ -72,6 +72,8 @@
               id="metalloworking-sclad-table"
               class="metalloworking-sclad__table"
               data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-Table"
+              :is-loading="stateMetalloworkinTable.loader"
+              :is-paginating="stateMetalloworkinTable.isPaginating"
               :items="stateMetalloworkinTable.items"
               :selected-columns="stateMetalloworkinTable.selectColumns"
               @unmount-delete-all="unmountDeleteMetalloworking"
@@ -240,12 +242,7 @@ const {
   decorators: {
     fetch: calle => {
       return async () => {
-        try {
-          state.loader = true;
-          return await calle();
-        } finally {
-          state.loader = false;
-        }
+        return await calle();
       };
     },
     archive: calle => {
@@ -364,6 +361,7 @@ const handleClickArchive = (): void => {
 
 onMounted(async () => {
   clearPagination();
+  stateMetalloworkinTable.loader = true;
   await fetchOrderPagination();
 });
 

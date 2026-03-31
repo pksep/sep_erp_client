@@ -104,7 +104,7 @@
               v-model="state.isReadnessToComplectation"
               data-tour-id="Assembly-ChipReadiness"
               name="readness"
-              :disabled="!state.getComplectIds.length"
+              :disabled="!state.getComplectIds.length || isDiabledFilter"
               :value="true"
             >
               Готовность к комплектации ({{ state.getComplectIds.length }})
@@ -114,6 +114,7 @@
               v-model="state.notOrderedByProductionTask"
               data-tour-id="Assembly-ChipNotOrdered"
               name="notOrdered"
+              :disabled="isDiabledFilter"
               :value="true"
             >
               Не заказано по ПЗ ({{ state.notOrderedAssembleCount }})
@@ -213,418 +214,444 @@
             </template>
 
             <template #body>
-              <YTableRow
-                v-for="assemble of state.assemblyBodyItems"
-                :key="assemble.inx"
-                :data-testid="`${props.dataTestid}-TableBody-Tr${assemble.id}`"
-                @mousedown="getCheck(assemble)"
-              >
-                <!-- Чекбокс -->
-                <YTableTd
-                  class="center no-print"
-                  :data-testid="`${props.dataTestid}-TableHead-TableTd`"
+              <template v-if="state.loader">
+                <YTableRow v-for="l in 5" :key="l" class="assemble__row">
+                  <YTableTd
+                    v-for="i in countColumn"
+                    :key="i"
+                    class="assemble__td"
+                  >
+                    <YSkeleton class="assemble__skeleton" />
+                  </YTableTd>
+                </YTableRow>
+              </template>
+
+              <template v-else>
+                <YTableRow
+                  v-for="assemble of state.assemblyBodyItems"
+                  :key="assemble.inx"
+                  :data-testid="`${props.dataTestid}-TableBody-Tr${assemble.id}`"
+                  @mousedown="getCheck(assemble)"
                 >
-                  <YCheckbox
-                    class="assembly-table__checkbox"
-                    data-testid="DeficitCbed-TableData-Checkbox"
-                    size="small"
-                    :model-value="state.checkAss.has(assemble.id)"
+                  <!-- Чекбокс -->
+                  <YTableTd
+                    class="center no-print"
+                    :data-testid="`${props.dataTestid}-TableHead-TableTd`"
+                  >
+                    <YCheckbox
+                      class="assembly-table__checkbox"
+                      data-testid="DeficitCbed-TableData-Checkbox"
+                      size="small"
+                      :model-value="state.checkAss.has(assemble.id)"
+                      @mousedown.stop
+                      @update:modelValue="() => getCheck(assemble)"
+                    />
+                  </YTableTd>
+
+                  <!-- Действия -->
+                  <YTableTd
+                    class="td-popover center no-print"
+                    :data-testid="`${props.dataTestid}-TableHead-Popover`"
+                    @click.stop="openPopover(assemble.id)"
                     @mousedown.stop
-                    @update:modelValue="() => getCheck(assemble)"
-                  />
-                </YTableTd>
-
-                <!-- Действия -->
-                <YTableTd
-                  class="td-popover center no-print"
-                  :data-testid="`${props.dataTestid}-TableHead-Popover`"
-                  @click.stop="openPopover(assemble.id)"
-                  @mousedown.stop
-                >
-                  <div
-                    class="td-popover__wrapper"
-                    :data-testid="`${props.dataTestid}-TableHead-PopoverWrapper`"
                   >
-                    <YPopover
-                      :is-show="state.openPopover[assemble.id]"
-                      :options="getOptionsPopover(assemble)"
-                      :tooltip="$tt(`views.${props.type}.tooltipPopover`)"
-                      @close="closePopover(assemble.id)"
+                    <div
+                      class="td-popover__wrapper"
+                      :data-testid="`${props.dataTestid}-TableHead-PopoverWrapper`"
+                    >
+                      <YPopover
+                        :is-show="state.openPopover[assemble.id]"
+                        :options="getOptionsPopover(assemble)"
+                        :tooltip="$tt(`views.${props.type}.tooltipPopover`)"
+                        @close="closePopover(assemble.id)"
+                      />
+                    </div>
+                  </YTableTd>
+
+                  <!-- № -->
+                  <YTableTd
+                    id="th1"
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('number')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-Index`"
+                  >
+                    {{ assemble.number }}
+                  </YTableTd>
+
+                  <!-- Изображение -->
+                  <YTableTd
+                    id="th2"
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('image')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-Image`"
+                  >
+                    <TableImage
+                      class="assembly__table-image"
+                      :ava-alt="assemble.name"
+                      :ava-path="assemble.image"
                     />
-                  </div>
-                </YTableTd>
+                  </YTableTd>
 
-                <!-- № -->
-                <YTableTd
-                  id="th1"
-                  class="center"
-                  :class="{
-                    'no-print': !state.checkColumns.has('number')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-Index`"
-                >
-                  {{ assemble.number }}
-                </YTableTd>
+                  <!-- Тип -->
+                  <YTableTd
+                    id="th3"
+                    class="assembly__td-type center p-0"
+                    :class="{
+                      'no-print': !state.checkColumns.has('type')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-Type`"
+                  >
+                    <div class="assembly__type">
+                      <YBadges
+                        type="contrast-blue"
+                        disabled
+                        :text="assemble.type == IzdType.product ? 'ИЗД' : 'СБ'"
+                      />
+                    </div>
+                  </YTableTd>
 
-                <!-- Изображение -->
-                <YTableTd
-                  id="th2"
-                  class="center"
-                  :class="{
-                    'no-print': !state.checkColumns.has('image')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-Image`"
-                >
-                  <TableImage
-                    class="assembly__table-image"
-                    :ava-alt="assemble.name"
-                    :ava-path="assemble.image"
-                  />
-                </YTableTd>
+                  <!-- Обозначение -->
+                  <YTableTd
+                    id="th4"
+                    class="assembly__td--long-names"
+                    :class="{
+                      'no-print': !state.checkColumns.has('designation')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-TdDesignation`"
+                  >
+                    {{ assemble?.designation }}
+                  </YTableTd>
 
-                <!-- Тип -->
-                <YTableTd
-                  id="th3"
-                  class="assembly__td-type center p-0"
-                  :class="{
-                    'no-print': !state.checkColumns.has('type')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-Type`"
-                >
-                  <div class="assembly__type">
-                    <YBadges
-                      type="contrast-blue"
-                      disabled
-                      :text="assemble.type == IzdType.product ? 'ИЗД' : 'СБ'"
-                    />
-                  </div>
-                </YTableTd>
-
-                <!-- Обозначение -->
-                <YTableTd
-                  id="th4"
-                  class="assembly__td--long-names"
-                  :class="{
-                    'no-print': !state.checkColumns.has('designation')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-TdDesignation`"
-                >
-                  {{ assemble?.designation }}
-                </YTableTd>
-
-                <!-- Наименование -->
-                <YTableTd
-                  id="th5"
-                  class="assembly__td--long-names assembly__td-name"
-                  :class="{
-                    'no-print': !state.checkColumns.has('name')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-TdName`"
-                  @click.stop="openIzd(assemble)"
-                  @mousedown.stop
-                >
-                  <button
-                    class="none link"
-                    :data-testid="`${props.dataTestid}-TableBody-Name`"
+                  <!-- Наименование -->
+                  <YTableTd
+                    id="th5"
+                    class="assembly__td--long-names assembly__td-name"
+                    :class="{
+                      'no-print': !state.checkColumns.has('name')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-TdName`"
                     @click.stop="openIzd(assemble)"
-                    @keyup.enter="openIzd(assemble)"
+                    @mousedown.stop
                   >
-                    {{ assemble.name }}
-                  </button>
-                  <AlertTriangle
-                    v-if="assemble.attention"
-                    :text="assemble.description"
-                  />
-                  <DiscontinuedIcon v-if="assemble.discontinued" />
-                </YTableTd>
+                    <button
+                      class="none link"
+                      :data-testid="`${props.dataTestid}-TableBody-Name`"
+                      @click.stop="openIzd(assemble)"
+                      @keyup.enter="openIzd(assemble)"
+                    >
+                      {{ assemble.name }}
+                    </button>
+                    <AlertTriangle
+                      v-if="assemble.attention"
+                      :text="assemble.description"
+                    />
+                    <DiscontinuedIcon v-if="assemble.discontinued" />
+                  </YTableTd>
 
-                <!-- Заказано по ПЗ -->
-                <YTableTd
-                  v-if="assemble.orderedByPz !== undefined"
-                  id="th7"
-                  class="center"
-                  :class="{
-                    'no-print': !state.checkColumns.has('orderByPz')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-TdOrderedByPz`"
-                >
-                  {{ assemble.orderedByPz }}
-                </YTableTd>
+                  <!-- Заказано по ПЗ -->
+                  <YTableTd
+                    v-if="assemble.orderedByPz !== undefined"
+                    id="th7"
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('orderByPz')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-TdOrderedByPz`"
+                  >
+                    {{ assemble.orderedByPz }}
+                  </YTableTd>
 
-                <!-- Заказано -->
-                <YTableTd
-                  id="th6"
-                  class="center"
-                  :class="{
-                    'no-print': !state.checkColumns.has('ordered')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-TdKolvo`"
-                >
-                  {{ assemble.ordered }}
-                </YTableTd>
+                  <!-- Заказано -->
+                  <YTableTd
+                    id="th6"
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('ordered')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-TdKolvo`"
+                  >
+                    {{ assemble.ordered }}
+                  </YTableTd>
 
-                <!-- Начало работ -->
-                <YTableTd
-                  v-if="type === AssemblyTableTypeEnum.assembly"
-                  class="center assembly-template__td"
-                  data-testid="OperationTable-tdStartTime"
-                  :class="[
-                    { 'no-print': !state.checkColumns.has('startTime') },
-                    getStartTimeClass(
-                      assemble.startTime,
-                      assemble.firstPlanReadyDate
-                    )
-                  ]"
-                >
-                  {{ getLocalDateAndTime(assemble.startTime, true) || '-' }}
-
-                  <TableTimeAttentionIcon
-                    v-if="
+                  <!-- Начало работ -->
+                  <YTableTd
+                    v-if="type === AssemblyTableTypeEnum.assembly"
+                    class="center assembly-template__td"
+                    data-testid="OperationTable-tdStartTime"
+                    :class="[
+                      { 'no-print': !state.checkColumns.has('startTime') },
                       getStartTimeClass(
                         assemble.startTime,
                         assemble.firstPlanReadyDate
                       )
-                    "
-                    class="assembly-template__icon_time"
-                    :tooltip="
-                      getDateTooltip([
-                        [
-                          getCheckOverlayStartTime(
-                            assemble.startTime,
-                            assemble.firstPlanReadyDate
-                          ),
-                          DateAlertMessage.earlyStartTimeOperation
-                        ],
-                        [
-                          getCheckLateStartTime(assemble.startTime),
-                          DateAlertMessage.earlyStartTime
-                        ]
-                      ])
-                    "
-                  />
-                </YTableTd>
+                    ]"
+                  >
+                    {{ getLocalDateAndTime(assemble.startTime, true) || '-' }}
 
-                <!-- Требуемая дата изготовления -->
-                <YTableTd
-                  v-if="type === AssemblyTableTypeEnum.assembly"
-                  class="center link"
-                  data-testid="OperationTable-tdStartTime"
-                  :class="{
-                    'no-print': !state.checkColumns.has('prevStartTime')
-                  }"
-                  @click.stop="handleClickOnRequiredTime(assemble)"
-                  @mousedown.stop
-                >
-                  {{ getLocalDateAndTime(assemble.prevStartTime, true) || '-' }}
-                </YTableTd>
+                    <TableTimeAttentionIcon
+                      v-if="
+                        getStartTimeClass(
+                          assemble.startTime,
+                          assemble.firstPlanReadyDate
+                        )
+                      "
+                      class="assembly-template__icon_time"
+                      :tooltip="
+                        getDateTooltip([
+                          [
+                            getCheckOverlayStartTime(
+                              assemble.startTime,
+                              assemble.firstPlanReadyDate
+                            ),
+                            DateAlertMessage.earlyStartTimeOperation
+                          ],
+                          [
+                            getCheckLateStartTime(assemble.startTime),
+                            DateAlertMessage.earlyStartTime
+                          ]
+                        ])
+                      "
+                    />
+                  </YTableTd>
 
-                <!-- Расчётная дата изготовления -->
-                <YTableTd
-                  v-if="type === AssemblyTableTypeEnum.assembly"
-                  class="center assembly-template__td"
-                  data-testid="OperationTable-tdEstimateDate"
-                  :class="[
-                    {
-                      'no-print': !state.checkColumns.has('estimateDate')
-                    },
-                    getAlertDateClass(
-                      assemble.totalTime,
-                      assemble.prevStartTime
-                    ),
-                    ,
-                    {
-                      color_red: getAlertIsNotExistMainTime(
-                        assemble?.operationsArr
-                      )
-                    }
-                  ]"
-                >
-                  {{
-                    assemble.totalTime
-                      ? getLocalDateAndTime(assemble.totalTime, true)
-                      : '-'
-                  }}
+                  <!-- Требуемая дата изготовления -->
+                  <YTableTd
+                    v-if="type === AssemblyTableTypeEnum.assembly"
+                    class="center link"
+                    data-testid="OperationTable-tdStartTime"
+                    :class="{
+                      'no-print': !state.checkColumns.has('prevStartTime')
+                    }"
+                    @click.stop="handleClickOnRequiredTime(assemble)"
+                    @mousedown.stop
+                  >
+                    {{
+                      getLocalDateAndTime(assemble.prevStartTime, true) || '-'
+                    }}
+                  </YTableTd>
 
-                  <TableTimeAttentionIcon
-                    v-if="
+                  <!-- Расчётная дата изготовления -->
+                  <YTableTd
+                    v-if="type === AssemblyTableTypeEnum.assembly"
+                    class="center assembly-template__td"
+                    data-testid="OperationTable-tdEstimateDate"
+                    :class="[
+                      {
+                        'no-print': !state.checkColumns.has('estimateDate')
+                      },
                       getAlertDateClass(
                         assemble.totalTime,
                         assemble.prevStartTime
+                      ),
+                      ,
+                      {
+                        color_red: getAlertIsNotExistMainTime(
+                          assemble?.operationsArr
+                        )
+                      }
+                    ]"
+                  >
+                    {{
+                      assemble.totalTime
+                        ? getLocalDateAndTime(assemble.totalTime, true)
+                        : '-'
+                    }}
+
+                    <TableTimeAttentionIcon
+                      v-if="
+                        getAlertDateClass(
+                          assemble.totalTime,
+                          assemble.prevStartTime
+                        )
+                      "
+                      class="assembly-template__icon_time"
+                      :tooltip="
+                        getDateTooltip([
+                          [
+                            getAlertDateClass(
+                              assemble.totalTime,
+                              assemble.prevStartTime
+                            ),
+                            DateAlertMessage.latePrepare
+                          ]
+                        ])
+                      "
+                    />
+
+                    <TableIsNotExistTimeIcon
+                      v-if="getAlertIsNotExistMainTime(assemble?.operationsArr)"
+                      class="assembly-template__icon assembly-template__icon_not-exist"
+                    />
+                  </YTableTd>
+
+                  <YTableTd
+                    id="th7"
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('datePlanOrdered')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-TdFirstDate`"
+                  >
+                    {{ assemble.datePlanOrdered }}
+                  </YTableTd>
+
+                  <YTableTd
+                    v-if="assemble.orderDemand !== undefined"
+                    id="th8"
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('orderedDemand')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-TdOrderDemand`"
+                    @click.stop="
+                      assemble.type === ActionEntityTypes.cbed &&
+                        openNeedShipmentsToSclad(assemble)
+                    "
+                    @mousedown.stop
+                  >
+                    <button
+                      v-if="assemble.type === ActionEntityTypes.cbed"
+                      class="none link"
+                      :data-testid="`${props.dataTestid}-TableBody-OrderDemand`"
+                      @click="openNeedShipmentsToSclad(assemble)"
+                      @keyup.enter="openNeedShipmentsToSclad(assemble)"
+                    >
+                      {{ assemble.orderDemand }}
+                    </button>
+                    <template v-else>
+                      {{ assemble.orderDemand }}
+                    </template>
+                  </YTableTd>
+
+                  <YTableTd
+                    v-if="assemble.deficit !== undefined"
+                    id="th9"
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('deficit')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-TdDeficit`"
+                  >
+                    {{ assemble.deficit }}
+                  </YTableTd>
+
+                  <YTableTd
+                    v-if="assemble.countOfSclad !== undefined"
+                    id="th9"
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('countOfSclad')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-TdCountOfSclad`"
+                  >
+                    {{ assemble.countOfSclad }}
+                  </YTableTd>
+
+                  <YTableTd
+                    id="th9"
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('operations')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-TdOperation`"
+                    @click.stop="openOperationPath(assemble)"
+                    @mousedown.stop
+                  >
+                    <button
+                      class="none link"
+                      :data-testid="`${props.dataTestid}-TableBodyTrTd9Paragraph`"
+                      @click="openOperationPath(assemble)"
+                      @keyup.enter="openOperationPath(assemble)"
+                    >
+                      {{ assemble.operations }}
+                    </button>
+                  </YTableTd>
+
+                  <!-- Готовность -->
+                  <YTableTd
+                    id="th10"
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('completionPercent')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-PrecentCreatedTd`"
+                  >
+                    <span
+                      class="assembly__circular-progress"
+                      :data-testid="`${props.dataTestid}-TableBody-PrecentCreated`"
+                    >
+                      <YCircularProgress
+                        ::data-testid="`${props.dataTestid}-CircleProgress`"
+                        :percent="assemble.completionPercent"
+                      />
+                      {{ assemble.completionPercent }}%
+                    </span>
+                  </YTableTd>
+
+                  <!-- Готово к комплектации -->
+                  <YTableTd
+                    v-if="props.type === AssemblyTableTypeEnum.assembly"
+                    id="th18"
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has(
+                        'readinessToComplectation'
                       )
-                    "
-                    class="assembly-template__icon_time"
-                    :tooltip="
-                      getDateTooltip([
-                        [
-                          getAlertDateClass(
-                            assemble.totalTime,
-                            assemble.prevStartTime
-                          ),
-                          DateAlertMessage.latePrepare
-                        ]
-                      ])
-                    "
-                  />
-
-                  <TableIsNotExistTimeIcon
-                    v-if="getAlertIsNotExistMainTime(assemble?.operationsArr)"
-                    class="assembly-template__icon assembly-template__icon_not-exist"
-                  />
-                </YTableTd>
-
-                <YTableTd
-                  id="th7"
-                  class="center"
-                  :class="{
-                    'no-print': !state.checkColumns.has('datePlanOrdered')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-TdFirstDate`"
-                >
-                  {{ assemble.datePlanOrdered }}
-                </YTableTd>
-
-                <YTableTd
-                  v-if="assemble.orderDemand !== undefined"
-                  id="th8"
-                  class="center"
-                  :class="{
-                    'no-print': !state.checkColumns.has('orderedDemand')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-TdOrderDemand`"
-                  @click.stop="
-                    assemble.type === ActionEntityTypes.cbed &&
-                      openNeedShipmentsToSclad(assemble)
-                  "
-                  @mousedown.stop
-                >
-                  <button
-                    v-if="assemble.type === ActionEntityTypes.cbed"
-                    class="none link"
-                    :data-testid="`${props.dataTestid}-TableBody-OrderDemand`"
-                    @click="openNeedShipmentsToSclad(assemble)"
-                    @keyup.enter="openNeedShipmentsToSclad(assemble)"
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-TdQuantityToComplect`"
+                    :rowspan="1"
                   >
-                    {{ assemble.orderDemand }}
-                  </button>
-                  <template v-else>
-                    {{ assemble.orderDemand }}
-                  </template>
-                </YTableTd>
+                    {{ assemble.quantityToComplect }}
+                  </YTableTd>
 
-                <YTableTd
-                  v-if="assemble.deficit !== undefined"
-                  id="th9"
-                  class="center"
-                  :class="{
-                    'no-print': !state.checkColumns.has('deficit')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-TdDeficit`"
-                >
-                  {{ assemble.deficit }}
-                </YTableTd>
-
-                <YTableTd
-                  v-if="assemble.countOfSclad !== undefined"
-                  id="th9"
-                  class="center"
-                  :class="{
-                    'no-print': !state.checkColumns.has('countOfSclad')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-TdCountOfSclad`"
-                >
-                  {{ assemble.countOfSclad }}
-                </YTableTd>
-
-                <YTableTd
-                  id="th9"
-                  class="center"
-                  :class="{
-                    'no-print': !state.checkColumns.has('operations')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-TdOperation`"
-                  @click.stop="openOperationPath(assemble)"
-                  @mousedown.stop
-                >
-                  <button
-                    class="none link"
-                    :data-testid="`${props.dataTestid}-TableBodyTrTd9Paragraph`"
-                    @click="openOperationPath(assemble)"
-                    @keyup.enter="openOperationPath(assemble)"
+                  <!-- Готовность к сборке -->
+                  <YTableTd
+                    v-if="assemble.completionToBuild !== undefined"
+                    id="th11"
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('completionToBuild')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-Collected`"
                   >
-                    {{ assemble.operations }}
-                  </button>
-                </YTableTd>
+                    <div class="assemble__table-td-complete">
+                      <YBadges
+                        v-if="assemble?.collected > 0"
+                        text="Да"
+                        type="green"
+                        disabled
+                      />
+                      <YBadges v-else text="Нет" type="red" disabled />
+                      <span> {{ assemble.completionToBuild }} </span>
+                    </div>
+                  </YTableTd>
 
-                <!-- Готовность -->
-                <YTableTd
-                  id="th10"
-                  class="center"
-                  :class="{
-                    'no-print': !state.checkColumns.has('completionPercent')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-PrecentCreatedTd`"
-                >
-                  <span
-                    class="assembly__circular-progress"
-                    :data-testid="`${props.dataTestid}-TableBody-PrecentCreated`"
+                  <!-- Время на изготовление -->
+                  <YTableTd
+                    v-if="assemble.timeComplete !== undefined"
+                    id="th13"
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('timeComplete')
+                    }"
+                    :data-testid="`${props.dataTestid}-TableBody-TimeComplite`"
                   >
-                    <YCircularProgress
-                      ::data-testid="`${props.dataTestid}-CircleProgress`"
-                      :percent="assemble.completionPercent"
-                    />
-                    {{ assemble.completionPercent }}%
-                  </span>
-                </YTableTd>
+                    {{ assemble?.timeComplete }}
+                  </YTableTd>
+                </YTableRow>
+              </template>
 
-                <!-- Готово к комплектации -->
+              <YTableRow v-if="state.isPaginating" class="assemble__row">
                 <YTableTd
-                  v-if="props.type === AssemblyTableTypeEnum.assembly"
-                  id="th18"
-                  class="center"
-                  :class="{
-                    'no-print': !state.checkColumns.has(
-                      'readinessToComplectation'
-                    )
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-TdQuantityToComplect`"
-                  :rowspan="1"
+                  v-for="i in countColumn"
+                  :key="i"
+                  class="assemble__td"
                 >
-                  {{ assemble.quantityToComplect }}
-                </YTableTd>
-
-                <!-- Готовность к сборке -->
-                <YTableTd
-                  v-if="assemble.completionToBuild !== undefined"
-                  id="th11"
-                  class="center"
-                  :class="{
-                    'no-print': !state.checkColumns.has('completionToBuild')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-Collected`"
-                >
-                  <div class="assemble__table-td-complete">
-                    <YBadges
-                      v-if="assemble?.collected > 0"
-                      text="Да"
-                      type="green"
-                      disabled
-                    />
-                    <YBadges v-else text="Нет" type="red" disabled />
-                    <span> {{ assemble.completionToBuild }} </span>
-                  </div>
-                </YTableTd>
-
-                <!-- Время на изготовление -->
-                <YTableTd
-                  v-if="assemble.timeComplete !== undefined"
-                  id="th13"
-                  class="center"
-                  :class="{
-                    'no-print': !state.checkColumns.has('timeComplete')
-                  }"
-                  :data-testid="`${props.dataTestid}-TableBody-TimeComplite`"
-                >
-                  {{ assemble?.timeComplete }}
+                  <YSkeleton class="assemble__skeleton" />
                 </YTableTd>
               </YTableRow>
             </template>
@@ -804,8 +831,6 @@
       :open="state.isShowProductionTaskModal"
       @unmount-close="unmountCloseModal"
     />
-
-    <Loader v-if="state.loader" />
   </BasePage>
 </template>
 
@@ -923,6 +948,7 @@ const state = reactive({
   buildOperationKey: random(1, 999),
 
   loader: false,
+  isPaginating: false,
   isReadnessToComplectation: false,
   notOrderedByProductionTask: false,
 
@@ -1019,6 +1045,12 @@ const tableHeadersFiled = computed(() => {
     label: item.label
   }));
 });
+
+const countColumn = computed(() =>
+  props.type === AssemblyTableTypeEnum.assemblySclad ? 15 : 17
+);
+
+const isDiabledFilter = computed(() => state.loader || state.isPaginating);
 
 const unmountUser = (user: TCroppedUser): void => {
   state.userInitials = [
@@ -1570,10 +1602,16 @@ const selectUser = (): void => {
 };
 
 const paginationFetch = async () => {
-  state.loader = true;
-  state.currentPage += 1;
-  await updateData();
-  state.loader = false;
+  try {
+    state.currentPage += 1;
+    state.isPaginating = true;
+
+    await updateData();
+  } catch {
+    state.currentPage--;
+  } finally {
+    state.isPaginating = false;
+  }
 };
 
 const callPagination = (event: Event): void => {
@@ -1944,6 +1982,16 @@ button.assembly__button {
   position: absolute;
   left: 8px;
   bottom: 8px;
+}
+
+.assemble__skeleton {
+  min-height: 1lh;
+}
+
+.assemble__td:nth-child(4) .assemble__skeleton {
+  min-height: 76px;
+  width: 85px;
+  margin: 0 auto;
 }
 
 @media (width <=1646px) {

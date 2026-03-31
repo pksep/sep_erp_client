@@ -996,7 +996,7 @@ const getMaxLengthOperation = computed(() => {
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.online_board
+    configTables.value?.online_board
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || onlineBoardTableConfig
 );

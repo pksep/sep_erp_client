@@ -47,6 +47,8 @@
           <TableComplect
             class="complect-idz__table"
             data-testid="CompletIzd-Content-Table-Table"
+            :is-loading="stateTable.loader"
+            :is-paginating="stateTable.isPaginating"
             :items="stateTable.items"
             :type="IzdType.product"
             @unmount-scroll="callPagination"
@@ -54,15 +56,13 @@
           />
         </div>
       </div>
-
-      <Loader v-if="state.loader" data-testid="CompletIzd-Loader-Main" />
     </template>
   </BasePage>
 </template>
 
 <script setup lang="ts">
 import { IzdType, OrderTypeEnum } from '@pksep/zod-shared';
-import { onMounted, reactive } from 'vue';
+import { onMounted } from 'vue';
 import useAssembleComplectTable from '@/components/Sclad/Complect/extensions/use-assemble-complect-table';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -77,20 +77,10 @@ const {
   decorators: {
     fetch: calle => {
       return async (...args) => {
-        try {
-          state.loader = true;
-
-          return await calle(...args);
-        } finally {
-          state.loader = false;
-        }
+        return await calle(...args);
       };
     }
   }
-});
-const state = reactive({
-  loader: false,
-  parentType: null
 });
 
 // Ввод поиска
@@ -117,6 +107,7 @@ const unmountSelectOrderFilter = (ids: number[]): void => {
 };
 
 onMounted(async () => {
+  stateTable.loader = true;
   await fetchComplects();
 });
 </script>

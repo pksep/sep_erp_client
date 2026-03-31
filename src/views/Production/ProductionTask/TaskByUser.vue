@@ -63,15 +63,10 @@
 
             <YCalendar is-range :range @change="handleChangeRange" />
 
-            <Chip
+            <SettingsChip
               v-model="isOpen"
-              class="task-by-user__chip"
               data-testid="TaskByUser-Content-Settings"
-              name="settings"
-              :value="true"
-            >
-              <YIcon height="24" name="settings" width="24" />
-            </Chip>
+            />
           </div>
 
           <Accordion
@@ -126,6 +121,7 @@
                   data-testid="TaskByUser-Content-List-Buttons-PrintButton"
                   data-tour-id="TaskByUser-PrintButton"
                   size="small"
+                  :disabled="isSending"
                   @click="handleSaveConfig"
                 >
                   Сохранить
@@ -155,7 +151,6 @@ import {
   IzdType,
   ModelMarks,
   ModelOperation,
-  moreMinusNum,
   ProductionOperationType,
   productionTaskByUserTableConfig,
   StockOrderType,
@@ -183,7 +178,7 @@ import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
-import Chip from '@/UI/Chips/Chip.vue';
+import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -195,7 +190,7 @@ const {
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const tableStore = useTablesStore();
-const { configTables } = storeToRefs(tableStore);
+const { configTables, isSending } = storeToRefs(tableStore);
 
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 
@@ -300,7 +295,7 @@ const executiveContent = useTemplateRef('executiveContent');
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.production_task_by_user
+    configTables.value?.production_task_by_user
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || productionTaskByUserTableConfig
 );
@@ -369,6 +364,8 @@ const handleSaveConfig = async (): Promise<void> => {
   });
 
   await tableStore.setConfigTable('production_task_by_user', items);
+
+  handleCloseSelectColumns();
 };
 
 const handleOpenSelectedVisible = (): void => {
@@ -402,15 +399,6 @@ const returnFirstDate = (entity: any): string => {
   const { shipment } = entity;
 
   return getLocalDate(shipment?.date_shipments, '-');
-};
-
-const leftToDo = (item: any): number => {
-  const marks = item?.mainOperation?.marks;
-  if (!marks) return item.myQuantity;
-
-  const createByMarks = marks.reduce((curr, mark) => curr + mark.kol, 0);
-
-  return moreMinusNum(item.myQuantity - createByMarks);
 };
 
 const getOperation = (
@@ -492,7 +480,7 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     operation: position.operationQuantity || 0,
     operationArr:
       position?.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
-    remaining: leftToDo(position),
+    remaining: position.remainingByProductionTask,
     currentOperation: position.mainOperation
       ? getOperation(
           position.mainOperation,
