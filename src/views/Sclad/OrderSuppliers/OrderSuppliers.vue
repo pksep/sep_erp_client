@@ -41,6 +41,7 @@
             data-testid="OrderSuppliers-Main-Content-Switch"
             theme="contrast"
             :default-value="selecteSwitchLabel"
+            :disabled="disabledFilters"
             :items="switchType"
             @change="handleSwitch"
           />
@@ -49,6 +50,8 @@
             class="order-suppliers__table"
             data-testid="OrderSuppliers-Main-Content-TableWrapper-Table"
             is-show-vertical-scroll
+            :is-loading="stateOrderSuppliersTable.loader"
+            :is-paginating="stateOrderSuppliersTable.isPagination"
             :items="stateOrderSuppliersTable.items"
             :search-value="stateOrderSuppliersTable.searchString"
             @unmount-delete-stock-order="unmountArchiveStockOrder"
@@ -93,8 +96,6 @@
         @unmount-create-delivery="unmountCreateDelivery"
         @unmount-create-stock-order="unmountCreateStockOrder"
       />
-
-      <Loader v-if="state.loader" data-testid="OrderSuppliers-Loader" />
     </template>
   </BasePage>
 </template>
@@ -141,10 +142,9 @@ const {
     fetch: calle => {
       return async () => {
         try {
-          state.loader = true;
           return await calle();
         } finally {
-          state.loader = false;
+          stateOrderSuppliersTable.loader = false;
         }
       };
     }
@@ -172,9 +172,7 @@ const {
 
 const state = reactive<{
   isShowModalCreate: boolean;
-  loader: boolean;
 }>({
-  loader: false,
   isShowModalCreate: false
 });
 
@@ -192,6 +190,10 @@ const createButtonHint = computed(() => {
 });
 
 const isShowTooltipCreateButton = computed(() => !hasAccess.value);
+
+const disabledFilters = computed(
+  () => stateOrderSuppliersTable.loader || stateOrderSuppliersTable.isPagination
+);
 
 const unmountCloseModal = (): void => {
   state.isShowModalCreate = false;
@@ -218,6 +220,7 @@ const handleSwitch = (choosed: ISwitchEmitItem<number>): void => {
 };
 
 onMounted(async () => {
+  stateOrderSuppliersTable.loader = true;
   await fetchOrderSuppliers();
 });
 </script>

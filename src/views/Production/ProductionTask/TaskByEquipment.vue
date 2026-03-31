@@ -30,18 +30,18 @@
         <div class="task-by-equipment__row">
           <div
             class="task-by-equipment__filter"
-            data-testid="TaskByUser-Content-LabelDateTime"
+            data-testid="TaskByEquipment-Content-LabelDateTime"
           >
             <div
               class="task-by-equipment__label-title"
-              data-testid="TaskByUser-Content-LabelDateTime-Title"
+              data-testid="TaskByEquipment-Content-LabelDateTime-Title"
             >
               Дата:
             </div>
 
             <YCalendar
               class="task-by-equipment__date"
-              data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
+              data-testid="TaskByEquipment-Content-LabelDateTime-DatePicter"
               is-small
               :set-date="date"
               @change="handleChangeDate"
@@ -49,19 +49,24 @@
 
             <div
               class="task-by-equipment__label-title"
-              data-testid="TaskByUser-Content-LabelDateTime-Time"
+              data-testid="TaskByEquipment-Content-LabelDateTime-Time"
             >
               Время:
             </div>
 
             <YTimePicker
-              data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
+              data-testid="TaskByEquipment-Content-LabelDateTime-TimePicter"
               hide-clear-button
               :model-value="date"
               @update:model-value="handleChangeTime"
             />
 
             <YCalendar is-range :range @change="handleChangeRange" />
+
+            <SettingsChip
+              v-model="isOpen"
+              data-testid="TaskByEquipment-Content-LabelDateTime-Settings"
+            />
           </div>
 
           <Accordion
@@ -80,25 +85,53 @@
           </Accordion>
         </div>
 
-        <div
-          v-if="!state.loader"
-          class="task-by-equipment__list"
-          data-testid="TaskByEquipment-Content-List"
-        >
-          <ExecutiveEquipment
-            ref="table"
-            class="task-by-equipment__table"
-            :items="state.tasks"
-            :search-value="state.searchString"
-            :total-info="state.totalInfo"
-            @unmount-change-executer="unmountChangeExecuter"
-            @unmount-change-idx="unmountChangeIndex"
-            @unmount-search="unmountSearch"
-          />
+        <div class="task-by-equipment__row-table">
+          <div
+            class="task-by-equipment__list"
+            data-testid="TaskByEquipment-Content-List"
+          >
+            <ExecutiveEquipment
+              ref="table"
+              class="task-by-equipment__table"
+              :items="state.tasks"
+              :search-value="state.searchString"
+              :selected-columns="state.selectedColumns"
+              :total-info="state.totalInfo"
+              @unmount-change-executer="unmountChangeExecuter"
+              @unmount-change-idx="unmountChangeIndex"
+              @unmount-search="unmountSearch"
+            />
+          </div>
+
+          <ShiftTransition>
+            <ExportTable
+              v-if="isOpen"
+              class="task-by-equipment__select"
+              :check-columns="state.selectedColumns"
+              :columns="state.exportColumns"
+              @unmount-cancel="handleCloseSelectColumns"
+              @unmount-select="unmountSelectColumn"
+            >
+              <template #description>
+                Укажите какие столбцы будут отображаться в таблице
+              </template>
+
+              <template #active-button>
+                <YButton
+                  data-testid="TaskByEquipment-Content-List-Buttons-PrintButton"
+                  data-tour-id="TaskByEquipment-PrintButton"
+                  size="small"
+                  @click="handleSaveConfig"
+                >
+                  Сохранить
+                </YButton>
+              </template>
+            </ExportTable>
+          </ShiftTransition>
         </div>
 
         <Loader
-          v-else
+          v-if="state.loader"
           class="task-by-equipment__loader"
           data-testid="TaskByEquipment-Loader"
         />
@@ -108,6 +141,7 @@
           class="task-by-equipment__button"
           data-testid="TaskByEquipment-Content-ButtonPrint"
           size="small"
+          :disabled="isSending"
           @click="handlePrint"
         >
           <template #left-icon>
@@ -128,7 +162,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -147,7 +181,9 @@ import {
   StockOrderType,
   worksHors,
   IGetByEquipment,
-  ModelEquipment
+  ModelEquipment,
+  tablesEnumConfig,
+  productionTaskByEquipmentTableConfig
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
@@ -164,6 +200,14 @@ import WorkloadExecuterTable from '@/components/ProductionTask/Workload/Workload
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import useTablesStore from '@/stores/tables';
+import { storeToRefs } from 'pinia';
+import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import useSelectTablePrint from '@/UI/ExportTable/extensions/use-export-table';
+import { ITableConfigItem } from '@/stores/interfaces/tables';
+import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -174,8 +218,10 @@ const {
   fetchGetTaskByEquipment
 } = useProductionTask();
 
+const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
-
+const tableStore = useTablesStore();
+const { configTables, isSending } = storeToRefs(tableStore);
 const { fetchSetEquipmentToProductionTaskItem } = useProductionTask();
 
 const { date, handleChange } = useCalendar({
@@ -208,6 +254,8 @@ const state = reactive<{
   tasks: IExecutiveTableItem[];
   totalInfo: IExecutiveBodyTotalProps;
   searchString: string;
+  selectedColumns: Set<tablesEnumConfig>;
+  exportColumns: IExportTableItems<tablesEnumConfig>[];
 }>({
   loader: true,
   data: {
@@ -227,12 +275,65 @@ const state = reactive<{
     remainingForPt: 0,
     timeToPrepare: 0
   },
-  searchString: ''
+  searchString: '',
+  selectedColumns: new Set(),
+  exportColumns: [
+    { label: '№', field: tablesEnumConfig.number },
+    { label: '№ ПЗ', field: tablesEnumConfig.productionTaskId },
+    { label: 'Оборудование', field: tablesEnumConfig.responsibleEquipment },
+    { label: 'Дата выполнения', field: tablesEnumConfig.productionTaskDueDate },
+    { label: 'Описание', field: tablesEnumConfig.description },
+    { label: 'Создать отметку', field: tablesEnumConfig.createMarkLabel },
+    { label: 'Тип', field: tablesEnumConfig.entityType },
+    { label: 'Изображение', field: tablesEnumConfig.image },
+    { label: 'Обозначение', field: tablesEnumConfig.designation },
+    { label: 'Наименование', field: tablesEnumConfig.name },
+    { label: 'Начало работ по операции', field: tablesEnumConfig.startTime },
+    {
+      label: 'Дата Требуемой готовности на операцию',
+      field: tablesEnumConfig.calculatedCreateTime
+    },
+    {
+      label: 'Дата планируемой готовности на операцию',
+      field: tablesEnumConfig.calculateNeedsTime
+    },
+    { label: 'Дельта по времени', field: tablesEnumConfig.deltaTime },
+    {
+      label: 'Расчетное время выполнения ч/мин',
+      field: tablesEnumConfig.calculateAssembleTime
+    },
+    {
+      label: 'Кол-во заказанное по ПЗ',
+      field: tablesEnumConfig.orderedByProduction
+    },
+    {
+      label: 'Осталось сделать',
+      field: tablesEnumConfig.remainingByProductionTask
+    },
+    {
+      label: 'Время на изготовление ч/мин',
+      field: tablesEnumConfig.timeToProduction
+    },
+    { label: 'Операции', field: tablesEnumConfig.operationsLength },
+    { label: 'Предыдущая операция', field: tablesEnumConfig.prevOperation },
+    { label: 'Текущая операция', field: tablesEnumConfig.currentOperation },
+    { label: 'Следующая операция', field: tablesEnumConfig.nextOperation },
+    { label: 'Дата исполнения', field: tablesEnumConfig.totalTimePerItem },
+    { label: 'Время ч/мин', field: tablesEnumConfig.totalTime },
+    { label: 'Кол-во, собрано', field: tablesEnumConfig.totalRemainingTime }
+  ]
 });
 
 const executiveTable = useTemplateRef<InstanceType<
   typeof ExecutiveEquipment
 > | null>('table');
+
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value?.production_task_by_equipment
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || productionTaskByEquipmentTableConfig
+);
 
 const unmountChangeIndex = async (): Promise<void> => {
   showMessage('', 'Компонент перемещен успешно', 's');
@@ -294,6 +395,41 @@ const unmountChangeExecuter = (
 
     throw error;
   }
+};
+
+const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
+  state.selectedColumns = cols;
+};
+
+const handleCloseSelectColumns = (): void => {
+  state.selectedColumns = new Set();
+  handleClose();
+};
+
+const handleSaveConfig = async (): Promise<void> => {
+  const items: ITableConfigItem[] = [];
+
+  state.exportColumns.forEach(item => {
+    items.push({
+      columnName: item.field,
+      isShow: state.selectedColumns.has(item.field)
+    });
+  });
+
+  await tableStore.setConfigTable('production_task_by_equipment', items);
+
+  handleCloseSelectColumns();
+};
+
+const handleOpenSelectedVisible = (): void => {
+  visibleColumns.value.forEach(item => {
+    const existinsColumn = state.exportColumns.map(item => item.field);
+    if (existinsColumn.includes(item)) {
+      state.selectedColumns.add(item);
+    }
+  });
+
+  handleOpen();
 };
 
 const setTime = async (): Promise<void> => {
@@ -520,6 +656,21 @@ const handlePrint = (): void => {
           color: black !important;
           text-decoration:none !important;
         }
+
+        .no-print{
+          display: none !important;
+        }
+
+        div.table__image-div img.table__image {
+          object-fit: cover;
+          width: 86px !important;
+          height: 75px !important;
+        }
+
+        .executive-equipment__col_image,
+        .executive-table__th_image {
+          width: 140px !important;
+        }
       }
     `
   });
@@ -601,6 +752,14 @@ watch(
   }
 );
 
+watch(isOpen, () => {
+  if (isOpen.value) {
+    handleOpenSelectedVisible();
+  } else {
+    handleCloseSelectColumns();
+  }
+});
+
 watch([() => range.value.start, () => range.value.end], () => {
   const equipmentId = Number(route.params.equipmentId);
   init(equipmentId);
@@ -644,6 +803,7 @@ onMounted(async () => {
 }
 
 .task-by-equipment__list {
+  overflow: auto;
   padding: 15px;
   border-radius: 10px;
   background-color: var(--white);
@@ -696,11 +856,25 @@ onMounted(async () => {
   max-width: 755px;
 }
 
+.task-by-equipment__row-table,
 .task-by-equipment__row {
   display: flex;
   justify-content: space-between;
+  gap: 10px;
+}
+
+.task-by-equipment__row {
   align-items: flex-end;
   flex-wrap: wrap;
-  gap: 10px;
+}
+
+.task-by-equipment__select {
+  width: 312px;
+  --export-table-offset: 509px;
+}
+
+.task-by-equipment__chip {
+  padding: 9px;
+  color: var(--text-neutral-color);
 }
 </style>

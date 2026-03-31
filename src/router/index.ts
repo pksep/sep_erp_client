@@ -11,6 +11,7 @@ import { isAuth } from '@/router/modules/auth';
 import { RouterSseEvents } from '@/router/modules/sse';
 import { useAuthStore } from '@/stores/auth';
 import { showMessage } from '@/utils';
+import useTablesStore from '@/stores/tables';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -89,6 +90,15 @@ router.afterEach(async (to: RouteLocationNormalized) => {
   nextTick(() => (document.title = String(title) || 'NPO Автоматив'));
 
   routerSseEvents.updateListener();
+});
+
+router.isReady().then(async () => {
+  const tablesStore = useTablesStore();
+  try {
+    await tablesStore.getConfigTables();
+  } catch (error) {
+    showMessage('', error.message, 'e');
+  }
 });
 
 export default router;
