@@ -412,10 +412,20 @@ td.workload-table__td_cells {
   background-color: var(--white);
   border-left: 0.5px solid var(--border-color);
   border-top: 0.5px solid var(--border-color);
+
+  transition: all 0.2s ease;
 }
 
-.workload-table__wrapper > .workload-table__cell {
+.workload-table__row:hover .workload-table__wrapper .workload-table__cell {
+  background-color: var(--primary-hover-light-color);
+}
+
+.workload-table__cells > .workload-table__cell {
   border-left: none;
+  background-color: transparent;
+}
+
+.workload-table__cells:nth-child(2) > .workload-table__cell {
   border-top: none;
 }
 
@@ -425,7 +435,9 @@ td.workload-table__td_cells {
   border-top: 0.5px solid transparent;
 }
 
-.workload-table__cell.workload-table__td_red {
+.workload-table__row
+  .workload-table__wrapper
+  .workload-table__cell.workload-table__td_red {
   background-color: var(--ban-active-color);
 }
 .workload-table__cell_number {
