@@ -265,7 +265,7 @@ const state = reactive<{
       totalProductionTaskOrdered: 0,
       totalProductionTime: 0,
       totalRemaining: 0,
-      totalTimeToPrepare: 0
+      calculatedProductionTime: 0
     }
   },
   tasks: [],
