@@ -66,7 +66,6 @@ router.beforeEach(
       routerSseEvents.setStore();
 
       nextTick(() => routerSseEvents.removeListeners());
-      await authStore.loadRoleAccesses();
 
       const redirect = to.query.redirect as string | undefined;
       const token = authStore.getAuth?.token;
@@ -78,9 +77,6 @@ router.beforeEach(
       await isAuth(to, from, next);
     } catch (e) {
       showMessage('', e.message, 'e');
-      setTimeout(() => {
-        authStore.unAuth();
-      }, 1000);
     }
   }
 );
