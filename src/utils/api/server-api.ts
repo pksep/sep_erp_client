@@ -18,4 +18,14 @@ serverApi.request.use(request => {
   return request;
 });
 
+serverApi.response.use(async response => {
+  if (response.status === 401) {
+    const { useAuthStore } = await import('@/stores/auth');
+    const authStore = useAuthStore();
+    authStore.unAuth();
+    window.location.replace('/');
+  }
+  return response;
+});
+
 export default serverApi;
