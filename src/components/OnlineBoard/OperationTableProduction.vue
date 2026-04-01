@@ -1086,7 +1086,6 @@ import {
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPathMetaloworking.vue';
-import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { getTimeFromMinute } from '@/utils/time';
 import usePopover from '@/extensions/popover/use-popover';
@@ -1200,7 +1199,6 @@ const visibleColumns = computed<tablesEnumConfig[]>(
 );
 
 const state = reactive({
-  page: props.page,
   selectCbed: null,
   cbedModalKey: null,
   selectProduct: null,
@@ -1451,19 +1449,8 @@ const openShipments = item => {
   state.entityIdForShipment = item.entity.id;
 };
 
-const handlePaginate = () => {
-  const paginationFetch = async () => {
-    emit('unmount-pagination', ++state.page);
-  };
-
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.getAllCount,
-    itemsLength: 0,
-    state: state,
-    scrollElement: '.scroll-wrapper__slot'
-  });
+const handlePaginate = (event: Event) => {
+  emit('unmount-pagination', event);
 };
 </script>
 

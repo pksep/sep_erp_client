@@ -887,7 +887,6 @@ import {
   IOperationTabelProps,
   IOperationTableEmit
 } from '@/components/OnlineBoard/interfaces/interface';
-import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { showMessage } from '@/utils';
@@ -1002,7 +1001,6 @@ const visibleColumns = computed<tablesEnumConfig[]>(
 );
 
 const state = reactive({
-  page: props.page,
   searchString: props.searchString,
   selectCbed: null,
   cbedModalKey: null,
@@ -1244,19 +1242,8 @@ const openOperationPath = entity => {
 const handleSearch = (val: string) => {
   emit('unmount-search', val);
 };
-const handlePaginate = () => {
-  const paginationFetch = async () => {
-    emit('unmount-pagination', ++state.page);
-  };
-
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.getAllCount,
-    itemsLength: props.items.length,
-    state: state,
-    scrollElement: '.scroll-wrapper__slot'
-  });
+const handlePaginate = (event: Event) => {
+  emit('unmount-pagination', event);
 };
 </script>
 
