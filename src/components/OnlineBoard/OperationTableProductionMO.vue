@@ -845,7 +845,6 @@ import {
   IOperationTabelProps,
   IOperationTableEmit
 } from '@/components/OnlineBoard/interfaces/interface';
-import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { showMessage } from '@/utils';
@@ -961,7 +960,6 @@ const countNotIncludeColumns = computed(() => {
 });
 
 const state = reactive({
-  page: props.page,
   searchString: props.searchString,
   selectProduct: null,
   selectDetalId: null,
@@ -1130,18 +1128,7 @@ const handleSearch = (val: string) => {
   emit('unmount-search', val);
 };
 const handlePaginate = () => {
-  const paginationFetch = async () => {
-    emit('unmount-pagination', ++state.page);
-  };
-
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.getAllCount,
-    itemsLength: props.items.length,
-    state: state,
-    scrollElement: '.scroll-wrapper__slot'
-  });
+  emit('unmount-pagination');
 };
 </script>
 

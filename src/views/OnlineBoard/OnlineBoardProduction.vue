@@ -143,6 +143,7 @@ import { storeToRefs } from 'pinia';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import { handleScroll } from '@/utils/pagination';
 
 const { types, handleSwitch } = useSwitch([
   {
@@ -183,6 +184,7 @@ const state = reactive({
   totalTime: 0,
   totalTimePerItem: 0,
   totalRemainingTime: 0,
+  itemsTotalCount: 0,
   selectedColumns: new Set() as Set<tablesEnumConfig>,
   exportColumns: []
 });
@@ -305,6 +307,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
 
   if (res) {
+    state.itemsTotalCount = res.count;
     if (!state.page) {
       state.itemReadyToComplectationIds = res.complect;
     }
@@ -402,9 +405,20 @@ const handleSearch = (q: string) => {
   unmountRefreshFilter();
 };
 
-const handlePaginate = (page: number) => {
-  state.page = page;
-  unmountRefreshFilter();
+const handlePaginate = () => {
+  const paginationFetch = async () => {
+    state.page++;
+    unmountRefreshFilter();
+  };
+
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.itemsTotalCount,
+    itemsLength: getOnlineBoardItems.value?.length || 0,
+    state: state,
+    scrollElement: '.scroll-wrapper__slot'
+  });
 };
 
 const filterTypeWorkers = async (choosed: ISwitchEmitItem<StockOrderType>) => {
