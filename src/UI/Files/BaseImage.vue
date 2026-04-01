@@ -6,6 +6,7 @@
     :alt="alt"
     :data-testid="`${props.dataTestid}`"
     :src="state.src"
+    @error="handleError"
   />
 
   <img
@@ -19,12 +20,10 @@
 </template>
 
 <script setup lang="ts">
-import useFile from '@/extensions/file/use-file';
 import { IBaseImageProps } from '@/UI/Files/interface';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { isImage } from '@pksep/zod-shared';
 import { computed, onMounted, onUnmounted, reactive, useId, watch } from 'vue';
-
-const { getLoadFile } = useFile();
 
 const props = withDefaults(defineProps<IBaseImageProps>(), {
   alt: 'image',
@@ -68,15 +67,20 @@ const loadFile = async (): Promise<void> => {
   if (!isImage(props.src)) return;
 
   // Получаем файл
-  const response = await getLoadFile(props.src);
+  // const response = await getLoadFile(props.src);
+  // console.log(props.src, 'response', response, PATH_TO_FILE_CDN);
 
   // если нет, то ставим пустой путь
-  if (!response) {
-    state.src = '';
-    return;
-  }
+  // if (!response) {
+  //   state.src = '';
+  //   return;
+  // }
 
-  state.src = response;
+  state.src = PATH_TO_FILE_CDN + props.src;
+};
+
+const handleError = (): void => {
+  state.src = '';
 };
 
 // Отслеживаем изменения путя файла
