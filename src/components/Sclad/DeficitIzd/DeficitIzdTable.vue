@@ -10,59 +10,66 @@
         :data-testid="`${dataTestid}-HeadRow`"
       >
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_checkbox"
           data-testid="DeficitIzdTable-HeadRow-TotalCheckbox"
         />
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_popover"
           :data-testid="`${dataTestid}-HeadRow-Actions`"
         />
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_number"
           :data-testid="`${dataTestid}-HeadRow-Number`"
         >
           №
         </YTableTh>
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_designation"
           :data-testid="`${dataTestid}-HeadRow-Designation`"
         >
           {{ $tt('deficit.izd.table.headers.designation') }}
         </YTableTh>
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_article"
           :data-testid="`${dataTestid}-HeadRow-Article`"
         >
           {{ $tt('deficit.izd.table.headers.article') }}
         </YTableTh>
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_name"
           :data-testid="`${dataTestid}-HeadRow-Name`"
         >
           {{ $tt('deficit.izd.table.headers.name') }}
         </YTableTh>
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_date-plane-ready"
+          :data-testid="`${dataTestid}-HeadRow-datePlaneReady`"
+        >
+          Дата плановой готовности склада
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-izd-table__th deficit-izd-table__th_date-plane"
           :data-testid="`${dataTestid}-HeadRow-datePlane`"
         >
           {{ $tt('deficit.izd.table.headers.datePlane') }}
         </YTableTh>
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_deficit"
           :data-testid="`${dataTestid}-HeadRow-Deficit`"
         >
           {{ $tt('deficit.izd.table.headers.deficit') }}
         </YTableTh>
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_order-demand"
           :data-testid="`${dataTestid}-HeadRow-OrderDemand`"
         >
           <YTooltip
@@ -76,21 +83,21 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_balance"
           :data-testid="`${dataTestid}-HeadRow-Balance`"
         >
           {{ $tt('deficit.izd.table.headers.balance') }}
         </YTableTh>
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_status"
           :data-testid="`${dataTestid}-HeadRow-Status`"
         >
           {{ $tt('deficit.izd.table.headers.status') }}
         </YTableTh>
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_min-balance"
           :data-testid="`${dataTestid}-HeadRow-MinBalance`"
         >
           <YTooltip
@@ -104,7 +111,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_recommended-balance"
           :data-testid="`${dataTestid}-HeadRow-ReccomendendBalance`"
         >
           <YTooltip
@@ -118,14 +125,14 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_standart-time-per-unit"
           :data-testid="`${dataTestid}-HeadRow-StandartTimePerUnit`"
         >
           {{ $tt('deficit.izd.table.headers.standartTimePerUnit') }}
         </YTableTh>
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_count"
           :data-testid="`${dataTestid}-HeadRow-Count`"
         >
           <YTooltip
@@ -139,14 +146,14 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_order-from-production"
           :data-testid="`${dataTestid}-HeadRow-OrderFromProduction`"
         >
           {{ $tt('deficit.izd.table.headers.orderFromProduction') }}
         </YTableTh>
 
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_real-balance"
           :data-testid="`${dataTestid}-HeadRow-RealBalance`"
         >
           <YTooltip
@@ -266,6 +273,14 @@
             >
               {{ product.name }}
             </TableNameCell>
+          </YTableTd>
+
+          <!-- Дата плановой отгрузки -->
+          <YTableTd
+            class="deficit-izd-table__td center"
+            :data-testid="`${dataTestid}-Row-DatePlaneReady`"
+          >
+            {{ product.datePlane }}
           </YTableTd>
 
           <!-- Дата плановой отгрузки -->
@@ -568,7 +583,6 @@ const setProducts = (): void => {
       status = statusWorkingsDeficit.notOrder;
       statusColor = 'red';
     }
-
     return {
       isSelect: false,
       isDeficit,
@@ -578,7 +592,8 @@ const setProducts = (): void => {
       popoverOptions,
       datePlane,
       recommendedBalance,
-      ...product
+      ...product,
+      datePlaneReadyStorage: getLocalDate(product.warehouseReadinessDate)
     };
   });
 };
@@ -600,67 +615,68 @@ onMounted(() => {
 .deficit-izd-table {
   color: var(--text-color);
 }
-.deficit-izd-table__th:nth-child(1) {
+
+.deficit-izd-table__th_checkbox {
   width: 50px;
 }
 
-.deficit-izd-table__th:nth-child(2) {
+.deficit-izd-table__th_popover {
   width: 28px;
 }
 
-.deficit-izd-table__th:nth-child(3) {
+.deficit-izd-table__th_number {
   width: 68px;
 }
 
-.deficit-izd-table__th:nth-child(4) {
+.deficit-izd-table__th_designation {
   width: 140px;
 }
 
-.deficit-izd-table__th:nth-child(5) {
+.deficit-izd-table__th_article {
   width: 101px;
 }
 
-.deficit-izd-table__th:nth-child(6) {
+.deficit-izd-table__th_name {
   width: 260px;
 }
 
-.deficit-izd-table__th:nth-child(7),
-.deficit-izd-table__th:nth-child(8) {
+.deficit-izd-table__th_date-plane {
   width: 100px;
 }
 
-.deficit-izd-table__th:nth-child(9) {
+.deficit-izd-table__th_deficit {
   width: 90px;
 }
 
-.deficit-izd-table__th:nth-child(10) {
+.deficit-izd-table__th_order-demand {
   width: 88px;
 }
 
-.deficit-izd-table__th:nth-child(11) {
+.deficit-izd-table__th_status {
+  width: 100px;
+}
+
+.deficit-izd-table__th_balance,
+.deficit-izd-table__th_min-balance,
+.deficit-izd-table__th_recommended-balance {
   width: 85px;
 }
 
-.deficit-izd-table__th:nth-child(12) {
-  width: 104px;
-}
-
-.deficit-izd-table__th:nth-child(13),
-.deficit-izd-table__th:nth-child(14) {
-  width: 85px;
-}
-
-.deficit-izd-table__th:nth-child(15) {
+.deficit-izd-table__th_standart-time-per-unit {
   width: 145px;
 }
 
-.deficit-izd-table__th:nth-child(16) {
+.deficit-izd-table__th_count {
   width: 80px;
 }
 
-.deficit-izd-table__th:nth-child(17),
-.deficit-izd-table__th:nth-child(18) {
+.deficit-izd-table__th_order-from-production,
+.deficit-izd-table__th_real-balance {
   width: 125px;
+}
+
+.deficit-izd-table__th_date-plane-ready {
+  width: 130px;
 }
 
 th.deficit-izd-table__th {
