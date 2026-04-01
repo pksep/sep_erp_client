@@ -1449,8 +1449,8 @@ const openShipments = item => {
   state.entityIdForShipment = item.entity.id;
 };
 
-const handlePaginate = () => {
-  emit('unmount-pagination');
+const handlePaginate = (event: Event) => {
+  emit('unmount-pagination', event);
 };
 </script>
 

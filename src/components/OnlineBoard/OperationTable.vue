@@ -1242,8 +1242,8 @@ const openOperationPath = entity => {
 const handleSearch = (val: string) => {
   emit('unmount-search', val);
 };
-const handlePaginate = () => {
-  emit('unmount-pagination');
+const handlePaginate = (event: Event) => {
+  emit('unmount-pagination', event);
 };
 </script>
 

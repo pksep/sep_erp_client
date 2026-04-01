@@ -405,7 +405,7 @@ const handleSearch = (q: string) => {
   unmountRefreshFilter();
 };
 
-const handlePaginate = () => {
+const handlePaginate = (event: Event): void => {
   const paginationFetch = async () => {
     state.page++;
     unmountRefreshFilter();
