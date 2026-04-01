@@ -251,7 +251,7 @@
                   :max="
                     Math.min(
                       entity.ordered,
-                      entity.myQuantity + entity.accessPlaned
+                      entity.initialMyQuantity + entity.accessPlaned
                     )
                   "
                   :min="1"
