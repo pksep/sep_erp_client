@@ -352,6 +352,25 @@ const useProductionTask = () => {
     return response;
   };
 
+  /**
+   * Обновляет позицию по операции
+   * @param data
+   * @returns
+   */
+  const fetchUpdateProductionTaskPositions = async (
+    data: CreateProductionOperationPosZodType
+  ): Promise<void> => {
+    const result = await serverApi.put(
+      `/production-task/update/operation/pos`,
+      data,
+      {
+        parsed: true
+      }
+    );
+
+    return result;
+  };
+
   return {
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,
@@ -368,7 +387,8 @@ const useProductionTask = () => {
     fetchSetResponsibleToProductionTaskItem,
     fetchAddingProductionTaskPosition,
     fetchGetRelativeDateForEntity,
-    fetchWorkloadByEntity
+    fetchWorkloadByEntity,
+    fetchUpdateProductionTaskPositions
   };
 };
 
