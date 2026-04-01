@@ -312,6 +312,8 @@ const unmountChangeQuantity = async (
       operation => operation[`${operation.type}_id`] === id
     );
 
+    if (!pos) return;
+
     pos.quantity = quantity;
     await fetchUpdateProductionTaskPositions({
       id: pos.id,
