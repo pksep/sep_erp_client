@@ -1376,7 +1376,7 @@ const unmountCloseModal = (): void => {
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.production_task_by_operation
+    configTables.value?.production_task_by_operation
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || productionTaskByOperationTableConfig
 );

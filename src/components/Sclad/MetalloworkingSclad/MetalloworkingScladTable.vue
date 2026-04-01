@@ -204,261 +204,289 @@
     </template>
 
     <template #body>
-      <YTableRow
-        v-for="(item, idx) in state.items"
-        :key="item.id"
-        class="metalloworking-sclad-table__row"
-        :data-testid="`${props.dataTestid}-Row${idx}`"
-        @click="handleSelect(item, !item.isSelected)"
-      >
-        <!-- checkbox -->
-        <YTableTd
-          class="metalloworking-sclad-table__td no-print"
-          :data-testid="`${props.dataTestid}-Row${idx}-Checkbox`"
+      <template v-if="isLoading">
+        <YTableRow
+          v-for="l in 5"
+          :key="l"
+          class="metalloworking-sclad-table__row"
         >
-          <div
-            class="metalloworking-sclad-table__wrapper"
-            :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper`"
+          <YTableTd
+            v-for="i in 14"
+            :key="i"
+            class="metalloworking-sclad-table__td"
           >
-            <YCheckbox
-              v-model="item.isSelected"
-              class="metalloworking-sclad-table__checkbox"
-              size="small"
-              :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper-Checkbox`"
-              @change="value => handleSelect(item, value)"
-              @click.stop
-            />
-          </div>
-        </YTableTd>
+            <YSkeleton class="metalloworking-sclad-table__skeleton" />
+          </YTableTd>
+        </YTableRow>
+      </template>
 
-        <!-- Заказы, операции и др. -->
-        <YTableTd
-          class="metalloworking-sclad-table__td no-print"
-          :data-testid="`${props.dataTestid}-Row${idx}-Popover`"
-          @click.stop="togglePopover(item.id, $event)"
+      <template v-else>
+        <YTableRow
+          v-for="(item, idx) in state.items"
+          :key="item.id"
+          class="metalloworking-sclad-table__row"
+          :data-testid="`${props.dataTestid}-Row${idx}`"
+          @click="handleSelect(item, !item.isSelected)"
         >
-          <div
-            class="metalloworking-sclad-table__wrapper"
-            :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper`"
-          >
-            <YPopover
-              class="metalloworking-sclad-table__popover"
-              tooltip="Заказы и др."
-              :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
-              :is-show="statePopovers.popoverOpen[item.id]"
-              :options="item.popovers"
-              @click.stop="togglePopover(item.id, $event)"
-              @close="closePopover(item.id)"
-            />
-          </div>
-        </YTableTd>
-
-        <!-- № -->
-        <YTableTd
-          class="metalloworking-sclad-table__td center"
-          :class="{
-            'metalloworking-sclad-table__td_selected':
-              props.selectedColumns.has('number'),
-            'no-print': !props.selectedColumns.has('number')
-          }"
-          :data-testid="`${props.dataTestid}-Row${idx}-Number`"
-        >
-          {{ idx + 1 }}
-        </YTableTd>
-
-        <!-- Изображения -->
-        <YTableTd
-          class="metalloworking-sclad-table__td center"
-          :class="{
-            'metalloworking-sclad-table__td_selected':
-              props.selectedColumns.has('image'),
-            'no-print': !props.selectedColumns.has('image')
-          }"
-          :data-testid="`${props.dataTestid}-Row${idx}-Image`"
-        >
-          <TableImage
-            class="metalloworking-sclad-table__image"
-            :ava-alt="item.name"
-            :ava-path="item.image"
-            :data-testid="`${props.dataTestid}-Row${idx}-Image-Image`"
-          />
-        </YTableTd>
-
-        <!-- Обозначение -->
-        <YTableTd
-          class="metalloworking-sclad-table__td metalloworking-sclad-table__td_designation"
-          :class="{
-            'metalloworking-sclad-table__td_selected':
-              props.selectedColumns.has('designation'),
-            'no-print': !props.selectedColumns.has('designation')
-          }"
-          :data-testid="`${props.dataTestid}-Row${idx}-Designation`"
-        >
-          {{ item.designation }}
-        </YTableTd>
-
-        <!-- Наименование -->
-        <YTableTd
-          class="metalloworking-sclad-table__td link"
-          :class="{
-            'metalloworking-sclad-table__td_selected':
-              props.selectedColumns.has('name'),
-            'no-print': !props.selectedColumns.has('name')
-          }"
-          :data-testid="`${props.dataTestid}-Row${idx}-Name`"
-          @click.stop="handleClickName(item.entityId)"
-        >
-          <div
-            class="metalloworking-sclad-table__name-wrapper"
-            :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper`"
+          <!-- checkbox -->
+          <YTableTd
+            class="metalloworking-sclad-table__td no-print"
+            :data-testid="`${props.dataTestid}-Row${idx}-Checkbox`"
           >
             <div
-              class="metalloworking-sclad-table__name"
-              :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Name`"
+              class="metalloworking-sclad-table__wrapper"
+              :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper`"
             >
-              {{ item.name }}
-            </div>
-
-            <div
-              class="metalloworking-sclad-table__icons"
-              :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons`"
-            >
-              <DiscontinuedIcon
-                v-if="item.discontinued"
-                :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Discontinued`"
-                @click.stop
-              />
-
-              <AlertTriangle
-                v-if="item?.attention"
-                :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Attention`"
-                :text="item?.description"
+              <YCheckbox
+                v-model="item.isSelected"
+                class="metalloworking-sclad-table__checkbox"
+                size="small"
+                :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper-Checkbox`"
+                @change="value => handleSelect(item, value)"
                 @click.stop
               />
             </div>
-          </div>
-        </YTableTd>
+          </YTableTd>
 
-        <!-- Заказано по ПЗ -->
-        <YTableTd
-          class="metalloworking-sclad-table__td center"
-          :class="{
-            'metalloworking-sclad-table__td_selected':
-              props.selectedColumns.has('orderedByProduction'),
-            'no-print': !props.selectedColumns.has('orderedByProduction')
-          }"
-          :data-testid="`${props.dataTestid}-Row${idx}-OrderedByProduction`"
-        >
-          {{ item.orderedByProduction }}
-        </YTableTd>
-
-        <!-- Заказано -->
-        <YTableTd
-          class="metalloworking-sclad-table__td center"
-          :class="{
-            'metalloworking-sclad-table__td_selected':
-              props.selectedColumns.has('ordered'),
-            'no-print': !props.selectedColumns.has('ordered')
-          }"
-          :data-testid="`${props.dataTestid}-Row${idx}-Ordered`"
-        >
-          {{ item.ordered }}
-        </YTableTd>
-
-        <!-- Дата плановой отгрузки -->
-        <YTableTd
-          class="metalloworking-sclad-table__td"
-          :class="{
-            'metalloworking-sclad-table__td_selected':
-              props.selectedColumns.has('dateShipment'),
-            'no-print': !props.selectedColumns.has('dateShipment')
-          }"
-          :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
-        >
-          {{ item.dateShipment }}
-        </YTableTd>
-
-        <!-- Потребность по заказам склада -->
-        <YTableTd
-          class="metalloworking-sclad-table__td center link"
-          :class="{
-            'metalloworking-sclad-table__td_selected':
-              props.selectedColumns.has('demand'),
-            'no-print': !props.selectedColumns.has('demand')
-          }"
-          :data-testid="`${props.dataTestid}-Row${idx}-Demand`"
-          @click.stop="handleClickBelongin(item.entityId)"
-        >
-          {{ item.demand }}
-        </YTableTd>
-
-        <!-- Дефицит с учетом минимального остатка -->
-        <YTableTd
-          class="metalloworking-sclad-table__td center"
-          :class="{
-            'metalloworking-sclad-table__td_selected':
-              props.selectedColumns.has('minRemainingDeficit'),
-            'no-print': !props.selectedColumns.has('minRemainingDeficit')
-          }"
-          :data-testid="`${props.dataTestid}-Row${idx}-MinRemainingDeficit`"
-        >
-          {{ item.minRemainingDeficit }}
-        </YTableTd>
-
-        <!-- Ков-во на складе -->
-        <YTableTd
-          class="metalloworking-sclad-table__td center"
-          :class="{
-            'metalloworking-sclad-table__td_selected':
-              props.selectedColumns.has('countOnWarehouse'),
-            'no-print': !props.selectedColumns.has('countOnWarehouse')
-          }"
-          :data-testid="`${props.dataTestid}-Row${idx}-CountOnWarehouse`"
-        >
-          {{ item.countOnWarehouse }}
-        </YTableTd>
-
-        <!-- Операции -->
-        <YTableTd
-          class="metalloworking-sclad-table__td center link"
-          :class="{
-            'metalloworking-sclad-table__td_selected':
-              props.selectedColumns.has('operations'),
-            'no-print': !props.selectedColumns.has('operations')
-          }"
-          :data-testid="`${props.dataTestid}-Row${idx}-Operations`"
-          @click.stop="handleClickOperation(item)"
-        >
-          {{ item.operations }}
-        </YTableTd>
-
-        <!-- Готовность в % -->
-        <YTableTd
-          class="metalloworking-sclad-table__td"
-          :class="{
-            'metalloworking-sclad-table__td_selected':
-              props.selectedColumns.has('readness'),
-            'no-print': !props.selectedColumns.has('readness')
-          }"
-          :data-testid="`${props.dataTestid}-Row${idx}-Readness`"
-        >
-          <div
-            class="metalloworking-sclad-table__wrapper"
-            :data-testid="`${props.dataTestid}-Row${idx}-Readness-Wrapper`"
+          <!-- Заказы, операции и др. -->
+          <YTableTd
+            class="metalloworking-sclad-table__td no-print"
+            :data-testid="`${props.dataTestid}-Row${idx}-Popover`"
+            @click.stop="togglePopover(item.id, $event)"
           >
             <div
-              class="metalloworking-sclad-table__progress-wrapper"
-              :data-testid="`${props.dataTestid}-Row${idx}-Readness-Wrapper-Progress`"
+              class="metalloworking-sclad-table__wrapper"
+              :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper`"
             >
-              <YCircularProgress
-                class="metalloworking-sclad-table__progress"
-                :data-testid="`${props.dataTestid}-Row${idx}-Readness-Wrapper-Progress-Progress`"
-                :percent="item.readness"
+              <YPopover
+                class="metalloworking-sclad-table__popover"
+                tooltip="Заказы и др."
+                :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
+                :is-show="statePopovers.popoverOpen[item.id]"
+                :options="item.popovers"
+                @click.stop="togglePopover(item.id, $event)"
+                @close="closePopover(item.id)"
               />
-
-              {{ item.readness }}%
             </div>
-          </div>
+          </YTableTd>
+
+          <!-- № -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('number'),
+              'no-print': !props.selectedColumns.has('number')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-Number`"
+          >
+            {{ idx + 1 }}
+          </YTableTd>
+
+          <!-- Изображения -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('image'),
+              'no-print': !props.selectedColumns.has('image')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-Image`"
+          >
+            <TableImage
+              class="metalloworking-sclad-table__image"
+              :ava-alt="item.name"
+              :ava-path="item.image"
+              :data-testid="`${props.dataTestid}-Row${idx}-Image-Image`"
+            />
+          </YTableTd>
+
+          <!-- Обозначение -->
+          <YTableTd
+            class="metalloworking-sclad-table__td metalloworking-sclad-table__td_designation"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('designation'),
+              'no-print': !props.selectedColumns.has('designation')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-Designation`"
+          >
+            {{ item.designation }}
+          </YTableTd>
+
+          <!-- Наименование -->
+          <YTableTd
+            class="metalloworking-sclad-table__td link"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('name'),
+              'no-print': !props.selectedColumns.has('name')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-Name`"
+            @click.stop="handleClickName(item.entityId)"
+          >
+            <div
+              class="metalloworking-sclad-table__name-wrapper"
+              :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper`"
+            >
+              <div
+                class="metalloworking-sclad-table__name"
+                :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Name`"
+              >
+                {{ item.name }}
+              </div>
+
+              <div
+                class="metalloworking-sclad-table__icons"
+                :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons`"
+              >
+                <DiscontinuedIcon
+                  v-if="item.discontinued"
+                  :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Discontinued`"
+                  @click.stop
+                />
+
+                <AlertTriangle
+                  v-if="item?.attention"
+                  :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Attention`"
+                  :text="item?.description"
+                  @click.stop
+                />
+              </div>
+            </div>
+          </YTableTd>
+
+          <!-- Заказано по ПЗ -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('orderedByProduction'),
+              'no-print': !props.selectedColumns.has('orderedByProduction')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-OrderedByProduction`"
+          >
+            {{ item.orderedByProduction }}
+          </YTableTd>
+
+          <!-- Заказано -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('ordered'),
+              'no-print': !props.selectedColumns.has('ordered')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-Ordered`"
+          >
+            {{ item.ordered }}
+          </YTableTd>
+
+          <!-- Дата плановой отгрузки -->
+          <YTableTd
+            class="metalloworking-sclad-table__td"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('dateShipment'),
+              'no-print': !props.selectedColumns.has('dateShipment')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
+          >
+            {{ item.dateShipment }}
+          </YTableTd>
+
+          <!-- Потребность по заказам склада -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center link"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('demand'),
+              'no-print': !props.selectedColumns.has('demand')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-Demand`"
+            @click.stop="handleClickBelongin(item.entityId)"
+          >
+            {{ item.demand }}
+          </YTableTd>
+
+          <!-- Дефицит с учетом минимального остатка -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('minRemainingDeficit'),
+              'no-print': !props.selectedColumns.has('minRemainingDeficit')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-MinRemainingDeficit`"
+          >
+            {{ item.minRemainingDeficit }}
+          </YTableTd>
+
+          <!-- Ков-во на складе -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('countOnWarehouse'),
+              'no-print': !props.selectedColumns.has('countOnWarehouse')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-CountOnWarehouse`"
+          >
+            {{ item.countOnWarehouse }}
+          </YTableTd>
+
+          <!-- Операции -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center link"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('operations'),
+              'no-print': !props.selectedColumns.has('operations')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-Operations`"
+            @click.stop="handleClickOperation(item)"
+          >
+            {{ item.operations }}
+          </YTableTd>
+
+          <!-- Готовность в % -->
+          <YTableTd
+            class="metalloworking-sclad-table__td"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('readness'),
+              'no-print': !props.selectedColumns.has('readness')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-Readness`"
+          >
+            <div
+              class="metalloworking-sclad-table__wrapper"
+              :data-testid="`${props.dataTestid}-Row${idx}-Readness-Wrapper`"
+            >
+              <div
+                class="metalloworking-sclad-table__progress-wrapper"
+                :data-testid="`${props.dataTestid}-Row${idx}-Readness-Wrapper-Progress`"
+              >
+                <YCircularProgress
+                  class="metalloworking-sclad-table__progress"
+                  :data-testid="`${props.dataTestid}-Row${idx}-Readness-Wrapper-Progress-Progress`"
+                  :percent="item.readness"
+                />
+
+                {{ item.readness }}%
+              </div>
+            </div>
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <YTableRow v-if="isPaginating" class="metalloworking-sclad-table__row">
+        <YTableTd
+          v-for="i in 14"
+          :key="i"
+          class="metalloworking-sclad-table__td"
+        >
+          <YSkeleton class="metalloworking-sclad-table__skeleton" />
         </YTableTd>
       </YTableRow>
 
@@ -839,5 +867,16 @@ th.metalloworking-sclad-table__th_selected {
 
 .metalloworking-sclad-table__icons {
   display: flex;
+}
+
+.metalloworking-sclad-table__skeleton {
+  min-height: 1lh;
+}
+
+.metalloworking-sclad-table__td:nth-child(4)
+  .metalloworking-sclad-table__skeleton {
+  min-height: 76px;
+  width: 85px;
+  margin: 0 auto;
 }
 </style>

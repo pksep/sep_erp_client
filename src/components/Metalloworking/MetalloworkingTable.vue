@@ -611,7 +611,8 @@ import {
   ModuleInclude,
   EntityTypes,
   ActionEntityTypes,
-  tablesEnumConfig
+  tablesEnumConfig,
+  metalloworkingTableConfig
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -640,10 +641,11 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelected).map(item => item.id)
 );
 
-const visibleColumns = computed<tablesEnumConfig[]>(() =>
-  configTables.value.metalworking
-    .filter(item => item.isShow)
-    .map(item => item.columnName)
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value?.metalworking
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || metalloworkingTableConfig
 );
 
 const isDisabledTotalCheckbox = computed(() => state.items.length === 0);

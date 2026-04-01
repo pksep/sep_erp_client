@@ -62,12 +62,10 @@ router.beforeEach(
     next: NavigationGuardNext
   ) => {
     const authStore = useAuthStore();
-    const tablesStore = useTablesStore();
     try {
       routerSseEvents.setStore();
 
       nextTick(() => routerSseEvents.removeListeners());
-      await authStore.loadRoleAccesses();
 
       const redirect = to.query.redirect as string | undefined;
       const token = authStore.getAuth?.token;
@@ -77,12 +75,8 @@ router.beforeEach(
       }
 
       await isAuth(to, from, next);
-      await tablesStore.getConfigTables();
     } catch (e) {
       showMessage('', e.message, 'e');
-      setTimeout(() => {
-        authStore.unAuth();
-      }, 1000);
     }
   }
 );
@@ -92,6 +86,15 @@ router.afterEach(async (to: RouteLocationNormalized) => {
   nextTick(() => (document.title = String(title) || 'NPO Автоматив'));
 
   routerSseEvents.updateListener();
+});
+
+router.isReady().then(async () => {
+  const tablesStore = useTablesStore();
+  try {
+    await tablesStore.getConfigTables();
+  } catch (error) {
+    showMessage('', error.message, 'e');
+  }
 });
 
 export default router;

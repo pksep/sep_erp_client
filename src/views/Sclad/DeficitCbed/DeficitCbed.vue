@@ -35,6 +35,8 @@
             ref="deficitTable"
             class="deficit-cbed__table"
             data-testid="DeficitCbed-Section-Table"
+            :is-loading="stateTable.loader"
+            :is-paginating="stateTable.isPaginating"
             :items="stateTable.items"
             :search-value="stateTable.searchValue"
             @unmount-change-stock-order-item="unmountChangeStockOrderItem"
@@ -66,7 +68,6 @@
         @unmount-close="unmountCloseModal"
         @unmount-save="unmountStartProduction"
       />
-      <Loader v-if="state.loader" data-testid="DeficitCbed-Loader" />
     </template>
   </BasePage>
 </template>
@@ -134,11 +135,10 @@ const {
     fetch: calle => {
       return async (...args) => {
         try {
-          state.loader = true;
           const res = await calle(...args);
           return res;
         } finally {
-          state.loader = false;
+          stateTable.loader = false;
         }
       };
     }
@@ -152,15 +152,13 @@ const state = reactive<{
   };
   selectedCbeds: IDeficitCbedTableItem[];
   isShowStartModal: boolean;
-  loader: boolean;
 }>({
   parametrs: {
     izd: [],
     type: IzdType.cbed
   },
   selectedCbeds: [],
-  isShowStartModal: false,
-  loader: false
+  isShowStartModal: false
 });
 
 const hasAccess = computed(() =>
@@ -214,6 +212,7 @@ const handlePutIntoProduction = (): void => {
 
 onMounted(async () => {
   clearPagination();
+  stateTable.loader = true;
   fetchCbedDeficit();
 });
 

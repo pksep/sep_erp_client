@@ -54,8 +54,12 @@ const useMetalloworkingTableOperation = (
       keyof IMetalloworkingTableOperationItem
     >[];
     selectedColumns: Set<keyof IMetalloworkingTableOperationItem>;
+    loader: boolean;
+    isPaginating: boolean;
   }>({
     isScrolling: false,
+    isPaginating: false,
+    loader: false,
     page: 0,
     searchString: '',
     isCanWatch: true,
@@ -163,6 +167,7 @@ const useMetalloworkingTableOperation = (
     async () => {
       if (state.isCanWatch) {
         clearPagination();
+        state.loader = true;
         await fetchOperations();
       }
     }
@@ -173,6 +178,7 @@ const useMetalloworkingTableOperation = (
     async () => {
       if (state.isCanWatch) {
         clearPagination();
+        state.loader = true;
         await fetchOperations();
       }
     },
@@ -187,6 +193,7 @@ const useMetalloworkingTableOperation = (
         clearPagination();
         state.stockIds = [];
         state.shipmentsIds = [];
+        state.loader = true;
         await fetchOperations();
       } finally {
         state.isCanWatch = true;
@@ -223,6 +230,8 @@ const useMetalloworkingTableOperation = (
           status: state.status[0] || MetalloworkingStatus.all
         });
 
+      state.loader = false;
+
       if (res) {
         state.items = state.items.concat(
           res.rows.map(item => getOperationItems(item))
@@ -245,9 +254,13 @@ const useMetalloworkingTableOperation = (
   };
 
   const paginationFetch = async (): Promise<void> => {
-    state.page = state.page + 1;
-
-    await fetchOperations();
+    try {
+      state.isPaginating = true;
+      state.page = state.page + 1;
+      await fetchOperations();
+    } finally {
+      state.isPaginating = false;
+    }
   };
 
   const callPagination = (event: Event): void => {
