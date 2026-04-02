@@ -35,16 +35,6 @@
               :title="`${$t('deficit.izd.filters.titles.status')}:`"
               @change="unmountChangeStatusWorking"
             />
-
-            <YFilterTag
-              class="deficit-material__filter deficit-material__filter_deficit"
-              data-testid="DeficitMaterial-Content-Body-Filters-Deficit"
-              :multiply="false"
-              :options="stateTable.enumDeficit"
-              :selected-values="[stateTable.selectedEnumDeficit]"
-              :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
-              @change="unmountChangeEnumDeficit"
-            />
           </div>
 
           <div
@@ -86,6 +76,8 @@
               <DeficitMaterialTable
                 class="deficit-material__table"
                 data-testid="DeficitMaterial-Content-Body-Main-TableWrapper-Table"
+                :is-loading="stateTable.loader"
+                :is-paginating="stateTable.isPaginating"
                 :items="stateTable.items"
                 :search-value="stateTable.searchValue"
                 @unmount-scroll="callPagination"
@@ -124,8 +116,6 @@
         @unmount-close="unmountCloseModal"
         @unmount-create="unmountCreateDelivery"
       />
-
-      <Loader v-if="state.loader" />
     </template>
   </BasePage>
 </template>
@@ -137,7 +127,6 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
 import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMaterialTable.vue';
 import {
-  enumDeficit,
   EnumEntityDeliveryItem,
   IzdType,
   ModelDeliveries,
@@ -161,7 +150,6 @@ const props = defineProps<{
   sTypeEntity?: EnumEntityDeliveryItem;
   sSubtypeEntity?: string;
   statusWorking?: statusWorkingsDeficit;
-  statusDeficit?: enumDeficit;
   ordersIds?: string[];
   orderType?: OrderTypeEnum;
   entityTypeId?: string;
@@ -178,7 +166,6 @@ const {
   typeEntityLabel,
   getTableMaterialDeficitItem,
   unmountChangeStatusWorking,
-  unmountChangeEnumDeficit,
   unmountChangeEntityType,
   unmountChangeEntitySubType,
   unmountSelectOrderFilter,
@@ -190,11 +177,9 @@ const {
     fetch: calle => {
       return async (...args) => {
         try {
-          state.loader = true;
-
           return await calle(...args);
         } finally {
-          state.loader = false;
+          stateTable.loader = false;
         }
       };
     }
@@ -206,7 +191,6 @@ const {
       ? +props.sSubtypeEntity
       : undefined,
     selectedStatusWorking: props.statusWorking,
-    selectedEnumDeficit: props.statusDeficit,
     selectedOrderIds: props.ordersIds
       ? Array.isArray(props.ordersIds)
         ? props.ordersIds.map(order => Number(order))
@@ -219,12 +203,10 @@ const {
 });
 
 const state = reactive<{
-  loader: boolean;
   isShowOrderSupply: boolean;
   selectedItems: IDeficitMaterialItem[];
   selectedOriginItems: (TRecourceEntity & { myQuantity?: number })[];
 }>({
-  loader: false,
   isShowOrderSupply: false,
   selectedItems: [],
   selectedOriginItems: []
@@ -346,6 +328,7 @@ const reset = (): void => {
 };
 
 onMounted(() => {
+  stateTable.loader = true;
   fetchMaterials();
 });
 

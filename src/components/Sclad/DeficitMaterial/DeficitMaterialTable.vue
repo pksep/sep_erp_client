@@ -46,13 +46,6 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-material-table__th deficit-material-table__th_date-urgency"
-          :data-testid="`${dataTestid}-HeadRow-DateUrgencyTh`"
-        >
-          Дата по срочности
-        </YTableTh>
-
-        <YTableTh
           class="deficit-material-table__th deficit-material-table__th_date-shipment"
           :data-testid="`${dataTestid}-HeadRow-DateShipmentTh`"
         >
@@ -186,6 +179,14 @@
     </template>
 
     <template #body>
+      <template v-if="isLoading">
+        <YTableRow v-for="l in 5" :key="l" class="deficit-material-table__row">
+          <YTableTd v-for="i in 18" :key="i" class="deficit-material-table__td">
+            <YSkeleton class="deficit-material-table__skeleton" />
+          </YTableTd>
+        </YTableRow>
+      </template>
+
       <template v-for="(item, idx) in state.items" :key="item.id">
         <YTableRow
           class="deficit-material-table__row deficit-material-table__row_item"
@@ -248,14 +249,6 @@
             >
               {{ item.name }}
             </TableNameCell>
-          </YTableTd>
-
-          <!-- Дата по срочности -->
-          <YTableTd
-            class="deficit-material-table__td center"
-            :rowspan="item.unitItems?.length + 1"
-          >
-            {{ item.dateUrgency }}
           </YTableTd>
 
           <!-- Дата плановой отгрузки -->
@@ -363,6 +356,12 @@
           </YTableTd>
         </YTableRow>
       </template>
+
+      <YTableRow v-if="isPaginating" class="deficit-material-table__row">
+        <YTableTd v-for="i in 18" :key="i" class="deficit-material-table__td">
+          <YSkeleton class="deficit-material-table__skeleton" />
+        </YTableTd>
+      </YTableRow>
 
       <Teleport to="body">
         <ModalMaterialInformation
@@ -714,5 +713,13 @@ th.deficit-material-table__th {
   position: sticky !important;
   left: 10px;
   max-width: 580px;
+}
+
+.deficit-material-table__skeleton {
+  min-height: 1lh;
+}
+
+.deficit-material-table__td:nth-child(15) .deficit-material-table__skeleton {
+  min-height: 30px;
 }
 </style>

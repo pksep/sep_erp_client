@@ -1,6 +1,13 @@
 <template>
-  <label class="chip" :class="chipClass">
-    <input v-model="model" class="chip__input" :name :type :value />
+  <label class="chip" :class="chipClass" :data-testid>
+    <input
+      v-model="model"
+      class="chip__input"
+      :data-testid="`${dataTestid}-Input`"
+      :name
+      :type
+      :value
+    />
     <slot></slot>
   </label>
 </template>
@@ -15,7 +22,8 @@ defineOptions({
 
 const props = withDefaults(defineProps<IChipProps<T>>(), {
   type: 'checkbox',
-  variant: 'default'
+  variant: 'default',
+  dataTestid: 'Chip'
 });
 
 const chipClass = computed(() => [

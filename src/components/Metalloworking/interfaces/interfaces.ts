@@ -4,13 +4,15 @@ import {
   ModelDetal,
   ModelDocuments,
   ModelMarks,
-  ModelOperation
+  ModelOperation,
+  tablesEnumConfig
 } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
   ITableEmit,
   ITableItemPopover,
   ITableItemSelected,
+  ITableLoadProps,
   ITableProps,
   ITableSelectEmit,
   IYModal,
@@ -43,6 +45,8 @@ export interface ITableOperationProps extends IDataTestidProp {
 
 export interface ITableZagProps extends IDataTestidProp {
   characteristics: any;
+  isLoading?: boolean;
+  loadingCountRow?: number;
 }
 
 export interface ITableZagMaterialProps extends IDataTestidProp {
@@ -72,7 +76,6 @@ export interface IMetalloworkingTableOperationItem {
   designation: string;
   name: string;
   count: number;
-  dateUrgency: string;
   dateShipment: string;
   parametrs: DetalWorkpieceCharacteristics;
   workpiece: string;
@@ -114,7 +117,8 @@ export interface IMetalloworkingTableOperationItemWithAction
 
 export interface IMetalloworkinTableOperationProps
   extends ITableProps<keyof IMetalloworkingTableOperationItem>,
-    IDataTestidProp {
+    IDataTestidProp,
+    ITableLoadProps {
   items: IMetalloworkingTableOperationItemExtenasion[];
 }
 
@@ -128,7 +132,6 @@ export interface IMetalloworkingTableItem {
   image: string;
   orderedByProduction: number;
   ordered: number;
-  dateByUrgency: string;
   dateShipment: string;
   workpieceParameters: DetalWorkpieceCharacteristics;
   material: string;
@@ -158,7 +161,7 @@ export interface IMetalloworkingTableItemWithActions
 }
 
 export interface IMetalloworkingTableProps
-  extends ITableProps<keyof (IMetalloworkingTableItem & { number: string })>,
+  extends ITableProps<tablesEnumConfig>,
     IDataTestidProp {
   items: IMetalloworkingExtensionTableItem[];
 }

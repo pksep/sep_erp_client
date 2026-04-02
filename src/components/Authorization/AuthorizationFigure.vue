@@ -2,7 +2,7 @@
   <figure
     class="authorization__block__figure"
     :class="`authorization__block__figure--${variant}`"
-    :data-testid="props.dataTestId"
+    :data-testid="props.dataTestid"
   >
     <picture :data-testid="`${props.dataTestid}-Picture`">
       <img

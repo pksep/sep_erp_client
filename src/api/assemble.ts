@@ -1,20 +1,322 @@
 import serverApi from '@/utils/api/server-api';
-import { IzdType, ModelAssemble } from '@pksep/zod-shared';
+import {
+  ActionEntityTypes,
+  AssembleKitPaginateDtoZodType,
+  AssemblyPaginateDtoZodType,
+  assemblyWaybillType,
+  CreateAssembleKitDtoType,
+  GetAssembleByOperationPaginationDtoZodType,
+  GetAssembleComingDtoZodType,
+  GetAssemblePaginationDtoZodType,
+  GetAssembleScladPaginationDtoZodType,
+  GetDeepDeficitObjectDtoZodType,
+  IDeepDeficitResponce,
+  IPaginationReturnData,
+  IzdType,
+  ModelAssemble,
+  ModelAssembleKit,
+  UpdateAssembleKitDtoZodType
+} from '@pksep/zod-shared';
 
 const useAssemble = () => {
   const fetchAssembleByIzdIdLight = async (
     id: number,
     typeIzd: IzdType
   ): Promise<ModelAssemble> => {
-    const result = serverApi.get(`/assemble/byizd/${id}/${typeIzd}`, {
+    const result = await serverApi.get(`/assemble/byizd/${id}/${typeIzd}`, {
       parsed: true
     });
 
     return result;
   };
 
+  const fetchAssembleByIdLight = async (
+    id: number
+  ): Promise<ModelAssemble | boolean> => {
+    const res = await serverApi.get(`/assemble/light/${id}`, {
+      parsed: true
+    });
+
+    return res;
+  };
+
+  const fetchDeepDeficit = async (
+    data: GetDeepDeficitObjectDtoZodType
+  ): Promise<IDeepDeficitResponce> => {
+    const res = await serverApi.post(`/assemble/deficit/deep`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchAssembleKitById = async (
+    id: number
+  ): Promise<ModelAssembleKit> => {
+    const res = await serverApi.get(`/assemble/complectkit/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchAssembleComing = async (
+    data: GetAssembleComingDtoZodType
+  ): Promise<IPaginationReturnData<ModelAssemble>> => {
+    const res = await serverApi.post(`/assemble/coming/pagination`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchAssemblePagination = async (
+    data: GetAssemblePaginationDtoZodType
+  ): Promise<IPaginationReturnData<ModelAssemble>> => {
+    const res = await serverApi.post(`/assemble/pagination`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchAssembleScladPagination = async (
+    data: GetAssembleScladPaginationDtoZodType
+  ): Promise<IPaginationReturnData<ModelAssemble>> => {
+    const res = await serverApi.post(`/assemble/sclad/pagination`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchAssemblePlan = async (
+    data: AssemblyPaginateDtoZodType
+  ): Promise<IPaginationReturnData<ModelAssemble>> => {
+    const res = await serverApi.post(`/assemble/asstoplan`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchAssembleById = async (id: number): Promise<ModelAssemble> => {
+    const res = await serverApi.get(`/assemble/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const deleteAssemble = async (id: number): Promise<ModelAssemble> => {
+    const res = await serverApi.delete(`/assemble/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const combackAssemble = async (id: number): Promise<number> => {
+    const res = await serverApi.put(
+      `/assemble/comback/${id}`,
+      {},
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
+  const fetchAssembleTypeOperationPagination = async (
+    data: GetAssembleByOperationPaginationDtoZodType
+  ): Promise<IPaginationReturnData<ModelAssemble>> => {
+    const res = await serverApi.post(`/assemble/pagination/operation`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchAssembleWaybill = async (
+    assembleId: number
+  ): Promise<assemblyWaybillType> => {
+    const res = await serverApi.get(`/assemble/waybill/${assembleId}`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const createAssembleKit = async (
+    data: CreateAssembleKitDtoType
+  ): Promise<ModelAssembleKit> => {
+    const res = await serverApi.post(`/assemble/complectkit/create`, data, {
+      parsed: true
+    });
+    return res?.data;
+  };
+
+  const fetchAssembleKitPagination = async (
+    data: AssembleKitPaginateDtoZodType
+  ): Promise<IPaginationReturnData<ModelAssembleKit>> => {
+    const res = await serverApi.post(`/assemble/complectkit/getall/`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchCountDisactiveKits = async (
+    type: IzdType | 'all'
+  ): Promise<number> => {
+    const res = await serverApi.get(
+      `/assemble/complectkit/disactive/count/${type}`,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
+  const fetchCountActiveKitsById = async (
+    id: number,
+    type: IzdType
+  ): Promise<number> => {
+    const res = await serverApi.get(
+      `/assemble/complectkit/active/count/${id}/${type}`,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
+  const fetchAssemblyByParent = async (
+    data: any
+  ): Promise<IPaginationReturnData<ModelAssemble>> => {
+    const res = await serverApi.post(`/assemble/relative`, data, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const fetchAssembleKitByAssId = async (
+    assembly_id: number
+  ): Promise<ModelAssembleKit[]> => {
+    const res = await serverApi.get(
+      `/assemble/complectkit/getbyassembly/${assembly_id}`,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
+  const updateAssembleKitResponsible = async (
+    id: number,
+    userId: number
+  ): Promise<ModelAssembleKit> => {
+    const res = await serverApi.get(
+      `/assemble/complectkit/update_responsible/${id}/${userId}`,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
+  const updateAssembleKit = async (
+    data: UpdateAssembleKitDtoZodType
+  ): Promise<ModelAssembleKit> => {
+    const res = await serverApi.put(`/assemble/complectkit/update`, data, {
+      parsed: true
+    });
+    return res?.data;
+  };
+
+  const fetchAssembleByIzdId = async (
+    id: number,
+    typeIzd: IzdType
+  ): Promise<ModelAssemble> => {
+    const res = await serverApi.get(`/assemble/byizd/${id}/${typeIzd}`, {
+      parsed: true
+    });
+    return res;
+  };
+
+  const uncomplectAssembleKit = async (
+    kitId: number,
+    uncomplectQuntity: number
+  ): Promise<ModelAssembleKit> => {
+    const res = await serverApi.delete(
+      `/assemble/uncomplect/${kitId}/${uncomplectQuntity}`,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
+  const banAssembleKit = async (kitId: number): Promise<boolean> => {
+    const res = await serverApi.delete(`/assemble/complect/ban/${kitId}`, {
+      parsed: true
+    });
+    return Boolean(res);
+  };
+
+  const exportExcelAssembly = async (): Promise<Blob> => {
+    const res = await serverApi.get(`/assemble/upload_to_excel`, {
+      parsed: false // We need the response to get the blob
+    });
+    return res.blob();
+  };
+
+  const fetchCountValueKitByObj = async (
+    izdId: number,
+    izdType: IzdType
+  ): Promise<{
+    collected: number;
+    submitted: number;
+  }> => {
+    const res = await serverApi.get(
+      `/assemble/count_value_by_obj/${izdId}/${izdType}`,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
+  const fetchKitsByParents = async (
+    entityId: number,
+    entityType: ActionEntityTypes
+  ) => {
+    const res = await serverApi.get(
+      `/assemble/kits-by-parents/${entityId}/${entityType}`,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
   return {
-    fetchAssembleByIzdIdLight
+    fetchAssembleByIzdIdLight,
+    fetchAssembleByIdLight,
+    fetchDeepDeficit,
+    fetchAssembleKitById,
+    fetchAssembleComing,
+    fetchAssemblePagination,
+    fetchAssembleScladPagination,
+    fetchAssemblePlan,
+    fetchAssembleById,
+    deleteAssemble,
+    combackAssemble,
+    fetchAssembleTypeOperationPagination,
+    fetchAssembleWaybill,
+    createAssembleKit,
+    fetchAssembleKitPagination,
+    fetchCountDisactiveKits,
+    fetchCountActiveKitsById,
+    fetchAssemblyByParent,
+    fetchAssembleKitByAssId,
+    updateAssembleKitResponsible,
+    updateAssembleKit,
+    fetchAssembleByIzdId,
+    uncomplectAssembleKit,
+    banAssembleKit,
+    exportExcelAssembly,
+    fetchCountValueKitByObj,
+    fetchKitsByParents
   };
 };
 

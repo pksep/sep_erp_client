@@ -19,7 +19,7 @@
           <div class="order-filter-table__cell-wrapper">
             <YTooltip
               position="top-right"
-              :hint="$t('orderFilter.tooltip.resetLabel')"
+              :hint="$tt('orderFilter.tooltip.resetLabel')"
               :is-can-show="disabledReset"
             >
               <YButton
@@ -46,26 +46,19 @@
           :data-testid="`${props.dataTestid}-Th-Order`"
         >
           <template v-if="props.typeEntity === OrderTypeEnum.buyer">
-            {{ $t('orderFilter.table.headers.order') }}
+            {{ $tt('orderFilter.table.headers.order') }}
           </template>
 
           <template v-else-if="props.typeEntity === OrderTypeEnum.sclad">
-            {{ $t('orderFilter.table.headers.storage') }}
+            {{ $tt('orderFilter.table.headers.storage') }}
           </template>
-        </YTableTh>
-
-        <YTableTh
-          class="order-filter-table__th order-filter-table__cell"
-          :data-testid="`${props.dataTestid}-Th-UrgentDate`"
-        >
-          {{ $t('orderFilter.table.headers.urgentDate') }}
         </YTableTh>
 
         <YTableTh
           class="order-filter-table__th order-filter-table__cell"
           :data-testid="`${props.dataTestid}-Th-PlaneDate`"
         >
-          {{ $t('orderFilter.table.headers.planeDate') }}
+          {{ $tt('orderFilter.table.headers.planeDate') }}
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -76,7 +69,7 @@
         class="order-filter-table__search"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
-        :placeholder="$t('orderFilter.table.placeholder.search')"
+        :placeholder="$tt('orderFilter.table.placeholder.search')"
         @choosed="unmountSearch"
         @enter="unmountSearch"
       />
@@ -90,7 +83,7 @@
       >
         <YTableTd
           class="order-filter-table__td order-filter-table__td-selected order-filter-table__td_non-padding"
-          colspan="4"
+          colspan="3"
           :data-testid="`${props.dataTestid}-Td-Selected`"
         >
           <div class="order-filter-table__scroll-wrapper">
@@ -113,14 +106,30 @@
         </YTableTd>
       </YTableRow>
 
-      <OrderFilterTableRow
-        v-for="item in unSelecteItems"
-        :key="item.id"
-        :data-testid="`${props.dataTestid}-Row-${item.id}`"
-        :item="item"
-        @unmount-click="unmountDblclick(item.id)"
-        @unmount-select="unmountSelect"
-      />
+      <template v-if="isLoading">
+        <YTableRow v-for="l in 5" :key="l" class="order-filter-table__row">
+          <YTableTd v-for="i in 3" :key="i" class="order-filter-table__td">
+            <YSkeleton class="order-filter-table__skeleton" />
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <template v-else>
+        <OrderFilterTableRow
+          v-for="item in unSelecteItems"
+          :key="item.id"
+          :data-testid="`${props.dataTestid}-Row-${item.id}`"
+          :item="item"
+          @unmount-click="unmountDblclick(item.id)"
+          @unmount-select="unmountSelect"
+        />
+      </template>
+
+      <YTableRow v-if="isPaginating" class="order-filter-table__row">
+        <YTableTd v-for="i in 3" :key="i" class="order-filter-table__td">
+          <YSkeleton class="order-filter-table__skeleton" />
+        </YTableTd>
+      </YTableRow>
     </template>
   </YTable>
 </template>
@@ -145,6 +154,7 @@ import {
   useTemplateRef,
   watch
 } from 'vue';
+import { $tt } from '@/utils/translate';
 
 defineOptions({
   name: 'OrderFilterTable',
@@ -412,5 +422,9 @@ button.order-filter-table__button {
 }
 .order-filter-table__scroll-wrapper::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Opera */
+}
+
+.order-filter-table__skeleton {
+  min-height: 1lh;
 }
 </style>

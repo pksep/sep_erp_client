@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="BoardFilters-filter">
+  <div class="board-filters" data-testid="BoardFilters-filter">
     <div class="filter">
       <div>
         <YTooltip
@@ -80,6 +80,11 @@
           data-testid="BoardFilters-ProductionFilter"
           @unmount-select="selectProductionTask"
         />
+
+        <SettingsChip
+          v-model="settingsModel"
+          data-testid="BoardFilters-Settings"
+        />
       </div>
     </div>
   </div>
@@ -109,6 +114,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { OnlineBoardEnum } from '@/utils/enums';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import { OptionsObject } from '@/utils/types/types';
+import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 
 const route = useRoute();
 const userStore = useUsersStore();
@@ -126,6 +132,8 @@ const countReandessToComplectation = computed(
 const countProductionReandessToComplectation = computed(
   () => productionTask.getOnlineBoardProductionReandessToComplectation
 );
+
+const settingsModel = defineModel<boolean>('settings');
 
 const state = reactive<IStateBoardFilter>({
   keyModalUser: null,
