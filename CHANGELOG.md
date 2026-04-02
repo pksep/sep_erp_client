@@ -1,3 +1,10 @@
+## [1.3.1](https://github.com/pksep/sep_erp_client/compare/v1.3.0...v1.3.1) (2026-04-02)
+
+
+### Bug Fixes
+
+* conflicts download chat ([b1ede1a](https://github.com/pksep/sep_erp_client/commit/b1ede1aa3b270fa39bf9ed2e6b8d6ce6e4347c37))
+
 # [1.3.0](https://github.com/pksep/sep_erp_client/compare/v1.2.0...v1.3.0) (2026-04-02)
 
 
