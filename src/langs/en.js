@@ -39,6 +39,7 @@ export default {
   userMenu: {
     profile: 'Profile',
     qrAuth: 'QR Authorization',
+    downloadChat: 'Download CHAT',
     theme: 'Dark Theme',
     options: 'Settings',
     help: 'Help',

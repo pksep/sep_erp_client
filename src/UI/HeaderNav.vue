@@ -34,6 +34,14 @@
       @unmount-close="() => (state.authQrModalOpen = false)"
     />
   </Teleport>
+
+  <Teleport to="body">
+    <DownloadChat
+      data-testid="Header-DownloadChat"
+      :open="state.downloadChatModalOpen"
+      @unmount-close="() => (state.downloadChatModalOpen = false)"
+    />
+  </Teleport>
 </template>
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
@@ -44,6 +52,7 @@ import { $tt } from '@/utils/translate';
 import HeaderSearch from '@/UI/HeaderSearch.vue';
 import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
+import DownloadChat from './DownloadChat/DownloadChat.vue';
 import { MenuTypeEnum } from '@pksep/yui';
 import { DEFAULT_AVATAR } from '@/utils/path';
 import { showMessage } from '@/utils';
@@ -72,6 +81,7 @@ const buildChatUrl = (token?: string) => {
 
 const state = reactive({
   authQrModalOpen: false,
+  downloadChatModalOpen: false,
   getAuth: computed(() => authStore.getAuth),
   avatarUrl: DEFAULT_AVATAR
 });
@@ -103,6 +113,7 @@ const context = computed(() => ({
   categories: [
     MenuTypeEnum.profile,
     MenuTypeEnum.qrAuth,
+    MenuTypeEnum.downloadChat,
     MenuTypeEnum.theme,
     MenuTypeEnum.options,
     MenuTypeEnum.help,
@@ -113,6 +124,7 @@ const context = computed(() => ({
     [MenuTypeEnum.options]: $tt('userMenu.options'),
     [MenuTypeEnum.exit]: $tt('userMenu.exit'),
     [MenuTypeEnum.qrAuth]: $tt('userMenu.qrAuth'),
+    [MenuTypeEnum.downloadChat]: $tt('userMenu.downloadChat'),
     [MenuTypeEnum.theme]: $tt('userMenu.theme'),
     [MenuTypeEnum.help]: $tt('userMenu.help')
   },
@@ -144,6 +156,9 @@ const transitions = (options: string): void => {
     case 'exit':
       emits('exit');
       break;
+    case 'download-chat':
+      unmountDownloadChat();
+      break;
   }
 };
 
@@ -165,6 +180,10 @@ const unmountQrAuth = async (): Promise<void> => {
     showMessage('', 'Сессия истекла. Пользователь не авторизирован.', 'e');
     authStore.unAuth();
   }
+};
+
+const unmountDownloadChat = (): void => {
+  state.downloadChatModalOpen = true;
 };
 
 watch(
