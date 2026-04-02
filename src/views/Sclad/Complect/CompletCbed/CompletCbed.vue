@@ -55,8 +55,6 @@
           <TableComplect
             class="complect-cbed__table"
             data-testid="CompletCbed-Content-Table-Table"
-            :is-loading="stateTable.loader"
-            :is-paginating="stateTable.isPaginating"
             :items="stateTable.items"
             :type="IzdType.cbed"
             @unmount-scroll="callPagination"
@@ -64,11 +62,13 @@
           />
         </div>
       </div>
+
+      <Loader v-if="state.loader" data-testid="CompletCbed-Loader-Main" />
     </template>
   </BasePage>
 </template>
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { onMounted, reactive } from 'vue';
 import { IzdType, OrderTypeEnum } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
@@ -86,10 +86,20 @@ const {
   decorators: {
     fetch: calle => {
       return async (...args) => {
-        return await calle(...args);
+        try {
+          state.loader = true;
+
+          return await calle(...args);
+        } finally {
+          state.loader = false;
+        }
       };
     }
   }
+});
+const state = reactive({
+  loader: false,
+  parentType: null
 });
 
 // Ввод поиска
@@ -116,7 +126,6 @@ const unmountSelectOrderFilter = (ids: number[]): void => {
 };
 
 onMounted(async () => {
-  stateTable.loader = true;
   await fetchComplects();
 });
 </script>

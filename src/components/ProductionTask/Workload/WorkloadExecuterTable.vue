@@ -20,16 +20,15 @@
         </YTableTh>
 
         <YTableTh
-          class="workload-executer-table__th workload-executer-table__th_debt workload-executer-table__th_past"
-          :data-testid="`${dataTestid}-HeadRow-ThDate`"
-        >
-          Задолжность
-        </YTableTh>
-
-        <YTableTh
           v-for="date in datesArray"
           :key="date"
           class="workload-executer-table__th workload-executer-table__th_date"
+          :class="[
+            {
+              'workload-executer-table__th_past':
+                new Date(date) < new Date() && !(getLocalDate(date) === today)
+            }
+          ]"
           :data-testid="`${dataTestid}-HeadRow-ThDate`"
         >
           {{ getLocalDate(date) }}
@@ -64,19 +63,6 @@
           @click="handleClickOnExecuter(executer.executer.id)"
         >
           {{ executer.executer.label }}
-        </YTableTd>
-
-        <!-- Задолжность -->
-        <YTableTd
-          class="workload-executer-table__td center workload-executer-table__td_red"
-          :class="{
-            color_red: executer.isDebt
-          }"
-          :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Executer`"
-        >
-          <template v-if="executer.isDebt"> Есть </template>
-
-          <template v-else> Нет </template>
         </YTableTd>
 
         <!-- Даты -->
@@ -206,8 +192,6 @@ const handleClickOnExecuter = (id: number): void => {
 th.workload-executer-table__th {
   height: 66px;
   line-height: 100%;
-  hyphens: auto;
-  overflow-wrap: anywhere;
 }
 .workload-executer-table__th_number {
   position: sticky;
@@ -218,13 +202,12 @@ th.workload-executer-table__th {
 .workload-executer-table__th_executer {
   position: sticky;
   left: 50px;
-  width: 160px;
+  width: 171px;
   border-right: 0.5px solid var(--border-color);
 }
 
-.workload-executer-table__th_debt,
 .workload-executer-table__th_date {
-  width: 85px;
+  width: 90px;
 }
 
 .workload-executer-table__th_past {

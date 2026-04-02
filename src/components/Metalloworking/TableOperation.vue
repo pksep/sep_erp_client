@@ -94,6 +94,18 @@
         </YTableTh>
 
         <YTableTh
+          class="table-operation-new__th table-operation-new__th_date-urgency"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('dateUrgency'),
+            'no-print': !selectedColumns.has('dateUrgency')
+          }"
+          :data-testid="`${props.dataTestid}-ThDateUrgency-Element-Modifier`"
+        >
+          Дата по срочности
+        </YTableTh>
+
+        <YTableTh
           class="table-operation-new__th table-operation-new__th_date-shipment"
           :class="{
             'table-operation-new__th_selected':
@@ -262,393 +274,372 @@
     </template>
 
     <template #body>
-      <template v-if="isLoading">
-        <YTableRow v-for="l in 5" :key="l" class="table-operation-new__row">
-          <YTableTd v-for="i in 8" :key="i" class="table-operation-new__td">
-            <YSkeleton class="table-operation-new__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="table-operation-new__td">
-            <TableZag is-loading :characteristics="{}" />
-          </YTableTd>
-
-          <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
-            <YSkeleton class="table-operation-new__skeleton" />
-          </YTableTd>
-        </YTableRow>
-      </template>
-
-      <template v-else>
-        <YTableRow
-          v-for="(item, idx) in state.items"
-          :key="item.id"
-          class="table-operation-new__row"
-          :data-testid="`${props.dataTestid}-Row-${item.id}`"
-          @click="handleSelect(item, !item.isSelected)"
+      <YTableRow
+        v-for="(item, idx) in state.items"
+        :key="item.id"
+        class="table-operation-new__row"
+        :data-testid="`${props.dataTestid}-Row-${item.id}`"
+        @click="handleSelect(item, !item.isSelected)"
+      >
+        <!-- Checkbox -->
+        <YTableTd
+          class="table-operation-new__td no-print"
+          style="display: none"
+          :data-testid="`${props.dataTestid}-TdCheckbox-${item.id}`"
         >
-          <!-- Checkbox -->
-          <YTableTd
-            class="table-operation-new__td no-print"
-            style="display: none"
-            :data-testid="`${props.dataTestid}-TdCheckbox-${item.id}`"
-          >
-            <div class="table-operation-new__wrapper">
-              <YCheckbox
-                v-model="item.isSelected"
-                class="table-operation-new__checkbox"
-                size="small"
-                :data-testid="`${props.dataTestid}-Checkbox-Element-Modifier`"
-                @change="value => handleSelect(item, value)"
-                @click.stop
-              />
-            </div>
-          </YTableTd>
-
-          <!-- Выбор действий -->
-          <YTableTd
-            class="table-operation-new__td no-print"
-            :data-testid="`${props.dataTestid}-TdPopover-${item.id}`"
-            @click.stop="togglePopover(idx, $event)"
-          >
-            <div class="table-operation-new__wrapper">
-              <YPopover
-                class="table-operation-new__popover"
-                tooltip="Примечание и др."
-                :data-testid="`${props.dataTestid}-Popover-Element-Modifier`"
-                :is-show="statePopover.popoverOpen[idx]"
-                :options="item.popover"
-                @click.stop="togglePopover(idx, $event)"
-                @close="closePopover(idx)"
-              />
-            </div>
-          </YTableTd>
-
-          <!-- № -->
-          <YTableTd
-            class="table-operation-new__td center"
-            :class="{
-              'no-print': !selectedColumns.has('number')
-            }"
-            :data-testid="`${props.dataTestid}-TdNumber-${item.id}`"
-          >
-            {{ idx + 1 }}
-          </YTableTd>
-
-          <!-- Создать отметку -->
-          <YTableTd
-            class="table-operation-new__td no-print"
-            :data-testid="`${props.dataTestid}-TdCreateMark-${item.id}`"
-            @click.stop="handleClickCreateMark(item)"
-          >
-            <div class="table-operation-new__wrapper">
-              <YButton
-                class="table-operation-new__button"
-                type="ghost"
-                :data-testid="`${props.dataTestid}-ButtonCreateMark-Element-Modifier`"
-              >
-                <YIcon
-                  class="table-operation-new__icon"
-                  height="16"
-                  name="open-document"
-                  width="16"
-                  :data-testid="`${props.dataTestid}-IconCreateMark-Element-Modifier`"
-                />
-              </YButton>
-            </div>
-          </YTableTd>
-
-          <!-- Изображение -->
-          <YTableTd
-            class="table-operation-new__td"
-            :class="{
-              'no-print': !selectedColumns.has('image')
-            }"
-            :data-testid="`${props.dataTestid}-TdImage-${item.id}`"
-          >
-            <TableImage
-              class="table-operation-new__image"
-              :ava-alt="item.name"
-              :ava-path="item.image"
-              :data-testid="`${props.dataTestid}-Image-Element-Modifier`"
+          <div class="table-operation-new__wrapper">
+            <YCheckbox
+              v-model="item.isSelected"
+              class="table-operation-new__checkbox"
+              size="small"
+              :data-testid="`${props.dataTestid}-Checkbox-Element-Modifier`"
+              @change="value => handleSelect(item, value)"
+              @click.stop
             />
-          </YTableTd>
-
-          <!-- Обозначение -->
-          <YTableTd
-            class="table-operation-new__td"
-            :class="{
-              'no-print': !selectedColumns.has('designation')
-            }"
-            :data-testid="`${props.dataTestid}-TdDesignation-${item.id}`"
-          >
-            {{ item.designation }}
-          </YTableTd>
-
-          <!-- Наименование -->
-          <YTableTd
-            class="table-operation-new__td link"
-            :class="{
-              'no-print': !selectedColumns.has('name')
-            }"
-            :data-testid="`${props.dataTestid}-TdName-${item.id}`"
-            @click.stop="handleClickName(item.detalId)"
-          >
-            <TableNameCell
-              class="table-operation-new__name"
-              :attention="item.attention"
-              :discontinued="item.discontinued"
-            >
-              {{ item.name }}
-            </TableNameCell>
-          </YTableTd>
-
-          <!-- Кол-во, шт -->
-          <YTableTd
-            class="table-operation-new__td center"
-            :class="{
-              'no-print': !selectedColumns.has('count')
-            }"
-            :data-testid="`${props.dataTestid}-TdCount-${item.id}`"
-          >
-            {{ item.count }}
-          </YTableTd>
-
-          <!-- Дата плановой отгрузки -->
-          <YTableTd
-            class="table-operation-new__td"
-            :class="{
-              'no-print': !selectedColumns.has('dateShipment')
-            }"
-            :data-testid="`${props.dataTestid}-TdDateShipment-${item.id}`"
-          >
-            {{ item.dateShipment }}
-          </YTableTd>
-
-          <!-- Параметры заготовки -->
-          <YTableTd
-            class="table-operation-new__td table-operation-new__td_parametrs"
-            :class="{
-              'no-print': !selectedColumns.has('parametrs')
-            }"
-            :data-testid="`${props.dataTestid}-TdParameters-${item.id}`"
-          >
-            <TableZag
-              :characteristics="item.parametrs"
-              :data-testid="`${props.dataTestid}-TableZag-Element-Modifier`"
-            />
-          </YTableTd>
-
-          <!-- Заготовка -->
-          <YTableTd
-            class="table-operation-new__td"
-            :class="{
-              'no-print': !selectedColumns.has('workpiece')
-            }"
-            :data-testid="`${props.dataTestid}-TdWorkpiece-${item.id}`"
-          >
-            {{ item.workpiece }}
-          </YTableTd>
-
-          <!-- Операции -->
-          <YTableTd
-            class="table-operation-new__td center link"
-            :class="{
-              'no-print': !selectedColumns.has('operations')
-            }"
-            :data-testid="`${props.dataTestid}-TdOperations-${item.id}`"
-            @click.stop="handleClickOperation(item.id)"
-          >
-            {{ item.operations }}
-          </YTableTd>
-
-          <!-- Предыдущая операция -->
-          <YTableTd
-            v-if="item.prevOperation"
-            class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_prev-operation"
-            :class="{
-              'table-operation-new__td-operation_in-work':
-                item?.prevOperation?.complited,
-              'table-operation-new__td-operation_complited':
-                item?.prevOperation?.complited >= item.prevOperation.total,
-              'no-print': !selectedColumns.has('prevOperation')
-            }"
-            :data-testid="`${props.dataTestid}-TdPrevOperation-${item.id}`"
-            @click.stop="handleClickNewOperation(item.prevOperation)"
-          >
-            <div
-              class="table-operation-new__operation"
-              :data-testid="`${props.dataTestid}-PrevOperation-Element-Modifier`"
-            >
-              <div
-                class="table-operation-new__label link"
-                :data-testid="`${props.dataTestid}-PrevOperationLabel-Element-Modifier`"
-              >
-                {{ item.prevOperation.name }}
-              </div>
-
-              <div
-                class="table-operation-new__operation-count"
-                :data-testid="`${props.dataTestid}-PrevOperationCount-Element-Modifier`"
-              >
-                {{ item.prevOperation.complited }} /
-                {{ item.prevOperation.total }}
-              </div>
-            </div>
-          </YTableTd>
-
-          <YTableTd
-            v-else
-            class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_prev-operation"
-            :class="{
-              'no-print': !selectedColumns.has('prevOperation')
-            }"
-            :data-testid="`${props.dataTestid}-TdPrevOperationEmpty-${item.id}`"
-          >
-            Нет
-          </YTableTd>
-
-          <!-- Статус -->
-          <YTableTd
-            class="table-operation-new__td"
-            :class="{
-              'no-print': !selectedColumns.has('status')
-            }"
-            :data-testid="`${props.dataTestid}-TdStatus-${item.id}`"
-          >
-            <YBadges
-              class="table-operation-new__budges"
-              disabled
-              :data-testid="`${props.dataTestid}-Badges-Element-Modifier`"
-              :text="item.status"
-              :type="item.statusBadgesType"
-            />
-          </YTableTd>
-
-          <!-- Сделано, шт -->
-          <YTableTd
-            class="table-operation-new__td center"
-            :class="{
-              'no-print': !selectedColumns.has('complited')
-            }"
-            :data-testid="`${props.dataTestid}-TdCompleted-${item.id}`"
-          >
-            {{ item.complited }}
-          </YTableTd>
-
-          <!-- Осталось, шт -->
-          <YTableTd
-            class="table-operation-new__td center"
-            :class="{
-              'no-print': !selectedColumns.has('remaining')
-            }"
-            :data-testid="`${props.dataTestid}-TdRemaining-${item.id}`"
-          >
-            {{ item.remaining }}
-          </YTableTd>
-
-          <!-- Норма времени -->
-          <YTableTd
-            class="table-operation-new__td center"
-            :class="{
-              'no-print': !selectedColumns.has('standartTime')
-            }"
-            :data-testid="`${props.dataTestid}-TdStandardTime-${item.id}`"
-          >
-            {{ item.standartTime }}
-          </YTableTd>
-
-          <!-- Дата исполнения -->
-          <YTableTd
-            class="table-operation-new__td"
-            :class="{
-              'no-print': !selectedColumns.has('dataExecution')
-            }"
-            :data-testid="`${props.dataTestid}-TdDateExecution-${item.id}`"
-          >
-            {{ item.dataExecution }}
-          </YTableTd>
-
-          <!-- Исполнитель -->
-          <YTableTd
-            class="table-operation-new__td center"
-            :class="{
-              'no-print': !selectedColumns.has('executer')
-            }"
-            :data-testid="`${props.dataTestid}-TdExecutor-${item.id}`"
-          >
-            {{ item.executer }}
-          </YTableTd>
-
-          <!-- Отработано, н.ч. -->
-          <YTableTd
-            class="table-operation-new__td center"
-            :class="{
-              'no-print': !selectedColumns.has('worked')
-            }"
-            :data-testid="`${props.dataTestid}-TdWorked-${item.id}`"
-          >
-            {{ item.worked }}
-          </YTableTd>
-
-          <!-- Следущая операция -->
-          <YTableTd
-            v-if="item.nextOperation"
-            class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_next-operation"
-            :class="{
-              'table-operation-new__td-operation_in-work':
-                item?.nextOperation?.complited,
-              'table-operation-new__td-operation_complited':
-                item?.nextOperation?.complited >= item.nextOperation.total,
-              'no-print': !selectedColumns.has('nextOperation')
-            }"
-            :data-testid="`${props.dataTestid}-TdNextOperation-${item.id}`"
-            @click.stop="handleClickNewOperation(item.nextOperation)"
-          >
-            <div
-              class="table-operation-new__operation"
-              :data-testid="`${props.dataTestid}-NextOperation-Element-Modifier`"
-            >
-              <div
-                class="table-operation-new__label link"
-                :data-testid="`${props.dataTestid}-NextOperationLabel-Element-Modifier`"
-              >
-                {{ item.nextOperation.name }}
-              </div>
-
-              <div
-                class="table-operation-new__operation-count"
-                :data-testid="`${props.dataTestid}-NextOperationCount-Element-Modifier`"
-              >
-                {{ item.nextOperation.complited }} /
-                {{ item.nextOperation.total }}
-              </div>
-            </div>
-          </YTableTd>
-
-          <YTableTd
-            v-else
-            class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_next-operation"
-            :class="{
-              'no-print': !selectedColumns.has('nextOperation')
-            }"
-            :data-testid="`${props.dataTestid}-TdNextOperationEmpty-${item.id}`"
-          >
-            Нет
-          </YTableTd>
-        </YTableRow>
-      </template>
-
-      <YTableRow v-if="isPaginating" class="table-operation-new__row">
-        <YTableTd v-for="i in 8" :key="i" class="table-operation-new__td">
-          <YSkeleton class="table-operation-new__skeleton" />
+          </div>
         </YTableTd>
 
-        <YTableTd class="table-operation-new__td">
-          <TableZag is-loading :characteristics="{}" />
+        <!-- Выбор действий -->
+        <YTableTd
+          class="table-operation-new__td no-print"
+          :data-testid="`${props.dataTestid}-TdPopover-${item.id}`"
+          @click.stop="togglePopover(idx, $event)"
+        >
+          <div class="table-operation-new__wrapper">
+            <YPopover
+              class="table-operation-new__popover"
+              tooltip="Примечание и др."
+              :data-testid="`${props.dataTestid}-Popover-Element-Modifier`"
+              :is-show="statePopover.popoverOpen[idx]"
+              :options="item.popover"
+              @click.stop="togglePopover(idx, $event)"
+              @close="closePopover(idx)"
+            />
+          </div>
         </YTableTd>
 
-        <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
-          <YSkeleton class="table-operation-new__skeleton" />
+        <!-- № -->
+        <YTableTd
+          class="table-operation-new__td center"
+          :class="{
+            'no-print': !selectedColumns.has('number')
+          }"
+          :data-testid="`${props.dataTestid}-TdNumber-${item.id}`"
+        >
+          {{ idx + 1 }}
+        </YTableTd>
+
+        <!-- Создать отметку -->
+        <YTableTd
+          class="table-operation-new__td no-print"
+          :data-testid="`${props.dataTestid}-TdCreateMark-${item.id}`"
+          @click.stop="handleClickCreateMark(item)"
+        >
+          <div class="table-operation-new__wrapper">
+            <YButton
+              class="table-operation-new__button"
+              type="ghost"
+              :data-testid="`${props.dataTestid}-ButtonCreateMark-Element-Modifier`"
+            >
+              <YIcon
+                class="table-operation-new__icon"
+                height="16"
+                name="open-document"
+                width="16"
+                :data-testid="`${props.dataTestid}-IconCreateMark-Element-Modifier`"
+              />
+            </YButton>
+          </div>
+        </YTableTd>
+
+        <!-- Изображение -->
+        <YTableTd
+          class="table-operation-new__td"
+          :class="{
+            'no-print': !selectedColumns.has('image')
+          }"
+          :data-testid="`${props.dataTestid}-TdImage-${item.id}`"
+        >
+          <TableImage
+            class="table-operation-new__image"
+            :ava-alt="item.name"
+            :ava-path="item.image"
+            :data-testid="`${props.dataTestid}-Image-Element-Modifier`"
+          />
+        </YTableTd>
+
+        <!-- Обозначение -->
+        <YTableTd
+          class="table-operation-new__td"
+          :class="{
+            'no-print': !selectedColumns.has('designation')
+          }"
+          :data-testid="`${props.dataTestid}-TdDesignation-${item.id}`"
+        >
+          {{ item.designation }}
+        </YTableTd>
+
+        <!-- Наименование -->
+        <YTableTd
+          class="table-operation-new__td link"
+          :class="{
+            'no-print': !selectedColumns.has('name')
+          }"
+          :data-testid="`${props.dataTestid}-TdName-${item.id}`"
+          @click.stop="handleClickName(item.detalId)"
+        >
+          <TableNameCell
+            class="table-operation-new__name"
+            :attention="item.attention"
+            :discontinued="item.discontinued"
+          >
+            {{ item.name }}
+          </TableNameCell>
+        </YTableTd>
+
+        <!-- Кол-во, шт -->
+        <YTableTd
+          class="table-operation-new__td center"
+          :class="{
+            'no-print': !selectedColumns.has('count')
+          }"
+          :data-testid="`${props.dataTestid}-TdCount-${item.id}`"
+        >
+          {{ item.count }}
+        </YTableTd>
+
+        <!-- Дата по срочности -->
+        <YTableTd
+          class="table-operation-new__td"
+          :class="{
+            'no-print': !selectedColumns.has('dateUrgency')
+          }"
+          :data-testid="`${props.dataTestid}-TdDateUrgency-${item.id}`"
+        >
+          {{ item.dateUrgency }}
+        </YTableTd>
+
+        <!-- Дата плановой отгрузки -->
+        <YTableTd
+          class="table-operation-new__td"
+          :class="{
+            'no-print': !selectedColumns.has('dateShipment')
+          }"
+          :data-testid="`${props.dataTestid}-TdDateShipment-${item.id}`"
+        >
+          {{ item.dateShipment }}
+        </YTableTd>
+
+        <!-- Параметры заготовки -->
+        <YTableTd
+          class="table-operation-new__td table-operation-new__td_parametrs"
+          :class="{
+            'no-print': !selectedColumns.has('parametrs')
+          }"
+          :data-testid="`${props.dataTestid}-TdParameters-${item.id}`"
+        >
+          <TableZag
+            :characteristics="item.parametrs"
+            :data-testid="`${props.dataTestid}-TableZag-Element-Modifier`"
+          />
+        </YTableTd>
+
+        <!-- Заготовка -->
+        <YTableTd
+          class="table-operation-new__td"
+          :class="{
+            'no-print': !selectedColumns.has('workpiece')
+          }"
+          :data-testid="`${props.dataTestid}-TdWorkpiece-${item.id}`"
+        >
+          {{ item.workpiece }}
+        </YTableTd>
+
+        <!-- Операции -->
+        <YTableTd
+          class="table-operation-new__td center link"
+          :class="{
+            'no-print': !selectedColumns.has('operations')
+          }"
+          :data-testid="`${props.dataTestid}-TdOperations-${item.id}`"
+          @click.stop="handleClickOperation(item.id)"
+        >
+          {{ item.operations }}
+        </YTableTd>
+
+        <!-- Предыдущая операция -->
+        <YTableTd
+          v-if="item.prevOperation"
+          class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_prev-operation"
+          :class="{
+            'table-operation-new__td-operation_in-work':
+              item?.prevOperation?.complited,
+            'table-operation-new__td-operation_complited':
+              item?.prevOperation?.complited >= item.prevOperation.total,
+            'no-print': !selectedColumns.has('prevOperation')
+          }"
+          :data-testid="`${props.dataTestid}-TdPrevOperation-${item.id}`"
+          @click.stop="handleClickNewOperation(item.prevOperation)"
+        >
+          <div
+            class="table-operation-new__operation"
+            :data-testid="`${props.dataTestid}-PrevOperation-Element-Modifier`"
+          >
+            <div
+              class="table-operation-new__label link"
+              :data-testid="`${props.dataTestid}-PrevOperationLabel-Element-Modifier`"
+            >
+              {{ item.prevOperation.name }}
+            </div>
+
+            <div
+              class="table-operation-new__operation-count"
+              :data-testid="`${props.dataTestid}-PrevOperationCount-Element-Modifier`"
+            >
+              {{ item.prevOperation.complited }} /
+              {{ item.prevOperation.total }}
+            </div>
+          </div>
+        </YTableTd>
+
+        <YTableTd
+          v-else
+          class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_prev-operation"
+          :class="{
+            'no-print': !selectedColumns.has('prevOperation')
+          }"
+          :data-testid="`${props.dataTestid}-TdPrevOperationEmpty-${item.id}`"
+        >
+          Нет
+        </YTableTd>
+
+        <!-- Статус -->
+        <YTableTd
+          class="table-operation-new__td"
+          :class="{
+            'no-print': !selectedColumns.has('status')
+          }"
+          :data-testid="`${props.dataTestid}-TdStatus-${item.id}`"
+        >
+          <YBadges
+            class="table-operation-new__budges"
+            disabled
+            :data-testid="`${props.dataTestid}-Badges-Element-Modifier`"
+            :text="item.status"
+            :type="item.statusBadgesType"
+          />
+        </YTableTd>
+
+        <!-- Сделано, шт -->
+        <YTableTd
+          class="table-operation-new__td center"
+          :class="{
+            'no-print': !selectedColumns.has('complited')
+          }"
+          :data-testid="`${props.dataTestid}-TdCompleted-${item.id}`"
+        >
+          {{ item.complited }}
+        </YTableTd>
+
+        <!-- Осталось, шт -->
+        <YTableTd
+          class="table-operation-new__td center"
+          :class="{
+            'no-print': !selectedColumns.has('remaining')
+          }"
+          :data-testid="`${props.dataTestid}-TdRemaining-${item.id}`"
+        >
+          {{ item.remaining }}
+        </YTableTd>
+
+        <!-- Норма времени -->
+        <YTableTd
+          class="table-operation-new__td center"
+          :class="{
+            'no-print': !selectedColumns.has('standartTime')
+          }"
+          :data-testid="`${props.dataTestid}-TdStandardTime-${item.id}`"
+        >
+          {{ item.standartTime }}
+        </YTableTd>
+
+        <!-- Дата исполнения -->
+        <YTableTd
+          class="table-operation-new__td"
+          :class="{
+            'no-print': !selectedColumns.has('dataExecution')
+          }"
+          :data-testid="`${props.dataTestid}-TdDateExecution-${item.id}`"
+        >
+          {{ item.dataExecution }}
+        </YTableTd>
+
+        <!-- Исполнитель -->
+        <YTableTd
+          class="table-operation-new__td center"
+          :class="{
+            'no-print': !selectedColumns.has('executer')
+          }"
+          :data-testid="`${props.dataTestid}-TdExecutor-${item.id}`"
+        >
+          {{ item.executer }}
+        </YTableTd>
+
+        <!-- Отработано, н.ч. -->
+        <YTableTd
+          class="table-operation-new__td center"
+          :class="{
+            'no-print': !selectedColumns.has('worked')
+          }"
+          :data-testid="`${props.dataTestid}-TdWorked-${item.id}`"
+        >
+          {{ item.worked }}
+        </YTableTd>
+
+        <!-- Следущая операция -->
+        <YTableTd
+          v-if="item.nextOperation"
+          class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_next-operation"
+          :class="{
+            'table-operation-new__td-operation_in-work':
+              item?.nextOperation?.complited,
+            'table-operation-new__td-operation_complited':
+              item?.nextOperation?.complited >= item.nextOperation.total,
+            'no-print': !selectedColumns.has('nextOperation')
+          }"
+          :data-testid="`${props.dataTestid}-TdNextOperation-${item.id}`"
+          @click.stop="handleClickNewOperation(item.nextOperation)"
+        >
+          <div
+            class="table-operation-new__operation"
+            :data-testid="`${props.dataTestid}-NextOperation-Element-Modifier`"
+          >
+            <div
+              class="table-operation-new__label link"
+              :data-testid="`${props.dataTestid}-NextOperationLabel-Element-Modifier`"
+            >
+              {{ item.nextOperation.name }}
+            </div>
+
+            <div
+              class="table-operation-new__operation-count"
+              :data-testid="`${props.dataTestid}-NextOperationCount-Element-Modifier`"
+            >
+              {{ item.nextOperation.complited }} /
+              {{ item.nextOperation.total }}
+            </div>
+          </div>
+        </YTableTd>
+
+        <YTableTd
+          v-else
+          class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_next-operation"
+          :class="{
+            'no-print': !selectedColumns.has('nextOperation')
+          }"
+          :data-testid="`${props.dataTestid}-TdNextOperationEmpty-${item.id}`"
+        >
+          Нет
         </YTableTd>
       </YTableRow>
 
@@ -744,7 +735,7 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 defineOptions({
-  name: 'TableOperation'
+  name: 'TableOperationNew'
 });
 
 const authStore = useAuthStore();
@@ -1116,15 +1107,5 @@ button.table-operation-new__button {
 
 .table-operation-new__icon {
   color: var(--primary-color);
-}
-
-.table-operation-new__skeleton {
-  min-height: 1lh;
-}
-
-.table-operation-new__td:nth-child(4) .table-operation-new__skeleton {
-  height: 76px;
-  width: 85px;
-  margin: 0 auto;
 }
 </style>

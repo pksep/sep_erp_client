@@ -6,6 +6,7 @@ import {
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -52,13 +53,9 @@ const useAssembleComplectTable = (
     countDisactiveKit: number;
     byParents: IFiltersByParents;
     isFetch: boolean;
-    isPaginating: boolean;
-    loader: boolean;
   }>({
     items: [],
     isScrolling: false,
-    isPaginating: false,
-    loader: false,
     page: 0,
     searchString: '',
     type: 'all',
@@ -87,7 +84,6 @@ const useAssembleComplectTable = (
       if (!state.isFetch) return;
       clearPagination();
       await nextTick();
-      state.loader = true;
       await fetchComplects();
     },
     {
@@ -109,7 +105,6 @@ const useAssembleComplectTable = (
       state.shipmentsIds = [];
       state.stockIds = [];
       clearPagination();
-      state.loader = true;
       await fetchComplects();
       state.isFetch = true;
     }
@@ -117,36 +112,32 @@ const useAssembleComplectTable = (
 
   const fetchComplects = async (): Promise<void> => {
     const func = async (): Promise<void> => {
-      try {
-        let orderIds = [];
+      let orderIds = [];
 
-        if (state.typeEntity === OrderTypeEnum.buyer) {
-          orderIds = state.shipmentsIds;
-        } else if (state.typeEntity === OrderTypeEnum.sclad) {
-          orderIds = state.stockIds;
-        }
-
-        let byOrder: IFiltersByByOrder | undefined;
-        if (orderIds.length) {
-          byOrder = {
-            orderId: orderIds,
-            customer: state.typeEntity
-          };
-        }
-
-        await assembleStore.fetchAssemblePlan({
-          type: toValue(assembleType),
-          isShowDeactivate: state.isShowDeactivate,
-          page: state.page,
-          searchString: state.searchString,
-          byParents: state.byParents,
-          byOrder
-        });
-
-        state.items = getAssembles.value.map(getTableComplectItem);
-      } finally {
-        state.loader = false;
+      if (state.typeEntity === OrderTypeEnum.buyer) {
+        orderIds = state.shipmentsIds;
+      } else if (state.typeEntity === OrderTypeEnum.sclad) {
+        orderIds = state.stockIds;
       }
+
+      let byOrder: IFiltersByByOrder | undefined;
+      if (orderIds.length) {
+        byOrder = {
+          orderId: orderIds,
+          customer: state.typeEntity
+        };
+      }
+
+      await assembleStore.fetchAssemblePlan({
+        type: toValue(assembleType),
+        isShowDeactivate: state.isShowDeactivate,
+        page: state.page,
+        searchString: state.searchString,
+        byParents: state.byParents,
+        byOrder
+      });
+
+      state.items = getAssembles.value.map(getTableComplectItem);
     };
 
     if (options?.decorators?.fetch) {
@@ -174,15 +165,8 @@ const useAssembleComplectTable = (
   };
 
   const paginationFetch = async (): Promise<void> => {
-    try {
-      state.page = state.page + 1;
-      state.isPaginating = true;
-      await fetchComplects();
-    } catch {
-      state.page--;
-    } finally {
-      state.isPaginating = false;
-    }
+    state.page = state.page + 1;
+    await fetchComplects();
   };
 
   const callPagination = (event: Event) => {
@@ -249,6 +233,7 @@ const useAssembleComplectTable = (
       name: assemble.cbed?.name.trim(),
       discontinued: assemble?.cbed?.discontinued || false,
       ordred: assemble.cbed?.production_ordered,
+      dateUrgency: getLocalDate(assemble?.shipment?.date_by_urgency, '-'),
       dataShipment: compareShipmentWorkingDate(assemble),
       operations: assemble?.cbed?.techProcesses?.operations?.length || 0,
       operationsArr: assemble?.cbed?.techProcesses?.operations,

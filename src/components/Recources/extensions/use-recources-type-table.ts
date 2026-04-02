@@ -82,15 +82,11 @@ const useRecourcesTypeTable = (
     page: number;
     searchString: string;
     items: IRecourceTypeItem[];
-    loader: boolean;
-    isPaginating: boolean;
   }>({
     isScrolling: false,
     page: 0,
     searchString: '',
-    items: [],
-    isPaginating: false,
-    loader: false
+    items: []
   });
 
   watch(
@@ -101,7 +97,6 @@ const useRecourcesTypeTable = (
     ],
     async () => {
       clearPagination();
-      state.loader = true;
       await fetchRecourceType();
     }
   );
@@ -163,8 +158,6 @@ const useRecourcesTypeTable = (
       }
 
       state.items = getTypeItems(res);
-
-      state.loader = false;
     };
 
     // если есть декоратор, то оборачиваем основную функцию в него
@@ -179,12 +172,7 @@ const useRecourcesTypeTable = (
 
   const paginationFetch = async (): Promise<void> => {
     state.page += 1;
-    try {
-      state.isPaginating = true;
-      await fetchRecourceType();
-    } finally {
-      state.isPaginating = false;
-    }
+    await fetchRecourceType();
   };
 
   /**

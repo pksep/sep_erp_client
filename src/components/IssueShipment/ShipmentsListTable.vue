@@ -27,7 +27,11 @@
                 <th data-testid="ShipmentsListTable-TableRow-HeaderOrder">
                   Заказ покупателя из задач на отгрузку
                 </th>
-
+                <th
+                  data-testid="ShipmentsListTable-TableRow-HeaderDateByUrgency"
+                >
+                  Дата по срочности
+                </th>
                 <th
                   data-testid="ShipmentsListTable-TableRow-HeaderDateShipmentPlan"
                 >
@@ -97,7 +101,13 @@
                 >
                   {{ order.number_order }}
                 </td>
-
+                <td
+                  class="td-row"
+                  :data-testid="`ShipmentsListTable-OrderUrgencyDate${order.id}`"
+                  @click="openShipments(order.id)"
+                >
+                  {{ getLocalDate(order.date_by_urgency, '-') }}
+                </td>
                 <td
                   class="td-row"
                   :data-testid="`ShipmentsListTable-OrderPlanDate${order.id}`"

@@ -1,8 +1,9 @@
+import { IUser } from '@/stores/interfaces/users';
 import type { IDataBaseEntity, IDataTestidProp } from '@/utils/types/types';
 import {
+  ActionEntityTypes,
   ModelActions,
-  ActionWithParsedTextType,
-  ModelUser
+  ActionWithParsedTextType
 } from '@pksep/zod-shared';
 
 export interface ITableActionProps extends IDataTestidProp {
@@ -18,13 +19,25 @@ export interface IModalChainProps extends IDataTestidProp {
   open?: boolean;
 }
 
+export type TChooseActionEntityTypes = ActionEntityTypes | 'all';
+
+export interface ICategoriesFiltersEmit {
+  (e: 'unmount-choose', value: TChooseActionEntityTypes): void;
+}
+
 export interface ITableActionEmits {
   (e: 'unmount-scroll', event: Event): void;
 }
 
 export interface IAction
-  extends Omit<ModelActions, 'action' | 'user'>,
+  extends Omit<ModelActions, 'action'>,
     Omit<IDataBaseEntity, 'updatedAt'> {
   action?: string[];
-  user?: Pick<ModelUser, 'id' | 'login'>;
+  user?: Pick<IUser, 'id' | 'login'>;
+}
+
+export interface ICategoriesFiltersProps extends IDataTestidProp {
+  i18nName?: string;
+  defaultValue?: TChooseActionEntityTypes;
+  includeCategory?: ActionEntityTypes[];
 }

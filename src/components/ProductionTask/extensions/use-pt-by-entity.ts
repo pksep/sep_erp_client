@@ -1,6 +1,6 @@
 import { ITablePTByEntityTask } from '@/components/ProductionTask/interface';
 import { ProductTypeEnum } from '@/utils/enums';
-import { IzdType, RelativesProductionTasksType } from '@pksep/zod-shared';
+import { RelativesProductionTasksType } from '@pksep/zod-shared';
 
 const usePTByEntity = () => {
   const getProductionTasks = (
@@ -14,12 +14,9 @@ const usePTByEntity = () => {
       if (!taskMap.has(task.productionTaskId)) {
         taskMap.set(task.productionTaskId, {
           id: task.productionTaskId,
-          startTime: task.startTime?.toString(),
-          dateExecution: task.dueData?.toString(),
-          equipmentId: task.equipmentId,
-          userId: task.userId,
-          items: [],
-          type: task.relativeType as IzdType
+          startTime: task.startTime,
+          dateExecution: task.dueData,
+          items: []
         });
       } else {
         isExist = true;
@@ -31,7 +28,7 @@ const usePTByEntity = () => {
       if (isExist) {
         mapItem.startTime =
           new Date(mapItem.startTime) > new Date(task.startTime)
-            ? task.startTime?.toString()
+            ? task.startTime
             : mapItem.startTime;
       }
 
@@ -61,7 +58,7 @@ const usePTByEntity = () => {
         designation: task.relativeDesignation,
         name: task.relativeName,
         typeLabel,
-        type: task.relativeType as IzdType
+        type: task.relativeType
       });
     }
 

@@ -336,6 +336,7 @@
       />
     </BaseModal>
     <ModalHistoryAction
+      v-if="state.historyModal"
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :entity-id="state.id"
       :name="state.historyActionName"

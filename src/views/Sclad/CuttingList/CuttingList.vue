@@ -3,11 +3,8 @@
     <template #title> Резка листа </template>
 
     <template #default>
-      <div class="cutting-list__content" data-testid="CuttingList-Content">
-        <TableOperationBody
-          data-testid="CuttingList-Content-TableOperationBody"
-          :type-operation-id="state.typeOperationId"
-        />
+      <div class="cutting-list__content">
+        <TableOperationBody :type-operation-id="state.typeOperationId" />
       </div>
     </template>
   </BasePage>

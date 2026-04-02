@@ -13,6 +13,13 @@
         </YTableTh>
 
         <YTableTh
+          class="table-assembly-orders__th table-assembly-orders__th_urgency-date"
+          :data-testid="`${dataTestid}-HeadRow-UrgencyDate`"
+        >
+          Дата по срочности
+        </YTableTh>
+
+        <YTableTh
           class="table-assembly-orders__th table-assembly-orders__th_planned-shipment-date"
           :data-testid="`${dataTestid}-HeadRow-PlannedShipmentDate`"
         >
@@ -42,7 +49,7 @@
       >
         <YTableTd
           class="table-assembly-orders__td table-assembly-orders__td_title center"
-          colspan="4"
+          colspan="5"
           :data-testid="`${dataTestid}-ShipmentTitle-Title`"
         >
           Заказы покупателя
@@ -63,6 +70,14 @@
             :data-testid="`${dataTestid}-ShipmentRow${item.id}-NumberOrder`"
           >
             {{ item.numberOrder }}
+          </YTableTd>
+
+          <!-- Дата по срочности -->
+          <YTableTd
+            class="table-assembly-orders__td"
+            :data-testid="`${dataTestid}-ShipmentRow${item.id}-UrgencyDate`"
+          >
+            {{ item.dateUrgency }}
           </YTableTd>
 
           <!-- Дата плановой отгрузки -->
@@ -97,7 +112,7 @@
       >
         <YTableTd
           class="table-assembly-orders__td table-assembly-orders__td_total center"
-          colspan="4"
+          colspan="5"
           :data-testid="`${dataTestid}-ShipmentTotal-Total`"
         >
           Всего: {{ totalShipmentCount }}
@@ -110,7 +125,7 @@
       >
         <YTableTd
           class="table-assembly-orders__td table-assembly-orders__td_title center"
-          colspan="4"
+          colspan="5"
           :data-testid="`${dataTestid}-StorageTitle-Title`"
         >
           Заказы склада
@@ -133,6 +148,13 @@
           >
             № {{ item.numberOrder }}
           </YTableTd>
+
+          <!-- Дата по срочности -->
+          <YTableTd
+            class="table-assembly-orders__td center"
+            :data-testid="`${dataTestid}-StorageRow${item.id}-UrgencyDate`"
+            >-</YTableTd
+          >
 
           <!-- Дата плановой отгрузки -->
           <YTableTd
@@ -165,7 +187,7 @@
       >
         <YTableTd
           class="table-assembly-orders__td table-assembly-orders__td_total center"
-          colspan="4"
+          colspan="5"
           :data-testid="`${dataTestid}-StorageTotal-Total`"
         >
           Всего: {{ totalStorageCount }}
@@ -248,7 +270,6 @@ const handleClickWorker = (id: number): void => {
 }
 
 th.table-assembly-orders__th {
-  --th-horizontal-padding: 5px;
   height: 66px;
   line-height: 100%;
 }

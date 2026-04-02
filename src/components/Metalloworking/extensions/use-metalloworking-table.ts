@@ -19,19 +19,15 @@ import {
   precentWorksAsOperation,
   IFiltersByParents,
   EntityTypes,
-  ModelDetal,
-  tablesEnumConfig,
-  metalloworkingTableConfig
+  ModelDetal
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
-import { computed, reactive, watch } from 'vue';
+import { reactive, watch } from 'vue';
 import printJS from 'print-js';
 import { $tt } from '@/utils/translate';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import useTablesStore from '@/stores/tables';
-import { ITableConfigItem } from '@/stores/interfaces/tables';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -39,8 +35,6 @@ const useMetalloworkinTable = (options?: {
   };
 }) => {
   const metalWorkingStore = useMetalworkingStore();
-  const tablesStore = useTablesStore();
-  const { configTables, isSending } = storeToRefs(tablesStore);
 
   const {
     isOpen: isOpenSelectTablePrint,
@@ -48,25 +42,21 @@ const useMetalloworkinTable = (options?: {
     handleOpen: handleOpenSelectTablePrint
   } = useExportTable();
 
-  const {
-    isOpen: isOpenSelectTableVisible,
-    handleClose: handleCloseSelectTableVisible,
-    handleOpen: handleOpenSelectTableVisible
-  } = useExportTable();
-
   const { getMetaloworkings, getMetaloworkingsCount } =
     storeToRefs(metalWorkingStore);
 
   const state = reactive<{
     isScrolling: boolean;
-    optionsSelectColumn: IExportTableItems<tablesEnumConfig>[];
+    optionsSelectColumn: IExportTableItems<
+      keyof (IMetalloworkingTableItem & { number: string })
+    >[];
     items: IMetalloworkingExtensionTableItem[];
     page: number;
     shipmentsIds: number[] | null;
     childrenByProductionTaskIds: number[];
     stockIds: number[];
     searchString: string;
-    selectColumns: Set<tablesEnumConfig>;
+    selectColumns: Set<keyof (IMetalloworkingTableItem & { number: string })>;
     typeEntity: OrderTypeEnum | null;
     isCanWatch: boolean;
     usersOptions: IOptionWithHint[];
@@ -84,66 +74,70 @@ const useMetalloworkinTable = (options?: {
     selectColumns: new Set(),
     optionsSelectColumn: [
       {
-        label: '№',
-        field: tablesEnumConfig.number
+        label: 'number',
+        field: 'number'
       },
       {
-        label: 'Изображение',
-        field: tablesEnumConfig.image
+        label: 'image',
+        field: 'image'
       },
       {
-        label: 'Обозначение',
-        field: tablesEnumConfig.designation
+        label: 'designation',
+        field: 'designation'
       },
       {
-        label: 'Наименование',
-        field: tablesEnumConfig.name
+        label: 'name',
+        field: 'name'
       },
       {
-        label: 'Требуемое время готовности',
-        field: tablesEnumConfig.calculatedCreateTime
+        label: 'orderedByProduction',
+        field: 'orderedByProduction'
       },
       {
-        label: 'Расчётная дата изготовления',
-        field: tablesEnumConfig.calculateNeedsTime
+        label: 'ordered',
+        field: 'ordered'
       },
       {
-        label: 'Заказано по ПЗ',
-        field: tablesEnumConfig.orderedByProduction
+        label: 'calculateNeedsTime',
+        field: 'calculateNeedsTime'
       },
       {
-        label: 'Заказано',
-        field: tablesEnumConfig.ordered
+        label: 'calculatedCreateTime',
+        field: 'calculatedCreateTime'
       },
       {
-        label: 'Дата плановой отгрузки',
-        field: tablesEnumConfig.dateShipment
+        label: 'dateByUrgency',
+        field: 'dateByUrgency'
       },
       {
-        label: 'Параметры заготовки',
-        field: tablesEnumConfig.workpieceParameters
+        label: 'dateShipment',
+        field: 'dateShipment'
       },
       {
-        label: 'Материал',
-        field: tablesEnumConfig.material
-      },
-
-      {
-        label: 'Операции',
-        field: tablesEnumConfig.operationsLength
+        label: 'workpieceParameters',
+        field: 'workpieceParameters'
       },
       {
-        label: 'Готовность в %',
-        field: tablesEnumConfig.readyInProcent
+        label: 'material',
+        field: 'material'
       },
 
       {
-        label: 'Время на изготовление, ч/мин',
-        field: tablesEnumConfig.timeToProduction
+        label: 'readness',
+        field: 'readness'
+      },
+
+      {
+        label: 'operations',
+        field: 'operations'
       },
       {
-        label: 'Отходы (стружка), кг',
-        field: tablesEnumConfig.waste
+        label: 'timeToProduction',
+        field: 'timeToProduction'
+      },
+      {
+        label: 'waste',
+        field: 'waste'
       }
     ],
     isCanWatch: true,
@@ -154,19 +148,6 @@ const useMetalloworkinTable = (options?: {
       cbedIds: [],
       detalIds: []
     }
-  });
-
-  const visibleColumns = computed<tablesEnumConfig[]>(
-    () =>
-      configTables.value?.metalworking
-        ?.filter(item => item.isShow)
-        ?.map(item => item.columnName) || metalloworkingTableConfig
-  );
-
-  const printedOptionsColumn = computed(() => {
-    return state.optionsSelectColumn.filter(item =>
-      visibleColumns.value.includes(item.field)
-    );
   });
 
   const unmountUpdateByDetalId = async (detalId: number): Promise<void> => {
@@ -347,6 +328,7 @@ const useMetalloworkinTable = (options?: {
       attention: item.detal?.attention || false,
       discontinued: item?.detal?.discontinued || false,
       workpieceParameters: workpieceParameters,
+      dateByUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
       operations: item?.tech_process?.operations?.length || 0,
       dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       designation: item?.detal?.designation || '-',
@@ -365,7 +347,9 @@ const useMetalloworkinTable = (options?: {
     };
   };
 
-  const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
+  const unmountSelectColumn = (
+    cols: Set<keyof IMetalloworkingTableItem>
+  ): void => {
     state.selectColumns = cols;
   };
 
@@ -376,17 +360,6 @@ const useMetalloworkinTable = (options?: {
   const unmountCloseSelectTablePrint = (): void => {
     state.selectColumns.clear();
     handleCloseSelectTablePrint();
-  };
-
-  const unmountCloseSelectTableVisible = (): void => {
-    state.selectColumns.clear();
-    handleCloseSelectTableVisible();
-  };
-
-  const unmountOpenSelectTableVisible = (): void => {
-    visibleColumns.value.forEach(item => state.selectColumns.add(item));
-
-    handleOpenSelectTableVisible();
   };
 
   const unmountChangePrantData = (
@@ -483,7 +456,7 @@ const useMetalloworkinTable = (options?: {
   const handlePrint = (): void => {
     let items: Partial<IMetalloworkingTableItem>[] = state.items;
 
-    if (state.selectColumns.has(tablesEnumConfig.number))
+    if (state.selectColumns.has('number'))
       items = items.map((item, idx) => ({
         ...item,
         number: idx + 1
@@ -505,21 +478,6 @@ const useMetalloworkinTable = (options?: {
     });
   };
 
-  const handleSaveConfig = async (): Promise<void> => {
-    const items: ITableConfigItem[] = [];
-
-    state.optionsSelectColumn.forEach(item => {
-      items.push({
-        columnName: item.field,
-        isShow: state.selectColumns.has(item.field)
-      });
-    });
-
-    await tablesStore.setConfigTable('metalworking', items);
-
-    unmountCloseSelectTableVisible();
-  };
-
   return {
     state,
     isOpenSelectTablePrint,
@@ -534,13 +492,7 @@ const useMetalloworkinTable = (options?: {
     fetchOrderPagination,
     paginationFetch,
     unmountArchive,
-    handlePrint,
-    unmountCloseSelectTableVisible,
-    isOpenSelectTableVisible,
-    unmountOpenSelectTableVisible,
-    handleSaveConfig,
-    printedOptionsColumn,
-    isSending
+    handlePrint
   };
 };
 

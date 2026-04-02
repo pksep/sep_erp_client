@@ -9,7 +9,6 @@
     <template #title> Онлайн табло для МО по ПЗ Сборки </template>
     <div class="header-block">
       <BoardFilters
-        v-model:settings="isOpen"
         data-testid="OnlineBoard-boardFilters"
         tooltip-text-date="Начало работ"
         :type="OnlineBoardEnum.onlineBoard"
@@ -18,56 +17,24 @@
         @unmount-open-order-filter="unmountOpenOrderFilter"
       />
     </div>
-
-    <div class="online-tablo__row">
-      <div
-        class="content-block"
-        :class="{ 'content-block-small': state.openOrderFilter }"
-      >
-        <OperationTableProductionMO
-          :key="state.keyOperationTable"
-          data-testid="OnlineBoard-operationTable"
-          :items="state.getOnlineBoardItems"
-          :page="state.page"
-          :search-string="state.searchString"
-          :selected-columns="state.selectedColumns"
-          :total-remaining-time="state.totalRemainingTime"
-          :total-time="state.totalTime"
-          :total-time-per-item="state.totalTimePerItem"
-          :type-operation-id="state.filters?.typeOperationId"
-          @unmount-change-operations="unmountChangeOperations"
-          @unmount-pagination="handlePaginate"
-          @unmount-search="handleSearch"
-        />
-      </div>
-
-      <ShiftTransition>
-        <ExportTable
-          v-if="isOpen"
-          class="online-tablo__select"
-          :check-columns="state.selectedColumns"
-          :columns="state.exportColumns"
-          @unmount-cancel="handleCloseSelectColumns"
-          @unmount-select="unmountSelectColumn"
-        >
-          <template #description>
-            Укажите какие столбцы будут отображаться в таблице
-          </template>
-
-          <template #active-button>
-            <YButton
-              class="online-tablo__button"
-              data-testid="OnlineBoardProductionMO-Content-WithFilters-Buttons-PrintButton"
-              data-tour-id="OnlineBoardProductionMO-PrintButton"
-              size="small"
-              :disabled="isSending"
-              @click="handleSaveConfig"
-            >
-              Сохранить
-            </YButton>
-          </template>
-        </ExportTable>
-      </ShiftTransition>
+    <div
+      class="content-block"
+      :class="{ 'content-block-small': state.openOrderFilter }"
+    >
+      <OperationTableProductionMO
+        :key="state.keyOperationTable"
+        data-testid="OnlineBoard-operationTable"
+        :items="state.getOnlineBoardItems"
+        :page="state.page"
+        :search-string="state.searchString"
+        :total-remaining-time="state.totalRemainingTime"
+        :total-time="state.totalTime"
+        :total-time-per-item="state.totalTimePerItem"
+        :type-operation-id="state.filters?.typeOperationId"
+        @unmount-change-operations="unmountChangeOperations"
+        @unmount-pagination="handlePaginate"
+        @unmount-search="handleSearch"
+      />
     </div>
 
     <div class="action-buttons" data-testid="OnlineBoard-btnControl">
@@ -95,14 +62,9 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
-import { computed, nextTick, reactive, watch } from 'vue';
+import { computed, nextTick, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import {
-  metalDeficitByAssembleTableConfig,
-  ModelOperation,
-  StockOrderType,
-  tablesEnumConfig
-} from '@pksep/zod-shared';
+import { ModelOperation, StockOrderType } from '@pksep/zod-shared';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -112,21 +74,10 @@ import OperationTableProductionMO from '@/components/OnlineBoard/OperationTableP
 import { useTour } from '@/extensions/use-tour';
 import { boardProductionMOTour } from '@/views/OnlineBoard/board-production-mo.tour';
 import { useOnboardingStore } from '@/stores/onboarding';
-import useSelectTablePrint from '@/UI/ExportTable/extensions/use-export-table';
-import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
-import { ITableConfigItem } from '@/stores/interfaces/tables';
-import useTablesStore from '@/stores/tables';
-import { storeToRefs } from 'pinia';
-import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
-import ExportTable from '@/UI/ExportTable/ExportTable.vue';
-import { handleScroll } from '@/utils/pagination';
 
 useTour('board-production-mo', boardProductionMOTour);
 
 const productionTaskStore = useProductionTaskStore();
-const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
-const tableStore = useTablesStore();
-const { configTables, isSending } = storeToRefs(tableStore);
 
 const onboardingStore = useOnboardingStore();
 
@@ -137,7 +88,6 @@ const state = reactive<{
   keyOperationTable: string;
   getOnlineBoardItems: any;
   itemReadyToComplectationIds: number[];
-  itemsTotalCount: number;
   switchDefaulValue: string;
   historySearch: any;
   loader: boolean;
@@ -145,8 +95,6 @@ const state = reactive<{
   totalTimePerItem: number;
   totalTime: number;
   totalRemainingTime: number;
-  selectedColumns: Set<tablesEnumConfig>;
-  exportColumns: IExportTableItems<tablesEnumConfig>[];
 }>({
   page: 0,
   searchString: '',
@@ -162,112 +110,8 @@ const state = reactive<{
   switchDefaulValue: StockOrderType.metall,
   totalTimePerItem: 0,
   totalTime: 0,
-  totalRemainingTime: 0,
-  itemsTotalCount: 0,
-  selectedColumns: new Set(),
-  exportColumns: [
-    {
-      label: '№',
-      field: tablesEnumConfig.number
-    },
-
-    {
-      label: 'Номер ПЗ сборки',
-      field: tablesEnumConfig.relativeProductionTaskId
-    },
-
-    {
-      label: 'Дата выполнения ПЗ',
-      field: tablesEnumConfig.productionTaskDueDate
-    },
-
-    {
-      label: 'Изображение',
-      field: tablesEnumConfig.image
-    },
-
-    {
-      label: 'Обозначение',
-      field: tablesEnumConfig.designation
-    },
-
-    {
-      label: 'Наименование',
-      field: tablesEnumConfig.name
-    },
-
-    {
-      label: 'Начало работ по ПЗ сборки',
-      field: tablesEnumConfig.startTime
-    },
-
-    {
-      label: 'Требуемое время готовности',
-      field: tablesEnumConfig.calculatedCreateTime
-    },
-
-    {
-      label: 'Расчетная дата изготовления',
-      field: tablesEnumConfig.calculateNeedsTime
-    },
-
-    {
-      label: 'Дефицит по ПЗ',
-      field: tablesEnumConfig.deficitByProductionTask
-    },
-
-    {
-      label: 'Заказано по ПЗ МО',
-      field: tablesEnumConfig.orderedByProduction
-    },
-
-    {
-      label: 'Заказано',
-      field: tablesEnumConfig.ordered
-    },
-
-    {
-      label: 'Операции (кол-вол)',
-      field: tablesEnumConfig.operationsLength
-    },
-
-    {
-      label: 'Операции',
-      field: tablesEnumConfig.operationList
-    },
-
-    {
-      label: '1 шт',
-      field: tablesEnumConfig.totalTimePerItem
-    },
-
-    {
-      label: 'Все',
-      field: tablesEnumConfig.totalTime
-    },
-
-    {
-      label: 'Оставшиеся',
-      field: tablesEnumConfig.totalRemainingTime
-    }
-  ]
+  totalRemainingTime: 0
 });
-
-const visibleColumns = computed<tablesEnumConfig[]>(
-  () =>
-    configTables.value?.metalworking_deficit_by_assemble
-      ?.filter(item => item.isShow)
-      ?.map(item => item.columnName) || metalDeficitByAssembleTableConfig
-);
-
-watch(isOpen, () => {
-  if (isOpen.value) {
-    handleOpenSelectedVisible();
-  } else {
-    handleCloseSelectColumns();
-  }
-});
-
 const unmountOpenOrderFilter = (open: boolean): void => {
   state.openOrderFilter = open;
 };
@@ -312,7 +156,6 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     await productionTaskStore.fetchOnlineBoardProductionMOItems(parametrs);
 
   if (res) {
-    state.itemsTotalCount = res.count;
     state.itemReadyToComplectationIds = res.complect;
     state.totalTimePerItem = res.time?.totalTimePerItem;
     state.totalTime = res.time?.totalTime;
@@ -329,61 +172,15 @@ const unmountChangeOperations = (
   productionTaskStore.updateOnlineBoardItemOperation(newOperations, taskId);
 };
 
-const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
-  state.selectedColumns = cols;
-};
-
-const handleCloseSelectColumns = (): void => {
-  state.selectedColumns = new Set();
-  handleClose();
-};
-
-const handleSaveConfig = async (): Promise<void> => {
-  const items: ITableConfigItem[] = [];
-
-  state.exportColumns.forEach(item => {
-    items.push({
-      columnName: item.field,
-      isShow: state.selectedColumns.has(item.field)
-    });
-  });
-
-  await tableStore.setConfigTable('metalworking_deficit_by_assemble', items);
-
-  handleCloseSelectColumns();
-};
-
-const handleOpenSelectedVisible = (): void => {
-  visibleColumns.value.forEach(item => {
-    const existinsColumn = state.exportColumns.map(item => item.field);
-    if (existinsColumn.includes(item)) {
-      state.selectedColumns.add(item);
-    }
-  });
-
-  handleOpen();
-};
-
 const handleSearch = (q: string) => {
   state.searchString = q.trim();
   state.page = 0;
   unmountRefreshFilter();
 };
 
-const handlePaginate = (event: Event): void => {
-  const paginationFetch = async () => {
-    state.page++;
-    unmountRefreshFilter();
-  };
-
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.itemsTotalCount,
-    itemsLength: state.getOnlineBoardItems?.length || 0,
-    state: state,
-    scrollElement: '.scroll-wrapper__slot'
-  });
+const handlePaginate = (page: number) => {
+  state.page = page;
+  unmountRefreshFilter();
 };
 
 const startTour = () => {
@@ -457,8 +254,6 @@ const printPage = () => {
   background-color: var(--white);
   padding: 15px;
   border-radius: 5px;
-  overflow: auto;
-
   /*height: calc(100vh - 340px);*/
 
   &.content-block-small {
@@ -471,15 +266,5 @@ const printPage = () => {
   display: flex;
   justify-content: end;
   margin-top: 15px;
-}
-
-.online-tablo__row {
-  display: flex;
-  gap: 10px;
-}
-
-.online-tablo__select {
-  width: 312px;
-  --export-table-offset: 540px;
 }
 </style>

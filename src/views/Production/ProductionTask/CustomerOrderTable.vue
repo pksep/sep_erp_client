@@ -15,6 +15,12 @@
         </YTableTh>
 
         <YTableTh
+          class="customer-order-table__th customer-order-table__th_data-urgency"
+        >
+          Дата по срочности
+        </YTableTh>
+
+        <YTableTh
           class="customer-order-table__th customer-order-table__th_data-shipment"
         >
           Дата плановой отгрузки
@@ -37,6 +43,11 @@
         <!-- Выбранные заказы покупателя -->
         <YTableTd class="customer-order-table__td">
           {{ order.name }}
+        </YTableTd>
+
+        <!-- Дата по срочности -->
+        <YTableTd class="customer-order-table__td center">
+          {{ order.dateUrgency }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->

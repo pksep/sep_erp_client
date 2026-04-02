@@ -64,6 +64,7 @@ const useTableProductionTaskModal = () => {
       description: entity.description,
       deficit: entity.deficit,
       numberOrder: item?.shipment?.number_order || '-',
+      dateUrgency: getLocalDate(item?.shipment?.date_by_urgency, '-'),
       dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       myQuantity: item.myQuantity,
       operations: entity?.techProcesses?.operations?.length || 0,

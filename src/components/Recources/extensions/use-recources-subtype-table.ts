@@ -40,16 +40,12 @@ const useRecourcesSubtypeTable = (
 
   const state = reactive<{
     isScrolling: boolean;
-    isPaginating: boolean;
-    loader: boolean;
     page: number;
     searchString: string;
     items: IRecourceSubtypeItem[];
     selectedTypeId: number | null;
   }>({
     isScrolling: false,
-    isPaginating: false,
-    loader: false,
     page: 0,
     searchString: '',
     items: [],
@@ -58,7 +54,6 @@ const useRecourcesSubtypeTable = (
 
   watch([() => state.searchString, () => state.selectedTypeId], async () => {
     clearPagination();
-    state.loader = true;
     await fetchRecourceSubtype();
   });
 
@@ -66,7 +61,6 @@ const useRecourcesSubtypeTable = (
     state.selectedTypeId = null;
 
     clearPagination();
-    state.loader = true;
     await fetchRecourceSubtype();
   });
 
@@ -75,7 +69,6 @@ const useRecourcesSubtypeTable = (
     async () => {
       state.selectedTypeId = null;
       clearPagination();
-      state.loader = true;
       await fetchRecourceSubtype();
     }
   );
@@ -144,7 +137,6 @@ const useRecourcesSubtypeTable = (
       }
 
       state.items = getTypeItems(res);
-      state.loader = false;
     };
 
     // если есть декоратор, то оборачиваем основную функцию в него
@@ -159,12 +151,7 @@ const useRecourcesSubtypeTable = (
 
   const paginationFetch = async (): Promise<void> => {
     state.page += 1;
-    try {
-      state.isPaginating = true;
-      await fetchRecourceSubtype();
-    } finally {
-      state.isPaginating = false;
-    }
+    await fetchRecourceSubtype();
   };
 
   /**

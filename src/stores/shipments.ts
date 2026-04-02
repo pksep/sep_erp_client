@@ -1,4 +1,5 @@
-import useShipmentsApi from '@/api/shipments';
+import Req, { Reqi } from '@/utils/req';
+
 import { defineStore } from 'pinia';
 import {
   GetAttributesDto,
@@ -8,12 +9,15 @@ import {
   ShipmentsPaginateDto,
   UpCreateShipmentsDto,
   differencesShipments,
+  ChangeDateUrgencyDto,
   ModelShipments,
   ShipmentsListPaginationResponseDto,
   ModelShComplit,
   IPaginationReturnData,
+  QueueStatusEnum,
   copyObject
 } from '@pksep/zod-shared';
+import useShipments from '@/api/shipments';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({
@@ -43,23 +47,34 @@ export const useShipmentStore = defineStore('shipments', {
   actions: {
     async fetchCreateShipments(
       data: UpCreateShipmentsDto
-    ): Promise<ModelShipments | null> {
-      const res = await useShipmentsApi().fetchCreateShipments(data);
-      if (!res) return null;
-
-      return res;
+    ): Promise<ModelShipments> {
+      const res = await Reqi(`api/shipments`, {
+        method: 'post',
+        body: data
+      });
+      if (res.status === QueueStatusEnum.completed) return res.data;
+      else return null;
     },
-
     async fetchCreateShComplit(data: ShCheckDto): Promise<boolean> {
-      const res = await useShipmentsApi().createShComplit(data);
+      const res = await Req(`api/shipments/shcheck`, {
+        method: 'post',
+        body: data
+      });
 
-      return res;
+      return Boolean(res);
     },
-
     async fetchShComplitPagination(
       data: ShipmentCheckPaginationDto
-    ): Promise<IPaginationReturnData<ModelShComplit> | null> {
-      const res = await useShipmentsApi().fetchShComplitPagination(data);
+    ): Promise<IPaginationReturnData<ModelShComplit>> {
+      const res = await Req(`api/shipments/shcheck/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
       if (!res) return null;
 
       this.allShipmentsComplitPagination(res);
@@ -71,8 +86,12 @@ export const useShipmentStore = defineStore('shipments', {
      * @param {ShComplitUpdateDto} data
      * @returns
      */
-    async fetchCreateShUpdate(data: FormData): Promise<ModelShComplit | null> {
-      const res = await useShipmentsApi().createShUpdate(data);
+    async fetchCreateShUpdate(data: FormData): Promise<ModelShComplit> {
+      const res = await Req(`api/shipments/shcheckupdate`, {
+        method: 'post',
+        body: data
+      });
+
       if (!res) return null;
 
       this.replaceShipments(res);
@@ -80,42 +99,48 @@ export const useShipmentStore = defineStore('shipments', {
       return res;
     },
 
-    async fetchShComplitById(id: number): Promise<ModelShComplit | null> {
-      const res = await useShipmentsApi().fetchShComplitById(id);
+    async fetchShComplitById(id: number): Promise<ModelShComplit> {
+      const res = await Req(`api/shipments/shcomplite/${id}`);
 
       return res;
     },
 
     async fetchShComplitByIdHead(id: number): Promise<boolean> {
-      const res = await useShipmentsApi().fetchShComplitByIdHead(id);
+      const res = await Req(`api/shipments/shcomplite/${id}`, {
+        method: 'head'
+      });
 
-      return res;
+      if (!res) return false;
+
+      return true;
     },
 
-    async fetchShComplit(): Promise<ModelShComplit[] | null> {
-      const res = await useShipmentsApi().fetchShComplitAll();
+    async fetchShComplit(): Promise<ModelShComplit[]> {
+      const res = await Req(`api/shipments/shcheck`);
       if (!res) return null;
 
       this.allShComplit(res);
       return res;
     },
-
     async fetchCombackComplit(id: number): Promise<boolean> {
-      const res = await useShipmentsApi().combackComplit(id);
+      const res = await Req(`api/shipments/combackcomplit/${id}`, {
+        method: 'delete'
+      });
       if (!res) return false;
 
       this.deleteComplit(id);
       return true;
     },
-
     async fetchUpdateShipments(data: UpCreateShipmentsDto): Promise<boolean> {
-      const res = await useShipmentsApi().updateShipments(data);
+      const res = await Req(`api/shipments`, {
+        method: 'put',
+        body: data
+      });
 
-      return res;
+      return Boolean(res);
     },
-
     async fetchGetOneShipment(id: number): Promise<ModelShipments | null> {
-      const res = await useShipmentsApi().fetchOneShipment(id);
+      const res = await Req(`api/shipments/oneships/${id}`);
       if (!res) return null;
 
       this.setOneShipment(res);
@@ -138,17 +163,28 @@ export const useShipmentStore = defineStore('shipments', {
      */
     async fetchShipmentsPagination(
       data: ShipmentsPaginateDto
-    ): Promise<IPaginationReturnData<ModelShipments> | null> {
-      const res = await useShipmentsApi().fetchShipmentsPagination(data);
+    ): Promise<IPaginationReturnData<ModelShipments>> {
+      const res = await Req(`api/shipments/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res) return null;
 
+      // this.allShipmentsPagination(res);
       return res;
     },
-    async fetchDeleteShipments(id: number): Promise<boolean | void> {
-      const res = await useShipmentsApi().deleteShipments(id);
+
+    async fetchDeleteShipments(id: number): Promise<boolean> {
+      const res = await Req(`api/shipments/${id}`, {
+        method: 'delete'
+      });
       if (!res) return false;
 
       this.deleteShipmentMutation(id);
-      return true;
     },
     /**
      *
@@ -161,16 +197,27 @@ export const useShipmentStore = defineStore('shipments', {
     async fetchIncludesFolderSh(data: {
       id: number;
       includes: string[];
-    }): Promise<ModelShipments | null> {
-      return await useShipmentsApi().fetchIncludesFolderSh(data);
-    },
+    }): Promise<ModelShipments> {
+      const res = await Req(`api/shipments/getinclude/${data.id}/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
 
+      return res;
+    },
     async fetchAllShipmentsById(id: number): Promise<ModelShipments | false> {
-      return await useShipmentsApi().fetchAllShipmentsById(id);
-    },
+      const res = await useShipments().fetchAllShipmentsById(id);
 
-    async fetchAllIzdToShipments(id: number): Promise<ModelShipments | null> {
-      return await useShipmentsApi().fetchIzdToShipments(id);
+      return res;
+    },
+    async fetchAllIzdToShipments(id: number): Promise<ModelShipments> {
+      const res = await Req(`api/shipments/one/izd/${id}/`);
+
+      return res;
     },
 
     /**
@@ -179,28 +226,48 @@ export const useShipmentStore = defineStore('shipments', {
      * @param attributes
      * @returns
      */
-    async fetchAttributes(
-      dto: GetAttributesDto
-    ): Promise<ModelShipments[] | null> {
-      return await useShipmentsApi().fetchAttributes(dto);
+    async fetchAttributes(dto: GetAttributesDto): Promise<ModelShipments[]> {
+      const result = await Reqi(`api/shipments/attributes/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(dto)
+      });
+
+      return result;
     },
 
     async fetchAllShipmentsListPagination(
       data: ShipmentsListPaginationDto,
       isLight: boolean
     ): Promise<ShipmentsListPaginationResponseDto | null> {
-      const res = await useShipmentsApi().fetchAllShipmentsListPagination(
+      const res = await useShipments().fetchAllShipmentsListPagination(
         data,
         isLight
       );
-      if (res) this.allShipmentsPagination(res);
+
+      this.allShipmentsPagination(res);
       return res;
     },
+    async fetchUpdateDateUrgency(data: ChangeDateUrgencyDto): Promise<boolean> {
+      const res = await Req(`api/shipments/urgency`, {
+        method: 'put',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
 
-    async fetchDocumentsShipments(id: number) {
-      return await useShipmentsApi().fetchDocumentsShipments(id);
+      return res;
     },
+    async fetchDocumentsShipments(id: number) {
+      const res = await Req(`api/shipments/documents/${id}`);
 
+      return res;
+    },
     clearShipments() {
       this._shipments = [];
     },

@@ -61,7 +61,6 @@ export interface IExecutiveTableItem {
   idxByCurrentEquipment?: number;
   remainingByProductionTask?: number;
   timeToPrepare: string;
-  deltaTime: string;
   operation: number;
   operationArr: ModelOperation[];
   productionTaskId: number;
@@ -106,7 +105,6 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   quantityByPt: number;
   remaining: number;
   timeToPrepare: string;
-  deltaTime: string;
   operations: number;
   createTimeMax?: number;
   calculateNeedsTime?: string;
@@ -120,16 +118,15 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   marks: IExecutiveMark[];
   positionDescription?: string;
   firstPlanReadyDate?: string | null;
-  shipmentId?: number | null | undefined;
 }
 
-export interface IExecutiveTableProps extends IDataTestidProp, ITableProps {
+export interface IExecutiveTableProps extends IDataTestidProp {
   items: IExecutiveTableItem[];
   isShowExtensionTime?: boolean;
   totalInfo?: IExecutiveBodyTotalProps;
 }
 
-export interface IExecutiveTableNewProps extends IDataTestidProp, ITableProps {
+export interface IExecutiveTableNewProps extends IDataTestidProp {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
   totalInfo?: IExecutiveBodyTotalProps;
@@ -146,7 +143,7 @@ export interface IExecuterEmit {
   (e: 'unmount-reset-executer', operationPosId: number): void;
 }
 
-export interface IExecutiveTableEmit extends IExecuterEmit, ITableEmit {
+export interface IExecutiveTableEmit extends IExecuterEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
 }
 
@@ -174,7 +171,6 @@ export interface IExecutiveContentItem
   productionTaskId: number;
   operationPosId: number;
   startTime: string;
-  deltaTime: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
@@ -197,7 +193,7 @@ export interface IExecutiveBodyTotalProps {
   timeToPrepare: number;
 }
 
-export interface IExecutiveContentProps extends IDataTestidProp, ITableProps {
+export interface IExecutiveContentProps extends IDataTestidProp {
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
 }
@@ -214,7 +210,7 @@ export interface ITaskTableEmit extends ITableEmit {
   (e: 'update-data'): void;
 }
 
-export interface IExecutiveContentEmit extends ITableEmit {
+export interface IExecutiveContentEmit {
   (e: 'unmount-changed-idx', id: number, idx: number): void;
   (
     e: 'unmount-change-executer',
@@ -228,21 +224,18 @@ export interface ITablePTByEntityItem
   extends IAttentionState,
     IDiscontinuedState {
   id: number;
+  type: IzdType;
   typeLabel: string;
   name: string;
   designation: string;
   demand: number;
   deficit: number;
-  type: IzdType;
 }
 
 export interface ITablePTByEntityTask {
   id: number;
   startTime: string;
   dateExecution: string;
-  equipmentId: number | null;
-  userId: number | null;
-  type: IzdType;
   items: ITablePTByEntityItem[];
 }
 
@@ -250,7 +243,7 @@ export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
   tasks: ITablePTByEntityTask[];
 }
 
-export interface IExecutiveEquipmentEmit extends ITableEmit {
+export interface IExecutiveEquipmentEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (
     e: 'unmount-change-executer',

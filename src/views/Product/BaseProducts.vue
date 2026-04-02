@@ -329,18 +329,20 @@ const banned = async () => {
   switch (type) {
     case EntityTypes.product:
       await productStore.fetchDeleteProduct(state.selectedItem.id);
+      // @ts-ignore
       await productStore.fetchAllProductOperation();
       break;
     case EntityTypes.cbed:
       await cbedStore.deleteCbedById(state.selectedItem.id);
+      // @ts-ignore
       await cbedStore.getCbEdOperations();
       break;
     default:
       await detalStore.deleteDetelyId(state.selectedItem.id);
+      // @ts-ignore
       await detalStore.fetchAllDetalOperation();
       break;
   }
-  state.filterParams = { ...state.filterParams };
   stateSelect.isDisabled = true;
   state.banDialogOpen = false;
 };

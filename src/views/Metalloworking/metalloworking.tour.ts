@@ -141,6 +141,16 @@ export const metalloworkingTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="MetalloworkingTable-HeadRow-DateByUrgency"]'
+    },
+    content: {
+      title: 'Дата по срочности',
+      description:
+        'Критический срок выполнения задания, определяющий приоритетность.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="MetalloworkingTable-HeadRow-DateShipment"]'
     },
     content: {

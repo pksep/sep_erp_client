@@ -3,7 +3,6 @@ import {
   ITableItemPopover,
   ITableItemSelected,
   ITableItemState,
-  ITableLoadProps,
   ITableProps
 } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
@@ -43,6 +42,7 @@ export interface IDeficitMaterialUnitItem {
 export interface IDeficitMaterialItem extends ITableItemState {
   id: number;
   name: string;
+  dateUrgency: string;
   dateShipment: string;
   primaryUnitId: number;
   unitItems: IDeficitMaterialUnitItem[];
@@ -56,8 +56,7 @@ export interface IDeficitMaterialItemWithActions
 
 export interface IDeficitMaterialTableProps
   extends IDataTestidProp,
-    ITableProps,
-    ITableLoadProps {
+    ITableProps {
   items: IDeficitMaterialItem[];
 }
 

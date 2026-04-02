@@ -33,7 +33,6 @@
               data-testid="OrderSuppliers-Main-Content-TableWrapper-Switch"
               theme="contrast"
               :default-value="selecteSwitchLabel"
-              :disabled="isDiabledFilter"
               :items="switchType"
               @change="unmountSwitch"
             />
@@ -42,8 +41,6 @@
               ref="table"
               class="order-to-way__table"
               data-testid="OrderToWay-Main-Content-TableWrapper-Table"
-              :is-loading="stateTable.loader"
-              :is-paginating="stateTable.isPagination"
               :items="stateTable.items"
               :search-value="stateTable.searchString"
               @unmount-scroll="callPagination"
@@ -73,6 +70,8 @@
           </YButton>
         </div>
       </div>
+
+      <Loader v-if="state.loader" data-testid="OrderToWay-Loader" />
     </template>
   </BasePage>
 </template>
@@ -118,12 +117,13 @@ const {
     fetch: calle => {
       return async (...args) => {
         try {
+          state.loader = true;
           const res = await calle(...args);
           table.value?.resetSelect();
 
           return res;
         } finally {
-          stateTable.loader = false;
+          state.loader = false;
         }
       };
     },
@@ -155,14 +155,13 @@ const getStockOrders = computed<ModelStockOrder[]>(
 );
 
 const isCanPrint = computed<boolean>(() => state.selectedIds.length !== 0);
-const isDiabledFilter = computed(
-  () => stateTable.loader || stateTable.isPagination
-);
 
 const state = reactive<{
+  loader: boolean;
   selectedIds: number[];
   orders: IOrderToWayTableOrder[];
 }>({
+  loader: false,
   selectedIds: [],
   orders: []
 });
@@ -186,7 +185,6 @@ const updateData = async () => {
 };
 
 onMounted(async () => {
-  stateTable.loader = true;
   await updateData();
 });
 

@@ -92,12 +92,8 @@ const useOrderToWayTable = (
     isCanFetch: boolean;
     type: number;
     items: IOrderToWayTableOrder[];
-    isPagination: boolean;
-    loader: boolean;
   }>({
     isScrolling: false,
-    isPagination: false,
-    loader: false,
     page: 0,
     searchString: options?.filters?.q || '',
     isCanFetch: true,
@@ -114,7 +110,6 @@ const useOrderToWayTable = (
       state.searchString = newSearchString;
       state.page = 0;
       clearPagination();
-      state.loader = true;
       await fetchOrderToWay();
     }
   );
@@ -125,7 +120,6 @@ const useOrderToWayTable = (
       if (!state.isCanFetch) return;
       state.page = 0;
       clearPagination();
-      state.loader = true;
       await fetchOrderToWay();
     },
     {
@@ -183,13 +177,8 @@ const useOrderToWayTable = (
     };
 
   const paginationFetch = async (): Promise<void> => {
-    state.isPagination = true;
     state.page++;
-    try {
-      await fetchOrderToWay();
-    } finally {
-      state.isPagination = false;
-    }
+    await fetchOrderToWay();
   };
 
   const callPagination = (event: Event): void => {

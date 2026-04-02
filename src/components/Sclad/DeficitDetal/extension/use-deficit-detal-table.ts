@@ -33,6 +33,7 @@ export const useDeficitDetalTable = (
     filters?: {
       searchString?: string;
       statusWorking?: statusWorkingsDeficit;
+      statusDeficit?: enumDeficit;
       ordersIds?: number[];
       orderType?: OrderTypeEnum;
     };
@@ -48,6 +49,7 @@ export const useDeficitDetalTable = (
 
   const state = reactive<{
     isScrolling: boolean;
+    selectEnumDeficit: enumDeficit;
     selectEnumStatus: statusWorkingsDeficit;
     stockIds: number[];
     shipmentsIds: number[];
@@ -57,14 +59,11 @@ export const useDeficitDetalTable = (
     isCanFetch: boolean;
     items: IDeficitDetalTableItem[];
     countTotalItems: number;
-    loader: boolean;
-    isPaginating: boolean;
   }>({
     isScrolling: false,
     page: 0,
-    isPaginating: false,
-    loader: false,
     searchString: options?.filters?.searchString || '',
+    selectEnumDeficit: options?.filters?.statusDeficit || enumDeficit.all,
     selectEnumStatus:
       options?.filters?.statusWorking || statusWorkingsDeficit.all,
     stockIds:
@@ -87,6 +86,7 @@ export const useDeficitDetalTable = (
   watch(
     [
       () => state.searchString,
+      () => state.selectEnumDeficit,
       () => state.selectEnumStatus,
       () => state.stockIds,
       () => state.shipmentsIds
@@ -95,7 +95,6 @@ export const useDeficitDetalTable = (
       setPath();
       if (!state.isCanFetch) return;
       clearPagination();
-      state.loader = true;
       await fetchProductDeficit();
     }
   );
@@ -203,7 +202,7 @@ export const useDeficitDetalTable = (
           try {
             const res = await fetchDetalDeficit({
               statusWorking: state.selectEnumStatus,
-              statusDeficit: enumDeficit.all,
+              statusDeficit: state.selectEnumDeficit,
               shipmentIds: shipmentsIds,
               detalIds: detalIds,
               searchString: state.searchString,
@@ -242,15 +241,9 @@ export const useDeficitDetalTable = (
     };
 
   const paginationFetch = async (): Promise<void> => {
-    try {
-      state.page = state.page + 1;
-      state.isPaginating = true;
-      await fetchProductDeficit();
-    } catch {
-      state.page--;
-    } finally {
-      state.isPaginating = false;
-    }
+    state.page = state.page + 1;
+
+    await fetchProductDeficit();
   };
 
   const callPagination = (event: Event): void => {
@@ -293,6 +286,10 @@ export const useDeficitDetalTable = (
       originDetal.deficit + originDetal.production_ordered
     );
 
+    const dateUrgency = originDetal.shipment?.date_by_urgency
+      ? getLocalDate(originDetal.shipment.date_by_urgency)
+      : '-';
+
     const datePlane = originDetal.shipment?.date_shipments
       ? getLocalDate(originDetal.shipment.date_shipments)
       : '-';
@@ -314,6 +311,7 @@ export const useDeficitDetalTable = (
       id: originDetal.id,
       cnc,
       datePlane,
+      dateUrgency,
       deficitTakeIntoAccount,
       normalTime,
       status,
@@ -353,26 +351,25 @@ export const useDeficitDetalTable = (
   const getNormalTime = (detal: ModelDetalDeficit): string => {
     if (!detal.techProcesses?.id) return '0';
     try {
-      let time =
-        detal?.techProcesses?.operations?.reduce((sum, operation) => {
-          if (operation.ban) return sum;
-          sum += operation.preTime + operation.helperTime + operation.mainTime;
+      let time = detal.techProcesses.operations.reduce((sum, operation) => {
+        if (operation.ban) return sum;
+        sum += operation.preTime + operation.helperTime + operation.mainTime;
 
-          return sum;
-        }, 0) ?? 0;
+        return sum;
+      }, 0);
 
       time = time / 60;
 
       return time.toFixed(2);
     } catch (e) {
       console.error(e);
-      return '0';
     }
   };
 
   const resetFilters = (): void => {
     clearPagination();
     state.searchString = '';
+    state.selectEnumDeficit = enumDeficit.all;
     state.selectEnumStatus = statusWorkingsDeficit.all;
     state.shipmentsIds = [];
     state.stockIds = [];
@@ -386,6 +383,7 @@ export const useDeficitDetalTable = (
 
     setQueries({
       q: state.searchString,
+      statusDeficit: state.selectEnumDeficit,
       statusWorking: state.selectEnumStatus,
       ordersIds: ordersIds.map(order => order.toString()),
       orderType: state.typeEntity

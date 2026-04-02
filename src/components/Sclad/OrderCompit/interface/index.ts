@@ -1,11 +1,7 @@
 import { IModalShComplitUpdateEmitTemplate } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
-import { ITableLoadProps } from '@/UI/interfaces/interfaces';
-import { IDataTestidProp } from '@/utils/types/types';
 import { ModelShComplit, ModelShipments } from '@pksep/zod-shared';
 
-export interface IOrderComplitTableProps
-  extends IDataTestidProp,
-    ITableLoadProps {
+export interface IOrderComplitTableProps {
   shComplits: ModelShComplit[];
 }
 

@@ -3,10 +3,8 @@ import {
   ITableItemPopover,
   ITableItemSelected,
   ITableItemState,
-  ITableLoadProps,
   ITableProps
 } from '@/UI/interfaces/interfaces';
-import { IDataTestidProp } from '@/utils/types/types';
 import {
   detalParametrsField,
   ModelDocuments,
@@ -17,6 +15,7 @@ export interface IDeficitDetalTableItem extends ITableItemState {
   id: number;
   designation: string;
   name: string;
+  dateUrgency: string;
   datePlane: string;
   deficit: number;
   demand: number;
@@ -43,10 +42,7 @@ export interface IDeficitDetalTableItemWithAction
     ITableItemPopover,
     ITableItemSelected {}
 
-export interface IDeficitDetalTableProps
-  extends ITableProps,
-    ITableLoadProps,
-    IDataTestidProp {
+export interface IDeficitDetalTableProps extends ITableProps {
   detals: IDeficitDetalTableItem[];
 }
 

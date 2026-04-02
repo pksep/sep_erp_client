@@ -24,6 +24,16 @@
             :title="`${$t('deficit.izd.filters.titles.status')}:`"
             @change="value => unmountSelectFilter('selectEnumStatus', value)"
           />
+
+          <YFilterTag
+            class="deficit-izd__filter-tag"
+            data-testid="DeficitIzd-Main-Filters-Deficit"
+            :multiply="false"
+            :options="state.enumDeficit"
+            :selected-values="[stateDeficitIzdTable.selectEnumDeficit]"
+            :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
+            @change="value => unmountSelectFilter('selectEnumDeficit', value)"
+          />
         </div>
 
         <div class="deficit-izd__table-wrapper">
@@ -31,8 +41,6 @@
             ref="table"
             class="deficit-izd__table"
             data-testid="DeficitIzd-Main-Table"
-            :is-loading="stateDeficitIzdTable.loader"
-            :is-paginating="stateDeficitIzdTable.isPaginating"
             :products="stateDeficitIzdTable.items"
             @unmount-open-description="unmountOpenDescription"
             @unmount-open-order="unmountOpenOrder"
@@ -93,6 +101,7 @@
         @unmount-close="unmountCloseStartModal"
         @unmount-save="unmountStartProduction"
       />
+      <Loader v-if="state.loader" data-testid="DeficitIzd-Loader" />
     </template>
   </BasePage>
 </template>
@@ -119,6 +128,7 @@ import {
   ModelStockOrder,
   ModelStockOrderItem,
   OrderTypeEnum,
+  enumDeficit,
   moreMinusNum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
@@ -132,6 +142,7 @@ const authStore = useAuthStore();
 
 const props = defineProps<{
   q?: string;
+  statusDeficit?: enumDeficit;
   statusWorking?: statusWorkingsDeficit;
   ordersIds?: string[];
   orderType?: OrderTypeEnum;
@@ -148,11 +159,12 @@ const {
   decorators: {
     fetch: <T extends (...args: any[]) => Promise<any>>(func: T) => {
       return async (...args: Parameters<T>): Promise<ReturnType<T>> => {
+        state.loader = true;
         try {
           const res = await func(...args);
           return res;
         } finally {
-          stateDeficitIzdTable.loader = false;
+          state.loader = false;
         }
       };
     },
@@ -171,6 +183,7 @@ const {
         : [Number(props.ordersIds)]
       : undefined,
     orderType: props.orderType,
+    selectEnumDeficit: props.statusDeficit,
     selectEnumStatus: props.statusWorking,
     searchString: props.q
   }
@@ -194,6 +207,8 @@ const state = reactive({
 
   selectIzd: null,
 
+  loader: false,
+
   idForSchipment: null,
   typeForShipment: null,
   toProductionArr: [],
@@ -208,6 +223,18 @@ const state = reactive({
       label: 'Не заказано',
       value: statusWorkingsDeficit.notOrder,
       type: 'red'
+    }
+  ],
+  enumDeficit: [
+    {
+      label: 'Общие',
+      value: enumDeficit.common,
+      type: 'blue'
+    },
+    {
+      label: 'Заказы покупателя',
+      value: enumDeficit.customerOrders,
+      type: 'green'
     }
   ],
   parametrsProduct: null,
@@ -296,12 +323,16 @@ const unmountStartProduction = (
 // выбор в фильтре тега
 const unmountSelectFilter = (
   select: string,
-  value: statusWorkingsDeficit
+  value: statusWorkingsDeficit | enumDeficit
 ): void => {
   if (value.length > 0) {
     stateDeficitIzdTable[select] = value[0];
   } else {
-    stateDeficitIzdTable[select] = statusWorkingsDeficit.all;
+    if (Object.values(enumDeficit).some(val => val === value)) {
+      stateDeficitIzdTable[select] = enumDeficit.all;
+    } else {
+      stateDeficitIzdTable[select] = statusWorkingsDeficit.all;
+    }
   }
 };
 
@@ -374,7 +405,6 @@ const resetSelected = (): void => {
 
 onBeforeMount(async () => {
   clearPagination();
-  stateDeficitIzdTable.loader = true;
   await fetchProductDeficit();
 });
 

@@ -1572,7 +1572,3 @@ mark {
   cursor: move;
 
 }
-
-th.table-th.selected-th {
-  background-color: var(--background-primary-color);
-}

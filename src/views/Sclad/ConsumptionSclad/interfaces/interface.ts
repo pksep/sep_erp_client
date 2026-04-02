@@ -1,14 +1,11 @@
-import {
-  ITableEmit,
-  ITableItemPopoverOption,
-  ITableLoadProps
-} from '@/UI/interfaces/interfaces';
+import { ITableEmit } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   ExpenditureTypeEnum,
   ModelWaybill,
   PositionItemType
 } from '@pksep/zod-shared';
+import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 
 export interface IConsumptionItem {
   entityId: number;
@@ -37,12 +34,10 @@ export interface IConsumptionOrder {
 
 export interface IConsumptionTableOrder
   extends Omit<IConsumptionOrder, 'items'> {
-  items: (IConsumptionItem & { popover: ITableItemPopoverOption[] })[];
+  items: (IConsumptionItem & { popover: IPopoverOption[] })[];
 }
 
-export interface IConsumptionScladTableProps
-  extends IDataTestidProp,
-    ITableLoadProps {
+export interface IConsumptionScladTableProps extends IDataTestidProp {
   orders: IConsumptionOrder[];
 }
 

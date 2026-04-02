@@ -4,11 +4,12 @@
 
     <template #default>
       <section class="archive__content" data-testid="Archive-Content">
-        <FilterActionType
+        <CategoriesFilters
           v-model="state.chooseOptions"
-          class="actions__select actions__select_type"
+          class="archive__categories"
+          data-testid="Archive-Content-Category"
+          i18n-name="archiveTable.categories"
           :include-category="includeCategory"
-          :is-posible-to-clear="false"
         />
 
         <ArchiveTable
@@ -28,6 +29,7 @@
 
 <script setup lang="ts">
 import BasePage from '@/components/BasePage/BasePage.vue';
+import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
 import ArchiveTable from '@/components/Archive/ArchiveTable.vue';
 import { computed, onMounted, reactive, watch } from 'vue';
 import Loader from '@/UI/Loader.vue';
@@ -43,7 +45,6 @@ import { ActionEntityTypes, FileCategory } from '@pksep/zod-shared';
 import { useFilesStore } from '@/stores/documents';
 import { $tt } from '@/utils/translate';
 import { usePagination } from '@/extensions/use-pagination';
-import FilterActionType from '@/UI/Filters/FilterActionType.vue';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
@@ -242,8 +243,8 @@ onMounted(async () => {
 
 <style scoped>
 .archive__content {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 236px 1fr;
   gap: 10px;
 }
 

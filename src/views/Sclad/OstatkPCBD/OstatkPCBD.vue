@@ -9,8 +9,6 @@
         <OstatkiPCBDTable
           data-testid="OstatkPCBD-Product"
           :entity="state.activeEntity['product']"
-          :is-loading="state.isProductLoading"
-          :is-paginating="state.isProductPaginating"
           :is-show-in-kit="false"
           :items="state.allProduct"
           :items-count="state.allProductsCount"
@@ -26,13 +24,15 @@
           @dblclick-item="
             (id: number) => openinfoModal(id, EntityTypes.product)
           "
-          @pagination-fetch="loadProduction"
+          @pagination-fetch="
+            async data => {
+              await productStore.getProductRemains(data);
+            }
+          "
         />
         <OstatkiPCBDTable
           data-testid="OstatkPCBD-Cbed"
           :entity="state.activeEntity['cbed']"
-          :is-loading="state.isCbedLoading"
-          :is-paginating="state.isCbedPaginating"
           :is-show-in-kit="true"
           :items="state.allCbed"
           :items-count="state.totalCbedCount"
@@ -47,18 +47,20 @@
           "
           @click-item="setCbed"
           @dblclick-item="(id: number) => openinfoModal(id, EntityTypes.cbed)"
-          @pagination-fetch="loadCbed"
+          @pagination-fetch="
+            async data => {
+              await cbedStore.getCbedRemains(data);
+            }
+          "
         />
         <OstatkiPCBDTable
           data-testid="OstatkPCBD-Detal"
           :entity="state.activeEntity['detal']"
-          :is-loading="state.isDetalLoading"
-          :is-paginating="state.isDetalPaginating"
           :is-show-in-kit="true"
           :items="state.allDetal"
           :items-count="state.allDetalCount"
           :key-search-text="$tt('tables.cbed.placeholder')"
-          :relative-data="state.relativeDetal"
+          :relative-data="state.relative"
           :title="$tt('tables.detal.title')"
           :type="ActionEntityTypes.detal"
           @clear-item-data="
@@ -68,7 +70,11 @@
           "
           @click-item="setDetal"
           @dblclick-item="(id: number) => openinfoModal(id, EntityTypes.detal)"
-          @pagination-fetch="loadDetal"
+          @pagination-fetch="
+            async data => {
+              await detalStore.getDetalRemains(data);
+            }
+          "
         />
       </section>
       <ModalDetal
@@ -101,17 +107,14 @@ import { useDetalStore } from '@/stores/detal';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 
-import OstatkiPCBDTable from '@/components/Sclad/OstatkPCBD/OstatkiPCBDTable.vue';
+import OstatkiPCBDTable from '@/components/Sclad/OstatkPCBD/OstatkiPCBDTable';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import {
   ActionEntityTypes,
   EntityTypes,
-  GetRemainsCbedDtoZodType,
-  GetRemainsDetalDtoType,
-  GetRemainsProductDtoZodType,
   ParentTypeEnum
 } from '@pksep/zod-shared';
 
@@ -123,12 +126,6 @@ const authStore = useAuthStore();
 const state = reactive({
   listDetalIds: [],
   listCbedIds: [],
-  isProductLoading: false,
-  isCbedLoading: false,
-  isDetalLoading: false,
-  isProductPaginating: false,
-  isCbedPaginating: false,
-  isDetalPaginating: false,
   activeEntity: {
     product: null,
     cbed: null,
@@ -146,10 +143,6 @@ const state = reactive({
     confirmModal: false
   },
   relative: {
-    parentType: null,
-    parentId: null
-  },
-  relativeDetal: {
     parentType: null,
     parentId: null
   },
@@ -204,11 +197,10 @@ const setCbed = ({ item, isActive }) => {
     isActive,
     isPassive: false
   };
-  state.relativeDetal = {
+  state.relative = {
     parentId: item.id,
     parentType: ParentTypeEnum.cbed
   };
-
   useSet({ entity: 'product', isActive });
   if (
     state.activeEntity['detal']?.isActive ||
@@ -227,11 +219,6 @@ const setProduct = ({ item, isActive }) => {
   };
 
   state.relative = {
-    parentId: item.id,
-    parentType: ParentTypeEnum.product
-  };
-
-  state.relativeDetal = {
     parentId: item.id,
     parentType: ParentTypeEnum.product
   };
@@ -255,48 +242,6 @@ const setProduct = ({ item, isActive }) => {
   }
   if (Array.isArray(item.listDetal)) {
     state.listDetalIds = item.listDetal.map(listDetalItem => listDetalItem.id);
-  }
-};
-
-const loadProduction = async (data: GetRemainsProductDtoZodType) => {
-  if (state.allProduct.length) {
-    state.isProductPaginating = true;
-  } else {
-    state.isProductLoading = true;
-  }
-  try {
-    await productStore.getProductRemains(data);
-  } finally {
-    state.isProductPaginating = false;
-    state.isProductLoading = false;
-  }
-};
-
-const loadCbed = async (data: GetRemainsCbedDtoZodType) => {
-  if (state.allCbed.length) {
-    state.isCbedPaginating = true;
-  } else {
-    state.isCbedLoading = true;
-  }
-  try {
-    await cbedStore.getCbedRemains(data);
-  } finally {
-    state.isCbedPaginating = false;
-    state.isCbedLoading = false;
-  }
-};
-
-const loadDetal = async (data: GetRemainsDetalDtoType) => {
-  if (state.allDetal.length) {
-    state.isDetalPaginating = true;
-  } else {
-    state.isDetalLoading = true;
-  }
-  try {
-    await detalStore.getDetalRemains(data);
-  } finally {
-    state.isDetalPaginating = false;
-    state.isDetalLoading = false;
   }
 };
 </script>

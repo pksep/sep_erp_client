@@ -42,12 +42,8 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     items: IConsumptionOrder[];
     type: ExpenditureTypeEnum[] | null;
     optionsType: IFilterTypeOption<ExpenditureTypeEnum>[];
-    loader: boolean;
-    isPaginating: boolean;
   }>({
     isScrolling: false,
-    isPaginating: false,
-    loader: false,
     page: 0,
     searchString: '',
     consumer: null,
@@ -71,7 +67,6 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     () => state.searchString,
     async () => {
       clearPagination();
-      state.loader = true;
       await fetchConsumptions();
     }
   );
@@ -81,7 +76,6 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     async () => {
       clearPagination();
       await nextTick();
-      state.loader = true;
       await fetchConsumptions();
     },
     {
@@ -107,9 +101,6 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
       if (!res) return null;
 
       state.items = getConsumptionOrder(getExpenditures.value);
-
-      state.loader = false;
-
       return res.rows;
     };
 
@@ -122,12 +113,8 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
 
   const paginationFetch = async (): Promise<void> => {
     state.page = state.page + 1;
-    try {
-      state.isPaginating = true;
-      await fetchConsumptions();
-    } finally {
-      state.isPaginating = false;
-    }
+
+    await fetchConsumptions();
   };
 
   const callPagination = (event: Event) => {
