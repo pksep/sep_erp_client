@@ -1,3 +1,19 @@
+# [1.3.0](https://github.com/pksep/sep_erp_client/compare/v1.2.0...v1.3.0) (2026-04-02)
+
+
+### Bug Fixes
+
+* lint ([11aca55](https://github.com/pksep/sep_erp_client/commit/11aca55f2e22cd5db1268f76b187bc0eea895253))
+* styles ([5ff5289](https://github.com/pksep/sep_erp_client/commit/5ff5289b193d2d2a71c7ce853498a1ab7b796400))
+* version ([0645e1e](https://github.com/pksep/sep_erp_client/commit/0645e1ec1c3731c5411e8054cf81cca5ff1392d0))
+
+
+### Features
+
+* add download chat logic ([91c7e27](https://github.com/pksep/sep_erp_client/commit/91c7e27f88fec7248216ae681dcd7c87f0707329))
+* add organization in chat url ([a8a1453](https://github.com/pksep/sep_erp_client/commit/a8a1453593f3d53a7375140feaf9ab0a9c640231))
+* hide version and add link from rustore ([b7ada2f](https://github.com/pksep/sep_erp_client/commit/b7ada2fdef86f2dea1e81a7b7dc67ea154cb1dc7))
+
 # [1.2.0](https://github.com/pksep/sep_erp_client/compare/v1.1.1...v1.2.0) (2026-03-06)
 
 
