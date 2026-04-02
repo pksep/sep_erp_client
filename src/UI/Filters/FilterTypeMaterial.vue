@@ -111,7 +111,8 @@ const unmountOpen = (isOpen: boolean): void => {
 };
 
 const handleChange = (value: string): void => {
-  emit('unmount-change', value.split(','));
+  const result = value === '' ? [] : value.split(',');
+  emit('unmount-change', result);
 };
 
 const fetchTypeMaterials = async (): Promise<void> => {

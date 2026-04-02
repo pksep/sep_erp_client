@@ -222,13 +222,8 @@ watch(
 
 const unmountChangeType = async (value: string[] | string): Promise<void> => {
   try {
+    if (!props.subtypeMaterial) return;
     const ids = Array.isArray(value) ? value : [value];
-
-    console.log(
-      value,
-      ids,
-      ids.map(id => Number(id))
-    );
 
     await fetchUpdatedSubtypeMaterial({
       instance_type: props.subtypeMaterial.instance_type,

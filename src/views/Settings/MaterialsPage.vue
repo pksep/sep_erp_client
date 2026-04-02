@@ -297,11 +297,17 @@ const unmount = async (res): Promise<void> => {
   if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
     state.dataToUpdate.density = +res.density;
     state.dataToUpdate.instance_type = state.instance;
-    state.dataToUpdate.parentMaterialId =
-      state.typeMaterialId || res.typeMaterial?.id;
+
+    const oldTypeMaterialIds = state.subtype?.typeMaterials?.map(
+      type => type.id
+    );
+    state.dataToUpdate.parentMaterialIds = [
+      ...oldTypeMaterialIds,
+      state.typeMaterialId || res.typeMaterial?.id
+    ];
 
     if (res?.typeMaterial) {
-      state.dataToUpdate.parentMaterialId = null;
+      state.dataToUpdate.parentMaterialIds = null;
       state.dataToUpdate.id = res.typeMaterial?.id;
       state.isShowConfirmEdit = true;
     } else {
