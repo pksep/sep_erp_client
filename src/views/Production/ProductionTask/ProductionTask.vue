@@ -43,6 +43,7 @@
             :selected-values="[stateTaskTable.status]"
             @change="unmountChangeStatus"
           />
+
           <div style="margin-top: 15px">
             <Loader v-if="state.loader" />
             <TaskTable
@@ -79,6 +80,7 @@
           </YButton>
         </div>
       </div>
+
       <div
         class="right-container"
         data-testid="ProductionTask-TaskByUsersTableContainer"
@@ -88,8 +90,9 @@
           data-testid="ProductionTask-MetalloworkingTOperation-Container"
           data-tour-id="ProductionTask-Accordion-Metal"
           title="Операции по металлообработке"
-          open
+          :open="state.isOpenMetalloworkingOperation"
           :type="AccordionTypeEnum.white"
+          @unmount-toggle="unmountToggleMetalloworkingOperation"
         >
           <TOperationList
             v-if="
@@ -102,13 +105,15 @@
             :select-production-task-id="state.selectProductionTaskId"
           />
         </Accordion>
+
         <Accordion
           class="accordion"
           data-testid="ProductionTask-AssemblyTOperation-Container"
           data-tour-id="ProductionTask-Accordion-Assembly"
           title="Операции по сборке"
-          open
+          :open="state.isOpenAssemblyOperation"
           :type="AccordionTypeEnum.white"
+          @unmount-toggle="unmountToggleAssemblyOperation"
         >
           <TOperationList
             v-if="
@@ -121,13 +126,15 @@
             :select-production-task-id="state.selectProductionTaskId"
           />
         </Accordion>
+
         <Accordion
           class="accordion"
           data-testid="ProductionTask-Empl-Container"
           data-tour-id="ProductionTask-Accordion-Executors"
           title="Исполнители"
-          open
+          :open="state.isOpenUsers"
           :type="AccordionTypeEnum.white"
+          @unmount-toggle="unmountToggleUsers"
         >
           <TaskByUsersTable
             data-testid="ProductionTask-TaskByUsersTable"
@@ -157,7 +164,7 @@
 <script setup lang="ts">
 import TaskTable from '@/views/Production/ProductionTask/TaskTable.vue';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
-import { onMounted, reactive, computed } from 'vue';
+import { onMounted, reactive, computed, watch } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
@@ -228,7 +235,10 @@ const state = reactive({
 
   metaloworkings: [],
   assembles: [],
-  loader: false
+  loader: false,
+  isOpenMetalloworkingOperation: false,
+  isOpenAssemblyOperation: false,
+  isOpenUsers: false
 });
 
 const unmountCloseModal = (): void => {
@@ -240,6 +250,18 @@ const unmountChangeDate = (date: Date): void => {
     state.selectProductionTaskId,
     date
   );
+};
+
+const unmountToggleMetalloworkingOperation = (isOpen: boolean): void => {
+  state.isOpenMetalloworkingOperation = isOpen;
+};
+
+const unmountToggleAssemblyOperation = (isOpen: boolean): void => {
+  state.isOpenAssemblyOperation = isOpen;
+};
+
+const unmountToggleUsers = (isOpen: boolean): void => {
+  state.isOpenUsers = isOpen;
 };
 
 const selectRows = async (item?: ModelProductionTask): Promise<void> => {
@@ -303,10 +325,16 @@ const fetchTOpeartionList = async (
       state.tOperationMetallList = [];
     }
 
-    if (data.productionOperationType === StockOrderType.ass) {
+    if (
+      data.productionOperationType === StockOrderType.ass &&
+      state.isOpenAssemblyOperation
+    ) {
       state.tOpeartionAssemblyList =
         await productionTaskStore.fetchTOpeartionList(data);
-    } else if (data.productionOperationType === StockOrderType.metall) {
+    } else if (
+      data.productionOperationType === StockOrderType.metall &&
+      state.isOpenMetalloworkingOperation
+    ) {
       state.tOperationMetallList =
         await productionTaskStore.fetchTOpeartionList(data);
     }
@@ -437,31 +465,68 @@ const selectedProductionType = (type: StockOrderType) => {
 };
 
 const fetchUsers = async (): Promise<void> => {
-  await usersStore.getAllUsers({ light: true, checkedCache: false });
+  if (state.isOpenUsers)
+    await usersStore.getAllUsers({ light: true, checkedCache: false });
 };
 
-const init = async (): Promise<void> => {
-  state.status = StatusProductionTaskEnum.active;
+const fetchOrders = async (): Promise<void> => {
   const assembleFetchFunc = async (): Promise<void> => {
-    state.assembles = await productionTaskStore.fetchGetTaskForAllUser(
-      EnumSubdivision.Assemble
-    );
+    if (state.isOpenUsers)
+      state.assembles = await productionTaskStore.fetchGetTaskForAllUser(
+        EnumSubdivision.Assemble
+      );
   };
 
   const metalloworkingFetchFunc = async (): Promise<void> => {
-    state.metaloworkings = await productionTaskStore.fetchGetTaskForAllUser(
-      EnumSubdivision.Metaloworking
-    );
+    if (state.isOpenUsers)
+      state.metaloworkings = await productionTaskStore.fetchGetTaskForAllUser(
+        EnumSubdivision.Metaloworking
+      );
   };
 
+  await Promise.all([assembleFetchFunc(), metalloworkingFetchFunc()]);
+};
+
+watch(
+  () => state.isOpenUsers,
+  async () => {
+    if (state.isOpenUsers) {
+      await fetchOrders();
+
+      await fetchUsers();
+      setExecuters();
+    }
+  },
+  {
+    once: true
+  }
+);
+
+watch(
+  () => state.isOpenAssemblyOperation,
+  () => {
+    filterByProductionTask(StockOrderType.ass);
+  },
+  {
+    once: true
+  }
+);
+
+watch(
+  () => state.isOpenMetalloworkingOperation,
+  () => {
+    filterByProductionTask(StockOrderType.metall);
+  },
+  {
+    once: true
+  }
+);
+
+const init = async (): Promise<void> => {
+  state.status = StatusProductionTaskEnum.active;
+
   // Вызываем функции одновременно, чтобы не блокировать поочередный вызов
-  const promises = [
-    fetchProductionTask(),
-    fetchUsers(),
-    assembleFetchFunc(),
-    metalloworkingFetchFunc(),
-    filterByProductionTask()
-  ];
+  const promises = [fetchProductionTask(), filterByProductionTask()];
   await Promise.all(promises);
   onboardingStore.registerTour('production-task-tour', productionTaskTour);
   setExecuters();
