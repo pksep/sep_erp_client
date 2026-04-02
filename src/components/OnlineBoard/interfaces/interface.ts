@@ -12,8 +12,9 @@ import {
 } from '@pksep/zod-shared';
 import { IRangeForDatePicker } from '@pksep/yui';
 import { ComputedRef } from 'vue';
+import { ITableProps } from '@/UI/interfaces/interfaces';
 
-export interface IOperationTabelProps {
+export interface IOperationTabelProps extends ITableProps {
   page: number;
   searchString: string;
   workingType?: StockOrderType;
@@ -26,7 +27,7 @@ export interface IOperationTabelProps {
 
 export interface IOperationTableEmit {
   (e: 'unmount-search', value: string): void;
-  (e: 'unmount-pagination', page: number): void;
+  (e: 'unmount-pagination', event: Event): void;
   (e: 'unmount-ban-mark', mark: ModelMarks, taskId: number): void;
   (
     e: 'unmount-change-operations',
@@ -63,7 +64,9 @@ export interface IBoardFilterProps {
   tooltipTextDate: string | undefined | null;
 }
 
-export interface IOperationTableProduction extends ITotalTimeForOnlineBoard {
+export interface IOperationTableProduction
+  extends ITotalTimeForOnlineBoard,
+    ITableProps {
   items?: any[];
   workingType: StockOrderType;
   searchString?: string;
@@ -74,7 +77,7 @@ export interface IOperationTableProduction extends ITotalTimeForOnlineBoard {
 export interface IOperationTableProductionEmit {
   (e: 'unmount-dbclick', item: any): void;
   (e: 'unmount-search', value: string): void;
-  (e: 'unmount-pagination', page: number): void;
+  (e: 'unmount-pagination', event: Event): void;
   (e: 'unmount-ban-mark', mark: ModelMarks, taskId: number): void;
   (
     e: 'unmount-change-operations',

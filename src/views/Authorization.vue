@@ -139,7 +139,6 @@
               v-if="!state.isNotLogin"
               class="authorization__nav-button authorization__nav-button--back"
               data-testid="Authorization-Login-ButtonExit"
-              size="large"
               tabindex="0"
               type="ghost"
               @click="state.isNotLogin = true"
@@ -196,6 +195,7 @@ import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import NewYearLights from '@/UI/Holidays/NewYearLights.vue';
+import { ILoginData } from '@/components/Authorization/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -204,21 +204,31 @@ const router = useRouter();
 
 const emits = defineEmits(['exit']);
 
-const state = reactive({
+const state = reactive<{
+  loginData: ILoginData;
+  loading: boolean;
+  image: string[];
+  isNotLogin: boolean;
+  isDisabledLogin: boolean;
+  sessions: any;
+}>({
   loginData: {
     tabels: [],
     logins: [],
     profiles: [],
-    password: ''
+    password: '',
+    login: '',
+    tabel: '',
+    id: 0
   },
   loading: false,
   image: [],
   isNotLogin: true,
   isDisabledLogin: false,
-  getUsers: computed(() => usersStore.getUsers),
-  getAuth: computed(() => authStore.getAuth),
   sessions: null
 });
+
+const getAuth = computed(() => authStore.getAuth);
 
 const unAuth = (): void => authStore.unAuth();
 
@@ -257,7 +267,7 @@ const login = async (data: {
     router.replace('/');
   }
 
-  if (!state.getAuth?.id) {
+  if (!getAuth.value?.id) {
     unAuth();
     emits('exit');
     return window.location.reload();
@@ -288,7 +298,10 @@ onMounted(async () => {
         .map(String),
       logins: userList.map(item => item.login),
       profiles: userList,
-      password: ''
+      password: '',
+      login: '',
+      tabel: '',
+      id: 0
     };
 
     const sessionForRemove = state.sessions.filter(
@@ -327,11 +340,14 @@ main.authorization:has(.authorization__toolbar) {
 
 section.authorization__block {
   border-radius: 25px;
-  padding: 45px 10px;
-  padding-block: 44px;
+  padding: 45px 50px 60px 50px;
   min-height: calc(100dvh - 2 * var(--max-padding));
   background: var(--white);
   overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .authorization__block--relative {
@@ -348,9 +364,10 @@ article.authorization__block-sessions {
   --radius: 20px;
   --background: rgba(255, 255, 255, 0.5);
   max-width: 725px;
+  width: 100%;
   height: calc(100% - 25px);
   display: grid;
-  margin: 25px auto 0;
+  margin: 0 auto;
   justify-content: center;
   justify-items: center;
   align-content: start;
@@ -358,6 +375,10 @@ article.authorization__block-sessions {
   padding: 40px;
   background: var(--gradient4);
   border-radius: 25px;
+}
+
+section.authorization__block:has(article.authorization__block-sessions) {
+  padding: 70px 50px 50px 50px;
 }
 
 .authorization__account-scroll {
@@ -380,7 +401,6 @@ article.authorization__block-sessions {
   --width: var(--selection-width, 461px);
   cursor: pointer;
   padding: 16.5px 15px;
-  border: 0;
   background-color: var(--background);
   border-radius: var(--radius, 20px);
   display: grid;
@@ -398,7 +418,7 @@ article.authorization__block-sessions {
   &:deep(.select-list-yui-kit__current.active-yui-kit) {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
-    border: 0;
+    border-bottom: 0;
   }
 }
 
@@ -560,7 +580,7 @@ figure.authorization__logo-figure {
 
 .authorization__nav-button--back {
   color: var(--tooltip-background-color);
-  padding: 11.5px 13px;
+  /* padding: 11.5px 13px; */
   gap: 10px;
 }
 
@@ -569,8 +589,7 @@ figure.authorization__logo-figure {
 }
 
 .authorization__block-sessions-login--page :deep(.authorization__block--login) {
-  margin-top: 40px;
-  margin-bottom: 70px;
+  margin-top: 7vh;
 }
 
 @keyframes --remove-padding-zoom {
@@ -643,6 +662,7 @@ figure.authorization__logo-figure {
     min-height: auto;
     position: initial;
     height: min-content;
+
     & h2.authorization__block-sessions__subheading {
       font-size: 30.4px;
     }

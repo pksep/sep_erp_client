@@ -157,15 +157,6 @@ export const onlineBoardProductionTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProduction-thUrgencyDate"]'
-    },
-    content: {
-      title: 'Дата по срочности',
-      description: 'Дата, определяющая срочность выполнения заказа.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="OperationTableProduction-startTime"]'
     },
     content: {

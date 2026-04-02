@@ -140,13 +140,7 @@ const state = reactive<IProdTaskState>({
 });
 
 const dateTooltip = computed(() => {
-  switch (props.type) {
-    case StockOrderType.ass:
-      return 'Дата по срочности';
-
-    default:
-      return 'По требуемой дате готовности';
-  }
+  return 'По требуемой дате готовности';
 });
 
 watch(

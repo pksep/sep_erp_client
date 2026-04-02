@@ -73,99 +73,115 @@
     </template>
 
     <template #body>
-      <OrderTooltip
-        v-for="item in items"
-        :key="item.id"
-        :data-testid="`${props.dataTestid}-Tooltip${item.id}`"
-        :items="item.tooltips"
-        :type="item.tooltipType"
-      >
-        <template #default="{ handleMouseLeave, handleMouseEnter }">
-          <YTableRow
-            class="order-suppliers-table__row"
-            :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row`"
-            @dblclick="handleDoubleClick(item)"
-            @mouseenter="handleMouseEnter"
-            @mouseleave="handleMouseLeave"
-          >
-            <!-- № Заказа -->
-            <YTableTd
-              class="order-suppliers-table__td"
-              :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdNumber`"
-            >
-              {{ item.numberOrder }}
-            </YTableTd>
+      <template v-if="isLoading">
+        <YTableRow v-for="l in 5" :key="l" class="order-suppliers-table__row">
+          <YTableTd v-for="i in 7" :key="i" class="order-suppliers-table__td">
+            <YSkeleton class="order-suppliers-table__skeleton" />
+          </YTableTd>
+        </YTableRow>
+      </template>
 
-            <!-- Дата создания -->
-            <YTableTd
-              class="order-suppliers-table__td center"
-              :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateCreate`"
+      <template v-else>
+        <OrderTooltip
+          v-for="item in items"
+          :key="item.id"
+          :data-testid="`${props.dataTestid}-Tooltip${item.id}`"
+          :items="item.tooltips"
+          :type="item.tooltipType"
+        >
+          <template #default="{ handleMouseLeave, handleMouseEnter }">
+            <YTableRow
+              class="order-suppliers-table__row"
+              :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row`"
+              @dblclick="handleDoubleClick(item)"
+              @mouseenter="handleMouseEnter"
+              @mouseleave="handleMouseLeave"
             >
-              {{ item.dateCreation }}
-            </YTableTd>
+              <!-- № Заказа -->
+              <YTableTd
+                class="order-suppliers-table__td"
+                :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdNumber`"
+              >
+                {{ item.numberOrder }}
+              </YTableTd>
 
-            <!-- Наименование поставщика -->
-            <YTableTd
-              v-if="item.type === EnumOrderSuppliers.provider"
-              class="order-suppliers-table__td link"
-              :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdName`"
-              @click="handleClickName(item)"
-            >
-              {{ item.name }}
-            </YTableTd>
+              <!-- Дата создания -->
+              <YTableTd
+                class="order-suppliers-table__td center"
+                :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateCreate`"
+              >
+                {{ item.dateCreation }}
+              </YTableTd>
 
-            <YTableTd
-              v-else
-              class="order-suppliers-table__td"
-              :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdName`"
-            >
-              <YBadges
-                disabled
-                :text="item.name"
-                :type="item.nameBadgesStatus"
-              />
-            </YTableTd>
+              <!-- Наименование поставщика -->
+              <YTableTd
+                v-if="item.type === EnumOrderSuppliers.provider"
+                class="order-suppliers-table__td link"
+                :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdName`"
+                @click="handleClickName(item)"
+              >
+                {{ item.name }}
+              </YTableTd>
 
-            <!-- № счета и дата -->
-            <YTableTd
-              class="order-suppliers-table__td center"
-              :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdNumberBill`"
-            >
-              {{ item.numberBill }}
-            </YTableTd>
+              <YTableTd
+                v-else
+                class="order-suppliers-table__td"
+                :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdName`"
+              >
+                <YBadges
+                  disabled
+                  :text="item.name"
+                  :type="item.nameBadgesStatus"
+                />
+              </YTableTd>
 
-            <!-- Сумма, руб -->
-            <YTableTd
-              class="order-suppliers-table__td order-suppliers-table__td_center"
-              :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdSum`"
-            >
-              {{ item.sum }}
-            </YTableTd>
+              <!-- № счета и дата -->
+              <YTableTd
+                class="order-suppliers-table__td center"
+                :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdNumberBill`"
+              >
+                {{ item.numberBill }}
+              </YTableTd>
 
-            <!-- Дата прихода -->
-            <YTableTd
-              class="order-suppliers-table__td center"
-              :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateComing`"
-            >
-              {{ item.dateArrival }}
-            </YTableTd>
+              <!-- Сумма, руб -->
+              <YTableTd
+                class="order-suppliers-table__td order-suppliers-table__td_center"
+                :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdSum`"
+              >
+                {{ item.sum }}
+              </YTableTd>
 
-            <!-- Статус -->
-            <YTableTd
-              class="order-suppliers-table__td"
-              :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdStatus`"
-            >
-              <YBadges
-                class="order-suppliers-table__badges"
-                disabled
-                :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdStatus-Badges`"
-                :text="item.status"
-                :type="item.badgesStatus"
-              />
-            </YTableTd>
-          </YTableRow>
-        </template>
-      </OrderTooltip>
+              <!-- Дата прихода -->
+              <YTableTd
+                class="order-suppliers-table__td center"
+                :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateComing`"
+              >
+                {{ item.dateArrival }}
+              </YTableTd>
+
+              <!-- Статус -->
+              <YTableTd
+                class="order-suppliers-table__td"
+                :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdStatus`"
+              >
+                <YBadges
+                  class="order-suppliers-table__badges"
+                  disabled
+                  :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdStatus-Badges`"
+                  :text="item.status"
+                  :type="item.badgesStatus"
+                />
+              </YTableTd>
+            </YTableRow>
+          </template>
+        </OrderTooltip>
+      </template>
+
+      <YTableRow v-if="isPaginating" class="order-suppliers-table__row">
+        <YTableTd v-for="i in 7" :key="i" class="order-suppliers-table__td">
+          <YSkeleton class="order-suppliers-table__skeleton" />
+        </YTableTd>
+      </YTableRow>
 
       <Teleport to="body">
         <ModalWorker
@@ -197,6 +213,7 @@ import {
   IOrderSuppliersItem,
   IOrderSuppliersTableEmit
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
+import { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { ModelStockOrder } from '@pksep/zod-shared';
 import { reactive } from 'vue';
@@ -210,11 +227,14 @@ const props = withDefaults(
     {
       items: IOrderSuppliersItem[];
       searchValue?: string;
-    } & IDataTestidProp
+    } & IDataTestidProp &
+      ITableLoadProps
   >(),
   {
     dataTestid: 'OrderSuppliersTable',
-    searchValue: ''
+    searchValue: '',
+    isLoading: false,
+    isPaginating: false
   }
 );
 
@@ -327,5 +347,9 @@ th.order-suppliers-table__th {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;
+}
+
+.order-suppliers-table__skeleton {
+  min-height: 1lh;
 }
 </style>

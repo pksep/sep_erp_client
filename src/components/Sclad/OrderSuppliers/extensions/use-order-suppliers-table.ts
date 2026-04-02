@@ -105,8 +105,12 @@ const useOrderSuppliersTable = (
     items: IOrderSuppliersItem[];
     status?: EnumStatusOrder[];
     optionStatus: ITagOption<EnumStatusOrder>[];
+    isPagination?: boolean;
+    loader?: boolean;
   }>({
     isScrolling: false,
+    isPagination: false,
+    loader: false,
     page: 0,
     searchString: options?.filters?.q || '',
     type: options?.filters?.type || 3,
@@ -138,6 +142,7 @@ const useOrderSuppliersTable = (
   watch(
     [() => state.type, () => state.searchString, range, () => state.status],
     async () => {
+      state.loader = true;
       clearPagination();
       await fetchOrderSuppliers();
     },
@@ -227,8 +232,14 @@ const useOrderSuppliersTable = (
   };
 
   const paginationFetch = async (): Promise<void> => {
+    state.isPagination = true;
     state.page += 1;
-    await fetchOrderSuppliers();
+
+    try {
+      await fetchOrderSuppliers();
+    } finally {
+      state.isPagination = false;
+    }
   };
 
   // Форматирует данные stockOrder в OrderSupplier

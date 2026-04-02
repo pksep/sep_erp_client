@@ -53,13 +53,6 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-cbed-table__th deficit-cbed-table__th_date-urgency"
-          :data-testid="`${dataTestid}-HeadRow-ThDateUrgency`"
-        >
-          Дата срочности
-        </YTableTh>
-
-        <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_date-shipment"
           :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
         >
@@ -186,200 +179,208 @@
     </template>
 
     <template #body>
-      <YTableRow
-        v-for="(cbed, inx) of state.items"
-        :key="cbed.id"
-        class="deficit-cbed-table__row"
-        :data-testid="`${dataTestid}-Row${cbed.id}`"
-        @mousedown="handleChangeSelectCbed(!cbed.isSelected, cbed)"
-      >
-        <!-- Checkbox -->
-        <YTableTd
-          class="deficit-cbed-table__td"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdCheckbox`"
-          @click.stop="handleChangeSelectCbed(!cbed.isSelected, cbed)"
-          @mousedown.stop
+      <template v-if="isLoading">
+        <YTableRow v-for="l in 5" :key="l" class="deficit-cbed-table__row">
+          <YTableTd v-for="i in 16" :key="i" class="deficit-cbed-table__td">
+            <YSkeleton class="deficit-cbed-table__skeleton" />
+          </YTableTd>
+        </YTableRow>
+      </template>
+
+      <template v-else>
+        <YTableRow
+          v-for="(cbed, inx) of state.items"
+          :key="cbed.id"
+          class="deficit-cbed-table__row"
+          :data-testid="`${dataTestid}-Row${cbed.id}`"
+          @mousedown="handleChangeSelectCbed(!cbed.isSelected, cbed)"
         >
-          <div
-            class="deficit-cbed-table__wrapper"
-            :data-testid="`${dataTestid}-Row${cbed.id}-TdCheckbox-Wrapper`"
+          <!-- Checkbox -->
+          <YTableTd
+            class="deficit-cbed-table__td"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdCheckbox`"
+            @click.stop="handleChangeSelectCbed(!cbed.isSelected, cbed)"
+            @mousedown.stop
           >
-            <YCheckbox
-              v-model="cbed.isSelected"
+            <div
+              class="deficit-cbed-table__wrapper"
+              :data-testid="`${dataTestid}-Row${cbed.id}-TdCheckbox-Wrapper`"
+            >
+              <YCheckbox
+                v-model="cbed.isSelected"
+                size="small"
+                :data-testid="`${dataTestid}-Row${cbed.id}-TdCheckbox-Wrapper-Checkbox`"
+                @change="value => handleChangeSelectCbed(value, cbed)"
+                @click.stop
+                @mousedown.stop
+              />
+            </div>
+          </YTableTd>
+
+          <!-- Действия -->
+          <YTableTd
+            class="deficit-cbed-table__td"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdPopover`"
+            @click.stop="togglePopover(cbed.id, $event)"
+            @mousedown.stop
+          >
+            <div class="deficit-cbed-table__wrapper">
+              <YPopover
+                tooltip="Заказы, Примечание"
+                :data-testid="`${dataTestid}-Row${cbed.id}-TdPopover-Popover`"
+                :is-show="statePopover.popoverOpen[cbed.id]"
+                :options="cbed.popover"
+                @close="closePopover(cbed.id)"
+              />
+            </div>
+          </YTableTd>
+
+          <!-- № -->
+          <YTableTd
+            class="deficit-cbed-table__td center"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdIndex`"
+          >
+            {{ inx + 1 }}
+          </YTableTd>
+
+          <!-- Обозначение -->
+          <YTableTd
+            class="deficit-cbed-table__td"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdDesignation`"
+          >
+            {{ cbed.designation }}
+          </YTableTd>
+
+          <!-- Наименование -->
+          <YTableTd
+            class="deficit-cbed-table__td"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdName`"
+            @click.stop="handleClickOnName(cbed)"
+            @mousedown.stop
+          >
+            <TableNameCell
+              :attention="cbed.attention"
+              :data-testid="`${dataTestid}-Row${cbed.id}-TdName-TableNameCell`"
+              :description="cbed.description"
+              :discontinued="cbed.discontinued"
+            >
+              {{ cbed.name }}
+            </TableNameCell>
+          </YTableTd>
+
+          <!-- Дата плановой отгрузки -->
+          <YTableTd
+            class="deficit-cbed-table__td center"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdPlanDate`"
+          >
+            {{ cbed.dateByShipment }}
+          </YTableTd>
+
+          <!-- Дефицит -->
+          <YTableTd
+            class="deficit-cbed-table__td center"
+            :class="{
+              'deficit-cbed-table__td_normal': cbed.deficit >= 0,
+              'deficit-cbed-table__td_red': cbed.deficit < 0
+            }"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdDeficit`"
+          >
+            {{ cbed.deficit }}
+          </YTableTd>
+
+          <!-- Потребность по заказам склада -->
+          <YTableTd
+            class="deficit-cbed-table__td center link"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdDemand`"
+            @click.stop="handleClickOnDemand(cbed)"
+            @mousedown.stop
+          >
+            {{ cbed.demand }}
+          </YTableTd>
+
+          <!-- Остаток -->
+          <YTableTd
+            class="deficit-cbed-table__td center"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdRemaining`"
+          >
+            {{ cbed.remaining }}
+          </YTableTd>
+
+          <!-- Статус -->
+          <YTableTd
+            class="deficit-cbed-table__td"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdOrderedStatus`"
+          >
+            <YBadges disabled :text="cbed.status" :type="cbed.statusType" />
+          </YTableTd>
+
+          <!-- Минимальный остаток -->
+          <YTableTd
+            class="deficit-cbed-table__td center"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdMinStock`"
+          >
+            {{ cbed.minRemaining }}
+          </YTableTd>
+
+          <!-- Рекомендуемый остаток -->
+          <YTableTd
+            class="deficit-cbed-table__td center"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdRecStock`"
+          >
+            {{ cbed?.recommendedRemaining }}
+          </YTableTd>
+
+          <!-- Норма времени на одну единицу -->
+          <YTableTd
+            class="deficit-cbed-table__td center"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdNormTime`"
+          >
+            {{ cbed.timeNorm }}
+          </YTableTd>
+
+          <!-- СВОЕ -->
+          <YTableTd
+            class="deficit-cbed-table__td"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdOwnQty`"
+          >
+            <YInputNumber
+              v-model="cbed.myQuantity"
+              class="deficit-cbed-table__input minor"
               size="small"
-              :data-testid="`${dataTestid}-Row${cbed.id}-TdCheckbox-Wrapper-Checkbox`"
-              @change="value => handleChangeSelectCbed(value, cbed)"
+              is-integer
+              :data-testid="`${dataTestid}-Row${cbed.id}-TdOwnQty-Input`"
+              :min="0"
               @click.stop
               @mousedown.stop
+              @update:model-value="value => handleInputCount(cbed, value)"
             />
-          </div>
-        </YTableTd>
+          </YTableTd>
 
-        <!-- Действия -->
-        <YTableTd
-          class="deficit-cbed-table__td"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdPopover`"
-          @click.stop="togglePopover(cbed.id, $event)"
-          @mousedown.stop
-        >
-          <div class="deficit-cbed-table__wrapper">
-            <YPopover
-              tooltip="Заказы, Примечание"
-              :data-testid="`${dataTestid}-Row${cbed.id}-TdPopover-Popover`"
-              :is-show="statePopover.popoverOpen[cbed.id]"
-              :options="cbed.popover"
-              @close="closePopover(cbed.id)"
-            />
-          </div>
-        </YTableTd>
-
-        <!-- № -->
-        <YTableTd
-          class="deficit-cbed-table__td center"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdIndex`"
-        >
-          {{ inx + 1 }}
-        </YTableTd>
-
-        <!-- Обозначение -->
-        <YTableTd
-          class="deficit-cbed-table__td"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdDesignation`"
-        >
-          {{ cbed.designation }}
-        </YTableTd>
-
-        <!-- Наименование -->
-        <YTableTd
-          class="deficit-cbed-table__td"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdName`"
-          @click.stop="handleClickOnName(cbed)"
-          @mousedown.stop
-        >
-          <TableNameCell
-            :attention="cbed.attention"
-            :data-testid="`${dataTestid}-Row${cbed.id}-TdName-TableNameCell`"
-            :description="cbed.description"
-            :discontinued="cbed.discontinued"
+          <!-- Заказано на производстве -->
+          <YTableTd
+            class="deficit-cbed-table__td center"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdOrderedByProduction`"
           >
-            {{ cbed.name }}
-          </TableNameCell>
-        </YTableTd>
+            {{ cbed.orderedByProduction }}
+          </YTableTd>
 
-        <!-- Дата срочности -->
-        <YTableTd
-          class="deficit-cbed-table__td center"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdUrgencyDate`"
-        >
-          {{ cbed.dateByUrgency }}
-        </YTableTd>
+          <!-- Реальный остаток с учетом планируемых отгрузок и планируемого производства -->
+          <YTableTd
+            class="deficit-cbed-table__td center"
+            :class="{
+              'deficit-cbed-table__td_normal': cbed.realRemaining >= 0,
+              'deficit-cbed-table__td_red': cbed.realRemaining < 0
+            }"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdRealStock`"
+          >
+            {{ cbed.realRemaining }}
+          </YTableTd>
+        </YTableRow>
+      </template>
 
-        <!-- Дата плановой отгрузки -->
-        <YTableTd
-          class="deficit-cbed-table__td center"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdPlanDate`"
-        >
-          {{ cbed.dateByShipment }}
-        </YTableTd>
-
-        <!-- Дефицит -->
-        <YTableTd
-          class="deficit-cbed-table__td center"
-          :class="{
-            'deficit-cbed-table__td_normal': cbed.deficit >= 0,
-            'deficit-cbed-table__td_red': cbed.deficit < 0
-          }"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdDeficit`"
-        >
-          {{ cbed.deficit }}
-        </YTableTd>
-
-        <!-- Потребность по заказам склада -->
-        <YTableTd
-          class="deficit-cbed-table__td center link"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdDemand`"
-          @click.stop="handleClickOnDemand(cbed)"
-          @mousedown.stop
-        >
-          {{ cbed.demand }}
-        </YTableTd>
-
-        <!-- Остаток -->
-        <YTableTd
-          class="deficit-cbed-table__td center"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdRemaining`"
-        >
-          {{ cbed.remaining }}
-        </YTableTd>
-
-        <!-- Статус -->
-        <YTableTd
-          class="deficit-cbed-table__td"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdOrderedStatus`"
-        >
-          <YBadges disabled :text="cbed.status" :type="cbed.statusType" />
-        </YTableTd>
-
-        <!-- Минимальный остаток -->
-        <YTableTd
-          class="deficit-cbed-table__td center"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdMinStock`"
-        >
-          {{ cbed.minRemaining }}
-        </YTableTd>
-
-        <!-- Рекомендуемый остаток -->
-        <YTableTd
-          class="deficit-cbed-table__td center"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdRecStock`"
-        >
-          {{ cbed?.recommendedRemaining }}
-        </YTableTd>
-
-        <!-- Норма времени на одну единицу -->
-        <YTableTd
-          class="deficit-cbed-table__td center"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdNormTime`"
-        >
-          {{ cbed.timeNorm }}
-        </YTableTd>
-
-        <!-- СВОЕ -->
-        <YTableTd
-          class="deficit-cbed-table__td"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdOwnQty`"
-        >
-          <YInputNumber
-            v-model="cbed.myQuantity"
-            class="deficit-cbed-table__input minor"
-            size="small"
-            is-integer
-            :data-testid="`${dataTestid}-Row${cbed.id}-TdOwnQty-Input`"
-            :min="0"
-            @click.stop
-            @mousedown.stop
-            @update:model-value="value => handleInputCount(cbed, value)"
-          />
-        </YTableTd>
-
-        <!-- Заказано на производстве -->
-        <YTableTd
-          class="deficit-cbed-table__td center"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdOrderedByProduction`"
-        >
-          {{ cbed.orderedByProduction }}
-        </YTableTd>
-
-        <!-- Реальный остаток с учетом планируемых отгрузок и планируемого производства -->
-        <YTableTd
-          class="deficit-cbed-table__td center"
-          :class="{
-            'deficit-cbed-table__td_normal': cbed.realRemaining >= 0,
-            'deficit-cbed-table__td_red': cbed.realRemaining < 0
-          }"
-          :data-testid="`${dataTestid}-Row${cbed.id}-TdRealStock`"
-        >
-          {{ cbed.realRemaining }}
+      <YTableRow v-if="isPaginating" class="deficit-cbed-table__row">
+        <YTableTd v-for="i in 16" :key="i" class="deficit-cbed-table__td">
+          <YSkeleton class="deficit-cbed-table__skeleton" />
         </YTableTd>
       </YTableRow>
 
@@ -739,7 +740,6 @@ th.deficit-cbed-table__th {
   width: 260px;
 }
 
-.deficit-cbed-table__th_date-urgency,
 .deficit-cbed-table__th_date-shipment {
   width: 100px;
 }
@@ -810,5 +810,13 @@ th.deficit-cbed-table__th {
 
 .deficit-cbed-table__search {
   max-width: 590px;
+}
+
+.deficit-cbed-table__skeleton {
+  min-height: 1lh;
+}
+
+.deficit-cbed-table__td:nth-child(15) .deficit-cbed-table__skeleton {
+  min-height: 30px;
 }
 </style>

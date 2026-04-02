@@ -6,6 +6,7 @@
         <YSwitch
           data-testid="Revision-Switch"
           :default-value="$tt('revisionEntityTypes', state.typeObject)"
+          :disabled="isDisabledSwitch"
           :items="state.arrData"
           @change="({ index }) => changeTypeObject(index)"
         />
@@ -20,6 +21,7 @@
       <div class="revision__tables" data-testid="Revision-Div-MainContainer">
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.product"
+          ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Products"
           :is-type-changed="state.isTypeChanged"
           :items="state.allProduct"
@@ -34,6 +36,7 @@
         />
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.cbed"
+          ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Cbeds"
           :is-type-changed="state.isTypeChanged"
           :items="state.allCbed"
@@ -48,6 +51,7 @@
         />
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.detal"
+          ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Detals"
           :is-type-changed="state.isTypeChanged"
           :items="state.allDetal"
@@ -62,6 +66,7 @@
         />
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.material"
+          ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Materials"
           :is-type-changed="state.isTypeChanged"
           :items="state.getAllMaterials"
@@ -76,6 +81,7 @@
         />
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.instrument"
+          ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Instruments"
           :is-type-changed="state.isTypeChanged"
           :items="state.getAllInstruments"
@@ -91,6 +97,7 @@
 
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.equipment"
+          ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-equipments"
           :is-type-changed="state.isTypeChanged"
           :items="state.getAllEquipment"
@@ -106,6 +113,7 @@
 
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.inventary"
+          ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-inventaries"
           :is-type-changed="state.isTypeChanged"
           :items="state.getAllInventaries"
@@ -170,11 +178,10 @@
       :open="state.openModal.equipment"
       @unmount-close="state.openModal.equipment = false"
     />
-    <Loader v-if="state.loader" data-testid="Revision-Loader" />
   </BasePage>
 </template>
 <script setup lang="ts">
-import { reactive, computed, ref, onBeforeMount } from 'vue';
+import { reactive, computed, onBeforeMount } from 'vue';
 import { showMessage } from '@/utils/';
 import { useScladStore } from '@/stores/sclad';
 import { useDetalStore } from '@/stores/detal';
@@ -208,6 +215,7 @@ import { useInventaryStore } from '@/stores/inventary';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import ModalEquipmentInformation from '@/components/Equipment/ModalInformation.vue';
 import ModalInventaryInformation from '@/components/Inventary/ModalInformation.vue';
+import { useTemplateRef } from 'vue';
 
 const route = useRoute();
 
@@ -221,7 +229,6 @@ const equipmentStore = useEquipmentStore();
 const inventaryStore = useInventaryStore();
 
 const state = reactive({
-  loader: false,
   arrData: [
     $tt('revisionEntityTypes', RevisionEntityTypes.product),
     $tt('revisionEntityTypes', RevisionEntityTypes.cbed),
@@ -271,7 +278,21 @@ const state = reactive({
   getAllInventaries: computed(() => inventaryStore.getInventary),
   getInventaryCount: computed(() => inventaryStore.getInventaryCount)
 });
-const tableRevisionRef = ref(null);
+const tableRevisionRef =
+  useTemplateRef<InstanceType<typeof TableHistoryRevision>>('tableRevisionRef');
+const tableRevision =
+  useTemplateRef<InstanceType<typeof TableRevisionPagination>>('tableRevision');
+
+const isDisabledSwitch = computed<boolean>(() => {
+  if (!tableRevision.value || !tableRevisionRef.value) return false;
+
+  return (
+    tableRevision.value.state.loader ||
+    tableRevision.value.state.isPaginating ||
+    tableRevisionRef.value.state.loader ||
+    tableRevisionRef.value.state.isPaginating
+  );
+});
 
 const unmountDetalTable = async (data: ModelDetal): Promise<void> => {
   state.parametrs.detal = data.id;
@@ -340,7 +361,6 @@ const unmountTable = async (data: any): Promise<void> => {
 const filterType = (inx: number): void | boolean => {
   state.selectItem = inx;
 
-  state.loader = true;
   switch (state.selectItem) {
     case 0:
       state.typeObject = RevisionEntityTypes.product;
@@ -366,8 +386,6 @@ const filterType = (inx: number): void | boolean => {
     default:
       return false;
   }
-
-  state.loader = false;
 };
 
 onBeforeMount(async () => {
