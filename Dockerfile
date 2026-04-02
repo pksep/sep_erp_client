@@ -10,7 +10,7 @@ ENV CI=1
 ENV PNPM_SKIP_PREPARE=1
 
 COPY package.json bun.lock ./
-RUN bun install --frozen-lockfile
+RUN bun install
 
 ARG ENV_FILE=.env.production
 COPY . .
