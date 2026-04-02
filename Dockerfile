@@ -3,20 +3,20 @@ FROM node:22-alpine AS build
 
 WORKDIR /app
 
-RUN npm install -g pnpm
+RUN npm install -g bun
 
 # Отключаем prepare / postinstall в CI
 ENV CI=1
 ENV PNPM_SKIP_PREPARE=1
 
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
 ARG ENV_FILE=.env.production
 COPY . .
 COPY ${ENV_FILE} ./.env.production
 
-RUN pnpm run build
+RUN bun run build
 
 # ---------- Production Stage ----------
 FROM nginx:stable-alpine AS production
