@@ -1,6 +1,10 @@
+import { ITableLoadProps } from '@/UI/interfaces/interfaces';
+import { IDataTestidProp } from '@/utils/types/types';
 import { ModelProductDeficit, statusWorkingsDeficit } from '@pksep/zod-shared';
 
-export interface IDeficitIzdTableProps {
+export interface IDeficitIzdTableProps
+  extends IDataTestidProp,
+    ITableLoadProps {
   products: ModelProductDeficit[];
 }
 
@@ -23,7 +27,6 @@ export interface IProductDeficitWithProps extends ModelProductDeficit {
   status: statusWorkingsDeficit.notOrder | statusWorkingsDeficit.order;
   statusColor: TProductDeficitStatus;
   popoverOptions: { value: string; function: () => void }[];
-  dateByUrgency: string;
   datePlane: string;
   recommendedBalance: number;
 }

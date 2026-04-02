@@ -1,48 +1,141 @@
 <template>
-  <BasePage class="task-by-operation">
+  <BasePage
+    class="task-by-operation"
+    data-testid="TaskByOperationMetalloworking"
+  >
     <template #title> Производственные задания по операции </template>
 
     <template #default>
-      <div id="task-by-operation-content" class="task-by-operation__content">
-        <div class="task-by-operation__label">
-          <div class="task-by-operation__label-title">Операция:</div>
-          <div class="task-by-operation__equipment">
+      <div
+        id="task-by-operation-content"
+        class="task-by-operation__content"
+        data-testid="TaskByOperationMetalloworking-Content"
+      >
+        <div
+          class="task-by-operation__label"
+          data-testid="TaskByOperationMetalloworking-Content-OperationLabel"
+        >
+          <div
+            class="task-by-operation__label-title"
+            data-testid="TaskByOperationMetalloworking-Content-OperationLabel-Title"
+          >
+            Операция:
+          </div>
+          <div
+            class="task-by-operation__equipment"
+            data-testid="TaskByOperationMetalloworking-Content-OperationLabel-Name"
+          >
             {{ state.data.operation?.name }}
           </div>
         </div>
 
-        <div class="task-by-operation__label">
-          <YCalendar is-range :range @change="handleChange" />
+        <div
+          class="task-by-operation__row"
+          data-testid="TaskByOperationMetalloworking-Content-Row"
+        >
+          <div
+            class="task-by-operation__label"
+            data-testid="TaskByOperationMetalloworking-Content-Row-Label"
+          >
+            <YCalendar
+              data-testid="TaskByOperationMetalloworking-Content-Row-Label-DateRange"
+              is-range
+              :range
+              @change="handleChange"
+            />
 
-          <YBaseFilter
-            v-model="stateEquipments.equipmentIds"
-            class="task-by-operation__equipment-filter"
-            default-option="Не выбрано"
-            title="Оборудование:"
-            is-posible-to-clear
-            is-search
-            :options="stateEquipments.options"
-            @unmount-pagination="paginateEquipment"
-          />
+            <YBaseFilter
+              v-model="stateEquipments.equipmentIds"
+              class="task-by-operation__equipment-filter"
+              data-testid="TaskByOperationMetalloworking-Content-Row-Label-EquipmentFilter"
+              default-option="Не выбрано"
+              title="Оборудование:"
+              is-posible-to-clear
+              is-search
+              :options="stateEquipments.options"
+              @unmount-pagination="paginateEquipment"
+            />
+
+            <SettingsChip
+              v-model="isOpen"
+              data-testid="TaskByOperationMetalloworking-Content-Row-Label-Settings"
+            />
+          </div>
+
+          <Accordion
+            class="task-by-operation__accordion"
+            data-testid="TaskByEquipment-Content-Accordion"
+            title="Загрузка оборудования"
+            open
+            :type="AccordionTypeEnum.white"
+          >
+            <WorkloadExecuterTable
+              class="task-by-operation__workload-table"
+              data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+              :executers="stateWorkload.items"
+              :type="StockOrderType.metall"
+            />
+          </Accordion>
         </div>
 
-        <div class="task-by-operation__list">
-          <ExecutiveTableNew
-            ref="table"
-            class="task-by-operation__table"
-            :items="state.positions"
-            :product-type="productionOperationType"
-            :total-info="state.totalInfo"
-            :type="ExecutiveTypeEnum.equipment"
-            @unmount-change-executer="unmountChangeExecuter"
-            @unmount-change-idx="unmountChangePosition"
-            @unmount-reset-executer="unmountResetExecuter"
-          />
+        <div
+          class="task-by-operation__row-table"
+          data-testid="TaskByOperationMetalloworking-Content-RowTable"
+        >
+          <div
+            class="task-by-operation__list"
+            data-testid="TaskByOperationMetalloworking-Content-RowTable-List"
+          >
+            <ExecutiveTableNew
+              ref="table"
+              class="task-by-operation__table"
+              data-testid="TaskByOperationMetalloworking-Content-RowTable-List-Table"
+              :items="state.positions"
+              :product-type="productionOperationType"
+              :search-value="state.searchString"
+              :selected-columns="state.selectedColumns"
+              :total-info="state.totalInfo"
+              :type="ExecutiveTypeEnum.equipment"
+              @unmount-change-executer="unmountChangeExecuter"
+              @unmount-change-idx="unmountChangePosition"
+              @unmount-reset-executer="unmountResetExecuter"
+              @unmount-search="unmountSearch"
+            />
+          </div>
+
+          <ShiftTransition>
+            <ExportTable
+              v-if="isOpen"
+              class="task-by-operation__select"
+              data-testid="TaskByOperationMetalloworking-Content-RowTable-List-Select"
+              :check-columns="state.selectedColumns"
+              :columns="state.exportColumns"
+              @unmount-cancel="handleCloseSelectColumns"
+              @unmount-select="unmountSelectColumn"
+            >
+              <template #description>
+                Укажите какие столбцы будут отображаться в таблице
+              </template>
+
+              <template #active-button>
+                <YButton
+                  data-testid="TaskByOperation-Content-List-Buttons-PrintButton"
+                  data-tour-id="TaskByOperation-PrintButton"
+                  size="small"
+                  :disabled="isSending"
+                  @click="handleSaveConfig"
+                >
+                  Сохранить
+                </YButton>
+              </template>
+            </ExportTable>
+          </ShiftTransition>
         </div>
 
         <YButton
           id="task-by-operation-print"
           class="task-by-operation__button"
+          data-testid="TaskByOperationMetalloworking-Content-ButtonPrint"
           size="small"
           @click="handlePrint"
         >
@@ -65,7 +158,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -79,7 +172,9 @@ import {
   IzdType,
   ModelMarks,
   ModelOperation,
+  productionTaskByOperationTableConfig,
   StockOrderType,
+  tablesEnumConfig,
   worksHors
 } from '@pksep/zod-shared';
 import { getTimeFromMinute } from '@/utils/time';
@@ -95,12 +190,31 @@ import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter'
 import Loader from '@/UI/Loader.vue';
 import { IRangeForDatePicker } from '@/utils/interface';
 import useFilters from '@/extensions/filters/use-filter';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import Accordion from '@/UI/Accordion/Accordion.vue';
+import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
+import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import useSelectTablePrint from '@/UI/ExportTable/extensions/use-export-table';
+import useTablesStore from '@/stores/tables';
+import { storeToRefs } from 'pinia';
+import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
+import { ITableConfigItem } from '@/stores/interfaces/tables';
+import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 
 const router = useRouter();
 const {
   fetchProductionTaskByTOperation,
   fetchSetEquipmentToProductionTaskItem
 } = useProductionTask();
+
+const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
+const tableStore = useTablesStore();
+const { configTables, isSending } = storeToRefs(tableStore);
+
+const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 
 const props = defineProps<{
   productionOperationType?: StockOrderType;
@@ -141,6 +255,9 @@ const state = reactive<{
   positions: IExecutiveTableItemNew[];
   currentEndTime: Date | null;
   totalInfo: IExecutiveBodyTotalProps;
+  searchString: string;
+  selectedColumns: Set<tablesEnumConfig>;
+  exportColumns: IExportTableItems<tablesEnumConfig>[];
 }>({
   loader: false,
   data: {
@@ -154,8 +271,62 @@ const state = reactive<{
     remaining: 0,
     remainingForPt: 0,
     timeToPrepare: 0
-  }
+  },
+  searchString: '',
+  selectedColumns: new Set(),
+  exportColumns: [
+    { label: '№', field: tablesEnumConfig.number },
+    { label: '№ ПЗ', field: tablesEnumConfig.productionTaskId },
+    { label: 'Оборудование', field: tablesEnumConfig.responsibleEquipment },
+    { label: 'Дата выполнения', field: tablesEnumConfig.productionTaskDueDate },
+    { label: 'Описание', field: tablesEnumConfig.description },
+    { label: 'Создать отметку', field: tablesEnumConfig.createMarkLabel },
+    { label: 'Тип', field: tablesEnumConfig.entityType },
+    { label: 'Изображение', field: tablesEnumConfig.image },
+    { label: 'Обозначение', field: tablesEnumConfig.designation },
+    { label: 'Наименование', field: tablesEnumConfig.name },
+    { label: 'Начало работ по операции', field: tablesEnumConfig.startTime },
+    {
+      label: 'Дата требуемой готовности на операцию',
+      field: tablesEnumConfig.calculatedCreateTime
+    },
+    {
+      label: 'Дата планируемой готовности на операцию',
+      field: tablesEnumConfig.calculateNeedsTime
+    },
+    { label: 'Дельта по времени', field: tablesEnumConfig.deltaTime },
+    {
+      label: 'Расчётное время выполнения ч/мин',
+      field: tablesEnumConfig.calculateAssembleTime
+    },
+    {
+      label: 'Кол-во заказанное по ПЗ',
+      field: tablesEnumConfig.orderedByProduction
+    },
+    {
+      label: 'Осталось сделать',
+      field: tablesEnumConfig.remainingByProductionTask
+    },
+    {
+      label: 'Время на изготовление ч/мин',
+      field: tablesEnumConfig.timeToProduction
+    },
+    { label: 'Операции', field: tablesEnumConfig.operationsLength },
+    { label: 'Предыдущая операция', field: tablesEnumConfig.prevOperation },
+    { label: 'Текущая операция', field: tablesEnumConfig.currentOperation },
+    { label: 'Следующая операция', field: tablesEnumConfig.nextOperation },
+    { label: 'Дата исполнения', field: tablesEnumConfig.totalTimePerItem },
+    { label: 'Время ч/мин', field: tablesEnumConfig.totalTime },
+    { label: 'Кол-во, собрано', field: tablesEnumConfig.totalRemainingTime }
+  ]
 });
+
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value?.production_task_by_operation
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || productionTaskByOperationTableConfig
+);
 
 /**
  * Обрабатывает изменение позиции задачи
@@ -166,6 +337,10 @@ const state = reactive<{
  */
 const unmountChangePosition = async (): Promise<void> => {
   showMessage('', 'Компонент перемещен успешно', 's');
+};
+
+const unmountSearch = (value: string): void => {
+  state.searchString = value;
 };
 
 /**
@@ -209,6 +384,41 @@ const unmountResetExecuter = async (operationPosId: number): Promise<void> => {
   task.executerEntity = null;
   // Отправляем запрос на свервер на сброс
   changeEquipmentInPosition(task.operationPosId, null);
+};
+
+const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
+  state.selectedColumns = cols;
+};
+
+const handleCloseSelectColumns = (): void => {
+  state.selectedColumns = new Set();
+  handleClose();
+};
+
+const handleSaveConfig = async (): Promise<void> => {
+  const items: ITableConfigItem[] = [];
+
+  state.exportColumns.forEach(item => {
+    items.push({
+      columnName: item.field,
+      isShow: state.selectedColumns.has(item.field)
+    });
+  });
+
+  await tableStore.setConfigTable('production_task_by_operation', items);
+
+  handleCloseSelectColumns();
+};
+
+const handleOpenSelectedVisible = (): void => {
+  visibleColumns.value.forEach(item => {
+    const existinsColumn = state.exportColumns.map(item => item.field);
+    if (existinsColumn.includes(item)) {
+      state.selectedColumns.add(item);
+    }
+  });
+
+  handleOpen();
 };
 
 /**
@@ -257,6 +467,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     id: item.productionTaskId,
     idx: item.operationPosId,
     operationPosId: item.operationPosId,
+    deltaTime: getTimeHoursFromMinutes(item.deltaTime),
     calculatedTimeToPrepare: item.createTimeMax
       ? getTimeFromMinute(item.createTimeMax)
       : '-',
@@ -401,6 +612,10 @@ const handlePrint = (): void => {
           color: black !important;
           text-decoration:none !important;
         }
+
+        .no-print{
+          display: none !important;
+        }
       }
     `
   });
@@ -416,7 +631,8 @@ const loadOperation = async (): Promise<void> => {
     taskId: porudciontTaskId,
     productionOperationType,
     equipmentIds: stateEquipments.equipmentIds.map(Number),
-    range: range.value
+    range: range.value,
+    searchString: state.searchString
   });
 
   state.positions =
@@ -442,14 +658,21 @@ watch([() => range.value.start, () => range.value.end], () => {
   setPath();
 });
 
+watch(isOpen, () => {
+  if (isOpen.value) {
+    handleOpenSelectedVisible();
+  } else {
+    handleCloseSelectColumns();
+  }
+});
+
 watch(
-  () => stateEquipments.equipmentIds,
+  [() => stateEquipments.equipmentIds, () => state.searchString],
   () => loadOperation(),
   {
     deep: true
   }
 );
-
 const init = async (): Promise<void> => {
   const tOperationId = Number(props.tOperationId);
   if (!tOperationId) {
@@ -457,7 +680,13 @@ const init = async (): Promise<void> => {
     return router.go(-1);
   }
 
-  await Promise.all([loadEquipmentForFilter(), loadOperation()]);
+  await Promise.all([
+    loadEquipmentForFilter(),
+    loadOperation(),
+    fetchWorkload(StockOrderType.metall, {
+      typeOperationId: tOperationId
+    })
+  ]);
 };
 
 const setTotalTime = (): void => {
@@ -481,6 +710,7 @@ onMounted(async () => {
   gap: 15px;
 }
 .task-by-operation__list {
+  overflow: auto;
   background-color: var(--white);
   padding: 15px;
   border-radius: 10px;
@@ -518,5 +748,33 @@ onMounted(async () => {
 
 .task-by-operation__equipment-filter {
   --filter-padding: 11px 10px;
+}
+
+.task-by-operation__accordion {
+  width: 100%;
+  min-width: 755px;
+  max-width: 755px;
+}
+
+.task-by-operation__row-table,
+.task-by-operation__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.task-by-operation__row {
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.task-by-operation__select {
+  width: 312px;
+  --export-table-offset: 509px;
+}
+
+.task-by-operation__chip {
+  padding: 9px;
+  color: var(--text-neutral-color);
 }
 </style>

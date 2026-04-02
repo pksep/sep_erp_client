@@ -45,6 +45,8 @@
         <TableOperation
           class="table-operation-body__table"
           :data-testid="`${props.dataTestid}-TableOperation`"
+          :is-loading="stateOperations.loader"
+          :is-paginating="stateOperations.isPaginating"
           :items="stateOperations.items"
           :selected-columns="stateOperations.selectedColumns"
           @unmount-scroll="callPagination"
@@ -116,8 +118,6 @@
         />
       </ShiftTransition>
     </div>
-
-    <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </div>
 </template>
 
@@ -127,7 +127,6 @@ import { IMetalloworkingTableOperationBodyProps } from '@/components/Metallowork
 import TableOperation from '@/components/Metalloworking/TableOperation.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import FilterType from '@/UI/Filters/FilterType.vue';
-import Loader from '@/UI/Loader.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
@@ -155,22 +154,15 @@ const {
   decorators: {
     fetch: calle => {
       return async () => {
-        try {
-          state.loader = true;
-          return await calle();
-        } finally {
-          state.loader = false;
-        }
+        return await calle();
       };
     }
   }
 });
 
 const state = reactive<{
-  loader: boolean;
   isShowColumnsSelect: boolean;
 }>({
-  loader: false,
   isShowColumnsSelect: false
 });
 
@@ -192,6 +184,7 @@ const handleClickShowColumnsSelect = (): void => {
 
 const init = async (): Promise<void> => {
   clearPagination();
+  stateOperations.loader = true;
   if (props.typeOperationId) await fetchOperations();
 };
 

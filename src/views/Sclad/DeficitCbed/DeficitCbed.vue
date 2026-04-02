@@ -26,14 +26,6 @@
             :selected-values="[stateTable.statusWorking]"
             @change="unmountChangeStatusWorking"
           />
-          <YFilterTag
-            data-testid="DeficitCbed-Filters-Deficits"
-            title="Дефициты: "
-            :multiply="false"
-            :options="stateTable.optionsDeficit"
-            :selected-values="[stateTable.statusDeficit]"
-            @change="unmountChangeStatusDeficit"
-          />
         </div>
         <section
           class="deficit-cbed__section"
@@ -43,6 +35,8 @@
             ref="deficitTable"
             class="deficit-cbed__table"
             data-testid="DeficitCbed-Section-Table"
+            :is-loading="stateTable.loader"
+            :is-paginating="stateTable.isPaginating"
             :items="stateTable.items"
             :search-value="stateTable.searchValue"
             @unmount-change-stock-order-item="unmountChangeStockOrderItem"
@@ -74,14 +68,12 @@
         @unmount-close="unmountCloseModal"
         @unmount-save="unmountStartProduction"
       />
-      <Loader v-if="state.loader" data-testid="DeficitCbed-Loader" />
     </template>
   </BasePage>
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
 import {
-  enumDeficit,
   IzdType,
   OrderTypeEnum,
   statusWorkingsDeficit
@@ -109,7 +101,6 @@ const authStore = useAuthStore();
 const props = defineProps<{
   q?: string;
   statusWorking?: statusWorkingsDeficit;
-  statusDeficit?: enumDeficit;
   ordersIds?: string | string[];
   orderType?: OrderTypeEnum;
 }>();
@@ -126,7 +117,6 @@ const {
   unmountChangeStockOrderItem,
   unmountDeleteStockOrder,
   unmountDeleteStockOrderItem,
-  unmountChangeStatusDeficit,
   unmountChangeStatusWorking,
   unmountChangeTypeOrderFilter,
   unmountSelectOrderFilter
@@ -134,7 +124,6 @@ const {
   filters: {
     searchValue: props.q,
     statusWorking: props.statusWorking,
-    statusDeficit: props.statusDeficit,
     ordersIds: props.ordersIds
       ? Array.isArray(props.ordersIds)
         ? props.ordersIds.map(order => Number(order))
@@ -146,11 +135,10 @@ const {
     fetch: calle => {
       return async (...args) => {
         try {
-          state.loader = true;
           const res = await calle(...args);
           return res;
         } finally {
-          state.loader = false;
+          stateTable.loader = false;
         }
       };
     }
@@ -164,15 +152,13 @@ const state = reactive<{
   };
   selectedCbeds: IDeficitCbedTableItem[];
   isShowStartModal: boolean;
-  loader: boolean;
 }>({
   parametrs: {
     izd: [],
     type: IzdType.cbed
   },
   selectedCbeds: [],
-  isShowStartModal: false,
-  loader: false
+  isShowStartModal: false
 });
 
 const hasAccess = computed(() =>
@@ -226,6 +212,7 @@ const handlePutIntoProduction = (): void => {
 
 onMounted(async () => {
   clearPagination();
+  stateTable.loader = true;
   fetchCbedDeficit();
 });
 

@@ -182,9 +182,6 @@ const scaldChildren: RouteRecordRaw[] = [
       // Поисковая строка
       q: route.query.q,
 
-      // Фильтр дефицитов
-      statusDeficit: route.query.statusDeficit,
-
       // Фильтр статуса
       statusWorking: route.query.statusWorking,
 
@@ -205,9 +202,6 @@ const scaldChildren: RouteRecordRaw[] = [
       // Фильтры
       // Поисковая строка
       q: route.query.q,
-
-      // Фильтр дефицитов
-      statusDeficit: route.query.statusDeficit,
 
       // Фильтр статуса
       statusWorking: route.query.statusWorking,
@@ -230,9 +224,6 @@ const scaldChildren: RouteRecordRaw[] = [
       // Фильтры
       // Поисковая строка
       q: route.query.q,
-
-      // Фильтр дефицитов
-      statusDeficit: route.query.statusDeficit,
 
       // Фильтр статуса
       statusWorking: route.query.statusWorking,
@@ -266,9 +257,6 @@ const scaldChildren: RouteRecordRaw[] = [
       // Фильтры
       // Поисковая строка
       q: route.query.q,
-
-      // Фильтр дефицитов
-      statusDeficit: route.query.statusDeficit,
 
       // Фильтр статуса
       statusWorking: route.query.statusWorking,

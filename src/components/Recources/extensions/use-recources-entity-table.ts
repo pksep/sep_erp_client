@@ -74,6 +74,8 @@ const useRecourcesEntityTable = (
 
   const state = reactive<{
     isScrolling: boolean;
+    isPaginating: boolean;
+    loader: boolean;
     page: number;
     searchString: string;
     items: TRecourceEntity[];
@@ -81,6 +83,8 @@ const useRecourcesEntityTable = (
     selectedSubtypeId: number | null;
   }>({
     isScrolling: false,
+    isPaginating: false,
+    loader: false,
     page: 0,
     searchString: '',
     items: [],
@@ -96,6 +100,7 @@ const useRecourcesEntityTable = (
     ],
     async () => {
       clearPagination();
+      state.loader = true;
       await fetchRecourceEntity();
     }
   );
@@ -104,6 +109,7 @@ const useRecourcesEntityTable = (
     state.selectedSubtypeId = null;
     state.selectedTypeId = null;
     clearPagination();
+    state.loader = true;
     await fetchRecourceEntity();
   });
 
@@ -111,6 +117,7 @@ const useRecourcesEntityTable = (
     state.selectedTypeId = null;
     state.selectedSubtypeId = null;
     clearPagination();
+    state.loader = true;
     await fetchRecourceEntity();
   });
 
@@ -180,6 +187,7 @@ const useRecourcesEntityTable = (
       }
 
       state.items = res;
+      state.loader = false;
     };
 
     // если есть декоратор, то оборачиваем основную функцию в него
@@ -194,7 +202,12 @@ const useRecourcesEntityTable = (
 
   const paginationFetch = async (): Promise<void> => {
     state.page += 1;
-    await fetchRecourceEntity();
+    try {
+      state.isPaginating = true;
+      await fetchRecourceEntity();
+    } finally {
+      state.isPaginating = false;
+    }
   };
 
   /**

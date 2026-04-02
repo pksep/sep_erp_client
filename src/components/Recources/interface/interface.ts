@@ -1,5 +1,5 @@
 import { EnumRecourceTable } from '@/components/Recources/enum/enum';
-import { ITableEmit } from '@/UI/interfaces/interfaces';
+import { ITableEmit, ITableLoadProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   EnumEntityDeliveryItem,
@@ -78,6 +78,12 @@ export interface IRecourcesRepresintationEmit {
 export interface IRecourcesTablesProps extends IDataTestidProp {
   type: EnumEntityDeliveryItem;
   instance?: InstansMaterial | InstansTypeInstrument;
+  isTypeLoading?: boolean;
+  isSubtypeLoading?: boolean;
+  isEntityLoading?: boolean;
+  isTypePaginating?: boolean;
+  isSubtypePaginating?: boolean;
+  isEntityPaginating?: boolean;
   typeItems: IRecourceTypeItem[];
   subtypeItems: IRecourceSubtypeItem[];
   entityItems: IRecourceItem[];
@@ -95,7 +101,8 @@ export interface IRecourcesTablesEmit {
 }
 
 export interface IRecourcesTableProps<T extends { id: number; name: string }>
-  extends IDataTestidProp {
+  extends IDataTestidProp,
+    ITableLoadProps {
   headerTitle: string;
   items: T[];
   type?: EnumEntityDeliveryItem;

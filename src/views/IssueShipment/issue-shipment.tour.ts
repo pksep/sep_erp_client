@@ -133,13 +133,6 @@ export const issueShipmentTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="IssueShipment-Table-DateByUrgency"]' },
-    content: {
-      title: 'Дата по срочности',
-      description: 'Крайний срок выполнения заказа.'
-    }
-  },
-  {
     attachTo: {
       element: '[data-tour-id="IssueShipment-Table-DatePlannedLoad"]'
     },

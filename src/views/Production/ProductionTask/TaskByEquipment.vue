@@ -27,73 +27,111 @@
           </div>
         </div>
 
-        <Accordion
-          class="task-by-equipment__accordion"
-          data-testid="TaskByEquipment-Content-Accordion"
-          title="Загрузка оборудования"
-          :type="AccordionTypeEnum.white"
-        >
-          <WorkloadExecuterTable
-            class="task-by-equipment__workload-table"
-            data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
-            :executers="stateWorkload.items"
-            :type="StockOrderType.metall"
-          />
-        </Accordion>
-
-        <div
-          class="task-by-equipment__filter"
-          data-testid="TaskByUser-Content-LabelDateTime"
-        >
+        <div class="task-by-equipment__row">
           <div
-            class="task-by-equipment__label-title"
-            data-testid="TaskByUser-Content-LabelDateTime-Title"
+            class="task-by-equipment__filter"
+            data-testid="TaskByEquipment-Content-LabelDateTime"
           >
-            Дата:
+            <div
+              class="task-by-equipment__label-title"
+              data-testid="TaskByEquipment-Content-LabelDateTime-Title"
+            >
+              Дата:
+            </div>
+
+            <YCalendar
+              class="task-by-equipment__date"
+              data-testid="TaskByEquipment-Content-LabelDateTime-DatePicter"
+              is-small
+              :set-date="date"
+              @change="handleChangeDate"
+            />
+
+            <div
+              class="task-by-equipment__label-title"
+              data-testid="TaskByEquipment-Content-LabelDateTime-Time"
+            >
+              Время:
+            </div>
+
+            <YTimePicker
+              data-testid="TaskByEquipment-Content-LabelDateTime-TimePicter"
+              hide-clear-button
+              :model-value="date"
+              @update:model-value="handleChangeTime"
+            />
+
+            <YCalendar is-range :range @change="handleChangeRange" />
+
+            <SettingsChip
+              v-model="isOpen"
+              data-testid="TaskByEquipment-Content-LabelDateTime-Settings"
+            />
           </div>
 
-          <YCalendar
-            class="task-by-equipment__date"
-            data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
-            is-small
-            :set-date="date"
-            @change="handleChangeDate"
-          />
-
-          <div
-            class="task-by-equipment__label-title"
-            data-testid="TaskByUser-Content-LabelDateTime-Time"
+          <Accordion
+            class="task-by-equipment__accordion"
+            data-testid="TaskByEquipment-Content-Accordion"
+            title="Загрузка оборудования"
+            open
+            :type="AccordionTypeEnum.white"
           >
-            Время:
-          </div>
-
-          <YTimePicker
-            data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
-            hide-clear-button
-            :model-value="date"
-            @update:model-value="handleChangeTime"
-          />
-
-          <YCalendar is-range :range @change="handleChangeRange" />
+            <WorkloadExecuterTable
+              class="task-by-equipment__workload-table"
+              data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+              :executers="stateWorkload.items"
+              :type="StockOrderType.metall"
+            />
+          </Accordion>
         </div>
 
-        <div
-          v-if="!state.loader"
-          class="task-by-equipment__list"
-          data-testid="TaskByEquipment-Content-List"
-        >
-          <ExecutiveEquipment
-            ref="table"
-            class="task-by-equipment__table"
-            :items="state.tasks"
-            :total-info="state.totalInfo"
-            @unmount-change-executer="unmountChangeExecuter"
-            @unmount-change-idx="unmountChangeIndex"
-          />
+        <div class="task-by-equipment__row-table">
+          <div
+            class="task-by-equipment__list"
+            data-testid="TaskByEquipment-Content-List"
+          >
+            <ExecutiveEquipment
+              ref="table"
+              class="task-by-equipment__table"
+              :items="state.tasks"
+              :search-value="state.searchString"
+              :selected-columns="state.selectedColumns"
+              :total-info="state.totalInfo"
+              @unmount-change-executer="unmountChangeExecuter"
+              @unmount-change-idx="unmountChangeIndex"
+              @unmount-search="unmountSearch"
+            />
+          </div>
+
+          <ShiftTransition>
+            <ExportTable
+              v-if="isOpen"
+              class="task-by-equipment__select"
+              :check-columns="state.selectedColumns"
+              :columns="state.exportColumns"
+              @unmount-cancel="handleCloseSelectColumns"
+              @unmount-select="unmountSelectColumn"
+            >
+              <template #description>
+                Укажите какие столбцы будут отображаться в таблице
+              </template>
+
+              <template #active-button>
+                <YButton
+                  data-testid="TaskByEquipment-Content-List-Buttons-PrintButton"
+                  data-tour-id="TaskByEquipment-PrintButton"
+                  size="small"
+                  @click="handleSaveConfig"
+                >
+                  Сохранить
+                </YButton>
+              </template>
+            </ExportTable>
+          </ShiftTransition>
         </div>
 
         <Loader
-          v-else
+          v-if="state.loader"
           class="task-by-equipment__loader"
           data-testid="TaskByEquipment-Loader"
         />
@@ -103,6 +141,7 @@
           class="task-by-equipment__button"
           data-testid="TaskByEquipment-Content-ButtonPrint"
           size="small"
+          :disabled="isSending"
           @click="handlePrint"
         >
           <template #left-icon>
@@ -123,7 +162,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -137,12 +176,13 @@ import {
   IzdType,
   ModelMarks,
   ModelOperation,
-  moreMinusNum,
   ProductionOperationType,
   StockOrderType,
   worksHors,
   IGetByEquipment,
-  ModelEquipment
+  ModelEquipment,
+  tablesEnumConfig,
+  productionTaskByEquipmentTableConfig
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
@@ -158,6 +198,15 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import useTablesStore from '@/stores/tables';
+import { storeToRefs } from 'pinia';
+import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import useSelectTablePrint from '@/UI/ExportTable/extensions/use-export-table';
+import { ITableConfigItem } from '@/stores/interfaces/tables';
+import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -168,8 +217,10 @@ const {
   fetchGetTaskByEquipment
 } = useProductionTask();
 
+const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
-
+const tableStore = useTablesStore();
+const { configTables, isSending } = storeToRefs(tableStore);
 const { fetchSetEquipmentToProductionTaskItem } = useProductionTask();
 
 const { date, handleChange } = useCalendar({
@@ -201,11 +252,20 @@ const state = reactive<{
   data: any;
   tasks: IExecutiveTableItem[];
   totalInfo: IExecutiveBodyTotalProps;
+  searchString: string;
+  selectedColumns: Set<tablesEnumConfig>;
+  exportColumns: IExportTableItems<tablesEnumConfig>[];
 }>({
   loader: true,
   data: {
     positions: [],
-    equipment: { name: '' }
+    equipment: { name: '' },
+    totalData: {
+      totalProductionTaskOrdered: 0,
+      totalProductionTime: 0,
+      totalRemaining: 0,
+      calculatedProductionTime: 0
+    }
   },
   tasks: [],
   totalInfo: {
@@ -213,15 +273,73 @@ const state = reactive<{
     remaining: 0,
     remainingForPt: 0,
     timeToPrepare: 0
-  }
+  },
+  searchString: '',
+  selectedColumns: new Set(),
+  exportColumns: [
+    { label: '№', field: tablesEnumConfig.number },
+    { label: '№ ПЗ', field: tablesEnumConfig.productionTaskId },
+    { label: 'Оборудование', field: tablesEnumConfig.responsibleEquipment },
+    { label: 'Дата выполнения', field: tablesEnumConfig.productionTaskDueDate },
+    { label: 'Описание', field: tablesEnumConfig.description },
+    { label: 'Создать отметку', field: tablesEnumConfig.createMarkLabel },
+    { label: 'Тип', field: tablesEnumConfig.entityType },
+    { label: 'Изображение', field: tablesEnumConfig.image },
+    { label: 'Обозначение', field: tablesEnumConfig.designation },
+    { label: 'Наименование', field: tablesEnumConfig.name },
+    { label: 'Начало работ по операции', field: tablesEnumConfig.startTime },
+    {
+      label: 'Дата Требуемой готовности на операцию',
+      field: tablesEnumConfig.calculatedCreateTime
+    },
+    {
+      label: 'Дата планируемой готовности на операцию',
+      field: tablesEnumConfig.calculateNeedsTime
+    },
+    { label: 'Дельта по времени', field: tablesEnumConfig.deltaTime },
+    {
+      label: 'Расчетное время выполнения ч/мин',
+      field: tablesEnumConfig.calculateAssembleTime
+    },
+    {
+      label: 'Кол-во заказанное по ПЗ',
+      field: tablesEnumConfig.orderedByProduction
+    },
+    {
+      label: 'Осталось сделать',
+      field: tablesEnumConfig.remainingByProductionTask
+    },
+    {
+      label: 'Время на изготовление ч/мин',
+      field: tablesEnumConfig.timeToProduction
+    },
+    { label: 'Операции', field: tablesEnumConfig.operationsLength },
+    { label: 'Предыдущая операция', field: tablesEnumConfig.prevOperation },
+    { label: 'Текущая операция', field: tablesEnumConfig.currentOperation },
+    { label: 'Следующая операция', field: tablesEnumConfig.nextOperation },
+    { label: 'Дата исполнения', field: tablesEnumConfig.totalTimePerItem },
+    { label: 'Время ч/мин', field: tablesEnumConfig.totalTime },
+    { label: 'Кол-во, собрано', field: tablesEnumConfig.totalRemainingTime }
+  ]
 });
 
 const executiveTable = useTemplateRef<InstanceType<
   typeof ExecutiveEquipment
 > | null>('table');
 
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value?.production_task_by_equipment
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || productionTaskByEquipmentTableConfig
+);
+
 const unmountChangeIndex = async (): Promise<void> => {
   showMessage('', 'Компонент перемещен успешно', 's');
+};
+
+const unmountSearch = (value: string): void => {
+  state.searchString = value;
 };
 
 const handleChangeTime = (newDate: Date): void => {
@@ -276,6 +394,41 @@ const unmountChangeExecuter = (
 
     throw error;
   }
+};
+
+const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
+  state.selectedColumns = cols;
+};
+
+const handleCloseSelectColumns = (): void => {
+  state.selectedColumns = new Set();
+  handleClose();
+};
+
+const handleSaveConfig = async (): Promise<void> => {
+  const items: ITableConfigItem[] = [];
+
+  state.exportColumns.forEach(item => {
+    items.push({
+      columnName: item.field,
+      isShow: state.selectedColumns.has(item.field)
+    });
+  });
+
+  await tableStore.setConfigTable('production_task_by_equipment', items);
+
+  handleCloseSelectColumns();
+};
+
+const handleOpenSelectedVisible = (): void => {
+  visibleColumns.value.forEach(item => {
+    const existinsColumn = state.exportColumns.map(item => item.field);
+    if (existinsColumn.includes(item)) {
+      state.selectedColumns.add(item);
+    }
+  });
+
+  handleOpen();
 };
 
 const setTime = async (): Promise<void> => {
@@ -334,12 +487,12 @@ const getTaskByEquipmentItem = (
     operation: item.operationQuantity || 0,
     operationArr:
       item?.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
-    remaining: leftToDo(item),
+    remaining: item.remainingByProductionTask,
     currentOperation: item.mainOperation
       ? getOperation(
           item.mainOperation,
           item.orderedByCurrentTask,
-          leftToDo(item),
+          item.remainingByProductionTask,
           item.isHasMaterial
         )
       : null,
@@ -347,7 +500,7 @@ const getTaskByEquipmentItem = (
       ? getOperation(
           item.prevOperation,
           item.orderedByCurrentTask,
-          leftToDo(item),
+          item.remainingByProductionTask,
           item.isHasMaterial
         )
       : null,
@@ -355,7 +508,7 @@ const getTaskByEquipmentItem = (
       ? getOperation(
           item.nextOperation,
           item.orderedByCurrentTask,
-          leftToDo(item),
+          item.remainingByProductionTask,
           item.isHasMaterial
         )
       : null,
@@ -365,11 +518,14 @@ const getTaskByEquipmentItem = (
     productionOperationType: operationTypeAssign[item.operationPosType],
     requiredTime: item?.planReadyTime?.toString() || '',
     calculatedTime: item?.calculatedCreateTime?.toString() || '',
-    startTime: item?.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
+    startTime: item?.startTime
+      ? getLocalDateAndTime(item.startTime, true)
+      : '-',
+    deltaTime: getTimeHoursFromMinutes(item.deltaTime)
   };
 };
 
-const getTotalInfo = (positions: IGetByEquipment): IExecutiveBodyTotalProps => {
+const getTotalInfo = (): IExecutiveBodyTotalProps => {
   const totalInfo: IExecutiveBodyTotalProps = {
     deficitTime: 0,
     remaining: 0,
@@ -377,18 +533,15 @@ const getTotalInfo = (positions: IGetByEquipment): IExecutiveBodyTotalProps => {
     timeToPrepare: 0
   };
 
-  positions.forEach(item => {
-    totalInfo.deficitTime += item.timeToPrepare;
-    totalInfo.remaining += leftToDo(item);
-    totalInfo.remainingForPt += item.orderedByCurrentTask;
-    totalInfo.timeToPrepare += getTimeToProduction(item);
-  });
-
+  totalInfo.remainingForPt = state.data.totalData.totalProductionTaskOrdered;
+  totalInfo.timeToPrepare = state.data.totalData.totalProductionTime;
+  totalInfo.remaining = state.data.totalData.totalRemaining;
+  totalInfo.deficitTime = state.data.totalData.calculatedProductionTime;
   return totalInfo;
 };
 
 const setTotalTime = (): void => {
-  state.totalInfo = getTotalInfo(state.data.positions);
+  state.totalInfo = getTotalInfo();
 };
 
 const getType = (item: any): [IzdType, string] => {
@@ -407,16 +560,6 @@ const getType = (item: any): [IzdType, string] => {
   }
 
   return [IzdType.detal, 'Д'];
-};
-
-const leftToDo = (item: any): number => {
-  const marks = item?.mainOperation?.marks;
-
-  if (!marks) return item.orderedByCurrentTask;
-
-  const createByMarks = marks.reduce((curr, mark) => curr + mark.kol, 0);
-
-  return moreMinusNum(item.orderedByCurrentTask - createByMarks);
 };
 
 const getOperation = (
@@ -502,6 +645,21 @@ const handlePrint = (): void => {
           color: black !important;
           text-decoration:none !important;
         }
+
+        .no-print{
+          display: none !important;
+        }
+
+        div.table__image-div img.table__image {
+          object-fit: cover;
+          width: 86px !important;
+          height: 75px !important;
+        }
+
+        .executive-equipment__col_image,
+        .executive-table__th_image {
+          width: 140px !important;
+        }
       }
     `
   });
@@ -513,8 +671,17 @@ const getData = async (equipmentId: number): Promise<void> => {
   state.data = await fetchGetTaskByEquipment({
     equipmentId,
     taskId,
-    range: range.value
+    range: range.value,
+    searchString: state.searchString
   });
+};
+
+const setData = async (equipmentId: number): Promise<void> => {
+  await getData(equipmentId);
+  state.tasks = getProductionTaskBody(
+    state.data.positions,
+    state.data.equipment
+  );
 };
 
 /**
@@ -524,13 +691,9 @@ const init = async (equipmentId: number): Promise<void> => {
   try {
     state.loader = true;
 
-    fetchWorkload(StockOrderType.metall);
-    await getData(equipmentId);
+    fetchWorkload(StockOrderType.metall, { equipmentId });
 
-    state.tasks = getProductionTaskBody(
-      state.data.positions,
-      state.data.equipment
-    );
+    await setData(equipmentId);
     setTotalTime();
   } catch (error) {
     if (isClientError(error)) {
@@ -547,7 +710,13 @@ const init = async (equipmentId: number): Promise<void> => {
 const reset = (): void => {
   state.data = {
     positions: [],
-    equipment: { name: '' }
+    equipment: { name: '' },
+    totalData: {
+      totalProductionTaskOrdered: 0,
+      totalProductionTime: 0,
+      totalRemaining: 0,
+      totalTimeToPrepare: 0
+    }
   };
   state.tasks = [];
   executiveTable.value?.unmountCloseModal();
@@ -563,6 +732,22 @@ const setPath = (): void => {
     endDate: range.value?.end ? range.value?.end.toString() : null
   });
 };
+
+watch(
+  () => state.searchString,
+  async () => {
+    const equipmentId = Number(route.params.equipmentId);
+    await setData(equipmentId);
+  }
+);
+
+watch(isOpen, () => {
+  if (isOpen.value) {
+    handleOpenSelectedVisible();
+  } else {
+    handleCloseSelectColumns();
+  }
+});
 
 watch([() => range.value.start, () => range.value.end], () => {
   const equipmentId = Number(route.params.equipmentId);
@@ -607,6 +792,7 @@ onMounted(async () => {
 }
 
 .task-by-equipment__list {
+  overflow: auto;
   padding: 15px;
   border-radius: 10px;
   background-color: var(--white);
@@ -654,6 +840,30 @@ onMounted(async () => {
 }
 
 .task-by-equipment__accordion {
-  max-width: 800px;
+  width: 100%;
+  min-width: 755px;
+  max-width: 755px;
+}
+
+.task-by-equipment__row-table,
+.task-by-equipment__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.task-by-equipment__row {
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.task-by-equipment__select {
+  width: 312px;
+  --export-table-offset: 509px;
+}
+
+.task-by-equipment__chip {
+  padding: 9px;
+  color: var(--text-neutral-color);
 }
 </style>
