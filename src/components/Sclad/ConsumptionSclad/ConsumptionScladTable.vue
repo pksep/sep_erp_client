@@ -145,135 +145,153 @@
     </template>
 
     <template #body>
-      <template v-for="(order, idx) in state.orders" :key="order.id">
-        <!-- Накладные -->
-        <YTableRow
-          class="consumption-sclad-table__row consumption-sclad-table__row_waybill"
-          :data-testid="`${props.dataTestid}-RowWaybill${order.id}`"
-          @dblclick="handleDblClickWaybill(order)"
-        >
-          <!-- № -->
-          <YTableTd
-            class="consumption-sclad-table__td center"
-            :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdNumber`"
-            :rowspan="order.items.length + 1 || 1"
-          >
-            {{ idx + 1 }}
-          </YTableTd>
-
-          <!-- Дата -->
-          <YTableTd
-            class="consumption-sclad-table__td"
-            :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdDate`"
-            :rowspan="order.items.length + 1 || 1"
-          >
-            {{ order.date }}
-          </YTableTd>
-
-          <!-- Основание -->
-          <YTableTd
-            class="consumption-sclad-table__td link"
-            :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdBase`"
-            :rowspan="order.items.length + 1 || 1"
-            @click="handleClickBase(order?.baseId)"
-            @dblclick.stop
-          >
-            {{ order.base }}
-          </YTableTd>
-        </YTableRow>
-
-        <!-- Информация о заказе -->
-        <YTableRow
-          v-for="item in order.items"
-          :key="item.entityId"
-          class="consumption-sclad-table__row consumption-sclad-table__row_item"
-          :data-testid="`${props.dataTestid}-RowItem${item.entityId}`"
-          @dblclick="handleDblClickItem(order.type, item)"
-        >
-          <!-- Действие: комплектация -->
-          <YTableTd
-            class="consumption-sclad-table__td"
-            :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdPopover`"
-            @click.stop="togglePopover(`${item.entityId}-${order.id}`, $event)"
-            @dblclick.stop
-          >
-            <div
-              class="consumption-sclad-table__wrapper"
-              :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdPopoverWrapper`"
-            >
-              <YPopover
-                class="consumption-sclad-table__popover"
-                tooltip="Комплектация"
-                :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdPopoverPopover`"
-                :is-show="
-                  statePopover.popoverOpen[`${item.entityId}-${order.id}`]
-                "
-                :options="item.popover"
-                @click.stop="
-                  togglePopover(`${item.entityId}-${order.id}`, $event)
-                "
-                @close="closePopover(`${item.entityId}-${order.id}`)"
-              />
-            </div>
-          </YTableTd>
-
-          <!-- № заказа -->
-          <YTableTd
-            class="consumption-sclad-table__td"
-            :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNumberOrder`"
-          >
-            {{ item.numberOrder }}
-          </YTableTd>
-
-          <!-- Тип сущности -->
-          <YTableTd
-            class="consumption-sclad-table__td center"
-            :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdType`"
-          >
-            <div class="consumption-sclad-table__wrapper">
-              <YBadges
-                class="consumption-sclad-table__badges"
-                type="contrast-blue"
-                disabled
-                :text="item.typeLabel"
-              />
-            </div>
-          </YTableTd>
-
-          <!-- Наименование -->
-          <YTableTd
-            class="consumption-sclad-table__td link"
-            :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdName`"
-            @click="handleClickName(item.entityId, item.entityType)"
-            @dblclick.stop
-          >
-            <TableNameCell
-              :attention="item?.attention"
-              :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdName-Name`"
-              :description="item?.description"
-              :discontinued="item.discontinued"
-            >
-              {{ item.name }}
-            </TableNameCell>
-          </YTableTd>
-
-          <!-- Кол-во -->
-          <YTableTd
-            class="consumption-sclad-table__td center"
-            :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdCount`"
-          >
-            {{ item.count }}
-          </YTableTd>
-
-          <!-- Заказчик -->
-          <YTableTd
-            class="consumption-sclad-table__td center"
-            :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdConsumator`"
-          >
-            {{ item.consumator }}
+      <template v-if="isLoading">
+        <YTableRow v-for="l in 5" :key="l" class="consumption-sclad-table__row">
+          <YTableTd v-for="i in 9" :key="i" class="consumption-sclad-table__td">
+            <YSkeleton class="consumption-sclad-table__skeleton" />
           </YTableTd>
         </YTableRow>
       </template>
+
+      <template v-else>
+        <template v-for="(order, idx) in state.orders" :key="order.id">
+          <!-- Накладные -->
+          <YTableRow
+            class="consumption-sclad-table__row consumption-sclad-table__row_waybill"
+            :data-testid="`${props.dataTestid}-RowWaybill${order.id}`"
+            @dblclick="handleDblClickWaybill(order)"
+          >
+            <!-- № -->
+            <YTableTd
+              class="consumption-sclad-table__td center"
+              :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdNumber`"
+              :rowspan="order.items.length + 1 || 1"
+            >
+              {{ idx + 1 }}
+            </YTableTd>
+
+            <!-- Дата -->
+            <YTableTd
+              class="consumption-sclad-table__td"
+              :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdDate`"
+              :rowspan="order.items.length + 1 || 1"
+            >
+              {{ order.date }}
+            </YTableTd>
+
+            <!-- Основание -->
+            <YTableTd
+              class="consumption-sclad-table__td link"
+              :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdBase`"
+              :rowspan="order.items.length + 1 || 1"
+              @click="handleClickBase(order?.baseId)"
+              @dblclick.stop
+            >
+              {{ order.base }}
+            </YTableTd>
+          </YTableRow>
+
+          <!-- Информация о заказе -->
+          <YTableRow
+            v-for="item in order.items"
+            :key="item.entityId"
+            class="consumption-sclad-table__row consumption-sclad-table__row_item"
+            :data-testid="`${props.dataTestid}-RowItem${item.entityId}`"
+            @dblclick="handleDblClickItem(order.type, item)"
+          >
+            <!-- Действие: комплектация -->
+            <YTableTd
+              class="consumption-sclad-table__td"
+              :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdPopover`"
+              @click.stop="
+                togglePopover(`${item.entityId}-${order.id}`, $event)
+              "
+              @dblclick.stop
+            >
+              <div
+                class="consumption-sclad-table__wrapper"
+                :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdPopoverWrapper`"
+              >
+                <YPopover
+                  class="consumption-sclad-table__popover"
+                  tooltip="Комплектация"
+                  :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdPopoverPopover`"
+                  :is-show="
+                    statePopover.popoverOpen[`${item.entityId}-${order.id}`]
+                  "
+                  :options="item.popover"
+                  @click.stop="
+                    togglePopover(`${item.entityId}-${order.id}`, $event)
+                  "
+                  @close="closePopover(`${item.entityId}-${order.id}`)"
+                />
+              </div>
+            </YTableTd>
+
+            <!-- № заказа -->
+            <YTableTd
+              class="consumption-sclad-table__td"
+              :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNumberOrder`"
+            >
+              {{ item.numberOrder }}
+            </YTableTd>
+
+            <!-- Тип сущности -->
+            <YTableTd
+              class="consumption-sclad-table__td center"
+              :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdType`"
+            >
+              <div class="consumption-sclad-table__wrapper">
+                <YBadges
+                  class="consumption-sclad-table__badges"
+                  type="contrast-blue"
+                  disabled
+                  :text="item.typeLabel"
+                />
+              </div>
+            </YTableTd>
+
+            <!-- Наименование -->
+            <YTableTd
+              class="consumption-sclad-table__td link"
+              :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdName`"
+              @click="handleClickName(item.entityId, item.entityType)"
+              @dblclick.stop
+            >
+              <TableNameCell
+                :attention="item.attention"
+                :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNameName`"
+                :description="item.description"
+                :discontinued="item.discontinued"
+              >
+                {{ item.name }}
+              </TableNameCell>
+            </YTableTd>
+
+            <!-- Кол-во -->
+            <YTableTd
+              class="consumption-sclad-table__td center"
+              :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdCount`"
+            >
+              {{ item.count }}
+            </YTableTd>
+
+            <!-- Заказчик -->
+            <YTableTd
+              class="consumption-sclad-table__td"
+              :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdConsumator`"
+            >
+              {{ item.consumator }}
+            </YTableTd>
+          </YTableRow>
+        </template>
+      </template>
+
+      <YTableRow v-if="isPaginating" class="consumption-sclad-table__row">
+        <YTableTd v-for="i in 9" :key="i" class="consumption-sclad-table__td">
+          <YSkeleton class="consumption-sclad-table__skeleton" />
+        </YTableTd>
+      </YTableRow>
 
       <Teleport to="body">
         <ModalDetal
@@ -711,5 +729,9 @@ onMounted(() => {
 
 .consumtion-sclad-table__icons {
   display: flex;
+}
+
+.consumption-sclad-table__skeleton {
+  min-height: 1lh;
 }
 </style>

@@ -57,9 +57,13 @@ export const useDeficitDetalTable = (
     isCanFetch: boolean;
     items: IDeficitDetalTableItem[];
     countTotalItems: number;
+    loader: boolean;
+    isPaginating: boolean;
   }>({
     isScrolling: false,
     page: 0,
+    isPaginating: false,
+    loader: false,
     searchString: options?.filters?.searchString || '',
     selectEnumStatus:
       options?.filters?.statusWorking || statusWorkingsDeficit.all,
@@ -91,6 +95,7 @@ export const useDeficitDetalTable = (
       setPath();
       if (!state.isCanFetch) return;
       clearPagination();
+      state.loader = true;
       await fetchProductDeficit();
     }
   );
@@ -237,9 +242,15 @@ export const useDeficitDetalTable = (
     };
 
   const paginationFetch = async (): Promise<void> => {
-    state.page = state.page + 1;
-
-    await fetchProductDeficit();
+    try {
+      state.page = state.page + 1;
+      state.isPaginating = true;
+      await fetchProductDeficit();
+    } catch {
+      state.page--;
+    } finally {
+      state.isPaginating = false;
+    }
   };
 
   const callPagination = (event: Event): void => {
@@ -342,18 +353,20 @@ export const useDeficitDetalTable = (
   const getNormalTime = (detal: ModelDetalDeficit): string => {
     if (!detal.techProcesses?.id) return '0';
     try {
-      let time = detal.techProcesses.operations.reduce((sum, operation) => {
-        if (operation.ban) return sum;
-        sum += operation.preTime + operation.helperTime + operation.mainTime;
+      let time =
+        detal?.techProcesses?.operations?.reduce((sum, operation) => {
+          if (operation.ban) return sum;
+          sum += operation.preTime + operation.helperTime + operation.mainTime;
 
-        return sum;
-      }, 0);
+          return sum;
+        }, 0) ?? 0;
 
       time = time / 60;
 
       return time.toFixed(2);
     } catch (e) {
       console.error(e);
+      return '0';
     }
   };
 

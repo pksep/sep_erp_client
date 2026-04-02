@@ -31,6 +31,8 @@
             ref="table"
             class="deficit-izd__table"
             data-testid="DeficitIzd-Main-Table"
+            :is-loading="stateDeficitIzdTable.loader"
+            :is-paginating="stateDeficitIzdTable.isPaginating"
             :products="stateDeficitIzdTable.items"
             @unmount-open-description="unmountOpenDescription"
             @unmount-open-order="unmountOpenOrder"
@@ -91,7 +93,6 @@
         @unmount-close="unmountCloseStartModal"
         @unmount-save="unmountStartProduction"
       />
-      <Loader v-if="state.loader" data-testid="DeficitIzd-Loader" />
     </template>
   </BasePage>
 </template>
@@ -147,12 +148,11 @@ const {
   decorators: {
     fetch: <T extends (...args: any[]) => Promise<any>>(func: T) => {
       return async (...args: Parameters<T>): Promise<ReturnType<T>> => {
-        state.loader = true;
         try {
           const res = await func(...args);
           return res;
         } finally {
-          state.loader = false;
+          stateDeficitIzdTable.loader = false;
         }
       };
     },
@@ -193,8 +193,6 @@ const state = reactive({
   isShowStartModal: false,
 
   selectIzd: null,
-
-  loader: false,
 
   idForSchipment: null,
   typeForShipment: null,
@@ -376,6 +374,7 @@ const resetSelected = (): void => {
 
 onBeforeMount(async () => {
   clearPagination();
+  stateDeficitIzdTable.loader = true;
   await fetchProductDeficit();
 });
 
