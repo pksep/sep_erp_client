@@ -664,8 +664,6 @@ const reset = (): void => {
 };
 
 watch([() => range.value.start, () => range.value.end], () => {
-  const userId = Number(route.params.userId);
-  init(userId);
   setPath();
 });
 
