@@ -96,10 +96,9 @@
 
           <!-- Начало работ -->
           <YTableTd
-            class="table-pt-by-entity__td center link"
+            class="table-pt-by-entity__td center"
             :data-testid="`${dataTestid}-Row${task.id}-StartTime`"
             :rowspan="task.items.length + 1 || 2"
-            @click="handleClickOnStartTime(task)"
           >
             {{ getLocalDateAndTime(task.startTime, true) }}
           </YTableTd>
@@ -209,14 +208,12 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import {
   ITablePTByEntityItem,
-  ITablePTByEntityProps,
-  ITablePTByEntityTask
+  ITablePTByEntityProps
 } from '@/components/ProductionTask/interface';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { IzdType, openInNewTab } from '@pksep/zod-shared';
+import { IzdType } from '@pksep/zod-shared';
 import { reactive } from 'vue';
-import { RouteLocationResolved, useRouter } from 'vue-router';
 
 defineOptions({
   name: 'TablePTByEntity'
@@ -225,8 +222,6 @@ defineOptions({
 withDefaults(defineProps<ITablePTByEntityProps>(), {
   dataTestid: 'TablePTByEntity'
 });
-
-const router = useRouter();
 
 const state = reactive<{
   selectedId: number | null;
@@ -256,29 +251,6 @@ const handleClickOnName = (item: ITablePTByEntityItem): void => {
       state.isShowCbedModal = true;
       break;
   }
-};
-
-const handleClickOnStartTime = (item: ITablePTByEntityTask): void => {
-  let route: RouteLocationResolved;
-  if (item.type === IzdType.detal) {
-    route = router.resolve({
-      name: 'task-by-equipment',
-      params: {
-        taskId: 'null',
-        equipmentId: item.equipmentId
-      }
-    });
-  } else {
-    route = router.resolve({
-      name: 'task-by-user',
-      params: {
-        taskId: 'null',
-        userId: item.userId
-      }
-    });
-  }
-
-  openInNewTab(route.fullPath);
 };
 </script>
 

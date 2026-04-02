@@ -212,7 +212,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 type ModalListProduct = {
-  defaultProduct: ModelProduct | null;
+  defaultProduct: ModelProduct;
   dataTestid?: string;
 };
 

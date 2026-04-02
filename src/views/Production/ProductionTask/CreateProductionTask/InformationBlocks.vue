@@ -8,6 +8,9 @@
           <th data-testid="PZInformationBlock-Table-Th-NumberOrder">
             Выбранные заказы покупателя
           </th>
+          <th data-testid="PZInformationBlock-Table-Th-DateUrgency">
+            Дата по срочности
+          </th>
           <th data-testid="PZInformationBlock-Table-Th-DateShipments">
             Дата план. отгрузки
           </th>
@@ -30,6 +33,11 @@
             :data-testid="`PZInformationBlock-Table-Td-NumberOrder-${shipment.id}`"
           >
             {{ shipment.number_order }}
+          </td>
+          <td
+            :data-testid="`PZInformationBlock-Table-Td-DateUrgency-${shipment.id}`"
+          >
+            {{ shipment.dateByUrgency }}
           </td>
           <td
             :data-testid="`PZInformationBlock-Table-Td-DateShipments-${shipment.id}`"
@@ -91,12 +99,13 @@ const fetchData = async (shipmentIds: number[]): Promise<void> => {
 
   const shipments = await shipmentStore.fetchAttributes({
     shipmentIds,
-    attributes: ['id', 'number_order', 'date_shipments']
+    attributes: ['id', 'number_order', 'date_by_urgency', 'date_shipments']
   });
 
   if (shipments) {
     state.shipments = shipments.map(ship => ({
       ...ship,
+      dateByUrgency: getLocalDate(ship.date_by_urgency, '-'),
       dateShipments: getLocalDate(ship.date_shipments, '-')
     }));
   }

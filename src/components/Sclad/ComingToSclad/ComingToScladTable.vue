@@ -77,18 +77,8 @@
     </template>
 
     <template #body>
-      <template v-if="isLoading">
-        <YTableRow v-for="l in 5" :key="l" class="coming-to-sclad-table__row">
-          <YTableTd v-for="i in 7" :key="i" class="coming-to-sclad-table__td">
-            <YSkeleton class="coming-to-sclad-table__skeleton" />
-          </YTableTd>
-        </YTableRow>
-      </template>
-
-      <template v-else>
+      <template v-for="(waybill, idx) in state.waybills" :key="waybill.id">
         <OrderTooltip
-          v-for="(waybill, idx) in state.waybills"
-          :key="waybill.id"
           :data-testid="`${dataTestid}-Table-Body-Tooltip${idx}`"
           :items="waybill.tooltips"
           :total-sum="waybill.tooltipTotalSum"
@@ -200,12 +190,6 @@
           </template>
         </OrderTooltip>
       </template>
-
-      <YTableRow v-if="isPaginating" class="coming-to-sclad-table__row">
-        <YTableTd v-for="i in 7" :key="i" class="coming-to-sclad-table__td">
-          <YSkeleton class="coming-to-sclad-table__skeleton" />
-        </YTableTd>
-      </YTableRow>
 
       <Teleport to="body">
         <ModalDescription
@@ -459,9 +443,5 @@ onMounted(() => {
 
 .coming-to-sclad-table__th_sum {
   width: 120px;
-}
-
-.coming-to-sclad-table__skeleton {
-  min-height: 1lh;
 }
 </style>

@@ -42,7 +42,6 @@
               data-testid="ComingToSclad-Main-Content-TableWrapper-Switch"
               theme="contrast"
               :default-value="selecteSwitchLabel"
-              :disabled="isDiabledFilters"
               :items="switchType"
               @change="unmountSwitch"
             />
@@ -50,8 +49,6 @@
             <ComingToScladTable
               class="coming-to-sclad__table"
               data-testid="ComingToSclad-Main-Content-TableWrapper-Table"
-              :is-loading="stateTable.loader"
-              :is-paginating="stateTable.isPaginating"
               :waybills="state.getAllWaybills"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
@@ -122,6 +119,8 @@
         :open="state.isShowComingModal"
         @unmount-close="unmountCloseComing"
       />
+
+      <Loader v-if="state.loader" data-testid="ComingToSclad-Loader" />
     </template>
   </BasePage>
 </template>
@@ -154,7 +153,6 @@ const {
   fetchWaybill,
   callPagination,
   switchType,
-  state: stateTable,
   unmountSwitch,
   selecteSwitchLabel,
   unmountSearch
@@ -163,9 +161,10 @@ const {
     fetch: calle => {
       return async () => {
         try {
+          state.loader = true;
           return await calle();
         } finally {
-          stateTable.loader = false;
+          state.loader = false;
         }
       };
     }
@@ -196,6 +195,7 @@ const state = reactive({
   description: '',
   isShowdescription: false,
 
+  loader: false,
   getAllWaybills: computed(() => waybillsStore.getAllWaybills),
   getAllWaybillsCount: computed(() => waybillsStore.getAllWaybillsCount)
 });
@@ -214,10 +214,6 @@ const createButtonHint = computed(() => {
 });
 
 const isShowTooltipCreateButton = computed(() => !hasAccess.value);
-
-const isDiabledFilters = computed(
-  () => stateTable.loader || stateTable.isPaginating
-);
 
 const unmountCloseUpComing = (): void => {
   state.isShowWaybillModal = false;

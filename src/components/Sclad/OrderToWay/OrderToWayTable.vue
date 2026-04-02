@@ -84,18 +84,8 @@
     </template>
 
     <template #body>
-      <template v-if="isLoading">
-        <YTableRow v-for="l in 5" :key="l" class="order-to-way-table__row">
-          <YTableTd v-for="i in 7" :key="i" class="order-to-way-table__td">
-            <YSkeleton class="order-to-way-table__skeleton" />
-          </YTableTd>
-        </YTableRow>
-      </template>
-
-      <template v-else>
+      <template v-for="(material, idx) in state.orders" :key="material.id">
         <OrderTooltip
-          v-for="(material, idx) in state.orders"
-          :key="material.id"
           :data-testid="`${dataTestid}-Tooltip${material.id}`"
           :items="material.tooltips"
           :total-sum="0"
@@ -202,12 +192,6 @@
           </template>
         </OrderTooltip>
       </template>
-
-      <YTableRow v-if="isPaginating" class="order-to-way-table__row">
-        <YTableTd v-for="i in 7" :key="i" class="order-to-way-table__td">
-          <YSkeleton class="order-to-way-table__skeleton" />
-        </YTableTd>
-      </YTableRow>
 
       <Teleport to="body">
         <ModalCompany
@@ -396,9 +380,5 @@ th.order-to-way-table__th {
 
 .order-to-way-table__td_center {
   text-align: center;
-}
-
-.order-to-way-table__skeleton {
-  min-height: 1lh;
 }
 </style>

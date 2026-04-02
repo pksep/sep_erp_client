@@ -12,6 +12,7 @@ export interface AssembleTableBodyItem {
   description?: string;
   name?: string;
   ordered?: number;
+  dateByUrgency: string;
   datePlanOrdered: string;
   operations: number;
   completionPercent: number;
@@ -27,7 +28,6 @@ export interface AssembleTableBodyItem {
   prevStartTime?: string | Date;
   totalTime?: string | Date;
   firstPlanReadyDate?: string | Date;
-  shipmentId: number | undefined | null;
 }
 
 export type TableHeaderItems = Array<{

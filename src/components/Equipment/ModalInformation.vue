@@ -116,12 +116,13 @@
     </section>
 
     <ModalHistoryAction
+      v-if="!!state.equipment"
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :entity-id="state.equipment.id"
       :name="state.historyActionName"
       :open="state.historyShow"
       :type="ActionEntityTypes.equipment"
-      @unmount-close="state.historyShow = false"
+      @close="state.historyShow = false"
     />
   </ModalRight>
 </template>

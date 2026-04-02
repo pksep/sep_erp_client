@@ -13,7 +13,6 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import {
   ITableEmit,
   ITableItemSelected,
-  ITableLoadProps,
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
@@ -73,7 +72,7 @@ export interface IModalUpComingEmit {
   (e: 'unmount-save', waybill: ModelWaybill): void;
 }
 
-export interface IComingToScladTable extends IDataTestidProp, ITableLoadProps {
+export interface IComingToScladTable extends IDataTestidProp {
   waybills: ModelWaybill[];
 }
 

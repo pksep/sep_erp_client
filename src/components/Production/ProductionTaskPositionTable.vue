@@ -41,6 +41,12 @@
         </YTableTh>
 
         <YTableTh
+          class="production-task-position-table__th production-task-position-table__th_data-urgency"
+        >
+          Дата по срочности
+        </YTableTh>
+
+        <YTableTh
           class="production-task-position-table__th production-task-position-table__th_date-shipment"
         >
           Дата плановой отгрузки
@@ -184,6 +190,11 @@
             <!-- № заказа покупателя -->
             <YTableTd class="production-task-position-table__td center">
               {{ entity.numberOrder }}
+            </YTableTd>
+
+            <!-- Дата по срочности -->
+            <YTableTd class="production-task-position-table__td center">
+              {{ entity.dateUrgency }}
             </YTableTd>
 
             <!-- Дата плановой отгрузки -->

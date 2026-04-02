@@ -1,14 +1,7 @@
-import { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import {
-  ActionEntityTypes,
-  ParentTypeEnum,
-  ParentTypeFilter
-} from '@pksep/zod-shared';
+import { ActionEntityTypes, ParentTypeEnum } from '@pksep/zod-shared';
 
-export interface IOstatkiPCBDTableProps
-  extends IDataTestidProp,
-    ITableLoadProps {
+export interface IOstatkiPCBDTableProps extends IDataTestidProp {
   type?: ActionEntityTypes;
   items?: any[];
   itemsCount?: number;
@@ -16,7 +9,7 @@ export interface IOstatkiPCBDTableProps
   title?: string;
   keySearchText?: string;
   listDetalIdsProps?: number[];
-  relativeData?: {
+  relativeData: {
     parentType: ParentTypeEnum | null;
     parentId: number | null;
   };
@@ -37,7 +30,8 @@ export interface IOstatkiPCBDTableEmits {
     value: {
       page: number;
       searchString: string;
-      relativeData?: ParentTypeFilter;
+      listCbedIds: Array<any>;
+      listDetalIds: Array<any>;
     }
   ): Promise<void>;
 }

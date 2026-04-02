@@ -154,6 +154,14 @@
 
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
+                    data-testid="ModalShipmentsToIzed-Thead-DateByShipments"
+                    data-tour-id="ModalShipmentsToIzed-Thead-DateByShipments"
+                  >
+                    {{ $t('orderList.table.headers.dateUrgency') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-DatePlanShipping"
                     data-tour-id="ModalShipmentsToIzed-Thead-DatePlanShipping"
                   >
@@ -202,6 +210,13 @@
                     data-testid="ModalShipmentsToIzed-Tbody-DateOrder"
                   >
                     {{ getLocalDate(shipment.date_order) }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-Tbody-DateByUrgency"
+                  >
+                    {{ getLocalDate(shipment?.date_by_urgency) }}
                   </YTableTd>
 
                   <YTableTd

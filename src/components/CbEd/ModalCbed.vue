@@ -423,12 +423,13 @@
       />
 
       <ModalHistoryAction
+        v-if="!!state.selectedCbEd"
         :data-testid="`${props.dataTestid}-ModalHistoryAction`"
-        :entity-id="state?.selectedCbEd?.id"
+        :entity-id="state.selectedCbEd.id"
         :name="state.historyActionName"
         :open="state.historyShow"
         :type="ActionEntityTypes.cbed"
-        @unmount-close="state.historyShow = false"
+        @close="state.historyShow = false"
       />
 
       <ModalAddWaybill

@@ -16,5 +16,6 @@ export interface IModalProductionTaskOneEmit extends IYModalEmit {
 export interface IProductionTaskConsumerOrder {
   id: number;
   name: string;
+  dateUrgency: string;
   dateShipment: string;
 }

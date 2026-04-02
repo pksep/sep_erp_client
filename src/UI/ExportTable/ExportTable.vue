@@ -30,10 +30,13 @@
                 data-testid="TotalCheckbox-Wrapper"
               >
                 <YCheckbox
-                  v-model="state.totalChecked"
                   data-testid="Checkbox-AllItems"
                   size="small"
                   :disabled="state.columns.length === 0"
+                  :model-value="
+                    state.checkColumns.size === state.columns.length &&
+                    state.columns.length > 0
+                  "
                   @change="handleCheckAll"
                 />
               </div>
@@ -79,11 +82,7 @@
             <YTableTd
               :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(col.label)}`"
             >
-              {{
-                props.translationPrefix
-                  ? $tt(`${props.translationPrefix}.${col.field}`)
-                  : col.label
-              }}
+              {{ $tt(`${props.translationPrefix}.${col.field}`) }}
             </YTableTd>
           </YTableRow>
         </template>
@@ -103,27 +102,25 @@
         {{ $tt('exportTable.buttons.cancel') }}
       </YButton>
 
-      <slot name="active-button">
-        <YButton
-          class="export-table__table-button export-table__table-button_print"
-          size="medium"
-          :data-testid="`${props.dataTestid}-Buttons-Print`"
-          :disabled="!isCanPrint"
-          @click="handlePrint"
-        >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
+      <YButton
+        class="export-table__table-button export-table__table-button_print"
+        size="medium"
+        :data-testid="`${props.dataTestid}-Buttons-Print`"
+        :disabled="!isCanPrint"
+        @click="handlePrint"
+      >
+        <template #left-icon>
+          <YIcon height="16" name="printer" width="16" />
+        </template>
 
-          {{ $tt('exportTable.buttons.print') }}
-        </YButton>
-      </slot>
+        {{ $tt('exportTable.buttons.print') }}
+      </YButton>
     </div>
   </aside>
 </template>
 
 <script setup lang="ts" generic="T extends string | number, ExportData">
-import { reactive, computed, watch, ComputedRef, onMounted } from 'vue';
+import { reactive, computed, watch, ComputedRef } from 'vue';
 import { $tt } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
 
@@ -132,6 +129,7 @@ import type {
   IExportTableItems,
   IExportTableProps
 } from './interface/interface';
+import printJS from 'print-js';
 import { ExportTypesEnum } from './interface/interface';
 
 const props = withDefaults(defineProps<IExportTableProps<T, ExportData>>(), {
@@ -148,15 +146,13 @@ const state = reactive<{
   setInformationOfExport: ComputedRef<string>;
   columns: IExportTableItems<T>[];
   searchString: string;
-  totalChecked: boolean;
 }>({
-  checkColumns: props.checkColumns ?? new Set(),
+  checkColumns: new Set(),
   setInformationOfExport: computed(() =>
     props.type === ExportTypesEnum.pdf ? 'exportTable.pdf' : 'exportTable.excel'
   ),
   columns: [],
-  searchString: '',
-  totalChecked: false
+  searchString: ''
 });
 
 const unmountSelect = (): void => {
@@ -169,7 +165,6 @@ const handleCheckAll = (isSelected: boolean | null): void => {
     state.columns.forEach(item => state.checkColumns.add(item.field));
   } else state.checkColumns.clear();
   unmountSelect();
-  setTotalCheck();
 };
 
 const handleSelect = (id: string | number): void => {
@@ -178,15 +173,7 @@ const handleSelect = (id: string | number): void => {
   } else {
     state.checkColumns.add(id);
   }
-  setTotalCheck();
   unmountSelect();
-};
-
-const setTotalCheck = (): void => {
-  const chekectColumns = Array.from(state.checkColumns);
-
-  state.totalChecked =
-    chekectColumns.length === state.columns.length && chekectColumns.length > 0;
 };
 
 const initColumns = (cols: unknown[]): void => {
@@ -202,13 +189,11 @@ const handleSearch = (key: string): void => {
           key
             .toLowerCase()
             .split(' ')
-            .every(val => {
-              const field = props.translationPrefix
-                ? $tt(`${props.translationPrefix}.${col.field}`)
-                : col.label;
-
-              return field.toLowerCase().includes(val);
-            })
+            .every(val =>
+              $tt(`${props.translationPrefix}.${col.field}`)
+                .toLowerCase()
+                .includes(val)
+            )
         )
       )
     );
@@ -230,7 +215,33 @@ const handleCancel = (): void => {
 };
 
 const handlePrint = (): void => {
-  emits('unmount-print');
+  const columns = state.columns
+    .map(column => {
+      if (state.checkColumns.has(column.field)) {
+        return {
+          field: column.field,
+          displayName: $tt(`${props.translationPrefix}.${column.field}`)
+        };
+      }
+    })
+    .filter(Boolean);
+  if (!props.onUnmountPrint) {
+    printJS({
+      printable: [...props.elements],
+      properties: columns,
+      type: 'json',
+      documentTitle: $tt(`${props.translationPrefix}.export.title`),
+      onPrintDialogClose: () => handleCancel(),
+      style: `
+      @media print {
+        * {
+          text-align: center !important;
+        }
+    `
+    });
+  } else {
+    emits('unmount-print');
+  }
 };
 
 watch(
@@ -240,10 +251,6 @@ watch(
   },
   { immediate: true }
 );
-
-onMounted(() => {
-  setTotalCheck();
-});
 </script>
 
 <style scoped>

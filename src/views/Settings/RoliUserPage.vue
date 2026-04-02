@@ -343,9 +343,8 @@ const update = async (): Promise<void> => {
     return showMessage('', 'Неудалось обновить доступы для роли.', 'e');
   }
 
-  await authStore.loadRoleAccesses();
-
   showMessage('', 'Роль успешно обновлена.', 's');
+  await fetchRoles();
 };
 
 watchEffect(async () => {

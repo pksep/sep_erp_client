@@ -1,3 +1,4 @@
+import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 import { GetIncludeCbedDto } from '@/stores/dto/cbed.dto';
@@ -17,7 +18,7 @@ import {
 } from '@pksep/zod-shared';
 import { debounce } from 'lodash';
 import { myQuantityForDeficit } from '@/utils/deficits';
-import useCbed from '@/api/cbed';
+import serverApi from '@/utils/api/server-api';
 
 const defaultState = {
   _cbed: [],
@@ -48,20 +49,33 @@ export const useCbedStore = defineStore('cbed', {
   },
   actions: {
     async openDraftsCbed(_id: number) {
-      return await useCbed().fetchDraftsById(_id);
+      const drafts = await Reqi(`api/cbed/drafts/${_id}`);
+      return drafts;
     },
     async createNewCbEd(
       data: UpCreateCbedDtoZodType
-    ): Promise<ModelCbed | null> {
-      const res = await useCbed().createCbed(data);
-      if (!res) return null;
-      return res;
+    ): Promise<ModelCbed | void> {
+      const res = await Req(`api/cbed`, {
+        method: 'post',
+        body: data
+      });
+
+      if (!res?.data) return null;
+
+      return res?.data;
     },
     async _getAllCbedPagination(
       data: CbedPaginationDtoZodType,
       deleteOlds = false
     ) {
-      const res = await useCbed().fetchCbedWithPagination(data);
+      const res = await Req(`api/cbed/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res) return null;
 
       if (deleteOlds || data.page === 0) {
@@ -78,10 +92,23 @@ export const useCbedStore = defineStore('cbed', {
       }
       debouncedFetch(data, deleteOlds);
     },
+
     async getCbedRemains(
       data: GetRemainsCbedDtoZodType
-    ): Promise<IPaginationReturnData<ModelCbed> | null> {
-      const res = await useCbed().fetchCbedRemainsWithPagination(data);
+    ): Promise<IPaginationReturnData<ModelCbed>> {
+      const res = await Req(`api/cbed/sclad/remains`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          page: data.page,
+          searchString: data.searchString,
+          relativeData: data.relativeData
+        })
+      });
+
       if (!res) return null;
 
       if (data.page === 0) {
@@ -92,13 +119,28 @@ export const useCbedStore = defineStore('cbed', {
       return res;
     },
     async checkDesignationUniq(designation: string): Promise<boolean | number> {
-      const res = await useCbed().checkCbedDesignationUniq(designation);
+      const res = await Req(`api/cbed/designation/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ designation: designation.trim() })
+      });
       if (!res) return null;
+
       return res;
     },
 
     async getAllCbedArchive(data: GetArchiveDtoZodType): Promise<ModelCbed[]> {
-      const res = await useCbed().fetchCbedArchive(data);
+      const res = await Req(`api/cbed/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res) return null;
 
       this.addAllCbed(res);
@@ -114,7 +156,16 @@ export const useCbedStore = defineStore('cbed', {
     async fetchIncludesCbed(
       data: GetIncludeCbedDto
     ): Promise<ModelCbed | null> {
-      const res = await useCbed().fetchIncludesCbed(data);
+      const res = await Req(`api/cbed/getinclude/${data.id} `, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify({
+          includes: data?.includes || []
+        })
+      });
       if (!res) return null;
 
       return res;
@@ -126,28 +177,39 @@ export const useCbedStore = defineStore('cbed', {
      * @returns
      */
     async fetchGetShipmentsAndOrders(id: number): Promise<ModelCbed | null> {
-      const res = await useCbed().fetchCbedShipmentsAndOrders(id);
+      const res = await Req(`api/cbed/shipments/${id}`);
       if (!res) return null;
 
       return res;
     },
 
     async getOneCbEdBelongs(id: number): Promise<ModelCbed> {
-      const res = await useCbed().fetchCbedBelongs(id);
+      const res = await Req(`api/cbed/belongs/${id}/`);
       if (!res) return null;
 
       return res;
     },
 
     async updateCbed(data: UpCreateCbedDtoZodType): Promise<ModelCbed | void> {
-      const res = await useCbed().updateCbed(data);
-      if (!res) return null;
+      const res = await Req(`api/cbed/update`, {
+        method: 'post',
+        body: data
+      });
 
-      this.updateCbedMutation(res);
-      return res;
+      if (!res?.data) return null;
+
+      const result = res?.data;
+
+      this.updateCbedMutation(result);
+      return result;
     },
     async deleteCbedById(id: number): Promise<void> {
-      await useCbed().deleteCbedById(id);
+      const res = await Req(`api/cbed/${id}`, {
+        method: 'delete'
+      });
+
+      if (!res) return null;
+
       this.deleteCbedByIdMutation(id);
       showMessage('', 'Сборочная единица успешно перенесён в архив', 's');
     },
@@ -157,26 +219,33 @@ export const useCbedStore = defineStore('cbed', {
      * @returns { id: Number, techProcesses: { ..., operations: []} }
      */
     async getOneCbedTechProcess(id: number): Promise<ModelCbed> {
-      const res = await useCbed().fetchGetOneCbedTechProcess(id);
+      const res = await Req(`api/cbed/tech-process/${id}`);
       if (!res) return null;
+
       return res;
     },
     async getOneCbEdById(data: GetOneCbedDtoZodType): Promise<ModelCbed> {
-      const result = await useCbed().fetchById(data);
+      const result = await Reqi(`api/cbed/one`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify({
+          id: data.id,
+          modelsInclude: JSON.stringify(data?.modelsInclude || [])
+        })
+      });
       this.setOneCbed(result);
       return result;
     },
     async getCbEdOperations(
-      dto: Partial<CbedPaginationDtoZodType> = {}
+      dto: CbedPaginationDtoZodType
     ): Promise<ModelCbed[]> {
-      const fullDto = {
-        page: 0,
-        listCbed: '[]',
-        ...dto
-      } as CbedPaginationDtoZodType;
-
       try {
-        const res = await useCbed().fetchCbedOperations(fullDto);
+        const res = await serverApi.post('/cbed/operation/include', dto, {
+          parsed: true
+        });
 
         this.setCbedWithOperationCount(res?.length || 0);
 
@@ -207,7 +276,14 @@ export const useCbedStore = defineStore('cbed', {
     async getAllChildrensListCbed(
       data: CbedRecursiveChildrenDtoZodType
     ): Promise<RecursiveGraphParentType> {
-      const res = await useCbed().fetchCbedRecursiveChildren(data);
+      const res = await Reqi(`api/cbed/graph-childrens`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       return res;
     },
 
@@ -217,7 +293,14 @@ export const useCbedStore = defineStore('cbed', {
      */
     async fetchDeficit(data: GetDeficitDtoZodType): Promise<ModelCbed[]> {
       try {
-        const res = await useCbed().fetchCbedDeficits(data);
+        const res = await Req(`api/cbed/deficits`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
 
         if (!res) return null;
 
@@ -229,7 +312,14 @@ export const useCbedStore = defineStore('cbed', {
       }
     },
     async fetchPaginateDeficit(data: GetDeficitDtoZodType) {
-      const result = await useCbed().fetchDeficitWithPagination(data);
+      const result = await Reqi(`api/cbed/deficits`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
 
       this.addDeficit(result);
       this._deficits = sortProductionItems<ModelCbed>({

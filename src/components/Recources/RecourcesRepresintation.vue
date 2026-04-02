@@ -4,7 +4,6 @@
       class="recources-represintation__switch"
       :data-testid="`${props.dataTestid}-SwitchTypesEntity`"
       :default-value="selectedType"
-      :disabled="isDisabledFilter"
       :items="switchTypesEntity"
       :theme="type"
       @change="unmountSwitchEntityType"
@@ -15,7 +14,6 @@
       class="recources-represintation__switch"
       :data-testid="`${props.dataTestid}-SwitchMaterialTypes`"
       :default-value="selectedSubtype"
-      :disabled="isDisabledFilter"
       :items="switchMaterialTypes"
       :theme="type"
       @change="unmountSwitchMaterialWithReset"
@@ -36,13 +34,7 @@
       :entity-items="stateEntity.items"
       :hiden-ids
       :instance
-      :is-entity-loading="stateEntity.loader"
-      :is-entity-paginating="stateEntity.isPaginating"
       :is-show-entity
-      :is-subtype-loading="stateSubtype.loader"
-      :is-subtype-paginating="stateSubtype.isPaginating"
-      :is-type-loading="stateType.loader"
-      :is-type-paginating="stateType.isPaginating"
       :selected-subtype-id="selectedSubtypeId"
       :selected-type-id="selectedTypeId"
       :subtype-items="stateSubtype.items"
@@ -120,13 +112,6 @@ const {
     filters: { selectedTypeId: props.selectedTypeId }
   },
   props.isShowEntity
-);
-
-const isDisabledFilter = computed(
-  () =>
-    (stateEntity.loader && props.isShowEntity) ||
-    stateSubtype.loader ||
-    stateType.loader
 );
 
 const unmountScroll = (type: EnumRecourceTable, event: Event): void => {
@@ -241,10 +226,6 @@ const unmountSwitchEntityType = (
 };
 
 onMounted(async () => {
-  if (props.isShowEntity) stateEntity.loader = true;
-
-  stateSubtype.loader = true;
-  stateType.loader = true;
   await Promise.all([
     fetchTypeItems(),
     fetchSubtypeItems(),

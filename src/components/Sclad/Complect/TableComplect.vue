@@ -96,6 +96,14 @@
         </YTableTh>
 
         <YTableTh
+          class="table-complect__th table-complect__th_date-urgency"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-DateUrgency`"
+        >
+          Дата по срочности
+        </YTableTh>
+
+        <YTableTh
           class="table-complect__th table-complect__th_date-shipment"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-DateShipment`"
@@ -239,441 +247,428 @@
     </template>
 
     <template #body>
-      <template v-if="isLoading">
-        <YTableRow v-for="l in 5" :key="l" class="table-complect__row">
-          <YTableTd v-for="i in countCol" :key="i" class="table-complect__td">
-            <YSkeleton class="table-complect__skeleton" />
+      <template
+        v-for="(item, idx) in state.items"
+        :key="`${item.productionTaskNumber}-${item.entityId}`"
+      >
+        <YTableRow
+          class="table-complect__row table-complect__row_cbed"
+          :data-testid="`${props.dataTestid}-TableRow${item.id}`"
+          @dblclick="handleDoubleClick(item.id)"
+        >
+          <!-- Заказы, операции и др. -->
+          <YTableTd
+            class="table-complect__td"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            @click.stop="toggleShipmentPopover(`${item.id}-${idx}`, $event)"
+            @dblclick.stop
+          >
+            <div
+              class="table-complect__wrapper"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper`"
+            >
+              <YPopover
+                class="table-complect__popover"
+                tooltip="Заказы и др."
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper-Popover`"
+                :is-show="stateShipmentPopover.popoverOpen[`${item.id}-${idx}`]"
+                :options="item.shipmentPopover"
+                @click.stop="toggleShipmentPopover(`${item.id}-${idx}`, $event)"
+                @close="closeShipmentPopover(`${item.id}-${idx}`)"
+              />
+            </div>
+          </YTableTd>
+
+          <!-- № -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Number`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ idx + 1 }}
+          </YTableTd>
+
+          <!-- Номер ПЗ -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-NumberPT`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.productionTaskNumber }}
+          </YTableTd>
+
+          <!-- Изображение -->
+          <YTableTd
+            class="table-complect__td"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Image`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            <div
+              class="table-complect__wrapper"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Image-wrapper`"
+            >
+              <BaseImage
+                class="table-complect__image"
+                :alt="item.name"
+                :src="item.image"
+              />
+            </div>
+          </YTableTd>
+
+          <!-- Обозначение -->
+          <YTableTd
+            class="table-complect__td"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Designation`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.designation || '-' }}
+          </YTableTd>
+
+          <!-- Наименование -->
+          <YTableTd
+            class="table-complect__td link"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Name`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            @click.stop="handleClickName(item.entityId)"
+            @dblclick.stop
+          >
+            <div class="table-complect__name-wrapper">
+              {{ item.name }}
+
+              <div class="table-complect__icons">
+                <DiscontinuedIcon
+                  v-if="item.discontinued"
+                  class="parent-filter__table-td__name-discontuned"
+                />
+
+                <AlertTriangle
+                  v-if="item?.attention"
+                  :text="item?.description"
+                />
+              </div>
+            </div>
+          </YTableTd>
+
+          <!-- Заказано -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Ordred`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.ordred }}
+          </YTableTd>
+
+          <!-- Заказано по ПЗ -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-OrdredPT`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.orderedByProductionTask }}
+          </YTableTd>
+
+          <!-- Начало работ -->
+          <YTableTd
+            class="table-complect__td center"
+            :class="[
+              getStartTimeClass(item.startTime, item.firstPlanReadyDate)
+            ]"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ getLocalDateAndTime(item.startTime, true) || '-' }}
+
+            <TableTimeAttentionIcon
+              v-if="getStartTimeClass(item.startTime, item.firstPlanReadyDate)"
+              class="table-complect__icon_time"
+              :tooltip="
+                getDateTooltip([
+                  [
+                    getCheckLateStartTime(item.startTime),
+                    DateAlertMessage.earlyStartTime
+                  ],
+                  [
+                    getCheckOverlayStartTime(
+                      item.startTime,
+                      item.firstPlanReadyDate
+                    ),
+                    DateAlertMessage.earlyStartTimeOperation
+                  ]
+                ])
+              "
+            />
+          </YTableTd>
+
+          <!-- Требуемое время готовности -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{
+              item.totalTime ? getLocalDateAndTime(item.totalTime, true) : '-'
+            }}
+          </YTableTd>
+
+          <!-- Расчётная дата изготовления -->
+          <YTableTd
+            class="table-complect__td center"
+            :class="[
+              getAlertDateClass(item.requiredTime, item.totalTime),
+              {
+                color_red: getAlertIsNotExistMainTime(item?.operationsArr)
+              }
+            ]"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{
+              item.requiredTime
+                ? getLocalDateAndTime(item.requiredTime, true)
+                : '-'
+            }}
+
+            <TableTimeAttentionIcon
+              v-if="getAlertDateClass(item.requiredTime, item.totalTime)"
+              class="table-complect__icon_time"
+              :tooltip="
+                getDateTooltip([
+                  [
+                    getAlertDateClass(item.requiredTime, item.totalTime),
+                    DateAlertMessage.latePlaned
+                  ]
+                ])
+              "
+            />
+
+            <TableIsNotExistTimeIcon
+              v-if="getAlertIsNotExistMainTime(item?.operationsArr)"
+              class="table-complect__icon table-complect__icon_not-exist"
+            />
+          </YTableTd>
+
+          <!-- Дата по срочности -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.dateUrgency }}
+          </YTableTd>
+
+          <!-- Дата плановой отгрузки -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-DataShipment`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.dataShipment }}
+          </YTableTd>
+
+          <!-- Операции -->
+          <YTableTd
+            class="table-complect__td center link"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Operations`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            @click="handleClickOperation(item.id)"
+            @dblclick.stop
+          >
+            {{ item.operations }}
+          </YTableTd>
+
+          <!-- Готово к комплектации -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item?.quantityToComplect }}
+          </YTableTd>
+
+          <!-- Статус -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Status`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            <div
+              class="table-complect__wrapper"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Status-wrapper`"
+            >
+              <div
+                class="table-complect__percent-wrapper"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-Status-wrapper-Percent`"
+              >
+                <YCircularProgress
+                  class="table-complect__progress"
+                  :data-testid="`${props.dataTestid}-TableRow${item.id}-Status-wrapper-Percent-Progress`"
+                  :percent="item.status"
+                />
+
+                {{ item.status }}%
+              </div>
+            </div>
+          </YTableTd>
+
+          <!-- Дефициты -->
+          <YTableTd
+            v-if="props.type === IzdType.cbed"
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Deficits`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.deficits }}
+          </YTableTd>
+
+          <!-- Уровень готовности к комплектации -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Readness`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            <div
+              class="table-complect__wrapper"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Readness-wrapper`"
+            >
+              <div
+                class="table-complect__percent-wrapper"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-Readness-wrapper-Percent`"
+              >
+                <YCircularProgress
+                  class="table-complect__progress"
+                  :data-testid="`${props.dataTestid}-TableRow${item.id}-Readness-wrapper-Percent-Progress`"
+                  :percent="item.readness"
+                />
+
+                {{ item.readness }}%
+              </div>
+            </div>
+          </YTableTd>
+
+          <!-- Сделано, шт -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Complited`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.complited }}
+          </YTableTd>
+
+          <!-- Осталось, шт -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Left`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.remaining }}
+          </YTableTd>
+
+          <!-- Осталось сделать по ПЗ -->
+          <YTableTd
+            class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-LeftPT`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.remainingByProductionTask }}
+          </YTableTd>
+
+          <!-- Комментарии -->
+          <YTableTd
+            class="table-complect__td"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Comment`"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            @click="state.selectedCommentEntity = item"
+          >
+            <div
+              v-html="item.comment?.content || '<p>Оставьте комментарий</p>'"
+              class="comment-content link"
+            />
           </YTableTd>
         </YTableRow>
-      </template>
 
-      <template v-else>
-        <template
-          v-for="(item, idx) in state.items"
-          :key="`${item.productionTaskNumber}-${item.entityId}`"
-        >
+        <!-- Наборы -->
+        <template v-if="item.kits.length">
           <YTableRow
-            class="table-complect__row table-complect__row_cbed"
-            :data-testid="`${props.dataTestid}-TableRow${item.id}`"
-            @dblclick="handleDoubleClick(item.id)"
+            v-for="(kit, idy) in item.kits"
+            :key="idy"
+            class="table-complect__row table-complect__row_kit"
+            :class="{
+              'table-complect__row_danger': !kit.isActualSpecification
+            }"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}`"
           >
-            <!-- Заказы, операции и др. -->
+            <!-- Примечание и др. -->
             <YTableTd
-              class="table-complect__td"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              @click.stop="toggleShipmentPopover(`${item.id}-${idx}`, $event)"
+              class="table-complect__td center"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit`"
+              @click.stop="
+                toggleKitPopover(`${item.id}-${kit.id}-${idx}`, $event)
+              "
               @dblclick.stop
             >
               <div
                 class="table-complect__wrapper"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper`"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit-wrapper`"
               >
                 <YPopover
                   class="table-complect__popover"
-                  tooltip="Заказы и др."
-                  :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper-Popover`"
+                  position="top-right"
+                  tooltip="Примечание и др."
+                  :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit-wrapper-Popover`"
                   :is-show="
-                    stateShipmentPopover.popoverOpen[`${item.id}-${idx}`]
+                    stateKitPopover.popoverOpen[`${item.id}-${kit.id}-${idx}`]
                   "
-                  :options="item.shipmentPopover"
+                  :options="kit.kitPopover"
                   @click.stop="
-                    toggleShipmentPopover(`${item.id}-${idx}`, $event)
+                    toggleKitPopover(`${item.id}-${kit.id}-${idx}`, $event)
                   "
-                  @close="closeShipmentPopover(`${item.id}-${idx}`)"
+                  @close="closeKitPopover(`${item.id}-${kit.id}-${idx}`)"
                 />
               </div>
             </YTableTd>
 
-            <!-- № -->
+            <!-- Дата исполнения -->
             <YTableTd
               class="table-complect__td center"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Number`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-DateExecute`"
             >
-              {{ idx + 1 }}
+              {{ kit.dataExecute }}
             </YTableTd>
 
-            <!-- Номер ПЗ -->
+            <!-- Кол-во, собрано -->
             <YTableTd
               class="table-complect__td center"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-NumberPT`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Count`"
             >
-              {{ item.productionTaskNumber }}
+              {{ kit.count }}
             </YTableTd>
 
-            <!-- Изображение -->
+            <!-- Исполнитель -->
             <YTableTd
               class="table-complect__td"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Image`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Executer`"
             >
-              <div
-                class="table-complect__wrapper"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-Image-wrapper`"
-              >
-                <BaseImage
-                  class="table-complect__image"
-                  :alt="item.name"
-                  :src="item.image"
-                />
-              </div>
-            </YTableTd>
-
-            <!-- Обозначение -->
-            <YTableTd
-              class="table-complect__td"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Designation`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            >
-              {{ item.designation || '-' }}
-            </YTableTd>
-
-            <!-- Наименование -->
-            <YTableTd
-              class="table-complect__td link"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Name`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              @click.stop="handleClickName(item.entityId)"
-              @dblclick.stop
-            >
-              <div class="table-complect__name-wrapper">
-                {{ item.name }}
-
-                <div class="table-complect__icons">
-                  <DiscontinuedIcon
-                    v-if="item.discontinued"
-                    class="parent-filter__table-td__name-discontuned"
-                  />
-
-                  <AlertTriangle
-                    v-if="item?.attention"
-                    :text="item?.description"
-                  />
-                </div>
-              </div>
-            </YTableTd>
-
-            <!-- Заказано -->
-            <YTableTd
-              class="table-complect__td center"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Ordred`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            >
-              {{ item.ordred }}
-            </YTableTd>
-
-            <!-- Заказано по ПЗ -->
-            <YTableTd
-              class="table-complect__td center"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-OrdredPT`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            >
-              {{ item.orderedByProductionTask }}
-            </YTableTd>
-
-            <!-- Начало работ -->
-            <YTableTd
-              class="table-complect__td center"
-              :class="[
-                getStartTimeClass(item.startTime, item.firstPlanReadyDate)
-              ]"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            >
-              {{ getLocalDateAndTime(item.startTime, true) || '-' }}
-
-              <TableTimeAttentionIcon
-                v-if="
-                  getStartTimeClass(item.startTime, item.firstPlanReadyDate)
-                "
-                class="table-complect__icon_time"
-                :tooltip="
-                  getDateTooltip([
-                    [
-                      getCheckLateStartTime(item.startTime),
-                      DateAlertMessage.earlyStartTime
-                    ],
-                    [
-                      getCheckOverlayStartTime(
-                        item.startTime,
-                        item.firstPlanReadyDate
-                      ),
-                      DateAlertMessage.earlyStartTimeOperation
-                    ]
-                  ])
-                "
-              />
-            </YTableTd>
-
-            <!-- Требуемое время готовности -->
-            <YTableTd
-              class="table-complect__td center"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            >
-              {{
-                item.totalTime ? getLocalDateAndTime(item.totalTime, true) : '-'
-              }}
-            </YTableTd>
-
-            <!-- Расчётная дата изготовления -->
-            <YTableTd
-              class="table-complect__td center"
-              :class="[
-                getAlertDateClass(item.requiredTime, item.totalTime),
-                {
-                  color_red: getAlertIsNotExistMainTime(item?.operationsArr)
-                }
-              ]"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            >
-              {{
-                item.requiredTime
-                  ? getLocalDateAndTime(item.requiredTime, true)
-                  : '-'
-              }}
-
-              <TableTimeAttentionIcon
-                v-if="getAlertDateClass(item.requiredTime, item.totalTime)"
-                class="table-complect__icon_time"
-                :tooltip="
-                  getDateTooltip([
-                    [
-                      getAlertDateClass(item.requiredTime, item.totalTime),
-                      DateAlertMessage.latePlaned
-                    ]
-                  ])
-                "
-              />
-
-              <TableIsNotExistTimeIcon
-                v-if="getAlertIsNotExistMainTime(item?.operationsArr)"
-                class="table-complect__icon table-complect__icon_not-exist"
-              />
-            </YTableTd>
-
-            <!-- Дата плановой отгрузки -->
-            <YTableTd
-              class="table-complect__td center"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-DataShipment`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            >
-              {{ item.dataShipment }}
-            </YTableTd>
-
-            <!-- Операции -->
-            <YTableTd
-              class="table-complect__td center link"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Operations`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              @click="handleClickOperation(item.id)"
-              @dblclick.stop
-            >
-              {{ item.operations }}
-            </YTableTd>
-
-            <!-- Готово к комплектации -->
-            <YTableTd
-              class="table-complect__td center"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            >
-              {{ item?.quantityToComplect }}
-            </YTableTd>
-
-            <!-- Статус -->
-            <YTableTd
-              class="table-complect__td center"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Status`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            >
-              <div
-                class="table-complect__wrapper"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-Status-wrapper`"
-              >
-                <div
-                  class="table-complect__percent-wrapper"
-                  :data-testid="`${props.dataTestid}-TableRow${item.id}-Status-wrapper-Percent`"
-                >
-                  <YCircularProgress
-                    class="table-complect__progress"
-                    :data-testid="`${props.dataTestid}-TableRow${item.id}-Status-wrapper-Percent-Progress`"
-                    :percent="item.status"
-                  />
-
-                  {{ item.status }}%
-                </div>
-              </div>
-            </YTableTd>
-
-            <!-- Дефициты -->
-            <YTableTd
-              v-if="props.type === IzdType.cbed"
-              class="table-complect__td center"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Deficits`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            >
-              {{ item.deficits }}
-            </YTableTd>
-
-            <!-- Уровень готовности к комплектации -->
-            <YTableTd
-              class="table-complect__td center"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Readness`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            >
-              <div
-                class="table-complect__wrapper"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-Readness-wrapper`"
-              >
-                <div
-                  class="table-complect__percent-wrapper"
-                  :data-testid="`${props.dataTestid}-TableRow${item.id}-Readness-wrapper-Percent`"
-                >
-                  <YCircularProgress
-                    class="table-complect__progress"
-                    :data-testid="`${props.dataTestid}-TableRow${item.id}-Readness-wrapper-Percent-Progress`"
-                    :percent="item.readness"
-                  />
-
-                  {{ item.readness }}%
-                </div>
-              </div>
-            </YTableTd>
-
-            <!-- Сделано, шт -->
-            <YTableTd
-              class="table-complect__td center"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Complited`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            >
-              {{ item.complited }}
-            </YTableTd>
-
-            <!-- Осталось, шт -->
-            <YTableTd
-              class="table-complect__td center"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Left`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            >
-              {{ item.remaining }}
-            </YTableTd>
-
-            <!-- Осталось сделать по ПЗ -->
-            <YTableTd
-              class="table-complect__td center"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-LeftPT`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            >
-              {{ item.remainingByProductionTask }}
-            </YTableTd>
-
-            <!-- Комментарии -->
-            <YTableTd
-              class="table-complect__td"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Comment`"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              @click="state.selectedCommentEntity = item"
-            >
-              <div
-                v-html="item.comment?.content || '<p>Оставьте комментарий</p>'"
-                class="comment-content link"
-              />
+              {{ kit.executer }}
             </YTableTd>
           </YTableRow>
+        </template>
 
-          <!-- Наборы -->
-          <template v-if="item.kits.length">
-            <YTableRow
-              v-for="(kit, idy) in item.kits"
-              :key="idy"
-              class="table-complect__row table-complect__row_kit"
-              :class="{
-                'table-complect__row_danger': !kit.isActualSpecification
-              }"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}`"
+        <template v-else>
+          <YTableRow
+            class="table-complect__row table-complect__row_kit"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit`"
+          >
+            <YTableTd
+              class="table-complect__td center"
+              colspan="4"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit-empty`"
             >
-              <!-- Примечание и др. -->
-              <YTableTd
-                class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit`"
-                @click.stop="
-                  toggleKitPopover(`${item.id}-${kit.id}-${idx}`, $event)
-                "
-                @dblclick.stop
-              >
-                <div
-                  class="table-complect__wrapper"
-                  :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit-wrapper`"
-                >
-                  <YPopover
-                    class="table-complect__popover"
-                    position="top-right"
-                    tooltip="Примечание и др."
-                    :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit-wrapper-Popover`"
-                    :is-show="
-                      stateKitPopover.popoverOpen[`${item.id}-${kit.id}-${idx}`]
-                    "
-                    :options="kit.kitPopover"
-                    @click.stop="
-                      toggleKitPopover(`${item.id}-${kit.id}-${idx}`, $event)
-                    "
-                    @close="closeKitPopover(`${item.id}-${kit.id}-${idx}`)"
-                  />
-                </div>
-              </YTableTd>
-
-              <!-- Дата исполнения -->
-              <YTableTd
-                class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-DateExecute`"
-              >
-                {{ kit.dataExecute }}
-              </YTableTd>
-
-              <!-- Кол-во, собрано -->
-              <YTableTd
-                class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Count`"
-              >
-                {{ kit.count }}
-              </YTableTd>
-
-              <!-- Исполнитель -->
-              <YTableTd
-                class="table-complect__td"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Executer`"
-              >
-                {{ kit.executer }}
-              </YTableTd>
-            </YTableRow>
-          </template>
-
-          <template v-else>
-            <YTableRow
-              class="table-complect__row table-complect__row_kit"
-              :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit`"
-            >
-              <YTableTd
-                class="table-complect__td center"
-                colspan="4"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit-empty`"
-              >
-                Нет собранных наборов
-              </YTableTd>
-            </YTableRow>
-          </template>
+              Нет собранных наборов
+            </YTableTd>
+          </YTableRow>
         </template>
       </template>
-
-      <YTableRow v-if="isPaginating" class="table-complect__row">
-        <YTableTd v-for="i in countCol" :key="i" class="table-complect__td">
-          <YSkeleton class="table-complect__skeleton" />
-        </YTableTd>
-      </YTableRow>
 
       <Teleport to="body">
         <ModalAddWaybill
@@ -811,7 +806,7 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
-const countCol = computed(() => (props.type === IzdType.cbed ? 25 : 24));
+const countCol = computed(() => (props.type === IzdType.cbed ? 26 : 25));
 
 const state = reactive<{
   isShowCbed: boolean;
@@ -1147,15 +1142,5 @@ th.table-complect__th {
   position: absolute;
   bottom: 8px;
   left: 8px;
-}
-
-.table-complect__skeleton {
-  min-height: 1lh;
-}
-
-.table-complect__td:nth-child(4) .table-complect__skeleton {
-  min-height: 76px;
-  width: 85px;
-  margin: 0 auto;
 }
 </style>

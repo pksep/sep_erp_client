@@ -101,8 +101,18 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Дата оформления заказа покупателем. Определяет хронологию и приоритетность обработки.'
     }
   },
-
-  // 10. Столбец «Дата плановой отгрузки»
+  // 10. Столбец «Дата по срочности»
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalShipmentsToIzed-Thead-DateByShipments"]'
+    },
+    content: {
+      title: 'Дата по срочности',
+      description:
+        'Крайний срок, к которому необходимо завершить заказ. Заказы с более ранней датой срочности имеют более высокий приоритет.'
+    }
+  },
+  // 11. Столбец «Дата плановой отгрузки»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-Thead-DatePlanShipping"]'
@@ -113,7 +123,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Запланированная дата отправки готовой продукции покупателю. Учитывается при планировании производства и логистики.'
     }
   },
-  // 11. Столбец «Кол-во изделий на заказ»
+  // 12. Столбец «Кол-во изделий на заказ»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-Thead-ColvoOrder"]'
@@ -124,7 +134,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Сколько единиц данной позиции необходимо для конкретного заказа покупателя.'
     }
   },
-  // 12. Столбец «Дефицит на заказ»
+  // 13. Столбец «Дефицит на заказ»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-Thead-DeficitOrder"]'
@@ -135,7 +145,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Разница между необходимым и доступным количеством. 0 — дефицита нет. Отрицательное значение (красным) — столько единиц не хватает для выполнения заказа.'
     }
   },
-  // 13. Итого по заказам покупателей
+  // 14. Итого по заказам покупателей
   {
     attachTo: { element: '[data-tour-id="ModalShipmentsToIzed-TotalLabel"]' },
     content: {
@@ -146,7 +156,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
 
   // ============ ЗАКАЗЫ СКЛАДА ============
 
-  // 14. Секция «Заказы склада»
+  // 15. Секция «Заказы склада»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-TitleSclad-Orders"]'
@@ -157,7 +167,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Внутренние заказы на производство или закупку. Создаются для пополнения складского запаса данной позицией. Кликните по строке, чтобы открыть карточку заказа.'
     }
   },
-  // 15. Столбец «№ Заказа» (склад)
+  // 16. Столбец «№ Заказа» (склад)
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-Number"]'
@@ -168,7 +178,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Номер внутреннего заказа на склад. Формат: «ГГ-НННН» (например, «26-7676»).'
     }
   },
-  // 16. Столбец «Дата заказа» (склад)
+  // 17. Столбец «Дата заказа» (склад)
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-Date"]'
@@ -178,7 +188,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
       description: 'Дата создания заказа на склад.'
     }
   },
-  // 17. Столбец «Кол-во изделий на заказ» (склад)
+  // 18. Столбец «Кол-во изделий на заказ» (склад)
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-Colvo"]'
@@ -188,7 +198,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
       description: 'Сколько единиц данной позиции заказано на склад.'
     }
   },
-  // 18. Столбец «Оприходовано по заказу»
+  // 19. Столбец «Оприходовано по заказу»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-Capitalized"]'
@@ -199,7 +209,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Сколько единиц уже изготовлено и принято на склад по данному заказу.'
     }
   },
-  // 19. Всего по заказам
+  // 20. Всего по заказам
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-ScladTotalLabel1"]'
@@ -209,7 +219,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
       description: 'Суммарное количество позиции по всем заказам на склад.'
     }
   },
-  // 20. Осталось сделать
+  // 21. Осталось сделать
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-ScladTotal-Label2"]'

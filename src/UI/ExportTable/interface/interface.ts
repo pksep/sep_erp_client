@@ -14,8 +14,7 @@ export interface IExportTableProps<T extends string | number, ExportElements>
   extends IDataTestidProp {
   columns?: IExportTableItems<T>[];
   elements?: ExportElements[];
-  checkColumns?: Set<T>;
-  translationPrefix?: string;
+  translationPrefix: string;
   type?: ExportTypesEnum;
   onUnmountPrint?: () => void;
 }

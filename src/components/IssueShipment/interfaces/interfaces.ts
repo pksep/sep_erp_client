@@ -107,4 +107,9 @@ export interface ITableKomplectProps extends IDataTestidProp {
   pagination_offset?: number;
 }
 
+export interface IUrgencyCalendar {
+  date: string | null;
+  shipmentId: number;
+}
+
 export interface IShipmentsHeaderProps extends IDataTestidProp {}

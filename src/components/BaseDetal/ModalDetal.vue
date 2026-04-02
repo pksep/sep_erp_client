@@ -305,12 +305,13 @@
   />
 
   <ModalHistoryAction
+    v-if="!!state.getOneSelectDetal"
     :data-testid="`${props.dataTestid}-ModalHistoryAction`"
-    :entity-id="state?.getOneSelectDetal?.id"
+    :entity-id="state.getOneSelectDetal.id"
     :name="state.historyActionName"
     :open="state.historyShow"
     :type="ActionEntityTypes.detal"
-    @unmount-close="state.historyShow = false"
+    @close="state.historyShow = false"
   />
 </template>
 <script setup lang="ts">

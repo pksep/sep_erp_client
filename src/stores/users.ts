@@ -12,7 +12,6 @@ import {
 import { IUser, IUserData } from '@/stores/interfaces/users';
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 import serverApi from '@/utils/api/server-api';
-import useUsers from '@/api/users';
 import { showMessage } from '@/utils';
 
 export const useUsersStore = defineStore('users', {
@@ -112,14 +111,19 @@ export const useUsersStore = defineStore('users', {
      * @param {GetAllUsersDto} data
      * @returns {Promise<ModelUser[] | null>}
      */
-    async getAllUsers(data: GetAllUsersDto): Promise<ModelUser[]> {
+    async getAllUsers(data: GetAllUsersDto): Promise<ModelUser[] | null> {
       // Если пользователи уже есть - возвращаем созраненный результат
-      const { checkedCache = false } = data;
+      const { light = false, checkedCache = false, includeRole = false } = data;
 
       if (checkedCache && this._users.length) return this._users;
 
-      const result = await useUsers().fetchGetAllUsers(data);
-      if (!result) return [];
+      const result = await serverApi.get(
+        `/users/list/${light}/${includeRole}`,
+        {
+          parsed: true
+        }
+      );
+      if (!result) return null;
 
       this.updateUsers(result);
       return result;

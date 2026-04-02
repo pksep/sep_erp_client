@@ -37,8 +37,6 @@
     <OrderFilterTable
       class="order-filter-settings__table"
       :data-testid="`${props.dataTestid}-Table`"
-      :is-loading="loader"
-      :is-paginating
       :is-show-vertical-scroll
       :is-single
       :items
@@ -93,7 +91,6 @@ const emit = defineEmits<IOrderFilterSettingsEmit>();
 const {
   searchString: searchShipment,
   getShipments,
-  state: stateShipments,
   resetFilter: resetShipmentFilter,
   fetchShipmentPagination,
   callPagination: callShipmentsPagination
@@ -105,7 +102,6 @@ const {
 const {
   searchString: seartchStorage,
   getStockOrders,
-  state: stateStorage,
   fetchAllStockOrdersWithPagination,
   resetFilter: resetStorageFilter,
   callPagination: callStoragePagination
@@ -113,18 +109,12 @@ const {
   modelsInclude: props.subtypeEntity
 });
 
-const loader = computed(
-  () => stateShipments.value.loader || stateStorage.value.loader
-);
-const isPaginating = computed(
-  () => stateShipments.value.isPaginating || stateStorage.value.isPaginating
-);
-
 const items = computed<IOrderFilterTableItem[]>(() => {
   if (orderType.value === OrderTypeEnum.buyer) {
     return getShipments.value.map<IOrderFilterTableItem>(order => ({
       id: order.id,
       name: order.number_order,
+      urgentDate: order.date_by_urgency,
       planeDate: order.date_shipments,
       buyerName: order.company?.name,
       productName: order.product?.name
@@ -231,10 +221,8 @@ watch(
 
 const loadDate = async (): Promise<void> => {
   if (orderType.value === OrderTypeEnum.buyer) {
-    stateShipments.value.loader = true;
     await fetchShipmentPagination();
   } else {
-    stateStorage.value.loader = true;
     await fetchAllStockOrdersWithPagination();
   }
 };

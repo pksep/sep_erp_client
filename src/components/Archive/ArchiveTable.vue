@@ -168,6 +168,10 @@ onMounted(() => {
   background-color: var(--white);
 }
 
+:deep(.uni-table__table) {
+  width: calc(100vw - 547px);
+}
+
 h3.archive-table__title {
   font-size: 16px;
   color: var(--primary-color);

@@ -107,6 +107,7 @@ export interface IProductionTaskPosition extends IStateEntity {
   image: string;
   designation: string;
   numberOrder: string;
+  dateUrgency: string;
   dateShipment: string;
   ordered: number;
   planedByProductionTask: number;

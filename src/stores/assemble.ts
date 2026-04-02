@@ -1,3 +1,4 @@
+import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 
 import {
@@ -22,7 +23,6 @@ import {
   sortProductionItems,
   UpdateAssembleKitDtoZodType
 } from '@pksep/zod-shared';
-import useAssemble from '@/api/assemble';
 
 export const useAssembleStore = defineStore('assemble', {
   state: () => ({
@@ -39,23 +39,44 @@ export const useAssembleStore = defineStore('assemble', {
   },
   actions: {
     async fetchAssembleByIdLight(id: number): Promise<ModelAssemble | boolean> {
-      return await useAssemble().fetchAssembleByIdLight(id);
-    },
+      const res = await Req(`api/assemble/light/${id}`);
 
+      return res;
+    },
     async fethcGetDeepDeficit(
       data: GetDeepDeficitObjectDtoZodType
-    ): Promise<IDeepDeficitResponce | null> {
-      return await useAssemble().fetchDeepDeficit(data);
-    },
+    ): Promise<IDeepDeficitResponce> {
+      const res = await Req(`api/assemble/deficit/deep`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
 
-    async getAssembleKitById(id: number): Promise<ModelAssembleKit | null> {
-      return await useAssemble().fetchAssembleKitById(id);
-    },
+      if (!res) return null;
 
+      return res;
+    },
+    async getAssembleKitById(id: number): Promise<ModelAssembleKit> {
+      const res = await Req(`api/assemble/complectkit/${id}`);
+
+      if (!res) return null;
+
+      return res;
+    },
     async fetchAssembleComing(
       data: GetAssembleComingDtoZodType
-    ): Promise<IPaginationReturnData<ModelAssemble> | void | null> {
-      const res = await useAssemble().fetchAssembleComing(data);
+    ): Promise<IPaginationReturnData<ModelAssemble>> {
+      const res = await Req(`api/assemble/coming/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
       if (!res) return null;
 
       this.allAssemblePagination(res);
@@ -69,8 +90,15 @@ export const useAssembleStore = defineStore('assemble', {
 
     async fetchAssemblePagination(
       data: GetAssemblePaginationDtoZodType
-    ): Promise<boolean | any | null> {
-      const res = await useAssemble().fetchAssemblePagination(data);
+    ): Promise<boolean | void> {
+      const res = await Req(`api/assemble/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
       if (!res) return null;
 
       if (data.page === 0) {
@@ -84,14 +112,23 @@ export const useAssembleStore = defineStore('assemble', {
 
     async fetchAssembleScladPagination(
       data: GetAssembleScladPaginationDtoZodType
-    ): Promise<boolean | void | null> {
-      const res = await useAssemble().fetchAssembleScladPagination(data);
+    ): Promise<boolean | void> {
+      const res = await Req(`api/assemble/sclad/pagination`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
       if (!res) return null;
 
+      const result: Promise<IPaginationReturnData<ModelAssemble>> = res;
+
       if (data.page === 0) {
-        this.setAssemblePagination(res);
+        this.setAssemblePagination(result);
       } else {
-        this.allAssemblePagination(res);
+        this.allAssemblePagination(result);
       }
 
       this._assembles = sortProductionItems<ModelAssemble>({
@@ -100,14 +137,23 @@ export const useAssembleStore = defineStore('assemble', {
         entityPath: [['cbed'], ['product']]
       });
     },
-
     async fetchAssemblePlan(
       data: AssemblyPaginateDtoZodType
-    ): Promise<void | boolean | null> {
-      const res = await useAssemble().fetchAssemblePlan(data);
+    ): Promise<void | boolean> {
+      const res = await Req(`api/assemble/asstoplan`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(data)
+      });
+
       if (!res) return null;
 
-      this.allAssemble(res);
+      const result: Promise<IPaginationReturnData<ModelAssemble>> = res;
+
+      this.allAssemble(result);
     },
 
     /**
@@ -115,20 +161,23 @@ export const useAssembleStore = defineStore('assemble', {
      * @param {*} id
      * @returns
      */
-    async fetchAssembleById(id: number): Promise<ModelAssemble | null> {
-      return await useAssemble().fetchAssembleById(id);
+    async fetchAssembleById(id: number): Promise<ModelAssemble> {
+      const result = await Reqi(`api/assemble/${id}`);
+      return result;
     },
-
-    async fetchAssemblyDelete(id: number): Promise<ModelAssemble | null> {
-      const res = await useAssemble().deleteAssemble(id);
+    async fetchAssemblyDelete(id: number): Promise<ModelAssemble> {
+      const res = await Req(`api/assemble/${id}`, {
+        method: 'delete'
+      });
       if (!res) return null;
 
       this.deleteAssemble(id);
       return res;
     },
-
-    async fetchCombackAssemble(id: number): Promise<number | null> {
-      const res = await useAssemble().combackAssemble(id);
+    async fetchCombackAssemble(id: number): Promise<number> {
+      const res = await Req(`api/assemble/comback/${id}`, {
+        method: 'put'
+      });
       if (!res) return null;
 
       this.deleteAssemble(id);
@@ -137,9 +186,15 @@ export const useAssembleStore = defineStore('assemble', {
 
     async fetchAllAssembleTypeOperationPagination(
       data: GetAssembleByOperationPaginationDtoZodType
-    ): Promise<IPaginationReturnData<ModelAssemble> | null> {
-      const result =
-        await useAssemble().fetchAssembleTypeOperationPagination(data);
+    ): Promise<IPaginationReturnData<ModelAssemble>> {
+      const result = await Reqi(`api/assemble/pagination/operation`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (result) this.allAssemblePagination(result);
 
       this._assembles = sortProductionItems<ModelAssemble>({
@@ -150,17 +205,28 @@ export const useAssembleStore = defineStore('assemble', {
 
       return result;
     },
-
     async fetchAssembleWaybil(
       assembleId: number
-    ): Promise<assemblyWaybillType | null> {
-      return await useAssemble().fetchAssembleWaybill(assembleId);
+    ): Promise<assemblyWaybillType> {
+      const result = await Reqi(`api/assemble/waybill/${assembleId}`);
+      if (!result) return null;
+      return result as assemblyWaybillType;
     },
-
     async fetchCreateAssembleKit(
       data: CreateAssembleKitDtoType
-    ): Promise<ModelAssembleKit | void | null> {
-      return await useAssemble().createAssembleKit(data);
+    ): Promise<ModelAssembleKit | void> {
+      const res = await Req(`api/assemble/complectkit/create`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify({ ...data })
+      });
+
+      if (!res?.data) return null;
+
+      return res?.data;
     },
     /**
      * @param {*} data : {
@@ -176,30 +242,87 @@ export const useAssembleStore = defineStore('assemble', {
      */
     async fetchGetAssembleKit(
       data: AssembleKitPaginateDtoZodType
-    ): Promise<void | null> {
-      const res = await useAssemble().fetchAssembleKitPagination(data);
+    ): Promise<void> {
+      const res: IPaginationReturnData<ModelAssembleKit> = await Req(
+        `api/assemble/complectkit/getall/`,
+        {
+          method: 'post',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        }
+      );
+
       if (!res) return null;
 
       this.allAssemble(res);
     },
-    async fetchСountDisactiveKits(
-      type: IzdType | 'all'
-    ): Promise<number | null> {
-      return await useAssemble().fetchCountDisactiveKits(type);
-    },
+    async fetchСountDisactiveKits(type: IzdType | 'all'): Promise<number> {
+      const res = await Req(`api/assemble/complectkit/disactive/count/${type}`);
+      if (!res) return null;
 
-    async fetchСountActiveKitsById(
-      id: number,
-      type: IzdType
-    ): Promise<number | null> {
-      return await useAssemble().fetchCountActiveKitsById(id, type);
+      return res;
+    },
+    async fetchСountActiveKitsById(id: number, type: IzdType): Promise<number> {
+      const res = await Req(
+        `api/assemble/complectkit/active/count/${id}/${type}`
+      );
+      if (!res) return null;
+
+      return res;
     },
 
     /**
+     *
+     * @param {*} data : {
+     *  status: string
+     *  dateRande: { start: date, end: date }
+     *  searchStr: string | null
+     *  sortKitCount: string
+     *  responsible_user: number
+     * }
+     * @returns
+     */
+
+    /**
+     * @todo удалить. нигде не используется
+     * @date 17.05.2024
+     */
+    async countAssembleKit(
+      data = {
+        status: 'Собрано',
+        dateRange: {
+          start: new Date(),
+          end: new Date()
+        },
+        searchStr: null,
+        responsible_user: 0
+      }
+    ) {
+      const res = await Req(`api/assemble/count_kit/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      return res;
+    },
+    /**
      * получает сборку с учетом фильтрации по родителю
      */
-    async fetchAssemblyByParent(data: any): Promise<any | null> {
-      const res = await useAssemble().fetchAssemblyByParent(data);
+    async fetchAssemblyByParent(data: GetAssembleByRelativeDto) {
+      const res = await Req(`api/assemble/relative`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res) return null;
 
       this.setFIlterAssembly();
@@ -209,17 +332,18 @@ export const useAssembleStore = defineStore('assemble', {
 
     async fetchAssembleKitByAssId(
       assembly_id: number
-    ): Promise<ModelAssembleKit[] | never | null> {
-      return await useAssemble().fetchAssembleKitByAssId(assembly_id);
+    ): Promise<ModelAssembleKit[] | never> {
+      const result = await Reqi(
+        `api/assemble/complectkit/getbyassembly/${assembly_id}`
+      );
+      return result;
     },
-
     async fetchUpdateAssembleKitResponsible(data: {
       id: number;
       userId: number;
-    }): Promise<void | null> {
-      const res = await useAssemble().updateAssembleKitResponsible(
-        data.id,
-        data.userId
+    }): Promise<void> {
+      const res = await Req(
+        `api/assemble/complectkit/update_responsible/${data.id}/${data.userId}`
       );
       if (!res) return null;
 
@@ -228,63 +352,57 @@ export const useAssembleStore = defineStore('assemble', {
 
     async fetchUpdateAssembleKit(
       data: UpdateAssembleKitDtoZodType
-    ): Promise<boolean | null> {
-      const res = await useAssemble().updateAssembleKit(data);
-      if (!res) return null;
+    ): Promise<boolean> {
+      const res = await Req(`api/assemble/complectkit/update`, {
+        method: 'put',
+        body: data
+      });
 
-      this.kitUpdateResponsible(res);
+      if (!res?.data) return null;
+
+      this.kitUpdateResponsible(res.data);
       return true;
     },
-
-    async fetchAsseblyByIzdId({
-      id,
-      typeIzd
-    }: {
-      id: number;
-      typeIzd: IzdType;
-    }): Promise<ModelAssemble | null> {
-      return await useAssemble().fetchAssembleByIzdId(id, typeIzd);
+    async fetchAsseblyByIzdId({ id, typeIzd }): Promise<ModelAssemble> {
+      return await Reqi(`api/assemble/byizd/${id}/${typeIzd}`);
     },
-
-    async fetchAsseblyByIzdIdLight({
-      id,
-      typeIzd
-    }: {
-      id: number;
-      typeIzd: IzdType;
-    }): Promise<ModelAssemble | null> {
-      return await useAssemble().fetchAssembleByIzdIdLight(id, typeIzd);
+    async fetchAsseblyByIzdIdLight({ id, typeIzd }): Promise<ModelAssemble> {
+      return await Reqi(`api/assemble/byizd/light/${id}/${typeIzd}`);
     },
-
     async fetchAssemblyKitUncomplect({
       kitId,
       uncomplectQuntity
-    }: {
-      kitId: number;
-      uncomplectQuntity: number;
-    }): Promise<boolean | null> {
-      const res = await useAssemble().uncomplectAssembleKit(
-        kitId,
-        uncomplectQuntity
+    }): Promise<boolean> {
+      const res = await Req(
+        `api/assemble/uncomplect/${kitId}/${uncomplectQuntity}`,
+        {
+          method: 'delete'
+        }
       );
       if (!res) return null;
 
       this.changeAssemblyKit(res);
       return true;
     },
+    async fetchAssemblyKitBan(kitId: number): Promise<boolean> {
+      const res = await Req(`api/assemble/complect/ban/${kitId}`, {
+        method: 'delete'
+      });
 
-    async fetchAssemblyKitBan(kitId: number): Promise<boolean | null> {
-      return await useAssemble().banAssembleKit(kitId);
+      return Boolean(res);
     },
 
     /**
      * Получаем excel таблицу Сборки в blob
      * @returns
      */
-    async fetchExportExcelAssembly(): Promise<Blob | null> {
-      return await useAssemble().exportExcelAssembly();
-    },
+    async fetchExportExcelAssembly(): Promise<Blob> {
+      const res = await Req(`api/assemble/upload_to_excel`);
+      if (!res) return null;
+      const blob = await res.blob();
 
+      return blob;
+    },
     /**
      * @params izdId : number
      * @params izdType : 'cbed' | 'product'
@@ -293,23 +411,23 @@ export const useAssembleStore = defineStore('assemble', {
      *  submitted: number
      * }}
      */
-    async countValueKitByObj({
-      izdId,
-      izdType
-    }: {
-      izdId: number;
-      izdType: IzdType;
-    }): Promise<{
+    async countValueKitByObj({ izdId, izdType }): Promise<{
       collected: number;
       submitted: number;
     } | null> {
-      return await useAssemble().fetchCountValueKitByObj(izdId, izdType);
-    },
+      const result = await Reqi(
+        `api/assemble/count_value_by_obj/${izdId}/${izdType}`
+      );
 
+      return result;
+    },
     async getKitsByParents(entityId: number, entityType: ActionEntityTypes) {
-      return await useAssemble().fetchKitsByParents(entityId, entityType);
-    },
+      const result = await Reqi(
+        `api/assemble/kits-by-parents/${entityId}/${entityType}`
+      );
 
+      return result;
+    },
     clearAssemble() {
       this._assembles = [];
       this._assembleCount = 0;

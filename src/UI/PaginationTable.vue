@@ -1,5 +1,6 @@
 <template>
   <div :class="`base-pagination-table ${type}`" :data-testid="props.dataTestid">
+    <MiniLoader v-if="state.loader" />
     <div
       class="base-pagination-table__wrapper"
       :data-testid="`${props.dataTestid}-Wrapper`"
@@ -48,23 +49,6 @@
             :data-testid="`${props.dataTestid}-Tbody`"
             @scroll="e => nextTick(() => callPagination(e))"
           >
-            <template v-if="isLoading">
-              <YTableRow
-                v-for="l in 5"
-                :key="l"
-                class="pagination-table__row table-yui-kit__tr"
-              >
-                <YTableTd
-                  v-for="i in 1"
-                  :key="i"
-                  class="pagination-table__td table-yui-kit__td"
-                >
-                  <YSkeleton class="pagination-table__skeleton" />
-                </YTableTd>
-              </YTableRow>
-            </template>
-
-            <template v-else> </template>
             <tr
               v-for="mat in items"
               :key="mat.id"
@@ -86,20 +70,6 @@
                 <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
               </td>
             </tr>
-
-            <YTableRow
-              v-if="isPaginating"
-              class="pagination-table__row table-yui-kit__tr"
-            >
-              <YTableTd
-                v-for="i in 1"
-                :key="i"
-                class="pagination-table__td table-yui-kit__td"
-              >
-                <YSkeleton class="pagination-table__skeleton" />
-              </YTableTd>
-            </YTableRow>
-
             <tr
               class="table-yui-kit__empty"
               :data-testid="`${props.dataTestid}-TableRow-Empty`"
@@ -146,6 +116,7 @@ const props = withDefaults(defineProps<IPaginationTableProps>(), {
 
 const state = reactive({
   isActive: false,
+  loader: false,
   page: 0,
   searchString: '',
   isTableScrolling: false
@@ -215,8 +186,10 @@ const scrollToTop = (): void => {
 
 const clearFilters = async () => {
   scrollToTop();
+  state.loader = true;
   clearPaginationData();
   await updateData();
+  state.loader = false;
 };
 
 const clearPaginationData = () => {
@@ -225,6 +198,7 @@ const clearPaginationData = () => {
 };
 
 const updateData = async () => {
+  state.loader = true;
   await emit('paginationFunction', {
     page: state.page,
     instans: instans.value,
@@ -232,15 +206,19 @@ const updateData = async () => {
     subTypeId: props.subTypeId,
     typeId: props.typeId
   });
+  state.loader = false;
 };
 
 const paginationFetch = async () => {
+  state.loader = true;
   state.page += 1;
   await updateData();
+  state.loader = false;
 };
 
 const callPagination = (event: Event): void => {
   if (scroll.value.scrollTop > 0) {
+    state.loader = true;
     handleScroll({
       event,
       fetchFunction: paginationFetch,
@@ -249,6 +227,8 @@ const callPagination = (event: Event): void => {
       state: state,
       scrollElement: `.${type.value}`
     });
+
+    state.loader = false;
   }
 };
 
@@ -371,9 +351,5 @@ div.table-yui-kit__border {
 
 th.table-yui-kit__th {
   border-radius: 15px 15px 0 0 !important;
-}
-
-.pagination-table__skeleton {
-  min-height: 1lh;
 }
 </style>

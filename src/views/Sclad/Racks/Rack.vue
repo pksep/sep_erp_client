@@ -9,7 +9,6 @@
           data-testid="Rack-PaginationTable"
           type="item"
           :count="state.allRacksCount"
-          :is-loading="state.loader"
           :item-id="state.selectedRackId"
           :items="state.allRacks"
           :show-search="false"
@@ -51,6 +50,7 @@
           </YButton>
         </div>
       </div>
+      <Loader v-if="state.loader" data-testid="Rack-Loader" />
       <ModalConfirm
         :open="state.banDialogOpen"
         @unmount-close="state.banDialogOpen = false"
@@ -94,12 +94,9 @@ const tableRackRef = ref(null);
 const unmountPaginationFetch = async (data: {
   page: number;
 }): Promise<void> => {
-  try {
-    state.loader = true;
-    await rackStore.getAllRacks({ page: data.page });
-  } finally {
-    state.loader = false;
-  }
+  state.loader = true;
+  await rackStore.getAllRacks({ page: data.page });
+  state.loader = false;
 };
 
 const clearAllRacks = (): void => {

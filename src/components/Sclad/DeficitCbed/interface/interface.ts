@@ -5,16 +5,12 @@ import {
   ITableEmit,
   ITableItemPopover,
   ITableItemSelected,
-  ITableLoadProps,
   ITableProps
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { EntityCommonSpecificationArray } from '@pksep/zod-shared';
 
-export interface IDeficitCbedTableProps
-  extends ITableProps,
-    IDataTestidProp,
-    ITableLoadProps {
+export interface IDeficitCbedTableProps extends ITableProps, IDataTestidProp {
   items: IDeficitCbedItem[];
 }
 
@@ -28,6 +24,7 @@ export interface IDeficitCbedItem extends IAttentionState, IDiscontinuedState {
   id: number;
   designation: string;
   name: string;
+  dateByUrgency: string;
   dateByShipment: string;
   deficit: number;
   demand: number;

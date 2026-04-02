@@ -1,4 +1,5 @@
-import useDetalApi from '@/api/detal';
+import Req from '@/utils/req';
+import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import {
   DetalPaginationDtoType,
@@ -14,6 +15,7 @@ import {
 } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import { debounce } from 'lodash';
+import serverApi from '@/utils/api/server-api';
 
 let debouncedFetch = null;
 
@@ -43,8 +45,15 @@ export const useDetalStore = defineStore('detal', {
     async _getAllDetalPagination(
       data: DetalPaginationDtoType,
       deleteOlds = false
-    ): Promise<IPaginationReturnData<ModelDetal> | null> {
-      const res = await useDetalApi().fetchAllDetalPagination(data);
+    ): Promise<boolean> {
+      const res = await Req(`api/detal/pagination`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res) return null;
 
       if (deleteOlds || data.page === 0) {
@@ -55,27 +64,40 @@ export const useDetalStore = defineStore('detal', {
 
       return res;
     },
-
-    getAllDetalPagination(data: DetalPaginationDtoType, deleteOlds = false) {
+    getAllDetalPagination(data, deleteOlds = false) {
       if (!debouncedFetch) {
         debouncedFetch = debounce(this._getAllDetalPagination, 300);
       }
       debouncedFetch(data, deleteOlds);
     },
-
-    async checkDesignationUniq(
-      designation: string
-    ): Promise<number | boolean | null> {
-      const res = await useDetalApi().checkDesignationUniq(designation);
+    async checkDesignationUniq(designation: string): Promise<number | boolean> {
+      const res = await Req(`api/detal/designation/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ designation: designation.trim() })
+      });
       if (!res) return null;
 
       return res;
     },
-
     async getDetalRemains(
       data: GetRemainsDetalDtoType
-    ): Promise<IPaginationReturnData<ModelDetal> | null> {
-      const res = await useDetalApi().fetchDetalRemains(data);
+    ): Promise<IPaginationReturnData<ModelDetal>> {
+      const res = await Req(`api/detal/sclad/remains`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          page: data.page,
+          searchString: data.searchString,
+          relativeData: data.relativeData
+        })
+      });
       if (!res) return null;
 
       if (data.page === 0) {
@@ -85,86 +107,127 @@ export const useDetalStore = defineStore('detal', {
       }
       return res;
     },
-
+    /**
+     *
+     * @param {*} data
+     * @example {includes: ['documents'], id}
+     * @returns
+     */
     async fetchIncludesDetal(
       data: GetIncludeDetalDtoType & { id: number }
-    ): Promise<ModelDetal | null> {
-      const res = await useDetalApi().fetchIncludes(data);
-
+    ): Promise<ModelDetal> {
+      const res = await Req(`api/detal/getinclude/${data.id}`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res) return null;
 
       return res;
     },
 
-    async fetchGetShipmentsAndOrders(id: number): Promise<ModelDetal | null> {
-      const res = await useDetalApi().fetchShipmentsAndOrders(id);
+    /**
+     *
+     * @param {*} data
+     * @example {includes: ['documents'], id}
+     * @returns
+     */
+    async fetchGetShipmentsAndOrders(id: number): Promise<ModelDetal> {
+      const res = await Req(`api/detal/shipments/${id}`);
       if (!res) return null;
 
       return res;
     },
+    async createNewDetal(data: UpCreateDetalDtoType): Promise<ModelDetal> {
+      const res = await Req(`api/detal`, {
+        method: 'post',
+        body: data
+      });
+      if (!res?.data) return null;
 
-    async createNewDetal(
-      data: UpCreateDetalDtoType
-    ): Promise<ModelDetal | null> {
-      const res = await useDetalApi().createDetal(data);
-      if (!res) return null;
-
-      return res;
+      return res?.data;
     },
-
-    async deleteDetelyId(id: number): Promise<ModelDetal | null> {
-      const res = await useDetalApi().deleteDetal(id);
+    async deleteDetelyId(id: number): Promise<ModelDetal> {
+      const res = await Req(`api/detal/${id}`, {
+        method: 'delete'
+      });
       if (!res) return null;
 
-      showMessage('Успешно', 'Деталь успешно перенесено в архив', 's');
+      showMessage('Успешно', 'Деталь успешно перенесена в архив', 's');
+
       this.deleteDetalById(id);
+
       return res;
     },
+    async fetchUpdateDetal(data: UpCreateDetalDtoType): Promise<ModelDetal> {
+      const res = await Req(`api/detal/update`, {
+        method: 'post',
+        body: data
+      });
 
-    async fetchUpdateDetal(
-      data: UpCreateDetalDtoType
-    ): Promise<ModelDetal | null> {
-      const res = await useDetalApi().updateDetal(data);
-      if (!res) return null;
+      if (!res?.data) return null;
 
-      const result = res;
+      const result = res?.data;
 
       this.fetchUpdateDetalMutation(result);
       return result;
     },
-
     async getAllDetalsArchive(
       data: IGetArchiveEntities
-    ): Promise<ModelDetal[] | null> {
-      const res = await useDetalApi().fetchAllDetalsArchive(data);
+    ): Promise<ModelDetal[]> {
+      const res = await Req(`api/detal/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res) return null;
 
       this.setDetalMutation(res);
 
       return res;
     },
-
-    async getOneDetal(data: GetOneDetalDtoType): Promise<ModelDetal | null> {
-      const result = await useDetalApi().fetchGetDetal(data);
+    async getOneDetal(data: GetOneDetalDtoType): Promise<ModelDetal> {
+      const result = await Reqi(`api/detal/one`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify({
+          id: data.id,
+          modelsInclude: JSON.stringify(data.modelsInclude || [])
+        })
+      });
       if (result) this.addOneSelectDetal(result);
       return result;
     },
+    /**
+     *  Получаем тех процесс и отсортированные операции
+     * @param {*} id
+     * @returns { id: Number, techProcesses: { ..., operations: []} }
+     */
+    async getOneDetalTechProcess(id: number): Promise<ModelDetal> {
+      const res = await Req(`api/detal/tech_by_id_detal/${id}`);
+      if (!res) return null;
 
-    async getOneDetalTechProcess(id: number): Promise<ModelDetal | null> {
-      return await useDetalApi().fetchGetOneDetalTechProcess(id);
+      return res;
     },
-
     async fetchAllDetalOperation(
-      dto: Partial<DetalPaginationDtoType> = {}
+      dto: DetalPaginationDtoType
     ): Promise<ModelDetal[]> {
-      const fullDto = {
-        page: 0,
-        ...dto
-      } as DetalPaginationDtoType;
-
       try {
-        const res = await useDetalApi().fetchAllDetalOperation(fullDto);
+        const res = await serverApi.post('/detal/operation/include', dto, {
+          parsed: true
+        });
+
         this.setDetalsWithOperationCount(res?.length || 0);
+
         return res;
       } catch (error) {
         this.setDetalsWithOperationCount(0);

@@ -3,7 +3,10 @@
     class="operation-table"
     data-testid="OperationTable-table"
     data-tour-id="OperationTable-Table"
-    :column-count="dynamicCountColumn"
+    :column-count="
+      (props.workingType === StockOrderType.ass ? 18 : 15) +
+      getMaxLengthOperation
+    "
     @unmount-scroll="handlePaginate"
   >
     <template #colspan>
@@ -11,114 +14,67 @@
       <col class="no-print" style="width: 28px" />
 
       <!-- № -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.number)"
-        style="width: 60px"
-      />
+      <col style="width: 60px" />
 
       <!-- Изображение -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.image)"
-        style="width: 145px"
-      />
+      <col style="width: 145px" />
 
       <!-- Обозначение -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-        style="width: 110px"
-      />
+      <col style="width: 110px" />
 
       <!-- Наименование -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.name)"
-        style="width: 185px"
-      />
+      <col style="width: 185px" />
 
       <!-- тип -->
       <col
-        v-if="
-          props.workingType === StockOrderType.ass &&
-          visibleColumns.includes(tablesEnumConfig.entityType)
-        "
+        v-if="props.workingType === StockOrderType.ass"
         style="width: 50px"
       />
 
       <!-- Начало рбаот -->
       <col
-        v-if="
-          props.workingType === StockOrderType.ass &&
-          visibleColumns.includes(tablesEnumConfig.startTime)
-        "
+        v-if="props.workingType === StockOrderType.ass"
         style="width: 100px"
       />
 
       <!-- Требуемое время готовности -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
-        style="width: 100px"
-      />
+      <col style="width: 100px" />
 
       <!-- Расчётная дата изготовления -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
-        style="width: 120px"
-      />
+      <col style="width: 120px" />
+
+      <!-- Дата по срочности -->
+      <col style="width: 100px" />
 
       <!-- Дата плановой отгрузки -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
-        style="width: 100px"
-      />
+      <col style="width: 100px" />
 
       <!-- Заказано по ПЗ -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.deficitByProductionTask)"
-        style="width: 90px"
-      />
+      <col style="width: 90px" />
 
       <!-- Заказано -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-        style="width: 90px"
-      />
+      <col style="width: 90px" />
 
       <!-- Готово к комплектации -->
       <col
-        v-if="
-          props.workingType === StockOrderType.ass &&
-          visibleColumns.includes(tablesEnumConfig.readyToComplect)
-        "
+        v-if="props.workingType === StockOrderType.ass"
         style="width: 135px"
       />
 
       <!-- Операции -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
-        style="width: 90px"
-      />
+      <col style="width: 90px" />
 
       <!-- Список операций -->
-      <template v-if="visibleColumns.includes(tablesEnumConfig.operationList)">
-        <col v-for="i in getMaxLengthOperation" :key="i" style="width: 135px" />
-      </template>
+      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 135px" />
 
       <!-- 1 шт -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
-        style="width: 90px"
-      />
+      <col style="width: 90px" />
 
       <!-- Все -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-        style="width: 90px"
-      />
+      <col style="width: 90px" />
 
       <!-- Оставшиеся -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
-        style="width: 105px"
-      />
+      <col style="width: 105px" />
     </template>
 
     <template #head>
@@ -127,7 +83,7 @@
         data-tour-id="OperationTable-TheadRow"
       >
         <YTableTh
-          class="no-print operation-table__th"
+          class="no-print"
           data-testid="OperationTable-Popover"
           data-tour-id="OperationTable-Popover"
           rowspan="2"
@@ -135,237 +91,139 @@
         />
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.number)"
-          class="operation-table__th"
           data-testid="OperationTable-thNumber"
           data-tour-id="OperationTable-thNumber"
           rowspan="2"
           style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.number)
-          }"
+          >№</YTableTh
         >
-          №
-        </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.image)"
-          class="operation-table__th"
           data-testid="OperationTable-thImage"
           data-tour-id="OperationTable-thImage"
           rowspan="2"
           style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.image)
-          }"
+          >Изображение</YTableTh
         >
-          Изображение
-        </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-          class="operation-table__th"
           data-testid="OperationTable-thDesignation"
           data-tour-id="OperationTable-thDesignation"
           rowspan="2"
           style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.designation)
-          }"
+          >Обозначение</YTableTh
         >
-          Обозначение
-        </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.name)"
-          class="operation-table__th"
           data-testid="OperationTable-thName"
           data-tour-id="OperationTable-thName"
           rowspan="2"
           style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.name)
-          }"
+          >Наименование</YTableTh
         >
-          Наименование
-        </YTableTh>
 
         <YTableTh
-          v-if="
-            props.workingType === StockOrderType.ass &&
-            visibleColumns.includes(tablesEnumConfig.entityType)
-          "
-          class="operation-table__th"
+          v-if="props.workingType === StockOrderType.ass"
           data-testid="OperationTable-thType"
           data-tour-id="OperationTable-thType"
           rowspan="2"
           style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.entityType)
-          }"
         >
           Тип
         </YTableTh>
 
         <YTableTh
-          v-if="
-            props.workingType === StockOrderType.ass &&
-            visibleColumns.includes(tablesEnumConfig.startTime)
-          "
-          class="operation-table__th"
+          v-if="props.workingType === StockOrderType.ass"
           data-testid="OperationTable-thStartTime"
           data-tour-id="OperationTable-thStartTime"
           rowspan="2"
           style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.startTime)
-          }"
+          >Начало работ</YTableTh
         >
-          Начало работ
-        </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
-          class="operation-table__th"
           data-testid="OperationTable-thNeedTime"
           data-tour-id="OperationTable-thNeedTime"
           rowspan="2"
           style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.calculatedCreateTime
-            )
-          }"
         >
           Требуемое время готовности
         </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
-          class="operation-table__th"
           data-testid="OperationTable-thEstimateDate"
           data-tour-id="OperationTable-thEstimateDate"
           rowspan="2"
           style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.calculateNeedsTime
-            )
-          }"
           >Расчётная дата изготовления
         </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
-          class="operation-table__th"
+          data-testid="OperationTable-thUrgencyDate"
+          data-tour-id="OperationTable-thUrgencyDate"
+          rowspan="2"
+          style="height: 30px"
+          >Дата по срочности</YTableTh
+        >
+
+        <YTableTh
           data-testid="OperationTable-thPlanDate"
           data-tour-id="OperationTable-thPlanDate"
           rowspan="2"
           style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.dateShipment)
-          }"
+          >Дата плановой отгрузки</YTableTh
         >
-          Дата плановой отгрузки
-        </YTableTh>
 
         <YTableTh
-          v-if="
-            visibleColumns.includes(tablesEnumConfig.deficitByProductionTask)
-          "
-          class="operation-table__th"
           data-testid="OperationTable-thOrdered"
           data-tour-id="OperationTable-thOrderedByProduction"
           rowspan="2"
           style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.deficitByProductionTask
-            )
-          }"
+          >Заказано по ПЗ</YTableTh
         >
-          Заказано по ПЗ
-        </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-          class="operation-table__th"
           data-testid="OperationTable-thOrdered"
           data-tour-id="OperationTable-thOrdered"
           rowspan="2"
           style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.ordered)
-          }"
+          >Заказано</YTableTh
         >
-          Заказано
-        </YTableTh>
 
         <YTableTh
-          v-if="
-            props.workingType === StockOrderType.ass &&
-            visibleColumns.includes(tablesEnumConfig.readyToComplect)
-          "
-          class="operation-table__th"
+          v-if="props.workingType === StockOrderType.ass"
           data-testid="OperationTable-thRendessToComplectation"
           data-tour-id="OperationTable-thRendessToComplectation"
           rowspan="2"
           style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.readyToComplect)
-          }"
         >
           Готово к комплектации
         </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
-          class="operation-table__th"
           data-testid="OperationTable-thOperations-count"
           data-tour-id="OperationTable-thOperations-count"
           rowspan="2"
           style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.operationsLength
-            )
-          }"
+          >Операции</YTableTh
         >
-          Операции
-        </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.operationList)"
-          class="operation-table__th"
           data-testid="OperationTable-thOperations"
           data-tour-id="OperationTable-thOperations"
           rowspan="2"
           style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.operationList)
-          }"
           :colspan="getMaxLengthOperation"
         >
           Операции
         </YTableTh>
 
         <YTableTh
-          v-if="
-            visibleColumns.includes(tablesEnumConfig.totalTimePerItem) ||
-            visibleColumns.includes(tablesEnumConfig.totalTime) ||
-            visibleColumns.includes(tablesEnumConfig.totalRemainingTime)
-          "
           class="operation-table__th operation-table__th_time"
+          colspan="3"
           data-testid="OperationTable-thExecutionTime"
           data-tour-id="OperationTable-thExecutionTime"
           style="height: 30px"
-          :class="{
-            'selected-th':
-              selectedColumns.has(tablesEnumConfig.totalTimePerItem) ||
-              selectedColumns.has(tablesEnumConfig.totalTime) ||
-              selectedColumns.has(tablesEnumConfig.totalRemainingTime)
-          }"
-          :colspan="markCountColumn"
         >
           Время выполнения, ч/мин
         </YTableTh>
@@ -376,7 +234,6 @@
         data-testid="OperationTable-theadRow-2"
       >
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
           class="operation-table__th operation-table__cell_per-item"
           data-testid="OperationTable-thItemTime"
           data-tour-id="OperationTable-thItemTime"
@@ -385,17 +242,11 @@
             height: 50px;
             border-left: 1px solid var(--border-color);
           "
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.totalTimePerItem
-            )
-          }"
         >
           1 шт
         </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
           class="operation-table__th operation-table__cell_total"
           data-testid="OperationTable-thAllTime"
           data-tour-id="OperationTable-thAllTime"
@@ -404,24 +255,14 @@
             height: 50px;
             padding-inline: 22px !important;
           "
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.totalTime)
-          }"
         >
           Все
         </YTableTh>
-
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
           class="operation-table__th operation-table__cell_left"
           data-testid="OperationTable-thLeftTime"
           data-tour-id="OperationTable-thLeftTime"
           style="color: var(--primary-color); height: 50px"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.totalRemainingTime
-            )
-          }"
         >
           Оставшиеся
         </YTableTh>
@@ -470,20 +311,12 @@
         </YTableTd>
 
         <!-- № -->
-        <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.number)"
-          class="center"
-          data-testid="OperationTable-tdNumber"
-        >
+        <YTableTd class="center" data-testid="OperationTable-tdNumber">
           {{ inx + 1 }}
         </YTableTd>
 
         <!-- Изображение -->
-        <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.image)"
-          class="center"
-          data-testid="OperationTable-tdImage"
-        >
+        <YTableTd class="center" data-testid="OperationTable-tdImage">
           <TableImage
             class="operation-table__image"
             :ava-alt="item?.entity?.name"
@@ -492,16 +325,12 @@
         </YTableTd>
 
         <!-- Обозначение -->
-        <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-          data-testid="OperationTable-tdDesignation"
-        >
+        <YTableTd data-testid="OperationTable-tdDesignation">
           {{ item.entity?.designation }}
         </YTableTd>
 
         <!-- Наименование -->
         <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.name)"
           class="link"
           data-testid="OperationTable-tdName"
           @click="openModal(item)"
@@ -516,10 +345,7 @@
 
         <!-- Тип -->
         <YTableTd
-          v-if="
-            props.workingType === StockOrderType.ass &&
-            visibleColumns.includes(tablesEnumConfig.entityType)
-          "
+          v-if="props.workingType === StockOrderType.ass"
           data-testid="OperationTable-tdType"
           style="padding: 0"
         >
@@ -535,10 +361,7 @@
 
         <!-- Начало работ -->
         <YTableTd
-          v-if="
-            props.workingType === StockOrderType.ass &&
-            visibleColumns.includes(tablesEnumConfig.startTime)
-          "
+          v-if="props.workingType === StockOrderType.ass"
           class="center operation-table__td"
           data-testid="OperationTable-tdStartTime"
           :class="[getStartTimeClass(item.startTime, item.firstPlanReadyDate)]"
@@ -568,10 +391,8 @@
 
         <!-- Требуемое время готовности -->
         <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
-          class="center operation-table__td link"
+          class="center operation-table__td"
           data-testid="OperationTable-tdStartTime"
-          @click="handleClickOnRequiredTime(item)"
         >
           {{
             item.calculatedCreateTime
@@ -582,7 +403,6 @@
 
         <!-- Расчётная дата изготовления -->
         <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
           class="center operation-table__td"
           data-testid="OperationTable-tdEstimateDate"
           :class="[
@@ -634,41 +454,29 @@
           />
         </YTableTd>
 
+        <!-- Дата по срочности -->
+        <YTableTd class="center" data-testid="OperationTable-tdUrgencyDate">
+          {{ returnUrgencyDate(item) }}
+        </YTableTd>
+
         <!-- Дата плановой отгрузки -->
-        <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
-          class="center"
-          data-testid="OperationTable-tdPlanDate"
-        >
+        <YTableTd class="center" data-testid="OperationTable-tdPlanDate">
           {{ returnFirstDate(item) }}
         </YTableTd>
 
         <!-- Заказано по ПЗ -->
-        <YTableTd
-          v-if="
-            visibleColumns.includes(tablesEnumConfig.deficitByProductionTask)
-          "
-          class="center"
-          data-testid="OperationTable-tdOrdered"
-        >
+        <YTableTd class="center" data-testid="OperationTable-tdOrdered">
           {{ item.actualCountByProduction?.quantity || 0 }}
         </YTableTd>
 
         <!-- Заказано -->
-        <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-          class="center"
-          data-testid="OperationTable-tdOrdered-2"
-        >
+        <YTableTd class="center" data-testid="OperationTable-tdOrdered-2">
           {{ item.actualCount }}
         </YTableTd>
 
         <!-- Готово к комплектации -->
         <YTableTd
-          v-if="
-            props.workingType === StockOrderType.ass &&
-            visibleColumns.includes(tablesEnumConfig.readyToComplect)
-          "
+          v-if="props.workingType === StockOrderType.ass"
           class="center"
           data-testid="OperationTable-rendessToComplectation"
           :rowspan="1"
@@ -678,7 +486,6 @@
 
         <!-- Операции -->
         <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
           class="center"
           data-testid="OperationTable-tdOperations-count"
           :class="{ link: !!item.operations?.length }"
@@ -688,42 +495,37 @@
         </YTableTd>
 
         <!-- Операции -->
-        <template
-          v-if="visibleColumns.includes(tablesEnumConfig.operationList)"
+        <TableTdOperationExtension
+          v-for="(operation, operInx) of drawOperations(item)"
+          :id="operation.id"
+          :key="`oper_${operInx}`"
+          :count="operation.actualCount"
+          :date-execute="operation.calculateNeedsTime"
+          :execution-time="operation.minutesToDo"
+          :finished-count="operation.markCreated"
+          :is-correct-date="operation.isCorrectDate"
+          :is-has-material="item.isHasMaterial"
+          :is-show-material-info="
+            operInx === 0 && props.workingType === StockOrderType.metall
+          "
+          :main-time="operation.mainTime"
+          :start-time="item.startTime"
+          @unmount-click="
+            operationId =>
+              handleClickOnOperation(
+                operationId,
+                item?.actualCountByProduction?.id,
+                item.id,
+                props.workingType,
+                item.actualCountByProduction?.quantity || 0
+              )
+          "
         >
-          <TableTdOperationExtension
-            v-for="(operation, operInx) of drawOperations(item)"
-            :id="operation.id"
-            :key="`oper_${operInx}`"
-            :count="operation.actualCount"
-            :date-execute="operation.calculateNeedsTime"
-            :execution-time="operation.minutesToDo"
-            :finished-count="operation.markCreated"
-            :is-correct-date="operation.isCorrectDate"
-            :is-has-material="item.isHasMaterial"
-            :is-show-material-info="
-              operInx === 0 && props.workingType === StockOrderType.metall
-            "
-            :main-time="operation.mainTime"
-            :start-time="item.startTime"
-            @unmount-click="
-              operationId =>
-                handleClickOnOperation(
-                  operationId,
-                  item?.actualCountByProduction?.id,
-                  item.id,
-                  props.workingType,
-                  item.actualCountByProduction?.quantity || 0
-                )
-            "
-          >
-            {{ operation.full_name }}
-          </TableTdOperationExtension>
-        </template>
+          {{ operation.full_name }}
+        </TableTdOperationExtension>
 
         <!-- 1 шт -->
         <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
           class="center operation-table__cell_per-item"
           data-testid="OperationTable-tdItemTime"
         >
@@ -732,7 +534,6 @@
 
         <!-- Все по ПЗ -->
         <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
           class="center operation-table__cell_total"
           data-testid="OperationTable-tdAllTime"
         >
@@ -741,7 +542,6 @@
 
         <!-- Осталось на ПЗ -->
         <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
           class="center operation-table__cell_left"
           data-testid="OperationTable-tdLeftTime"
         >
@@ -757,109 +557,83 @@
         <!-- Итого -->
         <YTableTd
           class="operation-table__td operation-table__td_result"
-          :colspan="mainCountColumn"
+          :colspan="dynamicCountColumn"
         >
           Итого:
         </YTableTd>
 
         <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
           class="operation-table__td operation-table__cell operation-table__cell_per-item center"
         >
           {{ getTimeFromMinute(totalTimePerItem) }}
         </YTableTd>
 
         <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
           class="operation-table__td operation-table__cell operation-table__cell_total center"
         >
           {{ getTimeFromMinute(totalTime) }}
         </YTableTd>
 
         <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
           class="operation-table__td operation-table__cell operation-table__cell_left center"
         >
           {{ getTimeFromMinute(totalRemainingTime) }}
         </YTableTd>
       </YTableRow>
-
-      <Teleport to="body">
-        <Loader v-if="state.loader" />
-
-        <ModalCbed
-          :id="state.selectCbed?.id"
-          :data-testid="`OperationTable-ModalCbed${state.selectCbed?.id}`"
-          :open="state.openCbed"
-          @unmount="state.openCbed = false"
-        />
-        <ModalProduct
-          :id="state.selectProduct?.id"
-          :data-testid="`OperationTable-ModalProduct${state.selectProduct?.id}`"
-          :open="state.openProduct"
-          @unmount="state.openProduct = false"
-        />
-        <ModalDetal
-          :id="state.selectDetal?.id"
-          :data-testid="`OperationTable-ModalDetal${state.selectDetal?.id}`"
-          :open="state.openDetal"
-          @unmount="state.openDetal = false"
-        />
-
-        <ModalShipmentsToIzed
-          v-if="state.shipmentKey"
-          :id="state.entityIdForShipment"
-          :key="state.shipmentKey"
-          :type="state.entityTypeForShipment"
-        />
-
-        <ModalOperationPath
-          :assemble-id="state.assembleId"
-          :data-testid="`OperationTable-PrintControls-ModalOperation`"
-          :open="state.showAssembleOperationPathModal"
-          @unmount-change-options="unmountChangeOperations"
-          @unmount-close="closeOperationModal"
-        />
-
-        <ModalOperationPathMetaloworking
-          :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking`"
-          :metaloworking-id="state.metaloworkingId"
-          :open="state.showOperationPathModal"
-          @unmount-change-operations="unmountChangeOperations"
-          @unmount-close="closeOperationModal"
-          @unmount-mark-ban="unmountBanMark"
-        />
-
-        <ModalOperationByPt
-          :entity-id="state.selectedEntityId"
-          :entity-type="state.selecteEntityType"
-          :open="state.isShowOperationByPtModal"
-          :operation-id="state.selectedId"
-          :production-task-id="state.selectProductionTaskId"
-          @unmount-close="unmountCloseModal"
-        />
-
-        <ModalProductionTaskByParents
-          :id="state.selectedId"
-          :open="state.isShowProductionTaskByParentsModal"
-          :type="state.selecteEntityType"
-          @unmount-close="unmountCloseModal"
-        />
-
-        <ModalOneProductionTaskNew
-          :id="state.selectProductionTaskId"
-          :open="state.isShowProductionTaskModal"
-          @unmount-close="unmountCloseModal"
-        />
-
-        <ModalShipments
-          :id-shipments="state.selectedId"
-          :open="state.isShowShipmentsModal"
-          @unmount-close="unmountCloseModal"
-        />
-      </Teleport>
     </template>
   </YTable>
+
+  <ModalCbed
+    :id="state.selectCbed?.id"
+    :data-testid="`OperationTable-ModalCbed${state.selectCbed?.id}`"
+    :open="state.openCbed"
+    @unmount="state.openCbed = false"
+  />
+  <ModalProduct
+    :id="state.selectProduct?.id"
+    :data-testid="`OperationTable-ModalProduct${state.selectProduct?.id}`"
+    :open="state.openProduct"
+    @unmount="state.openProduct = false"
+  />
+  <ModalDetal
+    :id="state.selectDetal?.id"
+    :data-testid="`OperationTable-ModalDetal${state.selectDetal?.id}`"
+    :open="state.openDetal"
+    @unmount="state.openDetal = false"
+  />
+
+  <ModalShipmentsToIzed
+    v-if="state.shipmentKey"
+    :id="state.entityIdForShipment"
+    :key="state.shipmentKey"
+    :type="state.entityTypeForShipment"
+  />
+
+  <ModalOperationPath
+    :assemble-id="state.assembleId"
+    :data-testid="`OperationTable-PrintControls-ModalOperation`"
+    :open="state.showAssembleOperationPathModal"
+    @unmount-change-options="unmountChangeOperations"
+    @unmount-close="closeOperationModal"
+  />
+
+  <ModalOperationPathMetaloworking
+    :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking`"
+    :metaloworking-id="state.metaloworkingId"
+    :open="state.showOperationPathModal"
+    @unmount-change-operations="unmountChangeOperations"
+    @unmount-close="closeOperationModal"
+    @unmount-mark-ban="unmountBanMark"
+  />
+
+  <ModalOperationByPt
+    :entity-id="state.selectedEntityId"
+    :entity-type="state.selecteEntityType"
+    :open="state.isShowOperationByPtModal"
+    :operation-id="state.selectedId"
+    :production-task-id="state.selectProductionTaskId"
+    @unmount-close="unmountCloseModal"
+  />
 </template>
 
 <script setup lang="ts">
@@ -872,10 +646,7 @@ import {
   ModelAssemble,
   ModelMetaloworking,
   ModelOperation,
-  ModelMarks,
-  IzdType,
-  tablesEnumConfig,
-  onlineBoardTableConfig
+  ModelMarks
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -909,77 +680,25 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
-import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
-import useProductionTask from '@/api/production-task';
-import { isClientError } from '@pksep/reqi';
-import Loader from '@/UI/Loader.vue';
-import useTablesStore from '@/stores/tables';
-import { storeToRefs } from 'pinia';
 
-const props = withDefaults(defineProps<IOperationTabelProps>(), {});
-
-const tableStore = useTablesStore();
-const { configTables } = storeToRefs(tableStore);
+const props = defineProps<IOperationTabelProps>();
 
 const emit = defineEmits<IOperationTableEmit>();
 
-const { fetchGetRelativeDateForEntity } = useProductionTask();
 const productionTaskStore = useProductionTaskStore();
 
-const markColumns = [
-  tablesEnumConfig.totalTimePerItem,
-  tablesEnumConfig.totalTime,
-  tablesEnumConfig.totalRemainingTime
-];
-const markCountColumn = computed(() => {
-  return markColumns.filter(item => visibleColumns.value.includes(item)).length;
-});
-
 const dynamicCountColumn = computed<number>(() => {
-  const assIncludeColumns = [
-    tablesEnumConfig.startTime,
-    tablesEnumConfig.entityType,
-    tablesEnumConfig.readyToComplect
-  ];
+  let count = 12;
 
-  let count = visibleColumns.value.length;
-
-  count -= 1;
-
-  if (props.workingType !== StockOrderType.ass) {
-    assIncludeColumns.forEach(item => {
-      if (visibleColumns.value.includes(item)) {
-        count -= 1;
-      }
-    });
-  }
+  if (props.workingType === StockOrderType.ass) count += 3;
 
   let countOperation = 1;
-  if (visibleColumns.value.includes(tablesEnumConfig.operationList)) {
-    for (const item of props.items) {
-      countOperation = Math.max(countOperation, item?.operations?.length || 0);
-    }
+
+  for (const item of props.items) {
+    countOperation = Math.max(countOperation, item?.operations?.length || 0);
   }
+
   count += countOperation;
-
-  return count;
-});
-
-const mainCountColumn = computed(() => {
-  let count = dynamicCountColumn.value;
-  const notIncludeColumns = [
-    tablesEnumConfig.totalTimePerItem,
-    tablesEnumConfig.totalTime,
-    tablesEnumConfig.totalRemainingTime
-  ];
-
-  notIncludeColumns.forEach(item => {
-    if (visibleColumns.value.includes(item)) {
-      count -= 1;
-    }
-  });
 
   return count;
 });
@@ -994,13 +713,6 @@ const getMaxLengthOperation = computed(() => {
   return maxSize;
 });
 
-const visibleColumns = computed<tablesEnumConfig[]>(
-  () =>
-    configTables.value?.online_board
-      ?.filter(item => item.isShow)
-      ?.map(item => item.columnName) || onlineBoardTableConfig
-);
-
 const state = reactive({
   page: props.page,
   searchString: props.searchString,
@@ -1010,7 +722,6 @@ const state = reactive({
   productModalKey: null,
   selectDetal: null,
   detalModalKey: null,
-  loader: false,
 
   pathCDN: computed(() => PATH_TO_FILE_CDN),
 
@@ -1033,10 +744,7 @@ const state = reactive({
   assembleId: null,
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
-  showAssembleOperationPathModal: false,
-  isShowProductionTaskByParentsModal: false,
-  isShowProductionTaskModal: false,
-  isShowShipmentsModal: false
+  showAssembleOperationPathModal: false
 });
 
 const unmountBanMark = (mark: ModelMarks): void => {
@@ -1060,57 +768,6 @@ const unmountCloseModal = (): void => {
   state.selecteEntityType = null;
   state.selectedEntityId = null;
   state.selectProductionTaskId = null;
-  state.isShowShipmentsModal = false;
-  state.isShowProductionTaskByParentsModal = false;
-  state.isShowProductionTaskModal = false;
-};
-
-const handleClickOnRequiredTime = async (item: any): Promise<void> => {
-  state.selectedId = item.entity.id;
-  let type: IzdType = IzdType.detal;
-
-  if (item.cbed_id) {
-    type = IzdType.cbed;
-  } else if (item.product_id) {
-    type = IzdType.product;
-  } else if (item.detal_id) {
-    type = IzdType.detal;
-  }
-  try {
-    state.loader = true;
-    const response = await fetchGetRelativeDateForEntity(item.entity.id, type);
-
-    switch (response.relativeType) {
-      case ActionEntityTypes.production_task:
-        state.selectProductionTaskId = response.relativeId;
-        state.isShowProductionTaskModal = true;
-        break;
-
-      case ActionEntityTypes.cbed:
-      case ActionEntityTypes.product:
-        state.selectedId = item.entity.id;
-        state.isShowProductionTaskByParentsModal = true;
-        state.selecteEntityType = type;
-        break;
-
-      case ActionEntityTypes.shipment:
-        state.selectedId = response.relativeId;
-        state.isShowShipmentsModal = true;
-        break;
-
-      default:
-        break;
-    }
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    throw error;
-  } finally {
-    state.loader = false;
-  }
 };
 
 const handleClickOnOperation = (
@@ -1132,7 +789,7 @@ const handleClickOnOperation = (
 };
 
 const getExecutionTime = (
-  item: (ModelMetaloworking | ModelAssemble) & { operations: ModelOperation[] },
+  item: ModelMetaloworking | ModelAssemble,
   isMultyOperationCount: boolean = false
 ) => {
   const operations = item.operations as ModelOperation[];
@@ -1147,9 +804,7 @@ const getExecutionTime = (
   );
 };
 
-const getLeftTime = (
-  item: (ModelMetaloworking | ModelAssemble) & { operations: ModelOperation[] }
-) => {
+const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
   const operations = item.operations as ModelOperation[];
 
   return operations.reduce((aggr, operation) => {
@@ -1180,6 +835,15 @@ const drawOperations = ({ entity }) => {
 const returnFirstDate = productionEntity => {
   return productionEntity?.shipment
     ? dateToFormat(convertUTCToLocal(productionEntity?.shipment.date_shipments))
+    : '-';
+};
+
+const returnUrgencyDate = productionEntity => {
+  return productionEntity?.shipment &&
+    productionEntity?.shipment.date_by_urgency
+    ? dateToFormat(
+        convertUTCToLocal(productionEntity?.shipment.date_by_urgency)
+      )
     : '-';
 };
 
@@ -1275,10 +939,6 @@ const handlePaginate = () => {
   height: 66px;
 }
 
-th.operation-table__th_time {
-  hyphens: auto;
-}
-
 .operation {
   padding: 17px 8px;
 
@@ -1298,15 +958,10 @@ th.operation-table__th_time {
 
 td {
   word-break: break-word;
-  height: 125px;
 }
 
 th {
   padding-inline: 5px !important;
-}
-
-.operation-table__td {
-  position: relative;
 }
 
 .operation-table__th_time,
@@ -1336,32 +991,24 @@ td.operation-table__cell_left,
 }
 
 .operation-table__th_time,
-.operation-table__cell_left,
-.operation-table__cell_per-item,
-.operation-table__cell_total {
+.operation-table__cell_left {
   right: 0;
 }
 
-.operation-table:has(.operation-table__cell_left).operation-table:has(
-    .operation-table__cell_total
-  )
-  .operation-table__cell_per-item {
+.operation-table__cell_per-item {
   right: 195px;
 }
 
-.operation-table:has(.operation-table__cell_left) .operation-table__cell_total,
-.operation-table:has(.operation-table__cell_left)
-  .operation-table__cell_per-item {
+.operation-table__cell_total {
   right: 105px;
-}
-
-.operation-table:has(.operation-table__cell_total)
-  .operation-table__cell_per-item {
-  right: 90px;
 }
 
 .operation-table__row_result > td.operation-table__td {
   bottom: 0;
+}
+
+.operation-table__td {
+  position: relative;
 }
 
 .operation-table__icon {

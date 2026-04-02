@@ -1,6 +1,5 @@
 import useProductionTask from '@/api/production-task';
 import {
-  IWorkloadDay,
   IWorkloadItem,
   IWorkloadOperation
 } from '@/components/ProductionTask/Workload/interface';
@@ -25,7 +24,7 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
   const fetchWorkload = async (type: StockOrderType) => {
     const func = async (): Promise<void> => {
       const yeasterday = new Date();
-      yeasterday.setDate(yeasterday.getDate());
+      yeasterday.setDate(yeasterday.getDate() - 1);
       const nextDay = new Date();
       nextDay.setDate(nextDay.getDate() + 6);
 
@@ -56,47 +55,26 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
     return {
       typeOperationId: +item.typeOperationId,
       operationName: item.operationName,
-      isDebt: item.debt
-    };
-  };
-
-  const getTableItem = (item: IWorkloadByEntityResponse): IWorkloadItem => {
-    const aggregateDays: Record<string, IWorkloadDay> = {};
-
-    for (const day of item.operationWorkload.flatMap(
-      op => op.positionsByDate
-    )) {
-      const currentDay = aggregateDays[day.workDate];
-
-      if (currentDay) {
-        currentDay.deltaTime += day.positions.deltaTime;
-        currentDay.normHours += day.positions.normHours;
-        currentDay.datesToCheck.push(
-          ...day.positions.datesToCheck.map(obj => ({
-            calculateDate: obj.calculateDate.toString(),
-            planReadyDate: obj.planReadyDate.toString()
-          }))
-        );
-      } else {
-        aggregateDays[day.workDate] = {
+      days:
+        item.positionsByDate?.map(day => ({
           workDate: day.workDate,
-          normHours: day.positions.normHours,
           deltaTime: day.positions.deltaTime,
+          normHours: day.positions.normHours,
           datesToCheck: day.positions.datesToCheck.map(obj => ({
             calculateDate: obj.calculateDate.toString(),
             planReadyDate: obj.planReadyDate.toString()
           }))
-        };
-      }
-    }
+        })) || []
+    };
+  };
 
+  const getTableItem = (item: IWorkloadByEntityResponse): IWorkloadItem => {
     return {
       executer: {
         id: item.responsibleInfo.id,
         label: item.responsibleInfo?.login || item.responsibleInfo?.name
       },
-      operations: item.operationWorkload.map(getOperation),
-      days: Object.values(aggregateDays)
+      operations: item.operationWorkload.map(getOperation)
     };
   };
 

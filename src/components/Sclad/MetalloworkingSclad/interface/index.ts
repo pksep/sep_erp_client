@@ -1,8 +1,4 @@
-import {
-  ITableEmit,
-  ITableLoadProps,
-  ITableProps
-} from '@/UI/interfaces/interfaces';
+import { ITableEmit, ITableProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 
 export interface IMetalloworkingScladTableItem {
@@ -12,6 +8,7 @@ export interface IMetalloworkingScladTableItem {
   name: string;
   orderedByProduction: number;
   ordered: number;
+  dateByUrgency: string;
   dateShipment: string;
   demand: number;
   minRemainingDeficit: number;
@@ -37,8 +34,7 @@ export interface IMetalloworkinScladTableItemWithActions
 
 export interface IMetalloworkingScladTableProps
   extends ITableProps<keyof IMetalloworkingScladTableItem>,
-    IDataTestidProp,
-    ITableLoadProps {
+    IDataTestidProp {
   items: IMetalloworkingScladExtensionTableItem[];
 }
 

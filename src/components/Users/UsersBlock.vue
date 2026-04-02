@@ -228,11 +228,12 @@
     />
 
     <ModalHistoryAction
+      v-if="!isCreated"
       :entity-id="props?.user?.id || 0"
       :name="[{ key: 'Сотрудник:', value: user.initial }]"
       :open="state.isShowHistoryModal"
       :type="ActionEntityTypes.user"
-      @unmount-close="unmountsModal"
+      @close="unmountsModal"
     />
 
     <Loader v-if="state.loader" />
