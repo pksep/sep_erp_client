@@ -79,6 +79,8 @@ export interface IModalSubtypeEmit {
       typeMaterial: ISubtypeMaterial;
     }
   );
+
+  (e: 'unmount-update-type'): void;
 }
 export interface IMaterialCharacter {
   id: number;

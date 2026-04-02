@@ -10,7 +10,7 @@
 
     <template #default>
       <div class="modal-subtype__content" data-testid="ModalSubtype-Content">
-        <div
+        <!-- <div
           v-if="typeString"
           class="modal-subtype__type"
           data-testid="ModalSubtype-Content-Type"
@@ -22,7 +22,13 @@
             Тип:
           </span>
           {{ typeString }}
-        </div>
+        </div> -->
+
+        <FilterTypeMaterial
+          v-model="state.typeIds"
+          :instance="props.instance"
+          @unmount-change="unmountChangeType"
+        />
 
         <div
           class="modal-subtype__label"
@@ -163,23 +169,26 @@
  * Кликнул на "Создать подтип" или "Редактировать"
  */
 
+import useMaterials from '@/api/materials';
 import {
   IModalSubtypeEmit,
   IModalSubtypeProps
 } from '@/components/Materials/interfaces/interfaces';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
+import FilterTypeMaterial from '@/UI/Filters/FilterTypeMaterial.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({
-  name: 'ModalType'
+  name: 'ModalSubtype'
 });
 
 const authStore = useAuthStore();
 const materialStore = useMaterialStore();
+const { fetchUpdatedSubtypeMaterial } = useMaterials();
 
 const props = defineProps<IModalSubtypeProps>();
 const emit = defineEmits<IModalSubtypeEmit>();
@@ -187,18 +196,19 @@ const emit = defineEmits<IModalSubtypeEmit>();
 const hasAcess = computed(() =>
   authStore.hasRoleAccess('baseMaterial', 'changeEverything')
 );
-const typeString = computed(() => state.typesName.join(', '));
 
 const state = reactive<{
   density: number;
   nameType: string;
-  typesName: string[];
+  typeIds: string[];
+  initTypeIds: string[];
   hashObjet: any;
 }>({
   hashObjet: {},
   density: 0,
   nameType: '',
-  typesName: []
+  typeIds: [],
+  initTypeIds: []
 });
 
 watch(
@@ -209,6 +219,30 @@ watch(
     if (!props.open) state.density = 0;
   }
 );
+
+const unmountChangeType = async (value: string[] | string): Promise<void> => {
+  try {
+    const ids = Array.isArray(value) ? value : [value];
+
+    console.log(
+      value,
+      ids,
+      ids.map(id => Number(id))
+    );
+
+    await fetchUpdatedSubtypeMaterial({
+      instance_type: props.subtypeMaterial.instance_type,
+      name: props.subtypeMaterial.name,
+      density: state.density,
+      id: props.subtypeMaterial.id,
+      parentMaterialIds: ids.map(id => Number(id))
+    });
+
+    emit('unmount-update-type');
+  } catch (error) {
+    state.typeIds = JSON.parse(JSON.stringify(state.initTypeIds));
+  }
+};
 
 const handleCancel = () => {
   emit('unmount-close');
@@ -255,7 +289,8 @@ const setData = () => {
       ? [props.typeMaterial]
       : null;
 
-  state.typesName = parentNames.map(type => type.name);
+  state.typeIds = parentNames.map(type => String(type.id));
+  state.initTypeIds = parentNames.map(type => String(type.id));
 
   if (props.subtypeMaterial) {
     state.nameType = props.subtypeMaterial.name;

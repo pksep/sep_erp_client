@@ -158,9 +158,11 @@
         :type-material="state.type"
         @unmount="unmount"
         @unmount-close="closeModal"
+        @unmount-update-type="unmountUpdateTypeInSubtype"
       >
         <template #title> {{ state.modalTitle }}</template>
       </ModalSubtype>
+
       <ModalConfirm
         v-if="state.isShowConfirmEdit"
         :open="state.isShowConfirmEdit"
@@ -412,6 +414,17 @@ const clickMat = async (parametrs: {
       state.subtype = await materialStore.getOneSubType(state.subtypeId);
     }
   }
+};
+
+const unmountUpdateTypeInSubtype = (): void => {
+  const id = state.subtypeId;
+  state.subtypeId = null;
+
+  if (!id) return;
+  clickMat({
+    id,
+    type: PaginationTableTypes.subtype
+  });
 };
 
 const removeItem = (): void => {
