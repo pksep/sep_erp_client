@@ -36,11 +36,13 @@
         />
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.number)"
           class="metalloworking-table__th metalloworking-table__th_number"
           data-tour-id="MetalloworkingTable-HeadRow-Number"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('number')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.number
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Number`"
         >
@@ -48,11 +50,13 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.image)"
           class="metalloworking-table__th metalloworking-table__th_image"
           data-tour-id="MetalloworkingTable-HeadRow-Image"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('image')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.image
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Image`"
         >
@@ -60,11 +64,13 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.designation)"
           class="metalloworking-table__th metalloworking-table__th_designation"
           data-tour-id="MetalloworkingTable-HeadRow-Designation"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('designation')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.designation
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Designation`"
         >
@@ -72,11 +78,13 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.name)"
           class="metalloworking-table__th metalloworking-table__th_name"
           data-tour-id="MetalloworkingTable-HeadRow-Name"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('name')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.name
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Name`"
         >
@@ -84,11 +92,13 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
           class="metalloworking-table__th metalloworking-table__th_calculate-needs-time"
           data-tour-id="MetalloworkingTable-HeadRow-calculateNeedsTime"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('calculateNeedsTime')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.calculateNeedsTime
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-calculateNeedsTime`"
         >
@@ -96,11 +106,12 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
           class="metalloworking-table__th metalloworking-table__th_calculated-create-time"
           data-tour-id="MetalloworkingTable-HeadRow-calculatedCreateTime"
           :class="{
             'metalloworking-table__th_selected': props.selectedColumns.has(
-              'calculatedCreateTime'
+              tablesEnumConfig.calculatedCreateTime
             )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-calculatedCreateTime`"
@@ -109,11 +120,12 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
           class="metalloworking-table__th metalloworking-table__th_ordered-by-production"
           data-tour-id="MetalloworkingTable-HeadRow-OrderedByProduction"
           :class="{
             'metalloworking-table__th_selected': props.selectedColumns.has(
-              'orderedByProduction'
+              tablesEnumConfig.orderedByProduction
             )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-OrderedByProduction`"
@@ -122,11 +134,13 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
           class="metalloworking-table__th metalloworking-table__th_orderd"
           data-tour-id="MetalloworkingTable-HeadRow-Ordered"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('ordered')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.ordered
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Ordered`"
         >
@@ -134,11 +148,13 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
           class="metalloworking-table__th metalloworking-table__th_data-shipment"
           data-tour-id="MetalloworkingTable-HeadRow-DateShipment"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('dateShipment')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.dateShipment
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
         >
@@ -146,11 +162,12 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.workpieceParameters)"
           class="metalloworking-table__th metalloworking-table__th_workpieces"
           data-tour-id="MetalloworkingTable-HeadRow-Workpieces"
           :class="{
             'metalloworking-table__th_selected': props.selectedColumns.has(
-              'workpieceParameters'
+              tablesEnumConfig.workpieceParameters
             )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Workpieces`"
@@ -159,11 +176,13 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.material)"
           class="metalloworking-table__th metalloworking-table__th_material"
           data-tour-id="MetalloworkingTable-HeadRow-Material"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('material')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.material
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Material`"
         >
@@ -171,11 +190,13 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
           class="metalloworking-table__th metalloworking-table__th_operation"
           data-tour-id="MetalloworkingTable-HeadRow-Operation"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('operations')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.operationsLength
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Operation`"
         >
@@ -183,11 +204,13 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.readyInProcent)"
           class="metalloworking-table__th metalloworking-table__th_readness"
           data-tour-id="MetalloworkingTable-HeadRow-Readiness"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('readness')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.readyInProcent
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Readness`"
         >
@@ -195,11 +218,13 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.timeToProduction)"
           class="metalloworking-table__th metalloworking-table__th_time"
           data-tour-id="MetalloworkingTable-HeadRow-Time"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('timeToProduction')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.timeToProduction
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Time`"
         >
@@ -207,11 +232,13 @@
         </YTableTh>
 
         <YTableTh
+          v-if="visibleColumns.includes(tablesEnumConfig.waste)"
           class="metalloworking-table__th metalloworking-table__th_waste"
           data-tour-id="MetalloworkingTable-HeadRow-Waste"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('waste')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              tablesEnumConfig.waste
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Waste`"
         >
@@ -283,6 +310,7 @@
 
         <!-- № -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.number)"
           class="metalloworking-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-Number`"
         >
@@ -291,6 +319,7 @@
 
         <!-- Изображения -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.image)"
           class="metalloworking-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
@@ -304,6 +333,7 @@
 
         <!-- Обозначение -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.designation)"
           class="metalloworking-table__td"
           :data-testid="`${props.dataTestid}-Row${idx}-Designation`"
         >
@@ -312,6 +342,7 @@
 
         <!-- Наименование -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.name)"
           class="metalloworking-table__td link"
           :data-testid="`${props.dataTestid}-Row${idx}-Name`"
           @click.stop="handleClickName(item.entityId)"
@@ -327,6 +358,7 @@
 
         <!-- Требуемое время готовности -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
           class="metalloworking-table__td center link"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
           @click.stop="handleClickOnRequiredTime(item)"
@@ -340,6 +372,7 @@
 
         <!-- Расчётная дата изготовления -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
           class="metalloworking-table__td center"
           :class="[
             getAlertDateClass(
@@ -366,6 +399,7 @@
 
         <!-- Заказано по ПЗ -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
           class="metalloworking-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-OrderedByProduction`"
         >
@@ -374,6 +408,7 @@
 
         <!-- Заказано -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
           class="metalloworking-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-Ordered`"
         >
@@ -382,6 +417,7 @@
 
         <!-- Дата плановой отгрузки -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
           class="metalloworking-table__td"
           :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
         >
@@ -390,6 +426,7 @@
 
         <!-- Параметры заготовки -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.workpieceParameters)"
           class="metalloworking-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-WorkpieceParameters`"
         >
@@ -398,6 +435,7 @@
 
         <!-- Материал -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.material)"
           class="metalloworking-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-Material`"
         >
@@ -406,6 +444,7 @@
 
         <!-- Операции -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
           class="metalloworking-table__td center link"
           :data-testid="`${props.dataTestid}-Row${idx}-Operation`"
           @click.stop="handleClickOperation(item)"
@@ -415,6 +454,7 @@
 
         <!-- Готовность в % -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.readyInProcent)"
           class="metalloworking-table__td"
           :data-testid="`${props.dataTestid}-Row${idx}-Readiness`"
         >
@@ -439,6 +479,7 @@
 
         <!-- Время на изготовление, ч -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.timeToProduction)"
           class="metalloworking-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-TimeToProduction`"
         >
@@ -447,6 +488,7 @@
 
         <!-- Отходы (стружка), кг -->
         <YTableTd
+          v-if="visibleColumns.includes(tablesEnumConfig.waste)"
           class="metalloworking-table__td center"
           :data-testid="`${props.dataTestid}-Row${idx}-Waste`"
         >
@@ -551,6 +593,7 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
+import useTablesStore from '@/stores/tables';
 import Loader from '@/UI/Loader.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
@@ -567,8 +610,11 @@ import {
   ModelDocuments,
   ModuleInclude,
   EntityTypes,
-  ActionEntityTypes
+  ActionEntityTypes,
+  tablesEnumConfig,
+  metalloworkingTableConfig
 } from '@pksep/zod-shared';
+import { storeToRefs } from 'pinia';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -576,6 +622,9 @@ defineOptions({
 });
 
 const detalStore = useDetalStore();
+
+const tablesStore = useTablesStore();
+const { configTables } = storeToRefs(tablesStore);
 
 const props = withDefaults(defineProps<IMetalloworkingTableProps>(), {
   selectedColumns: () => new Set(),
@@ -590,6 +639,13 @@ const { fetchGetRelativeDateForEntity } = useProductionTask();
 
 const selectedIds = computed(() =>
   state.items.filter(item => item.isSelected).map(item => item.id)
+);
+
+const visibleColumns = computed<tablesEnumConfig[]>(
+  () =>
+    configTables.value?.metalworking
+      ?.filter(item => item.isShow)
+      ?.map(item => item.columnName) || metalloworkingTableConfig
 );
 
 const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
@@ -910,7 +966,7 @@ th.metalloworking-table__th_time {
 }
 
 th.metalloworking-table__th_selected {
-  background-color: var(--primary-hover-light-color);
+  background-color: var(--background-primary-color);
 }
 
 .metalloworking-table__wrapper {

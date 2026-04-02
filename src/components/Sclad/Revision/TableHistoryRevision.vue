@@ -5,6 +5,7 @@
     </h4>
     <YTable
       class="revision__history__table-pagination"
+      :column-count="countColumn"
       :data-testid="`${props.dataTestid}-TableRevision-TablePagination`"
       @unmount-scroll="callPagination"
     >
@@ -52,58 +53,89 @@
       </template>
 
       <template #body>
+        <template v-if="state.loader">
+          <YTableRow
+            v-for="l in 5"
+            :key="l"
+            class="revision-history-table__row"
+          >
+            <YTableTd
+              v-for="i in countColumn"
+              :key="i"
+              class="revision-history-table__td"
+            >
+              <YSkeleton class="revision-history-table__skeleton" />
+            </YTableTd>
+          </YTableRow>
+        </template>
+
+        <template v-else>
+          <YTableRow
+            v-for="(item, key) of state.getRevisions"
+            :key="key"
+            :data-testid="`${props.dataTestid}-TableRevision-TableBody-Row${item.id}`"
+          >
+            <YTableTd
+              class="center"
+              :data-testid="`${props.dataTestid}-TableRevision-TableData-Number`"
+            >
+              {{ key + 1 }}
+            </YTableTd>
+            <YTableTd
+              v-if="
+                state.revisionTableItems.header[1].include?.includes(
+                  props.typeObject
+                ) || state.revisionTableItems.header[1].include?.length === 0
+              "
+              :data-testid="`${props.dataTestid}-TableRevision-TableData-Designation`"
+            >
+              {{ item.entity?.designation || '-' }}
+            </YTableTd>
+            <YTableTd
+              class="table__revision-table-td__name"
+              :data-testid="`${props.dataTestid}-TableRevision-TableData-Name`"
+              >{{ item.entity?.name
+              }}<AlertTriangle
+                v-if="item.entity?.attention"
+                :text="item.entity?.description"
+              /><DiscontinuedIcon v-if="item.discontinued" />
+            </YTableTd>
+            <YTableTd
+              class="center"
+              :data-testid="`${props.dataTestid}-TableRevision-TableData-Responsible`"
+            >
+              {{ getUserLogin(item.user_id) }}
+            </YTableTd>
+            <YTableTd
+              class="center"
+              :data-testid="`${props.dataTestid}-TableRevision-TableData-Was`"
+            >
+              {{ item.last_count }}
+            </YTableTd>
+            <YTableTd
+              class="center"
+              :data-testid="`${props.dataTestid}-TableRevision-TableData-Became`"
+            >
+              {{ item.new_count }}
+            </YTableTd>
+            <YTableTd
+              :data-testid="`${props.dataTestid}-TableRevision-TableData-DateTime`"
+            >
+              {{ getLocalDateAndTime(item.createdAt, false, true) }}
+            </YTableTd>
+          </YTableRow>
+        </template>
+
         <YTableRow
-          v-for="(item, key) of state.getRevisions"
-          :key="key"
-          :data-testid="`${props.dataTestid}-TableRevision-TableBody-Row${item.id}`"
+          v-if="state.isPaginating"
+          class="revision-history-table__row"
         >
           <YTableTd
-            class="center"
-            :data-testid="`${props.dataTestid}-TableRevision-TableData-Number`"
+            v-for="i in countColumn"
+            :key="i"
+            class="revision-history-table__td"
           >
-            {{ key + 1 }}
-          </YTableTd>
-          <YTableTd
-            v-if="
-              state.revisionTableItems.header[1].include?.includes(
-                props.typeObject
-              ) || state.revisionTableItems.header[1].include?.length === 0
-            "
-            :data-testid="`${props.dataTestid}-TableRevision-TableData-Designation`"
-          >
-            {{ item.entity?.designation || '-' }}
-          </YTableTd>
-          <YTableTd
-            class="table__revision-table-td__name"
-            :data-testid="`${props.dataTestid}-TableRevision-TableData-Name`"
-            >{{ item.entity?.name
-            }}<AlertTriangle
-              v-if="item.entity?.attention"
-              :text="item.entity?.description"
-            /><DiscontinuedIcon v-if="item.discontinued" />
-          </YTableTd>
-          <YTableTd
-            class="center"
-            :data-testid="`${props.dataTestid}-TableRevision-TableData-Responsible`"
-          >
-            {{ getUserLogin(item.user_id) }}
-          </YTableTd>
-          <YTableTd
-            class="center"
-            :data-testid="`${props.dataTestid}-TableRevision-TableData-Was`"
-          >
-            {{ item.last_count }}
-          </YTableTd>
-          <YTableTd
-            class="center"
-            :data-testid="`${props.dataTestid}-TableRevision-TableData-Became`"
-          >
-            {{ item.new_count }}
-          </YTableTd>
-          <YTableTd
-            :data-testid="`${props.dataTestid}-TableRevision-TableData-DateTime`"
-          >
-            {{ getLocalDateAndTime(item.createdAt, false, true) }}
+            <YSkeleton class="revision-history-table__skeleton" />
           </YTableTd>
         </YTableRow>
       </template>
@@ -120,7 +152,7 @@ import { RevisionEntityTypes } from '@pksep/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import { useRoute } from 'vue-router';
 import { toPascalCase } from '@/utils';
-import { transformToClasses } from '@/utils/translate';
+import { $tt, transformToClasses } from '@/utils/translate';
 import {
   revisionHistoryTableItems,
   revisionTableItems
@@ -141,6 +173,7 @@ const state = reactive({
   searchString: '',
   isFirstLoad: true,
   loader: false,
+  isPaginating: false,
   revisionHistoryTableItems,
   revisionTableItems,
   getRevisions: computed(() => scladStore.getRevisions),
@@ -148,6 +181,13 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers),
   selectedObject: computed(() => currentObject())
 });
+
+const countColumn = computed(() =>
+  state.revisionTableItems.header[1].include?.includes(props.typeObject) ||
+  state.revisionTableItems.header[1].include?.length === 0
+    ? 7
+    : 6
+);
 
 watch(
   () => props.typeObject,
@@ -179,6 +219,7 @@ const clearPaginationData = (): void => {
 const keySearch = async (key: string): Promise<void> => {
   clearPaginationData();
   state.searchString = key.trim();
+  state.loader = true;
   await updateData();
 };
 
@@ -189,17 +230,24 @@ const updateData = async (): Promise<void> => {
     searchString: state.searchString,
     entityType: props.typeObject
   });
+  state.loader = false;
 };
 
 const clearAllData = async (): Promise<void> => {
   clearPaginationData();
+  state.loader = true;
   await updateData();
 };
 
 const paginationFetch = async (): Promise<void> => {
   if (state.getRevisions.length) {
-    state.page += 1;
-    await updateData();
+    try {
+      state.page += 1;
+      state.isPaginating = true;
+      await updateData();
+    } finally {
+      state.isPaginating = false;
+    }
   }
 };
 
@@ -230,7 +278,8 @@ onMounted(async () => {
 });
 
 defineExpose({
-  clearAllData
+  clearAllData,
+  state
 });
 </script>
 
@@ -296,5 +345,9 @@ th.revision-history-table__th-type {
 .table__revision-table-td__name {
   overflow: hidden;
   overflow-wrap: break-word;
+}
+
+.revision-history-table__skeleton {
+  min-height: 1lh;
 }
 </style>

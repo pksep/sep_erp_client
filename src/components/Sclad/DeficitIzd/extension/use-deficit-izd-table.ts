@@ -19,7 +19,6 @@ export const useDeficitIzdTable = (
   options?: IExtenstionOptions & {
     filters?: {
       searchString?: string;
-      selectEnumDeficit?: enumDeficit;
       selectEnumStatus?: statusWorkingsDeficit;
       ordersIds?: number[];
       orderType?: OrderTypeEnum;
@@ -37,21 +36,23 @@ export const useDeficitIzdTable = (
   const state = reactive<{
     isScrolling: boolean;
     isCanFetch: boolean;
-    selectEnumDeficit: enumDeficit;
     selectEnumStatus: statusWorkingsDeficit;
     stockIds: number[];
     shipmentsIds: number[];
     searchString: string;
     page: number;
+    isPaginating: boolean;
+    loader: boolean;
     typeEntity: OrderTypeEnum;
     items: ModelProductDeficit[];
     itemsTotalCount: number;
   }>({
     isScrolling: false,
     isCanFetch: true,
+    isPaginating: false,
+    loader: false,
     page: 0,
     searchString: options?.filters?.searchString || '',
-    selectEnumDeficit: options?.filters?.selectEnumDeficit || enumDeficit.all,
     selectEnumStatus:
       options?.filters?.selectEnumStatus || statusWorkingsDeficit.all,
     shipmentsIds:
@@ -73,7 +74,6 @@ export const useDeficitIzdTable = (
   watch(
     [
       () => state.searchString,
-      () => state.selectEnumDeficit,
       () => state.selectEnumStatus,
       () => state.stockIds,
       () => state.shipmentsIds
@@ -83,6 +83,7 @@ export const useDeficitIzdTable = (
 
       if (!state.isCanFetch) return;
       clearPagination();
+      state.loader = true;
       await fetchProductDeficit();
     }
   );
@@ -189,7 +190,7 @@ export const useDeficitIzdTable = (
         async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
           const res = await fetchDeficit({
             statusWorking: state.selectEnumStatus,
-            statusDeficit: state.selectEnumDeficit,
+            statusDeficit: enumDeficit.all,
             shipmentIds: shipmentsIds,
             productIds: productIds,
             searchString: state.searchString,
@@ -218,7 +219,14 @@ export const useDeficitIzdTable = (
   const paginationFetch = async (): Promise<void> => {
     state.page = state.page + 1;
 
-    await fetchProductDeficit();
+    try {
+      state.isPaginating = true;
+      await fetchProductDeficit();
+    } catch {
+      state.page--;
+    } finally {
+      state.isPaginating = false;
+    }
   };
 
   const callPagination = (event: Event) => {
@@ -256,7 +264,6 @@ export const useDeficitIzdTable = (
 
     clearPagination();
     state.searchString = '';
-    state.selectEnumDeficit = enumDeficit.all;
     state.selectEnumStatus = statusWorkingsDeficit.all;
     state.shipmentsIds = [];
     state.stockIds = [];
@@ -273,7 +280,6 @@ export const useDeficitIzdTable = (
 
     setQueries({
       q: state.searchString,
-      statusDeficit: state.selectEnumDeficit,
       statusWorking: state.selectEnumStatus,
       ordersIds: ordersIds.map(order => order.toString()),
       orderType: state.typeEntity

@@ -3,11 +3,13 @@
     <div></div>
     <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
-      <a target="_blank" :href="state.chatUrl">
-        <button class="header__icon" data-testid="Header-UserMenu-Message">
-          <YIcon name="message" />
-        </button>
-      </a>
+      <button
+        class="header__icon"
+        data-testid="Header-UserMenu-Message"
+        @click="goToChat"
+      >
+        <YIcon name="message" />
+      </button>
       <div
         class="header__icon notification"
         data-testid="Header-UserMenu-Notification"
@@ -28,7 +30,7 @@
     <QrAuth
       data-testid="Header-QrAuth"
       :open="state.authQrModalOpen"
-      :value="state.chatUrl"
+      :value="qrChatUrl"
       @unmount-close="() => (state.authQrModalOpen = false)"
     />
   </Teleport>
@@ -42,7 +44,7 @@
   </Teleport>
 </template>
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
@@ -53,6 +55,7 @@ import QrAuth from './QrAuth/QrAuth.vue';
 import DownloadChat from './DownloadChat/DownloadChat.vue';
 import { MenuTypeEnum } from '@pksep/yui';
 import { DEFAULT_AVATAR } from '@/utils/path';
+import { showMessage } from '@/utils';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -80,9 +83,26 @@ const state = reactive({
   authQrModalOpen: false,
   downloadChatModalOpen: false,
   getAuth: computed(() => authStore.getAuth),
-  chatUrl: computed(() => buildChatUrl(state.getAuth.token)),
   avatarUrl: DEFAULT_AVATAR
 });
+
+/** URL для QR-кода — обновляется при открытии модалки */
+const qrChatUrl = ref(buildChatUrl(state.getAuth?.token));
+
+/**
+ * Переход в чат с проверкой и обновлением токена
+ */
+const goToChat = async (): Promise<void> => {
+  try {
+    await authStore.refreshAuth();
+    const freshToken = authStore.getAuth?.token;
+    const url = buildChatUrl(freshToken);
+    window.open(url, '_blank');
+  } catch (error) {
+    showMessage('', 'Сессия истекла. Пользователь не авторизирован.', 'e');
+    authStore.unAuth();
+  }
+};
 
 const context = computed(() => ({
   user: {
@@ -147,8 +167,19 @@ const languageSwitch = (lang: typeof i18n.global.locale): void => {
   document.documentElement.lang = i18n.global.locale.value;
 };
 
-const unmountQrAuth = (): void => {
-  state.authQrModalOpen = true;
+/**
+ * Открытие QR-модалки с проверкой и обновлением токена
+ */
+const unmountQrAuth = async (): Promise<void> => {
+  try {
+    await authStore.refreshAuth();
+    const freshToken = authStore.getAuth?.token;
+    qrChatUrl.value = buildChatUrl(freshToken);
+    state.authQrModalOpen = true;
+  } catch (error) {
+    showMessage('', 'Сессия истекла. Пользователь не авторизирован.', 'e');
+    authStore.unAuth();
+  }
 };
 
 const unmountDownloadChat = (): void => {

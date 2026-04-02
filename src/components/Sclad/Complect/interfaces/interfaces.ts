@@ -1,7 +1,11 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IzdType, ModelComment, ModelOperation } from '@pksep/zod-shared';
-import { ITableEmit, IYModal } from '@/UI/interfaces/interfaces';
+import {
+  ITableEmit,
+  ITableLoadProps,
+  IYModal
+} from '@/UI/interfaces/interfaces';
 
 export interface IModalComplectKitProps extends IDataTestidProp, IYModal {
   selectKit?: any;
@@ -91,7 +95,9 @@ export interface ITableComplectItemWithAction
   kits: ITableComplectKitWithAction[] | null;
 }
 
-export interface ITableComplectNewProps extends IDataTestidProp {
+export interface ITableComplectNewProps
+  extends IDataTestidProp,
+    ITableLoadProps {
   items: ITableComplectItem[];
   type: IzdType.product | IzdType.cbed;
 }
