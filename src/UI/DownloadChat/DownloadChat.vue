@@ -35,7 +35,7 @@
     />
 
     <p
-      v-if="currentVersion"
+      v-if="false"
       class="download-chat__version"
       :data-testid="`${props.dataTestid}-Version`"
     >
@@ -47,6 +47,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import QrcodeVue from 'qrcode.vue';
+import useChat from '@/api/chat';
 import type { IYModalEmit } from '../interfaces/interfaces';
 import type { IDownloadChatProps } from './interfaces/interfaces';
 
@@ -54,14 +55,14 @@ type OS = 'Android' | 'Ios';
 
 const props = withDefaults(defineProps<IDownloadChatProps>(), {});
 defineEmits<IYModalEmit>();
+const { fetchGetAndroidVersion } = useChat();
 
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const DEFAULT_OS: OS = 'Android';
 
-const OS_CONFIG: Record<OS, { path: string; file: string }> = {
+const OS_CONFIG: Record<OS, { path: string; file?: string }> = {
   Android: {
-    path: 'release/android/app.apk',
-    file: 'release/android/version.txt'
+    path: 'https://www.rustore.ru/catalog/app/sep.pksep.app'
   },
   Ios: { path: 'release/ios/app.ipa', file: 'release/ios/version.txt' }
 };
@@ -77,9 +78,11 @@ const versions = reactive<Record<OS, string | null>>({
   Ios: null
 });
 
-const downloadUrl = computed(
-  () => `${CHAT_URL}${OS_CONFIG[selectedOS.value].path}`
-);
+const downloadUrl = computed(() => {
+  const { path } = OS_CONFIG[selectedOS.value];
+
+  return path.startsWith('http') ? path : `${CHAT_URL}${path}`;
+});
 const currentVersion = computed(() => versions[selectedOS.value]);
 
 const handleChangeOS = (option: { value: string }): void => {
@@ -87,8 +90,16 @@ const handleChangeOS = (option: { value: string }): void => {
 };
 
 const fetchVersion = async (os: OS): Promise<string> => {
+  if (os === 'Android') {
+    return fetchGetAndroidVersion();
+  }
+
   try {
-    const response = await fetch(`${CHAT_URL}/${OS_CONFIG[os].file}`);
+    const file = OS_CONFIG[os].file;
+
+    if (!file) return '';
+
+    const response = await fetch(`${CHAT_URL}/${file}`);
     if (!response.ok) throw new Error('Fetch failed');
     return (await response.text()).trim();
   } catch {
