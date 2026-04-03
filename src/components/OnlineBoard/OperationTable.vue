@@ -1085,6 +1085,7 @@
         </YTableRow>
 
         <YTableRow
+          v-if="items.length"
           id="result-row"
           class="td-row operation-table__row operation-table__row_result result-row"
           data-testid="OperationTable-tbodyRow"

@@ -300,7 +300,7 @@ const unmountRefreshFilter = async (
       if (state.filters.isReadnessToComplectation) {
         if (!state.itemReadyToComplectationIds.length) {
           productionTaskStore.clearOnlineBoardItems();
-          return;
+          return [];
         } else {
           parametrs.productionIds = state.itemReadyToComplectationIds;
         }
@@ -320,6 +320,8 @@ const unmountRefreshFilter = async (
 
       return res.rows;
     }
+
+    return [];
   } finally {
     state.isLoading = false;
     state.isPaginating = false;

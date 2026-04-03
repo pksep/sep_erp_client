@@ -1371,6 +1371,7 @@
           </YTableRow>
 
           <YTableRow
+            v-if="props.items.length"
             id="result-row"
             class="td-row operation-table__row operation-table__row_result result-row"
             data-testid="OperationTable-tbodyRow"

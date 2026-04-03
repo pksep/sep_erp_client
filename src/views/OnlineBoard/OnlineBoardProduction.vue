@@ -285,7 +285,7 @@ const unmountRefreshFilter = async (
       byOrder: state.filters.byOrder,
       childrenByProductionTaskIds:
         state.filters.childrenByProductionTaskIds || [],
-      userByProductioinTask: filters?.userByProductioinTask,
+      userByProductioinTask: state?.filters?.userByProductioinTask,
       isComplect: state.filters.isReadnessToComplectation || false
     };
 
@@ -303,7 +303,7 @@ const unmountRefreshFilter = async (
       if (state.filters.isReadnessToComplectation) {
         if (!state.itemReadyToComplectationIds.length) {
           productionTaskStore.clearOnlineBoardProductionItems();
-          return;
+          return [];
         } else {
           parametrs.productionIds = state.itemReadyToComplectationIds;
         }
@@ -325,7 +325,7 @@ const unmountRefreshFilter = async (
       }
     }
 
-    return res.rows;
+    return res.rows || [];
   } finally {
     state.isLoading = false;
     state.isPaginating = false;

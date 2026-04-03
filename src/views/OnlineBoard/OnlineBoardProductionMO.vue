@@ -14,7 +14,7 @@
         tooltip-text-date="Начало работ"
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="StockOrderType.metall"
-        @unmount="unmountRefreshFilter"
+        @unmount="handleFilters"
         @unmount-open-order-filter="unmountOpenOrderFilter"
       />
     </div>
@@ -319,6 +319,11 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
   } finally {
     state.loader = false;
   }
+};
+
+const handleFilters = async (filters?: IFilterObject): Promise<void> => {
+  state.loader = true;
+  await unmountRefreshFilter(filters);
 };
 
 const unmountChangeOperations = (

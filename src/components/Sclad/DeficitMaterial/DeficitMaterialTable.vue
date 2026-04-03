@@ -336,7 +336,7 @@
               {{ unit.ordered }}
             </YTableTd>
 
-            <!-- Дефицит с учетоим производства -->
+            <!-- Дефицит с учетом производства -->
             <YTableTd
               class="deficit-material-table__td center"
               :class="{
