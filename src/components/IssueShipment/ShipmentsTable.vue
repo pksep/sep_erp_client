@@ -408,13 +408,13 @@
                   {{ shipments.base ? shortText(shipments.base) : '-' }}
                 </YTableTd>
 
-                <!-- Дата плановой отгрузки -->
+                <!-- Покупатель -->
                 <YTableTd
                   class="table-yui-kit__td left"
                   width="119"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
                 >
-                  {{ getLocalDate(shipments.date_shipments) }}
+                  {{ shipments?.company?.name || '' }}
                 </YTableTd>
 
                 <!-- Статус -->
@@ -441,8 +441,35 @@
                   />
                 </YTableTd>
 
+                <YTableTd>
+                  <div class="shipments-table__wrapper">
+                    <TableProgressCell
+                      :percent="shipments?.lvl_complectation || 0"
+                    />
+                  </div>
+                </YTableTd>
+
+                <!-- Дата плановой отгрузки -->
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  width="119"
+                  :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
+                >
+                  {{ getLocalDate(shipments.date_shipments) }}
+                </YTableTd>
+
+                <!-- Дата фактической отгрузки -->
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  width="119"
+                  :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
+                >
+                  {{ getLocalDate(shipments.date_shipments) }}
+                </YTableTd>
+
                 <!-- Н/Ч требуется	-->
                 <YTableTd
+                  v-if="props.inModal"
                   class="table-yui-kit__td shipments-content__cell_time-on-work center"
                   :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
                 >
@@ -455,6 +482,7 @@
 
                 <!-- Н/Ч выполнено -->
                 <YTableTd
+                  v-if="props.inModal"
                   class="table-yui-kit__td shipments-content__cell_time-on-assembly center"
                   :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
                 >
@@ -467,6 +495,7 @@
 
                 <!-- Н/Ч осталось -->
                 <YTableTd
+                  v-if="props.inModal"
                   class="table-yui-kit__td shipments-content__cell_total-time center"
                   :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
                 >
@@ -664,6 +693,7 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getTimeFromMinute } from '@/utils/time';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -1243,5 +1273,10 @@ td:is(
 
 .shipments-table__skeleton {
   min-height: 1lh;
+}
+
+.shipments-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>
