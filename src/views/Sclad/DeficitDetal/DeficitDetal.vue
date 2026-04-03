@@ -33,6 +33,8 @@
           class="deficit-detal__table"
           data-testid="DeficitIzd-Main-Table"
           :detals="stateDeficitDetalTable.items"
+          :is-loading="stateDeficitDetalTable.loader"
+          :is-paginating="stateDeficitDetalTable.isPaginating"
           :search-value="stateDeficitDetalTable.searchString"
           @unmount-change-stock-order-item="unmountChangeStockOrderItem"
           @unmount-delete-stock-order="unmountDeleteStockOrder"
@@ -63,8 +65,6 @@
         @unmount-close="unmountCloseStartModal"
         @unmount-save="unmountStartProduction"
       />
-
-      <Loader v-if="state.loader" data-testid="DeficitIzd-Loader" />
     </template>
   </BasePage>
 </template>
@@ -114,10 +114,9 @@ const {
     fetch: <T extends (...args: any[]) => Promise<any>>(calle: T) => {
       return async (...args: Parameters<T>): Promise<ReturnType<T>> => {
         try {
-          state.loader = true;
           return await calle(...args);
         } finally {
-          state.loader = false;
+          stateDeficitDetalTable.loader = false;
         }
       };
     },
@@ -154,7 +153,6 @@ const state = reactive({
 
   toProductionArr: [],
 
-  loader: false,
   statusWorkings: [
     {
       label: 'Заказано',
@@ -220,6 +218,7 @@ onMounted(async () => {
    * в store могли загрузить не корректные данные и забыть очистить
    */
   clearPagination();
+  stateDeficitDetalTable.loader = true;
   await fetchProductDeficit();
 });
 

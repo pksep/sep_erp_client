@@ -65,20 +65,10 @@
               @click="unmountClickExecuterFilter"
             />
 
-            <Chip
+            <SettingsChip
               v-model="state.isOpenSettings"
-              class="metalloworking__chip"
               data-testid="Metalloworking-Content-WithFilters-Filters-Settings"
-              name="settings"
-              :value="true"
-            >
-              <YIcon
-                class="metalloworking__icon"
-                height="24"
-                name="settings"
-                width="24"
-              />
-            </Chip>
+            />
           </div>
 
           <div
@@ -126,7 +116,8 @@
                   data-testid="Metalloworking-Content-WithFilters-Buttons-PrintButton"
                   data-tour-id="Metalloworking-PrintButton"
                   size="small"
-                  @click="handleSaveConfig"
+                  :disabled="isSending"
+                  @click="unmountSaveConfig"
                 >
                   Сохранить
                 </YButton>
@@ -260,7 +251,7 @@ import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { showMessage } from '@/utils';
 import { useTour } from '@/extensions/use-tour';
 import { metalloworkingTour } from './metalloworking.tour';
-import Chip from '@/UI/Chips/Chip.vue';
+import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 
 const authStore = useAuthStore();
 
@@ -284,7 +275,8 @@ const {
   isOpenSelectTableVisible,
   unmountOpenSelectTableVisible,
   handleSaveConfig,
-  printedOptionsColumn
+  printedOptionsColumn,
+  isSending
 } = useMetalloworkinTable({
   decorators: {
     fetch: calle => {
@@ -401,6 +393,12 @@ const handleArchive = async (ids: number[]): Promise<void> => {
 
 const handleClickArchive = (): void => {
   state.isShowConfirm = true;
+};
+
+const unmountSaveConfig = async (): Promise<void> => {
+  await handleSaveConfig();
+
+  unmountCloseSelectTableVisiblePage();
 };
 
 const unmountCloseSelectTableVisiblePage = (): void => {

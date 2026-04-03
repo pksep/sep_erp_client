@@ -60,6 +60,7 @@
               data-testid="OnlineBoardProductionMO-Content-WithFilters-Buttons-PrintButton"
               data-tour-id="OnlineBoardProductionMO-PrintButton"
               size="small"
+              :disabled="isSending"
               @click="handleSaveConfig"
             >
               Сохранить
@@ -118,13 +119,14 @@ import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import { handleScroll } from '@/utils/pagination';
 
 useTour('board-production-mo', boardProductionMOTour);
 
 const productionTaskStore = useProductionTaskStore();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const tableStore = useTablesStore();
-const { configTables } = storeToRefs(tableStore);
+const { configTables, isSending } = storeToRefs(tableStore);
 
 const onboardingStore = useOnboardingStore();
 
@@ -135,6 +137,7 @@ const state = reactive<{
   keyOperationTable: string;
   getOnlineBoardItems: any;
   itemReadyToComplectationIds: number[];
+  itemsTotalCount: number;
   switchDefaulValue: string;
   historySearch: any;
   loader: boolean;
@@ -160,6 +163,7 @@ const state = reactive<{
   totalTimePerItem: 0,
   totalTime: 0,
   totalRemainingTime: 0,
+  itemsTotalCount: 0,
   selectedColumns: new Set(),
   exportColumns: [
     {
@@ -251,7 +255,7 @@ const state = reactive<{
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.metalworking_deficit_by_assemble
+    configTables.value?.metalworking_deficit_by_assemble
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || metalDeficitByAssembleTableConfig
 );
@@ -308,6 +312,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     await productionTaskStore.fetchOnlineBoardProductionMOItems(parametrs);
 
   if (res) {
+    state.itemsTotalCount = res.count;
     state.itemReadyToComplectationIds = res.complect;
     state.totalTimePerItem = res.time?.totalTimePerItem;
     state.totalTime = res.time?.totalTime;
@@ -344,6 +349,8 @@ const handleSaveConfig = async (): Promise<void> => {
   });
 
   await tableStore.setConfigTable('metalworking_deficit_by_assemble', items);
+
+  handleCloseSelectColumns();
 };
 
 const handleOpenSelectedVisible = (): void => {
@@ -363,9 +370,20 @@ const handleSearch = (q: string) => {
   unmountRefreshFilter();
 };
 
-const handlePaginate = (page: number) => {
-  state.page = page;
-  unmountRefreshFilter();
+const handlePaginate = (event: Event): void => {
+  const paginationFetch = async () => {
+    state.page++;
+    unmountRefreshFilter();
+  };
+
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.itemsTotalCount,
+    itemsLength: state.getOnlineBoardItems?.length || 0,
+    state: state,
+    scrollElement: '.scroll-wrapper__slot'
+  });
 };
 
 const startTour = () => {

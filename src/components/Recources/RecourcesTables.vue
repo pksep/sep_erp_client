@@ -6,6 +6,8 @@
       search-placeholder="Поиск по наименованию"
       :data-testid="`${props.dataTestid}-Table-Type`"
       :instance
+      :is-loading="isTypeLoading"
+      :is-paginating="isTypePaginating"
       :items="typeItems"
       :selected-id="selectedTypeId"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.type, event)"
@@ -19,6 +21,8 @@
       search-placeholder="Поиск по наименованию"
       :data-testid="`${props.dataTestid}-Table-Subtype`"
       :instance
+      :is-loading="isSubtypeLoading"
+      :is-paginating="isSubtypePaginating"
       :items="subtypeItems"
       :selected-id="selectedSubtypeId"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.subtype, event)"
@@ -34,6 +38,8 @@
       :data-testid="`${props.dataTestid}-Table-Entity`"
       :hiden-ids
       :instance
+      :is-loading="isEntityLoading"
+      :is-paginating="isEntityPaginating"
       :items="entityItems"
       :type
       @unmount-doublt-click="unmountDoubleClick"

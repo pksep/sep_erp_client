@@ -69,6 +69,7 @@
               data-testid="OnlineBoardProduction-Content-WithFilters-Buttons-PrintButton"
               data-tour-id="OnlineBoardProduction-PrintButton"
               size="small"
+              :disabled="isSending"
               @click="handleSaveConfig"
             >
               Сохранить
@@ -123,11 +124,12 @@ import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
+import { handleScroll } from '@/utils/pagination';
 
 const productionTaskStore = useProductionTaskStore();
 const onboardingStore = useOnboardingStore();
 const tableStore = useTablesStore();
-const { configTables } = storeToRefs(tableStore);
+const { configTables, isSending } = storeToRefs(tableStore);
 
 const { isOpen, handleOpen, handleClose } = useExportTable();
 
@@ -184,6 +186,7 @@ const state = reactive<{
   totalRemainingTime: number;
   selectedColumns: Set<tablesEnumConfig>;
   exportColumns: IExportTableItems<tablesEnumConfig>[];
+  itemsTotalCount: number;
 }>({
   page: 0,
   searchString: '',
@@ -201,13 +204,14 @@ const state = reactive<{
   totalTimePerItem: 0,
   totalTime: 0,
   totalRemainingTime: 0,
+  itemsTotalCount: 0,
   selectedColumns: new Set(),
   exportColumns: []
 });
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.online_board
+    configTables.value?.online_board
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || onlineBoardTableConfig
 );
@@ -290,6 +294,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
   const res = await productionTaskStore.fetchOnlineBoardItems(parametrs);
 
   if (res) {
+    state.itemsTotalCount = res.count;
     state.itemReadyToComplectationIds = res.complect;
     if (res.resultTime) {
       state.totalTimePerItem = res.resultTime.totalTimePerItem;
@@ -314,9 +319,20 @@ const handleSearch = (q: string) => {
   unmountRefreshFilter();
 };
 
-const handlePaginate = (page: number) => {
-  state.page = page;
-  unmountRefreshFilter();
+const handlePaginate = (event: Event): void => {
+  const paginationFetch = async () => {
+    state.page++;
+    unmountRefreshFilter();
+  };
+
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.itemsTotalCount,
+    itemsLength: state.getOnlineBoardItems?.length || 0,
+    state: state,
+    scrollElement: '.scroll-wrapper__slot'
+  });
 };
 
 const handleOpenSelectedVisible = (): void => {
@@ -341,6 +357,8 @@ const handleSaveConfig = async (): Promise<void> => {
   });
 
   await tableStore.setConfigTable('online_board', items);
+
+  handleCloseSelectColumns();
 };
 
 const handleCloseSelectColumns = (): void => {

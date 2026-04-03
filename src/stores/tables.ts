@@ -11,7 +11,9 @@ const useTablesStore = defineStore('tables', () => {
   const authStore = useAuthStore();
   const { fetchGetTableConfigByUserId, fetchSetTableConfig } = useUsers();
   const configTables = ref<ModelUserTableConfig>(null);
+  // Состояние загруженны ли данные
   const isLoad = ref<boolean>(false);
+  const isSending = ref<boolean>(false);
 
   /**
    * Устанавливает конфиг таблиц
@@ -47,6 +49,7 @@ const useTablesStore = defineStore('tables', () => {
     newConfigObject: ITableConfigItem[]
   ): Promise<void> => {
     try {
+      isSending.value = true;
       const auth = authStore.getAuth;
       await fetchSetTableConfig({
         userId: auth.id,
@@ -57,13 +60,16 @@ const useTablesStore = defineStore('tables', () => {
       isLoad.value = false;
 
       await getConfigTables();
+
+      showMessage('', 'Настройки сохранены', 's');
     } catch (error) {
       if (isClientError(error)) {
         showMessage('', error.message, 'e');
-        return;
       }
 
       throw error;
+    } finally {
+      isSending.value = false;
     }
   };
 
@@ -71,7 +77,8 @@ const useTablesStore = defineStore('tables', () => {
     configTables,
     getConfigTables,
     clearConfigTables,
-    setConfigTable
+    setConfigTable,
+    isSending
   };
 });
 

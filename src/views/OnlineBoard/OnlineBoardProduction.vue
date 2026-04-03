@@ -76,6 +76,7 @@
                 data-testid="OnlineBoardProduction-Content-WithFilters-Buttons-PrintButton"
                 data-tour-id="OnlineBoardProduction-PrintButton"
                 size="small"
+                :disabled="isSending"
                 @click="handleSaveConfig"
               >
                 Сохранить
@@ -142,6 +143,7 @@ import { storeToRefs } from 'pinia';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import { handleScroll } from '@/utils/pagination';
 
 const { types, handleSwitch } = useSwitch([
   {
@@ -155,7 +157,7 @@ const { types, handleSwitch } = useSwitch([
 ]);
 
 const tableStore = useTablesStore();
-const { configTables } = storeToRefs(tableStore);
+const { configTables, isSending } = storeToRefs(tableStore);
 const { isOpen, handleOpen, handleClose } = useExportTable();
 
 const productionTaskStore = useProductionTaskStore();
@@ -182,13 +184,14 @@ const state = reactive({
   totalTime: 0,
   totalTimePerItem: 0,
   totalRemainingTime: 0,
+  itemsTotalCount: 0,
   selectedColumns: new Set() as Set<tablesEnumConfig>,
   exportColumns: []
 });
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.online_board_production
+    configTables.value?.online_board_production
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || onlineBoardProductionTableConfig
 );
@@ -304,6 +307,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
 
   if (res) {
+    state.itemsTotalCount = res.count;
     if (!state.page) {
       state.itemReadyToComplectationIds = res.complect;
     }
@@ -341,6 +345,8 @@ const handleSaveConfig = async (): Promise<void> => {
   });
 
   await tableStore.setConfigTable('online_board_production', items);
+
+  handleCloseSelectColumns();
 };
 
 const printPage = () => {
@@ -399,9 +405,20 @@ const handleSearch = (q: string) => {
   unmountRefreshFilter();
 };
 
-const handlePaginate = (page: number) => {
-  state.page = page;
-  unmountRefreshFilter();
+const handlePaginate = (event: Event): void => {
+  const paginationFetch = async () => {
+    state.page++;
+    unmountRefreshFilter();
+  };
+
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.itemsTotalCount,
+    itemsLength: getOnlineBoardItems.value?.length || 0,
+    state: state,
+    scrollElement: '.scroll-wrapper__slot'
+  });
 };
 
 const filterTypeWorkers = async (choosed: ISwitchEmitItem<StockOrderType>) => {

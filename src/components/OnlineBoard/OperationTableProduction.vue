@@ -1086,7 +1086,6 @@ import {
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPathMetaloworking.vue';
-import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { getTimeFromMinute } from '@/utils/time';
 import usePopover from '@/extensions/popover/use-popover';
@@ -1146,8 +1145,6 @@ const dynamicCountColumn = computed<number>(() => {
 
   let count = visibleColumns.value.length;
 
-  count += 1;
-
   if (props.workingType !== StockOrderType.ass) {
     assIncludeColumns.forEach(item => {
       if (visibleColumns.value.includes(item)) {
@@ -1156,7 +1153,7 @@ const dynamicCountColumn = computed<number>(() => {
     });
   }
 
-  let countOperation = 0;
+  let countOperation = 1;
   if (visibleColumns.value.includes(tablesEnumConfig.operationList)) {
     for (const item of props.items) {
       countOperation = Math.max(countOperation, item?.operations?.length || 0);
@@ -1174,8 +1171,6 @@ const mainCountColumn = computed(() => {
     tablesEnumConfig.totalTime,
     tablesEnumConfig.totalRemainingTime
   ];
-
-  if (visibleColumns.value.includes(tablesEnumConfig.operationList)) count--;
 
   notIncludeColumns.forEach(item => {
     if (visibleColumns.value.includes(item)) {
@@ -1198,13 +1193,12 @@ const getMaxLengthOperation = computed(() => {
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.online_board_production
+    configTables.value?.online_board_production
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || onlineBoardProductionTableConfig
 );
 
 const state = reactive({
-  page: props.page,
   selectCbed: null,
   cbedModalKey: null,
   selectProduct: null,
@@ -1455,19 +1449,8 @@ const openShipments = item => {
   state.entityIdForShipment = item.entity.id;
 };
 
-const handlePaginate = () => {
-  const paginationFetch = async () => {
-    emit('unmount-pagination', ++state.page);
-  };
-
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.getAllCount,
-    itemsLength: 0,
-    state: state,
-    scrollElement: '.scroll-wrapper__slot'
-  });
+const handlePaginate = (event: Event) => {
+  emit('unmount-pagination', event);
 };
 </script>
 

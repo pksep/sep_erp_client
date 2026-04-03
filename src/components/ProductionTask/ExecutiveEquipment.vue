@@ -1519,7 +1519,7 @@ const afterCalcCountColumns = computed(() => {
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value.production_task_by_equipment
+    configTables.value?.production_task_by_equipment
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || productionTaskByEquipmentTableConfig
 );

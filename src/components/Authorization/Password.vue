@@ -43,10 +43,10 @@
 </template>
 
 <script setup lang="ts">
+import { IDataTestidProp } from '@/utils/types/types';
 import { reactive } from 'vue';
-import type { IDataTestIdProp } from './interfaces/interfaces';
 
-const props = withDefaults(defineProps<IDataTestIdProp>(), {
+const props = withDefaults(defineProps<IDataTestidProp>(), {
   dataTestid: 'Password'
 });
 
@@ -58,8 +58,9 @@ const state = reactive({
   typePassword: 'password'
 });
 
-const changeType = (): void =>
-  (state.typePassword = state.typePassword !== 'text' ? 'text' : 'password');
+const changeType = (): void => {
+  state.typePassword = state.typePassword !== 'text' ? 'text' : 'password';
+};
 
 const onInputChange = (): void => {
   emits('blur');
