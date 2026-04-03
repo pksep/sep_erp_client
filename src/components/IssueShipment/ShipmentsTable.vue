@@ -417,34 +417,36 @@
                   {{ shipments?.company?.name || '' }}
                 </YTableTd>
 
+                <YTableTd>
+                  <div class="shipments-table__wrapper">
+                    <TableProgressCell
+                      :percent="shipments?.lvl_complectation || 0"
+                    />
+                  </div>
+                </YTableTd>
+
                 <!-- Статус -->
                 <YTableTd
                   class="table-yui-kit__td left"
                   width="100"
                   :data-testid="`${props.dataTestid}-Tbody-Status${shipments.id}`"
                 >
-                  <YBadges
-                    v-if="!!shipments.status"
-                    class="badge"
-                    disabled
-                    readonly
-                    :data-testid="`${props.dataTestid}-Status-Badge`"
-                    :text="shipments.status"
-                    :type="
-                      {
-                        Удалено: 'pink',
-                        Отгружено: 'green',
-                        Заказано: 'orange',
-                        Просрочено: 'red'
-                      }[shipments.status]
-                    "
-                  />
-                </YTableTd>
-
-                <YTableTd>
                   <div class="shipments-table__wrapper">
-                    <TableProgressCell
-                      :percent="shipments?.lvl_complectation || 0"
+                    <YBadges
+                      v-if="!!shipments.status"
+                      class="badge"
+                      disabled
+                      readonly
+                      :data-testid="`${props.dataTestid}-Status-Badge`"
+                      :text="shipments.status"
+                      :type="
+                        {
+                          Удалено: 'pink',
+                          Отгружено: 'green',
+                          Заказано: 'orange',
+                          Просрочено: 'red'
+                        }[shipments.status]
+                      "
                     />
                   </div>
                 </YTableTd>
