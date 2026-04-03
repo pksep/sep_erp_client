@@ -85,6 +85,7 @@
         <SettingsChip
           v-model="settingsModel"
           data-testid="BoardFilters-Settings"
+          data-tour-id="BoardFilters-Settings"
         />
       </div>
     </div>
