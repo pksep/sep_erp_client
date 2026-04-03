@@ -112,7 +112,7 @@ onUnmounted(() => {
 }
 
 .order-complect__table {
-  max-height: calc(100vh - 290px);
+  height: calc(100vh - 290px);
 }
 
 :deep(.order-complect__calendar button button) {

@@ -146,7 +146,11 @@
 
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 5" :key="l" class="consumption-sclad-table__row">
+        <YTableRow
+          v-for="l in 25"
+          :key="l"
+          class="consumption-sclad-table__row"
+        >
           <YTableTd v-for="i in 9" :key="i" class="consumption-sclad-table__td">
             <YSkeleton class="consumption-sclad-table__skeleton" />
           </YTableTd>
