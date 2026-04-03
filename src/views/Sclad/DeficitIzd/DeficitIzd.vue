@@ -31,7 +31,7 @@
             ref="table"
             class="deficit-izd__table"
             data-testid="DeficitIzd-Main-Table"
-            :is-loading="true"
+            :is-loading="stateDeficitIzdTable.loader"
             :is-paginating="stateDeficitIzdTable.isPaginating"
             :products="stateDeficitIzdTable.items"
             @unmount-open-description="unmountOpenDescription"
