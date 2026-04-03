@@ -570,7 +570,7 @@ onMounted(async () => {
 }
 
 .right-container {
-  height: calc(100vh - 215px);
+  height: calc(100vh - 220px);
   overflow-y: auto;
 }
 
@@ -579,7 +579,7 @@ onMounted(async () => {
   border-radius: 5px;
   padding: 15px;
   overflow: hidden;
-  height: calc(100vh - 270px);
+  height: calc(100vh - 275px);
 
   h3 {
     font-size: 18px;
