@@ -85,7 +85,7 @@
 
       <template #body>
         <template v-if="state.loader">
-          <YTableRow v-for="l in 5" :key="l" class="revision__row">
+          <YTableRow v-for="l in 25" :key="l" class="revision__row">
             <YTableTd v-for="i in countColumn" :key="i" class="revision__td">
               <YSkeleton class="revision__skeleton" />
             </YTableTd>
