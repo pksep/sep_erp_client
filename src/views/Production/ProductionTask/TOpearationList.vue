@@ -1,26 +1,32 @@
 <template>
   <div class="toperations" :data-testid="props.dataTestid ?? 'TOperationList'">
     <div class="block" data-testid="TOperationList-Block">
-      <RouterLink
-        v-for="item of state.operations"
-        :key="item.tOperationId"
-        class="type-operation"
-        data-testid="TOperationList-OperationItem"
-        data-tour-id="ProductionTask-TOperation-Item"
-        :to="{
-          name: nameRoute,
-          query: {
-            tOperationId: item.tOperationId,
-            productionTaskIds: props.selectProductionTaskId,
-            productionOperationType: props.productionType
-          }
-        }"
-        @click="selectTypeOperation(item.tOperationId)"
-      >
-        <p data-testid="TOperationList-OperationName">
-          {{ item.tOperationName }} ({{ item.count }})
-        </p>
-      </RouterLink>
+      <template v-if="isLoading">
+        <YSkeleton v-for="i in 6" :key="i" class="type-operation" />
+      </template>
+
+      <template v-else>
+        <RouterLink
+          v-for="item of state.operations"
+          :key="item.tOperationId"
+          class="type-operation"
+          data-testid="TOperationList-OperationItem"
+          data-tour-id="ProductionTask-TOperation-Item"
+          :to="{
+            name: nameRoute,
+            query: {
+              tOperationId: item.tOperationId,
+              productionTaskIds: props.selectProductionTaskId,
+              productionOperationType: props.productionType
+            }
+          }"
+          @click="selectTypeOperation(item.tOperationId)"
+        >
+          <p data-testid="TOperationList-OperationName">
+            {{ item.tOperationName }} ({{ item.count }})
+          </p>
+        </RouterLink>
+      </template>
     </div>
   </div>
 </template>
