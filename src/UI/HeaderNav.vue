@@ -1,7 +1,8 @@
 <template>
   <header class="header" data-testid="Header">
     <div></div>
-    <HeaderSearch />
+    <div></div>
+    <HeaderSearch v-if="false" />
     <div class="header__user-menu" data-testid="Header-UserMenu">
       <button
         class="header__icon"
