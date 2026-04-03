@@ -10,12 +10,23 @@
       >
         <YIcon name="message" />
       </button>
-      <div
+      <button
         class="header__icon notification"
         data-testid="Header-UserMenu-Notification"
+        @click="notificationStore.toggleModal()"
       >
         <YIcon name="notification" />
-      </div>
+        <span
+          v-if="notificationStore.getUnreadCount > 0"
+          class="notification__badge"
+        >
+          {{
+            notificationStore.getUnreadCount > 9
+              ? '9+'
+              : notificationStore.getUnreadCount
+          }}
+        </span>
+      </button>
       <YUserMenu
         class="header__profile"
         data-testid="Header-UserMenu-Block"
@@ -33,6 +44,7 @@
       :value="qrChatUrl"
       @unmount-close="() => (state.authQrModalOpen = false)"
     />
+    <NotificationModal />
   </Teleport>
 
   <Teleport to="body">
@@ -44,11 +56,13 @@
   </Teleport>
 </template>
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import { usenotificationStore } from '@/stores/erp-notifications';
 import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
 import { $tt } from '@/utils/translate';
+import NotificationModal from '@/components/Notification/NotificationModal.vue';
 import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
 import DownloadChat from './DownloadChat/DownloadChat.vue';
@@ -58,6 +72,7 @@ import { showMessage } from '@/utils';
 
 const router = useRouter();
 const authStore = useAuthStore();
+const notificationStore = usenotificationStore();
 const { getLoadFile } = useFile();
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;
@@ -206,6 +221,28 @@ watch(
   },
   { immediate: true }
 );
+
+watch(
+  () => authStore.getAuth?.token,
+  newToken => {
+    if (newToken) {
+      console.log('Token changed or loaded, setting up WebSocket...');
+      notificationStore.setupWebSockets();
+    } else {
+      console.log('Token removed, cleaning up WebSocket...');
+      notificationStore.cleanupWebSockets();
+    }
+  },
+  { immediate: true }
+);
+
+onMounted(() => {
+  notificationStore.loadUnreadCount();
+});
+
+onUnmounted(() => {
+  notificationStore.cleanupWebSockets();
+});
 </script>
 
 <style scoped>
@@ -254,7 +291,26 @@ watch(
   color: var(--text-light-color);
   &.notification {
     margin-right: 5px;
+    position: relative;
   }
+}
+
+.notification__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background-color: var(--link-color);
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 1.5px solid var(--white);
 }
 
 .header__icon:hover,
