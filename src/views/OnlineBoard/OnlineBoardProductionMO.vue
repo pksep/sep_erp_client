@@ -95,7 +95,7 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
-import { computed, nextTick, reactive, watch } from 'vue';
+import { computed, nextTick, onUnmounted, reactive, watch } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import {
   metalDeficitByAssembleTableConfig,
@@ -124,6 +124,7 @@ import { handleScroll } from '@/utils/pagination';
 useTour('board-production-mo', boardProductionMOTour);
 
 const productionTaskStore = useProductionTaskStore();
+const { clearOnlineBoardProductionMOItems } = productionTaskStore;
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
@@ -430,6 +431,10 @@ const printPage = () => {
     state.loader = false;
   });
 };
+
+onUnmounted(() => {
+  clearOnlineBoardProductionMOItems();
+});
 </script>
 
 <style scoped>

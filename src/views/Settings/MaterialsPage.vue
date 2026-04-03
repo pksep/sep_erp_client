@@ -158,9 +158,11 @@
         :type-material="state.type"
         @unmount="unmount"
         @unmount-close="closeModal"
+        @unmount-update-type="unmountUpdateTypeInSubtype"
       >
         <template #title> {{ state.modalTitle }}</template>
       </ModalSubtype>
+
       <ModalConfirm
         v-if="state.isShowConfirmEdit"
         :open="state.isShowConfirmEdit"
@@ -207,8 +209,10 @@ import ModalType from '@/components/Materials/ModalType.vue';
 import ModalSubtype from '@/components/Materials/ModalSubtype.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { MaterialTypeEnity } from '../../components/Materials/enums/enums';
+import useMaterials from '@/api/materials';
 
 const materialStore = useMaterialStore();
+const { fetchUpdatedSubtypeMaterial } = useMaterials();
 const authStore = useAuthStore();
 const route = useRoute();
 
@@ -262,7 +266,7 @@ const unmountUpdate = async (): Promise<void> => {
     state.type = newValue ? newValue : state.selectInstance;
     showMessage('', 'Тип обновлен успешно', 's');
   } else if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
-    await materialStore.updateSubtypeMaterial(state.dataToUpdate);
+    await fetchUpdatedSubtypeMaterial(state.dataToUpdate);
     state.subtype = await materialStore.getOneSubType(state.subtypeId);
     showMessage('', 'Подтип обновлен успешно', 's');
   }
@@ -293,13 +297,14 @@ const unmount = async (res): Promise<void> => {
 
   // Сохраняем/Обновляем ПОДТИП
   if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
+    console.log('res', res);
+
     state.dataToUpdate.density = +res.density;
     state.dataToUpdate.instance_type = state.instance;
-    state.dataToUpdate.parentMaterialId =
-      state.typeMaterialId || res.typeMaterial?.id;
+
+    state.dataToUpdate.parentMaterialIds = res.typeIds;
 
     if (res?.typeMaterial) {
-      state.dataToUpdate.parentMaterialId = null;
       state.dataToUpdate.id = res.typeMaterial?.id;
       state.isShowConfirmEdit = true;
     } else {
@@ -412,6 +417,17 @@ const clickMat = async (parametrs: {
       state.subtype = await materialStore.getOneSubType(state.subtypeId);
     }
   }
+};
+
+const unmountUpdateTypeInSubtype = (): void => {
+  const id = state.subtypeId;
+  state.subtypeId = null;
+
+  if (!id) return;
+  clickMat({
+    id,
+    type: PaginationTableTypes.subtype
+  });
 };
 
 const removeItem = (): void => {

@@ -2,7 +2,11 @@ import serverApi from '@/utils/api/server-api';
 import {
   IResponseRowsPagination,
   ModelMaterial,
-  GetMaterialDeficitDto
+  GetMaterialDeficitDto,
+  IPaginationReturnData,
+  ModelTypeMaterial,
+  GetMaterialsPaginateDtoZodType,
+  CreateSubtypeMaterialDtoZodType
 } from '@pksep/zod-shared';
 
 const useMaterials = () => {
@@ -67,11 +71,57 @@ const useMaterials = () => {
     return res;
   };
 
+  /**
+   * Подгружает список типов материала
+   * @param data
+   * @returns
+   */
+  const fetchAllTypeMaterialPagination = async (
+    data: Omit<
+      GetMaterialsPaginateDtoZodType,
+      | 'filterByTime'
+      | 'filterByAttention'
+      | 'typeMaterialId'
+      | 'subtypeMaterialId'
+    > & {
+      filterByTime?: boolean | undefined;
+      filterByAttention?: boolean | undefined;
+      typeMaterialId?: number | null | undefined;
+      subtypeMaterialId?: number | null | undefined;
+    }
+  ): Promise<IPaginationReturnData<ModelTypeMaterial>> => {
+    const result = await serverApi.post(
+      `/material/pagination/type-material`,
+      data,
+      {
+        parsed: true
+      }
+    );
+
+    return result;
+  };
+
+  /**
+   * Обновляет подтип материала
+   * @param data
+   * @returns
+   */
+  const fetchUpdatedSubtypeMaterial = async (
+    data: CreateSubtypeMaterialDtoZodType
+  ): Promise<ModelTypeMaterial> => {
+    const result = await serverApi.post(`/material/subtype/update`, data, {
+      parsed: true
+    });
+    return result;
+  };
+
   return {
     fetchDeficitMaterial,
     fetchShipmentAndOrders,
     fetchMaterialById,
-    fetchGetRelativesProductionTask
+    fetchGetRelativesProductionTask,
+    fetchAllTypeMaterialPagination,
+    fetchUpdatedSubtypeMaterial
   };
 };
 

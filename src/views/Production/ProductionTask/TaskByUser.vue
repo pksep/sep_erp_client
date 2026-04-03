@@ -99,6 +99,7 @@
               :total-info="state.totalInfo"
               @unmount-change-executer="unmountChangeResponsible"
               @unmount-changed-idx="unmountChangeIndex"
+              @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
             />
           </div>
@@ -136,7 +137,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
+import {
+  computed,
+  onMounted,
+  onUnmounted,
+  reactive,
+  useTemplateRef,
+  watch
+} from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -179,6 +187,7 @@ import { storeToRefs } from 'pinia';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
+import { handleScroll } from '@/utils/pagination';
 
 const route = useRoute();
 const router = useRouter();
@@ -225,6 +234,8 @@ const state = reactive<{
   totalInfo: IExecutiveBodyTotalProps;
   searchString: string;
   selectedColumns: Set<tablesEnumConfig>;
+  page: number;
+  itemsCount: number;
   exportColumns: IExportTableItems<tablesEnumConfig>[];
 }>({
   loader: true,
@@ -239,7 +250,9 @@ const state = reactive<{
     remainingForPt: 0,
     timeToPrepare: 0
   },
+  page: 0,
   searchString: '',
+  itemsCount: 0,
   exportColumns: [
     { label: '№', field: tablesEnumConfig.number },
     { label: '№ ПЗ', field: tablesEnumConfig.productionTaskId },
@@ -537,6 +550,27 @@ const handleChangeDate = (newDate: Date): void => {
   handleChange(formatedDate);
 };
 
+const paginationFetch = async (): Promise<void> => {
+  try {
+    const userId = Number(route.params.userId);
+    state.page = state.page + 1;
+    await setData(userId);
+  } catch {
+    state.page--;
+  }
+};
+
+const callPagination = (event: Event): void => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.itemsCount,
+    itemsLength: state.positions.length,
+    state: state,
+    scrollElement: '.scroll-wrapper__slot'
+  });
+};
+
 const setTime = async (): Promise<void> => {
   const userId = Number(route.params.userId);
 
@@ -556,15 +590,25 @@ const getData = async (userId: number): Promise<void> => {
     userId,
     taskId,
     range: range.value,
+    page: state.page,
     searchString: state.searchString
   });
+
+  state.itemsCount = state.data.count;
 };
 
 const setData = async (userId: number): Promise<void> => {
   await getData(userId);
 
-  state.positions =
-    state.data.positions?.map(item => getProductionTaskProps(item)) || [];
+  state.positions = state.positions.concat(
+    state.data.positions?.map(item => getProductionTaskProps(item)) || []
+  );
+};
+
+const clearPagination = (): void => {
+  state.positions = [];
+  state.itemsCount = 0;
+  state.page = 0;
 };
 
 watch(
@@ -616,11 +660,10 @@ const reset = (): void => {
   };
   state.positions = [];
   executiveContent.value?.unmountCloseModal();
+  clearPagination();
 };
 
 watch([() => range.value.start, () => range.value.end], () => {
-  const userId = Number(route.params.userId);
-  init(userId);
   setPath();
 });
 
@@ -658,6 +701,10 @@ onMounted(() => {
     showMessage('', 'Не верно переданы параметры', 'w');
     return router.go(-1);
   }
+});
+
+onUnmounted(() => {
+  clearPagination();
 });
 </script>
 
