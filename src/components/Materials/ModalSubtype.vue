@@ -10,24 +10,9 @@
 
     <template #default>
       <div class="modal-subtype__content" data-testid="ModalSubtype-Content">
-        <!-- <div
-          v-if="typeString"
-          class="modal-subtype__type"
-          data-testid="ModalSubtype-Content-Type"
-        >
-          <span
-            class="modal-subtype__span"
-            data-testid="ModalSubtype-Content-Type-Span"
-          >
-            Тип:
-          </span>
-          {{ typeString }}
-        </div> -->
-
         <FilterTypeMaterial
           v-model="state.typeIds"
           :instance="props.instance"
-          @unmount-change="unmountChangeType"
         />
 
         <div
@@ -169,7 +154,6 @@
  * Кликнул на "Создать подтип" или "Редактировать"
  */
 
-import useMaterials from '@/api/materials';
 import {
   IModalSubtypeEmit,
   IModalSubtypeProps
@@ -188,7 +172,6 @@ defineOptions({
 
 const authStore = useAuthStore();
 const materialStore = useMaterialStore();
-const { fetchUpdatedSubtypeMaterial } = useMaterials();
 
 const props = defineProps<IModalSubtypeProps>();
 const emit = defineEmits<IModalSubtypeEmit>();
@@ -216,28 +199,12 @@ watch(
   () => {
     setData();
 
-    if (!props.open) state.density = 0;
+    if (!props.open) {
+      state.density = 0;
+      state.initTypeIds = [];
+    }
   }
 );
-
-const unmountChangeType = async (value: string[] | string): Promise<void> => {
-  try {
-    if (!props.subtypeMaterial) return;
-    const ids = Array.isArray(value) ? value : [value];
-
-    await fetchUpdatedSubtypeMaterial({
-      instance_type: props.subtypeMaterial.instance_type,
-      name: props.subtypeMaterial.name,
-      density: state.density,
-      id: props.subtypeMaterial.id,
-      parentMaterialIds: ids.map(id => Number(id))
-    });
-
-    emit('unmount-update-type');
-  } catch (error) {
-    state.typeIds = JSON.parse(JSON.stringify(state.initTypeIds));
-  }
-};
 
 const handleCancel = () => {
   emit('unmount-close');
@@ -251,10 +218,13 @@ const create = async (): Promise<void> => {
   const result = await checkNameExistingHandle();
 
   if (result) {
+    console.log('state.typeIds', state.typeIds);
+
     emit('unmount', {
       name: state.nameType,
       density: state.density,
-      typeMaterial: props.subtypeMaterial
+      typeMaterial: props.subtypeMaterial,
+      typeIds: state.typeIds.map(id => Number(id))
     });
 
     emit('unmount-close');
