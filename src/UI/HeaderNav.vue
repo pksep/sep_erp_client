@@ -1,7 +1,7 @@
 <template>
   <header class="header" data-testid="Header">
     <div></div>
-    <HeaderSearch />
+    <div></div>
     <div class="header__user-menu" data-testid="Header-UserMenu">
       <button
         class="header__icon"
@@ -49,7 +49,6 @@ import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
 import { $tt } from '@/utils/translate';
-import HeaderSearch from '@/UI/HeaderSearch.vue';
 import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
 import DownloadChat from './DownloadChat/DownloadChat.vue';
