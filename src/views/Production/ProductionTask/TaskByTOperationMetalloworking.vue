@@ -546,7 +546,7 @@ const getType = (type: IzdType): [IzdType, ProductTypeEnum] => {
 
 const getOperation = (
   dataOperation: ModelOperation & {
-    createCount: number;
+    countCreated: number;
     calculateNeedsTime: string;
     isCorrectDate: boolean;
     startTime: string;
@@ -559,7 +559,7 @@ const getOperation = (
     id: dataOperation.id,
     typeOperationId: dataOperation.tOperationId,
     name: dataOperation.full_name,
-    complited: dataOperation.createCount,
+    complited: dataOperation.countCreated,
     total: myQuantity,
     dateExecute: dataOperation.calculateNeedsTime,
     executionTime: worksHors(dataOperation, remaining),

@@ -16,7 +16,7 @@ const returnStatus = (
   statusBadgesType: 'orange' | 'blue';
 } => {
   const countShipments = ass.kolvo_shipments - ass.kolvo_create;
-  const countCreate = ass.current.createCount;
+  const countCreate = ass.current.countCreated;
 
   if (countCreate && countShipments - countCreate >= 0)
     return {
@@ -161,7 +161,7 @@ export const useOperationTable = () => {
       datePlanOrdered: compareShipmentWorkingDate(item),
       operations: item?.tech_process?.operations?.length || 0,
       ...returnStatus(item),
-      maked: item?.current?.createCount,
+      maked: item?.current?.countCreated,
       remainder: leftToDoByMarks(item?.current, item),
       preTime: useNormTime({
         minutsTime: item?.current?.preTime,
