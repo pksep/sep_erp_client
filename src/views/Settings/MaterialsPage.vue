@@ -297,8 +297,6 @@ const unmount = async (res): Promise<void> => {
 
   // Сохраняем/Обновляем ПОДТИП
   if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
-    console.log('res', res);
-
     state.dataToUpdate.density = +res.density;
     state.dataToUpdate.instance_type = state.instance;
 
