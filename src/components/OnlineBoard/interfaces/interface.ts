@@ -27,7 +27,7 @@ export interface IOperationTabelProps extends ITableProps, ITableLoadProps {
 
 export interface IOperationTableEmit {
   (e: 'unmount-search', value: string): void;
-  (e: 'unmount-pagination', page: number): void;
+  (e: 'unmount-pagination', event: Event): void;
   (e: 'unmount-ban-mark', mark: ModelMarks, taskId: number): void;
   (
     e: 'unmount-change-operations',
@@ -79,7 +79,7 @@ export interface IOperationTableProduction
 export interface IOperationTableProductionEmit {
   (e: 'unmount-dbclick', item: any): void;
   (e: 'unmount-search', value: string): void;
-  (e: 'unmount-pagination', page: number): void;
+  (e: 'unmount-pagination', event: Event): void;
   (e: 'unmount-ban-mark', mark: ModelMarks, taskId: number): void;
   (
     e: 'unmount-change-operations',

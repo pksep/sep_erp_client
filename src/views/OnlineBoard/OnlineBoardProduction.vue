@@ -145,6 +145,7 @@ import { storeToRefs } from 'pinia';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import { handleScroll } from '@/utils/pagination';
 
 const { types, handleSwitch } = useSwitch([
   {
@@ -187,6 +188,7 @@ const state = reactive({
   items: [],
   isLoading: false,
   isPaginating: false,
+  itemsTotalCount: 0,
   selectedColumns: new Set() as Set<tablesEnumConfig>,
   exportColumns: []
 });
@@ -312,6 +314,7 @@ const unmountRefreshFilter = async (
       await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
 
     if (res) {
+      state.itemsTotalCount = res.count;
       if (!state.page) {
         state.itemReadyToComplectationIds = res.complect;
       }
@@ -418,10 +421,25 @@ const handleSearch = async (q: string): Promise<void> => {
   state.items = await unmountRefreshFilter();
 };
 
-const handlePaginate = (page: number) => {
-  state.page = page;
-  state.isPaginating = true;
-  state.items = state.items.concat(unmountRefreshFilter());
+const handlePaginate = (event: Event): void => {
+  const paginationFetch = async () => {
+    try {
+      state.isPaginating = true;
+      state.page++;
+      state.items = state.items.concat(unmountRefreshFilter());
+    } finally {
+      state.isPaginating = false;
+    }
+  };
+
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.itemsTotalCount,
+    itemsLength: getOnlineBoardItems.value?.length || 0,
+    state: state,
+    scrollElement: '.scroll-wrapper__slot'
+  });
 };
 
 const filterTypeWorkers = async (choosed: ISwitchEmitItem<StockOrderType>) => {

@@ -176,7 +176,6 @@ import {
   IzdType,
   ModelMarks,
   ModelOperation,
-  moreMinusNum,
   ProductionOperationType,
   StockOrderType,
   worksHors,
@@ -260,7 +259,13 @@ const state = reactive<{
   loader: true,
   data: {
     positions: [],
-    equipment: { name: '' }
+    equipment: { name: '' },
+    totalData: {
+      totalProductionTaskOrdered: 0,
+      totalProductionTime: 0,
+      totalRemaining: 0,
+      calculatedProductionTime: 0
+    }
   },
   tasks: [],
   totalInfo: {
@@ -482,12 +487,12 @@ const getTaskByEquipmentItem = (
     operation: item.operationQuantity || 0,
     operationArr:
       item?.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
-    remaining: leftToDo(item),
+    remaining: item.remainingByProductionTask,
     currentOperation: item.mainOperation
       ? getOperation(
           item.mainOperation,
           item.orderedByCurrentTask,
-          leftToDo(item),
+          item.remainingByProductionTask,
           item.isHasMaterial
         )
       : null,
@@ -495,7 +500,7 @@ const getTaskByEquipmentItem = (
       ? getOperation(
           item.prevOperation,
           item.orderedByCurrentTask,
-          leftToDo(item),
+          item.remainingByProductionTask,
           item.isHasMaterial
         )
       : null,
@@ -503,7 +508,7 @@ const getTaskByEquipmentItem = (
       ? getOperation(
           item.nextOperation,
           item.orderedByCurrentTask,
-          leftToDo(item),
+          item.remainingByProductionTask,
           item.isHasMaterial
         )
       : null,
@@ -520,7 +525,7 @@ const getTaskByEquipmentItem = (
   };
 };
 
-const getTotalInfo = (positions: IGetByEquipment): IExecutiveBodyTotalProps => {
+const getTotalInfo = (): IExecutiveBodyTotalProps => {
   const totalInfo: IExecutiveBodyTotalProps = {
     deficitTime: 0,
     remaining: 0,
@@ -528,18 +533,15 @@ const getTotalInfo = (positions: IGetByEquipment): IExecutiveBodyTotalProps => {
     timeToPrepare: 0
   };
 
-  positions.forEach(item => {
-    totalInfo.deficitTime += item.timeToPrepare;
-    totalInfo.remaining += leftToDo(item);
-    totalInfo.remainingForPt += item.orderedByCurrentTask;
-    totalInfo.timeToPrepare += getTimeToProduction(item);
-  });
-
+  totalInfo.remainingForPt = state.data.totalData.totalProductionTaskOrdered;
+  totalInfo.timeToPrepare = state.data.totalData.totalProductionTime;
+  totalInfo.remaining = state.data.totalData.totalRemaining;
+  totalInfo.deficitTime = state.data.totalData.calculatedProductionTime;
   return totalInfo;
 };
 
 const setTotalTime = (): void => {
-  state.totalInfo = getTotalInfo(state.data.positions);
+  state.totalInfo = getTotalInfo();
 };
 
 const getType = (item: any): [IzdType, string] => {
@@ -558,16 +560,6 @@ const getType = (item: any): [IzdType, string] => {
   }
 
   return [IzdType.detal, 'Д'];
-};
-
-const leftToDo = (item: any): number => {
-  const marks = item?.mainOperation?.marks;
-
-  if (!marks) return item.orderedByCurrentTask;
-
-  const createByMarks = marks.reduce((curr, mark) => curr + mark.kol, 0);
-
-  return moreMinusNum(item.orderedByCurrentTask - createByMarks);
 };
 
 const getOperation = (
@@ -692,22 +684,6 @@ const setData = async (equipmentId: number): Promise<void> => {
   );
 };
 
-watch(
-  () => state.searchString,
-  async () => {
-    const equipmentId = Number(route.params.equipmentId);
-    await setData(equipmentId);
-  }
-);
-
-watch(isOpen, () => {
-  if (isOpen.value) {
-    handleOpenSelectedVisible();
-  } else {
-    handleCloseSelectColumns();
-  }
-});
-
 /**
  * Инициализация данных
  */
@@ -734,7 +710,13 @@ const init = async (equipmentId: number): Promise<void> => {
 const reset = (): void => {
   state.data = {
     positions: [],
-    equipment: { name: '' }
+    equipment: { name: '' },
+    totalData: {
+      totalProductionTaskOrdered: 0,
+      totalProductionTime: 0,
+      totalRemaining: 0,
+      totalTimeToPrepare: 0
+    }
   };
   state.tasks = [];
   executiveTable.value?.unmountCloseModal();
@@ -750,6 +732,22 @@ const setPath = (): void => {
     endDate: range.value?.end ? range.value?.end.toString() : null
   });
 };
+
+watch(
+  () => state.searchString,
+  async () => {
+    const equipmentId = Number(route.params.equipmentId);
+    await setData(equipmentId);
+  }
+);
+
+watch(isOpen, () => {
+  if (isOpen.value) {
+    handleOpenSelectedVisible();
+  } else {
+    handleCloseSelectColumns();
+  }
+});
 
 watch([() => range.value.start, () => range.value.end], () => {
   const equipmentId = Number(route.params.equipmentId);

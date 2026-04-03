@@ -134,6 +134,7 @@ import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
+import { handleScroll } from '@/utils/pagination';
 
 const productionTaskStore = useProductionTaskStore();
 const onboardingStore = useOnboardingStore();
@@ -196,6 +197,7 @@ const state = reactive<{
   totalRemainingTime: number;
   selectedColumns: Set<tablesEnumConfig>;
   exportColumns: IExportTableItems<tablesEnumConfig>[];
+  itemsTotalCount: number;
 }>({
   page: 0,
   searchString: '',
@@ -214,6 +216,7 @@ const state = reactive<{
   isLoading: false,
   isPaginating: false,
   totalRemainingTime: 0,
+  itemsTotalCount: 0,
   selectedColumns: new Set(),
   exportColumns: []
 });
@@ -307,15 +310,16 @@ const unmountRefreshFilter = async (
     const res = await productionTaskStore.fetchOnlineBoardItems(parametrs);
 
     if (res) {
+      state.itemsTotalCount = res.count;
       state.itemReadyToComplectationIds = res.complect;
       if (res.resultTime) {
         state.totalTimePerItem = res.resultTime.totalTimePerItem;
         state.totalTime = res.resultTime.totalTime;
         state.totalRemainingTime = res.resultTime.totalRemainingTime;
       }
-    }
 
-    return res.rows;
+      return res.rows;
+    }
   } finally {
     state.isLoading = false;
     state.isPaginating = false;
@@ -341,10 +345,25 @@ const handleSearch = async (q: string): Promise<void> => {
   state.items = await unmountRefreshFilter();
 };
 
-const handlePaginate = async (page: number): Promise<void> => {
-  state.page = page;
-  state.isPaginating = true;
-  state.items = state.items.concat(await unmountRefreshFilter());
+const handlePaginate = (event: Event): void => {
+  const paginationFetch = async () => {
+    try {
+      state.isPaginating = true;
+      state.page++;
+      state.items = state.items.concat(await unmountRefreshFilter());
+    } finally {
+      state.isPaginating = false;
+    }
+  };
+
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.itemsTotalCount,
+    itemsLength: state.items?.length || 0,
+    state: state,
+    scrollElement: '.scroll-wrapper__slot'
+  });
 };
 
 const handleOpenSelectedVisible = (): void => {
