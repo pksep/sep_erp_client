@@ -27,6 +27,8 @@
         <OperationTableProductionMO
           :key="state.keyOperationTable"
           data-testid="OnlineBoard-operationTable"
+          :is-loading="state.loader"
+          :is-paginating="state.isPaginating"
           :items="state.getOnlineBoardItems"
           :page="state.page"
           :search-string="state.searchString"
@@ -83,12 +85,6 @@
         Печать
       </YButton>
     </div>
-
-    <Loader
-      v-if="state.loader"
-      class="no-print"
-      data-testid="OnlineBoard-Loader"
-    />
   </BasePage>
 </template>
 
@@ -141,6 +137,7 @@ const state = reactive<{
   switchDefaulValue: string;
   historySearch: any;
   loader: boolean;
+  isPaginating: boolean;
   openOrderFilter: boolean;
   totalTimePerItem: number;
   totalTime: number;
@@ -158,6 +155,7 @@ const state = reactive<{
   itemReadyToComplectationIds: [],
   historySearch: null,
   loader: true,
+  isPaginating: false,
   openOrderFilter: false,
   switchDefaulValue: StockOrderType.metall,
   totalTimePerItem: 0,
@@ -273,53 +271,54 @@ const unmountOpenOrderFilter = (open: boolean): void => {
 };
 
 const unmountRefreshFilter = async (filters?: IFilterObject) => {
-  if (filters) {
-    state.filters = filters;
-    state.keyOperationTable = uuidv4();
-    state.page = 0;
-  }
-  state.loader = true;
-  state.historySearch = null;
+  try {
+    if (filters) {
+      state.filters = filters;
+      state.keyOperationTable = uuidv4();
+      state.page = 0;
+    }
+    state.historySearch = null;
 
-  if (filters?.byOrder?.orderId) {
-    state.historySearch = {
-      byOrder: {
-        orderId: (filters?.byOrder.orderId as any)?.length
-          ? filters?.byOrder.orderId
-          : [filters?.byOrder.orderId],
-        customer: filters.byOrder.customer
-      }
+    if (filters?.byOrder?.orderId) {
+      state.historySearch = {
+        byOrder: {
+          orderId: (filters?.byOrder.orderId as any)?.length
+            ? filters?.byOrder.orderId
+            : [filters?.byOrder.orderId],
+          customer: filters.byOrder.customer
+        }
+      };
+    }
+
+    const range = getTimeForRequest(state.filters.range);
+
+    const parametrs = {
+      page: state.page,
+      typeOperationIds: state.filters.typeOperationIds,
+      employeIds: state.filters.employeIds,
+      range: range,
+      searchString: state.searchString,
+      byParents: state.filters.byParents,
+      productionIds: undefined,
+      byOrder: state.filters.byOrder,
+      childrenByProductionTaskIds:
+        state.filters.childrenByProductionTaskIds || [],
+      userByProductioinTask: state.filters.userByProductioinTask
     };
+
+    const res =
+      await productionTaskStore.fetchOnlineBoardProductionMOItems(parametrs);
+
+    if (res) {
+      state.itemsTotalCount = res.count;
+      state.itemReadyToComplectationIds = res.complect;
+      state.totalTimePerItem = res.time?.totalTimePerItem;
+      state.totalTime = res.time?.totalTime;
+      state.totalRemainingTime = res.time?.totalRemainingTime;
+    }
+  } finally {
+    state.loader = false;
   }
-
-  const range = getTimeForRequest(state.filters.range);
-
-  const parametrs = {
-    page: state.page,
-    typeOperationIds: state.filters.typeOperationIds,
-    employeIds: state.filters.employeIds,
-    range: range,
-    searchString: state.searchString,
-    byParents: state.filters.byParents,
-    productionIds: undefined,
-    byOrder: state.filters.byOrder,
-    childrenByProductionTaskIds:
-      state.filters.childrenByProductionTaskIds || [],
-    userByProductioinTask: state.filters.userByProductioinTask
-  };
-
-  const res =
-    await productionTaskStore.fetchOnlineBoardProductionMOItems(parametrs);
-
-  if (res) {
-    state.itemsTotalCount = res.count;
-    state.itemReadyToComplectationIds = res.complect;
-    state.totalTimePerItem = res.time?.totalTimePerItem;
-    state.totalTime = res.time?.totalTime;
-    state.totalRemainingTime = res.time?.totalRemainingTime;
-  }
-
-  state.loader = false;
 };
 
 const unmountChangeOperations = (
@@ -367,13 +366,19 @@ const handleOpenSelectedVisible = (): void => {
 const handleSearch = (q: string) => {
   state.searchString = q.trim();
   state.page = 0;
+  state.loader = true;
   unmountRefreshFilter();
 };
 
 const handlePaginate = (event: Event): void => {
   const paginationFetch = async () => {
-    state.page++;
-    unmountRefreshFilter();
+    try {
+      state.isPaginating = true;
+      state.page++;
+      await unmountRefreshFilter();
+    } finally {
+      state.isPaginating = false;
+    }
   };
 
   handleScroll({
@@ -391,8 +396,6 @@ const startTour = () => {
 };
 
 const printPage = () => {
-  state.loader = true;
-
   nextTick(() => {
     print({
       printable: 'online-tablo',
@@ -426,8 +429,6 @@ const printPage = () => {
       }
     `
     });
-
-    state.loader = false;
   });
 };
 </script>
