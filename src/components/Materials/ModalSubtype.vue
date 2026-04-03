@@ -12,6 +12,7 @@
       <div class="modal-subtype__content" data-testid="ModalSubtype-Content">
         <FilterTypeMaterial
           v-model="state.typeIds"
+          data-testid="ModalSubtype-Content-FilterTypeMaterial"
           :instance="props.instance"
         />
 
@@ -218,8 +219,6 @@ const create = async (): Promise<void> => {
   const result = await checkNameExistingHandle();
 
   if (result) {
-    console.log('state.typeIds', state.typeIds);
-
     emit('unmount', {
       name: state.nameType,
       density: state.density,

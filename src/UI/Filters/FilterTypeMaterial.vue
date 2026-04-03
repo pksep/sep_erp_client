@@ -80,7 +80,7 @@ const modelValue = computed<string[]>(() => {
   if (Array.isArray(model.value)) {
     result = model.value;
   } else {
-    result = [model.value];
+    if (model.value !== undefined) result = [model.value];
   }
 
   return result;
