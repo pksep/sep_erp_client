@@ -1,0 +1,186 @@
+<template>
+  <ModalRight
+    class="notification-modal"
+    data-testid="NotificationModal"
+    display-close-btn
+    :open="notificationStore.isModalOpen"
+    @unmount-close="close"
+  >
+    <template v-if="notificationStore.getNotifications.length !== 0" #title
+      >Уведомления</template
+    >
+
+    <div v-if="notificationStore.isLoading" class="notification-modal__loading">
+      <YLoader />
+    </div>
+
+    <div
+      v-else-if="notificationStore.getNotifications.length === 0"
+      class="notification-modal__empty"
+    >
+      Уведомлений пока нет
+    </div>
+
+    <TransitionGroup
+      v-else
+      class="notification-modal__list"
+      data-testid="NotificationModal-List"
+      name="list"
+      tag="div"
+    >
+      <NotificationMessage
+        v-for="item in notificationStore.getNotifications"
+        :key="item.uuid"
+        :notification="item"
+        @click="onItemClick(item)"
+        @entity-click="handleEntityClick"
+        @read="notificationStore.markRead(item.uuid)"
+      />
+    </TransitionGroup>
+
+    <template #bottom>
+      <div class="short-information__buttons center_block">
+        <YButton
+          class="short-information__button"
+          type="outline"
+          @click="close"
+        >
+          Закрыть
+        </YButton>
+      </div>
+    </template>
+
+    <ModalDetal
+      :id="state.selectedEntityId"
+      :open="state.isShowDetalModal"
+      @unmount="unmountCloseModal"
+    />
+
+    <ModalProduct
+      :id="state.selectedEntityId"
+      :open="state.isShowProductModal"
+      @unmount="unmountCloseModal"
+    />
+
+    <ModalCbed
+      :id="state.selectedEntityId"
+      :open="state.isShowCbedModal"
+      @unmount="unmountCloseModal"
+    />
+
+    <ModalMaterialInformation
+      :id="state.selectedEntityId"
+      :open="state.isShowMaterialModal"
+      @unmount-close="unmountCloseModal"
+    />
+  </ModalRight>
+</template>
+
+<script setup lang="ts">
+import { reactive } from 'vue';
+import { usenotificationStore } from '@/stores/erp-notifications';
+import type { INotification } from '@/api/notification-api';
+import ModalRight from '@/UI/ModalRight.vue';
+import NotificationMessage from './NotificationMessage.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+
+const notificationStore = usenotificationStore();
+
+const state = reactive({
+  selectedEntityId: null as number | null,
+  isShowDetalModal: false,
+  isShowProductModal: false,
+  isShowCbedModal: false,
+  isShowMaterialModal: false
+});
+
+const close = () => {
+  notificationStore.closeModal();
+};
+
+const onItemClick = (item: INotification) => {
+  if (!item.isRead) {
+    notificationStore.markRead(item.uuid);
+  }
+};
+
+const handleEntityClick = ({ id, type }: { id: number; type: string }) => {
+  state.selectedEntityId = id;
+  switch (type) {
+    case 'detal':
+      state.isShowDetalModal = true;
+      break;
+    case 'product':
+      state.isShowProductModal = true;
+      break;
+    case 'cbed':
+      state.isShowCbedModal = true;
+      break;
+    case 'material':
+      state.isShowMaterialModal = true;
+      break;
+  }
+};
+
+const unmountCloseModal = () => {
+  state.isShowDetalModal = false;
+  state.isShowProductModal = false;
+  state.isShowCbedModal = false;
+  state.isShowMaterialModal = false;
+  state.selectedEntityId = null;
+};
+</script>
+
+<style scoped>
+.notification-modal {
+  min-width: 587px;
+}
+.notification-modal :deep(.modal-right__main) {
+  flex: 1;
+}
+
+.notification-modal__loading,
+.notification-modal__empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.notification-modal__list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  position: relative;
+}
+
+.notification-modal__footer {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Анимации списка */
+.list-move,
+.list-enter-active,
+.list-leave-active {
+  transition: all 0.5s ease;
+}
+
+.list-enter-from,
+.list-leave-to {
+  opacity: 0;
+  transform: translateX(30px);
+}
+
+/* Обеспечивает плавное перемещение остальных элементов при удалении/вставке */
+.list-leave-active {
+  position: absolute;
+}
+</style>
