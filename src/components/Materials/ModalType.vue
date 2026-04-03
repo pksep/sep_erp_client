@@ -38,7 +38,7 @@
             Характеристики
           </div>
 
-          <YTableNew data-testid="ModalType-Content-Characters-Table">
+          <YTable data-testid="ModalType-Content-Characters-Table">
             <template #colspan>
               <col
                 class="modal-type__col"
@@ -59,7 +59,7 @@
             </template>
 
             <template #head>
-              <YHeadTableRowNew
+              <YHeadTableRow
                 data-testid="ModalType-Content-Characters-Table-HeadRow"
               >
                 <YTableTh
@@ -84,11 +84,11 @@
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-4"
                   >Значение</YTableTh
                 >
-              </YHeadTableRowNew>
+              </YHeadTableRow>
             </template>
 
             <template #body>
-              <YTableRowNew
+              <YTableRow
                 v-for="(row, idx) in state.characters"
                 :key="idx"
                 class="modal-type__row"
@@ -175,9 +175,9 @@
                     </label>
                   </div>
                 </YTableTd>
-              </YTableRowNew>
+              </YTableRow>
             </template>
-          </YTableNew>
+          </YTable>
         </div>
       </div>
     </template>
