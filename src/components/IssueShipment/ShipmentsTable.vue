@@ -412,7 +412,7 @@
                 <YTableTd
                   class="table-yui-kit__td left"
                   width="119"
-                  :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Tbody-Company${shipments.id}`"
                 >
                   {{ shipments?.company?.name || '' }}
                 </YTableTd>
