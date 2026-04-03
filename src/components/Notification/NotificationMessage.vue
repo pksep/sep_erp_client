@@ -9,74 +9,62 @@
       <div class="modal-notification-info__left">
         <div class="modal-notification-avatar">
           <img
-            alt="avatar"
-            class="modal-notification-avatar-img"
             :src="notification.userInfo?.avatar || DEFAULT_AVATAR"
+            class="modal-notification-avatar-img"
+            alt="avatar"
           />
         </div>
         <div class="modal-notification-author">
-          <span class="modal-notification-author-name">{{
-            notification.userInfo?.name
-          }}</span>
+          <span class="modal-notification-author-name">{{ notification.userInfo?.name }}</span>
         </div>
       </div>
       <div class="modal-notification-info__right">
         <div class="modal-notification-date">
-          <span class="modal-notification-date-text">{{
-            formatDate(notification.createdAt)
-          }}</span>
+          <span class="modal-notification-date-text">{{ formatDate(notification.createdAt) }}</span>
         </div>
       </div>
-    </div>
-
-    <div class="modal-notification-content">
-      <div class="modal-notification-title">
-        <YTooltip
-          position="top-left"
-          :hint="EVENT_LABELS[notification.event] || ''"
-        >
-          <img
-            class="modal-notification-icon"
-            :alt="`notification-icon_${notification.event}`"
-            :src="`@/assets/img/notification_${notification.event}.svg`"
-          />
-          />
-        </YTooltip>
-        <span
-          v-html="notification.title"
-          class="modal-notification-title-text"
-          :class="`modal-notification-title-text--${notification.event}`"
-          @click="handleTitleClick"
-        ></span>
       </div>
-      <div class="modal-notification-description">
-        <p
-          v-html="notification.message"
-          ref="textRef"
-          class="modal-notification-description-text"
-          :class="{
-            'modal-notification-description-text--expanded': isExpanded
-          }"
-        ></p>
-        <span
-          v-if="isOverflowing"
-          class="modal-notification-expand-btn"
-          @click.stop="isExpanded = !isExpanded"
-        >
-          {{ isExpanded ? 'Свернуть' : 'Развернуть' }}
-        </span>
+
+      <div class="modal-notification-content">
+        <div class="modal-notification-title">
+          <YTooltip
+            :hint="EVENT_LABELS[notification.event] || ''"
+            position="top-left"
+          >
+            <YIcon 
+              class="modal-notification-icon"
+              :name="getIconUrl(notification.event)"
+            />
+          </YTooltip>
+          <span
+            class="modal-notification-title-text"
+            :class="`modal-notification-title-text--${notification.event}`"
+            @click="handleTitleClick"
+            v-html="notification.title"
+          ></span>
+        </div>
+        <div class="modal-notification-description">
+          <p
+            class="modal-notification-description-text"
+            :class="{ 'modal-notification-description-text--expanded': isExpanded }"
+            :style="descriptionStyle"
+            v-html="notification.message"
+          ></p>
+          <span 
+            v-if="isOverflowing" 
+            class="modal-notification-expand-btn" 
+            @click.stop="toggleExpand"
+          >
+            <YIcon :name="isExpanded ? 'close-small' : 'right-small'" />
+          </span>
+        </div>
+      </div>
+
+      <div v-if="!notification.isRead">
+        <button class="modal-notification-action-button" @click.stop="$emit('read')">Отметить прочитанным</button>
       </div>
     </div>
-
-    <div v-if="!notification.isRead">
-      <button
-        class="modal-notification-action-button"
-        @click.stop="$emit('read')"
-      >
-        Отметить прочитанным
-      </button>
-    </div>
-  </div>
+  
 </template>
 
 <script setup lang="ts">
@@ -84,7 +72,14 @@ import type { INotification } from '@/api/notification-api';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 import { DEFAULT_AVATAR } from '@/utils/path';
-import { watch, ref, onMounted, nextTick } from 'vue';
+import { ref, computed } from 'vue';
+
+const EVENT_ICON_MAP: Record<string, string> = {
+  create: 'add-plus',
+  update: 'refresh',
+  delete: 'exit-circle',
+  info: 'info'
+};
 
 const EVENT_LABELS: Record<string, string> = {
   create: 'Создание',
@@ -100,30 +95,27 @@ const props = defineProps<{
 const emit = defineEmits(['click', 'action', 'read', 'entity-click']);
 
 const isExpanded = ref(false);
-const isOverflowing = ref(false);
-const textRef = ref<HTMLElement | null>(null);
-
-const checkOverflow = () => {
-  if (textRef.value) {
-    const originalClamp = textRef.value.style.webkitLineClamp;
-    textRef.value.style.webkitLineClamp = 'unset';
-    textRef.value.style.webkitLineClamp = originalClamp;
-
-    isOverflowing.value =
-      textRef.value.scrollHeight > textRef.value.offsetHeight;
-  }
-};
-
-onMounted(() => {
-  setTimeout(checkOverflow, 100);
+const isOverflowing = computed(() => {
+  // Считаем длину текста без учета HTML-тегов (например, <mark>), чтобы быть точнее
+  const plainText = props.notification.message.replace(/<[^>]*>/g, '');
+  return plainText.length > 100;
 });
 
-watch(
-  () => props.notification.message,
-  () => {
-    nextTick(checkOverflow);
-  }
-);
+const descriptionStyle = computed(() => {
+  if (!isOverflowing.value) return {};
+  
+  return {
+    maxHeight: isExpanded.value ? '1000px' : '45px' // 45px ~ 2 строки
+  };
+});
+
+const toggleExpand = () => {
+  isExpanded.value = !isExpanded.value;
+};
+
+const getIconUrl = (event: string) => {
+  return EVENT_ICON_MAP[event] || '';
+};
 
 const formatDate = (dateStr: string): string => {
   const formattedDate = getLocalDateAndTime(dateStr);
@@ -160,6 +152,12 @@ const handleTitleClick = (event: MouseEvent) => {
   flex-grow: 0;
   cursor: pointer;
   border: 1px solid var(--border-color);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.modal-notification:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .modal-notification--unread {
@@ -171,13 +169,27 @@ const handleTitleClick = (event: MouseEvent) => {
 .modal-notification-info {
   display: flex;
   width: 100%;
-  align-items: center;
+  align-items: center; 
 }
 
 .modal-notification-info__left {
   display: flex;
   flex-grow: 1;
-  column-gap: 10px;
+      column-gap: 10px;
+}
+
+.modal-notification-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+}
+
+.modal-notification-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .modal-notification-author {
@@ -187,9 +199,11 @@ const handleTitleClick = (event: MouseEvent) => {
 
 .modal-notification-author-name {
   font-weight: 600;
+  color: var(--color-text);
 }
+
 .modal-notification-date-text {
-  color: #757d8a;
+  color: #757D8A;
 }
 
 .modal-notification-content {
@@ -201,62 +215,41 @@ const handleTitleClick = (event: MouseEvent) => {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .modal-notification-icon {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
+  opacity: 0.8;
 }
 
 .modal-notification-title-text {
   font-weight: 700;
+  line-height: 1.4;
 }
 
-.modal-notification-title-text--create {
-  color: var(--success-color);
-}
-
-.modal-notification-title-text--update {
-  color: var(--warning-color);
-}
-
-.modal-notification-title-text--delete {
-  color: var(--error-dark-color);
-}
-
-.modal-notification-title-text--info {
+.modal-notification-title-text :deep(mark) {
+  background: var(--primary-hover-light-color);
   color: var(--primary-color);
+  padding: 0 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
 }
 
-.modal-notification-button-container {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  width: 91px;
-  height: 30px;
-
-  flex: none;
-  order: 1;
-  flex-grow: 0;
+.modal-notification-title-text :deep(mark:hover) {
+  background: var(--primary-hover-color);
 }
 
-.modal-notification-action-button {
-  all: unset;
-  height: 17px;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 17px;
-  color: var(--color-text);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 7px 8px;
-  border: 1px solid var(--border-primary-color);
-  border-radius: 5px;
+.modal-notification-title-text--create { color: var(--success-color); }
+.modal-notification-title-text--update { color: var(--warning-color); }
+.modal-notification-title-text--delete { color: var(--error-dark-color); }
+.modal-notification-title-text--info { color: var(--primary-color); }
+
+.modal-notification-description {
+  position: relative;
+  margin-bottom: 4px;
 }
 
 .modal-notification-description-text {
@@ -265,12 +258,15 @@ const handleTitleClick = (event: MouseEvent) => {
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin: 0;
-  line-height: 1.4;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
 }
 
 .modal-notification-description-text--expanded {
   -webkit-line-clamp: unset;
   display: block;
+  opacity: 1;
 }
 
 .modal-notification-expand-btn {
@@ -278,12 +274,34 @@ const handleTitleClick = (event: MouseEvent) => {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  margin-top: 4px;
-  display: inline-block;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   user-select: none;
+  transition: color 0.2s;
 }
 
 .modal-notification-expand-btn:hover {
-  text-decoration: underline;
+  color: var(--primary-hover-color);
+}
+
+
+.modal-notification-action-button {
+  all: unset;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--primary-color);
+  padding: 6px 12px;
+  border: 1px solid var(--primary-color);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 5px;
+}
+
+.modal-notification-action-button:hover {
+  background: var(--primary-color);
+  color: #fff;
 }
 </style>

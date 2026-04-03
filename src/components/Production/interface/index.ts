@@ -116,6 +116,7 @@ export interface IProductionTaskPosition extends IStateEntity {
   deficit: number;
   timeToProduction: string;
   myQuantity: number;
+  initialMyQuantity: number;
   timeToProductionMyQuantity: string;
 }
 

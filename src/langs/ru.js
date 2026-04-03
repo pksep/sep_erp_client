@@ -76,6 +76,7 @@ export default {
   userMenu: {
     profile: 'Профиль',
     qrAuth: 'Авторизация по QR',
+    downloadChat: 'Скачать ЧАТ',
     theme: 'Темная тема',
     options: 'Настройки',
     help: 'Помощь',
