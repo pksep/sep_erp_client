@@ -332,7 +332,7 @@ export const useAssembleStore = defineStore('assemble', {
 
         assembly.current = {
           ...updatedOperations,
-          createCount: returnKolvoCreateWorking(updatedOperations.marks, false)
+          countCreated: returnKolvoCreateWorking(updatedOperations.marks, false)
         };
       }
     },
@@ -348,7 +348,10 @@ export const useAssembleStore = defineStore('assemble', {
 
           currentOperation = {
             ...currentOperation,
-            createCount: returnKolvoCreateWorking(currentOperation.marks, false)
+            countCreated: returnKolvoCreateWorking(
+              currentOperation.marks,
+              false
+            )
           };
 
           return {
@@ -422,7 +425,7 @@ export const useAssembleStore = defineStore('assemble', {
     addMarksForAssembly(newMarks) {
       for (const item of this._assembles) {
         if (item.id === newMarks.assemble_id) {
-          item.current.createCount += newMarks.kol;
+          item.current.countCreated += newMarks.kol;
           item.current.marks.push(newMarks);
         }
       }

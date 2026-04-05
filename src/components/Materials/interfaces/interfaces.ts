@@ -1,5 +1,9 @@
 import { MaterialCharacterTypeEnum } from '@/components/Materials/enums/enums';
-import { InstansMaterial, ModelMaterial } from '@pksep/zod-shared';
+import {
+  InstansMaterial,
+  ModelMaterial,
+  ModelTypeMaterial
+} from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -77,8 +81,11 @@ export interface IModalSubtypeEmit {
       name: string;
       density: number;
       typeMaterial: ISubtypeMaterial;
+      typeIds: number[];
     }
   );
+
+  (e: 'unmount-update-type', typeMaterial: ModelTypeMaterial): void;
 }
 export interface IMaterialCharacter {
   id: number;

@@ -10,19 +10,11 @@
 
     <template #default>
       <div class="modal-subtype__content" data-testid="ModalSubtype-Content">
-        <div
-          v-if="typeString"
-          class="modal-subtype__type"
-          data-testid="ModalSubtype-Content-Type"
-        >
-          <span
-            class="modal-subtype__span"
-            data-testid="ModalSubtype-Content-Type-Span"
-          >
-            Тип:
-          </span>
-          {{ typeString }}
-        </div>
+        <FilterTypeMaterial
+          v-model="state.typeIds"
+          data-testid="ModalSubtype-Content-FilterTypeMaterial"
+          :instance="props.instance"
+        />
 
         <div
           class="modal-subtype__label"
@@ -169,13 +161,14 @@ import {
 } from '@/components/Materials/interfaces/interfaces';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
+import FilterTypeMaterial from '@/UI/Filters/FilterTypeMaterial.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({
-  name: 'ModalType'
+  name: 'ModalSubtype'
 });
 
 const authStore = useAuthStore();
@@ -187,18 +180,19 @@ const emit = defineEmits<IModalSubtypeEmit>();
 const hasAcess = computed(() =>
   authStore.hasRoleAccess('baseMaterial', 'changeEverything')
 );
-const typeString = computed(() => state.typesName.join(', '));
 
 const state = reactive<{
   density: number;
   nameType: string;
-  typesName: string[];
+  typeIds: string[];
+  initTypeIds: string[];
   hashObjet: any;
 }>({
   hashObjet: {},
   density: 0,
   nameType: '',
-  typesName: []
+  typeIds: [],
+  initTypeIds: []
 });
 
 watch(
@@ -206,7 +200,10 @@ watch(
   () => {
     setData();
 
-    if (!props.open) state.density = 0;
+    if (!props.open) {
+      state.density = 0;
+      state.initTypeIds = [];
+    }
   }
 );
 
@@ -225,7 +222,8 @@ const create = async (): Promise<void> => {
     emit('unmount', {
       name: state.nameType,
       density: state.density,
-      typeMaterial: props.subtypeMaterial
+      typeMaterial: props.subtypeMaterial,
+      typeIds: state.typeIds.map(id => Number(id))
     });
 
     emit('unmount-close');
@@ -255,7 +253,8 @@ const setData = () => {
       ? [props.typeMaterial]
       : null;
 
-  state.typesName = parentNames.map(type => type.name);
+  state.typeIds = parentNames.map(type => String(type.id));
+  state.initTypeIds = parentNames.map(type => String(type.id));
 
   if (props.subtypeMaterial) {
     state.nameType = props.subtypeMaterial.name;

@@ -1,3 +1,80 @@
+## [1.3.1](https://github.com/pksep/sep_erp_client/compare/v1.3.0...v1.3.1) (2026-04-02)
+
+
+### Bug Fixes
+
+* conflicts download chat ([b1ede1a](https://github.com/pksep/sep_erp_client/commit/b1ede1aa3b270fa39bf9ed2e6b8d6ce6e4347c37))
+
+# [1.3.0](https://github.com/pksep/sep_erp_client/compare/v1.2.0...v1.3.0) (2026-04-02)
+
+
+### Bug Fixes
+
+* lint ([11aca55](https://github.com/pksep/sep_erp_client/commit/11aca55f2e22cd5db1268f76b187bc0eea895253))
+* styles ([5ff5289](https://github.com/pksep/sep_erp_client/commit/5ff5289b193d2d2a71c7ce853498a1ab7b796400))
+* version ([0645e1e](https://github.com/pksep/sep_erp_client/commit/0645e1ec1c3731c5411e8054cf81cca5ff1392d0))
+
+
+### Features
+
+* add download chat logic ([91c7e27](https://github.com/pksep/sep_erp_client/commit/91c7e27f88fec7248216ae681dcd7c87f0707329))
+* add organization in chat url ([a8a1453](https://github.com/pksep/sep_erp_client/commit/a8a1453593f3d53a7375140feaf9ab0a9c640231))
+* hide version and add link from rustore ([b7ada2f](https://github.com/pksep/sep_erp_client/commit/b7ada2fdef86f2dea1e81a7b7dc67ea154cb1dc7))
+
+# [1.2.0](https://github.com/pksep/sep_erp_client/compare/v1.1.1...v1.2.0) (2026-03-06)
+
+
+### Bug Fixes
+
+* lint ([48e96c9](https://github.com/pksep/sep_erp_client/commit/48e96c9cc7f4f053cb3c45f1b159626ff8016cda))
+* lint ([a652c74](https://github.com/pksep/sep_erp_client/commit/a652c7409d8ef26fe05f0f7927d8d7007d362e38))
+* lint ([05eda50](https://github.com/pksep/sep_erp_client/commit/05eda50c1e01038a87503313e0d0ebbf356f1f2d))
+* lint ([d3451e1](https://github.com/pksep/sep_erp_client/commit/d3451e192d326847f562afe61ce32db1134e593c))
+* lint ([8feefba](https://github.com/pksep/sep_erp_client/commit/8feefba466a938075abf5a6e904e79b06cb9dde9))
+* lint ([dca0385](https://github.com/pksep/sep_erp_client/commit/dca0385f921b82d2d3065607c051dc8883c18d65))
+* lint ([c9faa2e](https://github.com/pksep/sep_erp_client/commit/c9faa2e4c446893a34707aaa7df581f50df46319))
+* Актуализировал страницу настроек ([0ec289d](https://github.com/pksep/sep_erp_client/commit/0ec289dd9352016cceee68ce578c55f3daba35bd))
+* ОТработал по комментариям. Добавил навигацию/ по Enter ([7e151f5](https://github.com/pksep/sep_erp_client/commit/7e151f550d41c763be635f0a08c9e714902868f1))
+
+
+### Features
+
+* coverage production page ([c69215f](https://github.com/pksep/sep_erp_client/commit/c69215f48a0a1a490ed0a6e7380ec7feba329097))
+* coverage result works ([2630698](https://github.com/pksep/sep_erp_client/commit/263069819c6f7da132aa754b5e70ae5aba5505ce))
+* Задокументировал онайл табло ([4d4401a](https://github.com/pksep/sep_erp_client/commit/4d4401ab60e19ab0ec4cb89979211281f0ddd879))
+* задокументировал с помощью тура сложную страницу и модалку, сгенерировал скрипт генерации документации; ([f45b23d](https://github.com/pksep/sep_erp_client/commit/f45b23dd938d4a5609e9c20028a33d43f7b57d39))
+* инициализация v-onbording либы и добавление структуры ([42407b9](https://github.com/pksep/sep_erp_client/commit/42407b964fdbb2c65f65976d76141f0283aca397))
+* Исправил ошибку при которой тур останавливался если не находил примонтированный дом элемент ([0f3dbf3](https://github.com/pksep/sep_erp_client/commit/0f3dbf3f08bb5fa1f49f1b30281b685da57f43aa))
+* Покрыл базу материалов, инструментов, техники и инвентаря и оборудования ([c751cf8](https://github.com/pksep/sep_erp_client/commit/c751cf888ce899f4a8a3db12b2b0ba65fc3fe286))
+* покрыл базы файлов, покупателей и поставщиков, задачи на отгрузку ([ae93069](https://github.com/pksep/sep_erp_client/commit/ae930699421d01b4ab61774e6997b80963605f06))
+* Покрыл главную страницу ([6d01504](https://github.com/pksep/sep_erp_client/commit/6d0150463d88a50d52dd09c492ff4789eaafd988))
+* Покрыл Сборку и МО ([b1288ad](https://github.com/pksep/sep_erp_client/commit/b1288adb5a5c47668562def44b7e8f6558292b7c))
+* Покрыл страницу производство и базу продукции ([cdaa0e6](https://github.com/pksep/sep_erp_client/commit/cdaa0e6c973d3a83afc2804ed2597d611ab62aaf))
+
+# [1.1.0](https://github.com/pksep/sep_erp_client/compare/v1.0.2...v1.1.0) (2026-02-09)
+
+
+### Bug Fixes
+
+* auhorization ([42bd521](https://github.com/pksep/sep_erp_client/commit/42bd5217a0acb16a32b65672b12b372a965745b1))
+* authorization size ([a5a12c7](https://github.com/pksep/sep_erp_client/commit/a5a12c76cd5738d38e4cf9556ef9be5b76fc2672))
+* figure change to a component ([2bc371f](https://github.com/pksep/sep_erp_client/commit/2bc371ffbd97dc10f605cba71b9c426154433054))
+* login form and authorization sizes ([922798e](https://github.com/pksep/sep_erp_client/commit/922798e3946df250d2c10313aeee33a9e96709a6))
+* margin top and sizes ([e726e5a](https://github.com/pksep/sep_erp_client/commit/e726e5a3e0e67ccb840b701aa9d809295bb6d43a))
+* margin-bottom and more ([c5bdcd2](https://github.com/pksep/sep_erp_client/commit/c5bdcd2bf440e0e7e24b0ba3a99e9f6d2c51711d))
+* margin-top size error ([aa583d6](https://github.com/pksep/sep_erp_client/commit/aa583d60620c0a90e0492d7e0c6ec2c155280e29))
+* minor bugs of authorization ([90fec9e](https://github.com/pksep/sep_erp_client/commit/90fec9e15cf4bba74482faed04a1b87c8f6a6106))
+* mobile auth layout with active toolbar ([9bd88eb](https://github.com/pksep/sep_erp_client/commit/9bd88eb0afc2c6d5c93f009f2d8d32bfd6c9381b))
+* remove comment about height ([a1f7091](https://github.com/pksep/sep_erp_client/commit/a1f709155bf36e10d18e239b569dc932686105fc))
+* resolve merge conflicts and convert rem units to pixels ([324ab06](https://github.com/pksep/sep_erp_client/commit/324ab0636d571d51ca7db49183bfb08fb916e5b2))
+
+
+### Features
+
+* mobile version of auth ([279ad6e](https://github.com/pksep/sep_erp_client/commit/279ad6ee1bc45929f424054286483b7e31b464d5))
+* px error scroll ([444acd4](https://github.com/pksep/sep_erp_client/commit/444acd4a6c8482827b58bcbbe37c303887fed296))
+* Refine authorization layout and BEM classes ([f962af4](https://github.com/pksep/sep_erp_client/commit/f962af40ceff2d0547c9c800899fef20ae7379fb))
+
 ## [1.0.2](https://github.com/pksep/sep_erp_client/compare/v1.0.1...v1.0.2) (2026-01-26)
 
 
