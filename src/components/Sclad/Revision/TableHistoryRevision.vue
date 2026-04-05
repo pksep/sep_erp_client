@@ -15,6 +15,7 @@
         >
           <YTableTh
             class="revision-history-table__th-number"
+            data-tour-id="TableHistoryRevision-Thead-Number"
             :data-testid="`${props.dataTestid}-TableRevision-TableHead-Number`"
             >№</YTableTh
           >
@@ -25,6 +26,7 @@
               ) || state.revisionTableItems.header[1].include?.length === 0
             "
             class="revision-history-table__th-designation"
+            data-tour-id="TableHistoryRevision-Thead-Designation"
             :data-testid="`${props.dataTestid}-TableRevision-TableHead-Designation`"
           >
             {{ $tt('revision.table.designation') }}
@@ -36,6 +38,7 @@
             <YTableTh
               :class="`${transformToClasses(item.label, ['revision', 'history-table'])}`"
               :data-testid="`TableRevision-TableHeader-${toPascalCase(item.label)}`"
+              :data-tour-id="getRevisionHistoryHeaderTourId(item.label)"
             >
               {{ $tt(item.label) }}
             </YTableTh>
@@ -45,6 +48,7 @@
       <template #search>
         <YSearch
           v-model="state.searchString"
+          data-tour-id="TableHistoryRevision-Search"
           show-history
           :data-testid="`${props.dataTestid}-TableRevision-SearchInput`"
           :placeholder="$tt('revision.historyTable.search')"
@@ -166,6 +170,23 @@ const scladStore = useScladStore();
 const usersStore = useUsersStore();
 const route = useRoute();
 const props = withDefaults(defineProps<ITableRevisionProps>(), {});
+
+const getRevisionHistoryHeaderTourId = (label: string) => {
+  switch (label) {
+    case 'revision.table.name':
+      return 'TableHistoryRevision-Thead-RevisionTableName';
+    case 'revision.historyTable.responisble':
+      return 'TableHistoryRevision-Thead-RevisionHistoryTableResponisble';
+    case 'revision.historyTable.was':
+      return 'TableHistoryRevision-Thead-RevisionHistoryTableWas';
+    case 'revision.historyTable.became':
+      return 'TableHistoryRevision-Thead-RevisionHistoryTableBecame';
+    case 'revision.historyTable.dateTime':
+      return 'TableHistoryRevision-Thead-RevisionHistoryTableDateTime';
+    default:
+      return `TableHistoryRevision-Thead-${toPascalCase(label)}`;
+  }
+};
 
 const state = reactive({
   page: 0,
