@@ -306,7 +306,7 @@ const useMetalloworkingTableOperation = (
       shipmentId: item.shipment_id,
       attention: item.entity.attention,
       discontinued: item.entity.discontinued,
-      complited: item.current.createCount,
+      complited: item.current.countCreated,
       count: count,
       dataExecution: getDateExecuter(item),
       currentId: item.current.id,
@@ -349,7 +349,7 @@ const useMetalloworkingTableOperation = (
   ): [string, 'blue' | 'orange' | 'green'] => {
     const countShipment = item.kolvo_shipments - item.kolvo_create;
 
-    const countCreate = item.current.createCount;
+    const countCreate = item.current.countCreated;
 
     if (countShipment - countCreate <= 0) return ['Готово', 'green'];
     else if (countCreate) return ['Выполняется', 'blue'];
