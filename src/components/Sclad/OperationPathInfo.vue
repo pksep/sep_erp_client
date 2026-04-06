@@ -327,7 +327,7 @@
                 'selected-tr': state.selectedMarkId === mark.id
               }"
               @click="handleClickRowMark(mark)"
-              @dblclick="handleDoubleClickMark(mark)"
+              @dblclick="handleDoubleClickMark(mark, obj.operation)"
             >
               <YTableTd @click.stop="openPopover(mark.id)">
                 <div class="center_block">
@@ -531,8 +531,11 @@ const handleClickRowMark = (mark: ModelMarks): void => {
  * Открывает модальное окно отметки
  * @param mark
  */
-const handleDoubleClickMark = (mark: ModelMarks): void => {
-  if (!props.isAssembly) openMark(mark.id);
+const handleDoubleClickMark = (
+  mark: ModelMarks,
+  operation: ModelOperation
+): void => {
+  if (!(props.isAssembly && operation.idx === 1)) openMark(mark.id);
 };
 
 const addMark = operation => {

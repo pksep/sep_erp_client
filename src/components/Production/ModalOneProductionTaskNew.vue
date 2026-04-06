@@ -157,6 +157,7 @@
 </template>
 
 <script setup lang="ts">
+import useProductionTask from '@/api/production-task';
 import useTableProductionTaskModal from '@/components/Production/extensions/use-table-production-task-modal';
 import {
   IProductionTaskPosition,
@@ -181,6 +182,7 @@ import {
 } from '@/views/Production/ProductionTask/interfaces/production-task';
 import ModalPTSort from '@/views/Production/ProductionTask/ModalPTSort.vue';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
+import { isClientError } from '@pksep/reqi';
 import {
   DateMethods,
   ModelProductionTask,
@@ -199,6 +201,8 @@ const shipmentsStore = useShipmentStore();
 const { getTableItem } = useTableProductionTaskModal();
 const { date, handleChange: handleChagneDate } = useCalendar();
 const dateMethods = new DateMethods();
+
+const { fetchUpdateProductionTaskPositions } = useProductionTask();
 
 const props = withDefaults(defineProps<IModalProductionTaskOneNewProps>(), {
   dataTestid: 'ModalOneProductionTask'
@@ -297,24 +301,39 @@ const unmountChangeQueue = (
   });
 };
 
-const unmountChangeQuantity = (id: number, quantity: number): void => {
-  if (!state.task) return;
+const unmountChangeQuantity = async (
+  id: number,
+  quantity: number
+): Promise<void> => {
+  try {
+    if (!state.task) return;
 
-  const pos = state.task.production_operation_pos.find(
-    operation => operation[`${operation.type}_id`] === id
-  );
+    const pos = state.task.production_operation_pos.find(
+      operation => operation[`${operation.type}_id`] === id
+    );
 
-  pos.quantity = quantity;
-  productionTaskStore.updateProductionTaskPositions({
-    id: pos.id,
-    type: pos.type,
-    production_task_id: pos.production_task_id,
-    operation_positions: calculateOperationPosition(pos.operation_positions),
-    quantity: +pos.quantity,
-    idx: pos.idx,
-    ass_id: pos.ass_id,
-    metall_id: pos.metall_id
-  });
+    if (!pos) return;
+
+    pos.quantity = quantity;
+    await fetchUpdateProductionTaskPositions({
+      id: pos.id,
+      type: pos.type,
+      production_task_id: pos.production_task_id,
+      operation_positions: calculateOperationPosition(pos.operation_positions),
+      quantity: +pos.quantity,
+      idx: pos.idx,
+      ass_id: pos.ass_id,
+      metall_id: pos.metall_id
+    });
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+
+      return;
+    }
+
+    throw error;
+  }
 };
 
 /**

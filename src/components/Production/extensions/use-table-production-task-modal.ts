@@ -77,7 +77,8 @@ const useTableProductionTaskModal = () => {
       planedByProductionTask:
         productionOperationPos?.countByProductionTask || 0,
       attention: entity?.attention || false,
-      discontinued: entity?.discontinued || false
+      discontinued: entity?.discontinued || false,
+      initialMyQuantity: item.myQuantity
     };
   };
 
