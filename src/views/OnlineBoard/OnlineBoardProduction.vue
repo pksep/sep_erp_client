@@ -207,7 +207,7 @@ const getOnlineBoardItems = computed(() => {
 
   state.items?.forEach((item, inx) => {
     tableData.push({
-      productionCount: item.production.length || 1,
+      productionCount: item?.production?.length || 1,
       dueData: item.due_data,
       id: item.id,
       number: inx + 1
@@ -363,8 +363,6 @@ const handleSaveConfig = async (): Promise<void> => {
 const handleFilters = async (filter?: IFilterObject): Promise<void> => {
   state.isLoading = true;
 
-  console.log('filters', filter);
-
   state.items = await unmountRefreshFilter(filter);
 };
 
@@ -426,7 +424,7 @@ const handlePaginate = (event: Event): void => {
     try {
       state.isPaginating = true;
       state.page++;
-      state.items = state.items.concat(unmountRefreshFilter());
+      state.items = state.items.concat(await unmountRefreshFilter());
     } finally {
       state.isPaginating = false;
     }
