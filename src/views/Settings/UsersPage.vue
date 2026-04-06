@@ -322,6 +322,7 @@ const unmountsSaveUser = async (
         attributes: [
           'tabel',
           'login',
+          'initial',
           'id',
           'image',
           'remote_work',
@@ -359,6 +360,7 @@ const unmountsSaveUser = async (
         attributes: [
           'tabel',
           'login',
+          'initial',
           'id',
           'image',
           'remote_work',
@@ -415,6 +417,7 @@ const getUserData = async (id: number): Promise<IUserData> => {
     attributes: [
       'tabel',
       'login',
+      'initial',
       'id',
       'image',
       'remote_work',
