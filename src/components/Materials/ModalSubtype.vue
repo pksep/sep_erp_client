@@ -260,8 +260,10 @@ const setData = () => {
       ? [props.typeMaterial]
       : null;
 
-  state.typeIds = parentNames.map(type => String(type.id));
-  state.initTypeIds = parentNames.map(type => String(type.id));
+  const types = parentNames.filter(type => !type.ban);
+
+  state.typeIds = types.map(type => String(type.id));
+  state.initTypeIds = types.map(type => String(type.id));
 
   if (props.subtypeMaterial) {
     state.nameType = props.subtypeMaterial.name;
