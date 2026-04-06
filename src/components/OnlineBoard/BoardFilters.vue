@@ -115,9 +115,11 @@ import { OnlineBoardEnum } from '@/utils/enums';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import { OptionsObject } from '@/utils/types/types';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
+import useUsers from '@/api/users';
 
 const route = useRoute();
 const userStore = useUsersStore();
+const { fetchGetUserById } = useUsers();
 const operationStore = useOperationStore();
 const productionTask = useProductionTaskStore();
 
@@ -305,7 +307,11 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
 
 onMounted(async () => {
   state.userInformation = Number(route.query.userIdByProductionTask)
-    ? await userStore.getUserById(Number(route.query.userIdByProductionTask))
+    ? await fetchGetUserById({
+        id: Number(route.query.userIdByProductionTask),
+        attributes: ['id', 'tabel', 'login'],
+        includes: []
+      })
     : null;
 
   await userStore.getAllUsers({ light: true, checkedCache: false });
