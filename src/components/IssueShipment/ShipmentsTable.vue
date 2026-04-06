@@ -224,7 +224,7 @@
 
           <template #body>
             <template v-if="state.loader">
-              <YTableRow v-for="l in 5" :key="l" class="shipments-table__row">
+              <YTableRow v-for="l in 25" :key="l" class="shipments-table__row">
                 <YTableTd v-for="i in 17" :key="i" class="shipments-table__td">
                   <YSkeleton class="shipments-table__skeleton" />
                 </YTableTd>
@@ -1123,7 +1123,7 @@ defineExpose({
 div.shipments-content {
   &:not(:has(.in-modal)).is-sclad {
     height: fit-content;
-    max-height: calc(100vh - 318px);
+    height: calc(100vh - 318px);
   }
 
   &:not(:has(.is-sclad)):not(:has(.in-modal)) {
@@ -1132,7 +1132,7 @@ div.shipments-content {
     border-radius: 10px;
 
     .shipments-table {
-      max-height: calc(100vh - 300px);
+      height: calc(100vh - 300px);
     }
   }
 
@@ -1145,7 +1145,7 @@ div.shipments-content {
 }
 
 .shipments-table {
-  max-height: calc(100vh - 320px);
+  height: calc(100vh - 320px);
   color: var(--text-color);
 
   & th {
@@ -1262,10 +1262,6 @@ td:is(
 
 .table-yui-kit__tr_total td {
   background-color: var(--white);
-}
-
-.table-yui-kit__tr:nth-child(2n) td {
-  background-color: var(--background-light-color);
 }
 
 .table-yui-kit__td_result {

@@ -240,7 +240,7 @@
 
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 5" :key="l" class="table-complect__row">
+        <YTableRow v-for="l in 10" :key="l" class="table-complect__row">
           <YTableTd v-for="i in countCol" :key="i" class="table-complect__td">
             <YSkeleton class="table-complect__skeleton" />
           </YTableTd>
@@ -1124,6 +1124,11 @@ th.table-complect__th {
 
 .table-complect__row.table-complect__row_danger:last-child > * {
   border-bottom: 0.5px solid transparent;
+}
+
+:is(.table-complect__row:last-child, .table-complect__row:nth-last-child(2))
+  td {
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 .table-complect__head-row_kits {

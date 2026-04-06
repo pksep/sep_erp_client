@@ -248,7 +248,11 @@ const setInitialUserOptions = async (): Promise<void> => {
     for (const idString of state.choosenUser) {
       promises.push(
         (async () => {
-          const user = await fetchGetUserById(+idString);
+          const user = await fetchGetUserById({
+            id: +idString,
+            attributes: ['login', 'initial', 'id'],
+            includes: []
+          });
 
           if (user) users.push(user);
         })()
