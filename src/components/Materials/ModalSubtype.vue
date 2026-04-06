@@ -139,7 +139,12 @@
         >
           Отменить
         </YButton>
-        <YButton data-testid="ModalSubtype-Content-Button-2" @click="create">
+
+        <YButton
+          data-testid="ModalSubtype-Content-Button-2"
+          :disabled="isDiabledCreate"
+          @click="create"
+        >
           Сохранить
         </YButton>
       </div>
@@ -194,6 +199,8 @@ const state = reactive<{
   typeIds: [],
   initTypeIds: []
 });
+
+const isDiabledCreate = computed(() => state.typeIds.length === 0);
 
 watch(
   () => props.open,
