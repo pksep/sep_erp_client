@@ -1,7 +1,8 @@
 <template>
-  <div class="workload-body" :data-testid>
+  <div class="workload-body" data-tour-id="WorkloadBody" :data-testid>
     <YSwitch
       class="workload-body__switch"
+      data-tour-id="Workload-Switch"
       theme="contrast"
       :data-testid="`${dataTestid}-Switch`"
       :disabled="state.loader"

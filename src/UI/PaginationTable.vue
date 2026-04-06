@@ -50,7 +50,7 @@
           >
             <template v-if="isLoading">
               <YTableRow
-                v-for="l in 5"
+                v-for="l in 25"
                 :key="l"
                 class="pagination-table__row table-yui-kit__tr"
               >

@@ -1,10 +1,10 @@
 import useMarks from '@/api/marks';
+import useUsers from '@/api/users';
 import { IOption, IOptionWithHint } from '@/components/interface';
 import useFilters from '@/extensions/filters/use-filter';
 import useCalendar from '@/extensions/use-calendar';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import { useOperationStore } from '@/stores/operation';
-import { useUsersStore } from '@/stores/users';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { IRangeForDatePicker } from '@/utils/interface';
@@ -24,8 +24,8 @@ const useResultWorkTable = (
   }
 ) => {
   const { fetchResultWorkMarks } = useMarks();
-  const userStore = useUsersStore();
   const operationStore = useOperationStore();
+  const { fetchGetUserById } = useUsers();
 
   const { range, handleChange } = useCalendar({
     defaultRange: {
@@ -198,7 +198,11 @@ const useResultWorkTable = (
     state.responsibleUserIds.forEach(id => {
       promises.push(
         (async () => {
-          const user = await userStore.getUserById(id);
+          const user = await fetchGetUserById({
+            id: +id,
+            attributes: ['login', 'initial', 'id'],
+            includes: []
+          });
 
           if (user) users.push(user);
         })()

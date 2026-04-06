@@ -2,6 +2,7 @@
   <BasePage
     class="task-by-operation"
     data-testid="TaskByOperationMetalloworking"
+    @unmount-support="startTour"
   >
     <template #title> Производственные задания по операции </template>
 
@@ -24,6 +25,7 @@
           <div
             class="task-by-operation__equipment"
             data-testid="TaskByOperationMetalloworking-Content-OperationLabel-Name"
+            data-tour-id="TaskByTOperation-Operation"
           >
             {{ state.data.operation?.name }}
           </div>
@@ -39,6 +41,7 @@
           >
             <YCalendar
               data-testid="TaskByOperationMetalloworking-Content-Row-Label-DateRange"
+              data-tour-id="TaskByTOperation-DateRange"
               is-range
               :range
               @change="handleChange"
@@ -48,6 +51,7 @@
               v-model="stateEquipments.equipmentIds"
               class="task-by-operation__equipment-filter"
               data-testid="TaskByOperationMetalloworking-Content-Row-Label-EquipmentFilter"
+              data-tour-id="TaskByTOperation-EquipmentFilter"
               default-option="Не выбрано"
               title="Оборудование:"
               is-posible-to-clear
@@ -65,6 +69,7 @@
           <Accordion
             class="task-by-operation__accordion"
             data-testid="TaskByEquipment-Content-Accordion"
+            data-tour-id="TaskByTOperation-Accordion-Workload"
             title="Загрузка оборудования"
             open
             :type="AccordionTypeEnum.white"
@@ -136,6 +141,7 @@
           id="task-by-operation-print"
           class="task-by-operation__button"
           data-testid="TaskByOperationMetalloworking-Content-ButtonPrint"
+          data-tour-id="TaskByTOperation-Print"
           size="small"
           @click="handlePrint"
         >
@@ -195,6 +201,8 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
+import { useOnboardingStore } from '@/stores/onboarding';
+import { taskByTOperationMetalloworkingTour } from '@/views/Production/ProductionTask/task-by-toperation-metalloworking.tour';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import useSelectTablePrint from '@/UI/ExportTable/extensions/use-export-table';
@@ -205,6 +213,7 @@ import { ITableConfigItem } from '@/stores/interfaces/tables';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 
 const router = useRouter();
+const onboardingStore = useOnboardingStore();
 const {
   fetchProductionTaskByTOperation,
   fetchSetEquipmentToProductionTaskItem
@@ -546,7 +555,7 @@ const getType = (type: IzdType): [IzdType, ProductTypeEnum] => {
 
 const getOperation = (
   dataOperation: ModelOperation & {
-    createCount: number;
+    countCreated: number;
     calculateNeedsTime: string;
     isCorrectDate: boolean;
     startTime: string;
@@ -559,7 +568,7 @@ const getOperation = (
     id: dataOperation.id,
     typeOperationId: dataOperation.tOperationId,
     name: dataOperation.full_name,
-    complited: dataOperation.createCount,
+    complited: dataOperation.countCreated,
     total: myQuantity,
     dateExecute: dataOperation.calculateNeedsTime,
     executionTime: worksHors(dataOperation, remaining),
@@ -696,6 +705,14 @@ const setTotalTime = (): void => {
     remainingForPt: state?.data?.totalData?.totalProductionTaskOrdered || 0,
     timeToPrepare: state?.data?.totalData?.totalProductionTime || 0
   };
+};
+
+const startTour = () => {
+  onboardingStore.registerTour(
+    'task-by-toperation-metalloworking',
+    taskByTOperationMetalloworkingTour
+  );
+  onboardingStore.runTour('task-by-toperation-metalloworking');
 };
 
 onMounted(async () => {

@@ -29,11 +29,11 @@
 <script setup lang="ts">
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { useUsersStore } from '@/stores/users';
+import useUsers from '@/api/users';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const userStore = useUsersStore();
+const { fetchGetUserById } = useUsers();
 
 const state = reactive({
   loader: false,
@@ -44,7 +44,11 @@ const getUserInfo = async (userId: number): Promise<void | boolean> => {
   if (!userId) return false;
   try {
     state.loader = true;
-    state.entity = await userStore.getUserById(userId);
+    state.entity = await fetchGetUserById({
+      id: userId,
+      attributes: ['tabel', 'login', 'id'],
+      includes: ['role']
+    });
 
     state.loader = false;
   } catch (e) {

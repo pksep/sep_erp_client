@@ -59,6 +59,13 @@ export const boardProductionMOTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="BoardFilters-Settings"]' },
+    content: {
+      title: 'Конфигурация таблицы',
+      description: 'Настройка отображения таблицы.'
+    }
+  },
+  {
     attachTo: {
       element: '[data-tour-id="OperationTableProductionMO-SearchInput"]'
     },
@@ -228,7 +235,7 @@ export const boardProductionMOTour: TourStep[] = [
     content: {
       title: 'Операции',
       description: `Столбец содержит информацию о текущих операциях:
-      
+
 *   **Название операции** (например, Листовая резка)
 *   **Количество (Сделано / Требуется)** (например, 3/21)
 *   **Время (Время на 1 шт)** (например, 0.01 / 1)

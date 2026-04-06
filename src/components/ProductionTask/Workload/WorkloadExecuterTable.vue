@@ -7,6 +7,7 @@
       >
         <YTableTh
           class="workload-executer-table__th workload-executer-table__th_number"
+          data-tour-id="WorkloadExecuterTable-Th-Number"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
         >
           №
@@ -14,6 +15,7 @@
 
         <YTableTh
           class="workload-executer-table__th workload-executer-table__th_executer"
+          data-tour-id="WorkloadExecuterTable-Th-Executer"
           :data-testid="`${dataTestid}-HeadRow-ThExecuter`"
         >
           {{ executerLabel }}
@@ -21,16 +23,18 @@
 
         <YTableTh
           class="workload-executer-table__th workload-executer-table__th_debt workload-executer-table__th_past"
-          :data-testid="`${dataTestid}-HeadRow-ThDate`"
+          data-tour-id="WorkloadExecuterTable-Th-Debt"
+          :data-testid="`${dataTestid}-HeadRow-ThDebt`"
         >
           Задолжность
         </YTableTh>
 
         <YTableTh
-          v-for="date in datesArray"
+          v-for="(date, index) in datesArray"
           :key="date"
           class="workload-executer-table__th workload-executer-table__th_date"
           :data-testid="`${dataTestid}-HeadRow-ThDate`"
+          :data-tour-id="`WorkloadExecuterTable-Th-Date-${index}`"
         >
           {{ getLocalDate(date) }}
 

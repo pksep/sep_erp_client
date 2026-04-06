@@ -78,7 +78,7 @@
 
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 5" :key="l" class="coming-to-sclad-table__row">
+        <YTableRow v-for="l in 25" :key="l" class="coming-to-sclad-table__row">
           <YTableTd v-for="i in 8" :key="i" class="coming-to-sclad-table__td">
             <YSkeleton class="coming-to-sclad-table__skeleton" />
           </YTableTd>
