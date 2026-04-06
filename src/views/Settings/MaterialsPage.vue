@@ -210,6 +210,7 @@ import ModalSubtype from '@/components/Materials/ModalSubtype.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { MaterialTypeEnity } from '../../components/Materials/enums/enums';
 import useMaterials from '@/api/materials';
+import { isClientError } from '@pksep/reqi';
 
 const materialStore = useMaterialStore();
 const { fetchUpdatedSubtypeMaterial } = useMaterials();
@@ -266,9 +267,18 @@ const unmountUpdate = async (): Promise<void> => {
     state.type = newValue ? newValue : state.selectInstance;
     showMessage('', 'Тип обновлен успешно', 's');
   } else if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
-    await fetchUpdatedSubtypeMaterial(state.dataToUpdate);
-    state.subtype = await materialStore.getOneSubType(state.subtypeId);
-    showMessage('', 'Подтип обновлен успешно', 's');
+    try {
+      await fetchUpdatedSubtypeMaterial(state.dataToUpdate);
+      state.subtype = await materialStore.getOneSubType(state.subtypeId);
+      showMessage('', 'Подтип обновлен успешно', 's');
+    } catch (error) {
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+        return;
+      }
+
+      throw error;
+    }
   }
   state.dataToUpdate = null;
 };
