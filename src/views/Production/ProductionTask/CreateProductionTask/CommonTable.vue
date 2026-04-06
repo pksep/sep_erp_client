@@ -733,7 +733,6 @@ import { isClientError } from '@pksep/reqi';
 import useProductionTask from '@/api/production-task';
 import Loader from '@/UI/Loader.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { nextTick } from 'vue';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
