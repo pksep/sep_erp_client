@@ -128,6 +128,14 @@ const settingsChildren: RouteRecordRaw[] = [
     meta: {
       title: 'Сохранение баз данных'
     }
+  },
+  {
+    path: 'notifications',
+    name: 'notifications',
+    component: () => import('@/views/Settings/NotificationsSettingsPage.vue'),
+    meta: {
+      title: 'Настройки уведомлений'
+    }
   }
 ];
 
