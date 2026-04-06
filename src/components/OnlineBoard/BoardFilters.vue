@@ -47,6 +47,7 @@
           class="board-filters__redness"
           data-tour-id="BoardFilters-Readiness"
           name="rendess"
+          :disabled="isDisabled"
           :value="true"
         >
           Готовность к комплектации ({{
@@ -84,6 +85,7 @@
         <SettingsChip
           v-model="settingsModel"
           data-testid="BoardFilters-Settings"
+          data-tour-id="BoardFilters-Settings"
         />
       </div>
     </div>

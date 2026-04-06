@@ -85,7 +85,7 @@
 
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 5" :key="l" class="order-to-way-table__row">
+        <YTableRow v-for="l in 25" :key="l" class="order-to-way-table__row">
           <YTableTd v-for="i in 7" :key="i" class="order-to-way-table__td">
             <YSkeleton class="order-to-way-table__skeleton" />
           </YTableTd>

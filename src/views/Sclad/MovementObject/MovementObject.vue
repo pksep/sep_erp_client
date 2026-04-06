@@ -98,7 +98,7 @@
             <template #body>
               <template v-if="state.loader">
                 <YTableRow
-                  v-for="l in 5"
+                  v-for="l in 25"
                   :key="l"
                   class="movement-object-table__row"
                 >
