@@ -6,9 +6,7 @@
     :open="notificationStore.isModalOpen"
     @unmount-close="close"
   >
-    <template v-if="notificationStore.getNotifications.length !== 0" #title
-      >Уведомления</template
-    >
+    <template #title>Уведомления</template>
 
     <div v-if="notificationStore.isLoading" class="notification-modal__loading">
       <YLoader />

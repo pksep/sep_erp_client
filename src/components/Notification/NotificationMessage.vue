@@ -9,62 +9,72 @@
       <div class="modal-notification-info__left">
         <div class="modal-notification-avatar">
           <img
-            :src="notification.userInfo?.avatar || DEFAULT_AVATAR"
-            class="modal-notification-avatar-img"
             alt="avatar"
+            class="modal-notification-avatar-img"
+            :src="notification.userInfo?.avatar || DEFAULT_AVATAR"
           />
         </div>
         <div class="modal-notification-author">
-          <span class="modal-notification-author-name">{{ notification.userInfo?.name }}</span>
+          <span class="modal-notification-author-name">{{
+            notification.userInfo?.name
+          }}</span>
         </div>
       </div>
       <div class="modal-notification-info__right">
         <div class="modal-notification-date">
-          <span class="modal-notification-date-text">{{ formatDate(notification.createdAt) }}</span>
+          <span class="modal-notification-date-text">{{
+            formatDate(notification.createdAt)
+          }}</span>
         </div>
-      </div>
-      </div>
-
-      <div class="modal-notification-content">
-        <div class="modal-notification-title">
-          <YTooltip
-            :hint="EVENT_LABELS[notification.event] || ''"
-            position="top-left"
-          >
-            <YIcon 
-              class="modal-notification-icon"
-              :name="getIconUrl(notification.event)"
-            />
-          </YTooltip>
-          <span
-            class="modal-notification-title-text"
-            :class="`modal-notification-title-text--${notification.event}`"
-            @click="handleTitleClick"
-            v-html="notification.title"
-          ></span>
-        </div>
-        <div class="modal-notification-description">
-          <p
-            class="modal-notification-description-text"
-            :class="{ 'modal-notification-description-text--expanded': isExpanded }"
-            :style="descriptionStyle"
-            v-html="notification.message"
-          ></p>
-          <span 
-            v-if="isOverflowing" 
-            class="modal-notification-expand-btn" 
-            @click.stop="toggleExpand"
-          >
-            <YIcon :name="isExpanded ? 'close-small' : 'right-small'" />
-          </span>
-        </div>
-      </div>
-
-      <div v-if="!notification.isRead">
-        <button class="modal-notification-action-button" @click.stop="$emit('read')">Отметить прочитанным</button>
       </div>
     </div>
-  
+
+    <div class="modal-notification-content">
+      <div class="modal-notification-title">
+        <YTooltip
+          position="top-left"
+          :hint="EVENT_LABELS[notification.event] || ''"
+        >
+          <YIcon
+            class="modal-notification-icon"
+            :name="getIconUrl(notification.event)"
+          />
+        </YTooltip>
+        <span
+          v-html="notification.title"
+          class="modal-notification-title-text"
+          :class="`modal-notification-title-text--${notification.event}`"
+          @click="handleTitleClick"
+        ></span>
+      </div>
+      <div class="modal-notification-description">
+        <p
+          v-html="notification.message"
+          class="modal-notification-description-text"
+          :class="{
+            'modal-notification-description-text--expanded': isExpanded
+          }"
+          :style="descriptionStyle"
+        ></p>
+        <span
+          v-if="isOverflowing"
+          class="modal-notification-expand-btn"
+          @click.stop="toggleExpand"
+        >
+          <YIcon :name="isExpanded ? 'close-small' : 'right-small'" />
+        </span>
+      </div>
+    </div>
+
+    <div v-if="!notification.isRead">
+      <button
+        class="modal-notification-action-button"
+        @click.stop="$emit('read')"
+      >
+        Отметить прочитанным
+      </button>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -103,7 +113,7 @@ const isOverflowing = computed(() => {
 
 const descriptionStyle = computed(() => {
   if (!isOverflowing.value) return {};
-  
+
   return {
     maxHeight: isExpanded.value ? '1000px' : '45px' // 45px ~ 2 строки
   };
@@ -152,7 +162,9 @@ const handleTitleClick = (event: MouseEvent) => {
   flex-grow: 0;
   cursor: pointer;
   border: 1px solid var(--border-color);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .modal-notification:hover {
@@ -169,13 +181,13 @@ const handleTitleClick = (event: MouseEvent) => {
 .modal-notification-info {
   display: flex;
   width: 100%;
-  align-items: center; 
+  align-items: center;
 }
 
 .modal-notification-info__left {
   display: flex;
   flex-grow: 1;
-      column-gap: 10px;
+  column-gap: 10px;
 }
 
 .modal-notification-avatar {
@@ -203,7 +215,7 @@ const handleTitleClick = (event: MouseEvent) => {
 }
 
 .modal-notification-date-text {
-  color: #757D8A;
+  color: #757d8a;
 }
 
 .modal-notification-content {
@@ -242,10 +254,18 @@ const handleTitleClick = (event: MouseEvent) => {
   background: var(--primary-hover-color);
 }
 
-.modal-notification-title-text--create { color: var(--success-color); }
-.modal-notification-title-text--update { color: var(--warning-color); }
-.modal-notification-title-text--delete { color: var(--error-dark-color); }
-.modal-notification-title-text--info { color: var(--primary-color); }
+.modal-notification-title-text--create {
+  color: var(--success-color);
+}
+.modal-notification-title-text--update {
+  color: var(--warning-color);
+}
+.modal-notification-title-text--delete {
+  color: var(--error-dark-color);
+}
+.modal-notification-title-text--info {
+  color: var(--primary-color);
+}
 
 .modal-notification-description {
   position: relative;
@@ -260,7 +280,9 @@ const handleTitleClick = (event: MouseEvent) => {
   margin: 0;
   line-height: 1.5;
   color: var(--color-text-secondary);
-  transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+  transition:
+    max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s ease;
 }
 
 .modal-notification-description-text--expanded {
@@ -285,7 +307,6 @@ const handleTitleClick = (event: MouseEvent) => {
 .modal-notification-expand-btn:hover {
   color: var(--primary-hover-color);
 }
-
 
 .modal-notification-action-button {
   all: unset;

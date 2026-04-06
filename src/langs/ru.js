@@ -220,7 +220,8 @@ export default {
     positions: 'Должности сотрудников',
     hourlyRate: 'Стоимость норма-часа',
     settings: 'Сохранение баз данных, настроек, истории действий',
-    action: 'История изменений'
+    action: 'История изменений',
+    notifications: 'Настройки уведомлений'
   },
   leftMenu: {
     generalPage: 'Главная',
@@ -251,6 +252,29 @@ export default {
     basics: 'Основное',
     bases: 'Базы',
     other: 'Остальное'
+  },
+  notifications: {
+    title: 'Настройки уведомлений',
+    domains: {
+      erp: 'ERP'
+    },
+    events: {
+      create: 'Создание',
+      change: 'Обновление',
+      ban: 'Удаление',
+      info: 'Информация'
+    },
+    update: 'Обновить',
+    success: 'Настройки уведомлений успешно обновлены',
+    error: 'Не удалось обновить настройки уведомлений',
+    serviceLoadingError:
+      'Не удалось загрузить настройки уведомлений. Проверьте подключение к сервису',
+    role: 'Роль:',
+
+    groups: {
+      base: 'Базы',
+      settings: 'Настройки'
+    }
   },
   production: {
     metalworking: 'Металлообработка',

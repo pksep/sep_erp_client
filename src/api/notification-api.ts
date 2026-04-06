@@ -1,4 +1,5 @@
 import { Reqi } from '@pksep/reqi';
+import { withAuthGuard } from '@/utils/api/with-auth-guard';
 
 /**
  * API-клиент для сервиса уведомлений.
@@ -25,6 +26,8 @@ notificationApi.request.use(request => {
   return request;
 });
 
+withAuthGuard(notificationApi);
+
 /** Интерфейс уведомления */
 export interface INotification {
   id: number;
@@ -41,7 +44,25 @@ export interface INotification {
     name: string;
   } | null;
   isRead: boolean;
+  isSystem: boolean;
   createdAt: string;
+}
+
+/** Интерфейс настроек уведомлений для роли */
+export interface IRoleNotificationSettings {
+  [domain: string]: {
+    [entity: string]: {
+      [event: string]: boolean;
+    };
+  };
+}
+
+export interface IRoleNotificationSetting {
+  uuid: string;
+  roleId: number;
+  settings: IRoleNotificationSettings;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 const useNotificationApi = () => {
@@ -93,11 +114,60 @@ const useNotificationApi = () => {
     return response;
   };
 
+  /**
+   * Получить настройки уведомлений для роли.
+   */
+  const fetchRoleSettings = async (
+    roleId: number
+  ): Promise<IRoleNotificationSetting[]> => {
+    const response = await notificationApi.get(
+      `/notifications/settings/${roleId}`,
+      {
+        parsed: true
+      }
+    );
+    return response;
+  };
+
+  /**
+   * Создать настройки уведомлений для роли.
+   */
+  const createRoleSettings = async (
+    data: Omit<IRoleNotificationSetting, 'uuid' | 'createdAt' | 'updatedAt'>
+  ): Promise<IRoleNotificationSetting> => {
+    const response = await notificationApi.post(
+      '/notifications/settings',
+      data,
+      {
+        parsed: true
+      }
+    );
+    return response;
+  };
+
+  /**
+   * Обновить настройки уведомлений для роли.
+   */
+  const updateRoleSettings = async (
+    roleId: number,
+    data: { settings: IRoleNotificationSettings }
+  ): Promise<IRoleNotificationSetting> => {
+    const response = await notificationApi.patch(
+      `/notifications/settings/${roleId}`,
+      data,
+      { parsed: true }
+    );
+    return response;
+  };
+
   return {
     fetchNotifications,
     fetchUnreadCount,
     markAsRead,
-    markAllAsRead
+    markAllAsRead,
+    fetchRoleSettings,
+    createRoleSettings,
+    updateRoleSettings
   };
 };
 
