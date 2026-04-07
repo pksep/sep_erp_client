@@ -1,9 +1,5 @@
 <template>
-  <YTable
-    ref="rootElement"
-    data-testid="CommonTable-Table"
-    @unmount-scroll="callPagination"
-  >
+  <YTable data-testid="CommonTable-Table" @unmount-scroll="callPagination">
     <template #colspan>
       <col v-if="props.changePrioryIdx" style="width: 50px" />
 
@@ -112,7 +108,8 @@
               v-if="!props.deletePosition"
               data-testid="CommonTable-Row-Select-Checkbox"
               size="small"
-              :model-value="isCheckedAll()"
+              :disabled="isDisabledCheckAll"
+              :model-value="state.isCheckedAll"
               @update:model-value="selectAllItem"
             />
             <div v-else>
@@ -403,7 +400,11 @@
 
               <!-- Изображение -->
               <YTableTd class="center" data-testid="CommonTable-Row-Image">
-                <AvaTable :document-path="item?.entity?.ava_path" />
+                <TableImage
+                  class="common-table__image"
+                  :ava-alt="item?.entity?.name"
+                  :ava-path="item?.entity?.ava_path"
+                />
               </YTableTd>
 
               <!-- Тип -->
@@ -695,7 +696,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
@@ -714,7 +715,6 @@ import {
   StockOrderType,
   timeComplitedForOperations
 } from '@pksep/zod-shared';
-import AvaTable from '@/UI/AvaTable';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import usePopover from '@/extensions/popover/use-popover';
 import { useCbedStore } from '@/stores/cbed';
@@ -733,6 +733,7 @@ import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParen
 import { isClientError } from '@pksep/reqi';
 import useProductionTask from '@/api/production-task';
 import Loader from '@/UI/Loader.vue';
+import TableImage from '@/UI/TableImage.vue';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -759,7 +760,10 @@ const state = reactive({
   isShowProductionTaskModal: false,
   isShowShipmentsModal: false,
   isShowDetalModal: false,
+  isShowDocument: false,
+  isShowDescription: false,
   loader: false,
+  isCheckedAll: false,
 
   selectEntityId: null,
   selecteEntityType: null,
@@ -771,9 +775,7 @@ const state = reactive({
   typeForShipment: null,
   isShowOrders: false,
   selectedDocuments: [],
-  isShowDocument: false,
   selectDescription: '',
-  isShowDescription: false,
   watchUsersPosition: computed(() =>
     usersStore.getUsers.map(user => {
       return {
@@ -785,7 +787,9 @@ const state = reactive({
   entiesToStartProduction: 0
 });
 
-const rootElement = ref(null);
+const isDisabledCheckAll = computed(
+  () => !state.items.some(item => item.maxAvailable || item.myQuantity >= 1)
+);
 
 watch(
   () => state.items,
@@ -800,10 +804,25 @@ watch(
   }
 );
 
-const isCheckedAll = () => {
-  return state.items.every(
-    item => item.isSelected || item.myQuantity < 1 || !item.maxAvailable
+watch(
+  () => props.items,
+  () => {
+    setCheckAll();
+  }
+);
+
+const setCheckAll = (): void => {
+  const isExistActiveItems = state.items.some(
+    item => item.myQuantity >= 1 || item.maxAvailable
   );
+
+  if (isExistActiveItems) {
+    state.isCheckedAll = state.items.every(
+      item => item.isSelected || item.myQuantity < 1 || !item.maxAvailable
+    );
+  } else {
+    state.isCheckedAll = false;
+  }
 };
 
 const unmountCloseModal = (): void => {
@@ -895,11 +914,13 @@ const toggleEntity = (index: number): void => {
 
   state.items[index].isSelected = !state.items[index].isSelected;
 
+  setCheckAll();
+
   emitSelectPosition();
 };
 
 const selectAllItem = (): void => {
-  const newVal = !isCheckedAll();
+  const newVal = !state.isCheckedAll;
 
   if (state.entiesToStartProduction >= 100 && newVal)
     return showMessage(
@@ -1024,6 +1045,10 @@ const callPagination = event => {
 const handleSearch = (q: string): void => {
   emits('unmount-search', q);
 };
+
+defineExpose({
+  setCheckAll
+});
 </script>
 
 <style scoped>
@@ -1047,5 +1072,10 @@ th.common-table__th {
 .common-table__search {
   position: sticky !important;
   left: 15px;
+}
+
+.common-table__image {
+  --width: 86px;
+  --height: 86px;
 }
 </style>
