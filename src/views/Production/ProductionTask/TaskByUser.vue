@@ -631,6 +631,8 @@ const clearPagination = (): void => {
 watch(
   () => state.searchString,
   async () => {
+    state.page = 0;
+    state.positions = [];
     const userId = Number(route.params.userId);
     await setData(userId);
   }
