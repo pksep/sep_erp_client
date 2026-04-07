@@ -316,7 +316,7 @@
               <template #body>
                 <template v-if="state.loader">
                   <YTableRow
-                    v-for="l in 5"
+                    v-for="l in 10"
                     :key="l"
                     class="complect-table__row"
                   >
@@ -1291,7 +1291,7 @@ onUnmounted(() => {
 }
 
 .complect-table {
-  max-height: calc(100vh - 345px);
+  height: calc(100vh - 345px);
 
   & th {
     line-height: 18px;

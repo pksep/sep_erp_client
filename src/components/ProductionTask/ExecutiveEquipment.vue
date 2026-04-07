@@ -206,12 +206,14 @@
       >
         <YTableTh
           class="executive-table__th executive-table__th_drag no-print"
+          data-tour-id="ExecutiveTable-Th-Drag"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
         />
 
         <YTableTh
           class="executive-table__th executive-table__th_popover no-print"
+          data-tour-id="ExecutiveTable-Th-Popup"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThPopover`"
         />
@@ -219,6 +221,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.number)"
           class="executive-table__th executive-table__th_number"
+          data-tour-id="ExecutiveTable-Th-Number"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.number)
@@ -231,6 +234,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.productionTaskId)"
           class="executive-table__th executive-table__th_pt"
+          data-tour-id="ExecutiveTable-Th-NumberPT"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(
@@ -245,6 +249,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.responsibleEquipment)"
           class="executive-table__th executive-table__th_equipment"
+          data-tour-id="ExecutiveTable-Th-Equipment"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(
@@ -259,6 +264,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)"
           class="executive-table__th executive-table__th_date-execute"
+          data-tour-id="ExecutiveTable-Th-DateExecute"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(
@@ -273,6 +279,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.description)"
           class="executive-table__th executive-table__th_description"
+          data-tour-id="ExecutiveTable-Th-Description"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.description)
@@ -286,6 +293,7 @@
           v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
           id="executive-table__th_mark"
           class="executive-table__th executive-table__th_mark"
+          data-tour-id="ExecutiveTable-Th-Mark"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.createMarkLabel)
@@ -298,6 +306,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.entityType)"
           class="executive-table__th executive-table__th_type"
+          data-tour-id="ExecutiveTable-Th-Type"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.entityType)
@@ -310,6 +319,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.image)"
           class="executive-table__th executive-table__th_image"
+          data-tour-id="ExecutiveTable-Th-Image"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.image)
@@ -322,6 +332,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.designation)"
           class="executive-table__th executive-table__th_designation"
+          data-tour-id="ExecutiveTable-Th-Designation"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.designation)
@@ -334,6 +345,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.name)"
           class="executive-table__th executive-table__th_name"
+          data-tour-id="ExecutiveTable-Th-Name"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.name)
@@ -346,6 +358,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
           class="executive-table__th executive-table__th_startTime"
+          data-tour-id="ExecutiveTable-Th-StartTime"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.startTime)
@@ -358,6 +371,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
           class="executive-table__th executive-table__th_required-time"
+          data-tour-id="ExecutiveTable-Th-RequiredTime"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(
@@ -371,6 +385,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
           class="executive-table__th executive-table__th_calculated-date"
+          data-tour-id="ExecutiveTable-Th-CalculatedDate"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(
@@ -385,6 +400,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.deltaTime)"
           class="executive-table__th executive-table__th_delta-time"
+          data-tour-id="ExecutiveTable-Th-DeltaTime"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.deltaTime)
@@ -397,6 +413,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.calculateAssembleTime)"
           class="executive-table__th executive-table__th_date-shipment"
+          data-tour-id="ExecutiveTable-Th-DateShipment"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(
@@ -411,6 +428,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
           class="executive-table__th executive-table__th_count-by-production-task"
+          data-tour-id="ExecutiveTable-Th-CountByProductionTask"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(
@@ -427,6 +445,7 @@
             visibleColumns.includes(tablesEnumConfig.remainingByProductionTask)
           "
           class="executive-table__th executive-table__th_remaining"
+          data-tour-id="ExecutiveTable-Th-Remaining"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(
@@ -441,6 +460,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.timeToProduction)"
           class="executive-table__th executive-table__th_time-to-prepare"
+          data-tour-id="ExecutiveTable-Th-TimeToPrepare"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(
@@ -455,6 +475,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
           class="executive-table__th executive-table__th_operation"
+          data-tour-id="ExecutiveTable-Th-Operation"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(
@@ -469,6 +490,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.prevOperation)"
           class="executive-table__th executive-table__th_prev-operation"
+          data-tour-id="ExecutiveTable-Th-PrevOperation"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.prevOperation)
@@ -481,6 +503,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.currentOperation)"
           class="executive-table__th executive-table__th_current-operation"
+          data-tour-id="ExecutiveTable-Th-CurrentOperation"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(
@@ -495,6 +518,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.nextOperation)"
           class="executive-table__th executive-table__th_next-operation"
+          data-tour-id="ExecutiveTable-Th-NextOperation"
           rowspan="2"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.nextOperation)
@@ -531,6 +555,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
           class="executive-table__th executive-table__th_date-execution"
+          data-tour-id="ExecutiveTable-Th-DateExecuteMark"
           :class="{
             'selected-th': selectedColumns.has(
               tablesEnumConfig.totalTimePerItem
@@ -544,6 +569,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
           class="executive-table__th executive-table__th_time-execution"
+          data-tour-id="ExecutiveTable-Th-TimeExecuteMark"
           :class="{
             'selected-th': selectedColumns.has(tablesEnumConfig.totalTime)
           }"
@@ -555,6 +581,7 @@
         <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
           class="executive-table__th executive-table__th_count-complited"
+          data-tour-id="ExecutiveTable-Th-CountComplitedMark"
           :class="{
             'selected-th': selectedColumns.has(
               tablesEnumConfig.totalRemainingTime
@@ -571,6 +598,7 @@
       <YSearch
         v-model="state.searchString"
         class="executive-table__search"
+        data-tour-id="ExecutiveTable-Search"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${dataTestid}-Table-Search`"

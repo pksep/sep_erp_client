@@ -248,7 +248,12 @@
                   class="production-task-position-table__input minor"
                   size="small"
                   is-integer
-                  :max="entity.ordered"
+                  :max="
+                    Math.min(
+                      entity.ordered,
+                      entity.initialMyQuantity + entity.accessPlaned
+                    )
+                  "
                   :min="1"
                   @keyup.enter="updateQuantity(entity)"
                 />
@@ -262,20 +267,22 @@
           </YTableRow>
         </template>
       </Draggable>
-      <ModalConfirm
-        :open="!!state.selectedEntityForDialog"
-        @unmount-close="state.selectedEntityForDialog = null"
-        @unmount-confirm="handleChangeQuantity"
-      >
-        <template #title>Вы уверены?</template>
 
-        <template #default>
-          Вы уверены, что хотите изменить кол-во на “{{
-            state.selectedEntityForDialog?.myQuantity
-          }}”?
-        </template>
-      </ModalConfirm>
       <Teleport to="body">
+        <ModalConfirm
+          :open="!!state.selectedEntityForDialog"
+          @unmount-close="state.selectedEntityForDialog = null"
+          @unmount-confirm="handleChangeQuantity"
+        >
+          <template #title>Вы уверены?</template>
+
+          <template #default>
+            Вы уверены, что хотите изменить кол-во на “{{
+              state.selectedEntityForDialog?.myQuantity
+            }}”?
+          </template>
+        </ModalConfirm>
+
         <ModalDetal
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalDetal`"

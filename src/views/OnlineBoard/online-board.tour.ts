@@ -61,6 +61,14 @@ export const onlineBoardTour: TourStep[] = [
       description: 'Поиск и выбор конкретных производственных заданий.'
     }
   },
+
+  {
+    attachTo: { element: '[data-tour-id="BoardFilters-Settings"]' },
+    content: {
+      title: 'Конфигурация таблицы',
+      description: 'Настройка отображения таблицы.'
+    }
+  },
   {
     attachTo: { element: '[data-tour-id="OnlineBoard-Switch"]' },
     content: {

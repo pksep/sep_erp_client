@@ -40,12 +40,13 @@
 
       <template #body>
         <template v-if="isLoading">
-          <YTableRow v-for="l in 5" :key="l" class="ostatkipcbd-table__row">
+          <YTableRow v-for="l in 30" :key="l" class="ostatkipcbd-table__row">
             <YTableTd v-for="i in 5" :key="i" class="ostatkipcbd-table__td">
               <YSkeleton class="ostatkipcbd-table__skeleton" />
             </YTableTd>
           </YTableRow>
         </template>
+
         <template v-else>
           <YTableRow
             v-for="item in props.items"

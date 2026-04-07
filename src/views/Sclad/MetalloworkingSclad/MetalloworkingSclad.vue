@@ -469,7 +469,7 @@ onUnmounted(() => {
 }
 
 .metalloworking-sclad__table {
-  max-height: calc(100vh - 360px);
+  height: calc(100vh - 360px);
 }
 
 .metalloworking-sclad__buttons {

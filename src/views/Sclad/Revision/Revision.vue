@@ -1,10 +1,15 @@
 <template>
-  <BasePage class="revision" data-testid="Revision">
+  <BasePage
+    class="revision"
+    data-testid="Revision"
+    @unmount-support="startThisTour"
+  >
     <template #title>{{ $tt('revision.title') }}</template>
     <section data-testid="Revision-Section">
       <div class="revision__switch">
         <YSwitch
           data-testid="Revision-Switch"
+          data-tour-id="Revision-Switch"
           :default-value="$tt('revisionEntityTypes', state.typeObject)"
           :disabled="isDisabledSwitch"
           :items="state.arrData"
@@ -190,6 +195,8 @@ import { useCbedStore } from '@/stores/cbed';
 import { $tt } from '@/utils/translate';
 import { useMaterialStore } from '@/stores/material';
 import { useRoute } from 'vue-router';
+import { useTour } from '@/extensions/use-tour';
+import { revisionTour } from './revision.tour';
 
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -218,6 +225,8 @@ import ModalInventaryInformation from '@/components/Inventary/ModalInformation.v
 import { useTemplateRef } from 'vue';
 
 const route = useRoute();
+
+const { startThisTour } = useTour('revision', revisionTour);
 
 const scladStore = useScladStore();
 const detalStore = useDetalStore();

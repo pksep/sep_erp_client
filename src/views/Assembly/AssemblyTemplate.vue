@@ -215,7 +215,7 @@
 
             <template #body>
               <template v-if="state.loader">
-                <YTableRow v-for="l in 5" :key="l" class="assemble__row">
+                <YTableRow v-for="l in 10" :key="l" class="assemble__row">
                   <YTableTd
                     v-for="i in countColumn"
                     :key="i"
@@ -1809,7 +1809,7 @@ td.assembly__td-type {
 }
 
 .assembly-table {
-  max-height: calc(100vh - 403px);
+  height: calc(100vh - 403px);
 }
 
 .assembly__circular-progress {

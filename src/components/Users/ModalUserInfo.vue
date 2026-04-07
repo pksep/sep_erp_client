@@ -74,11 +74,11 @@ import { onUnmounted, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { IModalUserInfo } from './interfaces/interfaces';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
-import { useUsersStore } from '@/stores/users';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import AvatarBlock from './AvatarBlock.vue';
 import UserContactInfo from './UserContactInfo.vue';
 import UserRowInfo from './UserRowInfo.vue';
+import useUsers from '@/api/users';
 
 const props = withDefaults(defineProps<IModalUserInfo>(), {
   dataTestid: 'ModalUser'
@@ -89,7 +89,7 @@ const state = reactive({
   user: null
 });
 
-const userStore = useUsersStore();
+const { fetchGetUserById } = useUsers();
 
 watch(
   () => props.open,
@@ -98,7 +98,18 @@ watch(
 
     state.loader = true;
 
-    state.user = await userStore.getUserById(props.id);
+    state.user = await fetchGetUserById({
+      id: props.id,
+      attributes: [
+        'id',
+        'tabel',
+        'login',
+        'last_online',
+        'image',
+        'requisites'
+      ],
+      includes: ['role']
+    });
 
     state.loader = false;
   }

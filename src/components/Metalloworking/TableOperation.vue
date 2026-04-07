@@ -263,7 +263,7 @@
 
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 5" :key="l" class="table-operation-new__row">
+        <YTableRow v-for="l in 10" :key="l" class="table-operation-new__row">
           <YTableTd v-for="i in 8" :key="i" class="table-operation-new__td">
             <YSkeleton class="table-operation-new__skeleton" />
           </YTableTd>

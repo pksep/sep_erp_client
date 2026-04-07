@@ -46,6 +46,13 @@ export const metalloworkingTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="Metalloworking-Settings"]' },
+    content: {
+      title: 'Конфигурация таблицы',
+      description: 'Настройка отображения таблицы.'
+    }
+  },
+  {
     attachTo: {
       element: '[data-tour-id="MetalloworkingTable-HeadRow-TotalCheckbox"]'
     },

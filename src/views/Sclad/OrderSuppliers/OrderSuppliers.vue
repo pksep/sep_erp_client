@@ -261,7 +261,7 @@ onMounted(async () => {
 }
 
 .order-suppliers__table {
-  max-height: calc(100vh - 350px);
+  height: calc(100vh - 350px);
 }
 
 .order-suppliers__tooltip {
