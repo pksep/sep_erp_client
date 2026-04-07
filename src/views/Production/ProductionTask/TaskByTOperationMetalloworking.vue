@@ -63,6 +63,7 @@
             <SettingsChip
               v-model="isOpen"
               data-testid="TaskByOperationMetalloworking-Content-Row-Label-Settings"
+              data-tour-id="TaskByTOperation-Settings"
             />
           </div>
 

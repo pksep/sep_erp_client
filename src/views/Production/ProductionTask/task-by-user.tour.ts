@@ -93,6 +93,13 @@ export const taskByUserTour: TourStep[] = [
       description: 'Выбор диапазона дат для фильтрации заданий.'
     }
   },
+  {
+    attachTo: { element: '[data-tour-id="TaskByUser-Filter-Settings"]' },
+    content: {
+      title: 'Конфигурация таблиц',
+      description: 'Настройка отображения таблиц.'
+    }
+  },
   // Search
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Search"]' },
@@ -149,6 +156,13 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Описание',
       description: 'Описание задачи или позиции.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Mark"]' },
+    content: {
+      title: 'Создать отметку',
+      description: 'Позволяет создать отметку для позиции.'
     }
   },
   {

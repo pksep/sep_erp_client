@@ -79,6 +79,7 @@
             <SettingsChip
               v-model="isOpen"
               data-testid="TaskByUser-Content-Settings"
+              data-tour-id="TaskByUser-Filter-Settings"
             />
           </div>
 

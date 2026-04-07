@@ -79,6 +79,7 @@
             <SettingsChip
               v-model="isOpen"
               data-testid="TaskByEquipment-Content-LabelDateTime-Settings"
+              data-tour-id="TaskByEquipment-Filter-Settings"
             />
           </div>
 
