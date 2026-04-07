@@ -99,10 +99,14 @@
         <div class="production__row" data-testid="Production-Container-Row">
           <Accordion
             class="production__accordion"
+            data-tour-id="Production-Accordion-Workload"
             title="Загрузка оборудования"
             :type="AccordionTypeEnum.white"
           >
-            <WorkloadBody class="production__workload" />
+            <WorkloadBody
+              class="production__workload"
+              data-tour-id="WorkloadBody"
+            />
           </Accordion>
         </div>
 

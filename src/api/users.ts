@@ -1,6 +1,7 @@
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 import serverApi from '@/utils/api/server-api';
 import {
+  GetOneUserDtoType,
   ModelUser,
   ModelUserTableConfig,
   UpdateUserTableConfigDtoType
@@ -32,8 +33,10 @@ const useUsers = () => {
    * @param id
    * @returns
    */
-  const fetchGetUserById = async (id: number): Promise<ModelUser> => {
-    const response = await serverApi.get(`/users/${id}`, {
+  const fetchGetUserById = async (
+    data: GetOneUserDtoType
+  ): Promise<ModelUser> => {
+    const response = await serverApi.post(`/users/one`, data, {
       parsed: true
     });
 

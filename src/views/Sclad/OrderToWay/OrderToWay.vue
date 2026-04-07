@@ -215,8 +215,9 @@ onUnmounted(() => {
   padding: 12px;
   background-color: var(--white);
 }
+
 .order-to-way__table {
-  max-height: calc(100vh - 336px);
+  height: calc(100vh - 336px);
 
   border-radius: 10px;
 }
