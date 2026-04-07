@@ -311,11 +311,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-:deep(.select-list-yui-kit__list) {
-  transform: translateX(-285px);
-  text-align: left;
-  top: 180px;
-}
 :deep(.filter__header) {
   padding: 6px 10px !important;
   max-width: 150px !important;
