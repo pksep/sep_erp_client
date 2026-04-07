@@ -214,7 +214,7 @@ export const boardProductionMOTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProductionMO-thOrdered"]'
     },
     content: {
-      title: 'Заказано',
+      title: 'Заказано на производстве',
       description: 'Общее количество заказанных деталей.'
     }
   },

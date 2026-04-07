@@ -142,7 +142,7 @@ export const metalloworkingTour: TourStep[] = [
       element: '[data-tour-id="MetalloworkingTable-HeadRow-Ordered"]'
     },
     content: {
-      title: 'Заказано',
+      title: 'Заказано на производстве',
       description: 'Общее количество заказанных деталей.'
     }
   },
