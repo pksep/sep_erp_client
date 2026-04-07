@@ -41,10 +41,16 @@ const props = withDefaults(defineProps<IBaseImageProps>(), {
   dataTestid: 'baseImage'
 });
 
-const state = reactive<{ src: string; key: string; isShow: boolean }>({
+const state = reactive<{
+  src: string;
+  key: string;
+  isShow: boolean;
+  observer: IntersectionObserver;
+}>({
   src: '',
   key: useId(),
-  isShow: false
+  isShow: false,
+  observer: null
 });
 
 const skeleton = useTemplateRef<InstanceType<typeof Skeleton>>('skeleton');
@@ -62,26 +68,30 @@ const imageKey = computed(() => {
   return state.key;
 });
 
-const observer = new IntersectionObserver(
-  entiries => {
-    entiries.forEach(entry => {
-      if (entry.isIntersecting) {
-        state.isShow = true;
-        observer.unobserve(entry.target);
-      }
-    });
-  },
-  {
-    root: props.scrolledElement,
-    rootMargin: '0px 0px 100px 0px'
-  }
-);
+const getObserver = (): IntersectionObserver => {
+  const observer = new IntersectionObserver(
+    entiries => {
+      entiries.forEach(entry => {
+        if (entry.isIntersecting) {
+          state.isShow = true;
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    {
+      root: props.scrolledElement,
+      rootMargin: '0px 0px 300px 0px'
+    }
+  );
+
+  return observer;
+};
 
 const init = (): void => {
   // если файл передан локально
 
   if (skeleton.value) {
-    observer.observe(skeleton.value.$el);
+    state.observer.observe(skeleton.value.$el);
   }
 
   if (isLocalFile.value) {
@@ -121,12 +131,20 @@ watch(
 watch(
   () => props.scrolledElement,
   () => {
-    observer.disconnect();
-    if (!state.isShow) observer.observe(skeleton.value.$el);
+    // Прекращаем слежение за объектом
+    state.observer.disconnect();
+
+    // Получаем новый observer с иницилазированным root = props.scrolledElement
+    state.observer = getObserver();
+    if (!state.isShow) state.observer.observe(skeleton.value.$el);
   }
 );
 
-onMounted(() => init());
+onMounted(() => {
+  // Получаем observer
+  state.observer = getObserver();
+  init();
+});
 
 onUnmounted(() => {
   // Очищаем из памяти ссылку
