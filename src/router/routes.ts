@@ -41,6 +41,13 @@ export const routes: RouteRecordRaw[] = [
   },
 
   {
+    path: '/projects',
+    name: 'projects',
+    component: () => import('@/views/TaskBoard/ProjectsPage.vue'),
+    meta: { title: 'Проекты' }
+  },
+
+  {
     path: '/archive',
     name: 'archive',
     component: () => import('@/views/Archive/Archive.vue'),
