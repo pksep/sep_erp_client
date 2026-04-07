@@ -1045,6 +1045,9 @@
                 <YTableTd
                   v-if="visibleColumns.includes(tablesEnumConfig.deltaTime)"
                   class="executive-table__td center"
+                  :class="{
+                    color_red: +getTimeHoursFromMinutes(position?.deltaTime) < 0
+                  }"
                   :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDeltaTime`"
                 >
                   {{ getTimeHoursFromMinutes(position?.deltaTime) }}
