@@ -1,5 +1,6 @@
 <template>
   <YTable
+    ref="table"
     class="table-complect"
     :data-testid="`${props.dataTestid}`"
     @unmount-scroll="unmountScroll"
@@ -774,7 +775,7 @@ import {
   ModelComment,
   PositionItemType
 } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
@@ -787,6 +788,7 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
+import { Table } from '@pksep/yui';
 
 defineOptions({
   name: 'TableComplectNew'
@@ -842,6 +844,8 @@ const state = reactive<{
   keyModal: 0,
   selectedCommentEntity: null
 });
+
+const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 
 const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
 const unmountSearch = (value: string): void => emit('unmount-search', value);

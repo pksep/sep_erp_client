@@ -72,7 +72,8 @@ const observer = new IntersectionObserver(
     });
   },
   {
-    rootMargin: '0px 0px 200px 0px'
+    root: props.scrolledElement,
+    rootMargin: '0px 0px 100px 0px'
   }
 );
 
@@ -99,16 +100,6 @@ const init = (): void => {
 const loadFile = async (): Promise<void> => {
   if (!isImage(props.src)) return;
 
-  // Получаем файл
-  // const response = await getLoadFile(props.src);
-  // console.log(props.src, 'response', response, PATH_TO_FILE_CDN);
-
-  // если нет, то ставим пустой путь
-  // if (!response) {
-  //   state.src = '';
-  //   return;
-  // }
-
   state.src = PATH_TO_FILE_CDN + props.src;
 };
 
@@ -124,6 +115,14 @@ watch(
     URL.revokeObjectURL(state.src);
     // перезапускаем инициализацию файла
     init();
+  }
+);
+
+watch(
+  () => props.scrolledElement,
+  () => {
+    observer.disconnect();
+    if (!state.isShow) observer.observe(skeleton.value.$el);
   }
 );
 
