@@ -1517,8 +1517,6 @@ const handleChangeExecuter = (
     executer = { name: option.value };
   }
 
-  console.log('executer', executer);
-
   if (!executer) {
     showMessage('', 'Не возможно найти исполнителя', 'e');
     return;
