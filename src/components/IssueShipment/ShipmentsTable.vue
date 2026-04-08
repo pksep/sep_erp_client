@@ -141,7 +141,6 @@
               </YTableTh>
 
               <YTableTh
-                v-if="shipmentSclad"
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
                 width="270"
@@ -167,30 +166,6 @@
                 :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
               >
                 Дата фактической отгрузки
-              </YTableTh>
-
-              <YTableTh
-                v-if="props.inModal"
-                class="table-yui-kit__th colored shipments-content__th_required"
-                :data-testid="`${props.dataTestid}-Thead-StartRequired`"
-              >
-                Н/Ч требуется
-              </YTableTh>
-
-              <YTableTh
-                v-if="props.inModal"
-                class="table-yui-kit__th colored shipments-content__th_complete"
-                :data-testid="`${props.dataTestid}-Thead-StartComplete`"
-              >
-                Н/Ч выполнено
-              </YTableTh>
-
-              <YTableTh
-                v-if="props.inModal"
-                class="table-yui-kit__th colored shipments-content__th_remain"
-                :data-testid="`${props.dataTestid}-Thead-StartPutIt`"
-              >
-                Н/Ч осталось
               </YTableTh>
 
               <YTableTh
@@ -458,31 +433,21 @@
                   </div>
                 </YTableTd>
 
-                <!-- Дата плановой отгрузки -->
-                <YTableTd
-                  class="table-yui-kit__td center"
-                  width="119"
-                  :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
-                >
-                  {{ getLocalDate(shipments.date_shipments) }}
-                </YTableTd>
-
-                <!-- Дата фактической отгрузки -->
-                <YTableTd
-                  class="table-yui-kit__td center"
-                  width="119"
-                  :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
-                >
-                  {{ getLocalDate(shipments.date_shipments) }}
-                </YTableTd>
-
                 <!-- Дата плановой готовности склада -->
                 <YTableTd
-                  v-if="shipmentSclad"
-                  class="table-yui-kit__td left"
+                  class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
                 >
-                  <YTimePicker />
+                  <div v-if="isSclad" class="shipments-content__wrapper">
+                    <YCalendar
+                      is-select-time
+                      :set-date="shipments.warehouseReadinessDate"
+                    />
+                  </div>
+
+                  <div v-else class="center">
+                    {{ getLocalDate(shipments.warehouseReadinessDate, '-') }}
+                  </div>
                 </YTableTd>
 
                 <!-- Дата плановой отгрузки -->
@@ -501,41 +466,6 @@
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
                 >
                   {{ getLocalDate(shipments.date_shipments) }}
-                </YTableTd>
-
-                <!-- Н/Ч требуется	-->
-                <YTableTd
-                  v-if="!shipmentSclad"
-                  class="table-yui-kit__td shipments-content__cell_time-on-work center"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
-                >
-                  {{
-                    calculateProducitonTime(
-                      shipments?.product?.production_time_metalloworking
-                    )
-                  }}
-                </YTableTd>
-
-                <!-- Н/Ч выполнено -->
-                <YTableTd
-                  v-if="!shipmentSclad"
-                  class="table-yui-kit__td shipments-content__cell_time-on-assembly center"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
-                >
-                  {{
-                    calculateProducitonTime(
-                      shipments?.product?.production_time_assemble
-                    )
-                  }}
-                </YTableTd>
-
-                <!-- Н/Ч осталось -->
-                <YTableTd
-                  v-if="!shipmentSclad"
-                  class="table-yui-kit__td shipments-content__cell_total-time center"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
-                >
-                  {{ calculateTotalProducitonTime(shipments?.product) }}
                 </YTableTd>
 
                 <!-- Время на МО ч/мин -->
@@ -572,31 +502,6 @@
                 >
                   {{ calculateTotalProducitonTime(shipments?.product) }}
                 </YTableTd>
-
-                <YTableTd
-                  v-if="props.inModal"
-                  class="table-yui-kit__td"
-                  width="120"
-                  :data-testid="`${props.dataTestid}-Tbody-StartRequired${shipments.id}`"
-                >
-                  -
-                </YTableTd>
-                <YTableTd
-                  v-if="props.inModal"
-                  class="table-yui-kit__td"
-                  width="120"
-                  :data-testid="`${props.dataTestid}-Tbody-StartComplete${shipments.id}`"
-                >
-                  -
-                </YTableTd>
-                <YTableTd
-                  v-if="props.inModal"
-                  class="table-yui-kit__td"
-                  width="120"
-                  :data-testid="`${props.dataTestid}-Tbody-StartPutIt${shipments.id}`"
-                >
-                  -
-                </YTableTd>
               </YTableRow>
             </template>
 
@@ -613,7 +518,7 @@
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                :colspan="enableSelecting ? 16 : 15"
+                :colspan="enableSelecting ? 14 : inModal ? 13 : 15"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
@@ -642,13 +547,6 @@
               >
                 {{ state.totalTime }}
               </YTableTd>
-
-              <YTableTd
-                v-if="inModal"
-                class="table-yui-kit__td"
-                colspan="3"
-                :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
-              />
             </YTableRow>
           </template>
         </YTable>
@@ -730,9 +628,13 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 import { getTimeFromMinute } from '@/utils/time';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
+import useStockOrder from '@/api/stock-order';
+import { isClientError } from '@pksep/reqi';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
+
+const { fetchSetWarehouseReadinessDate } = useStockOrder();
 
 const emit = defineEmits(['unmount', 'select', 'delete', 'setProps']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
@@ -1124,6 +1026,22 @@ const handleCheckAll = (checked: boolean) => {
   emit('select', state.selectedShipments);
 };
 
+const handleChangeWarehouseDate = async (
+  value: Date | null,
+  stockOrderId: number
+): Promise<void> => {
+  try {
+    await fetchSetWarehouseReadinessDate(stockOrderId, value);
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+};
+
 onMounted(async () => {
   rawShipments.value = props.shipments
     ? props.shipments?.filter(
@@ -1278,7 +1196,7 @@ td.calendar__td {
 
 .shipments-content:has(.in-modal)
   :is(.shipments-content__th_required, .shipments-content__cell_time-on-work) {
-  right: 240px;
+  right: 210px;
 }
 
 td:is(
@@ -1310,5 +1228,9 @@ td:is(
 .shipments-table__wrapper {
   display: flex;
   justify-content: center;
+}
+
+.shipments-content__wrapper {
+  display: flex;
 }
 </style>

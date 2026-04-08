@@ -186,6 +186,30 @@ const useStockOrder = () => {
     return res;
   };
 
+  /**
+   * Устанавливае дату плановой готовности склада
+   * @param stockOrderItemId
+   * @param date
+   * @returns
+   */
+  const fetchSetWarehouseReadinessDate = async (
+    stockOrderItemId: number,
+    date: Date
+  ): Promise<void> => {
+    const response = await serverApi.put(
+      '/stock-order/set/warehouse/date',
+      {
+        stockOrderItemId,
+        date
+      },
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
   return {
     fetchAllStockOrdersPagination,
     fetchOneStockOrder,
@@ -200,7 +224,8 @@ const useStockOrder = () => {
     createStockOrder,
     fetchStockOrdersByObjectId,
     fetchOneStockOrderItem,
-    fetchStockOrderItemsByOrderId
+    fetchStockOrderItemsByOrderId,
+    fetchSetWarehouseReadinessDate
   };
 };
 
