@@ -11,10 +11,11 @@
       <BoardFilters
         v-model:settings="isOpen"
         data-testid="OnlineBoard-boardFilters"
+        :is-disabled="isDisabledFilter"
         :tooltip-text-date="tooltipForCalendar"
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="state.workingType"
-        @unmount="unmountRefreshFilter"
+        @unmount="handleFilters"
         @unmount-open-order-filter="unmountOpenOrderFilter"
       />
     </div>
@@ -28,6 +29,7 @@
           class="switch"
           data-tour-id="OnlineBoard-Switch"
           :default-value="state.switchDefaulValue"
+          :disabled="isDisabledFilter"
           :items="types"
           @change="filterTypeWorkers"
         />
@@ -35,7 +37,9 @@
           :key="state.keyOperationTable"
           data-testid="OnlineBoard-operationTable"
           data-tour-id="OnlineBoard-Table"
-          :items="state.getOnlineBoardItems"
+          :is-loading="state.isLoading"
+          :is-paginating="state.isPaginating"
+          :items="state.items"
           :page="state.page"
           :search-string="state.searchString"
           :selected-columns="state.selectedColumns"
@@ -93,13 +97,19 @@
       </YButton>
     </div>
   </BasePage>
-  <Loader v-if="state.loader" data-testid="OnlineBoard-Loader" />
 </template>
 
 <script setup lang="ts">
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
-import { computed, nextTick, reactive, onMounted, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  reactive,
+  onMounted,
+  watch,
+  onUnmounted
+} from 'vue';
 import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import {
@@ -124,6 +134,7 @@ import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
+import { handleScroll } from '@/utils/pagination';
 
 const productionTaskStore = useProductionTaskStore();
 const onboardingStore = useOnboardingStore();
@@ -173,35 +184,39 @@ const state = reactive<{
   searchString: string;
   filters: IFilterObject | null;
   keyOperationTable: string;
-  getOnlineBoardItems: any;
   itemReadyToComplectationIds: number[];
   workingType: StockOrderType;
   switchDefaulValue: string;
   historySearch: any;
-  loader: boolean;
   openOrderFilter: boolean;
   totalTimePerItem: number;
   totalTime: number;
+  isLoading: boolean;
+  items: any[];
+  isPaginating: boolean;
   totalRemainingTime: number;
   selectedColumns: Set<tablesEnumConfig>;
   exportColumns: IExportTableItems<tablesEnumConfig>[];
+  itemsTotalCount: number;
 }>({
   page: 0,
   searchString: '',
   filters: null,
   keyOperationTable: uuidv4(),
-  getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
   itemReadyToComplectationIds: [],
   workingType: props.orderType || StockOrderType.metall,
   historySearch: null,
-  loader: false,
+  items: [],
   openOrderFilter: false,
   switchDefaulValue: props.orderType
     ? swtichItems.find(item => item.value === props.orderType).label
     : StockOrderType.metall,
   totalTimePerItem: 0,
   totalTime: 0,
+  isLoading: false,
+  isPaginating: false,
   totalRemainingTime: 0,
+  itemsTotalCount: 0,
   selectedColumns: new Set(),
   exportColumns: []
 });
@@ -212,6 +227,8 @@ const visibleColumns = computed<tablesEnumConfig[]>(
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || onlineBoardTableConfig
 );
+
+const isDisabledFilter = computed(() => state.isLoading || state.isPaginating);
 
 watch(
   () => state.workingType,
@@ -235,71 +252,80 @@ const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
   state.selectedColumns = cols;
 };
 
-const unmountRefreshFilter = async (filters?: IFilterObject) => {
-  if (filters) {
-    state.filters = filters;
-    state.keyOperationTable = uuidv4();
-    state.page = 0;
-  }
-  state.loader = true;
-  state.historySearch = null;
+const unmountRefreshFilter = async (
+  filters?: IFilterObject
+): Promise<any[]> => {
+  try {
+    if (filters) {
+      state.filters = filters;
+      state.keyOperationTable = uuidv4();
+      state.page = 0;
+    }
+    state.historySearch = null;
 
-  if (filters?.byOrder?.orderId) {
-    state.historySearch = {
-      byOrder: {
-        orderId: (filters?.byOrder.orderId as any)?.length
-          ? filters?.byOrder.orderId
-          : [filters?.byOrder.orderId],
-        customer: filters.byOrder.customer
-      }
+    if (filters?.byOrder?.orderId) {
+      state.historySearch = {
+        byOrder: {
+          orderId: (filters?.byOrder.orderId as any)?.length
+            ? filters?.byOrder.orderId
+            : [filters?.byOrder.orderId],
+          customer: filters.byOrder.customer
+        }
+      };
+    }
+
+    let range = null;
+
+    if (state.filters.range?.start || state.filters.range?.end) {
+      range = getTimeForRequest(state.filters.range);
+    }
+
+    const parametrs = {
+      page: state.page,
+      workingType: state.workingType,
+      typeOperationIds: state.filters.typeOperationIds,
+      employeIds: state.filters.employeIds,
+      range: range,
+      searchStr: state.searchString,
+      byParents: state.filters.byParents,
+      productionIds: undefined,
+      byOrder: state.filters.byOrder,
+      childrenByProductionTaskIds:
+        state.filters.childrenByProductionTaskIds || [],
+      userByProductioinTask: state.filters.userByProductioinTask,
+      isComplect: false
     };
-  }
 
-  let range = null;
-
-  if (state.filters.range?.start || state.filters.range?.end) {
-    range = getTimeForRequest(state.filters.range);
-  }
-
-  const parametrs = {
-    page: state.page,
-    workingType: state.workingType,
-    typeOperationIds: state.filters.typeOperationIds,
-    employeIds: state.filters.employeIds,
-    range: range,
-    searchStr: state.searchString,
-    byParents: state.filters.byParents,
-    productionIds: undefined,
-    byOrder: state.filters.byOrder,
-    childrenByProductionTaskIds:
-      state.filters.childrenByProductionTaskIds || [],
-    userByProductioinTask: state.filters.userByProductioinTask,
-    isComplect: false
-  };
-
-  if (state.workingType === StockOrderType.ass) {
-    if (state.filters.isReadnessToComplectation) {
-      if (!state.itemReadyToComplectationIds.length) {
-        productionTaskStore.clearOnlineBoardItems();
-        return;
-      } else {
-        parametrs.productionIds = state.itemReadyToComplectationIds;
+    if (state.workingType === StockOrderType.ass) {
+      if (state.filters.isReadnessToComplectation) {
+        if (!state.itemReadyToComplectationIds.length) {
+          productionTaskStore.clearOnlineBoardItems();
+          return [];
+        } else {
+          parametrs.productionIds = state.itemReadyToComplectationIds;
+        }
       }
     }
-  }
 
-  const res = await productionTaskStore.fetchOnlineBoardItems(parametrs);
+    const res = await productionTaskStore.fetchOnlineBoardItems(parametrs);
 
-  if (res) {
-    state.itemReadyToComplectationIds = res.complect;
-    if (res.resultTime) {
-      state.totalTimePerItem = res.resultTime.totalTimePerItem;
-      state.totalTime = res.resultTime.totalTime;
-      state.totalRemainingTime = res.resultTime.totalRemainingTime;
+    if (res) {
+      state.itemsTotalCount = res.count;
+      state.itemReadyToComplectationIds = res.complect;
+      if (res.resultTime) {
+        state.totalTimePerItem = res.resultTime.totalTimePerItem;
+        state.totalTime = res.resultTime.totalTime;
+        state.totalRemainingTime = res.resultTime.totalRemainingTime;
+      }
+
+      return res.rows;
     }
-  }
 
-  state.loader = false;
+    return [];
+  } finally {
+    state.isLoading = false;
+    state.isPaginating = false;
+  }
 };
 
 const unmountChangeOperations = (
@@ -309,15 +335,37 @@ const unmountChangeOperations = (
   productionTaskStore.updateOnlineBoardItemOperation(newOperations, taskId);
 };
 
-const handleSearch = (q: string) => {
-  state.searchString = q.trim();
-  state.page = 0;
-  unmountRefreshFilter();
+const handleFilters = async (filters?: IFilterObject): Promise<void> => {
+  state.isLoading = true;
+  state.items = await unmountRefreshFilter(filters);
 };
 
-const handlePaginate = (page: number) => {
-  state.page = page;
-  unmountRefreshFilter();
+const handleSearch = async (q: string): Promise<void> => {
+  state.searchString = q.trim();
+  state.page = 0;
+  state.isLoading = true;
+  state.items = await unmountRefreshFilter();
+};
+
+const handlePaginate = (event: Event): void => {
+  const paginationFetch = async () => {
+    try {
+      state.isPaginating = true;
+      state.page++;
+      state.items = state.items.concat(await unmountRefreshFilter());
+    } finally {
+      state.isPaginating = false;
+    }
+  };
+
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.itemsTotalCount,
+    itemsLength: state.items?.length || 0,
+    state: state,
+    scrollElement: '.scroll-wrapper__slot'
+  });
 };
 
 const handleOpenSelectedVisible = (): void => {
@@ -370,7 +418,8 @@ const filterTypeWorkers = async (item: ISwitchEmitItem<StockOrderType>) => {
   }
   state.keyOperationTable = uuidv4();
   state.page = 0;
-  await unmountRefreshFilter();
+  state.isLoading = true;
+  state.items = await unmountRefreshFilter();
 };
 
 const setSelectedColumnOptions = (): void => {
@@ -475,8 +524,6 @@ watch(isOpen, () => {
 });
 
 const printPage = () => {
-  state.loader = true;
-
   nextTick(() => {
     print({
       printable: 'online-tablo',
@@ -506,14 +553,17 @@ const printPage = () => {
       }
     `
     });
-
-    state.loader = false;
   });
 };
 
 onMounted(() => {
+  state.isLoading = true;
   updateTour();
   setSelectedColumnOptions();
+});
+
+onUnmounted(() => {
+  state.items = [];
 });
 </script>
 
@@ -539,11 +589,12 @@ onMounted(() => {
 }
 
 .content-block {
+  width: 100%;
   background-color: var(--white);
   padding: 15px;
   border-radius: 5px;
   overflow: auto;
-  /*height: calc(100vh - 340px);*/
+  height: calc(100vh - 340px);
 
   &.content-block-small {
     margin-left: 390px;

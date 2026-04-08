@@ -69,6 +69,13 @@ export const onlineBoardProductionTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="BoardFilters-Settings"]' },
+    content: {
+      title: 'Конфигурация таблицы',
+      description: 'Настройка отображения таблицы.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="OnlineBoard-SwitchType"]' },
     content: {
       title: 'Тип производства',

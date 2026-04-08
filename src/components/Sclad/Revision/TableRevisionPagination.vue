@@ -48,6 +48,7 @@
               :class="`${transformToClasses(item.label, ['revision', 'table'])}`"
               :colspan="state.revisionTableItems.header.length - i <= 1 ? 2 : 1"
               :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
+              :data-tour-id="getRevisionTableHeaderTourId(item.label)"
               :rowspan="state.revisionTableItems.header.length - i >= 2 ? 2 : 1"
             >
               {{ $tt(item.label) }}
@@ -59,6 +60,7 @@
           <YTableTh
             class="revision__table-pagination-current blue"
             data-testid="TableRevisionPagination-TableHead-current"
+            data-tour-id="TableRevisionPagination-Thead-Current"
             scope="col"
           >
             {{ $tt('revision.table.current') }}
@@ -66,6 +68,7 @@
           <YTableTh
             class="revision__table-pagination-actual blue"
             data-testid="TableRevisionPagination-TableHead-actual"
+            data-tour-id="TableRevisionPagination-Thead-Actual"
             scope="col"
           >
             {{ $tt('revision.table.actual') }}
@@ -77,6 +80,7 @@
         <YSearch
           v-model="state.searchString"
           data-testid="TableRevisionPagination-SearchInput"
+          data-tour-id="TableRevisionPagination-Search"
           show-history
           :placeholder="props.searchStringPlaceholder"
           @enter="keySearch"
@@ -85,7 +89,7 @@
 
       <template #body>
         <template v-if="state.loader">
-          <YTableRow v-for="l in 5" :key="l" class="revision__row">
+          <YTableRow v-for="l in 25" :key="l" class="revision__row">
             <YTableTd v-for="i in countColumn" :key="i" class="revision__td">
               <YSkeleton class="revision__skeleton" />
             </YTableTd>
@@ -239,6 +243,19 @@ import { useEquipmentStore } from '@/stores/equipment';
 import { useInventaryStore } from '@/stores/inventary';
 
 const route = useRoute();
+
+const getRevisionTableHeaderTourId = (label: string) => {
+  switch (label) {
+    case 'revision.table.factoryNumber':
+      return 'TableRevisionPagination-Thead-RevisionTableFactoryNumber';
+    case 'revision.table.designation':
+      return 'TableRevisionPagination-Thead-RevisionTableDesignation';
+    case 'revision.table.name':
+      return 'TableRevisionPagination-Thead-RevisionTableName';
+    default:
+      return `TableRevisionPagination-Thead-${toPascalCase(label)}`;
+  }
+};
 
 const detalStore = useDetalStore();
 const productStore = useProductStore();

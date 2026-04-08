@@ -44,16 +44,18 @@
             </Chip>
           </div>
 
-          <TableComplect
-            class="complect-idz__table"
-            data-testid="CompletIzd-Content-Table-Table"
-            :is-loading="stateTable.loader"
-            :is-paginating="stateTable.isPaginating"
-            :items="stateTable.items"
-            :type="IzdType.product"
-            @unmount-scroll="callPagination"
-            @unmount-search="unmountSearch"
-          />
+          <div class="complect-idz__table-overflow">
+            <TableComplect
+              class="complect-idz__table"
+              data-testid="CompletIzd-Content-Table-Table"
+              :is-loading="stateTable.loader"
+              :is-paginating="stateTable.isPaginating"
+              :items="stateTable.items"
+              :type="IzdType.product"
+              @unmount-scroll="callPagination"
+              @unmount-search="unmountSearch"
+            />
+          </div>
         </div>
       </div>
     </template>
@@ -141,7 +143,6 @@ onMounted(async () => {
   width: 100%;
   display: grid;
   align-content: start;
-  overflow-y: hidden;
   grid-area: table;
   height: calc(100vh - 230px);
   padding: 10px;
@@ -152,12 +153,23 @@ onMounted(async () => {
   background-color: var(--white);
 }
 
+.complect-idz__table-overflow {
+  overflow: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scrollbar-width: none; /* Firefox */
+}
+
+.complect-idz__table-overflow::-webkit-scrollbar {
+  display: none;
+}
+
 .complect-idz__chips {
   display: flex;
   gap: 10px;
 }
 
 .complect-idz__table {
-  max-height: calc(100vh - 250px);
+  height: calc(100vh - 310px);
 }
 </style>

@@ -204,7 +204,7 @@
 
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 5" :key="l" class="deficit-detal-table__row">
+        <YTableRow v-for="l in 25" :key="l" class="deficit-detal-table__row">
           <YTableTd v-for="i in 19" :key="i" class="deficit-detal-table__td">
             <YSkeleton class="deficit-detal-table__skeleton" />
           </YTableTd>

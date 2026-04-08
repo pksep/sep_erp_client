@@ -74,7 +74,7 @@
 
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 5" :key="l" class="order-suppliers-table__row">
+        <YTableRow v-for="l in 25" :key="l" class="order-suppliers-table__row">
           <YTableTd v-for="i in 7" :key="i" class="order-suppliers-table__td">
             <YSkeleton class="order-suppliers-table__skeleton" />
           </YTableTd>

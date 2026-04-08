@@ -37,3 +37,11 @@ export interface IFilterActionTypeProps extends IDataTestidProp {
 }
 
 export interface IFilterUserProps extends IDataTestidProp {}
+
+export interface IFilterTypeMaterialProps extends IDataTestidProp {
+  instance: number;
+}
+
+export interface IFilterTypeMaterialEmit {
+  (e: 'unmount-change', values: string[] | string): void;
+}

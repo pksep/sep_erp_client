@@ -287,7 +287,7 @@ onUnmounted(() => {
 }
 
 .coming-to-sclad__table {
-  max-height: calc(100vh - 330px);
+  height: calc(100vh - 330px);
 }
 
 .coming-to-sclad__table-wrapper:has(.scroll-wrapper__track_vertical) {

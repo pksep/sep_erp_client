@@ -68,6 +68,7 @@
             <SettingsChip
               v-model="state.isOpenSettings"
               data-testid="Metalloworking-Content-WithFilters-Filters-Settings"
+              data-tour-id="Metalloworking-Settings"
             />
           </div>
 

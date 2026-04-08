@@ -264,7 +264,7 @@ onMounted(async () => {
 }
 
 .table-operation-body__table {
-  max-height: calc(100vh - 310px);
+  height: calc(100vh - 310px);
 }
 
 .table-operation-body__select-сolumn {

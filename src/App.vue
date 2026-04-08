@@ -28,7 +28,6 @@
     <VOnboardingWrapper
       v-if="onboardingStore.isTourRunning"
       ref="wrapper"
-      v-model:index="onboardingStore.currentStep"
       :options="{
         labels: {
           previousButton: 'Назад',
@@ -53,7 +52,7 @@
       @exit="onFinish"
       @finish="onFinish"
     >
-      <template #default="{ step, next, previous, exit, isFirst, isLast }">
+      <template #default="{ step, exit, index }">
         <VOnboardingStep class="base-tour-step">
           <div class="base-tour">
             <div class="base-tour__main">
@@ -78,10 +77,10 @@
 
             <div class="base-tour__buttons">
               <YButton
-                v-if="!isFirst"
+                v-if="hasPreviousVisibleTourStep(index)"
                 class="base-tour__button"
                 type="secondary"
-                @click="previous"
+                @click="goToPreviousVisibleTourStep(index)"
               >
                 Назад
               </YButton>
@@ -89,9 +88,9 @@
               <YButton
                 id="tour-next-btn"
                 class="base-tour__button"
-                @click="next"
+                @click="goToNextVisibleTourStep(index)"
               >
-                {{ isLast ? 'Закрыть' : 'Далее' }}
+                {{ hasNextVisibleTourStep(index) ? 'Далее' : 'Закрыть' }}
               </YButton>
             </div>
           </div>
@@ -138,7 +137,124 @@ const onboardingStore = useOnboardingStore();
 
 const wrapper = ref(null);
 const tourDialog = ref<HTMLDialogElement | null>(null);
-const { start, finish } = useVOnboarding(wrapper);
+const { start, finish, goToStep } = useVOnboarding(wrapper);
+
+const waitForAnimationFrame = () =>
+  new Promise(resolve => requestAnimationFrame(resolve));
+
+const isStepVisible = (step?: { attachTo?: { element: string } }) => {
+  const selector = step?.attachTo?.element;
+
+  if (!selector) return true;
+
+  return !!document.querySelector(selector);
+};
+
+const waitForStepElement = async (selector?: string, timeout = 300) => {
+  if (!selector) return true;
+
+  if (document.querySelector(selector)) return true;
+
+  await nextTick();
+  await waitForAnimationFrame();
+
+  if (document.querySelector(selector)) return true;
+
+  return await new Promise<boolean>(resolve => {
+    const observer = new MutationObserver(() => {
+      if (document.querySelector(selector)) {
+        observer.disconnect();
+        resolve(true);
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true
+    });
+
+    window.setTimeout(() => {
+      observer.disconnect();
+      resolve(!!document.querySelector(selector));
+    }, timeout);
+  });
+};
+
+const findVisibleTourStepIndex = (startIndex: number, direction: 1 | -1) => {
+  for (
+    let index = startIndex;
+    index >= 0 && index < onboardingStore.activeTour.length;
+    index += direction
+  ) {
+    if (isStepVisible(onboardingStore.activeTour[index])) {
+      return index;
+    }
+  }
+
+  return -1;
+};
+
+const resolveVisibleTourStepIndex = async (
+  targetIndex: number,
+  direction: 1 | -1
+) => {
+  const step = onboardingStore.activeTour[targetIndex];
+
+  if (!step) return -1;
+
+  const selector = step.attachTo?.element;
+
+  if (await waitForStepElement(selector)) {
+    return targetIndex;
+  }
+
+  return findVisibleTourStepIndex(targetIndex + direction, direction);
+};
+
+const setVisibleTourStep = async (targetIndex: number, direction: 1 | -1) => {
+  const resolvedIndex = await resolveVisibleTourStepIndex(
+    targetIndex,
+    direction
+  );
+
+  if (resolvedIndex === -1) {
+    onFinish();
+    return;
+  }
+
+  if (resolvedIndex !== onboardingStore.currentStep) {
+    goToStep(resolvedIndex);
+    onboardingStore.currentStep = resolvedIndex;
+  }
+};
+
+const hasPreviousVisibleTourStep = (index: number) =>
+  findVisibleTourStepIndex(index - 1, -1) !== -1;
+
+const hasNextVisibleTourStep = (index: number) =>
+  findVisibleTourStepIndex(index + 1, 1) !== -1;
+
+const goToPreviousVisibleTourStep = async (index: number) => {
+  const previousIndex = findVisibleTourStepIndex(index - 1, -1);
+
+  if (previousIndex !== -1) {
+    goToStep(previousIndex);
+    onboardingStore.currentStep = previousIndex;
+  }
+};
+
+const goToNextVisibleTourStep = async (index: number) => {
+  const nextIndex = await resolveVisibleTourStepIndex(index + 1, 1);
+
+  if (nextIndex === -1) {
+    onFinish();
+    return;
+  }
+
+  goToStep(nextIndex);
+  onboardingStore.currentStep = nextIndex;
+};
 
 const handleGlobalKeydown = (event: KeyboardEvent) => {
   if (onboardingStore.isTourRunning && event.key === 'Enter') {
@@ -150,16 +266,6 @@ const handleGlobalKeydown = (event: KeyboardEvent) => {
     const nextBtn = document.getElementById('tour-next-btn');
     if (nextBtn) {
       nextBtn.click();
-    } else {
-      // Фолбэк, если кнопки почему-то нет
-      if (
-        onboardingStore.currentStep >=
-        onboardingStore.activeTour.length - 1
-      ) {
-        onboardingStore.stopTour();
-      } else {
-        onboardingStore.currentStep++;
-      }
     }
   }
 };
@@ -206,38 +312,14 @@ watch(
         tourDialog.value.showModal();
       }
       start();
+      onboardingStore.currentStep = 0;
+      await setVisibleTourStep(0, 1);
     } else {
       window.removeEventListener('keydown', handleGlobalKeydown, true);
       finish();
       // Закрываем туровый диалог при завершении тура, чтобы разблокировать интерфейс
       if (tourDialog.value?.open) {
         tourDialog.value.close();
-      }
-    }
-  }
-);
-
-// Следим за текущим шагом: если элемент шага не найден в DOM, пропускаем шаг вперёд.
-// Это защищает от зависания тура, если элемент исчезает в процессе навигации.
-watch(
-  () => onboardingStore.currentStep,
-  async newStep => {
-    if (!onboardingStore.isTourRunning) return;
-    // Ждём отрисовки DOM
-    await nextTick();
-    await new Promise(resolve => requestAnimationFrame(resolve));
-
-    const step = onboardingStore.activeTour[newStep];
-    if (!step) return;
-
-    const selector = step.attachTo?.element;
-    if (selector && !document.querySelector(selector)) {
-      // Элемент не найден — пропускаем
-      if (newStep >= onboardingStore.activeTour.length - 1) {
-        // Последний шаг — завершаем тур
-        onboardingStore.stopTour();
-      } else {
-        onboardingStore.currentStep = newStep + 1;
       }
     }
   }

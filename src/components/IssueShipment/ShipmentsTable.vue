@@ -236,7 +236,7 @@
 
           <template #body>
             <template v-if="state.loader">
-              <YTableRow v-for="l in 5" :key="l" class="shipments-table__row">
+              <YTableRow v-for="l in 25" :key="l" class="shipments-table__row">
                 <YTableTd v-for="i in 18" :key="i" class="shipments-table__td">
                   <YSkeleton class="shipments-table__skeleton" />
                 </YTableTd>
@@ -438,22 +438,42 @@
                   width="100"
                   :data-testid="`${props.dataTestid}-Tbody-Status${shipments.id}`"
                 >
-                  <YBadges
-                    v-if="!!shipments.status"
-                    class="badge"
-                    disabled
-                    readonly
-                    :data-testid="`${props.dataTestid}-Status-Badge`"
-                    :text="shipments.status"
-                    :type="
-                      {
-                        Удалено: 'pink',
-                        Отгружено: 'green',
-                        Заказано: 'orange',
-                        Просрочено: 'red'
-                      }[shipments.status]
-                    "
-                  />
+                  <div class="shipments-table__wrapper">
+                    <YBadges
+                      v-if="!!shipments.status"
+                      class="badge"
+                      disabled
+                      readonly
+                      :data-testid="`${props.dataTestid}-Status-Badge`"
+                      :text="shipments.status"
+                      :type="
+                        {
+                          Удалено: 'pink',
+                          Отгружено: 'green',
+                          Заказано: 'orange',
+                          Просрочено: 'red'
+                        }[shipments.status]
+                      "
+                    />
+                  </div>
+                </YTableTd>
+
+                <!-- Дата плановой отгрузки -->
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  width="119"
+                  :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
+                >
+                  {{ getLocalDate(shipments.date_shipments) }}
+                </YTableTd>
+
+                <!-- Дата фактической отгрузки -->
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  width="119"
+                  :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
+                >
+                  {{ getLocalDate(shipments.date_shipments) }}
                 </YTableTd>
 
                 <!-- Дата плановой готовности склада -->
@@ -1137,7 +1157,7 @@ defineExpose({
 div.shipments-content {
   &:not(:has(.in-modal)).is-sclad {
     height: fit-content;
-    max-height: calc(100vh - 318px);
+    height: calc(100vh - 318px);
   }
 
   &:not(:has(.is-sclad)):not(:has(.in-modal)) {
@@ -1146,7 +1166,7 @@ div.shipments-content {
     border-radius: 10px;
 
     .shipments-table {
-      max-height: calc(100vh - 300px);
+      height: calc(100vh - 300px);
     }
   }
 
@@ -1159,7 +1179,7 @@ div.shipments-content {
 }
 
 .shipments-table {
-  max-height: calc(100vh - 320px);
+  height: calc(100vh - 320px);
   color: var(--text-color);
 
   & th {
@@ -1276,10 +1296,6 @@ td:is(
 
 .table-yui-kit__tr_total td {
   background-color: var(--white);
-}
-
-.table-yui-kit__tr:nth-child(2n) td {
-  background-color: var(--background-light-color);
 }
 
 .table-yui-kit__td_result {

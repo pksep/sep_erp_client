@@ -107,6 +107,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
 
       executerType = ExecutiveTypeEnum.user;
     }
+
     return {
       id: item.operationId,
       operationPosId: item.operationPositionId,

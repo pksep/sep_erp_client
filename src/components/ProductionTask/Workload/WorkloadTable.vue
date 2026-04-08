@@ -7,6 +7,7 @@
       >
         <YTableTh
           class="workload-table__th workload-table__th_operation"
+          data-tour-id="WorkloadTable-Th-Executer"
           :data-testid="`${dataTestid}-HeadRow-ThOperation`"
         >
           {{ executerLabel }}
@@ -14,6 +15,7 @@
 
         <YTableTh
           class="workload-table__th workload-table__th_number"
+          data-tour-id="WorkloadTable-Th-Number"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
         >
           №
@@ -21,6 +23,7 @@
 
         <YTableTh
           class="workload-table__th workload-table__th_executer"
+          data-tour-id="WorkloadTable-Th-Operation"
           :data-testid="`${dataTestid}-HeadRow-ThExecuter`"
         >
           Операция
@@ -29,6 +32,7 @@
         <YTableTh
           class="workload-table__th workload-table__th_debt workload-table__th_past"
           :data-testid="`${dataTestid}-HeadRow-ThDate`"
+          :data-tour-id="`WorkloadTable-Th-Debt`"
         >
           Задолжность
         </YTableTh>
@@ -45,6 +49,7 @@
             }
           ]"
           :data-testid="`${dataTestid}-HeadRow-ThDate`"
+          :data-tour-id="`WorkloadTable-Th-Date-${idx}`"
         >
           {{ getLocalDate(date) }}
 
@@ -412,10 +417,20 @@ td.workload-table__td_cells {
   background-color: var(--white);
   border-left: 0.5px solid var(--border-color);
   border-top: 0.5px solid var(--border-color);
+
+  transition: all 0.2s ease;
 }
 
-.workload-table__wrapper > .workload-table__cell {
+.workload-table__row:hover .workload-table__wrapper .workload-table__cell {
+  background-color: var(--primary-hover-light-color);
+}
+
+.workload-table__cells > .workload-table__cell {
   border-left: none;
+  background-color: transparent;
+}
+
+.workload-table__cells:nth-child(2) > .workload-table__cell {
   border-top: none;
 }
 
@@ -425,7 +440,9 @@ td.workload-table__td_cells {
   border-top: 0.5px solid transparent;
 }
 
-.workload-table__cell.workload-table__td_red {
+.workload-table__row
+  .workload-table__wrapper
+  .workload-table__cell.workload-table__td_red {
   background-color: var(--ban-active-color);
 }
 .workload-table__cell_number {

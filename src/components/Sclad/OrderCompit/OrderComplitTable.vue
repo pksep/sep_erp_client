@@ -83,7 +83,7 @@
 
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 5" :key="l" class="order-complit-table__row">
+        <YTableRow v-for="l in 25" :key="l" class="order-complit-table__row">
           <YTableTd v-for="i in 9" :key="i" class="order-complit-table__td">
             <YSkeleton class="order-complit-table__skeleton" />
           </YTableTd>
