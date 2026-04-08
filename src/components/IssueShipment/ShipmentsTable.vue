@@ -442,6 +442,13 @@
                     <YCalendar
                       is-select-time
                       :set-date="shipments.warehouseReadinessDate"
+                      @change="
+                        value =>
+                          handleChangeWarehouseDate(
+                            value,
+                            shipments.stockOrderItemId
+                          )
+                      "
                     />
                   </div>
 
