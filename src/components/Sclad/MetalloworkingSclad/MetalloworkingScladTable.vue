@@ -106,6 +106,30 @@
         </YTableTh>
 
         <YTableTh
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-ware-house"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.has('warehouseReadinessDate'),
+            'no-print': !props.selectedColumns.has('warehouseReadinessDate')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
+        >
+          Дата плановой готовности склада
+        </YTableTh>
+
+        <YTableTh
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-required"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.has('requiredDate'),
+            'no-print': !props.selectedColumns.has('requiredDate')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
+        >
+          Требуемое время готовности
+        </YTableTh>
+
+        <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_data-shipment"
           :class="{
             'metalloworking-sclad-table__th_selected':
@@ -211,7 +235,7 @@
           class="metalloworking-sclad-table__row"
         >
           <YTableTd
-            v-for="i in 14"
+            v-for="i in 16"
             :key="i"
             class="metalloworking-sclad-table__td"
           >
@@ -382,6 +406,33 @@
             {{ item.ordered }}
           </YTableTd>
 
+          <!-- Дата плановой готовности склада -->
+          <YTableTd
+            class="metalloworking-sclad-table__td link center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('dateShipment'),
+              'no-print': !props.selectedColumns.has('dateShipment')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
+            @click.stop="handleOpenEdit(item)"
+          >
+            {{ item.warehouseReadinessDate }}
+          </YTableTd>
+
+          <!-- Требуемое время готовности -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('dateShipment'),
+              'no-print': !props.selectedColumns.has('dateShipment')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
+          >
+            {{ item.requiredDate }}
+          </YTableTd>
+
           <!-- Дата плановой отгрузки -->
           <YTableTd
             class="metalloworking-sclad-table__td"
@@ -482,7 +533,7 @@
 
       <YTableRow v-if="isPaginating" class="metalloworking-sclad-table__row">
         <YTableTd
-          v-for="i in 14"
+          v-for="i in 16"
           :key="i"
           class="metalloworking-sclad-table__td"
         >
@@ -721,6 +772,18 @@ const init = (): void => {
   checkAndSetTotalSelect();
 };
 
+const handleOpenEdit = (item: IMetalloworkingScladExtensionTableItem): void => {
+  state.selectedDetal = {
+    id: item.entityId,
+    name: item.name,
+    designation: item.designation
+  };
+
+  state.selectedMetalloworkingId = item.id;
+
+  state.isShowEdit = true;
+};
+
 /**
  * Вовзращает массив с дополнительными полями для взаимодействия в таблице
  * @param items
@@ -744,15 +807,7 @@ const getItemsWithActions = (
         {
           value: 'Редактирование',
           function: () => {
-            state.selectedDetal = {
-              id: item.entityId,
-              name: item.name,
-              designation: item.designation
-            };
-
-            state.selectedMetalloworkingId = item.id;
-
-            state.isShowEdit = true;
+            handleOpenEdit(item);
           }
         }
       ]
@@ -798,6 +853,11 @@ th.metalloworking-sclad-table__th {
   width: 205px;
 }
 
+.metalloworking-sclad-table__th_date-ware-house {
+  width: 130px;
+}
+
+.metalloworking-sclad-table__th_date-required,
 .metalloworking-sclad-table__th_ordered-by-production,
 .metalloworking-sclad-table__th_orderd,
 .metalloworking-sclad-table__th_data-urgency,

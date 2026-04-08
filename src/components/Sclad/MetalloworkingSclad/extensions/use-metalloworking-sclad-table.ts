@@ -103,6 +103,16 @@ const useMetalloworkinScladTable = (options?: {
       },
 
       {
+        label: 'warehouseReadinessDate',
+        field: 'warehouseReadinessDate'
+      },
+
+      {
+        label: 'requiredDate',
+        field: 'requiredDate'
+      },
+
+      {
         label: 'dateShipment',
         field: 'dateShipment'
       },
@@ -305,7 +315,9 @@ const useMetalloworkinScladTable = (options?: {
     item: ModelMetaloworking & {
       tech_process?: ModelTechProcess;
       precentCreated: string;
+      calculatedCreateTime: string;
       production_operation_pos?: ModelProductionOperationPos[];
+
       production_task?: [
         {
           production_operation_pos?: ModelProductionOperationPos[];
@@ -347,7 +359,9 @@ const useMetalloworkinScladTable = (options?: {
       operations: item?.tech_process?.operations?.length || 0,
       ordered: moreMinusNum(item?.kolvo_shipments - item?.kolvo_create),
       orderedByProduction,
-      readness: Number(item?.precentCreated)
+      readness: Number(item?.precentCreated),
+      requiredDate: getLocalDate(item?.calculatedCreateTime, '-'),
+      warehouseReadinessDate: getLocalDate('', '-')
     };
   };
 
