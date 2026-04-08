@@ -10,9 +10,23 @@
         :data-testid="`${dataTestid}-HeadRow`"
       >
         <YTableTh
-          class="deficit-izd-table__th deficit-izd-table__th_checkbox"
-          data-testid="DeficitIzdTable-HeadRow-TotalCheckbox"
-        />
+          class="deficit-izd-table__th"
+          :data-testid="`${dataTestid}-HeadRow-TotalCheckbox`"
+        >
+          <div
+            class="deficit-izd-table__wrapper"
+            :data-testid="`${dataTestid}-HeadRow-TotalCheckbox-Wrapper`"
+          >
+            <YCheckbox
+              v-model="state.isAllSelected"
+              class="deficit-izd-table__checkbox"
+              size="small"
+              :data-testid="`${dataTestid}-HeadRow-TotalCheckbox-Wrapper-Checkbox`"
+              :disabled="isTotalSelectDiable"
+              @change="handleChangeAllSelect"
+            />
+          </div>
+        </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_popover"
@@ -423,7 +437,7 @@ import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
 import { ModelProductDeficit, statusWorkingsDeficit } from '@pksep/zod-shared';
 
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { getTimeFromHour } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
@@ -452,6 +466,8 @@ const state = reactive<{
   selectedItems: [],
   isAllSelected: false
 });
+
+const isTotalSelectDiable = computed(() => state.products.length === 0);
 
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
@@ -491,16 +507,20 @@ const handleSearch = (value: string): void => {
   emit('unmount-search', value || state.seartchString);
 };
 
+const handleChangeAllSelect = (isSelect: boolean): void => {
+  state.products.forEach(product => {
+    product.isSelect = isSelect;
+  });
+
+  setSelectedItems();
+
+  emit('unmount-select', state.selectedItems);
+};
+
 const handleChangeSelectProduct = (
   isSelected: boolean,
   product: IProductDeficitWithProps
 ): void => {
-  if (isSelected) {
-    state.products.forEach(product => {
-      product.isSelect = false;
-    });
-  }
-
   product.isSelect = isSelected;
 
   setSelectedItems();
