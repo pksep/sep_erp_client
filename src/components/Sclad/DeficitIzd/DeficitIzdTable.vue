@@ -197,7 +197,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 25" :key="l" class="deficit-izd-table__row">
-          <YTableTd v-for="i in 17" :key="i" class="deficit-izd-table__td">
+          <YTableTd v-for="i in 18" :key="i" class="deficit-izd-table__td">
             <YSkeleton class="deficit-izd-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -294,7 +294,7 @@
             class="deficit-izd-table__td center"
             :data-testid="`${dataTestid}-Row-DatePlaneReady`"
           >
-            {{ product.datePlane }}
+            {{ product.datePlaneReadyStorage }}
           </YTableTd>
 
           <!-- Дата плановой отгрузки -->
@@ -612,8 +612,8 @@ const setProducts = (): void => {
       popoverOptions,
       datePlane,
       recommendedBalance,
-      ...product,
-      datePlaneReadyStorage: getLocalDate(product.warehouseReadinessDate)
+      datePlaneReadyStorage: getLocalDate(product.warehouseReadinessDate, '-'),
+      ...product
     };
   });
 };

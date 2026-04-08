@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     class="modal-start-production"
-    width="760px"
+    width="900px"
     @unmount-close="unmountCloseModal"
   >
     <template #title>{{ $t('startProduction.title') }}</template>
@@ -73,21 +73,28 @@
                 data-testid="ModalStartProduction-ComplectationTableHeader-Row"
               >
                 <YTableTh
-                  class="modal-start-production__th"
+                  class="modal-start-production__th modal-start-production__th_designation"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Designation"
                 >
                   {{ $t('startProduction.table.headers.designation') }}
                 </YTableTh>
 
                 <YTableTh
-                  class="modal-start-production__th"
+                  class="modal-start-production__th modal-start-production__th_name"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Name"
                 >
                   {{ $t('startProduction.table.headers.name') }}
                 </YTableTh>
 
                 <YTableTh
-                  class="modal-start-production__th"
+                  class="modal-start-production__th modal-start-production__th_date"
+                  data-testid="ModalStartProduction-ComplectationTableHeader-Date"
+                >
+                  Дата требуемой готовности склада
+                </YTableTh>
+
+                <YTableTh
+                  class="modal-start-production__th modal-start-production__th_count"
                   data-testid="ModalStartProduction-ComplectationTableHeader-OrderQuantity"
                 >
                   {{
@@ -96,7 +103,7 @@
                 </YTableTh>
 
                 <YTableTh
-                  class="modal-start-production__th"
+                  class="modal-start-production__th modal-start-production__th_recomendation"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Recommendation"
                 >
                   {{
@@ -107,7 +114,7 @@
                 </YTableTh>
 
                 <YTableTh
-                  class="modal-start-production__th"
+                  class="modal-start-production__th modal-start-production__th_quantity"
                   data-testid="ModalStartProduction-ComplectationTableHeader-MyQuantity"
                 >
                   {{ $t('startProduction.table.headers.myQuantity') }}
@@ -132,12 +139,27 @@
                   class="modal-start-production__td"
                   data-testid="ModalStartProduction-ComplectationTable-TypeName"
                 >
-                  {{ izd.name }}
-                  <AlertTriangle
-                    v-if="izd?.attention"
-                    :text="izd?.description"
-                  />
-                  <DiscontinuedIcon v-if="izd.discontinued" />
+                  <TableNameCell
+                    :attention="izd.attention"
+                    :description="izd?.description"
+                    :discontinued="izd.discontinues"
+                    :is-link="false"
+                  >
+                    {{ izd.name }}
+                  </TableNameCell>
+                </YTableTd>
+
+                <YTableTd
+                  class="modal-start-production__td modal-start-production__td_center"
+                  data-testid="ModalStartProduction-ComplectationTable-ShipmentsKolvo"
+                >
+                  <div class="modal-start-production__wrapper">
+                    <YCalendar
+                      is-select-time
+                      :set-date="izd.requiredDate"
+                      @change="value => handleChangePositionDate(value, izd)"
+                    />
+                  </div>
                 </YTableTd>
 
                 <YTableTd
@@ -248,9 +270,8 @@ import { showMessage } from '@/utils';
 import { dateToTimestampFormat } from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const stockOrderStore = useStockOrderStore();
 const emit = defineEmits<IModalStartProductionEmit>();
@@ -287,7 +308,8 @@ watch(
       myQuantity: parametr.myQuantity || parametr.my_kolvo || 0,
       recommendedBalance: parametr.myQuantity || parametr.quantity || 0,
       shipmentsCount: parametr.shipments_kolvo || parametr.shipmentsCount || 0,
-      minRemaining: parametr.min_remaining || parametr.minRemaining || 0
+      minRemaining: parametr.min_remaining || parametr.minRemaining || 0,
+      requiredDate: null
     }));
 
     const count =
@@ -306,6 +328,15 @@ const changeKolvo = (idx, value): void => {
       'w'
     );
   state.komplect[idx].my_kolvo = value;
+};
+
+const handleChangePositionDate = (
+  value: Date | null,
+  izd: {
+    requiredDate: Date | null;
+  }
+): void => {
+  izd.requiredDate = value;
 };
 
 const start = async (): Promise<void> => {
@@ -327,6 +358,7 @@ const start = async (): Promise<void> => {
 
     data['my_kolvo'] = Number(komplect.myQuantity);
     data['shipments_kolvo'] = komplect.shipments_kolvo;
+    data['warehouseReadinessDate'] = komplect.requiredDate;
 
     working.push({
       ...data,
@@ -407,26 +439,29 @@ th.modal-start-production__th {
   hyphens: auto;
   overflow-wrap: break-word;
 }
-.modal-start-production__th:nth-child(1) {
-  width: 100px;
+.modal-start-production__th_designation {
+  width: 90px;
 }
 
-.modal-start-production__th:nth-child(2) {
-  width: 308px;
+.modal-start-production__th_name {
+  width: 149px;
 }
 
-.modal-start-production__th:nth-child(3) {
-  --th-horizontal-padding: 3px;
-  width: 95px;
+th.modal-start-production__th_date {
+  hyphens: none;
+  width: 300px;
 }
 
-th.modal-start-production__th:nth-child(4) {
-  --th-horizontal-padding: 3px;
+th.modal-start-production__th_count {
+  --th-horizontal-padding: 0px;
+  width: 85px;
+}
 
+th.modal-start-production__th_recomendation {
   width: 115px;
 }
 
-.modal-start-production__th:nth-child(5) {
+.modal-start-production__th_quantity {
   width: 80px;
 }
 
@@ -451,11 +486,20 @@ fieldset.modal-start-production__input.minor {
   gap: 20px;
 }
 
+:deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
+  padding: 0;
+  min-height: fit-content;
+}
+
 .modal-start-production__textarea textarea {
   height: 140px;
 }
 
 .modal-shipments-to-ized__copy {
   cursor: pointer;
+}
+
+.modal-start-production__wrapper {
+  display: flex;
 }
 </style>

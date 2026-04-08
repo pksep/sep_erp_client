@@ -37,37 +37,15 @@
             class="task-by-user__filter"
             data-testid="TaskByUser-Content-LabelDateTime"
           >
-            <div
-              class="task-by-user__label-title"
-              data-testid="TaskByUser-Content-LabelDateTime-Title"
-            >
-              Дата:
-            </div>
-
             <YCalendar
               class="task-by-user__date"
               data-testid="TaskByUser-Content-LabelDateTime-DatePicter"
               data-tour-id="TaskByUser-Filter-Date"
+              is-select-time
               is-small
               :set-date="date"
               @change="handleChangeDate"
             />
-
-            <div
-              class="task-by-user__label-title"
-              data-testid="TaskByUser-Content-LabelDateTime-Time"
-            >
-              Время:
-            </div>
-
-            <div data-tour-id="TaskByUser-Filter-Time">
-              <YTimePicker
-                data-testid="TaskByUser-Content-LabelDateTime-TimePicter"
-                hide-clear-button
-                :model-value="date"
-                @update:model-value="handleChangeTime"
-              />
-            </div>
 
             <YCalendar
               data-tour-id="TaskByUser-Filter-Range"
@@ -549,13 +527,9 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
   };
 };
 
-const handleChangeTime = (newDate: Date): void => {
-  date.value = new Date(newDate);
-};
-
 const handleChangeDate = (newDate: Date): void => {
-  const hours = date.value.getHours();
-  const minuts = date.value.getMinutes();
+  const hours = newDate.getHours();
+  const minuts = newDate.getMinutes();
 
   const formatedDate = new Date(
     newDate.getFullYear(),
@@ -564,6 +538,7 @@ const handleChangeDate = (newDate: Date): void => {
     hours,
     minuts
   );
+
   handleChange(formatedDate);
 };
 
@@ -767,17 +742,9 @@ onUnmounted(() => {
   align-self: flex-start;
 }
 
-:deep(.date-picker-yui-kit__header-btn_table-view) {
-  padding: 9px 10px !important;
-}
-
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
   padding: 0;
   min-height: fit-content;
-}
-
-.task-by-user__date:deep(.date-picker-close-yui-kit) {
-  display: none !important;
 }
 
 .task-by-user__accordion {

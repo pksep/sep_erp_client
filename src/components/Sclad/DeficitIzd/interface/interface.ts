@@ -32,4 +32,5 @@ export interface IProductDeficitWithProps extends ModelProductDeficit {
   datePlane: string;
   datePlaneReadyStorage: string;
   recommendedBalance: number;
+  warehouseReadinessDate: string | null;
 }

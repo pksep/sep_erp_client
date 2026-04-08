@@ -42,6 +42,7 @@ export interface IDeficitCbedItem extends IAttentionState, IDiscontinuedState {
   realRemaining: number;
   shipmentsCount: number;
   listCbed: EntityCommonSpecificationArray | null;
+  warehouseReadinessDate: string;
 }
 
 export interface IDeficitCbedTableItem

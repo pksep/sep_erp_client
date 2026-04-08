@@ -37,37 +37,15 @@
             class="task-by-equipment__filter"
             data-testid="TaskByEquipment-Content-LabelDateTime"
           >
-            <div
-              class="task-by-equipment__label-title"
-              data-testid="TaskByEquipment-Content-LabelDateTime-Title"
-            >
-              Дата:
-            </div>
-
             <YCalendar
               class="task-by-equipment__date"
               data-testid="TaskByEquipment-Content-LabelDateTime-DatePicter"
               data-tour-id="TaskByEquipment-Filter-Date"
+              is-select-time
               is-small
               :set-date="date"
               @change="handleChangeDate"
             />
-
-            <div
-              class="task-by-equipment__label-title"
-              data-testid="TaskByEquipment-Content-LabelDateTime-Time"
-            >
-              Время:
-            </div>
-
-            <div data-tour-id="TaskByEquipment-Filter-Time">
-              <YTimePicker
-                data-testid="TaskByEquipment-Content-LabelDateTime-TimePicter"
-                hide-clear-button
-                :model-value="date"
-                @update:model-value="handleChangeTime"
-              />
-            </div>
 
             <YCalendar
               data-tour-id="TaskByEquipment-Filter-Range"
@@ -358,10 +336,6 @@ const unmountChangeIndex = async (): Promise<void> => {
 
 const unmountSearch = (value: string): void => {
   state.searchString = value;
-};
-
-const handleChangeTime = (newDate: Date): void => {
-  date.value = new Date(newDate);
 };
 
 const handleChangeDate = (newDate: Date): void => {
@@ -849,17 +823,9 @@ onMounted(async () => {
   align-items: center;
 }
 
-:deep(.date-picker-yui-kit__header-btn_table-view) {
-  padding: 9px 10px !important;
-}
-
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
   padding: 0;
   min-height: fit-content;
-}
-
-.task-by-equipment__date:deep(.date-picker-close-yui-kit) {
-  display: none !important;
 }
 
 .task-by-equipment__accordion {
