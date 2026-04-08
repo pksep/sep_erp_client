@@ -1717,8 +1717,8 @@ td.operation-table__cell_left,
 }
 
 .operation-table__skeleton_image {
-  width: 86px;
-  height: 75px;
+  width: 100px;
+  height: 100px;
   margin: 0 auto;
 }
 
