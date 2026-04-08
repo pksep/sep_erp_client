@@ -10,7 +10,7 @@
         :data-testid="`${dataTestid}-HeadRow`"
       >
         <YTableTh
-          class="deficit-izd-table__th"
+          class="deficit-izd-table__th deficit-izd-table__th_checkbox"
           :data-testid="`${dataTestid}-HeadRow-TotalCheckbox`"
         >
           <div
