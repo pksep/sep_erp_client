@@ -95,6 +95,7 @@
               ref="table"
               class="task-by-operation__table"
               data-testid="TaskByOperationMetalloworking-Content-RowTable-List-Table"
+              :executer-options="stateEquipments.options"
               :items="state.positions"
               :product-type="productionOperationType"
               :search-value="state.searchString"
