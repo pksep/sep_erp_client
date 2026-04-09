@@ -80,10 +80,10 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityPies"
-                width="69"
+                width="110"
                 :data-testid="`${props.dataTestid}-Thead-QuanityPies`"
               >
-                Кол-во, шт
+                Потребность по заказам покупателя
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
