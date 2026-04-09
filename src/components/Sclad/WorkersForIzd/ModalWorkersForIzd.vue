@@ -164,7 +164,7 @@
  * [DiscoveryConditions]:
  * Кликнул на "иконку плюс в колонке Редактировать" => "сборки"
  */
-import { reactive, onMounted, watch, computed } from 'vue';
+import { reactive, watch, computed } from 'vue';
 import {
   IModalWorkersForIzdEmit,
   IModalWorkersForIzdProps
@@ -298,10 +298,6 @@ watch(
     }
   }
 );
-
-onMounted(async () => {
-  await init();
-});
 </script>
 
 <style scoped>

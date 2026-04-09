@@ -353,30 +353,13 @@
               class="metalloworking-sclad-table__name-wrapper"
               :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper`"
             >
-              <div
-                class="metalloworking-sclad-table__name"
-                :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Name`"
+              <TableNameCell
+                :attention="item.attention"
+                :description="item?.description"
+                :discontinued="item.discontinued"
               >
                 {{ item.name }}
-              </div>
-
-              <div
-                class="metalloworking-sclad-table__icons"
-                :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons`"
-              >
-                <DiscontinuedIcon
-                  v-if="item.discontinued"
-                  :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Discontinued`"
-                  @click.stop
-                />
-
-                <AlertTriangle
-                  v-if="item?.attention"
-                  :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Attention`"
-                  :text="item?.description"
-                  @click.stop
-                />
-              </div>
+              </TableNameCell>
             </div>
           </YTableTd>
 
@@ -607,9 +590,8 @@ import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { IzdType, EntityTypes } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { showMessage } from '@/utils';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 defineOptions({
   name: 'MetalloworkingScladTable'

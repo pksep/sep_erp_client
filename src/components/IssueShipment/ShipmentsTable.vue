@@ -441,6 +441,7 @@
                   <div v-if="isSclad" class="shipments-content__wrapper">
                     <YCalendar
                       is-select-time
+                      :disabled="!shipments.stockOrderItemId"
                       :set-date="shipments.warehouseReadinessDate"
                       @change="
                         value =>
