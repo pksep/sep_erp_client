@@ -64,6 +64,12 @@
         style="width: 120px"
       />
 
+      <!-- Дата плановой готовности склада -->
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)"
+        style="width: 100px"
+      />
+
       <!-- Дата плановой отгрузки -->
       <col
         v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
@@ -253,6 +259,24 @@
             )
           }"
           >Расчётная дата изготовления
+        </YTableTh>
+
+        <YTableTh
+          v-if="
+            visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+          "
+          class="operation-table__th"
+          data-testid="OperationTable-thWarehouseReadinessDate"
+          data-tour-id="OperationTable-thWarehouseReadinessDate"
+          rowspan="2"
+          style="height: 30px"
+          :class="{
+            'selected-th': selectedColumns.has(
+              tablesEnumConfig.warehouseReadinessDate
+            )
+          }"
+        >
+          Дата плановой отгрузки
         </YTableTh>
 
         <YTableTh
@@ -517,6 +541,16 @@
           <!-- Расчётная дата изготовлеия -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
+            class="operation-table__td"
+          >
+            <YSkeleton class="operation-table__skeleton" />
+          </YTableTd>
+
+          <!-- Дата плановой готовности склада -->
+          <YTableTd
+            v-if="
+              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+            "
             class="operation-table__td"
           >
             <YSkeleton class="operation-table__skeleton" />
@@ -804,6 +838,17 @@
             />
           </YTableTd>
 
+          <!-- Дата плановой готовности склада -->
+          <YTableTd
+            v-if="
+              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+            "
+            class="center"
+            data-testid="OperationTable-tdWarehouseReadinessDate"
+          >
+            {{ getLocalDate(item.entity?.warehouseReadinessDate, '-') }}
+          </YTableTd>
+
           <!-- Дата плановой отгрузки -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
@@ -994,6 +1039,16 @@
           <!-- Расчётная дата изготовлеия -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
+            class="operation-table__td"
+          >
+            <YSkeleton class="operation-table__skeleton" />
+          </YTableTd>
+
+          <!-- Дата плановой готовности склада -->
+          <YTableTd
+            v-if="
+              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+            "
             class="operation-table__td"
           >
             <YSkeleton class="operation-table__skeleton" />
@@ -1230,7 +1285,7 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
