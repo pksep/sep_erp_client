@@ -610,7 +610,7 @@
             class="executive-table__equipment-filter"
             is-search
             is-use-anchor
-            :options="stateEquipment.options"
+            :options="props.executerOptions || stateEquipment.options"
             @change="
               (id: string) => handleChangeExecuter(position.operationPosId, id)
             "
@@ -1410,6 +1410,10 @@ const visibleColumns = computed<tablesEnumConfig[]>(
       ?.map(item => item.columnName) || productionTaskByOperationTableConfig
 );
 
+const isParentFilterOptionsExist = computed(
+  () => props.executerOptions !== undefined && props.executerOptions !== null
+);
+
 watch(
   () => props.items,
   () => {
@@ -1499,7 +1503,19 @@ const handleChangeExecuter = (
   operationPosId: number,
   executerId: string
 ): void => {
-  const executer = getEquipmentById(executerId);
+  let executer: {
+    name: string;
+  };
+
+  if (!isParentFilterOptionsExist.value) {
+    executer = getEquipmentById(executerId);
+  } else {
+    const option = props.executerOptions.find(
+      item => +item.key === +executerId
+    );
+
+    executer = { name: option.value };
+  }
 
   if (!executer) {
     showMessage('', 'Не возможно найти исполнителя', 'e');
@@ -1564,7 +1580,7 @@ const openShipmentsModal = (item: IExecutiveTableItemNew): void => {
 
 onMounted(() => {
   // Подгружаем данные по фильтру оборудованию
-  loadEquipmentForFilter();
+  if (!isParentFilterOptionsExist.value) loadEquipmentForFilter();
 });
 
 defineExpose({ refreshPositions });
