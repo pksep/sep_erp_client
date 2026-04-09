@@ -13,8 +13,8 @@
           v-model="commentText"
           class="modal-comment__input__editor"
           active-attach-file
-          @unmount-send="handleSend"
           @unmount-attach-file="handleAttachFiles"
+          @unmount-send="handleSend"
         />
       </div>
 

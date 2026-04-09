@@ -1,10 +1,10 @@
 import { Reqi } from '@/utils/req';
+import type { ICommentDocument } from '@/components/Comments/interfaces/comment-document';
 import {
   AddCommentEntityDtoType,
   UpdateCommentEntityDtoType,
   IPaginationReturnData,
   ModelComment,
-  ModelDocuments,
   ThreadEntityPaginationDtoType
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
@@ -13,13 +13,7 @@ type TCommentSortOptions = {
   reversedByCss?: boolean;
 };
 
-type TCommentFileMetadata = ModelDocuments & {
-  external_id?: number;
-  original_name?: string;
-  width?: number | null;
-  height?: number | null;
-  size?: number | null;
-};
+type TCommentFileMetadata = ICommentDocument;
 
 type TUploadTarget = {
   objectName: string;
@@ -99,7 +93,9 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       });
     },
 
-    async uploadCommentDocuments(files: File[] = []): Promise<TCommentFileMetadata[]> {
+    async uploadCommentDocuments(
+      files: File[] = []
+    ): Promise<TCommentFileMetadata[]> {
       if (!files.length) return [];
 
       const dimensions = await Promise.all(
@@ -187,10 +183,14 @@ export const useCommentEntityStore = defineStore('comment-entity', {
         }
 
         if (options?.reversedByCss) {
-          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+          return (
+            new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+          );
         }
 
-        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        return (
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        );
       });
     },
 
@@ -293,7 +293,9 @@ export const useCommentEntityStore = defineStore('comment-entity', {
     setCommentEntities(data: IPaginationReturnData<ModelComment>): void {
       this._commentEntities = this.sortComments(
         data.rows
-          .map(comment => this.normalizeComment(comment, { reversedByCss: true }))
+          .map(comment =>
+            this.normalizeComment(comment, { reversedByCss: true })
+          )
           .filter(Boolean)
       );
       this._commentEntitiesCount = data.count;
@@ -305,9 +307,7 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       if (!normalized) return;
 
       this._commentEntities = this._commentEntities.map(item =>
-        item.thread_id === data.thread_id
-          ? normalized
-          : item
+        item.thread_id === data.thread_id ? normalized : item
       );
     },
 
@@ -321,7 +321,9 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       this._commentEntities = this.sortComments([
         ...this._commentEntities,
         ...data.rows
-          .map(comment => this.normalizeComment(comment, { reversedByCss: true }))
+          .map(comment =>
+            this.normalizeComment(comment, { reversedByCss: true })
+          )
           .filter(Boolean)
       ]);
       this._commentEntitiesCount = data.count;
@@ -351,10 +353,7 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       }
 
       comment.replies = this.sortComments(
-        [
-          ...(comment.replies || []),
-          normalized
-        ],
+        [...(comment.replies || []), normalized],
         {
           reversedByCss: true
         }

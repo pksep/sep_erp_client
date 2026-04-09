@@ -8,16 +8,16 @@
       <button
         v-for="document in mediaDocuments"
         :key="getDocumentKey(document)"
-        type="button"
         class="comment-attachments__media-item"
+        type="button"
         :style="getMediaStyle(document)"
         @click="openDocument(document)"
       >
         <img
           class="comment-attachments__media-image"
-          :src="document.path"
-          :alt="document.original_name || document.name"
           loading="lazy"
+          :alt="document.original_name || document.name"
+          :src="document.path"
         />
       </button>
     </div>
@@ -26,12 +26,12 @@
       <button
         v-for="document in fileDocuments"
         :key="getDocumentKey(document)"
-        type="button"
         class="comment-attachments__file"
+        type="button"
         @click="openDocument(document)"
       >
         <div class="comment-attachments__file-icon">
-          <YIcon name="document" width="20" height="20" />
+          <YIcon height="20" name="document" width="20" />
         </div>
         <div class="comment-attachments__file-body">
           <p class="comment-attachments__file-name">
@@ -48,10 +48,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { ModelDocuments } from '@pksep/zod-shared';
+import type { ICommentDocument } from './interfaces/comment-document';
 
 const props = defineProps<{
-  documents?: ModelDocuments[] | null;
+  documents?: ICommentDocument[] | null;
 }>();
 
 const visibleDocuments = computed(() =>
@@ -66,10 +66,11 @@ const fileDocuments = computed(() =>
   visibleDocuments.value.filter(document => document.type !== 'media')
 );
 
-const getDocumentKey = (document: ModelDocuments): string =>
-  String(document.id ?? document.external_id ?? document.path);
+const getDocumentKey = (document: ICommentDocument): string =>
+  String(document.id ?? document.external_id ?? document.path ?? document.name);
 
-const openDocument = (document: ModelDocuments): void => {
+const openDocument = (document: ICommentDocument): void => {
+  if (!document.path) return;
   window.open(document.path, '_blank', 'noopener,noreferrer');
 };
 
@@ -97,7 +98,7 @@ const getShortName = (name: string): string => {
   return `${base.slice(0, 22)} ... ${ext}`;
 };
 
-const getMediaStyle = (document: ModelDocuments): Record<string, string> => {
+const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   if (!document.width || !document.height) {
     return {};
   }

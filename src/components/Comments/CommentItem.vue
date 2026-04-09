@@ -78,9 +78,9 @@
           <p class="comment-item-reply" @click="toggleReply">Ответить</p>
 
           <div
-            @click="() => commentEntityStore.unpinCommentEntity(comment.id)"
             v-if="comment.is_pinned && !isEditing"
             class="comment-item-pin"
+            @click="() => commentEntityStore.unpinCommentEntity(comment.id)"
           >
             <YIcon name="pin" />
           </div>
