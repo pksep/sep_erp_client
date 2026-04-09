@@ -80,8 +80,6 @@ const useWorkersForIzdTable = (options?: {
   };
 
   const fetchUpdateItems = async (): Promise<void> => {
-    console.log(state.items, state.oldItems);
-
     if (isEqual(state.items, state.oldItems)) return;
 
     const promises = [];
@@ -104,11 +102,9 @@ const useWorkersForIzdTable = (options?: {
       };
 
       const updateDateFunc = async (): Promise<void> => {
-        console.log(oldItem, item);
-
         if (oldItem.wearehouseReadinessDate !== item.wearehouseReadinessDate) {
           await fetchSetWarehouseReadinessDate(
-            item.stockOrder.id,
+            item.id,
             item.wearehouseReadinessDate
               ? new Date(item.wearehouseReadinessDate)
               : null

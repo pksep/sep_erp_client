@@ -437,6 +437,7 @@
                 <YTableTd
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
+                  @click.stop
                 >
                   <div v-if="isSclad" class="shipments-content__wrapper">
                     <YCalendar

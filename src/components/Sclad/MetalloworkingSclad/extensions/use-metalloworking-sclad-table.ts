@@ -361,7 +361,7 @@ const useMetalloworkinScladTable = (options?: {
       orderedByProduction,
       readness: Number(item?.precentCreated),
       requiredDate: getLocalDate(item?.calculatedCreateTime, '-'),
-      warehouseReadinessDate: getLocalDate('', '-')
+      warehouseReadinessDate: getLocalDate(item?.warehouseReadinessDate, '-')
     };
   };
 
