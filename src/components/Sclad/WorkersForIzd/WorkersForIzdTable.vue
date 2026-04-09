@@ -277,8 +277,7 @@ const init = (): void => {
   state.orders = props.orders
     .map(order => ({
       ...order,
-      isSelected: oldSelectedIds.includes(order.id),
-      wearehouseReadinessDate: null
+      isSelected: oldSelectedIds.includes(order.id)
     }))
     .sort((a, b) => {
       const aDate = a.stockOrder.date_order

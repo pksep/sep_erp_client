@@ -339,6 +339,7 @@ const unmountSearch = (value: string): void => {
 };
 
 const handleChangeDate = (newDate: Date): void => {
+  if (!newDate) return handleChange(null);
   const hours = date.value.getHours();
   const minuts = date.value.getMinutes();
 

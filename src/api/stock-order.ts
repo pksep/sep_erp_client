@@ -157,7 +157,7 @@ const useStockOrder = () => {
     typeObject: string
   ): Promise<ModelStockOrderItem[]> => {
     const res = await serverApi.get(
-      `/stock-order/by_obj_id/${entityId}/${typeObject}`,
+      `/stock-order/by-obj-id/${entityId}/${typeObject}`,
       {
         parsed: true
       }

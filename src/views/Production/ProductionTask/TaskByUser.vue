@@ -528,6 +528,7 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
 };
 
 const handleChangeDate = (newDate: Date): void => {
+  if (!newDate) return handleChange(null);
   const hours = newDate.getHours();
   const minuts = newDate.getMinutes();
 
