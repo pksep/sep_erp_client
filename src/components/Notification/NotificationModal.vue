@@ -76,7 +76,7 @@
 
 <script setup lang="ts">
 import { reactive } from 'vue';
-import { usenotificationStore } from '@/stores/erp-notifications';
+import { useNotificationStore } from '@/stores/erp-notifications';
 import type { INotification } from '@/api/notification-api';
 import ModalRight from '@/UI/ModalRight.vue';
 import NotificationMessage from './NotificationMessage.vue';
@@ -85,7 +85,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 
-const notificationStore = usenotificationStore();
+const notificationStore = useNotificationStore();
 
 const state = reactive({
   selectedEntityId: null as number | null,

@@ -1,5 +1,6 @@
 import { Reqi } from '@pksep/reqi';
 import { withAuthGuard } from '@/utils/api/with-auth-guard';
+import serverApi from '@/utils/api/server-api';
 
 /**
  * API-клиент для сервиса уведомлений.
@@ -160,6 +161,25 @@ const useNotificationApi = () => {
     return response;
   };
 
+  const enrichNotifications = async (
+    payload: Array<{
+      uuid: string;
+      userId?: number;
+      entityId?: number;
+      isSystem?: boolean;
+      domain?: string;
+      entity?: string;
+      event?: string;
+    }>
+  ): Promise<INotification[]> => {
+    const response = await serverApi.post(
+      `/notifications/enrich/batch`,
+      payload,
+      { parsed: true }
+    );
+    return response;
+  };
+
   return {
     fetchNotifications,
     fetchUnreadCount,
@@ -167,7 +187,8 @@ const useNotificationApi = () => {
     markAllAsRead,
     fetchRoleSettings,
     createRoleSettings,
-    updateRoleSettings
+    updateRoleSettings,
+    enrichNotifications
   };
 };
 

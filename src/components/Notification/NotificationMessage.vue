@@ -8,15 +8,19 @@
     <div class="modal-notification-info">
       <div class="modal-notification-info__left">
         <div class="modal-notification-avatar">
-          <img
+          <Avatar
             alt="avatar"
             class="modal-notification-avatar-img"
-            :src="notification.userInfo?.avatar || DEFAULT_AVATAR"
+            :src="
+              notification.isSystem ? 'system' : notification.userInfo?.avatar
+            "
           />
         </div>
         <div class="modal-notification-author">
           <span class="modal-notification-author-name">{{
-            notification.userInfo?.name
+            notification.isSystem
+              ? `Системное`
+              : formatUserName(notification.userInfo?.name)
           }}</span>
         </div>
       </div>
@@ -37,9 +41,8 @@
         >
           <img
             class="modal-notification-icon"
-            :alt="`notification-icon_${notification.event}`"
-            :src="`@/assets/img/notification_${notification.event}.svg`"
-          />
+            :class="`modal-notification-icon--${notification.event}`"
+            :name="getIconUrl(notification.event)"
           />
         </YTooltip>
         <span
@@ -81,18 +84,24 @@
 
 <script setup lang="ts">
 import type { INotification } from '@/api/notification-api';
+import Avatar from '@/UI/Avatar/Avatar.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
-import { DEFAULT_AVATAR } from '@/utils/path';
-import { watch, ref, onMounted, nextTick } from 'vue';
+import { ref, computed } from 'vue';
+
+const EVENT_ICON_MAP: Record<string, string> = {
+  create: 'add-plus',
+  change: 'refresh',
+  ban: 'exit-circle',
+  info: 'info'
+};
 
 const EVENT_LABELS: Record<string, string> = {
   create: 'Создание',
-  update: 'Обновление',
-  delete: 'Удаление',
+  change: 'Обновление',
+  ban: 'Удаление',
   info: 'Информация'
 };
-
 const props = defineProps<{
   notification: INotification;
 }>();
@@ -100,8 +109,12 @@ const props = defineProps<{
 const emit = defineEmits(['click', 'action', 'read', 'entity-click']);
 
 const isExpanded = ref(false);
-const isOverflowing = ref(false);
-const textRef = ref<HTMLElement | null>(null);
+const isOverflowing = computed(() => {
+  if (!props.notification.message) return false;
+  // Считаем длину текста без учета HTML-тегов (например, <mark>), чтобы быть точнее
+  const plainText = props.notification.message.replace(/<[^>]*>/g, '');
+  return plainText.length > 100;
+});
 
 const checkOverflow = () => {
   if (textRef.value) {
@@ -141,6 +154,21 @@ const handleTitleClick = (event: MouseEvent) => {
     }
   }
 };
+
+const formatUserName = (fullName?: string): string | null => {
+  if (!fullName) return null;
+
+  const parts = fullName.trim().split(/\s+/);
+
+  if (parts.length === 0) return null;
+  const surname = parts[0];
+  const initials = parts
+    .slice(1)
+    .map(word => word.charAt(0).toUpperCase() + '.')
+    .join('');
+
+  return initials ? `${surname} ${initials}` : surname;
+};
 </script>
 
 <style scoped>
@@ -152,7 +180,7 @@ const handleTitleClick = (event: MouseEvent) => {
   padding: 15px;
   gap: 10px;
   width: 527px;
-  background: #ffffff;
+  background: var(--white);
   font-size: 14px;
   border-radius: 10px;
   flex: none;
@@ -178,6 +206,17 @@ const handleTitleClick = (event: MouseEvent) => {
   display: flex;
   flex-grow: 1;
   column-gap: 10px;
+}
+
+.modal-notification-avatar {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.modal-notification-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .modal-notification-author {
@@ -213,19 +252,20 @@ const handleTitleClick = (event: MouseEvent) => {
   font-weight: 700;
 }
 
-.modal-notification-title-text--create {
+.modal-notification-title-text--create,
+.modal-notification-icon--create {
   color: var(--success-color);
 }
-
-.modal-notification-title-text--update {
+.modal-notification-title-text--change,
+.modal-notification-icon--change {
   color: var(--warning-color);
 }
-
-.modal-notification-title-text--delete {
+.modal-notification-title-text--ban,
+.modal-notification-icon--ban {
   color: var(--error-dark-color);
 }
-
-.modal-notification-title-text--info {
+.modal-notification-title-text--info,
+.modal-notification-icon--info {
   color: var(--primary-color);
 }
 
