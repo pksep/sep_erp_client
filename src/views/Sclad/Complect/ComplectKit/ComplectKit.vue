@@ -435,10 +435,11 @@
                         :rowspan="kitsLength(ass) + 1"
                         @dblclick="handleSelectEntityId(ass.id)"
                       >
+                        {{ ass.comment }}
                         <div
                           v-html="
                             ass.comment?.content ||
-                            '<p>Оставьте комментарий</p>'
+                            `<p>${ass.comment?.documents?.length > 0 ? 'Вложение' : 'Оставьте комментарий'}</p>`
                           "
                           class="comment-content link"
                         />

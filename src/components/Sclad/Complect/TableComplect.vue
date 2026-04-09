@@ -579,7 +579,10 @@
               @click="state.selectedCommentEntity = item"
             >
               <div
-                v-html="item.comment?.content || '<p>Оставьте комментарий</p>'"
+                v-html="
+                  item.comment?.content ||
+                  `<p>${item.comment?.documents?.length > 0 ? 'Вложение' : 'Оставьте комментарий'}</p>`
+                "
                 class="comment-content link"
               />
             </YTableTd>

@@ -4,9 +4,28 @@ import {
   UpdateCommentEntityDtoType,
   IPaginationReturnData,
   ModelComment,
+  ModelDocuments,
   ThreadEntityPaginationDtoType
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
+
+type TCommentSortOptions = {
+  reversedByCss?: boolean;
+};
+
+type TCommentFileMetadata = ModelDocuments & {
+  external_id?: number;
+  original_name?: string;
+  width?: number | null;
+  height?: number | null;
+  size?: number | null;
+};
+
+type TUploadTarget = {
+  objectName: string;
+  putUrl?: string;
+  uploadUrl?: string;
+};
 
 export const useCommentEntityStore = defineStore('comment-entity', {
   state: () => ({
@@ -20,6 +39,161 @@ export const useCommentEntityStore = defineStore('comment-entity', {
     getLoading: state => state._loading
   },
   actions: {
+    async getImageDimensions(file: File): Promise<{
+      width: number | null;
+      height: number | null;
+    }> {
+      if (!file.type.startsWith('image/')) {
+        return { width: null, height: null };
+      }
+
+      return new Promise(resolve => {
+        const image = new Image();
+        const objectUrl = URL.createObjectURL(file);
+
+        image.onload = () => {
+          resolve({
+            width: image.naturalWidth || null,
+            height: image.naturalHeight || null
+          });
+          URL.revokeObjectURL(objectUrl);
+        };
+
+        image.onerror = () => {
+          resolve({ width: null, height: null });
+          URL.revokeObjectURL(objectUrl);
+        };
+
+        image.src = objectUrl;
+      });
+    },
+
+    uploadFileToMinio(uploadUrl: string, file: File): Promise<void> {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+
+        xhr.open('PUT', uploadUrl);
+
+        if (file.type) {
+          xhr.setRequestHeader('Content-Type', file.type);
+        }
+
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve();
+            return;
+          }
+
+          reject(new Error(`Failed to upload file to storage: ${xhr.status}`));
+        };
+
+        xhr.onerror = () => {
+          reject(new Error('Failed to upload file to storage: network error'));
+        };
+
+        xhr.onabort = () => {
+          reject(new Error('Failed to upload file to storage: upload aborted'));
+        };
+
+        xhr.send(file);
+      });
+    },
+
+    async uploadCommentDocuments(files: File[] = []): Promise<TCommentFileMetadata[]> {
+      if (!files.length) return [];
+
+      const dimensions = await Promise.all(
+        files.map(file => this.getImageDimensions(file))
+      );
+
+      const presigned = (await Promise.all(
+        files.map(file =>
+          Reqi(`api/documents/presign`, {
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json'
+            },
+            method: 'post',
+            body: JSON.stringify({
+              originalName: file.name,
+              contentType: file.type,
+              bucketName: 'comments-prod'
+            })
+          })
+        )
+      )) as TUploadTarget[];
+
+      await Promise.all(
+        presigned.map(async (item, index) => {
+          const file = files[index];
+          const uploadUrl = item.uploadUrl || item.putUrl;
+
+          if (!uploadUrl) {
+            throw new Error('Upload URL is missing');
+          }
+
+          await this.uploadFileToMinio(uploadUrl, file);
+        })
+      );
+
+      return presigned.map((item, index) => ({
+        id: null,
+        external_id: null,
+        name: item.objectName,
+        original_name: files[index]?.name || item.objectName,
+        type: files[index]?.type?.startsWith('image/') ? 'media' : 'file',
+        width: dimensions[index]?.width ?? null,
+        height: dimensions[index]?.height ?? null,
+        size: files[index]?.size ?? null,
+        description: '',
+        version: 1,
+        ban: false,
+        ava: false,
+        sync_s3: false,
+        hash: undefined,
+        responsible_user_id: null
+      })) as TCommentFileMetadata[];
+    },
+
+    normalizeComment(
+      comment: ModelComment | null | undefined,
+      options?: TCommentSortOptions
+    ): ModelComment | null {
+      if (!comment) {
+        return null;
+      }
+
+      return {
+        ...comment,
+        replies: this.sortComments(comment.replies || [], {
+          reversedByCss: options?.reversedByCss
+        })
+          .map(reply => this.normalizeComment(reply, options))
+          .filter(Boolean) as ModelComment[]
+      };
+    },
+
+    sortComments(
+      items: ModelComment[] = [],
+      options?: TCommentSortOptions
+    ): ModelComment[] {
+      return [...items].sort((a, b) => {
+        if (Boolean(a.is_pinned) !== Boolean(b.is_pinned)) {
+          if (options?.reversedByCss) {
+            return Number(Boolean(a.is_pinned)) - Number(Boolean(b.is_pinned));
+          }
+
+          return Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned));
+        }
+
+        if (options?.reversedByCss) {
+          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+        }
+
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      });
+    },
+
     async fetchCommentEntities(
       data: ThreadEntityPaginationDtoType
     ): Promise<IPaginationReturnData<ModelComment>> {
@@ -96,15 +270,44 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       return result;
     },
 
+    async pinCommentEntity(id: string): Promise<ModelComment> {
+      const result = await Reqi(`api/comments/${id}/pin`, {
+        method: 'put'
+      });
+
+      this.updateOneComment(result);
+
+      return result;
+    },
+
+    async unpinCommentEntity(id: string): Promise<ModelComment> {
+      const result = await Reqi(`api/comments/${id}/unpin`, {
+        method: 'put'
+      });
+
+      this.updateOneComment(result);
+
+      return result;
+    },
+
     setCommentEntities(data: IPaginationReturnData<ModelComment>): void {
-      this._commentEntities = data.rows;
+      this._commentEntities = this.sortComments(
+        data.rows
+          .map(comment => this.normalizeComment(comment, { reversedByCss: true }))
+          .filter(Boolean)
+      );
       this._commentEntitiesCount = data.count;
       this._loading = false;
     },
 
     setThreadEntity(data: ModelComment): void {
+      const normalized = this.normalizeComment(data, { reversedByCss: true });
+      if (!normalized) return;
+
       this._commentEntities = this._commentEntities.map(item =>
-        item.thread_id === data.thread_id ? data : item
+        item.thread_id === data.thread_id
+          ? normalized
+          : item
       );
     },
 
@@ -115,49 +318,78 @@ export const useCommentEntityStore = defineStore('comment-entity', {
     },
 
     pushCommentsEntities(data: IPaginationReturnData<ModelComment>): void {
-      this._commentEntities = [...this._commentEntities, ...data.rows];
+      this._commentEntities = this.sortComments([
+        ...this._commentEntities,
+        ...data.rows
+          .map(comment => this.normalizeComment(comment, { reversedByCss: true }))
+          .filter(Boolean)
+      ]);
       this._commentEntitiesCount = data.count;
       this._loading = false;
     },
 
     unshiftCommentEntities(data: ModelComment): void {
-      this._commentEntities.unshift(data);
+      const normalized = this.normalizeComment(data, { reversedByCss: true });
+      if (!normalized) return;
+
+      this._commentEntities = this.sortComments([
+        normalized,
+        ...this._commentEntities
+      ]);
     },
 
     pushCommentEntitiesReply(data: ModelComment, id: string): void {
-      const replies = this._commentEntities.find(
-        item => item.thread_id === id
-      ).replies;
+      const comment = this._commentEntities.find(item => item.thread_id === id);
+      if (!comment) return;
+
+      const normalized = this.normalizeComment(data, { reversedByCss: true });
+      if (!normalized) return;
+
+      const replies = comment.replies;
       if (!replies) {
-        this._commentEntities.find(item => item.thread_id === id).replies = [];
+        comment.replies = [];
       }
-      this._commentEntities
-        .find(item => item.thread_id === id)
-        .replies.push(data);
+
+      comment.replies = this.sortComments(
+        [
+          ...(comment.replies || []),
+          normalized
+        ],
+        {
+          reversedByCss: true
+        }
+      );
     },
 
     updateOneComment(data: ModelComment): void {
-      this._commentEntities = this._commentEntities.map(comment => {
-        if (comment.id === data.id) {
-          // Обновляем сам комментарий
-          return data;
-        }
+      const normalized = this.normalizeComment(data, { reversedByCss: true });
+      if (!normalized) return;
 
-        // Обновляем ответы, если есть
-        const updatedReplies =
-          comment.replies?.map(reply =>
-            reply.id === data.id ? data : reply
-          ) || [];
+      this._commentEntities = this.sortComments(
+        this._commentEntities.map(comment => {
+          if (comment.id === data.id) {
+            return normalized;
+          }
 
-        return { ...comment, replies: updatedReplies };
-      });
+          const updatedReplies = this.sortComments(
+            (comment.replies?.map(reply =>
+              reply.id === data.id ? normalized : reply
+            ) || []) as ModelComment[],
+            {
+              reversedByCss: true
+            }
+          );
+
+          return { ...comment, replies: updatedReplies };
+        })
+      );
     },
 
     deleteOneComment(id: string): void {
       this._commentEntities = this._commentEntities
         .map(comment => {
           if (comment.id === id) {
-            return null; // удаляем сам комментарий
+            return null;
           }
 
           const filteredReplies =

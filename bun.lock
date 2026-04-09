@@ -1,5 +1,6 @@
 {
   "lockfileVersion": 1,
+  "configVersion": 0,
   "workspaces": {
     "": {
       "name": "sep_erp_client",
@@ -7,7 +8,7 @@
         "@babel/eslint-parser": "^7.28.6",
         "@fontsource-variable/inter": "^5.2.8",
         "@pksep/reqi": "^0.0.26",
-        "@pksep/yui": "0.1.222",
+        "@pksep/yui": "0.1.226",
         "@pksep/zod-shared": "^0.0.521",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
@@ -305,7 +306,7 @@
 
     "@pksep/reqi": ["@pksep/reqi@0.0.26", "", { "dependencies": { "content-type": "^1.0.5", "lz-string": "^1.5.0" } }, "sha512-nv5833CIwHOhVnNEweGCm7rayLjBAK7zXUNBANPDepZHapH5R4dz1oo3unI0J9dVjfwJ97Xk7hPhH988L/5jnQ=="],
 
-    "@pksep/yui": ["@pksep/yui@0.1.222", "", { "dependencies": { "@floating-ui/vue": "^1.1.8", "@fontsource-variable/inter": "^5.1.0", "@fontsource/source-sans-pro": "^5.1.0", "@panzoom/panzoom": "^4.6.1", "@tiptap/core": "^3.6.2", "@tiptap/extension-image": "^3.6.2", "@tiptap/extension-link": "^3.6.2", "@tiptap/extension-placeholder": "^3.6.2", "@tiptap/starter-kit": "^3.6.2", "@tiptap/vue-3": "^3.6.2", "@vueuse/components": "^11.1.0", "@vueuse/core": "^11.0.3", "col-cal": "2.0.0-alpha.1", "pdfjs-dist": "^5.4.449", "print-js": "^1.6.0", "vue": "^3.5.22", "vue3-emoji-picker": "^1.1.8", "vue3-perfect-scrollbar": "^2.0.0" } }, "sha512-R9B9m4P+F5A+XNsrfnkFKmCNW6Q2QheYI7NxgYszpQNFJ9yI28I9asCHLPYA+wgBolu58ahUuIPEl9enY+3laA=="],
+    "@pksep/yui": ["@pksep/yui@0.1.226", "", { "dependencies": { "@floating-ui/vue": "^1.1.8", "@fontsource-variable/inter": "^5.1.0", "@fontsource/source-sans-pro": "^5.1.0", "@panzoom/panzoom": "^4.6.1", "@tiptap/core": "^3.6.2", "@tiptap/extension-image": "^3.6.2", "@tiptap/extension-link": "^3.6.2", "@tiptap/extension-placeholder": "^3.6.2", "@tiptap/starter-kit": "^3.6.2", "@tiptap/vue-3": "^3.6.2", "@vueuse/components": "^11.1.0", "@vueuse/core": "^11.0.3", "col-cal": "2.0.0-alpha.1", "pdfjs-dist": "^5.4.449", "print-js": "^1.6.0", "vue": "^3.5.22", "vue3-emoji-picker": "^1.1.8", "vue3-perfect-scrollbar": "^2.0.0" } }, "sha512-ahHMMSIObnZnXpZrrmH0+c+o+ympXkqCUTtvGiuZFmrM5fikTLSmJ2UAAcocZ0FwZp62uqQw+ta6ONGRMmYa7A=="],
 
     "@pksep/zod-shared": ["@pksep/zod-shared@0.0.521", "", { "dependencies": { "@types/lodash": "^4.17.7", "lodash": "^4.17.21", "lz-string": "^1.5.0", "zod": "^3.23.8" } }, "sha512-pykxHXZxjJQ9ILMYSfsM4iKT3hT5sB7uCKAALPD+Zf6J5oca/8u5ZF5NUWISN+wyCFNUeIJIELwl/NSXtTf7fA=="],
 
