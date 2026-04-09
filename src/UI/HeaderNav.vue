@@ -58,7 +58,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { usenotificationStore } from '@/stores/erp-notifications';
+import { useNotificationStore } from '@/stores/erp-notifications';
 import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
 import { $tt } from '@/utils/translate';
@@ -72,7 +72,7 @@ import { showMessage } from '@/utils';
 
 const router = useRouter();
 const authStore = useAuthStore();
-const notificationStore = usenotificationStore();
+const notificationStore = useNotificationStore();
 const { getLoadFile } = useFile();
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;

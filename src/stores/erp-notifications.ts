@@ -10,13 +10,16 @@ const api = useNotificationApi();
  * Управляет состоянием списка уведомлений, счетчиком непрочитанных
  * и видимостью модального окна.
  */
-export const usenotificationStore = defineStore('erp-notifications', {
+export const useNotificationStore = defineStore('notification', {
   state: () => ({
     _notifications: [] as INotification[],
     _unreadCount: 0,
     _isModalOpen: false,
     _isLoading: false,
-    _socket: null as Socket | null
+    _socket: null as Socket | null,
+
+    _notificationQueue: [] as INotification[],
+    _queueTimer: null as ReturnType<typeof setTimeout> | null
   }),
 
   getters: {
@@ -39,11 +42,47 @@ export const usenotificationStore = defineStore('erp-notifications', {
   },
 
   actions: {
+    /**
+     * Поместить в очередь уведомления для дальнейшего обогащения данными
+     */
+    enqueueNotification(notification: INotification) {
+      this._notificationQueue.push(notification);
+
+      if (!this._queueTimer) {
+        this._queueTimer = setTimeout(() => this.flushQueue(), 100);
+      }
+    },
+
+    async flushQueue() {
+      const batch = [...this._notificationQueue];
+      this._notificationQueue.length = 0;
+      this._queueTimer = null;
+
+      try {
+        const enrichedMap = await api.enrichNotifications(batch);
+
+        enrichedMap.forEach((item: INotification) => {
+          this._notifications.unshift(item);
+        });
+
+        if (this._notifications.length > 50) {
+          this._notifications.length = 50;
+        }
+
+        this.loadUnreadCount();
+      } catch (e) {
+        console.error('Batch enrichment failed', e);
+        batch.forEach(n => this._notifications.unshift(n));
+      }
+    },
+
     /** Загрузить последние 20 уведомлений */
     async loadNotifications(offset = 0) {
       this._isLoading = true;
       try {
-        this._notifications = await api.fetchNotifications(offset);
+        const batch = await api.fetchNotifications(offset);
+        const enrichedMap = await api.enrichNotifications(batch);
+        this._notifications = enrichedMap;
       } catch (err) {
         console.error('Ошибка загрузки уведомлений:', err);
       } finally {
@@ -86,17 +125,6 @@ export const usenotificationStore = defineStore('erp-notifications', {
       }
     },
 
-    /** Отметить все уведомления как прочитанные */
-    async markAllRead() {
-      try {
-        await api.markAllAsRead();
-        this._notifications.forEach(n => (n.isRead = true));
-        this._unreadCount = 0;
-      } catch (err) {
-        console.error('Ошибка отметки всех уведомлений:', err);
-      }
-    },
-
     /** Настройка WebSocket соединения для получения уведомлений в реальном времени */
     setupWebSockets() {
       const authStore = useAuthStore();
@@ -131,15 +159,7 @@ export const usenotificationStore = defineStore('erp-notifications', {
       });
 
       this._socket.on('notification', (notification: INotification) => {
-        // Добавляем новое уведомление в начало списка
-        this._notifications.unshift(notification);
-
-        // Ограничиваем список последними 50
-        if (this._notifications.length > 50) {
-          this._notifications.pop();
-        }
-        // Синхронизируем счетчик
-        this.loadUnreadCount();
+        this.enqueueNotification(notification);
       });
 
       this._socket.on('disconnect', reason => {
