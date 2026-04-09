@@ -454,7 +454,12 @@
                   </div>
 
                   <div v-else class="center">
-                    {{ getLocalDate(shipments.warehouseReadinessDate, '-') }}
+                    {{
+                      getLocalDateAndTime(
+                        shipments.warehouseReadinessDate,
+                        true
+                      )
+                    }}
                   </div>
                 </YTableTd>
 
@@ -634,7 +639,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getTimeFromMinute } from '@/utils/time';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import useStockOrder from '@/api/stock-order';
 import { isClientError } from '@pksep/reqi';
