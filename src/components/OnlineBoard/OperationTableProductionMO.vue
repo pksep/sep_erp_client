@@ -1502,7 +1502,8 @@ const handlePaginate = (event: Event) => {
 }
 
 td {
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  height: 125px;
 }
 
 th {
