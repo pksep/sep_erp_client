@@ -383,7 +383,7 @@
                   class="table-yui-kit__td center"
                   width="84"
                   :class="{ color_red: daysToGo(shipments.date_shipments) < 0 }"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Product-ReaminingDays${shipments.id}`"
                 >
                   {{ daysToGo(shipments.date_shipments) }}
                 </YTableTd>
@@ -464,7 +464,7 @@
                 <YTableTd
                   class="table-yui-kit__td center"
                   width="119"
-                  :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
                 >
                   {{ getLocalDate(shipments.date_shipments) }}
                 </YTableTd>
@@ -473,7 +473,7 @@
                 <YTableTd
                   v-if="props.inModal"
                   class="table-yui-kit__td shipments-content__cell_time-on-work center"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Product-StartRequired${shipments.id}`"
                 >
                   {{
                     calculateProducitonTime(
@@ -486,7 +486,7 @@
                 <YTableTd
                   v-if="props.inModal"
                   class="table-yui-kit__td shipments-content__cell_time-on-assembly center"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Product-StartComplete${shipments.id}`"
                 >
                   {{
                     calculateProducitonTime(
@@ -499,7 +499,7 @@
                 <YTableTd
                   v-if="props.inModal"
                   class="table-yui-kit__td shipments-content__cell_total-time center"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Product-StartPutIt${shipments.id}`"
                 >
                   {{ calculateTotalProducitonTime(shipments?.product) }}
                 </YTableTd>
@@ -508,7 +508,7 @@
                 <YTableTd
                   class="table-yui-kit__td table-yui-kit__cell_time-on-mo center"
                   width="85"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Product-TimeMO${shipments.id}`"
                 >
                   {{
                     calculateProducitonTime(
@@ -521,7 +521,7 @@
                 <YTableTd
                   class="table-yui-kit__td table-yui-kit__cell_time-on-assembly center"
                   width="90"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Product-TimeAssemble${shipments.id}`"
                 >
                   {{
                     calculateProducitonTime(
@@ -534,7 +534,7 @@
                 <YTableTd
                   class="table-yui-kit__td table-yui-kit__cell_total-time center"
                   width="104"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Product-TotalTime${shipments.id}`"
                 >
                   {{ calculateTotalProducitonTime(shipments?.product) }}
                 </YTableTd>
