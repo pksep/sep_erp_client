@@ -60,6 +60,36 @@
           />
         </div>
 
+        <!-- Теги -->
+        <div class="short-information__category">
+          <h4 class="short-information__category-title">Теги:</h4>
+          <div class="project-modal__tags">
+            <div
+              v-for="tag in state.form.tags"
+              :key="tag.value"
+              class="project-modal__tag"
+              :style="{ color: tag.color, backgroundColor: tag.bg }"
+              @click="openEditTag(tag)"
+            >
+              <span class="project-modal__tag-label">{{ tag.label }}</span>
+              <button
+                class="project-modal__tag-remove"
+                :style="{ color: tag.color }"
+                @click.stop="confirmDeleteTag(tag)"
+              >
+                ✕
+              </button>
+            </div>
+            <button
+              class="project-modal__tag-add"
+              :data-testid="`${props.dataTestid}-AddTagBtn`"
+              @click="openCreateTag"
+            >
+              + Добавить тег
+            </button>
+          </div>
+        </div>
+
         <!-- Описание проекта -->
         <div class="short-information__category">
           <h4 class="short-information__category-title">Описание проекта</h4>
@@ -112,6 +142,26 @@
         <template #title>Архив</template>
         Вы уверены, что хотите перенести проект «{{ state.form.name }}» в архив?
       </ModalConfirm>
+
+      <!-- Модалка тега -->
+      <ModalTag
+        :open="state.isTagModalOpen"
+        :tag="state.editingTag"
+        @unmount-close="state.isTagModalOpen = false"
+        @unmount-delete="handleDeleteTagFromModal"
+        @unmount-save="handleSaveTag"
+      />
+
+      <!-- Подтверждение удаления тега -->
+      <ModalConfirm
+        data-testid="ProjectModal-ConfirmDeleteTag"
+        :open="state.isTagConfirmOpen"
+        @unmount-close="state.isTagConfirmOpen = false"
+        @unmount-confirm="handleDeleteTag"
+      >
+        <template #title>Удаление тега</template>
+        Вы уверены, что хотите удалить тег «{{ state.deletingTag?.label }}»?
+      </ModalConfirm>
     </template>
   </ModalRight>
 </template>
@@ -120,6 +170,16 @@
 import { computed, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import ModalTag from './ModalTag.vue';
+import type { ITagForm } from './ModalTag.vue';
+
+export interface TagItem {
+  value: string;
+  label: string;
+  color: string;
+  bg: string;
+  description: string;
+}
 
 export interface IProjectModalProps {
   open: boolean;
@@ -130,6 +190,7 @@ export interface IProjectModalProps {
     description: string;
     membersIds: string[];
     createdAt: string;
+    tags?: TagItem[];
   } | null;
 }
 
@@ -142,7 +203,12 @@ const emit = defineEmits<{
   (e: 'unmount-close'): void;
   (
     e: 'unmount-save',
-    form: { name: string; description: string; membersIds: string[] }
+    form: {
+      name: string;
+      description: string;
+      membersIds: string[];
+      tags: TagItem[];
+    }
   ): void;
   (e: 'unmount-delete', id: number): void;
 }>();
@@ -168,10 +234,15 @@ const usersOptions = computed(() => [
 
 const state = reactive({
   isConfirmOpen: false,
+  isTagModalOpen: false,
+  isTagConfirmOpen: false,
+  editingTag: null as ITagForm | null,
+  deletingTag: null as TagItem | null,
   form: {
     name: '',
     description: '',
-    membersIds: ['1'] as string[]
+    membersIds: ['1'] as string[],
+    tags: [] as TagItem[]
   }
 });
 
@@ -183,10 +254,12 @@ watch(
         state.form.name = props.project.title;
         state.form.description = props.project.description;
         state.form.membersIds = [...props.project.membersIds];
+        state.form.tags = props.project.tags ? [...props.project.tags] : [];
       } else {
         state.form.name = '';
         state.form.description = '';
         state.form.membersIds = ['1'];
+        state.form.tags = [];
       }
     }
   }
@@ -205,6 +278,87 @@ const handleArchive = (): void => {
   if (props.project) {
     emit('unmount-delete', props.project.id);
   }
+};
+
+/* === Теги === */
+const TAG_COLOR_BG_MAP: Record<string, string> = {
+  'var(--neutral-text, #757D8A)': '#E8E8E8',
+  'var(--tag-pink, #FE3A8B)': '#FFE0EB',
+  'var(--tag-purple, #793AFF)': '#EDE5FF',
+  'var(--primary-active, #548CF6)': '#DBE4FF',
+  'var(--tag-blue, #3AD8FF)': '#D4F4F9',
+  'var(--semantic-success, #0FBE3F)': '#D8F2DA',
+  'var(--tag-orange, #FFCC00)': '#FFF3BF',
+  'var(--semantic-error, #FF6868)': '#FFE0E0',
+  'var(--neutral-textLight, #B8B8B8)': '#F0F0F0',
+  'var(--tag-pinkLight, #FEDAE9)': '#FFF0F5',
+  'var(--tag-purpleLight, #D8C8FF)': '#F3EAFF',
+  'var(--primary-background, #D6E4FF)': '#E8EEFF',
+  'var(--tag-blueLight, #C8F8FF)': '#E8FDFF',
+  'var(--table-green, #D8F2DA)': '#EAFBEC',
+  'var(--table-avaActive, #FFEBC1)': '#FFF8E8',
+  'var(--table-banActive, #FFD3CA)': '#FFF0EC'
+};
+
+const openCreateTag = () => {
+  state.editingTag = null;
+  state.isTagModalOpen = true;
+};
+
+const openEditTag = (tag: TagItem) => {
+  state.editingTag = {
+    value: tag.value,
+    label: tag.label,
+    color: tag.color,
+    description: tag.description
+  };
+  state.isTagModalOpen = true;
+};
+
+const handleSaveTag = (form: ITagForm) => {
+  // Проверка дубликата по названию (исключая текущий тег при редактировании)
+  const duplicate = state.form.tags.find(
+    t =>
+      t.label.trim().toLowerCase() === form.label.trim().toLowerCase() &&
+      t.value !== form.value
+  );
+  if (duplicate) return;
+
+  state.isTagModalOpen = false;
+  const bg = TAG_COLOR_BG_MAP[form.color] ?? '#E8EEFF';
+  const tagItem: TagItem = {
+    value: form.value,
+    label: form.label,
+    color: form.color,
+    bg,
+    description: form.description
+  };
+  const idx = state.form.tags.findIndex(t => t.value === form.value);
+  if (idx >= 0) {
+    state.form.tags.splice(idx, 1, tagItem);
+  } else {
+    state.form.tags.push(tagItem);
+  }
+};
+
+const confirmDeleteTag = (tag: TagItem) => {
+  state.deletingTag = tag;
+  state.isTagConfirmOpen = true;
+};
+
+const handleDeleteTag = () => {
+  state.isTagConfirmOpen = false;
+  if (state.deletingTag) {
+    state.form.tags = state.form.tags.filter(
+      t => t.value !== state.deletingTag!.value
+    );
+    state.deletingTag = null;
+  }
+};
+
+const handleDeleteTagFromModal = (value: string) => {
+  state.isTagModalOpen = false;
+  state.form.tags = state.form.tags.filter(t => t.value !== value);
 };
 </script>
 
@@ -261,5 +415,77 @@ const handleArchive = (): void => {
 :deep(fieldset.input-yui-kit.pressed)::before {
   border: 1px solid var(--primary-color);
   border-radius: 5px;
+}
+
+/* === Теги === */
+.project-modal__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.project-modal__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 5px;
+  background-color: var(--primary-hover-light-color, #eef4ff);
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.project-modal__tag:hover {
+  opacity: 0.85;
+}
+
+.project-modal__tag-label {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 6px 3px 6px;
+  border-radius: 5px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.project-modal__tag-remove {
+  --width: 10px;
+  width: var(--width);
+  height: var(--width);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-neutral-color, #757d8a);
+  cursor: pointer;
+  padding: 0;
+  font-size: 10px;
+  transition: all 0.2s ease;
+}
+
+.project-modal__tag-remove:hover {
+  color: var(--primary-color, #3b82f6);
+}
+
+.project-modal__tag-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px dashed #ccc;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-neutral-color, #757d8a);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.project-modal__tag-add:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
 }
 </style>

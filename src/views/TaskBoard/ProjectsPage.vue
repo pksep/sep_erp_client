@@ -71,10 +71,7 @@
         </section>
 
         <!-- Мои проекты -->
-        <section
-          class="projects-section"
-          data-testid="ProjectsPage-MyProjects"
-        >
+        <section class="projects-section" data-testid="ProjectsPage-MyProjects">
           <div class="projects-section__body">
             <h3 class="projects-section__title">Мои проекты</h3>
             <div class="projects-grid">
@@ -106,11 +103,11 @@
                 @click="openProject(project)"
               >
                 <button
+                  data-testid="ProjectsPage-StarToggle"
                   :class="[
                     'project-card__star',
                     { 'project-card__star--active': project.isFavorite }
                   ]"
-                  data-testid="ProjectsPage-StarToggle"
                   @click.stop="toggleFavorite(project)"
                 >
                   <img
@@ -167,12 +164,12 @@
 
       <!-- Модальное окно создания / редактирования -->
       <ModalProject
+        data-testid="ProjectsPage-ModalProject"
         :open="state.isModalOpen"
         :project="state.editingProject"
-        data-testid="ProjectsPage-ModalProject"
         @unmount-close="closeModal"
-        @unmount-save="handleSaveProject"
         @unmount-delete="handleDeleteProject"
+        @unmount-save="handleSaveProject"
       />
     </template>
   </BasePage>
@@ -180,8 +177,12 @@
 
 <script setup lang="ts">
 import { computed, reactive } from 'vue';
+import { useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalProject from '@/views/TaskBoard/ModalProject.vue';
+import type { TagItem } from '@/views/TaskBoard/ModalProject.vue';
+
+const router = useRouter();
 
 interface IProject {
   id: number;
@@ -190,6 +191,7 @@ interface IProject {
   createdAt: string;
   isFavorite: boolean;
   description: string;
+  tags: TagItem[];
 }
 
 // Мок-данные для начальной вёрстки
@@ -201,7 +203,8 @@ const state = reactive({
       membersCount: 6,
       createdAt: '2023-08-12',
       isFavorite: true,
-      description: ''
+      description: '',
+      tags: []
     },
     {
       id: 2,
@@ -209,7 +212,8 @@ const state = reactive({
       membersCount: 6,
       createdAt: '2023-08-12',
       isFavorite: false,
-      description: ''
+      description: '',
+      tags: []
     },
     {
       id: 3,
@@ -217,7 +221,8 @@ const state = reactive({
       membersCount: 3,
       createdAt: '2024-01-15',
       isFavorite: false,
-      description: ''
+      description: '',
+      tags: []
     },
     {
       id: 4,
@@ -225,7 +230,8 @@ const state = reactive({
       membersCount: 8,
       createdAt: '2024-03-20',
       isFavorite: true,
-      description: ''
+      description: '',
+      tags: []
     }
   ] as IProject[],
   isModalOpen: false,
@@ -235,6 +241,7 @@ const state = reactive({
     description: string;
     membersIds: string[];
     createdAt: string;
+    tags?: TagItem[];
   }
 });
 
@@ -268,8 +275,11 @@ const formatDate = (dateStr: string): string => {
 };
 
 const openProject = (project: IProject) => {
-  // TODO: router.push(`/projects/${project.id}`)
-  console.log('Open project:', project.id);
+  router.push({
+    name: 'project',
+    params: { id: project.id },
+    query: { title: project.title }
+  });
 };
 
 const openCreateModal = () => {
@@ -283,7 +293,8 @@ const openEditModal = (project: IProject) => {
     title: project.title,
     description: project.description || '',
     membersIds: ['1'],
-    createdAt: project.createdAt
+    createdAt: project.createdAt,
+    tags: project.tags || []
   };
   state.isModalOpen = true;
 };
@@ -297,26 +308,32 @@ const handleSaveProject = (form: {
   name: string;
   description: string;
   membersIds: string[];
+  tags: TagItem[];
 }) => {
   if (state.editingProject) {
-    // Редактирование
-    const project = state.projects.find(
-      p => p.id === state.editingProject!.id
-    );
+    const project = state.projects.find(p => p.id === state.editingProject!.id);
     if (project) {
       project.title = form.name;
       project.description = form.description;
+      project.tags = form.tags;
+      // Сохраняем теги в localStorage для ProjectPage
+      localStorage.setItem(
+        `project_tags_${project.id}`,
+        JSON.stringify(form.tags)
+      );
     }
   } else {
-    // Создание
+    const newId = Date.now();
     state.projects.push({
-      id: Date.now(),
+      id: newId,
       title: form.name,
       membersCount: form.membersIds.length,
       createdAt: new Date().toISOString().slice(0, 10),
       isFavorite: false,
-      description: form.description
+      description: form.description,
+      tags: form.tags
     });
+    localStorage.setItem(`project_tags_${newId}`, JSON.stringify(form.tags));
   }
   closeModal();
 };

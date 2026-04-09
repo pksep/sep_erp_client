@@ -1,0 +1,329 @@
+<template>
+  <div class="task-card" :data-testid="dataTestid">
+    <!-- Верхняя строка: номер + аватарки -->
+    <div class="task-card__top">
+      <span class="task-card__number">№{{ task.taskNumber }}</span>
+      <div v-if="assigneeNames.length" class="task-card__avatars">
+        <span
+          v-for="(name, i) in assigneeNames.slice(0, 3)"
+          :key="i"
+          class="task-card__avatar"
+        >
+          {{ getInitials(name) }}
+        </span>
+        <span v-if="assigneeNames.length > 3" class="task-card__avatar-count">
+          +{{ assigneeNames.length - 3 }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Заголовок -->
+    <div class="task-card__title">{{ task.title }}</div>
+
+    <!-- Нижняя строка: приоритет + теги + дата -->
+    <div class="task-card__bottom">
+      <div class="task-card__bottom-left">
+        <!-- Приоритет -->
+        <div class="task-card__priority" @click.stop>
+          <TaskPrioritySelect
+            fixed-dropdown
+            :model-value="task.priority"
+            :placeholder="task.priority ? '' : '—'"
+            @update:model-value="val => $emit('update:priority', val)"
+          />
+        </div>
+
+        <!-- Теги (только если есть выбранные) -->
+        <div v-if="task.tags.length" class="task-card__tags" @click.stop>
+          <TaskTagsSelect
+            fixed-dropdown
+            :model-value="task.tags"
+            :options="tagOptions"
+            @update:model-value="val => $emit('update:tags', val)"
+          />
+        </div>
+      </div>
+
+      <!-- Дата -->
+      <div v-if="task.dueDate" class="task-card__date" @click.stop>
+        <YCalendar
+          is-small
+          :set-date="task.dueDate"
+          @change="val => $emit('update:dueDate', val)"
+        />
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
+import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
+
+export interface ITask {
+  id: number;
+  taskNumber: number;
+  title: string;
+  description: string;
+  assigneeIds: string[];
+  priority: string;
+  tags: string[];
+  dueDate: Date | null;
+  approvalStatus: string;
+  columnId: number | null;
+  order: number;
+  parentTaskId: number | null;
+}
+
+export interface TagOption {
+  value: string;
+  label: string;
+  color: string;
+  bg: string;
+}
+
+interface IProps {
+  task: ITask;
+  users?: { key: string; value: string }[];
+  tagOptions?: TagOption[];
+  dataTestid?: string;
+}
+
+const props = withDefaults(defineProps<IProps>(), {
+  users: () => [],
+  tagOptions: () => [],
+  dataTestid: 'TaskCard'
+});
+
+defineEmits<{
+  (e: 'update:priority', value: string): void;
+  (e: 'update:tags', value: string[]): void;
+  (e: 'update:dueDate', value: Date | null): void;
+}>();
+
+const assigneeNames = computed(() =>
+  props.task.assigneeIds
+    .map(id => props.users.find(u => u.key === id)?.value || '')
+    .filter(Boolean)
+);
+
+const getInitials = (name: string): string => {
+  const parts = name.split(' ');
+  return parts.length >= 2 ? parts[0][0] + parts[1][0] : name.substring(0, 2);
+};
+</script>
+
+<style scoped>
+.task-card {
+  width: 100%;
+  min-height: 102px;
+  background: var(--white, #fff);
+  padding: 10px;
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.task-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* === Top === */
+.task-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.task-card__number {
+  font-size: 12px;
+  color: #757d8a;
+}
+
+.task-card__avatars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.task-card__avatar {
+  width: 15px;
+  height: 15px;
+  border-radius: 2.5px;
+  background: var(--primary-hover-light-color, #eef4ff);
+  color: var(--link-color, #4880ff);
+  font-size: 7px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+}
+
+.task-card__avatar-count {
+  font-size: 8px;
+  font-weight: 600;
+  color: #757d8a;
+  margin-left: 1px;
+}
+
+/* === Title === */
+.task-card__title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-black, #1a1a1a);
+  margin-top: 10px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+/* === Bottom === */
+.task-card__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 10px;
+  gap: 6px;
+}
+
+.task-card__bottom-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* === Приоритет (компакт) === */
+.task-card__priority {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.task-card__priority :deep(.priority-select__trigger) {
+  height: 20px;
+  min-width: 20px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: var(--primary-backgroundLight, #f8f9fd);
+  border: none;
+  gap: 2px;
+  align-items: center;
+  overflow: visible;
+}
+
+/* Скрыть текст и clear только ВНУТРИ trigger */
+.task-card__priority :deep(.priority-select__trigger .priority-select__badge) {
+  display: none;
+}
+
+.task-card__priority :deep(.priority-select__trigger .priority-select__clear) {
+  display: none;
+}
+
+.task-card__priority :deep(.priority-select__placeholder) {
+  font-size: 13px;
+  font-weight: 400;
+  padding: 0 2px;
+  background: none;
+  color: #b8b8b8;
+  line-height: 20px;
+}
+
+.task-card__priority-dash {
+  font-size: 12px;
+  color: #b8b8b8;
+  line-height: 20px;
+}
+
+/* === Теги (компакт, стиль как у приоритета) === */
+.task-card__tags {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.task-card__tags :deep(.tags-select__trigger) {
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: var(--primary-backgroundLight, #f8f9fd);
+  border: none;
+  gap: 3px;
+  min-height: auto;
+}
+
+.task-card__tags :deep(.tags-select__trigger > .tags-select__badge) {
+  padding: 0;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 3px;
+  background: none !important;
+}
+
+.task-card__tags :deep(.tags-select__trigger .tags-select__count) {
+  font-size: 10px;
+}
+
+.task-card__tags :deep(.tags-select__count) {
+  font-size: 10px;
+}
+
+.task-card__tags :deep(.tags-select__clear) {
+  display: none;
+}
+
+.task-card__tags :deep(.tags-select__placeholder) {
+  font-size: 10px;
+  padding: 0;
+  background: none;
+  color: #757d8a;
+}
+
+/* === Дата (компакт) === */
+.task-card__date {
+  flex-shrink: 0;
+}
+
+.task-card__date :deep(.date-picker-yui-kit__header-btn) {
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  gap: 4px;
+  border: 0.5px solid #e7e7e7;
+  background: transparent;
+  color: #757d8a;
+}
+
+.task-card__date :deep(.date-picker-yui-kit__header-btn:hover) {
+  background: var(--primary-hover-light-color, #f5f5f5);
+}
+
+.task-card__date :deep(.date-picker-yui-kit__header-btn .icon-yui-kit) {
+  width: 12px;
+  height: 12px;
+}
+
+.task-card__date :deep(.date-picker-close-yui-kit) {
+  display: none;
+}
+
+.task-card__date :deep(.date-picker-yui-kit__header-btn__dash) {
+  font-size: 11px;
+}
+</style>
+
+<!-- Unscoped: :has() для поднятия z-index при открытом dropdown -->
+<style>
+.task-card:has(.priority-select__dropdown),
+.task-card:has(.tags-select__dropdown),
+.task-card:has(.date-picker-yui-kit) {
+  z-index: 100;
+}
+</style>
