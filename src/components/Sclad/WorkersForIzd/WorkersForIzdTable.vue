@@ -48,6 +48,13 @@
         </YTableTh>
 
         <YTableTh
+          class="workers-for-izd-table__th workers-for-izd-table__th_date-warehouse-ready"
+          :data-testid="`${props.dataTestid}-HeadRow-WarehouseReady`"
+        >
+          Дата требуемой готовности склада
+        </YTableTh>
+
+        <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_count-made"
           :data-testid="`${props.dataTestid}-HeadRow-CountMade`"
         >
@@ -111,6 +118,20 @@
           :data-testid="`${props.dataTestid}-Row-TdDate-${order.id}`"
         >
           {{ getLocalDate(order.stockOrder.date_order, '-') }}
+        </YTableTd>
+
+        <!-- Дата заказа -->
+        <YTableTd
+          class="workers-for-izd-table__td center"
+          :data-testid="`${props.dataTestid}-Row-TdWarehouseReady-${order.id}`"
+          @mousedown.stop
+        >
+          <div class="workers-for-izd-table__wrapper-date">
+            <YCalendar
+              is-select-time
+              :set-date="order.wearehouseReadinessDate"
+            />
+          </div>
         </YTableTd>
 
         <!-- Заказано -->
@@ -246,7 +267,8 @@ const init = (): void => {
   state.orders = props.orders
     .map(order => ({
       ...order,
-      isSelected: oldSelectedIds.includes(order.id)
+      isSelected: oldSelectedIds.includes(order.id),
+      wearehouseReadinessDate: null
     }))
     .sort((a, b) => {
       const aDate = a.stockOrder.date_order
@@ -295,6 +317,11 @@ th.workers-for-izd-table__th {
 .workers-for-izd-table__head-row {
 }
 
+:deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
+  padding: 0;
+  min-height: fit-content;
+}
+
 th.workers-for-izd-table__th {
   --th-horizontal-padding: 6px;
   line-height: 120%;
@@ -324,12 +351,11 @@ th.workers-for-izd-table__th {
   width: 125px;
 }
 
-.workers-for-izd-table__wrapper {
+.workers-for-izd-table__th_date-warehouse-ready {
+  width: 330px;
 }
 
-.workers-for-izd-table__td {
-}
-
-.workers-for-izd-table__input {
+.workers-for-izd-table__wrapper-date {
+  display: flex;
 }
 </style>

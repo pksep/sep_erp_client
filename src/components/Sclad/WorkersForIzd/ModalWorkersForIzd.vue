@@ -2,7 +2,7 @@
   <TemplateRightModal
     v-bind="props"
     class="modal-workers-for-izd"
-    width="758px"
+    width="1050px"
     :data-testid="`${props.dataTestid}`"
     :is-active-action="isCanSave"
     :loader="state.loader"

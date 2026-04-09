@@ -121,7 +121,8 @@ const useWorkersForIzdTable = (options?: {
     countCreate: item.count_create,
     ordered: item.count_shipments - item.count_create,
     countShipments: item.count_shipments,
-    stockOrder: item.stock_order
+    stockOrder: item.stock_order,
+    wearehouseReadinessDate: null
   });
 
   return {

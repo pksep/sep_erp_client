@@ -7,6 +7,7 @@ export interface IWorkersForIzdTableItem {
   ordered: number;
   countShipments: number;
   stockOrder: ModelStockOrder;
+  wearehouseReadinessDate: string;
 }
 
 export interface IWorkersForIzdTableWithAction extends IWorkersForIzdTableItem {
