@@ -418,6 +418,20 @@
                     />
                   </YTableTd>
 
+                  <!-- Дата плановой готовности склада -->
+                  <YTableTd
+                    v-if="type === AssemblyTableTypeEnum.assemblySclad"
+                    class="center link"
+                    data-testid="OperationTable-tdWearhouseReadyDate"
+                    :class="{
+                      'no-print': !state.checkColumns.has('warehouseReadyDate')
+                    }"
+                    @click.stop="openWorkers(assemble)"
+                    @mousedown.stop
+                  >
+                    {{ getLocalDateAndTime(assemble.warehouseReadyDate, true) }}
+                  </YTableTd>
+
                   <!-- Требуемая дата изготовления -->
                   <YTableTd
                     v-if="type === AssemblyTableTypeEnum.assembly"
@@ -1901,6 +1915,10 @@ th.assembly__table-completionPercent {
 
 th.assembly__table-readinessToComplectation {
   width: 135px;
+}
+
+th.assembly__table-warehouseReadyDate {
+  width: 130px;
 }
 
 th.assembly__table-completionToBuild {

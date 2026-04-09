@@ -344,7 +344,8 @@ export default {
     completionToBuild: 'Готовность к сборке...',
     completionToBuildTooltip: `Готовность к сборке (Кол-во на складе/кол-во на сборке)`,
     timeComplete: 'Время на сборку, ч/мин',
-    readinessToComplectation: 'Готово к комплектации'
+    readinessToComplectation: 'Готово к комплектации',
+    warehouseReadyDate: 'Дата плановой готовности склада'
   },
   fileTable: {
     number: '№',
