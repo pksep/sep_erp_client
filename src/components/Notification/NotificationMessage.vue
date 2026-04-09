@@ -39,7 +39,7 @@
           position="top-left"
           :hint="EVENT_LABELS[notification.event] || ''"
         >
-          <img
+          <YIcon
             class="modal-notification-icon"
             :class="`modal-notification-icon--${notification.event}`"
             :name="getIconUrl(notification.event)"
@@ -55,18 +55,18 @@
       <div class="modal-notification-description">
         <p
           v-html="notification.message"
-          ref="textRef"
           class="modal-notification-description-text"
           :class="{
             'modal-notification-description-text--expanded': isExpanded
           }"
+          :style="descriptionStyle"
         ></p>
         <span
           v-if="isOverflowing"
           class="modal-notification-expand-btn"
-          @click.stop="isExpanded = !isExpanded"
+          @click.stop="toggleExpand"
         >
-          {{ isExpanded ? 'Свернуть' : 'Развернуть' }}
+          <YIcon :name="isExpanded ? 'close-small' : 'right-small'" />
         </span>
       </div>
     </div>
@@ -116,27 +116,21 @@ const isOverflowing = computed(() => {
   return plainText.length > 100;
 });
 
-const checkOverflow = () => {
-  if (textRef.value) {
-    const originalClamp = textRef.value.style.webkitLineClamp;
-    textRef.value.style.webkitLineClamp = 'unset';
-    textRef.value.style.webkitLineClamp = originalClamp;
+const descriptionStyle = computed(() => {
+  if (!isOverflowing.value) return {};
 
-    isOverflowing.value =
-      textRef.value.scrollHeight > textRef.value.offsetHeight;
-  }
-};
-
-onMounted(() => {
-  setTimeout(checkOverflow, 100);
+  return {
+    maxHeight: isExpanded.value ? '1000px' : '45px' // 45px ~ 2 строки
+  };
 });
 
-watch(
-  () => props.notification.message,
-  () => {
-    nextTick(checkOverflow);
-  }
-);
+const toggleExpand = () => {
+  isExpanded.value = !isExpanded.value;
+};
+
+const getIconUrl = (event: string) => {
+  return EVENT_ICON_MAP[event] || '';
+};
 
 const formatDate = (dateStr: string): string => {
   const formattedDate = getLocalDateAndTime(dateStr);
@@ -226,7 +220,9 @@ const formatUserName = (fullName?: string): string | null => {
 
 .modal-notification-author-name {
   font-weight: 600;
+  color: var(--color-text);
 }
+
 .modal-notification-date-text {
   color: #757d8a;
 }
@@ -240,16 +236,31 @@ const formatUserName = (fullName?: string): string | null => {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .modal-notification-icon {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
+  opacity: 0.8;
 }
 
 .modal-notification-title-text {
   font-weight: 700;
+  line-height: 1.4;
+}
+
+.modal-notification-title-text :deep(mark) {
+  background: var(--primary-hover-light-color);
+  color: var(--primary-color);
+  padding: 0 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.modal-notification-title-text :deep(mark:hover) {
+  background: var(--primary-hover-color);
 }
 
 .modal-notification-title-text--create,
@@ -269,34 +280,9 @@ const formatUserName = (fullName?: string): string | null => {
   color: var(--primary-color);
 }
 
-.modal-notification-button-container {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  width: 91px;
-  height: 30px;
-
-  flex: none;
-  order: 1;
-  flex-grow: 0;
-}
-
-.modal-notification-action-button {
-  all: unset;
-  height: 17px;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 17px;
-  color: var(--color-text);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 7px 8px;
-  border: 1px solid var(--border-primary-color);
-  border-radius: 5px;
+.modal-notification-description {
+  position: relative;
+  margin-bottom: 4px;
 }
 
 .modal-notification-description-text {
@@ -305,12 +291,17 @@ const formatUserName = (fullName?: string): string | null => {
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin: 0;
-  line-height: 1.4;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  transition:
+    max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s ease;
 }
 
 .modal-notification-description-text--expanded {
   -webkit-line-clamp: unset;
   display: block;
+  opacity: 1;
 }
 
 .modal-notification-expand-btn {
@@ -318,12 +309,33 @@ const formatUserName = (fullName?: string): string | null => {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  margin-top: 4px;
-  display: inline-block;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   user-select: none;
+  transition: color 0.2s;
 }
 
 .modal-notification-expand-btn:hover {
-  text-decoration: underline;
+  color: var(--primary-hover-color);
+}
+
+.modal-notification-action-button {
+  all: unset;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--primary-color);
+  padding: 6px 12px;
+  border: 1px solid var(--primary-color);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 5px;
+}
+
+.modal-notification-action-button:hover {
+  background: var(--primary-color);
+  color: var(--white);
 }
 </style>
