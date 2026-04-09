@@ -130,6 +130,9 @@
             <YCalendar
               is-select-time
               :set-date="order.wearehouseReadinessDate"
+              @change="
+                value => unmountChangeWarehouseReadinessDate(value, order.id)
+              "
             />
           </div>
         </YTableTd>
@@ -200,6 +203,13 @@ const unmountChange = (id: number, value: string): void => {
   if (isNaN(newValue)) return showMessage('', 'Должно быть числом', 'w');
 
   emit('unmount-change', id, newValue);
+};
+
+const unmountChangeWarehouseReadinessDate = (
+  value: Date | null,
+  id: number
+): void => {
+  emit('unmount-change-warehouse-readiness-date', id, value);
 };
 
 watch(

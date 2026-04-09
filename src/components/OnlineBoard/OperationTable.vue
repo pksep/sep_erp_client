@@ -66,7 +66,7 @@
 
       <!-- Дата плановой готовности склада -->
       <col
-        v-if="visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)"
+        v-if="visibleColumns.includes('warehouseReadinessDate')"
         style="width: 100px"
       />
 
@@ -262,18 +262,14 @@
         </YTableTh>
 
         <YTableTh
-          v-if="
-            visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
-          "
+          v-if="visibleColumns.includes('warehouseReadinessDate')"
           class="operation-table__th"
           data-testid="OperationTable-thWarehouseReadinessDate"
           data-tour-id="OperationTable-thWarehouseReadinessDate"
           rowspan="2"
           style="height: 30px"
           :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.warehouseReadinessDate
-            )
+            'selected-th': selectedColumns.has('warehouseReadinessDate')
           }"
         >
           Дата плановой отгрузки
@@ -548,9 +544,7 @@
 
           <!-- Дата плановой готовности склада -->
           <YTableTd
-            v-if="
-              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
-            "
+            v-if="visibleColumns.includes('warehouseReadinessDate')"
             class="operation-table__td"
           >
             <YSkeleton class="operation-table__skeleton" />
@@ -840,9 +834,7 @@
 
           <!-- Дата плановой готовности склада -->
           <YTableTd
-            v-if="
-              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
-            "
+            v-if="visibleColumns.includes('warehouseReadinessDate')"
             class="center"
             data-testid="OperationTable-tdWarehouseReadinessDate"
           >
@@ -1046,9 +1038,7 @@
 
           <!-- Дата плановой готовности склада -->
           <YTableTd
-            v-if="
-              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
-            "
+            v-if="visibleColumns.includes('warehouseReadinessDate')"
             class="operation-table__td"
           >
             <YSkeleton class="operation-table__skeleton" />

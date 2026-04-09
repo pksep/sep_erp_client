@@ -501,6 +501,11 @@ const setSelectedColumnOptions = (): void => {
     },
 
     {
+      label: 'Дата плановой готовности склада',
+      field: tablesEnumConfig.warehouseReadinessDate
+    },
+
+    {
       label: 'Дата плановой отгрузки',
       field: tablesEnumConfig.dateShipment
     },

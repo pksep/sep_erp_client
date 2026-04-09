@@ -20,4 +20,9 @@ export interface IWorkersForIzdTableProps extends IDataTestidProp {
 export interface IWorkersForIzdTableEmits {
   (e: 'unmount-select', id: number[]): void;
   (e: 'unmount-change', id: number, value: number): void;
+  (
+    e: 'unmount-change-warehouse-readiness-date',
+    id: number,
+    value: Date | null
+  ): void;
 }

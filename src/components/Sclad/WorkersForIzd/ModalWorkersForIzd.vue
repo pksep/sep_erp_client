@@ -112,6 +112,9 @@
           :data-testid="`${props.dataTestid}-Content-Block-Table`"
           :orders="stateTable.items"
           @unmount-change="unmountChange"
+          @unmount-change-warehouse-readiness-date="
+            unmountChangeWarehouseReadinessDate
+          "
           @unmount-select="unmountSelect"
         />
       </div>
@@ -185,6 +188,7 @@ const {
   fetchDeletedItems,
   state: stateTable,
   unmountChange,
+  unmountChangeWarehouseReadinessDate,
   handleSave
 } = useWorkersForIzdTable({
   decorators: {

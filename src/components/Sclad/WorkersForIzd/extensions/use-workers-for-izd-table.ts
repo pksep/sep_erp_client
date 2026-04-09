@@ -1,3 +1,4 @@
+import useStockOrder from '@/api/stock-order';
 import { IWorkersForIzdTableItem } from '@/components/Sclad/WorkersForIzd/interface';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IExtensionDecorators } from '@/utils/extensions/interface';
@@ -12,6 +13,8 @@ const useWorkersForIzdTable = (options?: {
 }) => {
   const stockOrderStore = useStockOrderStore();
 
+  const { fetchSetWarehouseReadinessDate } = useStockOrder();
+
   const state = reactive<{
     items: IWorkersForIzdTableItem[];
     oldItems: IWorkersForIzdTableItem[];
@@ -25,6 +28,17 @@ const useWorkersForIzdTable = (options?: {
 
     if (item) {
       item.ordered = ordered;
+    }
+  };
+
+  const unmountChangeWarehouseReadinessDate = (
+    id: number,
+    date: Date | null
+  ): void => {
+    const item = state.items.find(item => item.id === id);
+
+    if (item) {
+      item.wearehouseReadinessDate = date ? date.toString() : null;
     }
   };
 
@@ -66,6 +80,8 @@ const useWorkersForIzdTable = (options?: {
   };
 
   const fetchUpdateItems = async (): Promise<void> => {
+    console.log(state.items, state.oldItems);
+
     if (isEqual(state.items, state.oldItems)) return;
 
     const promises = [];
@@ -75,14 +91,32 @@ const useWorkersForIzdTable = (options?: {
       if (!oldItem) continue;
       if (isEqual(item, oldItem)) continue;
 
-      const updateFunc = async (): Promise<ModelStockOrderItem> => {
+      const updateFunc = async (): Promise<ModelStockOrderItem | null> => {
+        if (
+          oldItem.ordered + oldItem.countCreate ===
+          item.ordered + item.countCreate
+        )
+          return null;
         return await stockOrderStore.fetchUpdateStockOrderItem({
           id: item.id,
           countShipments: item.ordered + item.countCreate
         });
       };
 
-      promises.push(updateFunc());
+      const updateDateFunc = async (): Promise<void> => {
+        console.log(oldItem, item);
+
+        if (oldItem.wearehouseReadinessDate !== item.wearehouseReadinessDate) {
+          await fetchSetWarehouseReadinessDate(
+            item.stockOrder.id,
+            item.wearehouseReadinessDate
+              ? new Date(item.wearehouseReadinessDate)
+              : null
+          );
+        }
+      };
+
+      promises.push(updateFunc(), updateDateFunc());
     }
 
     await Promise.all(promises);
@@ -131,7 +165,8 @@ const useWorkersForIzdTable = (options?: {
     fetchDeletedItems,
     handleSave,
     unmountChange,
-    state
+    state,
+    unmountChangeWarehouseReadinessDate
   };
 };
 
