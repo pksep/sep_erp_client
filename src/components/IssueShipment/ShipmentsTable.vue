@@ -143,7 +143,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
-                width="270"
+                width="300"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
               >
                 Дата плановой готовности склада
@@ -1240,5 +1240,6 @@ td:is(
 
 .shipments-content__wrapper {
   display: flex;
+  justify-content: center;
 }
 </style>

@@ -418,7 +418,7 @@
 
           <!-- Дата плановой отгрузки -->
           <YTableTd
-            class="metalloworking-sclad-table__td"
+            class="metalloworking-sclad-table__td center"
             :class="{
               'metalloworking-sclad-table__td_selected':
                 props.selectedColumns.has('dateShipment'),

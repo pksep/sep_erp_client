@@ -272,7 +272,7 @@
             'selected-th': selectedColumns.has('warehouseReadinessDate')
           }"
         >
-          Дата плановой отгрузки
+          Дата плановой готовности склада
         </YTableTh>
 
         <YTableTh
