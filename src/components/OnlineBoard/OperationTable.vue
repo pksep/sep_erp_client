@@ -1291,7 +1291,11 @@ const dynamicCountColumn = computed<number>(() => {
     });
   }
 
-  count += getMaxLengthOperation.value;
+  if (visibleColumns.value.includes(tablesEnumConfig.operationList)) {
+    count += getMaxLengthOperation.value;
+  } else {
+    count++;
+  }
 
   return count;
 });
