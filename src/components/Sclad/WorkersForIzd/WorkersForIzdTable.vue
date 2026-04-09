@@ -126,7 +126,7 @@
           :data-testid="`${props.dataTestid}-Row-TdWarehouseReady-${order.id}`"
           @mousedown.stop
         >
-          <div class="workers-for-izd-table__wrapper-date">
+          <div class="workers-for-izd-table__wrapper">
             <YCalendar
               is-select-time
               :set-date="order.wearehouseReadinessDate"
@@ -363,9 +363,5 @@ th.workers-for-izd-table__th {
 
 .workers-for-izd-table__th_date-warehouse-ready {
   width: 330px;
-}
-
-.workers-for-izd-table__wrapper-date {
-  display: flex;
 }
 </style>

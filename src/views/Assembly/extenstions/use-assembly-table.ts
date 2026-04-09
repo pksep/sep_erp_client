@@ -50,8 +50,8 @@ export const useAssembleTable = ({
   const assemblyScladTablePartialItems = [
     { label: 'ordered' },
     { label: 'startTime' },
-    { label: 'datePlanOrdered' },
-    { label: 'warehouseReadyDate' }
+    { label: 'warehouseReadyDate' },
+    { label: 'datePlanOrdered' }
   ];
 
   const assemblyTablePartialItems = [

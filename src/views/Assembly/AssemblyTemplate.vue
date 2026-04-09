@@ -1061,7 +1061,7 @@ const tableHeadersFiled = computed(() => {
 });
 
 const countColumn = computed(() =>
-  props.type === AssemblyTableTypeEnum.assemblySclad ? 15 : 17
+  props.type === AssemblyTableTypeEnum.assemblySclad ? 16 : 17
 );
 
 const isDiabledFilter = computed(() => state.loader || state.isPaginating);

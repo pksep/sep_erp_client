@@ -501,5 +501,6 @@ fieldset.modal-start-production__input.minor {
 
 .modal-start-production__wrapper {
   display: flex;
+  justify-content: center;
 }
 </style>
