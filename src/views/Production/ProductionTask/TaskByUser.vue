@@ -779,4 +779,9 @@ onUnmounted(() => {
   padding: 9px;
   color: var(--text-neutral-color);
 }
+
+.task-by-user__date
+  :is(button button, .time-picker-select-content .time-picker-select-clear) {
+  display: none;
+}
 </style>
