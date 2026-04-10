@@ -31,15 +31,15 @@
         @click="openDocument(document)"
       >
         <div class="comment-attachments__file-icon">
-          <YIcon height="20" name="document" width="20" />
+          <YIcon name="file-item" :width="12" />
         </div>
         <div class="comment-attachments__file-body">
           <p class="comment-attachments__file-name">
             {{ getShortName(document.original_name || document.name) }}
           </p>
-          <p class="comment-attachments__file-size">
+          <!-- <p class="comment-attachments__file-size">
             {{ getFormatFileSize(document.size || 0) }}
-          </p>
+          </p> -->
         </div>
       </button>
     </div>
@@ -74,15 +74,15 @@ const openDocument = (document: ICommentDocument): void => {
   window.open(document.path, '_blank', 'noopener,noreferrer');
 };
 
-const getFormatFileSize = (bytes?: number): string => {
-  if (!bytes || bytes === 0) return '0 B';
+// const getFormatFileSize = (bytes?: number): string => {
+//   if (!bytes || bytes === 0) return '0 B';
 
-  const k = 1024;
-  const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
+//   const k = 1024;
+//   const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB'];
+//   const i = Math.floor(Math.log(bytes) / Math.log(k));
 
-  return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
-};
+//   return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
+// };
 
 const getShortName = (name: string): string => {
   if (!name) return '';
@@ -93,9 +93,9 @@ const getShortName = (name: string): string => {
   const base = name.slice(0, lastDot);
   const ext = name.slice(lastDot);
 
-  if (base.length <= 25) return name;
+  if (base.length <= 15) return name;
 
-  return `${base.slice(0, 22)} ... ${ext}`;
+  return `${base.slice(0, 12)} ... ${ext}`;
 };
 
 const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
@@ -142,7 +142,8 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
 }
 
 .comment-attachments__files {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -153,20 +154,21 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   width: max-content;
   height: max-content;
   border: none;
-  border-radius: 16px;
-  padding: 10px 12px;
-  background: var(--background-light-color);
+  border-radius: 10px;
+  padding: 5px;
+  background: var(--blue1);
   cursor: pointer;
   text-align: left;
 }
 
 .comment-attachments__file-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
-  border-radius: 12px;
+  border-radius: 50%;
   background: var(--white);
   color: var(--primary-color);
 }
@@ -178,12 +180,12 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
 .comment-attachments__file-name,
 .comment-attachments__file-size {
   margin: 0;
+  color: var(--white);
 }
 
 .comment-attachments__file-name {
   font-size: 14px;
   line-height: 17px;
-  color: var(--text-color);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -193,6 +195,5 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   margin-top: 2px;
   font-size: 12px;
   line-height: 15px;
-  color: var(--text-neutral-color);
 }
 </style>
