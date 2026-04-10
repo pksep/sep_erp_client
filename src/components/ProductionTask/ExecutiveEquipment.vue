@@ -1,5 +1,6 @@
 <template>
   <YTable
+    ref="table"
     class="executive-table"
     :column-count="dynamicCountColumn"
     :data-testid
@@ -620,602 +621,876 @@
         <template #item="{ element: item, index: idx }">
           <YTableRow
             class="executive-table__row"
+            is-observed
             :data-testid="`${dataTestid}-Row${item.id}`"
+            :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
           >
-            <!-- drag -->
-            <YTableTd
-              class="executive-table__td drag-handle no-print"
-              :class="{
-                'drag-handle_active': item.type === IzdType.detal
-              }"
-              :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag`"
-            >
-              <div
-                class="center_block"
-                style="height: 100%"
-                :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag-Div`"
+            <template #default>
+              <!-- drag -->
+              <YTableTd
+                class="executive-table__td drag-handle no-print"
+                :class="{
+                  'drag-handle_active': item.type === IzdType.detal
+                }"
+                :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag`"
               >
-                <YIcon
-                  name="move"
-                  :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag-Div-IconMove`"
-                />
-              </div>
-            </YTableTd>
-
-            <!-- Popopover -->
-            <YTableTd
-              class="executive-table__td center no-print"
-              :data-testid="`${dataTestid}-Row${item.id}-Popover`"
-              @click.stop="togglePopover(item.id)"
-            >
-              <div
-                class="executive-table__wrapper"
-                :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
-              >
-                <YPopover
-                  class="executive-table__popover"
-                  :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
-                  :is-show="statePopover.popoverOpen[item.id]"
-                  :options="[
-                    {
-                      value: 'Список заказов',
-                      function: () => {
-                        openShipmentsModal(item);
-                      }
-                    },
-
-                    {
-                      value: 'ПЗ по родителям',
-                      function: () => {
-                        openModalPTByParents(item);
-                      }
-                    }
-                  ]"
-                  @click.stop="togglePopover(item.id)"
-                  @close="closePopover"
-                />
-              </div>
-            </YTableTd>
-
-            <!-- № -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.number)"
-              class="executive-table__td center"
-              :data-testid="`${dataTestid}-Row${item.id}-Number`"
-            >
-              {{ idx + 1 }}
-            </YTableTd>
-
-            <!-- № ПЗ -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.productionTaskId)"
-              class="executive-table__td center"
-              :data-testid="`${dataTestid}-Row${item.id}-Number`"
-            >
-              {{ item.productionTaskId }}
-            </YTableTd>
-
-            <!-- Оборудование -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.responsibleEquipment)
-              "
-              class="executive-table__td center"
-              :data-testid="`${dataTestid}-Row${item.id}-Equipment`"
-            >
-              <YBaseFilter
-                class="executive-table__equipment-filter"
-                is-search
-                is-use-anchor
-                :options="
-                  stateEquipment.optionsByTypeOperationId[
-                    item.currentOperation.typeOperationId
-                  ] || []
-                "
-                @change="
-                  (id: string) => handleChangeExecuter(item.operationPosId, id)
-                "
-                @unmount-open.once="
-                  handleLoadOptionsEquipment(
-                    item.currentOperation.typeOperationId
-                  )
-                "
-                @unmount-pagination="
-                  paginate(item.currentOperation.typeOperationId)
-                "
-              >
-                <template #body="slotBodyProps">
-                  <div
-                    v-if="item.executerEntity"
-                    class="executive-table__executer-wrapper"
-                  >
-                    <div
-                      class="executive-table__executer link"
-                      @click="handleClickOnExecuter(item)"
-                    >
-                      {{ item?.executerEntity?.label }}
-                    </div>
-
-                    <YButton
-                      class="executive-table__executer-button"
-                      size="little"
-                      type="secondary"
-                      @click="
-                        () => {
-                          handleResetExecuter(item.operationPosId);
-                          slotBodyProps.closeOpenList();
-                        }
-                      "
-                    >
-                      <YIcon
-                        class="executive-table__executer-icon"
-                        height="16"
-                        name="reset"
-                        width="16"
-                      />
-                    </YButton>
-                  </div>
-
-                  <div v-else class="executive-table__executer-empty">
-                    <YButton
-                      class="executive-table__executer-button"
-                      size="little"
-                      type="secondary"
-                      @click="slotBodyProps.closeOpenList"
-                    >
-                      Выбрать
-                    </YButton>
-                  </div>
-                </template>
-              </YBaseFilter>
-            </YTableTd>
-
-            <!-- Дата выполнения -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)
-              "
-              class="executive-table__td center"
-              :data-testid="`${dataTestid}-Row${item.id}-Number`"
-            >
-              {{ item.dateExecution }}
-            </YTableTd>
-
-            <!-- Описание -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.description)"
-              class="executive-table__td"
-              :data-testid="`${dataTestid}-Row${item.id}-Number`"
-            >
-              {{ item.positionDescription }}
-            </YTableTd>
-
-            <!-- Создать отметку -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
-              id="executive-table__td_mark"
-              class="executive-table__td"
-              :data-testid="`${dataTestid}-Row${item.id}-CreateMark`"
-            >
-              <div
-                class="executive-table__wrapper"
-                :data-testid="`${dataTestid}-Row${item.id}-CreateMark-Wrapper`"
-              >
-                <YButton
-                  class="executive-table__button"
-                  type="ghost"
-                  :data-testid="`${dataTestid}-Row${item.id}-CreateMark-Button`"
-                  @click="handleClickCreateMark(item)"
+                <div
+                  class="center_block"
+                  style="height: 100%"
+                  :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag-Div`"
                 >
                   <YIcon
-                    class="executive-table__icon"
-                    height="16"
-                    name="open-document"
-                    width="16"
-                    :data-testid="`${dataTestid}-Row${item.id}-CreateMark-Button-Icon`"
+                    name="move"
+                    :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag-Div-IconMove`"
                   />
-                </YButton>
-              </div>
-            </YTableTd>
+                </div>
+              </YTableTd>
 
-            <!-- Тип -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.entityType)"
-              class="executive-table__td"
-              :data-testid="`${dataTestid}-Row${item.id}-Type`"
-            >
-              <div
-                class="executive-table__wrapper"
-                :data-testid="`${dataTestid}-Row${item.id}-Type-Wrapper`"
+              <!-- Popopover -->
+              <YTableTd
+                class="executive-table__td center no-print"
+                :data-testid="`${dataTestid}-Row${item.id}-Popover`"
+                @click.stop="togglePopover(item.id)"
               >
-                <YBadges
-                  class="executive-table__badges"
-                  type="contrast-blue"
-                  disabled
-                  :data-testid="`${dataTestid}-Row${item.id}-Type-Badges`"
-                  :text="item.typeLabel"
-                />
-              </div>
-            </YTableTd>
+                <div
+                  class="executive-table__wrapper"
+                  :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
+                >
+                  <YPopover
+                    class="executive-table__popover"
+                    :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
+                    :is-show="statePopover.popoverOpen[item.id]"
+                    :options="[
+                      {
+                        value: 'Список заказов',
+                        function: () => {
+                          openShipmentsModal(item);
+                        }
+                      },
 
-            <!-- Изображение -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.image)"
-              class="executive-table__td"
-              :data-testid="`${dataTestid}-Row${item.id}-Image`"
-            >
-              <div
-                class="executive-table__wrapper"
-                :data-testid="`${dataTestid}-Row${item.id}-Image-Wrapper`"
+                      {
+                        value: 'ПЗ по родителям',
+                        function: () => {
+                          openModalPTByParents(item);
+                        }
+                      }
+                    ]"
+                    @click.stop="togglePopover(item.id)"
+                    @close="closePopover"
+                  />
+                </div>
+              </YTableTd>
+
+              <!-- № -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.number)"
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Row${item.id}-Number`"
               >
-                <TableImage
-                  class="executive-table__table-image"
-                  :ava-alt="item.name"
-                  :ava-path="item.image"
-                  :data-testid="`${dataTestid}-Row${item.id}-Image-TableImage`"
-                />
-              </div>
-            </YTableTd>
+                {{ idx + 1 }}
+              </YTableTd>
 
-            <!-- Обозначение -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-              class="executive-table__td"
-              :data-testid="`${dataTestid}-Row${item.id}-Designation`"
-            >
-              {{ item.designation }}
-            </YTableTd>
-
-            <!-- Наименование -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.name)"
-              class="executive-table__td link"
-              :data-testid="`${dataTestid}-Row${item.id}-Name`"
-              @click.stop="handleClickName(item)"
-            >
-              <TableNameCell
-                :attention="item.attention"
-                :data-testid="`${dataTestid}-Row${item.id}-Name-TableNameCell`"
-                :description="item?.description"
-                :discontinued="item.discontinued"
-              >
-                {{ item.name }}
-              </TableNameCell>
-            </YTableTd>
-
-            <!-- Начало работ по операции -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
-              class="executive-table__td center"
-              :class="[
-                getStartTimeClass(item.startTime, item.firstPlanReadyDate)
-              ]"
-              :data-testid="`${dataTestid}-Row${item.id}-RequiredTime`"
-            >
-              {{ item?.startTime || '-' }}
-
-              <TableTimeAttentionIcon
+              <!-- № ПЗ -->
+              <YTableTd
                 v-if="
+                  visibleColumns.includes(tablesEnumConfig.productionTaskId)
+                "
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Row${item.id}-Number`"
+              >
+                {{ item.productionTaskId }}
+              </YTableTd>
+
+              <!-- Оборудование -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.responsibleEquipment)
+                "
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Row${item.id}-Equipment`"
+              >
+                <YBaseFilter
+                  class="executive-table__equipment-filter"
+                  is-search
+                  is-use-anchor
+                  :options="
+                    stateEquipment.optionsByTypeOperationId[
+                      item.currentOperation.typeOperationId
+                    ] || []
+                  "
+                  @change="
+                    (id: string) =>
+                      handleChangeExecuter(item.operationPosId, id)
+                  "
+                  @unmount-open.once="
+                    handleLoadOptionsEquipment(
+                      item.currentOperation.typeOperationId
+                    )
+                  "
+                  @unmount-pagination="
+                    paginate(item.currentOperation.typeOperationId)
+                  "
+                >
+                  <template #body="slotBodyProps">
+                    <div
+                      v-if="item.executerEntity"
+                      class="executive-table__executer-wrapper"
+                    >
+                      <div
+                        class="executive-table__executer link"
+                        @click="handleClickOnExecuter(item)"
+                      >
+                        {{ item?.executerEntity?.label }}
+                      </div>
+
+                      <YButton
+                        class="executive-table__executer-button"
+                        size="little"
+                        type="secondary"
+                        @click="
+                          () => {
+                            handleResetExecuter(item.operationPosId);
+                            slotBodyProps.closeOpenList();
+                          }
+                        "
+                      >
+                        <YIcon
+                          class="executive-table__executer-icon"
+                          height="16"
+                          name="reset"
+                          width="16"
+                        />
+                      </YButton>
+                    </div>
+
+                    <div v-else class="executive-table__executer-empty">
+                      <YButton
+                        class="executive-table__executer-button"
+                        size="little"
+                        type="secondary"
+                        @click="slotBodyProps.closeOpenList"
+                      >
+                        Выбрать
+                      </YButton>
+                    </div>
+                  </template>
+                </YBaseFilter>
+              </YTableTd>
+
+              <!-- Дата выполнения -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(
+                    tablesEnumConfig.productionTaskDueDate
+                  )
+                "
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Row${item.id}-Number`"
+              >
+                {{ item.dateExecution }}
+              </YTableTd>
+
+              <!-- Описание -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.description)"
+                class="executive-table__td"
+                :data-testid="`${dataTestid}-Row${item.id}-Number`"
+              >
+                {{ item.positionDescription }}
+              </YTableTd>
+
+              <!-- Создать отметку -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
+                id="executive-table__td_mark"
+                class="executive-table__td"
+                :data-testid="`${dataTestid}-Row${item.id}-CreateMark`"
+              >
+                <div
+                  class="executive-table__wrapper"
+                  :data-testid="`${dataTestid}-Row${item.id}-CreateMark-Wrapper`"
+                >
+                  <YButton
+                    class="executive-table__button"
+                    type="ghost"
+                    :data-testid="`${dataTestid}-Row${item.id}-CreateMark-Button`"
+                    @click="handleClickCreateMark(item)"
+                  >
+                    <YIcon
+                      class="executive-table__icon"
+                      height="16"
+                      name="open-document"
+                      width="16"
+                      :data-testid="`${dataTestid}-Row${item.id}-CreateMark-Button-Icon`"
+                    />
+                  </YButton>
+                </div>
+              </YTableTd>
+
+              <!-- Тип -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.entityType)"
+                class="executive-table__td"
+                :data-testid="`${dataTestid}-Row${item.id}-Type`"
+              >
+                <div
+                  class="executive-table__wrapper"
+                  :data-testid="`${dataTestid}-Row${item.id}-Type-Wrapper`"
+                >
+                  <YBadges
+                    class="executive-table__badges"
+                    type="contrast-blue"
+                    disabled
+                    :data-testid="`${dataTestid}-Row${item.id}-Type-Badges`"
+                    :text="item.typeLabel"
+                  />
+                </div>
+              </YTableTd>
+
+              <!-- Изображение -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.image)"
+                class="executive-table__td"
+                :data-testid="`${dataTestid}-Row${item.id}-Image`"
+              >
+                <div
+                  class="executive-table__wrapper"
+                  :data-testid="`${dataTestid}-Row${item.id}-Image-Wrapper`"
+                >
+                  <TableImage
+                    class="executive-table__table-image"
+                    :ava-alt="item.name"
+                    :ava-path="item.image"
+                    :data-testid="`${dataTestid}-Row${item.id}-Image-TableImage`"
+                    :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
+                  />
+                </div>
+              </YTableTd>
+
+              <!-- Обозначение -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.designation)"
+                class="executive-table__td"
+                :data-testid="`${dataTestid}-Row${item.id}-Designation`"
+              >
+                {{ item.designation }}
+              </YTableTd>
+
+              <!-- Наименование -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.name)"
+                class="executive-table__td link"
+                :data-testid="`${dataTestid}-Row${item.id}-Name`"
+                @click.stop="handleClickName(item)"
+              >
+                <TableNameCell
+                  :attention="item.attention"
+                  :data-testid="`${dataTestid}-Row${item.id}-Name-TableNameCell`"
+                  :description="item?.description"
+                  :discontinued="item.discontinued"
+                >
+                  {{ item.name }}
+                </TableNameCell>
+              </YTableTd>
+
+              <!-- Начало работ по операции -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
+                class="executive-table__td center"
+                :class="[
                   getStartTimeClass(item.startTime, item.firstPlanReadyDate)
-                "
-                class="executive-table__icon_time"
-                :tooltip="
-                  getDateTooltip([
-                    [
-                      getCheckLateStartTime(item.startTime),
-                      DateAlertMessage.earlyStartTime
-                    ],
-                    [
-                      getCheckOverlayStartTime(
-                        item.startTime,
-                        item.firstPlanReadyDate
-                      ),
-                      DateAlertMessage.earlyStartTimeOperation
-                    ]
-                  ])
-                "
-              />
-            </YTableTd>
+                ]"
+                :data-testid="`${dataTestid}-Row${item.id}-RequiredTime`"
+              >
+                {{ item?.startTime || '-' }}
 
-            <!-- Дата Требуемой готовности на операцию -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)
-              "
-              class="executive-table__td center"
-              :data-testid="`${dataTestid}-Row${item.id}-DateShipment`"
-            >
-              {{
-                item.requiredTime
-                  ? getLocalDateAndTime(item.requiredTime, true)
-                  : '-'
-              }}
-            </YTableTd>
+                <TableTimeAttentionIcon
+                  v-if="
+                    getStartTimeClass(item.startTime, item.firstPlanReadyDate)
+                  "
+                  class="executive-table__icon_time"
+                  :tooltip="
+                    getDateTooltip([
+                      [
+                        getCheckLateStartTime(item.startTime),
+                        DateAlertMessage.earlyStartTime
+                      ],
+                      [
+                        getCheckOverlayStartTime(
+                          item.startTime,
+                          item.firstPlanReadyDate
+                        ),
+                        DateAlertMessage.earlyStartTimeOperation
+                      ]
+                    ])
+                  "
+                />
+              </YTableTd>
 
-            <!-- Дата планируемой готовности на операцию -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)
-              "
-              class="executive-table__td center"
-              :class="{
-                'executive-table__td_danger': getAlertDateClass(
-                  item.calculatedTime,
+              <!-- Дата Требуемой готовности на операцию -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)
+                "
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Row${item.id}-DateShipment`"
+              >
+                {{
                   item.requiredTime
-                ),
-                color_red: getAlertIsNotExistMainTime(item.operationArr)
-              }"
-            >
-              {{
-                item.calculatedTime
-                  ? getLocalDateAndTime(item.calculatedTime, true)
-                  : '-'
-              }}
+                    ? getLocalDateAndTime(item.requiredTime, true)
+                    : '-'
+                }}
+              </YTableTd>
 
-              <TableTimeAttentionIcon
-                v-if="getAlertDateClass(item.calculatedTime, item.requiredTime)"
-                class="executive-table__icon_time"
-                :tooltip="
-                  getDateTooltip([
-                    [
-                      getAlertDateClass(
-                        item.calculateNeedsTime,
-                        item.calculatedCreateTime
-                      ),
-                      DateAlertMessage.latePlaned
-                    ]
-                  ])
+              <!-- Дата планируемой готовности на операцию -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)
                 "
-              />
+                class="executive-table__td center"
+                :class="{
+                  'executive-table__td_danger': getAlertDateClass(
+                    item.calculatedTime,
+                    item.requiredTime
+                  ),
+                  color_red: getAlertIsNotExistMainTime(item.operationArr)
+                }"
+              >
+                {{
+                  item.calculatedTime
+                    ? getLocalDateAndTime(item.calculatedTime, true)
+                    : '-'
+                }}
 
-              <TableIsNotExistTimeIcon
-                v-if="getAlertIsNotExistMainTime(item.operationArr)"
-                class="executive-table__icon executive-table__icon_not-exist"
-              />
-            </YTableTd>
+                <TableTimeAttentionIcon
+                  v-if="
+                    getAlertDateClass(item.calculatedTime, item.requiredTime)
+                  "
+                  class="executive-table__icon_time"
+                  :tooltip="
+                    getDateTooltip([
+                      [
+                        getAlertDateClass(
+                          item.calculateNeedsTime,
+                          item.calculatedCreateTime
+                        ),
+                        DateAlertMessage.latePlaned
+                      ]
+                    ])
+                  "
+                />
 
-            <!-- Дельта по времени -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.deltaTime)"
-              class="executive-table__td center"
-              :data-testid="`${dataTestid}-Row${item.id}-DeltaTime`"
-            >
-              {{ item.deltaTime }}
-            </YTableTd>
+                <TableIsNotExistTimeIcon
+                  v-if="getAlertIsNotExistMainTime(item.operationArr)"
+                  class="executive-table__icon executive-table__icon_not-exist"
+                />
+              </YTableTd>
 
-            <!-- Расчетное время выполнения ч/мин -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.calculateAssembleTime)
-              "
-              class="executive-table__td center"
-              :data-testid="`${dataTestid}-Row${item.id}-DateShipment`"
-            >
-              {{ item.dateShipment }}
-            </YTableTd>
+              <!-- Дельта по времени -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.deltaTime)"
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Row${item.id}-DeltaTime`"
+              >
+                {{ item.deltaTime }}
+              </YTableTd>
 
-            <!-- Кол-во заказанное по ПЗ -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.orderedByProduction)
-              "
-              class="executive-table__td center"
-              :data-testid="`${dataTestid}-Row${item.id}-CountByProductionTask`"
-            >
-              {{ item.countByProductionTask }}
-            </YTableTd>
-
-            <!-- Осталось сделать -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(
-                  tablesEnumConfig.remainingByProductionTask
-                )
-              "
-              class="executive-table__td center"
-              :data-testid="`${dataTestid}-Row${item.id}-Remaining`"
-            >
-              {{ item.remaining }}</YTableTd
-            >
-
-            <!-- Время на изготовление ч/мин -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.timeToProduction)"
-              class="executive-table__td center"
-              :data-testid="`${dataTestid}-Row${item.id}-TimeToPrepare`"
-            >
-              {{ item.timeToPrepare }}
-            </YTableTd>
-
-            <!-- Операции -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
-              class="executive-table__td center link"
-              :data-testid="`${dataTestid}-Row${item.id}-Operation`"
-              @click="handleClickOperation(item)"
-            >
-              {{ item.operation }}
-            </YTableTd>
-
-            <!-- Предыдущая операция -->
-            <TableTdOperationExtension
-              v-if="visibleColumns.includes(tablesEnumConfig.prevOperation)"
-              :id="item?.prevOperation?.id"
-              class="executive-table__td"
-              :count="item?.prevOperation?.total"
-              :data-testid="`${dataTestid}-Row${item.id}-PrevOperation`"
-              :date-execute="item?.prevOperation?.dateExecute"
-              :execution-time="item?.prevOperation?.executionTime"
-              :finished-count="item?.prevOperation?.complited"
-              :is-correct-date="item?.prevOperation?.isCorrectDate"
-              :is-has-material="item?.prevOperation?.isHasMaterial"
-              :is-show-material-info="
-                item.type === IzdType.detal &&
-                item?.prevOperation?.id === item?.operationArr[0]?.id
-              "
-              :main-time="item?.prevOperation?.mainTime"
-              @unmount-click="
-                operationId =>
-                  handleClickOnOperation(
-                    operationId,
-                    item.productionTaskId,
-                    item?.id,
-                    item.type === IzdType.detal
-                      ? StockOrderType.metall
-                      : StockOrderType.ass,
-                    item.countByProductionTask || 0
+              <!-- Расчетное время выполнения ч/мин -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(
+                    tablesEnumConfig.calculateAssembleTime
                   )
-              "
-            >
-              {{ item.prevOperation.name }}
-            </TableTdOperationExtension>
+                "
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Row${item.id}-DateShipment`"
+              >
+                {{ item.dateShipment }}
+              </YTableTd>
 
-            <!-- Текущая операция -->
-            <TableTdOperationExtension
-              v-if="visibleColumns.includes(tablesEnumConfig.currentOperation)"
-              :id="item?.currentOperation?.id"
-              class="executive-table__td"
-              :count="item?.currentOperation?.total"
-              :data-testid="`${dataTestid}-Row${item.id}-CurrentOperation`"
-              :date-execute="item?.currentOperation?.dateExecute"
-              :execution-time="item?.currentOperation?.executionTime"
-              :finished-count="item?.currentOperation?.complited"
-              :is-correct-date="item?.currentOperation?.isCorrectDate"
-              :is-has-material="item?.currentOperation?.isHasMaterial"
-              :is-show-material-info="
-                item.type === IzdType.detal &&
-                item?.currentOperation?.id === item?.operationArr[0]?.id
-              "
-              :main-time="item?.currentOperation?.mainTime"
-              @unmount-click="
-                operationId =>
-                  handleClickOnOperation(
-                    operationId,
-                    item.productionTaskId,
-                    item?.id,
-                    item.type === IzdType.detal
-                      ? StockOrderType.metall
-                      : StockOrderType.ass,
-                    item.countByProductionTask || 0
+              <!-- Кол-во заказанное по ПЗ -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.orderedByProduction)
+                "
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Row${item.id}-CountByProductionTask`"
+              >
+                {{ item.countByProductionTask }}
+              </YTableTd>
+
+              <!-- Осталось сделать -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(
+                    tablesEnumConfig.remainingByProductionTask
                   )
-              "
-            >
-              {{ item.currentOperation.name }}
-            </TableTdOperationExtension>
+                "
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Row${item.id}-Remaining`"
+              >
+                {{ item.remaining }}</YTableTd
+              >
 
-            <!-- Следующая операция -->
-            <TableTdOperationExtension
-              v-if="visibleColumns.includes(tablesEnumConfig.nextOperation)"
-              :id="item?.nextOperation?.id"
-              class="executive-table__td"
-              :count="item?.nextOperation?.total"
-              :data-testid="`${dataTestid}-Row${item.id}-NextOperation`"
-              :date-execute="item?.nextOperation?.dateExecute"
-              :execution-time="item?.nextOperation?.executionTime"
-              :finished-count="item?.nextOperation?.complited"
-              :is-correct-date="item?.nextOperation?.isCorrectDate"
-              :is-has-material="item?.nextOperation?.isHasMaterial"
-              :main-time="item?.nextOperation?.mainTime"
-              @unmount-click="
-                operationId =>
-                  handleClickOnOperation(
-                    operationId,
-                    item.productionTaskId,
-                    item?.id,
-                    item.type === IzdType.detal
-                      ? StockOrderType.metall
-                      : StockOrderType.ass,
-                    item.countByProductionTask || 0
-                  )
-              "
-            >
-              {{ item.nextOperation.name }}
-            </TableTdOperationExtension>
+              <!-- Время на изготовление ч/мин -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.timeToProduction)
+                "
+                class="executive-table__td center"
+                :data-testid="`${dataTestid}-Row${item.id}-TimeToPrepare`"
+              >
+                {{ item.timeToPrepare }}
+              </YTableTd>
 
-            <!-- marks -->
-            <YTableTd
-              v-if="markCountColumn"
-              class="executive-table__td center p-0"
-              :colspan="markCountColumn"
-              :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks`"
-            >
-              <div
-                v-if="item.marks.length"
-                class="marks"
-                :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div`"
+              <!-- Операции -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.operationsLength)
+                "
+                class="executive-table__td center link"
+                :data-testid="`${dataTestid}-Row${item.id}-Operation`"
+                @click="handleClickOperation(item)"
+              >
+                {{ item.operation }}
+              </YTableTd>
+
+              <!-- Предыдущая операция -->
+              <TableTdOperationExtension
+                v-if="visibleColumns.includes(tablesEnumConfig.prevOperation)"
+                :id="item?.prevOperation?.id"
+                class="executive-table__td"
+                :count="item?.prevOperation?.total"
+                :data-testid="`${dataTestid}-Row${item.id}-PrevOperation`"
+                :date-execute="item?.prevOperation?.dateExecute"
+                :execution-time="item?.prevOperation?.executionTime"
+                :finished-count="item?.prevOperation?.complited"
+                :is-correct-date="item?.prevOperation?.isCorrectDate"
+                :is-has-material="item?.prevOperation?.isHasMaterial"
+                :is-show-material-info="
+                  item.type === IzdType.detal &&
+                  item?.prevOperation?.id === item?.operationArr[0]?.id
+                "
+                :main-time="item?.prevOperation?.mainTime"
+                @unmount-click="
+                  operationId =>
+                    handleClickOnOperation(
+                      operationId,
+                      item.productionTaskId,
+                      item?.id,
+                      item.type === IzdType.detal
+                        ? StockOrderType.metall
+                        : StockOrderType.ass,
+                      item.countByProductionTask || 0
+                    )
+                "
+              >
+                {{ item.prevOperation.name }}
+              </TableTdOperationExtension>
+
+              <!-- Текущая операция -->
+              <TableTdOperationExtension
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.currentOperation)
+                "
+                :id="item?.currentOperation?.id"
+                class="executive-table__td"
+                :count="item?.currentOperation?.total"
+                :data-testid="`${dataTestid}-Row${item.id}-CurrentOperation`"
+                :date-execute="item?.currentOperation?.dateExecute"
+                :execution-time="item?.currentOperation?.executionTime"
+                :finished-count="item?.currentOperation?.complited"
+                :is-correct-date="item?.currentOperation?.isCorrectDate"
+                :is-has-material="item?.currentOperation?.isHasMaterial"
+                :is-show-material-info="
+                  item.type === IzdType.detal &&
+                  item?.currentOperation?.id === item?.operationArr[0]?.id
+                "
+                :main-time="item?.currentOperation?.mainTime"
+                @unmount-click="
+                  operationId =>
+                    handleClickOnOperation(
+                      operationId,
+                      item.productionTaskId,
+                      item?.id,
+                      item.type === IzdType.detal
+                        ? StockOrderType.metall
+                        : StockOrderType.ass,
+                      item.countByProductionTask || 0
+                    )
+                "
+              >
+                {{ item.currentOperation.name }}
+              </TableTdOperationExtension>
+
+              <!-- Следующая операция -->
+              <TableTdOperationExtension
+                v-if="visibleColumns.includes(tablesEnumConfig.nextOperation)"
+                :id="item?.nextOperation?.id"
+                class="executive-table__td"
+                :count="item?.nextOperation?.total"
+                :data-testid="`${dataTestid}-Row${item.id}-NextOperation`"
+                :date-execute="item?.nextOperation?.dateExecute"
+                :execution-time="item?.nextOperation?.executionTime"
+                :finished-count="item?.nextOperation?.complited"
+                :is-correct-date="item?.nextOperation?.isCorrectDate"
+                :is-has-material="item?.nextOperation?.isHasMaterial"
+                :main-time="item?.nextOperation?.mainTime"
+                @unmount-click="
+                  operationId =>
+                    handleClickOnOperation(
+                      operationId,
+                      item.productionTaskId,
+                      item?.id,
+                      item.type === IzdType.detal
+                        ? StockOrderType.metall
+                        : StockOrderType.ass,
+                      item.countByProductionTask || 0
+                    )
+                "
+              >
+                {{ item.nextOperation.name }}
+              </TableTdOperationExtension>
+
+              <!-- marks -->
+              <YTableTd
+                v-if="markCountColumn"
+                class="executive-table__td center p-0"
+                :colspan="markCountColumn"
+                :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks`"
               >
                 <div
-                  v-for="(mark, idx) in item.marks"
-                  :key="idx"
-                  :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Mark${mark.id}`"
-                  @click="handleClickMark(item, mark)"
+                  v-if="item.marks.length"
+                  class="marks"
+                  :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div`"
                 >
                   <div
-                    v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-                    class="center_block executive-table__date-execution-mark"
-                    :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Mark${mark.id}-DateExecute`"
+                    v-for="(mark, idx) in item.marks"
+                    :key="idx"
+                    :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Mark${mark.id}`"
+                    @click="handleClickMark(item, mark)"
                   >
-                    {{ mark.dateExecution }}
-                  </div>
+                    <div
+                      v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
+                      class="center_block executive-table__date-execution-mark"
+                      :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Mark${mark.id}-DateExecute`"
+                    >
+                      {{ mark.dateExecution }}
+                    </div>
 
-                  <div
-                    v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-                    class="center_block executive-table__time-mark"
-                    :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Mark${mark.id}-TimeExecute`"
-                  >
-                    {{ mark.timeExecution }}
-                  </div>
+                    <div
+                      v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
+                      class="center_block executive-table__time-mark"
+                      :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Mark${mark.id}-TimeExecute`"
+                    >
+                      {{ mark.timeExecution }}
+                    </div>
 
-                  <div
-                    v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-                    class="center_block executive-table__complited-mark"
-                    :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Mark${mark.id}-CountComplited`"
-                  >
-                    {{ mark.countComplited }}
+                    <div
+                      v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
+                      class="center_block executive-table__complited-mark"
+                      :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Mark${mark.id}-CountComplited`"
+                    >
+                      {{ mark.countComplited }}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div
-                v-else
-                class="marks"
-                :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div`"
-              >
                 <div
-                  :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Empty`"
+                  v-else
+                  class="marks"
+                  :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div`"
                 >
                   <div
-                    v-if="
-                      visibleColumns.includes(tablesEnumConfig.totalTimePerItem)
-                    "
-                    class="center_block executive-table__date-execution-mark"
-                    :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Empty-DateExecute`"
+                    :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Empty`"
                   >
-                    -
-                  </div>
+                    <div
+                      v-if="
+                        visibleColumns.includes(
+                          tablesEnumConfig.totalTimePerItem
+                        )
+                      "
+                      class="center_block executive-table__date-execution-mark"
+                      :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Empty-DateExecute`"
+                    >
+                      -
+                    </div>
 
-                  <div
-                    v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-                    class="center_block executive-table__time-mark"
-                    :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Empty-TimeExecute`"
-                  >
-                    -
-                  </div>
+                    <div
+                      v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
+                      class="center_block executive-table__time-mark"
+                      :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Empty-TimeExecute`"
+                    >
+                      -
+                    </div>
 
-                  <div
-                    v-if="
-                      visibleColumns.includes(
-                        tablesEnumConfig.totalRemainingTime
-                      )
-                    "
-                    class="center_block executive-table__complited-mark"
-                    :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Empty-CountComplited`"
-                  >
-                    -
+                    <div
+                      v-if="
+                        visibleColumns.includes(
+                          tablesEnumConfig.totalRemainingTime
+                        )
+                      "
+                      class="center_block executive-table__complited-mark"
+                      :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Empty-CountComplited`"
+                    >
+                      -
+                    </div>
                   </div>
                 </div>
-              </div>
-            </YTableTd>
+              </YTableTd>
+            </template>
+
+            <template #skeleton>
+              <!-- drag -->
+              <YTableTd class="executive-table__td">
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- popover -->
+              <YTableTd class="executive-table__td">
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- № -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.number)"
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- № ПЗ -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.productionTaskId)
+                "
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Оборудование -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.responsibleEquipment)
+                "
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Дата выполнения -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(
+                    tablesEnumConfig.productionTaskDueDate
+                  )
+                "
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Описание -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.description)"
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Создать отметку -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Тип -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.entityType)"
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Изображение -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.image)"
+                class="executive-table__td"
+              >
+                <YSkeleton
+                  class="executive-table__skeleton executive-table__skeleton_image"
+                />
+              </YTableTd>
+
+              <!-- Обозначение -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.designation)"
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Наименование -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.name)"
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Начало работ по операции -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Дата требуемой готовности на операцию -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)
+                "
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Дата планируемой готовности на операцию -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)
+                "
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Дельта по времени -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.deltaTime)"
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Расчетное время выполнения ч/мин -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(
+                    tablesEnumConfig.calculateAssembleTime
+                  )
+                "
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Кол-во заказнное по ПЗ -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.orderedByProduction)
+                "
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Осталось сделать -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(
+                    tablesEnumConfig.remainingByProductionTask
+                  )
+                "
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Время на изготовление ч/мин -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.timeToProduction)
+                "
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Операции -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.operationsLength)
+                "
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Предыдущая операция -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.prevOperation)"
+                class="executive-table__td executive-table__td_operation"
+              >
+                <YSkeleton
+                  class="executive-table__skeleton executive-table__skeleton_operation"
+                />
+              </YTableTd>
+
+              <!-- Текущая операция -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.currentOperation)
+                "
+                class="executive-table__td executive-table__td_operation"
+              >
+                <YSkeleton
+                  class="executive-table__skeleton executive-table__skeleton_operation"
+                />
+              </YTableTd>
+
+              <!-- Следующая операция -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.nextOperation)"
+                class="executive-table__td executive-table__td_operation"
+              >
+                <YSkeleton
+                  class="executive-table__skeleton executive-table__skeleton_operation"
+                />
+              </YTableTd>
+
+              <!-- Дата исполнения -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.totalTimePerItem)
+                "
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Время ч/мин -->
+              <YTableTd
+                v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+
+              <!-- Кол-во, собрано -->
+              <YTableTd
+                v-if="
+                  visibleColumns.includes(tablesEnumConfig.totalRemainingTime)
+                "
+                class="executive-table__td"
+              >
+                <YSkeleton class="executive-table__skeleton" />
+              </YTableTd>
+            </template>
           </YTableRow>
         </template>
       </draggableComponent>
@@ -1393,7 +1668,7 @@ import {
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, useTemplateRef, watch } from 'vue';
 import draggableComponent from 'vuedraggable';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
@@ -1401,6 +1676,7 @@ import { DateAlertMessage } from '@/utils/enums';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
+import { Table } from '@pksep/yui';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -1551,6 +1827,8 @@ const visibleColumns = computed<tablesEnumConfig[]>(
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || productionTaskByEquipmentTableConfig
 );
+
+const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
@@ -1969,6 +2247,28 @@ button.executive-table__button {
   position: sticky !important;
   left: 10px;
   max-width: 580px;
+}
+
+.executive-table__td_operation {
+  position: relative;
+}
+
+.executive-table__skeleton {
+  min-height: 1lh;
+}
+
+.executive-table__skeleton_image {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto;
+}
+
+.executive-table__skeleton_operation {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
 }
 
 @media print {
