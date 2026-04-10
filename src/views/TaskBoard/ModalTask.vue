@@ -292,7 +292,10 @@
               v-if="!state.isExpanded"
               class="task-modal__section task-modal__comments-section"
             >
-              <TaskComments :data-testid="`${props.dataTestid}-Comments`" />
+              <TaskComments
+                :data-testid="`${props.dataTestid}-Comments`"
+                :task-id="props.task?.id"
+              />
             </section>
           </div>
 
@@ -300,6 +303,7 @@
           <div v-if="state.isExpanded" class="task-modal__right">
             <TaskComments
               :data-testid="`${props.dataTestid}-CommentsExpanded`"
+              :task-id="props.task?.id"
             />
           </div>
         </div>

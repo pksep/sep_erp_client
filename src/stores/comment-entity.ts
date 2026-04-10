@@ -222,7 +222,7 @@ export const useCommentEntityStore = defineStore('comment-entity', {
     },
 
     async createCommentEntity(
-      data: AddCommentEntityDtoType
+      data: AddCommentEntityDtoType & { documents?: ICommentDocument[] }
     ): Promise<ModelComment> {
       const result = await Reqi(`api/comments/create`, {
         headers: {
