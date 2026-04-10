@@ -1881,11 +1881,10 @@ th.assembly__table-calculateNeedsTime {
 }
 
 th.assembly__table-datePlanOrdered,
-th.assembly__table-ordered,
 th.assembly__table-startTime {
   width: 100px;
 }
-
+th.assembly__table-ordered,
 th.assembly__table-estimateDate,
 th.assembly__table-calculatedCreateTime {
   width: 120px;

@@ -125,15 +125,6 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProductionMO-thStartDate"]'
-    },
-    content: {
-      title: 'Начало работ',
-      description: 'Дата и время начала работ по данной позиции.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="OperationTableProductionMO-thImage"]'
     },
     content: {
@@ -156,6 +147,15 @@ export const boardProductionMOTour: TourStep[] = [
       title: 'Наименование',
       description:
         'Название детали. Клик по наименованию открывает карточку детали.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thStartDate"]'
+    },
+    content: {
+      title: 'Начало работ',
+      description: 'Дата и время начала работ по данной позиции.'
     }
   },
   {
@@ -214,7 +214,7 @@ export const boardProductionMOTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProductionMO-thOrdered"]'
     },
     content: {
-      title: 'Заказано',
+      title: 'Заказано на производстве',
       description: 'Общее количество заказанных деталей.'
     }
   },

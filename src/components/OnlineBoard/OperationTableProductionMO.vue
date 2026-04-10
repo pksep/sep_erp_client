@@ -79,10 +79,10 @@
         style="width: 90px"
       />
 
-      <!-- Заказано -->
+      <!-- Заказано на производстве  -->
       <col
         v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-        style="width: 90px"
+        style="width: 120px"
       />
 
       <!-- Операции кол-во -->
@@ -297,7 +297,7 @@
             'selected-th': selectedColumns.has(tablesEnumConfig.ordered)
           }"
         >
-          Заказано
+          Заказано на производстве
         </YTableTh>
 
         <YTableTh
@@ -423,7 +423,7 @@
     </template>
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 6" :key="l" class="operation-table__row">
+        <YTableRow v-for="l in 20" :key="l" class="operation-table__row">
           <!-- popover -->
           <YTableTd class="operation-table__td">
             <YSkeleton class="operation-table__skeleton" />
@@ -1696,7 +1696,8 @@ const handlePaginate = (event: Event) => {
 }
 
 td {
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  height: 125px;
 }
 
 th {

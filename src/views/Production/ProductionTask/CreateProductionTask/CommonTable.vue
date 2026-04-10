@@ -45,8 +45,8 @@
       <!-- Дата плановой отгрузки -->
       <col style="width: 100px" />
 
-      <!-- Заказано -->
-      <col style="width: 100px" />
+      <!-- Заказано на производстве  -->
+      <col style="width: 120px" />
 
       <!-- Запланировано по ПЗ -->
       <col style="width: 128px" />
@@ -186,8 +186,9 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-Ordered"
-          >Заказано</YTableTh
         >
+          Заказано на производстве
+        </YTableTh>
 
         <YTableTh
           class="common-table__th"
