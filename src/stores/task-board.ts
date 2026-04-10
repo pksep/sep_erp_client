@@ -20,6 +20,7 @@ export interface ITaskBoardColumn {
   title: string;
   color: string;
   boardId: number;
+  order: number;
 }
 
 export interface ITaskBoardTask {
@@ -48,6 +49,7 @@ export interface ITaskFormPayload {
 }
 
 const boardApi = useBoardApi();
+const COLUMN_ORDER_STORAGE_PREFIX = 'task-board-column-order:';
 
 function mapBoard(board: any): ITaskBoardBoard {
   return {
@@ -60,12 +62,18 @@ function mapBoard(board: any): ITaskBoardBoard {
   };
 }
 
-function mapColumn(column: any): ITaskBoardColumn {
+function toColumnOrder(value: unknown, fallback: number): number {
+  const normalized = Number(value);
+  return Number.isFinite(normalized) ? normalized : fallback;
+}
+
+function mapColumn(column: any, fallbackOrder = 0): ITaskBoardColumn {
   return {
     id: column.id,
     title: column.title,
     color: column.color || '',
-    boardId: column.boardId
+    boardId: column.boardId,
+    order: toColumnOrder(column.order ?? column.position, fallbackOrder)
   };
 }
 
@@ -142,6 +150,81 @@ function buildTaskPayload(payload: ITaskFormPayload) {
   };
 }
 
+function getColumnOrderStorageKey(boardId: number) {
+  return `${COLUMN_ORDER_STORAGE_PREFIX}${boardId}`;
+}
+
+function readStoredColumnOrder(boardId: number): number[] {
+  if (typeof window === 'undefined') {
+    return [];
+  }
+
+  try {
+    const rawValue = window.localStorage.getItem(
+      getColumnOrderStorageKey(boardId)
+    );
+    if (!rawValue) {
+      return [];
+    }
+
+    const parsed = JSON.parse(rawValue);
+    return Array.isArray(parsed)
+      ? parsed
+          .map(value => Number(value))
+          .filter(value => Number.isInteger(value) && value > 0)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStoredColumnOrder(boardId: number, ids: number[]) {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(
+      getColumnOrderStorageKey(boardId),
+      JSON.stringify(ids)
+    );
+  } catch {
+    // ignore storage write errors
+  }
+}
+
+function orderColumnsByIds(columns: ITaskBoardColumn[], ids: number[]) {
+  if (!ids.length) {
+    return columns;
+  }
+
+  const idsSet = new Set(ids);
+  const ordered = ids
+    .map(id => columns.find(column => column.id === id))
+    .filter(Boolean) as ITaskBoardColumn[];
+  const missing = columns.filter(column => !idsSet.has(column.id));
+
+  return [...ordered, ...missing];
+}
+
+function normalizeColumns(rawColumns: any[], boardId: number) {
+  const mapped = rawColumns.map((column, index) => mapColumn(column, index));
+  const hasExplicitOrder = rawColumns.some(
+    column =>
+      column?.order !== undefined ||
+      column?.position !== undefined ||
+      column?.sortOrder !== undefined
+  );
+
+  if (hasExplicitOrder) {
+    return [...mapped].sort(
+      (left, right) => left.order - right.order || left.id - right.id
+    );
+  }
+
+  return orderColumnsByIds(mapped, readStoredColumnOrder(boardId));
+}
+
 export const useTaskBoardStore = defineStore('task_board', {
   state: () => ({
     currentProjectId: null as number | null,
@@ -170,6 +253,19 @@ export const useTaskBoardStore = defineStore('task_board', {
       this.projectPrefix = '';
       this.projectTags = [];
       this.usersOptions = [];
+    },
+
+    persistColumnOrder(boardId = this.selectedBoardId) {
+      if (!boardId) {
+        return;
+      }
+
+      writeStoredColumnOrder(
+        boardId,
+        this.columns
+          .filter(column => column.boardId === boardId)
+          .map(column => column.id)
+      );
     },
 
     async loadProjectInfo(
@@ -303,10 +399,14 @@ export const useTaskBoardStore = defineStore('task_board', {
           };
         }
 
-        this.columns = (boardResult.data?.columns || []).map(mapColumn);
+        this.columns = normalizeColumns(
+          boardResult.data?.columns || [],
+          boardId
+        );
         this.tasks = Array.isArray(tasksResult.data)
           ? mapTaskList(tasksResult.data)
           : [];
+        this.persistColumnOrder(boardId);
 
         return { ok: true, message: '', data: this.tasks };
       } catch {
@@ -435,7 +535,12 @@ export const useTaskBoardStore = defineStore('task_board', {
       payload: { title?: string; color?: string }
     ): Promise<IBoardActionResult> {
       try {
-        const result = await boardApi.updateColumn(columnId, payload);
+        const column = this.columns.find(item => item.id === columnId);
+        const requestPayload = {
+          title: payload.title ?? column?.title ?? '',
+          color: payload.color ?? column?.color ?? ''
+        };
+        const result = await boardApi.updateColumn(columnId, requestPayload);
         if (!result.ok) {
           return {
             ok: false,
@@ -446,7 +551,6 @@ export const useTaskBoardStore = defineStore('task_board', {
           };
         }
 
-        const column = this.columns.find(item => item.id === columnId);
         if (column) {
           if (payload.title !== undefined) column.title = payload.title;
           if (payload.color !== undefined) column.color = payload.color;
@@ -496,10 +600,14 @@ export const useTaskBoardStore = defineStore('task_board', {
         return { ok: false, message: 'Не удалось сохранить порядок колонок' };
       }
 
+      const previousColumns = [...this.columns];
       const columns = [...this.columns];
       const [moved] = columns.splice(fromIndex, 1);
       columns.splice(toIndex, 0, moved);
-      this.columns = columns;
+      this.columns = columns.map((column, index) => ({
+        ...column,
+        order: index
+      }));
 
       try {
         const result = await boardApi.reorderColumns(
@@ -508,11 +616,14 @@ export const useTaskBoardStore = defineStore('task_board', {
         );
 
         if (!result.ok) {
+          this.columns = previousColumns;
           return { ok: false, message: 'Не удалось сохранить порядок колонок' };
         }
 
+        this.persistColumnOrder();
         return { ok: true, message: '' };
       } catch {
+        this.columns = previousColumns;
         return { ok: false, message: 'Не удалось сохранить порядок колонок' };
       }
     },
@@ -763,7 +874,8 @@ export const useTaskBoardStore = defineStore('task_board', {
 
     applyColumnCreated(column: any) {
       if (!this.columns.find(item => item.id === column.id)) {
-        this.columns.push(mapColumn(column));
+        this.columns.push(mapColumn(column, this.columns.length));
+        this.persistColumnOrder(column.boardId);
       }
     },
 
@@ -777,17 +889,17 @@ export const useTaskBoardStore = defineStore('task_board', {
 
     applyColumnDeleted(data: { id: number }) {
       this.columns = this.columns.filter(column => column.id !== data.id);
+      this.persistColumnOrder();
     },
 
     applyColumnReordered(data: { ids: number[] }) {
-      const ordered: ITaskBoardColumn[] = [];
-      for (const id of data.ids) {
-        const column = this.columns.find(item => item.id === id);
-        if (column) {
-          ordered.push(column);
-        }
-      }
-      this.columns = ordered;
+      this.columns = orderColumnsByIds(this.columns, data.ids).map(
+        (column, index) => ({
+          ...column,
+          order: index
+        })
+      );
+      this.persistColumnOrder();
     }
   }
 });
