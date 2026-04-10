@@ -1,3 +1,4 @@
+import { IOption } from '@/components/interface';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
   IAttentionState,
@@ -133,6 +134,7 @@ export interface IExecutiveTableNewProps extends IDataTestidProp, ITableProps {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
   totalInfo?: IExecutiveBodyTotalProps;
+  executerOptions?: IOption<string>[];
   productType: StockOrderType;
 }
 

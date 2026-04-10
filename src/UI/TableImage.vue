@@ -1,6 +1,11 @@
 <template>
   <div class="table__image-div" :data-testid="props.dataTestid">
-    <BaseImage class="table__image" :alt="avaAlt" :src="props.avaPath" />
+    <BaseImage
+      class="table__image"
+      :alt="avaAlt"
+      :scrolled-element
+      :src="props.avaPath"
+    />
   </div>
 </template>
 

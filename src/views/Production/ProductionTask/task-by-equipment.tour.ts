@@ -95,6 +95,13 @@ export const taskByEquipmentTour: TourStep[] = [
       description: 'Выбор диапазона дат для фильтрации заданий.'
     }
   },
+  {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
+    content: {
+      title: 'Конфигурация таблиц',
+      description: 'Настройка отображения таблиц.'
+    }
+  },
   // Search
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Search"]' },

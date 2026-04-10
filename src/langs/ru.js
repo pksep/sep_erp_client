@@ -278,6 +278,8 @@ export default {
     waste: 'Отходы (стружка), кг',
     readness: 'Готовность в %',
     calculatedCreateTime: 'Расчётная дата изготовления',
+    warehouseReadinessDate: 'Дата плановой готовности склада',
+    requiredDate: 'Требуемое время готовности',
     calculateNeedsTime: 'Требуемое время готовности'
   },
   workType: {
@@ -295,7 +297,7 @@ export default {
     articl: 'Обозначение',
     type: 'Тип',
     name: 'Наименование',
-    count: 'Кол-во, шт',
+    count: 'Заказано на производстве',
     dateByUrgency: 'Дата по срочности',
     datePlanOrdered: 'Дата плановой отгрузки',
     operation: 'Операции',
@@ -324,7 +326,7 @@ export default {
     designation: 'Обозначение',
     name: 'Наименование',
     orderedByPz: 'Заказано по ПЗ',
-    ordered: 'Заказано',
+    ordered: 'Заказано на производстве',
     startTime: 'Начало работ',
     calculateNeedsTime: 'Требуемое время готовности',
     calculatedCreateTime: 'Расчётная дата изготовления',
@@ -334,7 +336,7 @@ export default {
     orderDemandTooltip: 'Потребность по заказам склада или покупателя',
     deficit: 'Дефицит',
     deficitTooltip: 'Дефицит с учётом минимального остатка',
-    countOfSclad: 'Кол-во на складе',
+    countOfSclad: 'Кол-во',
     operations: 'Операции',
     completionPercent: 'Готовность в %',
     quantityToComplect: 'Готово к комплект...',
@@ -342,7 +344,8 @@ export default {
     completionToBuild: 'Готовность к сборке...',
     completionToBuildTooltip: `Готовность к сборке (Кол-во на складе/кол-во на сборке)`,
     timeComplete: 'Время на сборку, ч/мин',
-    readinessToComplectation: 'Готово к комплектации'
+    readinessToComplectation: 'Готово к комплектации',
+    warehouseReadyDate: 'Дата плановой готовности склада'
   },
   fileTable: {
     number: '№',
@@ -545,8 +548,8 @@ export default {
       designation: 'Обозначение',
       articl: 'Артикул',
       name: 'Наименование',
-      stock: 'Остаток на складе',
-      plannedArrival: 'План приход',
+      stock: 'Кол-во',
+      plannedArrival: 'Заказано на производстве',
       inKits: 'В наборах'
     }
   },
@@ -831,7 +834,7 @@ export default {
           datePlane: 'Дата плановой отгрузки',
           deficit: 'Дефицит',
           orderDemand: 'Потребность...',
-          balance: 'Остаток',
+          balance: 'Кол-во',
           takingIntoAccountCbedAndProduct: 'С учетом прихода Сб и Изд',
           status: 'Статус',
           minBalance: 'Мин. остаток',
@@ -888,7 +891,7 @@ export default {
           datePlane: 'Дата плановой отгрузки',
           deficit: 'Дефицит',
           orderDemand: 'Потребность...',
-          balance: 'Остаток',
+          balance: 'Кол-во',
           status: 'Статус',
           minBalance: 'Мин. остаток',
           recommendedBalance: 'Рек. остаток',

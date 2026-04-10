@@ -2,7 +2,7 @@
   <TemplateRightModal
     v-bind="props"
     class="modal-workers-for-izd"
-    width="758px"
+    width="1055px"
     :data-testid="`${props.dataTestid}`"
     :is-active-action="isCanSave"
     :loader="state.loader"
@@ -112,6 +112,9 @@
           :data-testid="`${props.dataTestid}-Content-Block-Table`"
           :orders="stateTable.items"
           @unmount-change="unmountChange"
+          @unmount-change-warehouse-readiness-date="
+            unmountChangeWarehouseReadinessDate
+          "
           @unmount-select="unmountSelect"
         />
       </div>
@@ -164,7 +167,7 @@
  * [DiscoveryConditions]:
  * Кликнул на "иконку плюс в колонке Редактировать" => "сборки"
  */
-import { reactive, onMounted, watch, computed } from 'vue';
+import { reactive, watch, computed } from 'vue';
 import {
   IModalWorkersForIzdEmit,
   IModalWorkersForIzdProps
@@ -185,6 +188,7 @@ const {
   fetchDeletedItems,
   state: stateTable,
   unmountChange,
+  unmountChangeWarehouseReadinessDate,
   handleSave
 } = useWorkersForIzdTable({
   decorators: {
@@ -298,10 +302,6 @@ watch(
     }
   }
 );
-
-onMounted(async () => {
-  await init();
-});
 </script>
 
 <style scoped>

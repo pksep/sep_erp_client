@@ -48,6 +48,13 @@
         </YTableTh>
 
         <YTableTh
+          class="workers-for-izd-table__th workers-for-izd-table__th_date-warehouse-ready"
+          :data-testid="`${props.dataTestid}-HeadRow-WarehouseReady`"
+        >
+          Дата требуемой готовности склада
+        </YTableTh>
+
+        <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_count-made"
           :data-testid="`${props.dataTestid}-HeadRow-CountMade`"
         >
@@ -111,6 +118,23 @@
           :data-testid="`${props.dataTestid}-Row-TdDate-${order.id}`"
         >
           {{ getLocalDate(order.stockOrder.date_order, '-') }}
+        </YTableTd>
+
+        <!-- Дата заказа -->
+        <YTableTd
+          class="workers-for-izd-table__td center"
+          :data-testid="`${props.dataTestid}-Row-TdWarehouseReady-${order.id}`"
+          @mousedown.stop
+        >
+          <div class="workers-for-izd-table__wrapper">
+            <YCalendar
+              is-select-time
+              :set-date="order.wearehouseReadinessDate"
+              @change="
+                value => unmountChangeWarehouseReadinessDate(value, order.id)
+              "
+            />
+          </div>
         </YTableTd>
 
         <!-- Заказано -->
@@ -179,6 +203,13 @@ const unmountChange = (id: number, value: string): void => {
   if (isNaN(newValue)) return showMessage('', 'Должно быть числом', 'w');
 
   emit('unmount-change', id, newValue);
+};
+
+const unmountChangeWarehouseReadinessDate = (
+  value: Date | null,
+  id: number
+): void => {
+  emit('unmount-change-warehouse-readiness-date', id, value);
 };
 
 watch(
@@ -295,6 +326,11 @@ th.workers-for-izd-table__th {
 .workers-for-izd-table__head-row {
 }
 
+:deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
+  padding: 0;
+  min-height: fit-content;
+}
+
 th.workers-for-izd-table__th {
   --th-horizontal-padding: 6px;
   line-height: 120%;
@@ -324,12 +360,7 @@ th.workers-for-izd-table__th {
   width: 125px;
 }
 
-.workers-for-izd-table__wrapper {
-}
-
-.workers-for-izd-table__td {
-}
-
-.workers-for-izd-table__input {
+.workers-for-izd-table__th_date-warehouse-ready {
+  width: 330px;
 }
 </style>

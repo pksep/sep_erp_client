@@ -79,6 +79,12 @@
           style="width: 110px"
         />
 
+        <!-- Дата плановой готовности склада -->
+        <col
+          v-if="visibleColumns.includes('warehouseReadinessDate')"
+          style="width: 100px"
+        />
+
         <!-- Дата плановой отгрузки -->
         <col
           v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
@@ -103,10 +109,10 @@
           style="width: 90px"
         />
 
-        <!-- Заказано -->
+        <!-- Заказано на производстве  -->
         <col
           v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-          style="width: 90px"
+          style="width: 120px"
         />
 
         <!-- Готово к комплектации -->
@@ -319,6 +325,19 @@
           </YTableTh>
 
           <YTableTh
+            v-if="visibleColumns.includes('warehouseReadinessDate')"
+            data-testid="OperationTableProduction-thWarehouseReadinessDate"
+            data-tour-id="OperationTableProduction-thWarehouseReadinessDate"
+            rowspan="2"
+            style="height: 30px"
+            :class="{
+              'selected-th': selectedColumns.has('warehouseReadinessDate')
+            }"
+          >
+            Дата плановой готовности склада
+          </YTableTh>
+
+          <YTableTh
             v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
             data-testid="OperationTableProduction-thPlanDate"
             data-tour-id="OperationTableProduction-thPlanDate"
@@ -376,8 +395,9 @@
             :class="{
               'selected-th': selectedColumns.has(tablesEnumConfig.ordered)
             }"
-            >Заказано</YTableTh
           >
+            Заказано на производстве
+          </YTableTh>
 
           <YTableTh
             v-if="
@@ -521,7 +541,7 @@
 
       <template #body>
         <template v-if="isLoading">
-          <YTableRow v-for="l in 6" :key="l" class="operation-table__row">
+          <YTableRow v-for="l in 15" :key="l" class="operation-table__row">
             <!-- popover -->
             <YTableTd class="operation-table__td">
               <YSkeleton class="operation-table__skeleton" />
@@ -626,6 +646,14 @@
               <YSkeleton class="operation-table__skeleton" />
             </YTableTd>
 
+            <!-- Дата плановой готовности склада -->
+            <YTableTd
+              v-if="visibleColumns.includes('warehouseReadinessDate')"
+              class="operation-table__td"
+            >
+              <YSkeleton class="operation-table__skeleton" />
+            </YTableTd>
+
             <!-- Дата плановой отгрузки -->
             <YTableTd
               v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
@@ -658,7 +686,7 @@
               <YSkeleton class="operation-table__skeleton" />
             </YTableTd>
 
-            <!-- Заказано -->
+            <!-- Заказано на производстве  -->
             <YTableTd
               v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
               class="operation-table__td"
@@ -1016,6 +1044,21 @@
                 />
               </YTableTd>
 
+              <!-- Дата плановой готовности склада -->
+              <YTableTd
+                v-if="visibleColumns.includes('warehouseReadinessDate')"
+                class="center"
+                data-testid="OperationTableProduction-tdWarehouseReadinessDate"
+                :rowspan="1"
+              >
+                {{
+                  getLocalDate(
+                    productionItem.entity?.warehouseReadinessDate,
+                    '-'
+                  )
+                }}
+              </YTableTd>
+
               <!-- Дата плановой отгрузки -->
               <YTableTd
                 v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
@@ -1269,6 +1312,14 @@
               <YSkeleton class="operation-table__skeleton" />
             </YTableTd>
 
+            <!-- Дата плановой готовности склада -->
+            <YTableTd
+              v-if="visibleColumns.includes('warehouseReadinessDate')"
+              class="operation-table__td"
+            >
+              <YSkeleton class="operation-table__skeleton" />
+            </YTableTd>
+
             <!-- Дата плановой отгрузки -->
             <YTableTd
               v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
@@ -1479,6 +1530,13 @@
       @unmount-close="unmountCloseModal"
     />
 
+    <ModalWorkersForIzd
+      :izd="state.workersForIzd"
+      :open="state.isShowWorkersForIzd"
+      :type="state.workersForIzd?.type"
+      @unmount-close="unmountCloseModal"
+    />
+
     <ModalShipments
       :id-shipments="state.selectedId"
       :open="state.isShowShipmentsModal"
@@ -1522,7 +1580,7 @@ import { getTimeFromMinute } from '@/utils/time';
 import usePopover from '@/extensions/popover/use-popover';
 import TableImage from '@/UI/TableImage.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
@@ -1544,6 +1602,7 @@ import useProductionTask from '@/api/production-task';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
+import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
@@ -1651,6 +1710,7 @@ const state = reactive({
   isShowOperationByPtModal: false,
   isShowProductionTaskByParentsModal: false,
   isShowProductionTaskModal: false,
+  isShowWorkersForIzd: false,
   isShowShipmentsModal: false,
   loader: false,
 
@@ -1661,6 +1721,7 @@ const state = reactive({
   shipmentKey: null,
   entityTypeForShipment: null,
   entityIdForShipment: null,
+  workersForIzd: null,
   searchString: props.searchString,
   getAllCount: computed(() => productionTaskStore.getOnlineBoardProductionCount)
 });
@@ -1670,6 +1731,7 @@ const unmountCloseModal = (): void => {
   state.isShowProductionTaskByParentsModal = false;
   state.isShowShipmentsModal = false;
   state.isShowProductionTaskModal = false;
+  state.isShowWorkersForIzd = false;
 
   state.selectedId = null;
   state.selecteEntityType = null;
@@ -1696,11 +1758,11 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
   state.selectedId = item.entity.id;
   let type: IzdType = IzdType.detal;
 
-  if (item.cbed_id) {
+  if (item.type_izd === ActionEntityTypes.cbed) {
     type = IzdType.cbed;
-  } else if (item.product_id) {
+  } else if (item.type_izd === ActionEntityTypes.product) {
     type = IzdType.product;
-  } else if (item.detal_id) {
+  } else {
     type = IzdType.detal;
   }
 
@@ -1717,13 +1779,25 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
 
       case ActionEntityTypes.cbed:
       case ActionEntityTypes.product:
+      case ActionEntityTypes.detal:
         state.selectedId = item.entity.id;
         state.isShowProductionTaskByParentsModal = true;
+        state.selecteEntityType = type;
         break;
 
       case ActionEntityTypes.shipment:
         state.selectedId = response.relativeId;
         state.isShowShipmentsModal = true;
+        break;
+
+      case ActionEntityTypes.stock_order:
+        state.workersForIzd = {
+          id: item.entity.id,
+          type
+        };
+
+        state.isShowWorkersForIzd = true;
+
         break;
 
       default:
@@ -2033,8 +2107,8 @@ td.operation-table__cell_left,
 }
 
 .operation-table__skeleton_image {
-  width: 86px;
-  height: 75px;
+  width: 100px;
+  height: 100px;
   margin: 0 auto;
 }
 

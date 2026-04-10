@@ -18,6 +18,8 @@ export interface IMetalloworkingScladTableItem {
   countOnWarehouse: number;
   operations: number;
   readness: number;
+  warehouseReadinessDate: string;
+  requiredDate: string;
 }
 
 export interface IMetalloworkingScladExtensionTableItem
