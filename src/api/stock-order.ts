@@ -157,7 +157,7 @@ const useStockOrder = () => {
     typeObject: string
   ): Promise<ModelStockOrderItem[]> => {
     const res = await serverApi.get(
-      `/stock-order/by_obj_id/${entityId}/${typeObject}`,
+      `/stock-order/by-obj-id/${entityId}/${typeObject}`,
       {
         parsed: true
       }
@@ -186,6 +186,30 @@ const useStockOrder = () => {
     return res;
   };
 
+  /**
+   * Устанавливае дату плановой готовности склада
+   * @param stockOrderItemId
+   * @param date
+   * @returns
+   */
+  const fetchSetWarehouseReadinessDate = async (
+    stockOrderItemId: number,
+    date: Date
+  ): Promise<void> => {
+    const response = await serverApi.put(
+      '/stock-order/set/warehouse/date',
+      {
+        stockOrderItemId,
+        date
+      },
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
   return {
     fetchAllStockOrdersPagination,
     fetchOneStockOrder,
@@ -200,7 +224,8 @@ const useStockOrder = () => {
     createStockOrder,
     fetchStockOrdersByObjectId,
     fetchOneStockOrderItem,
-    fetchStockOrderItemsByOrderId
+    fetchStockOrderItemsByOrderId,
+    fetchSetWarehouseReadinessDate
   };
 };
 

@@ -280,7 +280,9 @@ export const useDeficitDetalTable = (
   };
 
   const getDeficitDetal = (
-    originDetal: ModelDetalDeficit
+    originDetal: ModelDetalDeficit & {
+      warehouseReadinessDate?: string | null;
+    }
   ): IDeficitDetalTableItem => {
     let statusColor: TDetalDeficitStatus = 'red';
     let status = statusWorkingsDeficit.notOrder;
@@ -337,7 +339,11 @@ export const useDeficitDetalTable = (
       techProcess: originDetal.techProcesses,
       attention: originDetal.attention,
       discontinued: originDetal.discontinued,
-      shipmentsCount: originDetal.shipments_kolvo || 0
+      shipmentsCount: originDetal.shipments_kolvo || 0,
+      warehouseReadinessDate: getLocalDate(
+        originDetal.warehouseReadinessDate,
+        '-'
+      )
     };
   };
 

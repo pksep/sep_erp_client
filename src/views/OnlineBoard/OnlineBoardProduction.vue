@@ -445,7 +445,7 @@ const filterTypeWorkers = async (choosed: ISwitchEmitItem<StockOrderType>) => {
   state.keyOperationTable = uuidv4();
   state.page = 0;
   state.isLoading = true;
-  await unmountRefreshFilter();
+  state.items = await unmountRefreshFilter();
 };
 
 const updateTour = () => {
@@ -498,6 +498,11 @@ const setSelectedColumnOptions = (): void => {
     {
       label: 'Расчетная дата изготовления',
       field: tablesEnumConfig.calculateNeedsTime
+    },
+
+    {
+      label: 'Дата плановой готовности склада',
+      field: tablesEnumConfig.warehouseReadinessDate
     },
 
     {
