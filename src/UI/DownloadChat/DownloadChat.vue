@@ -45,9 +45,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import QrcodeVue from 'qrcode.vue';
-import useChat from '@/api/chat';
 import type { IYModalEmit } from '../interfaces/interfaces';
 import type { IDownloadChatProps } from './interfaces/interfaces';
 
@@ -55,7 +54,6 @@ type OS = 'Android' | 'Ios';
 
 const props = withDefaults(defineProps<IDownloadChatProps>(), {});
 defineEmits<IYModalEmit>();
-const { fetchGetAndroidVersion } = useChat();
 
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const DEFAULT_OS: OS = 'Android';
@@ -64,7 +62,7 @@ const OS_CONFIG: Record<OS, { path: string; file?: string }> = {
   Android: {
     path: 'https://www.rustore.ru/catalog/app/sep.pksep.app'
   },
-  Ios: { path: 'release/ios/app.ipa', file: 'release/ios/version.txt' }
+  Ios: { path: 'release/ios/app.ipa' }
 };
 
 const SWITCH_ITEMS = [
@@ -88,35 +86,6 @@ const currentVersion = computed(() => versions[selectedOS.value]);
 const handleChangeOS = (option: { value: string }): void => {
   selectedOS.value = option.value as OS;
 };
-
-const fetchVersion = async (os: OS): Promise<string> => {
-  if (os === 'Android') {
-    return fetchGetAndroidVersion();
-  }
-
-  try {
-    const file = OS_CONFIG[os].file;
-
-    if (!file) return '';
-
-    const response = await fetch(`${CHAT_URL}/${file}`);
-    if (!response.ok) throw new Error('Fetch failed');
-    return (await response.text()).trim();
-  } catch {
-    return '';
-  }
-};
-
-onMounted(async () => {
-  const results = await Promise.allSettled([
-    fetchVersion('Android'),
-    fetchVersion('Ios')
-  ]);
-
-  versions.Android =
-    results[0].status === 'fulfilled' ? results[0].value : null;
-  versions.Ios = results[1].status === 'fulfilled' ? results[1].value : null;
-});
 </script>
 
 <style scoped>
