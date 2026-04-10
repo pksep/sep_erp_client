@@ -548,7 +548,8 @@
                     id="th9"
                     class="center"
                     :class="{
-                      'no-print': !state.checkColumns.has('deficit')
+                      'no-print': !state.checkColumns.has('deficit'),
+                      color_red: assemble.deficit < 0
                     }"
                     :data-testid="`${props.dataTestid}-TableBody-TdDeficit`"
                   >
