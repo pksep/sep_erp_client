@@ -50,6 +50,11 @@ router.beforeEach(
         window.location.href = buildRedirectUrl(redirect, token);
       }
 
+      // Динамический title страницы проекта для хлебных крошек
+      if (to.name === 'project' && to.query.title) {
+        to.meta.title = to.query.title as string;
+      }
+
       await isAuth(to, from, next);
     } catch (e) {
       showMessage('', e.message, 'e');

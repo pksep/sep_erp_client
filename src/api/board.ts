@@ -1,0 +1,138 @@
+import boardApi from '@/utils/api/board-api';
+
+export const BOARD_PAYLOAD_LIMIT_BYTES = 50 * 1024 * 1024;
+export const BOARD_PAYLOAD_LIMIT_LABEL = '50 МБ';
+
+export interface IBoardActionResult<T = void> {
+  ok: boolean;
+  message: string;
+  data?: T;
+  warnings?: string[];
+}
+
+export function extractBoardApiError(body: any, fallback: string): string {
+  if (!body) return fallback;
+
+  const msg = body.message;
+  if (typeof msg === 'string') return msg;
+  if (Array.isArray(msg)) return msg.join(', ');
+  if (msg && typeof msg === 'object') {
+    if (Array.isArray(msg.message)) return msg.message.join(', ');
+    if (typeof msg.message === 'string') return msg.message;
+  }
+
+  return fallback;
+}
+
+export function getBoardPayloadSize(body: Record<string, unknown>): number {
+  return new TextEncoder().encode(JSON.stringify(body)).length;
+}
+
+export function ensureBoardPayloadWithinLimit(
+  body: Record<string, unknown>,
+  entityLabel: string
+): IBoardActionResult {
+  const size = getBoardPayloadSize(body);
+
+  if (size <= BOARD_PAYLOAD_LIMIT_BYTES) {
+    return { ok: true, message: '' };
+  }
+
+  return {
+    ok: false,
+    message: `Не удалось сохранить ${entityLabel}: размер запроса превышает ${BOARD_PAYLOAD_LIMIT_LABEL}`
+  };
+}
+
+const useBoardApi = () => {
+  const fetchProjects = () => boardApi.get<any[]>('/projects');
+  const fetchUsers = () => boardApi.get<any[]>('/users/list');
+  const toggleFavorite = (projectId: number) =>
+    boardApi.patch<{ isFavorite: boolean }>(`/projects/${projectId}/favorite`);
+
+  const createProject = (body: Record<string, unknown>) =>
+    boardApi.post<any>('/projects', body);
+  const updateProject = (projectId: number, body: Record<string, unknown>) =>
+    boardApi.put<any>(`/projects/${projectId}`, body);
+  const deleteProject = (projectId: number) =>
+    boardApi.delete(`/projects/${projectId}`);
+
+  const fetchProjectTags = (projectId: number) =>
+    boardApi.get<any[]>(`/projects/${projectId}/tags`);
+  const createProjectTag = (projectId: number, body: Record<string, unknown>) =>
+    boardApi.post<any>(`/projects/${projectId}/tags`, body);
+  const updateTag = (tagId: number | string, body: Record<string, unknown>) =>
+    boardApi.put<any>(`/tags/${tagId}`, body);
+  const deleteTag = (tagId: number | string) =>
+    boardApi.delete(`/tags/${tagId}`);
+
+  const fetchProjectInfo = (projectId: number) =>
+    boardApi.get<any>(`/projects/${projectId}`);
+  const fetchProjectBoards = (projectId: number) =>
+    boardApi.get<any[]>(`/projects/${projectId}/boards`);
+  const reorderBoards = (projectId: number, ids: number[]) =>
+    boardApi.patch(`/projects/${projectId}/boards/reorder`, { ids });
+
+  const createBoard = (projectId: number, body: Record<string, unknown>) =>
+    boardApi.post<any>(`/projects/${projectId}/boards`, body);
+  const updateBoard = (boardId: number, body: Record<string, unknown>) =>
+    boardApi.put<any>(`/boards/${boardId}`, body);
+  const deleteBoard = (boardId: number) =>
+    boardApi.delete(`/boards/${boardId}`);
+
+  const fetchBoard = (boardId: number) =>
+    boardApi.get<any>(`/boards/${boardId}`);
+  const fetchBoardTasks = (boardId: number) =>
+    boardApi.get<any[]>(`/boards/${boardId}/tasks`);
+
+  const createColumn = (boardId: number, body: Record<string, unknown>) =>
+    boardApi.post<any>(`/boards/${boardId}/columns`, body);
+  const updateColumn = (columnId: number, body: Record<string, unknown>) =>
+    boardApi.put<any>(`/columns/${columnId}`, body);
+  const deleteColumn = (columnId: number) =>
+    boardApi.delete(`/columns/${columnId}`);
+  const reorderColumns = (boardId: number, ids: number[]) =>
+    boardApi.patch(`/boards/${boardId}/columns/reorder`, { ids });
+
+  const createTask = (columnId: number, body: Record<string, unknown>) =>
+    boardApi.post<any>(`/columns/${columnId}/tasks`, body);
+  const createSubtask = (parentId: number, body: Record<string, unknown>) =>
+    boardApi.post<any>(`/tasks/${parentId}/subtasks`, body);
+  const updateTask = (taskId: number, body: Record<string, unknown>) =>
+    boardApi.put<any>(`/tasks/${taskId}`, body);
+  const moveTask = (taskId: number, body: Record<string, unknown>) =>
+    boardApi.patch<any>(`/tasks/${taskId}/move`, body);
+  const deleteTask = (taskId: number) => boardApi.delete(`/tasks/${taskId}`);
+
+  return {
+    fetchProjects,
+    fetchUsers,
+    toggleFavorite,
+    createProject,
+    updateProject,
+    deleteProject,
+    fetchProjectTags,
+    createProjectTag,
+    updateTag,
+    deleteTag,
+    fetchProjectInfo,
+    fetchProjectBoards,
+    reorderBoards,
+    createBoard,
+    updateBoard,
+    deleteBoard,
+    fetchBoard,
+    fetchBoardTasks,
+    createColumn,
+    updateColumn,
+    deleteColumn,
+    reorderColumns,
+    createTask,
+    createSubtask,
+    updateTask,
+    moveTask,
+    deleteTask
+  };
+};
+
+export default useBoardApi;

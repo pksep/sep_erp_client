@@ -22,6 +22,11 @@ export const useMenuItems: {
     accessKey: 'workResult'
   },
   {
+    name: 'projects',
+    icon: 'project',
+    label: 'leftMenu.projects'
+  },
+  {
     name: '',
     icon: '',
     label: 'leftMenu.bases'

@@ -7,7 +7,20 @@ export default defineConfig({
     outDir: 'build'
   },
   server: {
-    port: 8080
+    port: 8080,
+    proxy: {
+      '/board-api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        rewrite: path => path.replace(/^\/board-api/, '/api'),
+        headers: { 'Accept-Encoding': 'identity', 'compress': 'no-compress' }
+      },
+      '/socket.io': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        ws: true
+      }
+    }
   },
   plugins: [
     vue({
