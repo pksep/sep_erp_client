@@ -63,7 +63,16 @@
             </YTooltip>
 
             <span class="text-item" data-testid="LeftMenu-List-ItemText">
-              {{ $tt(item.label) }}
+              <span class="menu__list-label">
+                <span>{{ $tt(item.label) }}</span>
+                <YBadges
+                  v-if="item.name === 'projects' && !state.isCollapsed"
+                  class="menu__beta-badge"
+                  text="BETA"
+                  type="blue"
+                  disabled
+                />
+              </span>
             </span>
           </li>
         </router-link>
@@ -176,6 +185,16 @@ ul.menu__list {
   overflow: hidden;
   color: var(--text-black);
   font-size: 14px;
+}
+
+.menu__list-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu__beta-badge {
+  flex-shrink: 0;
 }
 
 .menu__list-item_active :is(span.text-item, svg.icon-yui-kit),

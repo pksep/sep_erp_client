@@ -328,7 +328,6 @@
 <script setup lang="ts">
 import { reactive, watch, computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { useNotificationsStore } from '@/stores/notifications';
 import ModalRight from '@/UI/ModalRight.vue';
 import TiptapEditor from '@/components/TiptapEditor/TiptapEditor.vue';
 import TaskComments from '@/views/TaskBoard/TaskComments.vue';
@@ -336,6 +335,13 @@ import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import type { TagOption } from '@/views/TaskBoard/TaskTagsSelect.vue';
 import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
+import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
+import {
+  deleteTaskDraft,
+  ITaskDraftContext,
+  loadTaskDraft,
+  saveTaskDraft
+} from '@/views/TaskBoard/composables/useTaskDrafts';
 
 defineOptions({ name: 'ModalTask' });
 
@@ -344,6 +350,8 @@ export interface IModalTaskProps {
   prefix?: string;
   dataTestid?: string;
   columnId?: number | null;
+  draftKind?: 'task' | 'subtask';
+  draftParentTaskId?: number | null;
   tagOptions?: TagOption[];
   users?: { key: string; value: string }[];
   /** Все задачи проекта — для поиска подзадач */
@@ -366,12 +374,27 @@ export interface IModalTaskProps {
 const props = withDefaults(defineProps<IModalTaskProps>(), {
   dataTestid: 'ModalTask',
   columnId: null,
+  draftKind: 'task',
+  draftParentTaskId: null,
   prefix: '',
   tagOptions: () => [],
   users: () => [],
   allTasks: () => [],
   task: null
 });
+
+interface ITaskSavePayload {
+  title: string;
+  description: string;
+  columnId: number | null;
+  parentTaskId?: number | null;
+  assigneeIds: string[];
+  priority: string;
+  tags: string[];
+  dueDate: Date | null;
+  approvalStatus: string;
+  taskNumber: number;
+}
 
 const emit = defineEmits<{
   (e: 'unmount-close'): void;
@@ -380,15 +403,7 @@ const emit = defineEmits<{
   (e: 'open-parent', taskId: number): void;
   (e: 'create-subtask', parentTaskId: number): void;
   (e: 'update-subtask', taskId: number, field: string, value: unknown): void;
-  (
-    e: 'unmount-save',
-    payload: {
-      title: string;
-      description: string;
-      columnId: number | null;
-      parentTaskId?: number | null;
-    }
-  ): void;
+  (e: 'unmount-save', payload: ITaskSavePayload): void;
 }>();
 
 const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
@@ -402,6 +417,12 @@ const approvalOptions = computed(() => [
 
 const tagOptions = computed(() => props.tagOptions);
 const route = useRoute();
+const { showError, showSuccess } = useBoardNotifications();
+
+const DRAFT_SAVE_DEBOUNCE_MS = 800;
+
+let draftSaveTimer: ReturnType<typeof setTimeout> | null = null;
+let isHydratingDraft = false;
 
 const state = reactive({
   isExpanded: false,
@@ -429,39 +450,133 @@ const parentTask = computed(() => {
   return props.allTasks.find(t => t.id === props.task!.parentTaskId) || null;
 });
 
-watch(
-  () => props.open,
-  () => {
-    if (props.open) {
-      if (props.task) {
-        state.form.title = props.task.title;
-        state.form.description = props.task.description;
-        state.form.assigneeIds = [...props.task.assigneeIds];
-        state.form.dueDate = props.task.dueDate;
-        state.form.approvalStatus = props.task.approvalStatus;
-        state.form.priority = props.task.priority;
-        state.form.tags = [...props.task.tags];
-        state.taskNumber = props.task.taskNumber;
-      } else {
-        state.form.title = '';
-        state.form.description = '';
-        state.form.assigneeIds = [];
-        state.form.dueDate = null;
-        state.form.approvalStatus = '';
-        state.form.priority = '';
-        state.form.tags = [];
-        state.taskNumber = generateTaskNumber();
-      }
-      state.isExpanded = false;
-    }
-  }
-);
+const getDraftContext = (): ITaskDraftContext => ({
+  projectId: Number(route.params.id),
+  columnId: props.columnId ?? props.task?.columnId ?? null,
+  taskId: props.task?.id ?? null,
+  parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,
+  modalKind: props.draftKind
+});
 
-const handleCancel = () => {
-  emit('unmount-close');
+const applyBaseFormState = () => {
+  if (props.task) {
+    state.form.title = props.task.title;
+    state.form.description = props.task.description;
+    state.form.assigneeIds = [...props.task.assigneeIds];
+    state.form.dueDate = props.task.dueDate
+      ? new Date(props.task.dueDate)
+      : null;
+    state.form.approvalStatus = props.task.approvalStatus;
+    state.form.priority = props.task.priority;
+    state.form.tags = [...props.task.tags];
+    state.taskNumber = props.task.taskNumber;
+    return;
+  }
+
+  state.form.title = '';
+  state.form.description = '';
+  state.form.assigneeIds = [];
+  state.form.dueDate = null;
+  state.form.approvalStatus = '';
+  state.form.priority = '';
+  state.form.tags = [];
+  state.taskNumber = generateTaskNumber();
 };
 
-const notificationsStore = useNotificationsStore();
+const persistDraftNow = async () => {
+  if (!props.open) {
+    return;
+  }
+
+  try {
+    await saveTaskDraft(getDraftContext(), {
+      title: state.form.title,
+      description: state.form.description,
+      assigneeIds: [...state.form.assigneeIds],
+      dueDate: state.form.dueDate,
+      approvalStatus: state.form.approvalStatus,
+      priority: state.form.priority,
+      tags: [...state.form.tags],
+      taskNumber: state.taskNumber
+    });
+  } catch {
+    // draft autosave is best-effort
+  }
+};
+
+const scheduleDraftSave = () => {
+  if (!props.open || isHydratingDraft) {
+    return;
+  }
+
+  if (draftSaveTimer) {
+    clearTimeout(draftSaveTimer);
+  }
+
+  draftSaveTimer = setTimeout(() => {
+    void persistDraftNow();
+  }, DRAFT_SAVE_DEBOUNCE_MS);
+};
+
+watch(
+  () => ({
+    title: state.form.title,
+    description: state.form.description,
+    assigneeIds: state.form.assigneeIds,
+    dueDate: state.form.dueDate,
+    approvalStatus: state.form.approvalStatus,
+    priority: state.form.priority,
+    tags: state.form.tags,
+    taskNumber: state.taskNumber,
+    open: props.open
+  }),
+  () => {
+    scheduleDraftSave();
+  },
+  { deep: true }
+);
+
+watch(
+  () => [props.open, props.task?.id, props.columnId, props.draftParentTaskId],
+  async ([isOpen]) => {
+    if (!isOpen) {
+      return;
+    }
+
+    isHydratingDraft = true;
+    applyBaseFormState();
+
+    try {
+      const draft = await loadTaskDraft(getDraftContext());
+      if (draft) {
+        state.form.title = draft.title;
+        state.form.description = draft.description;
+        state.form.assigneeIds = [...draft.assigneeIds];
+        state.form.dueDate = draft.dueDate ? new Date(draft.dueDate) : null;
+        state.form.approvalStatus = draft.approvalStatus;
+        state.form.priority = draft.priority;
+        state.form.tags = [...draft.tags];
+        state.taskNumber = draft.taskNumber;
+      }
+    } catch {
+      // ignore draft restore errors
+    } finally {
+      state.isExpanded = false;
+      isHydratingDraft = false;
+    }
+  },
+  { immediate: true }
+);
+
+const handleCancel = async () => {
+  if (draftSaveTimer) {
+    clearTimeout(draftSaveTimer);
+    draftSaveTimer = null;
+  }
+
+  await persistDraftNow();
+  emit('unmount-close');
+};
 
 const copyTaskLink = async () => {
   const taskId = props.task?.id || state.taskNumber;
@@ -484,19 +599,9 @@ const copyTaskLink = async () => {
     document.execCommand('copy');
     tempElement.remove();
 
-    notificationsStore.addUserActionNotified({
-      id: Date.now(),
-      title: 'Успешно',
-      message: 'Ссылка на задачу скопирована',
-      type: 's'
-    });
+    showSuccess('Ссылка на задачу скопирована');
   } catch {
-    notificationsStore.addUserActionNotified({
-      id: Date.now(),
-      title: 'Ошибка',
-      message: 'Не удалось скопировать ссылку',
-      type: 'e'
-    });
+    showError('Не удалось скопировать ссылку');
   }
 };
 
@@ -506,6 +611,7 @@ const handleSave = () => {
     title: state.form.title,
     description: state.form.description,
     columnId: props.columnId,
+    parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,
     assigneeIds: state.form.assigneeIds,
     priority: state.form.priority,
     tags: state.form.tags,
@@ -520,6 +626,32 @@ const handleAddSubtask = () => {
   // Закрываем текущий модал и просим ProjectPage открыть новый с parentTaskId
   emit('create-subtask', props.task.id);
 };
+
+watch(
+  () => props.open,
+  async isOpen => {
+    if (isOpen) {
+      return;
+    }
+
+    if (draftSaveTimer) {
+      clearTimeout(draftSaveTimer);
+      draftSaveTimer = null;
+    }
+
+    if (
+      !props.task &&
+      !state.form.title.trim() &&
+      !state.form.description.trim()
+    ) {
+      try {
+        await deleteTaskDraft(getDraftContext());
+      } catch {
+        // ignore cleanup errors
+      }
+    }
+  }
+);
 </script>
 
 <style scoped>
