@@ -13,14 +13,14 @@
     <div class="assembly-order">
       <div
         class="order-filter__with-filters"
-        :data-testid="`${'Assembly'}-Filters-Wrapper`"
+        :data-testid="`Assembly-Filters-Wrapper`"
       >
         <YButton
           class="order-filter__build no-print"
           data-tour-id="Assembly-DetalByOperation"
           size="small"
           type="outline"
-          :data-testid="`${'Assembly'}-Filters-ButtonAssemblyByOperation`"
+          :data-testid="`Assembly-Filters-ButtonAssemblyByOperation`"
           @click="openBuildOperation"
         >
           Сборка по операциям
@@ -29,7 +29,7 @@
         <OrderFilter
           class="order-filter"
           data-tour-id="Assembly-OrderFilter"
-          :data-testid="`${'Assembly'}-Filters-OrderFilter`"
+          :data-testid="`Assembly-Filters-OrderFilter`"
           :subtype-entity="[IzdType.cbed, IzdType.product]"
           @unmount-select="orderFiltering"
           @unmount-type="typeOrderFiltering"
@@ -37,14 +37,14 @@
 
         <div
           class="order-filter-wrapper__filters"
-          :data-testid="`${'Assembly'}-Filters`"
+          :data-testid="`Assembly-Filters`"
         >
           <ParentFilter
             class="assembly_parent-filter"
             data-tour-id="Assembly-ParentFilter"
             is-one
             multiple
-            :data-testid="`${'Assembly'}-ParentFilter`"
+            :data-testid="`Assembly-ParentFilter`"
             :is-show-detal="false"
             @unmount-select="unmountParentFilter"
           />
@@ -53,7 +53,7 @@
             class="assembly__filter-type"
             data-tour-id="Assembly-TypeFilter"
             title="Тип: "
-            :data-testid="`${'Assembly'}-Filters-Status`"
+            :data-testid="`Assembly-Filters-Status`"
             :multiply="false"
             :options="state.sortTypes"
             :selected-values="[state.sortTypeValue]"
@@ -65,7 +65,7 @@
             data-tour-id="Assembly-ReadinessFilter"
             title="Готовность к сборке: "
             show-clear-button
-            :data-testid="`${'Assembly'}-Filters-Status`"
+            :data-testid="`Assembly-Filters-Status`"
             :multiply="false"
             :options="state.sortReadinesTypes"
             :selected-values="[state.sortReadiness]"
@@ -92,7 +92,7 @@
 
         <section
           class="order-filter__section"
-          :data-testid="`${'Assembly'}-Section`"
+          :data-testid="`Assembly-Section`"
         >
           <div class="order-filter__chips">
             <Chip
@@ -120,21 +120,21 @@
             body-id="assemble-table-body"
             class="assembly-table"
             search-id="table-search"
-            :data-testid="`${'Assembly'}-ScrollTable`"
+            :data-testid="`Assembly-ScrollTable`"
             @unmount-scroll="callPagination"
           >
             <template #head>
-              <YHeadTableRow :data-testid="`${'Assembly'}-TableHead-TableRow`">
+              <YHeadTableRow :data-testid="`Assembly-TableHead-TableRow`">
                 <YTableTh
                   id="assembly-table-checkbox"
                   class="assembly__table-th assemble__table-th__checkbox no-print"
-                  :data-testid="`${'Assembly'}-TableHead-Checkbox`"
+                  :data-testid="`Assembly-TableHead-Checkbox`"
                 >
                   <YCheckbox
                     class="assembly-table__checkbox"
                     data-tour-id="AssemblyTable-HeadRow-TotalCheckbox"
                     size="small"
-                    :data-testid="`${'Assembly'}-TableHeader-CheckboxSelectAll`"
+                    :data-testid="`Assembly-TableHeader-CheckboxSelectAll`"
                     :disabled="state.assemblyBodyItems.length === 0"
                     :model-value="
                       state.checkAss.size === state.assemblyBodyItems.length &&
@@ -148,7 +148,7 @@
                   id="assembly-table-popover"
                   class="assembly__table-th assemble__table-th__popover no-print"
                   data-tour-id="AssemblyTable-HeadRow-Popover"
-                  :data-testid="`${'Assembly'}-TableHead-Popover`"
+                  :data-testid="`Assembly-TableHead-Popover`"
                 />
 
                 <template
@@ -167,7 +167,7 @@
                         'no-print': !state.checkColumns.has(item.label)
                       }
                     ]"
-                    :data-testid="`${'Assembly'}-TableHead-${toPascalCase(item.label)}`"
+                    :data-testid="`Assembly-TableHead-${toPascalCase(item.label)}`"
                     :data-tour-id="`AssemblyTable-HeadRow-${item.label}`"
                   >
                     <YTooltip
@@ -191,9 +191,9 @@
             <template #search>
               <YSearch
                 class="large-table__search"
-                data-testid="${'Assembly'}-TableHead-Search"
                 data-tour-id="Assembly-ScrollTable"
                 show-history
+                :data-testid="`Assembly-TableHead-Search`"
                 :placeholder="$tt(`views.assembly.placeholder`)"
                 @enter="handleSearch"
               />
@@ -215,14 +215,14 @@
               <template v-else>
                 <YTableRow
                   v-for="assemble of state.assemblyBodyItems"
-                  :key="assemble.inx"
-                  :data-testid="`${'Assembly'}-TableBody-Tr${assemble.id}`"
+                  :key="assemble.id"
+                  :data-testid="`Assembly-TableBody-Tr${assemble.id}`"
                   @mousedown="getCheck(assemble)"
                 >
                   <!-- Чекбокс -->
                   <YTableTd
                     class="center no-print"
-                    :data-testid="`${'Assembly'}-TableHead-TableTd`"
+                    :data-testid="`Assembly-TableHead-TableTd`"
                   >
                     <YCheckbox
                       class="assembly-table__checkbox"
@@ -237,13 +237,13 @@
                   <!-- Действия -->
                   <YTableTd
                     class="td-popover center no-print"
-                    :data-testid="`${'Assembly'}-TableHead-Popover`"
+                    :data-testid="`Assembly-TableHead-Popover`"
                     @click.stop="openPopover(assemble.id)"
                     @mousedown.stop
                   >
                     <div
                       class="td-popover__wrapper"
-                      :data-testid="`${'Assembly'}-TableHead-PopoverWrapper`"
+                      :data-testid="`Assembly-TableHead-PopoverWrapper`"
                     >
                       <YPopover
                         :is-show="state.openPopover[assemble.id]"
@@ -261,7 +261,7 @@
                     :class="{
                       'no-print': !state.checkColumns.has('number')
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-Index`"
+                    :data-testid="`Assembly-TableBody-Index`"
                   >
                     {{ assemble.number }}
                   </YTableTd>
@@ -273,7 +273,7 @@
                     :class="{
                       'no-print': !state.checkColumns.has('image')
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-Image`"
+                    :data-testid="`Assembly-TableBody-Image`"
                   >
                     <TableImage
                       class="assembly__table-image"
@@ -289,7 +289,7 @@
                     :class="{
                       'no-print': !state.checkColumns.has('type')
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-Type`"
+                    :data-testid="`Assembly-TableBody-Type`"
                   >
                     <div class="assembly__type">
                       <YBadges
@@ -307,7 +307,7 @@
                     :class="{
                       'no-print': !state.checkColumns.has('designation')
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-TdDesignation`"
+                    :data-testid="`Assembly-TableBody-TdDesignation`"
                   >
                     {{ assemble?.designation }}
                   </YTableTd>
@@ -319,13 +319,13 @@
                     :class="{
                       'no-print': !state.checkColumns.has('name')
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-TdName`"
+                    :data-testid="`Assembly-TableBody-TdName`"
                     @click.stop="openIzd(assemble)"
                     @mousedown.stop
                   >
                     <button
                       class="none link"
-                      :data-testid="`${'Assembly'}-TableBody-Name`"
+                      :data-testid="`Assembly-TableBody-Name`"
                       @click.stop="openIzd(assemble)"
                       @keyup.enter="openIzd(assemble)"
                     >
@@ -346,7 +346,7 @@
                     :class="{
                       'no-print': !state.checkColumns.has('orderByPz')
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-TdOrderedByPz`"
+                    :data-testid="`Assembly-TableBody-TdOrderedByPz`"
                   >
                     {{ assemble.orderedByPz }}
                   </YTableTd>
@@ -358,14 +358,13 @@
                     :class="{
                       'no-print': !state.checkColumns.has('ordered')
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-TdKolvo`"
+                    :data-testid="`Assembly-TableBody-TdKolvo`"
                   >
                     {{ assemble.ordered }}
                   </YTableTd>
 
                   <!-- Начало работ -->
                   <YTableTd
-                    v-if="true"
                     class="center assembly-template__td"
                     data-testid="OperationTable-tdStartTime"
                     :class="[
@@ -406,13 +405,11 @@
 
                   <!-- Требуемая дата изготовления -->
                   <YTableTd
-                    v-if="true"
-                    class="center link"
+                    class="center"
                     data-testid="OperationTable-tdStartTime"
                     :class="{
                       'no-print': !state.checkColumns.has('prevStartTime')
                     }"
-                    @click.stop="handleClickOnRequiredTime(assemble)"
                     @mousedown.stop
                   >
                     {{
@@ -422,7 +419,6 @@
 
                   <!-- Расчётная дата изготовления -->
                   <YTableTd
-                    v-if="true"
                     class="center assembly-template__td"
                     data-testid="OperationTable-tdEstimateDate"
                     :class="[
@@ -479,7 +475,7 @@
                     :class="{
                       'no-print': !state.checkColumns.has('datePlanOrdered')
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-TdFirstDate`"
+                    :data-testid="`Assembly-TableBody-TdFirstDate`"
                   >
                     {{ assemble.datePlanOrdered }}
                   </YTableTd>
@@ -491,7 +487,7 @@
                     :class="{
                       'no-print': !state.checkColumns.has('orderedDemand')
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-TdOrderDemand`"
+                    :data-testid="`Assembly-TableBody-TdOrderDemand`"
                     @click.stop="
                       assemble.type === ActionEntityTypes.cbed &&
                         openNeedShipmentsToSclad(assemble)
@@ -501,7 +497,7 @@
                     <button
                       v-if="assemble.type === ActionEntityTypes.cbed"
                       class="none link"
-                      :data-testid="`${'Assembly'}-TableBody-OrderDemand`"
+                      :data-testid="`Assembly-TableBody-OrderDemand`"
                       @click="openNeedShipmentsToSclad(assemble)"
                       @keyup.enter="openNeedShipmentsToSclad(assemble)"
                     >
@@ -517,9 +513,10 @@
                     id="th9"
                     class="center"
                     :class="{
-                      'no-print': !state.checkColumns.has('deficit')
+                      'no-print': !state.checkColumns.has('deficit'),
+                      color_red: assemble.deficit < 0
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-TdDeficit`"
+                    :data-testid="`Assembly-TableBody-TdDeficit`"
                   >
                     {{ assemble.deficit }}
                   </YTableTd>
@@ -531,7 +528,7 @@
                     :class="{
                       'no-print': !state.checkColumns.has('countOfSclad')
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-TdCountOfSclad`"
+                    :data-testid="`Assembly-TableBody-TdCountOfSclad`"
                   >
                     {{ assemble.countOfSclad }}
                   </YTableTd>
@@ -542,13 +539,13 @@
                     :class="{
                       'no-print': !state.checkColumns.has('operations')
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-TdOperation`"
+                    :data-testid="`Assembly-TableBody-TdOperation`"
                     @click.stop="openOperationPath(assemble)"
                     @mousedown.stop
                   >
                     <button
                       class="none link"
-                      :data-testid="`${'Assembly'}-TableBodyTrTd9Paragraph`"
+                      :data-testid="`Assembly-TableBodyTrTd9Paragraph`"
                       @click="openOperationPath(assemble)"
                       @keyup.enter="openOperationPath(assemble)"
                     >
@@ -563,14 +560,14 @@
                     :class="{
                       'no-print': !state.checkColumns.has('completionPercent')
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-PrecentCreatedTd`"
+                    :data-testid="`Assembly-TableBody-PrecentCreatedTd`"
                   >
                     <span
                       class="assembly__circular-progress"
-                      :data-testid="`${'Assembly'}-TableBody-PrecentCreated`"
+                      :data-testid="`Assembly-TableBody-PrecentCreated`"
                     >
                       <YCircularProgress
-                        ::data-testid="`${'Assembly'}-CircleProgress`"
+                        :data-testid="`Assembly-CircleProgress`"
                         :percent="assemble.completionPercent"
                       />
                       {{ assemble.completionPercent }}%
@@ -586,7 +583,7 @@
                         'readinessToComplectation'
                       )
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-TdQuantityToComplect`"
+                    :data-testid="`Assembly-TableBody-TdQuantityToComplect`"
                     :rowspan="1"
                   >
                     {{ assemble.quantityToComplect }}
@@ -600,7 +597,7 @@
                     :class="{
                       'no-print': !state.checkColumns.has('completionToBuild')
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-Collected`"
+                    :data-testid="`Assembly-TableBody-Collected`"
                   >
                     <div class="assemble__table-td-complete">
                       <YBadges
@@ -622,7 +619,7 @@
                     :class="{
                       'no-print': !state.checkColumns.has('timeComplete')
                     }"
-                    :data-testid="`${'Assembly'}-TableBody-TimeComplite`"
+                    :data-testid="`Assembly-TableBody-TimeComplite`"
                   >
                     {{ assemble?.timeComplete }}
                   </YTableTd>
@@ -645,7 +642,7 @@
         <div
           v-if="state.hasAcess"
           class="assembly__buttons no-print"
-          :data-testid="`${'Assembly'}-ButtonControl`"
+          :data-testid="`Assembly-ButtonControl`"
         >
           <YTooltip
             hint="Сначала закончите настройку столбцов"
@@ -656,7 +653,7 @@
               class="assembly__button"
               data-tour-id="Assembly-ColumnButton"
               size="small"
-              :data-testid="`${'Assembly'}-Button-PrintColumns`"
+              :data-testid="`Assembly-Button-PrintColumns`"
               :disabled="state.choosePrint"
               @click="openChoosePrint"
             >
@@ -669,7 +666,7 @@
             data-tour-id="Assembly-PrintButton"
             size="small"
             disabled
-            :data-testid="`${'Assembly'}-Button-ExportToExcel`"
+            :data-testid="`Assembly-Button-ExportToExcel`"
             @click="exportToExcel"
           >
             Экспорт в EXCEL
@@ -679,7 +676,7 @@
             class="assembly__button"
             data-tour-id="Assembly-ArchiveButton"
             size="small"
-            :data-testid="`${'Assembly'}-Button-Archive`"
+            :data-testid="`Assembly-Button-Archive`"
             :disabled="state.checkAss.size === 0"
             @click="openBanDialog"
           >
@@ -697,7 +694,7 @@
           class="assembly__print-choose no-print"
           translation-prefix="assembleTable"
           :columns="tableHeadersFiled"
-          :data-testid="`${'Assembly'}`"
+          :data-testid="`Assembly`"
           :elements="state.assemblyBodyItems"
           :type="ExportTypesEnum.pdf"
           @unmount-cancel="state.choosePrint = false"
@@ -708,7 +705,7 @@
     </div>
 
     <ModalConfirm
-      :data-testid="`${'Assembly'}-BanModal`"
+      :data-testid="`Assembly-BanModal`"
       :open="state.banDialog"
       @unmount-close="state.banDialog = false"
       @unmount-confirm="handleBan"
@@ -728,7 +725,7 @@
     </ModalConfirm>
     <ModalAttachFileComponent
       v-model="state.itemFiles"
-      :data-testid="`${'Assembly'}-Modal-OpenFile`"
+      :data-testid="`Assembly-Modal-OpenFile`"
       :open="state.showModalFiles"
       @close="state.showModalFiles = false"
     />
@@ -740,13 +737,13 @@
 
     <ModalOperationPath
       :assembleId="state.selectAssembly?.id"
-      :data-testid="`${'Assembly'}-Modal-OpenPath${state.selectAssembly?.id}`"
+      :data-testid="`Assembly-Modal-OpenPath${state.selectAssembly?.id}`"
       :open="state.isShowAsembleOperationModal"
       @unmount-close="unmountCloseModal"
       @unmount-save="unmountOperationPath"
     />
     <ModalWorkingsOperations
-      :data-testid="`${'Assembly'}-Modal-WorkingsOperations`"
+      :data-testid="`Assembly-Modal-WorkingsOperations`"
       :is-type="ProductionOperationType.assembly"
       :open="state.openBuildOperation"
       @unmount-close="state.openBuildOperation = false"
@@ -754,7 +751,7 @@
     <ModalNeedShipmentsToSclad
       :id="state.selectAssembly?.cbedId"
       :acess="state.hasAcess"
-      :data-testid="`${'Assembly'}-NeedShipmentsToScladModal${state.selectAssembly?.cbedId}`"
+      :data-testid="`Assembly-NeedShipmentsToScladModal${state.selectAssembly?.cbedId}`"
       :open="state.modalShipmentsOpen"
       :type="state.selectAssembly?.type"
       @unmount-close="state.modalShipmentsOpen = false"
@@ -762,7 +759,7 @@
 
     <ModalShipmentsToIzed
       :id="state.idForSchipment"
-      :data-testid="`${'Assembly'}-ModalShipmentsToIzed${state.idForSchipment}`"
+      :data-testid="`Assembly-ModalShipmentsToIzed${state.idForSchipment}`"
       :open="state.showShipments"
       :type="state.typeForShipment"
       @unmount-close="state.showShipments = false"
@@ -770,19 +767,19 @@
 
     <ModalCbed
       :id="state.cbedId"
-      :data-testid="`${'Assembly'}-ModalCbed${state.cbedId}`"
+      :data-testid="`Assembly-ModalCbed${state.cbedId}`"
       :open="state.modalCbed"
       @unmount="closeCbed"
     />
     <ModalProduct
       :id="state.productId"
-      :data-testid="`${'Assembly'}-Modal-Product${state.productId}`"
+      :data-testid="`Assembly-Modal-Product${state.productId}`"
       :open="state.modalProduct"
       @unmount="closeProduct"
     />
     <ModalUsersList
       get-one
-      :data-testid="`${'Assembly'}-Modal-UsersList`"
+      :data-testid="`Assembly-Modal-UsersList`"
       :open-modal="state.showModalUserList"
       :users-list="[state.userIds]"
       @close="state.showModalUserList = false"
@@ -823,6 +820,8 @@ import { assemblyTour } from './assembly.tour';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
+import { useProductStore } from '@/stores/product';
+import { useCbedStore } from '@/stores/cbed';
 import { useStockOrderStore } from '@/stores/stock-order';
 
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
@@ -872,20 +871,16 @@ import getDateTooltip from '@/utils/date/get-date-tooltip';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
-import useProductionTask from '@/api/production-task';
-import { isClientError } from '@pksep/reqi';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import { AssembleTableBodyItem } from '@/views/Assembly/interfaces/interfaces';
-import useCbed from '@/api/cbed';
-import useProduct from '@/api/product';
+
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const shipmentStore = useShipmentStore();
-const { fetchIncludesCbed } = useCbed();
-const { fetchIncludes } = useProduct();
 const stockStore = useStockOrderStore();
-const { fetchGetRelativeDateForEntity } = useProductionTask();
 
 const { assemblyTableBodyItem, assemblyTableHeaderItems } = useAssembleTable();
 
@@ -1151,46 +1146,6 @@ const returnShipmentsDateModal = ({
   state.showShipments = true;
 };
 
-const handleClickOnRequiredTime = async (
-  ass: AssembleTableBodyItem
-): Promise<void> => {
-  try {
-    const response = await fetchGetRelativeDateForEntity(
-      ass.cbedId,
-      IzdType[ass.type]
-    );
-
-    switch (response.relativeType) {
-      case ActionEntityTypes.production_task:
-        state.selectedId = response.relativeId;
-        state.isShowProductionTaskModal = true;
-        break;
-
-      case ActionEntityTypes.cbed:
-      case ActionEntityTypes.product:
-        state.selectedId = ass.cbedId;
-        state.isShowProductionTaskByParentsModal = true;
-        state.selecteEntityType = ass.type;
-        break;
-
-      case ActionEntityTypes.shipment:
-        state.selectedId = response.relativeId;
-        state.isShowShipmentsModal = true;
-        break;
-
-      default:
-        break;
-    }
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    throw error;
-  }
-};
-
 const openOperationPath = ({
   id,
   operations
@@ -1277,14 +1232,15 @@ const openDocuments = async (
 ): Promise<void> => {
   const entity =
     typeIzd === AssembleIzdEnum.cbed
-      ? await fetchIncludesCbed({
+      ? await cbedStore.fetchIncludesCbed({
           includes: ['documents'],
           id
         })
-      : await fetchIncludes({
+      : await productStore.fetchIncludesProduct({
           includes: ['documents'],
           id
         });
+
   if (!entity?.documents?.length) return showMessage('', 'Документов нет', 'w');
 
   state.showModalFiles = true;
@@ -1447,6 +1403,7 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
 
   for (let i = 0; i < updatedList.length; i++) {
     updatedList[i].number = i + 1;
+    updatedList[i].inx = i;
   }
 
   return updatedList;
@@ -1783,11 +1740,10 @@ th.assembly__table-calculateNeedsTime {
 }
 
 th.assembly__table-datePlanOrdered,
-th.assembly__table-ordered,
 th.assembly__table-startTime {
   width: 100px;
 }
-
+th.assembly__table-ordered,
 th.assembly__table-estimateDate,
 th.assembly__table-calculatedCreateTime {
   width: 120px;
@@ -1803,6 +1759,10 @@ th.assembly__table-completionPercent {
 
 th.assembly__table-readinessToComplectation {
   width: 135px;
+}
+
+th.assembly__table-warehouseReadyDate {
+  width: 130px;
 }
 
 th.assembly__table-completionToBuild {
