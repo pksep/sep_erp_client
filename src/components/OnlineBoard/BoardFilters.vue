@@ -216,8 +216,7 @@ watch(
   async () => {
     fetchOperations();
     state.filterObject.isReadnessToComplectation = false;
-  },
-  { immediate: true }
+  }
 );
 
 watch(

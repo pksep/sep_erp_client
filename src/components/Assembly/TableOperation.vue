@@ -760,7 +760,7 @@ onBeforeMount(async () => {
     width: 60px;
   }
   & th.table-operation__th-count {
-    width: 90px;
+    width: 120px;
   }
   & th.table-operation__th-datePlanOrdered,
   th.table-operation__th-dateByUrgency,

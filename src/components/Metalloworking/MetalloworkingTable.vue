@@ -144,7 +144,7 @@
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Ordered`"
         >
-          Заказано
+          Заказано на производстве
         </YTableTh>
 
         <YTableTh
@@ -938,7 +938,6 @@ th.metalloworking-table__th {
 }
 
 .metalloworking-table__th_ordered-by-production,
-.metalloworking-table__th_orderd,
 .metalloworking-table__th_data-urgency,
 .metalloworking-table__th_data-shipment,
 .metalloworking-table__th_operation,
@@ -952,7 +951,8 @@ th.metalloworking-table__th {
 
 .metalloworking-table__th_material,
 .metalloworking-table__th_waste,
-.metalloworking-table__th_calculated-create-time {
+.metalloworking-table__th_calculated-create-time,
+.metalloworking-table__th_orderd {
   width: 120px;
 }
 
