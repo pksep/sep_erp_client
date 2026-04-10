@@ -1,0 +1,221 @@
+<template>
+  <ModalRight
+    class="board-modal short-information__modal"
+    :data-testid="props.dataTestid"
+    :open="props.open"
+    @unmount-close="handleCancel"
+  >
+    <template #default>
+      <section
+        class="short-information"
+        :data-testid="`${props.dataTestid}-Section`"
+      >
+        <h3 class="short-information__headings">
+          {{ isEditMode ? 'Редактирование доски' : 'Создание доски' }}
+        </h3>
+
+        <!-- Наименование -->
+        <div class="short-information__category">
+          <h4 class="short-information__category-title">Наименование:</h4>
+          <YInput
+            v-model="state.form.name"
+            class="minor"
+            hide-clear-button
+            :data-testid="`${props.dataTestid}-NameInput`"
+            :placeholder="isEditMode ? '' : 'Введите наименование'"
+          />
+        </div>
+
+        <!-- Период выполнения -->
+        <div class="short-information__category">
+          <h4 class="short-information__category-title">Период выполнения:</h4>
+          <YCalendar
+            is-range
+            :data-testid="`${props.dataTestid}-DateRange`"
+            :range="state.range"
+            @change="handleRangeChange"
+          />
+        </div>
+      </section>
+    </template>
+
+    <template #bottom>
+      <div class="board-modal__buttons">
+        <div class="board-modal__buttons-left">
+          <YButton
+            type="outline"
+            :data-testid="`${props.dataTestid}-CancelBtn`"
+            @click="handleCancel"
+          >
+            Отменить
+          </YButton>
+
+          <YButton
+            :data-testid="`${props.dataTestid}-SaveBtn`"
+            :disabled="!state.form.name.trim()"
+            @click="handleSave"
+          >
+            {{ isEditMode ? 'Сохранить' : 'Создать' }}
+          </YButton>
+        </div>
+
+        <YButton
+          v-if="isEditMode"
+          type="outline"
+          :data-testid="`${props.dataTestid}-DeleteBtn`"
+          @click="state.isConfirmOpen = true"
+        >
+          Удалить
+        </YButton>
+      </div>
+
+      <ModalConfirm
+        data-testid="BoardModal-ConfirmDelete"
+        :open="state.isConfirmOpen"
+        @unmount-close="state.isConfirmOpen = false"
+        @unmount-confirm="handleDelete"
+      >
+        <template #title>Удаление доски</template>
+        Вы уверены, что хотите удалить доску «{{ state.form.name }}»?
+      </ModalConfirm>
+    </template>
+  </ModalRight>
+</template>
+
+<script setup lang="ts">
+import { computed, reactive, watch } from 'vue';
+import ModalRight from '@/UI/ModalRight.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
+
+export interface IBoardModalProps {
+  open: boolean;
+  dataTestid?: string;
+  board?: {
+    id: number;
+    title: string;
+    createdAt: string;
+    startDate: Date | null;
+    endDate: Date | null;
+  } | null;
+}
+
+const props = withDefaults(defineProps<IBoardModalProps>(), {
+  dataTestid: 'BoardModal',
+  board: null
+});
+
+const emit = defineEmits<{
+  (e: 'unmount-close'): void;
+  (
+    e: 'unmount-save',
+    form: { name: string; startDate: Date | null; endDate: Date | null }
+  ): void;
+  (e: 'unmount-delete', id: number): void;
+}>();
+
+const isEditMode = computed(() => !!props.board);
+
+const state = reactive({
+  isConfirmOpen: false,
+  range: { start: null as Date | null, end: null as Date | null },
+  form: {
+    name: '',
+    startDate: null as Date | null,
+    endDate: null as Date | null
+  }
+});
+
+watch(
+  () => props.open,
+  () => {
+    if (props.open) {
+      if (props.board) {
+        // Режим редактирования: startDate = заданная или дата создания
+        const createdDate = new Date(props.board.createdAt);
+        const start = props.board.startDate ?? createdDate;
+        state.form.name = props.board.title;
+        state.form.startDate = start;
+        state.form.endDate = props.board.endDate;
+        state.range = { start, end: props.board.endDate };
+      } else {
+        // Режим создания: startDate = сегодня
+        const today = new Date();
+        state.form.name = '';
+        state.form.startDate = today;
+        state.form.endDate = null;
+        state.range = { start: today, end: null };
+      }
+    }
+  }
+);
+
+const handleRangeChange = (val: { start: Date | null; end: Date | null }) => {
+  // Если пользователь сбросил startDate — откатываемся к дате создания (если edit) или сегодняшней
+  const fallback = props.board ? new Date(props.board.createdAt) : new Date();
+  state.form.startDate = val.start ?? fallback;
+  state.form.endDate = val.end;
+};
+
+const handleCancel = (): void => {
+  emit('unmount-close');
+};
+
+const handleSave = (): void => {
+  if (!state.form.name.trim()) return;
+  emit('unmount-save', { ...state.form });
+};
+
+const handleDelete = (): void => {
+  state.isConfirmOpen = false;
+  if (props.board) {
+    emit('unmount-delete', props.board.id);
+  }
+};
+</script>
+
+<style scoped>
+@import url('@/assets/style/short-information.css');
+
+.board-modal :deep(.date-picker-yui-kit__header),
+.board-modal :deep(.date-picker-yui-kit__header-btn) {
+  height: 44px;
+}
+
+.board-modal
+  :deep(
+    .date-picker-yui-kit__header-btn.date-picker-yui-kit__header-btn_range-view
+  ) {
+  height: 34px;
+}
+
+.board-modal :deep(.date-picker-close-yui-kit) {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.board-modal__buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.board-modal__buttons-left {
+  display: flex;
+  gap: 20px;
+}
+
+.board-modal :deep(.modal-right__main_with-bottom) {
+  padding-bottom: 0;
+}
+
+.board-modal :deep(.modal-right__content_with-bottom) {
+  gap: 15px;
+}
+</style>

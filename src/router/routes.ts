@@ -3,7 +3,7 @@ import WorkTable from '@/views/WorkTable/WorkTable.vue';
 
 import NotFound from '@/views/UI/NotFound.vue';
 import settingsRoute from '@/router/routes/settings/settings';
-import { RouteRecordRaw } from 'vue-router';
+import { RouteRecordRaw, RouterView } from 'vue-router';
 import profileRoute from '@/router/routes/profile/profile';
 
 import productionRoute from '@/router/routes/production/production';
@@ -37,6 +37,25 @@ export const routes: RouteRecordRaw[] = [
       getMultyRoute(taskByToperationRoute, 'task-by-toperation'),
       getMultyRoute(operationMetallRoute, 'operation-metall'),
       getMultyRoute(operationAssemblyRoute, 'operation-assemble')
+    ]
+  },
+
+  {
+    path: '/projects',
+    meta: { title: 'Проекты' },
+    component: RouterView,
+    children: [
+      {
+        path: '',
+        name: 'projects',
+        component: () => import('@/views/TaskBoard/ProjectsPage.vue')
+      },
+      {
+        path: ':id',
+        name: 'project',
+        component: () => import('@/views/TaskBoard/ProjectPage.vue'),
+        meta: { title: 'Проект' }
+      }
     ]
   },
 
