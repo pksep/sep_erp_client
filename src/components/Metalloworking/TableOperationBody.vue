@@ -212,7 +212,7 @@ onMounted(async () => {
 watch(
   () => stateOperations.status,
   () => {
-    if (typeof setPath === 'function') setPath();
+    setPath();
   }
 );
 </script>
