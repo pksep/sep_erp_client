@@ -83,7 +83,7 @@
           class="deficit-cbed-table__th deficit-cbed-table__th_remaining"
           :data-testid="`${dataTestid}-HeadRow-ThRemaining`"
         >
-          Остаток
+          Кол-во
         </YTableTh>
 
         <YTableTh

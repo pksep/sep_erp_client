@@ -76,10 +76,10 @@
         style="width: 90px"
       />
 
-      <!-- Заказано -->
+      <!-- Заказано на производстве  -->
       <col
         v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-        style="width: 90px"
+        style="width: 120px"
       />
 
       <!-- Готово к комплектации -->
@@ -298,7 +298,7 @@
             'selected-th': selectedColumns.has(tablesEnumConfig.ordered)
           }"
         >
-          Заказано
+          Заказано на производстве
         </YTableTh>
 
         <YTableTh
@@ -1291,7 +1291,11 @@ const dynamicCountColumn = computed<number>(() => {
     });
   }
 
-  count += getMaxLengthOperation.value;
+  if (visibleColumns.value.includes(tablesEnumConfig.operationList)) {
+    count += getMaxLengthOperation.value;
+  } else {
+    count++;
+  }
 
   return count;
 });
@@ -1717,8 +1721,8 @@ td.operation-table__cell_left,
 }
 
 .operation-table__skeleton_image {
-  width: 86px;
-  height: 75px;
+  width: 100px;
+  height: 100px;
   margin: 0 auto;
 }
 

@@ -60,7 +60,7 @@
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Ordered`"
         >
-          Заказано
+          Заказано на производстве
         </YTableTh>
 
         <YTableTh
@@ -1017,6 +1017,10 @@ th.table-complect__th {
 .table-complect__th_ordered-pt,
 .table-complect__th_required-time {
   width: 100px;
+}
+
+.table-complect__th_ordered {
+  width: 120px;
 }
 
 .table-complect__th_estimate-date {

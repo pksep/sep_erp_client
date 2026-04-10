@@ -128,18 +128,43 @@
             data-testid="ModalShComlit-Table"
           >
             <template #colspan>
+              <!-- № -->
               <col style="width: 68px" />
+
+              <!-- Наименование изделия -->
               <col style="width: 269px" />
-              <col style="width: 90px" />
-              <col style="width: 115px" />
-              <col style="width: 115px" />
+
+              <!-- Потребность по заказам покупателя -->
               <col style="width: 110px" />
+
+              <!-- Отгруженное кол-во -->
+              <col style="width: 115px" />
+
+              <!-- Кол-во к отгрузке -->
+              <col style="width: 115px" />
+
+              <!-- Свободное кол-во -->
+              <col style="width: 110px" />
+
+              <!-- Основание -->
               <col style="width: 150px" />
+
+              <!-- Покупатель -->
               <col style="width: 200px" />
+
+              <!-- Потребность к отгрузке -->
               <col style="width: 115px" />
+
+              <!-- Артикул -->
               <col style="width: 110px" />
+
+              <!-- Дата плановой отгрузки -->
               <col style="width: 100px" />
+
+              <!-- ФИО сборщика -->
               <col style="width: 214px" />
+
+              <!-- ФИО контроль -->
               <col style="width: 214px" />
             </template>
 
@@ -154,7 +179,7 @@
                 </YTableTh>
 
                 <YTableTh data-testid="ModalShComlit-TableHead-Quantity">
-                  Заказано всего
+                  Потребность по заказам покупателя
                 </YTableTh>
 
                 <YTableTh data-testid="ModalShComlit-TableHead-Shipped">
