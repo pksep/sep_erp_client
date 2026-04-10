@@ -62,7 +62,7 @@
                 @change="changeDatePicter"
               />
               <label :data-testid="`${props.dataTestid}-DateShippingPlan`"
-                >Дата план. отгрузки:</label
+                >Дата плановой отгрузки::</label
               >
               <YCalendar
                 :data-testid="`${props.dataTestid}-DateShippingPlan-Calendar`"

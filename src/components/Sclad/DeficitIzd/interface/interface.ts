@@ -5,7 +5,9 @@ import { ModelProductDeficit, statusWorkingsDeficit } from '@pksep/zod-shared';
 export interface IDeficitIzdTableProps
   extends IDataTestidProp,
     ITableLoadProps {
-  products: ModelProductDeficit[];
+  products: (ModelProductDeficit & {
+    warehouseReadinessDate?: string | null;
+  })[];
 }
 
 export interface IDeficitIzdTableEmit {
@@ -28,5 +30,7 @@ export interface IProductDeficitWithProps extends ModelProductDeficit {
   statusColor: TProductDeficitStatus;
   popoverOptions: { value: string; function: () => void }[];
   datePlane: string;
+  datePlaneReadyStorage: string;
   recommendedBalance: number;
+  warehouseReadinessDate: string | null;
 }

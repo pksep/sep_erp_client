@@ -279,6 +279,8 @@ export default {
     waste: 'Отходы (стружка), кг',
     readness: 'Готовность в %',
     calculatedCreateTime: 'Расчётная дата изготовления',
+    warehouseReadinessDate: 'Дата плановой готовности склада',
+    requiredDate: 'Требуемое время готовности',
     calculateNeedsTime: 'Требуемое время готовности'
   },
   workType: {
@@ -343,7 +345,8 @@ export default {
     completionToBuild: 'Готовность к сборке...',
     completionToBuildTooltip: `Готовность к сборке (Кол-во на складе/кол-во на сборке)`,
     timeComplete: 'Время на сборку, ч/мин',
-    readinessToComplectation: 'Готово к комплектации'
+    readinessToComplectation: 'Готово к комплектации',
+    warehouseReadyDate: 'Дата плановой готовности склада'
   },
   fileTable: {
     number: '№',

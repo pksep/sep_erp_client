@@ -16,7 +16,10 @@ import { reactive, ref, computed, watch } from 'vue';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import EmptyCommentsContent from '@/components/Comments/EmptyCommentsContent.vue';
 import CommentItem from './CommentItem.vue';
-import { ICommentsContentEmit } from './interfaces/interfaces';
+import {
+  ICommentsContentEmit,
+  ICommentsUnmountReplyEmitParams
+} from './interfaces/interfaces';
 
 const commentEntityStore = useCommentEntityStore();
 const emits = defineEmits<ICommentsContentEmit>();
@@ -26,16 +29,8 @@ const state = reactive({
   comments: computed(() => commentEntityStore.getCommentEntities)
 });
 
-const handleReply = (
-  content: string,
-  threadId: string,
-  answerCommentId?: string
-) => {
-  emits('unmount-reply', {
-    content,
-    threadId,
-    answerCommentId
-  });
+const handleReply = (params: ICommentsUnmountReplyEmitParams) => {
+  emits('unmount-reply', params);
 };
 
 const callPagination = (): void => {

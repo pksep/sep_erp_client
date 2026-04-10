@@ -589,7 +589,8 @@
               >
                 <div
                   v-html="
-                    item.comment?.content || '<p>Оставьте комментарий</p>'
+                    item.comment?.content ||
+                    `<p>${item.comment?.documents?.length > 0 ? 'Вложение' : 'Оставьте комментарий'}</p>`
                   "
                   class="comment-content link"
                 />

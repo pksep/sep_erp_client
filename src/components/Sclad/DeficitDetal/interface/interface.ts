@@ -36,6 +36,7 @@ export interface IDeficitDetalTableItem extends ITableItemState {
   document: ModelDocuments[];
   parametrs: detalParametrsField;
   shipmentsCount: number;
+  warehouseReadinessDate: string;
 }
 
 export interface IDeficitDetalTableItemWithAction

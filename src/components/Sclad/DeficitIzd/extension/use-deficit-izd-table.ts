@@ -44,7 +44,9 @@ export const useDeficitIzdTable = (
     isPaginating: boolean;
     loader: boolean;
     typeEntity: OrderTypeEnum;
-    items: ModelProductDeficit[];
+    items: (ModelProductDeficit & {
+      warehouseReadinessDate: string | null;
+    })[];
     itemsTotalCount: number;
   }>({
     isScrolling: false,
@@ -197,7 +199,9 @@ export const useDeficitIzdTable = (
             page: state.page
           });
 
-          state.items = state.items.concat(res.rows);
+          const rows = JSON.parse(JSON.stringify(res.rows));
+
+          state.items = state.items.concat(rows);
           state.itemsTotalCount = res.count;
 
           return res;

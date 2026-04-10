@@ -9,11 +9,15 @@
     <div class="comments-container" data-testid="Comments">
       <div class="modal-comment__input">
         <YContentEditor
+          :key="rootEditorKey"
           v-model="commentText"
           class="modal-comment__input__editor"
+          active-attach-file
+          @unmount-attach-file="handleAttachFiles"
           @unmount-send="handleSend"
         />
       </div>
+
       <div class="modal-comment__content">
         <CommentsContent
           @unmount-change-first-comment="handleChangeFirstComment"
@@ -24,6 +28,7 @@
     </div>
   </ModalRight>
 </template>
+
 <script setup lang="ts">
 import {
   IModalCommentsProps,
@@ -32,10 +37,12 @@ import {
 import ModalRight from '@/UI/ModalRight.vue';
 import { computed, reactive, ref, watch } from 'vue';
 import CommentsContent from '@/components/Comments/CommentsContent.vue';
+import { ICommentsUnmountReplyEmitParams } from '@/components/Comments/interfaces/interfaces';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import { ModelComment } from '@pksep/zod-shared';
 
 const commentText = ref('');
+const rootEditorKey = ref(0);
 const commentEntityStore = useCommentEntityStore();
 const emits = defineEmits<IModalDescriptionEmit>();
 
@@ -52,29 +59,56 @@ const state = reactive({
 const closeModal = () => {
   emits('unmount-close');
   commentText.value = '';
+  rootEditorKey.value += 1;
 };
 
-const handleSend = async (args): Promise<void> => {
+const handleAttachFiles = async (files: FileList): Promise<void> => {
+  const documents = await commentEntityStore.uploadCommentDocuments(
+    Array.from(files || [])
+  );
+
+  await commentEntityStore.createCommentEntity({
+    content: commentText.value,
+    entityId: props.entityId,
+    entityType: props.entityType,
+    documents
+  });
+
+  commentText.value = '';
+  rootEditorKey.value += 1;
+};
+
+const handleSend = async (
+  args: ICommentsUnmountReplyEmitParams
+): Promise<void> => {
+  const documents = await commentEntityStore.uploadCommentDocuments(
+    args.files || []
+  );
+
   await commentEntityStore
     .createCommentEntity({
       content: args.content,
       entityId: props.entityId,
       entityType: props.entityType,
       threadId: args.threadId,
-      answerCommentId: args.answerCommentId
+      answerCommentId: args.answerCommentId,
+      documents
     })
     .then(() => {
       commentText.value = '';
+      rootEditorKey.value += 1;
     });
 };
 
 const handleFetchPaginate = async () => {
   if (state.page > 1 && !state.getCommentEntitiesCount) return;
+
   await commentEntityStore.fetchCommentEntities({
     entityId: props.entityId,
     entityType: props.entityType,
     page: state.page
   });
+
   state.page++;
 };
 
@@ -86,10 +120,13 @@ watch(
   async () => {
     if (props.open) {
       handleFetchPaginate();
-    } else {
-      state.page = 0;
-      commentEntityStore.reset();
+      return;
     }
+
+    state.page = 0;
+    commentText.value = '';
+    rootEditorKey.value += 1;
+    commentEntityStore.reset();
   }
 );
 </script>
