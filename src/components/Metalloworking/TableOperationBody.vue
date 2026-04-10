@@ -11,8 +11,8 @@
       <OrderFilter
         class="table-operation-body__order-filter"
         :data-testid="`${props.dataTestid}-OrderFilter`"
-        :subtype-entity="[IzdType.detal]"
         :selected-ids="staticOrderIds"
+        :subtype-entity="[IzdType.detal]"
         :type-entity="stateOperations.orderTypeEntity"
         @unmount-select="unmountSelectOrderFilter"
         @unmount-type="unmountChangeTypeOrderFilter"
@@ -51,8 +51,8 @@
           :is-loading="stateOperations.loader"
           :is-paginating="stateOperations.isPaginating"
           :items="stateOperations.items"
-          :selected-columns="stateOperations.selectedColumns"
           :search-value="stateOperations.searchString"
+          :selected-columns="stateOperations.selectedColumns"
           @unmount-scroll="callPagination"
           @unmount-search="unmountSearch"
         />

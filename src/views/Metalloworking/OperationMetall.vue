@@ -9,12 +9,12 @@
       >
         <TableOperationBody
           data-testid="OperationMetall-Body"
+          :order-type="state.orderType"
+          :orders-ids="state.ordersIds"
           :parent-ids="state.parentIds"
           :q="state.q"
           :status="state.status"
           :type-operation-id="state.typeOperationId"
-          :orders-ids="state.ordersIds"
-          :order-type="state.orderType"
         />
       </div>
     </template>
@@ -22,27 +22,35 @@
 </template>
 
 <script setup lang="ts">
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { onMounted, reactive } from 'vue';
 import { OrderTypeEnum } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableOperationBody from '@/components/Metalloworking/TableOperationBody.vue';
 
-const route = useRoute();
 const router = useRouter();
 
+const props = defineProps<{
+  operationId: string;
+  operationName: string;
+  q?: string;
+  status?: string;
+  parentIds?: string;
+  ordersIds?: string[] | string;
+  orderType?: OrderTypeEnum;
+}>();
+
 const state = reactive({
-  nameOperaiton: null,
-  typeOperationId: null,
-  q: (route.query.q as string) || undefined,
-  status: (route.query.status as string) || undefined,
-  parentIds: (route.query.parentIds as string) || undefined,
-  ordersIds: (route.query.ordersIds as string[] | string) || undefined,
-  orderType: (route.query.orderType as OrderTypeEnum) || undefined
+  nameOperaiton: props.operationName,
+  typeOperationId: Number(props.operationId),
+  q: props.q,
+  status: props.status,
+  parentIds: props.parentIds,
+  ordersIds: props.ordersIds,
+  orderType: props.orderType
 });
+
 onMounted(async () => {
-  state.typeOperationId = Number(route.params.operationId);
-  state.nameOperaiton = route.params.operationName;
   if (!state.typeOperationId || !state.nameOperaiton) return router.back();
 });
 </script>
