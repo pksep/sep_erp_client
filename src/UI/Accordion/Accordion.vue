@@ -20,7 +20,7 @@
     </div>
     <transition name="fade">
       <div
-        v-show="opened"
+        v-if="opened"
         class="accordion__content"
         :data-testid="`${props.dataTestid}-Content`"
       >

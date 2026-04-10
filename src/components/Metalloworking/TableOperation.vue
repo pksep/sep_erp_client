@@ -90,7 +90,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThCount-Element-Modifier`"
         >
-          Кол-во, шт
+          Заказано на производстве
         </YTableTh>
 
         <YTableTh
@@ -263,7 +263,7 @@
 
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 5" :key="l" class="table-operation-new__row">
+        <YTableRow v-for="l in 10" :key="l" class="table-operation-new__row">
           <YTableTd v-for="i in 8" :key="i" class="table-operation-new__td">
             <YSkeleton class="table-operation-new__skeleton" />
           </YTableTd>
@@ -999,13 +999,16 @@ th.table-operation-new__th {
   width: 170px;
 }
 
-.table-operation-new__th_count,
 .table-operation-new__th_date-urgency,
 .table-operation-new__th_date-shipment,
 .table-operation-new__th_complited,
 .table-operation-new__th_remaining,
 .table-operation-new__th_standart-time {
   width: 100px;
+}
+
+.table-operation-new__th_count {
+  width: 120px;
 }
 
 .table-operation-new__th_patametrs {

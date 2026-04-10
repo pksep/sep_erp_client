@@ -80,10 +80,10 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityPies"
-                width="69"
+                width="110"
                 :data-testid="`${props.dataTestid}-Thead-QuanityPies`"
               >
-                Кол-во, шт
+                Потребность по заказам покупателя
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
@@ -224,7 +224,7 @@
 
           <template #body>
             <template v-if="state.loader">
-              <YTableRow v-for="l in 5" :key="l" class="shipments-table__row">
+              <YTableRow v-for="l in 25" :key="l" class="shipments-table__row">
                 <YTableTd v-for="i in 17" :key="i" class="shipments-table__td">
                   <YSkeleton class="shipments-table__skeleton" />
                 </YTableTd>
@@ -383,7 +383,7 @@
                   class="table-yui-kit__td center"
                   width="84"
                   :class="{ color_red: daysToGo(shipments.date_shipments) < 0 }"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Product-ReaminingDays${shipments.id}`"
                 >
                   {{ daysToGo(shipments.date_shipments) }}
                 </YTableTd>
@@ -464,7 +464,7 @@
                 <YTableTd
                   class="table-yui-kit__td center"
                   width="119"
-                  :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
                 >
                   {{ getLocalDate(shipments.date_shipments) }}
                 </YTableTd>
@@ -473,7 +473,7 @@
                 <YTableTd
                   v-if="props.inModal"
                   class="table-yui-kit__td shipments-content__cell_time-on-work center"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Product-StartRequired${shipments.id}`"
                 >
                   {{
                     calculateProducitonTime(
@@ -486,7 +486,7 @@
                 <YTableTd
                   v-if="props.inModal"
                   class="table-yui-kit__td shipments-content__cell_time-on-assembly center"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Product-StartComplete${shipments.id}`"
                 >
                   {{
                     calculateProducitonTime(
@@ -499,7 +499,7 @@
                 <YTableTd
                   v-if="props.inModal"
                   class="table-yui-kit__td shipments-content__cell_total-time center"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Product-StartPutIt${shipments.id}`"
                 >
                   {{ calculateTotalProducitonTime(shipments?.product) }}
                 </YTableTd>
@@ -508,7 +508,7 @@
                 <YTableTd
                   class="table-yui-kit__td table-yui-kit__cell_time-on-mo center"
                   width="85"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Product-TimeMO${shipments.id}`"
                 >
                   {{
                     calculateProducitonTime(
@@ -521,7 +521,7 @@
                 <YTableTd
                   class="table-yui-kit__td table-yui-kit__cell_time-on-assembly center"
                   width="90"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Product-TimeAssemble${shipments.id}`"
                 >
                   {{
                     calculateProducitonTime(
@@ -534,7 +534,7 @@
                 <YTableTd
                   class="table-yui-kit__td table-yui-kit__cell_total-time center"
                   width="104"
-                  :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Product-TotalTime${shipments.id}`"
                 >
                   {{ calculateTotalProducitonTime(shipments?.product) }}
                 </YTableTd>
@@ -1123,7 +1123,7 @@ defineExpose({
 div.shipments-content {
   &:not(:has(.in-modal)).is-sclad {
     height: fit-content;
-    max-height: calc(100vh - 318px);
+    height: calc(100vh - 318px);
   }
 
   &:not(:has(.is-sclad)):not(:has(.in-modal)) {
@@ -1132,7 +1132,7 @@ div.shipments-content {
     border-radius: 10px;
 
     .shipments-table {
-      max-height: calc(100vh - 300px);
+      height: calc(100vh - 300px);
     }
   }
 
@@ -1145,7 +1145,7 @@ div.shipments-content {
 }
 
 .shipments-table {
-  max-height: calc(100vh - 320px);
+  height: calc(100vh - 320px);
   color: var(--text-color);
 
   & th {
@@ -1262,10 +1262,6 @@ td:is(
 
 .table-yui-kit__tr_total td {
   background-color: var(--white);
-}
-
-.table-yui-kit__tr:nth-child(2n) td {
-  background-color: var(--background-light-color);
 }
 
 .table-yui-kit__td_result {

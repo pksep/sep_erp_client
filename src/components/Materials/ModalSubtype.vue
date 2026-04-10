@@ -139,7 +139,12 @@
         >
           Отменить
         </YButton>
-        <YButton data-testid="ModalSubtype-Content-Button-2" @click="create">
+
+        <YButton
+          data-testid="ModalSubtype-Content-Button-2"
+          :disabled="isDiabledCreate"
+          @click="create"
+        >
           Сохранить
         </YButton>
       </div>
@@ -194,6 +199,8 @@ const state = reactive<{
   typeIds: [],
   initTypeIds: []
 });
+
+const isDiabledCreate = computed(() => state.typeIds.length === 0);
 
 watch(
   () => props.open,
@@ -253,8 +260,10 @@ const setData = () => {
       ? [props.typeMaterial]
       : null;
 
-  state.typeIds = parentNames.map(type => String(type.id));
-  state.initTypeIds = parentNames.map(type => String(type.id));
+  const types = parentNames.filter(type => !type.ban);
+
+  state.typeIds = types.map(type => String(type.id));
+  state.initTypeIds = types.map(type => String(type.id));
 
   if (props.subtypeMaterial) {
     state.nameType = props.subtypeMaterial.name;

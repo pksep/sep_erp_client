@@ -1,6 +1,6 @@
 <template>
   <BasePage class="profile-page" data-testid="ProfilePage">
-    <template #title>{{ $t('views.profile') }}</template>
+    <template #title>{{ $tt('views.profile') }}</template>
 
     <template #default>
       <UsersBlock
@@ -33,6 +33,7 @@ import { ModelDocuments } from '@pksep/zod-shared';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute } from 'vue-router';
 import { v4 } from 'uuid';
+import useUsers from '@/api/users';
 
 defineOptions({
   name: 'ProfilePage'
@@ -40,6 +41,7 @@ defineOptions({
 
 const route = useRoute();
 const userStore = useUsersStore();
+const { fetchGetUserById } = useUsers();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
 
@@ -132,9 +134,32 @@ const unmountsSaveUser = async (
     const res = await userStore.updateUser(formData);
 
     if (res) {
-      const newUser = await userStore.getUserById(res.id);
+      const newUser = await fetchGetUserById({
+        id: res.id,
+        attributes: [
+          'tabel',
+          'login',
+          'initial',
+          'id',
+          'image',
+          'remote_work',
+          'dateWork',
+          'dateUnWork',
+          'birthday',
+          'haracteristic',
+          'primetch',
+          'requisites',
+          'banReason',
+          'last_online',
+          'rolesId',
+          'subdivision',
+          'createdAt',
+          'updatedAt'
+        ],
+        includes: ['role', 'documents']
+      });
 
-      state.userData = newUser;
+      state.userData = JSON.parse(JSON.stringify(newUser));
       if (newUser.id === authStore.getAuth?.id) {
         authStore.updateAuth({ auth: newUser });
       }
@@ -151,9 +176,33 @@ const saveFiles = async (formData: FormData): Promise<ModelDocuments[]> => {
 };
 
 const getUserData = async (id: number): Promise<IUserData> => {
-  const res = await userStore.getUserById(id);
-  res.documents = res.documents.filter(docs => !docs.ban);
-  return res;
+  const res = await fetchGetUserById({
+    id,
+    attributes: [
+      'tabel',
+      'login',
+      'initial',
+      'id',
+      'image',
+      'remote_work',
+      'dateWork',
+      'dateUnWork',
+      'birthday',
+      'haracteristic',
+      'primetch',
+      'requisites',
+      'banReason',
+      'last_online',
+      'rolesId',
+      'subdivision',
+      'createdAt',
+      'updatedAt'
+    ],
+    includes: ['role', 'documents']
+  });
+  const user: IUserData = JSON.parse(JSON.stringify(res));
+  user.documents = user.documents.filter(docs => !docs.ban);
+  return user;
 };
 
 onMounted(async () => {

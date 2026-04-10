@@ -1,6 +1,6 @@
 <template>
   <BasePage class="users-page">
-    <template #title>{{ $t('settings.staff') }}</template>
+    <template #title>{{ $tt('settings.staff') }}</template>
 
     <template #default>
       <div class="users-page__content">
@@ -16,7 +16,9 @@
             @change="handleSelectRole"
           />
           <div class="users-page__list-wrapper">
-            <div class="users-page__list-title">{{ $t('settings.staff') }}</div>
+            <div class="users-page__list-title">
+              {{ $tt('settings.staff') }}
+            </div>
             <UserTableListNew
               ref="table"
               class="users-page__table"
@@ -151,8 +153,10 @@ import { ModelDocuments, ModelRole } from '@pksep/zod-shared';
 import { v4 } from 'uuid';
 import { useRolesStore } from '@/stores/roles';
 import { OptionsObject } from '@/utils/types/types';
+import useUsers from '@/api/users';
 
 const usersStore = useUsersStore();
+const { fetchGetUserById } = useUsers();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
 const useRoles = useRolesStore();
@@ -313,13 +317,36 @@ const unmountsSaveUser = async (
     const res = await usersStore.updateUser(formData);
 
     if (res) {
-      const newUser = await usersStore.getUserById(res.id);
+      const newUser = await fetchGetUserById({
+        id: res.id,
+        attributes: [
+          'tabel',
+          'login',
+          'initial',
+          'id',
+          'image',
+          'remote_work',
+          'dateWork',
+          'dateUnWork',
+          'birthday',
+          'haracteristic',
+          'primetch',
+          'requisites',
+          'banReason',
+          'last_online',
+          'rolesId',
+          'subdivision',
+          'createdAt',
+          'updatedAt'
+        ],
+        includes: ['role', 'documents']
+      });
       const user = users.value.find(user => user.id === state.selectUser.id);
       if (user) {
         Object.assign(user, newUser);
       }
 
-      state.userData = newUser;
+      state.userData = JSON.parse(JSON.stringify(newUser));
       showMessage('', 'Пользователь успешно обновлен', 's');
     }
   } else if (state.selectStatus === 'create') {
@@ -328,7 +355,33 @@ const unmountsSaveUser = async (
     }
     const res = await usersStore.saveUser(formData);
     if (res.result) {
-      const newUser = await usersStore.getUserById(res.result.id);
+      const resNewUser = await fetchGetUserById({
+        id: res.result.id,
+        attributes: [
+          'tabel',
+          'login',
+          'initial',
+          'id',
+          'image',
+          'remote_work',
+          'dateWork',
+          'dateUnWork',
+          'birthday',
+          'haracteristic',
+          'primetch',
+          'requisites',
+          'banReason',
+          'last_online',
+          'rolesId',
+          'subdivision',
+          'createdAt',
+          'updatedAt'
+        ],
+        includes: ['role', 'documents']
+      });
+
+      const newUser = JSON.parse(JSON.stringify(resNewUser));
+
       users.value.push(newUser);
       state.userData = newUser;
       nextTick(() => {
@@ -359,9 +412,33 @@ const saveFiles = async (formData: FormData): Promise<ModelDocuments[]> => {
 };
 
 const getUserData = async (id: number): Promise<IUserData> => {
-  const res = await usersStore.getUserById(id);
-  res.documents = res.documents.filter(docs => !docs.ban);
-  return res;
+  const res = await fetchGetUserById({
+    id,
+    attributes: [
+      'tabel',
+      'login',
+      'initial',
+      'id',
+      'image',
+      'remote_work',
+      'dateWork',
+      'dateUnWork',
+      'birthday',
+      'haracteristic',
+      'primetch',
+      'requisites',
+      'banReason',
+      'last_online',
+      'rolesId',
+      'subdivision',
+      'createdAt',
+      'updatedAt'
+    ],
+    includes: ['role', 'documents']
+  });
+  const user: IUserData = JSON.parse(JSON.stringify(res));
+  user.documents = user.documents.filter(docs => !docs.ban);
+  return user;
 };
 
 const banUser = async (): Promise<void> => {

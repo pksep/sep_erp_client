@@ -83,7 +83,7 @@
           class="deficit-cbed-table__th deficit-cbed-table__th_remaining"
           :data-testid="`${dataTestid}-HeadRow-ThRemaining`"
         >
-          Остаток
+          Кол-во
         </YTableTh>
 
         <YTableTh
@@ -180,7 +180,7 @@
 
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 5" :key="l" class="deficit-cbed-table__row">
+        <YTableRow v-for="l in 25" :key="l" class="deficit-cbed-table__row">
           <YTableTd v-for="i in 16" :key="i" class="deficit-cbed-table__td">
             <YSkeleton class="deficit-cbed-table__skeleton" />
           </YTableTd>

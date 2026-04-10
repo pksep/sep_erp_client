@@ -163,7 +163,7 @@
           }"
           :data-testid="`${props.dataTestid}-HeadRow-CountOnWarehouse`"
         >
-          Кол-во на складе
+          Кол-во
         </YTableTh>
 
         <YTableTh
@@ -206,7 +206,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow
-          v-for="l in 5"
+          v-for="l in 10"
           :key="l"
           class="metalloworking-sclad-table__row"
         >
@@ -836,10 +836,6 @@ th.metalloworking-sclad-table__th_selected {
 
 .metalloworking-sclad-table__search {
   max-width: 580px;
-}
-
-.metalloworking-sclad-table__row:nth-child(2n) {
-  background-color: var(--background-light-color);
 }
 
 .metalloworking-sclad-table__td {

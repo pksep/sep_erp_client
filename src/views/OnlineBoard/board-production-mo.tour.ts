@@ -59,6 +59,13 @@ export const boardProductionMOTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="BoardFilters-Settings"]' },
+    content: {
+      title: 'Конфигурация таблицы',
+      description: 'Настройка отображения таблицы.'
+    }
+  },
+  {
     attachTo: {
       element: '[data-tour-id="OperationTableProductionMO-SearchInput"]'
     },
@@ -118,15 +125,6 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProductionMO-thStartDate"]'
-    },
-    content: {
-      title: 'Начало работ',
-      description: 'Дата и время начала работ по данной позиции.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="OperationTableProductionMO-thImage"]'
     },
     content: {
@@ -149,6 +147,15 @@ export const boardProductionMOTour: TourStep[] = [
       title: 'Наименование',
       description:
         'Название детали. Клик по наименованию открывает карточку детали.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thStartDate"]'
+    },
+    content: {
+      title: 'Начало работ',
+      description: 'Дата и время начала работ по данной позиции.'
     }
   },
   {
@@ -207,7 +214,7 @@ export const boardProductionMOTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProductionMO-thOrdered"]'
     },
     content: {
-      title: 'Заказано',
+      title: 'Заказано на производстве',
       description: 'Общее количество заказанных деталей.'
     }
   },
@@ -228,7 +235,7 @@ export const boardProductionMOTour: TourStep[] = [
     content: {
       title: 'Операции',
       description: `Столбец содержит информацию о текущих операциях:
-      
+
 *   **Название операции** (например, Листовая резка)
 *   **Количество (Сделано / Требуется)** (например, 3/21)
 *   **Время (Время на 1 шт)** (например, 0.01 / 1)

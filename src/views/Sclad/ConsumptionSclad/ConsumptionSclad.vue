@@ -160,7 +160,7 @@ onUnmounted(() => {
 }
 
 .consumption-sclad__table {
-  max-height: calc(100vh - 300px);
+  height: calc(100vh - 300px);
 }
 
 .consumption-sclad__button {

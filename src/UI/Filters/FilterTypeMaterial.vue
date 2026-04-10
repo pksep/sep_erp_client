@@ -110,8 +110,12 @@ const unmountOpen = (isOpen: boolean): void => {
   if (state.typeMaterials.length === 0) fetchTypeMaterials();
 };
 
-const handleChange = (value: string): void => {
-  const result = value === '' ? [] : value.split(',');
+const handleChange = (value: string | string[]): void => {
+  const result = Array.isArray(value)
+    ? value
+    : value === ''
+      ? []
+      : value.split(',');
   emit('unmount-change', result);
 };
 
