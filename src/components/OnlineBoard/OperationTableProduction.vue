@@ -1758,11 +1758,11 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
   state.selectedId = item.entity.id;
   let type: IzdType = IzdType.detal;
 
-  if (item.cbed_id) {
+  if (item.type_izd === ActionEntityTypes.cbed) {
     type = IzdType.cbed;
-  } else if (item.product_id) {
+  } else if (item.type_izd === ActionEntityTypes.product) {
     type = IzdType.product;
-  } else if (item.detal_id) {
+  } else {
     type = IzdType.detal;
   }
 
