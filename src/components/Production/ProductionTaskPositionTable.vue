@@ -61,7 +61,7 @@
         <YTableTh
           class="production-task-position-table__th production-task-position-table__th_access-count"
         >
-          Доступ к планированию по ПЗ
+          Доступно к планированию по ПЗ
         </YTableTh>
 
         <YTableTh

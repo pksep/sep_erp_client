@@ -141,9 +141,16 @@ export const assemblyTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-orderedByPz"]' },
+    content: {
+      title: 'Заказано по ПЗ',
+      description: 'Заказаное кол-во изделий по ПЗ.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
     content: {
-      title: 'Заказано',
+      title: 'Заказано на производстве',
       description: 'Общее количество изделий, которое необходимо произвести.'
     }
   },
@@ -187,8 +194,35 @@ export const assemblyTour: TourStep[] = [
       element: '[data-tour-id="AssemblyTable-HeadRow-datePlanOrdered"]'
     },
     content: {
-      title: 'Плановая отгрузка',
+      title: 'Дата плановой отгрузки',
       description: 'Дата планируемой отгрузки готовой продукции заказчику.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-orderDemand"]'
+    },
+    content: {
+      title: 'Потребность по заказам склада и покупателя',
+      description: 'Кол-во изделий заказанного по заказам склада и покупателя.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-deficit"]'
+    },
+    content: {
+      title: 'Дефицит',
+      description: 'Кол-во изделий необходимое для производства.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-countOfSclad"]'
+    },
+    content: {
+      title: 'Кол-во',
+      description: 'Кол-во произведенных изделий.'
     }
   },
   {

@@ -187,7 +187,7 @@
           }"
           :data-testid="`${props.dataTestid}-HeadRow-CountOnWarehouse`"
         >
-          Кол-во на складе
+          Кол-во
         </YTableTh>
 
         <YTableTh

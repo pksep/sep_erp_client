@@ -78,10 +78,10 @@
         style="width: 90px"
       />
 
-      <!-- Заказано -->
+      <!-- Заказано на производстве  -->
       <col
         v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-        style="width: 90px"
+        style="width: 120px"
       />
 
       <!-- Операции кол-во -->
@@ -296,7 +296,7 @@
             'selected-th': selectedColumns.has(tablesEnumConfig.ordered)
           }"
         >
-          Заказано
+          Заказано на производстве
         </YTableTh>
 
         <YTableTh

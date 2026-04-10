@@ -90,7 +90,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThCount-Element-Modifier`"
         >
-          Кол-во, шт
+          Заказано на производстве
         </YTableTh>
 
         <YTableTh
@@ -999,13 +999,16 @@ th.table-operation-new__th {
   width: 170px;
 }
 
-.table-operation-new__th_count,
 .table-operation-new__th_date-urgency,
 .table-operation-new__th_date-shipment,
 .table-operation-new__th_complited,
 .table-operation-new__th_remaining,
 .table-operation-new__th_standart-time {
   width: 100px;
+}
+
+.table-operation-new__th_count {
+  width: 120px;
 }
 
 .table-operation-new__th_patametrs {
