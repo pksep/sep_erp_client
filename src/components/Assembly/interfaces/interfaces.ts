@@ -4,7 +4,8 @@ import {
   EntityTypes,
   IzdType,
   ModelAssemble,
-  ModelOperation
+  ModelOperation,
+  OrderTypeEnum
 } from '@pksep/zod-shared';
 
 import type { IDataTestidProp, TableHeaderConfig } from '@/utils/types/types';
@@ -58,6 +59,7 @@ export interface ITableOperationProps extends IDataTestidProp {
   tableBody: IAssemblyTableOperationBodyItem[];
   selected?: Set<number | string>;
   isAssembly?: boolean;
+  searchValue?: string;
 }
 
 export interface ITableOperationBodyProps extends IDataTestidProp {
@@ -67,6 +69,8 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
   q?: string;
   status?: string;
   parentIds?: string;
+  ordersIds?: string[] | string;
+  orderType?: OrderTypeEnum;
 }
 
 export interface IAssemblyKitByParent extends IDataTestidProp, IYModal {

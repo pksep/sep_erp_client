@@ -25,13 +25,17 @@ const state = reactive<{
   q?: string;
   status?: string;
   parentIds?: string;
+  ordersIds?: string[] | string;
+  orderType?: OrderTypeEnum;
 }>({
   operationName: null,
   operationId: null,
   dataTestid: 'OperationAssemble-Section',
   q: (route.query.q as string) || undefined,
   status: (route.query.status as string) || undefined,
-  parentIds: (route.query.parentIds as string) || undefined
+  parentIds: (route.query.parentIds as string) || undefined,
+  ordersIds: (route.query.ordersIds as string[] | string) || undefined,
+  orderType: (route.query.orderType as OrderTypeEnum) || undefined
 });
 
 onBeforeMount(async () => {

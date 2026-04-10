@@ -11,7 +11,9 @@
       <OrderFilter
         class="order-filter"
         data-testid="DeficitCbed-Filters-OrderFilter"
+        :selected-ids="selectedOrderIds"
         :subtype-entity="[IzdType.cbed, IzdType.product]"
+        :type-entity="state.filteringType"
         @unmount-select="orderFiltering"
         @unmount-type="typeOrderFiltering"
       />
@@ -44,6 +46,7 @@
           class="order-filter__table"
           data-testid="TableOperationBody-TableOperation-TableOperation"
           is-assembly
+          :search-value="state.searchString"
           :selected="state.checkColumns"
           :table-body="state.assemblyOperationBodyItems"
           :table-header="operationTableHead"
@@ -188,15 +191,32 @@ const getInitialByParents = () => {
   return result;
 };
 
+const parseInitialOrdersIds = (): number[] => {
+  const raw = props.ordersIds;
+  if (!raw) return [];
+  try {
+    if (Array.isArray(raw)) return raw.map(id => Number(id));
+    return JSON.parse(raw as string).map((id: any) => Number(id));
+  } catch {
+    if (typeof raw === 'string') return [Number(raw)];
+    return [];
+  }
+};
+
+const initialOrdersIds = parseInitialOrdersIds();
+
 const state = reactive({
   loader: true,
 
   currentPage: 0,
   isScrolling: false,
 
-  filteringType: OrderTypeEnum.buyer,
-  shipmentIds: null,
-  stockIds: null,
+  filteringType: props.orderType || OrderTypeEnum.buyer,
+  shipmentIds:
+    props.orderType === OrderTypeEnum.buyer || !props.orderType
+      ? initialOrdersIds
+      : null,
+  stockIds: props.orderType === OrderTypeEnum.sclad ? initialOrdersIds : null,
   cbedIds: [],
   productIds: [],
 
@@ -235,6 +255,12 @@ const state = reactive({
   assemblyOperationBodyItems: [],
   isShowShipments: false
 });
+
+const selectedOrderIds = computed(() =>
+  state.filteringType === OrderTypeEnum.buyer
+    ? (state.shipmentIds as number[]) || []
+    : (state.stockIds as number[]) || []
+);
 
 const assemblyOperationHeader = operationTableHead.header
   .filter(item => !item.label.startsWith('popover'))
@@ -283,7 +309,7 @@ const unmountPrint = (): void => {
         body {
           zoom: 0.65;
         }
-        
+
         body .link {
           color: black !important;
           text-decoration:none !important;
@@ -411,6 +437,7 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
   }
   clearPaginationData();
   await updateAssembleTypeOperation();
+  setPath();
   state.loader = false;
 };
 
@@ -573,6 +600,7 @@ const uploadToExcel = (): void => {
 
 const typeOrderFiltering = (filter: OrderTypeEnum): void => {
   state.filteringType = filter;
+  setPath();
 };
 
 const clearPaginationData = () => {
@@ -606,7 +634,19 @@ const setPath = (): void => {
       state.selectStatusOperation !== AssembleStatus.all
         ? state.selectStatusOperation
         : undefined,
-    parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined
+    parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined,
+    ordersIds:
+      state.filteringType === OrderTypeEnum.buyer
+        ? state.shipmentIds?.length
+          ? state.shipmentIds.map(id => id.toString())
+          : undefined
+        : state.stockIds?.length
+          ? state.stockIds.map(id => id.toString())
+          : undefined,
+    orderType:
+      state.shipmentIds?.length || state.stockIds?.length
+        ? state.filteringType
+        : undefined
   };
 
   router.replace({ name, query });

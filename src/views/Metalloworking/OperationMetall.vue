@@ -13,6 +13,8 @@
           :q="state.q"
           :status="state.status"
           :type-operation-id="state.typeOperationId"
+          :orders-ids="state.ordersIds"
+          :order-type="state.orderType"
         />
       </div>
     </template>
@@ -22,6 +24,7 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router';
 import { onMounted, reactive } from 'vue';
+import { OrderTypeEnum } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableOperationBody from '@/components/Metalloworking/TableOperationBody.vue';
 
@@ -33,7 +36,9 @@ const state = reactive({
   typeOperationId: null,
   q: (route.query.q as string) || undefined,
   status: (route.query.status as string) || undefined,
-  parentIds: (route.query.parentIds as string) || undefined
+  parentIds: (route.query.parentIds as string) || undefined,
+  ordersIds: (route.query.ordersIds as string[] | string) || undefined,
+  orderType: (route.query.orderType as OrderTypeEnum) || undefined
 });
 onMounted(async () => {
   state.typeOperationId = Number(route.params.operationId);

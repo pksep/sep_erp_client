@@ -111,6 +111,8 @@ export interface IMetalloworkingTableOperationBodyProps
   q?: string;
   status?: string;
   parentIds?: string;
+  ordersIds?: string[] | string;
+  orderType?: OrderTypeEnum;
 }
 
 export interface IMetalloworkingTableOperationItemWithAction
@@ -123,6 +125,7 @@ export interface IMetalloworkinTableOperationProps
     IDataTestidProp,
     ITableLoadProps {
   items: IMetalloworkingTableOperationItemExtenasion[];
+  searchValue?: string;
 }
 
 export interface IMetalloworkinTableOperationEmit

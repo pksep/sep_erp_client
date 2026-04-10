@@ -12,6 +12,8 @@
         class="table-operation-body__order-filter"
         :data-testid="`${props.dataTestid}-OrderFilter`"
         :subtype-entity="[IzdType.detal]"
+        :selected-ids="staticOrderIds"
+        :type-entity="stateOperations.orderTypeEntity"
         @unmount-select="unmountSelectOrderFilter"
         @unmount-type="unmountChangeTypeOrderFilter"
       />
@@ -50,6 +52,7 @@
           :is-paginating="stateOperations.isPaginating"
           :items="stateOperations.items"
           :selected-columns="stateOperations.selectedColumns"
+          :search-value="stateOperations.searchString"
           @unmount-scroll="callPagination"
           @unmount-search="unmountSearch"
         />
@@ -143,6 +146,7 @@ const props = defineProps<IMetalloworkingTableOperationBodyProps>();
 const {
   fetchOperations,
   state: stateOperations,
+  staticOrderIds,
   clearPagination,
   callPagination,
   unmountChangePrantData,
@@ -163,7 +167,13 @@ const {
   filters: {
     q: props.q,
     status: props.status,
-    parentIds: props.parentIds
+    parentIds: props.parentIds,
+    ordersIds: props.ordersIds
+      ? Array.isArray(props.ordersIds)
+        ? props.ordersIds.map(order => Number(order))
+        : [Number(props.ordersIds)]
+      : undefined,
+    orderType: props.orderType as any
   }
 });
 
