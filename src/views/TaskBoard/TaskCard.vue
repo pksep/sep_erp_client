@@ -2,7 +2,7 @@
   <div class="task-card" :data-testid="dataTestid">
     <!-- Верхняя строка: номер + аватарки -->
     <div class="task-card__top">
-      <span class="task-card__number">№{{ task.taskNumber }}</span>
+      <span class="task-card__number">{{ prefix }}-{{ task.taskNumber }}</span>
       <div v-if="assigneeNames.length" class="task-card__avatars">
         <span
           v-for="(name, i) in assigneeNames.slice(0, 3)"
@@ -85,12 +85,14 @@ export interface TagOption {
 
 interface IProps {
   task: ITask;
+  prefix?: string;
   users?: { key: string; value: string }[];
   tagOptions?: TagOption[];
   dataTestid?: string;
 }
 
 const props = withDefaults(defineProps<IProps>(), {
+  prefix: 'PRJ',
   users: () => [],
   tagOptions: () => [],
   dataTestid: 'TaskCard'

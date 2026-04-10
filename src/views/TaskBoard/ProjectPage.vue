@@ -24,14 +24,21 @@
           <!-- Список досок -->
           <div class="project-page__boards" data-testid="ProjectPage-Boards">
             <div
-              v-for="board in state.boards"
+              v-for="(board, idx) in state.boards"
               :key="board.id"
               class="board-item"
               data-testid="ProjectPage-BoardItem"
+              draggable="true"
               :class="{
-                'board-item--active': state.selectedBoardId === board.id
+                'board-item--active': state.selectedBoardId === board.id,
+                'board-item--drag-over': state.boardDropIndex === idx
               }"
               @click="selectBoard(board.id)"
+              @dragend="onBoardDragEnd"
+              @dragleave="onBoardDragLeave"
+              @dragover.prevent="onBoardDragOver(idx)"
+              @dragstart.stop="onBoardDragStart(idx, $event)"
+              @drop.prevent="onBoardDrop(idx)"
             >
               <div class="board-item__header">
                 <div class="board-item__avatar">
@@ -62,13 +69,6 @@
             </div>
 
             <!-- Пустое состояние -->
-            <div
-              v-if="!state.boards.length"
-              class="project-page__empty"
-              data-testid="ProjectPage-Empty"
-            >
-              <span>Нет досок. Создайте первую доску.</span>
-            </div>
           </div>
         </div>
 
@@ -211,6 +211,7 @@
               >
                 <TaskCard
                   draggable="true"
+                  :prefix="state.projectPrefix"
                   :tag-options="tagOptions"
                   :task="task"
                   :users="usersOptions"
@@ -304,8 +305,10 @@
     :all-tasks="state.tasks"
     :column-id="state.taskColumnId"
     :open="state.isTaskModalOpen"
+    :prefix="state.projectPrefix"
     :tag-options="state.projectTags"
     :task="state.editingTask"
+    :users="usersOptions"
     @create-subtask="createSubtask"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
@@ -321,8 +324,10 @@
     :all-tasks="state.tasks"
     :column-id="state.subtaskColumnId"
     :open="state.isSubtaskModalOpen"
+    :prefix="state.projectPrefix"
     :tag-options="state.projectTags"
     :task="state.subtaskEditingTask"
+    :users="usersOptions"
     @create-subtask="createSubtask"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
@@ -351,6 +356,20 @@ import TaskCard from '@/views/TaskBoard/TaskCard.vue';
 import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import DeleteButton from '@/components/UI/DeleteButton.vue';
+import { useBoardSocket } from '@/views/TaskBoard/composables/useBoardSocket';
+import { useNotificationsStore } from '@/stores/notifications';
+import boardApi from '@/utils/api/board-api';
+
+const notificationsStore = useNotificationsStore();
+
+function showError(message: string) {
+  notificationsStore.addUserActionNotified({
+    id: Date.now(),
+    title: 'Ошибка',
+    message,
+    type: 'e'
+  });
+}
 
 interface IColumn {
   id: number;
@@ -371,17 +390,26 @@ interface IBoard {
 const route = useRoute();
 
 const projectTitle = (route.query.title as string) || 'Проект';
-const projectId = route.params.id;
+const projectId = Number(route.params.id);
 
-// Загрузка тегов проекта из localStorage
-const loadProjectTags = () => {
+// Загрузка тегов проекта с API
+const loadProjectTags = async () => {
   try {
-    const saved = localStorage.getItem(`project_tags_${projectId}`);
-    if (saved) {
-      state.projectTags = JSON.parse(saved);
+    const { ok, data } = await boardApi.get<any[]>(
+      `/projects/${projectId}/tags`
+    );
+    if (!ok || !Array.isArray(data)) {
+      showError('Произошла ошибка при получении тегов проекта');
+      return;
     }
+    state.projectTags = data.map((t: any) => ({
+      value: String(t.id),
+      label: t.label,
+      color: t.color,
+      bg: '#E8EEFF'
+    }));
   } catch {
-    /* ignore */
+    showError('Произошла ошибка при получении тегов проекта');
   }
 };
 
@@ -447,25 +475,19 @@ const state = reactive({
     startDate: Date | null;
     endDate: Date | null;
   },
-  selectedBoardId: 1 as number | null,
+  selectedBoardId: null as number | null,
   columns: [] as IColumn[],
   tasks: [] as ITask[],
-  boards: [
-    {
-      id: 1,
-      title: '[Название]',
-      createdAt: '2025-05-02',
-      tasksCount: 0,
-      startDate: new Date('2023-08-12'),
-      endDate: null
-    }
-  ] as IBoard[],
+  boards: [] as IBoard[],
+  projectPrefix: '' as string,
   projectTags: [] as {
     value: string;
     label: string;
     color: string;
     bg: string;
-  }[]
+  }[],
+  boardDragIndex: null as number | null,
+  boardDropIndex: null as number | null
 });
 
 watch(
@@ -484,12 +506,20 @@ watch(
   }
 );
 
-const usersOptions = [
-  { key: 'user1', value: 'Перов Д.А.' },
-  { key: 'user2', value: 'Иванов И.И.' },
-  { key: 'user3', value: 'Петров П.А.' },
-  { key: 'user4', value: 'Сидоров С.С.' }
-];
+const usersOptions = ref<{ key: string; value: string }[]>([]);
+
+const loadUsers = async () => {
+  try {
+    const { ok, data } = await boardApi.get<any[]>('/users/list');
+    if (!ok || !Array.isArray(data)) return;
+    usersOptions.value = data.map((u: any) => ({
+      key: String(u.id),
+      value: u.login || u.initial || `User ${u.id}`
+    }));
+  } catch {
+    // нет пользователей — ничего страшного
+  }
+};
 
 const tagOptions = computed(() => state.projectTags);
 
@@ -501,9 +531,146 @@ const getColumnTasks = (columnId: number) =>
 const boardColumns = () =>
   state.columns.filter(c => c.boardId === state.selectedBoardId);
 
-const selectBoard = (id: number) => {
+const selectBoard = async (id: number) => {
   state.selectedBoardId = id;
+  await loadBoardData(id);
+  // WS: переподписка на комнату
+  boardSocket.joinBoard(id);
 };
+
+// === Drag & Drop досок ===
+const onBoardDragStart = (idx: number, e: DragEvent) => {
+  state.boardDragIndex = idx;
+  if (e.dataTransfer) {
+    e.dataTransfer.effectAllowed = 'move';
+  }
+};
+
+const onBoardDragOver = (idx: number) => {
+  if (state.boardDragIndex === null || state.boardDragIndex === idx) return;
+  state.boardDropIndex = idx;
+};
+
+const onBoardDragLeave = () => {
+  state.boardDropIndex = null;
+};
+
+const onBoardDrop = async (dropIdx: number) => {
+  const dragIdx = state.boardDragIndex;
+  state.boardDropIndex = null;
+  state.boardDragIndex = null;
+  if (dragIdx === null || dragIdx === dropIdx) return;
+
+  const boards = [...state.boards];
+  const [moved] = boards.splice(dragIdx, 1);
+  boards.splice(dropIdx, 0, moved);
+  state.boards = boards;
+
+  // Сохраняем порядок на сервер
+  const ids = boards.map(b => b.id);
+  await boardApi.patch(`/projects/${projectId}/boards/reorder`, { ids });
+};
+
+const onBoardDragEnd = () => {
+  state.boardDragIndex = null;
+  state.boardDropIndex = null;
+};
+
+/** Загрузка колонок и задач доски */
+async function loadBoardData(boardId: number) {
+  try {
+    // Колонки
+    const { ok: boardOk, data: boardData } = await boardApi.get<any>(
+      `/boards/${boardId}`
+    );
+    if (!boardOk) {
+      showError('Произошла ошибка при получении данных доски');
+      return;
+    }
+    state.columns = (boardData?.columns || []).map((c: any) => ({
+      id: c.id,
+      title: c.title,
+      color: c.color || '',
+      boardId: c.boardId
+    }));
+
+    // Задачи
+    const { ok: tasksOk, data: tasksData } = await boardApi.get<any[]>(
+      `/boards/${boardId}/tasks`
+    );
+    if (!tasksOk) {
+      showError('Произошла ошибка при получении задач');
+      return;
+    }
+    state.tasks = (tasksData || []).flatMap((task: any) => [
+      mapTask(task),
+      ...((task.subtasks || []) as any[]).map(mapTask)
+    ]);
+  } catch (error) {
+    showError('Произошла ошибка при загрузке доски');
+  }
+}
+
+/** Загрузка досок проекта */
+async function loadBoards() {
+  try {
+    const { ok, data } = await boardApi.get<any[]>(
+      `/projects/${projectId}/boards`
+    );
+    if (!ok || !Array.isArray(data)) {
+      showError('Произошла ошибка при получении досок');
+      return;
+    }
+    state.boards = data.map((b: any) => ({
+      id: b.id,
+      title: b.title,
+      createdAt: b.createdAt,
+      tasksCount: b.boardColumns?.length || 0,
+      startDate: b.startDate ? new Date(b.startDate) : null,
+      endDate: b.endDate ? new Date(b.endDate) : null
+    }));
+    if (state.boards.length && !state.selectedBoardId) {
+      await selectBoard(state.boards[0].id);
+    }
+  } catch (error) {
+    showError('Произошла ошибка при получении досок');
+  }
+}
+
+/** Загрузка prefix проекта */
+async function loadProjectInfo() {
+  try {
+    const { ok, data } = await boardApi.get<any>(`/projects/${projectId}`);
+    if (!ok) {
+      showError('Произошла ошибка при получении информации о проекте');
+      return;
+    }
+    state.projectPrefix = data?.prefix || '';
+  } catch {
+    showError('Произошла ошибка при получении информации о проекте');
+  }
+}
+
+function mapTask(t: any): ITask {
+  return {
+    id: t.id,
+    taskNumber: t.taskNumber,
+    title: t.title,
+    description: t.description || '',
+    assigneeIds: (t.assignees || t.taskAssignees || []).map((a: any) =>
+      String(a.userId)
+    ),
+    priority: t.priority || '',
+    tags: (t.tags || t.taskTags || []).map((tt: any) =>
+      String(tt.projectTagId)
+    ),
+    dueDate: t.dueDate ? new Date(t.dueDate) : null,
+    approvalStatus: t.approvalStatus || '',
+    columnId: t.columnId,
+    order: t.order,
+    parentTaskId: t.parentTaskId || null
+  };
+}
 
 const formatDate = (dateStr: string | Date): string => {
   const d = typeof dateStr === 'string' ? new Date(dateStr) : dateStr;
@@ -551,42 +718,54 @@ const closeEditModal = () => {
   state.editingBoard = null;
 };
 
-const handleCreateBoard = (form: {
+const handleCreateBoard = async (form: {
   name: string;
   startDate: Date | null;
   endDate: Date | null;
 }) => {
-  const createdAt = new Date().toISOString().slice(0, 10);
-  state.boards.push({
-    id: Date.now(),
-    title: form.name,
-    createdAt,
-    tasksCount: 0,
-    // Если пользователь сбросил дату начала — подставляем дату создания
-    startDate: form.startDate ?? new Date(createdAt),
-    endDate: form.endDate
-  });
-  state.isCreateModalOpen = false;
-};
-
-const handleUpdateBoard = (form: {
-  name: string;
-  startDate: Date | null;
-  endDate: Date | null;
-}) => {
-  const board = state.boards.find(b => b.id === state.editingBoard!.id);
-  if (board) {
-    board.title = form.name;
-    // Если сброшена дата начала — откатываемся к дате создания
-    board.startDate = form.startDate ?? new Date(board.createdAt);
-    board.endDate = form.endDate;
+  try {
+    await boardApi.post(`/projects/${projectId}/boards`, {
+      title: form.name,
+      startDate: form.startDate,
+      endDate: form.endDate
+    });
+    await loadBoards();
+    state.isCreateModalOpen = false;
+  } catch (error) {
+    showError('Не удалось создать доску');
   }
-  closeEditModal();
 };
 
-const handleDeleteBoard = (id: number) => {
-  state.boards = state.boards.filter(b => b.id !== id);
-  closeEditModal();
+const handleUpdateBoard = async (form: {
+  name: string;
+  startDate: Date | null;
+  endDate: Date | null;
+}) => {
+  try {
+    await boardApi.put(`/boards/${state.editingBoard!.id}`, {
+      title: form.name,
+      startDate: form.startDate,
+      endDate: form.endDate
+    });
+    await loadBoards();
+    closeEditModal();
+  } catch (error) {
+    showError('Не удалось обновить доску');
+  }
+};
+
+const handleDeleteBoard = async (id: number) => {
+  try {
+    await boardApi.delete(`/boards/${id}`);
+    await loadBoards();
+    if (state.selectedBoardId === id) {
+      state.selectedBoardId = state.boards[0]?.id || null;
+      if (state.selectedBoardId) await loadBoardData(state.selectedBoardId);
+    }
+    closeEditModal();
+  } catch (error) {
+    showError('Не удалось удалить доску');
+  }
 };
 
 const openAddColumn = async () => {
@@ -596,15 +775,17 @@ const openAddColumn = async () => {
   addColumnInput.value?.focus();
 };
 
-const confirmAddColumn = () => {
+const confirmAddColumn = async () => {
   const title = state.newColumnTitle.trim();
   if (title && state.selectedBoardId) {
-    state.columns.push({
-      id: Date.now(),
-      title,
-      color: '',
-      boardId: state.selectedBoardId
-    });
+    try {
+      await boardApi.post(`/boards/${state.selectedBoardId}/columns`, {
+        title
+      });
+      await loadBoardData(state.selectedBoardId);
+    } catch (error) {
+      showError('Не удалось создать колонку');
+    }
   }
   state.isAddingColumn = false;
   state.newColumnTitle = '';
@@ -621,21 +802,38 @@ const toggleColumnMenu = (id: number, e: MouseEvent) => {
   state.columnMenuId = state.columnMenuId === id ? null : id;
 };
 
-const setColumnColor = (id: number, color: string) => {
+const setColumnColor = async (id: number, color: string) => {
   const col = state.columns.find(c => c.id === id);
-  if (col) col.color = col.color === color ? '' : color;
+  if (!col) return;
+  const newColor = col.color === color ? '' : color;
+  col.color = newColor;
+  try {
+    await boardApi.put(`/columns/${id}`, { color: newColor });
+  } catch (error) {
+    showError('Не удалось обновить цвет колонки');
+  }
 };
 
-const saveColumnTitle = (id: number, newTitle: string) => {
+const saveColumnTitle = async (id: number, newTitle: string) => {
   const col = state.columns.find(c => c.id === id);
   if (col && newTitle.trim()) {
     col.title = newTitle.trim();
+    try {
+      await boardApi.put(`/columns/${id}`, { title: col.title });
+    } catch (error) {
+      showError('Не удалось обновить название колонки');
+    }
   }
   state.editingColumnId = null;
 };
 
-const deleteColumn = (id: number) => {
-  state.columns = state.columns.filter(c => c.id !== id);
+const deleteColumn = async (id: number) => {
+  try {
+    await boardApi.delete(`/columns/${id}`);
+    state.columns = state.columns.filter(c => c.id !== id);
+  } catch (error) {
+    showError('Не удалось удалить колонку');
+  }
   state.columnMenuId = null;
 };
 
@@ -658,9 +856,84 @@ const closeColumnMenu = () => {
   state.columnMenuId = null;
 };
 
-onMounted(() => {
+// === WebSocket ===
+const boardSocket = useBoardSocket();
+
+function setupWsHandlers() {
+  // Задачи
+  boardSocket.onTaskCreated((task: any) => {
+    const mapped = mapTask(task);
+    // Добавляем только если ещё нет
+    if (!state.tasks.find(t => t.id === mapped.id)) {
+      state.tasks.push(mapped);
+    }
+  });
+
+  boardSocket.onTaskUpdated((task: any) => {
+    const mapped = mapTask(task);
+    const idx = state.tasks.findIndex(t => t.id === mapped.id);
+    if (idx >= 0) {
+      state.tasks.splice(idx, 1, mapped);
+    }
+  });
+
+  boardSocket.onTaskDeleted((data: { id: number }) => {
+    state.tasks = state.tasks.filter(t => t.id !== data.id);
+  });
+
+  boardSocket.onTaskMoved(data => {
+    const task = state.tasks.find(t => t.id === data.taskId);
+    if (task) {
+      task.columnId = data.toColumnId;
+      task.order = data.order;
+    }
+  });
+
+  // Колонки
+  boardSocket.onColumnCreated((col: any) => {
+    if (!state.columns.find(c => c.id === col.id)) {
+      state.columns.push({
+        id: col.id,
+        title: col.title,
+        color: col.color || '',
+        boardId: col.boardId
+      });
+    }
+  });
+
+  boardSocket.onColumnUpdated((col: any) => {
+    const existing = state.columns.find(c => c.id === col.id);
+    if (existing) {
+      existing.title = col.title;
+      existing.color = col.color || '';
+    }
+  });
+
+  boardSocket.onColumnDeleted((data: { id: number }) => {
+    state.columns = state.columns.filter(c => c.id !== data.id);
+  });
+
+  boardSocket.onColumnReordered((data: { ids: number[] }) => {
+    const ordered: typeof state.columns = [];
+    for (const id of data.ids) {
+      const col = state.columns.find(c => c.id === id);
+      if (col) ordered.push(col);
+    }
+    state.columns = ordered;
+  });
+}
+
+onMounted(async () => {
   document.addEventListener('click', closeColumnMenu);
-  loadProjectTags();
+
+  // Подключаем WS
+  boardSocket.connect();
+  setupWsHandlers();
+
+  await loadProjectInfo();
+  await loadProjectTags();
+  await loadUsers();
+  await loadBoards();
 });
 onUnmounted(() => document.removeEventListener('click', closeColumnMenu));
 
@@ -688,7 +961,7 @@ const onDragOver = (id: number) => {
   }
 };
 
-const onDrop = (targetId: number) => {
+const onDrop = async (targetId: number) => {
   if (state.draggedId === null || state.draggedId === targetId) return;
   const fromIndex = state.columns.findIndex(c => c.id === state.draggedId);
   const toIndex = state.columns.findIndex(c => c.id === targetId);
@@ -700,6 +973,17 @@ const onDrop = (targetId: number) => {
   state.draggedId = null;
   state.dragOverId = null;
   state.canDrag = false;
+
+  // Сохраняем порядок на сервере
+  if (state.selectedBoardId) {
+    try {
+      await boardApi.patch(`/boards/${state.selectedBoardId}/columns/reorder`, {
+        ids: state.columns.map(c => c.id)
+      });
+    } catch (error) {
+      showError('Не удалось сохранить порядок колонок');
+    }
+  }
 };
 
 // === Drag & Drop задач между колонками и внутри ===
@@ -751,7 +1035,7 @@ const onTaskDragLeave = (columnId: number, event: DragEvent) => {
   }
 };
 
-const onTaskDrop = (columnId: number) => {
+const onTaskDrop = async (columnId: number) => {
   if (!state.draggedTask) return;
 
   const draggedTask = state.draggedTask;
@@ -775,10 +1059,9 @@ const onTaskDrop = (columnId: number) => {
     }
   }
 
-  // Переносим задачу
+  // Обновляем локально
   draggedTask.columnId = columnId;
 
-  // Перестраиваем order
   const updatedColumnTasks = state.tasks
     .filter(t => t.columnId === columnId && t.id !== draggedTask.id)
     .sort((a, b) => a.order - b.order);
@@ -791,6 +1074,16 @@ const onTaskDrop = (columnId: number) => {
   state.draggedTask = null;
   state.taskDragOverColumnId = null;
   state.taskDropTarget = null;
+
+  // Отправляем на сервер
+  try {
+    await boardApi.patch(`/tasks/${draggedTask.id}/move`, {
+      columnId,
+      order: insertIndex
+    });
+  } catch (error) {
+    showError('Не удалось переместить задачу');
+  }
 };
 
 // === Задачи ===
@@ -811,44 +1104,54 @@ const closeTaskModal = () => {
   state.editingTask = null;
 };
 
-const handleCreateTask = (payload: Record<string, unknown>) => {
-  const taskData = {
-    title: payload.title as string,
-    description: payload.description as string,
-    assigneeIds: (payload.assigneeIds as string[]) || [],
-    priority: (payload.priority as string) || '',
-    tags: (payload.tags as string[]) || [],
-    dueDate: (payload.dueDate as Date | null) || null,
-    approvalStatus: (payload.approvalStatus as string) || '',
-    columnId: payload.columnId as number | null,
-    parentTaskId:
-      state.pendingParentTaskId ||
-      (payload.parentTaskId as number | null) ||
-      null
-  };
+const handleCreateTask = async (payload: Record<string, unknown>) => {
+  const columnId = payload.columnId as number;
 
-  if (state.editingTask) {
-    // Редактирование — обновляем существующую задачу
-    Object.assign(state.editingTask, taskData);
-  } else {
-    // Создание — добавляем новую
-    const columnTasks = getColumnTasks(taskData.columnId as number);
-    const newTask: ITask = {
-      id: Date.now(),
-      taskNumber: payload.taskNumber as number,
-      order: columnTasks.length,
-      ...taskData
-    };
-    state.tasks.push(newTask);
+  try {
+    if (state.editingTask) {
+      await boardApi.put(`/tasks/${state.editingTask.id}`, {
+        title: payload.title,
+        description: payload.description || '',
+        priority: payload.priority || '',
+        approvalStatus: payload.approvalStatus || '',
+        dueDate: payload.dueDate || null,
+        assigneeIds: ((payload.assigneeIds as string[]) || []).map(Number),
+        tagIds: ((payload.tags as string[]) || []).map(Number)
+      });
+    } else {
+      const parentTaskId =
+        state.pendingParentTaskId ||
+        (payload.parentTaskId as number | null) ||
+        null;
+      const path = parentTaskId
+        ? `/tasks/${parentTaskId}/subtasks`
+        : `/columns/${columnId}/tasks`;
+
+      await boardApi.post(path, {
+        title: payload.title,
+        description: payload.description || '',
+        priority: payload.priority || '',
+        approvalStatus: payload.approvalStatus || '',
+        dueDate: payload.dueDate || null,
+        assigneeIds: ((payload.assigneeIds as string[]) || []).map(Number),
+        tagIds: ((payload.tags as string[]) || []).map(Number)
+      });
+    }
+
+    // Перезагружаем задачи
+    if (state.selectedBoardId) {
+      await loadBoardData(state.selectedBoardId);
+    }
+    state.pendingParentTaskId = null;
+    closeTaskModal();
+  } catch (error) {
+    showError('Не удалось сохранить задачу');
   }
-  state.pendingParentTaskId = null;
-  closeTaskModal();
 };
 
 const openSubtask = (taskId: number) => {
   const task = state.tasks.find(t => t.id === taskId);
   if (task) {
-    // Открываем подзадачу в отдельном модале, родительский остается открытым
     state.subtaskEditingTask = task;
     state.subtaskColumnId = task.columnId;
     state.isSubtaskModalOpen = true;
@@ -858,7 +1161,6 @@ const openSubtask = (taskId: number) => {
 const createSubtask = (parentTaskId: number) => {
   const parentTask = state.tasks.find(t => t.id === parentTaskId);
   if (!parentTask) return;
-  // Открываем модал создания в стеке, родительский остается открытым
   state.pendingParentTaskId = parentTaskId;
   state.subtaskEditingTask = null;
   state.subtaskColumnId = parentTask.columnId;
@@ -876,60 +1178,70 @@ const openParentTask = (parentId: number) => {
   const parent = state.tasks.find(t => t.id === parentId);
   if (!parent) return;
 
-  // Если родитель — это уже то что в основном модале, просто закрываем подзадачу
   if (state.editingTask?.id === parentId) {
     closeSubtaskModal();
     return;
   }
 
-  // Если модал подзадачи открыт — меняем его на родителя
   if (state.isSubtaskModalOpen) {
     state.subtaskEditingTask = parent;
     state.subtaskColumnId = parent.columnId;
     return;
   }
 
-  // Если это из основного модала — открываем родителя в основном
   state.editingTask = parent;
   state.taskColumnId = parent.columnId;
 };
 
-const handleSaveSubtask = (payload: Record<string, unknown>) => {
-  const taskData = {
-    title: payload.title as string,
-    description: payload.description as string,
-    assigneeIds: (payload.assigneeIds as string[]) || [],
-    priority: (payload.priority as string) || '',
-    tags: (payload.tags as string[]) || [],
-    dueDate: (payload.dueDate as Date | null) || null,
-    approvalStatus: (payload.approvalStatus as string) || '',
-    columnId: payload.columnId as number | null,
-    parentTaskId:
-      state.pendingParentTaskId ||
-      (payload.parentTaskId as number | null) ||
-      null
-  };
+const handleSaveSubtask = async (payload: Record<string, unknown>) => {
+  try {
+    if (state.subtaskEditingTask) {
+      await boardApi.put(`/tasks/${state.subtaskEditingTask.id}`, {
+        title: payload.title,
+        description: payload.description || '',
+        priority: payload.priority || '',
+        dueDate: payload.dueDate || null,
+        assigneeIds: ((payload.assigneeIds as string[]) || []).map(Number),
+        tagIds: ((payload.tags as string[]) || []).map(Number)
+      });
+    } else {
+      const parentId =
+        state.pendingParentTaskId || (payload.parentTaskId as number | null);
+      if (parentId) {
+        await boardApi.post(`/tasks/${parentId}/subtasks`, {
+          title: payload.title,
+          description: payload.description || '',
+          priority: payload.priority || '',
+          dueDate: payload.dueDate || null,
+          assigneeIds: ((payload.assigneeIds as string[]) || []).map(Number),
+          tagIds: ((payload.tags as string[]) || []).map(Number)
+        });
+      }
+    }
 
-  if (state.subtaskEditingTask) {
-    Object.assign(state.subtaskEditingTask, taskData);
-  } else {
-    const columnTasks = getColumnTasks(taskData.columnId as number);
-    const newTask: ITask = {
-      id: Date.now(),
-      taskNumber: payload.taskNumber as number,
-      order: columnTasks.length,
-      ...taskData
-    };
-    state.tasks.push(newTask);
+    if (state.selectedBoardId) {
+      await loadBoardData(state.selectedBoardId);
+    }
+    state.pendingParentTaskId = null;
+    closeSubtaskModal();
+  } catch (error) {
+    showError('Не удалось сохранить подзадачу');
   }
-  state.pendingParentTaskId = null;
-  closeSubtaskModal();
 };
 
-const updateSubtaskField = (taskId: number, field: string, value: unknown) => {
+const updateSubtaskField = async (
+  taskId: number,
+  field: string,
+  value: unknown
+) => {
   const task = state.tasks.find(t => t.id === taskId);
   if (task && field in task) {
     (task as any)[field] = value;
+    try {
+      await boardApi.put(`/tasks/${taskId}`, { [field]: value });
+    } catch (error) {
+      showError('Не удалось обновить поле');
+    }
   }
 };
 
@@ -939,11 +1251,21 @@ const askDeleteTask = (taskNumber: number) => {
   state.isDeleteTaskConfirmOpen = true;
 };
 
-const confirmDeleteTask = () => {
+const confirmDeleteTask = async () => {
   if (state.deletingTaskNumber !== null) {
-    state.tasks = state.tasks.filter(
-      t => t.taskNumber !== state.deletingTaskNumber
+    const task = state.tasks.find(
+      t => t.taskNumber === state.deletingTaskNumber
     );
+    if (task) {
+      try {
+        await boardApi.delete(`/tasks/${task.id}`);
+        if (state.selectedBoardId) {
+          await loadBoardData(state.selectedBoardId);
+        }
+      } catch (error) {
+        showError('Не удалось удалить задачу');
+      }
+    }
   }
   state.isDeleteTaskConfirmOpen = false;
   state.deletingTaskNumber = null;
@@ -1033,6 +1355,11 @@ const confirmDeleteTask = () => {
 
 .board-item--active {
   border-color: #9cbeff;
+}
+
+.board-item--drag-over {
+  border-color: #4d8cf5;
+  background: #eef4ff;
 }
 
 .board-item--active .board-item__menu-btn {

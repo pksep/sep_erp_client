@@ -3,7 +3,7 @@ import WorkTable from '@/views/WorkTable/WorkTable.vue';
 
 import NotFound from '@/views/UI/NotFound.vue';
 import settingsRoute from '@/router/routes/settings/settings';
-import { RouteRecordRaw } from 'vue-router';
+import { RouteRecordRaw, RouterView } from 'vue-router';
 import profileRoute from '@/router/routes/profile/profile';
 
 import productionRoute from '@/router/routes/production/production';
@@ -43,7 +43,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/projects',
     meta: { title: 'Проекты' },
-    component: { template: '<router-view />' },
+    component: RouterView,
     children: [
       {
         path: '',

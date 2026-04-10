@@ -25,10 +25,14 @@
             class="task-modal__parent-number"
             @click.stop="emit('open-parent', parentTask.id)"
           >
-            №{{ parentTask.taskNumber }}
+            {{ props.prefix ? props.prefix + '-' : '№'
+            }}{{ parentTask.taskNumber }}
           </span>
           <span v-if="parentTask" class="task-modal__number-separator">/</span>
-          <span class="task-modal__number-text">№{{ state.taskNumber }}</span>
+          <span class="task-modal__number-text"
+            >{{ props.prefix ? props.prefix + '-' : '№'
+            }}{{ state.taskNumber }}</span
+          >
           <div class="task-modal__header-actions">
             <button
               class="task-modal__header-action"
@@ -231,7 +235,8 @@
                     @click="emit('open-subtask', sub.id)"
                   >
                     <span class="task-modal__subtask-number"
-                      >#{{ sub.taskNumber }}</span
+                      >{{ props.prefix ? props.prefix + '-' : '#'
+                      }}{{ sub.taskNumber }}</span
                     >
                     <span class="task-modal__subtask-name">{{
                       sub.title
@@ -336,9 +341,11 @@ defineOptions({ name: 'ModalTask' });
 
 export interface IModalTaskProps {
   open: boolean;
+  prefix?: string;
   dataTestid?: string;
   columnId?: number | null;
   tagOptions?: TagOption[];
+  users?: { key: string; value: string }[];
   /** Все задачи проекта — для поиска подзадач */
   allTasks?: ITask[];
   task?: {
@@ -359,7 +366,9 @@ export interface IModalTaskProps {
 const props = withDefaults(defineProps<IModalTaskProps>(), {
   dataTestid: 'ModalTask',
   columnId: null,
+  prefix: '',
   tagOptions: () => [],
+  users: () => [],
   allTasks: () => [],
   task: null
 });
@@ -384,12 +393,7 @@ const emit = defineEmits<{
 
 const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 
-const usersOptions = computed(() => [
-  { key: '1', value: 'Перов Д.А.' },
-  { key: '2', value: 'Иванов И.И.' },
-  { key: '3', value: 'Петров П.А.' },
-  { key: '4', value: 'Сидоров С.С.' }
-]);
+const usersOptions = computed(() => props.users);
 
 const approvalOptions = computed(() => [
   { value: 'yes', label: 'Да', type: 'green' },

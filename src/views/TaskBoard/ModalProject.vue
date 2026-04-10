@@ -46,6 +46,19 @@
           />
         </div>
 
+        <!-- Ключ (префикс) -->
+        <div class="short-information__category">
+          <h4 class="short-information__category-title">Ключ проекта:</h4>
+          <YInput
+            v-model="state.form.prefix"
+            class="minor"
+            hide-clear-button
+            :data-testid="`${props.dataTestid}-PrefixInput`"
+            :disabled="isEditMode"
+            :placeholder="isEditMode ? '' : 'PRJ'"
+          />
+        </div>
+
         <!-- Участники -->
         <div class="short-information__category">
           <YBaseFilter
@@ -172,6 +185,7 @@ import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ModalTag from './ModalTag.vue';
 import type { ITagForm } from './ModalTag.vue';
+import { useAuthStore } from '@/stores/auth';
 
 export interface TagItem {
   value: string;
@@ -184,9 +198,11 @@ export interface TagItem {
 export interface IProjectModalProps {
   open: boolean;
   dataTestid?: string;
+  usersOptions?: { hint: string; key: string; value: string }[];
   project?: {
     id: number;
     title: string;
+    prefix: string;
     description: string;
     membersIds: string[];
     createdAt: string;
@@ -196,7 +212,8 @@ export interface IProjectModalProps {
 
 const props = withDefaults(defineProps<IProjectModalProps>(), {
   dataTestid: 'ProjectModal',
-  project: null
+  project: null,
+  usersOptions: () => []
 });
 
 const emit = defineEmits<{
@@ -205,6 +222,7 @@ const emit = defineEmits<{
     e: 'unmount-save',
     form: {
       name: string;
+      prefix: string;
       description: string;
       membersIds: string[];
       tags: TagItem[];
@@ -215,7 +233,13 @@ const emit = defineEmits<{
 
 const isEditMode = computed(() => !!props.project);
 
-const adminName = 'Перов Д.А. (Вы)';
+const authStore = useAuthStore();
+
+const adminName = computed(() => {
+  const user = authStore.auth;
+  if (user?.login) return `${user.login} (Вы)`;
+  return 'Вы';
+});
 
 const createdDate = computed(() => {
   if (props.project?.createdAt) {
@@ -225,13 +249,6 @@ const createdDate = computed(() => {
   return new Date().toLocaleDateString('ru-RU');
 });
 
-const usersOptions = computed(() => [
-  { hint: 'Перов Д.А.', key: '1', value: 'Перов Д.А. (Вы)' },
-  { hint: 'Иванов И.И.', key: '2', value: 'Иванов И.И.' },
-  { hint: 'Петров П.А.', key: '3', value: 'Петров П.А.' },
-  { hint: 'Сидоров С.С.', key: '4', value: 'Сидоров С.С.' }
-]);
-
 const state = reactive({
   isConfirmOpen: false,
   isTagModalOpen: false,
@@ -240,8 +257,9 @@ const state = reactive({
   deletingTag: null as TagItem | null,
   form: {
     name: '',
+    prefix: '',
     description: '',
-    membersIds: ['1'] as string[],
+    membersIds: [String(authStore.auth?.id || '1')] as string[],
     tags: [] as TagItem[]
   }
 });
@@ -252,11 +270,13 @@ watch(
     if (props.open) {
       if (props.project) {
         state.form.name = props.project.title;
+        state.form.prefix = props.project.prefix || '';
         state.form.description = props.project.description;
         state.form.membersIds = [...props.project.membersIds];
         state.form.tags = props.project.tags ? [...props.project.tags] : [];
       } else {
         state.form.name = '';
+        state.form.prefix = '';
         state.form.description = '';
         state.form.membersIds = ['1'];
         state.form.tags = [];

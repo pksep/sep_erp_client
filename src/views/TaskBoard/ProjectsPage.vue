@@ -167,6 +167,7 @@
         data-testid="ProjectsPage-ModalProject"
         :open="state.isModalOpen"
         :project="state.editingProject"
+        :users-options="usersOptions"
         @unmount-close="closeModal"
         @unmount-delete="handleDeleteProject"
         @unmount-save="handleSaveProject"
@@ -176,17 +177,53 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalProject from '@/views/TaskBoard/ModalProject.vue';
 import type { TagItem } from '@/views/TaskBoard/ModalProject.vue';
+import { useNotificationsStore } from '@/stores/notifications';
+import boardApi from '@/utils/api/board-api';
+
+const notificationsStore = useNotificationsStore();
+
+function showError(message: string) {
+  notificationsStore.addUserActionNotified({
+    id: Date.now(),
+    title: 'Ошибка',
+    message,
+    type: 'e'
+  });
+}
+
+function showSuccess(message: string) {
+  notificationsStore.addUserActionNotified({
+    id: Date.now(),
+    title: 'Успешно',
+    message,
+    type: 's'
+  });
+}
+
+/** Извлечь читаемый текст ошибки из ответа NestJS */
+function extractApiError(body: any, fallback: string): string {
+  if (!body) return fallback;
+  const msg = body.message;
+  if (typeof msg === 'string') return msg;
+  if (Array.isArray(msg)) return msg.join(', ');
+  if (msg && typeof msg === 'object') {
+    if (Array.isArray(msg.message)) return msg.message.join(', ');
+    if (typeof msg.message === 'string') return msg.message;
+  }
+  return fallback;
+}
 
 const router = useRouter();
 
 interface IProject {
   id: number;
   title: string;
+  prefix: string;
   membersCount: number;
   createdAt: string;
   isFavorite: boolean;
@@ -194,55 +231,73 @@ interface IProject {
   tags: TagItem[];
 }
 
-// Мок-данные для начальной вёрстки
 const state = reactive({
-  projects: [
-    {
-      id: 1,
-      title: 'Наименование проекта',
-      membersCount: 6,
-      createdAt: '2023-08-12',
-      isFavorite: true,
-      description: '',
-      tags: []
-    },
-    {
-      id: 2,
-      title: 'Наименование проекта',
-      membersCount: 6,
-      createdAt: '2023-08-12',
-      isFavorite: false,
-      description: '',
-      tags: []
-    },
-    {
-      id: 3,
-      title: 'Редизайн интерфейса',
-      membersCount: 3,
-      createdAt: '2024-01-15',
-      isFavorite: false,
-      description: '',
-      tags: []
-    },
-    {
-      id: 4,
-      title: 'Автоматизация склада',
-      membersCount: 8,
-      createdAt: '2024-03-20',
-      isFavorite: true,
-      description: '',
-      tags: []
-    }
-  ] as IProject[],
+  projects: [] as IProject[],
   isModalOpen: false,
   editingProject: null as null | {
     id: number;
     title: string;
+    prefix: string;
     description: string;
     membersIds: string[];
     createdAt: string;
     tags?: TagItem[];
   }
+});
+
+/* === API === */
+async function fetchProjects() {
+  try {
+    const { ok, data } = await boardApi.get<any[]>('/projects');
+    if (!ok || !Array.isArray(data)) {
+      showError('Произошла ошибка при получении проектов');
+      return;
+    }
+
+    state.projects = data.map((p: any) => ({
+      id: p.id,
+      title: p.title,
+      prefix: p.prefix,
+      membersCount: p.members?.length || 0,
+      createdAt: p.createdAt,
+      isFavorite: !!(p.favorites && p.favorites.length),
+      description: p.description || '',
+      tags: (p.tags || []).map((t: any) => ({
+        value: String(t.id),
+        label: t.label,
+        color: t.color,
+        bg: '#E8EEFF',
+        description: t.description || ''
+      }))
+    }));
+  } catch (error) {
+    showError('Не удалось загрузить проекты');
+  }
+}
+
+const usersOptions = ref<{ hint: string; key: string; value: string }[]>([]);
+
+async function loadUsers() {
+  try {
+    const { ok, data } = await boardApi.get<any[]>('/users/list');
+    if (!ok || !Array.isArray(data)) return;
+    usersOptions.value = data.map((u: any) => {
+      const login = u.login || u.initial || `User ${u.id}`;
+      const initial = u.initial || login;
+      return {
+        hint: login,
+        key: String(u.id),
+        value: initial
+      };
+    });
+  } catch {
+    // пустой список пользователей
+  }
+}
+
+onMounted(() => {
+  fetchProjects();
+  loadUsers();
 });
 
 const favoriteProjects = computed(() =>
@@ -251,8 +306,15 @@ const favoriteProjects = computed(() =>
 
 const myProjects = computed(() => state.projects.filter(p => !p.isFavorite));
 
-const toggleFavorite = (project: IProject) => {
-  project.isFavorite = !project.isFavorite;
+const toggleFavorite = async (project: IProject) => {
+  try {
+    const { ok, data } = await boardApi.patch<{ isFavorite: boolean }>(
+      `/projects/${project.id}/favorite`
+    );
+    if (ok && data) project.isFavorite = data.isFavorite;
+  } catch (error) {
+    showError('Не удалось обновить избранное');
+  }
 };
 
 const formatDate = (dateStr: string): string => {
@@ -291,8 +353,9 @@ const openEditModal = (project: IProject) => {
   state.editingProject = {
     id: project.id,
     title: project.title,
+    prefix: project.prefix,
     description: project.description || '',
-    membersIds: ['1'],
+    membersIds: ['1'], // TODO: получать реальные membersIds
     createdAt: project.createdAt,
     tags: project.tags || []
   };
@@ -304,43 +367,131 @@ const closeModal = () => {
   state.editingProject = null;
 };
 
-const handleSaveProject = (form: {
+const handleSaveProject = async (form: {
   name: string;
+  prefix: string;
   description: string;
   membersIds: string[];
   tags: TagItem[];
 }) => {
-  if (state.editingProject) {
-    const project = state.projects.find(p => p.id === state.editingProject!.id);
-    if (project) {
-      project.title = form.name;
-      project.description = form.description;
-      project.tags = form.tags;
-      // Сохраняем теги в localStorage для ProjectPage
-      localStorage.setItem(
-        `project_tags_${project.id}`,
-        JSON.stringify(form.tags)
-      );
+  try {
+    let result: { ok: boolean; data: any };
+    const projectId = state.editingProject?.id;
+
+    if (projectId) {
+      result = await boardApi.put(`/projects/${projectId}`, {
+        title: form.name,
+        description: form.description,
+        membersIds: form.membersIds.map(Number)
+      });
+    } else {
+      result = await boardApi.post(`/projects`, {
+        title: form.name,
+        prefix: form.prefix,
+        description: form.description,
+        membersIds: form.membersIds.map(Number)
+      });
     }
-  } else {
-    const newId = Date.now();
-    state.projects.push({
-      id: newId,
-      title: form.name,
-      membersCount: form.membersIds.length,
-      createdAt: new Date().toISOString().slice(0, 10),
-      isFavorite: false,
-      description: form.description,
-      tags: form.tags
-    });
-    localStorage.setItem(`project_tags_${newId}`, JSON.stringify(form.tags));
+
+    if (!result.ok) {
+      showError(extractApiError(result.data, 'Не удалось сохранить проект'));
+      return;
+    }
+
+    const targetProjectId = projectId || result.data.id;
+
+    // === Синхронизация тегов ===
+    await syncProjectTags(targetProjectId, form.tags || []);
+
+    showSuccess(projectId ? 'Проект обновлён' : 'Проект создан');
+    await fetchProjects();
+    closeModal();
+  } catch (error) {
+    showError('Не удалось сохранить проект');
   }
-  closeModal();
 };
 
-const handleDeleteProject = (id: number) => {
-  state.projects = state.projects.filter(p => p.id !== id);
-  closeModal();
+/**
+ * Синхронизация тегов проекта с бэкендом:
+ * - Новые теги (value начинается с 'tag_') → POST
+ * - Изменённые теги → PUT
+ * - Удалённые теги → DELETE
+ */
+async function syncProjectTags(projectId: number, formTags: TagItem[]) {
+  // Получаем текущие теги с сервера
+  const { ok, data: serverTags } = await boardApi.get<any[]>(
+    `/projects/${projectId}/tags`
+  );
+  const existing = ok && Array.isArray(serverTags) ? serverTags : [];
+
+  const existingIds = new Set(existing.map((t: any) => String(t.id)));
+  const formIds = new Set(formTags.map(t => t.value));
+
+  // 1. Создать новые теги (локальные, ещё не на сервере)
+  for (const tag of formTags) {
+    const isNew = tag.value.startsWith('tag_') || !existingIds.has(tag.value);
+    if (isNew) {
+      const { ok: createOk } = await boardApi.post(
+        `/projects/${projectId}/tags`,
+        {
+          label: tag.label,
+          color: tag.color,
+          description: tag.description || ''
+        }
+      );
+      if (!createOk) {
+        showError(`Не удалось создать тег «${tag.label}»`);
+      }
+    }
+  }
+
+  // 2. Обновить изменённые теги
+  for (const tag of formTags) {
+    if (tag.value.startsWith('tag_') || !existingIds.has(tag.value)) continue;
+    const server = existing.find((t: any) => String(t.id) === tag.value);
+    if (!server) continue;
+
+    const changed =
+      server.label !== tag.label ||
+      server.color !== tag.color ||
+      (server.description || '') !== (tag.description || '');
+
+    if (changed) {
+      const { ok: updateOk } = await boardApi.put(`/tags/${tag.value}`, {
+        label: tag.label,
+        color: tag.color,
+        description: tag.description || ''
+      });
+      if (!updateOk) {
+        showError(`Не удалось обновить тег «${tag.label}»`);
+      }
+    }
+  }
+
+  // 3. Удалить теги, которые были убраны из формы
+  for (const serverTag of existing) {
+    if (!formIds.has(String(serverTag.id))) {
+      const { ok: deleteOk } = await boardApi.delete(`/tags/${serverTag.id}`);
+      if (!deleteOk) {
+        showError(`Не удалось удалить тег «${serverTag.label}»`);
+      }
+    }
+  }
+}
+
+const handleDeleteProject = async (id: number) => {
+  try {
+    const { ok } = await boardApi.delete(`/projects/${id}`);
+    if (!ok) {
+      showError('Не удалось удалить проект');
+      return;
+    }
+    showSuccess('Проект удалён');
+    await fetchProjects();
+    closeModal();
+  } catch (error) {
+    showError('Не удалось удалить проект');
+  }
 };
 </script>
 
@@ -463,7 +614,7 @@ const handleDeleteProject = (id: number) => {
   word-break: break-word;
 }
 
-/* Подчеркивание под названием — больше не используется, разделитель в footer */
+/* Подчеркивание под названием */
 .project-card__divider {
   display: none;
 }
