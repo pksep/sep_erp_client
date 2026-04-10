@@ -117,7 +117,7 @@ import { showMessage } from '@/utils/';
 import { onBeforeMount, reactive, computed, onUnmounted, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { useOperationTable } from './extenstions/use-operation-table';
-import { useRouter, useRoute } from 'vue-router';
+import { useRouter } from 'vue-router';
 
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
@@ -130,6 +130,7 @@ import TableOperation from '@/components/Assembly/TableOperation.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import printJS from 'print-js';
+import useFilters from '@/extensions/filters/use-filter';
 
 import {
   AssembleStatus,
@@ -150,7 +151,7 @@ const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 const usersStore = useUsersStore();
 const router = useRouter();
-const route = useRoute();
+const { setQueries } = useFilters();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
@@ -610,8 +611,6 @@ const clearPaginationData = () => {
 };
 
 const setPath = (): void => {
-  const { name } = route;
-
   const parentIds: IParentItems[] = [
     ...state.byParents.cbedIds.map(id => ({
       id,
@@ -628,7 +627,6 @@ const setPath = (): void => {
   ];
 
   const query = {
-    ...route.query,
     q: state.searchString || undefined,
     status:
       state.selectStatusOperation !== AssembleStatus.all
@@ -649,7 +647,7 @@ const setPath = (): void => {
         : undefined
   };
 
-  router.replace({ name, query });
+  setQueries(query);
 };
 
 const paginationFetch = async () => {

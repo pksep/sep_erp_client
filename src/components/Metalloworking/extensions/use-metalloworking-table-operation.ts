@@ -26,6 +26,7 @@ import {
   workingForMarks
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
+import useFilters from '@/extensions/filters/use-filter';
 import printJS from 'print-js';
 import {
   computed,
@@ -35,7 +36,6 @@ import {
   toValue,
   watch
 } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
 
 const useMetalloworkingTableOperation = (
   typeOperationId: () => number,
@@ -50,8 +50,7 @@ const useMetalloworkingTableOperation = (
   }
 ) => {
   const metalloworkinStore = useMetalworkingStore();
-  const route = useRoute();
-  const router = useRouter();
+  const { setQueries } = useFilters();
 
   const { getMetaloworkings, getMetaloworkingsCount } =
     storeToRefs(metalloworkinStore);
@@ -582,8 +581,6 @@ const useMetalloworkingTableOperation = (
   };
 
   const setPath = (): void => {
-    const { name } = route;
-
     const parentIds: IParentItems[] = [
       ...state.byParents.cbedIds.map(id => ({
         id,
@@ -600,7 +597,6 @@ const useMetalloworkingTableOperation = (
     ];
 
     const query = {
-      ...route.query,
       q: state.searchString || undefined,
       status:
         state.status[0] && state.status[0] !== MetalloworkingStatus.all
@@ -621,7 +617,7 @@ const useMetalloworkingTableOperation = (
           : undefined
     };
 
-    router.replace({ name, query });
+    setQueries(query);
   };
 
   onMounted(() => {
@@ -646,7 +642,6 @@ const useMetalloworkingTableOperation = (
     unmountSelectColumns,
     unmountPrint,
     unmountSearch,
-    staticOrderIds,
     setPath
   };
 };
