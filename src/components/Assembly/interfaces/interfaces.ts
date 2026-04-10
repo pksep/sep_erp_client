@@ -64,6 +64,9 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
   operationId: number;
   operationName: string;
   setResponsibleUsers?: boolean;
+  q?: string;
+  status?: string;
+  parentIds?: string;
 }
 
 export interface IAssemblyKitByParent extends IDataTestidProp, IYModal {

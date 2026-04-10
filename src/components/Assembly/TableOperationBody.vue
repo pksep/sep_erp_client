@@ -24,6 +24,7 @@
           is-one
           multiple
           :data-testid="`${props.dataTestid}-ParentFilter`"
+          :initial-ids="state.initialParentIds"
           :is-show-detal="false"
           @unmount-select="unmountParentFilter"
         />
@@ -113,7 +114,7 @@ import { showMessage } from '@/utils/';
 import { onBeforeMount, reactive, computed, onUnmounted, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { useOperationTable } from './extenstions/use-operation-table';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
@@ -146,11 +147,46 @@ const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 const usersStore = useUsersStore();
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
 
 const props = withDefaults(defineProps<ITableOperationBodyProps>(), {});
+
+const parseInitialParentIds = (): IParentItems[] => {
+  const raw = props.parentIds;
+  if (!raw) return [];
+  try {
+    return JSON.parse(raw) as IParentItems[];
+  } catch {
+    return [];
+  }
+};
+
+const initialParentIds = parseInitialParentIds();
+
+const getInitialByParents = () => {
+  const result = {
+    productIds: [] as number[],
+    cbedIds: [] as number[],
+    detalIds: [] as number[]
+  };
+  for (const item of initialParentIds) {
+    switch (item.type) {
+      case EntityTypes.cbed:
+        result.cbedIds.push(item.id);
+        break;
+      case EntityTypes.product:
+        result.productIds.push(item.id);
+        break;
+      case EntityTypes.detal:
+        result.detalIds.push(item.id);
+        break;
+    }
+  }
+  return result;
+};
 
 const state = reactive({
   loader: true,
@@ -176,14 +212,11 @@ const state = reactive({
       type: 'blue'
     }
   ],
-  selectStatusOperation: AssembleStatus.all,
-  byParents: {
-    productIds: [],
-    cbedIds: [],
-    detalIds: []
-  },
+  selectStatusOperation: (props.status as AssembleStatus) || AssembleStatus.all,
+  byParents: getInitialByParents(),
+  initialParentIds,
 
-  searchString: '',
+  searchString: props.q || '',
   openPrint: false,
   checkColumns: new Set() as Set<string | number>,
 
@@ -303,13 +336,15 @@ const unmountChooseColumns = (columns: Set<string | number>): void => {
 const handleFilterTag = (value: AssembleStatus[]): void => {
   if (value.length === 0) {
     state.selectStatusOperation = AssembleStatus.all;
-    return;
+  } else {
+    state.selectStatusOperation = value[0];
   }
-  state.selectStatusOperation = value[0];
+  setPath();
 };
 
 const handleSearch = async (str: string): Promise<void> => {
   state.searchString = str;
+  setPath();
   clearPaginationData();
   await updateAssembleTypeOperation();
 };
@@ -323,7 +358,10 @@ const unmountParentFilter = (
     productIds: []
   };
 
-  if (!value) return;
+  if (!value) {
+    setPath();
+    return;
+  }
 
   const addToFilter = (value: IParentItems): void => {
     switch (value.type) {
@@ -351,6 +389,8 @@ const unmountParentFilter = (
   } else {
     addToFilter(value);
   }
+
+  setPath();
 };
 
 const orderFiltering = async (ids: number[]): Promise<void> => {
@@ -539,6 +579,37 @@ const clearPaginationData = () => {
   assembleStore.clearAssemble();
   state.currentPage = 0;
   state.assemblyOperationBodyItems = [];
+};
+
+const setPath = (): void => {
+  const { name } = route;
+
+  const parentIds: IParentItems[] = [
+    ...state.byParents.cbedIds.map(id => ({
+      id,
+      type: EntityTypes.cbed as EntityTypes
+    })),
+    ...state.byParents.productIds.map(id => ({
+      id,
+      type: EntityTypes.product as EntityTypes
+    })),
+    ...state.byParents.detalIds.map(id => ({
+      id,
+      type: EntityTypes.detal as EntityTypes
+    }))
+  ];
+
+  const query = {
+    ...route.query,
+    q: state.searchString || undefined,
+    status:
+      state.selectStatusOperation !== AssembleStatus.all
+        ? state.selectStatusOperation
+        : undefined,
+    parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined
+  };
+
+  router.replace({ name, query });
 };
 
 const paginationFetch = async () => {

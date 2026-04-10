@@ -22,10 +22,16 @@ const state = reactive<{
   operationName: string | null;
   operationId: number | null;
   dataTestid: string;
+  q?: string;
+  status?: string;
+  parentIds?: string;
 }>({
   operationName: null,
   operationId: null,
-  dataTestid: 'OperationAssemble-Section'
+  dataTestid: 'OperationAssemble-Section',
+  q: (route.query.q as string) || undefined,
+  status: (route.query.status as string) || undefined,
+  parentIds: (route.query.parentIds as string) || undefined
 });
 
 onBeforeMount(async () => {

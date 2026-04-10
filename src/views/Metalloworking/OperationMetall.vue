@@ -9,6 +9,9 @@
       >
         <TableOperationBody
           data-testid="OperationMetall-Body"
+          :parent-ids="state.parentIds"
+          :q="state.q"
+          :status="state.status"
           :type-operation-id="state.typeOperationId"
         />
       </div>
@@ -27,7 +30,10 @@ const router = useRouter();
 
 const state = reactive({
   nameOperaiton: null,
-  typeOperationId: null
+  typeOperationId: null,
+  q: (route.query.q as string) || undefined,
+  status: (route.query.status as string) || undefined,
+  parentIds: (route.query.parentIds as string) || undefined
 });
 onMounted(async () => {
   state.typeOperationId = Number(route.params.operationId);

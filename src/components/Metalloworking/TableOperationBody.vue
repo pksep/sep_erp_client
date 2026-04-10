@@ -24,6 +24,7 @@
           class="table-operation-body__parent-filter"
           multiple
           :data-testid="`${props.dataTestid}-ParentFilter`"
+          :initial-ids="stateOperations.initialParentIds"
           @unmount-select="unmountChangePrantData"
         />
 
@@ -149,7 +150,8 @@ const {
   unmountSelectOrderFilter,
   unmountSelectColumns,
   unmountPrint,
-  unmountSearch
+  unmountSearch,
+  setPath
 } = useMetalloworkingTableOperation(() => props.typeOperationId, {
   decorators: {
     fetch: calle => {
@@ -157,6 +159,11 @@ const {
         return await calle();
       };
     }
+  },
+  filters: {
+    q: props.q,
+    status: props.status,
+    parentIds: props.parentIds
   }
 });
 
@@ -191,6 +198,13 @@ const init = async (): Promise<void> => {
 onMounted(async () => {
   init();
 });
+
+watch(
+  () => stateOperations.status,
+  () => {
+    if (typeof setPath === 'function') setPath();
+  }
+);
 </script>
 
 <style scoped>

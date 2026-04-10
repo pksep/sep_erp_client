@@ -28,15 +28,58 @@ import {
 import { storeToRefs } from 'pinia';
 import printJS from 'print-js';
 import { onMounted, onUnmounted, reactive, toValue, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
 const useMetalloworkingTableOperation = (
   typeOperationId: () => number,
-  options?: IExtenstionOptions
+  options?: IExtenstionOptions & {
+    filters?: {
+      q?: string;
+      status?: string;
+      parentIds?: string;
+    };
+  }
 ) => {
   const metalloworkinStore = useMetalworkingStore();
+  const route = useRoute();
+  const router = useRouter();
 
   const { getMetaloworkings, getMetaloworkingsCount } =
     storeToRefs(metalloworkinStore);
+
+  const parseInitialParentIds = (): IParentItems[] => {
+    const raw = options?.filters?.parentIds;
+    if (!raw) return [];
+    try {
+      return JSON.parse(raw) as IParentItems[];
+    } catch {
+      return [];
+    }
+  };
+
+  const initialParentIds = parseInitialParentIds();
+
+  const getInitialByParents = (): IFiltersByParents => {
+    const result: IFiltersByParents = {
+      cbedIds: [],
+      detalIds: [],
+      productIds: []
+    };
+    for (const item of initialParentIds) {
+      switch (item.type) {
+        case EntityTypes.cbed:
+          result.cbedIds.push(item.id);
+          break;
+        case EntityTypes.product:
+          result.productIds.push(item.id);
+          break;
+        case EntityTypes.detal:
+          result.detalIds.push(item.id);
+          break;
+      }
+    }
+    return result;
+  };
 
   const state = reactive<{
     isScrolling: boolean;
@@ -50,6 +93,7 @@ const useMetalloworkingTableOperation = (
     orderTypeEntity: OrderTypeEnum;
     shipmentsIds: number[];
     stockIds: number[];
+    initialParentIds: IParentItems[];
     optionsSelectedColumns: IExportTableItems<
       keyof IMetalloworkingTableOperationItem
     >[];
@@ -61,15 +105,14 @@ const useMetalloworkingTableOperation = (
     isPaginating: false,
     loader: false,
     page: 0,
-    searchString: '',
+    searchString: options?.filters?.q || '',
     isCanWatch: true,
     items: [],
-    status: [MetalloworkingStatus.all],
-    byParents: {
-      cbedIds: [],
-      detalIds: [],
-      productIds: []
-    },
+    status: options?.filters?.status
+      ? [options.filters.status as MetalloworkingStatus]
+      : [MetalloworkingStatus.all],
+    byParents: getInitialByParents(),
+    initialParentIds,
     shipmentsIds: [],
     stockIds: [],
     orderTypeEntity: OrderTypeEnum.buyer,
@@ -407,7 +450,10 @@ const useMetalloworkingTableOperation = (
       productIds: []
     };
 
-    if (!value) return;
+    if (!value) {
+      setPath();
+      return;
+    }
 
     const addToFilter = (value: IParentItems): void => {
       switch (value.type) {
@@ -435,6 +481,8 @@ const useMetalloworkingTableOperation = (
     } else {
       addToFilter(value);
     }
+
+    setPath();
   };
 
   // Получение id выбранных заказов в фильтре заказа
@@ -507,6 +555,38 @@ const useMetalloworkingTableOperation = (
 
   const unmountSearch = (value: string): void => {
     state.searchString = value;
+    setPath();
+  };
+
+  const setPath = (): void => {
+    const { name } = route;
+
+    const parentIds: IParentItems[] = [
+      ...state.byParents.cbedIds.map(id => ({
+        id,
+        type: EntityTypes.cbed as EntityTypes
+      })),
+      ...state.byParents.productIds.map(id => ({
+        id,
+        type: EntityTypes.product as EntityTypes
+      })),
+      ...state.byParents.detalIds.map(id => ({
+        id,
+        type: EntityTypes.detal as EntityTypes
+      }))
+    ];
+
+    const query = {
+      ...route.query,
+      q: state.searchString || undefined,
+      status:
+        state.status[0] && state.status[0] !== MetalloworkingStatus.all
+          ? state.status[0]
+          : undefined,
+      parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined
+    };
+
+    router.replace({ name, query });
   };
 
   onMounted(() => {
@@ -529,7 +609,8 @@ const useMetalloworkingTableOperation = (
     unmountSelectOrderFilter,
     unmountSelectColumns,
     unmountPrint,
-    unmountSearch
+    unmountSearch,
+    setPath
   };
 };
 

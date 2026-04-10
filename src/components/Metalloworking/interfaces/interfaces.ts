@@ -108,6 +108,9 @@ export interface IMetalloworkingTableOperationItemExtenasion
 export interface IMetalloworkingTableOperationBodyProps
   extends IDataTestidProp {
   typeOperationId: number | null;
+  q?: string;
+  status?: string;
+  parentIds?: string;
 }
 
 export interface IMetalloworkingTableOperationItemWithAction
