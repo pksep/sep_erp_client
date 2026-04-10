@@ -1234,6 +1234,13 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalWorkersForIzd
+          :izd="state.workersForIzd"
+          :open="state.isShowWorkersForIzd"
+          :type="state.workersForIzd?.type"
+          @unmount-close="unmountCloseModal"
+        />
+
         <ModalShipments
           :id-shipments="state.selectedId"
           :open="state.isShowShipmentsModal"
@@ -1297,6 +1304,7 @@ import Loader from '@/UI/Loader.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 
 const props = withDefaults(defineProps<IOperationTabelProps>(), {});
 
@@ -1407,7 +1415,9 @@ const state = reactive({
   showAssembleOperationPathModal: false,
   isShowProductionTaskByParentsModal: false,
   isShowProductionTaskModal: false,
-  isShowShipmentsModal: false
+  isShowShipmentsModal: false,
+  isShowWorkersForIzd: false,
+  workersForIzd: null
 });
 
 const unmountBanMark = (mark: ModelMarks): void => {
@@ -1434,17 +1444,20 @@ const unmountCloseModal = (): void => {
   state.isShowShipmentsModal = false;
   state.isShowProductionTaskByParentsModal = false;
   state.isShowProductionTaskModal = false;
+  state.isShowWorkersForIzd = false;
 };
 
 const handleClickOnRequiredTime = async (item: any): Promise<void> => {
   state.selectedId = item.entity.id;
+  console.log(item);
+
   let type: IzdType = IzdType.detal;
 
-  if (item.cbed_id) {
+  if (item.type_izd === ActionEntityTypes.cbed) {
     type = IzdType.cbed;
-  } else if (item.product_id) {
+  } else if (item.type_izd === ActionEntityTypes.product) {
     type = IzdType.product;
-  } else if (item.detal_id) {
+  } else {
     type = IzdType.detal;
   }
   try {
@@ -1459,6 +1472,7 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
 
       case ActionEntityTypes.cbed:
       case ActionEntityTypes.product:
+      case ActionEntityTypes.detal:
         state.selectedId = item.entity.id;
         state.isShowProductionTaskByParentsModal = true;
         state.selecteEntityType = type;
@@ -1467,6 +1481,16 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
       case ActionEntityTypes.shipment:
         state.selectedId = response.relativeId;
         state.isShowShipmentsModal = true;
+        break;
+
+      case ActionEntityTypes.stock_order:
+        state.workersForIzd = {
+          id: item.entity.id,
+          type
+        };
+
+        state.isShowWorkersForIzd = true;
+
         break;
 
       default:

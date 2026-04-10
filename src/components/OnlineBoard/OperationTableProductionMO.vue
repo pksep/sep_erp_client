@@ -1142,6 +1142,13 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalWorkersForIzd
+          :izd="state.workersForIzd"
+          :open="state.isShowWorkersForIzd"
+          :type="state.workersForIzd?.type"
+          @unmount-close="unmountCloseModal"
+        />
+
         <ModalShipments
           :id-shipments="state.selectedId"
           :open="state.isShowShipmentsModal"
@@ -1202,6 +1209,7 @@ import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
+import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -1310,7 +1318,9 @@ const state = reactive({
   isShowProductionTaskByParentsModal: false,
   isShowProductionTaskModal: false,
   isShowOperationByPtModal: false,
-  isShowShipmentsModal: false
+  isShowWorkersForIzd: false,
+  isShowShipmentsModal: false,
+  workersForIzd: null
 });
 
 const unmountBanMark = (mark: ModelMarks): void => {
@@ -1371,6 +1381,7 @@ const unmountCloseModal = (): void => {
   state.isShowOperationByPtModal = false;
   state.isShowProductionTaskModal = false;
   state.isShowShipmentsModal = false;
+  state.isShowWorkersForIzd = false;
   state.selectedId = null;
   state.selecteEntityType = null;
   state.selectedEntityId = null;
@@ -1399,6 +1410,7 @@ const handleClickOnRequiredTime = async (
 
       case ActionEntityTypes.cbed:
       case ActionEntityTypes.product:
+      case ActionEntityTypes.detal:
         state.selectDetalId = item.detalId;
         state.isShowProductionTaskByParentsModal = true;
         break;
@@ -1406,6 +1418,16 @@ const handleClickOnRequiredTime = async (
       case ActionEntityTypes.shipment:
         state.selectedId = response.relativeId;
         state.isShowShipmentsModal = true;
+        break;
+
+      case ActionEntityTypes.stock_order:
+        state.workersForIzd = {
+          id: item.detalId,
+          type: IzdType.detal
+        };
+
+        state.isShowWorkersForIzd = true;
+
         break;
 
       default:

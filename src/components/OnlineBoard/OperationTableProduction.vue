@@ -1530,6 +1530,13 @@
       @unmount-close="unmountCloseModal"
     />
 
+    <ModalWorkersForIzd
+      :izd="state.workersForIzd"
+      :open="state.isShowWorkersForIzd"
+      :type="state.workersForIzd?.type"
+      @unmount-close="unmountCloseModal"
+    />
+
     <ModalShipments
       :id-shipments="state.selectedId"
       :open="state.isShowShipmentsModal"
@@ -1595,6 +1602,7 @@ import useProductionTask from '@/api/production-task';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
+import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
@@ -1702,6 +1710,7 @@ const state = reactive({
   isShowOperationByPtModal: false,
   isShowProductionTaskByParentsModal: false,
   isShowProductionTaskModal: false,
+  isShowWorkersForIzd: false,
   isShowShipmentsModal: false,
   loader: false,
 
@@ -1712,6 +1721,7 @@ const state = reactive({
   shipmentKey: null,
   entityTypeForShipment: null,
   entityIdForShipment: null,
+  workersForIzd: null,
   searchString: props.searchString,
   getAllCount: computed(() => productionTaskStore.getOnlineBoardProductionCount)
 });
@@ -1721,6 +1731,7 @@ const unmountCloseModal = (): void => {
   state.isShowProductionTaskByParentsModal = false;
   state.isShowShipmentsModal = false;
   state.isShowProductionTaskModal = false;
+  state.isShowWorkersForIzd = false;
 
   state.selectedId = null;
   state.selecteEntityType = null;
@@ -1768,13 +1779,25 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
 
       case ActionEntityTypes.cbed:
       case ActionEntityTypes.product:
+      case ActionEntityTypes.detal:
         state.selectedId = item.entity.id;
         state.isShowProductionTaskByParentsModal = true;
+        state.selecteEntityType = type;
         break;
 
       case ActionEntityTypes.shipment:
         state.selectedId = response.relativeId;
         state.isShowShipmentsModal = true;
+        break;
+
+      case ActionEntityTypes.stock_order:
+        state.workersForIzd = {
+          id: item.entity.id,
+          type
+        };
+
+        state.isShowWorkersForIzd = true;
+
         break;
 
       default:
