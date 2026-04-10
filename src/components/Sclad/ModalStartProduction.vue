@@ -129,7 +129,7 @@
                 :data-testid="`ModalStartProduction-ComplectationTableRow${izd.id}`"
               >
                 <YTableTd
-                  class="modal-start-production__td"
+                  class="modal-start-production__td center"
                   data-testid="ModalStartProduction-ComplectationTable-TypeDesignation"
                 >
                   {{ izd.designation }}
