@@ -1192,7 +1192,7 @@ const updateData = async () => {
   if (state.filteringType === OrderTypeEnum.buyer) {
     orderIds = state.shipmentIds;
   } else if (state.filteringType === OrderTypeEnum.sclad) {
-    stockIds = state.stockIds;
+    orderIds = state.stockIds;
   }
 
   let byOrder: IFiltersByByOrder | undefined = undefined;
