@@ -258,7 +258,6 @@ const handleUpdateComment = async (content: string): Promise<void> => {
 }
 
 .comment-item-pin {
-  cursor: pointer;
   display: flex;
   align-items: center;
   color: var(--text-light-color);
@@ -321,9 +320,5 @@ const handleUpdateComment = async (content: string): Promise<void> => {
     background-color: transparent;
     border: none;
   }
-}
-
-:deep(.emoji-picker) {
-  z-index: 99;
 }
 </style>

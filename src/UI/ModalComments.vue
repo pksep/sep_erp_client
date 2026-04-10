@@ -7,9 +7,9 @@
   >
     <template #title>Комментарии</template>
     <CommentsPanel
+      :active="props.open"
       :entity-id="props.entityId"
       :entity-type="props.entityType"
-      :active="props.open"
       @unmount-change-first-comment="handleChangeFirstComment"
     />
   </ModalRight>

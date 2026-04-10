@@ -291,8 +291,8 @@
               class="task-modal__section task-modal__comments-section"
             >
               <TaskComments
-                :task-id="props.task?.id"
                 :data-testid="`${props.dataTestid}-Comments`"
+                :task-id="props.task?.id"
               />
             </section>
           </div>
@@ -300,8 +300,8 @@
           <!-- Правая колонка (только в expanded) -->
           <div v-if="state.isExpanded" class="task-modal__right">
             <TaskComments
-              :task-id="props.task?.id"
               :data-testid="`${props.dataTestid}-CommentsExpanded`"
+              :task-id="props.task?.id"
             />
           </div>
         </div>
