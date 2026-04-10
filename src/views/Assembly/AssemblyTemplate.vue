@@ -429,7 +429,9 @@
                     @click.stop="openWorkers(assemble)"
                     @mousedown.stop
                   >
-                    {{ getLocalDateAndTime(assemble.warehouseReadyDate, true) }}
+                    {{
+                      getLocalDateAndTime(assemble.warehouseReadinessDate, true)
+                    }}
                   </YTableTd>
 
                   <!-- Требуемая дата изготовления -->

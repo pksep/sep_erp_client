@@ -141,9 +141,12 @@
               </YTableTh>
 
               <YTableTh
-                class="table-yui-kit__th colored"
+                class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date"
                 data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
-                width="300"
+                :class="{
+                  'shipments-content__th_warehouse-readiness-date-storage':
+                    props.isSclad
+                }"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
               >
                 Дата плановой готовности склада
@@ -1139,6 +1142,14 @@ div.shipments-content {
   & .icon-yui-kit.red5 {
     color: var(--color, var(--error-color));
   }
+}
+
+.shipments-content__th_warehouse-readiness-date {
+  width: 120px;
+}
+
+.shipments-content__th_warehouse-readiness-date-storage {
+  width: 310px;
 }
 
 .shipments-table__search {

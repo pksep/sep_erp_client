@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     class="modal-start-production"
-    width="900px"
+    width="1000px"
     @unmount-close="unmountCloseModal"
   >
     <template #title>{{ $t('startProduction.title') }}</template>
@@ -444,7 +444,7 @@ th.modal-start-production__th {
 }
 
 .modal-start-production__th_name {
-  width: 149px;
+  width: 250px;
 }
 
 th.modal-start-production__th_date {

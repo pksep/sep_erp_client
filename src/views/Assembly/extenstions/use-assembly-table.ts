@@ -152,6 +152,7 @@ export const useAssembleTable = ({
         ...defaultObject,
         orderedByPz: item?.cbed?.orderedByPz || 0,
         orderDemand: getNeeds,
+        warehouseReadinessDate: item?.warehouseReadinessDate,
         deficit: item?.cbed?.deficit,
         countOfSclad: item?.cbed?.quantity,
         totalTime: calculateEndDate(new Date(), totalTime)
