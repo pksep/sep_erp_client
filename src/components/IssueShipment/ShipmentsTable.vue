@@ -112,6 +112,7 @@
               </YTableTh>
 
               <YTableTh
+                v-if="shipmentSclad"
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Buyer"
                 width="179"
@@ -121,6 +122,7 @@
               </YTableTh>
 
               <YTableTh
+                v-if="shipmentSclad"
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-LevelComplectation"
                 width="122"
@@ -136,6 +138,18 @@
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
                 Статус
+              </YTableTh>
+
+              <YTableTh
+                class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date"
+                data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
+                :class="{
+                  'shipments-content__th_warehouse-readiness-date-storage':
+                    props.isSclad
+                }"
+                :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
+              >
+                Дата плановой готовности склада
               </YTableTh>
 
               <YTableTh
@@ -155,30 +169,6 @@
                 :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
               >
                 Дата фактической отгрузки
-              </YTableTh>
-
-              <YTableTh
-                v-if="props.inModal"
-                class="table-yui-kit__th colored shipments-content__th_required"
-                :data-testid="`${props.dataTestid}-Thead-StartRequired`"
-              >
-                Н/Ч требуется
-              </YTableTh>
-
-              <YTableTh
-                v-if="props.inModal"
-                class="table-yui-kit__th colored shipments-content__th_complete"
-                :data-testid="`${props.dataTestid}-Thead-StartComplete`"
-              >
-                Н/Ч выполнено
-              </YTableTh>
-
-              <YTableTh
-                v-if="props.inModal"
-                class="table-yui-kit__th colored shipments-content__th_remain"
-                :data-testid="`${props.dataTestid}-Thead-StartPutIt`"
-              >
-                Н/Ч осталось
               </YTableTh>
 
               <YTableTh
@@ -225,7 +215,7 @@
           <template #body>
             <template v-if="state.loader">
               <YTableRow v-for="l in 25" :key="l" class="shipments-table__row">
-                <YTableTd v-for="i in 17" :key="i" class="shipments-table__td">
+                <YTableTd v-for="i in 18" :key="i" class="shipments-table__td">
                   <YSkeleton class="shipments-table__skeleton" />
                 </YTableTd>
               </YTableRow>
@@ -409,19 +399,14 @@
                 </YTableTd>
 
                 <!-- Покупатель -->
-                <YTableTd
-                  class="table-yui-kit__td left"
-                  width="119"
-                  :data-testid="`${props.dataTestid}-Tbody-Company${shipments.id}`"
-                >
-                  {{ shipments?.company?.name || '' }}
+                <YTableTd v-if="shipmentSclad" class="table-yui-kit__td left">
+                  {{ shipments.company?.name || '-' }}
                 </YTableTd>
 
-                <YTableTd>
+                <!-- Уровень комплектации -->
+                <YTableTd v-if="shipmentSclad" class="table-yui-kit__td left">
                   <div class="shipments-table__wrapper">
-                    <TableProgressCell
-                      :percent="shipments?.lvl_complectation || 0"
-                    />
+                    <TableProgressCell :percent="shipments.lvl_complectation" />
                   </div>
                 </YTableTd>
 
@@ -451,6 +436,37 @@
                   </div>
                 </YTableTd>
 
+                <!-- Дата плановой готовности склада -->
+                <YTableTd
+                  class="table-yui-kit__td"
+                  :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
+                  @click.stop
+                >
+                  <div v-if="isSclad" class="shipments-content__wrapper">
+                    <YCalendar
+                      is-select-time
+                      :disabled="!shipments.stockOrderItemId"
+                      :set-date="shipments.warehouseReadinessDate"
+                      @change="
+                        value =>
+                          handleChangeWarehouseDate(
+                            value,
+                            shipments.stockOrderItemId
+                          )
+                      "
+                    />
+                  </div>
+
+                  <div v-else class="center">
+                    {{
+                      getLocalDateAndTime(
+                        shipments.warehouseReadinessDate,
+                        true
+                      )
+                    }}
+                  </div>
+                </YTableTd>
+
                 <!-- Дата плановой отгрузки -->
                 <YTableTd
                   class="table-yui-kit__td center"
@@ -467,41 +483,6 @@
                   :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
                 >
                   {{ getLocalDate(shipments.date_shipments) }}
-                </YTableTd>
-
-                <!-- Н/Ч требуется	-->
-                <YTableTd
-                  v-if="props.inModal"
-                  class="table-yui-kit__td shipments-content__cell_time-on-work center"
-                  :data-testid="`${props.dataTestid}-Product-StartRequired${shipments.id}`"
-                >
-                  {{
-                    calculateProducitonTime(
-                      shipments?.product?.production_time_metalloworking
-                    )
-                  }}
-                </YTableTd>
-
-                <!-- Н/Ч выполнено -->
-                <YTableTd
-                  v-if="props.inModal"
-                  class="table-yui-kit__td shipments-content__cell_time-on-assembly center"
-                  :data-testid="`${props.dataTestid}-Product-StartComplete${shipments.id}`"
-                >
-                  {{
-                    calculateProducitonTime(
-                      shipments?.product?.production_time_assemble
-                    )
-                  }}
-                </YTableTd>
-
-                <!-- Н/Ч осталось -->
-                <YTableTd
-                  v-if="props.inModal"
-                  class="table-yui-kit__td shipments-content__cell_total-time center"
-                  :data-testid="`${props.dataTestid}-Product-StartPutIt${shipments.id}`"
-                >
-                  {{ calculateTotalProducitonTime(shipments?.product) }}
                 </YTableTd>
 
                 <!-- Время на МО ч/мин -->
@@ -538,36 +519,11 @@
                 >
                   {{ calculateTotalProducitonTime(shipments?.product) }}
                 </YTableTd>
-
-                <YTableTd
-                  v-if="props.inModal"
-                  class="table-yui-kit__td"
-                  width="120"
-                  :data-testid="`${props.dataTestid}-Tbody-StartRequired${shipments.id}`"
-                >
-                  -
-                </YTableTd>
-                <YTableTd
-                  v-if="props.inModal"
-                  class="table-yui-kit__td"
-                  width="120"
-                  :data-testid="`${props.dataTestid}-Tbody-StartComplete${shipments.id}`"
-                >
-                  -
-                </YTableTd>
-                <YTableTd
-                  v-if="props.inModal"
-                  class="table-yui-kit__td"
-                  width="120"
-                  :data-testid="`${props.dataTestid}-Tbody-StartPutIt${shipments.id}`"
-                >
-                  -
-                </YTableTd>
               </YTableRow>
             </template>
 
             <YTableRow v-if="state.isPaginating" class="shipments-table__row">
-              <YTableTd v-for="i in 17" :key="i" class="shipments-table__td">
+              <YTableTd v-for="i in 18" :key="i" class="shipments-table__td">
                 <YSkeleton class="shipments-table__skeleton" />
               </YTableTd>
             </YTableRow>
@@ -579,7 +535,7 @@
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                :colspan="enableSelecting ? 15 : 14"
+                :colspan="enableSelecting ? 14 : inModal ? 13 : 15"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
@@ -608,13 +564,6 @@
               >
                 {{ state.totalTime }}
               </YTableTd>
-
-              <YTableTd
-                v-if="inModal"
-                class="table-yui-kit__td"
-                colspan="3"
-                :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
-              />
             </YTableRow>
           </template>
         </YTable>
@@ -694,11 +643,15 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getTimeFromMinute } from '@/utils/time';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
+import useStockOrder from '@/api/stock-order';
+import { isClientError } from '@pksep/reqi';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
+
+const { fetchSetWarehouseReadinessDate } = useStockOrder();
 
 const emit = defineEmits(['unmount', 'select', 'delete', 'setProps']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
@@ -1090,6 +1043,22 @@ const handleCheckAll = (checked: boolean) => {
   emit('select', state.selectedShipments);
 };
 
+const handleChangeWarehouseDate = async (
+  value: Date | null,
+  stockOrderId: number
+): Promise<void> => {
+  try {
+    await fetchSetWarehouseReadinessDate(stockOrderId, value);
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+};
+
 onMounted(async () => {
   rawShipments.value = props.shipments
     ? props.shipments?.filter(
@@ -1175,6 +1144,14 @@ div.shipments-content {
   }
 }
 
+.shipments-content__th_warehouse-readiness-date {
+  width: 120px;
+}
+
+.shipments-content__th_warehouse-readiness-date-storage {
+  width: 310px;
+}
+
 .shipments-table__search {
   max-width: 590px;
   height: 40px !important;
@@ -1244,7 +1221,7 @@ td.calendar__td {
 
 .shipments-content:has(.in-modal)
   :is(.shipments-content__th_required, .shipments-content__cell_time-on-work) {
-  right: 240px;
+  right: 210px;
 }
 
 td:is(
@@ -1274,6 +1251,11 @@ td:is(
 }
 
 .shipments-table__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.shipments-content__wrapper {
   display: flex;
   justify-content: center;
 }
