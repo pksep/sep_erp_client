@@ -157,7 +157,7 @@ export interface IModalDescriptionProps extends IDataTestidProp, IYModal {
 }
 
 export interface IModalDescriptionEmit extends IYModalEmit {
-  (e: 'unmount-change-first-comment', comment: ModelComment): void;
+  (e: 'unmount-change-first-comment', comment: ModelComment | null): void;
 }
 
 export interface IModalPromptMiniProps extends IDataTestidProp {

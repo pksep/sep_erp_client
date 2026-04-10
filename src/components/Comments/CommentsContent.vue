@@ -63,4 +63,8 @@ watch(
   overflow-y: auto;
   width: calc(100% - 6px);
 }
+
+:global(.editor-component .emoji-picker) {
+  z-index: 99 !important;
+}
 </style>

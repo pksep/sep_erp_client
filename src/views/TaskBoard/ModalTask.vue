@@ -29,11 +29,12 @@
             }}{{ parentTask.taskNumber }}
           </span>
           <span v-if="parentTask" class="task-modal__number-separator">/</span>
-          <span class="task-modal__number-text"
+          <span v-if="hasPersistedTask" class="task-modal__number-text"
             >{{ props.prefix ? props.prefix + '-' : '№'
             }}{{ state.taskNumber }}</span
           >
-          <div class="task-modal__header-actions">
+          <span v-else class="task-modal__number-text">{{ draftTitle }}</span>
+          <div v-if="hasPersistedTask" class="task-modal__header-actions">
             <button
               class="task-modal__header-action"
               :data-testid="`${props.dataTestid}-LinkBtn`"
@@ -196,7 +197,7 @@
 
             <!-- === Секция 2.5: Подзадачи === -->
             <section
-              v-if="props.task"
+              v-if="props.task && !props.task.parentTaskId"
               class="task-modal__section task-modal__subtasks"
             >
               <div class="task-modal__subtasks-header">
@@ -209,6 +210,7 @@
                   >
                 </div>
                 <YButton
+                  v-if="canCreateSubtasks"
                   class="task-modal__add-subtask-btn"
                   size="small"
                   type="primary"
@@ -290,7 +292,10 @@
               v-if="!state.isExpanded"
               class="task-modal__section task-modal__comments-section"
             >
-              <TaskComments :data-testid="`${props.dataTestid}-Comments`" />
+              <TaskComments
+                :data-testid="`${props.dataTestid}-Comments`"
+                :task-id="props.task?.id"
+              />
             </section>
           </div>
 
@@ -298,6 +303,7 @@
           <div v-if="state.isExpanded" class="task-modal__right">
             <TaskComments
               :data-testid="`${props.dataTestid}-CommentsExpanded`"
+              :task-id="props.task?.id"
             />
           </div>
         </div>
@@ -409,6 +415,13 @@ const emit = defineEmits<{
 const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 
 const usersOptions = computed(() => props.users);
+const hasPersistedTask = computed(() => Boolean(props.task?.id));
+const canCreateSubtasks = computed(
+  () => Boolean(props.task?.id) && !props.task?.parentTaskId
+);
+const draftTitle = computed(() =>
+  props.draftKind === 'subtask' ? 'Создание Подзадачи' : 'Создание Задачи'
+);
 
 const approvalOptions = computed(() => [
   { value: 'yes', label: 'Да', type: 'green' },
@@ -446,8 +459,9 @@ const subtasks = computed(() => {
 
 // Ближайший родитель текущей задачи
 const parentTask = computed(() => {
-  if (!props.task?.parentTaskId || !props.allTasks) return null;
-  return props.allTasks.find(t => t.id === props.task!.parentTaskId) || null;
+  const parentTaskId = props.draftParentTaskId ?? props.task?.parentTaskId;
+  if (!parentTaskId || !props.allTasks) return null;
+  return props.allTasks.find(t => t.id === parentTaskId) || null;
 });
 
 const getDraftContext = (): ITaskDraftContext => ({
@@ -579,12 +593,17 @@ const handleCancel = async () => {
 };
 
 const copyTaskLink = async () => {
-  const taskId = props.task?.id || state.taskNumber;
-  const url = `${window.location.origin}${route.path}?task=${taskId}`;
+  if (!props.task?.id) {
+    showError('Ссылка доступна только для сохраненной задачи');
+    return;
+  }
+
+  const url = new URL(window.location.href);
+  url.searchParams.set('task', String(props.task.id));
 
   try {
     const tempElement = document.createElement('textarea');
-    tempElement.value = url;
+    tempElement.value = url.toString();
     const openDialogs = document.querySelectorAll('dialog[open]');
     const lastDialog = openDialogs.length
       ? openDialogs[openDialogs.length - 1]
@@ -622,7 +641,7 @@ const handleSave = () => {
 };
 
 const handleAddSubtask = () => {
-  if (!props.task?.id) return;
+  if (!canCreateSubtasks.value || !props.task?.id) return;
   // Закрываем текущий модал и просим ProjectPage открыть новый с parentTaskId
   emit('create-subtask', props.task.id);
 };

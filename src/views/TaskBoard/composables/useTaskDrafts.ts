@@ -26,18 +26,117 @@ interface IStoredTaskDraft extends Omit<ITaskDraftPayload, 'dueDate'> {
   dueDate: string | null;
 }
 
+function getDraftModalKind(context: ITaskDraftContext): 'task' | 'subtask' {
+  return context.modalKind || 'task';
+}
+
+function buildLegacyTaskDraftKey(context: ITaskDraftContext): string {
+  return [
+    'task-board:draft:new',
+    context.projectId,
+    getDraftModalKind(context),
+    context.columnId ?? 'none',
+    context.parentTaskId ?? 'root'
+  ].join(':');
+}
+
 function buildTaskDraftKey(context: ITaskDraftContext): string {
   if (context.taskId) {
     return `task-board:draft:task:${context.taskId}`;
   }
 
-  return [
-    'task-board:draft:new',
-    context.projectId,
-    context.modalKind || 'task',
-    context.columnId ?? 'none',
-    context.parentTaskId ?? 'root'
-  ].join(':');
+  const modalKind = getDraftModalKind(context);
+  if (modalKind === 'subtask') {
+    return [
+      'task-board:draft:new',
+      context.projectId,
+      modalKind,
+      context.parentTaskId ?? 'root'
+    ].join(':');
+  }
+
+  return ['task-board:draft:new', context.projectId, modalKind, 'root'].join(
+    ':'
+  );
+}
+
+function mapStoredTaskDraft(stored: IStoredTaskDraft): ITaskDraftPayload {
+  return {
+    title: stored.title,
+    description: stored.description,
+    assigneeIds: stored.assigneeIds || [],
+    dueDate: stored.dueDate ? new Date(stored.dueDate) : null,
+    approvalStatus: stored.approvalStatus,
+    priority: stored.priority,
+    tags: stored.tags || [],
+    taskNumber: stored.taskNumber,
+    updatedAt: stored.updatedAt
+  };
+}
+
+function isLegacyDraftMatch(key: string, context: ITaskDraftContext): boolean {
+  const parts = key.split(':');
+  if (parts.length !== 7) {
+    return false;
+  }
+
+  const [scope, entity, draftType, projectId, modalKind, , parentTaskId] =
+    parts;
+  if (
+    scope !== 'task-board' ||
+    entity !== 'draft' ||
+    draftType !== 'new' ||
+    projectId !== String(context.projectId) ||
+    modalKind !== getDraftModalKind(context)
+  ) {
+    return false;
+  }
+
+  if (modalKind === 'subtask') {
+    return parentTaskId === String(context.parentTaskId ?? 'root');
+  }
+
+  return parentTaskId === 'root';
+}
+
+async function findLegacyTaskDrafts(
+  context: ITaskDraftContext
+): Promise<IStoredTaskDraft[]> {
+  if (context.taskId) {
+    return [];
+  }
+
+  const currentKey = buildTaskDraftKey(context);
+  const legacyKey = buildLegacyTaskDraftKey(context);
+
+  const drafts = await withStore<IStoredTaskDraft[]>(
+    'readonly',
+    (store, resolve, reject) => {
+      const request = store.getAll();
+      request.onsuccess = () =>
+        resolve((request.result as IStoredTaskDraft[] | undefined) || []);
+      request.onerror = () => reject(request.error);
+    }
+  );
+
+  return drafts
+    .filter(
+      draft =>
+        draft.key !== currentKey &&
+        (draft.key === legacyKey || isLegacyDraftMatch(draft.key, context))
+    )
+    .sort(
+      (left, right) =>
+        new Date(right.updatedAt).getTime() - new Date(left.updatedAt).getTime()
+    );
+}
+
+async function deleteTaskDraftByKey(key: string): Promise<void> {
+  await withStore<void>('readwrite', (store, resolve, reject) => {
+    const request = store.delete(key);
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+  });
 }
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -97,21 +196,33 @@ export async function loadTaskDraft(
     }
   );
 
-  if (!stored) {
+  if (stored) {
+    return mapStoredTaskDraft(stored);
+  }
+
+  const legacyDraft = (await findLegacyTaskDrafts(context))[0] || null;
+  if (!legacyDraft) {
     return null;
   }
 
-  return {
-    title: stored.title,
-    description: stored.description,
-    assigneeIds: stored.assigneeIds || [],
-    dueDate: stored.dueDate ? new Date(stored.dueDate) : null,
-    approvalStatus: stored.approvalStatus,
-    priority: stored.priority,
-    tags: stored.tags || [],
-    taskNumber: stored.taskNumber,
-    updatedAt: stored.updatedAt
-  };
+  try {
+    await saveTaskDraft(context, {
+      title: legacyDraft.title,
+      description: legacyDraft.description,
+      assigneeIds: legacyDraft.assigneeIds || [],
+      dueDate: legacyDraft.dueDate ? new Date(legacyDraft.dueDate) : null,
+      approvalStatus: legacyDraft.approvalStatus,
+      priority: legacyDraft.priority,
+      tags: legacyDraft.tags || [],
+      taskNumber: legacyDraft.taskNumber
+    });
+
+    await deleteTaskDraftByKey(legacyDraft.key);
+  } catch {
+    // ignore draft migration errors
+  }
+
+  return mapStoredTaskDraft(legacyDraft);
 }
 
 export async function saveTaskDraft(
@@ -136,13 +247,13 @@ export async function saveTaskDraft(
 export async function deleteTaskDraft(
   context: ITaskDraftContext
 ): Promise<void> {
-  const key = buildTaskDraftKey(context);
+  const keysToDelete = new Set([buildTaskDraftKey(context)]);
 
-  await withStore<void>('readwrite', (store, resolve, reject) => {
-    const request = store.delete(key);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
+  for (const draft of await findLegacyTaskDrafts(context)) {
+    keysToDelete.add(draft.key);
+  }
+
+  await Promise.all([...keysToDelete].map(key => deleteTaskDraftByKey(key)));
 }
 
 export { buildTaskDraftKey };

@@ -77,11 +77,7 @@
         <div class="comment-item-bottom">
           <p class="comment-item-reply" @click="toggleReply">Ответить</p>
 
-          <div
-            v-if="comment.is_pinned && !isEditing"
-            class="comment-item-pin"
-            @click="() => commentEntityStore.unpinCommentEntity(comment.id)"
-          >
+          <div v-if="comment.is_pinned && !isEditing" class="comment-item-pin">
             <YIcon name="pin" />
           </div>
         </div>
@@ -262,7 +258,6 @@ const handleUpdateComment = async (content: string): Promise<void> => {
 }
 
 .comment-item-pin {
-  cursor: pointer;
   display: flex;
   align-items: center;
   color: var(--text-light-color);

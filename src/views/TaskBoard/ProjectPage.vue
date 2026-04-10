@@ -359,7 +359,7 @@ import {
   watch
 } from 'vue';
 import { storeToRefs } from 'pinia';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalBoard from '@/views/TaskBoard/ModalBoard.vue';
 import ModalTask from '@/views/TaskBoard/ModalTask.vue';
@@ -390,9 +390,21 @@ const {
 const { showError } = useBoardNotifications();
 
 const route = useRoute();
+const router = useRouter();
 
 const projectTitle = (route.query.title as string) || 'Проект';
 const projectId = Number(route.params.id);
+
+const getRouteTaskId = () => {
+  const rawTaskId = Array.isArray(route.query.task)
+    ? route.query.task[0]
+    : route.query.task;
+  const taskId = Number(rawTaskId);
+
+  return Number.isInteger(taskId) && taskId > 0 ? taskId : null;
+};
+
+let taskLinkRequestId = 0;
 
 // Палитра цветов из дизайн-системы
 const COLUMN_COLORS: { var: string; dark: boolean }[] = [
@@ -483,14 +495,140 @@ const getColumnTasks = (columnId: number) =>
 
 const boardColumns = computed(() => taskBoardStore.boardColumns);
 
+const replaceTaskQuery = async (taskId: number | null) => {
+  const currentTaskId = getRouteTaskId();
+  if (currentTaskId === taskId) {
+    return;
+  }
+
+  const nextQuery = { ...route.query };
+  if (taskId === null) {
+    delete nextQuery.task;
+  } else {
+    nextQuery.task = String(taskId);
+  }
+
+  await router.replace({ query: nextQuery });
+};
+
 const selectBoard = async (id: number) => {
   const result = await taskBoardStore.selectBoard(id);
   if (!result.ok) {
     showError(result.message);
-    return;
+    return false;
   }
 
   boardSocket.joinBoard(id);
+  return true;
+};
+
+const openTaskModal = async (
+  task: ITaskBoardTask,
+  options: { syncUrl?: boolean } = {}
+) => {
+  const { syncUrl = true } = options;
+
+  if (task.parentTaskId) {
+    const parentTask = tasks.value.find(
+      parent => parent.id === task.parentTaskId
+    );
+
+    if (parentTask) {
+      state.editingTask = parentTask;
+      state.taskColumnId = parentTask.columnId as number;
+      state.isTaskModalOpen = true;
+    }
+
+    state.subtaskEditingTask = task;
+    state.subtaskColumnId = task.columnId;
+    state.isSubtaskModalOpen = true;
+  } else {
+    state.subtaskEditingTask = null;
+    state.subtaskColumnId = null;
+    state.editingTask = task;
+    state.taskColumnId = task.columnId as number;
+    state.isSubtaskModalOpen = false;
+    state.isTaskModalOpen = true;
+  }
+
+  if (syncUrl) {
+    await replaceTaskQuery(task.id);
+  }
+};
+
+const closeTaskLinkModal = async (
+  modal: 'task' | 'subtask',
+  options: { syncUrl?: boolean } = {}
+) => {
+  const { syncUrl = true } = options;
+
+  if (modal === 'subtask') {
+    state.isSubtaskModalOpen = false;
+    state.subtaskEditingTask = null;
+    state.subtaskColumnId = null;
+    state.pendingParentTaskId = null;
+  } else {
+    state.isTaskModalOpen = false;
+    state.editingTask = null;
+  }
+
+  if (syncUrl) {
+    await replaceTaskQuery(null);
+  }
+};
+
+const openTaskFromRoute = async (taskId: number | null) => {
+  const requestId = ++taskLinkRequestId;
+
+  if (!taskId) {
+    if (state.isSubtaskModalOpen) {
+      await closeTaskLinkModal('subtask', { syncUrl: false });
+    }
+    if (state.isTaskModalOpen) {
+      await closeTaskLinkModal('task', { syncUrl: false });
+    }
+    return;
+  }
+
+  const currentTask = tasks.value.find(task => task.id === taskId);
+  if (currentTask) {
+    await openTaskModal(currentTask, { syncUrl: false });
+    return;
+  }
+
+  const initialBoardId = selectedBoardId.value;
+
+  for (const board of boards.value) {
+    if (requestId !== taskLinkRequestId) {
+      return;
+    }
+
+    if (board.id !== selectedBoardId.value) {
+      const isBoardSelected = await selectBoard(board.id);
+      if (!isBoardSelected) {
+        continue;
+      }
+    }
+
+    const boardTask = tasks.value.find(task => task.id === taskId);
+    if (boardTask) {
+      await openTaskModal(boardTask, { syncUrl: false });
+      return;
+    }
+  }
+
+  if (
+    initialBoardId &&
+    initialBoardId !== selectedBoardId.value &&
+    requestId === taskLinkRequestId
+  ) {
+    await selectBoard(initialBoardId);
+  }
+
+  if (requestId === taskLinkRequestId) {
+    showError(`Задача #${taskId} не найдена`);
+    await replaceTaskQuery(null);
+  }
 };
 
 // === Drag & Drop досок ===
@@ -791,8 +929,17 @@ onMounted(async () => {
   if (selectedBoardId.value) {
     boardSocket.joinBoard(selectedBoardId.value);
   }
+
+  await openTaskFromRoute(getRouteTaskId());
 });
 onUnmounted(() => document.removeEventListener('click', closeColumnMenu));
+
+watch(
+  () => route.query.task,
+  async () => {
+    await openTaskFromRoute(getRouteTaskId());
+  }
+);
 
 // === Drag & Drop колонок ===
 const onDragStart = (id: number, e: DragEvent) => {
@@ -941,14 +1088,11 @@ const openCreateTask = (columnId: number) => {
 };
 
 const openEditTask = (task: ITaskBoardTask) => {
-  state.editingTask = task;
-  state.taskColumnId = task.columnId as number;
-  state.isTaskModalOpen = true;
+  void openTaskModal(task);
 };
 
 const closeTaskModal = () => {
-  state.isTaskModalOpen = false;
-  state.editingTask = null;
+  void closeTaskLinkModal('task');
 };
 
 const handleCreateTask = async (payload: Record<string, unknown>) => {
@@ -985,15 +1129,17 @@ const handleCreateTask = async (payload: Record<string, unknown>) => {
 const openSubtask = (taskId: number) => {
   const task = tasks.value.find(t => t.id === taskId);
   if (task) {
-    state.subtaskEditingTask = task;
-    state.subtaskColumnId = task.columnId;
-    state.isSubtaskModalOpen = true;
+    void openTaskModal(task);
   }
 };
 
 const createSubtask = (parentTaskId: number) => {
   const parentTask = tasks.value.find(t => t.id === parentTaskId);
   if (!parentTask) return;
+  if (parentTask.parentTaskId) {
+    showError('Для подзадачи нельзя создать вложенную подзадачу');
+    return;
+  }
   state.pendingParentTaskId = parentTaskId;
   state.subtaskEditingTask = null;
   state.subtaskColumnId = parentTask.columnId;
@@ -1001,10 +1147,19 @@ const createSubtask = (parentTaskId: number) => {
 };
 
 const closeSubtaskModal = () => {
-  state.isSubtaskModalOpen = false;
-  state.subtaskEditingTask = null;
-  state.subtaskColumnId = null;
-  state.pendingParentTaskId = null;
+  let fallbackTaskId: number | null = null;
+  if (state.isTaskModalOpen) {
+    fallbackTaskId = state.editingTask?.id ?? null;
+  }
+
+  if (fallbackTaskId) {
+    void replaceTaskQuery(fallbackTaskId).then(() => {
+      void closeTaskLinkModal('subtask', { syncUrl: false });
+    });
+    return;
+  }
+
+  void closeTaskLinkModal('subtask');
 };
 
 const openParentTask = (parentId: number) => {
@@ -1012,6 +1167,7 @@ const openParentTask = (parentId: number) => {
   if (!parent) return;
 
   if (state.editingTask?.id === parentId) {
+    void replaceTaskQuery(parentId);
     closeSubtaskModal();
     return;
   }
@@ -1019,11 +1175,13 @@ const openParentTask = (parentId: number) => {
   if (state.isSubtaskModalOpen) {
     state.subtaskEditingTask = parent;
     state.subtaskColumnId = parent.columnId;
+    void replaceTaskQuery(parentId);
     return;
   }
 
   state.editingTask = parent;
   state.taskColumnId = parent.columnId;
+  void replaceTaskQuery(parentId);
 };
 
 const handleSaveSubtask = async (payload: Record<string, unknown>) => {
@@ -1070,7 +1228,11 @@ const updateSubtaskField = async (
 
 const askDeleteTask = (taskNumber: number) => {
   state.deletingTaskNumber = taskNumber;
-  closeTaskModal();
+  if (state.isSubtaskModalOpen) {
+    closeSubtaskModal();
+  } else {
+    closeTaskModal();
+  }
   state.isDeleteTaskConfirmOpen = true;
 };
 
