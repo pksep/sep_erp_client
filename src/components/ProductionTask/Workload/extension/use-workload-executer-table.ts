@@ -73,7 +73,11 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
             d => d.workDate === day.workDate
           );
 
-          currentDay.deltaTime += day.positions.deltaTime;
+          const currentDelta = currentItem.deltaByDate.find(
+            d => d.workDate === day.workDate
+          );
+
+          currentDay.deltaTime = currentDelta.deltaTime;
           currentDay.normHours += day.positions.normHours;
           currentDay.datesToCheck.push(
             ...day.positions.datesToCheck.map(obj => ({
@@ -93,7 +97,7 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
             .flatMap(op => op.positionsByDate)
             .map(day => ({
               workDate: day.workDate,
-              deltaTime: day.positions.deltaTime,
+              deltaTime: 0,
               normHours: day.positions.normHours,
               datesToCheck: day.positions.datesToCheck.map(obj => ({
                 calculateDate: obj.calculateDate.toString(),
@@ -114,7 +118,11 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
             };
           }
 
-          days[day.workDate].deltaTime += day.deltaTime;
+          const currentDelta = item.deltaByDate.find(
+            d => d.workDate === day.workDate
+          );
+
+          days[day.workDate].deltaTime = currentDelta.delta;
           days[day.workDate].normHours += day.normHours;
           days[day.workDate].datesToCheck.push(
             ...day.datesToCheck.map(obj => ({
