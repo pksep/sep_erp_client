@@ -233,7 +233,7 @@
           </div>
 
           <!-- Плашка добавления колонки -->
-          <div v-if="selectedBoardId" class="board-column">
+          <div v-if="selectedBoardId" class="board-column board-column--add">
             <!-- Режим ввода названия -->
             <input
               v-if="state.isAddingColumn"
@@ -1440,7 +1440,13 @@ const confirmDeleteTask = async () => {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  height: 100%;
+  min-height: 0;
   transition: opacity 0.15s;
+}
+
+.board-column--add {
+  height: auto;
 }
 
 .board-column--dragging {
@@ -1456,6 +1462,7 @@ const confirmDeleteTask = async () => {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
   height: 50px;
   background: var(--white);
   border-radius: 5px;
@@ -1469,12 +1476,28 @@ const confirmDeleteTask = async () => {
   gap: 8px;
   margin-top: 8px;
   flex: 1;
-  min-height: 102px;
+  min-height: 0;
+  padding-bottom: 2px;
   border-radius: 5px;
   border: 2px dashed transparent;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   transition:
     background 0.15s,
     border-color 0.15s;
+}
+
+.board-column__body {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.board-column__body::-webkit-scrollbar {
+  display: none;
+}
+
+.board-column__body:empty {
+  min-height: 102px;
 }
 
 .board-column__body--drag-over {
