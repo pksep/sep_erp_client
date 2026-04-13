@@ -1507,6 +1507,20 @@ th.assembly__table-warehouseReadyDate {
   width: 130px;
 }
 
+.assembly__table-countOfSclad,
+.assembly__table-orderedByPz {
+  width: 100px;
+}
+
+th.assembly__table-orderDemand {
+  width: 88px;
+  hyphens: auto;
+}
+
+.assembly__table-deficit {
+  width: 95px;
+}
+
 th.assembly__table-th {
   --th-vertical-padding: 7.5px;
   --th-horizontal-padding: 7px;
