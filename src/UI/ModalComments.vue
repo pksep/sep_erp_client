@@ -6,26 +6,12 @@
     @close="closeModal"
   >
     <template #title>Комментарии</template>
-    <div class="comments-container" data-testid="Comments">
-      <div class="modal-comment__input">
-        <YContentEditor
-          :key="rootEditorKey"
-          v-model="commentText"
-          class="modal-comment__input__editor"
-          active-attach-file
-          @unmount-attach-file="handleAttachFiles"
-          @unmount-send="handleSend"
-        />
-      </div>
-
-      <div class="modal-comment__content">
-        <CommentsContent
-          @unmount-change-first-comment="handleChangeFirstComment"
-          @unmount-paginate="handleFetchPaginate"
-          @unmount-reply="handleSend"
-        />
-      </div>
-    </div>
+    <CommentsPanel
+      :active="props.open"
+      :entity-id="props.entityId"
+      :entity-type="props.entityType"
+      @unmount-change-first-comment="handleChangeFirstComment"
+    />
   </ModalRight>
 </template>
 
@@ -35,123 +21,16 @@ import {
   IModalDescriptionEmit
 } from '@/UI/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
-import { computed, reactive, ref, watch } from 'vue';
-import CommentsContent from '@/components/Comments/CommentsContent.vue';
-import { ICommentsUnmountReplyEmitParams } from '@/components/Comments/interfaces/interfaces';
-import { useCommentEntityStore } from '@/stores/comment-entity';
+import CommentsPanel from '@/components/Comments/CommentsPanel.vue';
 import { ModelComment } from '@pksep/zod-shared';
 
-const commentText = ref('');
-const rootEditorKey = ref(0);
-const commentEntityStore = useCommentEntityStore();
 const emits = defineEmits<IModalDescriptionEmit>();
-
 const props = withDefaults(defineProps<IModalCommentsProps>(), {});
-
-const state = reactive({
-  page: 0,
-  getCommentEntitiesCount: computed(
-    () => commentEntityStore.getCommentEntitiesCount
-  ),
-  comments: computed(() => commentEntityStore.getCommentEntities)
-});
 
 const closeModal = () => {
   emits('unmount-close');
-  commentText.value = '';
-  rootEditorKey.value += 1;
 };
 
-const handleAttachFiles = async (files: FileList): Promise<void> => {
-  const documents = await commentEntityStore.uploadCommentDocuments(
-    Array.from(files || [])
-  );
-
-  await commentEntityStore.createCommentEntity({
-    content: commentText.value,
-    entityId: props.entityId,
-    entityType: props.entityType,
-    documents
-  });
-
-  commentText.value = '';
-  rootEditorKey.value += 1;
-};
-
-const handleSend = async (
-  args: ICommentsUnmountReplyEmitParams
-): Promise<void> => {
-  const documents = await commentEntityStore.uploadCommentDocuments(
-    args.files || []
-  );
-
-  await commentEntityStore
-    .createCommentEntity({
-      content: args.content,
-      entityId: props.entityId,
-      entityType: props.entityType,
-      threadId: args.threadId,
-      answerCommentId: args.answerCommentId,
-      documents
-    })
-    .then(() => {
-      commentText.value = '';
-      rootEditorKey.value += 1;
-    });
-};
-
-const handleFetchPaginate = async () => {
-  if (state.page > 1 && !state.getCommentEntitiesCount) return;
-
-  await commentEntityStore.fetchCommentEntities({
-    entityId: props.entityId,
-    entityType: props.entityType,
-    page: state.page
-  });
-
-  state.page++;
-};
-
-const handleChangeFirstComment = (comment: ModelComment) =>
+const handleChangeFirstComment = (comment: ModelComment | null) =>
   emits('unmount-change-first-comment', comment);
-
-watch(
-  () => props.open,
-  async () => {
-    if (props.open) {
-      handleFetchPaginate();
-      return;
-    }
-
-    state.page = 0;
-    commentText.value = '';
-    rootEditorKey.value += 1;
-    commentEntityStore.reset();
-  }
-);
 </script>
-
-<style scoped>
-.comments-container {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  height: calc(100vh - 100px);
-}
-.modal-comment__content {
-  margin-top: 15px;
-  overflow-y: scroll;
-  overflow-x: hidden;
-  width: calc(100% + 18px);
-}
-
-.modal-comment__input {
-  background-color: var(--white);
-  width: 100%;
-}
-
-.modal-comment__input__editor {
-  width: 100%;
-  bottom: 0;
-  word-break: break-word;
-}
-</style>
