@@ -11,7 +11,9 @@
       <OrderFilter
         class="table-operation-body__order-filter"
         :data-testid="`${props.dataTestid}-OrderFilter`"
+        :selected-ids="staticOrderIds"
         :subtype-entity="[IzdType.detal]"
+        :type-entity="stateOperations.orderTypeEntity"
         @unmount-select="unmountSelectOrderFilter"
         @unmount-type="unmountChangeTypeOrderFilter"
       />
@@ -24,6 +26,7 @@
           class="table-operation-body__parent-filter"
           multiple
           :data-testid="`${props.dataTestid}-ParentFilter`"
+          :initial-ids="stateOperations.initialParentIds"
           @unmount-select="unmountChangePrantData"
         />
 
@@ -48,6 +51,7 @@
           :is-loading="stateOperations.loader"
           :is-paginating="stateOperations.isPaginating"
           :items="stateOperations.items"
+          :search-value="stateOperations.searchString"
           :selected-columns="stateOperations.selectedColumns"
           @unmount-scroll="callPagination"
           @unmount-search="unmountSearch"
@@ -142,6 +146,7 @@ const props = defineProps<IMetalloworkingTableOperationBodyProps>();
 const {
   fetchOperations,
   state: stateOperations,
+  staticOrderIds,
   clearPagination,
   callPagination,
   unmountChangePrantData,
@@ -149,7 +154,8 @@ const {
   unmountSelectOrderFilter,
   unmountSelectColumns,
   unmountPrint,
-  unmountSearch
+  unmountSearch,
+  setPath
 } = useMetalloworkingTableOperation(() => props.typeOperationId, {
   decorators: {
     fetch: calle => {
@@ -157,6 +163,17 @@ const {
         return await calle();
       };
     }
+  },
+  filters: {
+    q: props.q,
+    status: props.status,
+    parentIds: props.parentIds,
+    ordersIds: props.ordersIds
+      ? Array.isArray(props.ordersIds)
+        ? props.ordersIds.map(order => Number(order))
+        : [Number(props.ordersIds)]
+      : undefined,
+    orderType: props.orderType as any
   }
 });
 
@@ -191,6 +208,13 @@ const init = async (): Promise<void> => {
 onMounted(async () => {
   init();
 });
+
+watch(
+  () => stateOperations.status,
+  () => {
+    setPath();
+  }
+);
 </script>
 
 <style scoped>

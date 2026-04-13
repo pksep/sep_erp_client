@@ -47,7 +47,14 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'cuttinglist',
     name: 'cuttinglist',
     component: () => import('@/views/Sclad/CuttingList/CuttingList.vue'),
-    meta: { title: 'Резка листа' }
+    meta: { title: 'Резка листа' },
+    props: route => ({
+      q: route.query.q,
+      status: route.query.status,
+      parentIds: route.query.parentIds,
+      ordersIds: route.query.ordersIds,
+      orderType: route.query.orderType
+    })
   },
 
   {
@@ -70,7 +77,14 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'cuttingcircle',
     name: 'cuttingcircle',
     component: () => import('@/views/Sclad/CuttingCircle/CuttingCircle.vue'),
-    meta: { title: 'Резка круга профиля' }
+    meta: { title: 'Резка круга профиля' },
+    props: route => ({
+      q: route.query.q,
+      status: route.query.status,
+      parentIds: route.query.parentIds,
+      ordersIds: route.query.ordersIds,
+      orderType: route.query.orderType
+    })
   },
 
   {

@@ -11,6 +11,7 @@ export interface IParentFilterType extends IDataTestidProp {
   isPrint?: boolean;
   isShowDetal?: boolean;
   multiple?: boolean;
+  initialIds?: IParentItems[];
 }
 
 export interface IParentItems {

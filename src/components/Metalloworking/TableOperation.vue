@@ -252,6 +252,7 @@
 
     <template #search>
       <YSearch
+        v-model="state.searchValue"
         class="table-operation-new__search"
         placeholder="Поиск по обозначению, наименованию и заготовке"
         show-history
@@ -784,6 +785,7 @@ const state = reactive<{
   selectedShipmentId: number | null;
   selecteOperationId: number | null;
   selecteTypeOperationId: number | null;
+  searchValue: string;
 }>({
   isShowDetalModal: false,
   isShowOperationPathModal: false,
@@ -801,7 +803,8 @@ const state = reactive<{
   selectedMetalloworkingId: null,
   selectedDescription: '',
   selecteOperationId: null,
-  selecteTypeOperationId: null
+  selecteTypeOperationId: null,
+  searchValue: props.searchValue || ''
 });
 
 const unmountSelect = (): void => emit('unmount-select', selectedIds.value);
