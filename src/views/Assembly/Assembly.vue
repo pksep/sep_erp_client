@@ -117,6 +117,7 @@
           </div>
 
           <YTable
+            ref="table"
             body-id="assemble-table-body"
             class="assembly-table"
             search-id="table-search"
@@ -279,6 +280,7 @@
                       class="assembly__table-image"
                       :ava-alt="assemble.name"
                       :ava-path="assemble.image"
+                      :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
                     />
                   </YTableTd>
 
@@ -819,7 +821,14 @@
 import * as XLSX from 'xlsx';
 import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils';
-import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  useTemplateRef,
+  watch
+} from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleTable } from './extenstions/use-assembly-table';
 import { useTour } from '@/extensions/use-tour';
@@ -884,6 +893,7 @@ import { AssembleTableBodyItem } from '@/views/Assembly/interfaces/interfaces';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
+import { Table } from '@pksep/yui';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1018,6 +1028,8 @@ const tableHeadersFiled = computed(() => {
 const countColumn = computed(() => 17);
 
 const isDiabledFilter = computed(() => state.loader || state.isPaginating);
+
+const tableRef = useTemplateRef<InstanceType<typeof Table> | null>('table');
 
 const unmountUser = (user: TCroppedUser): void => {
   state.userInitials = [
