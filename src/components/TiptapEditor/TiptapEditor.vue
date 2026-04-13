@@ -39,6 +39,14 @@
       >
         <s>S</s>
       </button>
+      <button
+        class="tiptap-editor__bubble-btn tiptap-editor__bubble-btn--code"
+        :class="{ 'tiptap-editor__bubble-btn--active': isActive('code') }"
+        :data-testid="`${dataTestid}-Code`"
+        @mousedown.prevent="toggleMark('code')"
+      >
+        &lt;/&gt;
+      </button>
       <span class="tiptap-editor__bubble-divider" />
       <button
         class="tiptap-editor__bubble-btn"
@@ -328,6 +336,14 @@ const slashItems: SlashItem[] = [
     action: () => {
       (editor.value?.chain().focus() as any).toggleOrderedList().run();
     }
+  },
+  {
+    id: 'code-block',
+    label: 'Блок кода',
+    icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M8 8L4 12L8 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 8L20 12L16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 5L10 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    action: () => {
+      (editor.value?.chain().focus() as any).toggleCodeBlock().run();
+    }
   }
 ];
 
@@ -483,6 +499,8 @@ const toggleMark = (mark: string) => {
         ? 'toggleItalic'
         : mark === 'strike'
           ? 'toggleStrike'
+          : mark === 'code'
+            ? 'toggleCode'
           : null;
   if (cmd) {
     (editor.value.chain().focus() as any)[cmd]().run();
@@ -587,6 +605,35 @@ onBeforeUnmount(() => {
   color: #b8b8b8;
 }
 
+.tiptap-editor__content :deep(.tiptap code) {
+  font-family:
+    'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo', monospace;
+  font-size: 0.92em;
+  background: var(--primary-background, #d6e4ff);
+  color: var(--primary-active, #548cf6);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+.tiptap-editor__content :deep(.tiptap pre) {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--background-light-color, #f8f9fd);
+  border: 1px solid var(--border-color, #e7e7e7);
+  overflow-x: auto;
+}
+
+.tiptap-editor__content :deep(.tiptap pre code) {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-black, #333);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 /* Изображения в редакторе */
 .tiptap-editor__content :deep(.tiptap img) {
   max-width: 100%;
@@ -624,6 +671,13 @@ onBeforeUnmount(() => {
   transition:
     background 0.1s,
     color 0.1s;
+}
+
+.tiptap-editor__bubble-btn--code {
+  font-family:
+    'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo', monospace;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .tiptap-editor__bubble-btn:hover {

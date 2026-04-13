@@ -866,10 +866,14 @@ watch(
   border-bottom: 1px solid #e7e7e7;
   flex: 1;
   min-height: 180px;
+  position: relative;
+  z-index: 2;
 }
 
 .task-modal__comments-section {
   padding-top: 16px;
+  position: relative;
+  z-index: 1;
 }
 
 /* === Title input === */
@@ -1362,40 +1366,57 @@ watch(
   z-index: 200;
 }
 
+.task-modal__description:has(.tiptap-editor__slash-menu),
+.task-modal__description:has(.tiptap-editor__bubble-menu) {
+  z-index: 300;
+}
+
 /* Снимаем overflow со ВСЕЙ цепочки контейнеров когда дропдаун открыт */
 .task-modal .modal-yui-kit__modal-content:has(.priority-select__dropdown),
 .task-modal .modal-yui-kit__modal-content:has(.tags-select__dropdown),
-.task-modal .modal-yui-kit__modal-content:has(.popover-content.popover-show) {
+.task-modal .modal-yui-kit__modal-content:has(.popover-content.popover-show),
+.task-modal .modal-yui-kit__modal-content:has(.tiptap-editor__slash-menu),
+.task-modal .modal-yui-kit__modal-content:has(.tiptap-editor__bubble-menu) {
   overflow: visible !important;
 }
 
 .task-modal .modal-right__content:has(.priority-select__dropdown),
 .task-modal .modal-right__content:has(.tags-select__dropdown),
-.task-modal .modal-right__content:has(.popover-content.popover-show) {
+.task-modal .modal-right__content:has(.popover-content.popover-show),
+.task-modal .modal-right__content:has(.tiptap-editor__slash-menu),
+.task-modal .modal-right__content:has(.tiptap-editor__bubble-menu) {
   overflow: visible !important;
 }
 
 .task-modal .modal-right__main:has(.priority-select__dropdown),
 .task-modal .modal-right__main:has(.tags-select__dropdown),
-.task-modal .modal-right__main:has(.popover-content.popover-show) {
+.task-modal .modal-right__main:has(.popover-content.popover-show),
+.task-modal .modal-right__main:has(.tiptap-editor__slash-menu),
+.task-modal .modal-right__main:has(.tiptap-editor__bubble-menu) {
   overflow: visible !important;
 }
 
 .task-modal__body:has(.priority-select__dropdown),
 .task-modal__body:has(.tags-select__dropdown),
-.task-modal__body:has(.popover-content.popover-show) {
+.task-modal__body:has(.popover-content.popover-show),
+.task-modal__body:has(.tiptap-editor__slash-menu),
+.task-modal__body:has(.tiptap-editor__bubble-menu) {
   overflow: visible !important;
 }
 
 .task-modal__columns:has(.priority-select__dropdown),
 .task-modal__columns:has(.tags-select__dropdown),
-.task-modal__columns:has(.popover-content.popover-show) {
+.task-modal__columns:has(.popover-content.popover-show),
+.task-modal__columns:has(.tiptap-editor__slash-menu),
+.task-modal__columns:has(.tiptap-editor__bubble-menu) {
   overflow: visible !important;
 }
 
 .task-modal__left:has(.priority-select__dropdown),
 .task-modal__left:has(.tags-select__dropdown),
-.task-modal__left:has(.popover-content.popover-show) {
+.task-modal__left:has(.popover-content.popover-show),
+.task-modal__left:has(.tiptap-editor__slash-menu),
+.task-modal__left:has(.tiptap-editor__bubble-menu) {
   overflow: visible !important;
 }
 
