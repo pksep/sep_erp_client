@@ -501,7 +501,7 @@ const toggleMark = (mark: string) => {
           ? 'toggleStrike'
           : mark === 'code'
             ? 'toggleCode'
-          : null;
+            : null;
   if (cmd) {
     (editor.value.chain().focus() as any)[cmd]().run();
   }
@@ -606,8 +606,8 @@ onBeforeUnmount(() => {
 }
 
 .tiptap-editor__content :deep(.tiptap code) {
-  font-family:
-    'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo', monospace;
+  font-family: 'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo',
+    monospace;
   font-size: 0.92em;
   background: var(--primary-background, #d6e4ff);
   color: var(--primary-active, #548cf6);
@@ -674,8 +674,8 @@ onBeforeUnmount(() => {
 }
 
 .tiptap-editor__bubble-btn--code {
-  font-family:
-    'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo', monospace;
+  font-family: 'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo',
+    monospace;
   font-size: 11px;
   font-weight: 700;
 }
