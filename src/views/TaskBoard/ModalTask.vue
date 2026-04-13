@@ -1034,9 +1034,9 @@ watch(
 }
 
 .task-modal__due-date :deep(.popover-content) {
-  z-index: 9999;
   right: 0 !important;
   left: auto !important;
+  z-index: 9999;
 }
 
 .task-modal__due-date :deep(.date-picker-close-yui-kit) {
@@ -1254,9 +1254,9 @@ watch(
 
 /* Календарь попап — не выходит за правый край */
 .task-modal__subtask-ctrl :deep(.popover-content) {
-  left: auto !important;
   right: 0 !important;
-  transform: none !important;
+  left: auto !important;
+  z-index: 9999;
 }
 
 /* Аватарки исполнителей */
