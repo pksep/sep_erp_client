@@ -405,11 +405,12 @@
 
                   <!-- Требуемая дата изготовления -->
                   <YTableTd
-                    class="center"
+                    class="center link"
                     data-testid="OperationTable-tdStartTime"
                     :class="{
                       'no-print': !state.checkColumns.has('prevStartTime')
                     }"
+                    @click.stop="handleClickOnRequiredTime(assemble)"
                     @mousedown.stop
                   >
                     {{
@@ -799,6 +800,13 @@
       @unmount-close="unmountCloseModal"
     />
 
+    <ModalWorkersForIzd
+      :izd="state.workersForIzd"
+      :open="state.isShowWorkersForIzd"
+      :type="state.workersForIzd?.type"
+      @unmount-close="unmountCloseModal"
+    />
+
     <ModalOneProductionTaskNew
       :id="state.selectedId"
       :open="state.isShowProductionTaskModal"
@@ -873,6 +881,9 @@ import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import { AssembleTableBodyItem } from '@/views/Assembly/interfaces/interfaces';
+import useProductionTask from '@/api/production-task';
+import { isClientError } from '@pksep/reqi';
+import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -881,6 +892,7 @@ const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
+const { fetchGetRelativeDateForEntity } = useProductionTask();
 
 const { assemblyTableBodyItem, assemblyTableHeaderItems } = useAssembleTable();
 
@@ -894,6 +906,7 @@ const state = reactive({
 
   isShowAsembleOperationModal: false,
   isShowProductionTaskModal: false,
+  isShowWorkersForIzd: false,
 
   idForSchipment: null,
   typeForShipment: null,
@@ -1023,6 +1036,7 @@ const unmountCloseModal = (): void => {
   state.isShowProductionTaskByParentsModal = false;
   state.isShowShipmentsModal = false;
   state.isShowProductionTaskModal = false;
+  state.isShowWorkersForIzd = false;
   state.selectedId = null;
   state.selecteEntityType = null;
 };
@@ -1107,6 +1121,58 @@ const closePopover = (id: number): void => {
   state.openPopover[id] = false;
 };
 
+const handleClickOnRequiredTime = async (
+  ass: AssembleTableBodyItem
+): Promise<void> => {
+  try {
+    const response = await fetchGetRelativeDateForEntity(
+      ass.cbedId,
+      IzdType[ass.type]
+    );
+
+    switch (response.relativeType) {
+      case ActionEntityTypes.production_task:
+        state.selectedId = response.relativeId;
+        state.isShowProductionTaskModal = true;
+        break;
+
+      case ActionEntityTypes.cbed:
+      case ActionEntityTypes.product:
+        state.selectedId = ass.cbedId;
+        state.isShowProductionTaskByParentsModal = true;
+        state.selecteEntityType = ass.type;
+        break;
+
+      case ActionEntityTypes.shipment:
+        state.selectedId = response.relativeId;
+        state.isShowShipmentsModal = true;
+        break;
+
+      case ActionEntityTypes.stock_order:
+        state.workersForIzd = {
+          id: ass.cbedId,
+          type: ass.type,
+          designation: ass.designation,
+          name: ass.name
+        };
+
+        state.isShowWorkersForIzd = true;
+
+        break;
+
+      default:
+        break;
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+};
+
 const handleBan = async (): Promise<void> => {
   if (!state.checkAss.size)
     return showMessage('', 'Выберите объект для удаления', 'w');
@@ -1127,7 +1193,7 @@ const handleBan = async (): Promise<void> => {
 const openIzd = (ass: AssembleTableBodyItem): void => {
   const id = ass.cbedId;
   if (!id) return;
-  if (ass.type === AssembleIzdEnum.cbed) {
+  if (ass.type === IzdType.cbed) {
     state.cbedId = id;
     state.modalCbed = true;
   } else {
@@ -1141,7 +1207,7 @@ const returnShipmentsDateModal = ({
   cbedId
 }: Pick<AssembleTableBodyItem, 'type' | 'cbedId'>): void => {
   state.typeForShipment =
-    type === AssembleIzdEnum.cbed ? EntityTypes.cbed : EntityTypes.product;
+    type === IzdType.cbed ? EntityTypes.cbed : EntityTypes.product;
   state.idForSchipment = cbedId;
   state.showShipments = true;
 };
@@ -1215,8 +1281,7 @@ const getOptionsPopover = computed(() => {
 const openNeedShipmentsToSclad = (assembly: AssembleTableBodyItem): void => {
   state.selectAssembly = {
     cbedId: assembly.cbedId,
-    type:
-      assembly.type === AssembleIzdEnum.cbed ? IzdType.cbed : IzdType.product
+    type: assembly.type === IzdType.cbed ? IzdType.cbed : IzdType.product
   };
   state.modalShipmentsOpen = true;
 };
@@ -1226,12 +1291,9 @@ const openDescription = (description: string): void => {
   state.showDescriptionModal = true;
 };
 
-const openDocuments = async (
-  id: number,
-  typeIzd: AssembleIzdEnum
-): Promise<void> => {
+const openDocuments = async (id: number, typeIzd: IzdType): Promise<void> => {
   const entity =
-    typeIzd === AssembleIzdEnum.cbed
+    typeIzd === IzdType.cbed
       ? await cbedStore.fetchIncludesCbed({
           includes: ['documents'],
           id
