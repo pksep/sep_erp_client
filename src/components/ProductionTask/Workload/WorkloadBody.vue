@@ -95,9 +95,13 @@ const handleChangeSubdivision = (value: EnumSubdivision | '') => {
   fetchWorkload(state.type, state.subdivision);
 };
 
-watch([() => state.type], () => {
-  fetchWorkload(state.type, state.subdivision);
-});
+watch(
+  () => state.type,
+  () => {
+    state.subdivision = null;
+    fetchWorkload(state.type, state.subdivision);
+  }
+);
 
 const init = async (): Promise<void> => {
   fetchWorkload(state.type, state.subdivision);
