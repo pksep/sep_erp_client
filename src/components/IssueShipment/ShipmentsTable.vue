@@ -1042,22 +1042,6 @@ const handleCheckAll = (checked: boolean) => {
   emit('select', state.selectedShipments);
 };
 
-const handleChangeWarehouseDate = async (
-  value: Date | null,
-  stockOrderId: number
-): Promise<void> => {
-  try {
-    await fetchSetWarehouseReadinessDate(stockOrderId, value);
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    throw error;
-  }
-};
-
 onMounted(async () => {
   rawShipments.value = props.shipments
     ? props.shipments?.filter(
