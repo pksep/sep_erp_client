@@ -1696,6 +1696,10 @@ td {
   height: 125px;
 }
 
+.operation-table__row_result td {
+  height: auto;
+}
+
 th {
   padding-inline: 5px !important;
 }

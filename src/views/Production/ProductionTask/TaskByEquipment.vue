@@ -508,7 +508,7 @@ const getTaskByEquipmentItem = (
         )
       : null,
     marks: item.mainOperation?.marks?.map(getMark) || [],
-    timeToPrepare: getTimeFromMinute(getTimeToProduction(item)),
+    timeToPrepare: getTimeFromHour(item.timeToPrepare),
     productionTaskId: item.productionTaskId,
     productionOperationType: operationTypeAssign[item.operationPosType],
     requiredTime: item?.planReadyTime?.toString() || '',

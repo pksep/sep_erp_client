@@ -1972,7 +1972,7 @@ const handlePaginate = (event: Event) => {
 
 <style scoped>
 .operation-table {
-  max-height: calc(100vh - 415px);
+  height: calc(100vh - 415px);
   color: var(--text-color);
 }
 
@@ -2007,6 +2007,10 @@ const handlePaginate = (event: Event) => {
 td {
   word-break: break-word;
   height: 125px;
+}
+
+.operation-table__row_result td {
+  height: auto;
 }
 
 th {
