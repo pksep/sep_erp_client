@@ -628,10 +628,7 @@ const props = withDefaults(defineProps<IShipmentsTableProps>(), {
 const state = reactive({
   selectedShipment: null,
   activedShipment: null,
-  tr: null,
   openPopover: {},
-  select_tr: null,
-  description_show: false,
   disabledStatuses: ['Отгружено', 'Удалено'],
 
   arrShipmentsState: [],
@@ -653,7 +650,6 @@ const state = reactive({
   showModalShipments: false,
   showShipmentComplectModal: false,
   isScrolling: false,
-  enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
   sortStatusFromProps: [statusShipment.order, statusShipment.overbue],
   currentPage: 0,
   buyerIdFromProps: 0,
