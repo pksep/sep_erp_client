@@ -568,7 +568,7 @@ const state = reactive({
   openShipment: false,
   idForSchipment: null,
   typeForShipment: null,
-  searchString: '',
+  searchString: props.searchValue || '',
 
   assemblyWorkings: [],
   assemblySet: null,
