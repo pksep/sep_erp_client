@@ -10,10 +10,10 @@ serverApi.request.use(request => {
     ? JSON.parse(localStorage.getItem('auth'))
     : null;
 
-  const id = user?.id || null;
+  const token = user?.token || null;
 
-  if (id) {
-    request.headers.set('user-id', `${id}`);
+  if (token) {
+    request.headers.set('Authorization', `Bearer ${token}`);
   }
   return request;
 });

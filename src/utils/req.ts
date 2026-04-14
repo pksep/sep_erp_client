@@ -16,7 +16,7 @@ export default async function Req(path: string, options: IReqOptions = {}) {
     ? JSON.parse(localStorage.getItem('auth'))
     : null;
 
-  const id = user?.id || null;
+  const token = user?.token || null;
 
   // Объединяем с пользовательскими настройками
   options = {
@@ -28,7 +28,7 @@ export default async function Req(path: string, options: IReqOptions = {}) {
 
   options.headers = new Headers({
     ...addFieldByCondition(options.headers, options.headers),
-    ...addFieldByCondition(id, { 'user-id': `${id}` })
+    ...addFieldByCondition(token, { Authorization: `Bearer ${token}` })
   });
 
   if (options.query) {
