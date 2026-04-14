@@ -30,15 +30,8 @@
         <label
           data-testid="PrintComplect-Order-WithoutProductLabel"
           for="is_not_product"
-          >Заказ без изделия:</label
+          >Количество:</label
         >
-        <input
-          id="is_not_product"
-          v-model="state.is_not_product"
-          data-testid="PrintComplect-Order-WithoutProductCheckbox"
-          type="checkbox"
-          disabled
-        />
         <span data-testid="PrintComplect-Quantity">{{
           state.getOneShipments?.kol
         }}</span>
@@ -53,16 +46,6 @@
           :model-value="
             getLocalDate(state.getOneShipments?.date_shipments, '-')
           "
-        />
-        <label data-testid="PrintComplect-Reservation-Label" for="bran"
-          >Бронь:</label
-        >
-        <input
-          id="bran"
-          v-model="state.getOneShipments.bron"
-          data-testid="PrintComplect-Reservation-Checkbox"
-          type="checkbox"
-          disabled
         />
         <label
           class="hover"
@@ -93,23 +76,6 @@
           npo-copy
           >{{ state.getOneShipments?.company?.name }}</span
         >
-        <span v-else class="tooltip" data-testid="PrintComplect-Buyer-Select">
-          <select
-            v-model="state.getOneShipments.buyerId"
-            class="select-small buyer_select"
-            data-testid="PrintComplect-Buyer-SelectDropdown"
-            disabled
-          >
-            <option
-              v-for="buyer in state.allBuyer"
-              :key="buyer.id"
-              :data-testid="`PrintComplect-Buyer-Option${buyer.id}`"
-              :value="buyer.id"
-            >
-              {{ buyer.name }}
-            </option>
-          </select>
-        </span>
       </p>
     </div>
 
