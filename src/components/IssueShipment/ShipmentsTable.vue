@@ -498,9 +498,6 @@ import { showMessage } from '@/utils/';
 import {
   IzdType,
   ModelShipments,
-  ProductionTimeType,
-  OperationTime,
-  ModelProduct,
   IPaginationReturnData
 } from '@pksep/zod-shared';
 import {
@@ -518,7 +515,6 @@ import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
 import { getTimeForRequest } from '@/utils/date/default-date';
-import { getTimeFromMinute } from '@/utils/time';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
@@ -593,10 +589,7 @@ const state = reactive({
   selectedProductId: null,
   modalBuyerId: null,
   showModalBuyer: false,
-  selectedShipments: [],
-  totalMetalloworkingTime: getTimeFromMinute(0),
-  totalAssemblyTime: getTimeFromMinute(0),
-  totalTime: getTimeFromMinute(0)
+  selectedShipments: []
 });
 
 const rawShipments = ref<ModelShipments[]>([]);
@@ -732,30 +725,6 @@ const dateDifferenceHandle = (date1: string, date2: string) => {
   return Math.ceil(diffInDays);
 };
 
-const calculateProducitonTime = (operationTime: ProductionTimeType): string => {
-  if (!operationTime) return getTimeFromMinute(0);
-
-  const productionTime = new OperationTime(operationTime);
-
-  return getTimeFromMinute(productionTime.count);
-};
-
-const calculateTotalProducitonTime = (entity: ModelProduct): string => {
-  if (!entity) return getTimeFromMinute(0);
-
-  const productionTimeAssemble = new OperationTime(
-    entity.production_time_assemble
-  );
-  const productionTimeMetalloworking = new OperationTime(
-    entity.production_time_metalloworking
-  );
-
-  const totalProductionTime =
-    productionTimeAssemble.count + productionTimeMetalloworking.count;
-
-  return getTimeFromMinute(totalProductionTime);
-};
-
 const daysToGo = (isoDateString: string) => {
   const different = dateDifferenceHandle(
     new Date().toISOString(),
@@ -811,14 +780,6 @@ const updateData = async () => {
   if (Array.isArray(props.shipments)) {
     emit('setProps', shipmentsStore.getShipments.slice(0));
   }
-
-  const { assembleTime, metaloworkingTime, totalTime } =
-    res.resultProductionTime;
-
-  state.totalTime = getTimeFromMinute(totalTime);
-  state.totalAssemblyTime = getTimeFromMinute(assembleTime);
-  state.totalMetalloworkingTime = getTimeFromMinute(metaloworkingTime);
-  state.loader = false;
 };
 
 const concatShipmentsPagination = (
