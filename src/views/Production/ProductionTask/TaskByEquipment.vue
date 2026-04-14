@@ -584,14 +584,6 @@ const getOperation = (
   };
 };
 
-const getTimeToProduction = (item: any): number => {
-  const operation = item.mainOperation;
-  if (!operation) getTimeFromMinute(0);
-  const timeInMinute = worksHors(operation, item.remainingByProductionTask);
-
-  return timeInMinute;
-};
-
 const getMark = (mark: ModelMarks): IExecutiveMark => {
   return {
     id: mark.id,
