@@ -715,8 +715,6 @@
 </template>
 
 <script setup lang="ts">
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import {
   IMetalloworkingTableOperationItemExtenasion,
   IMetalloworkingTableOperationItemWithAction,
@@ -724,14 +722,9 @@ import {
   IMetalloworkinTableOperationProps,
   IShortOperationItem
 } from '@/components/Metalloworking/interfaces/interfaces';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
-import ModalMark from '@/components/Sclad/ModalMark.vue';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
-import ModalDescription from '@/UI/ModalDescription.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import {
@@ -741,8 +734,42 @@ import {
   openInNewTab,
   ProductionOperationType
 } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
 import { useRouter } from 'vue-router';
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+
+const ModalOperationPathMetaloworking = defineAsyncComponent(
+  () =>
+    import('@/components/Metalloworking/ModalOperationPathMetaloworking.vue')
+);
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+const ModalNeedShipmentsToSclad = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
+);
+
+const ModalMark = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalMark.vue')
+);
+
+const ModalAttachFileComponent = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalAttachFileComponent.vue')
+);
+
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
 
 defineOptions({
   name: 'TableOperation'

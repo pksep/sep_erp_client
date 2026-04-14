@@ -511,7 +511,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils/';
-import { onBeforeMount, reactive } from 'vue';
+import { defineAsyncComponent, onBeforeMount, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble';
 import {
@@ -523,20 +523,40 @@ import usePopover from '@/extensions/popover/use-popover';
 
 import TableImage from '@/UI/TableImage.vue';
 
-import ModalMark from '@/components/Sclad/ModalMark.vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalDescription from '@/UI/ModalDescription.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
-
 import type {
   ITableOperationProps,
   ITableOperationEmits,
   IAssemblyTableOperationBodyItem
 } from '@/components/Assembly/interfaces/interfaces';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+
+const ModalOpenFile = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalOpenFile.vue')
+);
+
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
+
+const ModalMark = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalMark.vue')
+);
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+
+const ModalOperationPath = defineAsyncComponent(
+  () => import('@/components/Assembly/ModalOperationPath.vue')
+);
 
 const router = useRouter();
 const assembleStore = useAssembleStore();
