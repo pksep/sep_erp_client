@@ -13,21 +13,34 @@
       >
         <!-- === Шапка с номером задачи === -->
         <div class="task-modal__header">
-          <button
-            class="task-modal__expand-btn"
-            :data-testid="`${props.dataTestid}-ExpandBtn`"
-            @click="state.isExpanded = !state.isExpanded"
+          <YTooltip
+            hint="Свернуть/развернуть"
+            position="bottom-center"
+            size="small"
           >
-            <YIcon color="#b8b8b8" name="sidebar" :height="24" :width="24" />
-          </button>
-          <span
+            <button
+              class="task-modal__expand-btn"
+              type="button"
+              :data-testid="`${props.dataTestid}-ExpandBtn`"
+              @click="state.isExpanded = !state.isExpanded"
+            >
+              <YIcon color="#b8b8b8" name="sidebar" :height="24" :width="24" />
+            </button>
+          </YTooltip>
+          <YTooltip
             v-if="parentTask"
-            class="task-modal__parent-number"
-            @click.stop="emit('open-parent', parentTask.id)"
+            hint="Родительская задача"
+            position="bottom-center"
+            size="small"
           >
-            {{ props.prefix ? props.prefix + '-' : '№'
-            }}{{ parentTask.taskNumber }}
-          </span>
+            <span
+              class="task-modal__parent-number"
+              @click.stop="emit('open-parent', parentTask.id)"
+            >
+              {{ props.prefix ? props.prefix + '-' : '№'
+              }}{{ parentTask.taskNumber }}
+            </span>
+          </YTooltip>
           <span v-if="parentTask" class="task-modal__number-separator">/</span>
           <span v-if="hasPersistedTask" class="task-modal__number-text"
             >{{ props.prefix ? props.prefix + '-' : '№'
@@ -35,30 +48,56 @@
           >
           <span v-else class="task-modal__number-text">{{ draftTitle }}</span>
           <div v-if="hasPersistedTask" class="task-modal__header-actions">
-            <button
-              class="task-modal__header-action"
-              :data-testid="`${props.dataTestid}-LinkBtn`"
-              @click.stop="copyTaskLink"
+            <YTooltip
+              v-if="canDetachSubtask"
+              hint="Открепить"
+              position="bottom-center"
+              size="small"
             >
-              <YIcon
-                color="#b8b8b8"
-                name="external-link"
-                :height="24"
-                :width="24"
-              />
-            </button>
-            <button
-              class="task-modal__header-action"
-              :data-testid="`${props.dataTestid}-DeleteBtn`"
-              @click.stop="emit('unmount-delete', state.taskNumber)"
-            >
-              <YIcon
-                color="#b8b8b8"
-                name="delete-small"
-                :height="24"
-                :width="24"
-              />
-            </button>
+              <button
+                class="task-modal__header-action"
+                type="button"
+                :data-testid="`${props.dataTestid}-DetachBtn`"
+                @click.stop="emit('detach-subtask', props.task!.id)"
+              >
+                <YIcon
+                  color="#b8b8b8"
+                  name="git-pull-request"
+                  :height="24"
+                  :width="24"
+                />
+              </button>
+            </YTooltip>
+            <YTooltip hint="Поделиться" position="bottom-center" size="small">
+              <button
+                class="task-modal__header-action"
+                type="button"
+                :data-testid="`${props.dataTestid}-LinkBtn`"
+                @click.stop="copyTaskLink"
+              >
+                <YIcon
+                  color="#b8b8b8"
+                  name="external-link"
+                  :height="24"
+                  :width="24"
+                />
+              </button>
+            </YTooltip>
+            <YTooltip hint="Удалить" position="bottom-center" size="small">
+              <button
+                class="task-modal__header-action"
+                type="button"
+                :data-testid="`${props.dataTestid}-DeleteBtn`"
+                @click.stop="emit('unmount-delete', state.taskNumber)"
+              >
+                <YIcon
+                  color="#b8b8b8"
+                  name="delete-small"
+                  :height="24"
+                  :width="24"
+                />
+              </button>
+            </YTooltip>
           </div>
         </div>
 
@@ -389,7 +428,7 @@ const props = withDefaults(defineProps<IModalTaskProps>(), {
   task: null
 });
 
-interface ITaskSavePayload {
+export interface ITaskSavePayload {
   title: string;
   description: string;
   columnId: number | null;
@@ -408,6 +447,7 @@ const emit = defineEmits<{
   (e: 'open-subtask', taskId: number): void;
   (e: 'open-parent', taskId: number): void;
   (e: 'create-subtask', parentTaskId: number): void;
+  (e: 'detach-subtask', taskId: number): void;
   (e: 'update-subtask', taskId: number, field: string, value: unknown): void;
   (e: 'unmount-save', payload: ITaskSavePayload): void;
 }>();
@@ -418,6 +458,9 @@ const usersOptions = computed(() => props.users);
 const hasPersistedTask = computed(() => Boolean(props.task?.id));
 const canCreateSubtasks = computed(
   () => Boolean(props.task?.id) && !props.task?.parentTaskId
+);
+const canDetachSubtask = computed(
+  () => Boolean(props.task?.id) && Boolean(props.task?.parentTaskId)
 );
 const draftTitle = computed(() =>
   props.draftKind === 'subtask' ? 'Создание Подзадачи' : 'Создание Задачи'
@@ -823,10 +866,14 @@ watch(
   border-bottom: 1px solid #e7e7e7;
   flex: 1;
   min-height: 180px;
+  position: relative;
+  z-index: 2;
 }
 
 .task-modal__comments-section {
   padding-top: 16px;
+  position: relative;
+  z-index: 1;
 }
 
 /* === Title input === */
@@ -1319,40 +1366,57 @@ watch(
   z-index: 200;
 }
 
+.task-modal__description:has(.tiptap-editor__slash-menu),
+.task-modal__description:has(.tiptap-editor__bubble-menu) {
+  z-index: 300;
+}
+
 /* Снимаем overflow со ВСЕЙ цепочки контейнеров когда дропдаун открыт */
 .task-modal .modal-yui-kit__modal-content:has(.priority-select__dropdown),
 .task-modal .modal-yui-kit__modal-content:has(.tags-select__dropdown),
-.task-modal .modal-yui-kit__modal-content:has(.popover-content.popover-show) {
+.task-modal .modal-yui-kit__modal-content:has(.popover-content.popover-show),
+.task-modal .modal-yui-kit__modal-content:has(.tiptap-editor__slash-menu),
+.task-modal .modal-yui-kit__modal-content:has(.tiptap-editor__bubble-menu) {
   overflow: visible !important;
 }
 
 .task-modal .modal-right__content:has(.priority-select__dropdown),
 .task-modal .modal-right__content:has(.tags-select__dropdown),
-.task-modal .modal-right__content:has(.popover-content.popover-show) {
+.task-modal .modal-right__content:has(.popover-content.popover-show),
+.task-modal .modal-right__content:has(.tiptap-editor__slash-menu),
+.task-modal .modal-right__content:has(.tiptap-editor__bubble-menu) {
   overflow: visible !important;
 }
 
 .task-modal .modal-right__main:has(.priority-select__dropdown),
 .task-modal .modal-right__main:has(.tags-select__dropdown),
-.task-modal .modal-right__main:has(.popover-content.popover-show) {
+.task-modal .modal-right__main:has(.popover-content.popover-show),
+.task-modal .modal-right__main:has(.tiptap-editor__slash-menu),
+.task-modal .modal-right__main:has(.tiptap-editor__bubble-menu) {
   overflow: visible !important;
 }
 
 .task-modal__body:has(.priority-select__dropdown),
 .task-modal__body:has(.tags-select__dropdown),
-.task-modal__body:has(.popover-content.popover-show) {
+.task-modal__body:has(.popover-content.popover-show),
+.task-modal__body:has(.tiptap-editor__slash-menu),
+.task-modal__body:has(.tiptap-editor__bubble-menu) {
   overflow: visible !important;
 }
 
 .task-modal__columns:has(.priority-select__dropdown),
 .task-modal__columns:has(.tags-select__dropdown),
-.task-modal__columns:has(.popover-content.popover-show) {
+.task-modal__columns:has(.popover-content.popover-show),
+.task-modal__columns:has(.tiptap-editor__slash-menu),
+.task-modal__columns:has(.tiptap-editor__bubble-menu) {
   overflow: visible !important;
 }
 
 .task-modal__left:has(.priority-select__dropdown),
 .task-modal__left:has(.tags-select__dropdown),
-.task-modal__left:has(.popover-content.popover-show) {
+.task-modal__left:has(.popover-content.popover-show),
+.task-modal__left:has(.tiptap-editor__slash-menu),
+.task-modal__left:has(.tiptap-editor__bubble-menu) {
   overflow: visible !important;
 }
 
