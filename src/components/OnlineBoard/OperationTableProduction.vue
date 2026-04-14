@@ -1561,7 +1561,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { computed, reactive } from 'vue';
+import { computed, defineAsyncComponent, reactive } from 'vue';
 import {
   dateToFormat,
   StockOrderType,
@@ -1576,17 +1576,11 @@ import {
   onlineBoardProductionTableConfig
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import {
   IOperationTableProduction,
   IOperationTableProductionEmit
 } from './interfaces/interface';
 import { showMessage } from '@/utils';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
-import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPathMetaloworking.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { getTimeFromMinute } from '@/utils/time';
 import usePopover from '@/extensions/popover/use-popover';
@@ -1594,7 +1588,6 @@ import TableImage from '@/UI/TableImage.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
-import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
@@ -1605,16 +1598,49 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { DateAlertMessage } from '@/utils/enums';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
-import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import { isClientError } from '@pksep/reqi';
 import Loader from '@/UI/Loader.vue';
 import useProductionTask from '@/api/production-task';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
-import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed')
+);
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct')
+);
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed')
+);
+const ModalOperationPathMetaloworking = defineAsyncComponent(
+  () => import('@/components/Metalloworking/ModalOperationPathMetaloworking')
+);
+const ModalOperationPath = defineAsyncComponent(
+  () => import('@/components/Assembly/ModalOperationPath')
+);
+const ModalOperationByPt = defineAsyncComponent(
+  () => import('@/components/ProductionTask/ModalOperationByPt')
+);
+const ModalProductionTaskByParents = defineAsyncComponent(
+  () =>
+    import(
+      '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents'
+    )
+);
+const ModalOneProductionTaskNew = defineAsyncComponent(
+  () => import('@/components/Production/ModalOneProductionTaskNew')
+);
+const ModalWorkersForIzd = defineAsyncComponent(
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd')
+);
+const ModalShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipments')
+);
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();

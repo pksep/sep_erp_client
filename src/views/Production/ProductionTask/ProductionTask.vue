@@ -74,6 +74,7 @@
             data-tour-id="ProductionTask-CreateButton"
             size="small"
             style="margin-left: auto; margin-top: 15px"
+            :disabled="!ModalSelectProductionType"
             @click="toGoCreateProductionPage"
           >
             Создание ПЗ
@@ -162,8 +163,13 @@
 
 <script setup lang="ts">
 import TaskTable from '@/views/Production/ProductionTask/TaskTable.vue';
-import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
-import { onMounted, reactive, computed, watch } from 'vue';
+import {
+  onMounted,
+  reactive,
+  computed,
+  watch,
+  defineAsyncComponent
+} from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
@@ -176,11 +182,9 @@ import {
 } from '@pksep/zod-shared';
 import TOperationList from '@/views/Production/ProductionTask/TOpearationList.vue';
 import { useRouter } from 'vue-router';
-import ModalSelectProductionType from '@/views/Production/ProductionTask/ModalSelectProductionType.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
-import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
 import { useTour } from '@/extensions/use-tour';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
@@ -188,6 +192,19 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { Loader } from '@pksep/yui';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { productionTaskTour } from './production-task.tour';
+
+const ModalSelectProductionType = defineAsyncComponent(
+  () =>
+    import('@/views/Production/ProductionTask/ModalSelectProductionType.vue')
+);
+
+const ModalOneProductionTaskNew = defineAsyncComponent(
+  () => import('@/components/Production/ModalOneProductionTaskNew.vue')
+);
+
+const TaskByUsersTable = defineAsyncComponent(
+  () => import('@/views/Production/ProductionTask/TaskByUsersTable.vue')
+);
 
 const router = useRouter();
 const onboardingStore = useOnboardingStore();

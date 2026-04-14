@@ -180,7 +180,6 @@ import {
   IModalProductionTaskOneNewProps,
   IProductionTaskConsumerOrder
 } from '@/views/Production/ProductionTask/interfaces/production-task';
-import ModalPTSort from '@/views/Production/ProductionTask/ModalPTSort.vue';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
 import { isClientError } from '@pksep/reqi';
 import {
@@ -189,7 +188,17 @@ import {
   ModelUser,
   StockOrderType
 } from '@pksep/zod-shared';
-import { computed, onUnmounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onUnmounted,
+  reactive,
+  watch
+} from 'vue';
+
+const ModalPTSort = defineAsyncComponent(
+  () => import('@/views/Production/ProductionTask/ModalPTSort.vue')
+);
 
 defineOptions({
   name: 'ModalOneProductionTaskNew'

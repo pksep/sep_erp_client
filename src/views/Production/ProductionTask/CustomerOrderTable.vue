@@ -57,13 +57,16 @@
 </template>
 
 <script setup lang="ts">
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { IProductionTaskConsumerOrder } from '@/views/Production/ProductionTask/interfaces/production-task';
-import { reactive } from 'vue';
+import { defineAsyncComponent, reactive } from 'vue';
 
 defineOptions({
   name: 'CustomerOrderTable'
 });
+
+const ModalShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipments.vue')
+);
 
 defineProps<{
   orders: IProductionTaskConsumerOrder[];
