@@ -1,12 +1,6 @@
 <template>
-  <div class="shipments-content" :data-testid="props.dataTestid">
-    <div
-      :class="{
-        'in-modal': props.inModal,
-        'is-sclad': props.isSclad
-      }"
-      :data-testid="`${props.dataTestid}-Table-Wrapper`"
-    >
+  <div class="shipments-content in-modal" :data-testid="props.dataTestid">
+    <div :data-testid="`${props.dataTestid}-Table-Wrapper`">
       <div class="table-section">
         <YTable
           id="tableshipments"
@@ -36,6 +30,7 @@
                   @update:model-value="checked => handleCheckAll(checked)"
                 />
               </YTableTh>
+
               <YTableTh
                 id="check"
                 class="table-yui-kit__th colored"
@@ -45,6 +40,7 @@
               >
                 {{ ' ' }}
               </YTableTh>
+
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Number"
@@ -53,6 +49,7 @@
               >
                 №
               </YTableTh>
+
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Order"
@@ -61,6 +58,7 @@
               >
                 Заказ
               </YTableTh>
+
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Article"
@@ -69,6 +67,7 @@
               >
                 Артикул изделия
               </YTableTh>
+
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Name"
@@ -77,6 +76,7 @@
               >
                 Наименование изделия
               </YTableTh>
+
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityPies"
@@ -85,6 +85,7 @@
               >
                 Потребность по заказам покупателя
               </YTableTh>
+
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityDays"
@@ -93,6 +94,7 @@
               >
                 Кол-во дней
               </YTableTh>
+
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-RemainDays"
@@ -112,7 +114,6 @@
               </YTableTh>
 
               <YTableTh
-                v-if="shipmentSclad"
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Buyer"
                 width="179"
@@ -122,7 +123,6 @@
               </YTableTh>
 
               <YTableTh
-                v-if="shipmentSclad"
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-LevelComplectation"
                 width="122"
@@ -143,10 +143,6 @@
               <YTableTh
                 class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date"
                 data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
-                :class="{
-                  'shipments-content__th_warehouse-readiness-date-storage':
-                    props.isSclad
-                }"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
               >
                 Дата плановой готовности склада
@@ -329,20 +325,16 @@
                   @click.stop="handleClickName(shipments.product?.id)"
                   @dblclick.stop="handleClickName(shipments.product?.id)"
                 >
-                  <div
-                    class="table-yui-kit__wrapper"
-                    :data-testid="`${props.dataTestid}-Product-Wrapper`"
+                  <TableNameCell
+                    :attention="shipments.product?.attention"
+                    :data-testid="`${props.dataTestid}-TableNameCell`"
+                    :description="shipments.product?.description"
+                    :discontinued="shipments.product?.discontinued"
                   >
                     {{
-                      shipments.product
-                        ? shipments.product.name
-                        : 'Нет Изделия'
-                    }}<AlertTriangle
-                      v-if="shipments.product?.attention"
-                      :text="shipments.product?.description"
-                    />
-                    <DiscontinuedIcon v-if="shipments.product?.discontinued" />
-                  </div>
+                      shipments.product ? shipments.product.name : 'Нет Изделия'
+                    }}
+                  </TableNameCell>
                 </YTableTd>
 
                 <!-- Количество шт -->
@@ -399,12 +391,12 @@
                 </YTableTd>
 
                 <!-- Покупатель -->
-                <YTableTd v-if="shipmentSclad" class="table-yui-kit__td left">
+                <YTableTd class="table-yui-kit__td left">
                   {{ shipments.company?.name || '-' }}
                 </YTableTd>
 
                 <!-- Уровень комплектации -->
-                <YTableTd v-if="shipmentSclad" class="table-yui-kit__td left">
+                <YTableTd class="table-yui-kit__td left">
                   <div class="shipments-table__wrapper">
                     <TableProgressCell :percent="shipments.lvl_complectation" />
                   </div>
@@ -442,22 +434,7 @@
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
                   @click.stop
                 >
-                  <div v-if="isSclad" class="shipments-content__wrapper">
-                    <YCalendar
-                      is-select-time
-                      :disabled="!shipments.stockOrderItemId"
-                      :set-date="shipments.warehouseReadinessDate"
-                      @change="
-                        value =>
-                          handleChangeWarehouseDate(
-                            value,
-                            shipments.stockOrderItemId
-                          )
-                      "
-                    />
-                  </div>
-
-                  <div v-else class="center">
+                  <div class="center">
                     {{
                       getLocalDateAndTime(
                         shipments.warehouseReadinessDate,
@@ -535,7 +512,7 @@
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                :colspan="enableSelecting ? 14 : inModal ? 13 : 15"
+                :colspan="enableSelecting ? 14 : 15"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
@@ -626,27 +603,49 @@ import {
   ModelProduct,
   IPaginationReturnData
 } from '@pksep/zod-shared';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
-import ModalDescription from '@/UI/ModalDescription';
-import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
-import { reactive, computed, watch, onMounted, nextTick, ref } from 'vue';
+import {
+  reactive,
+  computed,
+  watch,
+  onMounted,
+  nextTick,
+  ref,
+  defineAsyncComponent
+} from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
-import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useAssembleStore } from '@/stores/assemble';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getTimeFromMinute } from '@/utils/time';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import useStockOrder from '@/api/stock-order';
 import { isClientError } from '@pksep/reqi';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+
+const ModalShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipments.vue')
+);
+const ModalOpenFile = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalOpenFile.vue')
+);
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription')
+);
+const ModalAddWaybill = defineAsyncComponent(
+  () => import('@/components/Sclad/Complect/ModalAddWaybill.vue')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+const ModalShipmentComplect = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipmentComplect.vue')
+);
+const ModalCompany = defineAsyncComponent(
+  () => import('@/components/Company/ModalCompany.vue')
+);
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -1089,32 +1088,8 @@ defineExpose({
 </script>
 
 <style scoped>
-div.shipments-content {
-  &:not(:has(.in-modal)).is-sclad {
-    height: fit-content;
-    height: calc(100vh - 318px);
-  }
-
-  &:not(:has(.is-sclad)):not(:has(.in-modal)) {
-    height: calc(100vh - 290px);
-    background-color: var(--white);
-    border-radius: 10px;
-
-    .shipments-table {
-      height: calc(100vh - 300px);
-    }
-  }
-
-  & .is-sclad {
-    & .table-section {
-      background-color: var(--white);
-      border-radius: 10px;
-    }
-  }
-}
-
 .shipments-table {
-  height: calc(100vh - 320px);
+  max-height: calc(100vh - 320px);
   color: var(--text-color);
 
   & th {
