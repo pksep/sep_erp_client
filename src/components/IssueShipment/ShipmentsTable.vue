@@ -621,8 +621,6 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 import { getTimeFromMinute } from '@/utils/time';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
-import useStockOrder from '@/api/stock-order';
-import { isClientError } from '@pksep/reqi';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const ModalShipments = defineAsyncComponent(
@@ -649,8 +647,6 @@ const ModalCompany = defineAsyncComponent(
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
-
-const { fetchSetWarehouseReadinessDate } = useStockOrder();
 
 const emit = defineEmits(['unmount', 'select', 'delete', 'setProps']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
