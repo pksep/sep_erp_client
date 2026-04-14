@@ -166,33 +166,6 @@
               >
                 Дата фактической отгрузки
               </YTableTh>
-
-              <YTableTh
-                class="table-yui-kit__th table-yui-kit__cell_time-on-mo colored"
-                data-tour-id="IssueShipment-Table-TimeMetalloworking"
-                width="85"
-                :data-testid="`${props.dataTestid}-Thead-TimeMetalloworking`"
-              >
-                Время на МО ч/мин
-              </YTableTh>
-
-              <YTableTh
-                class="table-yui-kit__th table-yui-kit__cell_time-on-assembly colored"
-                data-tour-id="IssueShipment-Table-TimeAssemble"
-                width="90"
-                :data-testid="`${props.dataTestid}-Thead-TimeAssemble`"
-              >
-                Время на сборку ч/мин
-              </YTableTh>
-
-              <YTableTh
-                class="table-yui-kit__th table-yui-kit__cell_total-time colored"
-                data-tour-id="IssueShipment-Table-TimeAtAll"
-                width="120"
-                :data-testid="`${props.dataTestid}-Thead-TimeAtAll`"
-              >
-                Общая трудоемкость ч/мин
-              </YTableTh>
             </YHeadTableRow>
           </template>
 
@@ -211,7 +184,7 @@
           <template #body>
             <template v-if="state.loader">
               <YTableRow v-for="l in 25" :key="l" class="shipments-table__row">
-                <YTableTd v-for="i in 18" :key="i" class="shipments-table__td">
+                <YTableTd v-for="i in 15" :key="i" class="shipments-table__td">
                   <YSkeleton class="shipments-table__skeleton" />
                 </YTableTd>
               </YTableRow>
@@ -461,85 +434,12 @@
                 >
                   {{ getLocalDate(shipments.date_shipments) }}
                 </YTableTd>
-
-                <!-- Время на МО ч/мин -->
-                <YTableTd
-                  class="table-yui-kit__td table-yui-kit__cell_time-on-mo center"
-                  width="85"
-                  :data-testid="`${props.dataTestid}-Product-TimeMO${shipments.id}`"
-                >
-                  {{
-                    calculateProducitonTime(
-                      shipments?.product?.production_time_metalloworking
-                    )
-                  }}
-                </YTableTd>
-
-                <!-- Время на сборку ч/мин -->
-                <YTableTd
-                  class="table-yui-kit__td table-yui-kit__cell_time-on-assembly center"
-                  width="90"
-                  :data-testid="`${props.dataTestid}-Product-TimeAssemble${shipments.id}`"
-                >
-                  {{
-                    calculateProducitonTime(
-                      shipments?.product?.production_time_assemble
-                    )
-                  }}
-                </YTableTd>
-
-                <!-- Общая трудоемкость ч/мин -->
-                <YTableTd
-                  class="table-yui-kit__td table-yui-kit__cell_total-time center"
-                  width="104"
-                  :data-testid="`${props.dataTestid}-Product-TotalTime${shipments.id}`"
-                >
-                  {{ calculateTotalProducitonTime(shipments?.product) }}
-                </YTableTd>
               </YTableRow>
             </template>
 
             <YTableRow v-if="state.isPaginating" class="shipments-table__row">
-              <YTableTd v-for="i in 18" :key="i" class="shipments-table__td">
+              <YTableTd v-for="i in 15" :key="i" class="shipments-table__td">
                 <YSkeleton class="shipments-table__skeleton" />
-              </YTableTd>
-            </YTableRow>
-
-            <YTableRow
-              v-if="state.getShipments?.length"
-              class="table-yui-kit__tr table-yui-kit__tr_total"
-              :data-testid="`${props.dataTestid}-Tbody-Total`"
-            >
-              <YTableTd
-                class="table-yui-kit__td table-yui-kit__td_result"
-                :colspan="enableSelecting ? 14 : 15"
-                :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
-              >
-                Итого:
-              </YTableTd>
-
-              <!-- Н/Ч требуется -->
-              <YTableTd
-                class="table-yui-kit__td center shipments-content__cell_time-on-work"
-                :data-testid="`${props.dataTestid}-Tbody-Total-TimeOnMO`"
-              >
-                {{ state.totalMetalloworkingTime }}
-              </YTableTd>
-
-              <!--  Н/Ч выполнено -->
-              <YTableTd
-                class="table-yui-kit__td center shipments-content__cell_time-on-assembly"
-                :data-testid="`${props.dataTestid}-Tbody-Total-TimeOnAssembly`"
-              >
-                {{ state.totalAssemblyTime }}
-              </YTableTd>
-
-              <!-- Н/Ч выполнено -->
-              <YTableTd
-                class="table-yui-kit__td center shipments-content__cell_total-time"
-                :data-testid="`${props.dataTestid}-Tbody-Total-TotalTime`"
-              >
-                {{ state.totalTime }}
               </YTableTd>
             </YTableRow>
           </template>
@@ -659,10 +559,7 @@ const props = withDefaults(defineProps<IShipmentsTableProps>(), {
 const state = reactive({
   selectedShipment: null,
   activedShipment: null,
-  tr: null,
   openPopover: {},
-  select_tr: null,
-  description_show: false,
   disabledStatuses: ['Отгружено', 'Удалено'],
 
   arrShipmentsState: [],
@@ -684,7 +581,6 @@ const state = reactive({
   showModalShipments: false,
   showShipmentComplectModal: false,
   isScrolling: false,
-  enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
   sortStatusFromProps: [statusShipment.order, statusShipment.overbue],
   currentPage: 0,
   buyerIdFromProps: 0,
