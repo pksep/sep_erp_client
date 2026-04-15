@@ -410,12 +410,13 @@
                         :rowspan="kitsLength(ass) + 1"
                         @click.stop="showInformIzdel(ass)"
                       >
-                        {{ ass.cbed?.name }}
-                        <AlertTriangle
-                          v-if="ass?.cbed?.attention"
-                          :text="ass?.cbed?.description"
-                        />
-                        <DiscontinuedIcon v-if="ass.cbed?.discontinued" />
+                        <TableNameCell
+                          :attention="ass.cbed?.attention"
+                          :description="ass?.cbed?.description"
+                          :discontinued="ass.cbed?.discontinued"
+                        >
+                          {{ ass.cbed?.name }}
+                        </TableNameCell>
                       </YTableTd>
 
                       <!-- Заказано -->
@@ -735,31 +736,55 @@ import {
   openInNewTab
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalComplectKit';
-import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalDescription from '@/UI/ModalDescription.vue';
-import ModalUsersList from '@/components/Users/ModalListUser';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalListWaybillForStock from '@/components/Sclad/Complect/ModalListWaybillForStock';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+  watch
+} from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import { useShipmentStore } from '@/stores/shipments';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
-import ModalComments from '@/UI/ModalComments.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct')
+);
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription')
+);
+const ModalComments = defineAsyncComponent(() => import('@/UI/ModalComments'));
+const ModalUsersList = defineAsyncComponent(
+  () => import('@/components/Users/ModalListUser')
+);
+const ModalListWaybillForStock = defineAsyncComponent(
+  () => import('@/components/Sclad/Complect/ModalListWaybillForStock')
+);
+const ModalComplectKit = defineAsyncComponent(
+  () => import('@/components/Sclad/Complect/ComplectKit/ModalComplectKit')
+);
+const ModalUncomplectKit = defineAsyncComponent(
+  () => import('@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit')
+);
+const ModalConfirm = defineAsyncComponent(() => import('@/UI/ModalConfirm'));
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();

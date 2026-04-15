@@ -634,7 +634,14 @@
 import * as XLSX from 'xlsx';
 import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils';
-import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleScladTable } from '@/views/Assembly/extenstions/use-assembly-sclad-table';
 import { useTour } from '@/extensions/use-tour';
@@ -645,23 +652,12 @@ import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
-import ModalUsersList from '@/components/Users/ModalListUser.vue';
-import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ModalDescription from '@/UI/ModalDescription.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import TableImage from '@/UI/TableImage.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 import {
@@ -683,7 +679,43 @@ import { type AssembleTableBodyItem } from '@/views/Assembly/interfaces/interfac
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import printJS from 'print-js';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+const ModalWorkingsOperations = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalWorkingsOperations.vue')
+);
+const ModalOperationPath = defineAsyncComponent(
+  () => import('@/components/Assembly/ModalOperationPath.vue')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+const ModalUsersList = defineAsyncComponent(
+  () => import('@/components/Users/ModalListUser.vue')
+);
+const ModalAttachFileComponent = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalAttachFileComponent.vue')
+);
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
+const ModalNeedShipmentsToSclad = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
+);
+const ModalWorkersForIzd = defineAsyncComponent(
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+const ModalShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipments.vue')
+);
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();

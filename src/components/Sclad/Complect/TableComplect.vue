@@ -345,21 +345,13 @@
                 @click.stop="handleClickName(item.entityId)"
                 @dblclick.stop
               >
-                <div class="table-complect__name-wrapper">
+                <TableNameCell
+                  :attention="item.attention"
+                  :description="item?.description"
+                  :discontinued="item.discontinued"
+                >
                   {{ item.name }}
-
-                  <div class="table-complect__icons">
-                    <DiscontinuedIcon
-                      v-if="item.discontinued"
-                      class="parent-filter__table-td__name-discontuned"
-                    />
-
-                    <AlertTriangle
-                      v-if="item?.attention"
-                      :text="item?.description"
-                    />
-                  </div>
-                </div>
+                </TableNameCell>
               </YTableTd>
 
               <!-- Заказано -->
@@ -773,10 +765,6 @@
 </template>
 
 <script setup lang="ts">
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import {
   ITableComplectEmit,
   ITableComplectItem,
@@ -784,22 +772,22 @@ import {
   ITableComplectKitWithAction,
   ITableComplectNewProps
 } from '@/components/Sclad/Complect/interfaces/interfaces';
-import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
-import ModalDeficitForObjectNew from '@/components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import BaseImage from '@/UI/Files/BaseImage.vue';
-import ModalDescription from '@/UI/ModalDescription.vue';
 import {
   ActionEntityTypes,
   IzdType,
   ModelComment,
   PositionItemType
 } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
-import ModalComments from '@/UI/ModalComments.vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  useTemplateRef,
+  watch
+} from 'vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
@@ -812,6 +800,34 @@ import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import { Table } from '@pksep/yui';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct')
+);
+const ModalOperationPath = defineAsyncComponent(
+  () => import('@/components/Assembly/ModalOperationPath')
+);
+const ModalDeficitForObjectNew = defineAsyncComponent(
+  () =>
+    import('@/components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject')
+);
+const ModalAddWaybill = defineAsyncComponent(
+  () => import('@/components/Sclad/Complect/ModalAddWaybill')
+);
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription')
+);
+const ModalComments = defineAsyncComponent(() => import('@/UI/ModalComments'));
+const ModalHistoryAction = defineAsyncComponent(
+  () => import('@/components/Editor/ModalHistoryAction')
+);
 
 defineOptions({
   name: 'TableComplectNew'
