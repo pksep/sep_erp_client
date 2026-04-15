@@ -93,7 +93,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       if (!result) return null;
 
-      if (data.page === 0)
+      if (data.page === 0 && !data.isComplect)
         this._countOnlineBoardReandessToComplectation =
           result.complect?.length || 0;
 
@@ -123,9 +123,9 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       if (!result) return null;
 
-      if (data.page === 0)
+      if (data.page === 0 && !data.isComplect)
         this._countOnlineBoardProductionReandessToComplectation =
-          result.complect?.length;
+          result.complect?.length || 0;
 
       if (data.page) {
         this.pushOnlineBoardProductionItems(result.rows, result.count);

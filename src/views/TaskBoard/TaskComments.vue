@@ -8,17 +8,17 @@
     Комментарии станут доступны после сохранения задачи
   </div>
 
-  <!-- <CommentsPanel
+  <CommentsPanel
     v-else
+    :data-testid="dataTestid"
     :entity-id="taskId"
     :entity-type="ActionEntityTypes.tasks"
-    :data-testid="dataTestid"
-  /> -->
+  />
 </template>
 
 <script setup lang="ts">
-// import { ActionEntityTypes } from '@pksep/zod-shared';
-// import CommentsPanel from '@/components/Comments/CommentsPanel.vue';
+import { ActionEntityTypes } from '@pksep/zod-shared';
+import CommentsPanel from '@/components/Comments/CommentsPanel.vue';
 
 defineOptions({ name: 'TaskComments' });
 

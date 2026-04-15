@@ -192,6 +192,17 @@ export const onlineBoardProductionTour: TourStep[] = [
   },
   {
     attachTo: {
+      element:
+        '[data-tour-id="OperationTableProduction-thWarehouseReadinessDate"]'
+    },
+    content: {
+      title: 'Дата плановой готовности склада',
+      description:
+        'Дата, к которой необходимо произвести сущность, по требованию склада.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="OperationTableProduction-thPlanDate"]'
     },
     content: {

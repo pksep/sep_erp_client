@@ -68,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import type {
   IParentFilterType,
   IParentFilterEmits,
@@ -79,10 +79,22 @@ import type {
 import ParentFilterTable from './ParentFilterTable.vue';
 import ModalBaseProduct from '@/components/BaseProduct/ModalBaseProductNew.vue';
 
+import { useProductStore } from '@/stores/product';
+import { useCbedStore } from '@/stores/cbed';
+import { useDetalStore } from '@/stores/detal';
+import { EntityTypes } from '@pksep/zod-shared';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
+
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
+
 const props = withDefaults(defineProps<IParentFilterType>(), {
   dataTestid: 'ParentFilter',
   isShowDetal: true,
-  multiple: false
+  multiple: false,
+  initialIds: () => []
 });
 
 const emits = defineEmits<IParentFilterEmits>();
@@ -92,6 +104,59 @@ const state = reactive({
   isParentFilterOpened: false,
   items: []
 });
+
+const fetchInitialItems = async () => {
+  if (!props.initialIds || props.initialIds.length === 0) {
+    if (state.items.length) state.items = [];
+    return;
+  }
+
+  try {
+    const fetchedItems = await Promise.all(
+      props.initialIds.map(async item => {
+        let fetchedEntity = null;
+        if (item.type === EntityTypes.product) {
+          fetchedEntity = await productStore.getAllProductByIdLight(item.id);
+        } else if (item.type === EntityTypes.cbed) {
+          fetchedEntity = await cbedStore.getOneCbEdById({
+            id: item.id,
+            isExtension: false
+          });
+        } else if (item.type === EntityTypes.detal) {
+          fetchedEntity = await detalStore.getOneDetal({
+            id: item.id,
+            modelsInclude: []
+          });
+        }
+
+        if (fetchedEntity) {
+          return {
+            ...fetchedEntity,
+            type: item.type
+          } as EntriesEntityType;
+        }
+        return null;
+      })
+    );
+
+    state.items = fetchedItems.filter(
+      item => item !== null
+    ) as EntriesEntityType[];
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+};
+
+watch(
+  () => props.initialIds,
+  () => fetchInitialItems(),
+  { deep: true, immediate: true }
+);
 
 const handleBaseProduct = (): void => {
   state.openBaseProduct = true;

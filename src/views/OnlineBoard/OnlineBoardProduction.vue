@@ -424,6 +424,7 @@ const handlePaginate = (event: Event): void => {
     try {
       state.isPaginating = true;
       state.page++;
+
       state.items = state.items.concat(await unmountRefreshFilter());
     } finally {
       state.isPaginating = false;
@@ -434,7 +435,7 @@ const handlePaginate = (event: Event): void => {
     event,
     fetchFunction: paginationFetch,
     itemsCount: state.itemsTotalCount,
-    itemsLength: getOnlineBoardItems.value?.length || 0,
+    itemsLength: state.items.length || 0,
     state: state,
     scrollElement: '.scroll-wrapper__slot'
   });
