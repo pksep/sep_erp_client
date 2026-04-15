@@ -12,6 +12,7 @@
       />
 
       <FilterSubdivision
+        v-if="state.type === StockOrderType.ass"
         v-model="state.subdivision"
         :disabled="isDisabledSubdivision"
         @change="handleChangeSubdivision"
