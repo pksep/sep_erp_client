@@ -189,7 +189,6 @@ import {
   ActionEntityTypes
 } from '@pksep/zod-shared';
 import { useCompanyStore } from '@/stores/company';
-import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
