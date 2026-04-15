@@ -94,7 +94,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { reactive, computed } from 'vue';
+import { reactive, computed, defineAsyncComponent } from 'vue';
 
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
@@ -103,9 +103,6 @@ import { useCbedStore } from '@/stores/cbed';
 
 import OstatkiPCBDTable from '@/components/Sclad/OstatkPCBD/OstatkiPCBDTable.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import {
   ActionEntityTypes,
   EntityTypes,
@@ -114,6 +111,16 @@ import {
   GetRemainsProductDtoZodType,
   ParentTypeEnum
 } from '@pksep/zod-shared';
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
 
 const cbedStore = useCbedStore();
 const productStore = useProductStore();
