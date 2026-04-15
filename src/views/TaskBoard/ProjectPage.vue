@@ -5,70 +5,113 @@
     <template #default>
       <div class="project-page" data-testid="ProjectPage-Main">
         <!-- Правая панель (позже будет канбан) -->
-        <div class="project-page__content">
-          <!-- Кнопка добавить доску -->
-          <div class="project-page__toolbar">
-            <YButton
-              data-testid="ProjectPage-AddBoardBtn"
-              size="small"
-              type="primary"
-              @click="openCreateBoard"
-            >
-              <template v-slot:left-icon>
-                <YIcon height="16" name="plus" width="16" />
-              </template>
-              Добавить доску
-            </YButton>
-          </div>
+        <div
+          class="project-page__content-wrap"
+          :class="{
+            'project-page__content-wrap--collapsed':
+              state.isBoardsPanelCollapsed
+          }"
+        >
+          <button
+            aria-label="Свернуть или развернуть панель досок"
+            class="project-page__collapse-button"
+            type="button"
+            @click="toggleBoardsPanel"
+          >
+            <YIcon
+              :name="
+                state.isBoardsPanelCollapsed ? 'chevron-right' : 'chevron-left'
+              "
+              :width="14"
+            />
+          </button>
 
-          <!-- Список досок -->
-          <div class="project-page__boards" data-testid="ProjectPage-Boards">
+          <div
+            class="project-page__content"
+            :class="{
+              'project-page__content--collapsed': state.isBoardsPanelCollapsed
+            }"
+          >
+            <!-- Кнопка добавить доску -->
             <div
-              v-for="(board, idx) in boards"
-              :key="board.id"
-              class="board-item"
-              data-testid="ProjectPage-BoardItem"
-              draggable="true"
+              class="project-page__toolbar"
               :class="{
-                'board-item--active': selectedBoardId === board.id,
-                'board-item--drag-over': state.boardDropIndex === idx
+                'project-page__toolbar--collapsed': state.isBoardsPanelCollapsed
               }"
-              @click="selectBoard(board.id)"
-              @dragend="onBoardDragEnd"
-              @dragleave="onBoardDragLeave"
-              @dragover.prevent="onBoardDragOver(idx)"
-              @dragstart.stop="onBoardDragStart(idx, $event)"
-              @drop.prevent="onBoardDrop(idx)"
             >
-              <div class="board-item__header">
-                <div class="board-item__avatar">
-                  {{ getInitials(board.title) }}
-                </div>
-                <span class="board-item__title">{{ board.title }}</span>
-                <button
-                  class="board-item__menu-btn"
-                  data-testid="ProjectPage-BoardEdit"
-                  @click.stop="openEditBoard(board)"
-                >
-                  <YIcon
-                    color="var(--text-neutral-color)"
-                    name="editing"
-                    :height="16"
-                    :width="16"
-                  />
-                </button>
-              </div>
-              <div class="board-item__footer">
-                <span class="board-item__date">{{
-                  getBoardPeriod(board)
-                }}</span>
-                <span class="board-item__tasks"
-                  >{{ board.tasksCount }} задач</span
-                >
-              </div>
+              <YButton
+                class="project-page__add-board-button"
+                data-testid="ProjectPage-AddBoardBtn"
+                size="small"
+                type="primary"
+                :class="{
+                  'project-page__add-board-button--collapsed':
+                    state.isBoardsPanelCollapsed
+                }"
+                @click="openCreateBoard"
+              >
+                <template v-slot:left-icon>
+                  <YIcon height="16" name="plus" width="16" />
+                </template>
+                <span v-if="!state.isBoardsPanelCollapsed">Добавить доску</span>
+              </YButton>
             </div>
 
-            <!-- Пустое состояние -->
+            <!-- Список досок -->
+            <div class="project-page__boards" data-testid="ProjectPage-Boards">
+              <div
+                v-for="(board, idx) in boards"
+                :key="board.id"
+                class="board-item"
+                data-testid="ProjectPage-BoardItem"
+                :class="{
+                  'board-item--collapsed': state.isBoardsPanelCollapsed,
+                  'board-item--active': selectedBoardId === board.id,
+                  'board-item--drag-over': state.boardDropIndex === idx
+                }"
+                :draggable="!state.isBoardsPanelCollapsed"
+                @click="selectBoard(board.id)"
+                @dragend="onBoardDragEnd"
+                @dragleave="onBoardDragLeave"
+                @dragover.prevent="onBoardDragOver(idx)"
+                @dragstart.stop="onBoardDragStart(idx, $event)"
+                @drop.prevent="onBoardDrop(idx)"
+              >
+                <div class="board-item__header">
+                  <div class="board-item__avatar">
+                    {{ getInitials(board.title) }}
+                  </div>
+                  <template v-if="!state.isBoardsPanelCollapsed">
+                    <span class="board-item__title">{{ board.title }}</span>
+                    <button
+                      class="board-item__menu-btn"
+                      data-testid="ProjectPage-BoardEdit"
+                      @click.stop="openEditBoard(board)"
+                    >
+                      <YIcon
+                        color="var(--text-neutral-color)"
+                        name="editing"
+                        :height="16"
+                        :width="16"
+                      />
+                    </button>
+                  </template>
+                </div>
+                <div
+                  v-if="!state.isBoardsPanelCollapsed"
+                  class="board-item__footer"
+                >
+                  <span class="board-item__date">{{
+                    getBoardPeriod(board)
+                  }}</span>
+                  <span class="board-item__tasks"
+                    >{{ board.tasksCount }} задач</span
+                  >
+                </div>
+              </div>
+
+              <!-- Пустое состояние -->
+            </div>
           </div>
         </div>
 
@@ -130,6 +173,9 @@
               </span>
               <!-- Кнопки справа -->
               <div class="board-column__actions">
+                <span class="board-column__tasks-count">
+                  {{ getColumnTasks(col.id).length }}
+                </span>
                 <button
                   class="board-column__action-btn"
                   data-testid="ProjectPage-ColumnMenu"
@@ -233,7 +279,7 @@
           </div>
 
           <!-- Плашка добавления колонки -->
-          <div v-if="selectedBoardId" class="board-column">
+          <div v-if="selectedBoardId" class="board-column board-column--add">
             <!-- Режим ввода названия -->
             <input
               v-if="state.isAddingColumn"
@@ -288,6 +334,16 @@
     <template #title>Удалить Задачу</template>
     Вы уверены, что хотите удалить задачу №{{ state.deletingTaskNumber }}?
   </ModalConfirm>
+
+  <ModalConfirm
+    data-testid="ProjectPage-DetachTaskConfirm"
+    :open="state.isDetachTaskConfirmOpen"
+    @unmount-close="closeDetachTaskConfirm"
+    @unmount-confirm="confirmDetachTask"
+  >
+    <template #title>Открепить Задачу</template>
+    Вы действительно хотите открепить задачу от родительской?
+  </ModalConfirm>
   <ModalBoard
     data-testid="ProjectPage-CreateBoardModal"
     :open="state.isCreateModalOpen"
@@ -318,6 +374,7 @@
     :task="state.editingTask"
     :users="usersOptions"
     @create-subtask="createSubtask"
+    @detach-subtask="askDetachTask"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeTaskModal"
@@ -339,6 +396,7 @@
     :task="state.subtaskEditingTask"
     :users="usersOptions"
     @create-subtask="createSubtask"
+    @detach-subtask="askDetachTask"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeSubtaskModal"
@@ -362,7 +420,9 @@ import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalBoard from '@/views/TaskBoard/ModalBoard.vue';
-import ModalTask from '@/views/TaskBoard/ModalTask.vue';
+import ModalTask, {
+  type ITaskSavePayload
+} from '@/views/TaskBoard/ModalTask.vue';
 import TaskCard from '@/views/TaskBoard/TaskCard.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import DeleteButton from '@/components/UI/DeleteButton.vue';
@@ -454,6 +514,8 @@ const state = reactive({
   subtaskEditingTask: null as ITaskBoardTask | null,
   isDeleteTaskConfirmOpen: false,
   deletingTaskNumber: null as number | null,
+  isDetachTaskConfirmOpen: false,
+  detachingTaskId: null as number | null,
   draggedTask: null as ITaskBoardTask | null,
   taskDragOverColumnId: null as number | null,
   taskDropTarget: null as {
@@ -469,8 +531,15 @@ const state = reactive({
     endDate: Date | null;
   },
   boardDragIndex: null as number | null,
-  boardDropIndex: null as number | null
+  boardDropIndex: null as number | null,
+  isBoardsPanelCollapsed:
+    typeof window !== 'undefined' &&
+    window.localStorage.getItem('task-board-boards-collapsed') === 'true'
 });
+
+const toggleBoardsPanel = () => {
+  state.isBoardsPanelCollapsed = !state.isBoardsPanelCollapsed;
+};
 
 watch(
   () => state.editingColumnId,
@@ -485,6 +554,17 @@ watch(
         }
       });
     }
+  }
+);
+
+watch(
+  () => state.isBoardsPanelCollapsed,
+  value => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    window.localStorage.setItem('task-board-boards-collapsed', String(value));
   }
 );
 
@@ -1095,21 +1175,21 @@ const closeTaskModal = () => {
   void closeTaskLinkModal('task');
 };
 
-const handleCreateTask = async (payload: Record<string, unknown>) => {
+const handleCreateTask = async (payload: ITaskSavePayload) => {
   const columnId = payload.columnId as number;
   const taskPayload = {
-    title: payload.title as string,
-    description: payload.description as string,
-    priority: payload.priority as string,
-    approvalStatus: payload.approvalStatus as string,
-    dueDate: payload.dueDate as Date | null,
-    assigneeIds: (payload.assigneeIds as string[]) || [],
-    tags: (payload.tags as string[]) || []
+    title: payload.title,
+    description: payload.description,
+    priority: payload.priority,
+    approvalStatus: payload.approvalStatus,
+    dueDate: payload.dueDate,
+    assigneeIds: payload.assigneeIds || [],
+    tags: payload.tags || []
   };
 
   const result = state.editingTask
     ? await taskBoardStore.updateTask(state.editingTask.id, taskPayload)
-    : state.pendingParentTaskId || (payload.parentTaskId as number | null)
+    : state.pendingParentTaskId || payload.parentTaskId
       ? await taskBoardStore.createSubtask(
           Number(state.pendingParentTaskId || payload.parentTaskId),
           taskPayload
@@ -1184,15 +1264,15 @@ const openParentTask = (parentId: number) => {
   void replaceTaskQuery(parentId);
 };
 
-const handleSaveSubtask = async (payload: Record<string, unknown>) => {
+const handleSaveSubtask = async (payload: ITaskSavePayload) => {
   const subtaskPayload = {
-    title: payload.title as string,
-    description: payload.description as string,
-    priority: payload.priority as string,
-    approvalStatus: payload.approvalStatus as string,
-    dueDate: payload.dueDate as Date | null,
-    assigneeIds: (payload.assigneeIds as string[]) || [],
-    tags: (payload.tags as string[]) || []
+    title: payload.title,
+    description: payload.description,
+    priority: payload.priority,
+    approvalStatus: payload.approvalStatus,
+    dueDate: payload.dueDate,
+    assigneeIds: payload.assigneeIds || [],
+    tags: payload.tags || []
   };
 
   const result = state.subtaskEditingTask
@@ -1226,6 +1306,60 @@ const updateSubtaskField = async (
   }
 };
 
+const handleDetachSubtask = async (taskId: number) => {
+  const task = tasks.value.find(item => item.id === taskId);
+  if (!task?.parentTaskId) {
+    showError('Подзадача не найдена');
+    return;
+  }
+
+  const result = await taskBoardStore.detachSubtask(taskId);
+  if (!result.ok) {
+    showError(result.message);
+    return;
+  }
+
+  state.pendingParentTaskId = null;
+  const detachedTask =
+    result.data || tasks.value.find(item => item.id === taskId);
+
+  if (!detachedTask) {
+    showError('Не удалось открыть откреплённую задачу');
+    return;
+  }
+
+  await openTaskModal(detachedTask);
+};
+
+const askDetachTask = (taskId: number) => {
+  const task = tasks.value.find(item => item.id === taskId);
+  if (!task?.parentTaskId) {
+    showError('Подзадача не найдена');
+    return;
+  }
+
+  state.detachingTaskId = taskId;
+  if (state.isSubtaskModalOpen) {
+    closeSubtaskModal();
+  } else {
+    closeTaskModal();
+  }
+  state.isDetachTaskConfirmOpen = true;
+};
+
+const closeDetachTaskConfirm = () => {
+  state.isDetachTaskConfirmOpen = false;
+  state.detachingTaskId = null;
+};
+
+const confirmDetachTask = async () => {
+  if (state.detachingTaskId !== null) {
+    await handleDetachSubtask(state.detachingTaskId);
+  }
+
+  closeDetachTaskConfirm();
+};
+
 const askDeleteTask = (taskNumber: number) => {
   state.deletingTaskNumber = taskNumber;
   if (state.isSubtaskModalOpen) {
@@ -1257,7 +1391,7 @@ const confirmDeleteTask = async () => {
 /* Основной контент */
 .project-page {
   display: flex;
-  gap: 16px;
+  gap: 10px;
   align-items: flex-start;
   height: calc(100vh - 159px);
   overflow: hidden;
@@ -1276,9 +1410,26 @@ const confirmDeleteTask = async () => {
   z-index: 2;
 }
 
-.project-page__content {
-  width: 253px;
+.project-page__content-wrap {
+  width: 263px;
   flex-shrink: 0;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+  z-index: 1;
+  background: var(--white);
+  border-radius: 5px;
+  transition: width 0.25s ease;
+}
+
+.project-page__content-wrap--collapsed {
+  width: 64px;
+}
+
+.project-page__content {
+  width: 100%;
+  flex-shrink: 0;
+  box-sizing: border-box;
   background: var(--white);
   border-radius: 5px;
   padding: 10px;
@@ -1286,9 +1437,51 @@ const confirmDeleteTask = async () => {
   flex-direction: column;
   gap: 12px;
   height: 100%;
+  min-height: 0;
   overflow-y: auto;
-  position: relative;
-  z-index: 1;
+  overflow-x: hidden;
+  transition:
+    padding 0.25s ease,
+    background-color 0.25s ease;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.project-page__content::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+  background: transparent;
+}
+
+.project-page__content::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+.project-page__content--collapsed {
+  padding: 10px 6px;
+}
+
+.project-page__collapse-button {
+  position: absolute;
+  right: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  box-shadow: 0 0 22px 0 #00000012;
+  border-radius: 50%;
+  background-color: var(--white);
+  cursor: pointer;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+}
+
+.project-page__collapse-button:hover {
+  background: #f8f9fd;
 }
 
 /* Тулбар с кнопкой */
@@ -1296,7 +1489,13 @@ const confirmDeleteTask = async () => {
   display: flex;
   align-items: center;
   width: 100%;
+  height: 40px;
   flex-shrink: 0;
+  transition: opacity 0.2s ease;
+}
+
+.project-page__toolbar--collapsed {
+  justify-content: center;
 }
 
 .project-page__toolbar :deep(.button-yui-kit) {
@@ -1305,12 +1504,36 @@ const confirmDeleteTask = async () => {
   justify-content: center;
 }
 
+.project-page__toolbar
+  :deep(.project-page__add-board-button--collapsed.button-yui-kit) {
+  width: 40px;
+  min-width: 40px;
+  padding-inline: 0;
+  gap: 0 !important;
+}
+
 /* Список досок */
 .project-page__boards {
   display: flex;
   flex-direction: column;
+  width: 100%;
   gap: 8px;
   padding-bottom: 11px;
+  overflow-x: hidden;
+  transition: opacity 0.2s ease;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.project-page__boards::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+  background: transparent;
+}
+
+.project-page__boards::-webkit-scrollbar-thumb {
+  background: transparent;
 }
 
 /* Карточка доски */
@@ -1328,6 +1551,13 @@ const confirmDeleteTask = async () => {
   cursor: pointer;
   transition: border-color 0.15s;
   box-sizing: border-box;
+}
+
+.board-item--collapsed {
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 10px;
 }
 
 .board-item:hover {
@@ -1352,6 +1582,12 @@ const confirmDeleteTask = async () => {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.board-item--collapsed .board-item__header {
+  justify-content: center;
+  width: auto;
+  margin: 0 auto;
 }
 
 /* Аватар-буква */
@@ -1440,7 +1676,13 @@ const confirmDeleteTask = async () => {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  height: 100%;
+  min-height: 0;
   transition: opacity 0.15s;
+}
+
+.board-column--add {
+  height: auto;
 }
 
 .board-column--dragging {
@@ -1456,6 +1698,7 @@ const confirmDeleteTask = async () => {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
   height: 50px;
   background: var(--white);
   border-radius: 5px;
@@ -1469,12 +1712,28 @@ const confirmDeleteTask = async () => {
   gap: 8px;
   margin-top: 8px;
   flex: 1;
-  min-height: 102px;
+  min-height: 0;
+  padding-bottom: 2px;
   border-radius: 5px;
   border: 2px dashed transparent;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   transition:
     background 0.15s,
     border-color 0.15s;
+}
+
+.board-column__body {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.board-column__body::-webkit-scrollbar {
+  display: none;
+}
+
+.board-column__body:empty {
+  min-height: 102px;
 }
 
 .board-column__body--drag-over {
@@ -1554,6 +1813,19 @@ const confirmDeleteTask = async () => {
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
+}
+
+.board-column__tasks-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #f3f5fa;
+  color: #757d8a;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 .board-column__action-btn {

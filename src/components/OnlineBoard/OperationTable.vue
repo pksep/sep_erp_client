@@ -66,7 +66,7 @@
 
       <!-- Дата плановой готовности склада -->
       <col
-        v-if="visibleColumns.includes('warehouseReadinessDate')"
+        v-if="visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)"
         style="width: 100px"
       />
 
@@ -262,7 +262,9 @@
         </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes('warehouseReadinessDate')"
+          v-if="
+            visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+          "
           class="operation-table__th"
           data-testid="OperationTable-thWarehouseReadinessDate"
           data-tour-id="OperationTable-thWarehouseReadinessDate"
@@ -544,7 +546,9 @@
 
           <!-- Дата плановой готовности склада -->
           <YTableTd
-            v-if="visibleColumns.includes('warehouseReadinessDate')"
+            v-if="
+              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+            "
             class="operation-table__td"
           >
             <YSkeleton class="operation-table__skeleton" />
@@ -834,7 +838,9 @@
 
           <!-- Дата плановой готовности склада -->
           <YTableTd
-            v-if="visibleColumns.includes('warehouseReadinessDate')"
+            v-if="
+              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+            "
             class="center"
             data-testid="OperationTable-tdWarehouseReadinessDate"
           >
@@ -1038,7 +1044,9 @@
 
           <!-- Дата плановой готовности склада -->
           <YTableTd
-            v-if="visibleColumns.includes('warehouseReadinessDate')"
+            v-if="
+              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+            "
             class="operation-table__td"
           >
             <YSkeleton class="operation-table__skeleton" />

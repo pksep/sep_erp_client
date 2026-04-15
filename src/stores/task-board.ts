@@ -56,10 +56,14 @@ function mapBoard(board: any): ITaskBoardBoard {
     id: board.id,
     title: board.title,
     createdAt: board.createdAt,
-    tasksCount: board.boardColumns?.length || 0,
+    tasksCount: Number(board.tasksCount) || 0,
     startDate: board.startDate ? new Date(board.startDate) : null,
     endDate: board.endDate ? new Date(board.endDate) : null
   };
+}
+
+function getTopLevelTasksCount(tasks: ITaskBoardTask[]): number {
+  return tasks.filter(task => !task.parentTaskId).length;
 }
 
 function toColumnOrder(value: unknown, fallback: number): number {
@@ -255,6 +259,19 @@ export const useTaskBoardStore = defineStore('task_board', {
       this.usersOptions = [];
     },
 
+    syncSelectedBoardTasksCount() {
+      if (!this.selectedBoardId) {
+        return;
+      }
+
+      const selectedBoard = this.boards.find(
+        board => board.id === this.selectedBoardId
+      );
+      if (selectedBoard) {
+        selectedBoard.tasksCount = getTopLevelTasksCount(this.tasks);
+      }
+    },
+
     persistColumnOrder(boardId = this.selectedBoardId) {
       if (!boardId) {
         return;
@@ -406,6 +423,7 @@ export const useTaskBoardStore = defineStore('task_board', {
         this.tasks = Array.isArray(tasksResult.data)
           ? mapTaskList(tasksResult.data)
           : [];
+        this.syncSelectedBoardTasksCount();
         this.persistColumnOrder(boardId);
 
         return { ok: true, message: '', data: this.tasks };
@@ -577,6 +595,7 @@ export const useTaskBoardStore = defineStore('task_board', {
 
         this.columns = this.columns.filter(column => column.id !== columnId);
         this.tasks = this.tasks.filter(task => task.columnId !== columnId);
+        this.syncSelectedBoardTasksCount();
         return { ok: true, message: '' };
       } catch {
         return { ok: false, message: 'Не удалось удалить колонку' };
@@ -724,6 +743,45 @@ export const useTaskBoardStore = defineStore('task_board', {
       }
     },
 
+    async detachSubtask(
+      taskId: number
+    ): Promise<IBoardActionResult<ITaskBoardTask>> {
+      try {
+        const result = await boardApi.updateTask(taskId, {
+          parentTaskId: null
+        });
+        if (!result.ok) {
+          return {
+            ok: false,
+            message: extractBoardApiError(
+              result.data,
+              'Не удалось открепить подзадачу'
+            )
+          };
+        }
+
+        if (this.selectedBoardId) {
+          await this.loadBoardData(this.selectedBoardId);
+        }
+
+        const updatedTask = this.tasks.find(task => task.id === taskId);
+        if (!updatedTask) {
+          return {
+            ok: false,
+            message: 'Откреплённая задача не найдена после обновления'
+          };
+        }
+
+        return {
+          ok: true,
+          message: '',
+          data: cloneTask(updatedTask)
+        };
+      } catch {
+        return { ok: false, message: 'Не удалось открепить подзадачу' };
+      }
+    },
+
     async updateTaskField(taskId: number, field: string, value: unknown) {
       try {
         const payload =
@@ -844,6 +902,7 @@ export const useTaskBoardStore = defineStore('task_board', {
       const mapped = mapTask(task);
       if (!this.tasks.find(item => item.id === mapped.id)) {
         this.tasks.push(mapped);
+        this.syncSelectedBoardTasksCount();
       }
     },
 
@@ -852,11 +911,13 @@ export const useTaskBoardStore = defineStore('task_board', {
       const index = this.tasks.findIndex(item => item.id === mapped.id);
       if (index >= 0) {
         this.tasks.splice(index, 1, mapped);
+        this.syncSelectedBoardTasksCount();
       }
     },
 
     applyTaskDeleted(data: { id: number }) {
       this.tasks = this.tasks.filter(task => task.id !== data.id);
+      this.syncSelectedBoardTasksCount();
     },
 
     applyTaskMoved(data: {
