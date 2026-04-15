@@ -381,6 +381,8 @@ const handlePaginate = (event: Event): void => {
     try {
       state.isPaginating = true;
       state.page++;
+      console.log(state.itemsTotalCount, state.getOnlineBoardItems);
+
       await unmountRefreshFilter();
     } finally {
       state.isPaginating = false;

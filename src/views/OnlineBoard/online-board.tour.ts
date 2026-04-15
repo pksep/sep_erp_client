@@ -144,8 +144,18 @@ export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="OperationTable-thEstimateDate"]' },
     content: {
-      title: 'Расчётная дата',
+      title: 'Расчётная дата изготовления',
       description: 'Ожидаемая дата завершения производства.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationTable-thWarehouseReadinessDate"]'
+    },
+    content: {
+      title: 'Дата плановой готовности склада',
+      description:
+        'Дата, к которой необходимо произвести сущность, по требованию склада.'
     }
   },
   {

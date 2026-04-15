@@ -134,6 +134,16 @@ export const issueShipmentTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-DatePlannedStorageReady"]'
+    },
+    content: {
+      title: 'Дата плановой готовности склада',
+      description:
+        'Дата, к которой необходимо произвести сущность, по требованию склада.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="IssueShipment-Table-DatePlannedLoad"]'
     },
     content: {
