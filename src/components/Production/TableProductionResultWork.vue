@@ -120,7 +120,11 @@
           {{ getTimeFromMinute(item.executionTime) }}
         </YTableTd>
       </YTableRow>
-      <YTableRow class="result-row" :data-testid="`${dataTestid}-Row-Result`">
+
+      <YTableRow
+        class="result-row no-print"
+        :data-testid="`${dataTestid}-Row-Result`"
+      >
         <YTableTd
           class="result-row-title"
           colspan="5"

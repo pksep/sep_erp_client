@@ -14,7 +14,7 @@
         <YCalendar
           data-testid="PrintComplect-DateOrder-Picker"
           is-small
-          :model-value="getLocalDate(state.getOneShipments?.date_order, '-')"
+          :model-value="state.getOneShipments?.date_order"
         />
         <span data-testid="PrintComplect-SelectedProduct-Label"
           >Выбранное изделие:
@@ -43,9 +43,7 @@
         <YCalendar
           data-testid="PrintComplect-planned-shipping-DatePicker"
           is-small
-          :model-value="
-            getLocalDate(state.getOneShipments?.date_shipments, '-')
-          "
+          :model-value="state.getOneShipments?.date_shipments"
         />
         <label
           class="hover"

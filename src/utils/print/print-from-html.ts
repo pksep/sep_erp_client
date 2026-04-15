@@ -55,7 +55,20 @@ export const printFromHtml = (
     type: 'html',
     targetStyles: ['*'],
     ignoreElements: options?.ignoreElements,
-    onLoadingEnd: clearFunction
+    onLoadingEnd: clearFunction,
+    documentTitle: options?.documentTitle,
+    style: `
+    @media print {
+      .no-print {
+          display: none !important;
+        }
+
+        .td:last-child {
+          border-right: 0.5px solid var(--border-color) !important;
+        }
+
+      }
+    `
   });
 };
 
@@ -78,6 +91,14 @@ const initChangesStyles = (
     'max-height': 'none',
     height: 'auto',
     overflow: 'visible'
+  };
+
+  changeStyles['.td:last-child'] = {
+    'border-right': '0.5px solid var(--border-color)'
+  };
+
+  changeStyles['.no-print'] = {
+    display: 'none !important'
   };
 
   changeStyles(root, changesStyles);

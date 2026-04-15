@@ -88,6 +88,146 @@
             :data-testid="`${'AssemblySclad'}-ScrollTable`"
             @unmount-scroll="callPagination"
           >
+            <template #colspan>
+              <!-- checkbox -->
+              <col
+                class="assemble__table-th__checkbox no-print"
+                style="width: 50px"
+              />
+
+              <!-- popover -->
+              <col
+                class="assemble__table-th__popover no-print"
+                style="width: 28px"
+              />
+
+              <!-- № -->
+              <col
+                class="assembly__table-number"
+                style="width: 45px"
+                :class="{
+                  'no-print': !state.checkColumns.has('number')
+                }"
+              />
+
+              <!-- Изображение -->
+              <col
+                class="assembly__table-image"
+                style="width: 140px"
+                :class="{
+                  'no-print': !state.checkColumns.has('image')
+                }"
+              />
+
+              <!-- Тип -->
+              <col
+                class="assembly__table-type"
+                style="width: 70px"
+                :class="{
+                  'no-print': !state.checkColumns.has('type')
+                }"
+              />
+
+              <!-- Обозначение -->
+              <col
+                class="assembly__table-designation"
+                style="width: 160px"
+                :class="{
+                  'no-print': !state.checkColumns.has('designation')
+                }"
+              />
+
+              <!-- Наименование -->
+              <col
+                class="assembly__table-name"
+                style="width: 200px"
+                :class="{
+                  'no-print': !state.checkColumns.has('name')
+                }"
+              />
+
+              <!-- Заказано по ПЗ -->
+              <col
+                class="assembly__table-orderedByPz"
+                style="width: 100px"
+                :class="{
+                  'no-print': !state.checkColumns.has('orderByPz')
+                }"
+              />
+
+              <!-- Заказано на производстве -->
+              <col
+                class="assembly__table-ordered"
+                style="width: 120px"
+                :class="{
+                  'no-print': !state.checkColumns.has('ordered')
+                }"
+              />
+
+              <!-- Дата плановой готовности склада -->
+              <col
+                class="assembly__table-warehouseReadyDate"
+                style="width: 130px"
+                :class="{
+                  'no-print': !state.checkColumns.has('warehouseReadyDate')
+                }"
+              />
+
+              <!-- Дата плановой отгрузки -->
+              <col
+                class="assembly__table-datePlanOrdered"
+                style="width: 100px"
+                :class="{
+                  'no-print': !state.checkColumns.has('datePlanOrdered')
+                }"
+              />
+
+              <!-- Потребность... -->
+              <col
+                class="assembly__table-orderDemand"
+                style="width: 88px"
+                :class="{
+                  'no-print': !state.checkColumns.has('orderedDemand')
+                }"
+              />
+
+              <!-- Дефицит -->
+              <col
+                class="assembly__table-deficit"
+                style="width: 95px"
+                :class="{
+                  'no-print': !state.checkColumns.has('deficit')
+                }"
+              />
+
+              <!-- Кол-во -->
+              <col
+                class="assembly__table-countOfSclad"
+                style="width: 100px"
+                :class="{
+                  'no-print': !state.checkColumns.has('countOfSclad')
+                }"
+              />
+
+              <!-- Операции -->
+              <col
+                class="assembly__table-operations"
+                style="width: 95px"
+                :class="{
+                  'no-print': !state.checkColumns.has('operations')
+                }"
+              />
+
+              <!-- Готовность в % -->
+              <col
+                class="assembly__table-completionPercent"
+                style="width: 125px"
+                :class="{
+                  'no-print': !state.checkColumns.has('completionPercent')
+                }"
+              />
+            </template>
+
             <template #head>
               <YHeadTableRow
                 :data-testid="`${'AssemblySclad'}-TableHead-TableRow`"
@@ -1311,7 +1451,13 @@ const unmountPrint = (): void => {
           display: none !important;
         }
 
+        .badges-text {
+        width: max-content !important;
+        }
 
+        td:last-child {
+        border-right: 0.5px solid black !important;
+        }
 
       }
     `
@@ -1459,51 +1605,51 @@ td.assembly__td-type {
 .assembly-table {
   font-size: 14px;
 }
-th.assemble__table-th__checkbox {
+.assemble__table-th__checkbox {
   width: 50px;
 }
 
-th.assemble__table-th__popover {
+.assemble__table-th__popover {
   width: 28px;
 }
 
-th.assembly__table-number {
+.assembly__table-number {
   width: 45px;
 }
 
-th.assembly__table-image {
+.assembly__table-image {
   width: 140px;
 }
 
-th.assembly__table-type {
+.assembly__table-type {
   width: 55px;
 }
 
-th.assembly__table-designation {
+.assembly__table-designation {
   width: 160px;
 }
 
-th.assembly__table-name {
+.assembly__table-name {
   width: 200px;
 }
 
-th.assembly__table-datePlanOrdered {
+.assembly__table-datePlanOrdered {
   width: 100px;
 }
 
-th.assembly__table-ordered {
+.assembly__table-ordered {
   width: 120px;
 }
 
-th.assembly__table-operations {
+.assembly__table-operations {
   width: 95px;
 }
 
-th.assembly__table-completionPercent {
+.assembly__table-completionPercent {
   width: 125px;
 }
 
-th.assembly__table-warehouseReadyDate {
+.assembly__table-warehouseReadyDate {
   width: 130px;
 }
 
@@ -1512,7 +1658,7 @@ th.assembly__table-warehouseReadyDate {
   width: 100px;
 }
 
-th.assembly__table-orderDemand {
+.assembly__table-orderDemand {
   width: 88px;
   hyphens: auto;
 }
