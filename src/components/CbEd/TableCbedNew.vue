@@ -24,6 +24,7 @@
         >
           Обозначение
         </YTableTh>
+
         <YTableTh
           class="table-cbed__name"
           data-testid="TableCbed-TableHead-Name"
@@ -32,6 +33,7 @@
           Наименование
         </YTableTh>
       </template>
+
       <template v-slot:table-body>
         <YTableRow
           v-for="cb in state.allCbed"
@@ -48,14 +50,20 @@
           >
             {{ cb.designation }}
           </YTableTd>
+
           <YTableTd
             class="table-yui-kit__td"
             width="66%"
             :data-testid="`TableCbed-TableBody-Name${cb.id}`"
           >
-            {{ cb.name }}
-            <AlertTriangle v-if="cb.attention" :text="cb.description" />
-            <DiscontinuedIcon v-if="cb.discontinued" />
+            <TableNameCell
+              :attention="cb?.attention"
+              :description="cb?.description"
+              :discontinued="cb.discontinued"
+              :is-link="false"
+            >
+              {{ cb.name }}
+            </TableNameCell>
           </YTableTd>
         </YTableRow>
       </template>
@@ -69,12 +77,11 @@ import { isClientError } from '@pksep/reqi';
 import { useCbedStore } from '@/stores/cbed';
 import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { ModelCbed } from '@pksep/zod-shared';
 import { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { useActiveElements } from '@/extensions/use-active-elements';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { showMessage } from '@/utils';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const cbedStore = useCbedStore();
 
