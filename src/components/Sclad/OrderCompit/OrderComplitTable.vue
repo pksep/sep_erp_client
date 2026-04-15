@@ -267,7 +267,6 @@
 </template>
 
 <script setup lang="ts">
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import useOrderComplitTable from '@/components/Sclad/OrderCompit/extensions/use-order-complit-table';
 import {
   IOrderComplitTableEmit,
@@ -286,6 +285,10 @@ import { random } from 'lodash';
 import { defineAsyncComponent, onMounted, reactive, watch } from 'vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
+
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
