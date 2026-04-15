@@ -14,6 +14,7 @@
       <FilterSubdivision
         v-if="state.type === StockOrderType.ass"
         v-model="state.subdivision"
+        class="workload-body__filter"
         :disabled="isDisabledSubdivision"
         @change="handleChangeSubdivision"
       />
@@ -128,5 +129,9 @@ onMounted(() => {
 
 .workload-body__switch {
   width: max-content;
+}
+
+.workload-body__filter {
+  --filter-padding: 7px 10px;
 }
 </style>
