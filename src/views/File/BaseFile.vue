@@ -131,22 +131,28 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { computed, reactive } from 'vue';
+import { computed, defineAsyncComponent, reactive } from 'vue';
 import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
 import Assign from '@/components/FileBase/Assign.vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import NodeTable from '@/components/FileBase/NodeTable.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 import { useTour } from '@/extensions/use-tour';
 import { fileBaseTour } from './filebase.tour';
 
 import { FileCategory, ModelDocuments } from '@pksep/zod-shared';
 import FileLoader from '@/UI/FileLoader.vue';
+
+const ModalOpenFile = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalOpenFile.vue')
+);
+
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
