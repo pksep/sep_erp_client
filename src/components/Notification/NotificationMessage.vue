@@ -4,44 +4,69 @@
       'modal-notification': true,
       'modal-notification--unread': !notification.isRead
     }"
+    :data-testid="`NotificationMessage-${notification.uuid}`"
   >
-    <div class="modal-notification-info">
-      <div class="modal-notification-info__left">
+    <div
+      class="modal-notification-info"
+      :data-testid="`NotificationMessage-${notification.uuid}-Info`"
+    >
+      <div
+        class="modal-notification-info__left"
+        :data-testid="`NotificationMessage-${notification.uuid}-Info-Left`"
+      >
         <div class="modal-notification-avatar">
           <Avatar
             alt="avatar"
             class="modal-notification-avatar-img"
+            :data-testid="`NotificationMessage-${notification.uuid}-Avatar`"
             :src="
               notification.isSystem ? 'system' : notification.userInfo?.avatar
             "
           />
         </div>
         <div class="modal-notification-author">
-          <span class="modal-notification-author-name">{{
-            notification.isSystem
-              ? `Системное`
-              : formatUserName(notification.userInfo?.name)
-          }}</span>
+          <span
+            class="modal-notification-author-name"
+            :data-testid="`NotificationMessage-${notification.uuid}-AuthorName`"
+            >{{
+              notification.isSystem
+                ? `Системное`
+                : formatUserName(notification.userInfo?.name)
+            }}</span
+          >
         </div>
       </div>
-      <div class="modal-notification-info__right">
+      <div
+        class="modal-notification-info__right"
+        :data-testid="`NotificationMessage-${notification.uuid}-Info-Right`"
+      >
         <div class="modal-notification-date">
-          <span class="modal-notification-date-text">{{
-            formatDate(notification.createdAt)
-          }}</span>
+          <span
+            class="modal-notification-date-text"
+            :data-testid="`NotificationMessage-${notification.uuid}-Date`"
+            >{{ formatDate(notification.createdAt) }}</span
+          >
         </div>
       </div>
     </div>
 
-    <div class="modal-notification-content">
-      <div class="modal-notification-title">
+    <div
+      class="modal-notification-content"
+      :data-testid="`NotificationMessage-${notification.uuid}-Content`"
+    >
+      <div
+        class="modal-notification-title"
+        :data-testid="`NotificationMessage-${notification.uuid}-Title`"
+      >
         <YTooltip
           position="top-left"
+          :data-testid="`NotificationMessage-${notification.uuid}-Title-Tooltip`"
           :hint="EVENT_LABELS[notification.event] || ''"
         >
           <YIcon
             class="modal-notification-icon"
             :class="`modal-notification-icon--${notification.event}`"
+            :data-testid="`NotificationMessage-${notification.uuid}-Title-Icon`"
             :name="getIconUrl(notification.event)"
           />
         </YTooltip>
@@ -49,24 +74,33 @@
           v-html="notification.title"
           class="modal-notification-title-text"
           :class="`modal-notification-title-text--${notification.event}`"
+          :data-testid="`NotificationMessage-${notification.uuid}-Title-Text`"
           @click="handleTitleClick"
         ></span>
       </div>
-      <div class="modal-notification-description">
+      <div
+        class="modal-notification-description"
+        :data-testid="`NotificationMessage-${notification.uuid}-Description`"
+      >
         <p
           v-html="notification.message"
           class="modal-notification-description-text"
           :class="{
             'modal-notification-description-text--expanded': isExpanded
           }"
+          :data-testid="`NotificationMessage-${notification.uuid}-Description-Text`"
           :style="descriptionStyle"
         ></p>
         <span
           v-if="isOverflowing"
           class="modal-notification-expand-btn"
+          :data-testid="`NotificationMessage-${notification.uuid}-Description-ExpandBtn`"
           @click.stop="toggleExpand"
         >
-          <YIcon :name="isExpanded ? 'close-small' : 'right-small'" />
+          <YIcon
+            :data-testid="`NotificationMessage-${notification.uuid}-Description-ExpandBtn-Icon`"
+            :name="isExpanded ? 'close-small' : 'right-small'"
+          />
         </span>
       </div>
     </div>
@@ -74,6 +108,7 @@
     <div v-if="!notification.isRead">
       <button
         class="modal-notification-action-button"
+        :data-testid="`NotificationMessage-${notification.uuid}-ReadButton`"
         @click.stop="$emit('read')"
       >
         Отметить прочитанным

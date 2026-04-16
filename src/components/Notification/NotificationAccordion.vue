@@ -1,29 +1,52 @@
 <template>
-  <div class="notification-accordion">
-    <div class="notification-accordion__header" @click="toggle">
-      <div class="notification-accordion__header-left">
+  <div class="notification-accordion" data-testid="NotificationAccordion">
+    <div
+      class="notification-accordion__header"
+      data-testid="NotificationAccordion-Header"
+      @click="toggle"
+    >
+      <div
+        class="notification-accordion__header-left"
+        data-testid="NotificationAccordion-Header-Left"
+      >
         <AccordionButton
           class="notification-accordion__button"
+          data-testid="NotificationAccordion-Button"
           :is-open="isOpen"
         />
       </div>
 
-      <div class="notification-accordion__header-right" @click.stop>
-        <div class="notification-accordion__title">
+      <div
+        class="notification-accordion__header-right"
+        data-testid="NotificationAccordion-Header-Right"
+        @click.stop
+      >
+        <div
+          class="notification-accordion__title"
+          data-testid="NotificationAccordion-Title"
+        >
           {{ title }}
         </div>
-        <div class="notification-accordion__master-toggles">
+        <div
+          class="notification-accordion__master-toggles"
+          data-testid="NotificationAccordion-MasterToggles"
+        >
           <div
             v-for="event in events"
             :key="event"
             class="notification-accordion__master-toggle"
+            :data-testid="`NotificationAccordion-MasterToggle-${event}`"
           >
-            <div class="notification-accordion__master-label">
+            <div
+              class="notification-accordion__master-label"
+              :data-testid="`NotificationAccordion-MasterToggle-${event}-Label`"
+            >
               {{ $tt(`notifications.events.${event}`) || event }}
             </div>
             <div>
               <YToggle
                 type="large"
+                :data-testid="`NotificationAccordion-MasterToggle-${event}-Toggle`"
                 :model-value="isAllSelected(event)"
                 @update:model-value="value => updateAllInGroup(event, value)"
               />
@@ -33,13 +56,24 @@
       </div>
     </div>
 
-    <div v-if="isOpen" class="notification-accordion__content">
-      <div class="notification-accordion__content-inner">
-        <div class="notification-accordion__grid">
+    <div
+      v-if="isOpen"
+      class="notification-accordion__content"
+      data-testid="NotificationAccordion-Content"
+    >
+      <div
+        class="notification-accordion__content-inner"
+        data-testid="NotificationAccordion-Content-Inner"
+      >
+        <div
+          class="notification-accordion__grid"
+          data-testid="NotificationAccordion-Grid"
+        >
           <NotificationCell
             v-for="entity in entities"
             :key="entity"
             domain="erp"
+            :data-testid="`NotificationAccordion-Cell-${entity}`"
             :entity="entity"
           />
         </div>

@@ -1,20 +1,28 @@
 <template>
-  <div class="notification-cell">
-    <div class="notification-cell__title">
+  <div class="notification-cell" data-testid="NotificationCell">
+    <div class="notification-cell__title" data-testid="NotificationCell-Title">
       {{ $tt(`entityNames.${entity}`) || entity }}
     </div>
 
-    <div class="notification-cell__events">
+    <div
+      class="notification-cell__events"
+      data-testid="NotificationCell-Events"
+    >
       <div
         v-for="event in events"
         :key="event"
         class="notification-cell__event"
+        :data-testid="`NotificationCell-Event-${event}`"
       >
-        <div class="notification-cell__event-label">
+        <div
+          class="notification-cell__event-label"
+          :data-testid="`NotificationCell-Event-${event}-Label`"
+        >
           {{ $tt(`notifications.events.${event}`) || event }}
         </div>
         <YToggle
           type="large"
+          :data-testid="`NotificationCell-Event-${event}-Toggle`"
           :model-value="getSetting(event)"
           @update:model-value="value => updateSetting(event, value)"
         />

@@ -8,13 +8,18 @@
   >
     <template #title>Уведомления</template>
 
-    <div v-if="notificationStore.isLoading" class="notification-modal__loading">
-      <YLoader />
+    <div
+      v-if="notificationStore.isLoading"
+      class="notification-modal__loading"
+      data-testid="NotificationModal-Loading"
+    >
+      <YLoader data-testid="NotificationModal-Loading-Loader" />
     </div>
 
     <div
       v-else-if="notificationStore.getNotifications.length === 0"
       class="notification-modal__empty"
+      data-testid="NotificationModal-Empty"
     >
       Уведомлений пока нет
     </div>
@@ -29,6 +34,7 @@
       <NotificationMessage
         v-for="item in notificationStore.getNotifications"
         :key="item.uuid"
+        :data-testid="`NotificationModal-List-Item-${item.uuid}`"
         :notification="item"
         @click="onItemClick(item)"
         @entity-click="handleEntityClick"
@@ -37,9 +43,13 @@
     </TransitionGroup>
 
     <template #bottom>
-      <div class="short-information__buttons center_block">
+      <div
+        class="short-information__buttons center_block"
+        data-testid="NotificationModal-Buttons"
+      >
         <YButton
           class="short-information__button"
+          data-testid="NotificationModal-Buttons-Close"
           type="outline"
           @click="close"
         >
@@ -50,24 +60,28 @@
 
     <ModalDetal
       :id="state.selectedEntityId"
+      data-testid="NotificationModal-ModalDetal"
       :open="state.isShowDetalModal"
       @unmount="unmountCloseModal"
     />
 
     <ModalProduct
       :id="state.selectedEntityId"
+      data-testid="NotificationModal-ModalProduct"
       :open="state.isShowProductModal"
       @unmount="unmountCloseModal"
     />
 
     <ModalCbed
       :id="state.selectedEntityId"
+      data-testid="NotificationModal-ModalCbed"
       :open="state.isShowCbedModal"
       @unmount="unmountCloseModal"
     />
 
     <ModalMaterialInformation
       :id="state.selectedEntityId"
+      data-testid="NotificationModal-ModalMaterialInformation"
       :open="state.isShowMaterialModal"
       @unmount-close="unmountCloseModal"
     />
