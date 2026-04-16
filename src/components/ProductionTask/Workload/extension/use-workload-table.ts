@@ -7,6 +7,7 @@ import {
 import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import {
+  EnumSubdivision,
   IWorkloadByEntityResponse,
   IWorkloadByOperationData,
   StockOrderType
@@ -22,7 +23,10 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
     items: []
   });
 
-  const fetchWorkload = async (type: StockOrderType) => {
+  const fetchWorkload = async (
+    type: StockOrderType,
+    subdivision?: EnumSubdivision
+  ) => {
     const func = async (): Promise<void> => {
       const yeasterday = new Date();
       yeasterday.setDate(yeasterday.getDate());
@@ -39,7 +43,8 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
         range: {
           start: getFormatedDate(range.start),
           end: getFormatedDate(range.end)
-        }
+        },
+        subdivision
       });
 
       state.items = res.map(getTableItem);

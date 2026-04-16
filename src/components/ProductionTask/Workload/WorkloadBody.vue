@@ -1,24 +1,32 @@
 <template>
   <div class="workload-body" data-tour-id="WorkloadBody" :data-testid>
-    <YSwitch
-      class="workload-body__switch"
-      data-tour-id="Workload-Switch"
-      theme="contrast"
-      :data-testid="`${dataTestid}-Switch`"
-      :disabled="state.loader"
-      :items="types"
-      @change="handleSwitch"
-    />
+    <div class="workload-body__filters">
+      <YSwitch
+        class="workload-body__switch"
+        data-tour-id="Workload-Switch"
+        theme="contrast"
+        :data-testid="`${dataTestid}-Switch`"
+        :disabled="state.loader"
+        :items="types"
+        @change="handleSwitch"
+      />
+
+      <FilterSubdivision
+        v-if="state.type === StockOrderType.ass"
+        v-model="state.subdivision"
+        class="workload-body__filter"
+        :disabled="isDisabledSubdivision"
+        @change="handleChangeSubdivision"
+      />
+    </div>
 
     <WorkloadTable
-      v-if="!state.loader"
       class="workload-body__table"
       :data-testid="`${dataTestid}-WorkloadTable`"
+      :is-loading="state.loader"
       :items="stateTable.items"
       :type="state.type"
     />
-
-    <YLoader v-else class="workload-body__loader" />
   </div>
 </template>
 
@@ -27,9 +35,10 @@ import useWorkloadTable from '@/components/ProductionTask/Workload/extension/use
 import WorkloadTable from '@/components/ProductionTask/Workload/WorkloadTable.vue';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
+import FilterSubdivision from '@/UI/Filters/FilterSubdivision.vue';
 import { IDataTestidProp } from '@/utils/types/types';
-import { StockOrderType } from '@pksep/zod-shared';
-import { onMounted, reactive, watch } from 'vue';
+import { EnumSubdivision, StockOrderType } from '@pksep/zod-shared';
+import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'WorkloadBody'
@@ -68,22 +77,36 @@ const { types, handleSwitch: getType } = useSwitch([
 
 const state = reactive<{
   type: StockOrderType;
+  subdivision: EnumSubdivision | null;
   loader: boolean;
-}>({ type: StockOrderType.metall, loader: true });
+}>({ type: StockOrderType.metall, loader: true, subdivision: null });
+
+const isDisabledSubdivision = computed(
+  () => state.type === StockOrderType.metall || state.loader
+);
 
 const handleSwitch = (value: ISwitchEmitItem<StockOrderType>) => {
   state.type = getType(value);
 };
 
+const handleChangeSubdivision = (value: EnumSubdivision | '') => {
+  if (value === '') {
+    state.subdivision = null;
+  }
+
+  fetchWorkload(state.type, state.subdivision);
+};
+
 watch(
   () => state.type,
   () => {
-    fetchWorkload(state.type);
+    state.subdivision = null;
+    fetchWorkload(state.type, state.subdivision);
   }
 );
 
 const init = async (): Promise<void> => {
-  fetchWorkload(state.type);
+  fetchWorkload(state.type, state.subdivision);
 };
 
 onMounted(() => {
@@ -98,10 +121,17 @@ onMounted(() => {
   gap: 10px;
 }
 
-.workload-body__switch {
-  align-self: flex-start;
+.workload-body__filters {
+  display: flex;
+  gap: 10px;
+  align-items: center;
 }
 
-.workload-body__table {
+.workload-body__switch {
+  width: max-content;
+}
+
+.workload-body__filter {
+  --filter-padding: 7px 10px;
 }
 </style>

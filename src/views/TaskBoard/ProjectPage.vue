@@ -334,6 +334,16 @@
     <template #title>Удалить Задачу</template>
     Вы уверены, что хотите удалить задачу №{{ state.deletingTaskNumber }}?
   </ModalConfirm>
+
+  <ModalConfirm
+    data-testid="ProjectPage-DetachTaskConfirm"
+    :open="state.isDetachTaskConfirmOpen"
+    @unmount-close="closeDetachTaskConfirm"
+    @unmount-confirm="confirmDetachTask"
+  >
+    <template #title>Открепить Задачу</template>
+    Вы действительно хотите открепить задачу от родительской?
+  </ModalConfirm>
   <ModalBoard
     data-testid="ProjectPage-CreateBoardModal"
     :open="state.isCreateModalOpen"
@@ -364,6 +374,7 @@
     :task="state.editingTask"
     :users="usersOptions"
     @create-subtask="createSubtask"
+    @detach-subtask="askDetachTask"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeTaskModal"
@@ -385,6 +396,7 @@
     :task="state.subtaskEditingTask"
     :users="usersOptions"
     @create-subtask="createSubtask"
+    @detach-subtask="askDetachTask"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeSubtaskModal"
@@ -408,7 +420,9 @@ import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalBoard from '@/views/TaskBoard/ModalBoard.vue';
-import ModalTask from '@/views/TaskBoard/ModalTask.vue';
+import ModalTask, {
+  type ITaskSavePayload
+} from '@/views/TaskBoard/ModalTask.vue';
 import TaskCard from '@/views/TaskBoard/TaskCard.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import DeleteButton from '@/components/UI/DeleteButton.vue';
@@ -500,6 +514,8 @@ const state = reactive({
   subtaskEditingTask: null as ITaskBoardTask | null,
   isDeleteTaskConfirmOpen: false,
   deletingTaskNumber: null as number | null,
+  isDetachTaskConfirmOpen: false,
+  detachingTaskId: null as number | null,
   draggedTask: null as ITaskBoardTask | null,
   taskDragOverColumnId: null as number | null,
   taskDropTarget: null as {
@@ -1159,21 +1175,21 @@ const closeTaskModal = () => {
   void closeTaskLinkModal('task');
 };
 
-const handleCreateTask = async (payload: Record<string, unknown>) => {
+const handleCreateTask = async (payload: ITaskSavePayload) => {
   const columnId = payload.columnId as number;
   const taskPayload = {
-    title: payload.title as string,
-    description: payload.description as string,
-    priority: payload.priority as string,
-    approvalStatus: payload.approvalStatus as string,
-    dueDate: payload.dueDate as Date | null,
-    assigneeIds: (payload.assigneeIds as string[]) || [],
-    tags: (payload.tags as string[]) || []
+    title: payload.title,
+    description: payload.description,
+    priority: payload.priority,
+    approvalStatus: payload.approvalStatus,
+    dueDate: payload.dueDate,
+    assigneeIds: payload.assigneeIds || [],
+    tags: payload.tags || []
   };
 
   const result = state.editingTask
     ? await taskBoardStore.updateTask(state.editingTask.id, taskPayload)
-    : state.pendingParentTaskId || (payload.parentTaskId as number | null)
+    : state.pendingParentTaskId || payload.parentTaskId
       ? await taskBoardStore.createSubtask(
           Number(state.pendingParentTaskId || payload.parentTaskId),
           taskPayload
@@ -1248,15 +1264,15 @@ const openParentTask = (parentId: number) => {
   void replaceTaskQuery(parentId);
 };
 
-const handleSaveSubtask = async (payload: Record<string, unknown>) => {
+const handleSaveSubtask = async (payload: ITaskSavePayload) => {
   const subtaskPayload = {
-    title: payload.title as string,
-    description: payload.description as string,
-    priority: payload.priority as string,
-    approvalStatus: payload.approvalStatus as string,
-    dueDate: payload.dueDate as Date | null,
-    assigneeIds: (payload.assigneeIds as string[]) || [],
-    tags: (payload.tags as string[]) || []
+    title: payload.title,
+    description: payload.description,
+    priority: payload.priority,
+    approvalStatus: payload.approvalStatus,
+    dueDate: payload.dueDate,
+    assigneeIds: payload.assigneeIds || [],
+    tags: payload.tags || []
   };
 
   const result = state.subtaskEditingTask
@@ -1288,6 +1304,60 @@ const updateSubtaskField = async (
   if (task && field in task) {
     await handleTaskFieldUpdate(taskId, field, value);
   }
+};
+
+const handleDetachSubtask = async (taskId: number) => {
+  const task = tasks.value.find(item => item.id === taskId);
+  if (!task?.parentTaskId) {
+    showError('Подзадача не найдена');
+    return;
+  }
+
+  const result = await taskBoardStore.detachSubtask(taskId);
+  if (!result.ok) {
+    showError(result.message);
+    return;
+  }
+
+  state.pendingParentTaskId = null;
+  const detachedTask =
+    result.data || tasks.value.find(item => item.id === taskId);
+
+  if (!detachedTask) {
+    showError('Не удалось открыть откреплённую задачу');
+    return;
+  }
+
+  await openTaskModal(detachedTask);
+};
+
+const askDetachTask = (taskId: number) => {
+  const task = tasks.value.find(item => item.id === taskId);
+  if (!task?.parentTaskId) {
+    showError('Подзадача не найдена');
+    return;
+  }
+
+  state.detachingTaskId = taskId;
+  if (state.isSubtaskModalOpen) {
+    closeSubtaskModal();
+  } else {
+    closeTaskModal();
+  }
+  state.isDetachTaskConfirmOpen = true;
+};
+
+const closeDetachTaskConfirm = () => {
+  state.isDetachTaskConfirmOpen = false;
+  state.detachingTaskId = null;
+};
+
+const confirmDetachTask = async () => {
+  if (state.detachingTaskId !== null) {
+    await handleDetachSubtask(state.detachingTaskId);
+  }
+
+  closeDetachTaskConfirm();
 };
 
 const askDeleteTask = (taskNumber: number) => {
