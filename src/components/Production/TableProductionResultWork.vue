@@ -122,7 +122,7 @@
       </YTableRow>
 
       <YTableRow
-        class="result-row no-print"
+        class="result-row static"
         :data-testid="`${dataTestid}-Row-Result`"
       >
         <YTableTd
@@ -216,6 +216,12 @@ th.table-production-result-work__th {
   & .result-row-title {
     color: var(--text-color);
     font-weight: 700;
+  }
+}
+
+@media print {
+  .result-row {
+    position: static;
   }
 }
 </style>

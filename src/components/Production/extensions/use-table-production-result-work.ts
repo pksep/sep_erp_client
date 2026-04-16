@@ -5,8 +5,8 @@ import useSwitch from '@/extensions/use-switch';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { printFromHtml } from '@/utils/print/print-from-html';
 import { EnumSubdivision, ResultWorksData } from '@pksep/zod-shared';
+import printJS from 'print-js';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
 
 const useTableProductionResultWork = (options?: IExtenstionOptions) => {
@@ -121,8 +121,32 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
   };
 
   const handlePrint = (): void => {
-    printFromHtml('#body-production-result-work', {
-      documentTitle: 'Результаты работ'
+    printJS({
+      printable: 'body-production-result-work',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Результаты работ',
+      font_size: '10pt',
+      maxWidth: '100%',
+      style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+
+        .no-print {
+          display: none !important;
+        }
+
+        .static {
+          position: static !important;
+        }
+      }
+    `
     });
   };
 

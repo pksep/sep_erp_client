@@ -49,6 +49,13 @@ export const printFromHtml = (
     document.body.removeChild(container);
   };
 
+  // Получаем все исппользуемые стили
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
   // Печатаем содержимое контейнера
   printJS({
     printable: 'print-container',
@@ -58,9 +65,18 @@ export const printFromHtml = (
     onLoadingEnd: clearFunction,
     documentTitle: options?.documentTitle,
     style: `
+
+    ${styles}
+
+
+
     @media print {
-      .no-print {
+        .no-print {
           display: none !important;
+        }
+
+        .static {
+          position: static !important;
         }
 
         .td:last-child {
