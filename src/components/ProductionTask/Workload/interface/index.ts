@@ -1,4 +1,5 @@
 import { IExecutiveTableItemAbstact } from '@/components/ProductionTask/interface';
+import { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { StockOrderType } from '@pksep/zod-shared';
 
@@ -31,7 +32,7 @@ export interface IWorkloadItem {
   daysMap?: Record<string, IWorkloadDay>;
 }
 
-export interface IWorkloadTableProps extends IDataTestidProp {
+export interface IWorkloadTableProps extends IDataTestidProp, ITableLoadProps {
   items: IWorkloadItem[];
   type: StockOrderType;
 }
