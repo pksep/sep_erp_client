@@ -28,6 +28,7 @@
       <template v-if="props.data.type === ActionEntityTypes.detal">
         <ModalDetal
           :id="state.parameter"
+          :data-testid="`${props.dataTestid}-ModalDetal`"
           :open="state.open"
           @unmount="closeModal"
         />
@@ -35,6 +36,7 @@
       <template v-if="props.data.type === ActionEntityTypes.product">
         <ModalProduct
           :id="state.parameter"
+          :data-testid="`${props.dataTestid}-ModalProduct`"
           :open="state.open"
           @unmount="closeModal"
         />
@@ -42,6 +44,7 @@
       <template v-if="props.data.type === ActionEntityTypes.cbed">
         <ModalCbed
           :id="state.parameter"
+          :data-testid="`${props.dataTestid}-ModalCbed`"
           :open="state.open"
           @unmount="closeModal"
         />
@@ -49,6 +52,7 @@
       <template v-if="props.data.type === ActionEntityTypes.material">
         <ModalMaterialInformation
           :id="state.parameter"
+          :data-testid="`${props.dataTestid}-ModalMaterial`"
           :open="state.open"
           @unmount-close="closeModal"
         />
@@ -56,6 +60,7 @@
       <template v-if="props.data.type === ActionEntityTypes.equipment">
         <ModalEquipmentInformation
           :id="state.parameter"
+          :data-testid="`${props.dataTestid}-ModalEquipment`"
           :open="state.open"
           @unmount-close="closeModal"
         />
@@ -63,12 +68,14 @@
       <template v-if="props.data.type === ActionEntityTypes.inventary">
         <ModalInventaryInformation
           :id="state.parameter"
+          :data-testid="`${props.dataTestid}-ModalInventary`"
           :open="state.open"
           @unmount-close="closeModal"
         />
       </template>
       <template v-if="props.data.type === ActionEntityTypes.document">
         <ModalOpenFile
+          :data-testid="`${props.dataTestid}-ModalOpenFile`"
           :open="state.open"
           :parametrs="state.parameter"
           @unmount-close="closeModal"

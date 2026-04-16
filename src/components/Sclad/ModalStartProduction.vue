@@ -314,8 +314,9 @@ watch(
 
     const count =
       (await stockOrderStore.fetchStockOrdersCount()) || new Date().getTime();
+
     state.number_order =
-      state.date_order.slice(state.date_order.length - 2) + '-' + (count + 1);
+      state.date_order.slice(state.date_order.length - 2) + '-' + (+count + 1);
   }
 );
 
