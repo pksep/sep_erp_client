@@ -286,6 +286,14 @@
                   </YTableTh>
 
                   <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
+                    data-testid="ModalShipmentsToIzed-TheadSclad-warehouse"
+                    data-tour-id="ModalShipmentsToIzed-TheadSclad-warehouse"
+                  >
+                    Дата плановой готовности склада
+                  </YTableTh>
+
+                  <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Colvo"
                     data-tour-id="ModalShipmentsToIzed-TheadSclad-Colvo"
@@ -327,6 +335,14 @@
                         ? getLocalDate(work?.stock_order?.date_order)
                         : '-'
                     }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center link"
+                    data-testid="ModalShipmentsToIzed-TbodySclad-warehouse"
+                    @click.stop="handleClickWarehouseReadinessDate(work)"
+                  >
+                    {{ getLocalDate(work?.warehouse_readiness_date, '-') }}
                   </YTableTd>
 
                   <YTableTd
@@ -648,6 +664,13 @@
         :open="state.isShowCompanyModal"
         @close="unmountCloseModal"
       />
+
+      <ModalWorkersForIzd
+        :izd="state.workersFotIzd"
+        :open="state.isShowWorkersForIzd"
+        :type="state.workersFotIzd.type"
+        @unmount-close="unmountCloseModal"
+      />
     </template>
   </ModalRight>
 </template>
@@ -694,6 +717,7 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalShipmentsToIzedTour } from './modal-shipments-to-ized.tour';
 import { useOnboardingStore } from '@/stores/onboarding';
+import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 
 useTour('modal-shipments-to-ized', modalShipmentsToIzedTour);
 
@@ -727,12 +751,19 @@ const state = reactive({
   isShowModalShipemnts: false,
   isShowProductionModal: false,
   isShowCompanyModal: false,
+  isShowWorkersForIzd: false,
   loader: true,
 
   izdels: null,
   isShowBelongin: false,
   productionTasks: [],
   selectProductionTaskId: null,
+  workersFotIzd: {
+    id: null,
+    type: null,
+    name: '',
+    designation: ''
+  },
   deliveriesList: [] as IDeliverieToIzed[]
 });
 
@@ -797,6 +828,7 @@ const unmountCloseModal = (): void => {
   state.isShowBelongin = false;
   state.isShowProductionModal = false;
   state.isShowCompanyModal = false;
+  state.isShowWorkersForIzd = false;
 };
 
 /**
@@ -808,6 +840,24 @@ const unmountCloseModal = (): void => {
 const handleClickOnCompany = (id: number): void => {
   state.selectCompanyId = id;
   state.isShowCompanyModal = true;
+};
+
+const handleClickWarehouseReadinessDate = (
+  stockOrderItem: ModelStockOrderItem
+): void => {
+  const id =
+    stockOrderItem.product_id ||
+    stockOrderItem.cbed_id ||
+    stockOrderItem.detal_id;
+
+  state.workersFotIzd = {
+    id,
+    type: stockOrderItem.type,
+    name: state.izdels?.name,
+    designation: state.izdels?.designation
+  };
+
+  state.isShowWorkersForIzd = true;
 };
 
 const openNeedsShipmentsToSclad = (): void => {
