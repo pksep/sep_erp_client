@@ -568,6 +568,13 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalWorkersForIzd
+          :izd="state.workersForIzd"
+          :open="state.isShowWorkersForIzd"
+          :type="state.workersForIzd?.type"
+          @unmount-close="unmountCloseModal"
+        />
+
         <Loader v-if="state.loader" />
       </Teleport>
     </template>
@@ -615,7 +622,17 @@ import {
   metalloworkingTableConfig
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
+
+const ModalWorkersForIzd = defineAsyncComponent(
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
+);
 
 defineOptions({
   name: 'MetalloworkingTable'
