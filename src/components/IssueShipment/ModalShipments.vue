@@ -50,6 +50,7 @@
                 Медиа файлы
               </h3>
               <AttachFileComponent
+                v-if="false"
                 v-model="state.getOneShipments.documents"
                 :data-testid="`${props.dataTestid}-AttachFile-Title`"
               />

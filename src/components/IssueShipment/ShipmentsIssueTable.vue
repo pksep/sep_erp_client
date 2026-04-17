@@ -390,7 +390,12 @@
                   width="119"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
                 >
-                  {{ getLocalDate(shipments.date_shipments) }}
+                  {{
+                    getLocalDate(
+                      shipments?.sh_complits?.[0]?.date_shipments_fakt,
+                      '-'
+                    )
+                  }}
                 </YTableTd>
               </YTableRow>
             </template>

@@ -139,6 +139,9 @@ const initFetch = async () => {
     const res = await productStore.getAllProductByIdLight(
       state.getOneShipments?.productId
     );
+
+    console.log('res', res);
+
     state.is_not_product = false;
     state.select_product = res;
   } else state.is_not_product = true;
@@ -148,6 +151,7 @@ const initFetch = async () => {
 };
 
 onMounted(async () => {
+  console.log('state.getOneShipments', state.getOneShipments);
   await initFetch();
 });
 </script>
