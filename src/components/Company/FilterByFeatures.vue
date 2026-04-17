@@ -1,6 +1,21 @@
 <template>
   <div class="filters">
     <p v-if="props.label">{{ props.label }}</p>
+
+    <button
+      v-if="props.isVisibleInboundSupplier"
+      data-tour-id="BaseCompany-Filter-Features-Inbound-Supplier"
+      :class="[`filters__btn`, { active: state.isFilteredByInboundSupplier }]"
+      @click="
+        () => {
+          state.isFilteredByInboundSupplier = !state.isFilteredByInboundSupplier;
+          state.isClear = state.isFilteredByInboundSupplier;
+        }
+      "
+    >
+      Ожидаем приход
+    </button>
+
     <button
       data-tour-id="BaseCompany-Filter-Features-Date"
       :class="[`filters__btn`, { active: state.isSortedByDate }]"
@@ -52,11 +67,13 @@ const state = reactive({
   isSortedByAttention: false,
   isSortedByDate: false,
   isSortedByOwn: false,
+  isFilteredByInboundSupplier: false,
   isClear: false
 });
 
 const props = withDefaults(defineProps<IFilterProps>(), {
-  disableSortByOwn: false
+  disableSortByOwn: false,
+  isVisibleInboundSupplier: false
 });
 
 watch(
@@ -67,7 +84,8 @@ watch(
     emits('unmount', {
       isSortedByAttention: state.isSortedByAttention,
       isSortedByDate: state.isSortedByDate,
-      isSortedByOwn: state.isSortedByOwn
+      isSortedByOwn: state.isSortedByOwn,
+      isFilteredByInboundSupplier: state.isFilteredByInboundSupplier
     });
   },
   { deep: true }

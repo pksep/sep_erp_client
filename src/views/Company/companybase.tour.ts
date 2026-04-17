@@ -10,6 +10,15 @@ export const companyBaseTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="BaseCompany-Filter-Features-Inbound-Supplier"]'
+    },
+    content: {
+      title: 'Тип компании',
+      description: 'Фильтрация компаний по наличию прихода'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="BaseCompany-Filter-Type"]' },
     content: {
       title: 'Тип компании',

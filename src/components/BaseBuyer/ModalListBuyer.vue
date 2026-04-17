@@ -24,6 +24,7 @@
         class="base_company__content__filter_component"
         label="По особенностям:"
         disable-sort-by-own
+        is-visible-inbound-supplier
         :data-testid="`${props.dataTestid}-FilterByFeatures`"
         @unmount="unmountFilterParams"
       />
@@ -263,6 +264,7 @@ const state = reactive({
     isSortedByAttention: false,
     isSortedByDate: false,
     isSortedByOwn: false,
+    isFilteredByInboundSupplier: false,
     filterByTypes: [props.typeCompany]
   }
 });

@@ -23,6 +23,7 @@
               class="base_contact__content__filter_component"
               label="По особенностям:"
               disable-sort-by-own
+              is-visible-inbound-supplier
               @unmount="unmountFilterParams"
             />
             <div class="divider" />
@@ -122,6 +123,7 @@ const state = reactive({
     isSortedByAttention: false,
     isSortedByDate: false,
     isSortedByOwn: false,
+    isFilteredByInboundSupplier: false,
     filterByTypes: [],
     companyIds: []
   }
