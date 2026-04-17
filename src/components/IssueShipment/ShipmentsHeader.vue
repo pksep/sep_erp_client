@@ -149,7 +149,6 @@ const initFetch = async () => {
 };
 
 onMounted(async () => {
-  console.log('state.getOneShipments', state.getOneShipments);
   await initFetch();
 });
 </script>
