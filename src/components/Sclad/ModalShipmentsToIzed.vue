@@ -670,6 +670,7 @@
         :open="state.isShowWorkersForIzd"
         :type="state.workersFotIzd.type"
         @unmount-close="unmountCloseModal"
+        @unmount-update="unmountEditWorkersForIzd"
       />
     </template>
   </ModalRight>
@@ -829,6 +830,10 @@ const unmountCloseModal = (): void => {
   state.isShowProductionModal = false;
   state.isShowCompanyModal = false;
   state.isShowWorkersForIzd = false;
+};
+
+const unmountEditWorkersForIzd = async (): Promise<void> => {
+  computedShipments();
 };
 
 /**

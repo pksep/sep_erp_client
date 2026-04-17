@@ -235,7 +235,6 @@ const state = reactive<{
 });
 
 const unmountClose = (): void => {
-  if (props.izd?.id) emit('unmount-update', props.izd.id);
   emit('unmount-close');
 };
 
@@ -265,6 +264,7 @@ const handleArchiveItems = async (): Promise<void> => {
 const unmountSave = async (): Promise<void> => {
   try {
     await handleSave();
+    if (props.izd?.id) emit('unmount-update', props.izd.id);
     unmountClose();
 
     showMessage('', 'Заказ склада обновлен', 's');
