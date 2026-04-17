@@ -45,7 +45,22 @@
       :data-testid="`${props.dataTestid}-ShipmentsBlock`"
     >
       <div class="shipments-table-block__table-wrapper">
-        <ShipmentsTable
+        <ShipmentsIssueTable
+          v-if="!props.isSclad"
+          ref="shipmentsTableRef"
+          class="shipments-table-block__table"
+          :buyer-id="state.selectedBuyer?.id || 0"
+          :data-testid="`${props.dataTestid}-ShipmentsTable`"
+          :is-sclad="props.isSclad"
+          :is-show-kit-remnants="props.isShowKitRemnants"
+          :is-show-plus="props.isShowPlus"
+          :range="state.rangeToTable"
+          :shipment-status="state.status"
+          @unmount="unmountTableShipments"
+        />
+
+        <ShipmentsIssuePullTable
+          v-else
           ref="shipmentsTableRef"
           class="shipments-table-block__table"
           :buyer-id="state.selectedBuyer?.id || 0"
@@ -74,7 +89,6 @@
 </template>
 
 <script setup lang="ts">
-import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
 import { computed, reactive, ref } from 'vue';
 import { IShipmentsTableBlockProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { ModelCompany, statusShipment } from '@pksep/zod-shared';
@@ -83,6 +97,8 @@ import FilterSelect from '@/UI/FilterSelect.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import { isEqual } from 'lodash';
 import { type IRangeForDatePicker } from '@pksep/yui';
+import ShipmentsIssueTable from '@/components/IssueShipment/ShipmentsIssueTable.vue';
+import ShipmentsIssuePullTable from '@/components/IssueShipment/ShipmentsIssuePullTable.vue';
 
 const emit = defineEmits(['unmount-select-shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
