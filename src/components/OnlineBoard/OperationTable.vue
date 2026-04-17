@@ -1461,7 +1461,6 @@ const unmountCloseModal = (): void => {
 
 const handleClickOnRequiredTime = async (item: any): Promise<void> => {
   state.selectedId = item.entity.id;
-  console.log(item);
 
   let type: IzdType = IzdType.detal;
 

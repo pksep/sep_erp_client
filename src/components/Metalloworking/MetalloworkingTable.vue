@@ -568,6 +568,13 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalWorkersForIzd
+          :izd="state.workersForIzd"
+          :open="state.isShowWorkersForIzd"
+          :type="state.workersForIzd?.type"
+          @unmount-close="unmountCloseModal"
+        />
+
         <Loader v-if="state.loader" />
       </Teleport>
     </template>
@@ -615,7 +622,17 @@ import {
   metalloworkingTableConfig
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
+
+const ModalWorkersForIzd = defineAsyncComponent(
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
+);
 
 defineOptions({
   name: 'MetalloworkingTable'
@@ -671,6 +688,7 @@ const state = reactive<{
   isShowProductionTaskByParentsModal: boolean;
   isShowProductionTaskModal: boolean;
   isShowShipmentModal: boolean;
+  isShowWorkersForIzd: boolean;
   selectedDetalId: number | null;
   selectDescription: string;
   selectProductionTaskId: number | null;
@@ -684,6 +702,12 @@ const state = reactive<{
   selectedDocuments: ModelDocuments[];
   selectNeedShipmentDetalId: number | null;
   loader: boolean;
+  workersForIzd: {
+    id: number;
+    name: string;
+    designation: string;
+    type: IzdType;
+  };
 }>({
   items: [],
   isTotalSelect: false,
@@ -696,6 +720,7 @@ const state = reactive<{
   isShowProductionTaskByParentsModal: false,
   isShowProductionTaskModal: false,
   isShowShipmentModal: false,
+  isShowWorkersForIzd: false,
   selectedDetalId: null,
   selectedDetal: null,
   selectProductionTaskId: null,
@@ -704,7 +729,8 @@ const state = reactive<{
   selectedMetalloworkingId: null,
   selectedDocuments: [],
   selectNeedShipmentDetalId: null,
-  loader: false
+  loader: false,
+  workersForIzd: null
 });
 
 const unmountSearch = (value: string): void => {
@@ -725,6 +751,8 @@ const unmountCloseModal = (): void => {
   state.isShowProductionTaskByParentsModal = false;
   state.isShowProductionTaskModal = false;
   state.isShowShipmentModal = false;
+  state.isShowWorkersForIzd = false;
+  state.workersForIzd = null;
   state.selectShipmentId = null;
   state.selectedDetalId = null;
   state.selectProductionTaskId = null;
@@ -800,6 +828,7 @@ const handleClickOnRequiredTime = async (
 
       case ActionEntityTypes.cbed:
       case ActionEntityTypes.product:
+      case ActionEntityTypes.detal:
         state.selectedDetalId = item.entityId;
         state.isShowProductionTaskByParentsModal = true;
         break;
@@ -807,6 +836,18 @@ const handleClickOnRequiredTime = async (
       case ActionEntityTypes.shipment:
         state.selectShipmentId = response.relativeId;
         state.isShowShipmentModal = true;
+        break;
+
+      case ActionEntityTypes.stock_order:
+        state.workersForIzd = {
+          id: item.entityId,
+          type: IzdType.detal,
+          name: item.name,
+          designation: item.designation
+        };
+
+        state.isShowWorkersForIzd = true;
+
         break;
 
       default:
