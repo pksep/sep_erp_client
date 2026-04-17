@@ -241,6 +241,12 @@
                       {
                         value: 'Накладная на комплектацию',
                         function: () => openWaybillModal(shipments)
+                      },
+                      {
+                        value: 'Производственный путь',
+                        function: () => {
+                          handleClickOpenOperationPath(shipments);
+                        }
                       }
                     ]"
                     @close="() => (state.openPopover[shipments.id] = false)"
@@ -560,6 +566,13 @@
         :open="state.showModalBuyer"
         @close="state.showModalBuyer = false"
       />
+
+      <ModalOperationPath
+        :assemble-id="state.selectedAssembleId"
+        :data-testid="`${props.dataTestid}-ModalOperationPath`"
+        :open="state.isShowOperationPathModal"
+        @unmount-close="unmountCloseModal"
+      />
     </div>
   </div>
 </template>
@@ -594,6 +607,11 @@ import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import useStockOrder from '@/api/stock-order';
 import { isClientError } from '@pksep/reqi';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import useAssemble from '@/api/assemble';
+
+const ModalOperationPath = defineAsyncComponent(
+  () => import('@/components/Assembly/ModalOperationPath.vue')
+);
 
 const ModalShipments = defineAsyncComponent(
   () => import('@/components/IssueShipment/ModalShipments.vue')
@@ -619,6 +637,7 @@ const ModalCompany = defineAsyncComponent(
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
+const { fetchAssembleByIzdId } = useAssemble();
 
 const { fetchSetWarehouseReadinessDate } = useStockOrder();
 
@@ -641,7 +660,9 @@ const state = reactive({
   isShowProductModal: false,
   showDescriptionModal: false,
   isShowFileModal: false,
+  isShowOperationPathModal: false,
   description: '',
+  selectedAssembleId: null,
 
   itemFiles: null,
   range: {
@@ -677,8 +698,10 @@ const rawShipments = ref<ModelShipments[]>([]);
 
 const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
-  state.selectedProductId = null;
   state.isShowFileModal = false;
+  state.isShowOperationPathModal = false;
+  state.selectedProductId = null;
+  state.selectedAssembleId = null;
 };
 
 const isDisabledStatus = (status: string) =>
@@ -950,6 +973,22 @@ const openWaybillModal = async shipments => {
     return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
   state.showWaybill = true;
   state.selectedAss = assembly;
+};
+
+const handleClickOpenOperationPath = async (
+  shipment: ModelShipments
+): Promise<void> => {
+  const assymbly = await fetchAssembleByIzdId(
+    shipment.productId,
+    IzdType.product
+  );
+
+  if (!assymbly) {
+    return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
+  }
+
+  state.selectedAssembleId = assymbly.id;
+  state.isShowOperationPathModal = true;
 };
 
 const isChecked = (id: number) =>
