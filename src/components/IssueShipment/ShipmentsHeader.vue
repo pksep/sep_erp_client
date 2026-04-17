@@ -140,8 +140,6 @@ const initFetch = async () => {
       state.getOneShipments?.productId
     );
 
-    console.log('res', res);
-
     state.is_not_product = false;
     state.select_product = res;
   } else state.is_not_product = true;
