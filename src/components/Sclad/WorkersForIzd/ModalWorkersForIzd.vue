@@ -214,7 +214,7 @@ const emit = defineEmits<IModalWorkersForIzdEmit>();
 
 const isCanArchive = computed(() => props.access && state.selectedIds.length);
 
-const isCanSave = computed(() => props.access);
+const isCanSave = computed(() => props.access || true);
 
 const state = reactive<{
   loader: boolean;
