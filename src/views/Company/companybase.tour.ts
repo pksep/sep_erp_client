@@ -40,7 +40,7 @@ export const companyBaseTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="BaseCompany-Filter-Attachment-Btn"]' },
+    attachTo: { element: '[data-tour-id="BaseCompany-Filter-Attachment"]' },
     content: {
       title: 'Поставка/Покупка',
       description:
