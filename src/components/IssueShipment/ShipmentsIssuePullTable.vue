@@ -150,6 +150,15 @@
               </YTableTh>
 
               <YTableTh
+                class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-DateFactShipments"
+                width="130"
+                :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
+              >
+                Комментарии
+              </YTableTh>
+
+              <YTableTh
                 class="table-yui-kit__th table-yui-kit__cell_time-on-mo colored"
                 data-tour-id="IssueShipment-Table-TimeMetalloworking"
                 width="85"
@@ -193,7 +202,7 @@
           <template #body>
             <template v-if="state.loader">
               <YTableRow v-for="l in 25" :key="l" class="shipments-table__row">
-                <YTableTd v-for="i in 18" :key="i" class="shipments-table__td">
+                <YTableTd v-for="i in 19" :key="i" class="shipments-table__td">
                   <YSkeleton class="shipments-table__skeleton" />
                 </YTableTd>
               </YTableRow>
@@ -427,6 +436,21 @@
                   {{ getLocalDate(shipments.date_shipments) }}
                 </YTableTd>
 
+                <!-- Комментарии -->
+                <YTableTd
+                  class="table-yui-kit__td link"
+                  :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
+                  @click="handleClickComment(shipments)"
+                >
+                  <div
+                    v-html="
+                      shipments?.comment?.content ||
+                      `<p>${shipments?.comment?.documents?.length > 0 ? 'Вложение' : 'Оставьте комментарий'}</p>`
+                    "
+                    class="comment-content"
+                  />
+                </YTableTd>
+
                 <!-- Время на МО ч/мин -->
                 <YTableTd
                   class="table-yui-kit__td table-yui-kit__cell_time-on-mo center"
@@ -465,7 +489,7 @@
             </template>
 
             <YTableRow v-if="state.isPaginating" class="shipments-table__row">
-              <YTableTd v-for="i in 18" :key="i" class="shipments-table__td">
+              <YTableTd v-for="i in 19" :key="i" class="shipments-table__td">
                 <YSkeleton class="shipments-table__skeleton" />
               </YTableTd>
             </YTableRow>
@@ -477,7 +501,7 @@
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                :colspan="15"
+                :colspan="16"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
@@ -555,6 +579,14 @@
         :open="state.showModalBuyer"
         @close="state.showModalBuyer = false"
       />
+
+      <ModalComments
+        :entity-id="state.selectedShipment?.id || 0"
+        :entity-type="ActionEntityTypes.shipment"
+        :open="state.isShowCommentModal"
+        @unmount-change-first-comment="handleUpdateComment"
+        @unmount-close="unmountCloseModal"
+      />
     </div>
   </div>
 </template>
@@ -566,7 +598,9 @@ import {
   ProductionTimeType,
   OperationTime,
   ModelProduct,
-  IPaginationReturnData
+  IPaginationReturnData,
+  ActionEntityTypes,
+  ModelComment
 } from '@pksep/zod-shared';
 import {
   reactive,
@@ -611,6 +645,9 @@ const ModalShipmentComplect = defineAsyncComponent(
 const ModalCompany = defineAsyncComponent(
   () => import('@/components/Company/ModalCompany.vue')
 );
+const ModalComments = defineAsyncComponent(
+  () => import('@/UI/ModalComments.vue')
+);
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -635,6 +672,7 @@ const state = reactive({
 
   isShowProductModal: false,
   showDescriptionModal: false,
+  isShowCommentModal: false,
   isShowFileModal: false,
   description: '',
 
@@ -674,6 +712,8 @@ const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
   state.selectedProductId = null;
   state.isShowFileModal = false;
+  state.isShowCommentModal = false;
+  state.selectedShipment = null;
 };
 
 const isDisabledStatus = (status: string) =>
@@ -740,6 +780,16 @@ const handleClickName = (id?: number): void => {
   if (!id) return;
   state.selectedProductId = id;
   state.isShowProductModal = true;
+};
+
+const handleClickComment = (shipment: ModelShipments): void => {
+  state.selectedShipment = shipment;
+  state.isShowCommentModal = true;
+};
+
+const handleUpdateComment = (comment: ModelComment): void => {
+  if (!state.selectedShipment) return;
+  state.selectedShipment.comment = comment;
 };
 
 const openPopover = (id: number): void => {
