@@ -180,15 +180,15 @@ const removeAllItems = (): void => {
   emits('unmount', state.obj);
 };
 
-const deleteAttachment = (index: number, is: RecourcesEntityEnum) => {
-  state.obj[is] = state.obj[is].filter((_, i) => i !== index);
-  emits('unmount', state.obj);
-};
-
 const setAttachment = (res: any): void => {
   state.obj = res;
   emits('unmount', state.obj);
   state.showDialog = false;
+};
+
+const deleteAttachment = (index: number, is: RecourcesEntityEnum) => {
+  state.obj[is] = state.obj[is].filter((_, i) => i !== index);
+  emits('unmount', state.obj);
 };
 
 const props = withDefaults(defineProps<IFilterProps>(), {});
@@ -261,7 +261,7 @@ const props = withDefaults(defineProps<IFilterProps>(), {});
 
 .remove-button {
   padding: 1px;
-  margin-left: -2px;
+  margin-left: -7px;
 }
 
 .remove-button :deep(.icon-yui-kit) {

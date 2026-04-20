@@ -150,12 +150,6 @@ const banCompanies = async (): Promise<void> => {
 </script>
 
 <style scoped>
-h3 {
-  font-size: 18px;
-  margin-top: 10px;
-  margin-bottom: 15px;
-}
-
 .base_company__content {
   display: flex;
   gap: 13px;
