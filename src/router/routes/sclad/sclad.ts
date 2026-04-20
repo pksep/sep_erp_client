@@ -69,7 +69,13 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'complect-kit',
     component: () =>
       import('@/views/Sclad/Complect/ComplectKit/ComplectKit.vue'),
-    props: true,
+    props: route => ({
+      q: route.query.q,
+      userId: route.query.userId,
+      sortKitCount: route.query.sortKitCount,
+      orderId: route.query.orderId,
+      listType: route.query.listType
+    }),
     meta: { title: 'Скомплектованные наборы' }
   },
 
