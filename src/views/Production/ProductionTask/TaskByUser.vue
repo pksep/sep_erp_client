@@ -470,7 +470,7 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     fabricationTime: position.metalloworkingTime + position.assembleTime,
     productionTaskId: position.productionTaskId,
     idxByCurrentUser: position.idxByCurrentUser,
-    createTimeMax: position.createTimeMax,
+    createTimeMax: position.timeToPrepare,
     productionOperationpositionId: position.productionOperationPositionId,
     productionTaskDescription: position.productionTaskDescription,
     operationPositionId: position.operationPositionId,

@@ -120,13 +120,6 @@
         :data-testid="`${dataTestid}-Table-ColumnDeltaTime`"
       />
 
-      <!-- Расчетное время выполнения -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.calculateAssembleTime)"
-        style="width: 150px"
-        :data-testid="`${dataTestid}-Table-ColumnCalculateDate`"
-      />
-
       <!-- Кол-во заказанное по ПЗ -->
       <col
         v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
@@ -409,21 +402,6 @@
           :data-testid="`${dataTestid}-HeadRow1-ThDeltaTme`"
         >
           Дельта по времени
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.calculateAssembleTime)"
-          class="executive-table__th executive-table__th_date-shipment"
-          data-tour-id="ExecutiveTable-Th-DateShipment"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.calculateAssembleTime
-            )
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThDateShipment`"
-        >
-          Расчетное время выполнения ч/мин
         </YTableTh>
 
         <YTableTh
@@ -995,19 +973,6 @@
                 {{ item.deltaTime }}
               </YTableTd>
 
-              <!-- Расчетное время выполнения ч/мин -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(
-                    tablesEnumConfig.calculateAssembleTime
-                  )
-                "
-                class="executive-table__td center"
-                :data-testid="`${dataTestid}-Row${item.id}-DateShipment`"
-              >
-                {{ item.dateShipment }}
-              </YTableTd>
-
               <!-- Кол-во заказанное по ПЗ -->
               <YTableTd
                 v-if="
@@ -1377,18 +1342,6 @@
                 <YSkeleton class="executive-table__skeleton" />
               </YTableTd>
 
-              <!-- Расчетное время выполнения ч/мин -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(
-                    tablesEnumConfig.calculateAssembleTime
-                  )
-                "
-                class="executive-table__td"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
               <!-- Кол-во заказнное по ПЗ -->
               <YTableTd
                 v-if="
@@ -1504,13 +1457,6 @@
           :colspan="mainCountColumn"
         >
           Итого:
-        </YTableTd>
-
-        <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.calculateAssembleTime)"
-          class="executive-table__td center"
-        >
-          {{ getTimeFromMinute(totalInfo?.deficitTime || 0) }}
         </YTableTd>
 
         <YTableTd
@@ -1786,7 +1732,6 @@ const markCountColumn = computed(() => {
 
 const isExistCountColumns = computed(
   () =>
-    visibleColumns.value.includes(tablesEnumConfig.calculateAssembleTime) ||
     visibleColumns.value.includes(tablesEnumConfig.remainingByProductionTask) ||
     visibleColumns.value.includes(tablesEnumConfig.orderedByProduction) ||
     visibleColumns.value.includes(tablesEnumConfig.timeToProduction)

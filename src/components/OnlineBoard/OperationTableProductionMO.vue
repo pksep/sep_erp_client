@@ -1679,7 +1679,7 @@ const handlePaginate = (event: Event) => {
 
 <style scoped>
 .operation-table {
-  max-height: calc(100vh - 369px);
+  height: calc(100vh - 369px);
   color: var(--text-color);
 }
 
@@ -1720,6 +1720,10 @@ const handlePaginate = (event: Event) => {
 td {
   overflow-wrap: anywhere;
   height: 125px;
+}
+
+.operation-table__row_result td {
+  height: auto;
 }
 
 th {
