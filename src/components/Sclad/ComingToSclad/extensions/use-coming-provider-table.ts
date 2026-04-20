@@ -6,7 +6,8 @@ import {
 import { RecourcesEntityEnum } from '@/utils/enums';
 
 import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { ModelCompany, UnitsEnum } from '@pksep/zod-shared';
+import { ModelCompany, InstansMaterial } from '@pksep/zod-shared';
+import { ref } from 'vue';
 
 import { computed, nextTick, reactive, watch } from 'vue';
 
@@ -16,13 +17,11 @@ import { computed, nextTick, reactive, watch } from 'vue';
  * @returns
  */
 const useComingProviderTable = (options?: IExtenstionOptions) => {
-  const switchTypeDirectionItems = computed(() =>
-    state.arrTypeDirection.map(item => item.label)
-  );
+  const sourceItems = ref<IProviderItem[]>([]);
 
-  const switchTypeEntityItems = computed(() =>
-    state.arrTypeEntity.map(item => item.label)
-  );
+  const switchTypeDirectionItems = computed(() => state.arrTypeDirection);
+
+  const switchTypeEntityItems = computed(() => state.arrTypeEntity);
 
   const state = reactive<{
     isScrolling: boolean;
@@ -31,6 +30,7 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
     typeEntity: RecourcesEntityEnum;
     typeDirection: TProviderDirectionType;
     selectedProvider: ModelCompany | null;
+    choosedProviderComing: IProviderItem[];
     arrTypeDirection: {
       label: string;
       value: TProviderDirectionType;
@@ -46,6 +46,7 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
     typeEntity: RecourcesEntityEnum.material,
     typeDirection: 'all',
     selectedProvider: null,
+    choosedProviderComing: [],
     arrTypeDirection: [
       {
         label: 'Все',
@@ -84,15 +85,21 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
     ]
   });
 
-  watch([() => state.searchString, () => state.typeDirection], async () => {
-    await nextTick();
-    clearPagination();
-    await fetchProviderItemsComing();
-  });
+  watch(
+    [
+      () => state.searchString,
+      () => state.typeDirection,
+      () => state.typeEntity
+    ],
+    async () => {
+      await nextTick();
+      clearPagination();
+    }
+  );
 
   const fetchProviderItemsComing = async (): Promise<IProviderItem[]> => {
     const func = async (): Promise<IProviderItem[]> => {
-      return getMockProvider();
+      return sourceItems.value;
     };
 
     if (options?.decorators?.fetch) {
@@ -158,32 +165,22 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
    * Обрабатывает изменение типа предназначения используемой сущности из компонента  YSwitch
    * @param choosed
    */
-  const unmountSwitchTypeDirection = (choosed: {
-    index: number;
-    value: string;
+  const unmountSwitchTypeDirection = (item: {
+    label: string;
+    value: TProviderDirectionType;
   }): void => {
-    const type = state.arrTypeDirection.find(
-      type => type.label === choosed.value
-    );
-
-    if (type) {
-      state.typeDirection = type.value;
-    }
+    state.typeDirection = item.value;
   };
 
   /**
    * Обрабатывает изменение типа использумой сущности из компонента  YSwitch
    * @param choosed
    */
-  const unmountSwitchTypeEntity = (choosed: {
-    index: number;
-    value: string;
+  const unmountSwitchTypeEntity = (item: {
+    label: string;
+    value: RecourcesEntityEnum;
   }): void => {
-    const type = state.arrTypeEntity.find(type => type.label === choosed.value);
-
-    if (type) {
-      state.typeEntity = type.value;
-    }
+    state.typeEntity = item.value;
   };
 
   /**
@@ -194,64 +191,54 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
     state.typeDirection = 'all';
     state.selectedProvider = null;
     state.searchString = '';
+    state.choosedProviderComing = [];
   };
 
-  /**
-   * Моковые данные
-   * TODO удалить при реализации бэка
-   */
-  const getMockProvider = (): IProviderItem[] => {
-    const mock = [
-      {
-        id: 0,
-        countParish: 1,
-        name: 'Штурвал',
-        note: 'Деревянный',
-        sum: 0,
-        type: RecourcesEntityEnum.instrument,
-        unitType: UnitsEnum.pc
-      },
-      {
-        id: 2,
-        countParish: 4,
-        name: 'Машина',
-        note: 'Крутая',
-        sum: 0,
-        type: RecourcesEntityEnum.inventary,
-        unitType: UnitsEnum.pc
-      },
-      {
-        id: 3,
-        countParish: 1,
-        name: 'Камень',
-        note: '',
-        sum: 0,
-        type: RecourcesEntityEnum.material,
-        unitType: UnitsEnum.pc
+  const setItems = (items: IProviderItem[]) => {
+    sourceItems.value = items;
+  };
+
+  const filteredItems = computed(() => {
+    let items = [...sourceItems.value];
+
+    if (state.typeEntity) {
+      items = items.filter(item => item.type === state.typeEntity);
+    }
+
+    if (state.searchString) {
+      const search = state.searchString.toLowerCase();
+
+      items = items.filter(item => item.name.toLowerCase().includes(search));
+    }
+
+    if (state.typeDirection !== 'all') {
+      const dirMap: Record<string, number> = {
+        forDetal: InstansMaterial.parts,
+        buying: InstansMaterial.purchased,
+        consumables: InstansMaterial.consumable
+      };
+
+      const targetInstanceType = dirMap[state.typeDirection];
+
+      if (targetInstanceType !== undefined) {
+        items = items.filter(
+          item => (item as any).instance_type == targetInstanceType
+        );
       }
-    ];
+    }
 
-    const result =
-      state.searchString === ''
-        ? mock
-        : mock.filter(item => {
-            const search = state.searchString.toLocaleLowerCase();
-            const name = item.name.toLocaleLowerCase();
-
-            return name.includes(search);
-          });
-
-    return result;
-  };
+    return items;
+  });
 
   return {
     state,
+    setItems,
+    filteredItems,
     fetchProviderItemsComing,
     callPagination,
     paginationFetch,
     clearPagination,
     getProviderItemsComing,
-    getMockProvider,
     unmountSwitchTypeDirection,
     unmountSwitchTypeEntity,
     switchTypeDirectionItems,
