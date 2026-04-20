@@ -1488,7 +1488,6 @@ const unmountCloseModal = (): void => {
 
 const handleClickOnRequiredTime = async (item: any): Promise<void> => {
   state.selectedId = item.entity.id;
-  console.log(item);
 
   let type: IzdType = IzdType.detal;
 
@@ -1611,14 +1610,17 @@ const getLeftTime = (
 };
 
 const drawOperations = ({ entity }) => {
-  const differenseSize =
-    getMaxLengthOperation.value - entity?.techProcesses?.operations.length;
+  const operationLength = entity?.techProcesses?.operations?.length || 0;
+  const differenseSize = getMaxLengthOperation.value - operationLength;
+
+  const operations = entity?.techProcesses?.operations || [];
+
   if (differenseSize) {
     const generateEmptyOperation = new Array(differenseSize).fill(0);
-    return entity?.techProcesses?.operations.concat(generateEmptyOperation);
+    return operations.concat(generateEmptyOperation);
   }
 
-  return entity?.techProcesses?.operations;
+  return operations;
 };
 
 const returnFirstDate = productionEntity => {

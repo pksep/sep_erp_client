@@ -62,147 +62,160 @@
     </template>
 
     <template #body>
-      <template v-for="executer in itemsPrepared" :key="executer.executer.id">
-        <YTableRow
-          class="workload-table__row workload-table__row_operation"
-          :data-testid="`${dataTestid}-TableRowOperation-${executer.executer.id}`"
-        >
-          <!-- Оборудование / Исполнитель -->
-          <YTableTd
-            class="workload-table__td link"
-            :data-testid="`${dataTestid}-TableRowOperation-${executer.executer.id}-OperationName`"
-            @click="handleClickOnExecuter(executer.executer.id)"
-          >
-            {{ executer.executer.label }}
+      <template v-if="isLoading">
+        <YTableRow v-for="i in 5" :key="i" class="workload-table__row">
+          <YTableTd class="workload-table__td">
+            <YSkeleton class="workload-table__skeleton" />
           </YTableTd>
 
-          <YTableTd
-            class="workload-table__td workload-table__td_cells"
-            colspan="3"
-          >
-            <div class="workload-table__wrapper">
-              <div
-                class="workload-table__cell workload-table__cell_number center"
-              ></div>
-
-              <div
-                class="workload-table__cell workload-table__cell_operation link"
-              ></div>
-
-              <div
-                class="workload-table__cell workload-table__cell_debt workload-table__td_red center"
-              ></div>
-            </div>
-
-            <div
-              v-for="(operation, idx) in executer.operations"
-              :key="operation.typeOperationId"
-              class="workload-table__cells"
-            >
-              <div
-                class="workload-table__cell workload-table__cell_number center"
-              >
-                {{ idx + 1 }}
-              </div>
-
-              <div
-                class="workload-table__cell workload-table__cell_operation link"
-                @click="handleClickOnOperation(operation.typeOperationId)"
-              >
-                {{ operation.operationName }}
-              </div>
-
-              <div
-                class="workload-table__cell workload-table__cell_debt workload-table__td_red center"
-                :class="{
-                  color_red: operation.isDebt
-                }"
-              >
-                <template v-if="operation.isDebt"> Есть </template>
-
-                <template v-else> Нет </template>
-              </div>
-            </div>
+          <YTableTd class="workload-table__td">
+            <YSkeleton class="workload-table__skeleton" />
           </YTableTd>
 
-          <!-- Даты -->
-          <YTableTd
-            v-for="date in datesArray"
-            :key="date"
-            class="workload-table__td center"
-            :class="[
-              {
-                'workload-table__td_green':
-                  executer.daysMap[date]?.deltaTime > 0 ||
-                  (executer.daysMap[date]?.normHours > 0 &&
-                    executer.daysMap[date]?.deltaTime === 0),
-                'workload-table__td_red':
-                  executer.daysMap[date]?.deltaTime < 0 ||
-                  (new Date(date) < new Date() &&
-                    !(getLocalDate(date) === today))
-              }
-            ]"
-            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${executer.daysMap[date].workDate}`"
-          >
-            <template
-              v-if="
-                executer.daysMap[date]?.deltaTime !== 0 ||
-                executer.daysMap[date]?.normHours !== 0
-              "
-            >
-              {{
-                executer.daysMap[date]?.normHours
-                  ? getTimeHoursFromMinutes(executer.daysMap[date]?.normHours)
-                  : 0
-              }}
-              /
-              {{
-                executer.daysMap[date]?.deltaTime
-                  ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
-                  : 0
-              }}
-            </template>
+          <YTableTd class="workload-table__td">
+            <YSkeleton class="workload-table__skeleton" />
+          </YTableTd>
 
-            <template v-else> - </template>
+          <YTableTd class="workload-table__td">
+            <YSkeleton class="workload-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd class="workload-table__td">
+            <YSkeleton class="workload-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd class="workload-table__td">
+            <YSkeleton class="workload-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd class="workload-table__td">
+            <YSkeleton class="workload-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd class="workload-table__td">
+            <YSkeleton class="workload-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd class="workload-table__td">
+            <YSkeleton class="workload-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd class="workload-table__td">
+            <YSkeleton class="workload-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd class="workload-table__td">
+            <YSkeleton class="workload-table__skeleton" />
           </YTableTd>
         </YTableRow>
+      </template>
 
-        <!-- <YTableRow
-          v-for="(operation, idx) in executer.operations"
-          :key="operation.typeOperationId"
-          class="workload-table__row workload-table__row_executer"
-          :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-${operation.typeOperationId}`"
-        > -->
-        <!-- № -->
-        <!-- <YTableTd
-            class="workload-table__td center"
-            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-${operation.typeOperationId}-Number`"
+      <template v-else>
+        <template v-for="executer in itemsPrepared" :key="executer.executer.id">
+          <YTableRow
+            class="workload-table__row workload-table__row_operation"
+            :data-testid="`${dataTestid}-TableRowOperation-${executer.executer.id}`"
           >
-            {{ idx + 1 }}
-          </YTableTd> -->
+            <!-- Оборудование / Исполнитель -->
+            <YTableTd
+              class="workload-table__td link"
+              :data-testid="`${dataTestid}-TableRowOperation-${executer.executer.id}-OperationName`"
+              @click="handleClickOnExecuter(executer.executer.id)"
+            >
+              {{ executer.executer.label }}
+            </YTableTd>
 
-        <!-- Операция -->
-        <!-- <YTableTd
-            class="workload-table__td link"
-            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-${operation.typeOperationId}-Executer`"
-            @click="handleClickOnOperation(operation.typeOperationId)"
-          >
-            {{ operation.operationName }}
-          </YTableTd> -->
+            <YTableTd
+              class="workload-table__td workload-table__td_cells"
+              colspan="3"
+            >
+              <div class="workload-table__wrapper">
+                <div
+                  class="workload-table__cell workload-table__cell_number center"
+                ></div>
 
-        <!-- Задолжность -->
-        <!-- <YTableTd
-            class="workload-table__td center workload-table__td_red"
-            :class="{
-              color_red: operation.isDebt
-            }"
-            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-${operation.typeOperationId}-Executer`"
-          >
-            <template v-if="operation.isDebt"> Есть </template>
+                <div
+                  class="workload-table__cell workload-table__cell_operation link"
+                ></div>
 
-            <template v-else> Нет </template>
-          </YTableTd>
-        </YTableRow> -->
+                <div
+                  class="workload-table__cell workload-table__cell_debt workload-table__td_red center"
+                ></div>
+              </div>
+
+              <div
+                v-for="(operation, idx) in executer.operations"
+                :key="operation.typeOperationId"
+                class="workload-table__cells"
+              >
+                <div
+                  class="workload-table__cell workload-table__cell_number center"
+                >
+                  {{ idx + 1 }}
+                </div>
+
+                <div
+                  class="workload-table__cell workload-table__cell_operation link"
+                  @click="handleClickOnOperation(operation.typeOperationId)"
+                >
+                  {{ operation.operationName }}
+                </div>
+
+                <div
+                  class="workload-table__cell workload-table__cell_debt workload-table__td_red center"
+                  :class="{
+                    color_red: operation.isDebt
+                  }"
+                >
+                  <template v-if="operation.isDebt"> Есть </template>
+
+                  <template v-else> Нет </template>
+                </div>
+              </div>
+            </YTableTd>
+
+            <!-- Даты -->
+            <YTableTd
+              v-for="date in datesArray"
+              :key="date"
+              class="workload-table__td center"
+              :class="[
+                {
+                  'workload-table__td_green':
+                    executer.daysMap[date]?.deltaTime > 0 ||
+                    (executer.daysMap[date]?.normHours > 0 &&
+                      executer.daysMap[date]?.deltaTime === 0),
+                  'workload-table__td_red':
+                    executer.daysMap[date]?.deltaTime < 0 ||
+                    (new Date(date) < new Date() &&
+                      !(getLocalDate(date) === today))
+                }
+              ]"
+              :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${executer.daysMap[date].workDate}`"
+            >
+              <template
+                v-if="
+                  executer.daysMap[date]?.deltaTime !== 0 ||
+                  executer.daysMap[date]?.normHours !== 0
+                "
+              >
+                {{
+                  executer.daysMap[date]?.normHours
+                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.normHours)
+                    : 0
+                }}
+                /
+                {{
+                  executer.daysMap[date]?.deltaTime
+                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
+                    : 0
+                }}
+              </template>
+
+              <template v-else> - </template>
+            </YTableTd>
+          </YTableRow>
+        </template>
       </template>
     </template>
   </YTable>
@@ -457,5 +470,9 @@ td.workload-table__td_cells {
 .workload-table__cell_debt {
   justify-content: center;
   flex: 0.26 0 122px;
+}
+
+.workload-table__skeleton {
+  min-height: 1lh;
 }
 </style>
