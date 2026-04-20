@@ -12,11 +12,6 @@ export default async function Req(path: string, options: IReqOptions = {}) {
   const defaultOptions: RequestInit = {
     credentials: 'include'
   };
-  const user = localStorage.getItem('auth')
-    ? JSON.parse(localStorage.getItem('auth'))
-    : null;
-
-  const id = user?.id || null;
 
   // Объединяем с пользовательскими настройками
   options = {
@@ -27,8 +22,7 @@ export default async function Req(path: string, options: IReqOptions = {}) {
   // Если есть кастомные headers, создаем Headers объект
 
   options.headers = new Headers({
-    ...addFieldByCondition(options.headers, options.headers),
-    ...addFieldByCondition(id, { 'user-id': `${id}` })
+    ...addFieldByCondition(options.headers, options.headers)
   });
 
   if (options.query) {
