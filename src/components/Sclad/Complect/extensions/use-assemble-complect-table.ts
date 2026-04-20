@@ -1,11 +1,11 @@
+import useAssemble from '@/api/assemble';
+import useUsers from '@/api/users';
 import {
   IComment,
   ITableComplectItem,
   ITableCompletKit
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import useFilters from '@/extensions/filters/use-filter';
-import { useAssembleStore } from '@/stores/assemble';
-import { useUsersStore } from '@/stores/users';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
@@ -17,10 +17,10 @@ import {
   IzdType,
   ModelAssemble,
   ModelAssembleKit,
+  ModelUser,
   moreMinusNum,
   OrderTypeEnum
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
 import {
   nextTick,
   onMounted,
@@ -42,18 +42,17 @@ const useAssembleComplectTable = (
     };
   }
 ) => {
-  const assembleStore = useAssembleStore();
-  const usersStore = useUsersStore();
-
-  const { getAssembles, getAssemblesCount } = storeToRefs(assembleStore);
-  const { getUsers } = storeToRefs(usersStore);
+  const { fetchAssemblePlan, fetchCountDisactiveKits } = useAssemble();
+  const { fetchGetAllUsers } = useUsers();
   const { setQueries } = useFilters();
 
   const state = reactive<{
     items: ITableComplectItem[];
+    totalItemsCount: number;
     isScrolling: boolean;
     page: number;
     searchString: string;
+    users: ModelUser[];
     type: 'all' | 'changed';
     typeEntity: OrderTypeEnum;
     shipmentsIds: number[];
@@ -66,6 +65,8 @@ const useAssembleComplectTable = (
     loader: boolean;
   }>({
     items: [],
+    users: [],
+    totalItemsCount: 0,
     isScrolling: false,
     isPaginating: false,
     loader: false,
@@ -158,7 +159,7 @@ const useAssembleComplectTable = (
           };
         }
 
-        await assembleStore.fetchAssemblePlan({
+        const res = await fetchAssemblePlan({
           type: toValue(assembleType),
           isShowDeactivate: state.isShowDeactivate,
           page: state.page,
@@ -167,7 +168,8 @@ const useAssembleComplectTable = (
           byOrder
         });
 
-        state.items = getAssembles.value.map(getTableComplectItem);
+        state.items = state.items.concat(res.rows.map(getTableComplectItem));
+        state.totalItemsCount = res.count;
       } finally {
         state.loader = false;
       }
@@ -185,7 +187,7 @@ const useAssembleComplectTable = (
   const clearPagination = async (): Promise<void> => {
     const func = async (): Promise<void> => {
       state.page = 0;
-      assembleStore.clearAssemble();
+      clearAssemble();
     };
 
     if (options?.decorators?.fetch) {
@@ -213,8 +215,8 @@ const useAssembleComplectTable = (
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      itemsCount: getAssemblesCount.value,
-      itemsLength: getAssembles.value.length,
+      itemsCount: state.totalItemsCount,
+      itemsLength: state.items.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
@@ -295,10 +297,10 @@ const useAssembleComplectTable = (
   };
 
   const getInitalUser = (userId: number): string =>
-    getUsers.value.find(user => user.id === userId)?.login || '';
+    state.users.find(user => user.id === userId)?.login || '';
 
   const getDisactiveCount = async (): Promise<void> => {
-    state.countDisactiveKit = await assembleStore.fetchСountDisactiveKits(
+    state.countDisactiveKit = await fetchCountDisactiveKits(
       toValue(assembleType)
     );
   };
@@ -377,18 +379,27 @@ const useAssembleComplectTable = (
     setQueries(query);
   };
 
-  onMounted(async () => {
-    assembleStore.clearAssemble();
+  const clearAssemble = (): void => {
+    state.items = [];
+    state.totalItemsCount = 0;
+  };
 
-    await Promise.all([
-      getDisactiveCount(),
-      usersStore.getAllUsers({ light: true, checkedCache: false })
-    ]);
+  onMounted(async () => {
+    clearAssemble();
+
+    const fetchUsers = async (): Promise<void> => {
+      state.users = await fetchGetAllUsers({
+        light: true,
+        checkedCache: false
+      });
+    };
+
+    await Promise.all([getDisactiveCount(), fetchUsers()]);
   });
 
   onUnmounted(() => {
     resetTable();
-    assembleStore.clearAssemble();
+    clearAssemble();
   });
 
   return {
