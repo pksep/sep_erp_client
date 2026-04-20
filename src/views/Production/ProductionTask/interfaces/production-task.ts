@@ -6,7 +6,7 @@ export interface IModalProductionTaskOneProps extends IDataTestidProp {
 }
 
 export interface IModalProductionTaskOneNewProps extends IYModal {
-  id: number | null;
+  id: number | null | undefined;
 }
 
 export interface IModalProductionTaskOneEmit extends IYModalEmit {
