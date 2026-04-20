@@ -139,6 +139,7 @@ const initFetch = async () => {
     const res = await productStore.getAllProductByIdLight(
       state.getOneShipments?.productId
     );
+
     state.is_not_product = false;
     state.select_product = res;
   } else state.is_not_product = true;
