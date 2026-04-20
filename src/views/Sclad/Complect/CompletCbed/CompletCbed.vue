@@ -7,7 +7,9 @@
         <OrderFilter
           class="complect-cbed__order"
           data-testid="CompletCbed-Content-OrderFilter"
+          :selected-ids="staticSelectOrderIds"
           :subtype-entity="[IzdType.cbed]"
+          :type-entity="stateTable.typeEntity"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
         />
@@ -16,6 +18,7 @@
           class="complect-cbed__filter"
           data-testid="CompletCbed-Content-ParentFilter"
           multiple
+          :initial-ids="initialParentIds"
           :is-show-detal="false"
           @unmount-select="unmountParent"
         />
@@ -58,6 +61,7 @@
             :is-loading="stateTable.loader"
             :is-paginating="stateTable.isPaginating"
             :items="stateTable.items"
+            :search-value="stateTable.searchString"
             :type="IzdType.cbed"
             @unmount-scroll="callPagination"
             @unmount-search="unmountSearch"
@@ -76,12 +80,26 @@ import useAssembleComplectTable from '@/components/Sclad/Complect/extensions/use
 import Chip from '@/UI/Chips/Chip.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import TableComplect from '@/components/Sclad/Complect/TableComplect.vue';
+import getInitialByParents from '@/utils/filters/get-initial-by-parents';
+import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
+
+const props = defineProps<{
+  q?: string;
+  parentIds?: string;
+  ordersIds?: string;
+  type?: 'all' | 'changed';
+  orderType?: OrderTypeEnum;
+  typeOperationId?: string;
+}>();
+
+const initialParentIds = parseInitialParentIds(props.parentIds);
 
 const {
   fetchComplects,
   state: stateTable,
   callPagination,
-  unmountParent
+  unmountParent,
+  staticSelectOrderIds
 } = useAssembleComplectTable(IzdType.cbed, {
   decorators: {
     fetch: calle => {
@@ -89,6 +107,17 @@ const {
         return await calle(...args);
       };
     }
+  },
+  filters: {
+    byParents: getInitialByParents(props.parentIds),
+    q: props.q,
+    ordersIds: props.ordersIds
+      ? Array.isArray(props.ordersIds)
+        ? props.ordersIds.map(order => Number(order))
+        : [Number(props.ordersIds)]
+      : undefined,
+    typeEntity: props.orderType,
+    type: props.type
   }
 });
 

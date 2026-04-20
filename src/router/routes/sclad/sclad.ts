@@ -155,7 +155,21 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'completcbed',
     component: () =>
       import('@/views/Sclad/Complect/CompletCbed/CompletCbed.vue'),
-    meta: { title: 'Комплектация сборок на план' }
+    meta: { title: 'Комплектация сборок на план' },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+
+      // Выбранные заказы
+      ordersIds: route.query.ordersIds,
+
+      // Тип заказов
+      orderType: route.query.orderType,
+
+      // Фильтр по статусу
+      type: route.query.type
+    })
   },
 
   {
@@ -163,7 +177,24 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'complectizd',
     component: () =>
       import('@/views/Sclad/Complect/ComplectIzd/ComplectIzd.vue'),
-    meta: { title: 'Комплектация изделий на план' }
+    meta: { title: 'Комплектация изделий на план' },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+
+      // Родительский элемент
+      parentIds: route.query.parentIds,
+
+      // Выбранные заказы
+      ordersIds: route.query.ordersIds,
+
+      // Тип заказов
+      orderType: route.query.orderType,
+
+      // Фильтр по статусу
+      type: route.query.type
+    })
   },
 
   {

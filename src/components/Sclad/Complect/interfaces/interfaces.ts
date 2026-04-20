@@ -4,6 +4,7 @@ import { IzdType, ModelComment, ModelOperation } from '@pksep/zod-shared';
 import {
   ITableEmit,
   ITableLoadProps,
+  ITableProps,
   IYModal
 } from '@/UI/interfaces/interfaces';
 
@@ -97,7 +98,8 @@ export interface ITableComplectItemWithAction
 
 export interface ITableComplectNewProps
   extends IDataTestidProp,
-    ITableLoadProps {
+    ITableLoadProps,
+    ITableProps {
   items: ITableComplectItem[];
   type: IzdType.product | IzdType.cbed;
 }
