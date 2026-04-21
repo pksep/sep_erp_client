@@ -944,9 +944,6 @@ const setIdsForRequest = async (): Promise<void> => {
 
 const toSetOrders = async (ids: number[]): Promise<void> => {
   state.loader = true;
-  state.responsibleUser = null;
-  state.sortKitCount = 'all';
-  state.searchStr = '';
   state.shipmentId = ids[0];
   await setIdsForRequest();
   setPath();
@@ -997,15 +994,11 @@ const unmountUser = async (user: ModelUser): Promise<void> => {
       userId: user?.id
     });
   }
+
   if (state.type_open_user === 'filter_responsible') {
     state.loader = true;
     assembleStore.clearAssemble();
     state.currentPage = 0;
-    state.sortKitCount = 'all';
-    state.searchStr = '';
-    state.cbedsIds = [];
-    state.shipmentId = null;
-    state.productIds = [];
     state.responsibleUser = user;
     setPath();
     await updateData();

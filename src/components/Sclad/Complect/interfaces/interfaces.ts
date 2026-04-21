@@ -29,7 +29,7 @@ export interface IModalAddNewWaybillProps extends IDataTestidProp, IYModal {
 export interface IModalListWaybillForStockProps
   extends IYModal,
     IDataTestidProp {
-  stockId: number;
+  stockId: number | null | undefined;
 }
 
 export interface IModalDeficitForObjectProps extends IDataTestidProp {

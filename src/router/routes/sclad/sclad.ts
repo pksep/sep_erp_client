@@ -167,6 +167,9 @@ const scaldChildren: RouteRecordRaw[] = [
       // Поисковая строка
       q: route.query.q,
 
+      // Родительский элемент
+      parentIds: route.query.parentIds,
+
       // Выбранные заказы
       ordersIds: route.query.ordersIds,
 
@@ -188,9 +191,6 @@ const scaldChildren: RouteRecordRaw[] = [
       // Фильтры
       // Поисковая строка
       q: route.query.q,
-
-      // Родительский элемент
-      parentIds: route.query.parentIds,
 
       // Выбранные заказы
       ordersIds: route.query.ordersIds,
