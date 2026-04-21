@@ -487,7 +487,7 @@
 
             <YTableRow
               v-if="state.getShipments?.length"
-              class="table-yui-kit__tr table-yui-kit__tr_total"
+              class="table-yui-kit__tr table-yui-kit__tr_total static"
               :data-testid="`${props.dataTestid}-Tbody-Total`"
             >
               <YTableTd

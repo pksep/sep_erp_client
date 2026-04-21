@@ -49,13 +49,42 @@ export const printFromHtml = (
     document.body.removeChild(container);
   };
 
+  // Получаем все исппользуемые стили
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
   // Печатаем содержимое контейнера
   printJS({
     printable: 'print-container',
     type: 'html',
     targetStyles: ['*'],
     ignoreElements: options?.ignoreElements,
-    onLoadingEnd: clearFunction
+    onLoadingEnd: clearFunction,
+    documentTitle: options?.documentTitle,
+    style: `
+
+    ${styles}
+
+
+
+    @media print {
+        .no-print {
+          display: none !important;
+        }
+
+        .static {
+          position: static !important;
+        }
+
+        .td:last-child {
+          border-right: 0.5px solid var(--border-color) !important;
+        }
+
+      }
+    `
   });
 };
 
@@ -78,6 +107,14 @@ const initChangesStyles = (
     'max-height': 'none',
     height: 'auto',
     overflow: 'visible'
+  };
+
+  changeStyles['.td:last-child'] = {
+    'border-right': '0.5px solid var(--border-color)'
+  };
+
+  changeStyles['.no-print'] = {
+    display: 'none !important'
   };
 
   changeStyles(root, changesStyles);

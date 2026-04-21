@@ -195,6 +195,10 @@ const printPage = () => {
         body {
           zoom: 0.8;
         }
+
+        .static {
+          position: static !important;
+        }
       }
     `
   });

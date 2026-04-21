@@ -120,7 +120,11 @@
           {{ getTimeFromMinute(item.executionTime) }}
         </YTableTd>
       </YTableRow>
-      <YTableRow class="result-row" :data-testid="`${dataTestid}-Row-Result`">
+
+      <YTableRow
+        class="result-row static"
+        :data-testid="`${dataTestid}-Row-Result`"
+      >
         <YTableTd
           class="result-row-title"
           colspan="5"
@@ -212,6 +216,12 @@ th.table-production-result-work__th {
   & .result-row-title {
     color: var(--text-color);
     font-weight: 700;
+  }
+}
+
+@media print {
+  .result-row {
+    position: static;
   }
 }
 </style>

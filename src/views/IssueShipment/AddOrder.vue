@@ -14,7 +14,10 @@
     <h3 v-else :data-testid="`${props.dataTestid}-AddTitle`">
       Добавить позицию к заказу {{ state.parentShipment?.number_order }}
     </h3>
-    <div :data-testid="`${props.dataTestid}-AddOrderComponenets`">
+    <div
+      id="addOrderComponents"
+      :data-testid="`${props.dataTestid}-AddOrderComponenets`"
+    >
       <div
         class="add-order-component__info"
         :data-testid="`${props.dataTestid}-AddOrderComponenets-Info`"
@@ -156,12 +159,13 @@
                   :data-testid="`${props.dataTestid}-AttachmentsButtons-Wrapper`"
                 >
                   <YButton
+                    class="no-print"
                     :data-testid="`${props.dataTestid}-AttachmentsButtons-Select`"
                     @click="openChangeProductModal"
                     >Выбрать</YButton
                   >
                   <YButton
-                    class="attachments-buttons__button"
+                    class="attachments-buttons__button no-print"
                     :data-testid="`${props.dataTestid}-AttachmentsButtons-CopyProduct`"
                     :disabled="!state.selectedProduct"
                     @click="copyProduct"
@@ -202,6 +206,7 @@
                   :data-testid="`${props.dataTestid}-Buyer-AttachmentsButtons`"
                 >
                   <YButton
+                    class="no-print"
                     :data-testid="`${props.dataTestid}-OpenBuyersButton`"
                     @click="openBuyersModal"
                     >Выбрать</YButton
@@ -275,7 +280,7 @@
             />
           </div>
           <YButton
-            class="history-btn"
+            class="history-btn no-print"
             type="outline"
             :data-testid="`${props.dataTestid}-HistoryChanges`"
             :disabled="route.params.edit !== 'true'"
@@ -312,6 +317,7 @@
       </div>
 
       <ButtonSaveAndCancel
+        class="no-print"
         exit-path="issueshipment"
         route-name="issueshipment-edit"
         :action="
@@ -421,6 +427,7 @@ import Loader from '@/UI/Loader.vue';
 import type { IDataTestidProp } from '@/utils/types/types';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import printJS from 'print-js';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
@@ -481,7 +488,61 @@ const state = reactive({
 });
 
 const printPage = () => {
-  state.tablebody = true;
+  // Получаем все исппользуемые стили
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
+  printJS({
+    printable: 'addOrderComponents',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: state.numberOrder,
+
+    style: `
+      ${styles}
+
+      @page {
+          size: A4 landscape !important;
+          margin: 10mm
+        }
+
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+
+        body .link {
+          color: black !important;
+          text-decoration:none !important;
+        }
+
+        .no-print{
+          display: none !important;
+        }
+
+        .badges-text {
+        width: max-content !important;
+        }
+
+        td:last-child {
+        border-right: 0.5px solid var(--border-color) !important;
+        }
+
+        .add-order-component__info__left__content {
+        flex-direction: column !important;
+        }
+
+      }
+    `
+  });
 };
 
 const unmount_print = () => {
