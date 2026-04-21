@@ -114,6 +114,7 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   display: grid;
   gap: 8px;
   margin-top: 10px;
+  min-width: 0;
 }
 
 .comment-attachments__media-flex {
@@ -145,13 +146,15 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
 }
 
 .comment-attachments__file {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: max-content;
+  width: auto;
+  max-width: 100%;
   height: max-content;
   border: none;
   border-radius: 10px;
@@ -189,6 +192,7 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .comment-attachments__file-size {
