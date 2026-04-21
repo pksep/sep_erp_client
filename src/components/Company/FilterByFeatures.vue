@@ -8,7 +8,8 @@
       :class="[`filters__btn`, { active: state.isFilteredByInboundSupplier }]"
       @click="
         () => {
-          state.isFilteredByInboundSupplier = !state.isFilteredByInboundSupplier;
+          state.isFilteredByInboundSupplier =
+            !state.isFilteredByInboundSupplier;
           state.isClear = state.isFilteredByInboundSupplier;
         }
       "

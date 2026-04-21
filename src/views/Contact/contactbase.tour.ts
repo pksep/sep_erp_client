@@ -41,7 +41,7 @@ export const contactBaseTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="BaseContact-Filter-Company-Btn"]' },
+    attachTo: { element: '[data-tour-id="BaseContact-Filter-Company"]' },
     content: {
       title: 'По компании',
       description: 'Фильтрация списка контактов по конкретной компании.'
