@@ -114,6 +114,7 @@
       :data-testid="`${props.dataTestid}-Buttons`"
     >
       <YButton
+        class="no-print"
         size="small"
         :data-testid="`${props.dataTestid}-Buttons-ButtonPrint`"
         :disabled="!Object.values(state.checked).includes(true)"
@@ -126,6 +127,7 @@
       </YButton>
       <YButton
         v-if="props.enableChange"
+        class="no-print"
         size="small"
         :data-testid="`${props.dataTestid}-Buttons-DeleteDoc`"
         :disabled="!Object.values(state.checked).includes(true)"

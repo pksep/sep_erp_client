@@ -14,7 +14,7 @@
         <YCalendar
           data-testid="PrintComplect-DateOrder-Picker"
           is-small
-          :model-value="getLocalDate(state.getOneShipments?.date_order, '-')"
+          :model-value="state.getOneShipments?.date_order"
         />
         <span data-testid="PrintComplect-SelectedProduct-Label"
           >Выбранное изделие:
@@ -30,15 +30,8 @@
         <label
           data-testid="PrintComplect-Order-WithoutProductLabel"
           for="is_not_product"
-          >Заказ без изделия:</label
+          >Количество:</label
         >
-        <input
-          id="is_not_product"
-          v-model="state.is_not_product"
-          data-testid="PrintComplect-Order-WithoutProductCheckbox"
-          type="checkbox"
-          disabled
-        />
         <span data-testid="PrintComplect-Quantity">{{
           state.getOneShipments?.kol
         }}</span>
@@ -50,19 +43,7 @@
         <YCalendar
           data-testid="PrintComplect-planned-shipping-DatePicker"
           is-small
-          :model-value="
-            getLocalDate(state.getOneShipments?.date_shipments, '-')
-          "
-        />
-        <label data-testid="PrintComplect-Reservation-Label" for="bran"
-          >Бронь:</label
-        >
-        <input
-          id="bran"
-          v-model="state.getOneShipments.bron"
-          data-testid="PrintComplect-Reservation-Checkbox"
-          type="checkbox"
-          disabled
+          :model-value="state.getOneShipments?.date_shipments"
         />
         <label
           class="hover"
@@ -93,23 +74,6 @@
           npo-copy
           >{{ state.getOneShipments?.company?.name }}</span
         >
-        <span v-else class="tooltip" data-testid="PrintComplect-Buyer-Select">
-          <select
-            v-model="state.getOneShipments.buyerId"
-            class="select-small buyer_select"
-            data-testid="PrintComplect-Buyer-SelectDropdown"
-            disabled
-          >
-            <option
-              v-for="buyer in state.allBuyer"
-              :key="buyer.id"
-              :data-testid="`PrintComplect-Buyer-Option${buyer.id}`"
-              :value="buyer.id"
-            >
-              {{ buyer.name }}
-            </option>
-          </select>
-        </span>
       </p>
     </div>
 
@@ -225,7 +189,6 @@ import {
   ActionEntityTypes
 } from '@pksep/zod-shared';
 import { useCompanyStore } from '@/stores/company';
-import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();

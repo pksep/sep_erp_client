@@ -1044,14 +1044,14 @@
 
         <template #skeleton>
           <!-- popover -->
-          <YTableTd class="executive-table__td">
+          <YTableTd class="executive-table__td no-print">
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
 
           <!-- № -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.number)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1059,7 +1059,7 @@
           <!-- № ПЗ -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.productionTaskId)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1069,7 +1069,7 @@
             v-if="
               visibleColumns.includes(tablesEnumConfig.responsibleEquipment)
             "
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1079,7 +1079,7 @@
             v-if="
               visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)
             "
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1087,7 +1087,7 @@
           <!-- Описание -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.description)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1095,7 +1095,7 @@
           <!-- Создать отметку -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1103,7 +1103,7 @@
           <!-- Тип -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.entityType)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1111,7 +1111,7 @@
           <!-- Изображение -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.image)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton
               class="executive-table__skeleton executive-table__skeleton_image"
@@ -1121,7 +1121,7 @@
           <!-- Обозначение -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1129,7 +1129,7 @@
           <!-- Наименование -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.name)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1137,7 +1137,7 @@
           <!-- Начало работ по операции -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1147,7 +1147,7 @@
             v-if="
               visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)
             "
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1155,7 +1155,7 @@
           <!-- Дата планируемой готовности на операцию -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1163,7 +1163,7 @@
           <!-- Дельта по времени -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.deltaTime)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1171,7 +1171,7 @@
           <!-- Кол-во заказанное по ПЗ -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1183,7 +1183,7 @@
                 tablesEnumConfig.remainingByProductionTask
               )
             "
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1191,7 +1191,7 @@
           <!-- Время на изготовление ч/мин -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.timeToProduction)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1199,7 +1199,7 @@
           <!-- Операции -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1207,7 +1207,7 @@
           <!-- Предыдущая операция -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.prevOperation)"
-            class="executive-table__td executive-table__td_operation"
+            class="executive-table__td executive-table__td_operation no-print"
           >
             <YSkeleton
               class="executive-table__skeleton executive-table__skeleton_operation"
@@ -1217,7 +1217,7 @@
           <!-- Текущая операция -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.currentOperation)"
-            class="executive-table__td executive-table__td_operation"
+            class="executive-table__td executive-table__td_operation no-print"
           >
             <YSkeleton
               class="executive-table__skeleton executive-table__skeleton_operation"
@@ -1227,7 +1227,7 @@
           <!-- Следующая операция -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.nextOperation)"
-            class="executive-table__td executive-table__td_operation"
+            class="executive-table__td executive-table__td_operation no-print"
           >
             <YSkeleton
               class="executive-table__skeleton executive-table__skeleton_operation"
@@ -1237,7 +1237,7 @@
           <!-- Дата исполнения -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1245,7 +1245,7 @@
           <!-- Время ч/мин -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1253,7 +1253,7 @@
           <!-- Кол-во, собрано -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
-            class="executive-table__td"
+            class="executive-table__td no-print"
           >
             <YSkeleton class="executive-table__skeleton" />
           </YTableTd>
@@ -1262,7 +1262,7 @@
 
       <YTableRow
         v-if="items.length"
-        class="executive-table__row executive-table__row_result"
+        class="executive-table__row executive-table__row_result no-print"
       >
         <YTableTd
           class="executive-table__td executive-table__td_bold"

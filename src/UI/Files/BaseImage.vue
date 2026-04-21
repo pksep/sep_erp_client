@@ -49,7 +49,8 @@ const state = reactive<{
 }>({
   src: '',
   key: useId(),
-  isShow: false,
+  // Понадобится observer -- ставить false
+  isShow: true,
   observer: null
 });
 
