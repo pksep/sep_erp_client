@@ -97,14 +97,6 @@
         </YTableTh>
 
         <YTableTh
-          class="table-complect__th table-complect__th_date-shipment"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-DateShipment`"
-        >
-          Дата плановой отгрузки
-        </YTableTh>
-
-        <YTableTh
           class="table-complect__th table-complect__th_operation"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Operation`"
@@ -462,15 +454,6 @@
                   v-if="getAlertIsNotExistMainTime(item?.operationsArr)"
                   class="table-complect__icon table-complect__icon_not-exist"
                 />
-              </YTableTd>
-
-              <!-- Дата плановой отгрузки -->
-              <YTableTd
-                class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-DataShipment`"
-                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              >
-                {{ item.dataShipment }}
               </YTableTd>
 
               <!-- Операции -->
@@ -836,7 +819,7 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
-const countCol = computed(() => (props.type === IzdType.cbed ? 25 : 24));
+const countCol = computed(() => (props.type === IzdType.cbed ? 24 : 23));
 
 const mainCountCol = computed(() => countCol.value - 4);
 

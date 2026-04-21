@@ -148,20 +148,6 @@
         </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
-          class="metalloworking-table__th metalloworking-table__th_data-shipment"
-          data-tour-id="MetalloworkingTable-HeadRow-DateShipment"
-          :class="{
-            'metalloworking-table__th_selected': props.selectedColumns.has(
-              tablesEnumConfig.dateShipment
-            )
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
-        >
-          Дата плановой отгрузки
-        </YTableTh>
-
-        <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.workpieceParameters)"
           class="metalloworking-table__th metalloworking-table__th_workpieces"
           data-tour-id="MetalloworkingTable-HeadRow-Workpieces"
@@ -413,15 +399,6 @@
           :data-testid="`${props.dataTestid}-Row${idx}-Ordered`"
         >
           {{ item.ordered }}
-        </YTableTd>
-
-        <!-- Дата плановой отгрузки -->
-        <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
-          class="metalloworking-table__td"
-          :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
-        >
-          {{ item.dateShipment }}
         </YTableTd>
 
         <!-- Параметры заготовки -->
@@ -980,7 +957,6 @@ th.metalloworking-table__th {
 
 .metalloworking-table__th_ordered-by-production,
 .metalloworking-table__th_data-urgency,
-.metalloworking-table__th_data-shipment,
 .metalloworking-table__th_operation,
 .metalloworking-table__th_calculate-needs-time {
   width: 100px;

@@ -12,7 +12,6 @@ export interface AssembleTableBodyItem {
   description?: string;
   name?: string;
   ordered?: number;
-  datePlanOrdered: string;
   operations: number;
   completionPercent: number;
   collected?: number;
@@ -41,5 +40,5 @@ export enum AssemblyTableTypeEnum {
 }
 
 export interface IAssemblyTemplateProps extends IDataTestidProp {
-  type: AssemblyTableType;
+  type: AssemblyTableTypeEnum;
 }

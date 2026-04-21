@@ -116,9 +116,6 @@
                 <!-- Расчётная дата изготовления -->
                 <col style="width: 120px" />
 
-                <!-- Дата плановой отгрузки -->
-                <col style="width: 100px" />
-
                 <!-- Собрано -->
                 <col style="width: 100px" />
 
@@ -211,12 +208,7 @@
                   >
                     Расчётная дата изготовления
                   </YTableTh>
-                  <YTableTh
-                    data-testid="ComplectKit-TableHeader-PlannedShipmentDate"
-                    rowspan="3"
-                  >
-                    Дата плановой отгрузки
-                  </YTableTh>
+
                   <YTableTh
                     data-testid="ComplectKit-TableHeader-Assembled"
                     rowspan="3"
@@ -450,15 +442,6 @@
                             true
                           )
                         }}
-                      </YTableTd>
-
-                      <!-- Дата плановой отгрузки -->
-                      <YTableTd
-                        class="center"
-                        data-testid="ComplectKit-TableCell-PlannedShipmentDate"
-                        :rowspan="kitsLength(ass) + 1"
-                      >
-                        {{ returnFirstDate(ass, 'date_shipments') }}
                       </YTableTd>
 
                       <!-- Собрано -->

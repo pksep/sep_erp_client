@@ -94,7 +94,6 @@ export interface IAssemblyTableOperationBodyItem {
   attention?: boolean;
   articl?: string;
   count?: number;
-  datePlanOrdered?: string;
   operations?: number;
   status: AssembleStatus;
   statusBadgesType: 'orange' | 'blue' | 'green';

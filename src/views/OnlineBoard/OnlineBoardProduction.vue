@@ -507,11 +507,6 @@ const setSelectedColumnOptions = (): void => {
     },
 
     {
-      label: 'Дата плановой отгрузки',
-      field: tablesEnumConfig.dateShipment
-    },
-
-    {
       label: 'Заказано по ПЗ',
       field: tablesEnumConfig.deficitByCurrentProductionTask
     },

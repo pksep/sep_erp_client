@@ -87,12 +87,6 @@
           style="width: 100px"
         />
 
-        <!-- Дата плановой отгрузки -->
-        <col
-          v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
-          style="width: 100px"
-        />
-
         <!-- Заказано по ПЗ -->
         <col
           v-if="
@@ -339,19 +333,6 @@
             }"
           >
             Дата плановой готовности склада
-          </YTableTh>
-
-          <YTableTh
-            v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
-            data-testid="OperationTableProduction-thPlanDate"
-            data-tour-id="OperationTableProduction-thPlanDate"
-            rowspan="2"
-            style="height: 30px"
-            :class="{
-              'selected-th': selectedColumns.has(tablesEnumConfig.dateShipment)
-            }"
-          >
-            Дата плановой отгрузки
           </YTableTh>
 
           <YTableTh
@@ -655,14 +636,6 @@
               v-if="
                 visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
               "
-              class="operation-table__td"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Дата плановой отгрузки -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
               class="operation-table__td"
             >
               <YSkeleton class="operation-table__skeleton" />
@@ -1069,16 +1042,6 @@
                 }}
               </YTableTd>
 
-              <!-- Дата плановой отгрузки -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
-                class="center"
-                data-testid="OperationTableProduction-tdPlanDate"
-                :rowspan="1"
-              >
-                {{ returnFirstDate(productionItem) }}
-              </YTableTd>
-
               <!-- Заказано по ПЗ -->
               <YTableTd
                 v-if="
@@ -1327,14 +1290,6 @@
               v-if="
                 visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
               "
-              class="operation-table__td"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Дата плановой отгрузки -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
               class="operation-table__td"
             >
               <YSkeleton class="operation-table__skeleton" />
@@ -1868,16 +1823,6 @@ const closeOperationModal = () => {
 
 const dbClick = (item: any): void => {
   emit('unmount-dbclick', item);
-};
-
-const returnFirstDate = productionEntity => {
-  return productionEntity?.entity?.actual_shipment?.id
-    ? dateToFormat(
-        convertUTCToLocal(
-          productionEntity.entity.actual_shipment.date_shipments
-        )
-      )
-    : '-';
 };
 
 const showOperationLength = entity => {

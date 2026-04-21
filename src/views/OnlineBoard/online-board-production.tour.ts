@@ -203,15 +203,6 @@ export const onlineBoardProductionTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProduction-thPlanDate"]'
-    },
-    content: {
-      title: 'Дата плановой отгрузки',
-      description: 'Запланированная дата отгрузки готовой продукции.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="OperationTableProduction-thOrderedByProduction"]'
     },
     content: {

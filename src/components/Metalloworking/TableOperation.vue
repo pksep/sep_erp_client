@@ -94,18 +94,6 @@
         </YTableTh>
 
         <YTableTh
-          class="table-operation-new__th table-operation-new__th_date-shipment"
-          :class="{
-            'table-operation-new__th_selected':
-              selectedColumns.has('dateShipment'),
-            'no-print': !selectedColumns.has('dateShipment')
-          }"
-          :data-testid="`${props.dataTestid}-ThDateShipment-Element-Modifier`"
-        >
-          Дата плановой отгрузки
-        </YTableTh>
-
-        <YTableTh
           class="table-operation-new__th table-operation-new__th_patametrs"
           :class="{
             'table-operation-new__th_selected':
@@ -265,7 +253,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 10" :key="l" class="table-operation-new__row">
-          <YTableTd v-for="i in 8" :key="i" class="table-operation-new__td">
+          <YTableTd v-for="i in 7" :key="i" class="table-operation-new__td">
             <YSkeleton class="table-operation-new__skeleton" />
           </YTableTd>
 
@@ -412,17 +400,6 @@
             :data-testid="`${props.dataTestid}-TdCount-${item.id}`"
           >
             {{ item.count }}
-          </YTableTd>
-
-          <!-- Дата плановой отгрузки -->
-          <YTableTd
-            class="table-operation-new__td"
-            :class="{
-              'no-print': !selectedColumns.has('dateShipment')
-            }"
-            :data-testid="`${props.dataTestid}-TdDateShipment-${item.id}`"
-          >
-            {{ item.dateShipment }}
           </YTableTd>
 
           <!-- Параметры заготовки -->
@@ -640,7 +617,7 @@
       </template>
 
       <YTableRow v-if="isPaginating" class="table-operation-new__row">
-        <YTableTd v-for="i in 8" :key="i" class="table-operation-new__td">
+        <YTableTd v-for="i in 7" :key="i" class="table-operation-new__td">
           <YSkeleton class="table-operation-new__skeleton" />
         </YTableTd>
 

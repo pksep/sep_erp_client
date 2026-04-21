@@ -60,13 +60,6 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-cbed-table__th deficit-cbed-table__th_date-shipment"
-          :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
-        >
-          Дата плановой отгрузки
-        </YTableTh>
-
-        <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_deficit"
           :data-testid="`${dataTestid}-HeadRow-ThDeficit`"
         >
@@ -188,7 +181,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 25" :key="l" class="deficit-cbed-table__row">
-          <YTableTd v-for="i in 17" :key="i" class="deficit-cbed-table__td">
+          <YTableTd v-for="i in 16" :key="i" class="deficit-cbed-table__td">
             <YSkeleton class="deficit-cbed-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -281,14 +274,6 @@
             :data-testid="`${dataTestid}-Row${cbed.id}-TdPlanDate`"
           >
             {{ cbed.warehouseReadinessDate }}
-          </YTableTd>
-
-          <!-- Дата плановой отгрузки -->
-          <YTableTd
-            class="deficit-cbed-table__td center"
-            :data-testid="`${dataTestid}-Row${cbed.id}-TdPlanDate`"
-          >
-            {{ cbed.dateByShipment }}
           </YTableTd>
 
           <!-- Дефицит -->

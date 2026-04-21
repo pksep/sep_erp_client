@@ -112,7 +112,7 @@
               props.selectedColumns.has('warehouseReadinessDate'),
             'no-print': !props.selectedColumns.has('warehouseReadinessDate')
           }"
-          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
+          :data-testid="`${props.dataTestid}-HeadRow-warehouseReadinessDate`"
         >
           Дата плановой готовности склада
         </YTableTh>
@@ -124,21 +124,9 @@
               props.selectedColumns.has('requiredDate'),
             'no-print': !props.selectedColumns.has('requiredDate')
           }"
-          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
+          :data-testid="`${props.dataTestid}-HeadRow-RequiredDate`"
         >
           Требуемое время готовности
-        </YTableTh>
-
-        <YTableTh
-          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_data-shipment"
-          :class="{
-            'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('dateShipment'),
-            'no-print': !props.selectedColumns.has('dateShipment')
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
-        >
-          Дата плановой отгрузки
         </YTableTh>
 
         <YTableTh
@@ -394,10 +382,10 @@
             class="metalloworking-sclad-table__td link center"
             :class="{
               'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('dateShipment'),
-              'no-print': !props.selectedColumns.has('dateShipment')
+                props.selectedColumns.has('warehouseReadinessDate'),
+              'no-print': !props.selectedColumns.has('warehouseReadinessDate')
             }"
-            :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
+            :data-testid="`${props.dataTestid}-Row${idx}-warehouseReadinessDate`"
             @click.stop="handleOpenEdit(item)"
           >
             {{ item.warehouseReadinessDate }}
@@ -408,25 +396,12 @@
             class="metalloworking-sclad-table__td center"
             :class="{
               'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('dateShipment'),
-              'no-print': !props.selectedColumns.has('dateShipment')
+                props.selectedColumns.has('requiredDate'),
+              'no-print': !props.selectedColumns.has('requiredDate')
             }"
-            :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
+            :data-testid="`${props.dataTestid}-Row${idx}-requiredDate`"
           >
             {{ item.requiredDate }}
-          </YTableTd>
-
-          <!-- Дата плановой отгрузки -->
-          <YTableTd
-            class="metalloworking-sclad-table__td center"
-            :class="{
-              'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('dateShipment'),
-              'no-print': !props.selectedColumns.has('dateShipment')
-            }"
-            :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
-          >
-            {{ item.dateShipment }}
           </YTableTd>
 
           <!-- Потребность по заказам склада -->

@@ -1,7 +1,6 @@
 import {
   ActionEntityTypes,
   calculateEndDate,
-  compareShipmentWorkingDate,
   ModelAssemble,
   moreMinusNum
 } from '@pksep/zod-shared';
@@ -32,7 +31,6 @@ export const useAssembleScladTable = (): {
     { label: 'ordered' },
     { label: 'startTime' },
     { label: 'warehouseReadyDate' },
-    { label: 'datePlanOrdered' },
     {
       label: 'orderDemand',
       labelTooltip: 'orderDemandTooltip'
@@ -67,7 +65,6 @@ export const useAssembleScladTable = (): {
       firstPlanReadyDate: item.firstPlanReadyDate,
       shipmentId: item?.shipment_id,
       estimateDate: new Date(),
-      datePlanOrdered: compareShipmentWorkingDate(item),
       operations: item?.cbed?.techProcesses?.operations?.length || 0,
       operationsArr: item?.cbed?.techProcesses?.operations,
       completionPercent: Number(item?.precentCreated) || 0,

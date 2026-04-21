@@ -116,10 +116,6 @@ const useMetalloworkinTable = (options?: {
         field: tablesEnumConfig.ordered
       },
       {
-        label: 'Дата плановой отгрузки',
-        field: tablesEnumConfig.dateShipment
-      },
-      {
         label: 'Параметры заготовки',
         field: tablesEnumConfig.workpieceParameters
       },

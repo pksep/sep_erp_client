@@ -165,10 +165,6 @@ const useMetalloworkingTableOperation = (
         field: 'count'
       },
       {
-        label: 'Дата плановой отгрузки',
-        field: 'dateShipment'
-      },
-      {
         label: 'Параметры заготовки',
         field: 'parametrs'
       },

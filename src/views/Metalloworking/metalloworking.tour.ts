@@ -148,16 +148,6 @@ export const metalloworkingTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="MetalloworkingTable-HeadRow-DateShipment"]'
-    },
-    content: {
-      title: 'Дата плановой отгрузки',
-      description:
-        'Дата, когда готовая продукция должна быть отгружена заказчику или на склад.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="MetalloworkingTable-HeadRow-Workpieces"]'
     },
     content: {

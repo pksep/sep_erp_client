@@ -201,15 +201,6 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-datePlanOrdered"]'
-    },
-    content: {
-      title: 'Дата плановой отгрузки',
-      description: 'Дата планируемой отгрузки готовой продукции заказчику.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-orderDemand"]'
     },
     content: {

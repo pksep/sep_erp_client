@@ -41,12 +41,6 @@
         </YTableTh>
 
         <YTableTh
-          class="production-task-position-table__th production-task-position-table__th_date-shipment"
-        >
-          Дата плановой отгрузки
-        </YTableTh>
-
-        <YTableTh
           class="production-task-position-table__th production-task-position-table__th_ordered"
         >
           Заказано
@@ -184,11 +178,6 @@
             <!-- № заказа покупателя -->
             <YTableTd class="production-task-position-table__td center">
               {{ entity.numberOrder }}
-            </YTableTd>
-
-            <!-- Дата плановой отгрузки -->
-            <YTableTd class="production-task-position-table__td center">
-              {{ entity.dateShipment }}
             </YTableTd>
 
             <!-- Заказано -->

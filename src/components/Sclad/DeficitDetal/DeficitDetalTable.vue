@@ -61,13 +61,6 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-detal-table__th deficit-detal-table__th_plane"
-          data-testid="DeficitIzdTable-HeadRow-datePlane"
-        >
-          {{ $t('deficit.detal.table.headers.datePlane') }}
-        </YTableTh>
-
-        <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_deficit"
           data-testid="DeficitIzdTable-HeadRow-Deficit"
         >
@@ -212,7 +205,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 25" :key="l" class="deficit-detal-table__row">
-          <YTableTd v-for="i in 20" :key="i" class="deficit-detal-table__td">
+          <YTableTd v-for="i in 19" :key="i" class="deficit-detal-table__td">
             <YSkeleton class="deficit-detal-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -302,14 +295,6 @@
             :data-testid="`DeficitIzdTable-Row-DateReady-${detal.id}`"
           >
             {{ detal.warehouseReadinessDate }}
-          </YTableTd>
-
-          <!-- Дата плановой отгрузки -->
-          <YTableTd
-            class="deficit-detal-table__td center"
-            :data-testid="`DeficitIzdTable-Row-DateShipments-${detal.id}`"
-          >
-            {{ detal.datePlane }}
           </YTableTd>
 
           <!-- Дефицит -->

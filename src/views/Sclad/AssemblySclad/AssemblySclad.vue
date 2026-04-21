@@ -345,18 +345,6 @@
                     }}
                   </YTableTd>
 
-                  <!-- Плановая дата изготовления -->
-                  <YTableTd
-                    id="th7"
-                    class="center"
-                    :class="{
-                      'no-print': !state.checkColumns.has('datePlanOrdered')
-                    }"
-                    :data-testid="`${'AssemblySclad'}-TableBody-TdFirstDate`"
-                  >
-                    {{ assemble.datePlanOrdered }}
-                  </YTableTd>
-
                   <!-- Заказано на складе -->
                   <YTableTd
                     id="th8"
@@ -794,7 +782,7 @@ const tableHeadersFiled = computed(() => {
   }));
 });
 
-const countColumn = computed(() => 16);
+const countColumn = computed(() => 15);
 
 const unmountUser = (user: TCroppedUser): void => {
   state.userInitials = [
@@ -1485,10 +1473,6 @@ th.assembly__table-designation {
 
 th.assembly__table-name {
   width: 200px;
-}
-
-th.assembly__table-datePlanOrdered {
-  width: 100px;
 }
 
 th.assembly__table-ordered {

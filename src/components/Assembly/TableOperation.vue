@@ -82,7 +82,7 @@
       <YHeadTableRow :data-testid="`${props.dataTestid}-Search-Row`">
         <YTableTh
           class="search"
-          colspan="20"
+          colspan="19"
           :data-testid="`${props.dataTestid}-SearchRow-Search`"
         >
           <YSearch
@@ -251,17 +251,6 @@
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
             {{ assemble.count }}
-          </YTableTd>
-
-          <YTableTd
-            class="center"
-            :class="{
-              'no-print': !props.selected.has('datePlanOrdered')
-            }"
-            :data-testid="`${props.dataTestid}-TableBody-DatePlanOrdered`"
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-          >
-            {{ assemble.datePlanOrdered }}
           </YTableTd>
 
           <YTableTd
@@ -762,7 +751,6 @@ onBeforeMount(async () => {
   & th.table-operation__th-count {
     width: 120px;
   }
-  & th.table-operation__th-datePlanOrdered,
   th.table-operation__th-dateByUrgency,
   th.table-operation__th-operation,
   th.table-operation__th-maked,
