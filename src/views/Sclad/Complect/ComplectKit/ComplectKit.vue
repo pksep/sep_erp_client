@@ -742,7 +742,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -1009,10 +1009,6 @@ const selectUser = (type_open = 'set_for_kits', inx = null) => {
 
   state.type_open_user = type_open;
   state.showModalUser = true;
-};
-
-const returnFirstDate = (ass, key: string): string => {
-  return getLocalDate(ass?.shipment?.[key], '-');
 };
 
 const openDescription = (description: string) => {
