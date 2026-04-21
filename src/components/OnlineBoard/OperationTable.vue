@@ -1461,7 +1461,6 @@ const unmountCloseModal = (): void => {
 
 const handleClickOnRequiredTime = async (item: any): Promise<void> => {
   state.selectedId = item.entity.id;
-  console.log(item);
 
   let type: IzdType = IzdType.detal;
 
@@ -1705,6 +1704,10 @@ th.operation-table__th_time {
 td {
   word-break: break-word;
   height: 125px;
+}
+
+.operation-table__row_result td {
+  height: auto;
 }
 
 th {

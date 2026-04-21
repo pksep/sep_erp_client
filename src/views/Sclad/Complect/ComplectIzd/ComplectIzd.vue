@@ -7,7 +7,9 @@
         <OrderFilter
           class="complect-idz__order"
           data-testid="CompletIzd-Content-OrderFilter"
+          :selected-ids="staticSelectOrderIds"
           :subtype-entity="[IzdType.product]"
+          :type-entity="stateTable.typeEntity"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
         />
@@ -51,6 +53,7 @@
               :is-loading="stateTable.loader"
               :is-paginating="stateTable.isPaginating"
               :items="stateTable.items"
+              :search-value="stateTable.searchString"
               :type="IzdType.product"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
@@ -71,10 +74,19 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import TableComplect from '@/components/Sclad/Complect/TableComplect.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 
+const props = defineProps<{
+  q?: string;
+  ordersIds?: string;
+  type?: 'all' | 'changed';
+  orderType?: OrderTypeEnum;
+  typeOperationId?: string;
+}>();
+
 const {
   fetchComplects,
   state: stateTable,
-  callPagination
+  callPagination,
+  staticSelectOrderIds
 } = useAssembleComplectTable(IzdType.product, {
   decorators: {
     fetch: calle => {
@@ -82,6 +94,16 @@ const {
         return await calle(...args);
       };
     }
+  },
+  filters: {
+    q: props.q,
+    ordersIds: props.ordersIds
+      ? Array.isArray(props.ordersIds)
+        ? props.ordersIds.map(order => Number(order))
+        : [Number(props.ordersIds)]
+      : undefined,
+    typeEntity: props.orderType,
+    type: props.type
   }
 });
 

@@ -41,7 +41,7 @@
       </div>
       <YButton
         v-if="state.isEdit"
-        class="attach-file-component__btn"
+        class="attach-file-component__btn no-print"
         size="small"
         :data-testid="`${props.dataTestid}-AddFileButton`"
         @click="addFileModal"

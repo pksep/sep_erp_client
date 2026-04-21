@@ -508,7 +508,7 @@ const getTaskByEquipmentItem = (
         )
       : null,
     marks: item.mainOperation?.marks?.map(getMark) || [],
-    timeToPrepare: getTimeFromMinute(getTimeToProduction(item)),
+    timeToPrepare: getTimeFromMinute(item.timeToPrepare),
     productionTaskId: item.productionTaskId,
     productionOperationType: operationTypeAssign[item.operationPosType],
     requiredTime: item?.planReadyTime?.toString() || '',
@@ -582,14 +582,6 @@ const getOperation = (
     isHasMaterial,
     startTime: dataOperation.startTime
   };
-};
-
-const getTimeToProduction = (item: any): number => {
-  const operation = item.mainOperation;
-  if (!operation) getTimeFromMinute(0);
-  const timeInMinute = worksHors(operation, item.remainingByProductionTask);
-
-  return timeInMinute;
 };
 
 const getMark = (mark: ModelMarks): IExecutiveMark => {

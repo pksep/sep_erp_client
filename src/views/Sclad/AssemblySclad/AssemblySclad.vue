@@ -30,7 +30,9 @@
           class="order-filter"
           data-tour-id="Assembly-OrderFilter"
           :data-testid="`${'AssemblySclad'}-Filters-OrderFilter`"
+          :selected-ids="initialOrdersIds"
           :subtype-entity="[IzdType.cbed, IzdType.product]"
+          :type-entity="state.filteringType"
           @unmount-select="orderFiltering"
           @unmount-type="typeOrderFiltering"
         />
@@ -45,6 +47,7 @@
             is-one
             multiple
             :data-testid="`${'AssemblySclad'}-ParentFilter`"
+            :initial-ids="initialParentIds"
             :is-show-detal="false"
             @unmount-select="unmountParentFilter"
           />
@@ -88,6 +91,146 @@
             :data-testid="`${'AssemblySclad'}-ScrollTable`"
             @unmount-scroll="callPagination"
           >
+            <template #colspan>
+              <!-- checkbox -->
+              <col
+                class="assemble__table-th__checkbox no-print"
+                style="width: 50px"
+              />
+
+              <!-- popover -->
+              <col
+                class="assemble__table-th__popover no-print"
+                style="width: 28px"
+              />
+
+              <!-- № -->
+              <col
+                class="assembly__table-number"
+                style="width: 45px"
+                :class="{
+                  'no-print': !state.checkColumns.has('number')
+                }"
+              />
+
+              <!-- Изображение -->
+              <col
+                class="assembly__table-image"
+                style="width: 140px"
+                :class="{
+                  'no-print': !state.checkColumns.has('image')
+                }"
+              />
+
+              <!-- Тип -->
+              <col
+                class="assembly__table-type"
+                style="width: 70px"
+                :class="{
+                  'no-print': !state.checkColumns.has('type')
+                }"
+              />
+
+              <!-- Обозначение -->
+              <col
+                class="assembly__table-designation"
+                style="width: 160px"
+                :class="{
+                  'no-print': !state.checkColumns.has('designation')
+                }"
+              />
+
+              <!-- Наименование -->
+              <col
+                class="assembly__table-name"
+                style="width: 200px"
+                :class="{
+                  'no-print': !state.checkColumns.has('name')
+                }"
+              />
+
+              <!-- Заказано по ПЗ -->
+              <col
+                class="assembly__table-orderedByPz"
+                style="width: 100px"
+                :class="{
+                  'no-print': !state.checkColumns.has('orderByPz')
+                }"
+              />
+
+              <!-- Заказано на производстве -->
+              <col
+                class="assembly__table-ordered"
+                style="width: 120px"
+                :class="{
+                  'no-print': !state.checkColumns.has('ordered')
+                }"
+              />
+
+              <!-- Дата плановой готовности склада -->
+              <col
+                class="assembly__table-warehouseReadyDate"
+                style="width: 130px"
+                :class="{
+                  'no-print': !state.checkColumns.has('warehouseReadyDate')
+                }"
+              />
+
+              <!-- Дата плановой отгрузки -->
+              <col
+                class="assembly__table-datePlanOrdered"
+                style="width: 100px"
+                :class="{
+                  'no-print': !state.checkColumns.has('datePlanOrdered')
+                }"
+              />
+
+              <!-- Потребность... -->
+              <col
+                class="assembly__table-orderDemand"
+                style="width: 88px"
+                :class="{
+                  'no-print': !state.checkColumns.has('orderedDemand')
+                }"
+              />
+
+              <!-- Дефицит -->
+              <col
+                class="assembly__table-deficit"
+                style="width: 95px"
+                :class="{
+                  'no-print': !state.checkColumns.has('deficit')
+                }"
+              />
+
+              <!-- Кол-во -->
+              <col
+                class="assembly__table-countOfSclad"
+                style="width: 100px"
+                :class="{
+                  'no-print': !state.checkColumns.has('countOfSclad')
+                }"
+              />
+
+              <!-- Операции -->
+              <col
+                class="assembly__table-operations"
+                style="width: 95px"
+                :class="{
+                  'no-print': !state.checkColumns.has('operations')
+                }"
+              />
+
+              <!-- Готовность в % -->
+              <col
+                class="assembly__table-completionPercent"
+                style="width: 125px"
+                :class="{
+                  'no-print': !state.checkColumns.has('completionPercent')
+                }"
+              />
+            </template>
+
             <template #head>
               <YHeadTableRow
                 :data-testid="`${'AssemblySclad'}-TableHead-TableRow`"
@@ -632,7 +775,6 @@
 
 <script setup lang="ts">
 import * as XLSX from 'xlsx';
-import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils';
 import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
@@ -684,16 +826,46 @@ import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import printJS from 'print-js';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import useFilters from '@/extensions/filters/use-filter';
+import getInitialByParents from '@/utils/filters/get-initial-by-parents';
+import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
+import useUsers from '@/api/users';
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 
+const { setQueries } = useFilters();
+
 const { assemblyTableBodyItem, assemblyTableHeaderItems } =
   useAssembleScladTable();
 
 const { startThisTour } = useTour('Assembly-Tour', assemblyTour);
+const { fetchGetUserById } = useUsers();
+
+const props = withDefaults(
+  defineProps<{
+    q?: string;
+    parentIds?: string;
+    ordersIds?: string[] | string;
+    orderType?: OrderTypeEnum;
+    sortType?: AssembleIzdEnum;
+    userId?: string;
+  }>(),
+  {
+    sortType: AssembleIzdEnum.all,
+    orderType: OrderTypeEnum.buyer
+  }
+);
+
+const initialOrdersIds = props?.ordersIds
+  ? Array.isArray(props.ordersIds)
+    ? props.ordersIds.map(order => Number(order))
+    : [Number(props.ordersIds)]
+  : undefined;
+
+const initialParentIds = parseInitialParentIds(props.parentIds);
 
 const state = reactive({
   description: '',
@@ -709,7 +881,6 @@ const state = reactive({
 
   showModalUserList: false,
   openBuildOperation: false,
-  buildOperationKey: random(1, 999),
 
   loader: false,
   isPaginating: false,
@@ -726,11 +897,12 @@ const state = reactive({
       type: 'contrast-blue'
     }
   ],
-  sortTypeValue: AssembleIzdEnum.all,
+  sortTypeValue: props.sortType,
 
-  filteringType: OrderTypeEnum.buyer,
-  shipmentIds: null,
-  stockIds: null,
+  filteringType: props.orderType,
+  shipmentIds:
+    props.orderType === OrderTypeEnum.buyer ? initialOrdersIds : null,
+  stockIds: props.orderType === OrderTypeEnum.sclad ? initialOrdersIds : null,
   cbedIds: [],
   productIds: [],
 
@@ -771,11 +943,13 @@ const state = reactive({
   chooseExcel: false,
   openPopover: {},
   checkAss: new Set<number>(),
-  byParents: {
-    productIds: [],
-    cbedIds: [],
-    detalIds: []
-  },
+  byParents: props?.parentIds
+    ? getInitialByParents(props.parentIds)
+    : {
+        productIds: [],
+        cbedIds: [],
+        detalIds: []
+      },
 
   getAssembles: computed(() => assembleStore.getAssembles),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
@@ -868,13 +1042,13 @@ const unmountParentFilter = async (
 
 const openBuildOperation = (): void => {
   state.openBuildOperation = true;
-  state.buildOperationKey = random(1, 999);
 };
 
 const handleSearch = async (str: string): Promise<void> => {
   state.loader = true;
   clearPaginationData();
   state.searchString = str;
+  setPath();
   await updateData();
   state.loader = false;
 };
@@ -990,6 +1164,7 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
     state.productIds = [...state.productIds, ...entity.product];
   }
   clearPaginationData();
+  setPath();
   await updateData();
   state.loader = false;
 };
@@ -1146,6 +1321,7 @@ watch(
   async () => {
     state.loader = true;
     clearPaginationData();
+    setPath();
     await updateData();
     state.loader = false;
   },
@@ -1270,6 +1446,43 @@ const getCheck = (entity: AssembleTableBodyItem): void => {
   }
 };
 
+const setPath = (): void => {
+  const parentIds: IParentItems[] = [
+    ...state.byParents.cbedIds.map(id => ({
+      id,
+      type: EntityTypes.cbed as EntityTypes
+    })),
+    ...state.byParents.productIds.map(id => ({
+      id,
+      type: EntityTypes.product as EntityTypes
+    })),
+    ...state.byParents.detalIds.map(id => ({
+      id,
+      type: EntityTypes.detal as EntityTypes
+    }))
+  ];
+
+  const query = {
+    q: state.searchString || undefined,
+    parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined,
+    ordersIds:
+      state.filteringType === OrderTypeEnum.buyer
+        ? state.shipmentIds?.length
+          ? state.shipmentIds.map(id => id.toString())
+          : undefined
+        : state.stockIds?.length
+          ? state.stockIds.map(id => id.toString())
+          : undefined,
+    orderType:
+      state.shipmentIds?.length || state.stockIds?.length
+        ? state.filteringType
+        : undefined,
+    sortType: state.sortTypeValue,
+    userId: state.choosenUsers?.length ? state.choosenUsers[0] : undefined
+  };
+  setQueries(query);
+};
+
 const unmountPrint = (): void => {
   // Получаем все исппользуемые стили
   const styles = Array.from(
@@ -1311,17 +1524,44 @@ const unmountPrint = (): void => {
           display: none !important;
         }
 
+        .badges-text {
+        width: max-content !important;
+        }
 
+        td:last-child {
+        border-right: 0.5px solid black !important;
+        }
 
       }
     `
   });
 };
 
+const initUser = async (): Promise<void> => {
+  if (!props.userId) return;
+
+  const user = await fetchGetUserById({
+    id: +props.userId,
+    attributes: ['tabel', 'login', 'id'],
+    includes: []
+  });
+
+  state.userInitials = [
+    {
+      key: String(user.id),
+      value: user.login,
+      hint: user.initial
+    }
+  ];
+  state.choosenUsers = [String(user.id)];
+  state.userIds = user.id;
+};
+
 onMounted(async () => {
   state.loader = true;
   state.searchString = '';
   clearPaginationData();
+  await initUser();
   await updateData();
   state.loader = false;
 });
@@ -1459,51 +1699,51 @@ td.assembly__td-type {
 .assembly-table {
   font-size: 14px;
 }
-th.assemble__table-th__checkbox {
+.assemble__table-th__checkbox {
   width: 50px;
 }
 
-th.assemble__table-th__popover {
+.assemble__table-th__popover {
   width: 28px;
 }
 
-th.assembly__table-number {
+.assembly__table-number {
   width: 45px;
 }
 
-th.assembly__table-image {
+.assembly__table-image {
   width: 140px;
 }
 
-th.assembly__table-type {
+.assembly__table-type {
   width: 55px;
 }
 
-th.assembly__table-designation {
+.assembly__table-designation {
   width: 160px;
 }
 
-th.assembly__table-name {
+.assembly__table-name {
   width: 200px;
 }
 
-th.assembly__table-datePlanOrdered {
+.assembly__table-datePlanOrdered {
   width: 100px;
 }
 
-th.assembly__table-ordered {
+.assembly__table-ordered {
   width: 120px;
 }
 
-th.assembly__table-operations {
+.assembly__table-operations {
   width: 95px;
 }
 
-th.assembly__table-completionPercent {
+.assembly__table-completionPercent {
   width: 125px;
 }
 
-th.assembly__table-warehouseReadyDate {
+.assembly__table-warehouseReadyDate {
   width: 130px;
 }
 
@@ -1512,7 +1752,7 @@ th.assembly__table-warehouseReadyDate {
   width: 100px;
 }
 
-th.assembly__table-orderDemand {
+.assembly__table-orderDemand {
   width: 88px;
   hyphens: auto;
 }
