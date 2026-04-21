@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="deficit-cbed" data-testid="DeficitCbed">
+  <BasePage
+    class="deficit-cbed"
+    data-testid="DeficitCbed"
+    data-tour-id="DeficitCbed"
+    @unmount-support="startThisTour"
+  >
     <template #title>
       {{ $tt('sclad.assemblies') }}
     </template>
@@ -11,6 +16,7 @@
         <OrderFilter
           class="deficit-cbed__order-filter"
           data-testid="DeficitCbed-Filters-OrderFilter"
+          data-tour-id="DeficitCbed-Filters-OrderFilter"
           :selected-ids="staticOrderIds"
           :subtype-entity="[IzdType.cbed]"
           :type-entity="stateTable.typeEntity"
@@ -20,6 +26,7 @@
         <div class="deficit-cbed__filters" data-testid="DeficitCbed-Filters">
           <YFilterTag
             data-testid="DeficitCbed-Filters-Status"
+            data-tour-id="DeficitCbed-Filters-Status"
             title="Статус: "
             :multiply="false"
             :options="stateTable.optionsWorking"
@@ -35,6 +42,7 @@
             ref="deficitTable"
             class="deficit-cbed__table"
             data-testid="DeficitCbed-Section-Table"
+            data-tour-id="DeficitCbed-Section-Table"
             :is-loading="stateTable.loader"
             :is-paginating="stateTable.isPaginating"
             :items="stateTable.items"
@@ -52,6 +60,7 @@
         <YButton
           class="deficit-cbed__start-button"
           data-testid="DeficitCbed-StartButton"
+          data-tour-id="DeficitCbed-StartButton"
           size="small"
           :disabled="isDisabledPutIntoProductin"
           @click="handlePutIntoProduction"
@@ -94,9 +103,12 @@ import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import DeficitCbedTable from '@/components/Sclad/DeficitCbed/DeficitCbedTable.vue';
 import useDeficitCbedTable from '@/components/Sclad/DeficitCbed/extension/use-deficit-cbed-table';
 import { IDeficitCbedTableItem } from '@/components/Sclad/DeficitCbed/interface/interface';
+import { useTour } from '@/extensions/use-tour';
+import { deficitСbedTour } from './deficit-cbed.tour';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
+const { startThisTour } = useTour('deficit-cbed-tour', deficitСbedTour);
 
 const props = defineProps<{
   q?: string;

@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="deficit-detal" data-testid="DeficitIzd">
+  <BasePage
+    class="deficit-detal"
+    data-testid="DeficitIzd"
+    data-tour-id="DeficitDetal"
+    @unmount-support="startThisTour"
+  >
     <template #title>{{ $t('sclad.partsDeficit') }}</template>
 
     <template #default>
@@ -7,6 +12,7 @@
         <OrderFilter
           class="deficit-detal__order-filter"
           data-testid="DeficitIzd-Main-OrderFilter"
+          data-tour-id="DeficitDetal-Filters-OrderFilter"
           :selected-ids="staticOrderIds"
           :subtype-entity="[IzdType.detal]"
           :type-entity="stateDeficitDetalTable.typeEntity"
@@ -21,6 +27,7 @@
           <YFilterTag
             class="deficit-detal__filter-tag"
             data-testid="DeficitIzd-Main-Filters-Status"
+            data-tour-id="DeficitDetal-Filters-Status"
             :multiply="false"
             :options="state.statusWorkings"
             :selected-values="[stateDeficitDetalTable.selectEnumStatus]"
@@ -48,6 +55,7 @@
           <YButton
             class="deficit-detal__button"
             data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
+            data-tour-id="DeficitDetal-StartButton"
             size="small"
             :disabled="!isCanPutIntoProduction"
             @click="handlePutIntoProduction"
@@ -86,7 +94,11 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import { useDeficitDetalTable } from '@/components/Sclad/DeficitDetal/extension/use-deficit-detal-table';
 import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
 import { IDeficitDetalTableItem } from '@/components/Sclad/DeficitDetal/interface/interface';
+import { useTour } from '@/extensions/use-tour';
+import { deficitdetalTour } from './deficit-detal.tour';
+
 const authStore = useAuthStore();
+const { startThisTour } = useTour('deficit-detal-tour', deficitdetalTour);
 
 const props = defineProps<{
   q?: string;
