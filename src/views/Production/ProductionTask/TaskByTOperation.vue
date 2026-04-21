@@ -452,16 +452,12 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       ? getLocalDateAndTime(item.calculateNeedsTime, true)
       : '-',
     planReadyTime: item.planReadyTime,
-    createTimeMax: item.createTimeMax,
     attention: item.entity.attention,
     description: item.entity.description,
     discontinued: item.entity.discontinued,
     id: item.productionTaskId,
     idx: item.operationPosId,
     operationPosId: item.operationPosId,
-    calculatedTimeToPrepare: item.createTimeMax
-      ? getTimeFromMinute(item.createTimeMax)
-      : '-',
     dateExecution: item.productionTaskDueData
       ? getLocalDate(item.productionTaskDueData)
       : '-',
@@ -513,7 +509,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     marks:
       item.currentOperation?.marks?.filter(item => !item.ban).map(getMark) ||
       [],
-    timeToPrepare: getTimeToProduction(item)
+    timeToPrepare: item.timeToPrepare
   };
 };
 
@@ -560,14 +556,6 @@ const getOperation = (
     isHasMaterial,
     startTime: dataOperation.startTime
   };
-};
-
-const getTimeToProduction = (item: any): string => {
-  const operation = item.currentOperation;
-  if (!operation) getTimeFromMinute(0);
-  const timeInMinute = worksHors(operation, item.remainingByProductionTask);
-
-  return getTimeFromMinute(timeInMinute);
 };
 
 const getMark = (mark: ModelMarks): IExecutiveMark => {

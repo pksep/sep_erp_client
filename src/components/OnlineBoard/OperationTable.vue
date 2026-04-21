@@ -66,7 +66,7 @@
 
       <!-- Дата плановой готовности склада -->
       <col
-        v-if="visibleColumns.includes('warehouseReadinessDate')"
+        v-if="visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)"
         style="width: 100px"
       />
 
@@ -262,7 +262,9 @@
         </YTableTh>
 
         <YTableTh
-          v-if="visibleColumns.includes('warehouseReadinessDate')"
+          v-if="
+            visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+          "
           class="operation-table__th"
           data-testid="OperationTable-thWarehouseReadinessDate"
           data-tour-id="OperationTable-thWarehouseReadinessDate"
@@ -544,7 +546,9 @@
 
           <!-- Дата плановой готовности склада -->
           <YTableTd
-            v-if="visibleColumns.includes('warehouseReadinessDate')"
+            v-if="
+              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+            "
             class="operation-table__td"
           >
             <YSkeleton class="operation-table__skeleton" />
@@ -834,7 +838,9 @@
 
           <!-- Дата плановой готовности склада -->
           <YTableTd
-            v-if="visibleColumns.includes('warehouseReadinessDate')"
+            v-if="
+              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+            "
             class="center"
             data-testid="OperationTable-tdWarehouseReadinessDate"
           >
@@ -1038,7 +1044,9 @@
 
           <!-- Дата плановой готовности склада -->
           <YTableTd
-            v-if="visibleColumns.includes('warehouseReadinessDate')"
+            v-if="
+              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+            "
             class="operation-table__td"
           >
             <YSkeleton class="operation-table__skeleton" />
@@ -1453,7 +1461,6 @@ const unmountCloseModal = (): void => {
 
 const handleClickOnRequiredTime = async (item: any): Promise<void> => {
   state.selectedId = item.entity.id;
-  console.log(item);
 
   let type: IzdType = IzdType.detal;
 
@@ -1576,14 +1583,17 @@ const getLeftTime = (
 };
 
 const drawOperations = ({ entity }) => {
-  const differenseSize =
-    getMaxLengthOperation.value - entity?.techProcesses?.operations.length;
+  const operationLength = entity?.techProcesses?.operations?.length || 0;
+  const differenseSize = getMaxLengthOperation.value - operationLength;
+
+  const operations = entity?.techProcesses?.operations || [];
+
   if (differenseSize) {
     const generateEmptyOperation = new Array(differenseSize).fill(0);
-    return entity?.techProcesses?.operations.concat(generateEmptyOperation);
+    return operations.concat(generateEmptyOperation);
   }
 
-  return entity?.techProcesses?.operations;
+  return operations;
 };
 
 const returnFirstDate = productionEntity => {
@@ -1694,6 +1704,10 @@ th.operation-table__th_time {
 td {
   word-break: break-word;
   height: 125px;
+}
+
+.operation-table__row_result td {
+  height: auto;
 }
 
 th {

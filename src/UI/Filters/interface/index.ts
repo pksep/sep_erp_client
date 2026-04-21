@@ -45,3 +45,7 @@ export interface IFilterTypeMaterialProps extends IDataTestidProp {
 export interface IFilterTypeMaterialEmit {
   (e: 'unmount-change', values: string[] | string): void;
 }
+
+export interface IFilterSubdivisionProps extends IDataTestidProp {
+  disabled?: boolean;
+}

@@ -4,6 +4,191 @@
     :data-testid="`${props.dataTestid}-Element-Modifier`"
     @unmount-scroll="unmountScroll"
   >
+    <template #colspan>
+      <!-- checkbox -->
+      <col
+        class="no-print"
+        style="width: 50px; display: none"
+        :data-testid="`${props.dataTestid}-Table-ColumnCheckbox`"
+      />
+
+      <!-- popover -->
+      <col
+        class="no-print"
+        style="width: 28px"
+        :data-testid="`${props.dataTestid}-Table-ColumnPopover`"
+      />
+
+      <!-- № -->
+      <col
+        style="width: 45px"
+        :class="{
+          'no-print': !selectedColumns.has('number')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnNumber`"
+      />
+
+      <!-- Создать отметку -->
+      <col
+        class="no-print"
+        style="width: 80px"
+        :data-testid="`${props.dataTestid}-Table-ColumnCreateMark`"
+      />
+
+      <!-- Изображение -->
+      <col
+        style="width: 140px"
+        :class="{
+          'no-print': !selectedColumns.has('image')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnImage`"
+      />
+
+      <!-- Обозначение -->
+      <col
+        style="width: 140px"
+        :class="{
+          'no-print': !selectedColumns.has('designation')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnDesignation`"
+      />
+
+      <!-- Наименование -->
+      <col
+        style="width: 170px"
+        :class="{
+          'no-print': !selectedColumns.has('name')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnName`"
+      />
+
+      <!-- Заказано на производстве -->
+      <col
+        style="width: 120px"
+        :class="{
+          'no-print': !selectedColumns.has('count')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnCount`"
+      />
+
+      <!-- Дата плановой отгрузки -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !selectedColumns.has('dateShipment')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnDateShipment`"
+      />
+
+      <!-- Параметры заготовки -->
+      <col
+        style="width: 270px"
+        :class="{
+          'no-print': !selectedColumns.has('parametrs')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnParametrs`"
+      />
+
+      <!-- Заготовка -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !selectedColumns.has('workpiece')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnWorkpiece`"
+      />
+
+      <!-- Операции -->
+      <col
+        style="width: 90px"
+        :class="{
+          'no-print': !selectedColumns.has('operations')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnOperations`"
+      />
+
+      <!-- Предыдущая операция -->
+      <col
+        style="width: 115px"
+        :class="{
+          'no-print': !selectedColumns.has('prevOperation')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnPrevOperation`"
+      />
+
+      <!-- Статус -->
+      <col
+        style="width: 110px"
+        :class="{
+          'no-print': !selectedColumns.has('status')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnStatus`"
+      />
+
+      <!-- Сделано, шт -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !selectedColumns.has('complited')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnComplited`"
+      />
+
+      <!-- Осталось, шт -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !selectedColumns.has('remaining')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnRemaining`"
+      />
+
+      <!-- Норма времени -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !selectedColumns.has('standartTime')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnStandartTime`"
+      />
+
+      <!-- Дата исполнения -->
+      <col
+        style="width: 110px"
+        :class="{
+          'no-print': !selectedColumns.has('dataExecution')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnDataExecution`"
+      />
+
+      <!-- Исполнитель -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !selectedColumns.has('executer')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnExecuter`"
+      />
+
+      <!-- Отработано -->
+      <col
+        style="width: 110px"
+        :class="{
+          'no-print': !selectedColumns.has('worked')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnWorked`"
+      />
+
+      <!-- Следущая операция -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !selectedColumns.has('nextOperation')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnNextOperation`"
+      />
+    </template>
+
     <template #head>
       <YHeadTableRow
         class="table-operation-new__head-row"
@@ -252,6 +437,7 @@
 
     <template #search>
       <YSearch
+        v-model="state.searchValue"
         class="table-operation-new__search"
         placeholder="Поиск по обозначению, наименованию и заготовке"
         show-history
@@ -784,6 +970,7 @@ const state = reactive<{
   selectedShipmentId: number | null;
   selecteOperationId: number | null;
   selecteTypeOperationId: number | null;
+  searchValue: string;
 }>({
   isShowDetalModal: false,
   isShowOperationPathModal: false,
@@ -801,7 +988,8 @@ const state = reactive<{
   selectedMetalloworkingId: null,
   selectedDescription: '',
   selecteOperationId: null,
-  selecteTypeOperationId: null
+  selecteTypeOperationId: null,
+  searchValue: props.searchValue || ''
 });
 
 const unmountSelect = (): void => emit('unmount-select', selectedIds.value);

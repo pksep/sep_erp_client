@@ -81,7 +81,9 @@
 
         <!-- Дата плановой готовности склада -->
         <col
-          v-if="visibleColumns.includes('warehouseReadinessDate')"
+          v-if="
+            visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+          "
           style="width: 100px"
         />
 
@@ -325,7 +327,9 @@
           </YTableTh>
 
           <YTableTh
-            v-if="visibleColumns.includes('warehouseReadinessDate')"
+            v-if="
+              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+            "
             data-testid="OperationTableProduction-thWarehouseReadinessDate"
             data-tour-id="OperationTableProduction-thWarehouseReadinessDate"
             rowspan="2"
@@ -648,7 +652,9 @@
 
             <!-- Дата плановой готовности склада -->
             <YTableTd
-              v-if="visibleColumns.includes('warehouseReadinessDate')"
+              v-if="
+                visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+              "
               class="operation-table__td"
             >
               <YSkeleton class="operation-table__skeleton" />
@@ -1046,7 +1052,11 @@
 
               <!-- Дата плановой готовности склада -->
               <YTableTd
-                v-if="visibleColumns.includes('warehouseReadinessDate')"
+                v-if="
+                  visibleColumns.includes(
+                    tablesEnumConfig.warehouseReadinessDate
+                  )
+                "
                 class="center"
                 data-testid="OperationTableProduction-tdWarehouseReadinessDate"
                 :rowspan="1"
@@ -1314,7 +1324,9 @@
 
             <!-- Дата плановой готовности склада -->
             <YTableTd
-              v-if="visibleColumns.includes('warehouseReadinessDate')"
+              v-if="
+                visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+              "
               class="operation-table__td"
             >
               <YSkeleton class="operation-table__skeleton" />
@@ -1972,7 +1984,7 @@ const handlePaginate = (event: Event) => {
 
 <style scoped>
 .operation-table {
-  max-height: calc(100vh - 415px);
+  height: calc(100vh - 415px);
   color: var(--text-color);
 }
 
@@ -2007,6 +2019,10 @@ const handlePaginate = (event: Event) => {
 td {
   word-break: break-word;
   height: 125px;
+}
+
+.operation-table__row_result td {
+  height: auto;
 }
 
 th {

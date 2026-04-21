@@ -47,7 +47,14 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'cuttinglist',
     name: 'cuttinglist',
     component: () => import('@/views/Sclad/CuttingList/CuttingList.vue'),
-    meta: { title: 'Резка листа' }
+    meta: { title: 'Резка листа' },
+    props: route => ({
+      q: route.query.q,
+      status: route.query.status,
+      parentIds: route.query.parentIds,
+      ordersIds: route.query.ordersIds,
+      orderType: route.query.orderType
+    })
   },
 
   {
@@ -62,7 +69,13 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'complect-kit',
     component: () =>
       import('@/views/Sclad/Complect/ComplectKit/ComplectKit.vue'),
-    props: true,
+    props: route => ({
+      q: route.query.q,
+      userId: route.query.userId,
+      sortKitCount: route.query.sortKitCount,
+      orderId: route.query.orderId,
+      listType: route.query.listType
+    }),
     meta: { title: 'Скомплектованные наборы' }
   },
 
@@ -70,7 +83,14 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'cuttingcircle',
     name: 'cuttingcircle',
     component: () => import('@/views/Sclad/CuttingCircle/CuttingCircle.vue'),
-    meta: { title: 'Резка круга профиля' }
+    meta: { title: 'Резка круга профиля' },
+    props: route => ({
+      q: route.query.q,
+      status: route.query.status,
+      parentIds: route.query.parentIds,
+      ordersIds: route.query.ordersIds,
+      orderType: route.query.orderType
+    })
   },
 
   {
@@ -141,7 +161,24 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'completcbed',
     component: () =>
       import('@/views/Sclad/Complect/CompletCbed/CompletCbed.vue'),
-    meta: { title: 'Комплектация сборок на план' }
+    meta: { title: 'Комплектация сборок на план' },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+
+      // Родительский элемент
+      parentIds: route.query.parentIds,
+
+      // Выбранные заказы
+      ordersIds: route.query.ordersIds,
+
+      // Тип заказов
+      orderType: route.query.orderType,
+
+      // Фильтр по статусу
+      type: route.query.type
+    })
   },
 
   {
@@ -149,7 +186,21 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'complectizd',
     component: () =>
       import('@/views/Sclad/Complect/ComplectIzd/ComplectIzd.vue'),
-    meta: { title: 'Комплектация изделий на план' }
+    meta: { title: 'Комплектация изделий на план' },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+
+      // Выбранные заказы
+      ordersIds: route.query.ordersIds,
+
+      // Тип заказов
+      orderType: route.query.orderType,
+
+      // Фильтр по статусу
+      type: route.query.type
+    })
   },
 
   {

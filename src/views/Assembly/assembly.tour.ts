@@ -191,6 +191,16 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"]'
+    },
+    content: {
+      title: 'Дата плановой готовности склада',
+      description:
+        'Дата, к которой необходимо произвести сущность, по требованию склада.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-datePlanOrdered"]'
     },
     content: {

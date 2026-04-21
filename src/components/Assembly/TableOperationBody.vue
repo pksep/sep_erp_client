@@ -11,7 +11,9 @@
       <OrderFilter
         class="order-filter"
         data-testid="DeficitCbed-Filters-OrderFilter"
+        :selected-ids="selectedOrderIds"
         :subtype-entity="[IzdType.cbed, IzdType.product]"
+        :type-entity="state.filteringType"
         @unmount-select="orderFiltering"
         @unmount-type="typeOrderFiltering"
       />
@@ -24,6 +26,7 @@
           is-one
           multiple
           :data-testid="`${props.dataTestid}-ParentFilter`"
+          :initial-ids="state.initialParentIds"
           :is-show-detal="false"
           @unmount-select="unmountParentFilter"
         />
@@ -43,6 +46,7 @@
           class="order-filter__table"
           data-testid="TableOperationBody-TableOperation-TableOperation"
           is-assembly
+          :search-value="state.searchString"
           :selected="state.checkColumns"
           :table-body="state.assemblyOperationBodyItems"
           :table-header="operationTableHead"
@@ -126,6 +130,7 @@ import TableOperation from '@/components/Assembly/TableOperation.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import printJS from 'print-js';
+import useFilters from '@/extensions/filters/use-filter';
 
 import {
   AssembleStatus,
@@ -146,11 +151,60 @@ const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 const usersStore = useUsersStore();
 const router = useRouter();
+const { setQueries } = useFilters();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
 
 const props = withDefaults(defineProps<ITableOperationBodyProps>(), {});
+
+const parseInitialParentIds = (): IParentItems[] => {
+  const raw = props.parentIds;
+  if (!raw) return [];
+  try {
+    return JSON.parse(raw) as IParentItems[];
+  } catch {
+    return [];
+  }
+};
+
+const initialParentIds = parseInitialParentIds();
+
+const getInitialByParents = () => {
+  const result = {
+    productIds: [] as number[],
+    cbedIds: [] as number[],
+    detalIds: [] as number[]
+  };
+  for (const item of initialParentIds) {
+    switch (item.type) {
+      case EntityTypes.cbed:
+        result.cbedIds.push(item.id);
+        break;
+      case EntityTypes.product:
+        result.productIds.push(item.id);
+        break;
+      case EntityTypes.detal:
+        result.detalIds.push(item.id);
+        break;
+    }
+  }
+  return result;
+};
+
+const parseInitialOrdersIds = (): number[] => {
+  const raw = props.ordersIds;
+  if (!raw) return [];
+  try {
+    if (Array.isArray(raw)) return raw.map(id => Number(id));
+    return JSON.parse(raw as string).map((id: any) => Number(id));
+  } catch {
+    if (typeof raw === 'string') return [Number(raw)];
+    return [];
+  }
+};
+
+const initialOrdersIds = parseInitialOrdersIds();
 
 const state = reactive({
   loader: true,
@@ -158,9 +212,12 @@ const state = reactive({
   currentPage: 0,
   isScrolling: false,
 
-  filteringType: OrderTypeEnum.buyer,
-  shipmentIds: null,
-  stockIds: null,
+  filteringType: props.orderType || OrderTypeEnum.buyer,
+  shipmentIds:
+    props.orderType === OrderTypeEnum.buyer || !props.orderType
+      ? initialOrdersIds
+      : null,
+  stockIds: props.orderType === OrderTypeEnum.sclad ? initialOrdersIds : null,
   cbedIds: [],
   productIds: [],
 
@@ -176,14 +233,11 @@ const state = reactive({
       type: 'blue'
     }
   ],
-  selectStatusOperation: AssembleStatus.all,
-  byParents: {
-    productIds: [],
-    cbedIds: [],
-    detalIds: []
-  },
+  selectStatusOperation: (props.status as AssembleStatus) || AssembleStatus.all,
+  byParents: getInitialByParents(),
+  initialParentIds,
 
-  searchString: '',
+  searchString: props.q || '',
   openPrint: false,
   checkColumns: new Set() as Set<string | number>,
 
@@ -202,6 +256,12 @@ const state = reactive({
   assemblyOperationBodyItems: [],
   isShowShipments: false
 });
+
+const selectedOrderIds = computed(() =>
+  state.filteringType === OrderTypeEnum.buyer
+    ? (state.shipmentIds as number[]) || []
+    : (state.stockIds as number[]) || []
+);
 
 const assemblyOperationHeader = operationTableHead.header
   .filter(item => !item.label.startsWith('popover'))
@@ -250,7 +310,7 @@ const unmountPrint = (): void => {
         body {
           zoom: 0.65;
         }
-        
+
         body .link {
           color: black !important;
           text-decoration:none !important;
@@ -303,13 +363,15 @@ const unmountChooseColumns = (columns: Set<string | number>): void => {
 const handleFilterTag = (value: AssembleStatus[]): void => {
   if (value.length === 0) {
     state.selectStatusOperation = AssembleStatus.all;
-    return;
+  } else {
+    state.selectStatusOperation = value[0];
   }
-  state.selectStatusOperation = value[0];
+  setPath();
 };
 
 const handleSearch = async (str: string): Promise<void> => {
   state.searchString = str;
+  setPath();
   clearPaginationData();
   await updateAssembleTypeOperation();
 };
@@ -323,7 +385,10 @@ const unmountParentFilter = (
     productIds: []
   };
 
-  if (!value) return;
+  if (!value) {
+    setPath();
+    return;
+  }
 
   const addToFilter = (value: IParentItems): void => {
     switch (value.type) {
@@ -351,6 +416,8 @@ const unmountParentFilter = (
   } else {
     addToFilter(value);
   }
+
+  setPath();
 };
 
 const orderFiltering = async (ids: number[]): Promise<void> => {
@@ -371,6 +438,7 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
   }
   clearPaginationData();
   await updateAssembleTypeOperation();
+  setPath();
   state.loader = false;
 };
 
@@ -533,12 +601,53 @@ const uploadToExcel = (): void => {
 
 const typeOrderFiltering = (filter: OrderTypeEnum): void => {
   state.filteringType = filter;
+  setPath();
 };
 
 const clearPaginationData = () => {
   assembleStore.clearAssemble();
   state.currentPage = 0;
   state.assemblyOperationBodyItems = [];
+};
+
+const setPath = (): void => {
+  const parentIds: IParentItems[] = [
+    ...state.byParents.cbedIds.map(id => ({
+      id,
+      type: EntityTypes.cbed as EntityTypes
+    })),
+    ...state.byParents.productIds.map(id => ({
+      id,
+      type: EntityTypes.product as EntityTypes
+    })),
+    ...state.byParents.detalIds.map(id => ({
+      id,
+      type: EntityTypes.detal as EntityTypes
+    }))
+  ];
+
+  const query = {
+    q: state.searchString || undefined,
+    status:
+      state.selectStatusOperation !== AssembleStatus.all
+        ? state.selectStatusOperation
+        : undefined,
+    parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined,
+    ordersIds:
+      state.filteringType === OrderTypeEnum.buyer
+        ? state.shipmentIds?.length
+          ? state.shipmentIds.map(id => id.toString())
+          : undefined
+        : state.stockIds?.length
+          ? state.stockIds.map(id => id.toString())
+          : undefined,
+    orderType:
+      state.shipmentIds?.length || state.stockIds?.length
+        ? state.filteringType
+        : undefined
+  };
+
+  setQueries(query);
 };
 
 const paginationFetch = async () => {

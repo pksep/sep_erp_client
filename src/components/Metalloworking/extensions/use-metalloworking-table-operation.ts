@@ -26,17 +26,68 @@ import {
   workingForMarks
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
+import useFilters from '@/extensions/filters/use-filter';
 import printJS from 'print-js';
-import { onMounted, onUnmounted, reactive, toValue, watch } from 'vue';
+import {
+  computed,
+  onMounted,
+  onUnmounted,
+  reactive,
+  toValue,
+  watch
+} from 'vue';
 
 const useMetalloworkingTableOperation = (
   typeOperationId: () => number,
-  options?: IExtenstionOptions
+  options?: IExtenstionOptions & {
+    filters?: {
+      q?: string;
+      status?: string;
+      parentIds?: string;
+      ordersIds?: number[];
+      orderType?: OrderTypeEnum;
+    };
+  }
 ) => {
   const metalloworkinStore = useMetalworkingStore();
+  const { setQueries } = useFilters();
 
   const { getMetaloworkings, getMetaloworkingsCount } =
     storeToRefs(metalloworkinStore);
+
+  const parseInitialParentIds = (): IParentItems[] => {
+    const raw = options?.filters?.parentIds;
+    if (!raw) return [];
+    try {
+      return JSON.parse(raw) as IParentItems[];
+    } catch {
+      return [];
+    }
+  };
+
+  const initialParentIds = parseInitialParentIds();
+
+  const getInitialByParents = (): IFiltersByParents => {
+    const result: IFiltersByParents = {
+      cbedIds: [],
+      detalIds: [],
+      productIds: []
+    };
+    for (const item of initialParentIds) {
+      switch (item.type) {
+        case EntityTypes.cbed:
+          result.cbedIds.push(item.id);
+          break;
+        case EntityTypes.product:
+          result.productIds.push(item.id);
+          break;
+        case EntityTypes.detal:
+          result.detalIds.push(item.id);
+          break;
+      }
+    }
+    return result;
+  };
 
   const state = reactive<{
     isScrolling: boolean;
@@ -50,6 +101,7 @@ const useMetalloworkingTableOperation = (
     orderTypeEntity: OrderTypeEnum;
     shipmentsIds: number[];
     stockIds: number[];
+    initialParentIds: IParentItems[];
     optionsSelectedColumns: IExportTableItems<
       keyof IMetalloworkingTableOperationItem
     >[];
@@ -61,18 +113,23 @@ const useMetalloworkingTableOperation = (
     isPaginating: false,
     loader: false,
     page: 0,
-    searchString: '',
+    searchString: options?.filters?.q || '',
     isCanWatch: true,
     items: [],
-    status: [MetalloworkingStatus.all],
-    byParents: {
-      cbedIds: [],
-      detalIds: [],
-      productIds: []
-    },
-    shipmentsIds: [],
-    stockIds: [],
-    orderTypeEntity: OrderTypeEnum.buyer,
+    status: options?.filters?.status
+      ? [options.filters.status as MetalloworkingStatus]
+      : [MetalloworkingStatus.all],
+    byParents: getInitialByParents(),
+    initialParentIds,
+    shipmentsIds:
+      options?.filters?.orderType === OrderTypeEnum.buyer
+        ? options?.filters?.ordersIds || []
+        : [],
+    stockIds:
+      options?.filters?.orderType === OrderTypeEnum.sclad
+        ? options?.filters?.ordersIds || []
+        : [],
+    orderTypeEntity: options?.filters?.orderType || OrderTypeEnum.buyer,
     typeOptions: [
       {
         label: 'В очереди',
@@ -161,6 +218,12 @@ const useMetalloworkingTableOperation = (
       }
     ]
   });
+
+  const staticOrderIds = computed(() =>
+    state.orderTypeEntity === OrderTypeEnum.buyer
+      ? state.shipmentsIds
+      : state.stockIds
+  );
 
   watch(
     [() => state.searchString, () => state.shipmentsIds, () => state.stockIds],
@@ -407,7 +470,10 @@ const useMetalloworkingTableOperation = (
       productIds: []
     };
 
-    if (!value) return;
+    if (!value) {
+      setPath();
+      return;
+    }
 
     const addToFilter = (value: IParentItems): void => {
       switch (value.type) {
@@ -435,6 +501,8 @@ const useMetalloworkingTableOperation = (
     } else {
       addToFilter(value);
     }
+
+    setPath();
   };
 
   // Получение id выбранных заказов в фильтре заказа
@@ -448,10 +516,12 @@ const useMetalloworkingTableOperation = (
         state.stockIds = ids;
         break;
     }
+    setPath();
   };
   // Смена типа в фильтре заказов
   const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {
     state.orderTypeEntity = type;
+    setPath();
   };
 
   const unmountSelectColumns = (
@@ -507,6 +577,47 @@ const useMetalloworkingTableOperation = (
 
   const unmountSearch = (value: string): void => {
     state.searchString = value;
+    setPath();
+  };
+
+  const setPath = (): void => {
+    const parentIds: IParentItems[] = [
+      ...state.byParents.cbedIds.map(id => ({
+        id,
+        type: EntityTypes.cbed as EntityTypes
+      })),
+      ...state.byParents.productIds.map(id => ({
+        id,
+        type: EntityTypes.product as EntityTypes
+      })),
+      ...state.byParents.detalIds.map(id => ({
+        id,
+        type: EntityTypes.detal as EntityTypes
+      }))
+    ];
+
+    const query = {
+      q: state.searchString || undefined,
+      status:
+        state.status[0] && state.status[0] !== MetalloworkingStatus.all
+          ? state.status[0]
+          : undefined,
+      parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined,
+      ordersIds:
+        state.orderTypeEntity === OrderTypeEnum.buyer
+          ? state.shipmentsIds.length
+            ? state.shipmentsIds.map(id => id.toString())
+            : undefined
+          : state.stockIds.length
+            ? state.stockIds.map(id => id.toString())
+            : undefined,
+      orderType:
+        state.shipmentsIds.length || state.stockIds.length
+          ? state.orderTypeEntity
+          : undefined
+    };
+
+    setQueries(query);
   };
 
   onMounted(() => {
@@ -519,6 +630,7 @@ const useMetalloworkingTableOperation = (
 
   return {
     state,
+    staticOrderIds,
     resetFilters,
     clearPagination,
     callPagination,
@@ -529,7 +641,8 @@ const useMetalloworkingTableOperation = (
     unmountSelectOrderFilter,
     unmountSelectColumns,
     unmountPrint,
-    unmountSearch
+    unmountSearch,
+    setPath
   };
 };
 

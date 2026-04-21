@@ -107,8 +107,12 @@ const printPage = () => {
           height: auto !important;
         }
         body {
-          zoom: 0.8;
+          zoom: 0.74;
         }
+
+          .static {
+            position: static !important;
+          }
       }
     `
   });
