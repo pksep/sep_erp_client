@@ -33,24 +33,6 @@
               @click="copyToClipboard(state.date_order)"
             />
           </p>
-
-          <p
-            class="modal-start-production__info"
-            data-testid="ModalStartProduction-OrderNumberTitle"
-          >
-            № Заказа:
-            <span data-testid="ModalStartProduction-OrderNumberValue">
-              {{ state.number_order }}
-            </span>
-
-            <YIcon
-              class="modal-shipments-to-ized__copy"
-              height="24"
-              name="copy"
-              width="24"
-              @click="copyToClipboard(state.number_order)"
-            />
-          </p>
         </div>
 
         <div
@@ -381,7 +363,7 @@ const start = async (): Promise<void> => {
 
 const endResult = async (res): Promise<void> => {
   if (!res) return showMessage('', 'Произошла ошибка...', 'e');
-  showMessage('', `Заказ №${state.number_order} отправлен в производство`, 's');
+  showMessage('', `Заказ отправлен в производство`, 's');
 
   const results: TModalStartProductionSave<any>[] = state.komplect;
   emit('unmount-save', results);
