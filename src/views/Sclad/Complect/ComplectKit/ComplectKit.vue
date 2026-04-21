@@ -794,7 +794,7 @@ const state = reactive({
   cbedsIds: [],
   shipmentId: props?.orderId ? Number(props.orderId) : null,
   productIds: [],
-  isShowDeactivate: false,
+  isShowDeactivate: props?.listType === 'edited' || false,
   disactiveCount: 0,
 
   idForSchipment: null,
