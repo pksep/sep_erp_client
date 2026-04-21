@@ -3,7 +3,6 @@ import { defineStore } from 'pinia';
 import {
   ActionEntityTypes,
   AssembleKitPaginateDtoZodType,
-  AssemblyPaginateDtoZodType,
   assemblyWaybillType,
   CreateAssembleKitDtoType,
   GetAssembleByOperationPaginationDtoZodType,
@@ -99,15 +98,6 @@ export const useAssembleStore = defineStore('assemble', {
         shipmentPath: [['shipment']],
         entityPath: [['cbed'], ['product']]
       });
-    },
-
-    async fetchAssemblePlan(
-      data: AssemblyPaginateDtoZodType
-    ): Promise<void | boolean | null> {
-      const res = await useAssemble().fetchAssemblePlan(data);
-      if (!res) return null;
-
-      this.allAssemble(res);
     },
 
     /**

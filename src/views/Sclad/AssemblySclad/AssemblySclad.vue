@@ -30,7 +30,9 @@
           class="order-filter"
           data-tour-id="Assembly-OrderFilter"
           :data-testid="`${'AssemblySclad'}-Filters-OrderFilter`"
+          :selected-ids="initialOrdersIds"
           :subtype-entity="[IzdType.cbed, IzdType.product]"
+          :type-entity="state.filteringType"
           @unmount-select="orderFiltering"
           @unmount-type="typeOrderFiltering"
         />
@@ -45,6 +47,7 @@
             is-one
             multiple
             :data-testid="`${'AssemblySclad'}-ParentFilter`"
+            :initial-ids="initialParentIds"
             :is-show-detal="false"
             @unmount-select="unmountParentFilter"
           />
@@ -632,7 +635,6 @@
 
 <script setup lang="ts">
 import * as XLSX from 'xlsx';
-import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils';
 import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
@@ -684,16 +686,46 @@ import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import printJS from 'print-js';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import useFilters from '@/extensions/filters/use-filter';
+import getInitialByParents from '@/utils/filters/get-initial-by-parents';
+import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
+import useUsers from '@/api/users';
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 
+const { setQueries } = useFilters();
+
 const { assemblyTableBodyItem, assemblyTableHeaderItems } =
   useAssembleScladTable();
 
 const { startThisTour } = useTour('Assembly-Tour', assemblyTour);
+const { fetchGetUserById } = useUsers();
+
+const props = withDefaults(
+  defineProps<{
+    q?: string;
+    parentIds?: string;
+    ordersIds?: string[] | string;
+    orderType?: OrderTypeEnum;
+    sortType?: AssembleIzdEnum;
+    userId?: string;
+  }>(),
+  {
+    sortType: AssembleIzdEnum.all,
+    orderType: OrderTypeEnum.buyer
+  }
+);
+
+const initialOrdersIds = props?.ordersIds
+  ? Array.isArray(props.ordersIds)
+    ? props.ordersIds.map(order => Number(order))
+    : [Number(props.ordersIds)]
+  : undefined;
+
+const initialParentIds = parseInitialParentIds(props.parentIds);
 
 const state = reactive({
   description: '',
@@ -709,7 +741,6 @@ const state = reactive({
 
   showModalUserList: false,
   openBuildOperation: false,
-  buildOperationKey: random(1, 999),
 
   loader: false,
   isPaginating: false,
@@ -726,11 +757,12 @@ const state = reactive({
       type: 'contrast-blue'
     }
   ],
-  sortTypeValue: AssembleIzdEnum.all,
+  sortTypeValue: props.sortType,
 
-  filteringType: OrderTypeEnum.buyer,
-  shipmentIds: null,
-  stockIds: null,
+  filteringType: props.orderType,
+  shipmentIds:
+    props.orderType === OrderTypeEnum.buyer ? initialOrdersIds : null,
+  stockIds: props.orderType === OrderTypeEnum.sclad ? initialOrdersIds : null,
   cbedIds: [],
   productIds: [],
 
@@ -771,11 +803,13 @@ const state = reactive({
   chooseExcel: false,
   openPopover: {},
   checkAss: new Set<number>(),
-  byParents: {
-    productIds: [],
-    cbedIds: [],
-    detalIds: []
-  },
+  byParents: props?.parentIds
+    ? getInitialByParents(props.parentIds)
+    : {
+        productIds: [],
+        cbedIds: [],
+        detalIds: []
+      },
 
   getAssembles: computed(() => assembleStore.getAssembles),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
@@ -868,13 +902,13 @@ const unmountParentFilter = async (
 
 const openBuildOperation = (): void => {
   state.openBuildOperation = true;
-  state.buildOperationKey = random(1, 999);
 };
 
 const handleSearch = async (str: string): Promise<void> => {
   state.loader = true;
   clearPaginationData();
   state.searchString = str;
+  setPath();
   await updateData();
   state.loader = false;
 };
@@ -990,6 +1024,7 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
     state.productIds = [...state.productIds, ...entity.product];
   }
   clearPaginationData();
+  setPath();
   await updateData();
   state.loader = false;
 };
@@ -1146,6 +1181,7 @@ watch(
   async () => {
     state.loader = true;
     clearPaginationData();
+    setPath();
     await updateData();
     state.loader = false;
   },
@@ -1270,6 +1306,43 @@ const getCheck = (entity: AssembleTableBodyItem): void => {
   }
 };
 
+const setPath = (): void => {
+  const parentIds: IParentItems[] = [
+    ...state.byParents.cbedIds.map(id => ({
+      id,
+      type: EntityTypes.cbed as EntityTypes
+    })),
+    ...state.byParents.productIds.map(id => ({
+      id,
+      type: EntityTypes.product as EntityTypes
+    })),
+    ...state.byParents.detalIds.map(id => ({
+      id,
+      type: EntityTypes.detal as EntityTypes
+    }))
+  ];
+
+  const query = {
+    q: state.searchString || undefined,
+    parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined,
+    ordersIds:
+      state.filteringType === OrderTypeEnum.buyer
+        ? state.shipmentIds?.length
+          ? state.shipmentIds.map(id => id.toString())
+          : undefined
+        : state.stockIds?.length
+          ? state.stockIds.map(id => id.toString())
+          : undefined,
+    orderType:
+      state.shipmentIds?.length || state.stockIds?.length
+        ? state.filteringType
+        : undefined,
+    sortType: state.sortTypeValue,
+    userId: state.choosenUsers?.length ? state.choosenUsers[0] : undefined
+  };
+  setQueries(query);
+};
+
 const unmountPrint = (): void => {
   // Получаем все исппользуемые стили
   const styles = Array.from(
@@ -1318,10 +1391,31 @@ const unmountPrint = (): void => {
   });
 };
 
+const initUser = async (): Promise<void> => {
+  if (!props.userId) return;
+
+  const user = await fetchGetUserById({
+    id: +props.userId,
+    attributes: ['tabel', 'login', 'id'],
+    includes: []
+  });
+
+  state.userInitials = [
+    {
+      key: String(user.id),
+      value: user.login,
+      hint: user.initial
+    }
+  ];
+  state.choosenUsers = [String(user.id)];
+  state.userIds = user.id;
+};
+
 onMounted(async () => {
   state.loader = true;
   state.searchString = '';
   clearPaginationData();
+  await initUser();
   await updateData();
   state.loader = false;
 });
