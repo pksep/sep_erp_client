@@ -1,0 +1,752 @@
+import { TourStep } from '@/stores/onboarding';
+
+/**
+ * @title Тур для модального окна добавления накладной
+ * @type Modal
+ */
+export const modalAddWaybillTour: TourStep[] = [
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-Main"]' },
+    content: {
+      title: 'Накладная на комплектацию',
+      description:
+        'Модальное окно для проверки комплектации, выбора заказа и создания прихода или набора.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-AssemblyDesignationColumn"]'
+    },
+    content: {
+      title: 'Обозначение сборки',
+      description: 'Код или обозначение текущей сборки или изделия.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-AssemblyNameColumn"]'
+    },
+    content: {
+      title: 'Наименование сборки',
+      description: 'Название текущей сборки или изделия.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-AssemblyShipmentDateColumn"]'
+    },
+    content: {
+      title: 'Дата плановой отгрузки',
+      description: 'Ближайшая плановая дата отгрузки по выбранной позиции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-AssemblyRequiredQuantityColumn"]'
+    },
+    content: {
+      title: 'Необходимое количество',
+      description: 'Сколько единиц требуется по заказам склада.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddWaybill-AssemblyCollectedQuantityColumn"]'
+    },
+    content: {
+      title: 'Скомплектовано',
+      description: 'Количество уже собранных единиц по этой позиции.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-OwnQuantityColumn"]' },
+    content: {
+      title: 'Свое количество',
+      description: 'Колонка с вводом количества комплектуемых наборов.'
+    }
+  },
+
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-OwnQuantityFilter"]' },
+    content: {
+      title: 'Фильтр по своему количеству',
+      description:
+        'Поле задает собственное количество комплектуемых наборов и пересчитывает потребность по всем таблицам.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-CompletionLevelColumn"]'
+    },
+    content: {
+      title: 'Уровень комплектации',
+      description: 'Текущий процент готовности выбранной сборки.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-ShipmentSelectColumn"]'
+    },
+    content: {
+      title: 'Выбор заказа',
+      description:
+        'Колонка выбора заказа, для которого будет выполняться комплектация.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-ShipmentOrderNumberColumn"]'
+    },
+    content: {
+      title: 'Номер заказа',
+      description: 'Номер заказа покупателя или внутреннего заказа.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-ShipmentPlannedDateColumn"]'
+    },
+    content: {
+      title: 'Плановая отгрузка',
+      description: 'Дата, на которую запланирована отгрузка заказа.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-ShipmentCustomerColumn"]'
+    },
+    content: {
+      title: 'Заказчик',
+      description: 'Компания или контрагент, для которого оформлен заказ.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-ShipmentQuantityColumn"]'
+    },
+    content: {
+      title: 'Количество в заказе',
+      description: 'Количество наборов или изделий по выбранному заказу.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-StockOrdersLabel"]' },
+    content: {
+      title: 'Заказы склада',
+      description: 'Внутренние складские заказы.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-CbedActionsColumn"]' },
+    content: {
+      title: 'Действия по сборкам',
+      description:
+        'Служебная колонка с действиями: документов, примечаний, операций и заказов.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-CbedNumberColumn"]' },
+    content: {
+      title: 'Номер строки сборки',
+      description: 'Порядковый номер строки в таблице сборок.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-CbedImageColumn"]' },
+    content: {
+      title: 'Изображение сборки',
+      description: 'Превью сборочной единицы.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-CbedDesignationColumn"]'
+    },
+    content: {
+      title: 'Обозначение сборки',
+      description: 'Конструкторское обозначение сборочной единицы.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-CbedNameColumn"]' },
+    content: {
+      title: 'Наименование сборки',
+      description: 'Название сборочной единицы.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-CbedQuantityPerUnitColumn"]'
+    },
+    content: {
+      title: 'Кол-во на ед.',
+      description: 'Сколько единиц сборки нужно на одну позицию изделия.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-CbedNeedColumn"]' },
+    content: {
+      title: 'Потребность сборок',
+      description: 'Расчетная потребность по текущему количеству.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-CbedCollectedSetsColumn"]'
+    },
+    content: {
+      title: 'Скомплектованные наборы',
+      description: 'Количество уже собранных наборов по сборке.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-CbedDeficitColumn"]' },
+    content: {
+      title: 'Дефицит по комплектации сборок',
+      description: 'Показывает нехватку сборок для комплектования.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-CbedScladNeedColumn"]'
+    },
+    content: {
+      title: 'Потребность по заказам склада',
+      description: 'Нехватка сборок с учетом складских заказов.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-CbedTotalDeficitColumn"]'
+    },
+    content: {
+      title: 'Общий дефицит сборок',
+      description: 'Суммарный дефицит по комплектации и заказам склада.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-CbedFreeQuantityColumn"]'
+    },
+    content: {
+      title: 'Свободное количество сборок',
+      description: 'Доступный остаток без учета уже собранных наборов.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-CbedQuantityColumn"]'
+    },
+    content: {
+      title: 'Количество сборок на складе',
+      description: 'Общее количество сборок в наличии.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-CbedInKitsColumn"]' },
+    content: {
+      title: 'Сборки в наборах',
+      description: 'Количество сборок, уже зарезервированных в наборах.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-CbedLocationColumn"]'
+    },
+    content: {
+      title: 'Место хранения сборок',
+      description: 'Колонка для информации о месте хранения на складе.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-CbedStatusColumn"]' },
+    content: {
+      title: 'Статус сборок',
+      description: 'Показывает, заказаны ли сборки в производство.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-CbedOrderedColumn"]' },
+    content: {
+      title: 'Заказано сборок',
+      description: 'Сколько сборок уже заказано в производство.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-CbedCompletionPercentageColumn"]'
+    },
+    content: {
+      title: 'Готовность сборок',
+      description: 'Текущий процент готовности каждой сборки.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsActionsColumn"]'
+    },
+    content: {
+      title: 'Действия по деталям',
+      description:
+        'Служебная колонка с документами, примечаниями, операциями и заказами.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsNumberColumn"]'
+    },
+    content: {
+      title: 'Номер строки детали',
+      description: 'Порядковый номер строки в таблице деталей.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsImageColumn"]'
+    },
+    content: {
+      title: 'Изображение детали',
+      description: 'Превью детали.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsDesignationColumn"]'
+    },
+    content: {
+      title: 'Обозначение детали',
+      description: 'Конструкторское обозначение детали.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-DetailsNameColumn"]' },
+    content: {
+      title: 'Наименование детали',
+      description: 'Название детали.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsQuantityPerUnitColumn"]'
+    },
+    content: {
+      title: 'Кол-во деталей на ед.',
+      description: 'Количество деталей на одну единицу изделия.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsZagParamColumn"]'
+    },
+    content: {
+      title: 'Параметры заготовки',
+      description: 'Размеры и характеристики заготовки детали.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsMaterialColumn"]'
+    },
+    content: {
+      title: 'Материал детали',
+      description: 'Материал или заготовка, используемая для детали.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-DetailsNeedColumn"]' },
+    content: {
+      title: 'Потребность деталей',
+      description: 'Сколько деталей требуется по текущему количеству.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsDeficitColumn"]'
+    },
+    content: {
+      title: 'Дефицит по комплектации деталей',
+      description: 'Нехватка деталей для комплектования.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsScladNeedColumn"]'
+    },
+    content: {
+      title: 'Потребность деталей по складу',
+      description: 'Нехватка деталей с учетом заказов склада.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsTotalDeficitColumn"]'
+    },
+    content: {
+      title: 'Общий дефицит деталей',
+      description: 'Суммарный дефицит деталей.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsFreeQuantityColumn"]'
+    },
+    content: {
+      title: 'Свободное количество деталей',
+      description: 'Доступный остаток деталей.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsQuantityColumn"]'
+    },
+    content: {
+      title: 'Количество деталей',
+      description: 'Общее количество деталей на складе.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsInKitsColumn"]'
+    },
+    content: {
+      title: 'Детали в наборах',
+      description: 'Количество деталей, уже включенных в наборы.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsLocationColumn"]'
+    },
+    content: {
+      title: 'Место хранения деталей',
+      description: 'Колонка места хранения деталей на складе.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsStatusColumn"]'
+    },
+    content: {
+      title: 'Статус деталей',
+      description: 'Показывает, заказаны ли детали в производство.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsOrderedColumn"]'
+    },
+    content: {
+      title: 'Заказано деталей',
+      description: 'Количество деталей, уже заказанных в металлообработку.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddWaybill-DetailsCompletionPercentageColumn"]'
+    },
+    content: {
+      title: 'Готовность деталей',
+      description: 'Текущий процент готовности деталей.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-PurchasedDetailsActionsColumn"]'
+    },
+    content: {
+      title: 'Действия по покупным деталям',
+      description: 'Служебная колонка с документами, примечаниями и заказами.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-PurchasedDetailsNumberColumn"]'
+    },
+    content: {
+      title: 'Номер строки покупной детали',
+      description: 'Порядковый номер в таблице покупных деталей.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-PurchasedDetailsNameColumn"]'
+    },
+    content: {
+      title: 'Наименование покупной детали',
+      description: 'Название покупной позиции.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddWaybill-PurchasedDetailsQuantityPerUnitColumn"]'
+    },
+    content: {
+      title: 'Кол-во покупной детали на ед.',
+      description: 'Количество покупной детали на одну единицу изделия.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-PurchasedDetailsNeedColumn"]'
+    },
+    content: {
+      title: 'Потребность покупных деталей',
+      description: 'Сколько покупных деталей требуется.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-PurchasedDetailsDeficitColumn"]'
+    },
+    content: {
+      title: 'Дефицит покупных деталей',
+      description: 'Нехватка покупных деталей по комплектации.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddWaybill-PurchasedDetailsScladNeedColumn"]'
+    },
+    content: {
+      title: 'Потребность покупных деталей по складу',
+      description: 'Потребность по покупным деталям с учетом складских заказов.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddWaybill-PurchasedDetailsTotalDeficitColumn"]'
+    },
+    content: {
+      title: 'Общий дефицит покупных деталей',
+      description: 'Суммарный дефицит покупных деталей.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-PurchasedDetailsQuantityColumn"]'
+    },
+    content: {
+      title: 'Количество покупных деталей',
+      description: 'Общее количество покупных деталей на складе.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-PurchasedDetailsLocationColumn"]'
+    },
+    content: {
+      title: 'Место хранения покупных деталей',
+      description: 'Колонка места хранения покупных деталей.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-PurchasedDetailsStatusColumn"]'
+    },
+    content: {
+      title: 'Статус покупных деталей',
+      description: 'Показывает, заказаны ли покупные детали у поставщика.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddWaybill-PurchasedDetailsOrderedQuantityColumn"]'
+    },
+    content: {
+      title: 'Заказано кол-во',
+      description: 'Количество покупных деталей, уже заказанных у поставщика.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddWaybill-PurchasedDetailsPlannedArrivalDateColumn"]'
+    },
+    content: {
+      title: 'Дата планируемого прихода',
+      description: 'Ожидаемая дата прихода покупных деталей.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddWaybill-PurchasedDetailsSupplierOrdersColumn"]'
+    },
+    content: {
+      title: 'Заказы поставщиков',
+      description: 'Колонка со связанными заказами поставщикам.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsActionsColumn"]'
+    },
+    content: {
+      title: 'Действия по материалам',
+      description:
+        'Служебная колонка с документами, примечаниями и заказами по материалам.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsNumberColumn"]'
+    },
+    content: {
+      title: 'Номер строки материала',
+      description: 'Порядковый номер в таблице материалов.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsNameColumn"]'
+    },
+    content: {
+      title: 'Наименование материала',
+      description: 'Название материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsQuantityPerUnitColumn"]'
+    },
+    content: {
+      title: 'Кол-во материала на ед.',
+      description: 'Количество материала на одну единицу изделия.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsNeedColumn"]'
+    },
+    content: {
+      title: 'Потребность материалов',
+      description: 'Расчетная потребность материалов.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsDeficitColumn"]'
+    },
+    content: {
+      title: 'Дефицит материалов',
+      description: 'Нехватка материалов по комплектации.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsScladNeedColumn"]'
+    },
+    content: {
+      title: 'Потребность материалов по складу',
+      description: 'Потребность материалов с учетом заказов склада.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsTotalDeficitColumn"]'
+    },
+    content: {
+      title: 'Общий дефицит материалов',
+      description: 'Суммарный дефицит материалов.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsQuantityColumn"]'
+    },
+    content: {
+      title: 'Количество материалов',
+      description: 'Общее количество материалов на складе.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsLocationColumn"]'
+    },
+    content: {
+      title: 'Место хранения материалов',
+      description: 'Колонка места хранения материалов.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsStatusColumn"]'
+    },
+    content: {
+      title: 'Статус материалов',
+      description: 'Показывает, заказаны ли материалы у поставщика.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsOrderedQuantityColumn"]'
+    },
+    content: {
+      title: 'Заказано кол-во материалов',
+      description: 'Количество материалов, уже заказанных у поставщика.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddWaybill-MaterialsPlannedArrivalDateColumn"]'
+    },
+    content: {
+      title: 'Дата планируемого прихода материалов',
+      description: 'Ожидаемая дата поставки материалов.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsSupplierOrdersColumn"]'
+    },
+    content: {
+      title: 'Заказы поставщиков по материалам',
+      description: 'Связанные заказы поставщикам для материалов.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-CancelButton"]' },
+    content: {
+      title: 'Отменить',
+      description: 'Закрывает модальное окно без сохранения действий.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-RefreshButton"]' },
+    content: {
+      title: 'Обновить',
+      description: 'Перезагружает данные комплектации и заказов.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-PrintButton"]' },
+    content: {
+      title: 'Печать',
+      description: 'Запускает печать текущего содержимого модального окна.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-CreateIncomeButton"]'
+    },
+    content: {
+      title: 'Создать приход',
+      description: 'Создает приходную накладную по выбранной комплектации.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-CompleteSetButton"]' },
+    content: {
+      title: 'Скомплектовать',
+      description:
+        'Создает набор из доступных комплектующих, если дефицита нет.'
+    }
+  }
+];

@@ -159,4 +159,5 @@ export interface ITableAssemblyOrdersProps extends IDataTestidProp {
   storageOrders: ITableAssemblyStorageOrderItem[];
   totalShipmentCount: number;
   totalStorageCount: number;
+  dataTourPrefix?: string;
 }
