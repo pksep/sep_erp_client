@@ -324,7 +324,6 @@
     </section>
     <BaseModal
       class="editor__information-accessory"
-      height="649px"
       width="655px"
       :data-testid="`${props.dataTestid}-Accessory`"
       :open="state.accessoryModal"

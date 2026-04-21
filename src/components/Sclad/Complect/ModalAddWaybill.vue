@@ -771,7 +771,11 @@
                       class="center link"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-InKitsCell`"
                       @click="
-                        handleOpenComplect(0, cbed.id, Neo4jEntityTypes.cbed)
+                        handleOpenComplect(
+                          props.assemblyId,
+                          cbed.id,
+                          Neo4jEntityTypes.cbed
+                        )
                       "
                     >
                       {{ cbed.in_kit }}
@@ -2259,7 +2263,6 @@ const handleOpenComplect = (
   childId: string = 'null',
   childType: string = 'null'
 ): void => {
-  if (!id) return;
   const route = router.resolve({
     name: 'complect-kit',
     params: {

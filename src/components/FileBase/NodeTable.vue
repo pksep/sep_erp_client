@@ -82,8 +82,8 @@ watch(
 .node-table {
   display: grid;
   border-radius: 5px;
-  margin-bottom: 50px;
   background: white;
+  min-height: Max(655px, 60vh);
   &:has(.node-table__no-accessory) {
     align-items: center;
     font-size: 18px;
