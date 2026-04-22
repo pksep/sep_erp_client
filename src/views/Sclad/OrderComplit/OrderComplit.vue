@@ -53,6 +53,12 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderComplitTable from '@/components/Sclad/OrderCompit/OrderComplitTable.vue';
 import useOrderComplitTable from '@/components/Sclad/OrderCompit/extensions/use-order-complit-table';
 
+const props = defineProps<{
+  q?: string;
+  rangeStart?: string | null;
+  rangeEnd?: string | null;
+}>();
+
 const {
   fetchShComplitPagination,
   callPagination,
@@ -60,7 +66,8 @@ const {
   range,
   handleRange,
   state: stateOrderComplitTable,
-  printOrder
+  printOrder,
+  unmountSearch
 } = useOrderComplitTable({
   decorators: {
     fetch: calle => {
@@ -68,12 +75,15 @@ const {
         return await calle(...args);
       };
     }
+  },
+  filters: {
+    q: props.q,
+    range: {
+      start: props.rangeStart ? new Date(props.rangeStart) : null,
+      end: props.rangeEnd ? new Date(props.rangeEnd) : null
+    }
   }
 });
-
-const unmountSearch = (value: string): void => {
-  stateOrderComplitTable.searchString = value;
-};
 
 const updateData = async () => {
   await fetchShComplitPagination();

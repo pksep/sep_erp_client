@@ -48,22 +48,25 @@
         <ShipmentsIssueTable
           v-if="!props.isSclad"
           ref="shipmentsTableRef"
+          :search-string="props.searchString"
           class="shipments-table-block__table"
-          :buyer-id="state.selectedBuyer?.id || 0"
+          :buyer-id="state.selectedBuyer?.id ?? props.buyerId ?? 0"
           :data-testid="`${props.dataTestid}-ShipmentsTable`"
           :is-sclad="props.isSclad"
           :is-show-kit-remnants="props.isShowKitRemnants"
           :is-show-plus="props.isShowPlus"
           :range="state.rangeToTable"
           :shipment-status="state.status"
+          @unmount-search="handleSearchUpdate"
           @unmount="unmountTableShipments"
         />
 
         <ShipmentsIssuePullTable
           v-else
           ref="shipmentsTableRef"
+          :search-string="props.searchString"
           class="shipments-table-block__table"
-          :buyer-id="state.selectedBuyer?.id || 0"
+          :buyer-id="state.selectedBuyer?.id ?? props.buyerId ?? 0"
           :data-testid="`${props.dataTestid}-ShipmentsTable`"
           :is-sclad="props.isSclad"
           :is-show-kit-remnants="props.isShowKitRemnants"
@@ -71,6 +74,7 @@
           :range="state.rangeToTable"
           :shipment-sclad="true"
           :shipment-status="state.status"
+          @unmount-search="handleSearchUpdate"
           @unmount="unmountTableShipments"
         />
       </div>
@@ -89,8 +93,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
-import { IShipmentsTableBlockProps } from '@/components/IssueShipment/interfaces/interfaces';
+import { computed, onMounted, reactive, ref } from 'vue';
+import {
+  IShipmentsTableBlockEmit,
+  IShipmentsTableBlockProps
+} from '@/components/IssueShipment/interfaces/interfaces';
 import { ModelCompany, statusShipment } from '@pksep/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
@@ -99,28 +106,37 @@ import { isEqual } from 'lodash';
 import { type IRangeForDatePicker } from '@pksep/yui';
 import ShipmentsIssueTable from '@/components/IssueShipment/ShipmentsIssueTable.vue';
 import ShipmentsIssuePullTable from '@/components/IssueShipment/ShipmentsIssuePullTable.vue';
+import useCompany from '@/api/company';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
-const emit = defineEmits(['unmount-select-shipment']);
+const emit = defineEmits<IShipmentsTableBlockEmit>();
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
   isSclad: false,
   isShowKitRemnants: false,
   isShowPlus: false,
-  enableSelecting: false
+  enableSelecting: false,
+  buyerId: null,
+  range: () => ({
+    start: null,
+    end: null
+  }),
+  searchString: '',
+  shipmentStatus: () => [statusShipment.order, statusShipment.overbue]
 });
 
 const defaultStatus = [statusShipment.order, statusShipment.overbue];
+const { fetchOneCompany } = useCompany();
 
 const state = reactive({
   showShipmentModal: false,
   showBuyersModal: false,
-  selectedBuyer: null,
+  selectedBuyer: null as ModelCompany | null,
   selectShipments: null,
   loader: false,
-  rangeToTable: {
-    start: null,
-    end: null
-  },
-  status: defaultStatus
+  // Начальные фильтры поднимаем из query через route props.
+  rangeToTable: props.range,
+  status: props.shipmentStatus
 });
 
 const shipmentsTableRef = ref(null);
@@ -134,10 +150,13 @@ const isClearDisabled = computed(
 );
 
 const unmountDatepickerRange = (range: IRangeForDatePicker): void => {
-  if (range) state.rangeToTable = range;
+  if (!range) return;
+
+  state.rangeToTable = range;
+  emit('unmount-range', range);
 };
 
-const unmountSortStatus = async val => {
+const unmountSortStatus = async (val: statusShipment[]) => {
   if (val.length > 0) {
     state.status = val;
   } else {
@@ -148,14 +167,18 @@ const unmountSortStatus = async val => {
       statusShipment.done
     ];
   }
+
+  emit('unmount-shipment-status', state.status);
 };
 
 const selectBuyer = (buyer: ModelCompany) => {
   state.selectedBuyer = buyer;
+  emit('unmount-buyer-id', buyer?.id || null);
 };
 
 const clearSelectedBuyer = () => {
   state.selectedBuyer = null;
+  emit('unmount-buyer-id', null);
 };
 
 const shipmentComplit = async (result = false) => {
@@ -163,6 +186,7 @@ const shipmentComplit = async (result = false) => {
 
   shipmentsTableRef.value.updateClearPagination();
   state.status = [statusShipment.done];
+  emit('unmount-shipment-status', state.status);
   state.loader = false;
 };
 
@@ -173,12 +197,37 @@ const clearAllFilters = async () => {
     end: null
   };
   state.status = [statusShipment.order, statusShipment.overbue];
+  emit('unmount-buyer-id', null);
+  emit('unmount-range', state.rangeToTable);
+  emit('unmount-shipment-status', state.status);
+  emit('unmount-search', '');
 };
 
 const unmountTableShipments = sh => {
   state.selectShipments = sh;
   emit('unmount-select-shipment', sh);
 };
+
+const handleSearchUpdate = (value: string): void => {
+  emit('unmount-search', value);
+};
+
+onMounted(async () => {
+  if (!props.buyerId) return;
+
+  try {
+    // Для корректного отображения выбранного покупателя восстанавливаем объект
+    // по id из query-параметров.
+    state.selectedBuyer = await fetchOneCompany(props.buyerId);
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+});
 
 defineExpose({
   shipmentComplit

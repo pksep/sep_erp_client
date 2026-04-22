@@ -139,8 +139,6 @@ import type {
 import { ActionEntityTypes, ParentTypeEnum } from '@pksep/zod-shared';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
-const searchParams = new URLSearchParams(window.location.search);
-
 const emits = defineEmits<IOstatkiPCBDTableEmits>();
 
 const props = withDefaults(defineProps<IOstatkiPCBDTableProps>(), {
@@ -151,7 +149,8 @@ const props = withDefaults(defineProps<IOstatkiPCBDTableProps>(), {
   relativeData: () => ({
     parentType: null,
     parentId: null
-  })
+  }),
+  searchString: ''
 });
 
 const state = reactive({
@@ -190,6 +189,14 @@ watch(
   }
 );
 
+watch(
+  () => props.searchString,
+  newSearchString => {
+    // Поисковую строку восстанавливаем из route props.
+    state.searchString = newSearchString || '';
+  }
+);
+
 const clearPaginationData = () => {
   emits('clearItemData');
   state.page = 0;
@@ -217,6 +224,7 @@ const search = async (): Promise<void> => {
   clearPaginationData();
   state.listCbedIds = [];
   state.listDetalIds = [];
+  emits('unmount-search', state.searchString);
   await updateData();
 };
 
@@ -245,9 +253,7 @@ const callPagination = event => {
 };
 
 onMounted(async () => {
-  if (searchParams.get('type') === props.type) {
-    state.searchString = searchParams.get('q') || '';
-  }
+  state.searchString = props.searchString || '';
   clearPaginationData();
   await updateData();
 });

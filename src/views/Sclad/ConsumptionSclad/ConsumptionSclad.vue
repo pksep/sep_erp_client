@@ -79,6 +79,14 @@ import FilterType from '@/UI/Filters/FilterType.vue';
 import useConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
 import ConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
 import print from 'print-js';
+import { ExpenditureTypeEnum } from '@pksep/zod-shared';
+
+const props = defineProps<{
+  q?: string;
+  rangeStart?: string | null;
+  rangeEnd?: string | null;
+  type?: ExpenditureTypeEnum | ExpenditureTypeEnum[];
+}>();
 
 const {
   state: stateTable,
@@ -96,6 +104,18 @@ const {
         return await calle();
       };
     }
+  },
+  filters: {
+    q: props.q,
+    range: {
+      start: props.rangeStart ? new Date(props.rangeStart) : null,
+      end: props.rangeEnd ? new Date(props.rangeEnd) : null
+    },
+    type: props.type
+      ? Array.isArray(props.type)
+        ? props.type
+        : [props.type]
+      : undefined
   }
 });
 

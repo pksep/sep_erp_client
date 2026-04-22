@@ -21,17 +21,30 @@ import { storeToRefs } from 'pinia';
 import { nextTick, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { IRangeForDatePicker } from '@pksep/yui';
+import useFilters from '@/extensions/filters/use-filter';
 
-const useConsumptionScladTable = (options?: IExtenstionOptions) => {
+const useConsumptionScladTable = (
+  options?: IExtenstionOptions & {
+    filters?: {
+      q?: string;
+      range?: IRangeForDatePicker;
+      type?: ExpenditureTypeEnum[] | null;
+    };
+  }
+) => {
   const useExpentiture = useExpenditureStore();
+  const { setQueries } = useFilters();
 
   const { getExpenditures, getExpendituresCount } = storeToRefs(useExpentiture);
 
   const { range, handleChange: handleRange } = useCalendar({
-    defaultRange: {
-      start: new Date(),
-      end: new Date()
-    }
+    // При повторном открытии страницы восстанавливаем диапазон из query.
+    defaultRange:
+      options?.filters?.range || {
+        start: new Date(),
+        end: new Date()
+      }
   });
 
   const state = reactive<{
@@ -49,10 +62,11 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     isPaginating: false,
     loader: false,
     page: 0,
-    searchString: '',
+    // Начальное значение поиска поднимаем из query-параметров.
+    searchString: options?.filters?.q || '',
     consumer: null,
     items: [],
-    type: [],
+    type: options?.filters?.type || [],
     optionsType: [
       {
         label: 'Склад',
@@ -70,6 +84,7 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
   watch(
     () => state.searchString,
     async () => {
+      syncQueries();
       clearPagination();
       state.loader = true;
       await fetchConsumptions();
@@ -79,6 +94,7 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
   watch(
     [range, () => state.type],
     async () => {
+      syncQueries();
       clearPagination();
       await nextTick();
       state.loader = true;
@@ -154,6 +170,24 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     }
 
     return func();
+  };
+
+  /**
+   * Сохраняет фильтры и строку поиска в query,
+   * чтобы состояние страницы можно было восстановить по ссылке.
+   */
+  const syncQueries = (): void => {
+    setQueries({
+      q: state.searchString || undefined,
+      rangeStart: range.value.start?.toISOString() || undefined,
+      rangeEnd: range.value.end?.toISOString() || undefined,
+      type:
+        state.type && state.type.length
+          ? state.type.length === 1
+            ? state.type[0]
+            : state.type
+          : undefined
+    });
   };
 
   const resetFilters = (): void => {

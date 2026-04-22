@@ -3,10 +3,18 @@
     <template #title> Склад: Задачи на отгрузку </template>
     <ShipmentsTableBlock
       ref="shipmentsTableBlockRef"
+      :buyer-id="state.buyerId"
       data-testid="IssueToPull-ShipmentsTableBlock-ShippingTasks"
       :is-sclad="true"
       :is-show-kit-remnants="true"
       :is-show-plus="true"
+      :range="state.range"
+      :search-string="state.q"
+      :shipment-status="state.status"
+      @unmount-buyer-id="unmountBuyerId"
+      @unmount-range="unmountRange"
+      @unmount-search="unmountSearch"
+      @unmount-shipment-status="unmountShipmentStatus"
       @unmount-select-shipment="unmountSelectShipment"
     />
     <div
@@ -69,17 +77,41 @@ import { useAuthStore } from '@/stores/auth';
 import ModalShComplitList from '@/components/Sclad/ModalShComplitList.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
-import { ModelShipments } from '@pksep/zod-shared';
+import { ModelShipments, statusShipment } from '@pksep/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import print from 'print-js';
+import useFilters from '@/extensions/filters/use-filter';
+import { IRangeForDatePicker } from '@pksep/yui';
+
+const props = defineProps<{
+  q?: string;
+  rangeStart?: string | null;
+  rangeEnd?: string | null;
+  buyerId?: string;
+  status?: statusShipment | statusShipment[];
+}>();
 
 const authStore = useAuthStore();
+const { setQueries } = useFilters();
+const initialStatus = props.status
+  ? Array.isArray(props.status)
+    ? props.status
+    : [props.status]
+  : [statusShipment.order, statusShipment.overbue];
+
 const state = reactive({
   loader: false,
   selectShipments: null,
   isPrint: false,
   showShipmentModal: false,
   showShComplitModal: false,
+  q: props.q || '',
+  buyerId: props.buyerId ? Number(props.buyerId) : null,
+  range: {
+    start: props.rangeStart ? new Date(props.rangeStart) : null,
+    end: props.rangeEnd ? new Date(props.rangeEnd) : null
+  },
+  status: initialStatus,
   hasAccess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   ),
@@ -87,8 +119,41 @@ const state = reactive({
 });
 const shipmentsTableBlockRef = ref(null);
 
+/**
+ * Сохраняет текущий набор фильтров страницы в query-параметры.
+ */
+const syncQueries = (): void => {
+  setQueries({
+    q: state.q || undefined,
+    buyerId: state.buyerId ? String(state.buyerId) : undefined,
+    rangeStart: state.range.start?.toISOString() || undefined,
+    rangeEnd: state.range.end?.toISOString() || undefined,
+    status: state.status.length ? state.status : undefined
+  });
+};
+
 const unmountSelectShipment = (shipment: ModelShipments): void => {
   state.selectShipments = shipment;
+};
+
+const unmountSearch = (value: string): void => {
+  state.q = value;
+  syncQueries();
+};
+
+const unmountBuyerId = (value: number | null): void => {
+  state.buyerId = value;
+  syncQueries();
+};
+
+const unmountRange = (value: IRangeForDatePicker): void => {
+  state.range = value;
+  syncQueries();
+};
+
+const unmountShipmentStatus = (value: statusShipment[]): void => {
+  state.status = value;
+  syncQueries();
 };
 
 const printPage = () => {
