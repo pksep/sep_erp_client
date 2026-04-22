@@ -15,10 +15,10 @@
     <template #default>
       <YButton
         class="modal-deficit-for-object__button modal-deficit-for-object__button_full"
+        data-tour-id="ModalDeficitForObject-FullDeficitButton"
         size="small"
         type="outline"
         :data-testid="`${props.dataTestid}-ButtonFullDeficit`"
-        data-tour-id="ModalDeficitForObject-FullDeficitButton"
         @click="handleClickOnDeepDeficit"
       >
         Сформировать полный дефицит
@@ -31,9 +31,9 @@
       >
         <DeficitObjectTable
           class="modal-deficit-for-object__table"
+          data-tour-prefix="ModalDeficitForObject"
           is-full
           :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
-          data-tour-prefix="ModalDeficitForObject"
           :item="state.izd"
         />
 
@@ -45,8 +45,8 @@
           :data-testid="`${props.dataTestid}-Content-AccordionComplectation`"
         >
           <DeficitComplectationTable
-            :data-testid="`${props.dataTestid}-Content-AccordionComplectation-DeficitComplectationTable`"
             data-tour-prefix="ModalDeficitForObject"
+            :data-testid="`${props.dataTestid}-Content-AccordionComplectation-DeficitComplectationTable`"
             :items="stateComplectation.complectations"
           />
         </Accordion>
@@ -66,9 +66,9 @@
       >
         <YButton
           class="modal-deficit-for-object__button"
+          data-tour-id="ModalDeficitForObject-RefreshButton"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonRefresh`"
-          data-tour-id="ModalDeficitForObject-RefreshButton"
           @click="handleRefresh"
         >
           Обновить
@@ -76,9 +76,9 @@
 
         <YButton
           class="modal-deficit-for-object__button"
+          data-tour-id="ModalDeficitForObject-PrintButton"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonPrintDeficit`"
-          data-tour-id="ModalDeficitForObject-PrintButton"
           @click="handleClickPrint"
         >
           <template #left-icon>

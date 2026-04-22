@@ -20,8 +20,8 @@
         <div class="modal-deep-deficit-for-object__row">
           <DeficitObjectTable
             class="modal-deep-deficit-for-object__table"
-            :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
             data-tour-prefix="ModalDeepDeficitForObject"
+            :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
             :item="state.izd"
           />
 
@@ -58,9 +58,9 @@
             <DeficitComplectationTable
               ref="tableComplectation"
               class="modal-deep-deficit-for-object__table"
+              data-tour-prefix="ModalDeepDeficitForObject"
               is-full
               is-select
-              data-tour-prefix="ModalDeepDeficitForObject"
               :items="stateComplectation.complectations"
               @unmount-select="unmountSelectComplectation"
             />
@@ -73,9 +73,9 @@
       <div class="modal-deep-deficit-for-object__buttons">
         <YButton
           class="modal-deep-deficit-for-object__button"
+          data-tour-id="ModalDeepDeficitForObject-RefreshButton"
           type="outline"
           autofocus
-          data-tour-id="ModalDeepDeficitForObject-RefreshButton"
           @click="handleRefresh"
         >
           Обновить
@@ -83,9 +83,9 @@
 
         <YButton
           class="modal-deep-deficit-for-object__button"
+          data-tour-id="ModalDeepDeficitForObject-ComplectationSelectionFilter"
           type="outline"
           :disabled="isDisabledComplectationPrintButton"
-          data-tour-id="ModalDeepDeficitForObject-ComplectationSelectionFilter"
           @click="handlePrintComplectation"
         >
           <template #left-icon>
@@ -102,8 +102,8 @@
 
         <YButton
           class="modal-deep-deficit-for-object__button"
-          type="outline"
           data-tour-id="ModalDeepDeficitForObject-PrintPageButton"
+          type="outline"
           @click="handlePrintModal"
         >
           <template #left-icon>

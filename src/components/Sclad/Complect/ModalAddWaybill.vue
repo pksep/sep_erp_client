@@ -484,8 +484,8 @@
                     data-testid="ModalAddWaybill-CbedTable-FirstHeaderRow"
                   >
                     <YTableTh
-                      rowspan="2"
                       data-tour-id="ModalAddWaybill-CbedActionsColumn"
+                      rowspan="2"
                     />
                     <YTableTh
                       data-testid="ModalAddWaybill-CbedTable-NumberColumn"
@@ -912,8 +912,8 @@
                     data-testid="ModalAddWaybill-DetailsTable-FirstHeaderRow"
                   >
                     <YTableTh
-                      rowspan="2"
                       data-tour-id="ModalAddWaybill-DetailsActionsColumn"
+                      rowspan="2"
                     />
                     <YTableTh
                       data-testid="ModalAddWaybill-DetailsTable-NumberColumn"
@@ -1341,8 +1341,8 @@
                     data-testid="ModalAddWaybill-PurchasedDetailsTable-FirstHeaderRow"
                   >
                     <YTableTh
-                      rowspan="2"
                       data-tour-id="ModalAddWaybill-PurchasedDetailsActionsColumn"
+                      rowspan="2"
                     />
                     <YTableTh
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-NumberColumn"
@@ -1673,8 +1673,8 @@
                     data-testid="ModalAddWaybill-MaterialsTable-FirstHeaderRow"
                   >
                     <YTableTh
-                      rowspan="2"
                       data-tour-id="ModalAddWaybill-MaterialsActionsColumn"
+                      rowspan="2"
                     />
                     <YTableTh
                       data-testid="ModalAddWaybill-MaterialsTable-NumberColumn"
