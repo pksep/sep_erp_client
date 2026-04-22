@@ -9,70 +9,70 @@ export const settingsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="SettingsPage-Header"]' },
     content: {
       title: 'Настройки',
-      description: 'Здесь вы можете изменить настройки приложения и профиля.'
+      description: 'На этой странице вы можете изменить настройки приложения.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Emploee"]' },
     content: {
       title: 'Сотрудники',
-      description: 'Управление списком сотрудников, их ролями и доступами.'
+      description: 'Управление списком сотрудников, информацией по ним, их ролями и доступами.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Edizm"]' },
     content: {
       title: 'Единицы измерения',
-      description: 'Настройка единиц измерения для материалов и продукции.'
+      description: 'Настройка единиц измерения в системе.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Materials1"]' },
     content: {
-      title: 'Заготовки',
-      description: 'Управление справочником заготовок.'
+      title: 'База материалов заготовок',
+      description: 'Настройки типа и подтипа материалов заготовок.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Materials2"]' },
     content: {
-      title: 'Покупные',
-      description: 'Справочник покупных материалов и комплектующих.'
+      title: 'База материалов покупных деталей',
+      description: 'Настройки типа и подтипа покупных деталей.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Materials3"]' },
     content: {
-      title: 'Расходные материалы',
-      description: 'Справочник расходных материалов.'
+      title: 'База расходных материалов',
+      description: 'Настройки типа и подтипа расходных материалов.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Opertechproc"]' },
     content: {
-      title: 'Технологические операции',
-      description: 'Настройка операций для техпроцессов.'
+      title: 'Типы операций',
+      description: 'Настройка типов операций, добавление, редактирование, архивация, назначение ответсвенных исполнителей, оборудования, норм времени и т.д.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Instrosn"]' },
     content: {
-      title: 'Инструмент и оснастка',
-      description: 'Управление справочником инструментов.'
+      title: 'База инструмента и оснастки',
+      description: 'Настройки типа и подтипа инструментов и оснастки.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Baseoborud"]' },
     content: {
       title: 'База оборудования',
-      description: 'Справочник производственного оборудования.'
+      description: 'Настройки типа и подтипа производственного оборудования.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Basetech"]' },
     content: {
-      title: 'Непроизводственная техника и инвентарь',
-      description: 'Справочник непроизводственного оборудования и инвентаря.'
+      title: 'База непроизводственной техники и инвентаря',
+      description: 'Настройки типа и подтипа непроизводственной техники и инвентаря.'
     }
   },
   {
@@ -93,7 +93,7 @@ export const settingsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Rolesuser"]' },
     content: {
       title: 'Роли пользователей',
-      description: 'Настройка прав доступа и ролей для пользователей системы.'
+      description: 'Настройка прав доступа для ролей пользователей в системе.'
     }
   },
   {
@@ -113,15 +113,15 @@ export const settingsTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Savebasedata"]' },
     content: {
-      title: 'Общие настройки',
-      description: 'Базовые настройки системы и резервное копирование.'
+      title: 'Сохранение базы данных',
+      description: 'Настройки резервного копирования.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Actions"]' },
     content: {
-      title: 'История действий',
-      description: 'Просмотр журнала действий пользователей в системе.'
+      title: 'История изменений',
+      description: 'Просмотр журнала изменений в системе.'
     }
   }
 ];

@@ -10,7 +10,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Производственные задания по операции',
       description:
-        'Страница отображает список производственных заданий по выбранной операции металлообработки.'
+        'На странице отображается список производственных заданий по выбранной операции металлообработки.'
     }
   },
   {
@@ -27,7 +27,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Загрузка оборудования',
-      description: 'Аккордеон с таблицей загрузки оборудования по дням.'
+      description: 'Таблица с информацией по загрузке оборудования по дням.'
     }
   },
   {
@@ -42,7 +42,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Оборудование',
       description:
-        'Наименование оборудования. При клике открывает список задач в новой вкладке.'
+        'Наименование оборудования. При клике открывается список задач для выбранного оборудования в новой вкладке.'
     }
   },
   {
@@ -50,7 +50,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Задолжность',
       description:
-        'Столбец показывает наличие задолженности по загрузке. Красный — есть задолженность.'
+        'Столбец показывает наличие задолженности по загрузке. Есть задолженность, это значит, что есть операции, у которых дата начала работ, раньше сегодняшнего дня .'
     }
   },
   {
@@ -60,7 +60,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Дата',
       description:
-        'Столбцы с датами. Отображают загрузку в формате: норма времени / отклонение. Зелёный — норма выполнена, красный — просрочено.'
+        'Столбцы с датами. Отображают загрузку в формате: норма времени / дельта. Зелёный — дельта положительная и производство укладывается в срок, красный — просрочено.'
     }
   },
   {
@@ -69,21 +69,21 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Дата',
-      description: 'Следующий столбец с датой загрузки.'
+      description: 'Загрузка по следующим дням.'
     }
   },
   // Filters
   {
     attachTo: { element: '[data-tour-id="TaskByTOperation-DateRange"]' },
     content: {
-      title: 'Диапазон дат',
-      description: 'Выбор диапазона дат для фильтрации заданий.'
+      title: 'Фильтр по дате начала работ',
+      description: 'Выбор диапазона дат для фильтрации заданий по дате начала работ.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TaskByTOperation-EquipmentFilter"]' },
     content: {
-      title: 'Фильтр оборудования',
+      title: 'Фильтр по оборудованию',
       description:
         'Фильтр по оборудованию для отображения задач только для выбранного оборудования.'
     }
@@ -91,8 +91,8 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="TaskByTOperation-Settings"]' },
     content: {
-      title: 'Конфигурация таблиц',
-      description: 'Настройка отображения таблиц.'
+      title: 'Конфигурация столбцов',
+      description: 'Настройка отображения столбцов в таблице. Здесь можно выбрать, какие столбцы отображать, а какие скрывать.'
     }
   },
   // Search
@@ -100,7 +100,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Search"]' },
     content: {
       title: 'Поиск',
-      description: 'Поле для поиска по обозначению и наименованию изделия.'
+      description: 'Поле для поиска по обозначению и наименованию.'
     }
   },
   // Executive Table Headers
@@ -108,7 +108,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Popup"]' },
     content: {
       title: 'Меню действий',
-      description: 'Открывает меню с дополнительными действиями для задачи.'
+      description: 'При клике по троеточию доступно открытие модальных окон Список заказов, ПЗ по родителям.'
     }
   },
   {
@@ -130,21 +130,21 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Оборудование',
       description:
-        'Наименование оборудования, назначенного на задачу. Можно изменить.'
+        'Наименование оборудования, которое назначено на выполнение операции. Можно изменить на другое оборудование, которое доступно для выполнения данной операции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DateExecute"]' },
     content: {
       title: 'Дата выполнения',
-      description: 'Дата выполнения задачи.'
+      description: 'Дата выполнения ПЗ, она указывается при создании ПЗ.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Description"]' },
     content: {
       title: 'Описание',
-      description: 'Описание задачи или позиции.'
+      description: 'Описание, которое указано при создании ПЗ.'
     }
   },
 
@@ -152,7 +152,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Mark"]' },
     content: {
       title: 'Создать отметку',
-      description: 'Позволяет создать отметку для позиции.'
+      description: 'Позволяет создать отметку о выполнении для операции.'
     }
   },
   {
@@ -173,14 +173,14 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение изделия.'
+      description: 'Обозначение сущности. Необходимо для удобного поиска сущностей с одинаковым или похожим названием. Уникальное поле.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Name"]' },
     content: {
       title: 'Наименование',
-      description: 'Наименование изделия. При клике открывает карточку изделия.'
+      description: 'Наименование детали. При клике открывается модальное окно Краткая информация о детали.'
     }
   },
   {
@@ -194,28 +194,21 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-RequiredTime"]' },
     content: {
       title: 'Дата требуемой готовности',
-      description: 'Дата, к которой операция должна быть готова.'
+      description: 'Дата, к которой операция должна быть готова. Устанавливается исходя из даты начала работ следующей операции. Если это последняя операция, то выбирается из даты начала работ первой операции родителя или даты плановой готовности склада, что наступит раньше'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]' },
     content: {
       title: 'Дата планируемой готовности',
-      description: 'Планируемая дата готовности операции.'
+      description: 'Дата и время, к которой операция будет выполнена на производстве. Рассчитывается на основе даты начала работ и времени на выполнение.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
     content: {
       title: 'Дельта по времени',
-      description: 'Разница между плановым и фактическим временем.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DateShipment"]' },
-    content: {
-      title: 'Расчётное время',
-      description: 'Расчётное время выполнения в часах/минутах.'
+      description: 'Разница между Датой планируемой готовности и Датой требуемой готовности. Показывает, насколько раньше или позже операция будет готова по сравнению с планом.'
     }
   },
   {
@@ -223,7 +216,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
       element: '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]'
     },
     content: {
-      title: 'Кол-во по ПЗ',
+      title: 'Кол-во заказанное по ПЗ',
       description: 'Количество, заказанное по производственному заданию.'
     }
   },
@@ -231,28 +224,28 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Remaining"]' },
     content: {
       title: 'Осталось сделать',
-      description: 'Оставшееся количество для изготовления.'
+      description: 'Оставшееся количество для изготовления с учетом отметок о выполнении.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]' },
     content: {
       title: 'Время на изготовление',
-      description: 'Время на изготовление в часах/минутах.'
+      description: 'Время на выполнение операции в часах/минутах. Расчитывается исходя из количества, которое заказано на производстве и времени на выполнение операции технологического процесса'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Operation"]' },
     content: {
       title: 'Операции',
-      description: 'Количество операций. При клике открывает список операций.'
+      description: 'Количество операций в технологическом процессе. При клике открывается модальное окно производственный путь.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-PrevOperation"]' },
     content: {
       title: 'Предыдущая операция',
-      description: 'Информация о предыдущей операции.'
+      description: 'Информация о предыдущей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
     }
   },
   {
@@ -261,14 +254,14 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Текущая операция',
-      description: 'Информация о текущей операции.'
+      description: 'Информация о текущей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-NextOperation"]' },
     content: {
       title: 'Следующая операция',
-      description: 'Информация о следующей операции.'
+      description: 'Информация о следующей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
     }
   },
   {
@@ -304,7 +297,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во, собрано',
-      description: 'Количество собранных/изготовленных деталей.'
+      description: 'Количество выполненных отметок.'
     }
   },
   // Button
