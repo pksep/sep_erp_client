@@ -78,7 +78,7 @@
           data-tour-id="DeficitMaterialTable-Deficit"
           :data-testid="`${dataTestid}-HeadRow-DeficitTh`"
         >
-          Дефицит
+          Общий дефицит
         </YTableTh>
 
         <YTableTh

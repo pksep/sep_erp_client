@@ -66,8 +66,9 @@ export const deficitmaterialTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="DeficitMaterial-HeadRow-Popover"]' },
     content: {
-      title: 'Действия',
-      description: 'Дополнительные операции: просмотр заказов и примечаний.'
+      title: 'Меню действий',
+      description:
+        'При клике по троеточию доступно открытие модальных окон: список заказов, примечания.'
     }
   },
   {
@@ -88,14 +89,15 @@ export const deficitmaterialTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="DeficitMaterialTable-DateReady"]' },
     content: {
-      title: 'Готовность склада',
-      description: 'Дата плановой подготовки материала к передаче на склад.'
+      title: 'Дата плановой готовности склада',
+      description:
+        'Дата, к которой склад планирует подготовить данный материал для последующей отгрузки.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitMaterialTable-DateShipment"]' },
     content: {
-      title: 'Плановая отгрузка',
+      title: 'Дата плановой отгрузки',
       description: 'Дата запланированной отгрузки материала.'
     }
   },
@@ -167,7 +169,7 @@ export const deficitmaterialTour: TourStep[] = [
     content: {
       title: 'СВОЕ количество',
       description:
-        'Поле для задания планируемого количества к заказу. По умолчанию подставляется рекомендуемое количество'
+        'Поле для ручного ввода планируемого количества к заказу. По умолчанию подставляется рекомендуемое количество'
     }
   },
   {

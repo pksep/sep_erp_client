@@ -46,8 +46,9 @@ export const deficitizdTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="DeficitIzd-HeadRow-Popover"]' },
     content: {
-      title: 'Действия',
-      description: 'Дополнительные операции: просмотр заказов и примечаний.'
+      title: 'Меню действий',
+      description:
+        'При клике по троеточию доступно открытие модальных окон: список заказов, примечания.'
     }
   },
   {
@@ -82,14 +83,15 @@ export const deficitizdTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="DeficitIzdTable-DateReady"]' },
     content: {
-      title: 'Готовность склада',
-      description: 'Дата плановой подготовки изделия к передаче на склад.'
+      title: 'Дата плановой готовности склада',
+      description:
+        'Дата, к которой склад планирует подготовить данное изделие для последующей отгрузки.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitIzdTable-DateShipment"]' },
     content: {
-      title: 'Плановая отгрузка',
+      title: 'Дата плановой отгрузки',
       description: 'Дата запланированной отгрузки изделия.'
     }
   },
@@ -155,7 +157,7 @@ export const deficitizdTour: TourStep[] = [
     content: {
       title: 'СВОЕ количество',
       description:
-        'Поле для задания планируемого количества к запуску в производство. По умолчанию подставляется рекомендуемое количество.'
+        'Поле для ручного ввода планируемого количества к запуску в производство. По умолчанию подставляется рекомендуемое количество.'
     }
   },
   {
