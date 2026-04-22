@@ -6,7 +6,7 @@ export const deficitmaterialTour: TourStep[] = [
     content: {
       title: 'Дефицит материалов',
       description:
-        'Страница показывает текущую потребность предприятия в материалах для выполнения текущих заказов и производственных заданий.'
+        'Раздел отображает текущую потребность предприятия в материалах для выполнения заказов и производственных заданий.'
     }
   },
   {
@@ -14,16 +14,15 @@ export const deficitmaterialTour: TourStep[] = [
       element: '[data-tour-id="DeficitMaterial-Filters-OrderFilter"]'
     },
     content: {
-      title: 'Фильтр по заказам',
-      description:
-        'Позволяет отфильтровать материалы по конкретным заказам на отгрузку.'
+      title: 'Заказы',
+      description: 'Фильтр по заказам на отгрузку.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitMaterial-Filters-Status"]' },
     content: {
-      title: 'Фильтр по статусу',
-      description: 'Фильтрует список материалов по статусу.'
+      title: 'Статус',
+      description: 'Фильтрация списка материалов по статусу.'
     }
   },
   {
@@ -32,7 +31,7 @@ export const deficitmaterialTour: TourStep[] = [
     },
     content: {
       title: 'Справочник материалов',
-      description: 'Полный справочник материалов, используемых на производстве.'
+      description: 'Полный перечень материалов, используемых в производстве.'
     }
   },
   {
@@ -42,7 +41,7 @@ export const deficitmaterialTour: TourStep[] = [
     content: {
       title: 'Таблица дефицитов',
       description:
-        'Список требуемых материалов с указанием дефицита. Расчет учитывает общую потребность, остатки на складе и уже оформленные заказы поставщикам'
+        'Список материалов с указанием потребности и дефицита с учетом остатков и заказов поставщикам.'
     }
   },
   {
@@ -51,15 +50,7 @@ export const deficitmaterialTour: TourStep[] = [
     },
     content: {
       title: 'Поиск',
-      description: 'Поиск по обозначению и наименованию сборочной единицы.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="DeficitMaterial-StartButton"]' },
-    content: {
-      title: 'Создать заказ',
-      description:
-        'Создает заказ для выбранных материалов. Для активации необходимо выбрать позиции в таблице.'
+      description: 'Поиск по наименованию материала.'
     }
   },
   {
@@ -69,22 +60,21 @@ export const deficitmaterialTour: TourStep[] = [
     content: {
       title: 'Выбрать все',
       description:
-        'Чекбокс для выбора всех отображаемых строк в таблице для массовых действий.'
+        'Выбор всех отображаемых строк для выполнения массовых операций.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitMaterial-HeadRow-Popover"]' },
     content: {
       title: 'Действия',
-      description:
-        'Меню дополнительных действий. Позволяет просматривать заказы и примечания.'
+      description: 'Дополнительные операции: просмотр заказов и примечаний.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitMaterial-HeadRow-Number"]' },
     content: {
-      title: 'Порядковый номер',
-      description: 'Порядковый номер материала в текущем списке.'
+      title: '№',
+      description: 'Порядковый номер строки в текущем списке.'
     }
   },
   {
@@ -92,28 +82,27 @@ export const deficitmaterialTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Полное название материала. При нажатии на наименование открывается модальное окно с краткой информацией о материале.'
+        'Полное наименование материала с возможностью просмотра дополнительной информации.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitMaterialTable-DateReady"]' },
     content: {
-      title: 'Дата плановой готовности склада',
-      description:
-        'Дата, к которой склад планирует подготовить данный материал для последующей отгрузки.'
+      title: 'Готовность склада',
+      description: 'Дата плановой подготовки материала к передаче на склад.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitMaterialTable-DateShipment"]' },
     content: {
-      title: 'Дата плановой отгрузки',
-      description: 'Дата, когда запланирована фактическая отгрузка материала.'
+      title: 'Плановая отгрузка',
+      description: 'Дата запланированной отгрузки материала.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitMaterialTable-Measurement"]' },
     content: {
-      title: 'Единица измерения',
+      title: 'Ед. изм.',
       description: 'Единица измерения материала.'
     }
   },
@@ -121,23 +110,21 @@ export const deficitmaterialTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitMaterialTable-Deficit"]' },
     content: {
       title: 'Дефицит',
-      description:
-        'Текущая нехватка материалов на складе (красным цветом) по отношению к текущим заказам.'
+      description: 'Текущая нехватка материалов на складе относительно заказов.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitMaterialTable-Demand"]' },
     content: {
-      title: 'Потребность по заказам',
-      description:
-        'Количество материала, необходимое для выполнения актуальных заказов.'
+      title: 'Потребность',
+      description: 'Количество материала, необходимое для выполнения заказов.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitMaterialTable-Remaining"]' },
     content: {
       title: 'Остаток',
-      description: 'Фактическое количество материала на складе в данный момент.'
+      description: 'Фактическое количество материала на складе.'
     }
   },
   {
@@ -145,9 +132,9 @@ export const deficitmaterialTour: TourStep[] = [
       element: '[data-tour-id="DeficitMaterialTable-TakingAccountEntity"]'
     },
     content: {
-      title: 'С учетом прихода сборок, изделий и деталей',
+      title: 'С учетом прихода',
       description:
-        'Количество материала с учетом прихода сборок, изделий и деталей.'
+        'Количество материала с учетом поступления сборок, изделий и деталей.'
     }
   },
   {
@@ -155,7 +142,7 @@ export const deficitmaterialTour: TourStep[] = [
     content: {
       title: 'Статус',
       description:
-        'Показывает, обеспечен ли дефицит материалов заказами. "Заказано" - весь дефицит покрыт. "Не заказано" - заказано меньше, чем требуется.'
+        'Показывает обеспеченность дефицита заказами: "Заказано" — дефицит покрыт, "Не заказано" — заказано недостаточно.'
     }
   },
   {
@@ -170,17 +157,17 @@ export const deficitmaterialTour: TourStep[] = [
       element: '[data-tour-id="DeficitMaterialTable-RecommendedRemaining"]'
     },
     content: {
-      title: 'Рекомендуемый',
+      title: 'Рекомендуемый остаток',
       description:
-        'Стандартый рекомендуемый остаток. Рассчитывается как минимальный остаток, умноженный на три.'
+        'Рекомендуемый уровень остатка. Рассчитывается как минимальный остаток, умноженный на три.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitMaterialTable-Quantity"]' },
     content: {
-      title: 'СВОЕ (Собственное количество)',
+      title: 'СВОЕ количество',
       description:
-        'Поле для ручного ввода количества материалов, которое планируется заказать. По умолчанию подставляется рекомендуемое количество.'
+        'Поле для задания планируемого количества к заказу. По умолчанию подставляется рекомендуемое количество'
     }
   },
   {
@@ -189,18 +176,17 @@ export const deficitmaterialTour: TourStep[] = [
     },
     content: {
       title: 'Заказано',
-      description:
-        'Количество материалов, которое уже заказано, но еще не поступило на склад.'
+      description: 'Количество материалов, находящихся в заказе у поставщиков.'
     }
   },
-
   {
     attachTo: {
       element: '[data-tour-id="DeficitMaterialTable-DeficitWithProduction"]'
     },
     content: {
       title: 'Дефицит с учетом производства',
-      description: 'Количество требуемых материалов с учетом производства'
+      description:
+        'Потребность в материалах с учетом производственных процессов.'
     }
   },
   {
@@ -210,7 +196,16 @@ export const deficitmaterialTour: TourStep[] = [
     content: {
       title: 'Реальный остаток',
       description:
-        'Реальный остаток материалов на складе с учетом всех планируемых отгрузок и планируемого поступления из производства.'
+        'Остаток материалов с учетом планируемых отгрузок и поступлений.'
+    }
+  },
+
+  {
+    attachTo: { element: '[data-tour-id="DeficitMaterial-StartButton"]' },
+    content: {
+      title: 'Создать заказ',
+      description:
+        'Создание заказа для выбранных позиций (требуется выбор строк в таблице).'
     }
   }
 ];

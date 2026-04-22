@@ -6,74 +6,67 @@ export const inventoryTour: TourStep[] = [
     content: {
       title: 'База техники и инвентаря',
       description:
-        'Здесь ведется учет всей компьютерной техники, офисного оборудования и прочего инвентаря компании.'
+        'Раздел для учета компьютерной техники, офисного оборудования и прочего инвентаря предприятия.'
     }
   },
-
-  // --- Фильтры ---
   {
     attachTo: { element: '[data-tour-id="Filter-Attention"]' },
     content: {
-      title: 'Фильтр по отметке',
+      title: 'Отметка',
       description:
-        'Показывает только тот инвентарь, который требует внимания (помечен восклицательным знаком).'
+        'Фильтр отображает только позиции, отмеченные пользователем как требующие внимания.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Filter-Date"]' },
     content: {
-      title: 'Сортировка по дате',
-      description: 'Упорядочивает список по дате добавления в базу.'
+      title: 'Дата',
+      description: 'Сортировка списка по дате создания записей.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Filter-Own"]' },
     content: {
-      title: 'Показать мои',
-      description: 'Оставляет в списке только те позиции, которые вы добавили.'
+      title: 'Мои позиции',
+      description:
+        'Отображает только те позиции, которые были добавлены текущим пользователем.'
     }
   },
-
-  // --- Таблица Типов ---
   {
     attachTo: { element: '[data-tour-id="BaseInventary-TableType-Search"]' },
     content: {
       title: 'Поиск по типу',
-      description: 'Быстрый поиск нужной категории инвентаря.'
+      description: 'Поиск по категориям оборудования и инвентаря.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseInventary-TableType-Title"]' },
     content: {
-      title: 'Тип (Категория)',
+      title: 'Тип',
       description:
-        'Верхний уровень классификации. Например: Офисная техника, Мебель, Спецодежда.'
+        'Верхний уровень классификации (например: офисная техника, мебель, спецодежда).'
     }
   },
-
-  // --- Таблица Подтипов ---
   {
     attachTo: { element: '[data-tour-id="BaseInventary-TableSubtype-Search"]' },
     content: {
       title: 'Поиск по подтипу',
-      description: 'Поиск конкретной группы инвентаря.'
+      description: 'Поиск по подкатегориям.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseInventary-TableSubtype-Title"]' },
     content: {
       title: 'Подтип',
-      description: 'Уточняющая группа. Например: Мониторы, Столы, Перчатки.'
+      description:
+        'Детализация внутри типа (например: мониторы, столы, перчатки).'
     }
   },
-
-  // --- Таблица Инвентаря ---
   {
     attachTo: { element: '[data-tour-id="BaseInventary-TableEntity-Search"]' },
     content: {
-      title: 'Поиск инвентаря',
-      description:
-        'Поиск конкретной позиции по названию или инвентарному номеру.'
+      title: 'Поиск',
+      description: 'Поиск по наименованию оборудования или инвентаря.'
     }
   },
   {
@@ -81,16 +74,14 @@ export const inventoryTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Конкретная единица учета: модель, инвентарный номер и текущее местоположение.'
+        'Конкретная единица учета с указанием модели, инвентарного номера и местоположения.'
     }
   },
-
-  // --- Кнопки действий ---
   {
     attachTo: { element: '[data-tour-id="BaseInventary-CreateBtn"]' },
     content: {
       title: 'Создать',
-      description: 'Добавление новой единицы инвентаря в базу.'
+      description: 'Добавление новой единицы оборудования или инвентаря.'
     }
   },
   {
@@ -98,21 +89,23 @@ export const inventoryTour: TourStep[] = [
     content: {
       title: 'Создать копированием',
       description:
-        'Быстрое создание похожей позиции на основе выбранной (удобно при добавлении партии одинаковой техники).'
+        'Создание новой записи на основе выбранной (требуется выбор позиции в таблице).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseInventary-EditBtn"]' },
     content: {
       title: 'Редактировать',
-      description: 'Изменение данных выбранной единицы инвентаря.'
+      description:
+        'Изменение параметров выбранной позиции (требуется выбор позиции в таблице).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseInventary-ArchiveBtn"]' },
     content: {
       title: 'Архив',
-      description: 'Списание инвентаря или перенос в архив.'
+      description:
+        'Перемещение выбранной позиции в архив (требуется выбор позиции в таблице).'
     }
   }
 ];
