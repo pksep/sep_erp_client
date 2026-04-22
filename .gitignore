@@ -5,6 +5,9 @@ node_modules
 /local-packages
 pnpm-lock.yaml
 
+codex.md
+.codex
+AGENTS.md
 # local env files
 .env.*
 .npmrc

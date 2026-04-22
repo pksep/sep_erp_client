@@ -5,18 +5,29 @@ import { TourStep } from '@/stores/onboarding';
  * @type Modal
  */
 export const modalShipmentsToIzedTour: TourStep[] = [
+  // 1. Модалка целиком
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"]'
+    },
+    content: {
+      title: 'Список заказов',
+      description:
+        'Модальное окно показывает заказы покупателей, заказы склада и производственные задания, связанные с выбранной сущностью. Используйте его для оценки потребности, остатков и текущего статуса выполнения.'
+    }
+  },
   // ============ ИНФОРМАЦИЯ О ПОЗИЦИИ ============
 
-  // 1. Наименование
+  // 2. Наименование
   {
     attachTo: { element: '[data-tour-id="ModalShipmentsToIzed-Type-Name"]' },
     content: {
-      title: 'Для Детали',
+      title: 'Для сущности',
       description:
-        'Наименование детали (или сборочной единицы / изделия), для которой открыт список заказов. Рядом кнопка копирования — нажмите, чтобы скопировать наименование в буфер обмена.'
+        'Наименование сущности, для которой открыт список заказов. Рядом кнопка копирования — нажмите, чтобы скопировать наименование в буфер обмена.'
     }
   },
-  // 2. Обозначение
+  // 3. Обозначение
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-Info-Designation"]'
@@ -24,19 +35,19 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Обозначение',
       description:
-        'Конструкторское обозначение позиции (например, 111.01-02.01.01). Используется для однозначной идентификации в документации и системе.'
+        'Конструкторское обозначение сущности (например, 111.01-02.01.01). Используется для однозначной идентификации в документации и системе.'
     }
   },
-  // 3. Потребность по заказам склада
+  // 4. Потребность по заказам склада
   {
     attachTo: { element: '[data-tour-id="ModalShipmentsToIzed-Info-Demand"]' },
     content: {
       title: 'Потребность по заказам склада',
       description:
-        'Общее количество данной позиции, необходимое для выполнения всех заказов на склад. Значение кликабельно — нажмите, чтобы увидеть детализацию потребности.'
+        'Общее количество данной сущности, необходимое для выполнения всех заказов на склад. Значение кликабельно — нажмите, чтобы увидеть детализацию потребности.'
     }
   },
-  // 4. Количество на складе
+  // 5. Количество на складе
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-Info-QuantityInStock"]'
@@ -44,10 +55,10 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Количество на складе',
       description:
-        'Текущий остаток данной позиции на складе. Показывает общее количество, включая зарезервированные позиции.'
+        'Текущий остаток данной сущности на складе. Показывает общее количество, включая зарезервированные единицы.'
     }
   },
-  // 5. В наборах
+  // 6. В наборах
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-Info-QuantityInKit"]'
@@ -55,10 +66,10 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'В наборах',
       description:
-        'Количество единиц, которые уже включены в скомплектованные наборы. Эти позиции зарезервированы и не могут быть использованы для других заказов.'
+        'Количество единиц, которые уже включены в скомплектованные наборы. Эти единицы зарезервированы и не могут быть использованы для других заказов.'
     }
   },
-  // 6. Свободное кол-во
+  // 7. Свободное кол-во
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-Info-FreeQuantity"]'
@@ -72,16 +83,16 @@ export const modalShipmentsToIzedTour: TourStep[] = [
 
   // ============ ЗАКАЗЫ ПОКУПАТЕЛЕЙ ============
 
-  // 7. Заголовок секции
+  // 8. Заголовок секции
   {
     attachTo: { element: '[data-tour-id="ModalShipmentsToIzed-Title-Block"]' },
     content: {
       title: 'Заказы покупателей',
       description:
-        'Раздел содержит все заказы от внешних покупателей, в которых фигурирует данная позиция. Кликните по строке любого заказа, чтобы открыть его карточку.'
+        'Раздел содержит все заказы от внешних покупателей, в которых фигурирует данная сущность. Кликните по строке любого заказа, чтобы открыть его карточку.'
     }
   },
-  // 8. Столбец «№ Заказа» (покупатели)
+  // 9. Столбец «№ Заказа» (покупатели)
   {
     attachTo: { element: '[data-tour-id="ModalShipmentsToIzed-Thead-Order"]' },
     content: {
@@ -90,7 +101,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Номер заказа покупателя. Формат: «№ ГГ-НННН /Р от ДД.ММ.ГГГГ», где ГГ — год, НННН — порядковый номер, Р — ревизия. Например: «№ 26-4397 /0 от 22.01.2026».'
     }
   },
-  // 9. Столбец «Дата заказа»
+  // 10. Столбец «Дата заказа»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-Thead-DateOrder"]'
@@ -102,7 +113,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     }
   },
 
-  // 10. Столбец «Дата плановой отгрузки»
+  // 11. Столбец «Дата плановой отгрузки»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-Thead-DatePlanShipping"]'
@@ -113,18 +124,18 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Запланированная дата отправки готовой продукции покупателю. Учитывается при планировании производства и логистики.'
     }
   },
-  // 11. Столбец «Кол-во изделий на заказ»
+  // 12. Столбец «Кол-во на заказ»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-Thead-ColvoOrder"]'
     },
     content: {
-      title: 'Кол-во изделий на заказ',
+      title: 'Кол-во на заказ',
       description:
-        'Сколько единиц данной позиции необходимо для конкретного заказа покупателя.'
+        'Сколько единиц данной сущности необходимо для конкретного заказа покупателя.'
     }
   },
-  // 12. Столбец «Дефицит на заказ»
+  // 13. Столбец «Дефицит на заказ»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-Thead-DeficitOrder"]'
@@ -135,18 +146,18 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Разница между необходимым и доступным количеством. 0 — дефицита нет. Отрицательное значение (красным) — столько единиц не хватает для выполнения заказа.'
     }
   },
-  // 13. Итого по заказам покупателей
+  // 14. Итого по заказам покупателей
   {
     attachTo: { element: '[data-tour-id="ModalShipmentsToIzed-TotalLabel"]' },
     content: {
       title: 'Всего',
-      description: 'Суммарное количество позиции по всем заказам покупателей.'
+      description: 'Суммарное количество сущности по всем заказам покупателей.'
     }
   },
 
   // ============ ЗАКАЗЫ СКЛАДА ============
 
-  // 14. Секция «Заказы склада»
+  // 15. Секция «Заказы склада»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-TitleSclad-Orders"]'
@@ -154,10 +165,10 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Заказы склада',
       description:
-        'Внутренние заказы на производство или закупку. Создаются для пополнения складского запаса данной позицией. Кликните по строке, чтобы открыть карточку заказа.'
+        'Внутренние заказы на производство или закупку. Создаются для пополнения складского запаса данной сущности. Кликните по строке, чтобы открыть карточку заказа.'
     }
   },
-  // 15. Столбец «№ Заказа» (склад)
+  // 16. Столбец «№ Заказа» (склад)
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-Number"]'
@@ -168,7 +179,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Номер внутреннего заказа на склад. Формат: «ГГ-НННН» (например, «26-7676»).'
     }
   },
-  // 16. Столбец «Дата заказа» (склад)
+  // 17. Столбец «Дата заказа» (склад)
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-Date"]'
@@ -178,17 +189,28 @@ export const modalShipmentsToIzedTour: TourStep[] = [
       description: 'Дата создания заказа на склад.'
     }
   },
-  // 17. Столбец «Кол-во изделий на заказ» (склад)
+  // 18. Столбец «Дата плановой готовности склада»
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-warehouse"]'
+    },
+    content: {
+      title: 'Дата плановой готовности склада',
+      description:
+        'Плановая дата, к которой заказ на склад должен быть готов к оприходованию. Помогает оценить ожидаемое пополнение остатка и сроки закрытия потребности.'
+    }
+  },
+  // 19. Столбец «Кол-во на заказ» (склад)
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-Colvo"]'
     },
     content: {
-      title: 'Кол-во изделий на заказ',
-      description: 'Сколько единиц данной позиции заказано на склад.'
+      title: 'Кол-во на заказ',
+      description: 'Сколько единиц данной сущности заказано на склад.'
     }
   },
-  // 18. Столбец «Оприходовано по заказу»
+  // 20. Столбец «Оприходовано по заказу»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-Capitalized"]'
@@ -199,17 +221,17 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Сколько единиц уже изготовлено и принято на склад по данному заказу.'
     }
   },
-  // 19. Всего по заказам
+  // 21. Всего по заказам
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-ScladTotalLabel1"]'
     },
     content: {
       title: 'Всего по заказам',
-      description: 'Суммарное количество позиции по всем заказам на склад.'
+      description: 'Суммарное количество сущности по всем заказам на склад.'
     }
   },
-  // 20. Осталось сделать
+  // 22. Осталось сделать
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-ScladTotal-Label2"]'
@@ -223,7 +245,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
 
   // ============ ПРОИЗВОДСТВЕННЫЕ ЗАДАНИЯ ============
 
-  // 21. Секция «Производственные задания»
+  // 23. Секция «Производственные задания»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-ProductionTask-Title"]'
@@ -231,10 +253,10 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Производственные задания',
       description:
-        'Список действующих производственных заданий (ПЗ) на изготовление данной позиции. Кликните по строке, чтобы открыть карточку ПЗ.'
+        'Список действующих производственных заданий (ПЗ) на изготовление данной сущности. Кликните по строке, чтобы открыть карточку ПЗ.'
     }
   },
-  // 22. Столбец «№ Заказа» (ПЗ)
+  // 24. Столбец «№ Заказа» (ПЗ)
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Number"]'
@@ -245,7 +267,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Номер производственного задания. Используется для отслеживания на производстве.'
     }
   },
-  // 23. Столбец «Дата создания» (ПЗ)
+  // 25. Столбец «Дата создания» (ПЗ)
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Date"]'
@@ -255,7 +277,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
       description: 'Дата создания производственного задания.'
     }
   },
-  // 24. Столбец «Кол-во на заказ» (ПЗ)
+  // 26. Столбец «Кол-во на заказ» (ПЗ)
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-ProductionTask-Row-Colvo"]'
@@ -263,10 +285,10 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Кол-во на заказ',
       description:
-        'Сколько единиц данной позиции необходимо изготовить по этому производственному заданию.'
+        'Сколько единиц данной сущности необходимо изготовить по этому производственному заданию.'
     }
   },
-  // 25. Столбец «Сделано в ПЗ»
+  // 27. Столбец «Сделано в ПЗ»
   {
     attachTo: {
       element:

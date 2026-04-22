@@ -42,7 +42,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Тип сортировки',
       description:
-        'Сортировка списка по различным критериям (например, по дате, по готовности и т.д.).'
+        'Сортировка списка типу сущности (СБ - сборочная единица, ИЗД - изделие).'
     }
   },
   {
@@ -114,22 +114,22 @@ export const assemblyTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-image"]' },
     content: {
       title: 'Изображение',
-      description: 'Миниатюра изображения детали или изделия.'
+      description: 'Миниатюра изображения сборочных единиц или изделия.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-type"]' },
     content: {
       title: 'Тип',
-      description:
-        'Тип изделия: СБ (сборочная единица) или ИЗД (готовое изделие).'
+      description: 'Тип изделия: СБ (сборочная единица) или ИЗД ( изделие).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Уникальное конструкторское обозначение изделия.'
+      description:
+        'Уникальное конструкторское обозначение сборочной единицы или изделия.'
     }
   },
   {
@@ -137,7 +137,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование изделия. Нажмите на название, чтобы открыть карточку изделия.'
+        'Наименование сборочной единицы или изделия. Нажмите на название, чтобы открыть карточку сборочной единицы или изделия.'
     }
   },
   {
@@ -214,7 +214,8 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Потребность по заказам склада и покупателя',
-      description: 'Кол-во изделий заказанного по заказам склада и покупателя.'
+      description:
+        'Кол-во сборочной единицы или изделий заказанного по заказам склада и покупателя.'
     }
   },
   {
@@ -223,7 +224,8 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Дефицит',
-      description: 'Кол-во изделий необходимое для производства.'
+      description:
+        'Кол-во сборочной единицы или изделий необходимое для производства.'
     }
   },
   {
@@ -232,7 +234,7 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во',
-      description: 'Кол-во произведенных изделий.'
+      description: 'Кол-во произведенных сборочных единиц или изделий.'
     }
   },
   {
@@ -258,7 +260,8 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'К комплектации',
-      description: 'Количество изделий, готовых к передаче на комплектацию.'
+      description:
+        'Количество сборочных единиц или изделий, готовых к передаче на комплектацию.'
     }
   },
   {

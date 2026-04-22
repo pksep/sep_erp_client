@@ -56,7 +56,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Скомплектовано',
-      description: 'Количество уже собранных единиц по этой позиции.'
+      description:
+        'Количество уже собранных единиц по этой позиции. Нажмите на значение, чтобы открыть страницу набора в новой вкладке.'
     }
   },
   {
@@ -172,7 +173,8 @@ export const modalAddWaybillTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalAddWaybill-CbedNameColumn"]' },
     content: {
       title: 'Наименование сборки',
-      description: 'Название сборочной единицы.'
+      description:
+        'Название сборочной единицы. Нажмите на значение, чтобы открыть модальное окно сборки.'
     }
   },
   {
@@ -197,7 +199,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Скомплектованные наборы',
-      description: 'Количество уже собранных наборов по сборке.'
+      description:
+        'Количество уже собранных наборов по сборке. Нажмите на значение, чтобы открыть страницу набора в новой вкладке.'
     }
   },
   {
@@ -213,7 +216,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Потребность по заказам склада',
-      description: 'Нехватка сборок с учетом складских заказов.'
+      description:
+        'Нехватка сборок с учетом складских заказов. Нажмите на значение, чтобы открыть модальное окно с детализацией потребности.'
     }
   },
   {
@@ -240,14 +244,16 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Количество сборок на складе',
-      description: 'Общее количество сборок в наличии.'
+      description:
+        'Общее количество сборок в наличии. Нажмите на значение, чтобы открыть страницу ревизии в новой вкладке.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalAddWaybill-CbedInKitsColumn"]' },
     content: {
       title: 'Сборки в наборах',
-      description: 'Количество сборок, уже зарезервированных в наборах.'
+      description:
+        'Количество сборок, уже зарезервированных в наборах. Нажмите на значение, чтобы открыть страницу набора в новой вкладке.'
     }
   },
   {
@@ -323,7 +329,8 @@ export const modalAddWaybillTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalAddWaybill-DetailsNameColumn"]' },
     content: {
       title: 'Наименование детали',
-      description: 'Название детали.'
+      description:
+        'Название детали. Нажмите на значение, чтобы открыть модальное окно детали.'
     }
   },
   {
@@ -375,7 +382,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Потребность деталей по складу',
-      description: 'Нехватка деталей с учетом заказов склада.'
+      description:
+        'Нехватка деталей с учетом заказов склада. Нажмите на значение, чтобы открыть модальное окно с детализацией потребности.'
     }
   },
   {
@@ -402,7 +410,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Количество деталей',
-      description: 'Общее количество деталей на складе.'
+      description:
+        'Общее количество деталей на складе. Нажмите на значение, чтобы открыть страницу ревизии в новой вкладке.'
     }
   },
   {
@@ -411,7 +420,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Детали в наборах',
-      description: 'Количество деталей, уже включенных в наборы.'
+      description:
+        'Количество деталей, уже включенных в наборы. Нажмите на значение, чтобы открыть страницу набора в новой вкладке.'
     }
   },
   {
@@ -475,7 +485,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Наименование покупной детали',
-      description: 'Название покупной позиции.'
+      description:
+        'Название покупной позиции. Нажмите на значение, чтобы открыть модальное окно материала.'
     }
   },
   {
@@ -532,7 +543,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Количество покупных деталей',
-      description: 'Общее количество покупных деталей на складе.'
+      description:
+        'Общее количество покупных деталей на складе. Нажмите на значение, чтобы открыть страницу ревизии в новой вкладке.'
     }
   },
   {
@@ -608,7 +620,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Наименование материала',
-      description: 'Название материала.'
+      description:
+        'Название материала. Нажмите на значение, чтобы открыть модальное окно материала.'
     }
   },
   {
@@ -662,7 +675,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Количество материалов',
-      description: 'Общее количество материалов на складе.'
+      description:
+        'Общее количество материалов на складе. Нажмите на значение, чтобы открыть страницу ревизии в новой вкладке.'
     }
   },
   {
