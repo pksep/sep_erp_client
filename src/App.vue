@@ -71,9 +71,10 @@
               </div>
             </div>
 
-            <div class="base-tour__text">
-              {{ step.content?.description }}
-            </div>
+            <div
+              v-html="step.content?.description"
+              class="base-tour__text"
+            ></div>
 
             <div class="base-tour__buttons">
               <YButton

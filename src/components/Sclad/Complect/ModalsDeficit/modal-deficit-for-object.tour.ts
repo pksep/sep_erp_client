@@ -10,7 +10,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Краткий дефицит на комплектацию',
       description:
-        'Модальное окно показывает краткий дефицит по изделию и составу его комплектации.'
+        'Модальное окно показывает краткий дефицит по сущности и составу его комплектации.'
     }
   },
   {
@@ -20,7 +20,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Сформировать полный дефицит',
       description:
-        'Открывает расширенный сценарий просмотра полного дефицита по объекту.'
+        'Открывает расширенное окно просмотра полного дефицита по сущности.'
     }
   },
   {
@@ -29,7 +29,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Изображение',
-      description: 'Превью изделия или сборочной единицы.'
+      description: 'Превью сущности.'
     }
   },
   {
@@ -37,8 +37,8 @@ export const modalDeficitForObjectTour: TourStep[] = [
       element: '[data-tour-id="ModalDeficitForObject-ObjectDesignationColumn"]'
     },
     content: {
-      title: 'Обозначение изделия',
-      description: 'Конструкторское обозначение текущего объекта.'
+      title: 'Обозначение сущности',
+      description: 'Конструкторское обозначение текущей сущности.'
     }
   },
   {
@@ -46,9 +46,9 @@ export const modalDeficitForObjectTour: TourStep[] = [
       element: '[data-tour-id="ModalDeficitForObject-ObjectNameColumn"]'
     },
     content: {
-      title: 'Наименование изделия',
+      title: 'Наименование сущности',
       description:
-        'Название изделия или сборочной единицы. Нажмите на значение, чтобы открыть модальное окно с информацией по объекту.'
+        'Название сущности. Нажмите на значение, чтобы открыть модальное окно с информацией по сущности.'
     }
   },
   {
@@ -57,7 +57,8 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Дата плановой отгрузки',
-      description: 'Плановая дата отгрузки объекта.'
+      description:
+        'Ближайшая <a class="link" href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.'
     }
   },
   {
@@ -66,7 +67,8 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Заказано',
-      description: 'Количество, заказанное к изготовлению или поставке.'
+      description:
+        '<a class="link" href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#ordered" target="_blank">Заказанное</a> кол-во на склад у производства.'
     }
   },
   {
@@ -77,7 +79,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Собрано наборов',
       description:
-        'Количество уже собранных наборов по объекту. Нажмите на значение, чтобы открыть страницу набора в новой вкладке.'
+        'Cумма собранных наборов для сущности. Нажмите на значение, чтобы открыть страницу набора в новой вкладке.'
     }
   },
   {
@@ -86,7 +88,8 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Необходимое количество наборов',
-      description: 'Сколько наборов еще требуется собрать.'
+      description:
+        'Сколько наборов еще требуется собрать.</br> "Заказано" - "Собрано наборов"'
     }
   },
   {
@@ -95,9 +98,9 @@ export const modalDeficitForObjectTour: TourStep[] = [
         '[data-tour-id="ModalDeficitForObject-ComplectationPopoverColumn"]'
     },
     content: {
-      title: 'Действия по позиции',
+      title: 'Меню действий',
       description:
-        'Служебная колонка с быстрым доступом к операциям и связанным действиям.'
+        'При клике по троеточию доступно открытие модального окна: производственный путь.'
     }
   },
   {
@@ -118,7 +121,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение принадлежности',
-      description: 'Обозначение родительской позиции.'
+      description: 'Обозначение родительской сущности.'
     }
   },
   {
@@ -129,7 +132,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Наименование принадлежности',
       description:
-        'Название родительской позиции. Нажмите на значение, чтобы открыть модальное окно родительской сущности.'
+        'Название родительской сущности. Нажмите на значение, чтобы открыть модальное окно родительской сущности.'
     }
   },
   {
@@ -138,8 +141,8 @@ export const modalDeficitForObjectTour: TourStep[] = [
         '[data-tour-id="ModalDeficitForObject-ComplectationDesignationColumn"]'
     },
     content: {
-      title: 'Обозначение позиции',
-      description: 'Конструкторское обозначение строки комплектации.'
+      title: 'Обозначение',
+      description: 'Обозначение сущности.'
     }
   },
   {
@@ -147,9 +150,9 @@ export const modalDeficitForObjectTour: TourStep[] = [
       element: '[data-tour-id="ModalDeficitForObject-ComplectationNameColumn"]'
     },
     content: {
-      title: 'Наименование позиции',
+      title: 'Наименование сущности',
       description:
-        'Название детали, сборки или материала. Нажмите на значение, чтобы открыть модальное окно по выбранной позиции.'
+        'Название наименование сущности. Нажмите на значение, чтобы открыть модальное окно по выбранной сущности.'
     }
   },
   {
@@ -158,7 +161,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'ЕИ',
-      description: 'Единица измерения позиции.'
+      description: 'Единица измерения сущности.'
     }
   },
   {
@@ -168,7 +171,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во на ед.',
-      description: 'Норма расхода позиции на одну единицу объекта.'
+      description: 'Кол-во данной сущности в спецификации текущего родителя.'
     }
   },
   {
@@ -178,7 +181,8 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Потребность',
-      description: 'Сколько единиц позиции требуется по текущему объекту.'
+      description:
+        'Сколько единиц сущности требуется по текущему сущности. </br> "Кол-во на ед." * "Необходимое кол-во наборов"'
     }
   },
   {
@@ -188,7 +192,8 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Дефицит по комплектации',
-      description: 'Нехватка позиции именно для текущей комплектации.'
+      description:
+        'Нехватка сущности именно для текущей комплектации. </br> "Потребность" - "Свободное кол-во"'
     }
   },
   {
@@ -198,7 +203,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Собрано наборов родителя',
-      description: 'Сколько наборов уже собрано у родительской позиции.'
+      description: 'Сколько наборов уже собрано у родительской сущности.'
     }
   },
   {
@@ -207,9 +212,9 @@ export const modalDeficitForObjectTour: TourStep[] = [
         '[data-tour-id="ModalDeficitForObject-ComplectationTotalDemandColumn"]'
     },
     content: {
-      title: 'Общая потребность на склад',
+      title: 'Потребность по заказам склада',
       description:
-        'Суммарная потребность позиции с учетом складского спроса. Нажмите на значение, чтобы открыть модальное окно с детализацией потребности по складу.'
+        'Потребность по ЗС родителей запущенных в производство. Нажмите на значение, чтобы открыть модальное окно с детализацией потребности.'
     }
   },
   {
@@ -219,7 +224,8 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Общий дефицит',
-      description: 'Итоговая нехватка позиции по всем источникам спроса.'
+      description:
+        '"Кол-во на складе" - "Минимальный остаток" + "Потребность по ЗС"'
     }
   },
   {
@@ -229,7 +235,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Свободное количество',
-      description: 'Доступный остаток без учета резервов и наборов.'
+      description: '"Кол-во на складе" - "в наборах"'
     }
   },
   {
@@ -237,9 +243,9 @@ export const modalDeficitForObjectTour: TourStep[] = [
       element: '[data-tour-id="ModalDeficitForObject-ComplectationCountColumn"]'
     },
     content: {
-      title: 'Количество',
+      title: 'Количество на складе',
       description:
-        'Общее количество позиции на складе. Нажмите на значение, чтобы открыть страницу ревизии в новой вкладке.'
+        'Количество  на складе. Нажмите на значение, чтобы открыть страницу ревизии в новой вкладке.'
     }
   },
   {
@@ -250,7 +256,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'В наборах',
       description:
-        'Сколько единиц уже входит в собранные наборы. Нажмите на значение, чтобы открыть модальное окно наборов по родителям.'
+        'Количество сущности, уже входящее в наборы. Нажмите на значение, чтобы открыть модальное окно наборов по родителям.'
     }
   },
   {
@@ -259,7 +265,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Место',
-      description: 'Место хранения позиции на складе.'
+      description: 'Место хранения сущности на складе.'
     }
   },
   {
@@ -269,7 +275,8 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Статус',
-      description: 'Текущее состояние обеспечения позиции.'
+      description:
+        'Показывает обеспеченность дефицита заказами: "Заказано" — дефицит покрыт, "Не заказано" — заказано недостаточно.'
     }
   },
   {
@@ -279,7 +286,8 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Заказано на производство',
-      description: 'Количество, уже запущенное в производство.'
+      description:
+        '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
     }
   },
   {
@@ -289,7 +297,8 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Процент готовности',
-      description: 'Текущий процент готовности позиции.'
+      description:
+        ' (число сделанных отметок / "Заказано на производстве") * 100%'
     }
   },
   {

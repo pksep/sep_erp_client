@@ -18,8 +18,8 @@ export const modalAddWaybillTour: TourStep[] = [
       element: '[data-tour-id="ModalAddWaybill-AssemblyDesignationColumn"]'
     },
     content: {
-      title: 'Обозначение сборки',
-      description: 'Код или обозначение текущей сборки или изделия.'
+      title: 'Обозначение ',
+      description: 'Обозначение сущности.'
     }
   },
   {
@@ -27,8 +27,8 @@ export const modalAddWaybillTour: TourStep[] = [
       element: '[data-tour-id="ModalAddWaybill-AssemblyNameColumn"]'
     },
     content: {
-      title: 'Наименование сборки',
-      description: 'Название текущей сборки или изделия.'
+      title: 'Наименование',
+      description: 'Название текущей сущности.'
     }
   },
   {
@@ -37,7 +37,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Дата плановой отгрузки',
-      description: 'Ближайшая плановая дата отгрузки по выбранной позиции.'
+      description:
+        'Ближайшая <a class="link" href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.'
     }
   },
   {
@@ -57,7 +58,7 @@ export const modalAddWaybillTour: TourStep[] = [
     content: {
       title: 'Скомплектовано',
       description:
-        'Количество уже собранных единиц по этой позиции. Нажмите на значение, чтобы открыть страницу набора в новой вкладке.'
+        'Количество уже собранных единиц по этой сущности. Нажмите на значение, чтобы открыть страницу набора в новой вкладке.'
     }
   },
   {
@@ -82,7 +83,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Уровень комплектации',
-      description: 'Текущий процент готовности выбранной сборки.'
+      description:
+        '(число сделанных отметок / "Заказано на производстве") * 100%'
     }
   },
   {
@@ -110,7 +112,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Плановая отгрузка',
-      description: 'Дата, на которую запланирована отгрузка заказа.'
+      description:
+        'Ближайшая <a class="link" href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.'
     }
   },
   {
@@ -141,9 +144,9 @@ export const modalAddWaybillTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalAddWaybill-CbedActionsColumn"]' },
     content: {
-      title: 'Действия по сборкам',
+      title: 'Меню действий',
       description:
-        'Служебная колонка с действиями: документов, примечаний, операций и заказов.'
+        'При клике по троеточию доступно открытие модальных окн: документы, примечания, операции и заказы.'
     }
   },
   {
@@ -166,7 +169,7 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение сборки',
-      description: 'Конструкторское обозначение сборочной единицы.'
+      description: 'Обозначение сборочной единицы.'
     }
   },
   {
@@ -262,14 +265,14 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Место хранения сборок',
-      description: 'Колонка для информации о месте хранения на складе.'
+      description: 'Место хранения сборок на складе.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalAddWaybill-CbedStatusColumn"]' },
     content: {
       title: 'Статус сборок',
-      description: 'Показывает, заказаны ли сборки в производство.'
+      description: 'Показывает, заказаны ли сбороки.'
     }
   },
   {
@@ -285,7 +288,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Готовность сборок',
-      description: 'Текущий процент готовности каждой сборки.'
+      description:
+        '(число сделанных отметок / "Заказано на производстве") * 100%'
     }
   },
   {
@@ -293,9 +297,9 @@ export const modalAddWaybillTour: TourStep[] = [
       element: '[data-tour-id="ModalAddWaybill-DetailsActionsColumn"]'
     },
     content: {
-      title: 'Действия по деталям',
+      title: 'Меню действий',
       description:
-        'Служебная колонка с документами, примечаниями, операциями и заказами.'
+        'При клике по троеточию доступно открытие модальных окн: документы, примечания, операции и заказы.'
     }
   },
   {
@@ -303,8 +307,8 @@ export const modalAddWaybillTour: TourStep[] = [
       element: '[data-tour-id="ModalAddWaybill-DetailsNumberColumn"]'
     },
     content: {
-      title: 'Номер строки детали',
-      description: 'Порядковый номер строки в таблице деталей.'
+      title: 'Номер строки',
+      description: 'Порядковый номер строки .'
     }
   },
   {
@@ -322,7 +326,7 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение детали',
-      description: 'Конструкторское обозначение детали.'
+      description: 'Обозначение детали.'
     }
   },
   {
@@ -430,7 +434,7 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Место хранения деталей',
-      description: 'Колонка места хранения деталей на складе.'
+      description: 'Место хранения деталей на складе.'
     }
   },
   {
@@ -439,7 +443,7 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Статус деталей',
-      description: 'Показывает, заказаны ли детали в производство.'
+      description: 'Показывает, заказаны ли детали.'
     }
   },
   {
@@ -458,7 +462,8 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Готовность деталей',
-      description: 'Текущий процент готовности деталей.'
+      description:
+        '(число сделанных отметок / "Заказано на производстве") * 100%'
     }
   },
   {
@@ -466,8 +471,9 @@ export const modalAddWaybillTour: TourStep[] = [
       element: '[data-tour-id="ModalAddWaybill-PurchasedDetailsActionsColumn"]'
     },
     content: {
-      title: 'Действия по покупным деталям',
-      description: 'Служебная колонка с документами, примечаниями и заказами.'
+      title: 'Меню действий',
+      description:
+        'При клике по троеточию доступно открытие модальных окн: документы, примечание и список заказов.'
     }
   },
   {
@@ -553,7 +559,7 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Место хранения покупных деталей',
-      description: 'Колонка места хранения покупных деталей.'
+      description: 'Место хранения покупных деталей на складе.'
     }
   },
   {
@@ -600,9 +606,9 @@ export const modalAddWaybillTour: TourStep[] = [
       element: '[data-tour-id="ModalAddWaybill-MaterialsActionsColumn"]'
     },
     content: {
-      title: 'Действия по материалам',
+      title: 'Меню действий',
       description:
-        'Служебная колонка с документами, примечаниями и заказами по материалам.'
+        'При клике по троеточию доступно открытие модальных окн: документы, примечания и список заказов.'
     }
   },
   {

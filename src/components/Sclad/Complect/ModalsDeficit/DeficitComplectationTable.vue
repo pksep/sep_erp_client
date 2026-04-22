@@ -114,7 +114,7 @@
           :data-testid="`${dataTestid}-HeadRow-TotalDemand`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationTotalDemandColumn`"
         >
-          Общая потребность на склад
+          Потребность по ЗС
         </YTableTh>
 
         <YTableTh
