@@ -40,11 +40,10 @@ const useConsumptionScladTable = (
 
   const { range, handleChange: handleRange } = useCalendar({
     // При повторном открытии страницы восстанавливаем диапазон из query.
-    defaultRange:
-      options?.filters?.range || {
-        start: new Date(),
-        end: new Date()
-      }
+    defaultRange: options?.filters?.range || {
+      start: new Date(),
+      end: new Date()
+    }
   });
 
   const state = reactive<{

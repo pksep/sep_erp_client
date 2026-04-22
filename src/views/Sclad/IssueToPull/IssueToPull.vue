@@ -3,8 +3,8 @@
     <template #title> Склад: Задачи на отгрузку </template>
     <ShipmentsTableBlock
       ref="shipmentsTableBlockRef"
-      :buyer-id="state.buyerId"
       data-testid="IssueToPull-ShipmentsTableBlock-ShippingTasks"
+      :buyer-id="state.buyerId"
       :is-sclad="true"
       :is-show-kit-remnants="true"
       :is-show-plus="true"
@@ -14,8 +14,8 @@
       @unmount-buyer-id="unmountBuyerId"
       @unmount-range="unmountRange"
       @unmount-search="unmountSearch"
-      @unmount-shipment-status="unmountShipmentStatus"
       @unmount-select-shipment="unmountSelectShipment"
+      @unmount-shipment-status="unmountShipmentStatus"
     />
     <div
       id="action-buttons"

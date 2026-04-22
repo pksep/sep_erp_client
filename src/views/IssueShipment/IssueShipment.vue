@@ -7,10 +7,10 @@
   >
     <template #title> Задачи на отгрузку </template>
     <ShipmentsTableBlock
-      :buyer-id="state.buyerId"
       data-testid="IssueShipment-ShipmentsTableBlock-Main"
       data-tour-id="IssueShipment-ShipmentsTableBlock"
       is-show-kit-remnants
+      :buyer-id="state.buyerId"
       :is-sclad="false"
       :is-show-plus="false"
       :range="state.range"
@@ -19,8 +19,8 @@
       @unmount-buyer-id="unmountBuyerId"
       @unmount-range="unmountRange"
       @unmount-search="unmountSearch"
-      @unmount-shipment-status="unmountShipmentStatus"
       @unmount-select-shipment="unmountSelectShipment"
+      @unmount-shipment-status="unmountShipmentStatus"
     />
 
     <div

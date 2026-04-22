@@ -48,7 +48,6 @@
         <ShipmentsIssueTable
           v-if="!props.isSclad"
           ref="shipmentsTableRef"
-          :search-string="props.searchString"
           class="shipments-table-block__table"
           :buyer-id="state.selectedBuyer?.id ?? props.buyerId ?? 0"
           :data-testid="`${props.dataTestid}-ShipmentsTable`"
@@ -56,15 +55,15 @@
           :is-show-kit-remnants="props.isShowKitRemnants"
           :is-show-plus="props.isShowPlus"
           :range="state.rangeToTable"
+          :search-string="props.searchString"
           :shipment-status="state.status"
-          @unmount-search="handleSearchUpdate"
           @unmount="unmountTableShipments"
+          @unmount-search="handleSearchUpdate"
         />
 
         <ShipmentsIssuePullTable
           v-else
           ref="shipmentsTableRef"
-          :search-string="props.searchString"
           class="shipments-table-block__table"
           :buyer-id="state.selectedBuyer?.id ?? props.buyerId ?? 0"
           :data-testid="`${props.dataTestid}-ShipmentsTable`"
@@ -72,10 +71,11 @@
           :is-show-kit-remnants="props.isShowKitRemnants"
           :is-show-plus="props.isShowPlus"
           :range="state.rangeToTable"
+          :search-string="props.searchString"
           :shipment-sclad="true"
           :shipment-status="state.status"
-          @unmount-search="handleSearchUpdate"
           @unmount="unmountTableShipments"
+          @unmount-search="handleSearchUpdate"
         />
       </div>
     </div>
