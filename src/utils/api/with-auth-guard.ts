@@ -30,13 +30,11 @@ export const withAuthGuard = (api: Reqi) => {
           // Если токен успешно обновлен, повторяем оригинальный запрос
           return await originalSendRequest(url, options);
         } catch (refreshError) {
-          // Если рефреш тоже упал — разлогиниваем пользователя
+          // Если рефреш упал — пишем в консоль
           console.error(
             'Не удалось автоматически обновить сессию:',
             refreshError
           );
-          authStore.unAuth();
-          window.location.replace('/');
           throw refreshError;
         }
       }
