@@ -92,7 +92,7 @@
             position="top-left"
             :data-testid="`${dataTestid}-HeadRow-DemandTh-Tooltip`"
           >
-            Потребность...
+            Потребность по ЗС
           </YTooltip>
         </YTableTh>
 

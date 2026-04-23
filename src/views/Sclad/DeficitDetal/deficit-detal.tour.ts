@@ -12,7 +12,7 @@ export const deficitdetalTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="DeficitDetal-Filters-OrderFilter"]' },
     content: {
-      title: 'Заказы',
+      title: 'Фильтр по заказу',
       description:
         'Фильтр по заказам склада и заказам покупателей из задач на отгрузку.'
     }
@@ -20,8 +20,9 @@ export const deficitdetalTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="DeficitDetal-Filters-Status"]' },
     content: {
-      title: 'Статус',
-      description: 'Фильтрация списка по статусу деталей.'
+      title: 'Фильтр по статусу',
+      description:
+        'Фильтр списка по статусу: "Заказано" — дефицит покрыт, "Не заказано" — заказано недостаточно.'
     }
   },
   {
@@ -38,7 +39,7 @@ export const deficitdetalTour: TourStep[] = [
     content: {
       title: 'Выбрать все',
       description:
-        'Выбор всех отображаемых строк для выполнения массовых операций.'
+        'Выбор всех отображаемых строк для выполнения массового запуска в производство.'
     }
   },
   {
@@ -46,21 +47,21 @@ export const deficitdetalTour: TourStep[] = [
     content: {
       title: 'Меню действий',
       description:
-        'При клике по троеточию доступно открытие модальных окон: список заказов, примечания.'
+        'При клике по троеточию доступно открытие модальных окон: список заказов, примечания, технологический процесс.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitDetal-HeadRow-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер строки в текущем списке.'
+      description: 'Порядковый номер в списке.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitDetalTable-Designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Уникальное обозначение детали.'
+      description: 'Обозначение детали.'
     }
   },
   {
@@ -68,7 +69,7 @@ export const deficitdetalTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Полное наименование детали с возможностью просмотра дополнительной информации.'
+        'Наименование детали. При клике открывает модальное окно с дополнительной инфромацией.'
     }
   },
   {
@@ -76,37 +77,37 @@ export const deficitdetalTour: TourStep[] = [
     content: {
       title: 'Дата плановой готовности склада',
       description:
-        'Дата, к которой склад планирует подготовить данную деталь для последующей отгрузки.'
+        'Необходимая дата производства сущности для отгрузки на склад.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitDetalTable-DatePlane"]' },
     content: {
       title: 'Дата плановой отгрузки',
-      description: 'Дата запланированной отгрузки детали заказчику.'
+      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitDetalTable-Deficit"]' },
     content: {
-      title: 'Дефицит',
+      title: 'Общий дефицит',
       description:
-        'Текущая нехватка деталей на складе (красным цветом). Рассчитывается как количество деталей за вычетом минимального остатка с учётом потребности по заказам склада.'
+        '???'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitDetalTable-Demand"]' },
     content: {
-      title: 'Потребность',
+      title: 'Потребность по заказам склада',
       description:
-        'Количество, необходимое для выполнения заказов. Рассчитывается как сумма произведений потребности родителя на его потребность по заказам на отгрузку.'
+        'Сумма[("Потребность родителя" * "Потребность по ЗС родителя")]'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitDetalTable-Remaining"]' },
     content: {
-      title: 'Остаток',
-      description: 'Фактическое количество деталей на складе.'
+      title: 'Количество',
+      description: 'Количество деталей на складе.'
     }
   },
   {
@@ -115,9 +116,8 @@ export const deficitdetalTour: TourStep[] = [
         '[data-tour-id="DeficitDetalTable-takingIntoAccountCbedAndProduct"]'
     },
     content: {
-      title: 'С учетом прихода',
-      description:
-        'Количество деталей с учетом поступлений. Рассчитывается как разница между остатком после прихода и минимальным остатком.'
+      title: 'С учетом прихода сборок и изделий',
+      description: '"Остаток с учетом прихода" - "Минимальный остаток"'
     }
   },
   {
@@ -133,7 +133,7 @@ export const deficitdetalTour: TourStep[] = [
     content: {
       title: 'Минимальный остаток',
       description:
-        'Минимальный остаток деталей. Рассчитывается как сумма произведений потребности родителя на его минимальный остаток.'
+        'Сумма[("Потребность родителя" * "Минимальный остаток родителя")]'
     }
   },
   {
@@ -142,16 +142,14 @@ export const deficitdetalTour: TourStep[] = [
     },
     content: {
       title: 'Рекомендуемый остаток',
-      description:
-        'Рекомендуемый уровень остатка. Рассчитывается как минимальный остаток, умноженный на три.'
+      description: '"Минимальный остаток" * 3'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitDetalTable-CNC"]' },
     content: {
       title: 'ЧПУ',
-      description:
-        'Наличие отметки в технологическом процессе о выполнении детали на ЧПУ.'
+      description: 'Есть ли в ТП пометка, что деталь делается с ЧПУ.'
     }
   },
   {
@@ -159,17 +157,15 @@ export const deficitdetalTour: TourStep[] = [
       element: '[data-tour-id="DeficitDetalTable-TimeNorm"]'
     },
     content: {
-      title: 'Норма времени',
-      description:
-        'Норма времени на одну единицу по всем операциям технологического процесса.'
+      title: 'Норма времени на одну единицу',
+      description: 'Стандартная формула времени для всех операций ТП сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitDetalTable-Quantity"]' },
     content: {
       title: 'СВОЕ количество',
-      description:
-        'Поле для ручного ввода планируемого количества к запуску в производство. По умолчанию подставляется рекомендуемое количество.'
+      description: 'По умолчанию "Рекомендуемое количество".'
     }
   },
   {
@@ -189,15 +185,14 @@ export const deficitdetalTour: TourStep[] = [
     content: {
       title: 'Дефицит с учетом производства',
       description:
-        'Дефицит или профицит с учетом уже запущенных в производство деталей.'
+        '"Количество на складе" + "Количество деталей, заказанных на производство" - "Дефицит"'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitDetalTable-RealRemaining"]' },
     content: {
-      title: 'Реальный остаток',
-      description:
-        'Остаток с учетом планируемых отгрузок и производства. Рассчитывается как сумма заказанного на производстве и количества на складе за вычетом потребности по заказам склада.'
+      title: 'Реальный остаток с учетом планируемых отгрузок и производства',
+      description: '"Заказано на производстве" + "Кол-во" - "Потребность по ЗС"'
     }
   },
 

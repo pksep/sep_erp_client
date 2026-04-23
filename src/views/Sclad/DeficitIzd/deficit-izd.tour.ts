@@ -40,7 +40,7 @@ export const deficitizdTour: TourStep[] = [
     content: {
       title: 'Выбрать все',
       description:
-        'Выбор всех отображаемых строк для выполнения массовых операций.'
+        'Выбор всех отображаемых строк для выполнения массового запуска в производство.'
     }
   },
   {
@@ -55,21 +55,21 @@ export const deficitizdTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitIzd-HeadRow-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер строки в текущем списке.'
+      description: 'Порядковый номер в списке.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitIzdTable-Designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Уникальное обозначение изделия.'
+      description: 'Обозначение изделия.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitIzd-HeadRow-Article"]' },
     content: {
       title: 'Артикул',
-      description: 'Уникальный артикул изделия.'
+      description: 'Артикул изделия.'
     }
   },
   {
@@ -77,7 +77,7 @@ export const deficitizdTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Полное наименование изделия с возможностью просмотра дополнительной информации.'
+        'Наименование изделие. При клике открывает модальное окно с дополнительной инфромацией.'
     }
   },
   {
@@ -85,35 +85,35 @@ export const deficitizdTour: TourStep[] = [
     content: {
       title: 'Дата плановой готовности склада',
       description:
-        'Дата, к которой склад планирует подготовить данное изделие для последующей отгрузки.'
+        'Необходимая дата производства сущности для отгрузки на склад.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitIzdTable-DateShipment"]' },
     content: {
       title: 'Дата плановой отгрузки',
-      description: 'Дата запланированной отгрузки изделия.'
+      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitIzdTable-Deficit"]' },
     content: {
-      title: 'Дефицит',
-      description: 'Текущая нехватка изделий на складе относительно заказов.'
+      title: 'Общий дефицит',
+      description: '???'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitIzdTable-Demand"]' },
     content: {
-      title: 'Потребность',
-      description: 'Количество изделий, необходимое для выполнения заказов.'
+      title: 'Потребность по заказам на отгрузку',
+      description: 'Сумма["Заказанное кол-во по ЗО"]'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitIzdTable-Remaining"]' },
     content: {
-      title: 'Остаток',
-      description: 'Фактическое количество изделий на складе.'
+      title: 'Количество',
+      description: 'Количество на складе.'
     }
   },
   {
@@ -128,8 +128,7 @@ export const deficitizdTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitIzdTable-MinRemaining"]' },
     content: {
       title: 'Минимальный остаток',
-      description:
-        'Минимальный остаток изделий. Задается пользователем в редакторе изделия.'
+      description: 'Задается в редакторе изделия.'
     }
   },
   {
@@ -138,8 +137,7 @@ export const deficitizdTour: TourStep[] = [
     },
     content: {
       title: 'Рекомендуемый остаток',
-      description:
-        'Рекомендуемый уровень остатка. Рассчитывается как минимальный остаток, умноженный на три.'
+      description: '"Минимальный остаток" * 3'
     }
   },
   {
@@ -149,15 +147,14 @@ export const deficitizdTour: TourStep[] = [
     content: {
       title: 'Норма времени на одну единицу',
       description:
-        'Норма времени на одну единицу. Задается пользователем в редакторе изделия.'
+        'Задается в редакторе изделия в поле "Норма времени на сборку".'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitIzdTable-Quantity"]' },
     content: {
       title: 'СВОЕ количество',
-      description:
-        'Поле для ручного ввода планируемого количества к запуску в производство. По умолчанию подставляется рекомендуемое количество.'
+      description: 'По умолчанию "Рекомендуемое количество"'
     }
   },
   {
@@ -167,15 +164,14 @@ export const deficitizdTour: TourStep[] = [
     content: {
       title: 'Заказано на производстве',
       description:
-        'Количество в производстве. Рассчитывается как сумма разницы между количеством сущностей в заказах склада и оприходованным по заказу склада количеством.'
+        '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
     }
   },
   {
     attachTo: { element: '[data-tour-id="DeficitIzdTable-RealRemaining"]' },
     content: {
       title: 'Реальный остаток',
-      description:
-        'Остаток с учетом планируемых отгрузок и поступлений из производства. Рассчитывается как сумма заказанного на производстве и количества на складе за вычетом потребности по заказам на отгрузку.'
+      description: '"Заказано на производстве" + "Кол-во" - "Потребность по ЗО"'
     }
   },
 
