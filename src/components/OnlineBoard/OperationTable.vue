@@ -1505,6 +1505,7 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
         break;
 
       default:
+        showMessage('', 'Нет данных', 'w');
         break;
     }
   } catch (error) {

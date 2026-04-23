@@ -851,6 +851,7 @@ const handleClickOnRequiredTime = async (
         break;
 
       default:
+        showMessage('', 'Нет данных', 'w');
         break;
     }
   } catch (error) {
