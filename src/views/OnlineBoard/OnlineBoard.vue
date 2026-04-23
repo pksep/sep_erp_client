@@ -334,6 +334,22 @@ const unmountRefreshFilter = async (
 
     if (state.workingType === StockOrderType.ass) {
       if (state.filters.isReadnessToComplectation) {
+        /**
+         * При старте страницы с включенным фильтром "Готовность к комплектации"
+         * и при любых обновлениях первой страницы нужно сначала получить
+         * актуальный список complect без этого фильтра, а затем уже
+         * выполнить основной запрос с productionIds.
+         */
+        if (!state.page) {
+          const initialRes = await productionTaskStore.fetchOnlineBoardItems({
+            ...parametrs,
+            productionIds: undefined,
+            isComplect: false
+          });
+
+          state.itemReadyToComplectationIds = initialRes?.complect || [];
+        }
+
         if (!state.itemReadyToComplectationIds.length) {
           productionTaskStore.clearOnlineBoardItems();
           return [];
