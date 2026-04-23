@@ -82,7 +82,7 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Поиск',
-      description: 'Поиск по Наименованию и обозначению.'
+      description: 'Поиск по наименованию и обозначению.'
     }
   },
   {
@@ -98,9 +98,9 @@ export const assemblyTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-Popover"]' },
     content: {
-      title: 'Действия',
+      title: 'Меню действий',
       description:
-        'Меню дополнительных действий с таблицей или выбранными строками.'
+        'При клике по троеточию доступно открытие модального окна: заказы, документы, приммечание, принадлежность.'
     }
   },
   {
@@ -114,22 +114,21 @@ export const assemblyTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-image"]' },
     content: {
       title: 'Изображение',
-      description: 'Миниатюра изображения сборочных единиц или изделия.'
+      description: 'Превью сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-type"]' },
     content: {
       title: 'Тип',
-      description: 'Тип изделия: СБ (сборочная единица) или ИЗД ( изделие).'
+      description: 'Тип изделия: СБ (сборочная единица) или ИЗД (изделие).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-designation"]' },
     content: {
       title: 'Обозначение',
-      description:
-        'Уникальное конструкторское обозначение сборочной единицы или изделия.'
+      description: 'Обозначение сущности.'
     }
   },
   {
@@ -137,14 +136,14 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование сборочной единицы или изделия. Нажмите на название, чтобы открыть карточку сборочной единицы или изделия.'
+        'Наименование сущности. Нажмите на название, чтобы открыть карточку сборочной единицы или изделия.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-orderedByPz"]' },
     content: {
       title: 'Заказано по ПЗ',
-      description: 'Заказаное кол-во изделий по ПЗ.'
+      description: 'Сумма всех "Потребность по ПЗ" на конкретную сущность.'
     }
   },
   {
@@ -175,28 +174,9 @@ export const assemblyTour: TourStep[] = [
       element: '[data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"]'
     },
     content: {
-      title: 'Расчётная дата',
+      title: 'Расчётная дата изготовления',
       description:
-        'Прогнозируемая дата завершения работ на основе текущего прогресса.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-dateByUrgency"]'
-    },
-    content: {
-      title: 'Срочность',
-      description: 'Критическая дата, определяющая срочность заказа.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"]'
-    },
-    content: {
-      title: 'Дата плановой готовности склада',
-      description:
-        'Дата, к которой необходимо произвести сущность, по требованию склада.'
+        'Крайний срок завершения операции, чтобы не сорвать последующие этапы производства или дату отгрузки изделия заказчику.'
     }
   },
   {
@@ -205,36 +185,8 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Дата плановой отгрузки',
-      description: 'Дата планируемой отгрузки готовой продукции заказчику.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-orderDemand"]'
-    },
-    content: {
-      title: 'Потребность по заказам склада и покупателя',
       description:
-        'Кол-во сборочной единицы или изделий заказанного по заказам склада и покупателя.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-deficit"]'
-    },
-    content: {
-      title: 'Дефицит',
-      description:
-        'Кол-во сборочной единицы или изделий необходимое для производства.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-countOfSclad"]'
-    },
-    content: {
-      title: 'Кол-во',
-      description: 'Кол-во произведенных сборочных единиц или изделий.'
+        'Ближайшая <a class="link" href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.'
     }
   },
   {
@@ -242,7 +194,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Операции',
       description:
-        'Список технологических операций. Нажмите для просмотра детального маршрута.'
+        'Список технологических операций. Нажмите для просмотра производственный пути.'
     }
   },
   {
@@ -251,7 +203,8 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Готовность (%)',
-      description: 'Общий процент выполнения работ по изготовлению.'
+      description:
+        '(число сделанных отметок / "Заказано на производстве") * 100%'
     }
   },
   {
@@ -260,8 +213,7 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'К комплектации',
-      description:
-        'Количество сборочных единиц или изделий, готовых к передаче на комплектацию.'
+      description: 'Количество сущностей, готовых к передаче на комплектацию.'
     }
   },
   {
