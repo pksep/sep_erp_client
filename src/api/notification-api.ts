@@ -173,7 +173,7 @@ const useNotificationApi = () => {
     }>
   ): Promise<INotification[]> => {
     const response = await serverApi.post(
-      `/notifications/enrich/batch`,
+      `/external/notifications/enrich/batch`,
       payload,
       { parsed: true }
     );
