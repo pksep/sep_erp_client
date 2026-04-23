@@ -148,7 +148,7 @@ export const useNotificationStore = defineStore('notification', {
         auth: {
           token: `Bearer ${token}`
         },
-        transports: ['websocket'],
+        transports: ['websocket', 'polling'],
         reconnection: true,
         reconnectionAttempts: 5
       });
