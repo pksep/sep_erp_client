@@ -78,15 +78,6 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="Assembly-ScrollTable"]'
-    },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск по наименованию и обозначению.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-TotalCheckbox"]'
     },
     content: {
@@ -150,14 +141,16 @@ export const assemblyTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
     content: {
       title: 'Заказано на производстве',
-      description: 'Общее количество изделий, которое необходимо произвести.'
+      description:
+        '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-startTime"]' },
     content: {
       title: 'Начало работ',
-      description: 'Дата и время фактического начала работ по производству.'
+      description:
+        'Начало работ это самая ранняя начало работ на самое раннее производственное задание, на самой первой операции этой сущности.'
     }
   },
   {
@@ -166,7 +159,8 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Требуемая дата',
-      description: 'Дата, к которой необходимо завершить производство.'
+      description:
+        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
     }
   },
   {
@@ -232,6 +226,15 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Время на изготовление',
       description: 'Нормативное или фактическое время на изготовление.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="Assembly-ScrollTable"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по наименованию и обозначению.'
     }
   },
   {
