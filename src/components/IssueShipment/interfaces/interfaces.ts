@@ -63,14 +63,15 @@ export interface IShipmentsListTableProps extends IDataTestidProp {
 export interface IShipmentsTableProps extends IDataTestidProp {
   isSclad?: boolean;
   range?: {
-    start: string;
-    end: string;
+    start: string | Date | null;
+    end: string | Date | null;
   } | null;
   shipmentSclad?: any;
   parentId?: number;
   isShowKitRemnants?: boolean;
   shipmentStatus?: statusShipment[];
   buyerId?: number | null;
+  searchString?: string;
   shipments?: ModelShipments[];
   inModal?: boolean;
   enableSelecting?: boolean;
@@ -82,6 +83,35 @@ export interface IShipmentsTableBlockProps extends IDataTestidProp {
   isShowKitRemnants?: boolean;
   isShowPlus?: boolean;
   enableSelecting?: boolean;
+  buyerId?: number | null;
+  range?: {
+    start: string | Date | null;
+    end: string | Date | null;
+  } | null;
+  searchString?: string;
+  shipmentStatus?: statusShipment[];
+}
+
+export interface IShipmentsTableBlockEmit {
+  (e: 'unmount-select-shipment', value: ModelShipments): void;
+  (e: 'unmount-buyer-id', value: number | null): void;
+  (
+    e: 'unmount-range',
+    value: {
+      start: string | Date | null;
+      end: string | Date | null;
+    } | null
+  ): void;
+  (e: 'unmount-search', value: string): void;
+  (e: 'unmount-shipment-status', value: statusShipment[]): void;
+}
+
+export interface IShipmentsTableEmit {
+  (e: 'unmount', value?: ModelShipments | null): void;
+  (e: 'unmount-select', value: ModelShipments[]): void;
+  (e: 'unmount-delete', value: ModelShipments): void;
+  (e: 'unmount-set-props', value: ModelShipments[]): void;
+  (e: 'unmount-search', value: string): void;
 }
 
 export interface ISortStatusProps extends IDataTestidProp {
