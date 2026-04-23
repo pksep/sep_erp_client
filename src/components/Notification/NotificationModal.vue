@@ -9,7 +9,10 @@
     <template #title>Уведомления</template>
 
     <div
-      v-if="notificationStore.isLoading"
+      v-if="
+        notificationStore.isLoading &&
+        notificationStore.getNotifications.length === 0
+      "
       class="notification-modal__loading"
       data-testid="NotificationModal-Loading"
     >
@@ -24,23 +27,41 @@
       Уведомлений пока нет
     </div>
 
-    <TransitionGroup
+    <div
       v-else
-      class="notification-modal__list"
+      class="notification-modal__content"
       data-testid="NotificationModal-List"
-      name="list"
-      tag="div"
     >
-      <NotificationMessage
-        v-for="item in notificationStore.getNotifications"
-        :key="item.uuid"
-        :data-testid="`NotificationModal-List-Item-${item.uuid}`"
-        :notification="item"
-        @click="onItemClick(item)"
-        @entity-click="handleEntityClick"
-        @read="notificationStore.markRead(item.uuid)"
-      />
-    </TransitionGroup>
+      <TransitionGroup
+        class="notification-modal__list"
+        data-testid="NotificationModal-List"
+        name="list"
+        tag="div"
+        @scroll="onScroll"
+      >
+        <NotificationMessage
+          v-for="item in notificationStore.getNotifications"
+          :key="item.uuid"
+          :data-testid="`NotificationModal-List-Item-${item.uuid}`"
+          :notification="item"
+          @click="onItemClick(item)"
+          @entity-click="handleEntityClick"
+          @read="notificationStore.markRead(item.uuid)"
+        />
+
+        <div
+          v-if="notificationStore.hasMore"
+          ref="loadMoreTrigger"
+          class="notification-modal__load-more-trigger"
+        >
+          <YLoader
+            v-if="notificationStore.isLoading"
+            size="small"
+            :data-testid="`NotificationModal-List-Load-More`"
+          />
+        </div>
+      </TransitionGroup>
+    </div>
 
     <template #bottom>
       <div
@@ -101,6 +122,16 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 
 const notificationStore = useNotificationStore();
 
+const onScroll = async (e: Event) => {
+  const el = e.target as HTMLElement;
+
+  const isBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 50;
+
+  if (isBottom && notificationStore.hasMore && !notificationStore.isLoading) {
+    await notificationStore.loadMore();
+  }
+};
+
 const state = reactive({
   selectedEntityId: null as number | null,
   isShowDetalModal: false,
@@ -150,8 +181,36 @@ const unmountCloseModal = () => {
 .notification-modal {
   min-width: 587px;
 }
+
+.notification-modal :deep(.modal-right__content) {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
 .notification-modal :deep(.modal-right__main) {
   flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.notification-modal__content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 230px);
+}
+
+.notification-modal__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .notification-modal__loading,
@@ -160,22 +219,6 @@ const unmountCloseModal = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px;
-  text-align: center;
-  font-size: 16px;
-}
-
-.notification-modal__list {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  position: relative;
-}
-
-.notification-modal__footer {
-  display: flex;
-  justify-content: center;
-  width: 100%;
 }
 
 /* Анимации списка */

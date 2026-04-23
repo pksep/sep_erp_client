@@ -5,11 +5,6 @@ import { useAuthStore } from './auth';
 
 const api = useNotificationApi();
 
-/**
- * Стор уведомлений ERP-системы.
- * Управляет состоянием списка уведомлений, счетчиком непрочитанных
- * и видимостью модального окна.
- */
 export const useNotificationStore = defineStore('notification', {
   state: () => ({
     _notifications: [] as INotification[],
@@ -19,32 +14,78 @@ export const useNotificationStore = defineStore('notification', {
     _socket: null as Socket | null,
 
     _notificationQueue: [] as INotification[],
-    _queueTimer: null as ReturnType<typeof setTimeout> | null
+    _queueTimer: null as ReturnType<typeof setTimeout> | null,
+
+    _hasMore: true,
+    _pageSize: 20
   }),
 
   getters: {
-    getNotifications: state => {
+    allSortedNotifications: state => {
       return [...state._notifications].sort((a, b) => {
-        // Сначала непрочитанные
-        if (a.isRead !== b.isRead) {
-          return a.isRead ? 1 : -1;
-        }
-        // Внутри групп — по дате (новые сверху)
+        if (a.isRead !== b.isRead) return a.isRead ? 1 : -1;
         return (
-          new Date(b.createdAt as string).getTime() -
-          new Date(a.createdAt as string).getTime()
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         );
       });
     },
+
+    getNotifications: state => state._notifications,
+    hasMore: state => state._hasMore,
+
     getUnreadCount: state => state._unreadCount,
     isModalOpen: state => state._isModalOpen,
     isLoading: state => state._isLoading
   },
 
   actions: {
-    /**
-     * Поместить в очередь уведомления для дальнейшего обогащения данными
-     */
+    resetPagination() {
+      this._hasMore = true;
+      this._notifications = [];
+    },
+
+    async loadMore() {
+      if (this._isLoading || !this._hasMore) return;
+
+      this._isLoading = true;
+
+      try {
+        const offset = this._notifications.length;
+
+        const batch = await api.fetchNotifications(offset);
+        const enriched = await api.enrichNotifications(batch);
+
+        this._notifications.push(...enriched);
+
+        this._hasMore = batch.length >= this._pageSize;
+      } catch (err) {
+        console.error('Ошибка loadMore:', err);
+      } finally {
+        this._isLoading = false;
+      }
+    },
+
+    async loadNotifications(offset = 0) {
+      this._isLoading = true;
+
+      try {
+        if (offset === 0) {
+          this.resetPagination();
+        }
+
+        const batch = await api.fetchNotifications(offset);
+        const enriched = await api.enrichNotifications(batch);
+
+        this._notifications = enriched;
+
+        this._hasMore = batch.length >= this._pageSize;
+      } catch (err) {
+        console.error('Ошибка загрузки уведомлений:', err);
+      } finally {
+        this._isLoading = false;
+      }
+    },
+
     enqueueNotification(notification: INotification) {
       this._notificationQueue.push(notification);
 
@@ -76,20 +117,6 @@ export const useNotificationStore = defineStore('notification', {
       }
     },
 
-    /** Загрузить последние 20 уведомлений */
-    async loadNotifications(offset = 0) {
-      this._isLoading = true;
-      try {
-        const batch = await api.fetchNotifications(offset);
-        const enrichedMap = await api.enrichNotifications(batch);
-        this._notifications = enrichedMap;
-      } catch (err) {
-        console.error('Ошибка загрузки уведомлений:', err);
-      } finally {
-        this._isLoading = false;
-      }
-    },
-
     /** Загрузить количество непрочитанных уведомлений (для бейджа) */
     async loadUnreadCount() {
       try {
@@ -111,6 +138,7 @@ export const useNotificationStore = defineStore('notification', {
     /** Закрыть модальное окно */
     closeModal() {
       this._isModalOpen = false;
+      this.resetPagination();
     },
 
     /** Отметить одно уведомление как прочитанное */
