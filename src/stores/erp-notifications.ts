@@ -143,7 +143,8 @@ export const useNotificationStore = defineStore('notification', {
 
       const url = import.meta.env.VITE_NOTIFICATION_SERVICE_URL;
 
-      this._socket = io(`${url}/notifications`, {
+      this._socket = io(url, {
+        path: '/api/notifications',
         auth: {
           token: `Bearer ${token}`
         },
