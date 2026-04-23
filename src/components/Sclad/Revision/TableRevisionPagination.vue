@@ -241,8 +241,10 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useInventaryStore } from '@/stores/inventary';
+import useFilters from '@/extensions/filters/use-filter';
 
 const route = useRoute();
+const { setQueries } = useFilters();
 
 const getRevisionTableHeaderTourId = (label: string) => {
   switch (label) {
@@ -284,7 +286,7 @@ const state = reactive({
   loader: false,
   isPaginating: false,
   revisionTableItems,
-  searchString: '',
+  searchString: props.initialSearchString || '',
   userId: computed(() => authStore.getAuth?.id),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'revision', true)
@@ -329,7 +331,6 @@ const clickInput = (item): void => {
 
 const clearPaginationData = (): void => {
   state.page = 0;
-  state.searchString = '';
   scladStore.clearRemains();
   emit('unmount-clear-data');
 };
@@ -359,9 +360,10 @@ const setObjectDblClick = (item): void | false => {
 
 const keySearch = async (str: string): Promise<void> => {
   clearPaginationData();
-  if (str !== '') {
-    state.searchString = str.trim();
-  }
+  state.searchString = str.trim();
+  setQueries({
+    [props.queryKey || 'q']: state.searchString || undefined
+  });
   state.loader = true;
   await updateData();
 };

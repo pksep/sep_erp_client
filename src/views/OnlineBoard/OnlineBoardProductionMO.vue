@@ -12,6 +12,7 @@
         v-model:settings="isOpen"
         data-testid="OnlineBoard-boardFilters"
         tooltip-text-date="Начало работ"
+        :initial-filters="initialFilters"
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="StockOrderType.metall"
         @unmount="handleFilters"
@@ -116,6 +117,12 @@ import { storeToRefs } from 'pinia';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { handleScroll } from '@/utils/pagination';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  buildOnlineBoardQueries,
+  IOnlineBoardQueryProps,
+  parseOnlineBoardFilters
+} from '@/views/OnlineBoard/query';
 
 useTour('board-production-mo', boardProductionMOTour);
 
@@ -124,8 +131,25 @@ const { clearOnlineBoardProductionMOItems } = productionTaskStore;
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
+const { setQueries } = useFilters();
 
 const onboardingStore = useOnboardingStore();
+const props = defineProps<{
+  q?: string;
+  rangeStart?: string;
+  rangeEnd?: string;
+  typeOperationIds?: string | string[];
+  employeIds?: string | string[];
+  parentIds?: string;
+  ordersIds?: string | string[];
+  orderFilterType?: string;
+  childrenByProductionTaskIds?: string | string[];
+  userIdByProductionTask?: string;
+  isReadnessToComplectation?: string;
+}>();
+const initialFilters = parseOnlineBoardFilters(
+  props as unknown as IOnlineBoardQueryProps
+);
 
 const state = reactive<{
   page: number;
@@ -147,7 +171,7 @@ const state = reactive<{
   exportColumns: IExportTableItems<tablesEnumConfig>[];
 }>({
   page: 0,
-  searchString: '',
+  searchString: props.q || '',
   filters: null,
   keyOperationTable: uuidv4(),
   getOnlineBoardItems: computed(
@@ -252,6 +276,19 @@ const state = reactive<{
   ]
 });
 
+/**
+ * Синхронизирует поисковую строку и фильтры табло с query параметрами.
+ */
+const syncQueries = (): void => {
+  setQueries(
+    buildOnlineBoardQueries({
+      searchString: state.searchString,
+      filters: state.filters,
+      orderType: undefined
+    })
+  );
+};
+
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
     configTables.value?.metalworking_deficit_by_assemble
@@ -324,6 +361,10 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
 const handleFilters = async (filters?: IFilterObject): Promise<void> => {
   state.loader = true;
+  if (filters) {
+    state.filters = filters;
+    syncQueries();
+  }
   await unmountRefreshFilter(filters);
 };
 
@@ -373,6 +414,7 @@ const handleSearch = (q: string) => {
   state.searchString = q.trim();
   state.page = 0;
   state.loader = true;
+  syncQueries();
   unmountRefreshFilter();
 };
 

@@ -113,6 +113,25 @@ const useProductionTask = () => {
   };
 
   /**
+   * Возвращает одну производственную задачу по id.
+   * Используется в фильтрах для восстановления стартового состояния из query.
+   * @param productionTaskId
+   * @returns
+   */
+  const fetchProductionTaskById = async (
+    productionTaskId: number
+  ): Promise<ModelProductionTask | null> => {
+    const response = await serverApi.get(
+      `/production-task/by-id/${productionTaskId}`,
+      {
+        parsed: true
+      }
+    );
+
+    return response || null;
+  };
+
+  /**
    * Меняет оборудование в задаче у позиции
    * @param opertionPosId
    * @param equipmentId
@@ -372,6 +391,7 @@ const useProductionTask = () => {
   };
 
   return {
+    fetchProductionTaskById,
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,
     fetchGetStartTimeDetalByEquipmentId,

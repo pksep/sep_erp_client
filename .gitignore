@@ -4,6 +4,7 @@ node_modules
 /build
 /local-packages
 pnpm-lock.yaml
+.codex
 
 # local env files
 .env.*

@@ -544,15 +544,19 @@
           </YTableTd>
 
           <!-- Операции -->
-          <YTableTd
+          <template
             v-if="visibleColumns.includes(tablesEnumConfig.operationList)"
-            class="operation-table__td operation-table__td_operation"
           >
-            <YSkeleton
-              class="operation-table__skeleton operation-table__skeleton_operation"
-            />
-          </YTableTd>
-
+            <YTableTd
+              v-for="i in getMaxLengthOperation"
+              :key="i"
+              class="operation-table__td operation-table__td_operation"
+            >
+              <YSkeleton
+                class="operation-table__skeleton operation-table__skeleton_operation"
+              />
+            </YTableTd>
+          </template>
           <!-- 1 шт -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
@@ -1246,6 +1250,7 @@
         </YTableRow>
 
         <YTableRow
+          v-if="items.length"
           class="td-row operation-table__row operation-table__row_result result-row"
           data-testid="OperationTable-tbodyRow"
         >

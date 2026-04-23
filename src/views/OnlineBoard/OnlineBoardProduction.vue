@@ -13,6 +13,7 @@
           v-model:settings="isOpen"
           data-testid="OnlineBoard-boardFilters"
           data-tour-id="OnlineBoard-boardFilters"
+          :initial-filters="initialFilters"
           :is-disabled="isDisabledFilter"
           :tooltip-text-date="
             state.workingType === StockOrderType.ass
@@ -133,7 +134,6 @@ import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import { useRoute } from 'vue-router';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -146,6 +146,12 @@ import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { handleScroll } from '@/utils/pagination';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  buildOnlineBoardQueries,
+  IOnlineBoardQueryProps,
+  parseOnlineBoardFilters
+} from '@/views/OnlineBoard/query';
 
 const { types, handleSwitch } = useSwitch([
   {
@@ -161,6 +167,7 @@ const { types, handleSwitch } = useSwitch([
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 const { isOpen, handleOpen, handleClose } = useExportTable();
+const { setQueries } = useFilters();
 
 const productionTaskStore = useProductionTaskStore();
 const { startThisTour } = useTour(
@@ -168,13 +175,33 @@ const { startThisTour } = useTour(
   [] // Инициализируем пустым, так как будем обновлять динамически
 );
 const onboardingStore = useOnboardingStore();
-const route = useRoute();
+const props = withDefaults(
+  defineProps<{
+    orderType?: StockOrderType;
+    q?: string;
+    rangeStart?: string;
+    rangeEnd?: string;
+    typeOperationIds?: string | string[];
+    employeIds?: string | string[];
+    parentIds?: string;
+    ordersIds?: string | string[];
+    orderFilterType?: string;
+    childrenByProductionTaskIds?: string | string[];
+    userIdByProductionTask?: string;
+    isReadnessToComplectation?: string;
+  }>(),
+  {
+    orderType: StockOrderType.metall
+  }
+);
+const initialFilters = parseOnlineBoardFilters(
+  props as unknown as IOnlineBoardQueryProps
+);
 const state = reactive({
   page: 0,
-  searchString: '',
+  searchString: props.q || '',
   keyOperationTable: uuidv4(),
-  workingType:
-    (route.query.orderType as StockOrderType) || StockOrderType.metall,
+  workingType: props.orderType || StockOrderType.metall,
   defaultWorkingLabel: 'Металлообработка',
   historySearch: null,
   itemReadyToComplectationIds: [],
@@ -192,6 +219,20 @@ const state = reactive({
   selectedColumns: new Set() as Set<tablesEnumConfig>,
   exportColumns: []
 });
+
+/**
+ * Поддерживает permalink страницы: состояние фильтров и поиска всегда
+ * отражается в query параметрах текущего маршрута.
+ */
+const syncQueries = (): void => {
+  setQueries(
+    buildOnlineBoardQueries({
+      searchString: state.searchString,
+      filters: state.filters,
+      orderType: state.workingType
+    })
+  );
+};
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
@@ -362,6 +403,10 @@ const handleSaveConfig = async (): Promise<void> => {
 
 const handleFilters = async (filter?: IFilterObject): Promise<void> => {
   state.isLoading = true;
+  if (filter) {
+    state.filters = filter;
+    syncQueries();
+  }
 
   state.items = await unmountRefreshFilter(filter);
 };
@@ -380,7 +425,7 @@ const printPage = () => {
         'result-row'
       ],
       font_size: '10pt',
-      maxWidth: '100%',
+      maxWidth: 100,
       style: `
       @media print {
         * {
@@ -389,7 +434,7 @@ const printPage = () => {
           position: static !important;
         }
         body {
-          zoom: 0.7;
+          zoom: 0.69;
         }
         .no-print{
           display: none !important;
@@ -416,6 +461,7 @@ const handleSearch = async (q: string): Promise<void> => {
   state.searchString = q.trim();
   state.page = 0;
   state.isLoading = true;
+  syncQueries();
   state.items = await unmountRefreshFilter();
 };
 
@@ -446,6 +492,7 @@ const filterTypeWorkers = async (choosed: ISwitchEmitItem<StockOrderType>) => {
   state.keyOperationTable = uuidv4();
   state.page = 0;
   state.isLoading = true;
+  syncQueries();
   state.items = await unmountRefreshFilter();
 };
 
@@ -603,9 +650,7 @@ watch(
 
 onMounted(() => {
   state.defaultWorkingLabel =
-    route.query.orderType === StockOrderType.ass
-      ? 'Сборка'
-      : 'Металлообработка';
+    props.orderType === StockOrderType.ass ? 'Сборка' : 'Металлообработка';
   updateTour();
   setSelectedColumnOptions();
 });

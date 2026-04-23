@@ -28,6 +28,8 @@
           v-if="state.typeObject === RevisionEntityTypes.product"
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Products"
+          query-key="q"
+          :initial-search-string="props.q"
           :is-type-changed="state.isTypeChanged"
           :items="state.allProduct"
           :search-string-placeholder="$tt('revision.table.search')"
@@ -43,6 +45,8 @@
           v-if="state.typeObject === RevisionEntityTypes.cbed"
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Cbeds"
+          query-key="q"
+          :initial-search-string="props.q"
           :is-type-changed="state.isTypeChanged"
           :items="state.allCbed"
           :search-string-placeholder="$tt('revision.table.searchNotProduct')"
@@ -58,6 +62,8 @@
           v-if="state.typeObject === RevisionEntityTypes.detal"
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Detals"
+          query-key="q"
+          :initial-search-string="props.q"
           :is-type-changed="state.isTypeChanged"
           :items="state.allDetal"
           :search-string-placeholder="$tt('revision.table.searchNotProduct')"
@@ -73,6 +79,8 @@
           v-if="state.typeObject === RevisionEntityTypes.material"
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Materials"
+          query-key="q"
+          :initial-search-string="props.q"
           :is-type-changed="state.isTypeChanged"
           :items="state.getAllMaterials"
           :search-string-placeholder="$tt('revision.table.searchMaterial')"
@@ -88,6 +96,8 @@
           v-if="state.typeObject === RevisionEntityTypes.instrument"
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Instruments"
+          query-key="q"
+          :initial-search-string="props.q"
           :is-type-changed="state.isTypeChanged"
           :items="state.getAllInstruments"
           :search-string-placeholder="$tt('revision.table.searchMaterial')"
@@ -104,6 +114,8 @@
           v-if="state.typeObject === RevisionEntityTypes.equipment"
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-equipments"
+          query-key="q"
+          :initial-search-string="props.q"
           :is-type-changed="state.isTypeChanged"
           :items="state.getAllEquipment"
           :search-string-placeholder="$tt('revision.table.searchMaterial')"
@@ -120,6 +132,8 @@
           v-if="state.typeObject === RevisionEntityTypes.inventary"
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-inventaries"
+          query-key="q"
+          :initial-search-string="props.q"
           :is-type-changed="state.isTypeChanged"
           :items="state.getAllInventaries"
           :search-string-placeholder="$tt('revision.table.searchMaterial')"
@@ -134,7 +148,9 @@
         <TableHistoryRevision
           ref="tableRevisionRef"
           data-testid="Revision-HistoryTable"
+          query-key="historyQ"
           :entity-id="state.selectedObjectId"
+          :initial-search-string="props.historyQ"
           :type-object="state.typeObject"
         />
       </div>
@@ -197,6 +213,7 @@ import { useMaterialStore } from '@/stores/material';
 import { useRoute } from 'vue-router';
 import { useTour } from '@/extensions/use-tour';
 import { revisionTour } from './revision.tour';
+import useFilters from '@/extensions/filters/use-filter';
 
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -225,6 +242,44 @@ import ModalInventaryInformation from '@/components/Inventary/ModalInformation.v
 import { useTemplateRef } from 'vue';
 
 const route = useRoute();
+const { setQueries } = useFilters();
+
+const props = defineProps<{
+  q?: string;
+  historyQ?: string;
+  typeObject?: string;
+}>();
+
+/**
+ * Возвращает тип сущности из query только если он соответствует enum ревизии.
+ */
+const getInitialTypeObject = (): RevisionEntityTypes => {
+  const queryType = props.typeObject as RevisionEntityTypes | undefined;
+  return Object.values(RevisionEntityTypes).includes(queryType)
+    ? queryType
+    : RevisionEntityTypes.product;
+};
+
+const getTypeIndex = (typeObject: RevisionEntityTypes): number => {
+  switch (typeObject) {
+    case RevisionEntityTypes.product:
+      return 0;
+    case RevisionEntityTypes.cbed:
+      return 1;
+    case RevisionEntityTypes.detal:
+      return 2;
+    case RevisionEntityTypes.material:
+      return 3;
+    case RevisionEntityTypes.instrument:
+      return 4;
+    case RevisionEntityTypes.equipment:
+      return 5;
+    case RevisionEntityTypes.inventary:
+      return 6;
+    default:
+      return 0;
+  }
+};
 
 const { startThisTour } = useTour('revision', revisionTour);
 
@@ -269,7 +324,7 @@ const state = reactive({
     inventary: null
   },
   entity: null,
-  typeObject: RevisionEntityTypes.product,
+  typeObject: getInitialTypeObject(),
   selectedItemName: '',
   selectedObjectId: null,
   getAllMaterials: computed(() => materialStore.getAllMaterials),
@@ -354,6 +409,9 @@ const unmountClickTable = async (data: any): Promise<void> => {
 const changeTypeObject = async (data: number): Promise<void> => {
   state.isTypeChanged = true;
   filterType(data);
+  setQueries({
+    typeObject: state.typeObject
+  });
 };
 
 const unmountTable = async (data: any): Promise<void> => {
@@ -405,6 +463,7 @@ onBeforeMount(async () => {
       filterType(0);
       state.entity = await productStore.getAllProductById({
         id: entityId,
+        isExtension: false,
         modelsInclude: []
       });
       break;
@@ -442,7 +501,7 @@ onBeforeMount(async () => {
       state.entity = await inventaryStore.fetchOneInventary(entityId);
       break;
     default:
-      filterType(0);
+      filterType(getTypeIndex(getInitialTypeObject()));
   }
 
   if (state.entity) {

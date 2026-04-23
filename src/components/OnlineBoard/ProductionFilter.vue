@@ -62,9 +62,10 @@ import {
   IOrderFilterProps
 } from '@/UI/OrderFilter/interface';
 import { ModelProductionTask, OrderTypeEnum } from '@pksep/zod-shared';
-import { computed, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
 import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
+import useProductionTask from '@/api/production-task';
 
 defineOptions({
   name: 'ProductionFilter'
@@ -75,6 +76,7 @@ const props = withDefaults(defineProps<IOrderFilterProps>(), {
   accessTypeEntity: () => [OrderTypeEnum.buyer, OrderTypeEnum.sclad]
 });
 const emit = defineEmits<IOrderFilterEmit>();
+const { fetchProductionTaskById } = useProductionTask();
 
 const filterClass = computed(() => [
   {
@@ -86,7 +88,7 @@ const state = reactive({
   isOpen: false,
   typeEnity: props.typeEntity || OrderTypeEnum.buyer,
   productionTaskModal: false,
-  selectProductionTasks: []
+  selectProductionTasks: [] as ModelProductionTask[]
 });
 
 const selectProductionTask = (productionTask?: ModelProductionTask): void => {
@@ -98,11 +100,26 @@ const selectProductionTask = (productionTask?: ModelProductionTask): void => {
 
 const handleRemoveTask = (): void => {
   state.selectProductionTasks = [];
-  emit('unmount-select', state.selectProductionTasks);
+  emit('unmount-select', []);
 };
 
 const handleClick = (): void => {
   state.isOpen = !state.isOpen;
+};
+
+/**
+ * Восстанавливает выбранный ПЗ по id из query,
+ * чтобы фильтр корректно отображал стартовое состояние после reload.
+ */
+const initSelectedProductionTask = async (): Promise<void> => {
+  if (!props.selectedIds?.length) return;
+
+  const productionTaskId = props.selectedIds[0];
+  const selectedProductionTask =
+    await fetchProductionTaskById(productionTaskId);
+
+  if (!selectedProductionTask) return;
+  state.selectProductionTasks = [selectedProductionTask];
 };
 
 watch(
@@ -111,6 +128,10 @@ watch(
     emit('unmount-type', newValue);
   }
 );
+
+onMounted(async () => {
+  await initSelectedProductionTask();
+});
 </script>
 
 <style scoped>
