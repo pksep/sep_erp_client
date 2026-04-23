@@ -600,7 +600,10 @@ import {
   defineAsyncComponent
 } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
-import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
+import {
+  IShipmentsTableEmit,
+  IShipmentsTableProps
+} from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
@@ -645,12 +648,13 @@ const { fetchAssembleByIzdId } = useAssemble();
 
 const { fetchSetWarehouseReadinessDate } = useStockOrder();
 
-const emit = defineEmits(['unmount', 'select', 'delete', 'setProps']);
+const emit = defineEmits<IShipmentsTableEmit>();
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
   enableSelecting: false,
   deleteIcon: false,
-  dataTestid: 'Shipment'
+  dataTestid: 'Shipment',
+  searchString: ''
 });
 
 const state = reactive({
@@ -669,7 +673,9 @@ const state = reactive({
   selectedAssembleId: null,
 
   itemFiles: null,
-  range: {
+  // Важно инициализировать фильтры сразу из props, чтобы первый запрос
+  // после обновления страницы ушел уже с полным набором параметров.
+  range: props.range || {
     start: null,
     end: null
   },
@@ -680,10 +686,10 @@ const state = reactive({
   showModalShipments: false,
   showShipmentComplectModal: false,
   isScrolling: false,
-  sortStatusFromProps: [statusShipment.order, statusShipment.overbue],
+  sortStatusFromProps: props.shipmentStatus,
   currentPage: 0,
-  buyerIdFromProps: 0,
-  searchString: '',
+  buyerIdFromProps: props.buyerId || 0,
+  searchString: props.searchString || '',
   searchEnteredString: '',
   showWaybill: false,
   selectedAss: null,
@@ -753,6 +759,21 @@ watch(
 );
 
 watch(
+  () => props.searchString,
+  async newValue => {
+    if (newValue === state.searchString) return;
+
+    // Поисковую строку принимаем извне, чтобы можно было восстановить
+    // состояние таблицы из query-параметров.
+    clearShipments();
+    state.currentPage = 0;
+    state.searchString = newValue || '';
+    state.loader = true;
+    await updateData();
+  }
+);
+
+watch(
   () => props.shipments,
   () => (state.selectedShipments = [])
 );
@@ -786,6 +807,7 @@ const keySearch = async (str: string): Promise<void> => {
     clearShipments();
     state.currentPage = 0;
     state.searchString = str;
+    emit('unmount-search', str);
     await updateData();
   } else {
     state.searchEnteredString = str;
@@ -910,7 +932,7 @@ const updateData = async () => {
   concatShipmentsPagination(res);
 
   if (Array.isArray(props.shipments)) {
-    emit('setProps', shipmentsStore.getShipments.slice(0));
+    emit('unmount-set-props', shipmentsStore.getShipments.slice(0));
   }
 
   const { assembleTime, metaloworkingTime, totalTime } =
@@ -1000,7 +1022,7 @@ const isChecked = (id: number) =>
 
 const checkShipments = (shipment: ModelShipments) => {
   if (props.deleteIcon) {
-    emit('delete', shipment);
+    emit('unmount-delete', shipment);
     return;
   }
 
@@ -1016,7 +1038,7 @@ const checkShipments = (shipment: ModelShipments) => {
     ];
   }
 
-  emit('select', state.selectedShipments);
+  emit('unmount-select', state.selectedShipments);
 };
 
 const handleChangeWarehouseDate = async (

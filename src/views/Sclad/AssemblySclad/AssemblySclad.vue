@@ -301,6 +301,7 @@
 
             <template #search>
               <YSearch
+                v-model="state.searchString"
                 class="large-table__search"
                 data-tour-id="Assembly-ScrollTable"
                 show-history
@@ -934,7 +935,7 @@ const state = reactive({
   currentPage: 0,
   isScrolling: false,
   isArchive: false,
-  searchString: '',
+  searchString: props.q,
   checkColumns: new Set(),
 
   showShipments: false,
@@ -1559,7 +1560,6 @@ const initUser = async (): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
-  state.searchString = '';
   clearPaginationData();
   await initUser();
   await updateData();
