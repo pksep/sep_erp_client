@@ -30,6 +30,24 @@ export const useNotificationStore = defineStore('notification', {
       });
     },
 
+    unreadNotifications: state => {
+      return [...state._notifications]
+        .filter(n => !n.isRead)
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+    },
+
+    readNotifications: state => {
+      return [...state._notifications]
+        .filter(n => n.isRead)
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+    },
+
     getNotifications: state => state._notifications,
     hasMore: state => state._hasMore,
 
@@ -55,7 +73,17 @@ export const useNotificationStore = defineStore('notification', {
         const batch = await api.fetchNotifications(offset);
         const enriched = await api.enrichNotifications(batch);
 
-        this._notifications.push(...enriched);
+        const sorted = enriched.sort((a, b) => {
+          if (a.isRead !== b.isRead) {
+            return a.isRead ? 1 : -1;
+          }
+          return (
+            new Date(b.createdAt as string).getTime() -
+            new Date(a.createdAt as string).getTime()
+          );
+        });
+
+        this._notifications.push(...sorted);
 
         this._hasMore = batch.length >= this._pageSize;
       } catch (err) {
@@ -75,8 +103,15 @@ export const useNotificationStore = defineStore('notification', {
 
         const batch = await api.fetchNotifications(offset);
         const enriched = await api.enrichNotifications(batch);
-
-        this._notifications = enriched;
+        this._notifications = enriched.sort((a, b) => {
+          if (a.isRead !== b.isRead) {
+            return a.isRead ? 1 : -1;
+          }
+          return (
+            new Date(b.createdAt as string).getTime() -
+            new Date(a.createdAt as string).getTime()
+          );
+        });
 
         this._hasMore = batch.length >= this._pageSize;
       } catch (err) {

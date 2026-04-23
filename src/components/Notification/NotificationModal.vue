@@ -20,7 +20,10 @@
     </div>
 
     <div
-      v-else-if="notificationStore.getNotifications.length === 0"
+      v-else-if="
+        notificationStore.unreadNotifications.length === 0 &&
+        notificationStore.readNotifications.length === 0
+      "
       class="notification-modal__empty"
       data-testid="NotificationModal-Empty"
     >
@@ -40,9 +43,19 @@
         @scroll="onScroll"
       >
         <NotificationMessage
-          v-for="item in notificationStore.getNotifications"
-          :key="item.uuid"
-          :data-testid="`NotificationModal-List-Item-${item.uuid}`"
+          v-for="item in notificationStore.unreadNotifications"
+          :key="`NotificationModal-unread-notification-${item.uuid}`"
+          :data-testid="`NotificationModal-List-Unread-Item-${item.uuid}`"
+          :notification="item"
+          @click="onItemClick(item)"
+          @entity-click="handleEntityClick"
+          @read="notificationStore.markRead(item.uuid)"
+        />
+
+        <NotificationMessage
+          v-for="item in notificationStore.readNotifications"
+          :key="`NotificationModal-read-notification-${item.uuid}`"
+          :data-testid="`NotificationModal-List-Read-Item-${item.uuid}`"
           :notification="item"
           @click="onItemClick(item)"
           @entity-click="handleEntityClick"
