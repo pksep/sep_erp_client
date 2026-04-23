@@ -141,9 +141,7 @@ export const useNotificationStore = defineStore('notification', {
       // но для простоты принудительно пересоздаем при вызове из вотчера
       this.cleanupWebSockets();
 
-      const url =
-        import.meta.env.VITE_NOTIFICATION_SERVICE_URL ||
-        'http://localhost:3001';
+      const url = import.meta.env.VITE_NOTIFICATION_SERVICE_URL;
 
       this._socket = io(`${url}/notifications`, {
         auth: {
@@ -167,6 +165,7 @@ export const useNotificationStore = defineStore('notification', {
       });
 
       this._socket.on('connect_error', err => {
+        console.log(err);
         console.error('WebSocket: ошибка подключения:', err.message);
       });
     },
