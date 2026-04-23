@@ -44,6 +44,7 @@
             :is-loading="stateTable.loader"
             :is-paginating="stateTable.isPaginating"
             :orders="stateTable.items"
+            :search-value="stateTable.searchString"
             @unmount-save-waybill="unmountChangeWaybill"
             @unmount-scroll="callPagination"
             @unmount-search="unmountSearch"
@@ -126,7 +127,7 @@ const printPage = () => {
     targetStyles: ['*'],
     documentTitle: 'Расход со склада',
     font_size: '10pt',
-    maxWidth: '100%',
+    maxWidth: 100,
     style: `
       @media print {
         * {
@@ -134,7 +135,7 @@ const printPage = () => {
           height: auto !important;
         }
         body {
-          zoom: 0.8;
+          zoom: 0.7;
         }
       }
     `
