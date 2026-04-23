@@ -144,11 +144,11 @@ export const useNotificationStore = defineStore('notification', {
       const url = import.meta.env.VITE_NOTIFICATION_SERVICE_URL;
 
       this._socket = io(url, {
-        path: '/api/notifications',
+        path: '/api/ws/notifications',
         auth: {
           token: `Bearer ${token}`
         },
-        transports: ['websocket', 'polling'],
+        transports: ['websocket'],
         reconnection: true,
         reconnectionAttempts: 5
       });
@@ -166,7 +166,6 @@ export const useNotificationStore = defineStore('notification', {
       });
 
       this._socket.on('connect_error', err => {
-        console.log(err);
         console.error('WebSocket: ошибка подключения:', err.message);
       });
     },
