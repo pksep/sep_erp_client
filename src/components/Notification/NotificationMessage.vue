@@ -78,30 +78,25 @@
           @click="handleTitleClick"
         ></span>
       </div>
-      <div
-        class="modal-notification-description"
-        :data-testid="`NotificationMessage-${notification.uuid}-Description`"
-      >
+      <div class="modal-notification-description">
         <p
           v-html="notification.message"
+          ref="descriptionRef"
           class="modal-notification-description-text"
           :class="{
             'modal-notification-description-text--expanded': isExpanded
           }"
-          :data-testid="`NotificationMessage-${notification.uuid}-Description-Text`"
-          :style="descriptionStyle"
         ></p>
-        <span
+
+        <YIcon
           v-if="isOverflowing"
-          class="modal-notification-expand-btn"
-          :data-testid="`NotificationMessage-${notification.uuid}-Description-ExpandBtn`"
+          class="modal-notification-chevron-btn chevron-overlay"
+          :class="{
+            'modal-notification-chevron-btn--expanded': isExpanded
+          }"
+          :name="'right-small'"
           @click.stop="toggleExpand"
-        >
-          <YIcon
-            :data-testid="`NotificationMessage-${notification.uuid}-Description-ExpandBtn-Icon`"
-            :name="isExpanded ? 'close-small' : 'right-small'"
-          />
-        </span>
+        />
       </div>
     </div>
 
@@ -121,8 +116,7 @@
 import type { INotification } from '@/api/notification-api';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-
-import { ref, computed } from 'vue';
+import { nextTick, onMounted, ref, watch } from 'vue';
 
 const EVENT_ICON_MAP: Record<string, string> = {
   create: 'add-plus',
@@ -144,20 +138,25 @@ const props = defineProps<{
 const emit = defineEmits(['click', 'action', 'read', 'entity-click']);
 
 const isExpanded = ref(false);
-const isOverflowing = computed(() => {
-  if (!props.notification.message) return false;
-  // Считаем длину текста без учета HTML-тегов (например, <mark>), чтобы быть точнее
-  const plainText = props.notification.message.replace(/<[^>]*>/g, '');
-  return plainText.length > 100;
-});
+const isOverflowing = ref(false);
+const descriptionRef = ref<HTMLElement | null>(null);
 
-const descriptionStyle = computed(() => {
-  if (!isOverflowing.value) return {};
+const checkOverflow = async () => {
+  await nextTick();
 
-  return {
-    maxHeight: isExpanded.value ? '1000px' : '45px' // 45px ~ 2 строки
-  };
-});
+  const el = descriptionRef.value;
+  if (!el) return;
+
+  el.style.webkitLineClamp = 'unset';
+
+  const fullHeight = el.scrollHeight;
+
+  el.style.webkitLineClamp = '2';
+
+  const clampedHeight = el.clientHeight;
+
+  isOverflowing.value = fullHeight > clampedHeight + 1;
+};
 
 const toggleExpand = () => {
   isExpanded.value = !isExpanded.value;
@@ -198,6 +197,10 @@ const formatUserName = (fullName?: string): string | null => {
 
   return initials ? `${surname} ${initials}` : surname;
 };
+
+onMounted(checkOverflow);
+
+watch(() => props.notification.message, checkOverflow);
 </script>
 
 <style scoped>
@@ -372,5 +375,33 @@ const formatUserName = (fullName?: string): string | null => {
 .modal-notification-action-button:hover {
   background: var(--primary-color);
   color: var(--white);
+}
+
+.modal-notification-description {
+  position: relative;
+}
+.chevron-overlay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  cursor: pointer;
+}
+
+.modal-notification-chevron-btn {
+  border-radius: 6px;
+  color: var(--color-text);
+}
+.modal-notification-chevron-btn:hover {
+  background-color: var(--accordion-button-hover-background-color);
+}
+.modal-notification-chevron-btn:active {
+  color: var(--accordion-button-active-color);
+  background-color: var(--accordion-button-active-background-color);
+}
+.modal-notification-chevron-btn {
+  transition: all 0.2s ease;
+}
+.modal-notification-chevron-btn--expanded {
+  transform: rotate(90deg);
 }
 </style>
