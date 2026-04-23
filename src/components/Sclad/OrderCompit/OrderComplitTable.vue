@@ -72,6 +72,7 @@
 
     <template #search>
       <YSearch
+        v-model="state.searchValue"
         class="order-complit-table__search"
         show-history
         :data-testid="`${dataTestid}-Search`"
@@ -324,8 +325,7 @@ const state = reactive<{
   isShowComplitModal: boolean;
   isShowProductModal: boolean;
   keyComplectation: number;
-  keyComplit: number;
-  keyProduct: number;
+  searchValue: string;
 }>({
   shComplits: [],
   description: '',
@@ -337,8 +337,7 @@ const state = reactive<{
   isShowComplitModal: false,
   isShowProductModal: false,
   keyComplectation: random(1, 999),
-  keyComplit: random(1, 999),
-  keyProduct: random(1, 999)
+  searchValue: props.searchValue || ''
 });
 
 const unmountScroll = (event: Event): void => {
@@ -380,13 +379,11 @@ const handleOpenComplectetion = (shipment: ModelShipments): void => {
 };
 
 const handleOpenComplit = (complit: ModelShComplit): void => {
-  state.keyComplit = random(1, 999);
   state.selectedComplit = complit;
   state.isShowComplitModal = true;
 };
 
 const handleOpenProduct = (id: number): void => {
-  state.keyProduct = random(1, 999);
   state.selectedProductId = id;
   state.isShowProductModal = true;
 };

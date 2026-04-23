@@ -19,6 +19,7 @@
               class="order-complect__table"
               :is-loading="stateOrderComplitTable.loader"
               :is-paginating="stateOrderComplitTable.isPaginating"
+              :search-value="stateOrderComplitTable.searchString"
               :sh-complits="stateOrderComplitTable.items"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
