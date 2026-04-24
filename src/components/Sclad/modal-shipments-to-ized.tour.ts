@@ -194,7 +194,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Дата плановой готовности склада',
       description:
-        'Ближайшая <a class="link" href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.'
+        'Необходимая дата производства сущности для отгрузки на склад.'
     }
   },
   // 19. Столбец «Кол-во на заказ» (склад)
@@ -204,7 +204,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во на заказ',
-      description: 'Сколько единиц данной сущности заказано на склад.'
+      description: 'Необходимое количество сущностей на заказ.'
     }
   },
   // 20. Столбец «Оприходовано по заказу»
@@ -225,7 +225,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     },
     content: {
       title: 'Всего по заказам',
-      description: 'Суммарное количество сущности по всем заказам на склад.'
+      description: 'Заказано на производстве.'
     }
   },
   // 22. Осталось сделать
@@ -235,8 +235,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     },
     content: {
       title: 'Осталось сделать',
-      description:
-        'Сколько единиц ещё нужно произвести — разница между заказанным и оприходованным количеством.'
+      description: 'Оставшееся количество, необходимое сделать по ЗС.'
     }
   },
 
