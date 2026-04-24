@@ -50,7 +50,7 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="WorkloadExecuterTable-Th-Debt"]' },
     content: {
       title: 'Задолжность',
-      description: 'Объем просроченной нагрузки, перенесенной в текущий период.'
+      description: 'Столбец показывает наличие задолженности по загрузке. Есть задолженность, это значит, что есть операции, у которых дата начала работ, раньше сегодняшнего дня.'
     }
   },
   {

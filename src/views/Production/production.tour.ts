@@ -17,24 +17,21 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Production-Nav-Metal"]' },
     content: {
       title: 'Металлообработка',
-      description:
-        'Раздел для управления металлообработкой деталей.'
+      description: 'Раздел для управления металлообработкой деталей.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Production-Nav-Assembly"]' },
     content: {
       title: 'Сборка',
-      description:
-        'Раздел для управления сборкой СБ и изделий.'
+      description: 'Раздел для управления сборкой СБ и изделий.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Production-Nav-Tasks"]' },
     content: {
       title: 'Производственные задания',
-      description:
-        'Раздел для управления производственными заданиями.'
+      description: 'Раздел для управления производственными заданиями.'
     }
   },
   {
@@ -103,8 +100,8 @@ export const productionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="WorkloadTable-Th-Debt"]' },
     content: {
-      title: 'Задолженность',
-      description: 'Объем просроченной нагрузки, перенесенной в текущий период.'
+      title: 'Задолжность',
+      description: 'Столбец показывает наличие задолженности по загрузке. Есть задолженность, это значит, что есть операции, у которых дата начала работ, раньше сегодняшнего дня.'
     }
   },
   {
@@ -463,4 +460,3 @@ export const productionTour: TourStep[] = [
     }
   }
 ];
-
