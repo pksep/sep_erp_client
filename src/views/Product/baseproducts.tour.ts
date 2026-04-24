@@ -13,16 +13,14 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Filter-Attention"]' },
     content: {
       title: 'Фильтр по отметке',
-      description:
-        'Фильтр позиций с отметкой выделения.'
+      description: 'Фильтр позиций с отметкой выделения.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Filter-Date"]' },
     content: {
       title: 'Сортировка по дате',
-      description:
-        'Сортировка списка по дате создания карточек.'
+      description: 'Сортировка списка по дате создания карточек.'
     }
   },
   {
@@ -37,8 +35,7 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Filter-Discontinued"]' },
     content: {
       title: 'Снято с производства',
-      description:
-        'Фильтр позиций, снятых с производства.'
+      description: 'Фильтр позиций, снятых с производства.'
     }
   },
   // --- ТАБЛИЦА ИЗДЕЛИЙ ---
@@ -46,8 +43,7 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseProducts-Table-Product"]' },
     content: {
       title: 'Таблица Изделий',
-      description:
-        'Таблица изделий.'
+      description: 'Таблица изделий.'
     }
   },
   {
@@ -67,8 +63,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Изделия без тех. операций',
-      description:
-        'Количество изделий без технологических операций.'
+      description: 'Количество изделий без технологических операций.'
     }
   },
   {
@@ -78,8 +73,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Поиск изделий',
-      description:
-        'Поиск по обозначению и наименованию изделия.'
+      description: 'Поиск по обозначению и наименованию изделия.'
     }
   },
   {
@@ -97,8 +91,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Артикул изделия',
-      description:
-        'Артикул изделия.'
+      description: 'Артикул изделия.'
     }
   },
   {
@@ -113,8 +106,7 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseProducts-Table-Cbed"]' },
     content: {
       title: 'Таблица Сборок',
-      description:
-        'Таблица сборочных единиц.'
+      description: 'Таблица сборочных единиц.'
     }
   },
   {
@@ -134,8 +126,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Сборки без операций',
-      description:
-        'Количество сборочных единиц без операций.'
+      description: 'Количество сборочных единиц без операций.'
     }
   },
   {
@@ -169,8 +160,7 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseProducts-Table-Detal"]' },
     content: {
       title: 'Таблица Деталей',
-      description:
-        'Таблица деталей.'
+      description: 'Таблица деталей.'
     }
   },
   {
@@ -190,8 +180,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Детали без операций',
-      description:
-        'Количество деталей без операций.'
+      description: 'Количество деталей без операций.'
     }
   },
   {
@@ -233,8 +222,7 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseProducts-Button-CreateCopy"]' },
     content: {
       title: 'Создать копированием',
-      description:
-        'Создание новой карточки на основе выбранной позиции.'
+      description: 'Создание новой карточки на основе выбранной позиции.'
     }
   },
   {
@@ -248,8 +236,7 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseProducts-Button-Archive"]' },
     content: {
       title: 'Кнопка Архив',
-      description:
-        'Перенос выбранной позиции в архив.'
+      description: 'Перенос выбранной позиции в архив.'
     }
   }
 ];

@@ -7,31 +7,28 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Онлайн табло',
       description:
-        'Сводное табло по сущностям. Здесь смотрят «Заказано по ПЗ», «Заказано», «Готово к комплектации», а в операциях время показывается для 1 шт., всего объема и оставшегося объема.'
+        'Страница отображает общее состояние производства. Здесь можно отслеживать ход выполнения заказов. Используйте переключатель, чтобы перейти между режимами «Металлообработка» и «Сборка».'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Calendar"]' },
     content: {
       title: 'Фильтр по дате',
-      description:
-        'Фильтр списка по выбранному периоду.'
+      description: 'Фильтр списка по выбранному периоду.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Employees"]' },
     content: {
       title: 'Фильтр по сотрудникам',
-      description:
-        'Фильтр позиций по выбранным сотрудникам.'
+      description: 'Фильтр позиций по выбранным сотрудникам.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Operations"]' },
     content: {
       title: 'Тип операции',
-      description:
-        'Фильтр позиций по типу операций.'
+      description: 'Фильтр позиций по типу операций.'
     }
   },
   {
@@ -47,24 +44,21 @@ export const onlineBoardTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BoardFilters-OrderFilter"]' },
     content: {
       title: 'Фильтр по заказам',
-      description:
-        'Фильтр позиций по выбранным заказам.'
+      description: 'Фильтр позиций по выбранным заказам.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Parents"]' },
     content: {
       title: 'Фильтр по родителям',
-      description:
-        'Фильтр по родительским изделиям, сборкам или деталям.'
+      description: 'Фильтр по родительским изделиям, сборкам или деталям.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ProductionFilter"]' },
     content: {
       title: 'Фильтр по производственным заданиям',
-      description:
-        'Фильтр данных по выбранным производственным заданиям.'
+      description: 'Фильтр данных по выбранным производственным заданиям.'
     }
   },
 
@@ -72,16 +66,14 @@ export const onlineBoardTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BoardFilters-Settings"]' },
     content: {
       title: 'Конфигурация таблицы',
-      description:
-        'Настройка видимости колонок таблицы.'
+      description: 'Настройка видимости колонок таблицы.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OnlineBoard-Switch"]' },
     content: {
       title: 'Тип производства',
-      description:
-        'Переключение режима между металлообработкой и сборкой.'
+      description: 'Переключение режима между металлообработкой и сборкой.'
     }
   },
   {
@@ -95,8 +87,7 @@ export const onlineBoardTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTable-Popover"]' },
     content: {
       title: 'Действия',
-      description:
-        'Доступные действия по выбранной позиции.'
+      description: 'Доступные действия по выбранной позиции.'
     }
   },
   {
@@ -131,8 +122,7 @@ export const onlineBoardTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTable-thType"]' },
     content: {
       title: 'Тип',
-      description:
-        'Тип производственной сущности.'
+      description: 'Тип производственной сущности.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -175,8 +165,7 @@ export const onlineBoardTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTable-thUrgencyDate"]' },
     content: {
       title: 'Срочность',
-      description:
-        'Контрольная дата срочности по заказу.'
+      description: 'Контрольная дата срочности по заказу.'
     }
   },
   {
@@ -208,8 +197,7 @@ export const onlineBoardTour: TourStep[] = [
     },
     content: {
       title: 'Готово к комплектации',
-      description:
-        'Количество по текущей сущности, готовое к комплектации.'
+      description: 'Количество по текущей сущности, готовое к комплектации.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -231,8 +219,7 @@ export const onlineBoardTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTable-thItemTime"]' },
     content: {
       title: 'Время на 1 шт',
-      description:
-        'Время производства одной операции в формате ч/мин.'
+      description: 'Время производства одной операции в формате ч/мин.'
     }
   },
   {
@@ -259,3 +246,5 @@ export const onlineBoardTour: TourStep[] = [
     }
   }
 ];
+
+

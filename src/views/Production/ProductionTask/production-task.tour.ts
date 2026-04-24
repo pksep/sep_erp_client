@@ -10,7 +10,7 @@ export const productionTaskTour: TourStep[] = [
     content: {
       title: 'Производственные задания',
       description:
-        'Основной список производственных заданий для планирования и контроля.'
+        'Центральный хаб для управления и отслеживания производственных заданий на сборку и металлообработку.'
     }
   },
 
@@ -55,40 +55,35 @@ export const productionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ProductionTaskTable-thPZNumber"]' },
     content: {
       title: 'Номер ПЗ',
-      description:
-        'Номер производственного задания.'
+      description: 'Номер производственного задания.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ProductionTaskTable-thDateCreate"]' },
     content: {
       title: 'Дата создания',
-      description:
-        'Дата создания производственного задания.'
+      description: 'Дата создания производственного задания.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ProductionTaskTable-thType"]' },
     content: {
       title: 'Тип ПЗ',
-      description:
-        'Тип производственного задания: МО или СБ.'
+      description: 'Тип производственного задания: МО или СБ.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ProductionTaskTable-thDueDate"]' },
     content: {
       title: 'Дата выполнения',
-      description:
-        'Плановая дата выполнения ПЗ или фактическая дата отметки.'
+      description: 'Плановая дата выполнения ПЗ или фактическая дата отметки.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ProductionTaskTable-thDescription"]' },
     content: {
       title: 'Описание',
-      description:
-        'Описание или комментарий к производственному заданию.'
+      description: 'Описание или комментарий к производственному заданию.'
     }
   },
   {
@@ -105,8 +100,7 @@ export const productionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ProductionTask-CreateButton"]' },
     content: {
       title: 'Создание ПЗ',
-      description:
-        'Создание нового производственного задания.'
+      description: 'Создание нового производственного задания.'
     }
   },
 
@@ -148,8 +142,7 @@ export const productionTaskTour: TourStep[] = [
     },
     content: {
       title: 'Меню действий',
-      description:
-        'Доступные действия по выбранному исполнителю.'
+      description: 'Доступные действия по выбранному исполнителю.'
     },
     options: { placement: 'left' }
   },
@@ -157,8 +150,7 @@ export const productionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ProductionTask-Executors-thTabel"]' },
     content: {
       title: 'Табельный номер',
-      description:
-        'Табельный номер сотрудника.'
+      description: 'Табельный номер сотрудника.'
     },
     options: { placement: 'left' }
   },
@@ -166,8 +158,7 @@ export const productionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ProductionTask-Executors-thName"]' },
     content: {
       title: 'ФИО',
-      description:
-        'ФИО исполнителя.'
+      description: 'ФИО исполнителя.'
     },
     options: { placement: 'left' }
   },
@@ -190,3 +181,4 @@ export const productionTaskTour: TourStep[] = [
     options: { placement: 'left' }
   }
 ];
+

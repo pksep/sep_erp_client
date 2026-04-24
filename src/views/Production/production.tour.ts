@@ -10,7 +10,7 @@ export const productionTour: TourStep[] = [
     content: {
       title: 'Производство',
       description:
-        'Раздел объединяет основные страницы и сводки по производству. Отсюда переходят в «Металлообработку», «Сборку», «Производственные задания», «Онлайн табло» и «Онлайн табло по ПЗ», а ниже смотрят загрузку, сводки по сотрудникам и оборудованию, а также результаты работ.'
+        'Это главная страница производства. Здесь вы можете управлять производственными процессами и отслеживать их выполнение.'
     }
   },
   {
@@ -90,40 +90,35 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="WorkloadTable-Th-Number"]' },
     content: {
       title: '№',
-      description:
-        'Порядковый номер в списке.'
+      description: 'Порядковый номер в списке.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="WorkloadTable-Th-Operation"]' },
     content: {
       title: 'Операция',
-      description:
-        'Операция, которая формирует загрузку ресурса.'
+      description: 'Операция, которая формирует загрузку ресурса.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="WorkloadTable-Th-Debt"]' },
     content: {
       title: 'Задолженность',
-      description:
-        'Объем просроченной нагрузки, перенесенной в текущий период.'
+      description: 'Объем просроченной нагрузки, перенесенной в текущий период.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-0"]' },
     content: {
       title: 'Сегодня',
-      description:
-        'Загрузка ресурса на текущую дату.'
+      description: 'Загрузка ресурса на текущую дату.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-1"]' },
     content: {
       title: 'Завтра',
-      description:
-        'Загрузка ресурса на следующую дату планирования.'
+      description: 'Загрузка ресурса на следующую дату планирования.'
     }
   },
   // Users Accordion
@@ -139,32 +134,28 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="UserTask-Switch"]' },
     content: {
       title: 'Фильтр подразделения',
-      description:
-        'Переключает сводку по выбранному подразделению.'
+      description: 'Переключает сводку по выбранному подразделению.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="UserTask-Print"]' },
     content: {
       title: 'Печать',
-      description:
-        'Печать текущей таблицы пользователей.'
+      description: 'Печать текущей таблицы пользователей.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="UserTable-Th-Actions"]' },
     content: {
       title: 'Действия',
-      description:
-        'Доступные действия по выбранному сотруднику.'
+      description: 'Доступные действия по выбранному сотруднику.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="UserTable-Th-Tabel"]' },
     content: {
       title: 'Табельный номер',
-      description:
-        'Табельный номер сотрудника.'
+      description: 'Табельный номер сотрудника.'
     }
   },
   {
@@ -258,56 +249,49 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="EntityTaskTable-Th-PTNumber"]' },
     content: {
       title: 'Номер ПЗ',
-      description:
-        'Номер производственного задания.'
+      description: 'Номер производственного задания.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="EntityTaskTable-Th-DateCreate"]' },
     content: {
       title: 'Дата создания',
-      description:
-        'Дата создания производственного задания.'
+      description: 'Дата создания производственного задания.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="EntityTaskTable-Th-Type"]' },
     content: {
       title: 'Тип',
-      description:
-        'Тип производственного задания: МО или СБ.'
+      description: 'Тип производственного задания: МО или СБ.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="EntityTaskTable-Th-Time"]' },
     content: {
       title: 'Время выполнения',
-      description:
-        'Расчетное время выполнения задачи.'
+      description: 'Расчетное время выполнения задачи.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="EntityTaskTable-Th-Percent"]' },
     content: {
       title: '% выполнения',
-      description:
-        'Процент выполнения задачи по отметкам.'
+      description: 'Процент выполнения задачи по отметкам.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="EntityTaskTable-Th-DateExec"]' },
     content: {
       title: 'Дата выполнения',
-      description:
-        'Плановая дата выполнения ПЗ или фактическая дата отметки.'
+      description: 'Плановая дата выполнения ПЗ или фактическая дата отметки.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="EntityTaskTable-Th-Desc"]' },
     content: {
       title: 'Описание',
-      description:
-        'Описание или комментарий к производственному заданию.'
+      description: 'Описание или комментарий к производственному заданию.'
     }
   },
   // Equipment Accordion
@@ -323,16 +307,14 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="EquipmentTask-Print"]' },
     content: {
       title: 'Печать',
-      description:
-        'Печать текущей таблицы оборудования.'
+      description: 'Печать текущей таблицы оборудования.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="EquipmentTable-Th-Actions"]' },
     content: {
       title: 'Действия',
-      description:
-        'Доступные действия по выбранному оборудованию.'
+      description: 'Доступные действия по выбранному оборудованию.'
     }
   },
   {
@@ -420,8 +402,7 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Results-Calendar"]' },
     content: {
       title: 'Календарь',
-      description:
-        'Период, за который показаны результаты работ.'
+      description: 'Период, за который показаны результаты работ.'
     }
   },
   {
@@ -449,8 +430,7 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultsTable-Th-Tabel"]' },
     content: {
       title: 'Табель',
-      description:
-        'Табельный номер сотрудника.'
+      description: 'Табельный номер сотрудника.'
     }
   },
   {
@@ -464,16 +444,14 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultsTable-Th-CountPos"]' },
     content: {
       title: 'Кол-во позиций',
-      description:
-        'Количество позиций, закрытых отметками за период.'
+      description: 'Количество позиций, закрытых отметками за период.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ResultsTable-Th-CountEntity"]' },
     content: {
       title: 'Кол-во сущностей',
-      description:
-        'Количество сущностей, по которым были отметки за период.'
+      description: 'Количество сущностей, по которым были отметки за период.'
     }
   },
   {
@@ -485,3 +463,4 @@ export const productionTour: TourStep[] = [
     }
   }
 ];
+

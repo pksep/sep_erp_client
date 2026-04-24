@@ -9,16 +9,14 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BasePage-Title"]' },
     content: {
       title: 'Производственные задания по оборудованию',
-      description:
-        'Рабочий список операций для выбранного оборудования.'
+      description: 'Страница отображает список производственных заданий, назначенных на выбранное оборудование.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Label"]' },
     content: {
       title: 'Оборудование',
-      description:
-        'Оборудование, для которого открыт список операций.'
+      description: 'Оборудование, для которого открыт список операций.'
     }
   },
   // Workload Accordion
@@ -51,8 +49,7 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="WorkloadExecuterTable-Th-Debt"]' },
     content: {
       title: 'Задолжность',
-      description:
-        'Объем просроченной нагрузки, перенесенной в текущий период.'
+      description: 'Объем просроченной нагрузки, перенесенной в текущий период.'
     }
   },
   {
@@ -61,8 +58,7 @@ export const taskByEquipmentTour: TourStep[] = [
     },
     content: {
       title: 'Дата',
-      description:
-        'Загрузка ресурса на конкретную дату.'
+      description: 'Загрузка ресурса на конкретную дату.'
     }
   },
   {
@@ -71,8 +67,7 @@ export const taskByEquipmentTour: TourStep[] = [
     },
     content: {
       title: 'Дата',
-      description:
-        'Загрузка ресурса на конкретную дату.'
+      description: 'Загрузка ресурса на конкретную дату.'
     }
   },
   // Filters
@@ -80,32 +75,28 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Date"]' },
     content: {
       title: 'Дата',
-      description:
-        'Дата начала планирования для выбранного оборудования.'
+      description: 'Дата начала планирования для выбранного оборудования.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Time"]' },
     content: {
       title: 'Время',
-      description:
-        'Время начала планирования для выбранного оборудования.'
+      description: 'Время начала планирования для выбранного оборудования.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Range"]' },
     content: {
       title: 'Диапазон дат',
-      description:
-        'Фильтр работ по выбранному диапазону дат.'
+      description: 'Фильтр работ по выбранному диапазону дат.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
     content: {
       title: 'Конфигурация таблиц',
-      description:
-        'Настройка видимости колонок таблицы.'
+      description: 'Настройка видимости колонок таблицы.'
     }
   },
   // Search
@@ -121,16 +112,14 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Drag"]' },
     content: {
       title: 'Перетаскивание',
-      description:
-        'Изменение порядка операций в очереди оборудования.'
+      description: 'Изменение порядка операций в очереди оборудования.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Popup"]' },
     content: {
       title: 'Меню действий',
-      description:
-        'Доступные действия по выбранной позиции.'
+      description: 'Доступные действия по выбранной позиции.'
     }
   },
   {
@@ -173,8 +162,7 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Mark"]' },
     content: {
       title: 'Создать отметку',
-      description:
-        'Создание отметки выполнения по операции.'
+      description: 'Создание отметки выполнения по операции.'
     }
   },
   {
@@ -209,29 +197,31 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
     content: {
       title: 'Начало работ',
-      description: 'Начало работ это самая ранняя дата начала работ на самое раннее производственное задание.'
+      description:
+        'Начало работ это самая ранняя дата начала работ на самое раннее производственное задание.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-RequiredTime"]' },
     content: {
       title: 'Дата требуемой готовности',
-      description: 'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию самой последней операции.'
+      description:
+        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию самой последней операции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]' },
     content: {
       title: 'Дата планируемой готовности',
-      description: 'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля даты плановой готовности на операцию.'
+      description:
+        'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля даты плановой готовности на операцию.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
     content: {
       title: 'Дельта по времени',
-      description:
-        'Разница между плановой и требуемой готовностью.'
+      description: 'Разница между плановой и требуемой готовностью.'
     }
   },
   {
@@ -261,7 +251,8 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]' },
     content: {
       title: 'Время на изготовление',
-      description: 'Время производства одной операции в формате ч/мин, умноженное на оставшееся количество отметок по операции.'
+      description:
+        'Время производства одной операции в формате ч/мин, умноженное на оставшееся количество отметок по операции.'
     }
   },
   {
@@ -330,3 +321,4 @@ export const taskByEquipmentTour: TourStep[] = [
     }
   }
 ];
+
