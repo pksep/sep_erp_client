@@ -152,18 +152,24 @@ onMounted(async () => {
   display: grid;
   grid-template-rows: auto 1fr;
   height: calc(100vh - 100px);
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 .modal-comment__content {
   margin-top: 15px;
-  overflow-y: scroll;
+  overflow-y: auto;
   overflow-x: hidden;
-  width: calc(100% + 18px);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .modal-comment__input {
   background-color: var(--white);
   width: 100%;
+  min-width: 0;
 }
 
 .modal-comment__input__editor {

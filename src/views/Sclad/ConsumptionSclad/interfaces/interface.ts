@@ -1,7 +1,8 @@
 import {
   ITableEmit,
   ITableItemPopoverOption,
-  ITableLoadProps
+  ITableLoadProps,
+  ITableProps
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
@@ -42,7 +43,8 @@ export interface IConsumptionTableOrder
 
 export interface IConsumptionScladTableProps
   extends IDataTestidProp,
-    ITableLoadProps {
+    ITableLoadProps,
+    ITableProps {
   orders: IConsumptionOrder[];
 }
 

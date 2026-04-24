@@ -39,7 +39,7 @@
     </div>
 
     <YButton
-      class="body-production-result-work__button"
+      class="body-production-result-work__button no-print"
       data-tour-id="Results-Print"
       size="small"
       :data-testid="`${dataTestid}-ButtonPrint`"

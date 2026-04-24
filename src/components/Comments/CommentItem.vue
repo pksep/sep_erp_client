@@ -224,6 +224,7 @@ const handleUpdateComment = async (content: string): Promise<void> => {
   border-radius: 10px;
   background-color: var(--background-light-color);
   position: relative;
+  min-width: 0;
 
   &:last-child {
     margin-bottom: auto;
@@ -235,6 +236,8 @@ const handleUpdateComment = async (content: string): Promise<void> => {
   background-color: var(--white);
   border-radius: 10px;
   border: 0.5px solid var(--border-color);
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 .comment-item-header {
@@ -242,6 +245,7 @@ const handleUpdateComment = async (content: string): Promise<void> => {
   align-items: center;
   gap: 10px;
   height: 35px;
+  min-width: 0;
 }
 
 .comment-item-name {
@@ -249,12 +253,15 @@ const handleUpdateComment = async (content: string): Promise<void> => {
   font-size: 16px;
   line-height: 100%;
   color: var(--text-color);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .comment-item-time {
   font-weight: 400;
   margin-right: auto;
   color: var(--text-neutral-color);
+  min-width: 0;
 }
 
 .comment-item-pin {
@@ -266,10 +273,30 @@ const handleUpdateComment = async (content: string): Promise<void> => {
 .comment-item-html {
   margin-top: 10px;
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .comment-item-html * {
   margin: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.comment-item-html :deep(pre) {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.comment-item-html :deep(code) {
+  white-space: pre-wrap;
+}
+
+.comment-item-html :deep(img),
+.comment-item-html :deep(video),
+.comment-item-html :deep(iframe),
+.comment-item-html :deep(table) {
+  max-width: 100%;
 }
 
 .comment-item-files {
@@ -302,11 +329,13 @@ const handleUpdateComment = async (content: string): Promise<void> => {
 
 .comment-reply-editor {
   padding: 16px;
+  min-width: 0;
 }
 
 .replies {
   display: flex;
   flex-direction: column-reverse;
+  min-width: 0;
 
   & .link {
     margin: 0;

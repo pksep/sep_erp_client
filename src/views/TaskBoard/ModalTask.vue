@@ -752,6 +752,7 @@ watch(
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  overflow-x: hidden;
   min-width: 0;
 }
 
@@ -773,6 +774,8 @@ watch(
   padding-left: 20px;
   padding-top: 20px;
   overflow-y: auto;
+  overflow-x: hidden;
+  min-width: 0;
 }
 
 /* === Шапка === */
@@ -874,6 +877,8 @@ watch(
   padding-top: 16px;
   position: relative;
   z-index: 1;
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 /* === Title input === */

@@ -4,6 +4,147 @@
     :data-testid="`${props.dataTestid}`"
     @unmount-scroll="unmountScroll"
   >
+    <template #colspan>
+      <!-- checkbox -->
+      <col
+        class="no-print"
+        style="width: 50px"
+        :data-testid="`${props.dataTestid}-Table-ColumnCheckbox`"
+      />
+
+      <!-- popover -->
+      <col
+        class="no-print"
+        style="width: 28px"
+        :data-testid="`${props.dataTestid}-Table-ColumnPopover`"
+      />
+
+      <!-- № -->
+      <col
+        style="width: 45px"
+        :class="{
+          'no-print': !props.selectedColumns.has('number')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnNumber`"
+      />
+
+      <!-- Изображения -->
+      <col
+        style="width: 140px"
+        :class="{
+          'no-print': !props.selectedColumns.has('image')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnImage`"
+      />
+
+      <!-- Обозначение -->
+      <col
+        style="width: 140px"
+        :class="{
+          'no-print': !props.selectedColumns.has('designation')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnDesignation`"
+      />
+
+      <!-- Наименование -->
+      <col
+        style="width: 205px"
+        :class="{
+          'no-print': !props.selectedColumns.has('name')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnName`"
+      />
+
+      <!-- Заказано по ПЗ -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('orderedByProduction')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnOrderedByProduction`"
+      />
+
+      <!-- Заказано -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('ordered')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnOrdered`"
+      />
+
+      <!-- Дата плановой готовности склада -->
+      <col
+        style="width: 130px"
+        :class="{
+          'no-print': !props.selectedColumns.has('warehouseReadinessDate')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnWarehouseReadinessDate`"
+      />
+
+      <!-- Требуемое время готовности -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('requiredDate')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnRequiredDate`"
+      />
+
+      <!-- Дата плановой отгрузки -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('dateShipment')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnDateShipment`"
+      />
+
+      <!-- Потребность по заказам склада -->
+      <col
+        style="width: 88px"
+        :class="{
+          'no-print': !props.selectedColumns.has('demand')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnDemand`"
+      />
+
+      <!-- Дефицит с учетом минимального остатка -->
+      <col
+        style="width: 95px"
+        :class="{
+          'no-print': !props.selectedColumns.has('minRemainingDeficit')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnMinRemainingDeficit`"
+      />
+
+      <!-- Кол-во -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('countOnWarehouse')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnCountOnWarehouse`"
+      />
+
+      <!-- Операции -->
+      <col
+        style="width: 95px"
+        :class="{
+          'no-print': !props.selectedColumns.has('operations')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnOperations`"
+      />
+
+      <!-- Готовность в % -->
+      <col
+        style="width: 125px"
+        :class="{
+          'no-print': !props.selectedColumns.has('readness')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnReadness`"
+      />
+    </template>
     <template #head>
       <YHeadTableRow
         class="metalloworking-sclad-table__head-row"
@@ -394,10 +535,10 @@
             class="metalloworking-sclad-table__td link center"
             :class="{
               'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('dateShipment'),
-              'no-print': !props.selectedColumns.has('dateShipment')
+                props.selectedColumns.has('warehouseReadinessDate'),
+              'no-print': !props.selectedColumns.has('warehouseReadinessDate')
             }"
-            :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
+            :data-testid="`${props.dataTestid}-Row${idx}-warehouseReadinessDate`"
             @click.stop="handleOpenEdit(item)"
           >
             {{ item.warehouseReadinessDate }}
@@ -408,10 +549,10 @@
             class="metalloworking-sclad-table__td center"
             :class="{
               'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('dateShipment'),
-              'no-print': !props.selectedColumns.has('dateShipment')
+                props.selectedColumns.has('requiredDate'),
+              'no-print': !props.selectedColumns.has('requiredDate')
             }"
-            :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
+            :data-testid="`${props.dataTestid}-Row${idx}-RequiredDate`"
           >
             {{ item.requiredDate }}
           </YTableTd>
@@ -813,54 +954,24 @@ th.metalloworking-sclad-table__th {
   height: 66px;
   line-height: 100%;
 }
-.metalloworking-sclad-table__th_checkbox {
-  width: 50px;
-}
-
-.metalloworking-sclad-table__th_popover {
-  width: 28px;
-}
-
-.metalloworking-sclad-table__th_number {
-  width: 45px;
-}
-
+.metalloworking-sclad-table__th_checkbox,
+.metalloworking-sclad-table__th_popover,
+.metalloworking-sclad-table__th_number,
 .metalloworking-sclad-table__th_image,
 .metalloworking-sclad-table__th_designation,
-.metalloworking-sclad-table__td_designation {
-  width: 140px;
-}
-
-.metalloworking-sclad-table__th_name {
-  width: 205px;
-}
-
-.metalloworking-sclad-table__th_date-ware-house {
-  width: 130px;
-}
-
+.metalloworking-sclad-table__td_designation,
+.metalloworking-sclad-table__th_name,
+.metalloworking-sclad-table__th_date-ware-house,
 .metalloworking-sclad-table__th_date-required,
 .metalloworking-sclad-table__th_ordered-by-production,
 .metalloworking-sclad-table__th_orderd,
 .metalloworking-sclad-table__th_data-urgency,
 .metalloworking-sclad-table__th_data-shipment,
-.metalloworking-sclad-table__th_count-on-warehouse {
-  width: 100px;
-}
-
-.metalloworking-sclad-table__th_demand {
-  width: 88px;
-  hyphens: auto;
-  overflow: hidden;
-}
-
+.metalloworking-sclad-table__th_count-on-warehouse,
+.metalloworking-sclad-table__th_demand,
 .metalloworking-sclad-table__th_remaining-deficit,
-.metalloworking-sclad-table__th_operations {
-  width: 95px;
-}
-
+.metalloworking-sclad-table__th_operations,
 .metalloworking-sclad-table__th_readness {
-  width: 125px;
 }
 
 th.metalloworking-sclad-table__th_selected {

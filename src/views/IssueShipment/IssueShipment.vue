@@ -10,9 +10,17 @@
       data-testid="IssueShipment-ShipmentsTableBlock-Main"
       data-tour-id="IssueShipment-ShipmentsTableBlock"
       is-show-kit-remnants
+      :buyer-id="state.buyerId"
       :is-sclad="false"
       :is-show-plus="false"
+      :range="state.range"
+      :search-string="state.q"
+      :shipment-status="state.status"
+      @unmount-buyer-id="unmountBuyerId"
+      @unmount-range="unmountRange"
+      @unmount-search="unmountSearch"
       @unmount-select-shipment="unmountSelectShipment"
+      @unmount-shipment-status="unmountShipmentStatus"
     />
 
     <div
@@ -127,15 +135,32 @@ import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import { ModelShipments } from '@pksep/zod-shared';
+import { ModelShipments, statusShipment } from '@pksep/zod-shared';
 import print from 'print-js';
 import { useTour } from '@/extensions/use-tour';
 import { issueShipmentTour } from './issue-shipment.tour';
+import useFilters from '@/extensions/filters/use-filter';
+import { IRangeForDatePicker } from '@pksep/yui';
+
+const props = defineProps<{
+  q?: string;
+  rangeStart?: string | null;
+  rangeEnd?: string | null;
+  buyerId?: string;
+  status?: statusShipment | statusShipment[];
+}>();
 
 const router = useRouter();
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
 const { startThisTour } = useTour('issue-shipment-tour', issueShipmentTour);
+const { setQueries } = useFilters();
+const initialStatus = props.status
+  ? Array.isArray(props.status)
+    ? props.status
+    : [props.status]
+  : [statusShipment.order, statusShipment.overbue];
+
 const state = reactive({
   selectShipments: null,
   tr: null,
@@ -146,11 +171,17 @@ const state = reactive({
   count_pagination: 0,
   new_request_for_table: 0,
   key_data_pickter: 0,
-  range: null,
+  range: {
+    start: props.rangeStart ? new Date(props.rangeStart) : null,
+    end: props.rangeEnd ? new Date(props.rangeEnd) : null
+  },
   val_sort_status: 'Просрочено,Заказано',
   val_change_offset: 0,
   val_sort_buyer_id: 0,
   searchStr: null,
+  q: props.q || '',
+  buyerId: props.buyerId ? Number(props.buyerId) : null,
+  status: initialStatus,
 
   loader: false,
   banDialog: false,
@@ -160,8 +191,41 @@ const state = reactive({
   )
 });
 
+/**
+ * Сохраняет текущие фильтры страницы в query-параметры.
+ */
+const syncQueries = (): void => {
+  setQueries({
+    q: state.q || undefined,
+    buyerId: state.buyerId ? String(state.buyerId) : undefined,
+    rangeStart: state.range.start?.toISOString() || undefined,
+    rangeEnd: state.range.end?.toISOString() || undefined,
+    status: state.status.length ? state.status : undefined
+  });
+};
+
 const unmountSelectShipment = (shipment: ModelShipments): void => {
   state.selectShipments = shipment;
+};
+
+const unmountSearch = (value: string): void => {
+  state.q = value;
+  syncQueries();
+};
+
+const unmountBuyerId = (value: number | null): void => {
+  state.buyerId = value;
+  syncQueries();
+};
+
+const unmountRange = (value: IRangeForDatePicker): void => {
+  state.range = value;
+  syncQueries();
+};
+
+const unmountShipmentStatus = (value: statusShipment[]): void => {
+  state.status = value;
+  syncQueries();
 };
 
 const archive = async () => {
@@ -194,6 +258,10 @@ const printPage = () => {
         }
         body {
           zoom: 0.8;
+        }
+
+        .static {
+          position: static !important;
         }
       }
     `
