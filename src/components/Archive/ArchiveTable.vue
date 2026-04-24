@@ -53,21 +53,21 @@
           @unmount-close="closeModal"
         />
       </template>
-      <template v-if="props.data.type === ActionEntityTypes.equipment">
+      <template v-if="props.data?.type === ActionEntityTypes.equipment">
         <ModalEquipmentInformation
           :id="state.parameter"
           :open="state.open"
           @unmount-close="closeModal"
         />
       </template>
-      <template v-if="props.data.type === ActionEntityTypes.inventary">
+      <template v-if="props.data?.type === ActionEntityTypes.inventary">
         <ModalInventaryInformation
           :id="state.parameter"
           :open="state.open"
           @unmount-close="closeModal"
         />
       </template>
-      <template v-if="props.data.type === ActionEntityTypes.document">
+      <template v-if="props.data?.type === ActionEntityTypes.document">
         <ModalOpenFile
           :open="state.open"
           :parametrs="state.parameter"

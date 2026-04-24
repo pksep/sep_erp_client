@@ -82,6 +82,7 @@
 
     <div class="users-block__block" data-testid="UsersBlock-Block-2">
       <StableContactInfo
+        class="users-block__block-info"
         :birthday
         :current-role="currentRole"
         :current-subdivision="currentSubdivision"
@@ -102,6 +103,7 @@
       />
 
       <RequisitsContactInfo
+        class="users-block__block-info"
         :has-access
         :is-created
         :is-edit
@@ -730,7 +732,11 @@ onMounted(async () => {
 .users-block__block {
   display: flex;
   gap: 20px;
-  width: 987px;
+  flex-wrap: wrap;
+}
+
+.users-block__block-info {
+  flex: 1 1 350px;
 }
 
 .users-block__block:nth-child(2) {
