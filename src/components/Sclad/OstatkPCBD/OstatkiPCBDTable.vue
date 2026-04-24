@@ -311,10 +311,10 @@ td.ostatkipcbd-table__body-center {
     width: 112px;
   }
   & th.ostatki-table__th-articl {
-    width: 100px;
+    width: 90px;
   }
   & th.ostatki-table__th-name {
-    width: 175px;
+    width: 130px;
   }
   & th.ostatki-table__th-stock {
     width: 65px;
@@ -328,6 +328,16 @@ td.ostatkipcbd-table__body-center {
   & td.table-yui-kit__td-search {
     border-bottom: 0.5px solid var(--border-color);
   }
+}
+
+.ostatkipcbd-table__table:not(:has(.ostatki-table__th-articl))
+  th.ostatki-table__th-name {
+  width: 155px;
+}
+
+.ostatkipcbd-table__table:not(:has(.ostatki-table__th-articl))
+  th.ostatki-table__th-plannedArrival {
+  width: 104px;
 }
 
 .ostatkipcbd-table__table-wrapper {
