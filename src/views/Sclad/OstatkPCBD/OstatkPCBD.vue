@@ -347,8 +347,12 @@ const loadDetal = async (data: GetRemainsDetalDtoType) => {
 
 <style scoped>
 .ostatki-pcbd__section {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+
   gap: 10px;
+}
+
+.ostatki-pcbd__section > * {
+  flex: 1 1 0;
 }
 </style>

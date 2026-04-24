@@ -4,126 +4,128 @@
       {{ props.title }}
     </h3>
 
-    <YTable
-      class="ostatkipcbd-table__table"
-      is-show-vertical-scroll
-      :data-testid="`${props.dataTestid}-Table`"
-      @unmount-scroll="callPagination"
-    >
-      <template #head>
-        <YHeadTableRow data-testid="OstatkiPCBDTable-Header-Thead">
-          <template
-            v-for="item of state.ostatkiTableItems.header"
-            :key="item.label"
-          >
-            <YTableTh
-              v-if="item.show === props.isShowInKit || item.show === 'both'"
-              :class="`${transformToClasses(item.label, ['ostatki', 'table'])}`"
-              :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
+    <div class="ostatkipcbd-table__table-wrapper">
+      <YTable
+        class="ostatkipcbd-table__table"
+        is-show-vertical-scroll
+        :data-testid="`${props.dataTestid}-Table`"
+        @unmount-scroll="callPagination"
+      >
+        <template #head>
+          <YHeadTableRow data-testid="OstatkiPCBDTable-Header-Thead">
+            <template
+              v-for="item of state.ostatkiTableItems.header"
+              :key="item.label"
             >
-              {{ $tt(item.label) }}
-            </YTableTh>
+              <YTableTh
+                v-if="item.show === props.isShowInKit || item.show === 'both'"
+                :class="`${transformToClasses(item.label, ['ostatki', 'table'])}`"
+                :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
+              >
+                {{ $tt(item.label) }}
+              </YTableTh>
+            </template>
+          </YHeadTableRow>
+        </template>
+
+        <template #search>
+          <YSearch
+            v-model="state.searchString"
+            data-testid="OstatkiPCBDTable-SearchInput"
+            show-history
+            :placeholder="props.keySearchText"
+            @choosed="search"
+            @enter="search"
+          />
+        </template>
+
+        <template #body>
+          <template v-if="isLoading">
+            <YTableRow v-for="l in 30" :key="l" class="ostatkipcbd-table__row">
+              <YTableTd v-for="i in 5" :key="i" class="ostatkipcbd-table__td">
+                <YSkeleton class="ostatkipcbd-table__skeleton" />
+              </YTableTd>
+            </YTableRow>
           </template>
-        </YHeadTableRow>
-      </template>
 
-      <template #search>
-        <YSearch
-          v-model="state.searchString"
-          data-testid="OstatkiPCBDTable-SearchInput"
-          show-history
-          :placeholder="props.keySearchText"
-          @choosed="search"
-          @enter="search"
-        />
-      </template>
+          <template v-else>
+            <YTableRow
+              v-for="item in props.items"
+              :key="item.id"
+              :class="{
+                passive: props.entity?.id === item.id && props.entity?.isPassive
+              }"
+              :data-testid="`OstatkiPCBDTable-Row${item.id}`"
+              :type="
+                props.entity?.id === item.id &&
+                props.entity?.isActive &&
+                'selected'
+              "
+              @click="setItem({ item })"
+              @dblclick="emits('dblclickItem', item.id)"
+            >
+              <YTableTd
+                v-if="!props.isShowInKit"
+                data-testid="OstatkiPCBDTable-Row-Designation"
+              >
+                {{ item.designation }}
+              </YTableTd>
 
-      <template #body>
-        <template v-if="isLoading">
-          <YTableRow v-for="l in 30" :key="l" class="ostatkipcbd-table__row">
+              <YTableTd
+                v-if="!props.isShowInKit"
+                data-testid="OstatkiPCBDTable-Row-Article"
+              >
+                {{ item.articl }}
+              </YTableTd>
+
+              <YTableTd v-else data-testid="OstatkiPCBDTable-Row-Designation">
+                {{ item.designation }}
+              </YTableTd>
+
+              <YTableTd data-testid="OstatkiPCBDTable-Row-Name">
+                <TableNameCell
+                  :attention="item?.attention"
+                  :data-testid="`${dataTestid}-Row${item.id}-Name-TableNameCell`"
+                  :description="item?.description"
+                  :discontinued="item?.discontinued"
+                  :is-link="false"
+                >
+                  {{ item.name }}
+                </TableNameCell>
+              </YTableTd>
+
+              <YTableTd
+                class="ostatkipcbd-table__body-center"
+                data-testid="OstatkiPCBDTable-Row-Stock"
+              >
+                {{ item.quantity }}
+              </YTableTd>
+
+              <YTableTd
+                class="ostatkipcbd-table__body-center"
+                data-testid="OstatkiPCBDTable-Row-PlannedArrival"
+              >
+                {{ item.production_ordered }}
+              </YTableTd>
+
+              <YTableTd
+                v-if="props.isShowInKit"
+                class="ostatkipcbd-table__body-center"
+                data-testid="OstatkiPCBDTable-Row-InKits"
+              >
+                {{ item.in_kit }}
+              </YTableTd>
+            </YTableRow>
+          </template>
+
+          <YTableRow v-if="isPaginating" class="ostatkipcbd-table__row">
             <YTableTd v-for="i in 5" :key="i" class="ostatkipcbd-table__td">
               <YSkeleton class="ostatkipcbd-table__skeleton" />
             </YTableTd>
           </YTableRow>
         </template>
-
-        <template v-else>
-          <YTableRow
-            v-for="item in props.items"
-            :key="item.id"
-            :class="{
-              passive: props.entity?.id === item.id && props.entity?.isPassive
-            }"
-            :data-testid="`OstatkiPCBDTable-Row${item.id}`"
-            :type="
-              props.entity?.id === item.id &&
-              props.entity?.isActive &&
-              'selected'
-            "
-            @click="setItem({ item })"
-            @dblclick="emits('dblclickItem', item.id)"
-          >
-            <YTableTd
-              v-if="!props.isShowInKit"
-              data-testid="OstatkiPCBDTable-Row-Designation"
-            >
-              {{ item.designation }}
-            </YTableTd>
-
-            <YTableTd
-              v-if="!props.isShowInKit"
-              data-testid="OstatkiPCBDTable-Row-Article"
-            >
-              {{ item.articl }}
-            </YTableTd>
-
-            <YTableTd v-else data-testid="OstatkiPCBDTable-Row-Designation">
-              {{ item.designation }}
-            </YTableTd>
-
-            <YTableTd data-testid="OstatkiPCBDTable-Row-Name">
-              <TableNameCell
-                :attention="item?.attention"
-                :data-testid="`${dataTestid}-Row${item.id}-Name-TableNameCell`"
-                :description="item?.description"
-                :discontinued="item?.discontinued"
-                :is-link="false"
-              >
-                {{ item.name }}
-              </TableNameCell>
-            </YTableTd>
-
-            <YTableTd
-              class="ostatkipcbd-table__body-center"
-              data-testid="OstatkiPCBDTable-Row-Stock"
-            >
-              {{ item.quantity }}
-            </YTableTd>
-
-            <YTableTd
-              class="ostatkipcbd-table__body-center"
-              data-testid="OstatkiPCBDTable-Row-PlannedArrival"
-            >
-              {{ item.production_ordered }}
-            </YTableTd>
-
-            <YTableTd
-              v-if="props.isShowInKit"
-              class="ostatkipcbd-table__body-center"
-              data-testid="OstatkiPCBDTable-Row-InKits"
-            >
-              {{ item.in_kit }}
-            </YTableTd>
-          </YTableRow>
-        </template>
-
-        <YTableRow v-if="isPaginating" class="ostatkipcbd-table__row">
-          <YTableTd v-for="i in 5" :key="i" class="ostatkipcbd-table__td">
-            <YSkeleton class="ostatkipcbd-table__skeleton" />
-          </YTableTd>
-        </YTableRow>
-      </template>
-    </YTable>
+      </YTable>
+    </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -260,9 +262,8 @@ onMounted(async () => {
 </script>
 <style scoped>
 .ostatkipcbd-table__table {
-  margin: 12px;
-  margin-top: 0;
   height: calc(100vh - 221px);
+  width: 100%;
 }
 
 h3.ostatkipcbd-table__title {
@@ -279,6 +280,7 @@ td.ostatkipcbd-table__body-center {
 }
 
 .ostatkipcbd-table {
+  width: 100%;
   background: var(--white);
   display: grid;
   align-content: start;
@@ -292,14 +294,18 @@ td.ostatkipcbd-table__body-center {
 }
 
 .ostatkipcbd-table__table {
-  table-layout: fixed;
   & :deep(.table__head) {
     background-color: var(--white);
   }
   & th,
   td {
-    overflow-wrap: break-word;
     overflow: hidden;
+    hyphens: auto;
+  }
+
+  & td {
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
   & th.ostatki-table__th-designation {
     width: 112px;
@@ -324,8 +330,14 @@ td.ostatkipcbd-table__body-center {
   }
 }
 
-.ostatkipcbd-table__table:has(.scroll-wrapper__track_vertical) {
-  margin-right: 3px;
+.ostatkipcbd-table__table-wrapper {
+  padding: 12px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.ostatkipcbd-table__table-wrapper::-webkit-scrollbar {
+  display: none;
 }
 
 .ostatkipcbd-table__skeleton {

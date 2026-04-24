@@ -655,7 +655,7 @@
             <template #left-icon>
               <YIcon height="16" name="archive" width="16" />
             </template>
-            Archive
+            Архив
           </YButton>
         </div>
       </div>
