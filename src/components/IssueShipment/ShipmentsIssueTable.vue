@@ -854,6 +854,12 @@ const checkShipments = (shipment: ModelShipments) => {
   emit('unmount-select', state.selectedShipments);
 };
 
+const deletePosition = (id: number): void => {
+  rawShipments.value = rawShipments.value.filter(
+    shipments => shipments.id !== id
+  );
+};
+
 onMounted(async () => {
   rawShipments.value = props.shipments
     ? props.shipments?.filter(
@@ -879,7 +885,8 @@ onMounted(async () => {
 
 defineExpose({
   clearAllFilters,
-  updateClearPagination
+  updateClearPagination,
+  deletePosition
 });
 </script>
 

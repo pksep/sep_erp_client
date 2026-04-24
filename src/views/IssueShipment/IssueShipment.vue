@@ -7,6 +7,7 @@
   >
     <template #title> Задачи на отгрузку </template>
     <ShipmentsTableBlock
+      ref="shipmentTableBlock"
       data-testid="IssueShipment-ShipmentsTableBlock-Main"
       data-tour-id="IssueShipment-ShipmentsTableBlock"
       is-show-kit-remnants
@@ -126,7 +127,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, reactive, useTemplateRef } from 'vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
@@ -141,6 +142,8 @@ import { useTour } from '@/extensions/use-tour';
 import { issueShipmentTour } from './issue-shipment.tour';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@pksep/yui';
+import { isClientError } from '@pksep/reqi';
+import useShipments from '@/api/shipments';
 
 const props = defineProps<{
   q?: string;
@@ -152,6 +155,7 @@ const props = defineProps<{
 
 const router = useRouter();
 const shipmentsStore = useShipmentStore();
+const { deleteShipments } = useShipments();
 const authStore = useAuthStore();
 const { startThisTour } = useTour('issue-shipment-tour', issueShipmentTour);
 const { setQueries } = useFilters();
@@ -190,6 +194,8 @@ const state = reactive({
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   )
 });
+
+const shipmentTableBlockRef = useTemplateRef('shipmentTableBlock');
 
 /**
  * Сохраняет текущие фильтры страницы в query-параметры.
@@ -230,9 +236,20 @@ const unmountShipmentStatus = (value: statusShipment[]): void => {
 
 const archive = async () => {
   if (!state.selectShipments) return showMessage('', 'Выберите задачу', 'w');
-  state.loader = true;
-  await shipmentsStore.fetchDeleteShipments(state.selectShipments.id);
-  state.loader = false;
+
+  try {
+    state.loader = true;
+
+    await deleteShipments(state.selectShipments.id);
+    shipmentTableBlockRef.value?.deletePosition(state.selectShipments.id);
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+  } finally {
+    state.loader = false;
+  }
 };
 
 const unmount_promt = async result => {

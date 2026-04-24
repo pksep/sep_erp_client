@@ -47,12 +47,18 @@
               @change="handleChangeDate"
             />
 
-            <YCalendar
-              data-tour-id="TaskByEquipment-Filter-Range"
-              is-range
-              :range
-              @change="handleChangeRange"
-            />
+            <YTooltip
+              hint="Начало работ по операции"
+              position="top-center"
+              :data-testid="`TaskByEquipment-Filter-RangeTooltip`"
+            >
+              <YCalendar
+                data-tour-id="TaskByEquipment-Filter-Range"
+                is-range
+                :range
+                @change="handleChangeRange"
+              />
+            </YTooltip>
 
             <SettingsChip
               v-model="isOpen"
