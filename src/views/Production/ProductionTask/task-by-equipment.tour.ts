@@ -113,7 +113,8 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Drag"]' },
     content: {
       title: 'Перетаскивание',
-      description: 'Изменение порядка операций в очереди оборудования. Измененный порядок не сохраняется между сессиями..'
+      description:
+        'Изменение порядка операций в очереди оборудования. Измененный порядок не сохраняется между сессиями..'
     }
   },
   {
