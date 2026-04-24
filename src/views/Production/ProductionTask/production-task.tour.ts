@@ -181,4 +181,3 @@ export const productionTaskTour: TourStep[] = [
     options: { placement: 'left' }
   }
 ];
-

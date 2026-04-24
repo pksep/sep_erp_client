@@ -246,5 +246,3 @@ export const onlineBoardTour: TourStep[] = [
     }
   }
 ];
-
-

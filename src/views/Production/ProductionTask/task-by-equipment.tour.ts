@@ -9,7 +9,8 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BasePage-Title"]' },
     content: {
       title: 'Производственные задания по оборудованию',
-      description: 'Страница отображает список производственных заданий, назначенных на выбранное оборудование.'
+      description:
+        'Страница отображает список производственных заданий, назначенных на выбранное оборудование.'
     }
   },
   {
@@ -57,8 +58,8 @@ export const taskByEquipmentTour: TourStep[] = [
       element: '[data-tour-id="WorkloadExecuterTable-Th-Date-0"]'
     },
     content: {
-      title: 'Дата',
-      description: 'Загрузка ресурса на конкретную дату.'
+      title: 'Сегодная',
+      description: 'Загрузка ресурса на сегодня..'
     }
   },
   {
@@ -66,8 +67,8 @@ export const taskByEquipmentTour: TourStep[] = [
       element: '[data-tour-id="WorkloadExecuterTable-Th-Date-1"]'
     },
     content: {
-      title: 'Дата',
-      description: 'Загрузка ресурса на конкретную дату.'
+      title: 'Завтра',
+      description: 'Загрузка ресурса на завтра.'
     }
   },
   // Filters
@@ -112,7 +113,7 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Drag"]' },
     content: {
       title: 'Перетаскивание',
-      description: 'Изменение порядка операций в очереди оборудования.'
+      description: 'Изменение порядка операций в очереди оборудования. Измененный порядок не сохраняется между сессиями..'
     }
   },
   {
@@ -321,4 +322,3 @@ export const taskByEquipmentTour: TourStep[] = [
     }
   }
 ];
-
