@@ -37,8 +37,8 @@ export const modalDeficitForObjectTour: TourStep[] = [
       element: '[data-tour-id="ModalDeficitForObject-ObjectDesignationColumn"]'
     },
     content: {
-      title: 'Обозначение сущности',
-      description: 'Конструкторское обозначение текущей сущности.'
+      title: 'Обозначение',
+      description: 'Обозначение сущности.'
     }
   },
   {
@@ -256,7 +256,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'В наборах',
       description:
-        'Количество сущности, уже входящее в наборы. Нажмите на значение, чтобы открыть модальное окно наборов по родителям.'
+        'Сколько единиц уже входит в скомплектованные наборы родителей. Нажмите на значение, чтобы открыть модальное окно наборов по родителям.'
     }
   },
   {
