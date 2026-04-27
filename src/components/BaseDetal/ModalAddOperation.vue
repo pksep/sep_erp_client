@@ -67,9 +67,13 @@
                 Расчет Начала работ для типа операции:
               </template>
 
-              <template #default>
+              <template v-if="state.typeOperation" #default>
                 <template v-if="!state.isLoadingTypeOperation">
-                  {{ WorkStartCalcTypeLabel.automatic }}
+                  {{
+                    WorkStartCalcTypeLabel[
+                      state.typeOperation.workStartCalcType
+                    ]
+                  }}
                 </template>
 
                 <YSkeleton v-else class="modal-add-operation__skeleton-label" />

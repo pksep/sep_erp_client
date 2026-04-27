@@ -35,6 +35,28 @@
 
         <div
           class="modal-operation-teh__block"
+          data-testid="ModalOperationTeh-Content-Block-StartTime"
+        >
+          <div
+            class="modal-operation-teh__block-title"
+            data-testid="ModalOperationTeh-Content-Block-StartTime-Title"
+          >
+            Расчет Начала работ для типа операции:
+          </div>
+
+          <YBaseFilter
+            v-model="state.form.workStartCalcType"
+            class="modal-operation-teh__filter-start-time"
+            default-option="Автоматический"
+            title="Тип расчета:"
+            is-search
+            is-use-anchor
+            :options="optionsStartTime"
+          />
+        </div>
+
+        <div
+          class="modal-operation-teh__block"
           data-testid="ModalOperationTeh-Content-Block-2"
         >
           <div
@@ -320,7 +342,7 @@
 
 <script setup lang="ts">
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment.vue';
-import { IOptionWithHint } from '@/components/interface';
+import { IOption, IOptionWithHint } from '@/components/interface';
 import {
   IModalOperationTehEmit,
   IModalOperationTehProps,
@@ -332,7 +354,9 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { ITableListItem } from '@/UI/Table/interface';
 import TableList from '@/UI/Table/TableList.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
+import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
 import { OperationTehCutType } from '@/views/Settings/enum';
+import { WorkStartCalcType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({
@@ -351,6 +375,29 @@ const usersOptions = computed<IOptionWithHint[]>(() =>
     value: user.login
   }))
 );
+
+const optionsStartTime: IOption<WorkStartCalcType>[] = [
+  {
+    key: WorkStartCalcType.automatic,
+    value: WorkStartCalcTypeLabelEnum.automatic
+  },
+  {
+    key: WorkStartCalcType.byDeficitChildren,
+    value: WorkStartCalcTypeLabelEnum.byDeficitChildren
+  },
+  {
+    key: WorkStartCalcType.byStockOrderDate,
+    value: WorkStartCalcTypeLabelEnum.byStockOrderDate
+  },
+  {
+    key: WorkStartCalcType.prevOperationReadinessDate,
+    value: WorkStartCalcTypeLabelEnum.prevOperationReadinessDate
+  },
+  {
+    key: WorkStartCalcType.nextOperationWorkStart,
+    value: WorkStartCalcTypeLabelEnum.nextOperationWorkStart
+  }
+];
 
 const state = reactive<{
   hashObjet: any;
@@ -372,7 +419,8 @@ const state = reactive<{
     sclad: false,
     preTimeMinute: 0,
     helperTimeMinute: 0,
-    equipmentIds: undefined
+    equipmentIds: undefined,
+    workStartCalcType: WorkStartCalcType.automatic
   },
   isShowEquipmentChooseModal: false,
   equipments: []
@@ -471,7 +519,9 @@ const setForm = (): void => {
     sclad: Boolean(props.typeOperation?.sclad),
     preTimeMinute: Number(props.typeOperation?.preTimeMinute || 0),
     helperTimeMinute: Number(props.typeOperation?.helperTimeMinute || 0),
-    equipmentIds: props.typeOperation?.equipments?.map(eq => eq.id)
+    equipmentIds: props.typeOperation?.equipments?.map(eq => eq.id),
+    workStartCalcType:
+      props.typeOperation?.workStartCalcType || WorkStartCalcType.automatic
   };
 
   state.equipments = props.typeOperation?.equipments || [];
