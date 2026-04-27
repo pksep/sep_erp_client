@@ -28,108 +28,136 @@
           v-if="state.typeObject === RevisionEntityTypes.product"
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Products"
+          :is-loading="state.isLoading"
+          :is-paginating="state.isPaginating"
           :is-type-changed="state.isTypeChanged"
-          :items="[]"
+          :items="state.items"
           :search-string-placeholder="$tt('revision.table.search')"
           :title="$tt('entityNames.product')"
-          :total-count="state.allProductsCount"
+          :total-count="state.itemsTotalCount"
           :type-object="RevisionEntityTypes.product"
           @unmount="unmountTable"
           @unmount-clear-data="productStore.clearProduct"
           @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountProductTable"
+          @unmount-scroll="callPagination"
+          @unmount-search="unmountSearchRevision"
         />
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.cbed"
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Cbeds"
+          :is-loading="state.isLoading"
+          :is-paginating="state.isPaginating"
           :is-type-changed="state.isTypeChanged"
-          :items="state.allCbed"
+          :items="state.items"
           :search-string-placeholder="$tt('revision.table.searchNotProduct')"
           :title="`${$tt('entityNames.cbed')} ${$tt('revision.cbedTableTitle')}`"
-          :total-count="state.totalCbedCount"
+          :total-count="state.itemsTotalCount"
           :type-object="RevisionEntityTypes.cbed"
           @unmount="unmountTable"
           @unmount-clear-data="cbedStore.clearAllCbed"
           @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountCbedTable"
+          @unmount-scroll="callPagination"
+          @unmount-search="unmountSearchRevision"
         />
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.detal"
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Detals"
+          :is-loading="state.isLoading"
+          :is-paginating="state.isPaginating"
           :is-type-changed="state.isTypeChanged"
-          :items="state.allDetal"
+          :items="state.items"
           :search-string-placeholder="$tt('revision.table.searchNotProduct')"
           :title="`${$tt('entityNames.detal')} ${$tt('revision.detalTableTitle')}`"
-          :total-count="state.allDetalCount"
+          :total-count="state.itemsTotalCount"
           :type-object="RevisionEntityTypes.detal"
           @unmount="unmountTable"
           @unmount-clear-data="detalStore.clearDetal"
           @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountDetalTable"
+          @unmount-scroll="callPagination"
+          @unmount-search="unmountSearchRevision"
         />
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.material"
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Materials"
+          :is-loading="state.isLoading"
+          :is-paginating="state.isPaginating"
           :is-type-changed="state.isTypeChanged"
-          :items="state.getAllMaterials"
+          :items="state.items"
           :search-string-placeholder="$tt('revision.table.searchMaterial')"
           :title="$tt('entityNames.material')"
-          :total-count="state.getMaterialCount"
+          :total-count="state.itemsTotalCount"
           :type-object="RevisionEntityTypes.material"
           @unmount="unmountTable"
           @unmount-clear-data="materialStore.clearMaterial"
           @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountMaterialTable"
+          @unmount-scroll="callPagination"
+          @unmount-search="unmountSearchRevision"
         />
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.instrument"
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Instruments"
+          :is-loading="state.isLoading"
+          :is-paginating="state.isPaginating"
           :is-type-changed="state.isTypeChanged"
-          :items="state.getAllInstruments"
+          :items="state.items"
           :search-string-placeholder="$tt('revision.table.searchMaterial')"
           :title="$tt('entityNames.instrument')"
-          :total-count="state.getInstrumentCount"
+          :total-count="state.itemsTotalCount"
           :type-object="RevisionEntityTypes.instrument"
           @unmount="unmountTable"
           @unmount-clear-data="instrumentStore.clearInstrument"
           @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountInstrumentTable"
+          @unmount-scroll="callPagination"
+          @unmount-search="unmountSearchRevision"
         />
 
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.equipment"
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-equipments"
+          :is-loading="state.isLoading"
+          :is-paginating="state.isPaginating"
           :is-type-changed="state.isTypeChanged"
-          :items="state.getAllEquipment"
+          :items="state.items"
           :search-string-placeholder="$tt('revision.table.searchMaterial')"
           :title="$tt('entityNames.equipment')"
-          :total-count="state.getEquipmentCount"
+          :total-count="state.itemsTotalCount"
           :type-object="RevisionEntityTypes.equipment"
           @unmount="unmountTable"
           @unmount-clear-data="equipmentStore.clearEquipment"
           @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountEquipmentTable"
+          @unmount-scroll="callPagination"
+          @unmount-search="unmountSearchRevision"
         />
 
         <TableRevisionPagination
           v-if="state.typeObject === RevisionEntityTypes.inventary"
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-inventaries"
+          :is-loading="state.isLoading"
+          :is-paginating="state.isPaginating"
           :is-type-changed="state.isTypeChanged"
-          :items="state.getAllInventaries"
+          :items="state.items"
           :search-string-placeholder="$tt('revision.table.searchMaterial')"
           :title="$tt('entityNames.inventary')"
-          :total-count="state.getInventaryCount"
+          :total-count="state.itemsTotalCount"
           :type-object="RevisionEntityTypes.inventary"
           @unmount="unmountTable"
           @unmount-clear-data="inventaryStore.clearInventary"
           @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountInventaryTable"
+          @unmount-scroll="callPagination"
+          @unmount-search="unmountSearchRevision"
         />
         <TableHistoryRevision
           ref="tableRevisionRef"
@@ -186,7 +214,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { reactive, computed, onUnmounted } from 'vue';
+import { reactive, computed, watch, onMounted } from 'vue';
 import { showMessage } from '@/utils/';
 import { useScladStore } from '@/stores/sclad';
 import useScladApi from '@/api/sclad';
@@ -208,6 +236,7 @@ import TableRevisionPagination from '@/components/Sclad/Revision/TableRevisionPa
 import TableHistoryRevision from '@/components/Sclad/Revision/TableHistoryRevision.vue';
 
 import {
+  GetRemainsDtoZodType,
   ModelCbed,
   ModelDetal,
   ModelEquipment,
@@ -225,6 +254,7 @@ import ModalEquipmentInformation from '@/components/Equipment/ModalInformation.v
 import ModalInventaryInformation from '@/components/Inventary/ModalInformation.vue';
 import { useTemplateRef } from 'vue';
 import { isClientError } from '@pksep/reqi';
+import { handleScroll } from '@/utils/pagination';
 
 const route = useRoute();
 
@@ -275,20 +305,12 @@ const state = reactive({
   typeObject: RevisionEntityTypes.product,
   selectedItemName: '',
   selectedObjectId: null,
-  getAllMaterials: computed(() => materialStore.getAllMaterials),
-  getMaterialCount: computed(() => materialStore.getMaterialCount),
-  allCbed: computed(() => cbedStore.allCbed),
-  totalCbedCount: computed(() => cbedStore.totalCbedCount),
-  allProduct: computed(() => productStore.allProduct),
-  allProductsCount: computed(() => productStore.allProductsCount),
-  allDetal: computed(() => detalStore.allDetal),
-  allDetalCount: computed(() => detalStore.allDetalCount),
-  getAllInstruments: computed(() => instrumentStore.allInstruments),
-  getInstrumentCount: computed(() => instrumentStore.allInstrumentCount),
-  getAllEquipment: computed(() => equipmentStore.allEquipment),
-  getEquipmentCount: computed(() => equipmentStore.allEquipmentCount),
-  getAllInventaries: computed(() => inventaryStore.getInventary),
-  getInventaryCount: computed(() => inventaryStore.getInventaryCount)
+  searchString: '',
+  page: 0,
+  items: [],
+  itemsTotalCount: 0,
+  isLoading: false,
+  isPaginating: false
 });
 const tableRevisionRef =
   useTemplateRef<InstanceType<typeof TableHistoryRevision>>('tableRevisionRef');
@@ -299,8 +321,8 @@ const isDisabledSwitch = computed<boolean>(() => {
   if (!tableRevision.value || !tableRevisionRef.value) return false;
 
   return (
-    tableRevision.value.state.loader ||
-    tableRevision.value.state.isPaginating ||
+    state.isLoading ||
+    state.isPaginating ||
     tableRevisionRef.value.state.loader ||
     tableRevisionRef.value.state.isPaginating
   );
@@ -354,6 +376,12 @@ const unmountClickTable = async (data: any): Promise<void> => {
   }
 };
 
+const unmountSearchRevision = async (data: string): Promise<void> => {
+  clearPaginationData();
+  state.searchString = data;
+  await tableRevisionRef.value.clearAllData();
+};
+
 const changeTypeObject = async (data: number): Promise<void> => {
   state.isTypeChanged = true;
   filterType(data);
@@ -369,10 +397,12 @@ const unmountTable = async (data: any): Promise<void> => {
     const result = await putRemains(data);
 
     if (result) {
-      // Сохраняем актуальную ревизию в сторе после успешного ответа API.
-      scladStore.setRevision(result);
-
       tableRevision.value?.closeConfirmModal();
+
+      const item = state.items.find(item => item.id === data.entityId);
+
+      item.quantity = data.quantity;
+
       return showMessage('', 'Количество изменено', 's');
     }
 
@@ -420,8 +450,74 @@ const filterType = (inx: number): void | boolean => {
   }
 };
 
-onUnmounted(async () => {
+const updateData = async (entityId: number = null): Promise<void> => {
+  try {
+    const paginationData: GetRemainsDtoZodType = {
+      page: state.page,
+      searchString: state.searchString,
+      entityType: state.typeObject,
+      entityId: null
+    };
+
+    if (entityId) paginationData.entityId = entityId;
+
+    const result = await scladStore.fetchRemainsPagination(paginationData);
+
+    state.itemsTotalCount = result.count;
+    state.items = state.items.concat(
+      result.rows.map(item => ({
+        ...item,
+        modalQuantity: Number(item.quantity)
+      }))
+    );
+  } finally {
+    state.isLoading = false;
+  }
+};
+
+const clearPaginationData = (): void => {
+  state.page = 0;
+  state.searchString = '';
+  scladStore.clearRemains();
+  state.items = [];
+};
+
+const paginationFetch = async (): Promise<void> => {
+  try {
+    state.page += 1;
+    state.isPaginating = true;
+    await updateData();
+  } catch {
+    state.page--;
+  } finally {
+    state.isPaginating = false;
+  }
+};
+
+const callPagination = (event: Event): void => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.itemsTotalCount,
+    itemsLength: state.items.length,
+    state: state,
+    scrollElement: '.revision__table-pagination'
+  });
+};
+
+watch(
+  () => state.typeObject,
+  async () => {
+    clearPaginationData();
+    state.isLoading = true;
+    await updateData();
+  }
+);
+
+onMounted(async () => {
+  state.isLoading = true;
   const entityId = Number(route.params.entityId);
+  updateData(entityId);
 
   switch (route.params.entityType) {
     case RevisionEntityTypes.product:

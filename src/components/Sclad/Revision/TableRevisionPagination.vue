@@ -10,7 +10,7 @@
       class="revision__table-pagination"
       :column-count="countColumn"
       :data-testid="`${props.dataTestid}-Table`"
-      @unmount-scroll="callPagination"
+      @unmount-scroll="unmountScroll"
     >
       <template #colspan>
         <col
@@ -88,7 +88,7 @@
       </template>
 
       <template #body>
-        <template v-if="state.loader">
+        <template v-if="props.isLoading">
           <YTableRow v-for="l in 25" :key="l" class="revision__row">
             <YTableTd v-for="i in countColumn" :key="i" class="revision__td">
               <YSkeleton class="revision__skeleton" />
@@ -98,7 +98,7 @@
 
         <template v-else>
           <YTableRow
-            v-for="item in state.items"
+            v-for="item in items"
             :key="item.id"
             class="td-row"
             :data-testid="`TableRevisionPagination-TableRow-Item${item.id}`"
@@ -170,7 +170,7 @@
           </YTableRow>
         </template>
 
-        <YTableRow v-if="state.isPaginating" class="revision__row">
+        <YTableRow v-if="props.isPaginating" class="revision__row">
           <YTableTd v-for="i in countColumn" :key="i" class="revision__td">
             <YSkeleton class="revision__skeleton" />
           </YTableTd>
@@ -196,22 +196,12 @@
   </div>
 </template>
 <script setup lang="ts">
-import {
-  reactive,
-  onMounted,
-  computed,
-  watch,
-  defineAsyncComponent
-} from 'vue';
+import { reactive, onMounted, computed, defineAsyncComponent } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useScladStore } from '@/stores/sclad';
-import { handleScroll } from '@/utils/pagination';
-import { useRoute } from 'vue-router';
 import { showMessage, toPascalCase } from '@/utils';
 import { $tt, transformToClasses } from '@/utils/translate';
 import { revisionTableItems } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import { GetRemainsDtoZodType } from '@pksep/zod-shared';
 import type {
   ITableRevisionPaginationProps,
   IRevisionEmits
@@ -221,8 +211,6 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
 );
-
-const route = useRoute();
 
 const getRevisionTableHeaderTourId = (label: string) => {
   switch (label) {
@@ -238,7 +226,6 @@ const getRevisionTableHeaderTourId = (label: string) => {
 };
 
 const authStore = useAuthStore();
-const scladStore = useScladStore();
 const props = withDefaults(defineProps<ITableRevisionPaginationProps>(), {
   totalCount: 0,
   items: () => [],
@@ -254,10 +241,7 @@ const state = reactive({
   updateQuantity: 0,
   tempQuantity: 0,
   selected: null,
-  page: 0,
-  loader: false,
   items: [],
-  isPaginating: false,
   revisionTableItems,
   searchString: '',
   userId: computed(() => authStore.getAuth?.id),
@@ -274,6 +258,10 @@ const countColumn = computed(() =>
       : 3
 );
 
+const unmountScroll = (e: Event): void => {
+  emit('unmount-scroll', e);
+};
+
 const setValue = (
   item: {
     modalQuantity: number;
@@ -289,10 +277,6 @@ const clickInput = (item): void => {
 };
 
 const clearPaginationData = (): void => {
-  state.page = 0;
-  state.searchString = '';
-  scladStore.clearRemains();
-  state.items = [];
   emit('unmount-clear-data');
 };
 
@@ -324,8 +308,8 @@ const keySearch = async (str: string): Promise<void> => {
   if (str !== '') {
     state.searchString = str.trim();
   }
-  state.loader = true;
-  await updateData();
+
+  emit('unmount-search', state.searchString);
 };
 
 /**
@@ -391,74 +375,8 @@ const unmountPrompt = (): void | false => {
   emit('unmount', data);
 };
 
-const updateData = async (entityId: number = null): Promise<void> => {
-  try {
-    const paginationData: GetRemainsDtoZodType = {
-      page: state.page,
-      searchString: state.searchString,
-      entityType: props.typeObject,
-      entityId: null
-    };
-
-    if (entityId) paginationData.entityId = entityId;
-
-    const result = await scladStore.fetchRemainsPagination(paginationData);
-
-    state.items = state.items.concat(
-      result.rows.map(item => ({
-        ...item,
-        modalQuantity: Number(item.quantity)
-      }))
-    );
-  } finally {
-    state.loader = false;
-  }
-};
-
-const paginationFetch = async (): Promise<void> => {
-  try {
-    state.page += 1;
-    state.isPaginating = true;
-    await updateData();
-  } catch {
-    state.page--;
-  } finally {
-    state.isPaginating = false;
-  }
-};
-
-const callPagination = (event: Event): void => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: props.totalCount,
-    itemsLength: props.items.length,
-    state: state,
-    scrollElement: '.revision__table-pagination'
-  });
-};
-
-watch(
-  () => props.typeObject,
-  async () => {
-    clearPaginationData();
-    state.loader = true;
-    await updateData();
-  }
-);
-
 onMounted(async () => {
-  let entityId = null;
   emit('unmount-clear-data');
-  if (
-    route.params.entityId !== 'null' &&
-    route.params.entityType === props.typeObject &&
-    !props.isTypeChanged
-  )
-    entityId = Number(route.params.entityId);
-
-  state.loader = true;
-  await updateData(entityId);
 });
 
 const clearConfirmFlag = (): void => {
