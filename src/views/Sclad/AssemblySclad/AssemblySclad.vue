@@ -856,7 +856,8 @@ const props = withDefaults(
   }>(),
   {
     sortType: AssembleIzdEnum.all,
-    orderType: OrderTypeEnum.buyer
+    orderType: OrderTypeEnum.buyer,
+    q: ''
   }
 );
 
