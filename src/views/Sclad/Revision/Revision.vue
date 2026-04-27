@@ -29,7 +29,7 @@
           ref="tableRevision"
           data-testid="Revision-TableRevisionPagination-Products"
           :is-type-changed="state.isTypeChanged"
-          :items="state.allProduct"
+          :items="[]"
           :search-string-placeholder="$tt('revision.table.search')"
           :title="$tt('entityNames.product')"
           :total-count="state.allProductsCount"
@@ -372,8 +372,6 @@ const unmountTable = async (data: any): Promise<void> => {
       // Сохраняем актуальную ревизию в сторе после успешного ответа API.
       scladStore.setRevision(result);
 
-      // Перезагружаем текущий тип сущности, чтобы обновить таблицу остатков.
-      filterType(state.selectItem);
       tableRevision.value?.closeConfirmModal();
       return showMessage('', 'Количество изменено', 's');
     }

@@ -206,24 +206,17 @@ import {
 import { useAuthStore } from '@/stores/auth';
 import { useScladStore } from '@/stores/sclad';
 import { handleScroll } from '@/utils/pagination';
-import { useMaterialStore } from '@/stores/material';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
-import { useDetalStore } from '@/stores/detal';
 import { useRoute } from 'vue-router';
 import { showMessage, toPascalCase } from '@/utils';
 import { $tt, transformToClasses } from '@/utils/translate';
 import { revisionTableItems } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import { RevisionEntityTypes, GetRemainsDtoZodType } from '@pksep/zod-shared';
+import { GetRemainsDtoZodType } from '@pksep/zod-shared';
 import type {
   ITableRevisionPaginationProps,
   IRevisionEmits
 } from '@/components/Sclad/Revision/interfaces/interfaces';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
-import { useInstrumentStore } from '@/stores/instrument';
-import { useEquipmentStore } from '@/stores/equipment';
-import { useInventaryStore } from '@/stores/inventary';
 
 const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
@@ -244,13 +237,6 @@ const getRevisionTableHeaderTourId = (label: string) => {
   }
 };
 
-const detalStore = useDetalStore();
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
-const materialStore = useMaterialStore();
-const instrumentStore = useInstrumentStore();
-const equipmentStore = useEquipmentStore();
-const inventaryStore = useInventaryStore();
 const authStore = useAuthStore();
 const scladStore = useScladStore();
 const props = withDefaults(defineProps<ITableRevisionPaginationProps>(), {
@@ -287,13 +273,6 @@ const countColumn = computed(() =>
       ? 4
       : 3
 );
-
-const setItems = (): void => {
-  state.items = props.items.map(item => ({
-    ...item,
-    modalQuantity: +item.quantity || 0
-  }));
-};
 
 const setValue = (
   item: {
@@ -425,21 +404,12 @@ const updateData = async (entityId: number = null): Promise<void> => {
 
     const result = await scladStore.fetchRemainsPagination(paginationData);
 
-    if (props.typeObject === RevisionEntityTypes.detal) {
-      detalStore.addDetalPagination(result);
-    } else if (props.typeObject === RevisionEntityTypes.product) {
-      productStore.addProductsPagination(result);
-    } else if (props.typeObject === RevisionEntityTypes.cbed) {
-      cbedStore.addAllCbedPagination(result as any);
-    } else if (props.typeObject === RevisionEntityTypes.material) {
-      materialStore.pushAllMaterialsPagination(result);
-    } else if (props.typeObject === RevisionEntityTypes.instrument) {
-      instrumentStore.pushAllInstrumentPagination(result);
-    } else if (props.typeObject === RevisionEntityTypes.equipment) {
-      equipmentStore.pushAllEquipmentPagination(result);
-    } else if (props.typeObject === RevisionEntityTypes.inventary) {
-      inventaryStore.pushAllInventaryPagination(result);
-    }
+    state.items = state.items.concat(
+      result.rows.map(item => ({
+        ...item,
+        modalQuantity: Number(item.quantity)
+      }))
+    );
   } finally {
     state.loader = false;
   }
@@ -467,17 +437,6 @@ const callPagination = (event: Event): void => {
     scrollElement: '.revision__table-pagination'
   });
 };
-
-watch(
-  () => props.items,
-  () => {
-    setItems();
-  },
-  {
-    deep: true,
-    immediate: true
-  }
-);
 
 watch(
   () => props.typeObject,

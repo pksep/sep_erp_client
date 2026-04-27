@@ -50,7 +50,6 @@
           :autofocus="props?.autofocus?.confirm"
           :data-testid="`${props.dataTestid}-Content-Buttons-Yes`"
           @click="confirm"
-          @keyup.enter.stop.prevent="confirm"
         >
           {{ confirmLabel }}
         </YButton>

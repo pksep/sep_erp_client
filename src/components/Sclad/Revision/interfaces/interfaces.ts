@@ -1,4 +1,8 @@
-import { ModelRevision, RevisionEntityTypes } from '@pksep/zod-shared';
+import {
+  ModelRemain,
+  ModelRevision,
+  RevisionEntityTypes
+} from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface ITableRevisionProps extends IDataTestidProp {
@@ -11,7 +15,7 @@ export interface ITableRevisionPaginationProps extends IDataTestidProp {
   isTypeChanged: boolean;
   typeObject: RevisionEntityTypes;
   totalCount: number;
-  items: any[];
+  items: ModelRemain[];
   title: string;
   searchStringPlaceholder: string;
 }
