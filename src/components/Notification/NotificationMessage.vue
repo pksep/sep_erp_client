@@ -221,7 +221,7 @@ watch(() => props.notification.message, checkOverflow);
   cursor: pointer;
   border: 1px solid var(--border-color);
   margin-bottom: 15px;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .modal-notification--unread {

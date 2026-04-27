@@ -46,6 +46,7 @@
           <YButton
             v-if="props.displayCloseBtn"
             size="small"
+            class="modal-right__button"
             type="ghost"
             :data-testid="`${props.dataTestid}-Main-CloseButton`"
             @click="closeModal"
@@ -139,6 +140,11 @@ onMounted(() => {
   & :deep(.modal-yui-kit__modal-content) {
     width: clamp(587px, 30vw, max-content);
   }
+}
+
+.modal-right__button {
+  min-height: 22px !important;
+  padding: 0px !important;
 }
 
 .modal-right__content,
