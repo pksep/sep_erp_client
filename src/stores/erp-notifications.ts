@@ -5,6 +5,10 @@ import { useAuthStore } from './auth';
 
 const api = useNotificationApi();
 
+const bc = new BroadcastChannel('notifications-channel');
+
+const TAB_ID = crypto.randomUUID();
+
 export const useNotificationStore = defineStore('notification', {
   state: () => ({
     _notifications: [] as INotification[],
@@ -17,7 +21,9 @@ export const useNotificationStore = defineStore('notification', {
     _queueTimer: null as ReturnType<typeof setTimeout> | null,
 
     _hasMore: true,
-    _pageSize: 20
+    _pageSize: 20,
+    _lastUnreadRequestId: 0,
+    _broadcastTimer: null as ReturnType<typeof setTimeout> | null
   }),
 
   getters: {
@@ -57,6 +63,53 @@ export const useNotificationStore = defineStore('notification', {
   },
 
   actions: {
+    /**
+     * Cross-tab synchronization setup
+     */
+    initCrossTabSync() {
+      bc.onmessage = event => {
+        if (!event.data) return;
+
+        if (event.data.from === TAB_ID) return;
+
+        if (event.data.type === 'UNREAD_UPDATED') {
+          this.setUnreadCount(event.data.count);
+        }
+
+        if (event.data.type === 'SYNC_UNREAD') {
+          this.loadUnreadCount();
+        }
+
+        if (event.data.type === 'SYNC_NOTIFICATIONS') {
+          this.loadNotifications();
+        }
+      };
+
+      window.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          this.loadUnreadCount();
+        }
+      });
+    },
+
+    setUnreadCount(count: number) {
+      this._unreadCount = count;
+    },
+
+    broadcastUnread(count: number) {
+      if (this._broadcastTimer) {
+        clearTimeout(this._broadcastTimer);
+      }
+
+      this._broadcastTimer = setTimeout(() => {
+        bc.postMessage({
+          type: 'UNREAD_UPDATED',
+          count,
+          from: TAB_ID
+        });
+      }, 50);
+    },
+
     resetPagination() {
       this._hasMore = true;
       this._notifications = [];
@@ -145,7 +198,11 @@ export const useNotificationStore = defineStore('notification', {
           this._notifications.length = 50;
         }
 
-        this.loadUnreadCount();
+        const count = await this.loadUnreadCount();
+
+        this.setUnreadCount(count);
+
+        this.broadcastUnread(count);
       } catch (e) {
         console.error('Batch enrichment failed', e);
         batch.forEach(n => this._notifications.unshift(n));
@@ -153,12 +210,22 @@ export const useNotificationStore = defineStore('notification', {
     },
 
     /** Загрузить количество непрочитанных уведомлений (для бейджа) */
-    async loadUnreadCount() {
+    async loadUnreadCount(): Promise<number> {
+      const requestId = ++this._lastUnreadRequestId;
+
       try {
         const result = await api.fetchUnreadCount();
+
+        // защита от race condition
+        if (requestId !== this._lastUnreadRequestId) {
+          return this._unreadCount;
+        }
+
         this._unreadCount = result.count;
+        return result.count;
       } catch (err) {
         console.error('Ошибка загрузки счётчика непрочитанных:', err);
+        return this._unreadCount;
       }
     },
 
@@ -180,9 +247,15 @@ export const useNotificationStore = defineStore('notification', {
     async markRead(notificationUuid: string) {
       try {
         await api.markAsRead(notificationUuid);
+
         const item = this._notifications.find(n => n.uuid === notificationUuid);
         if (item) item.isRead = true;
-        if (this._unreadCount > 0) this._unreadCount--;
+
+        const count = await this.loadUnreadCount();
+
+        this.setUnreadCount(count);
+
+        this.broadcastUnread(count);
       } catch (err) {
         console.error('Ошибка отметки уведомления:', err);
       }
@@ -218,11 +291,17 @@ export const useNotificationStore = defineStore('notification', {
 
       this._socket.on('connect', () => {
         console.log('WebSocket: подключено к сервису уведомлений');
+        this.loadUnreadCount();
       });
 
-      this._socket.on('notification', (notification: INotification) => {
-        this.loadUnreadCount();
+      this._socket.on('notification', async (notification: INotification) => {
         this.enqueueNotification(notification);
+
+        const count = await this.loadUnreadCount();
+
+        this.setUnreadCount(count);
+
+        this.broadcastUnread(count);
       });
 
       this._socket.on('disconnect', reason => {

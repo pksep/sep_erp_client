@@ -61,19 +61,20 @@
           @entity-click="handleEntityClick"
           @read="notificationStore.markRead(item.uuid)"
         />
-
-        <div
-          v-if="notificationStore.hasMore"
-          ref="loadMoreTrigger"
-          class="notification-modal__load-more-trigger"
-        >
-          <YLoader
-            v-if="notificationStore.isLoading"
-            size="small"
-            :data-testid="`NotificationModal-List-Load-More`"
-          />
-        </div>
       </TransitionGroup>
+    </div>
+
+    <div
+      v-if="notificationStore.hasMore"
+      ref="loadMoreTrigger"
+      class="notification-modal__load-more-trigger"
+    >
+      <YLoader
+        v-if="notificationStore.hasMore && notificationStore.isLoading"
+        class="notification-modal__load-more-indicator"
+        title=""
+        :data-testid="`NotificationModal-List-Load-More`"
+      />
     </div>
 
     <template #bottom>
@@ -193,6 +194,7 @@ const unmountCloseModal = () => {
 <style scoped>
 .notification-modal {
   min-width: 587px;
+  overflow: hidden;
 }
 
 .notification-modal :deep(.modal-right__content) {
@@ -220,6 +222,7 @@ const unmountCloseModal = () => {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -230,6 +233,10 @@ const unmountCloseModal = () => {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.notification-modal__list > *:last-child {
+  margin-bottom: 0 !important;
 }
 
 /* Анимации списка */
@@ -248,5 +255,12 @@ const unmountCloseModal = () => {
 /* Обеспечивает плавное перемещение остальных элементов при удалении/вставке */
 .list-leave-active {
   position: absolute;
+}
+
+.notification-modal__load-more-indicator {
+  height: 25px !important;
+}
+.notification-modal__load-more-indicator :deep(.loader__area) {
+  height: inherit !important;
 }
 </style>

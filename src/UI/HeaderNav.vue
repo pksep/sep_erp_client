@@ -237,6 +237,7 @@ watch(
 );
 
 onMounted(() => {
+  notificationStore.initCrossTabSync();
   notificationStore.loadUnreadCount();
 });
 
