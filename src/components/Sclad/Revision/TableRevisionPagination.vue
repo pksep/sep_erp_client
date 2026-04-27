@@ -98,7 +98,7 @@
 
         <template v-else>
           <YTableRow
-            v-for="item in props.items"
+            v-for="item in state.items"
             :key="item.id"
             class="td-row"
             :data-testid="`TableRevisionPagination-TableRow-Item${item.id}`"
@@ -146,7 +146,7 @@
               class="center"
               data-testid="TableRevisionPagination-TableData-Current"
             >
-              {{ item.updateQuantity || item.quantity }}
+              {{ item.quantity }}
             </YTableTd>
 
             <YTableTd
@@ -158,11 +158,13 @@
                 size="small"
                 is-integer
                 :min="0"
-                :model-value="Number(item.quantity)"
+                :model-value="item.modalQuantity"
                 @click.stop="clickInput(item)"
                 @focused.stop="clickItem(item)"
-                @keyup.enter="updateQuantity(item, state.tempQuantity)"
-                @update:model-value="setValue"
+                @keyup.enter.stop.prevent="
+                  updateQuantity(item, item.modalQuantity)
+                "
+                @update:model-value="value => setValue(item, value)"
               />
             </YTableTd>
           </YTableRow>
@@ -175,50 +177,32 @@
         </YTableRow>
       </template>
     </YTable>
-    <YDialog
-      class="table__revision-table__dialog"
-      data-testid="TableRevisionPagination-ConfirmDialog"
-      width="492px"
+
+    <ModalConfirm
+      :is-reset-focus="false"
       :open="state.openDialog"
-      @close="state.openDialog = false"
+      @unmount-close="closeConfirmModal"
+      @unmount-confirm="unmountPrompt"
+      @unmount-end-animation="clearConfirmFlag"
     >
-      <h3
-        class="table__revision-table__dialog-title"
-        data-testid="TableRevisionPagination-ConfirmDialog-Title"
-      >
+      <template #title>
         {{ $tt('revision.dialog.title') }}
-      </h3>
-      <p
-        class="table__revision-table__dialog-paragraph"
-        data-testid="TableRevisionPagination-ConfirmDialog-Paragraph"
-      >
+      </template>
+
+      <template #default>
         {{ $tt('revision.dialog.subtitle') }} {{ state.tempQuantity }}?
-      </p>
-      <div
-        class="table__revision-table__dialog-buttons"
-        data-testid="TableRevisionPagination-ConfirmDialog-Buttons"
-      >
-        <YButton
-          data-testid="TableRevisionPagination-ConfirmDialog-Exit"
-          size="small"
-          type="secondary"
-          @click="state.openDialog = false"
-          >{{ $tt('dialogButtons.exit') }}</YButton
-        >
-        <YButton
-          data-testid="TableRevisionPagination-ConfirmDialog-Approve"
-          size="small"
-          type="primary"
-          @click="unmountPrompt"
-          @keyup.enter="unmountPrompt"
-          >{{ $tt('dialogButtons.approve') }}
-        </YButton>
-      </div>
-    </YDialog>
+      </template>
+    </ModalConfirm>
   </div>
 </template>
 <script setup lang="ts">
-import { reactive, onMounted, computed, watch } from 'vue';
+import {
+  reactive,
+  onMounted,
+  computed,
+  watch,
+  defineAsyncComponent
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useScladStore } from '@/stores/sclad';
 import { handleScroll } from '@/utils/pagination';
@@ -226,9 +210,8 @@ import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useDetalStore } from '@/stores/detal';
-import useRevisionTable from '@/extensions/use-revision-table';
 import { useRoute } from 'vue-router';
-import { toPascalCase } from '@/utils';
+import { showMessage, toPascalCase } from '@/utils';
 import { $tt, transformToClasses } from '@/utils/translate';
 import { revisionTableItems } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -241,6 +224,10 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useInventaryStore } from '@/stores/inventary';
+
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
 
 const route = useRoute();
 
@@ -276,12 +263,14 @@ const emit = defineEmits<IRevisionEmits>();
 const state = reactive({
   isScrolling: false,
   openDialog: false,
+  isConfirmingQuantity: false,
   activeElements: new Set(),
   updateQuantity: 0,
   tempQuantity: 0,
   selected: null,
   page: 0,
   loader: false,
+  items: [],
   isPaginating: false,
   revisionTableItems,
   searchString: '',
@@ -299,27 +288,20 @@ const countColumn = computed(() =>
       : 3
 );
 
-const { updateQuantity, unmountPrompt } = useRevisionTable<typeof state>({
-  state,
-  emit,
-  typeObject: props.typeObject
-});
+const setItems = (): void => {
+  state.items = props.items.map(item => ({
+    ...item,
+    modalQuantity: +item.quantity || 0
+  }));
+};
 
-watch(
-  () => props.typeObject,
-  async () => {
-    clearPaginationData();
-    state.loader = true;
-    await updateData();
-  }
-);
-
-const setValue = (val: number): void => {
-  if (!val) {
-    state.tempQuantity = 0;
-    return;
-  }
-  state.tempQuantity = Number(val);
+const setValue = (
+  item: {
+    modalQuantity: number;
+  },
+  value: string
+): void => {
+  item.modalQuantity = Number(value);
 };
 
 const clickInput = (item): void => {
@@ -331,6 +313,7 @@ const clearPaginationData = (): void => {
   state.page = 0;
   state.searchString = '';
   scladStore.clearRemains();
+  state.items = [];
   emit('unmount-clear-data');
 };
 
@@ -366,6 +349,69 @@ const keySearch = async (str: string): Promise<void> => {
   await updateData();
 };
 
+/**
+ * Открывает диалог подтверждения изменения остатка.
+ * @param entity выбранная складская позиция
+ * @param input новое значение остатка из числового поля
+ */
+const updateQuantity = (entity: any, input: number): void => {
+  // Не открываем диалог повторно, если он уже открыт или идет подтверждение.
+  if (state.openDialog || state.isConfirmingQuantity) return;
+
+  // Сохраняем введенное значение в локальную переменную для валидации.
+  let newCount = input;
+  state.tempQuantity = newCount;
+  // Запоминаем количество, которое уйдет в payload подтверждения.
+  state.updateQuantity = Number(newCount);
+
+  if (isNaN(newCount)) {
+    // Сбрасываем некорректное значение перед показом ошибки.
+    newCount = 0;
+    return showMessage('', 'Неверно переданы параметры', 'e');
+  }
+
+  if (newCount < entity?.in_kit) {
+    // Не разрешаем установить остаток меньше уже собранного количества.
+    return showMessage(
+      '',
+      'Остаток на складе не может быть меньше кол-ва в наборах',
+      'e'
+    );
+  }
+
+  if (entity.quantity === newCount) {
+    return showMessage('', 'Новое остаток не отличается от текущего', 'e');
+  }
+
+  // Открываем подтверждение только после успешной валидации.
+  state.openDialog = true;
+  // Запоминаем выбранную позицию для формирования payload при подтверждении.
+  state.selected = entity;
+};
+
+/**
+ * Подтверждает изменение остатка и отправляет событие родительскому компоненту.
+ */
+const unmountPrompt = (): void | false => {
+  // Без типа сущности невозможно сформировать корректный payload.
+  if (!props.typeObject) return false;
+
+  // Блокируем повторное открытие диалога тем же нажатием Enter после закрытия.
+  state.isConfirmingQuantity = true;
+
+  // Формируем параметры обновления остатка для родительского компонента.
+  const data = {
+    quantity: state.updateQuantity,
+    entityId: state.selected.id,
+    entityType: props.typeObject,
+    userId: state.userId
+  };
+  // Оптимистично показываем новое количество в строке таблицы.
+  state.selected.updateQuantity = data.quantity;
+  // Передаем payload наверх, где выполняется API-запрос и закрытие диалога.
+  emit('unmount', data);
+};
+
 const updateData = async (entityId: number = null): Promise<void> => {
   try {
     const paginationData: GetRemainsDtoZodType = {
@@ -384,7 +430,7 @@ const updateData = async (entityId: number = null): Promise<void> => {
     } else if (props.typeObject === RevisionEntityTypes.product) {
       productStore.addProductsPagination(result);
     } else if (props.typeObject === RevisionEntityTypes.cbed) {
-      cbedStore.addAllCbedPagination(result);
+      cbedStore.addAllCbedPagination(result as any);
     } else if (props.typeObject === RevisionEntityTypes.material) {
       materialStore.pushAllMaterialsPagination(result);
     } else if (props.typeObject === RevisionEntityTypes.instrument) {
@@ -422,6 +468,26 @@ const callPagination = (event: Event): void => {
   });
 };
 
+watch(
+  () => props.items,
+  () => {
+    setItems();
+  },
+  {
+    deep: true,
+    immediate: true
+  }
+);
+
+watch(
+  () => props.typeObject,
+  async () => {
+    clearPaginationData();
+    state.loader = true;
+    await updateData();
+  }
+);
+
 onMounted(async () => {
   let entityId = null;
   emit('unmount-clear-data');
@@ -436,8 +502,21 @@ onMounted(async () => {
   await updateData(entityId);
 });
 
+const clearConfirmFlag = (): void => {
+  state.isConfirmingQuantity = false;
+};
+
+/**
+ * Закрывает модальное окно подверждения изменения
+ */
+const closeConfirmModal = (): void => {
+  // Закрываем диалог подтверждения.
+  state.openDialog = false;
+};
+
 defineExpose({
-  state
+  state,
+  closeConfirmModal
 });
 </script>
 
@@ -483,51 +562,6 @@ th.blue {
 
   & :deep(.input-yui-kit__input) {
     padding: 5px 8px !important;
-  }
-}
-
-.table__revision-table__dialog.dialog-yui-kit {
-  --background: var(--white);
-
-  & :deep(.dialog-yui-kit__dialog-content) {
-    display: grid;
-    gap: 15px;
-    justify-items: center;
-  }
-
-  h3.table__revision-table__dialog-title {
-    font-weight: bold;
-    font-size: 20px;
-    margin: 0;
-    margin-top: 5px;
-  }
-
-  p.table__revision-table__dialog-paragraph {
-    font-size: 14px;
-    font-weight: bold;
-    margin: 0;
-    margin-bottom: 10px;
-    color: var(--text-neutral-color);
-  }
-}
-
-.table__revision-table__dialog.dialog-yui-kit
-  .table__revision-table__dialog-buttons {
-  display: grid;
-  gap: 10px;
-  grid-auto-flow: column;
-  margin-bottom: 5px;
-
-  & button.button-yui-kit {
-    display: grid;
-    width: 170px;
-    height: 35px;
-    padding: 9px 13px;
-    justify-items: center;
-
-    &:first-child {
-      --primary-color: #181818;
-    }
   }
 }
 

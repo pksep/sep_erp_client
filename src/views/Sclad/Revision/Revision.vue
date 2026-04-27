@@ -186,9 +186,10 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { reactive, computed, onBeforeMount } from 'vue';
+import { reactive, computed, onUnmounted } from 'vue';
 import { showMessage } from '@/utils/';
 import { useScladStore } from '@/stores/sclad';
+import useScladApi from '@/api/sclad';
 import { useDetalStore } from '@/stores/detal';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
@@ -223,12 +224,14 @@ import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentI
 import ModalEquipmentInformation from '@/components/Equipment/ModalInformation.vue';
 import ModalInventaryInformation from '@/components/Inventary/ModalInformation.vue';
 import { useTemplateRef } from 'vue';
+import { isClientError } from '@pksep/reqi';
 
 const route = useRoute();
 
 const { startThisTour } = useTour('revision', revisionTour);
 
 const scladStore = useScladStore();
+const { putRemains } = useScladApi();
 const detalStore = useDetalStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -248,7 +251,7 @@ const state = reactive({
     $tt('revisionEntityTypes', RevisionEntityTypes.inventary)
   ],
   isTypeChanged: false,
-  selectItem: 1,
+  selectItem: 0,
   sortRevision: [],
   openModal: {
     cbed: false,
@@ -356,15 +359,37 @@ const changeTypeObject = async (data: number): Promise<void> => {
   filterType(data);
 };
 
+/**
+ * Обновляет остаток выбранной позиции и синхронизирует таблицу ревизии.
+ * @param data параметры обновляемого остатка из таблицы ревизии
+ */
 const unmountTable = async (data: any): Promise<void> => {
-  const result = await scladStore.putRemains(data);
+  try {
+    // Отправляем изменение остатка через API-слой склада.
+    const result = await putRemains(data);
 
-  if (result) {
-    filterType(state.selectItem);
-    return showMessage('', 'Количество изменено', 's');
+    if (result) {
+      // Сохраняем актуальную ревизию в сторе после успешного ответа API.
+      scladStore.setRevision(result);
+
+      // Перезагружаем текущий тип сущности, чтобы обновить таблицу остатков.
+      filterType(state.selectItem);
+      tableRevision.value?.closeConfirmModal();
+      return showMessage('', 'Количество изменено', 's');
+    }
+
+    // Показываем общее сообщение, если API не вернул данные ревизии.
+    showMessage('', 'Произошла ошибка при изменении количества', 'e');
+  } catch (error) {
+    if (isClientError(error)) {
+      // Показываем пользователю сообщение клиентской ошибки из API.
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Не скрываем неизвестные ошибки, чтобы глобальные обработчики получили их.
+    throw error;
   }
-
-  showMessage('', 'Произошла ошибка при изменении количества', 'e');
 };
 
 const filterType = (inx: number): void | boolean => {
@@ -397,7 +422,7 @@ const filterType = (inx: number): void | boolean => {
   }
 };
 
-onBeforeMount(async () => {
+onUnmounted(async () => {
   const entityId = Number(route.params.entityId);
 
   switch (route.params.entityType) {
@@ -412,7 +437,8 @@ onBeforeMount(async () => {
       filterType(1);
       state.entity = await cbedStore.getOneCbEdById({
         id: entityId,
-        modelsInclude: []
+        modelsInclude: [],
+        isExtension: false
       });
       break;
     case RevisionEntityTypes.detal:
