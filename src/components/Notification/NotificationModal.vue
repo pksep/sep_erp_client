@@ -220,10 +220,8 @@ const unmountCloseModal = () => {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-
   display: flex;
   flex-direction: column;
-  gap: 15px;
 }
 
 .notification-modal__loading,

@@ -221,6 +221,7 @@ export const useNotificationStore = defineStore('notification', {
       });
 
       this._socket.on('notification', (notification: INotification) => {
+        this.loadUnreadCount();
         this.enqueueNotification(notification);
       });
 

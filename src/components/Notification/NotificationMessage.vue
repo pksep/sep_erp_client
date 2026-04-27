@@ -59,6 +59,7 @@
         :data-testid="`NotificationMessage-${notification.uuid}-Title`"
       >
         <YTooltip
+          class="modal-notification-tooltip"
           position="top-left"
           :data-testid="`NotificationMessage-${notification.uuid}-Title-Tooltip`"
           :hint="EVENT_LABELS[notification.event] || ''"
@@ -213,13 +214,14 @@ watch(() => props.notification.message, checkOverflow);
   gap: 10px;
   width: 527px;
   background: var(--white);
-  font-size: 14px;
   border-radius: 10px;
   flex: none;
   order: 1;
   flex-grow: 0;
   cursor: pointer;
   border: 1px solid var(--border-color);
+  margin-bottom: 15px;
+  word-break: break-all;
 }
 
 .modal-notification--unread {
@@ -273,8 +275,12 @@ watch(() => props.notification.message, checkOverflow);
 .modal-notification-title {
   display: flex;
   align-items: center;
-  gap: 8px;
   margin-bottom: 6px;
+}
+
+.modal-notification-tooltip {
+  padding-left: 7px;
+  padding-right: 14px;
 }
 
 .modal-notification-icon {
@@ -302,25 +308,30 @@ watch(() => props.notification.message, checkOverflow);
 }
 
 .modal-notification-title-text--create,
+.modal-notification-title-text--create:deep(mark.link),
 .modal-notification-icon--create {
-  color: var(--success-color);
+  color: var(--success-color) !important;
 }
 .modal-notification-title-text--change,
+.modal-notification-title-text--change:deep(mark.link),
 .modal-notification-icon--change {
-  color: var(--warning-color);
+  color: var(--warning-color) !important;
 }
 .modal-notification-title-text--ban,
+.modal-notification-title-text--ban:deep(mark.link),
 .modal-notification-icon--ban {
-  color: var(--error-dark-color);
+  color: var(--error-dark-color) !important;
 }
 .modal-notification-title-text--info,
+.modal-notification-title-text--ban:deep(mark.info),
 .modal-notification-icon--info {
-  color: var(--primary-color);
+  color: var(--primary-color) !important;
 }
 
 .modal-notification-description {
   position: relative;
   margin-bottom: 4px;
+  padding-left: 45px;
 }
 
 .modal-notification-description-text {
@@ -362,7 +373,7 @@ watch(() => props.notification.message, checkOverflow);
 .modal-notification-action-button {
   all: unset;
   font-weight: 500;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--primary-color);
   padding: 6px 12px;
   border: 1px solid var(--primary-color);

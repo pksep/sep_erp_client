@@ -3,6 +3,7 @@ import useNotificationApi, {
   IRoleNotificationSettings,
   IRoleNotificationSetting
 } from '@/api/notification-api';
+import { useNotificationStore } from './erp-notifications';
 
 export const useNotificationSettingsStore = defineStore(
   'notification-settings',
@@ -60,6 +61,9 @@ export const useNotificationSettingsStore = defineStore(
             });
             this.currentRoleSetting = newSetting;
           }
+          const notificationStore = useNotificationStore();
+          await notificationStore.loadUnreadCount();
+
           return true;
         } catch (error) {
           console.error('Ошибка при сохранении настроек уведомлений:', error);
