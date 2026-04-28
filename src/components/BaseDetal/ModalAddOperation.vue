@@ -31,12 +31,7 @@
             :data-testid="`${dataTestid}-OperationHeader`"
           >
             <div :data-testid="`${dataTestid}-Operation`">
-              <div
-                v-if="
-                  operation?.idx !== 1 || props.entityType === IzdType.detal
-                "
-                :data-testid="`${dataTestid}-OperationSelector`"
-              >
+              <div :data-testid="`${dataTestid}-OperationSelector`">
                 <div
                   class="modal-add-operation__filter-wrapper"
                   :data-testid="`${dataTestid}-Operation-Wrapper`"
@@ -51,7 +46,11 @@
                     default-option="Не выбран"
                     title="Тип операции:"
                     is-search
-                    :disabled="!isCanUpdateTechProcess"
+                    :disabled="
+                      !isCanUpdateTechProcess ||
+                      (operation?.idx === 1 &&
+                        props.entityType !== IzdType.detal)
+                    "
                     :options="unwrapTitle(getTypeOperations)"
                     @change="handleSelect"
                   />
