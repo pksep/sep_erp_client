@@ -80,14 +80,21 @@
         ></span>
       </div>
       <div class="modal-notification-description">
-        <p
-          v-html="notification.message"
+        <div
           ref="descriptionRef"
           class="modal-notification-description-text"
           :class="{
             'modal-notification-description-text--expanded': isExpanded
           }"
-        ></p>
+        >
+          <template v-if="notification.changes?.length">
+            <NotificationDiff :changes="notification.changes" />
+          </template>
+
+          <template v-else>
+            {{ notification.message }}
+          </template>
+        </div>
 
         <YIcon
           v-if="isOverflowing"
@@ -118,6 +125,7 @@ import type { INotification } from '@/api/notification-api';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { nextTick, onMounted, ref, watch } from 'vue';
+import NotificationDiff from './NotificationDiff.vue';
 
 const EVENT_ICON_MAP: Record<string, string> = {
   create: 'add-plus',
@@ -138,6 +146,7 @@ const props = defineProps<{
 
 const emit = defineEmits(['click', 'action', 'read', 'entity-click']);
 
+const DESCRIPTION_COLLAPSED_HEIGHT = 52;
 const isExpanded = ref(false);
 const isOverflowing = ref(false);
 const descriptionRef = ref<HTMLElement | null>(null);
@@ -148,15 +157,12 @@ const checkOverflow = async () => {
   const el = descriptionRef.value;
   if (!el) return;
 
-  el.style.webkitLineClamp = 'unset';
-
   const fullHeight = el.scrollHeight;
+  isOverflowing.value = fullHeight > DESCRIPTION_COLLAPSED_HEIGHT + 1;
 
-  el.style.webkitLineClamp = '2';
-
-  const clampedHeight = el.clientHeight;
-
-  isOverflowing.value = fullHeight > clampedHeight + 1;
+  if (!isOverflowing.value) {
+    isExpanded.value = false;
+  }
 };
 
 const toggleExpand = () => {
@@ -201,7 +207,11 @@ const formatUserName = (fullName?: string): string | null => {
 
 onMounted(checkOverflow);
 
-watch(() => props.notification.message, checkOverflow);
+watch(
+  () => [props.notification.message, props.notification.changes],
+  checkOverflow,
+  { deep: true }
+);
 </script>
 
 <style scoped>
@@ -311,21 +321,25 @@ watch(() => props.notification.message, checkOverflow);
 .modal-notification-title-text--create:deep(mark.link),
 .modal-notification-icon--create {
   color: var(--success-color) !important;
+  background-color: var(----background-primary-color);
 }
 .modal-notification-title-text--change,
 .modal-notification-title-text--change:deep(mark.link),
 .modal-notification-icon--change {
   color: var(--warning-color) !important;
+  background-color: var(----background-primary-color);
 }
 .modal-notification-title-text--ban,
 .modal-notification-title-text--ban:deep(mark.link),
 .modal-notification-icon--ban {
   color: var(--error-dark-color) !important;
+  background-color: var(----background-primary-color);
 }
 .modal-notification-title-text--info,
 .modal-notification-title-text--ban:deep(mark.info),
 .modal-notification-icon--info {
   color: var(--primary-color) !important;
+  background-color: var(----background-primary-color);
 }
 
 .modal-notification-description {
@@ -335,9 +349,7 @@ watch(() => props.notification.message, checkOverflow);
 }
 
 .modal-notification-description-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  max-height: 52px;
   overflow: hidden;
   margin: 0;
   line-height: 1.5;
@@ -348,8 +360,8 @@ watch(() => props.notification.message, checkOverflow);
 }
 
 .modal-notification-description-text--expanded {
-  -webkit-line-clamp: unset;
   display: block;
+  max-height: none;
   opacity: 1;
 }
 

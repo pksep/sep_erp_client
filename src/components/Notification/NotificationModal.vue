@@ -68,14 +68,7 @@
       v-if="notificationStore.hasMore"
       ref="loadMoreTrigger"
       class="notification-modal__load-more-trigger"
-    >
-      <YLoader
-        v-if="notificationStore.hasMore && notificationStore.isLoading"
-        class="notification-modal__load-more-indicator"
-        title=""
-        :data-testid="`NotificationModal-List-Load-More`"
-      />
-    </div>
+    ></div>
 
     <template #bottom>
       <div

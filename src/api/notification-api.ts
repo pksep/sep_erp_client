@@ -31,6 +31,7 @@ withAuthGuard(notificationApi);
 
 /** Интерфейс уведомления */
 export interface INotification {
+  changes: any;
   id: number;
   uuid: string;
   event: string;
