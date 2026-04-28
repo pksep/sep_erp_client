@@ -51,6 +51,7 @@
             title="Тип расчета:"
             is-search
             is-use-anchor
+            :disabled="isDisabledTypeStartTime"
             :options="optionsStartTime"
           />
         </div>
@@ -382,14 +383,6 @@ const optionsStartTime: IOption<WorkStartCalcType>[] = [
     value: WorkStartCalcTypeLabelEnum.automatic
   },
   {
-    key: WorkStartCalcType.byDeficitChildren,
-    value: WorkStartCalcTypeLabelEnum.byDeficitChildren
-  },
-  {
-    key: WorkStartCalcType.byStockOrderDate,
-    value: WorkStartCalcTypeLabelEnum.byStockOrderDate
-  },
-  {
     key: WorkStartCalcType.prevOperationReadinessDate,
     value: WorkStartCalcTypeLabelEnum.prevOperationReadinessDate
   },
@@ -429,6 +422,9 @@ const state = reactive<{
 const listEquipments = computed<ITableListItem[]>(() =>
   state.equipments.map(eq => ({ id: eq.id, name: eq.name }))
 );
+
+const isDisabledTypeStartTime = computed<boolean>(() =>
+  state.form.workStartCalcType === WorkStartCalcType.byDeficitChildren || state.form.workStartCalcType === WorkStartCalcType.byStockOrderDate)
 
 watch(
   () => props.open,
