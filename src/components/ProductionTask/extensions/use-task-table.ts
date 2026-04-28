@@ -207,6 +207,16 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     });
   };
 
+  /**
+   * Удаляет производственное задание из списка
+   * @param id
+   */
+  const deleteItem = (id: number): void => {
+    if (state.status === StatusProductionTaskEnum.active)
+      state.items = state.items.filter(item => item.id !== id);
+    state.count--;
+  };
+
   onUnmounted(() => {
     reset();
   });
@@ -220,7 +230,8 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     unmountSearchValue,
     unmountChangeStatus,
     unmountPaginate,
-    reset
+    reset,
+    deleteItem
   };
 };
 

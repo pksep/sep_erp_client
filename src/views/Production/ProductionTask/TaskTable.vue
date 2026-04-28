@@ -184,10 +184,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  StatusProductionTaskEnum,
-  StockOrderType
-} from '@pksep/zod-shared';
+import { StatusProductionTaskEnum, StockOrderType } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
 import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';

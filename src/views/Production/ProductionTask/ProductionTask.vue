@@ -148,6 +148,7 @@
       <ModalOneProductionTaskNew
         :id="state.selectProductionTaskId"
         :open="state.isShowProductionModal"
+        @unmont-delete-last-position="unmountDeleteLastPosition"
         @unmount-change-date="unmountChangeDate"
         @unmount-close="unmountCloseModal"
       />
@@ -203,7 +204,8 @@ const {
   clearPagination,
   unmountChangeStatus,
   unmountSearchValue,
-  unmountPaginate
+  unmountPaginate,
+  deleteItem
 } = useTaskTable({
   decorators: {
     fetch: calle => {
@@ -267,6 +269,12 @@ const unmountChangeDate = (date: Date): void => {
   );
 
   if (task) task.due_data = date;
+};
+
+const unmountDeleteLastPosition = (): void => {
+  unmountCloseModal();
+
+  deleteItem(state.selectProductionTaskId);
 };
 
 /**

@@ -373,8 +373,14 @@ const unmountDeletePosition = async (id: number): Promise<void> => {
     item => item.id !== id
   );
 
-  // пересобираем массив для таблицы
-  setItems();
+  if (state.task.workingPosition.length === 0) {
+    emit('unmont-delete-last-position');
+  } else {
+    // пересобираем массив для таблицы
+    setItems();
+  }
+
+  showMessage('', 'Позиция удалена', 's');
 };
 
 /**
