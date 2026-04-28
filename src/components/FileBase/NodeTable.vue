@@ -80,6 +80,7 @@ watch(
 
 <style scoped>
 .node-table {
+  height: 100%;
   display: grid;
   border-radius: 5px;
   margin-bottom: 50px;
