@@ -53,8 +53,8 @@ export enum DateAlertMessage {
 
 export enum WorkStartCalcTypeLabelEnum {
   automatic = 'Автоматически',
-  byStockOrderDate = 'По дате готовности склада',
-  byDeficitChildren = 'По дефициту детям',
-  prevOperationReadinessDate = '"Расчетная дата готовности" предыдущей операции',
-  nextOperationWorkStart = '"Начало работ" следую'
+  byStockOrderDate = 'По дате заказа на склад',
+  byDeficitChildren = 'По дефициту дочерних изделий',
+  prevOperationReadinessDate = 'По дате готовности предыдущей операции',
+  nextOperationWorkStart = 'По началу работ следующей операции'
 }
