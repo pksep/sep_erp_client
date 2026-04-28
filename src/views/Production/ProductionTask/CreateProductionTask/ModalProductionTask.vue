@@ -29,6 +29,8 @@
         in-modal
         is-search
         :production-operation-type="stateTaskTable.productionOperationType"
+        :production-task-count="stateTaskTable.count"
+        :production-tasks="stateTaskTable.items"
         :show-status="true"
         @unmount-click="selectRows"
         @unmount-scroll="callPagination"
@@ -63,17 +65,15 @@
  * [DiscoveryConditions]:
  * Кликнуть на фильтр Формируем список сборок/Деталей
  */
-import { computed, nextTick, reactive, watch } from 'vue';
-import { useProductionTaskStore } from '@/stores/production-task';
+import { nextTick, reactive, watch } from 'vue';
 import TaskTable from '@/views/Production/ProductionTask/TaskTable.vue';
-import { StockOrderType } from '@pksep/zod-shared';
+import { ModelProductionTask, StockOrderType } from '@pksep/zod-shared';
 import { IModalProductionTaskProps } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import ModalRight from '@/UI/ModalRight.vue';
 import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 
-const productionTaskStore = useProductionTaskStore();
 const {
   callPagination,
   clearPagination,
@@ -90,7 +90,7 @@ const {
         try {
           state.loader = true;
           const res = await calle();
-          if (state.getProductionTask.length <= 20 && stateTaskTable.page < 5) {
+          if (stateTaskTable.items.length <= 20 && stateTaskTable.page < 5) {
             return await paginationFetch();
           }
 
@@ -107,29 +107,42 @@ const props = defineProps<IModalProductionTaskProps>();
 const emits = defineEmits(['select', 'unmount-close']);
 
 const state = reactive({
-  getProductionTask: computed(() => productionTaskStore.getProductionTask),
   selectProductionTask: null,
   loader: false
 });
 
-const selectRows = (item): void => {
+/**
+ * Запоминает выбранное производственное задание из таблицы
+ * @param item - выбранное производственное задание
+ */
+const selectRows = (item: ModelProductionTask): void => {
   state.selectProductionTask = item;
 };
 
+/**
+ * Закрывает модальное окно и сбрасывает выбранное задание
+ */
 const closeModal = () => {
   emits('unmount-close');
   state.selectProductionTask = null;
 };
 
+/**
+ * Передает выбранное производственное задание родительскому компоненту
+ */
 const selectProductionTask = (): void => {
   emits('select', state.selectProductionTask);
   closeModal();
 };
 
+/**
+ * Меняет фильтр типа производственного задания и перезагружает список
+ * @param data - выбранный пункт переключателя
+ */
 const unmountNavOrder = async (
   data: ISwitchEmitItem<number>
 ): Promise<void> => {
-  productionTaskStore.cleanProductionTask();
+  clearPagination();
   await nextTick();
   if (data.index === 1)
     stateTaskTable.productionOperationType = StockOrderType.ass;
@@ -140,6 +153,9 @@ const unmountNavOrder = async (
   await init();
 };
 
+/**
+ * Очищает пагинацию и загружает первую страницу производственных заданий
+ */
 const init = async (): Promise<void> => {
   clearPagination();
   await fetchProductionTask();

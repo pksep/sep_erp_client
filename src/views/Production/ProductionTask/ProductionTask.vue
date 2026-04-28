@@ -54,6 +54,8 @@
               :production-operation-type="
                 stateTaskTable.productionOperationType
               "
+              :production-task-count="stateTaskTable.count"
+              :production-tasks="stateTaskTable.items"
               :search-value="stateTaskTable.searchValue"
               :status="stateTaskTable.status"
               :style="'width: 100%'"
@@ -218,7 +220,7 @@ const {
 });
 
 const state = reactive({
-  getProductionTask: computed(() => productionTaskStore.getProductionTask),
+  getProductionTask: computed(() => stateTaskTable.items),
   userPositions: [],
   getUsers: computed(() => {
     return usersStore.getUsers;
@@ -243,29 +245,58 @@ const state = reactive({
   isLoadingTypeOperationList: false
 });
 
+/**
+ * Закрывает модальное окно производственного задания
+ */
 const unmountCloseModal = (): void => {
   state.isShowProductionModal = false;
 };
 
+/**
+ * Обновляет дату выполнения выбранного задания в store и локальном состоянии таблицы
+ * @param date - новая дата выполнения
+ */
 const unmountChangeDate = (date: Date): void => {
   productionTaskStore.setDueDateProductionTask(
     state.selectProductionTaskId,
     date
   );
+
+  const task = stateTaskTable.items.find(
+    task => task.id === state.selectProductionTaskId
+  );
+
+  if (task) task.due_data = date;
 };
 
+/**
+ * Переключает раскрытие блока операций по металлообработке
+ * @param isOpen - новое состояние блока
+ */
 const unmountToggleMetalloworkingOperation = (isOpen: boolean): void => {
   state.isOpenMetalloworkingOperation = isOpen;
 };
 
+/**
+ * Переключает раскрытие блока операций по сборке
+ * @param isOpen - новое состояние блока
+ */
 const unmountToggleAssemblyOperation = (isOpen: boolean): void => {
   state.isOpenAssemblyOperation = isOpen;
 };
 
+/**
+ * Переключает раскрытие блока исполнителей
+ * @param isOpen - новое состояние блока
+ */
 const unmountToggleUsers = (isOpen: boolean): void => {
   state.isOpenUsers = isOpen;
 };
 
+/**
+ * Обрабатывает выбор строки производственного задания
+ * @param item - выбранное производственное задание
+ */
 const selectRows = async (item?: ModelProductionTask): Promise<void> => {
   const productionOperationPos = item?.production_operation_pos;
   state.userPositions = [];
@@ -304,9 +335,16 @@ const selectRows = async (item?: ModelProductionTask): Promise<void> => {
   }
 };
 
+/**
+ * Переводит производственное задание в архив и обновляет локальную строку таблицы
+ * @param item - данные строки с id производственного задания
+ */
 const banProductionTask = async (item: any): Promise<void> => {
   if (item?.id) {
     await productionTaskStore.fetchBanProductionTask(item.id);
+    const task = stateTaskTable.items.find(task => task.id === item.id);
+
+    if (task) task.ban = true;
   }
 };
 

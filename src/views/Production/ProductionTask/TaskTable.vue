@@ -83,7 +83,7 @@
 
     <template #body>
       <YTableRow
-        v-for="(item, inx) of state.getProductionTask"
+        v-for="(item, inx) of props.productionTasks"
         :key="inx"
         data-testid="TaskTable-Tbody-Tr"
         :class="{
@@ -184,9 +184,11 @@
 </template>
 
 <script setup lang="ts">
-import { StatusProductionTaskEnum, StockOrderType } from '@pksep/zod-shared';
-import { computed, reactive } from 'vue';
-import { useProductionTaskStore } from '@/stores/production-task';
+import {
+  StatusProductionTaskEnum,
+  StockOrderType
+} from '@pksep/zod-shared';
+import { reactive } from 'vue';
 import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
 import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
 import Loader from '@/UI/Loader.vue';
@@ -200,17 +202,19 @@ interface ITaskTableProps extends ITableProps {
   style?: string;
   responsibleUserIds?: number | number[];
   productionOperationType?: StockOrderType;
+  productionTaskCount?: number;
+  productionTasks?: any[];
   inModal?: boolean;
   isSearch?: boolean;
 }
-
-const productionTaskStore = useProductionTaskStore();
 
 const props = withDefaults(defineProps<ITaskTableProps>(), {
   showStatus: true,
   status: StatusProductionTaskEnum.active,
   inModal: false,
-  isSearch: false
+  isSearch: false,
+  productionTaskCount: 0,
+  productionTasks: () => []
 });
 const emits = defineEmits<ITaskTableEmit>();
 
@@ -218,23 +222,31 @@ const state = reactive({
   selectItem: null,
   currentPage: 0,
   loader: false,
-  getProductionTask: computed(() => productionTaskStore.getProductionTask),
-  getProductTaskCount: computed(
-    () => productionTaskStore.getProductionTaskCount
-  ),
   searchValue: props.searchValue || ''
 });
 
+/**
+ * Пробрасывает состояние доступности пагинации в родительский компонент
+ * @param isCanPaginate - флаг возможности загрузить следующую страницу
+ */
 const unmountPaginate = (isCanPaginate: boolean): void =>
   emits('unmount-paginate', isCanPaginate);
 
-const changeBan = (item: any) => {
+/**
+ * Запрашивает перевод производственного задания в архив
+ * @param item - производственное задание из строки таблицы
+ */
+const changeBan = (item: any): void => {
   if (item.ban) return;
 
   const id = item.id;
   emits('change-ban', { id });
 };
 
+/**
+ * Обрабатывает двойной клик по строке таблицы
+ * @param item - производственное задание из строки таблицы
+ */
 const dbClick = (item: any): void => {
   if (item?.ban)
     return showMessage('', 'Невозможно получить информацию по архивному ПЗ');
@@ -243,6 +255,10 @@ const dbClick = (item: any): void => {
   emits('unmount-dbclick', item);
 };
 
+/**
+ * Выбирает или сбрасывает выбранную строку таблицы
+ * @param item - производственное задание или null для сброса выбора
+ */
 const click = (item: any | null): void => {
   if (item?.ban)
     return showMessage('', 'Невозможно получить информацию по архивному ПЗ');
@@ -255,6 +271,10 @@ const click = (item: any | null): void => {
   emits('unmount-click', state.selectItem);
 };
 
+/**
+ * Передает новое значение поиска в родительский компонент
+ * @param value - строка поиска
+ */
 const handleSearch = (value: string): void => {
   click(null);
   emits('unmount-search', value);
