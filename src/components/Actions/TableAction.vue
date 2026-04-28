@@ -247,7 +247,11 @@ import {
 import { reactive, useId } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { ActionEntityTypes, ModelActions } from '@pksep/zod-shared';
+import {
+  ActionEntityTypes,
+  ModelActions,
+  RevisionEntityTypes
+} from '@pksep/zod-shared';
 import ModalChain from './ModalChain.vue';
 import { random } from 'lodash';
 import ModalCbed from '../CbEd/ModalCbed.vue';
@@ -396,7 +400,11 @@ const getIsLinkClass = (item: ModelActions): boolean => {
     ActionEntityTypes.document
   ];
 
-  return isLinkType.includes(item.type_object);
+  const isLink =
+    isLinkType.includes(item.type_object) ||
+    isLinkType.includes(item?.revision?.entity_type);
+
+  return isLink;
 };
 
 const handleClickOnName = (action: ModelActions): void => {
@@ -464,6 +472,44 @@ const handleClickOnName = (action: ModelActions): void => {
     case ActionEntityTypes.inventary:
       state.entityId = action.inventary_id;
       if (state.entityId) state.isShowInventaryModal = true;
+      break;
+
+    case ActionEntityTypes.revision:
+      state.entityId = action.revision.entity_id;
+      if (!state.entityId) break;
+
+      switch (action.revision.entity_type) {
+        case RevisionEntityTypes.product:
+          state.isShowProductModal = true;
+          break;
+
+        case RevisionEntityTypes.cbed:
+          state.isShowCbedModal = true;
+          break;
+
+        case RevisionEntityTypes.detal:
+          state.isShowDetalModal = true;
+          break;
+
+        case RevisionEntityTypes.material:
+          state.isShowMaterialModal = true;
+          break;
+
+        case RevisionEntityTypes.instrument:
+          state.isShowInstrumentModal = true;
+          break;
+
+        case RevisionEntityTypes.equipment:
+          state.isShowEquipmentModal = true;
+          break;
+
+        case RevisionEntityTypes.inventary:
+          state.isShowInventaryModal = true;
+          break;
+
+        default:
+          break;
+      }
       break;
 
     default:
