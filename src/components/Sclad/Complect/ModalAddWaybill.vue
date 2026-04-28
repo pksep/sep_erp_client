@@ -2347,6 +2347,10 @@ const openOperationPathMetall = (detal: any): void => {
     if (detal.metaloworking?.length) metal = detal.metaloworking[0];
   }
 
+  if (!metal?.id) {
+    return showMessage('', 'Деталь не запущена в производство', 'w');
+  }
+
   if (detal.production_ordered <= 0) {
     return showMessage(
       '',
@@ -2366,6 +2370,8 @@ const openOperationPathMetall = (detal: any): void => {
 
   state.metalProps = metal;
   state.isShowMetalloworkinOperationModal = true;
+
+  console.log(state.metalProps, state.isShowMetalloworkinOperationModal);
 };
 
 const returnShipmentsDateModal = (izd, type = EntityTypes.cbed) => {
