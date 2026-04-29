@@ -205,8 +205,6 @@
 </template>
 
 <script setup lang="ts">
-import ModalCompany from '@/components/Company/ModalCompany.vue';
-import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import OrderTooltip from '@/components/Sclad/Order/OrderTooltip.vue';
 import { EnumOrderSuppliers } from '@/components/Sclad/OrderSuppliers/enum';
 import {
@@ -216,7 +214,14 @@ import {
 import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { ModelStockOrder } from '@pksep/zod-shared';
-import { reactive } from 'vue';
+import { defineAsyncComponent, reactive } from 'vue';
+
+const ModalWorker = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalWorker.vue')
+);
+const ModalCompany = defineAsyncComponent(
+  () => import('@/components/Company/ModalCompany.vue')
+);
 
 defineOptions({
   name: 'OrderSuppliersTable'

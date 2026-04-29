@@ -268,7 +268,6 @@
 </template>
 
 <script setup lang="ts">
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import useOrderComplitTable from '@/components/Sclad/OrderCompit/extensions/use-order-complit-table';
 import {
   IOrderComplitTableEmit,
@@ -278,18 +277,29 @@ import {
 } from '@/components/Sclad/OrderCompit/interface';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
-import ModalDescription from '@/UI/ModalDescription.vue';
 import {
   dateToFormat,
   ModelShComplit,
   ModelShipments
 } from '@pksep/zod-shared';
 import { random } from 'lodash';
-import { onMounted, reactive, watch } from 'vue';
-import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
+import { defineAsyncComponent, onMounted, reactive, watch } from 'vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
-import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
+
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
+const ModalShipmentComplect = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipmentComplect.vue')
+);
+const ModalShComlitUpdate = defineAsyncComponent(
+  () => import('@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue')
+);
 
 defineOptions({
   name: 'OrderComplitTable'

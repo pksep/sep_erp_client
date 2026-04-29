@@ -68,12 +68,7 @@
         <YButton
           v-if="state.getOneNameInstrument"
           type="outline"
-          @click="
-            $router.push({
-              name: 'instrument-edit',
-              params: { copy: 'false', id: state.getOneNameInstrument.id }
-            })
-          "
+          @click="handleClickFullInformation"
         >
           Полная информация
         </YButton>
@@ -142,13 +137,15 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { IModalInformationProps } from '@/components/Instrument/interfaces/interfaces';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
-import { ActionEntityTypes } from '@pksep/zod-shared';
+import { ActionEntityTypes, openInNewTab } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
+import { useRouter } from 'vue-router';
 
 const emits = defineEmits<IYModalEmit>();
 
 const props = withDefaults(defineProps<IModalInformationProps>(), {});
 const instrumentStore = useInstrumentStore();
+const router = useRouter();
 
 const state = reactive({
   inputs: '',
@@ -174,6 +171,15 @@ const changeSlide = (id: number): void => {
 
 const closeModal = (): void => {
   emits('unmount-close');
+};
+
+const handleClickFullInformation = (): void => {
+  const route = router.resolve({
+    name: 'instrument-edit',
+    params: { copy: 'false', id: state.getOneNameInstrument.id }
+  });
+
+  openInNewTab(route.fullPath);
 };
 
 watch(

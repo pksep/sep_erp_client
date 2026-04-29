@@ -438,18 +438,14 @@
 </template>
 
 <script setup lang="ts">
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import {
   IDeficitCbedItem,
   IDeficitCbedTableEmit,
   IDeficitCbedTableItem,
   IDeficitCbedTableProps
 } from '@/components/Sclad/DeficitCbed/interface/interface';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
-import ModalDescription from '@/UI/ModalDescription.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import {
   EntityTypes,
@@ -457,7 +453,26 @@ import {
   ModelStockOrder,
   ModelStockOrderItem
 } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
+const ModalNeedShipmentsToSclad = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
+);
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
 
 defineOptions({
   name: 'DeficitCbedTable'

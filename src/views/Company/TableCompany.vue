@@ -145,14 +145,24 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
-import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
-import ModalCompany from '@/components/Company/ModalCompany.vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  useTemplateRef,
+  watch
+} from 'vue';
 import { useCompanyStore } from '@/stores/company';
 import { EnumCompanyType } from '@pksep/zod-shared';
 import { ITableCompanyProps } from '@/views/Company/interfaces/interface';
 import { TableNew } from '@pksep/yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+
+const ModalCompany = defineAsyncComponent(
+  () => import('@/components/Company/ModalCompany.vue')
+);
 
 const companyStore = useCompanyStore();
 

@@ -75,7 +75,7 @@ const scaldChildren: RouteRecordRaw[] = [
   },
 
   {
-    path: 'complect-kit/:assembly_id/:childId/:childType',
+    path: 'complect-kit/:childId/:childType',
     name: 'complect-kit',
     component: () =>
       import('@/views/Sclad/Complect/ComplectKit/ComplectKit.vue'),

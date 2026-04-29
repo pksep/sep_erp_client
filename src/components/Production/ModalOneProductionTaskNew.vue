@@ -151,6 +151,18 @@
           @unmount-add-position="unmountAddPosition"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalConfirm
+          :open="state.isShowConfirmModal"
+          @unmount-close="unmountCloseModal"
+          @unmount-confirm="deletePosition"
+        >
+          <template #title>Удаление позиции</template>
+          <template #default
+            >Вы точно хотите удалить позицию
+            {{ state.selectedDeletePosition.cbed.name }}?</template
+          >
+        </ModalConfirm>
       </Teleport>
     </template>
   </TemplateRightModal>
@@ -172,6 +184,7 @@ import { useUsersStore } from '@/stores/users';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import TemplateRightModal from '@/UI/Modal/TemplateRightModal.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import CustomerOrderTable from '@/views/Production/ProductionTask/CustomerOrderTable.vue';
@@ -180,16 +193,27 @@ import {
   IModalProductionTaskOneNewProps,
   IProductionTaskConsumerOrder
 } from '@/views/Production/ProductionTask/interfaces/production-task';
-import ModalPTSort from '@/views/Production/ProductionTask/ModalPTSort.vue';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
 import { isClientError } from '@pksep/reqi';
 import {
   DateMethods,
+  ModelAssemble,
+  ModelProductionOperationPos,
   ModelProductionTask,
   ModelUser,
   StockOrderType
 } from '@pksep/zod-shared';
-import { computed, onUnmounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onUnmounted,
+  reactive,
+  watch
+} from 'vue';
+
+const ModalPTSort = defineAsyncComponent(
+  () => import('@/views/Production/ProductionTask/ModalPTSort.vue')
+);
 
 defineOptions({
   name: 'ModalOneProductionTaskNew'
@@ -215,9 +239,12 @@ const state = reactive<{
   typeOperations: IGetOperarationListResponse[];
   orders: IProductionTaskConsumerOrder[];
   isShowCreateProductionModal: boolean;
+  isShowConfirmModal: boolean;
   keyModal: number;
   items: IProductionTaskPosition[];
   users: (ModelUser & { positionLength: number })[];
+  selectedDeleteOperation: ModelProductionOperationPos | null;
+  selectedDeletePosition: ModelAssemble | null;
 }>({
   loader: false,
   task: null,
@@ -226,7 +253,10 @@ const state = reactive<{
   items: [],
   users: [],
   isShowCreateProductionModal: false,
-  keyModal: 0
+  isShowConfirmModal: false,
+  keyModal: 0,
+  selectedDeleteOperation: null,
+  selectedDeletePosition: null
 });
 const users = computed(() => userStore.getUsers);
 const choosedAssembleOrMetalloworkingIds = computed(() =>
@@ -341,12 +371,9 @@ const unmountChangeQuantity = async (
  */
 const unmountCloseModal = (): void => {
   state.isShowCreateProductionModal = false;
+  state.isShowConfirmModal = false;
 };
 
-/**
- * Обрабатывает удаление элемента из списка
- * @param id
- */
 const unmountDeletePosition = async (id: number): Promise<void> => {
   if (!state.task) return;
 
@@ -355,14 +382,35 @@ const unmountDeletePosition = async (id: number): Promise<void> => {
     operation => operation[`${operation.type}_id`] === id
   );
 
-  await productionTaskStore.deleteProductionTaskPositions(operation.id);
+  if (!operation) return;
+
+  const assemble = state.task.workingPosition.find(
+    item => item.id === operation.ass_id
+  );
+
+  state.selectedDeletePosition = assemble;
+  state.selectedDeleteOperation = operation;
+  state.isShowConfirmModal = true;
+};
+
+/**
+ * Обрабатывает удаление элемента из списка
+ * @param id
+ */
+const deletePosition = async (): Promise<void> => {
+  if (!state.task || !state.selectedDeleteOperation) return;
+
+  // Отправляем запрос на удаление позиции
+  await productionTaskStore.deleteProductionTaskPositions(
+    state.selectedDeleteOperation.id
+  );
 
   // Получаем операции
   const operations = state.task.production_operation_pos;
 
   // Убираем из списка операций для отправки данных на бэк
   state.task.production_operation_pos = operations
-    .filter(operation => operation.id !== id)
+    .filter(operation => operation.id !== state.selectedDeleteOperation.id)
     .map((operation, idx) => ({
       ...operation,
       idx
@@ -370,7 +418,7 @@ const unmountDeletePosition = async (id: number): Promise<void> => {
 
   // удаляем позицию из данных для формирования таблицы
   state.task.workingPosition = state.task.workingPosition.filter(
-    item => item.id !== id
+    item => item.id !== state.selectedDeletePosition.id
   );
 
   if (state.task.workingPosition.length === 0) {

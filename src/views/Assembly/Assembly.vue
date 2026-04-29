@@ -823,6 +823,7 @@ import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils';
 import {
   computed,
+  defineAsyncComponent,
   onBeforeUnmount,
   onMounted,
   reactive,
@@ -841,22 +842,12 @@ import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useStockOrderStore } from '@/stores/stock-order';
 
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
-import ModalUsersList from '@/components/Users/ModalListUser.vue';
-import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ModalDescription from '@/UI/ModalDescription.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import TableImage from '@/UI/TableImage.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 import {
@@ -886,14 +877,69 @@ import getStartTimeClass, {
 import { DateAlertMessage } from '@/utils/enums';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
-import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import { AssembleTableBodyItem } from '@/views/Assembly/interfaces/interfaces';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
-import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import { Table } from '@pksep/yui';
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+
+const ModalWorkingsOperations = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalWorkingsOperations.vue')
+);
+
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+
+const ModalOperationPath = defineAsyncComponent(
+  () => import('@/components/Assembly/ModalOperationPath.vue')
+);
+
+const ModalUsersList = defineAsyncComponent(
+  () => import('@/components/Users/ModalListUser.vue')
+);
+
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
+
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+
+const ModalWorkersForIzd = defineAsyncComponent(
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
+);
+
+const ModalNeedShipmentsToSclad = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
+);
+
+const ModalOneProductionTaskNew = defineAsyncComponent(
+  () => import('@/components/Production/ModalOneProductionTaskNew.vue')
+);
+
+const ModalProductionTaskByParents = defineAsyncComponent(
+  () =>
+    import(
+      '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue'
+    )
+);
+
+const ModalShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipments.vue')
+);
+
+const ModalAttachFileComponent = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalAttachFileComponent.vue')
+);
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
