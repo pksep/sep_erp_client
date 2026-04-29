@@ -50,3 +50,11 @@ export enum DateAlertMessage {
   earlyStartTimeOperation = 'Любая из операций актуального ПЗ началом работ залазит на предыдущую операцию',
   earlyStartTime = 'Начало работ раньше текущей даты и времени'
 }
+
+export enum WorkStartCalcTypeLabelEnum {
+  automatic = 'Автоматически',
+  byStockOrderDate = 'По дате заказа на склад',
+  byDeficitChildren = 'По дефициту дочерних изделий',
+  prevOperationReadinessDate = 'По дате готовности предыдущей операции',
+  nextOperationWorkStart = 'По началу работ следующей операции'
+}

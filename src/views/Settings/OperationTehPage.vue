@@ -598,7 +598,8 @@ const createTypeOperation = async (
     sclad: form.sclad,
     preTimeMinute: +form.preTimeMinute,
     helperTimeMinute: +form.helperTimeMinute,
-    equipmentIds: form.equipmentIds
+    equipmentIds: form.equipmentIds,
+    workStartCalcType: form.workStartCalcType
   });
 };
 
@@ -621,7 +622,8 @@ const editTypeOperation = async (
     sclad: form.sclad,
     preTimeMinute: +form.preTimeMinute,
     helperTimeMinute: +form.helperTimeMinute,
-    equipmentIds: form.equipmentIds
+    equipmentIds: form.equipmentIds,
+    workStartCalcType: form.workStartCalcType
   });
 };
 
