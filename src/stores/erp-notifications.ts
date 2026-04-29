@@ -2,12 +2,13 @@ import { defineStore } from 'pinia';
 import useNotificationApi, { type INotification } from '@/api/notification-api';
 import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from './auth';
+import { v4 as uuidv4 } from 'uuid';
 
 const api = useNotificationApi();
 
 const bc = new BroadcastChannel('notifications-channel');
 
-const TAB_ID = crypto.randomUUID();
+const TAB_ID = uuidv4();
 
 export const useNotificationStore = defineStore('notification', {
   state: () => ({
