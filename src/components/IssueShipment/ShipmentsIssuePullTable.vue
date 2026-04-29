@@ -150,6 +150,15 @@
               </YTableTh>
 
               <YTableTh
+                class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-DateFactShipments"
+                width="130"
+                :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
+              >
+                Комментарии
+              </YTableTh>
+
+              <YTableTh
                 class="table-yui-kit__th table-yui-kit__cell_time-on-mo colored"
                 data-tour-id="IssueShipment-Table-TimeMetalloworking"
                 width="85"
@@ -193,7 +202,7 @@
           <template #body>
             <template v-if="state.loader">
               <YTableRow v-for="l in 25" :key="l" class="shipments-table__row">
-                <YTableTd v-for="i in 18" :key="i" class="shipments-table__td">
+                <YTableTd v-for="i in 19" :key="i" class="shipments-table__td">
                   <YSkeleton class="shipments-table__skeleton" />
                 </YTableTd>
               </YTableRow>
@@ -202,7 +211,7 @@
             <template v-else>
               <YTableRow
                 v-for="(shipments, index) of state.getShipments"
-                :key="shipments"
+                :key="shipments.id"
                 :class="[
                   'table-yui-kit__tr',
                   {
@@ -222,29 +231,37 @@
                   @click="openPopover(shipments.id)"
                   @click.stop
                 >
-                  <YPopover
-                    tooltip="Комплектация, примечание и др."
-                    :data-testid="`${props.dataTestid}-Popover${shipments.id}`"
-                    :is-show="state.openPopover[shipments.id]"
-                    :options="[
-                      {
-                        value: 'Комплектация',
-                        function: () => {
-                          state.selectedShipment = shipments;
-                          state.showShipmentComplectModal = true;
+                  <div class="shipments-table__wrapper">
+                    <YPopover
+                      tooltip="Комплектация, примечание и др."
+                      :data-testid="`${props.dataTestid}-Popover${shipments.id}`"
+                      :is-show="state.openPopover[shipments.id]"
+                      :options="[
+                        {
+                          value: 'Комплектация',
+                          function: () => {
+                            state.selectedShipment = shipments;
+                            state.showShipmentComplectModal = true;
+                          }
+                        },
+                        {
+                          value: 'Примечание',
+                          function: () => openDescription(shipments.description)
+                        },
+                        {
+                          value: 'Накладная на комплектацию',
+                          function: () => openWaybillModal(shipments)
+                        },
+                        {
+                          value: 'Производственный путь',
+                          function: () => {
+                            handleClickOpenOperationPath(shipments);
+                          }
                         }
-                      },
-                      {
-                        value: 'Примечание',
-                        function: () => openDescription(shipments.description)
-                      },
-                      {
-                        value: 'Накладная на комплектацию',
-                        function: () => openWaybillModal(shipments)
-                      }
-                    ]"
-                    @close="() => (state.openPopover[shipments.id] = false)"
-                  />
+                      ]"
+                      @close="() => (state.openPopover[shipments.id] = false)"
+                    />
+                  </div>
                 </YTableTd>
 
                 <!-- Номер -->
@@ -424,7 +441,29 @@
                   width="119"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
                 >
-                  {{ getLocalDate(shipments.date_shipments) }}
+                  {{
+                    shipments.status === 'Отгружено'
+                      ? getLocalDate(
+                          shipments?.sh_complits?.[0]?.date_shipments_fakt,
+                          '-'
+                        )
+                      : '-'
+                  }}
+                </YTableTd>
+
+                <!-- Комментарии -->
+                <YTableTd
+                  class="table-yui-kit__td link"
+                  :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
+                  @click="handleClickComment(shipments)"
+                >
+                  <div
+                    v-html="
+                      shipments?.comment?.content ||
+                      `<p>${shipments?.comment?.documents?.length > 0 ? 'Вложение' : 'Оставьте комментарий'}</p>`
+                    "
+                    class="comment-content"
+                  />
                 </YTableTd>
 
                 <!-- Время на МО ч/мин -->
@@ -465,19 +504,19 @@
             </template>
 
             <YTableRow v-if="state.isPaginating" class="shipments-table__row">
-              <YTableTd v-for="i in 18" :key="i" class="shipments-table__td">
+              <YTableTd v-for="i in 19" :key="i" class="shipments-table__td">
                 <YSkeleton class="shipments-table__skeleton" />
               </YTableTd>
             </YTableRow>
 
             <YTableRow
               v-if="state.getShipments?.length"
-              class="table-yui-kit__tr table-yui-kit__tr_total"
+              class="table-yui-kit__tr table-yui-kit__tr_total static"
               :data-testid="`${props.dataTestid}-Tbody-Total`"
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                :colspan="15"
+                :colspan="16"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
@@ -555,6 +594,20 @@
         :open="state.showModalBuyer"
         @close="state.showModalBuyer = false"
       />
+
+      <ModalComments
+        :entity-id="state.selectedShipment?.id || 0"
+        :entity-type="ActionEntityTypes.shipment"
+        :open="state.isShowCommentModal"
+        @unmount-change-first-comment="handleUpdateComment"
+        @unmount-close="unmountCloseModal"
+      />
+      <ModalOperationPath
+        :assemble-id="state.selectedAssembleId"
+        :data-testid="`${props.dataTestid}-ModalOperationPath`"
+        :open="state.isShowOperationPathModal"
+        @unmount-close="unmountCloseModal"
+      />
     </div>
   </div>
 </template>
@@ -566,7 +619,9 @@ import {
   ProductionTimeType,
   OperationTime,
   ModelProduct,
-  IPaginationReturnData
+  IPaginationReturnData,
+  ActionEntityTypes,
+  ModelComment
 } from '@pksep/zod-shared';
 import {
   reactive,
@@ -578,7 +633,10 @@ import {
   defineAsyncComponent
 } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
-import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
+import {
+  IShipmentsTableEmit,
+  IShipmentsTableProps
+} from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
@@ -589,6 +647,13 @@ import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import useStockOrder from '@/api/stock-order';
 import { isClientError } from '@pksep/reqi';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import useAssemble from '@/api/assemble';
+import useShipments from '@/api/shipments';
+import useSignal from '@/extensions/use-signal';
+
+const ModalOperationPath = defineAsyncComponent(
+  () => import('@/components/Assembly/ModalOperationPath.vue')
+);
 
 const ModalShipments = defineAsyncComponent(
   () => import('@/components/IssueShipment/ModalShipments.vue')
@@ -611,18 +676,26 @@ const ModalShipmentComplect = defineAsyncComponent(
 const ModalCompany = defineAsyncComponent(
   () => import('@/components/Company/ModalCompany.vue')
 );
+const ModalComments = defineAsyncComponent(
+  () => import('@/UI/ModalComments.vue')
+);
 
 const shipmentsStore = useShipmentStore();
+const { fetchShipmentsPagination } = useShipments();
 const assembleStore = useAssembleStore();
+const { fetchAssembleByIzdId } = useAssemble();
 
 const { fetchSetWarehouseReadinessDate } = useStockOrder();
 
-const emit = defineEmits(['unmount', 'select', 'delete', 'setProps']);
+const { signal, createUpdateDataSignal } = useSignal();
+
+const emit = defineEmits<IShipmentsTableEmit>();
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
   enableSelecting: false,
   deleteIcon: false,
-  dataTestid: 'Shipment'
+  dataTestid: 'Shipment',
+  searchString: ''
 });
 
 const state = reactive({
@@ -635,11 +708,16 @@ const state = reactive({
 
   isShowProductModal: false,
   showDescriptionModal: false,
+  isShowCommentModal: false,
   isShowFileModal: false,
+  isShowOperationPathModal: false,
   description: '',
+  selectedAssembleId: null,
 
   itemFiles: null,
-  range: {
+  // Важно инициализировать фильтры сразу из props, чтобы первый запрос
+  // после обновления страницы ушел уже с полным набором параметров.
+  range: props.range || {
     start: null,
     end: null
   },
@@ -650,10 +728,10 @@ const state = reactive({
   showModalShipments: false,
   showShipmentComplectModal: false,
   isScrolling: false,
-  sortStatusFromProps: [statusShipment.order, statusShipment.overbue],
+  sortStatusFromProps: props.shipmentStatus,
   currentPage: 0,
-  buyerIdFromProps: 0,
-  searchString: '',
+  buyerIdFromProps: props.buyerId || 0,
+  searchString: props.searchString || '',
   searchEnteredString: '',
   showWaybill: false,
   selectedAss: null,
@@ -672,8 +750,12 @@ const rawShipments = ref<ModelShipments[]>([]);
 
 const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
-  state.selectedProductId = null;
   state.isShowFileModal = false;
+  state.isShowCommentModal = false;
+  state.selectedShipment = null;
+  state.isShowOperationPathModal = false;
+  state.selectedProductId = null;
+  state.selectedAssembleId = null;
 };
 
 const isDisabledStatus = (status: string) =>
@@ -721,6 +803,21 @@ watch(
 );
 
 watch(
+  () => props.searchString,
+  async newValue => {
+    if (newValue === state.searchString) return;
+
+    // Поисковую строку принимаем извне, чтобы можно было восстановить
+    // состояние таблицы из query-параметров.
+    clearShipments();
+    state.currentPage = 0;
+    state.searchString = newValue || '';
+    state.loader = true;
+    await updateData();
+  }
+);
+
+watch(
   () => props.shipments,
   () => (state.selectedShipments = [])
 );
@@ -742,6 +839,16 @@ const handleClickName = (id?: number): void => {
   state.isShowProductModal = true;
 };
 
+const handleClickComment = (shipment: ModelShipments): void => {
+  state.selectedShipment = shipment;
+  state.isShowCommentModal = true;
+};
+
+const handleUpdateComment = (comment: ModelComment): void => {
+  if (!state.selectedShipment) return;
+  state.selectedShipment.comment = comment;
+};
+
 const openPopover = (id: number): void => {
   if (!state.openPopover[id]) {
     state.openPopover = {};
@@ -754,6 +861,7 @@ const keySearch = async (str: string): Promise<void> => {
     clearShipments();
     state.currentPage = 0;
     state.searchString = str;
+    emit('unmount-search', str);
     await updateData();
   } else {
     state.searchEnteredString = str;
@@ -861,33 +969,51 @@ const clearAllFilters = async () => {
 };
 
 const updateData = async () => {
-  if (state.currentPage === 0) {
-    state.activedShipment = null;
-    emit('unmount', null);
+  signal.value = createUpdateDataSignal();
+
+  try {
+    if (state.currentPage === 0) {
+      state.activedShipment = null;
+      emit('unmount', null);
+    }
+
+    const res = await fetchShipmentsPagination(
+      {
+        offset: state.currentPage,
+        parentId: props?.parentId || null,
+        status: props.shipmentStatus,
+        dateRange: getTimeForRequest(state.range),
+        companyId: state.buyerIdFromProps,
+        searchStr: state.searchString
+      },
+      signal.value
+    );
+
+    if (signal.value?.aborted) return;
+    concatShipmentsPagination(res);
+
+    if (Array.isArray(props.shipments)) {
+      emit('unmount-set-props', shipmentsStore.getShipments.slice(0));
+    }
+
+    const { assembleTime, metaloworkingTime, totalTime } =
+      res.resultProductionTime;
+
+    state.totalTime = getTimeFromMinute(totalTime);
+    state.totalAssemblyTime = getTimeFromMinute(assembleTime);
+    state.totalMetalloworkingTime = getTimeFromMinute(metaloworkingTime);
+  } catch (error) {
+    if (signal.value?.aborted) return;
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.loader = false;
   }
-
-  const res = await shipmentsStore.fetchShipmentsPagination({
-    offset: state.currentPage,
-    parentId: props?.parentId || null,
-    status: props.shipmentStatus,
-    dateRange: getTimeForRequest(state.range),
-    companyId: state.buyerIdFromProps,
-    searchStr: state.searchString
-  });
-
-  concatShipmentsPagination(res);
-
-  if (Array.isArray(props.shipments)) {
-    emit('setProps', shipmentsStore.getShipments.slice(0));
-  }
-
-  const { assembleTime, metaloworkingTime, totalTime } =
-    res.resultProductionTime;
-
-  state.totalTime = getTimeFromMinute(totalTime);
-  state.totalAssemblyTime = getTimeFromMinute(assembleTime);
-  state.totalMetalloworkingTime = getTimeFromMinute(metaloworkingTime);
-  state.loader = false;
 };
 
 const concatShipmentsPagination = (
@@ -947,12 +1073,28 @@ const openWaybillModal = async shipments => {
   state.selectedAss = assembly;
 };
 
+const handleClickOpenOperationPath = async (
+  shipment: ModelShipments
+): Promise<void> => {
+  const assymbly = await fetchAssembleByIzdId(
+    shipment.productId,
+    IzdType.product
+  );
+
+  if (!assymbly) {
+    return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
+  }
+
+  state.selectedAssembleId = assymbly.id;
+  state.isShowOperationPathModal = true;
+};
+
 const isChecked = (id: number) =>
   state.selectedShipments.some(p => p.id === id);
 
 const checkShipments = (shipment: ModelShipments) => {
   if (props.deleteIcon) {
-    emit('delete', shipment);
+    emit('unmount-delete', shipment);
     return;
   }
 
@@ -968,7 +1110,7 @@ const checkShipments = (shipment: ModelShipments) => {
     ];
   }
 
-  emit('select', state.selectedShipments);
+  emit('unmount-select', state.selectedShipments);
 };
 
 const handleChangeWarehouseDate = async (

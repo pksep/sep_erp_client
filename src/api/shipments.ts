@@ -90,10 +90,13 @@ const useShipments = () => {
   };
 
   const fetchShipmentsPagination = async (
-    data: ShipmentsPaginateDto
+    data: ShipmentsPaginateDto, signal?: AbortSignal
   ): Promise<IPaginationReturnData<ModelShipments>> => {
     const res = await serverApi.post(`/shipments/pagination`, data, {
-      parsed: true
+      parsed: true,
+      requset: {
+        signal
+      }
     });
     return res;
   };

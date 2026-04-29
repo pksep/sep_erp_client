@@ -135,6 +135,7 @@
 
     <template #search>
       <YSearch
+        v-model="state.searchValue"
         class="consumption-sclad-table__search"
         placeholder="Поиск по обозначению и наименованию"
         show-history
@@ -481,6 +482,7 @@ const state = reactive<{
   selectedShComplitId: number | null;
   selectedShipmentId: number | null;
   selectedType: PositionItemType | null;
+  searchValue: string;
   documentParametrs: { id: number } | null;
 }>({
   orders: [],
@@ -503,6 +505,7 @@ const state = reactive<{
   selectedShipmentId: null,
   selectedType: null,
   documentParametrs: null,
+  searchValue: props.searchValue || '',
   keyModal: null
 });
 

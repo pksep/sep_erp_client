@@ -175,7 +175,7 @@
             <template v-else>
               <YTableRow
                 v-for="(shipments, index) of state.getShipments"
-                :key="shipments"
+                :key="shipments.id"
                 :class="[
                   'table-yui-kit__tr',
                   {
@@ -195,29 +195,31 @@
                   @click="openPopover(shipments.id)"
                   @click.stop
                 >
-                  <YPopover
-                    tooltip="Комплектация, примечание и др."
-                    :data-testid="`${props.dataTestid}-Popover${shipments.id}`"
-                    :is-show="state.openPopover[shipments.id]"
-                    :options="[
-                      {
-                        value: 'Комплектация',
-                        function: () => {
-                          state.selectedShipment = shipments;
-                          state.showShipmentComplectModal = true;
+                  <div class="shipments-table__wrapper">
+                    <YPopover
+                      tooltip="Комплектация, примечание и др."
+                      :data-testid="`${props.dataTestid}-Popover${shipments.id}`"
+                      :is-show="state.openPopover[shipments.id]"
+                      :options="[
+                        {
+                          value: 'Комплектация',
+                          function: () => {
+                            state.selectedShipment = shipments;
+                            state.showShipmentComplectModal = true;
+                          }
+                        },
+                        {
+                          value: 'Примечание',
+                          function: () => openDescription(shipments.description)
+                        },
+                        {
+                          value: 'Накладная на комплектацию',
+                          function: () => openWaybillModal(shipments)
                         }
-                      },
-                      {
-                        value: 'Примечание',
-                        function: () => openDescription(shipments.description)
-                      },
-                      {
-                        value: 'Накладная на комплектацию',
-                        function: () => openWaybillModal(shipments)
-                      }
-                    ]"
-                    @close="() => (state.openPopover[shipments.id] = false)"
-                  />
+                      ]"
+                      @close="() => (state.openPopover[shipments.id] = false)"
+                    />
+                  </div>
                 </YTableTd>
 
                 <!-- Номер -->
@@ -390,7 +392,14 @@
                   width="119"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
                 >
-                  {{ getLocalDate(shipments.date_shipments) }}
+                  {{
+                    shipments.status === 'Отгружено'
+                      ? getLocalDate(
+                          shipments?.sh_complits?.[0]?.date_shipments_fakt,
+                          '-'
+                        )
+                      : '-'
+                  }}
                 </YTableTd>
               </YTableRow>
             </template>
@@ -465,10 +474,14 @@ import {
   onMounted,
   nextTick,
   ref,
-  defineAsyncComponent
+  defineAsyncComponent,
+  onUnmounted
 } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
-import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
+import {
+  IShipmentsTableEmit,
+  IShipmentsTableProps
+} from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
@@ -476,6 +489,9 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import useShipments from '@/api/shipments';
+import { isClientError } from '@pksep/reqi';
+import useSignal from '@/extensions/use-signal';
 
 const ModalShipments = defineAsyncComponent(
   () => import('@/components/IssueShipment/ModalShipments.vue')
@@ -500,14 +516,17 @@ const ModalCompany = defineAsyncComponent(
 );
 
 const shipmentsStore = useShipmentStore();
+const { fetchShipmentsPagination } = useShipments();
 const assembleStore = useAssembleStore();
+const { signal, createUpdateDataSignal } = useSignal();
 
-const emit = defineEmits(['unmount', 'select', 'delete', 'setProps']);
+const emit = defineEmits<IShipmentsTableEmit>();
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
   enableSelecting: false,
   deleteIcon: false,
-  dataTestid: 'Shipment'
+  dataTestid: 'Shipment',
+  searchString: ''
 });
 
 const state = reactive({
@@ -524,7 +543,9 @@ const state = reactive({
   description: '',
 
   itemFiles: null,
-  range: {
+  // Важно инициализировать фильтры сразу из props, чтобы первый запрос
+  // после обновления страницы ушел уже с полным набором параметров.
+  range: props.range || {
     start: null,
     end: null
   },
@@ -535,10 +556,10 @@ const state = reactive({
   showModalShipments: false,
   showShipmentComplectModal: false,
   isScrolling: false,
-  sortStatusFromProps: [statusShipment.order, statusShipment.overbue],
+  sortStatusFromProps: props.shipmentStatus,
   currentPage: 0,
-  buyerIdFromProps: 0,
-  searchString: '',
+  buyerIdFromProps: props.buyerId || 0,
+  searchString: props.searchString || '',
   searchEnteredString: '',
   showWaybill: false,
   selectedAss: null,
@@ -603,6 +624,21 @@ watch(
 );
 
 watch(
+  () => props.searchString,
+  async newValue => {
+    if (newValue === state.searchString) return;
+
+    // Поисковую строку принимаем извне, чтобы можно было восстановить
+    // состояние таблицы из query-параметров.
+    clearShipments();
+    state.currentPage = 0;
+    state.searchString = newValue || '';
+    state.loader = true;
+    await updateData();
+  }
+);
+
+watch(
   () => props.shipments,
   () => (state.selectedShipments = [])
 );
@@ -636,6 +672,7 @@ const keySearch = async (str: string): Promise<void> => {
     clearShipments();
     state.currentPage = 0;
     state.searchString = str;
+    emit('unmount-search', str);
     await updateData();
   } else {
     state.searchEnteredString = str;
@@ -719,27 +756,44 @@ const clearAllFilters = async () => {
 };
 
 const updateData = async () => {
-  if (state.currentPage === 0) {
-    state.activedShipment = null;
-    emit('unmount', null);
+  signal.value = createUpdateDataSignal();
+
+  try {
+    if (state.currentPage === 0) {
+      state.activedShipment = null;
+      emit('unmount', null);
+    }
+
+    const res = await fetchShipmentsPagination(
+      {
+        offset: state.currentPage,
+        parentId: props?.parentId || null,
+        status: props.shipmentStatus,
+        dateRange: getTimeForRequest(state.range),
+        companyId: state.buyerIdFromProps,
+        searchStr: state.searchString
+      },
+      signal.value
+    );
+
+    if (signal.value?.aborted) return;
+    concatShipmentsPagination(res);
+
+    if (Array.isArray(props.shipments)) {
+      emit('unmount-set-props', shipmentsStore.getShipments.slice(0));
+    }
+  } catch (error) {
+    if (signal.value?.aborted) return;
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.loader = false;
   }
-
-  const res = await shipmentsStore.fetchShipmentsPagination({
-    offset: state.currentPage,
-    parentId: props?.parentId || null,
-    status: props.shipmentStatus,
-    dateRange: getTimeForRequest(state.range),
-    companyId: state.buyerIdFromProps,
-    searchStr: state.searchString
-  });
-
-  concatShipmentsPagination(res);
-
-  if (Array.isArray(props.shipments)) {
-    emit('setProps', shipmentsStore.getShipments.slice(0));
-  }
-
-  state.loader = false;
 };
 
 const concatShipmentsPagination = (
@@ -804,7 +858,7 @@ const isChecked = (id: number) =>
 
 const checkShipments = (shipment: ModelShipments) => {
   if (props.deleteIcon) {
-    emit('delete', shipment);
+    emit('unmount-delete', shipment);
     return;
   }
 
@@ -820,7 +874,7 @@ const checkShipments = (shipment: ModelShipments) => {
     ];
   }
 
-  emit('select', state.selectedShipments);
+  emit('unmount-select', state.selectedShipments);
 };
 
 onMounted(async () => {
@@ -844,6 +898,10 @@ onMounted(async () => {
     state.loader = true;
     await updateData();
   }
+});
+
+onUnmounted(() => {
+  state.updateDataController?.abort();
 });
 
 defineExpose({

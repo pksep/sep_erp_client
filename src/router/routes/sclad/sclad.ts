@@ -40,7 +40,17 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'consumptionsclad',
     component: () =>
       import('@/views/Sclad/ConsumptionSclad/ConsumptionSclad.vue'),
-    meta: { title: 'Расход со склада' }
+    meta: { title: 'Расход со склада' },
+    props: route => ({
+      // Поисковая строка
+      q: route.query.q,
+      // Дата начала диапазона
+      rangeStart: route.query.rangeStart,
+      // Дата окончания диапазона
+      rangeEnd: route.query.rangeEnd,
+      // Тип расхода
+      type: route.query.type
+    })
   },
 
   {
@@ -69,7 +79,13 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'complect-kit',
     component: () =>
       import('@/views/Sclad/Complect/ComplectKit/ComplectKit.vue'),
-    props: true,
+    props: route => ({
+      q: route.query.q,
+      userId: route.query.userId,
+      sortKitCount: route.query.sortKitCount,
+      orderId: route.query.orderId,
+      listType: route.query.listType
+    }),
     meta: { title: 'Скомплектованные наборы' }
   },
 
@@ -105,7 +121,15 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'ostatokprod',
     name: 'ostatokprod',
     component: () => import('@/views/Sclad/OstatkPCBD/OstatkPCBD.vue'),
-    meta: { title: $tt('views.ostatkiPCBD.title') }
+    meta: { title: $tt('views.ostatkiPCBD.title') },
+    props: route => ({
+      // Поисковая строка по продукции
+      qProduct: route.query.qProduct,
+      // Поисковая строка по сборочным единицам
+      qCbed: route.query.qCbed,
+      // Поисковая строка по деталям
+      qDetal: route.query.qDetal
+    })
   },
 
   {
@@ -147,7 +171,19 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'issuetopull',
     name: 'issuetopull',
     component: () => import('@/views/Sclad/IssueToPull/IssueToPull.vue'),
-    meta: { title: 'Склад: Задачи на отгрузку' }
+    meta: { title: 'Склад: Задачи на отгрузку' },
+    props: route => ({
+      // Поисковая строка
+      q: route.query.q,
+      // Дата начала диапазона
+      rangeStart: route.query.rangeStart,
+      // Дата окончания диапазона
+      rangeEnd: route.query.rangeEnd,
+      // Идентификатор покупателя
+      buyerId: route.query.buyerId,
+      // Выбранные статусы
+      status: route.query.status
+    })
   },
 
   {
@@ -155,7 +191,24 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'completcbed',
     component: () =>
       import('@/views/Sclad/Complect/CompletCbed/CompletCbed.vue'),
-    meta: { title: 'Комплектация сборок на план' }
+    meta: { title: 'Комплектация сборок на план' },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+
+      // Родительский элемент
+      parentIds: route.query.parentIds,
+
+      // Выбранные заказы
+      ordersIds: route.query.ordersIds,
+
+      // Тип заказов
+      orderType: route.query.orderType,
+
+      // Фильтр по статусу
+      type: route.query.type
+    })
   },
 
   {
@@ -163,7 +216,21 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'complectizd',
     component: () =>
       import('@/views/Sclad/Complect/ComplectIzd/ComplectIzd.vue'),
-    meta: { title: 'Комплектация изделий на план' }
+    meta: { title: 'Комплектация изделий на план' },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+
+      // Выбранные заказы
+      ordersIds: route.query.ordersIds,
+
+      // Тип заказов
+      orderType: route.query.orderType,
+
+      // Фильтр по статусу
+      type: route.query.type
+    })
   },
 
   {
@@ -287,7 +354,15 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'ordercomplit',
     name: 'ordercomplit',
     component: () => import('@/views/Sclad/OrderComplit/OrderComplit.vue'),
-    meta: { title: 'Отгруженные заказы' }
+    meta: { title: 'Отгруженные заказы' },
+    props: route => ({
+      // Поисковая строка
+      q: route.query.q,
+      // Дата начала диапазона
+      rangeStart: route.query.rangeStart,
+      // Дата окончания диапазона
+      rangeEnd: route.query.rangeEnd
+    })
   },
 
   {

@@ -228,6 +228,7 @@
           :data-testid="`${props.dataTestid}-Thead-Search`"
         >
           <YSearch
+            v-model="state.searchValue"
             class="table-complect__search"
             placeholder="Поиск по обозначению и наименованию"
             show-history
@@ -870,6 +871,7 @@ const state = reactive<{
   selectedDescription: string;
   keyModal: number;
   selectedCommentEntity: any;
+  searchValue: string;
 }>({
   isShowCbed: false,
   isShowProduct: false,
@@ -883,7 +885,8 @@ const state = reactive<{
   items: [],
   selectedId: null,
   keyModal: 0,
-  selectedCommentEntity: null
+  selectedCommentEntity: null,
+  searchValue: props.searchValue
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');

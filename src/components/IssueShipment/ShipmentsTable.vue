@@ -236,29 +236,31 @@
                   @click="openPopover(shipments.id)"
                   @click.stop
                 >
-                  <YPopover
-                    tooltip="Комплектация, примечание и др."
-                    :data-testid="`${props.dataTestid}-Popover${shipments.id}`"
-                    :is-show="state.openPopover[shipments.id]"
-                    :options="[
-                      {
-                        value: 'Комплектация',
-                        function: () => {
-                          state.selectedShipment = shipments;
-                          state.showShipmentComplectModal = true;
+                  <div class="shipments-table__wrapper">
+                    <YPopover
+                      tooltip="Комплектация, примечание и др."
+                      :data-testid="`${props.dataTestid}-Popover${shipments.id}`"
+                      :is-show="state.openPopover[shipments.id]"
+                      :options="[
+                        {
+                          value: 'Комплектация',
+                          function: () => {
+                            state.selectedShipment = shipments;
+                            state.showShipmentComplectModal = true;
+                          }
+                        },
+                        {
+                          value: 'Примечание',
+                          function: () => openDescription(shipments.description)
+                        },
+                        {
+                          value: 'Накладная на комплектацию',
+                          function: () => openWaybillModal(shipments)
                         }
-                      },
-                      {
-                        value: 'Примечание',
-                        function: () => openDescription(shipments.description)
-                      },
-                      {
-                        value: 'Накладная на комплектацию',
-                        function: () => openWaybillModal(shipments)
-                      }
-                    ]"
-                    @close="() => (state.openPopover[shipments.id] = false)"
-                  />
+                      ]"
+                      @close="() => (state.openPopover[shipments.id] = false)"
+                    />
+                  </div>
                 </YTableTd>
 
                 <!-- Номер -->
@@ -432,7 +434,14 @@
                   width="119"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
                 >
-                  {{ getLocalDate(shipments.date_shipments) }}
+                  {{
+                    shipments.status === 'Отгружено'
+                      ? getLocalDate(
+                          shipments?.sh_complits?.[0]?.date_shipments_fakt,
+                          '-'
+                        )
+                      : '-'
+                  }}
                 </YTableTd>
               </YTableRow>
             </template>

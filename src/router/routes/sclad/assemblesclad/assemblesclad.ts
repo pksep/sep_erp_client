@@ -7,7 +7,15 @@ const assemblescladChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'assemblysclad',
-    component: () => import('@/views/Sclad/AssemblySclad/AssemblySclad.vue')
+    component: () => import('@/views/Sclad/AssemblySclad/AssemblySclad.vue'),
+    props: route => ({
+      q: route.query.q,
+      parentIds: route.query.parentIds,
+      ordersIds: route.query.ordersIds,
+      orderType: route.query.orderType,
+      sortType: route.query.sortType,
+      userId: route.query.userId
+    })
   },
 
   getMultyRoute(operationAssemblyRoute, 'assemblysclad-operation-assembly')

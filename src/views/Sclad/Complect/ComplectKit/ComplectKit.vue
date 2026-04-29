@@ -21,8 +21,8 @@
           <FilterSelect
             data-testid="ComplectKit-Filters-FilterResponsible"
             title="Сборщик: "
-            :selected-label="state.responsible_user?.login"
-            @clear="unmount_user(null)"
+            :selected-label="state.responsibleUser?.login"
+            @clear="unmountUser(null)"
             @click="selectUser('filter_responsible')"
           />
 
@@ -305,6 +305,7 @@
               </template>
               <template #search>
                 <YSearch
+                  v-model="state.searchStr"
                   class="complect-table__search"
                   data-testid="DeficitCbed-SearchInput"
                   placeholder="Поиск по обозначению и наименованию"
@@ -685,7 +686,7 @@
         :open-modal="state.showModalUser"
         :users-list="[state.selectUserIndex]"
         @close="state.showModalUser = false"
-        @unmount="unmount_user"
+        @unmount="unmountUser"
       />
       <ModalUncomplectKit
         :data-testid="`ComplectKit-Modal-UncomplectKit`"
@@ -724,7 +725,6 @@
 <script setup lang="ts">
 import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils/';
-import { random } from 'lodash';
 import {
   ActionEntityTypes,
   calculateEndDate,
@@ -759,6 +759,9 @@ import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
+import useFilters from '@/extensions/filters/use-filter';
+import useUsers from '@/api/users';
+
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed')
 );
@@ -785,7 +788,6 @@ const ModalUncomplectKit = defineAsyncComponent(
   () => import('@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit')
 );
 const ModalConfirm = defineAsyncComponent(() => import('@/UI/ModalConfirm'));
-
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
 const shipmentsStore = useShipmentStore();
@@ -793,14 +795,31 @@ const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const scrollRef = ref(null);
+const { fetchGetUserById } = useUsers();
+
+const { setQueries } = useFilters();
+
+const props = withDefaults(
+  defineProps<{
+    q?: string;
+    userId?: string;
+    sortKitCount?: string;
+    orderId?: string;
+    listType?: string;
+  }>(),
+  {
+    sortKitCount: 'all',
+    listType: 'all',
+    q: ''
+  }
+);
 
 const state = reactive({
   currentPage: 0,
-  isAssembleScroll: false,
   cbedsIds: [],
-  shipmentId: null,
+  shipmentId: props?.orderId ? Number(props.orderId) : null,
   productIds: [],
-  isShowDeactivate: false,
+  isShowDeactivate: props?.listType === 'edited' || false,
   disactiveCount: 0,
 
   idForSchipment: null,
@@ -808,9 +827,7 @@ const state = reactive({
   shipmentKey: null,
   loader: false,
   isPaginating: false,
-  keyWhenModalGenerateFileOpen: random(1, 999),
   showModalUser: false,
-  type_open: 'open',
 
   description: '',
 
@@ -819,22 +836,20 @@ const state = reactive({
   isShowCbedModal: false,
   parametrsProduct: null,
   isShowProductModal: false,
-  toProductionEntity: null,
   showComplectKitModal: false,
   selectUserIndex: 0,
   type_open_user: 'set_for_kits', // filter_responsible
   selectedAssembly: null,
   selectedAssemblyKit: null,
   banId: null,
-  kolvo_uncomplit: 1,
 
   val_status: 'Собрано',
-  searchStr: '',
+  searchStr: props.q,
   val_change_offset: 0,
 
-  sortKitCount: 'all',
+  sortKitCount: props.sortKitCount,
 
-  responsible_user: null,
+  responsibleUser: null,
   showModalUncomplect: false,
 
   listWaybillOpen: false,
@@ -845,8 +860,7 @@ const state = reactive({
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
   pathCDN: computed(() => PATH_TO_FILE_CDN),
-  isShowShipments: false,
-  listType: 'all',
+  listType: props.listType,
   openPopover: {},
   openOrderFilter: false,
   selectedEntityId: null
@@ -882,8 +896,16 @@ watch(
       state.cbedsIds = [];
       state.shipmentId = null;
       state.productIds = [];
+      setPath();
       await updateData();
     }
+  }
+);
+
+watch(
+  () => state.listType,
+  () => {
+    setPath();
   }
 );
 
@@ -892,13 +914,14 @@ watch(
   async function () {
     state.loader = true;
     assembleStore.clearAssemble();
-    state.responsible_user = null;
+    state.responsibleUser = null;
     state.sortKitCount = 'all';
     state.searchStr = '';
     state.currentPage = 0;
     state.cbedsIds = [];
     state.shipmentId = null;
     state.productIds = [];
+    setPath();
     await updateData();
   }
 );
@@ -919,7 +942,7 @@ const handleOpenProfile = (id: number): void => {
 
 const clearAssembleFilters = async () => {
   assembleStore.clearAssemble();
-  state.responsible_user = null;
+  state.responsibleUser = null;
   state.sortKitCount = 'all';
   state.searchStr = '';
   state.shipmentId = null;
@@ -929,12 +952,7 @@ const clearAssembleFilters = async () => {
   state.productIds = [];
 };
 
-const toSetOrders = async (ids: number[]): Promise<void> => {
-  state.loader = true;
-  state.responsible_user = null;
-  state.sortKitCount = 'all';
-  state.searchStr = '';
-  state.shipmentId = ids[0];
+const setIdsForRequest = async (): Promise<void> => {
   if (state.shipmentId) {
     const shipment = await shipmentsStore.fetchAllIzdToShipments(
       state.shipmentId
@@ -947,6 +965,13 @@ const toSetOrders = async (ids: number[]): Promise<void> => {
     state.cbedsIds = [];
     state.productIds = [];
   }
+};
+
+const toSetOrders = async (ids: number[]): Promise<void> => {
+  state.loader = true;
+  state.shipmentId = ids[0];
+  await setIdsForRequest();
+  setPath();
 
   assembleStore.clearAssemble();
   state.currentPage = 0;
@@ -987,23 +1012,20 @@ const moreMinNull = (num: number): number => {
   return moreMinusNum(num);
 };
 
-const unmount_user = async (user: ModelUser): Promise<void> => {
+const unmountUser = async (user: ModelUser): Promise<void> => {
   if (state.type_open_user === 'set_for_kits') {
     await assembleStore.fetchUpdateAssembleKitResponsible({
       id: state.getAssembles[state.selectUserIndex]?.kit?.id,
       userId: user?.id
     });
   }
+
   if (state.type_open_user === 'filter_responsible') {
     state.loader = true;
     assembleStore.clearAssemble();
     state.currentPage = 0;
-    state.sortKitCount = 'all';
-    state.searchStr = '';
-    state.cbedsIds = [];
-    state.shipmentId = null;
-    state.productIds = [];
-    state.responsible_user = user;
+    state.responsibleUser = user;
+    setPath();
     await updateData();
     state.loader = false;
   }
@@ -1085,9 +1107,10 @@ const keySearch = async str => {
   state.shipmentId = null;
   state.cbedsIds = [];
   state.productIds = [];
-  state.responsible_user = null;
+  state.responsibleUser = null;
   assembleStore.clearAssemble();
   state.currentPage = 0;
+  setPath();
   await updateData();
   state.loader = false;
 };
@@ -1131,7 +1154,7 @@ const updateData = async () => {
     searchStr: state.searchStr,
     shipmentId: state.shipmentId,
     sortKitCount: state.sortKitCount,
-    responsibleId: state.responsible_user?.id,
+    responsibleId: state.responsibleUser?.id,
     assemblyId: routerAssemblyId(),
     cbedsIds: state.cbedsIds,
     productIds: state.productIds,
@@ -1203,6 +1226,7 @@ const cleanSelectedShipments = async (): Promise<void> => {
   await clearAllKomplect();
   await clearAssembleFilters();
   state.loader = true;
+
   await updateData();
 };
 
@@ -1212,6 +1236,7 @@ const showDesactiveKits = async (): Promise<void> => {
   assembleStore.clearAssemble();
   state.currentPage = 0;
   state.isShowDeactivate = true;
+
   await updateData();
 };
 
@@ -1230,8 +1255,35 @@ const handleSelectEntityId = (id: number): void => {
   state.selectedEntityId = id;
 };
 
+const setPath = (): void => {
+  const query = {
+    q: state.searchStr,
+    userId: state.responsibleUser?.id
+      ? String(state.responsibleUser.id)
+      : undefined,
+    sortKitCount: state.sortKitCount || undefined,
+    orderId: state.shipmentId ? String(state.shipmentId) : undefined,
+    listType: state.listType || undefined
+  };
+  setQueries(query);
+};
+
+const initUser = async (): Promise<void> => {
+  if (!props.userId) return;
+  state.type_open_user = 'filter_responsible';
+  const user = await fetchGetUserById({
+    id: +props.userId,
+    attributes: ['tabel', 'login', 'id'],
+    includes: []
+  });
+
+  state.responsibleUser = user;
+};
+
 onMounted(async () => {
   state.loader = true;
+  await initUser();
+  await setIdsForRequest();
   state.disactiveCount = await assembleStore.fetchСountDisactiveKits('all');
 
   assembleStore.clearAssemble();
@@ -1387,6 +1439,10 @@ onUnmounted(() => {
 
 .complect-table__row_entity:first-child + .complect-table__row_kit td {
   border-top: 0.5px solid transparent;
+}
+
+.complect-table__row:nth-last-child(2) td {
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 .complect-table__td:nth-child(3) .complect-table__skeleton {

@@ -211,7 +211,7 @@ import {
   IOrderSuppliersItem,
   IOrderSuppliersTableEmit
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
-import { ITableLoadProps } from '@/UI/interfaces/interfaces';
+import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { ModelStockOrder } from '@pksep/zod-shared';
 import { defineAsyncComponent, reactive } from 'vue';
@@ -231,9 +231,9 @@ const props = withDefaults(
   defineProps<
     {
       items: IOrderSuppliersItem[];
-      searchValue?: string;
     } & IDataTestidProp &
-      ITableLoadProps
+      ITableLoadProps &
+      ITableProps
   >(),
   {
     dataTestid: 'OrderSuppliersTable',
