@@ -212,6 +212,10 @@ const state = reactive<{
   ]
 });
 
+/**
+ * Удаляет строку из таблицы выбранных позиций.
+ * @param id
+ */
 const unmountDelete = (id: number): void => emit('unmount-delete', id);
 </script>
 

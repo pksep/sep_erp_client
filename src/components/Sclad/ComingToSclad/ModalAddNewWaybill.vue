@@ -249,7 +249,7 @@
         @unmount-save="unmountSaveKits"
       />
 
-      <ModalListBuyer
+      <ModalListWayBillProviders
         v-if="state.isShowProvidersModal"
         :data-testid="`${dataTestid}-ModalListBuyer`"
         :default-buyer="stateProvider.selectedProvider"
@@ -268,7 +268,7 @@
 </template>
 
 <script setup lang="ts">
-import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
+import useDelivery, { type IDeliveryByCompany } from '@/api/delivery';
 import { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
 import ModalAttachmentCompanyEntity from '@/components/Company/ModalAttachmentCompanyEntity.vue';
 import ComingProviderSelectedTable from '@/components/Sclad/ComingToSclad/comingProviderSelectedTable.vue';
@@ -288,7 +288,6 @@ import {
 import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList.vue';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
 import { useAuthStore } from '@/stores/auth';
-import { useCompanyStore } from '@/stores/company';
 import { useWaybillsStore } from '@/stores/waybills';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import Chip from '@/UI/Chips/Chip.vue';
@@ -301,9 +300,11 @@ import {
   ModelCompany,
   ModelDocuments,
   PositionItemType,
+  UnitsEnum,
   WaybilTypeComingEnums
 } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
+import ModalListWayBillProviders from './ModalListWayBillProviders.vue';
 defineOptions({
   name: 'ModalAddNewWaybill'
 });
@@ -367,15 +368,13 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
               break;
             }
 
-            await companyStore.fetchIncludesCompany(
-              stateProvider.selectedProvider.id,
-              ['instruments', 'materials', 'equipments', 'inventary']
+            const deliveries = await fetchDeliveriesByCompany(
+              stateProvider.selectedProvider.id
             );
 
-            const allProviderItems = companyStore.getOneCompany;
-
-            state.allProviderItems =
-              mapCompanyToProviderItems(allProviderItems);
+            state.allProviderItems = mapDeliveriesToProviderItems(deliveries);
+            state.selectedProviderComing = [];
+            state.choosedProviderComing = [];
             setProviderItems(state.allProviderItems);
           }
           break;
@@ -453,8 +452,8 @@ const {
 });
 
 const authStore = useAuthStore();
+const { fetchDeliveriesByCompany } = useDelivery();
 const waybillStore = useWaybillsStore();
-const companyStore = useCompanyStore();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   dataTestid: 'ModalAddNewWaybill'
@@ -667,7 +666,13 @@ const unmountSaveKits = (kits: IKitAssemble[]): void => {
 const unmountChangeProvider = async (provider: ModelCompany): Promise<void> => {
   stateProvider.selectedProvider = provider;
 
-  if (!provider?.id) return;
+  if (!provider?.id) {
+    state.allProviderItems = [];
+    state.selectedProviderComing = [];
+    state.choosedProviderComing = [];
+    setProviderItems([]);
+    return;
+  }
 
   await fetchProviderItemsComing();
 };
@@ -763,24 +768,85 @@ const handleCreateWaybill = async (): Promise<void> => {
   }
 };
 
-const mapCompanyToProviderItems = (company: any): IProviderItem[] => {
-  if (!company) return [];
+/**
+ * Нормализует единицу измерения из ответа поставок к enum, который ожидают таблицы прихода
+ * @param unit
+ * @returns
+ */
+const normalizeProviderUnit = (unit?: string): UnitsEnum => {
+  switch (unit?.toLowerCase()) {
+    case 'л':
+      return UnitsEnum.l;
+    case 'кг':
+      return UnitsEnum.kg;
+    case 'м':
+      return UnitsEnum.m;
+    case 'м.куб':
+    case 'м3':
+    case 'м^3':
+      return UnitsEnum.mCub;
+    case 'шт':
+    default:
+      return UnitsEnum.pc;
+  }
+};
 
-  const mapWithType = (items: any[], type: string) =>
-    items.map(item => ({
-      ...item,
-      type,
-      countParish: 0,
-      sum: 0,
-      note: ''
-    }));
+/**
+ * Возвращает числовой id единицы измерения из ответа поставок.
+ * Используется для отправки корректного `unitType` на бек.
+ * @param unit
+ * @returns
+ */
+const getProviderUnitTypeId = (unit?: string): number => {
+  switch (unit?.toLowerCase()) {
+    case 'л':
+      return 2;
+    case 'кг':
+      return 3;
+    case 'м':
+      return 4;
+    case 'м.куб':
+    case 'м3':
+    case 'м^3':
+      return 5;
+    case 'шт':
+    default:
+      return 1;
+  }
+};
 
-  return [
-    ...mapWithType(company.materials || [], 'material'),
-    ...mapWithType(company.instruments || [], 'instrument'),
-    ...mapWithType(company.equipments || [], 'equipment'),
-    ...mapWithType(company.inventary || [], 'inventary')
-  ];
+/**
+ * Преобразует список поставок компании в строки таблицы выбранных позиций
+ * Сохраняет идентификаторы поставки и индекс позиции, чтобы их можно было
+ * пробросить в payload при создании прихода.
+ * @param deliveries
+ * @returns
+ */
+const mapDeliveriesToProviderItems = (
+  deliveries: IDeliveryByCompany[]
+): IProviderItem[] => {
+  let rowId = 0;
+
+  return deliveries.flatMap(delivery =>
+    delivery.delivery_position_list.map(position => {
+      rowId += 1;
+
+      return {
+        id: rowId,
+        deliveryId: position.deliveryId,
+        deliveryPositionIndex: position.deliveryPositionIndex,
+        entityId: position.entityId,
+        name: position.name,
+        unitType: normalizeProviderUnit(position.unit),
+        unitTypeId: getProviderUnitTypeId(position.unit),
+        countParish: Number(position.quantity) || 0,
+        sum: Number(position.sum) || 0,
+        note: position.description || '',
+        type: position.type as RecourcesEntityEnum,
+        ava_path: position.image || undefined
+      };
+    })
+  );
 };
 
 /**
@@ -857,10 +923,19 @@ const setKitsToAssemble = async (
     });
 };
 
+type TWaybillProductPayload = CreateWaybillProductDto & {
+  deliveryId?: number | null;
+  deliveryPositionIndex?: number | null;
+  unitTypeId?: number | null;
+};
+
 /**
  * Получаем продукт для отправки на сервер
+ * Для поставщиков дополнительно дублируем числовой id единицы измерения
+ * в поле `unitTypeId`, а также сохраняем ссылку на исходную позицию поставки
+ * через `deliveryId` и `deliveryPositionIndex`.
  */
-const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
+const getProductList = (data: IComing[] | any[]): TWaybillProductPayload[] => {
   const cloned = JSON.parse(JSON.stringify(data));
 
   return cloned
@@ -901,6 +976,18 @@ const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
         props.type === WaybilTypeComingEnums.provider
           ? stateProvider.selectedProvider?.id
           : null;
+      const unitType =
+        currentElement?.unitTypeId ?? currentElement?.unitType ?? null;
+      const unitTypeId =
+        props.type === WaybilTypeComingEnums.provider ? unitType : undefined;
+      const deliveryId =
+        props.type === WaybilTypeComingEnums.provider
+          ? currentElement.deliveryId ?? null
+          : undefined;
+      const deliveryPositionIndex =
+        props.type === WaybilTypeComingEnums.provider
+          ? currentElement.deliveryPositionIndex ?? null
+          : undefined;
 
       return {
         art: currentElement.designation || currentElement.articl,
@@ -909,11 +996,13 @@ const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
         ezId: 1,
         entityType: currentElement.type,
         workerType: props.type,
-        description: currentElement.description,
+        description: currentElement.note ?? currentElement.description,
         sum: currentElement.sum,
         kitsSelected: currentElement.kitsSelected,
-        unitType:
-          currentElement?.unitTypeId || currentElement?.unitType || null,
+        deliveryId,
+        deliveryPositionIndex,
+        unitType,
+        unitTypeId,
         materialId,
         toolsId,
         productId,
