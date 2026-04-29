@@ -330,6 +330,7 @@
       @close="state.accessoryModal = false"
     >
       <NodeTable
+        class="modal-open-file__node-table"
         :data-testid="`${props.dataTestid}-Accessory-NodeTable`"
         :file="state.accessory"
       />
@@ -841,5 +842,9 @@ section.file-modal__content {
     display: block !important;
     padding: 0 !important;
   }
+}
+
+.modal-open-file__node-table {
+  height: Max(160px, 60dvh);
 }
 </style>

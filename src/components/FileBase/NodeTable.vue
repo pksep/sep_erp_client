@@ -83,7 +83,6 @@ watch(
   display: grid;
   border-radius: 5px;
   background: white;
-  min-height: Max(655px, 60vh);
   &:has(.node-table__no-accessory) {
     align-items: center;
     font-size: 18px;
@@ -98,6 +97,7 @@ watch(
 }
 
 .node-table__accessory {
+  height: 100%;
   display: flex;
   flex-direction: column;
   padding: 0 20px 20px;
@@ -112,6 +112,10 @@ watch(
     margin-top: 15px;
     margin-bottom: 15px;
   }
+}
+
+.node-table__accessory:has(.node-table__no-accessory) {
+  justify-content: center;
 }
 
 .node-table__no-accessory {
