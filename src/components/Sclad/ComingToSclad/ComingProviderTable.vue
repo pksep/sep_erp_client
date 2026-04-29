@@ -122,7 +122,7 @@
         <YTableTd
           class="coming-provider-table__td coming-provider-table__td_link"
           :data-testid="`${dataTestid}-Row${item.id}-TdName`"
-          @click.stop="handleOpenModal"
+          @click.stop="handleOpenModal(item)"
         >
           {{ item.name }}
         </YTableTd>
@@ -170,9 +170,43 @@
       </YTableRow>
     </template>
   </YTable>
+
+  <Teleport to="body">
+    <ModalEquipment
+      :id="state.selectedEntityId"
+      :data-testid="`${dataTestid}-ModalEquipment`"
+      :open="state.isShowEquipmentModal"
+      @unmount-close="handleCloseModal"
+    />
+
+    <ModalInstrumentInformation
+      :id="state.selectedEntityId"
+      :data-testid="`${dataTestid}-ModalInstrumentInformation`"
+      :open="state.isShowInstrumentModal"
+      @unmount-close="handleCloseModal"
+    />
+
+    <ModalInventaryInformation
+      :id="state.selectedEntityId"
+      :data-testid="`${dataTestid}-ModalInventaryInformation`"
+      :open="state.isShowInventaryModal"
+      @unmount-close="handleCloseModal"
+    />
+
+    <ModalMaterialInformation
+      :id="state.selectedEntityId"
+      :data-testid="`${dataTestid}-ModalMaterialInformation`"
+      :open="state.isShowMaterialModal"
+      @unmount-close="handleCloseModal"
+    />
+  </Teleport>
 </template>
 
 <script setup lang="ts">
+import ModalEquipment from '@/components/Equipment/ModalInformation.vue';
+import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
+import ModalInventaryInformation from '@/components/Inventary/ModalInformation.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import useComingProviderTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-provider-table';
 import {
   IComingProviderItemWithSelect,
@@ -180,7 +214,7 @@ import {
   IComingProviderTableProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import TableImage from '@/UI/TableImage.vue';
-import { showMessage } from '@/utils';
+import { RecourcesEntityEnum } from '@/utils/enums';
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -209,13 +243,31 @@ const selectedItems = computed(() =>
 const state = reactive<{
   items: IComingProviderItemWithSelect[];
   isAllSelected: boolean;
+  isShowEquipmentModal: boolean;
+  isShowInstrumentModal: boolean;
+  isShowInventaryModal: boolean;
+  isShowMaterialModal: boolean;
+  selectedEntityId: number | null;
 }>({
   items: [],
-  isAllSelected: false
+  isAllSelected: false,
+  isShowEquipmentModal: false,
+  isShowInstrumentModal: false,
+  isShowInventaryModal: false,
+  isShowMaterialModal: false,
+  selectedEntityId: null
 });
 
+/**
+ * Пробрасывает событие размонтирования скролла наружу.
+ * @param event
+ */
 const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
 
+/**
+ * Пробрасывает поисковое значение наружу.
+ * @param value
+ */
 const unmountSearch = (value: string): void => emit('unmount-search', value);
 
 watch([() => props.items, () => props.hideIds], () => {
@@ -239,6 +291,10 @@ const handleSelectItem = (
   emit('unmount-select', selectedItems.value);
 };
 
+/**
+ * Переключает выделение всех строк таблицы.
+ * @param isSelected
+ */
 const handleChangeAllSelected = (isSelected: boolean): void => {
   state.isAllSelected = isSelected;
 
@@ -251,14 +307,49 @@ const handleChangeAllSelected = (isSelected: boolean): void => {
 };
 
 /**
- * Обрабатывает открытие модального окна
+ * Открывает модальное окно информации по выбранному ресурсу.
+ * @param item
  */
-const handleOpenModal = (): void => {
-  showMessage('', 'Открываем модалку', 'i');
+const handleOpenModal = (item: IComingProviderItemWithSelect): void => {
+  handleCloseModal();
+  state.selectedEntityId = item.entityId ?? item.id;
+
+  switch (item.type) {
+    case RecourcesEntityEnum.material:
+      state.isShowMaterialModal = true;
+      break;
+
+    case RecourcesEntityEnum.equipment:
+      state.isShowEquipmentModal = true;
+      break;
+
+    case RecourcesEntityEnum.instrument:
+      state.isShowInstrumentModal = true;
+      break;
+
+    case RecourcesEntityEnum.inventary:
+      state.isShowInventaryModal = true;
+      break;
+
+    default:
+      state.selectedEntityId = null;
+      break;
+  }
 };
 
 /**
- * устанавливает глобальный чекбокс
+ * Закрывает модальные окна и очищает выбранный идентификатор.
+ */
+const handleCloseModal = (): void => {
+  state.isShowEquipmentModal = false;
+  state.isShowInstrumentModal = false;
+  state.isShowInventaryModal = false;
+  state.isShowMaterialModal = false;
+  state.selectedEntityId = null;
+};
+
+/**
+ * Устанавливает состояние глобального чекбокса.
  */
 const setAllSelected = (): void => {
   if (state.items.length === 0) {
@@ -288,12 +379,19 @@ const init = (): void => {
   emit('unmount-select', selectedItems.value);
 };
 
+/**
+ * Инициализирует таблицу после монтирования компонента.
+ */
 onMounted(() => {
   init();
 });
 
+/**
+ * Очищает локальное состояние при размонтировании компонента.
+ */
 onUnmounted(() => {
   state.items = [];
+  handleCloseModal();
 });
 </script>
 
