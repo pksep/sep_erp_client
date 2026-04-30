@@ -68,7 +68,7 @@ export const productionTaskTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ProductionTaskTable-thType"]' },
     content: {
-      title: 'Тип ПЗ',
+      title: 'ПЗ на Сборку/МО',
       description: 'Тип производственного задания: МО или СБ.'
     }
   },
@@ -76,7 +76,7 @@ export const productionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ProductionTaskTable-thDueDate"]' },
     content: {
       title: 'Дата выполнения',
-      description: 'Плановая дата выполнения ПЗ или фактическая дата отметки.'
+      description: 'Плановая дата выполнения ПЗ.'
     }
   },
   {
@@ -89,7 +89,7 @@ export const productionTaskTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ProductionTaskTable-thStatus"]' },
     content: {
-      title: 'Управление статусом',
+      title: 'Статус',
       description:
         'Статус производственного задания и управление архивированием.'
     }
@@ -118,8 +118,7 @@ export const productionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ProductionTask-Accordion-Assembly"]' },
     content: {
       title: 'Операции Сборки',
-      description:
-        'Список сборочных операций по выбранному ПЗ или текущей выборке.'
+      description: 'Список сборочных операций по выбранному ПЗ или текущей выборке.'
     },
     options: { placement: 'left' }
   },
@@ -142,7 +141,7 @@ export const productionTaskTour: TourStep[] = [
     },
     content: {
       title: 'Меню действий',
-      description: 'Доступные действия по выбранному исполнителю.'
+      description: 'При клике по троеточию доступно открытие модальных окон: Смотреть ПЗ'
     },
     options: { placement: 'left' }
   },
@@ -174,7 +173,7 @@ export const productionTaskTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ProductionTask-Executors-thTime"]' },
     content: {
-      title: 'Необходимое время',
+      title: 'Необходимое время на ПЗ ч/мин',
       description:
         'Расчетное время, необходимое исполнителю для выполнения работ.'
     },

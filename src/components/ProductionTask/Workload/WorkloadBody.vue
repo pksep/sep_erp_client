@@ -14,6 +14,7 @@
       <FilterSubdivision
         v-if="state.type === StockOrderType.ass"
         v-model="state.subdivision"
+        data-tour-id="Workload-Subdivision"
         class="workload-body__filter"
         :disabled="isDisabledSubdivision"
         @change="handleChangeSubdivision"

@@ -43,7 +43,7 @@ export const taskByEquipmentTour: TourStep[] = [
     content: {
       title: 'Оборудование',
       description:
-        'Название станка или другого производственного ресурса, для которого строится очередь операций и рассчитывается загрузка.'
+        'Название оборудование.'
     }
   },
   {
@@ -51,7 +51,7 @@ export const taskByEquipmentTour: TourStep[] = [
     content: {
       title: 'Задолженность',
       description:
-        'Столбец показывает наличие задолженности по загрузке. Есть задолженность, это значит, что есть операции, у которых дата начала работ, раньше сегодняшнего дня.'
+        'Отображает наличие сущностей у которых начало работ по операции позже текущего дня.'
     }
   },
   {
@@ -59,8 +59,8 @@ export const taskByEquipmentTour: TourStep[] = [
       element: '[data-tour-id="WorkloadExecuterTable-Th-Date-0"]'
     },
     content: {
-      title: 'Сегодная',
-      description: 'Загрузка ресурса на сегодня..'
+      title: 'Сегодня',
+      description: 'Загрузка ресурса на текущую дату.'
     }
   },
   {
@@ -68,8 +68,8 @@ export const taskByEquipmentTour: TourStep[] = [
       element: '[data-tour-id="WorkloadExecuterTable-Th-Date-1"]'
     },
     content: {
-      title: 'Завтра',
-      description: 'Загрузка ресурса на завтра.'
+      title: 'Следующие дни',
+      description: 'Загрузка ресурса на следующую дату планирования.'
     }
   },
   // Filters
@@ -81,17 +81,10 @@ export const taskByEquipmentTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Time"]' },
-    content: {
-      title: 'Время',
-      description: 'Время начала планирования для выбранного оборудования.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Range"]' },
     content: {
-      title: 'Диапазон дат',
-      description: 'Фильтр работ по выбранному диапазону дат.'
+      title: 'Фильтр диапазона дат',
+      description: 'Фильтр работ по выбранному диапазону дат для начала работ.'
     }
   },
   {
@@ -115,14 +108,14 @@ export const taskByEquipmentTour: TourStep[] = [
     content: {
       title: 'Перетаскивание',
       description:
-        'Изменение порядка операций в очереди оборудования. Измененный порядок не сохраняется между сессиями..'
+        'Изменение порядка операций в очереди оборудования. Измененный порядок не сохраняется между сессиями.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Popup"]' },
     content: {
       title: 'Меню действий',
-      description: 'Доступные действия по выбранной позиции.'
+      description: 'При клике по троеточию доступно открытие модальных окон: Список заказов, ПЗ по родителям.'
     }
   },
   {
@@ -144,14 +137,14 @@ export const taskByEquipmentTour: TourStep[] = [
     content: {
       title: 'Оборудование',
       description:
-        'Название станка или другого производственного ресурса, для которого строится очередь операций и рассчитывается загрузка.'
+        'Название оборудование.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DateExecute"]' },
     content: {
       title: 'Дата выполнения',
-      description: 'Плановая дата выполнения ПЗ или фактическая дата отметки.'
+      description: 'Плановая дата выполнения ПЗ'
     }
   },
   {
@@ -224,7 +217,7 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
     content: {
       title: 'Дельта по времени',
-      description: 'Разница между плановой и требуемой готовностью.'
+      description: 'разница между плановой и требуемой готовностью.'
     }
   },
   {

@@ -39,7 +39,7 @@ export const productionTour: TourStep[] = [
     content: {
       title: 'Онлайн табло',
       description:
-        'Страница отображает общее состояние производства. Здесь можно отслеживать ход выполнения заказов.'
+        'Страница отображает общее состояние производства.'
     }
   },
   {
@@ -53,9 +53,9 @@ export const productionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="Production-Nav-OnlineBoard-MO"]' },
     content: {
-      title: 'Онлайн табло для МО',
+      title: 'Онлайн табло для МО по ПЗ',
       description:
-        'Страница отображает текущее состояние деталей для металлообработки.'
+        'Страница отображает текущее состояние деталей для металлообработки по ПЗ.'
     }
   },
   // Workload Accordion
@@ -64,7 +64,7 @@ export const productionTour: TourStep[] = [
     content: {
       title: 'Загрузка оборудования',
       description:
-        'Сводка загрузки по ближайшим дням. Здесь смотрят распределение работ по ресурсам и датам.'
+        'Сводка загрузки по ближайшим дням. Здесь смотрят распределение работ по оборудованиям, исполнителям и операциям.'
     }
   },
   {
@@ -75,6 +75,13 @@ export const productionTour: TourStep[] = [
         'Переключает режим сводки между оборудованием и исполнителями.'
     }
   },
+  {
+    attachTo: { element: '[data-tour-id="Workload-Subdivision"]' },
+    content: {
+      title: 'Фильтр подразделение',
+      description: 'Фильтр подразделение.'
+    }
+  },  
   {
     attachTo: { element: '[data-tour-id="WorkloadTable-Th-Executer"]' },
     content: {
@@ -102,7 +109,7 @@ export const productionTour: TourStep[] = [
     content: {
       title: 'Задолженность',
       description:
-        'Столбец показывает наличие задолженности по загрузке. Есть задолженность, это значит, что есть операции, у которых дата начала работ, раньше сегодняшнего дня.'
+        'Отображает наличие сущностей у которых начало работ по операции позже текущего дня.'
     }
   },
   {
@@ -115,7 +122,7 @@ export const productionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-1"]' },
     content: {
-      title: 'Завтра',
+      title: 'Следующие дни',
       description: 'Загрузка ресурса на следующую дату планирования.'
     }
   },
@@ -145,8 +152,8 @@ export const productionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="UserTable-Th-Actions"]' },
     content: {
-      title: 'Действия',
-      description: 'Доступные действия по выбранному сотруднику.'
+      title: 'Меню действий',
+      description: 'При клике по троеточию доступно открытие модальных окон: Онлайн табло по ПЗ, ПЗ по пользователю.'
     }
   },
   {
@@ -166,7 +173,7 @@ export const productionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="UserTable-Th-Workload-CountPos"]' },
     content: {
-      title: 'Занятость: Позиции',
+      title: 'Занятость: Кол-во позиций ЗС/ПЗ',
       description:
         'Количество уникальных позиций ПЗ и ЗС, в которых пользователь назначен ответственным.'
     }
@@ -174,7 +181,7 @@ export const productionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="UserTable-Th-Workload-CountEntity"]' },
     content: {
-      title: 'Занятость: Сущности',
+      title: 'Занятость: Кол-во сущностей ЗС/ПЗ',
       description:
         'Суммарное количество изделий и других единиц продукции во всех ПЗ и ЗС, где участвует пользователь.'
     }
@@ -182,7 +189,7 @@ export const productionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="UserTable-Th-Workload-TimeStorage"]' },
     content: {
-      title: 'Занятость: Время ЗС',
+      title: 'Занятость: Время, ч/мин ЗС',
       description:
         'Сумма времени, необходимого для закрытия потребностей склада: время операции, умноженное на остаток отметок до закрытия ЗС.'
     }
@@ -190,7 +197,7 @@ export const productionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="UserTable-Th-Workload-TimePT"]' },
     content: {
-      title: 'Занятость: Время ПЗ',
+      title: 'Занятость: Время, ч/мин ПЗ',
       description:
         'Сумма времени, необходимого для закрытия текущих операций во всех ПЗ: время операции, умноженное на остаток отметок до закрытия ПЗ.'
     }
@@ -198,7 +205,7 @@ export const productionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="UserTable-Th-Current-CountPos"]' },
     content: {
-      title: 'Текущая занятость: Позиции',
+      title: 'Текущая занятость: Кол-во позиций ЗС/ПЗ',
       description:
         'Количество уникальных заказов, по которым текущая операция уже доступна для работы.'
     }
@@ -206,7 +213,7 @@ export const productionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="UserTable-Th-Current-CountEntity"]' },
     content: {
-      title: 'Текущая занятость: Сущности',
+      title: 'Текущая занятость: Кол-во сущностей ЗС/ПЗ',
       description:
         'Количество единиц продукции, которые уже прошли предыдущий этап обработки и ждут обработки текущим пользователем.'
     }
@@ -214,7 +221,7 @@ export const productionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="UserTable-Th-Current-TimeStorage"]' },
     content: {
-      title: 'Текущая занятость: Время ЗС',
+      title: 'Текущая занятость: Время, ч/мин ЗС',
       description:
         'Время, необходимое для закрытия доступных складских сущностей.'
     }
@@ -222,7 +229,7 @@ export const productionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="UserTable-Th-Current-TimePT"]' },
     content: {
-      title: 'Текущая занятость: Время ПЗ',
+      title: 'Текущая занятость: Время, ч/мин ПЗ',
       description:
         'Время, оставшееся для выполнения доступных сущностей по текущим ПЗ.'
     }
@@ -311,16 +318,15 @@ export const productionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="EquipmentTable-Th-Actions"]' },
     content: {
-      title: 'Действия',
-      description: 'Доступные действия по выбранному оборудованию.'
+      title: 'Меню действия',
+      description: 'При клике по троеточию доступно открытие модальных окон: ПЗ по оборудованию'
     }
   },
   {
     attachTo: { element: '[data-tour-id="EquipmentTable-Th-Name"]' },
     content: {
       title: 'Наименование',
-      description:
-        'Название станка или другого производственного ресурса, для которого строится очередь операций и рассчитывается загрузка.'
+      description: 'Название станка или другого производственного ресурса.'
     }
   },
   {
@@ -328,9 +334,8 @@ export const productionTour: TourStep[] = [
       element: '[data-tour-id="EquipmentTable-Th-Workload-CountPos"]'
     },
     content: {
-      title: 'Занятость: Позиции',
-      description:
-        'Количество производственных позиций, операции которых сейчас закреплены за этим оборудованием.'
+      title: 'Занятость: Кол-во позиций',
+      description: 'Количество позиций в работе.'
     }
   },
   {
@@ -338,15 +343,15 @@ export const productionTour: TourStep[] = [
       element: '[data-tour-id="EquipmentTable-Th-Workload-CountEntity"]'
     },
     content: {
-      title: 'Занятость: Сущности',
+      title: 'Занятость: Кол-во сущностей',
       description:
-        'Количество единиц продукции, которое еще должно пройти операции на этом оборудовании.'
+        'Количество сущностей в работе.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="EquipmentTable-Th-Workload-Time"]' },
     content: {
-      title: 'Занятость: Время',
+      title: 'Занятость: Время, ч/мин',
       description:
         'Суммарное время, необходимое для выполнения всех операций, закрепленных за этим оборудованием.'
     }
@@ -356,9 +361,8 @@ export const productionTour: TourStep[] = [
       element: '[data-tour-id="EquipmentTable-Th-Current-CountPos"]'
     },
     content: {
-      title: 'Текущая: Позиции',
-      description:
-        'Количество позиций, операции по которым уже доступны для выполнения на этом оборудовании прямо сейчас.'
+      title: 'Текущая: Кол-во позиций',
+      description: 'Количество позиций, выполняемых в данный момент.'
     }
   },
   {
@@ -366,17 +370,17 @@ export const productionTour: TourStep[] = [
       element: '[data-tour-id="EquipmentTable-Th-Current-CountEntity"]'
     },
     content: {
-      title: 'Текущая: Сущности',
+      title: 'Текущая: Кол-во сущностей',
       description:
-        'Количество единиц продукции, которые уже прошли предыдущие этапы и готовы к обработке на этом оборудовании.'
+        'Количество сущностей, выполняемых в данный момент.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="EquipmentTable-Th-Current-Time"]' },
     content: {
-      title: 'Текущая: Время',
+      title: 'Текущая: Время, ч/мин',
       description:
-        'Время, необходимое для выполнения операций, которые уже доступны для запуска на этом оборудовании.'
+        'Время, необходимое для выполнения операций, выполняемых в данный момент'
     }
   },
   {
@@ -393,7 +397,7 @@ export const productionTour: TourStep[] = [
     content: {
       title: 'Результаты работ',
       description:
-        'Сводка выполненных работ за период. Здесь считают время по отметкам: время на 1 шт., время за партию и общее время по прикрепленной операции.'
+        'Сводка выполненных работ за период.'
     }
   },
   {
@@ -407,7 +411,7 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Results-Switch"]' },
     content: {
       title: 'Фильтр типа',
-      description: 'Фильтр направления для сводки результатов.'
+      description: 'Фильтр по подраздалению.'
     }
   },
   {
@@ -442,22 +446,22 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultsTable-Th-CountPos"]' },
     content: {
       title: 'Кол-во позиций',
-      description: 'Количество позиций, закрытых отметками за период.'
+      description: 'Количество позиций, выполненных за период.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ResultsTable-Th-CountEntity"]' },
     content: {
       title: 'Кол-во сущностей',
-      description: 'Количество сущностей, по которым были отметки за период.'
+      description: 'Количество сущностей, выполненных за период.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ResultsTable-Th-Time"]' },
     content: {
-      title: 'Затраченное время',
+      title: '	Затраченное время ч/мин',
       description:
-        'Общее время отметки. Стандартная формула времени для прикрепленной операции, где количество берется из выполненных отметок.'
+        'Суммарное время, затраченное сотрудником за выбранный период.'
     }
   }
 ];

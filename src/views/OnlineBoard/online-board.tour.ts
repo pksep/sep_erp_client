@@ -7,14 +7,14 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Онлайн табло',
       description:
-        'Страница отображает общее состояние производства. Здесь можно отслеживать ход выполнения заказов. Используйте переключатель, чтобы перейти между режимами «Металлообработка» и «Сборка».'
+        'Страница отображает общее состояние производства. Здесь можно отслеживать ход выполнения заказов.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Calendar"]' },
     content: {
       title: 'Фильтр по дате',
-      description: 'Фильтр списка по выбранному периоду.'
+      description: 'Фильтр списка по выбранному периоду требуемое время готовности.'
     }
   },
   {
@@ -34,9 +34,9 @@ export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Readiness"]' },
     content: {
-      title: 'Готовность к комплектации',
+      title: 'Фильтр по готовность к комплектации',
       description:
-        'Статус, который показывает, достаточно ли на складе всех необходимых дочерних компонентов для комплектации родительской единицы.'
+        'Статус, который проверяет, достаточно ли на складе всех необходимых дочерних компонентов для комплектации родительской единицы.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -86,8 +86,8 @@ export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="OperationTable-Popover"]' },
     content: {
-      title: 'Действия',
-      description: 'Доступные действия по выбранной позиции.'
+      title: 'Меню действий',
+      description: 'При клике по троеточию доступно открытие модального окна: заказы.'
     }
   },
   {
@@ -138,9 +138,9 @@ export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="OperationTable-thNeedTime"]' },
     content: {
-      title: 'Требуемое время',
+      title: 'Требуемое время готовности',
       description:
-        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию самой последней операции.'
+        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
     }
   },
   {
@@ -148,7 +148,7 @@ export const onlineBoardTour: TourStep[] = [
     content: {
       title: 'Расчётная дата изготовления',
       description:
-        'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля даты плановой готовности на операцию.'
+        'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
     }
   },
   {
@@ -162,16 +162,9 @@ export const onlineBoardTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTable-thUrgencyDate"]' },
-    content: {
-      title: 'Срочность',
-      description: 'Контрольная дата срочности по заказу.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="OperationTable-thPlanDate"]' },
     content: {
-      title: 'Плановая отгрузка',
+      title: 'Дата плановой отгрузки',
       description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
     }
   },
@@ -181,14 +174,14 @@ export const onlineBoardTour: TourStep[] = [
     },
     content: {
       title: 'Заказано по ПЗ',
-      description: 'Заказанное по текущему ПЗ количество.'
+      description: 'Сумма всех "Потребность по ПЗ" на конкретную сущность.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thOrdered"]' },
     content: {
-      title: 'Заказано',
-      description: 'Заказано на производстве.'
+      title: 'Заказано на производстве',
+      description: 'Сумма["Кол-во сущностей на ЗС" - "Оприходованное по ЗС кол-во"].'
     }
   },
   {
@@ -204,38 +197,38 @@ export const onlineBoardTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="OperationTable-thOperations-count"]' },
     content: {
-      title: 'Операции',
-      description: 'Количество операций в ТП.'
+      title: 'Количество операций',
+      description: 'Количество операций в технологический процесс.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thOperations"]' },
     content: {
-      title: 'Список операций',
-      description: 'Операции, связанные с сущностью.'
+      title: 'Операции',
+      description: 'Операции технологического процесса сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thItemTime"]' },
     content: {
-      title: 'Время на 1 шт',
+      title: 'Время выполнения - 1 шт',
       description: 'Время производства одной операции в формате ч/мин.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thAllTime"]' },
     content: {
-      title: 'Общее время',
+      title: 'Время выполнения - Все',
       description:
-        'Время производства одной операции в формате ч/мин, умноженное на сделанное количество отметок по операции.'
+        'Время производства одной операции в формате ч/мин, умноженное на количество заказанного на производстве.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTable-thLeftTime"]' },
     content: {
-      title: 'Осталось',
+      title: 'Время выполнения - Оставшиеся',
       description:
-        'Время производства одной операции в формате ч/мин, умноженное на оставшееся количество отметок по операции.'
+        'Время производства одной операции в формате ч/мин, умноженное на оставшееся количество заказанного на производстве.'
     }
   },
   {

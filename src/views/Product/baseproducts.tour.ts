@@ -155,7 +155,7 @@ export const baseProductsTour: TourStep[] = [
       description: 'Наименование сборочной единицы.'
     }
   },
-  // --- ТАБЛИЦА ДЕТАЛЕЙ ---
+  // --- ТАБЛИЦА ДЕТАЛЕЙ --- 
   {
     attachTo: { element: '[data-tour-id="BaseProducts-Table-Detal"]' },
     content: {

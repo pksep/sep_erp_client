@@ -11,14 +11,14 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Онлайн табло по ПЗ',
       description:
-        'Страница отображает текущее состояние производственных заданий. Используйте переключатель, чтобы перейти между режимами «Металлообработка» и «Сборка».'
+        'Страница отображает текущее состояние производственных заданий.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Calendar"]' },
     content: {
       title: 'Фильтр по дате',
-      description: 'Фильтр списка по выбранному периоду.'
+      description: 'Фильтр списка по выбранному периоду требуемое время готовности.'
     }
   },
   {
@@ -40,7 +40,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Готовность к комплектации',
       description:
-        'Статус, который показывает, достаточно ли на складе всех необходимых дочерних компонентов для комплектации родительской единицы.'
+        'Статус, который проверяет, достаточно ли на складе всех необходимых дочерних компонентов для комплектации родительской единицы (сборки или изделия). Статус присваивается, если количество каждого дочернего компонента на складе соответствует или превышает значение, рассчитанное как "Потребность родителя" * "Требуемое количество родителя".'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -61,7 +61,7 @@ export const onlineBoardProductionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ProductionFilter"]' },
     content: {
-      title: 'Фильтр по ПЗ',
+      title: 'Фильтр по производственным заданиям',
       description: 'Фильтр данных по выбранным производственным заданиям.'
     }
   },
@@ -89,8 +89,8 @@ export const onlineBoardProductionTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="OperationTableProduction-Popover"]' },
     content: {
-      title: 'Действия',
-      description: 'Доступные действия по выбранной позиции.'
+      title: 'Меню действий',
+      description: 'При клике по троеточию доступно открытие модального окна: производственные задания.'
     }
   },
   {
@@ -113,7 +113,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTableProduction-th-date"]' },
     content: {
       title: 'Дата выполнения',
-      description: 'Плановая дата выполнения ПЗ или фактическая дата отметки.'
+      description: 'Плановая дата выполнения ПЗ.'
     }
   },
   {
@@ -121,8 +121,8 @@ export const onlineBoardProductionTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProduction-Prodoction-Popover"]'
     },
     content: {
-      title: 'Действия (ПЗ)',
-      description: 'Доступные действия по выбранному производственному заданию.'
+      title: 'Меню действия (ПЗ)',
+      description: 'При клике по троеточию доступно открытие модального окна: заказы.'
     }
   },
   {
@@ -174,7 +174,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Требуемое время готовности',
       description:
-        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию самой последней операции.'
+        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
     }
   },
   {
@@ -184,7 +184,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Расчётная дата изготовления',
       description:
-        'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля даты плановой готовности на операцию.'
+        'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
     }
   },
   {
@@ -213,7 +213,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     },
     content: {
       title: 'Заказано по ПЗ',
-      description: 'Заказанное по текущему ПЗ количество.'
+      description: 'Сумма всех "Потребность по ПЗ" на конкретную сущность.'
     }
   },
   {
@@ -223,7 +223,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     },
     content: {
       title: 'Заказано по всем ПЗ',
-      description: 'Заказанное по всем ПЗ количество.'
+      description: 'заказанное по всем ПЗ количество.'
     }
   },
   {
@@ -231,8 +231,8 @@ export const onlineBoardProductionTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProduction-thOrderedTotal"]'
     },
     content: {
-      title: 'Заказано (Всего)',
-      description: 'Заказано на производстве.'
+      title: 'Заказано на производстве',
+      description: 'Сумма["Кол-во сущностей на ЗС" - "Оприходованное по ЗС кол-во"].'
     }
   },
   {
@@ -252,7 +252,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     },
     content: {
       title: 'Количество операций',
-      description: 'Количество операций в ТП.'
+      description: 'Количество операций в технологический процесс.'
     }
   },
   {
@@ -261,7 +261,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     },
     content: {
       title: 'Операции',
-      description: 'Операции, связанные с сущностью.'
+      description: 'Операции технологического процесса сущности.'
     }
   },
   {
@@ -278,9 +278,9 @@ export const onlineBoardProductionTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProduction-thAllTime"]'
     },
     content: {
-      title: 'Время выполнения - Все',
+      title: 'Время выполнения - Все по ПЗ',
       description:
-        'Время производства одной операции в формате ч/мин, умноженное на сделанное количество отметок по операции.'
+        'Время производства одной операции в формате ч/мин, умноженное на количество заказанного по всем ПЗ.'
     }
   },
   {
@@ -288,9 +288,9 @@ export const onlineBoardProductionTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProduction-thLeftTime"]'
     },
     content: {
-      title: 'Время выполнения - Осталось',
+      title: 'Время выполнения - Осталось на ПЗ',
       description:
-        'Время производства одной операции в формате ч/мин, умноженное на оставшееся количество отметок по операции.'
+        'Время производства одной операции в формате ч/мин, умноженное на оставшееся по ПЗ.'
     }
   },
   {
