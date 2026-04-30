@@ -145,7 +145,7 @@ const transitions = (options: string): void => {
       break;
     case 'help':
       window.open(
-        import.meta.env.VITE_LINK_DOCS ?? 'https://pksep.github.io/erp_docs',
+        import.meta.env.VITE_LINK_DOCS ?? 'https://docs.pksep.ru/erp_docs',
         '_blank'
       );
       break;

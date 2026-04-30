@@ -26,13 +26,6 @@ export const fileBaseTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="BaseFile-Table-Search"]' },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск файлов по наименованию.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="BaseFile-Table-Number"]' },
     content: {
       title: '№',
@@ -65,6 +58,13 @@ export const fileBaseTour: TourStep[] = [
     content: {
       title: 'Описание',
       description: 'Дополнительное описание содержимого файла.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="BaseFile-Table-Search"]' },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск файлов по наименованию.'
     }
   },
   {

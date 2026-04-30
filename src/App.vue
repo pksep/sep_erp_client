@@ -64,9 +64,10 @@
               </div>
             </div>
 
-            <div class="base-tour__text">
-              {{ step.content?.description }}
-            </div>
+            <div
+              v-html="step.content?.description"
+              class="base-tour__text"
+            ></div>
 
             <div class="base-tour__buttons">
               <YButton
@@ -250,16 +251,34 @@ const goToNextVisibleTourStep = async (index: number) => {
 };
 
 const handleGlobalKeydown = (event: KeyboardEvent) => {
-  if (onboardingStore.isTourRunning && event.key === 'Enter') {
+  if (onboardingStore.isTourRunning) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+
+      // Программно нажимаем кнопку "Далее" / "Закрыть", чтобы запустить всю нативную логику
+      const nextBtn = document.getElementById('tour-next-btn');
+      if (nextBtn) {
+        nextBtn.click();
+      }
+    }
+  }
+
+  if (event.key === 'ArrowLeft') {
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
 
-    // Программно нажимаем кнопку "Далее" / "Закрыть", чтобы запустить всю нативную логику
-    const nextBtn = document.getElementById('tour-next-btn');
-    if (nextBtn) {
-      nextBtn.click();
-    }
+    goToPreviousVisibleTourStep(onboardingStore.currentStep);
+  }
+
+  if (event.key === 'ArrowRight') {
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    goToNextVisibleTourStep(onboardingStore.currentStep);
   }
 };
 
