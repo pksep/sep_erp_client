@@ -117,7 +117,7 @@ export const useNotificationStore = defineStore('notification', {
     },
 
     async loadMore() {
-      if (this._isLoading || !this._hasMore) return;
+      if (this._isLoading) return;
 
       this._isLoading = true;
 

@@ -60,13 +60,12 @@
           @entity-click="handleEntityClick"
           @read="notificationStore.markRead(item.uuid)"
         />
-
-        <div
-          v-if="notificationStore.hasMore"
-          ref="loadMoreTrigger"
-          class="notification-modal__load-more-trigger"
-        ></div>
       </TransitionGroup>
+
+      <div
+        ref="loadMoreTrigger"
+        class="notification-modal__load-more-trigger"
+      ></div>
     </div>
 
     <template #bottom>
@@ -116,7 +115,14 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, reactive, useTemplateRef, watch } from 'vue';
+import {
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  useTemplateRef,
+  watch
+} from 'vue';
 import { useNotificationStore } from '@/stores/erp-notifications';
 import type { INotification } from '@/api/notification-api';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -129,29 +135,25 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 const notificationStore = useNotificationStore();
 const loadMoreTrigger = useTemplateRef<HTMLElement | null>('loadMoreTrigger');
 
-const observeLoadMoreTrigger = async (): Promise<void> => {
-  await nextTick();
+const observeLoadMoreTrigger = () => {
+  nextTick(() => {
+    if (!loadMoreTrigger.value) {
+      return;
+    }
 
-  if (!loadMoreTrigger.value || !notificationStore.hasMore) {
-    return;
-  }
+    intersectionObserver.observe(loadMoreTrigger.value);
+  });
 
-  intersectionObserver.observe(loadMoreTrigger.value);
 };
 
 const intersectionObserver = new IntersectionObserver(
   (entries, observer) => {
     entries.forEach(async entry => {
-      if (!entry.isIntersecting || notificationStore.isLoading) {
+      if (!entry.isIntersecting) {
         return;
       }
-
-      observer.unobserve(entry.target);
       await notificationStore.loadMore();
-
-      if (notificationStore.hasMore) {
-        await observeLoadMoreTrigger();
-      }
+ 
     });
   },
   {
@@ -206,8 +208,7 @@ const unmountCloseModal = () => {
 watch(
   () => [
     notificationStore.isModalOpen,
-    notificationStore.getNotifications.length,
-    notificationStore.hasMore
+    notificationStore.getNotifications.length
   ],
   async ([isOpen]) => {
     intersectionObserver.disconnect();

@@ -352,7 +352,6 @@ watch(
   display: block;
   min-width: 0;
   font-weight: 700;
-  line-height: 19px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -409,7 +408,7 @@ watch(
   max-height: var(--notification-description-collapsed-height, 52px);
   overflow: hidden;
   margin: 0;
-  line-height: 19px;
+  line-height: 100%;
   color: var(--color-text-secondary);
 }
 
