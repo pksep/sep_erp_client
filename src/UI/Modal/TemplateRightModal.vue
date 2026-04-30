@@ -7,7 +7,27 @@
     @unmount-end-animation="unmountEndAnimation"
     @unmount-unmounted="unmountUnmounted"
   >
-    <template #title><slot name="title" /></template>
+    <template #title>
+      <div
+        class="template-right-modal__header"
+        :data-testid="`${props.dataTestid}-Header`"
+      >
+        <div class="template-right-modal__title">
+          <slot name="title" />
+        </div>
+
+        <slot name="header-right">
+          <YButton
+            v-if="props.displayCloseBtn"
+            size="small"
+            type="ghost"
+            @click="unmountClose"
+          >
+            <YIcon name="cross-small" />
+          </YButton>
+        </slot>
+      </div>
+    </template>
 
     <template #default>
       <slot />
@@ -98,7 +118,8 @@ const props = withDefaults(defineProps<ITemplateRightModalProps>(), {
   isShowPrint: false,
   isActiveAction: true,
   isActivePrint: false,
-  loader: false
+  loader: false,
+  displayCloseBtn: false
 });
 
 const emit = defineEmits<ITemplateRightModalEmit>();
@@ -111,6 +132,12 @@ const unmountUnmounted = (): void => emit('unmount-unmounted');
 </script>
 
 <style scoped>
+.template-right-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .template-right-modal__bottom {
   display: flex;
   justify-content: space-between;
