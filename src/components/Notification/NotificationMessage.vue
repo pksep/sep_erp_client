@@ -2,7 +2,8 @@
   <div
     :class="{
       'modal-notification': true,
-      'modal-notification--unread': !notification.isRead
+      'modal-notification--unread': !notification.isRead,
+      'modal-notification--expanded': isExpanded
     }"
     :data-testid="`NotificationMessage-${notification.uuid}`"
   >
@@ -86,6 +87,9 @@
           :class="{
             'modal-notification-description-text--expanded': isExpanded
           }"
+          :style="{
+            '--notification-description-collapsed-height': `${collapsedDescriptionHeight}px`
+          }"
         >
           <template v-if="notification.changes?.length">
             <NotificationDiff :changes="notification.changes" />
@@ -124,7 +128,7 @@
 import type { INotification } from '@/api/notification-api';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import NotificationDiff from './NotificationDiff.vue';
 
 const EVENT_ICON_MAP: Record<string, string> = {
@@ -146,10 +150,12 @@ const props = defineProps<{
 
 const emit = defineEmits(['click', 'action', 'read', 'entity-click']);
 
-const DESCRIPTION_COLLAPSED_HEIGHT = 52;
 const isExpanded = ref(false);
 const isOverflowing = ref(false);
 const descriptionRef = ref<HTMLElement | null>(null);
+const collapsedDescriptionHeight = computed(() =>
+  props.notification.isRead ? 19 : 38
+);
 
 const checkOverflow = async () => {
   await nextTick();
@@ -158,7 +164,7 @@ const checkOverflow = async () => {
   if (!el) return;
 
   const fullHeight = el.scrollHeight;
-  isOverflowing.value = fullHeight > DESCRIPTION_COLLAPSED_HEIGHT + 1;
+  isOverflowing.value = fullHeight > collapsedDescriptionHeight.value + 1;
 
   if (!isOverflowing.value) {
     isExpanded.value = false;
@@ -208,7 +214,11 @@ const formatUserName = (fullName?: string): string | null => {
 onMounted(checkOverflow);
 
 watch(
-  () => [props.notification.message, props.notification.changes],
+  () => [
+    props.notification.message,
+    props.notification.changes,
+    props.notification.isRead
+  ],
   checkOverflow,
   { deep: true }
 );
@@ -216,12 +226,13 @@ watch(
 
 <style scoped>
 .modal-notification {
+  height: 123px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   padding: 15px;
-  gap: 10px;
+  gap: 8px;
   width: 527px;
   background: var(--white);
   border-radius: 10px;
@@ -229,27 +240,47 @@ watch(
   order: 1;
   flex-grow: 0;
   cursor: pointer;
-  border: 1px solid var(--border-color);
-  margin-bottom: 15px;
+  border: 0.5px solid var(--border-color);
+  overflow: hidden;
   overflow-wrap: anywhere;
+  font-size: 16px;
+  position: relative;
+  isolation: isolate;
 }
 
 .modal-notification--unread {
   background: var(--primary-hover-light-color);
   border: 1px solid var(--primary-color);
-  border-width: 2px;
+  height: 164px;
+}
+
+.modal-notification--expanded {
+  height: auto;
+  min-height: 123px;
+  overflow: visible;
+}
+
+.modal-notification--expanded.modal-notification--unread {
+  min-height: 164px;
 }
 
 .modal-notification-info {
   display: flex;
   width: 100%;
   align-items: center;
+  min-width: 0;
 }
 
 .modal-notification-info__left {
   display: flex;
   flex-grow: 1;
   column-gap: 10px;
+  min-width: 0;
+}
+
+.modal-notification-info__right {
+  flex-shrink: 0;
+  padding-left: 10px;
 }
 
 .modal-notification-avatar {
@@ -266,11 +297,16 @@ watch(
 .modal-notification-author {
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .modal-notification-author-name {
+  display: block;
   font-weight: 600;
   color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .modal-notification-date-text {
@@ -278,17 +314,30 @@ watch(
 }
 
 .modal-notification-content {
+  min-height: 0;
   flex-grow: 1;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.modal-notification--expanded .modal-notification-content,
+.modal-notification--expanded .modal-notification-description {
+  overflow: visible;
 }
 
 .modal-notification-title {
   display: flex;
-  align-items: center;
-  margin-bottom: 6px;
+  align-items: flex-start;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
 }
 
 .modal-notification-tooltip {
+  flex-shrink: 0;
   padding-left: 7px;
   padding-right: 14px;
 }
@@ -300,8 +349,13 @@ watch(
 }
 
 .modal-notification-title-text {
+  display: block;
+  min-width: 0;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 19px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .modal-notification-title-text :deep(mark) {
@@ -310,7 +364,6 @@ watch(
   padding: 0 4px;
   border-radius: 4px;
   cursor: pointer;
-  transition: background 0.2s;
 }
 
 .modal-notification-title-text :deep(mark:hover) {
@@ -344,25 +397,27 @@ watch(
 
 .modal-notification-description {
   position: relative;
-  margin-bottom: 4px;
-  padding-left: 45px;
+  min-height: 0;
+  overflow: hidden;
+  z-index: 3;
+  padding-left: 40px;
+  padding-right: 27px;
+  min-height: 22px;
 }
 
 .modal-notification-description-text {
-  max-height: 52px;
+  max-height: var(--notification-description-collapsed-height, 52px);
   overflow: hidden;
   margin: 0;
-  line-height: 1.5;
+  line-height: 19px;
   color: var(--color-text-secondary);
-  transition:
-    max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.3s ease;
 }
 
 .modal-notification-description-text--expanded {
   display: block;
   max-height: none;
   opacity: 1;
+  overflow: visible;
 }
 
 .modal-notification-expand-btn {
@@ -392,7 +447,6 @@ watch(
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s ease;
-  margin-top: 5px;
 }
 
 .modal-notification-action-button:hover {
@@ -400,19 +454,22 @@ watch(
   color: var(--white);
 }
 
-.modal-notification-description {
-  position: relative;
-}
 .chevron-overlay {
   position: absolute;
   right: 0;
   bottom: 0;
-  cursor: pointer;
+  z-index: 4;
 }
 
 .modal-notification-chevron-btn {
+  width: 22px;
+  height: 22px;
+  padding: 3px;
   border-radius: 6px;
   color: var(--color-text);
+  background: #f5f5f5;
+  cursor: pointer;
+  z-index: 4;
 }
 .modal-notification-chevron-btn:hover {
   background-color: var(--accordion-button-hover-background-color);

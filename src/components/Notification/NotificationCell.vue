@@ -57,8 +57,6 @@ const updateSetting = (event: string, value: boolean) => {
 .notification-cell {
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  padding: 15px;
 }
 
 .notification-cell__title {

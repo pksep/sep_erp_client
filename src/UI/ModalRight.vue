@@ -33,6 +33,7 @@
         class="modal-right__main"
         :class="classMain"
         :data-testid="`${props.dataTestid}-Main`"
+        @scroll="emit('scroll', $event)"
       >
         <div class="modal-right__header">
           <BaseTitle
@@ -90,6 +91,7 @@ const props = withDefaults(
   }
 );
 const emit = defineEmits<{
+  (e: 'scroll', event: Event): void;
   (e: 'unmount-close'): void;
   (e: 'unmount-unmounted'): void;
   (e: 'unmount-end-animation'): void;

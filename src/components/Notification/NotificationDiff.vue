@@ -92,6 +92,6 @@ defineProps<{
 }
 
 .diff-arrow {
-  margin: 0 4px;
+  padding: 0 4px;
 }
 </style>

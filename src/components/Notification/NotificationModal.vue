@@ -4,6 +4,7 @@
     data-testid="NotificationModal"
     display-close-btn
     :open="notificationStore.isModalOpen"
+    @scroll="onScroll"
     @unmount-close="close"
   >
     <template #title>Уведомления</template>
@@ -40,7 +41,6 @@
         data-testid="NotificationModal-List"
         name="list"
         tag="div"
-        @scroll="onScroll"
       >
         <NotificationMessage
           v-for="item in notificationStore.unreadNotifications"
@@ -187,7 +187,6 @@ const unmountCloseModal = () => {
 <style scoped>
 .notification-modal {
   min-width: 587px;
-  overflow: hidden;
 }
 
 .notification-modal :deep(.modal-right__content) {
@@ -201,6 +200,8 @@ const unmountCloseModal = () => {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .notification-modal__content {
@@ -208,16 +209,14 @@ const unmountCloseModal = () => {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 230px);
 }
 
 .notification-modal__list {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
   display: flex;
   flex-direction: column;
+  gap: 15px;
 }
 
 .notification-modal__loading,
@@ -226,34 +225,5 @@ const unmountCloseModal = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.notification-modal__list > *:last-child {
-  margin-bottom: 0 !important;
-}
-
-/* Анимации списка */
-.list-move,
-.list-enter-active,
-.list-leave-active {
-  transition: all 0.5s ease;
-}
-
-.list-enter-from,
-.list-leave-to {
-  opacity: 0;
-  transform: translateX(30px);
-}
-
-/* Обеспечивает плавное перемещение остальных элементов при удалении/вставке */
-.list-leave-active {
-  position: absolute;
-}
-
-.notification-modal__load-more-indicator {
-  height: 25px !important;
-}
-.notification-modal__load-more-indicator :deep(.loader__area) {
-  height: inherit !important;
 }
 </style>
