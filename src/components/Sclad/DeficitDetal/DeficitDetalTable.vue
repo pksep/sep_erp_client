@@ -525,20 +525,15 @@
 </template>
 
 <script setup lang="ts">
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 import {
   IDeficitDetalTableEmit,
   IDeficitDetalTableItem,
   IDeficitDetalTableItemWithAction,
   IDeficitDetalTableProps
 } from '@/components/Sclad/DeficitDetal/interface/interface';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
 import { useAuthStore } from '@/stores/auth';
-import ModalDescription from '@/UI/ModalDescription.vue';
 import { showMessage } from '@/utils';
 import {
   EntityTypes,
@@ -549,9 +544,32 @@ import {
   ModelStockOrderItem
 } from '@pksep/zod-shared';
 
-import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  onUnmounted,
+  reactive,
+  watch
+} from 'vue';
 import { ITableItemPopoverOption } from '@/UI/interfaces/interfaces';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalTechProcess = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalTechProcess.vue')
+);
+const ModalNeedShipmentsToSclad = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
+);
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
 
 defineOptions({
   name: 'DeficitIzdTable'

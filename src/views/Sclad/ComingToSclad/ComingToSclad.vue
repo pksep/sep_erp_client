@@ -103,19 +103,6 @@
         </div>
       </div>
 
-      <ModalDescription
-        data-testid="ComingToSclad-ModalDescription"
-        :open="state.isShowdescription"
-        :parametrs="state.description"
-        @unmount-close="unmountDescription"
-      />
-      <ModalUpComing
-        data-testid="ComingToSclad-ModalUpdateComing"
-        :open="state.isShowWaybillModal"
-        :order="state.order"
-        @unmount-close="unmountCloseUpComing"
-      />
-
       <ModalComing
         data-testid="ComingToSclad-ModalComing"
         :loader="true"
@@ -126,17 +113,24 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
-import ModalDescription from '@/UI/ModalDescription.vue';
-import { reactive, computed, onMounted, onUnmounted } from 'vue';
+import {
+  reactive,
+  computed,
+  onMounted,
+  onUnmounted,
+  defineAsyncComponent
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useWaybillsStore } from '@/stores/waybills';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ComingToScladTable from '@/components/Sclad/ComingToSclad/ComingToScladTable.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import { printFromHtml } from '@/utils/print/print-from-html';
-import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing.vue';
 import { WaybilTypeComingEnums } from '@pksep/zod-shared';
+import ComingToScladTable from '@/components/Sclad/ComingToSclad/ComingToScladTable.vue';
+
+const ModalComing = defineAsyncComponent(
+  () => import('@/components/Sclad/ComingToSclad/ModalComing.vue')
+);
 
 const waybillsStore = useWaybillsStore();
 const authStore = useAuthStore();
@@ -187,14 +181,9 @@ const {
 });
 
 const state = reactive({
-  isShowWaybillModal: false,
   isShowComingModal: false,
 
   order: null,
-  isShowFileModal: false,
-
-  description: '',
-  isShowdescription: false,
 
   getAllWaybills: computed(() => waybillsStore.getAllWaybills),
   getAllWaybillsCount: computed(() => waybillsStore.getAllWaybillsCount)
@@ -219,10 +208,6 @@ const isDiabledFilters = computed(
   () => stateTable.loader || stateTable.isPaginating
 );
 
-const unmountCloseUpComing = (): void => {
-  state.isShowWaybillModal = false;
-};
-
 const unmountCloseComing = (): void => {
   state.isShowComingModal = false;
 };
@@ -239,11 +224,6 @@ const handlePrint = (): void => {
 
 const handleComing = (): void => {
   state.isShowComingModal = true;
-};
-
-const unmountDescription = (): void => {
-  state.isShowdescription = false;
-  state.description = '';
 };
 
 onMounted(async () => {

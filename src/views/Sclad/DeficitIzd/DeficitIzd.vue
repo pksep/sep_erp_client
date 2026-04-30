@@ -107,17 +107,13 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import ModalDescription from '@/UI/ModalDescription.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
-import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation.vue';
 import {
   reactive,
   computed,
   onBeforeMount,
   onBeforeUnmount,
-  useTemplateRef
+  useTemplateRef,
+  defineAsyncComponent
 } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import {
@@ -137,6 +133,22 @@ import { deficitizdTour } from './deficit-izd.tour';
 import { useDeficitIzdTable } from '@/components/Sclad/DeficitIzd/extension/use-deficit-izd-table';
 import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
 import { useTour } from '@/extensions/use-tour';
+
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+const ModalStartProduction = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalStartProduction.vue')
+);
+const ModalNormTimeOperation = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalNormTimeOperation.vue')
+);
 
 const authStore = useAuthStore();
 const { startThisTour } = useTour('deficit-izd-tour', deficitizdTour);

@@ -215,7 +215,8 @@ const saveDisabled = computed(
   () =>
     !hasAccess.value ||
     state.choosedItems.length === 0 ||
-    state.choosedItems.every(item => item.myQuantity === 0)
+    state.choosedItems.every(item => item.myQuantity === 0) ||
+    state.isSendingSaveRequest
 );
 
 const choosedIds = computed(() => state.choosedItems.map(item => item.id));
@@ -227,13 +228,15 @@ const state = reactive<{
   loader: boolean;
   numberOrder: string;
   isShowStartModal: boolean;
+  isSendingSaveRequest: boolean;
 }>({
   selectedItemsId: [],
   loader: false,
   description: '',
   isShowStartModal: false,
   choosedItems: [],
-  numberOrder: ''
+  numberOrder: '',
+  isSendingSaveRequest: false
 });
 
 const unmountClose = (): void => emit('unmount-close');
@@ -282,22 +285,27 @@ const unmountChangeChoosedItem = (data: {
  * Создает новый заказ
  */
 const unmountStartProduction = async (): Promise<void> => {
-  // подготавливаем данные
-  const workersData = await getWorkersData({
-    description: state.description,
-    type: izdTypeValue.value
-  });
-  const workersComplect = getWorkersComplect(state.choosedItems);
+  try {
+    // подготавливаем данные
+    const workersData = await getWorkersData({
+      description: state.description,
+      type: izdTypeValue.value
+    });
+    const workersComplect = getWorkersComplect(state.choosedItems);
+    state.isSendingSaveRequest = true;
 
-  // создаем заказ
-  const res = await startProduction({
-    workersData,
-    workersComplect
-  });
+    // создаем заказ
+    const res = await startProduction({
+      workersData,
+      workersComplect
+    });
 
-  if (res) {
-    emit('unmount-create-stock-order', res);
-    emit('unmount-close');
+    if (res) {
+      emit('unmount-create-stock-order', res);
+      emit('unmount-close');
+    }
+  } finally {
+    state.isSendingSaveRequest = false;
   }
 };
 

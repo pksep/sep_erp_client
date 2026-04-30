@@ -7,6 +7,7 @@
           <Chip
             v-model="state.isSortedByAttention"
             class="base-equipment__chip"
+            data-tour-id="BaseEquipment-Filter-Attention"
             name="attention"
             :value="true"
           >
@@ -16,6 +17,7 @@
           <Chip
             v-model="state.isSortedByDate"
             class="base-equipment__chip"
+            data-tour-id="BaseEquipment-Filter-Date"
             name="date-create"
             :value="true"
           >
@@ -25,6 +27,7 @@
           <Chip
             v-model="state.isSortedByOwn"
             class="base-equipment__chip"
+            data-tour-id="BaseEquipment-Filter-Own"
             name="own"
             :value="true"
           >
@@ -154,15 +157,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, defineAsyncComponent, reactive } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useTour } from '@/extensions/use-tour';
 import { baseEquipmentTour } from './base-equipment.tour';
 import Chip from '@/UI/Chips/Chip.vue';
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
 
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();

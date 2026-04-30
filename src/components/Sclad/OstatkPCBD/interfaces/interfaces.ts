@@ -9,6 +9,7 @@ import {
 export interface IOstatkiPCBDTableProps
   extends IDataTestidProp,
     ITableLoadProps {
+  searchString?: string;
   type?: ActionEntityTypes;
   items?: any[];
   itemsCount?: number;
@@ -32,6 +33,7 @@ export interface IOstatkiPCBDTableEmits {
   (e: 'dblclickItem', value: number): void;
   (e: 'clickItem', value: any): void;
   (e: 'clearItemData'): void;
+  (e: 'unmount-search', value: string): void;
   (
     e: 'paginationFetch',
     value: {

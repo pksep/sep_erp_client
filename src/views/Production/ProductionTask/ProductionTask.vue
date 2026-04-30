@@ -54,6 +54,8 @@
               :production-operation-type="
                 stateTaskTable.productionOperationType
               "
+              :production-task-count="stateTaskTable.count"
+              :production-tasks="stateTaskTable.items"
               :search-value="stateTaskTable.searchValue"
               :status="stateTaskTable.status"
               :style="'width: 100%'"
@@ -74,6 +76,7 @@
             data-tour-id="ProductionTask-CreateButton"
             size="small"
             style="margin-left: auto; margin-top: 15px"
+            :disabled="!ModalSelectProductionType"
             @click="toGoCreateProductionPage"
           >
             Создание ПЗ
@@ -146,6 +149,7 @@
       <ModalOneProductionTaskNew
         :id="state.selectProductionTaskId"
         :open="state.isShowProductionModal"
+        @unmont-delete-last-position="unmountDeleteLastPosition"
         @unmount-change-date="unmountChangeDate"
         @unmount-close="unmountCloseModal"
       />
@@ -162,8 +166,13 @@
 
 <script setup lang="ts">
 import TaskTable from '@/views/Production/ProductionTask/TaskTable.vue';
-import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
-import { onMounted, reactive, computed, watch } from 'vue';
+import {
+  onMounted,
+  reactive,
+  computed,
+  watch,
+  defineAsyncComponent
+} from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
@@ -176,11 +185,9 @@ import {
 } from '@pksep/zod-shared';
 import TOperationList from '@/views/Production/ProductionTask/TOpearationList.vue';
 import { useRouter } from 'vue-router';
-import ModalSelectProductionType from '@/views/Production/ProductionTask/ModalSelectProductionType.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
-import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
 import { useTour } from '@/extensions/use-tour';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
@@ -188,6 +195,19 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { Loader } from '@pksep/yui';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { productionTaskTour } from './production-task.tour';
+
+const ModalSelectProductionType = defineAsyncComponent(
+  () =>
+    import('@/views/Production/ProductionTask/ModalSelectProductionType.vue')
+);
+
+const ModalOneProductionTaskNew = defineAsyncComponent(
+  () => import('@/components/Production/ModalOneProductionTaskNew.vue')
+);
+
+const TaskByUsersTable = defineAsyncComponent(
+  () => import('@/views/Production/ProductionTask/TaskByUsersTable.vue')
+);
 
 const router = useRouter();
 const onboardingStore = useOnboardingStore();
@@ -201,7 +221,8 @@ const {
   clearPagination,
   unmountChangeStatus,
   unmountSearchValue,
-  unmountPaginate
+  unmountPaginate,
+  deleteItem
 } = useTaskTable({
   decorators: {
     fetch: calle => {
@@ -218,7 +239,7 @@ const {
 });
 
 const state = reactive({
-  getProductionTask: computed(() => productionTaskStore.getProductionTask),
+  getProductionTask: computed(() => stateTaskTable.items),
   userPositions: [],
   getUsers: computed(() => {
     return usersStore.getUsers;
@@ -243,29 +264,64 @@ const state = reactive({
   isLoadingTypeOperationList: false
 });
 
+/**
+ * Закрывает модальное окно производственного задания
+ */
 const unmountCloseModal = (): void => {
   state.isShowProductionModal = false;
 };
 
+/**
+ * Обновляет дату выполнения выбранного задания в store и локальном состоянии таблицы
+ * @param date - новая дата выполнения
+ */
 const unmountChangeDate = (date: Date): void => {
   productionTaskStore.setDueDateProductionTask(
     state.selectProductionTaskId,
     date
   );
+
+  const task = stateTaskTable.items.find(
+    task => task.id === state.selectProductionTaskId
+  );
+
+  if (task) task.due_data = date;
 };
 
+const unmountDeleteLastPosition = (): void => {
+  unmountCloseModal();
+
+  deleteItem(state.selectProductionTaskId);
+};
+
+/**
+ * Переключает раскрытие блока операций по металлообработке
+ * @param isOpen - новое состояние блока
+ */
 const unmountToggleMetalloworkingOperation = (isOpen: boolean): void => {
   state.isOpenMetalloworkingOperation = isOpen;
 };
 
+/**
+ * Переключает раскрытие блока операций по сборке
+ * @param isOpen - новое состояние блока
+ */
 const unmountToggleAssemblyOperation = (isOpen: boolean): void => {
   state.isOpenAssemblyOperation = isOpen;
 };
 
+/**
+ * Переключает раскрытие блока исполнителей
+ * @param isOpen - новое состояние блока
+ */
 const unmountToggleUsers = (isOpen: boolean): void => {
   state.isOpenUsers = isOpen;
 };
 
+/**
+ * Обрабатывает выбор строки производственного задания
+ * @param item - выбранное производственное задание
+ */
 const selectRows = async (item?: ModelProductionTask): Promise<void> => {
   const productionOperationPos = item?.production_operation_pos;
   state.userPositions = [];
@@ -304,9 +360,16 @@ const selectRows = async (item?: ModelProductionTask): Promise<void> => {
   }
 };
 
+/**
+ * Переводит производственное задание в архив и обновляет локальную строку таблицы
+ * @param item - данные строки с id производственного задания
+ */
 const banProductionTask = async (item: any): Promise<void> => {
   if (item?.id) {
     await productionTaskStore.fetchBanProductionTask(item.id);
+    const task = stateTaskTable.items.find(task => task.id === item.id);
+
+    if (task) task.ban = true;
   }
 };
 

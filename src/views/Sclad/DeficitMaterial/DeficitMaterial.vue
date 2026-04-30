@@ -130,11 +130,16 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, reactive } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  onUnmounted,
+  reactive
+} from 'vue';
 import useDeficitMaterialTable from '@/components/Sclad/DeficitMaterial/extension/use-deficit-material-table';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
 import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMaterialTable.vue';
 import {
   EnumEntityDeliveryItem,
@@ -144,12 +149,23 @@ import {
   PromisePoolService,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
-import ModalAddProviderOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue';
 import { IDeficitMaterialItem } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import { TRecourceEntity } from '@/components/Recources/interface/interface';
 import useMaterials from '@/api/materials';
 import { useTour } from '@/extensions/use-tour';
 import { deficitmaterialTour } from './deficit-material.tour';
+import SkeletonResoucesRepresintation from '@/components/Recources/SkeletonResoucesRepresintation.vue';
+
+const ModalAddProviderOrderSupply = defineAsyncComponent(
+  () =>
+    import('@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue')
+);
+
+const RecourcesRepresintation = defineAsyncComponent({
+  loader: () => import('@/components/Recources/RecourcesRepresintation.vue'),
+  loadingComponent: SkeletonResoucesRepresintation,
+  delay: 0
+});
 
 defineOptions({
   name: 'DeficitMaterial'
@@ -433,5 +449,9 @@ onUnmounted(() => {
 
 .deficit-material__button {
   align-self: flex-end;
+}
+
+.deficit-material__recources {
+  height: 100%;
 }
 </style>

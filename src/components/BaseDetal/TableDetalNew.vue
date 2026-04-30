@@ -24,6 +24,7 @@
         >
           Обозначение
         </YTableTh>
+
         <YTableTh
           class="table-detal__name"
           data-testid="TableDetal-TableHead-Name"
@@ -32,6 +33,7 @@
           Наименование
         </YTableTh>
       </template>
+
       <template v-slot:table-body>
         <YTableRow
           v-for="detal in state.allDetal"
@@ -48,15 +50,20 @@
           >
             {{ detal.designation }}
           </YTableTd>
+
           <YTableTd
             class="table-yui-kit__td"
             width="66%"
             :data-testid="`TableDetal-TableBody-Name${detal.id}`"
           >
-            {{ detal.name }}
-
-            <AlertTriangle v-if="detal?.attention" :text="detal?.description" />
-            <DiscontinuedIcon v-if="detal.discontinued" />
+            <TableNameCell
+              :attention="detal?.attention"
+              :description="detal?.description"
+              :discontinued="detal.discontinued"
+              :is-link="false"
+            >
+              {{ detal.name }}
+            </TableNameCell>
           </YTableTd>
         </YTableRow>
       </template>
@@ -69,14 +76,13 @@ import { isClientError } from '@pksep/reqi';
 import { useDetalStore } from '@/stores/detal';
 import { useActiveElements } from '@/extensions/use-active-elements';
 import BasePaginationTable from '@/UI/BasePaginationTable.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 import type { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import type { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import type { ModelDetal } from '@pksep/zod-shared';
 import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { showMessage } from '@/utils';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const detalStore = useDetalStore();
 

@@ -79,8 +79,13 @@
 
 <script setup lang="ts">
 import { showMessage } from '@/utils';
-import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
-import { reactive, computed, onMounted, onUnmounted } from 'vue';
+import {
+  reactive,
+  computed,
+  onMounted,
+  onUnmounted,
+  defineAsyncComponent
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import {
   IzdType,
@@ -96,6 +101,10 @@ import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfa
 import { IDeficitDetalTableItem } from '@/components/Sclad/DeficitDetal/interface/interface';
 import { useTour } from '@/extensions/use-tour';
 import { deficitdetalTour } from './deficit-detal.tour';
+
+const ModalStartProduction = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalStartProduction.vue')
+);
 
 const authStore = useAuthStore();
 const { startThisTour } = useTour('deficit-detal-tour', deficitdetalTour);
