@@ -47,9 +47,9 @@ export const taskByUserTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="WorkloadExecuterTable-Th-Debt"]' },
     content: {
-      title: 'Задолжность',
+      title: 'Задолженность',
       description:
-        'Столбец показывает наличие задолженности по загрузке. Есть задолженность, это значит, что есть операции, у которых дата начала работ, раньше сегодняшнего дня .'
+        'Отображает наличие сущностей у которых начало работ по операции позже текущего дня.'
     }
   },
   {
@@ -57,9 +57,9 @@ export const taskByUserTour: TourStep[] = [
       element: '[data-tour-id="WorkloadExecuterTable-Th-Date-0"]'
     },
     content: {
-      title: 'Дата',
+      title: 'Сегодняшняя дата',
       description:
-        'Столбцы с датами. Отображают загрузку в формате: норма времени / дельта. Зелёный — дельта положительная и производство укладывается в срок, красный — просрочено.'
+        'Столбец с сегодняшней датой. Отображают загрузку в формате: норма времени / дельта. Зелёный — дельта положительная и производство укладывается в срок, красный — просрочено.'
     }
   },
   {
@@ -76,21 +76,24 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TaskByUser-Filter-Date"]' },
     content: {
       title: 'Дата и время начала работ',
-      description: 'Здесь можно установить дату и время начала работ по сотруднику.'
+      description:
+        'Здесь можно установить дату и время начала работ по сотруднику.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TaskByUser-Filter-Range"]' },
     content: {
       title: 'Фильтр по дате начала работ',
-      description: 'Выбор диапазона дат для фильтрации заданий по дате начала работ.'
+      description:
+        'Выбор диапазона дат для фильтрации заданий по дате начала работ.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TaskByUser-Filter-Settings"]' },
     content: {
       title: 'Конфигурация столбцов',
-      description: 'Настройка отображения столбцов в таблице. Здесь можно выбрать, какие столбцы отображать, а какие скрывать.'
+      description:
+        'Настройка отображения столбцов в таблице. Здесь можно выбрать, какие столбцы отображать, а какие скрывать.'
     }
   },
   // Search
@@ -113,14 +116,15 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Popup"]' },
     content: {
       title: 'Меню действий',
-      description: 'При клике по троеточию доступно открытие модальных окон Список заказов, ПЗ по родителям.'
+      description:
+        'При клике по троеточию доступно открытие модальных окон Список заказов, ПЗ по родителям.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер задачи в списке.'
+      description: 'Порядковый номер в списке.'
     }
   },
   {
@@ -134,14 +138,15 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Equipment"]' },
     content: {
       title: 'Исполнитель',
-      description: 'ФИО сотрудника, который назначен на выполнение операции. Можно изменить на другого сотрудника, который доступен для выполнения данной операции.'
+      description:
+        'ФИО сотрудника, который назначен на выполнение операции. Можно изменить на другого сотрудника, который доступен для выполнения данной операции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DateExecute"]' },
     content: {
       title: 'Дата выполнения',
-      description: 'Дата выполнения ПЗ, она указывается при создании ПЗ.'
+      description: 'Плановая дата выполнения ПЗ'
     }
   },
   {
@@ -155,70 +160,74 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Mark"]' },
     content: {
       title: 'Создать отметку',
-      description: 'Позволяет создать отметку о выполнении для операции.'
+      description: 'При клике открывается модальное окно Отметка о выполнении.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Type"]' },
     content: {
       title: 'Тип',
-      description: 'Тип изделия: Д (деталь), ИЗД (изделие), СБ (сборка).'
+      description: 'Тип сущности: ИЗД (изделие), СБ (сборка).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Image"]' },
     content: {
       title: 'Изображение',
-      description: 'Изображение изделия.'
+      description: 'Превью сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение сущности. Необходимо для удобного поиска сущностей с одинаковым или похожим названием. Уникальное поле.'
+      description: 'Обозначение сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Name"]' },
     content: {
       title: 'Наименование',
-      description: 'Наименование сущности. При клике открывается модальное окно Краткая информация о сборочной единице или изделии(в зависимости от типа сущности).'
+      description:
+        'Наименование сущности. При клике открывается модальное окно Краткая информация о сборочной единице или изделии(в зависимости от типа сущности).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Time"]' },
     content: {
-      title: 'Время изг. дефицитных',
-      description: 'Время изготовления дефицитных деталей/сборок.'
+      title: 'Время изг. дефицитных Д/СБ',
+      description: 'Время изготовления дефицитных Деталей и Сборок по спецификации в часах и минутах. Стандартная формула времени для всех операций ТП сущности (подготовительное время + (основное время + вспомогательное) * Кол-во отметок ).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
     content: {
       title: 'Начало работ',
-      description: 'Дата и время начала работ по операции.'
+      description: '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-RequiredTime"]' },
     content: {
       title: 'Дата требуемой готовности',
-      description: 'Дата, к которой операция должна быть готова. Устанавливается исходя из даты начала работ следующей операции. Если это последняя операция, то выбирается из даты начала работ первой операции родителя или даты плановой готовности склада, что наступит раньше'
+      description:
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата</a>, к которой сущность по операции должна быть готова.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]' },
     content: {
       title: 'Дата планируемой готовности',
-      description: 'Дата и время, к которой операция будет выполнена на производстве. Рассчитывается на основе даты начала работ и времени на выполнение.'
+      description:
+        'Рассчетная дата выполнения на операцию, рассчитывается по формуле: Начало работ по операции + (подготовительное время + (основное время + вспомогательное) * Кол-во заказанное по ПЗ).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
     content: {
       title: 'Дельта по времени',
-      description: 'Разница между Датой планируемой готовности и Датой требуемой готовности. Показывает, насколько раньше или позже операция будет готова по сравнению с планом.'
+      description:
+        ' Разница между Дата планируемой готовности на операцию и Дата требуемой готовности на операцию. Показывает загруженность на операцию'
     }
   },
   {
@@ -227,35 +236,39 @@ export const taskByUserTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во заказанное по ПЗ',
-      description: 'Количество, заказанное по производственному заданию.'
+      description: 'Заказаное количество по текущему ПЗ'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Remaining"]' },
     content: {
       title: 'Осталось сделать',
-      description: 'Оставшееся количество для изготовления с учетом отметок о выполнении.'
+      description:
+        'Оставшееся по текущей операции кол-во отметок'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]' },
     content: {
       title: 'Время на изготовление',
-      description: 'Время на выполнение операции в часах/минутах. Расчитывается исходя из количества, которое заказано на производстве и времени на выполнение операции технологического процесса'
+      description:
+        'Время выполнения. Стандартная формула времени для всех операций ТП сущности (подготовительное время + (основное время + вспомогательное) * Кол-во заказанное по ПЗ )'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Operation"]' },
     content: {
       title: 'Операции',
-      description: 'Количество операций в технологическом процессе. При клике открывается модальное окно производственный путь.'
+      description:
+        'Количество операций в технологическом процессе. При клике открывается модальное окно производственный путь.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-PrevOperation"]' },
     content: {
       title: 'Предыдущая операция',
-      description: 'Информация о предыдущей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
+      description:
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о предыдущей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
     }
   },
   {
@@ -264,14 +277,16 @@ export const taskByUserTour: TourStep[] = [
     },
     content: {
       title: 'Текущая операция',
-      description: 'Информация о текущей операции технологического процесса.  При клике на название операции открывается модальное окно ПЗ по операциям'
+      description:
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о текущей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-NextOperation"]' },
     content: {
       title: 'Следующая операция',
-      description: 'Информация о следующей операции технологического процесса.  При клике на название операции открывается модальное окно ПЗ по операциям'
+      description:
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о следующей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
     }
   },
   {

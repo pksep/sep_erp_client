@@ -16,7 +16,8 @@ export const settingsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Emploee"]' },
     content: {
       title: 'Сотрудники',
-      description: 'Управление списком сотрудников, информацией по ним, их ролями и доступами.'
+      description:
+        'Управление списком сотрудников: добавление, редактирование и удаление сотрудников.'
     }
   },
   {
@@ -51,14 +52,15 @@ export const settingsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Opertechproc"]' },
     content: {
       title: 'Типы операций',
-      description: 'Настройка типов операций, добавление, редактирование, архивация, назначение ответсвенных исполнителей, оборудования, норм времени и т.д.'
+      description:
+        'Настройка типов операций, добавление, редактирование, архивация, назначение ответсвенных исполнителей, оборудования, норм времени и т.д.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Instrosn"]' },
     content: {
       title: 'База инструмента и оснастки',
-      description: 'Настройки типа и подтипа инструментов и оснастки.'
+      description: 'Настройки типа и подтипа для инструментов и оснастки.'
     }
   },
   {
@@ -72,14 +74,15 @@ export const settingsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Basetech"]' },
     content: {
       title: 'База непроизводственной техники и инвентаря',
-      description: 'Настройки типа и подтипа непроизводственной техники и инвентаря.'
+      description:
+        'Настройки типа и подтипа непроизводственной техники и инвентаря.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="SettingsPage-Link-Diffsklad"]' },
     content: {
       title: 'Дефицит на складе',
-      description: 'Управление настройками учёта дефицита на складе.'
+      description: 'Настройка учёта дефицита на складе.'
     }
   },
   {

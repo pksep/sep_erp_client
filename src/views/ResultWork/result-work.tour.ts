@@ -20,7 +20,7 @@ export const resultWorkTour: TourStep[] = [
     content: {
       title: 'Фильтр по дате',
       description:
-        'Выбор диапазона дат. Позволяет просмотреть результаты работы за конкретный день, неделю или месяц.'
+        'Выбор диапазона дат. Позволяет просмотреть результаты работы за конкретный период.'
     }
   },
   {
@@ -35,8 +35,7 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-SelectOperation"]' },
     content: {
       title: 'Тип операции',
-      description:
-        'Фильтрация по выбранной операции технологического процесса'
+      description: 'Фильтрация по выбранной операции технологического процесса'
     }
   },
   {
@@ -53,7 +52,7 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-Table-Search"]' },
     content: {
       title: 'Поиск',
-      description: 'Быстрый поиск по таблице (наименование, обозначение).'
+      description: 'Быстрый поиск по таблице по наименованию и обозначению сущности).'
     }
   },
   {
@@ -68,7 +67,7 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow1-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер записи в списке.'
+      description: 'Порядковый номер в списке'
     }
   },
   {
@@ -106,7 +105,7 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow2-Image-0"]' },
     content: {
       title: 'Изображение',
-      description: 'Изображение изделия.'
+      description: 'Превью сущности'
     }
   },
   {
@@ -122,54 +121,56 @@ export const resultWorkTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение сущности. Необходимо для удобного поиска сущностей с одинаковым или похожим названием. Уникальное поле. При нажатии открывается карточка краткой информации о сущности.'
+      description:
+        'Обозначение сущности. При нажатии открывается карточка краткой информации о сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow2-Name-3"]' },
     content: {
       title: 'Наименование',
-      description: 'Название сущности. При нажатии открывается карточка краткой информации о сущности.'
+      description:
+        'Наименование сущности. При нажатии открывается карточка краткой информации о сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow2-Quantity-4"]' },
     content: {
       title: 'Кол-во',
-      description: 'Количество выполненных операций технологического процесса в отметке о выполнении.'
+      description:
+        'Количество выполненных операций технологического процесса в отметке о выполнении.'
     }
   },
 
-  // --- Time in Mark ---
+  /* --- Time in Mark ---
   {
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow1-Timeinmark"]' },
     content: {
       title: 'Время по отметке',
-      description:
-        'Фактическое время, затраченное на выполнение.'
+      description: 'Стандартная формула времени (подготовительное время + (основное время + вспомогательное) * Кол-во ). Время и операция берутся из отметки, Кол-во = "Кол-во выполненных сущностей".'
     }
   },
-
+  */
   // --- Time One Item Group Headers ---
   {
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow2-Pretime-5"]' },
     content: {
       title: 'Подготовительное время',
-      description: 'Подготовительное время на единицу изделия.'
+      description: 'Подготовительное время по прикрепленной к отметке операции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow2-Auxtime-6"]' },
     content: {
       title: 'Вспомогательное время',
-      description: 'Вспомогательное время на единицу изделия.'
+      description: 'Вспомогательное время по прикрепленной к отметке операции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow2-Machtime-7"]' },
     content: {
       title: 'Основное время',
-      description: 'Основное время на единицу изделия.'
+      description: 'Основное время по прикрепленной к отметке операции.'
     }
   },
 
@@ -178,21 +179,21 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow2-Pretime-8"]' },
     content: {
       title: 'Подготовительное время',
-      description: 'Подготовительное время на партию.'
+      description: 'Подготовительное время по прикрепленной к отметке операции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow2-Auxtime-9"]' },
     content: {
       title: 'Вспомогательное время',
-      description: 'Вспомогательное время на партию.'
+      description: '"Вспомогательное время по операции" * "Кол-во выполненных сущностей"'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow2-Machtime-10"]' },
     content: {
       title: 'Основное время',
-      description: 'Основное время на партию.'
+      description: '"Основное время по операции" * "Кол-во выполненных сущностей"'
     }
   },
 
@@ -201,7 +202,7 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow1-Alltime"]' },
     content: {
       title: 'Итоговое время',
-      description: 'Суммарное расчетное время выполнения операции.'
+      description: 'Фактическое время выполнения всей партии в отметке.'
     }
   },
 
