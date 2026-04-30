@@ -24,7 +24,7 @@
                 function: () =>
                   commentEntityStore.deleteCommentEntity(comment.id)
               },
-              ...(authUser?.id === +comment.author_id
+              ...(authUser?.id === +comment.author_id && comment.content
                 ? [
                     {
                       value: 'Редактировать',
@@ -34,7 +34,14 @@
                       }
                     }
                   ]
-                : [])
+                : []),
+              {
+                value: comment.is_pinned ? 'Открепить' : 'Закрепить',
+                function: () =>
+                  comment.is_pinned
+                    ? commentEntityStore.unpinCommentEntity(comment.id)
+                    : commentEntityStore.pinCommentEntity(comment.id)
+              }
             ]"
           />
           <YTooltip v-else hint="Отменить" position="top-right">
@@ -62,7 +69,18 @@
 
       <template v-if="!isEditing">
         <div v-html="comment.content" class="comment-item-html"></div>
-        <p class="comment-item-reply" @click="toggleReply">Ответить</p>
+        <CommentAttachments
+          v-if="comment.documents?.length"
+          class="comment-item-files"
+          :documents="comment.documents"
+        />
+        <div class="comment-item-bottom">
+          <p class="comment-item-reply" @click="toggleReply">Ответить</p>
+
+          <div v-if="comment.is_pinned && !isEditing" class="comment-item-pin">
+            <YIcon name="pin" />
+          </div>
+        </div>
       </template>
 
       <YContentEditor
@@ -75,9 +93,12 @@
 
     <div v-if="isReplying" class="comment-reply-editor">
       <YContentEditor
+        :key="replyEditorKey"
         ref="editor"
         v-model="commentText"
-        @unmount-send="newVal => sendReply(newVal.content, null)"
+        active-attach-file
+        @unmount-attach-file="handleAttachFiles"
+        @unmount-send="newVal => sendReply(newVal.content)"
       />
     </div>
 
@@ -97,7 +118,9 @@
         <CommentItem
           :comment="reply"
           :parent-author-id="comment.author_id"
-          @unmount-reply="newVal => sendReply(newVal, reply.id)"
+          @unmount-reply="
+            newVal => sendReply(newVal.content, reply.id, newVal.files)
+          "
         />
 
         <template v-if="comment.replies_count > 3">
@@ -120,6 +143,7 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import { ModelComment } from '@pksep/zod-shared';
 import Avatar from '@/UI/Avatar/Avatar.vue';
+import CommentAttachments from '@/components/Comments/CommentAttachments.vue';
 import { ICommentItemEmit } from './interfaces/interfaces';
 import { useAuthStore } from '@/stores/auth';
 
@@ -137,6 +161,7 @@ const emit = defineEmits<ICommentItemEmit>();
 const commentText = ref('');
 const editedText = ref(props.comment.content);
 const editor = ref(null);
+const replyEditorKey = ref(0);
 
 const isReplying = ref(false);
 const isEditing = ref(false);
@@ -164,8 +189,24 @@ const toggleShowButton = async (threadId: string): Promise<void> => {
   isShowedAllReplies.value = !isShowedAllReplies.value;
 };
 
-const sendReply = (content: string, repliedId?: string): void => {
-  emit('unmount-reply', content, props.comment.thread_id, repliedId);
+const handleAttachFiles = async (files: FileList): Promise<void> => {
+  await sendReply(commentText.value, undefined, Array.from(files || []));
+};
+
+const sendReply = (
+  content: string,
+  repliedId?: string,
+  files: File[] = []
+): void | Promise<void> => {
+  emit('unmount-reply', {
+    content,
+    threadId: props.comment.thread_id,
+    answerCommentId: repliedId,
+    files
+  });
+
+  commentText.value = '';
+  replyEditorKey.value += 1;
   isReplying.value = false;
 };
 
@@ -182,6 +223,8 @@ const handleUpdateComment = async (content: string): Promise<void> => {
 .comment-item {
   border-radius: 10px;
   background-color: var(--background-light-color);
+  position: relative;
+  min-width: 0;
 
   &:last-child {
     margin-bottom: auto;
@@ -193,6 +236,8 @@ const handleUpdateComment = async (content: string): Promise<void> => {
   background-color: var(--white);
   border-radius: 10px;
   border: 0.5px solid var(--border-color);
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 .comment-item-header {
@@ -200,6 +245,7 @@ const handleUpdateComment = async (content: string): Promise<void> => {
   align-items: center;
   gap: 10px;
   height: 35px;
+  min-width: 0;
 }
 
 .comment-item-name {
@@ -207,20 +253,61 @@ const handleUpdateComment = async (content: string): Promise<void> => {
   font-size: 16px;
   line-height: 100%;
   color: var(--text-color);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .comment-item-time {
   font-weight: 400;
-  color: var(--text-neutral-color);
   margin-right: auto;
+  color: var(--text-neutral-color);
+  min-width: 0;
+}
+
+.comment-item-pin {
+  display: flex;
+  align-items: center;
+  color: var(--text-light-color);
 }
 
 .comment-item-html {
   margin-top: 10px;
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
+
 .comment-item-html * {
   margin: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.comment-item-html :deep(pre) {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.comment-item-html :deep(code) {
+  white-space: pre-wrap;
+}
+
+.comment-item-html :deep(img),
+.comment-item-html :deep(video),
+.comment-item-html :deep(iframe),
+.comment-item-html :deep(table) {
+  max-width: 100%;
+}
+
+.comment-item-files {
+  margin-top: 10px;
+}
+
+.comment-item-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
 }
 
 .comment-item-reply {
@@ -242,11 +329,13 @@ const handleUpdateComment = async (content: string): Promise<void> => {
 
 .comment-reply-editor {
   padding: 16px;
+  min-width: 0;
 }
 
 .replies {
   display: flex;
   flex-direction: column-reverse;
+  min-width: 0;
 
   & .link {
     margin: 0;

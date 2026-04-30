@@ -93,19 +93,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, defineAsyncComponent, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import TableContacts from '@/views/Contact/TableContacts.vue';
-import ModalContact from '@/components/Contact/ModalContact.vue';
 import { useContactsStore } from '@/stores/contacts';
 import FilterType from '@/UI/FilterType.vue';
 import FilterByCompany from '@/components/Company/FilterByCompany.vue';
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { ModelCompany } from '@pksep/zod-shared';
 import { useTour } from '@/extensions/use-tour';
 import { contactBaseTour } from './contactbase.tour';
+
+const ModalContact = defineAsyncComponent(
+  () => import('@/components/Contact/ModalContact.vue')
+);
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
 
 const authStore = useAuthStore();
 const { startThisTour } = useTour('contact-base-tour', contactBaseTour);

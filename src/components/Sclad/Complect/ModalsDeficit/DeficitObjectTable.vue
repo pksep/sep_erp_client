@@ -8,6 +8,7 @@
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_image"
           :data-testid="`${dataTestid}-HeadRow-Image`"
+          :data-tour-id="`${props.dataTourPrefix}-ObjectImageColumn`"
         >
           Изображение
         </YTableTh>
@@ -15,6 +16,7 @@
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_designation"
           :data-testid="`${dataTestid}-HeadRow-Designation`"
+          :data-tour-id="`${props.dataTourPrefix}-ObjectDesignationColumn`"
         >
           Обозначение
         </YTableTh>
@@ -22,6 +24,7 @@
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_name"
           :data-testid="`${dataTestid}-HeadRow-Name`"
+          :data-tour-id="`${props.dataTourPrefix}-ObjectNameColumn`"
         >
           Наименование
         </YTableTh>
@@ -29,6 +32,7 @@
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_date-shipment"
           :data-testid="`${dataTestid}-HeadRow-DateShipment`"
+          :data-tour-id="`${props.dataTourPrefix}-ObjectDateShipmentColumn`"
         >
           Дата плановой отргузки
         </YTableTh>
@@ -37,6 +41,7 @@
           v-if="isFull"
           class="deficit-object-table__th deficit-object-table__th_ordered"
           :data-testid="`${dataTestid}-HeadRow-Ordered`"
+          :data-tour-id="`${props.dataTourPrefix}-ObjectOrderedColumn`"
         >
           Заказано
         </YTableTh>
@@ -45,6 +50,7 @@
           v-if="isFull"
           class="deficit-object-table__th deficit-object-table__th_completed-kits"
           :data-testid="`${dataTestid}-HeadRow-CompletedKits`"
+          :data-tour-id="`${props.dataTourPrefix}-ObjectCompletedKitsColumn`"
         >
           Собрано наборов
         </YTableTh>
@@ -52,6 +58,7 @@
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_required-kits"
           :data-testid="`${dataTestid}-HeadRow-RequiredKits`"
+          :data-tour-id="`${props.dataTourPrefix}-ObjectRequiredKitsColumn`"
         >
           Необходимое кол-во наборов
         </YTableTh>
@@ -193,7 +200,8 @@ const router = useRouter();
 
 const props = withDefaults(defineProps<IDeficitObjectTableProps>(), {
   dataTestid: 'DeficitObjectTable',
-  isFull: false
+  isFull: false,
+  dataTourPrefix: 'DeficitObjectTable'
 });
 
 const countColumn = computed<number>(() => {

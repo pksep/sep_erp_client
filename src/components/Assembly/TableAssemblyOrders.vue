@@ -8,6 +8,7 @@
         <YTableTh
           class="table-assembly-orders__th table-assembly-orders__th_number-order"
           :data-testid="`${dataTestid}-HeadRow-NumberOrder`"
+          :data-tour-id="`${props.dataTourPrefix}-OrdersNumberOrderColumn`"
         >
           № заказа
         </YTableTh>
@@ -15,6 +16,7 @@
         <YTableTh
           class="table-assembly-orders__th table-assembly-orders__th_planned-shipment-date"
           :data-testid="`${dataTestid}-HeadRow-PlannedShipmentDate`"
+          :data-tour-id="`${props.dataTourPrefix}-OrdersPlannedShipmentDateColumn`"
         >
           Дата плановой отгрузки
         </YTableTh>
@@ -22,6 +24,7 @@
         <YTableTh
           class="table-assembly-orders__th table-assembly-orders__th_customer"
           :data-testid="`${dataTestid}-HeadRow-Customer`"
+          :data-tour-id="`${props.dataTourPrefix}-OrdersCustomerColumn`"
         >
           Заказчик
         </YTableTh>
@@ -29,6 +32,7 @@
         <YTableTh
           class="table-assembly-orders__th table-assembly-orders__th_quantity"
           :data-testid="`${dataTestid}-HeadRow-Quantity`"
+          :data-tour-id="`${props.dataTourPrefix}-OrdersQuantityColumn`"
         >
           Кол-во
         </YTableTh>
@@ -99,6 +103,7 @@
           class="table-assembly-orders__td table-assembly-orders__td_total center"
           colspan="4"
           :data-testid="`${dataTestid}-ShipmentTotal-Total`"
+          :data-tour-id="`${props.dataTourPrefix}-OrdersShipmentTotalLabel`"
         >
           Всего: {{ totalShipmentCount }}
         </YTableTd>
@@ -112,6 +117,7 @@
           class="table-assembly-orders__td table-assembly-orders__td_title center"
           colspan="4"
           :data-testid="`${dataTestid}-StorageTitle-Title`"
+          :data-tour-id="`${props.dataTourPrefix}-StockOrdersLabel`"
         >
           Заказы склада
         </YTableTd>
@@ -167,6 +173,7 @@
           class="table-assembly-orders__td table-assembly-orders__td_total center"
           colspan="4"
           :data-testid="`${dataTestid}-StorageTotal-Total`"
+          :data-tour-id="`${props.dataTourPrefix}-OrdersStorageTotalLabel`"
         >
           Всего: {{ totalStorageCount }}
         </YTableTd>
@@ -199,8 +206,9 @@ defineOptions({
   name: 'TableAssemblyOrdes'
 });
 
-withDefaults(defineProps<ITableAssemblyOrdersProps>(), {
-  dataTestid: 'TableAssemblyOrders'
+const props = withDefaults(defineProps<ITableAssemblyOrdersProps>(), {
+  dataTestid: 'TableAssemblyOrders',
+  dataTourPrefix: 'TableAssemblyOrders'
 });
 
 const state = reactive<{

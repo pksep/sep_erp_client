@@ -1,3 +1,4 @@
+import { IOption } from '@/components/interface';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
   IAttentionState,
@@ -102,13 +103,11 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   nameEntity: string;
   timeToPrepareDeficit: string;
   startTime: string;
-  calculatedTimeToPrepare: string;
   quantityByPt: number;
   remaining: number;
   timeToPrepare: string;
   deltaTime: string;
   operations: number;
-  createTimeMax?: number;
   calculateNeedsTime?: string;
   calculatedCreateTime?: string;
   prevOperation?: IShortOperationItem;
@@ -133,6 +132,7 @@ export interface IExecutiveTableNewProps extends IDataTestidProp, ITableProps {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
   totalInfo?: IExecutiveBodyTotalProps;
+  executerOptions?: IOption<string>[];
   productType: StockOrderType;
 }
 

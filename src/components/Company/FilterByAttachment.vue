@@ -67,10 +67,13 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { defineAsyncComponent, reactive } from 'vue';
 import { IFilterProps } from '@/UI/interfaces/interfaces';
 import { RecourcesEntityEnum } from '@/utils/enums';
-import ModalAttachmentCompanyEntity from '@/components/Company/ModalAttachmentCompanyEntity.vue';
+
+const ModalAttachmentCompanyEntity = defineAsyncComponent(
+  () => import('@/components/Company/ModalAttachmentCompanyEntity.vue')
+);
 
 const emits = defineEmits(['unmount']);
 

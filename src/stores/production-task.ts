@@ -93,7 +93,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       if (!result) return null;
 
-      if (data.page === 0)
+      if (data.page === 0 && !data.isComplect)
         this._countOnlineBoardReandessToComplectation =
           result.complect?.length || 0;
 
@@ -123,9 +123,9 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       if (!result) return null;
 
-      if (data.page === 0)
+      if (data.page === 0 && !data.isComplect)
         this._countOnlineBoardProductionReandessToComplectation =
-          result.complect?.length;
+          result.complect?.length || 0;
 
       if (data.page) {
         this.pushOnlineBoardProductionItems(result.rows, result.count);
@@ -203,23 +203,6 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result.data;
     },
-    async fetchGetProductionTaskPagination(
-      data: GetProductionTaskDtoZodType
-    ): Promise<IPaginationReturnData<ModelProductionTask>> {
-      const result = await Reqi(`api/production-task/list`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (!result) return null;
-      this.refreshProductionTask(result);
-      return result;
-    },
-
     async fetchGetProductionTaskWithOperationsPagination(
       data: GetProductionTaskDtoZodType
     ): Promise<IPaginationReturnData<ModelProductionTask>> {

@@ -1,0 +1,284 @@
+import { defineStore } from 'pinia';
+import useBoardApi, {
+  extractBoardApiError,
+  IBoardActionResult
+} from '@/api/board';
+
+export interface IBoardTagItem {
+  value: string;
+  label: string;
+  color: string;
+  bg: string;
+  description: string;
+}
+
+export interface IBoardUserOption {
+  key: string;
+  value: string;
+  hint: string;
+}
+
+export interface IBoardProjectItem {
+  id: number;
+  title: string;
+  prefix: string;
+  membersCount: number;
+  membersIds: string[];
+  createdAt: string;
+  isFavorite: boolean;
+  description: string;
+  tags: IBoardTagItem[];
+}
+
+export interface IBoardProjectForm {
+  name: string;
+  prefix: string;
+  description: string;
+  membersIds: string[];
+  tags: IBoardTagItem[];
+}
+
+const boardApi = useBoardApi();
+
+function mapProjectTag(tag: any): IBoardTagItem {
+  return {
+    value: String(tag.id),
+    label: tag.label,
+    color: tag.color,
+    bg: '#E8EEFF',
+    description: tag.description || ''
+  };
+}
+
+function mapProject(project: any): IBoardProjectItem {
+  return {
+    id: project.id,
+    title: project.title,
+    prefix: project.prefix,
+    membersCount: project.members?.length || 0,
+    membersIds: (project.members || []).map((member: any) =>
+      String(member.userId)
+    ),
+    createdAt: project.createdAt,
+    isFavorite: Boolean(project.favorites?.length),
+    description: project.description || '',
+    tags: (project.tags || []).map(mapProjectTag)
+  };
+}
+
+function mapBoardUser(user: any): IBoardUserOption {
+  const login = user.login || user.initial || `User ${user.id}`;
+  const initial = user.initial || login;
+
+  return {
+    hint: login,
+    key: String(user.id),
+    value: initial
+  };
+}
+
+export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
+  state: () => ({
+    projects: [] as IBoardProjectItem[],
+    usersOptions: [] as IBoardUserOption[]
+  }),
+  getters: {
+    favoriteProjects: state =>
+      state.projects.filter(project => project.isFavorite),
+    myProjects: state => state.projects.filter(project => !project.isFavorite)
+  },
+  actions: {
+    async fetchProjects(): Promise<IBoardActionResult<IBoardProjectItem[]>> {
+      try {
+        const { ok, data } = await boardApi.fetchProjects();
+        if (!ok || !Array.isArray(data)) {
+          return {
+            ok: false,
+            message: 'Произошла ошибка при получении проектов'
+          };
+        }
+
+        this.projects = data.map(mapProject);
+        return { ok: true, message: '', data: this.projects };
+      } catch {
+        return { ok: false, message: 'Не удалось загрузить проекты' };
+      }
+    },
+
+    async loadUsers(): Promise<IBoardActionResult<IBoardUserOption[]>> {
+      try {
+        const { ok, data } = await boardApi.fetchUsers();
+        if (!ok || !Array.isArray(data)) {
+          return {
+            ok: false,
+            message: 'Произошла ошибка при получении пользователей'
+          };
+        }
+
+        this.usersOptions = data.map(mapBoardUser);
+        return { ok: true, message: '', data: this.usersOptions };
+      } catch {
+        return {
+          ok: false,
+          message: 'Произошла ошибка при получении пользователей'
+        };
+      }
+    },
+
+    async toggleFavorite(
+      projectId: number
+    ): Promise<IBoardActionResult<boolean>> {
+      try {
+        const { ok, data } = await boardApi.toggleFavorite(projectId);
+        if (!ok || !data) {
+          return { ok: false, message: 'Не удалось обновить избранное' };
+        }
+
+        const project = this.projects.find(item => item.id === projectId);
+        if (project) {
+          project.isFavorite = data.isFavorite;
+        }
+
+        return { ok: true, message: '', data: data.isFavorite };
+      } catch {
+        return { ok: false, message: 'Не удалось обновить избранное' };
+      }
+    },
+
+    async saveProject(
+      form: IBoardProjectForm,
+      projectId?: number
+    ): Promise<IBoardActionResult<number>> {
+      try {
+        const payload = {
+          title: form.name,
+          description: form.description,
+          membersIds: form.membersIds.map(Number)
+        };
+
+        const result = projectId
+          ? await boardApi.updateProject(projectId, payload)
+          : await boardApi.createProject({
+              ...payload,
+              prefix: form.prefix
+            });
+
+        if (!result.ok) {
+          return {
+            ok: false,
+            message: extractBoardApiError(
+              result.data,
+              'Не удалось сохранить проект'
+            )
+          };
+        }
+
+        const targetProjectId = projectId || result.data?.id;
+        if (!targetProjectId) {
+          return {
+            ok: false,
+            message: 'Не удалось определить проект после сохранения'
+          };
+        }
+
+        const warnings = await this.syncProjectTags(
+          targetProjectId,
+          form.tags || []
+        );
+        const refreshResult = await this.fetchProjects();
+        if (!refreshResult.ok) {
+          return refreshResult as IBoardActionResult<number>;
+        }
+
+        return {
+          ok: true,
+          message: projectId ? 'Проект обновлён' : 'Проект создан',
+          data: targetProjectId,
+          warnings
+        };
+      } catch {
+        return { ok: false, message: 'Не удалось сохранить проект' };
+      }
+    },
+
+    async deleteProject(projectId: number): Promise<IBoardActionResult> {
+      try {
+        const { ok } = await boardApi.deleteProject(projectId);
+        if (!ok) {
+          return { ok: false, message: 'Не удалось удалить проект' };
+        }
+
+        this.projects = this.projects.filter(
+          project => project.id !== projectId
+        );
+        return { ok: true, message: 'Проект удалён' };
+      } catch {
+        return { ok: false, message: 'Не удалось удалить проект' };
+      }
+    },
+
+    async syncProjectTags(projectId: number, formTags: IBoardTagItem[]) {
+      const warnings: string[] = [];
+
+      const { ok, data: serverTags } =
+        await boardApi.fetchProjectTags(projectId);
+      const existing = ok && Array.isArray(serverTags) ? serverTags : [];
+      const existingIds = new Set(existing.map((tag: any) => String(tag.id)));
+      const formIds = new Set(formTags.map(tag => tag.value));
+
+      for (const tag of formTags) {
+        const isNew =
+          tag.value.startsWith('tag_') || !existingIds.has(tag.value);
+        if (!isNew) continue;
+
+        const { ok: createOk } = await boardApi.createProjectTag(projectId, {
+          label: tag.label,
+          color: tag.color,
+          description: tag.description || ''
+        });
+
+        if (!createOk) {
+          warnings.push(`Не удалось создать тег «${tag.label}»`);
+        }
+      }
+
+      for (const tag of formTags) {
+        if (tag.value.startsWith('tag_') || !existingIds.has(tag.value))
+          continue;
+
+        const serverTag = existing.find(
+          (item: any) => String(item.id) === tag.value
+        );
+        if (!serverTag) continue;
+
+        const changed =
+          serverTag.label !== tag.label ||
+          serverTag.color !== tag.color ||
+          (serverTag.description || '') !== (tag.description || '');
+
+        if (!changed) continue;
+
+        const { ok: updateOk } = await boardApi.updateTag(Number(tag.value), {
+          label: tag.label,
+          color: tag.color,
+          description: tag.description || ''
+        });
+
+        if (!updateOk) {
+          warnings.push(`Не удалось обновить тег «${tag.label}»`);
+        }
+      }
+
+      for (const serverTag of existing) {
+        if (formIds.has(String(serverTag.id))) continue;
+
+        const { ok: deleteOk } = await boardApi.deleteTag(serverTag.id);
+        if (!deleteOk) {
+          warnings.push(`Не удалось удалить тег «${serverTag.label}»`);
+        }
+      }
+
+      return warnings;
+    }
+  }
+});

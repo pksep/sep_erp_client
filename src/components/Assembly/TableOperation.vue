@@ -4,6 +4,173 @@
     :data-testid="props.dataTestid"
     @unmount-scroll="handlePagination"
   >
+    <template #colspan>
+      <!-- popover1 -->
+      <col
+        class="no-print"
+        style="width: 28px"
+        :data-testid="`${props.dataTestid}-Table-ColumnPopover1`"
+      />
+
+      <!-- number -->
+      <col
+        style="width: 45px"
+        :class="{
+          'no-print': !props.selected.has('number')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnNumber`"
+      />
+
+      <!-- createMark -->
+      <col
+        class="no-print"
+        style="width: 80px"
+        :data-testid="`${props.dataTestid}-Table-ColumnCreateMark`"
+      />
+
+      <!-- image -->
+      <col
+        style="width: 140px"
+        :class="{
+          'no-print': !props.selected.has('image')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnImage`"
+      />
+
+      <!-- type -->
+      <col
+        style="width: 60px"
+        :class="{
+          'no-print': !props.selected.has('type')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnType`"
+      />
+
+      <!-- articl -->
+      <col
+        style="width: 140px"
+        :class="{
+          'no-print': !props.selected.has('articl')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnArticl`"
+      />
+
+      <!-- name -->
+      <col
+        style="width: 170px"
+        :class="{
+          'no-print': !props.selected.has('name')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnName`"
+      />
+
+      <!-- count -->
+      <col
+        style="width: 120px"
+        :class="{
+          'no-print': !props.selected.has('count')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnCount`"
+      />
+
+      <!-- datePlanOrdered -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selected.has('datePlanOrdered')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnDatePlanOrdered`"
+      />
+
+      <!-- operation -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selected.has('operation')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnOperation`"
+      />
+
+      <!-- status -->
+      <col
+        style="width: 110px"
+        :class="{
+          'no-print': !props.selected.has('status')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnStatus`"
+      />
+
+      <!-- maked -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selected.has('maked')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnMaked`"
+      />
+
+      <!-- remainder -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selected.has('remainder')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnRemainder`"
+      />
+
+      <!-- timeNorm (preTime) -->
+      <col
+        style="width: 70px"
+        :class="{
+          'no-print': !props.selected.has('timeNorm')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnPreTime`"
+      />
+
+      <!-- timeNorm (auxTime) -->
+      <col
+        style="width: 70px"
+        :class="{
+          'no-print': !props.selected.has('timeNorm')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnAuxTime`"
+      />
+
+      <!-- timeNorm (mainTime) -->
+      <col
+        style="width: 70px"
+        :class="{
+          'no-print': !props.selected.has('timeNorm')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnMainTime`"
+      />
+
+      <!-- popover2 -->
+      <col
+        class="no-print"
+        style="width: 28px"
+        :data-testid="`${props.dataTestid}-Table-ColumnPopover2`"
+      />
+
+      <!-- marks (dateExecution) -->
+      <col
+        style="width: 110px"
+        :data-testid="`${props.dataTestid}-Table-ColumnDateExecution`"
+      />
+
+      <!-- marks (countOfComplete) -->
+      <col
+        style="width: 110px"
+        :data-testid="`${props.dataTestid}-Table-ColumnCountOfComplete`"
+      />
+
+      <!-- marks (executor) -->
+      <col
+        style="width: 130px"
+        :data-testid="`${props.dataTestid}-Table-ColumnExecutor`"
+      />
+    </template>
+
     <template #head>
       <YHeadTableRow :data-testid="`${props.dataTestid}-TableRow`">
         <YTableTh
@@ -367,8 +534,7 @@
             :class="[
               'table-operation__row-marks',
               {
-                'table-operation__brak': mark.brak,
-                'no-print': !props.selected.has('marks')
+                'table-operation__brak': mark.brak
               }
             ]"
             :data-testid="`${props.dataTestid}-TableBody-Marks`"
@@ -423,13 +589,7 @@
           </YTableRow>
         </template>
 
-        <YTableRow
-          v-else
-          :class="{
-            'no-print': !props.selected.has('marks')
-          }"
-          :data-testid="`${props.dataTestid}-Marks-Empty`"
-        >
+        <YTableRow v-else :data-testid="`${props.dataTestid}-Marks-Empty`">
           <YTableTd
             colspan="4"
             :data-testid="`${props.dataTestid}-MarksBody-Empty`"
@@ -511,7 +671,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils/';
-import { onBeforeMount, reactive } from 'vue';
+import { defineAsyncComponent, onBeforeMount, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble';
 import {
@@ -523,20 +683,40 @@ import usePopover from '@/extensions/popover/use-popover';
 
 import TableImage from '@/UI/TableImage.vue';
 
-import ModalMark from '@/components/Sclad/ModalMark.vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalDescription from '@/UI/ModalDescription.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
-
 import type {
   ITableOperationProps,
   ITableOperationEmits,
   IAssemblyTableOperationBodyItem
 } from '@/components/Assembly/interfaces/interfaces';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+
+const ModalOpenFile = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalOpenFile.vue')
+);
+
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
+
+const ModalMark = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalMark.vue')
+);
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+
+const ModalOperationPath = defineAsyncComponent(
+  () => import('@/components/Assembly/ModalOperationPath.vue')
+);
 
 const router = useRouter();
 const assembleStore = useAssembleStore();
@@ -568,7 +748,7 @@ const state = reactive({
   openShipment: false,
   idForSchipment: null,
   typeForShipment: null,
-  searchString: '',
+  searchString: props.searchValue || '',
 
   assemblyWorkings: [],
   assemblySet: null,
@@ -760,7 +940,7 @@ onBeforeMount(async () => {
     width: 60px;
   }
   & th.table-operation__th-count {
-    width: 90px;
+    width: 120px;
   }
   & th.table-operation__th-datePlanOrdered,
   th.table-operation__th-dateByUrgency,

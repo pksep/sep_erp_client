@@ -154,6 +154,7 @@ export default {
     generalPage: 'Home',
     products: 'NPO Products',
     results: 'Work results',
+    projects: 'Projects',
     tasks: 'Tasks',
     unitDatabase: 'Assembly unit base',
     partsDatabase: 'Parts base',

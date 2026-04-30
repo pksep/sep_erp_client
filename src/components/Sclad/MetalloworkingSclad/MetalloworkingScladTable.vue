@@ -4,6 +4,147 @@
     :data-testid="`${props.dataTestid}`"
     @unmount-scroll="unmountScroll"
   >
+    <template #colspan>
+      <!-- checkbox -->
+      <col
+        class="no-print"
+        style="width: 50px"
+        :data-testid="`${props.dataTestid}-Table-ColumnCheckbox`"
+      />
+
+      <!-- popover -->
+      <col
+        class="no-print"
+        style="width: 28px"
+        :data-testid="`${props.dataTestid}-Table-ColumnPopover`"
+      />
+
+      <!-- № -->
+      <col
+        style="width: 45px"
+        :class="{
+          'no-print': !props.selectedColumns.has('number')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnNumber`"
+      />
+
+      <!-- Изображения -->
+      <col
+        style="width: 140px"
+        :class="{
+          'no-print': !props.selectedColumns.has('image')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnImage`"
+      />
+
+      <!-- Обозначение -->
+      <col
+        style="width: 140px"
+        :class="{
+          'no-print': !props.selectedColumns.has('designation')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnDesignation`"
+      />
+
+      <!-- Наименование -->
+      <col
+        style="width: 205px"
+        :class="{
+          'no-print': !props.selectedColumns.has('name')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnName`"
+      />
+
+      <!-- Заказано по ПЗ -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('orderedByProduction')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnOrderedByProduction`"
+      />
+
+      <!-- Заказано -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('ordered')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnOrdered`"
+      />
+
+      <!-- Дата плановой готовности склада -->
+      <col
+        style="width: 130px"
+        :class="{
+          'no-print': !props.selectedColumns.has('warehouseReadinessDate')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnWarehouseReadinessDate`"
+      />
+
+      <!-- Требуемое время готовности -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('requiredDate')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnRequiredDate`"
+      />
+
+      <!-- Дата плановой отгрузки -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('dateShipment')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnDateShipment`"
+      />
+
+      <!-- Потребность по заказам склада -->
+      <col
+        style="width: 88px"
+        :class="{
+          'no-print': !props.selectedColumns.has('demand')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnDemand`"
+      />
+
+      <!-- Дефицит с учетом минимального остатка -->
+      <col
+        style="width: 95px"
+        :class="{
+          'no-print': !props.selectedColumns.has('minRemainingDeficit')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnMinRemainingDeficit`"
+      />
+
+      <!-- Кол-во -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('countOnWarehouse')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnCountOnWarehouse`"
+      />
+
+      <!-- Операции -->
+      <col
+        style="width: 95px"
+        :class="{
+          'no-print': !props.selectedColumns.has('operations')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnOperations`"
+      />
+
+      <!-- Готовность в % -->
+      <col
+        style="width: 125px"
+        :class="{
+          'no-print': !props.selectedColumns.has('readness')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnReadness`"
+      />
+    </template>
     <template #head>
       <YHeadTableRow
         class="metalloworking-sclad-table__head-row"
@@ -106,6 +247,30 @@
         </YTableTh>
 
         <YTableTh
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-ware-house"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.has('warehouseReadinessDate'),
+            'no-print': !props.selectedColumns.has('warehouseReadinessDate')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
+        >
+          Дата плановой готовности склада
+        </YTableTh>
+
+        <YTableTh
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-required"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.has('requiredDate'),
+            'no-print': !props.selectedColumns.has('requiredDate')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
+        >
+          Требуемое время готовности
+        </YTableTh>
+
+        <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_data-shipment"
           :class="{
             'metalloworking-sclad-table__th_selected':
@@ -163,7 +328,7 @@
           }"
           :data-testid="`${props.dataTestid}-HeadRow-CountOnWarehouse`"
         >
-          Кол-во на складе
+          Кол-во
         </YTableTh>
 
         <YTableTh
@@ -211,7 +376,7 @@
           class="metalloworking-sclad-table__row"
         >
           <YTableTd
-            v-for="i in 14"
+            v-for="i in 16"
             :key="i"
             class="metalloworking-sclad-table__td"
           >
@@ -329,30 +494,13 @@
               class="metalloworking-sclad-table__name-wrapper"
               :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper`"
             >
-              <div
-                class="metalloworking-sclad-table__name"
-                :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Name`"
+              <TableNameCell
+                :attention="item.attention"
+                :description="item?.description"
+                :discontinued="item.discontinued"
               >
                 {{ item.name }}
-              </div>
-
-              <div
-                class="metalloworking-sclad-table__icons"
-                :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons`"
-              >
-                <DiscontinuedIcon
-                  v-if="item.discontinued"
-                  :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Discontinued`"
-                  @click.stop
-                />
-
-                <AlertTriangle
-                  v-if="item?.attention"
-                  :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Attention`"
-                  :text="item?.description"
-                  @click.stop
-                />
-              </div>
+              </TableNameCell>
             </div>
           </YTableTd>
 
@@ -382,9 +530,36 @@
             {{ item.ordered }}
           </YTableTd>
 
+          <!-- Дата плановой готовности склада -->
+          <YTableTd
+            class="metalloworking-sclad-table__td link center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('warehouseReadinessDate'),
+              'no-print': !props.selectedColumns.has('warehouseReadinessDate')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-warehouseReadinessDate`"
+            @click.stop="handleOpenEdit(item)"
+          >
+            {{ item.warehouseReadinessDate }}
+          </YTableTd>
+
+          <!-- Требуемое время готовности -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('requiredDate'),
+              'no-print': !props.selectedColumns.has('requiredDate')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-RequiredDate`"
+          >
+            {{ item.requiredDate }}
+          </YTableTd>
+
           <!-- Дата плановой отгрузки -->
           <YTableTd
-            class="metalloworking-sclad-table__td"
+            class="metalloworking-sclad-table__td center"
             :class="{
               'metalloworking-sclad-table__td_selected':
                 props.selectedColumns.has('dateShipment'),
@@ -482,7 +657,7 @@
 
       <YTableRow v-if="isPaginating" class="metalloworking-sclad-table__row">
         <YTableTd
-          v-for="i in 14"
+          v-for="i in 16"
           :key="i"
           class="metalloworking-sclad-table__td"
         >
@@ -540,25 +715,42 @@
 </template>
 
 <script setup lang="ts">
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import {
   IMetalloworkingScladExtensionTableItem,
   IMetalloworkingScladTableEmit,
   IMetalloworkingScladTableProps,
   IMetalloworkinScladTableItemWithActions
 } from '@/components/Sclad/MetalloworkingSclad/interface';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import TableImage from '@/UI/TableImage.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { IzdType, EntityTypes } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, watch } from 'vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
 import { showMessage } from '@/utils';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalOperationPathMetaloworking = defineAsyncComponent(
+  () =>
+    import('@/components/Metalloworking/ModalOperationPathMetaloworking.vue')
+);
+const ModalNeedShipmentsToSclad = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
+);
+const ModalWorkersForIzd = defineAsyncComponent(
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
+);
 
 defineOptions({
   name: 'MetalloworkingScladTable'
@@ -721,6 +913,18 @@ const init = (): void => {
   checkAndSetTotalSelect();
 };
 
+const handleOpenEdit = (item: IMetalloworkingScladExtensionTableItem): void => {
+  state.selectedDetal = {
+    id: item.entityId,
+    name: item.name,
+    designation: item.designation
+  };
+
+  state.selectedMetalloworkingId = item.id;
+
+  state.isShowEdit = true;
+};
+
 /**
  * Вовзращает массив с дополнительными полями для взаимодействия в таблице
  * @param items
@@ -744,15 +948,7 @@ const getItemsWithActions = (
         {
           value: 'Редактирование',
           function: () => {
-            state.selectedDetal = {
-              id: item.entityId,
-              name: item.name,
-              designation: item.designation
-            };
-
-            state.selectedMetalloworkingId = item.id;
-
-            state.isShowEdit = true;
+            handleOpenEdit(item);
           }
         }
       ]
@@ -776,49 +972,24 @@ th.metalloworking-sclad-table__th {
   height: 66px;
   line-height: 100%;
 }
-.metalloworking-sclad-table__th_checkbox {
-  width: 50px;
-}
-
-.metalloworking-sclad-table__th_popover {
-  width: 28px;
-}
-
-.metalloworking-sclad-table__th_number {
-  width: 45px;
-}
-
+.metalloworking-sclad-table__th_checkbox,
+.metalloworking-sclad-table__th_popover,
+.metalloworking-sclad-table__th_number,
 .metalloworking-sclad-table__th_image,
 .metalloworking-sclad-table__th_designation,
-.metalloworking-sclad-table__td_designation {
-  width: 140px;
-}
-
-.metalloworking-sclad-table__th_name {
-  width: 205px;
-}
-
+.metalloworking-sclad-table__td_designation,
+.metalloworking-sclad-table__th_name,
+.metalloworking-sclad-table__th_date-ware-house,
+.metalloworking-sclad-table__th_date-required,
 .metalloworking-sclad-table__th_ordered-by-production,
 .metalloworking-sclad-table__th_orderd,
 .metalloworking-sclad-table__th_data-urgency,
 .metalloworking-sclad-table__th_data-shipment,
-.metalloworking-sclad-table__th_count-on-warehouse {
-  width: 100px;
-}
-
-.metalloworking-sclad-table__th_demand {
-  width: 88px;
-  hyphens: auto;
-  overflow: hidden;
-}
-
+.metalloworking-sclad-table__th_count-on-warehouse,
+.metalloworking-sclad-table__th_demand,
 .metalloworking-sclad-table__th_remaining-deficit,
-.metalloworking-sclad-table__th_operations {
-  width: 95px;
-}
-
+.metalloworking-sclad-table__th_operations,
 .metalloworking-sclad-table__th_readness {
-  width: 125px;
 }
 
 th.metalloworking-sclad-table__th_selected {

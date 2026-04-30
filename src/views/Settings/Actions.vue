@@ -62,10 +62,15 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useCalendar from '@/extensions/use-calendar';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
 import useActionTable from '@/extensions/actions/use-action-table';
 import TableAction from '@/components/Actions/TableAction.vue';
 import type { TCroppedUser } from '@/stores/interfaces/users';
@@ -77,6 +82,10 @@ import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@/utils/interface';
 import useUsers from '@/api/users';
 import { isClientError } from '@pksep/reqi';
+
+const ModalUsersList = defineAsyncComponent(
+  () => import('@/components/Users/ModalListUser.vue')
+);
 
 const { setQueries } = useFilters();
 const { fetchGetUserById } = useUsers();

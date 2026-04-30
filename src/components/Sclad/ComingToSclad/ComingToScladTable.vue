@@ -240,26 +240,35 @@
 </template>
 
 <script setup lang="ts">
-import ModalCompany from '@/components/Company/ModalCompany.vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import {
   IComingToScladTable,
   IComingToScladTableEmit,
   IComingToScladWaybillWithActions
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import OrderTooltip from '@/components/Sclad/Order/OrderTooltip.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
-import ModalDescription from '@/UI/ModalDescription.vue';
 import {
   ModelDocuments,
   ModelWaybill,
   WaybilTypeComingEnums
 } from '@pksep/zod-shared';
 
-import { onMounted, reactive, watch } from 'vue';
+import { defineAsyncComponent, onMounted, reactive, watch } from 'vue';
+
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
+const ModalUpComing = defineAsyncComponent(
+  () => import('@/components/Sclad/ComingToSclad/ModalUpComing.vue')
+);
+const ModalOpenFile = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalOpenFile.vue')
+);
+const ModalCompany = defineAsyncComponent(
+  () => import('@/components/Company/ModalCompany.vue')
+);
 
 defineOptions({
   name: 'ComingToScladTable'

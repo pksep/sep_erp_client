@@ -1,10 +1,11 @@
+import useAssemble from '@/api/assemble';
+import useUsers from '@/api/users';
 import {
   IComment,
   ITableComplectItem,
   ITableCompletKit
 } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { useAssembleStore } from '@/stores/assemble';
-import { useUsersStore } from '@/stores/users';
+import useFilters from '@/extensions/filters/use-filter';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
@@ -16,10 +17,10 @@ import {
   IzdType,
   ModelAssemble,
   ModelAssembleKit,
+  ModelUser,
   moreMinusNum,
   OrderTypeEnum
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
 import {
   nextTick,
   onMounted,
@@ -31,19 +32,27 @@ import {
 
 const useAssembleComplectTable = (
   assembleType: IzdType.cbed | IzdType.product,
-  options?: IExtenstionOptions
+  options?: IExtenstionOptions & {
+    filters?: {
+      q?: string;
+      type?: 'all' | 'changed';
+      typeEntity?: OrderTypeEnum;
+      ordersIds?: number[];
+      byParents?: IFiltersByParents;
+    };
+  }
 ) => {
-  const assembleStore = useAssembleStore();
-  const usersStore = useUsersStore();
-
-  const { getAssembles, getAssemblesCount } = storeToRefs(assembleStore);
-  const { getUsers } = storeToRefs(usersStore);
+  const { fetchAssemblePlan, fetchCountDisactiveKits } = useAssemble();
+  const { fetchGetAllUsers } = useUsers();
+  const { setQueries } = useFilters();
 
   const state = reactive<{
     items: ITableComplectItem[];
+    totalItemsCount: number;
     isScrolling: boolean;
     page: number;
     searchString: string;
+    users: ModelUser[];
     type: 'all' | 'changed';
     typeEntity: OrderTypeEnum;
     shipmentsIds: number[];
@@ -56,24 +65,37 @@ const useAssembleComplectTable = (
     loader: boolean;
   }>({
     items: [],
+    users: [],
+    totalItemsCount: 0,
     isScrolling: false,
     isPaginating: false,
     loader: false,
     page: 0,
-    searchString: '',
-    type: 'all',
-    isShowDeactivate: false,
+    searchString: options?.filters?.q || '',
+    type: options?.filters?.type || 'all',
+    isShowDeactivate: options?.filters?.type === 'changed' || false,
     countDisactiveKit: 0,
-    typeEntity: OrderTypeEnum.buyer,
-    shipmentsIds: [],
-    stockIds: [],
-    byParents: {
+    typeEntity: options?.filters?.typeEntity || OrderTypeEnum.buyer,
+    shipmentsIds:
+      options?.filters?.typeEntity === OrderTypeEnum.buyer
+        ? options?.filters?.ordersIds
+        : [],
+    stockIds:
+      options?.filters?.typeEntity === OrderTypeEnum.sclad
+        ? options?.filters?.ordersIds
+        : [],
+    byParents: options?.filters?.byParents || {
       productIds: [],
       cbedIds: [],
       detalIds: []
     },
     isFetch: true
   });
+
+  const staticSelectOrderIds =
+    state.typeEntity === OrderTypeEnum.buyer
+      ? state.shipmentsIds || []
+      : state.stockIds || [];
 
   watch(
     [
@@ -88,6 +110,7 @@ const useAssembleComplectTable = (
       clearPagination();
       await nextTick();
       state.loader = true;
+      setPath();
       await fetchComplects();
     },
     {
@@ -98,6 +121,7 @@ const useAssembleComplectTable = (
   watch(
     () => state.type,
     () => {
+      setPath();
       state.isShowDeactivate = state.type === 'changed';
     }
   );
@@ -110,6 +134,7 @@ const useAssembleComplectTable = (
       state.stockIds = [];
       clearPagination();
       state.loader = true;
+      setPath();
       await fetchComplects();
       state.isFetch = true;
     }
@@ -134,7 +159,7 @@ const useAssembleComplectTable = (
           };
         }
 
-        await assembleStore.fetchAssemblePlan({
+        const res = await fetchAssemblePlan({
           type: toValue(assembleType),
           isShowDeactivate: state.isShowDeactivate,
           page: state.page,
@@ -143,7 +168,8 @@ const useAssembleComplectTable = (
           byOrder
         });
 
-        state.items = getAssembles.value.map(getTableComplectItem);
+        state.items = state.items.concat(res.rows.map(getTableComplectItem));
+        state.totalItemsCount = res.count;
       } finally {
         state.loader = false;
       }
@@ -161,7 +187,7 @@ const useAssembleComplectTable = (
   const clearPagination = async (): Promise<void> => {
     const func = async (): Promise<void> => {
       state.page = 0;
-      assembleStore.clearAssemble();
+      clearAssemble();
     };
 
     if (options?.decorators?.fetch) {
@@ -189,8 +215,8 @@ const useAssembleComplectTable = (
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      itemsCount: getAssemblesCount.value,
-      itemsLength: getAssembles.value.length,
+      itemsCount: state.totalItemsCount,
+      itemsLength: state.items.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
@@ -271,10 +297,10 @@ const useAssembleComplectTable = (
   };
 
   const getInitalUser = (userId: number): string =>
-    getUsers.value.find(user => user.id === userId)?.login || '';
+    state.users.find(user => user.id === userId)?.login || '';
 
   const getDisactiveCount = async (): Promise<void> => {
-    state.countDisactiveKit = await assembleStore.fetchСountDisactiveKits(
+    state.countDisactiveKit = await fetchCountDisactiveKits(
       toValue(assembleType)
     );
   };
@@ -316,18 +342,64 @@ const useAssembleComplectTable = (
     }
   };
 
-  onMounted(async () => {
-    assembleStore.clearAssemble();
+  const setPath = (): void => {
+    const parentIds: IParentItems[] = [
+      ...state.byParents.cbedIds.map(id => ({
+        id,
+        type: EntityTypes.cbed as EntityTypes
+      })),
+      ...state.byParents.productIds.map(id => ({
+        id,
+        type: EntityTypes.product as EntityTypes
+      })),
+      ...state.byParents.detalIds.map(id => ({
+        id,
+        type: EntityTypes.detal as EntityTypes
+      }))
+    ];
 
-    await Promise.all([
-      getDisactiveCount(),
-      usersStore.getAllUsers({ light: true, checkedCache: false })
-    ]);
+    const query = {
+      q: state.searchString || undefined,
+      parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined,
+      ordersIds:
+        state.typeEntity === OrderTypeEnum.buyer
+          ? state.shipmentsIds?.length
+            ? state.shipmentsIds.map(id => id.toString())
+            : undefined
+          : state.stockIds?.length
+            ? state.stockIds.map(id => id.toString())
+            : undefined,
+      orderType:
+        state.shipmentsIds?.length || state.stockIds?.length
+          ? state.typeEntity
+          : undefined,
+      type: state.type
+    };
+
+    setQueries(query);
+  };
+
+  const clearAssemble = (): void => {
+    state.items = [];
+    state.totalItemsCount = 0;
+  };
+
+  onMounted(async () => {
+    clearAssemble();
+
+    const fetchUsers = async (): Promise<void> => {
+      state.users = await fetchGetAllUsers({
+        light: true,
+        checkedCache: false
+      });
+    };
+
+    await Promise.all([getDisactiveCount(), fetchUsers()]);
   });
 
   onUnmounted(() => {
     resetTable();
-    assembleStore.clearAssemble();
+    clearAssemble();
   });
 
   return {
@@ -337,7 +409,9 @@ const useAssembleComplectTable = (
     paginationFetch,
     callPagination,
     resetTable,
-    unmountParent
+    unmountParent,
+    setPath,
+    staticSelectOrderIds
   };
 };
 

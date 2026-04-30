@@ -79,22 +79,37 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { onUnmounted, watch, onMounted } from 'vue';
+import { onUnmounted, watch, onMounted, defineAsyncComponent } from 'vue';
 import { useArchiveTable } from './extenstions/use-archive-folder';
 
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import type {
   IArchiveTableProps,
   IArchiveTableEmits
 } from './interfaces/interfaces';
 import { ActionEntityTypes } from '@pksep/zod-shared';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import ModalEquipmentInformation from '@/components/Equipment/ModalInformation.vue';
-import ModalInventaryInformation from '@/components/Inventary/ModalInformation.vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import UniTable from '@/UI/UniTable.vue';
+
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+const ModalMaterialInformation = defineAsyncComponent(
+  () => import('@/components/Materials/ModalMaterialInformation.vue')
+);
+const ModalEquipmentInformation = defineAsyncComponent(
+  () => import('@/components/Equipment/ModalInformation.vue')
+);
+const ModalInventaryInformation = defineAsyncComponent(
+  () => import('@/components/Inventary/ModalInformation.vue')
+);
+const ModalOpenFile = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalOpenFile.vue')
+);
 
 const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
   dataTestid: `TableArchive`

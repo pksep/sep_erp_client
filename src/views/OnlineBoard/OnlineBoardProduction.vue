@@ -424,6 +424,7 @@ const handlePaginate = (event: Event): void => {
     try {
       state.isPaginating = true;
       state.page++;
+
       state.items = state.items.concat(await unmountRefreshFilter());
     } finally {
       state.isPaginating = false;
@@ -434,7 +435,7 @@ const handlePaginate = (event: Event): void => {
     event,
     fetchFunction: paginationFetch,
     itemsCount: state.itemsTotalCount,
-    itemsLength: getOnlineBoardItems.value?.length || 0,
+    itemsLength: state.items.length || 0,
     state: state,
     scrollElement: '.scroll-wrapper__slot'
   });
@@ -445,7 +446,7 @@ const filterTypeWorkers = async (choosed: ISwitchEmitItem<StockOrderType>) => {
   state.keyOperationTable = uuidv4();
   state.page = 0;
   state.isLoading = true;
-  await unmountRefreshFilter();
+  state.items = await unmountRefreshFilter();
 };
 
 const updateTour = () => {
@@ -498,6 +499,11 @@ const setSelectedColumnOptions = (): void => {
     {
       label: 'Расчетная дата изготовления',
       field: tablesEnumConfig.calculateNeedsTime
+    },
+
+    {
+      label: 'Дата плановой готовности склада',
+      field: tablesEnumConfig.warehouseReadinessDate
     },
 
     {

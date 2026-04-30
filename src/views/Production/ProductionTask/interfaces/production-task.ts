@@ -6,11 +6,12 @@ export interface IModalProductionTaskOneProps extends IDataTestidProp {
 }
 
 export interface IModalProductionTaskOneNewProps extends IYModal {
-  id: number | null;
+  id: number | null | undefined;
 }
 
 export interface IModalProductionTaskOneEmit extends IYModalEmit {
   (e: 'unmount-change-date', value: Date): void;
+  (e: 'unmont-delete-last-position'): void;
 }
 
 export interface IProductionTaskConsumerOrder {

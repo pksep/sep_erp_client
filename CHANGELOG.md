@@ -1,3 +1,14 @@
+# [1.4.0](https://github.com/pksep/sep_erp_client/compare/v1.3.1...v1.4.0) (2026-04-06)
+
+
+### Features
+
+* Актуализировал страничку производства ([d775511](https://github.com/pksep/sep_erp_client/commit/d7755112f80341dfbd769badf87ea2a0e02d5640))
+* Добавил страницу ревизии ([9cb716a](https://github.com/pksep/sep_erp_client/commit/9cb716ac39427741aa93c715e30bc179b3fe6b3b))
+* Покрыл Производственные задания по операции ([9b1726e](https://github.com/pksep/sep_erp_client/commit/9b1726e95ee1f3d365f6eb6d7ba07180aec05cee))
+* Производственные задания для пользователя - покрыто ([04d9a6d](https://github.com/pksep/sep_erp_client/commit/04d9a6d6ad3971c00ade7f2914b80673eca018e3))
+* Производственные задания по оборудованию ([cea5226](https://github.com/pksep/sep_erp_client/commit/cea52263e4b45910fdac28b42a80a2c3924f6145))
+
 ## [1.3.1](https://github.com/pksep/sep_erp_client/compare/v1.3.0...v1.3.1) (2026-04-02)
 
 

@@ -45,8 +45,8 @@
       <!-- Дата плановой отгрузки -->
       <col style="width: 100px" />
 
-      <!-- Заказано -->
-      <col style="width: 100px" />
+      <!-- Заказано на производстве  -->
+      <col style="width: 120px" />
 
       <!-- Запланировано по ПЗ -->
       <col style="width: 128px" />
@@ -186,8 +186,9 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-Ordered"
-          >Заказано</YTableTh
         >
+          Заказано на производстве
+        </YTableTh>
 
         <YTableTh
           class="common-table__th"
@@ -688,6 +689,13 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalWorkersForIzd
+          :izd="state.workersForIzd"
+          :open="state.isShowWorkersForIzd"
+          :type="state.workersForIzd?.type"
+          @unmount-close="unmountCloseModal"
+        />
+
         <Loader v-if="state.loader" />
       </Teleport>
     </template>
@@ -695,7 +703,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue';
+import { computed, defineAsyncComponent, reactive, watch } from 'vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
@@ -734,6 +742,10 @@ import useProductionTask from '@/api/production-task';
 import Loader from '@/UI/Loader.vue';
 import TableImage from '@/UI/TableImage.vue';
 
+const ModalWorkersForIzd = defineAsyncComponent(
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
+);
+
 const usersStore = useUsersStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -760,6 +772,7 @@ const state = reactive({
   isShowShipmentsModal: false,
   isShowDetalModal: false,
   isShowDocument: false,
+  isShowWorkersForIzd: false,
   isShowDescription: false,
   loader: false,
   isCheckedAll: false,
@@ -783,6 +796,7 @@ const state = reactive({
       };
     })
   ),
+  workersForIzd: null,
   entiesToStartProduction: 0
 });
 
@@ -836,6 +850,8 @@ const unmountCloseModal = (): void => {
   state.isShowShipmentsModal = false;
   state.isShowProductionTaskModal = false;
   state.isShowProductionTaskByParentsModal = false;
+  state.isShowWorkersForIzd = false;
+  state.workersForIzd = null;
   state.selectEntityId = null;
   state.selecteEntityType = null;
 
@@ -867,6 +883,7 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
 
       case ActionEntityTypes.cbed:
       case ActionEntityTypes.product:
+      case ActionEntityTypes.detal:
         state.selectEntityId = entityId;
         state.isShowProductionTaskByParentsModal = true;
         break;
@@ -874,6 +891,16 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
       case ActionEntityTypes.shipment:
         state.selectEntityId = response.relativeId;
         state.isShowShipmentsModal = true;
+        break;
+
+      case ActionEntityTypes.stock_order:
+        state.workersForIzd = {
+          id: item.entity.id,
+          type
+        };
+
+        state.isShowWorkersForIzd = true;
+
         break;
 
       default:

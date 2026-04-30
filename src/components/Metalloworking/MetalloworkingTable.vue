@@ -144,7 +144,7 @@
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Ordered`"
         >
-          Заказано
+          Заказано на производстве
         </YTableTh>
 
         <YTableTh
@@ -568,6 +568,13 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalWorkersForIzd
+          :izd="state.workersForIzd"
+          :open="state.isShowWorkersForIzd"
+          :type="state.workersForIzd?.type"
+          @unmount-close="unmountCloseModal"
+        />
+
         <Loader v-if="state.loader" />
       </Teleport>
     </template>
@@ -576,27 +583,18 @@
 
 <script setup lang="ts">
 import useProductionTask from '@/api/production-task';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import {
   IMetalloworkingExtensionTableItem,
   IMetalloworkingTableEmit,
   IMetalloworkingTableItemWithActions,
   IMetalloworkingTableProps
 } from '@/components/Metalloworking/interfaces/interfaces';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
-import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import useTablesStore from '@/stores/tables';
 import Loader from '@/UI/Loader.vue';
-import ModalDescription from '@/UI/ModalDescription.vue';
-import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
@@ -615,7 +613,50 @@ import {
   metalloworkingTableConfig
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+
+const ModalOperationPathMetaloworking = defineAsyncComponent(
+  () =>
+    import('@/components/Metalloworking/ModalOperationPathMetaloworking.vue')
+);
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+const ModalNeedShipmentsToSclad = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
+);
+const ModalProductionTaskByParents = defineAsyncComponent(
+  () =>
+    import(
+      '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue'
+    )
+);
+const ModalOneProductionTaskNew = defineAsyncComponent(
+  () => import('@/components/Production/ModalOneProductionTaskNew.vue')
+);
+const ModalShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipments.vue')
+);
+const ModalAttachFileComponent = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalAttachFileComponent.vue')
+);
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
+const ModalWorkersForIzd = defineAsyncComponent(
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
+);
 
 defineOptions({
   name: 'MetalloworkingTable'
@@ -671,6 +712,7 @@ const state = reactive<{
   isShowProductionTaskByParentsModal: boolean;
   isShowProductionTaskModal: boolean;
   isShowShipmentModal: boolean;
+  isShowWorkersForIzd: boolean;
   selectedDetalId: number | null;
   selectDescription: string;
   selectProductionTaskId: number | null;
@@ -684,6 +726,12 @@ const state = reactive<{
   selectedDocuments: ModelDocuments[];
   selectNeedShipmentDetalId: number | null;
   loader: boolean;
+  workersForIzd: {
+    id: number;
+    name: string;
+    designation: string;
+    type: IzdType;
+  };
 }>({
   items: [],
   isTotalSelect: false,
@@ -696,6 +744,7 @@ const state = reactive<{
   isShowProductionTaskByParentsModal: false,
   isShowProductionTaskModal: false,
   isShowShipmentModal: false,
+  isShowWorkersForIzd: false,
   selectedDetalId: null,
   selectedDetal: null,
   selectProductionTaskId: null,
@@ -704,7 +753,8 @@ const state = reactive<{
   selectedMetalloworkingId: null,
   selectedDocuments: [],
   selectNeedShipmentDetalId: null,
-  loader: false
+  loader: false,
+  workersForIzd: null
 });
 
 const unmountSearch = (value: string): void => {
@@ -725,6 +775,8 @@ const unmountCloseModal = (): void => {
   state.isShowProductionTaskByParentsModal = false;
   state.isShowProductionTaskModal = false;
   state.isShowShipmentModal = false;
+  state.isShowWorkersForIzd = false;
+  state.workersForIzd = null;
   state.selectShipmentId = null;
   state.selectedDetalId = null;
   state.selectProductionTaskId = null;
@@ -800,6 +852,7 @@ const handleClickOnRequiredTime = async (
 
       case ActionEntityTypes.cbed:
       case ActionEntityTypes.product:
+      case ActionEntityTypes.detal:
         state.selectedDetalId = item.entityId;
         state.isShowProductionTaskByParentsModal = true;
         break;
@@ -807,6 +860,18 @@ const handleClickOnRequiredTime = async (
       case ActionEntityTypes.shipment:
         state.selectShipmentId = response.relativeId;
         state.isShowShipmentModal = true;
+        break;
+
+      case ActionEntityTypes.stock_order:
+        state.workersForIzd = {
+          id: item.entityId,
+          type: IzdType.detal,
+          name: item.name,
+          designation: item.designation
+        };
+
+        state.isShowWorkersForIzd = true;
+
         break;
 
       default:
@@ -938,7 +1003,6 @@ th.metalloworking-table__th {
 }
 
 .metalloworking-table__th_ordered-by-production,
-.metalloworking-table__th_orderd,
 .metalloworking-table__th_data-urgency,
 .metalloworking-table__th_data-shipment,
 .metalloworking-table__th_operation,
@@ -952,7 +1016,8 @@ th.metalloworking-table__th {
 
 .metalloworking-table__th_material,
 .metalloworking-table__th_waste,
-.metalloworking-table__th_calculated-create-time {
+.metalloworking-table__th_calculated-create-time,
+.metalloworking-table__th_orderd {
   width: 120px;
 }
 

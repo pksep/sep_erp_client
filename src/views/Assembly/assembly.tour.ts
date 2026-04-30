@@ -42,7 +42,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Тип сортировки',
       description:
-        'Сортировка списка по различным критериям (например, по дате, по готовности и т.д.).'
+        'Сортировка списка типу сущности (СБ - сборочная единица, ИЗД - изделие).'
     }
   },
   {
@@ -78,15 +78,6 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="Assembly-ScrollTable"]'
-    },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск по Наименованию и обозначению.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-TotalCheckbox"]'
     },
     content: {
@@ -98,9 +89,9 @@ export const assemblyTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-Popover"]' },
     content: {
-      title: 'Действия',
+      title: 'Меню действий',
       description:
-        'Меню дополнительных действий с таблицей или выбранными строками.'
+        'При клике по троеточию доступно открытие модального окна: заказы, документы, приммечание, принадлежность.'
     }
   },
   {
@@ -114,22 +105,21 @@ export const assemblyTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-image"]' },
     content: {
       title: 'Изображение',
-      description: 'Миниатюра изображения детали или изделия.'
+      description: 'Превью сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-type"]' },
     content: {
       title: 'Тип',
-      description:
-        'Тип изделия: СБ (сборочная единица) или ИЗД (готовое изделие).'
+      description: 'Тип изделия: СБ (сборочная единица) или ИЗД (изделие).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Уникальное конструкторское обозначение изделия.'
+      description: 'Обозначение сущности.'
     }
   },
   {
@@ -137,21 +127,30 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование изделия. Нажмите на название, чтобы открыть карточку изделия.'
+        'Наименование сущности. Нажмите на название, чтобы открыть карточку сборочной единицы или изделия.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-orderedByPz"]' },
+    content: {
+      title: 'Заказано по ПЗ',
+      description: 'Сумма всех "Потребность по ПЗ" на конкретную сущность.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
     content: {
-      title: 'Заказано',
-      description: 'Общее количество изделий, которое необходимо произвести.'
+      title: 'Заказано на производстве',
+      description:
+        '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
     }
   },
   {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-startTime"]' },
     content: {
       title: 'Начало работ',
-      description: 'Дата и время фактического начала работ по производству.'
+      description:
+        'Начало работ это самая ранняя начало работ на самое раннее производственное задание, на второй операции этой сущности.'
     }
   },
   {
@@ -160,7 +159,8 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Требуемая дата',
-      description: 'Дата, к которой необходимо завершить производство.'
+      description:
+        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
     }
   },
   {
@@ -168,18 +168,9 @@ export const assemblyTour: TourStep[] = [
       element: '[data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"]'
     },
     content: {
-      title: 'Расчётная дата',
+      title: 'Расчётная дата изготовления',
       description:
-        'Прогнозируемая дата завершения работ на основе текущего прогресса.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-dateByUrgency"]'
-    },
-    content: {
-      title: 'Срочность',
-      description: 'Критическая дата, определяющая срочность заказа.'
+        'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
     }
   },
   {
@@ -187,8 +178,9 @@ export const assemblyTour: TourStep[] = [
       element: '[data-tour-id="AssemblyTable-HeadRow-datePlanOrdered"]'
     },
     content: {
-      title: 'Плановая отгрузка',
-      description: 'Дата планируемой отгрузки готовой продукции заказчику.'
+      title: 'Дата плановой отгрузки',
+      description:
+        'Ближайшая <a class="link" href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.'
     }
   },
   {
@@ -196,7 +188,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Операции',
       description:
-        'Список технологических операций. Нажмите для просмотра детального маршрута.'
+        'Список технологических операций. Нажмите для просмотра производственный пути.'
     }
   },
   {
@@ -205,7 +197,8 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Готовность (%)',
-      description: 'Общий процент выполнения работ по изготовлению.'
+      description:
+        '(число сделанных отметок / "Заказано на производстве") * 100%'
     }
   },
   {
@@ -214,7 +207,7 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'К комплектации',
-      description: 'Количество изделий, готовых к передаче на комплектацию.'
+      description: 'Количество сущностей, готовых к передаче на комплектацию.'
     }
   },
   {
@@ -233,6 +226,15 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Время на изготовление',
       description: 'Нормативное или фактическое время на изготовление.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="Assembly-ScrollTable"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по наименованию и обозначению.'
     }
   },
   {

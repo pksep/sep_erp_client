@@ -89,16 +89,19 @@
 <script setup lang="ts">
 import { showMessage } from '@/utils';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
-import { computed, reactive } from 'vue';
+import { computed, defineAsyncComponent, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import type { ModelMaterial } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useTour } from '@/extensions/use-tour';
 import { baseMaterialsTour } from './basematerials.tour';
+
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();

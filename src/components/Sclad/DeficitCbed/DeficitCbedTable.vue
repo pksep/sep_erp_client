@@ -53,6 +53,13 @@
         </YTableTh>
 
         <YTableTh
+          class="deficit-cbed-table__th deficit-cbed-table__th_date-ready"
+          :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
+        >
+          Дата плановой готовности склада
+        </YTableTh>
+
+        <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_date-shipment"
           :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
         >
@@ -83,7 +90,7 @@
           class="deficit-cbed-table__th deficit-cbed-table__th_remaining"
           :data-testid="`${dataTestid}-HeadRow-ThRemaining`"
         >
-          Остаток
+          Кол-во
         </YTableTh>
 
         <YTableTh
@@ -181,7 +188,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 25" :key="l" class="deficit-cbed-table__row">
-          <YTableTd v-for="i in 16" :key="i" class="deficit-cbed-table__td">
+          <YTableTd v-for="i in 17" :key="i" class="deficit-cbed-table__td">
             <YSkeleton class="deficit-cbed-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -266,6 +273,14 @@
             >
               {{ cbed.name }}
             </TableNameCell>
+          </YTableTd>
+
+          <!-- Дата плановой готовности склада -->
+          <YTableTd
+            class="deficit-cbed-table__td center"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdPlanDate`"
+          >
+            {{ cbed.warehouseReadinessDate }}
           </YTableTd>
 
           <!-- Дата плановой отгрузки -->
@@ -423,18 +438,14 @@
 </template>
 
 <script setup lang="ts">
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import {
   IDeficitCbedItem,
   IDeficitCbedTableEmit,
   IDeficitCbedTableItem,
   IDeficitCbedTableProps
 } from '@/components/Sclad/DeficitCbed/interface/interface';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
-import ModalDescription from '@/UI/ModalDescription.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import {
   EntityTypes,
@@ -442,7 +453,26 @@ import {
   ModelStockOrder,
   ModelStockOrderItem
 } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
+const ModalNeedShipmentsToSclad = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
+);
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
 
 defineOptions({
   name: 'DeficitCbedTable'
@@ -742,6 +772,10 @@ th.deficit-cbed-table__th {
 
 .deficit-cbed-table__th_date-shipment {
   width: 100px;
+}
+
+.deficit-cbed-table__th_date-ready {
+  width: 130px;
 }
 
 .deficit-cbed-table__th_deficit {

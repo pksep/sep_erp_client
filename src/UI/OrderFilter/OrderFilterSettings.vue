@@ -67,11 +67,11 @@
 </template>
 
 <script setup lang="ts">
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 import useOrderShipments from '@/UI/OrderFilter/extension/use-order-shipments';
 import useOrderStorage from '@/UI/OrderFilter/extension/use-order-storage';
+import useShipments from '@/api/shipments';
+import useStockOrder from '@/api/stock-order';
 import {
   IOrderFilterProps,
   IOrderFilterSettingsEmit,
@@ -79,8 +79,18 @@ import {
 } from '@/UI/OrderFilter/interface';
 import OrderFilterTable from '@/UI/OrderFilter/OrderFilterTable.vue';
 import { OrderTypeEnum } from '@pksep/zod-shared';
-import { useTemplateRef } from 'vue';
+import { defineAsyncComponent, ref, useTemplateRef } from 'vue';
 import { computed, onMounted, reactive, watch } from 'vue';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
+
+const ModalWorker = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalWorker.vue')
+);
+
+const ModalShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipments.vue')
+);
 
 defineOptions({
   name: 'OrderFilterSettings',
@@ -113,6 +123,11 @@ const {
   modelsInclude: props.subtypeEntity
 });
 
+const { fetchOneShipment } = useShipments();
+const { fetchOneStockOrder } = useStockOrder();
+
+const additionalItems = ref<IOrderFilterTableItem[]>([]);
+
 const loader = computed(
   () => stateShipments.value.loader || stateStorage.value.loader
 );
@@ -121,8 +136,9 @@ const isPaginating = computed(
 );
 
 const items = computed<IOrderFilterTableItem[]>(() => {
+  let baseItems: IOrderFilterTableItem[] = [];
   if (orderType.value === OrderTypeEnum.buyer) {
-    return getShipments.value.map<IOrderFilterTableItem>(order => ({
+    baseItems = getShipments.value.map<IOrderFilterTableItem>(order => ({
       id: order.id,
       name: order.number_order,
       planeDate: order.date_shipments,
@@ -130,13 +146,20 @@ const items = computed<IOrderFilterTableItem[]>(() => {
       productName: order.product?.name
     }));
   } else {
-    return getStockOrders.value.map(order => ({
+    baseItems = getStockOrders.value.map(order => ({
       id: order.id,
       name: order.number_order,
       urgentDate: '',
       planeDate: order.date_order
     }));
   }
+
+  const baseIds = new Set(baseItems.map(item => item.id));
+
+  return [
+    ...baseItems,
+    ...additionalItems.value.filter(item => !baseIds.has(item.id))
+  ];
 });
 
 const isBuyerActive = computed(() =>
@@ -216,8 +239,12 @@ const showShipmentModal = (): void => {
 
 watch(orderType, async () => {
   state.selectedIds = [];
+  emit('unmount-select', []);
+
   resetShipmentFilter();
   resetStorageFilter();
+
+  additionalItems.value = [];
 
   loadDate();
 });
@@ -226,6 +253,7 @@ watch(
   () => props.selectedIds,
   () => {
     state.selectedIds = props.selectedIds || [];
+    fetchMissingSelectedItems();
   }
 );
 
@@ -236,6 +264,63 @@ const loadDate = async (): Promise<void> => {
   } else {
     stateStorage.value.loader = true;
     await fetchAllStockOrdersWithPagination();
+  }
+
+  await fetchMissingSelectedItems();
+};
+
+const fetchMissingSelectedItems = async (): Promise<void> => {
+  const selectedIds = props.selectedIds || [];
+
+  if (selectedIds.length === 0) return;
+
+  const missingIds = selectedIds.filter(
+    id => !items.value.some(item => item.id === id)
+  );
+
+  if (missingIds.length === 0) return;
+
+  stateStorage.value.loader = true;
+  stateShipments.value.loader = true;
+
+  for (const id of missingIds) {
+    if (additionalItems.value.some(item => item.id === id)) continue;
+
+    try {
+      if (orderType.value === OrderTypeEnum.buyer) {
+        const order = await fetchOneShipment(id);
+
+        if (order) {
+          additionalItems.value.push({
+            id: order.id,
+            name: order.number_order,
+            planeDate: order.date_shipments,
+            buyerName: order.company?.name,
+            productName: order.product?.name
+          });
+        }
+      } else {
+        const order = await fetchOneStockOrder({ id, light: true });
+
+        if (order) {
+          additionalItems.value.push({
+            id: order.id,
+            name: order.number_order,
+            planeDate: order.date_order
+          });
+        }
+      }
+    } catch (e) {
+      if (isClientError(e)) {
+        showMessage('', e.message, 'e');
+        return;
+      }
+
+      throw e;
+    } finally {
+      stateStorage.value.loader = false;
+      stateShipments.value.loader = false;
+    }
   }
 };
 

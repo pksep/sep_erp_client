@@ -21,8 +21,8 @@
           <FilterSelect
             data-testid="ComplectKit-Filters-FilterResponsible"
             title="Сборщик: "
-            :selected-label="state.responsible_user?.login"
-            @clear="unmount_user(null)"
+            :selected-label="state.responsibleUser?.login"
+            @clear="unmountUser(null)"
             @click="selectUser('filter_responsible')"
           />
 
@@ -89,26 +89,67 @@
               @unmount-scroll="callPaginationAssmeble"
             >
               <template #colspan>
+                <!-- checkbox -->
                 <col style="width: 50px" />
+
+                <!-- № -->
                 <col style="width: 68px" />
+
+                <!-- Изображение -->
                 <col style="width: 140px" />
+
+                <!-- Тип -->
                 <col style="width: 70px" />
+
+                <!-- Обозначение -->
                 <col style="width: 140px" />
+
+                <!-- Наименование -->
                 <col style="width: 256px" />
-                <col style="width: 100px" />
-                <col style="width: 100px" />
+
+                <!-- Заказано на производстве -->
                 <col style="width: 120px" />
+
+                <!-- Начало работ -->
                 <col style="width: 100px" />
+
+                <!-- Расчётная дата изготовления -->
+                <col style="width: 120px" />
+
+                <!-- Дата плановой отгрузки -->
                 <col style="width: 100px" />
+
+                <!-- Собрано -->
+                <col style="width: 100px" />
+
+                <!-- Комментарии -->
                 <col style="width: 160px" />
+
+                <!-- Popover -->
                 <col style="width: 28px" />
+
+                <!-- Кол-во -->
                 <col style="width: 80px" />
+
+                <!-- № заказа -->
                 <col style="width: 145px" />
+
+                <!-- № комлпектации -->
                 <col style="width: 150px" />
+
+                <!-- Сотрудник -->
                 <col style="width: 160px" />
+
+                <!-- Осталось собрать -->
                 <col style="width: 100px" />
+
+                <!-- На складе -->
                 <col style="width: 100px" />
+
+                <!-- Передано на сборку -->
                 <col style="width: 100px" />
+
+                <!-- Осталось передать -->
                 <col style="width: 100px" />
               </template>
               <template #head>
@@ -154,7 +195,7 @@
                     data-testid="ComplectKit-TableHeader-Ordered"
                     rowspan="3"
                   >
-                    Заказано
+                    Заказано на производстве
                   </YTableTh>
                   <YTableTh
                     class="p-5"
@@ -264,6 +305,7 @@
               </template>
               <template #search>
                 <YSearch
+                  v-model="state.searchStr"
                   class="complect-table__search"
                   data-testid="DeficitCbed-SearchInput"
                   placeholder="Поиск по обозначению и наименованию"
@@ -369,12 +411,13 @@
                         :rowspan="kitsLength(ass) + 1"
                         @click.stop="showInformIzdel(ass)"
                       >
-                        {{ ass.cbed?.name }}
-                        <AlertTriangle
-                          v-if="ass?.cbed?.attention"
-                          :text="ass?.cbed?.description"
-                        />
-                        <DiscontinuedIcon v-if="ass.cbed?.discontinued" />
+                        <TableNameCell
+                          :attention="ass.cbed?.attention"
+                          :description="ass?.cbed?.description"
+                          :discontinued="ass.cbed?.discontinued"
+                        >
+                          {{ ass.cbed?.name }}
+                        </TableNameCell>
                       </YTableTd>
 
                       <!-- Заказано -->
@@ -435,10 +478,11 @@
                         :rowspan="kitsLength(ass) + 1"
                         @dblclick="handleSelectEntityId(ass.id)"
                       >
+                        {{ ass.comment }}
                         <div
                           v-html="
                             ass.comment?.content ||
-                            '<p>Оставьте комментарий</p>'
+                            `<p>${ass.comment?.documents?.length > 0 ? 'Вложение' : 'Оставьте комментарий'}</p>`
                           "
                           class="comment-content link"
                         />
@@ -642,7 +686,7 @@
         :open-modal="state.showModalUser"
         :users-list="[state.selectUserIndex]"
         @close="state.showModalUser = false"
-        @unmount="unmount_user"
+        @unmount="unmountUser"
       />
       <ModalUncomplectKit
         :data-testid="`ComplectKit-Modal-UncomplectKit`"
@@ -681,7 +725,6 @@
 <script setup lang="ts">
 import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils/';
-import { random } from 'lodash';
 import {
   ActionEntityTypes,
   calculateEndDate,
@@ -693,32 +736,58 @@ import {
   openInNewTab
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalComplectKit';
-import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalDescription from '@/UI/ModalDescription.vue';
-import ModalUsersList from '@/components/Users/ModalListUser';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalListWaybillForStock from '@/components/Sclad/Complect/ModalListWaybillForStock';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+  watch
+} from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import { useShipmentStore } from '@/stores/shipments';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
-import ModalComments from '@/UI/ModalComments.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
+import useFilters from '@/extensions/filters/use-filter';
+import useUsers from '@/api/users';
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct')
+);
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription')
+);
+const ModalComments = defineAsyncComponent(() => import('@/UI/ModalComments'));
+const ModalUsersList = defineAsyncComponent(
+  () => import('@/components/Users/ModalListUser')
+);
+const ModalListWaybillForStock = defineAsyncComponent(
+  () => import('@/components/Sclad/Complect/ModalListWaybillForStock')
+);
+const ModalComplectKit = defineAsyncComponent(
+  () => import('@/components/Sclad/Complect/ComplectKit/ModalComplectKit')
+);
+const ModalUncomplectKit = defineAsyncComponent(
+  () => import('@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit')
+);
+const ModalConfirm = defineAsyncComponent(() => import('@/UI/ModalConfirm'));
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
 const shipmentsStore = useShipmentStore();
@@ -726,14 +795,31 @@ const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const scrollRef = ref(null);
+const { fetchGetUserById } = useUsers();
+
+const { setQueries } = useFilters();
+
+const props = withDefaults(
+  defineProps<{
+    q?: string;
+    userId?: string;
+    sortKitCount?: string;
+    orderId?: string;
+    listType?: string;
+  }>(),
+  {
+    sortKitCount: 'all',
+    listType: 'all',
+    q: ''
+  }
+);
 
 const state = reactive({
   currentPage: 0,
-  isAssembleScroll: false,
   cbedsIds: [],
-  shipmentId: null,
+  shipmentId: props?.orderId ? Number(props.orderId) : null,
   productIds: [],
-  isShowDeactivate: false,
+  isShowDeactivate: props?.listType === 'edited' || false,
   disactiveCount: 0,
 
   idForSchipment: null,
@@ -741,9 +827,7 @@ const state = reactive({
   shipmentKey: null,
   loader: false,
   isPaginating: false,
-  keyWhenModalGenerateFileOpen: random(1, 999),
   showModalUser: false,
-  type_open: 'open',
 
   description: '',
 
@@ -752,22 +836,20 @@ const state = reactive({
   isShowCbedModal: false,
   parametrsProduct: null,
   isShowProductModal: false,
-  toProductionEntity: null,
   showComplectKitModal: false,
   selectUserIndex: 0,
   type_open_user: 'set_for_kits', // filter_responsible
   selectedAssembly: null,
   selectedAssemblyKit: null,
   banId: null,
-  kolvo_uncomplit: 1,
 
   val_status: 'Собрано',
-  searchStr: '',
+  searchStr: props.q,
   val_change_offset: 0,
 
-  sortKitCount: 'all',
+  sortKitCount: props.sortKitCount,
 
-  responsible_user: null,
+  responsibleUser: null,
   showModalUncomplect: false,
 
   listWaybillOpen: false,
@@ -778,8 +860,7 @@ const state = reactive({
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
   pathCDN: computed(() => PATH_TO_FILE_CDN),
-  isShowShipments: false,
-  listType: 'all',
+  listType: props.listType,
   openPopover: {},
   openOrderFilter: false,
   selectedEntityId: null
@@ -815,8 +896,16 @@ watch(
       state.cbedsIds = [];
       state.shipmentId = null;
       state.productIds = [];
+      setPath();
       await updateData();
     }
+  }
+);
+
+watch(
+  () => state.listType,
+  () => {
+    setPath();
   }
 );
 
@@ -825,13 +914,14 @@ watch(
   async function () {
     state.loader = true;
     assembleStore.clearAssemble();
-    state.responsible_user = null;
+    state.responsibleUser = null;
     state.sortKitCount = 'all';
     state.searchStr = '';
     state.currentPage = 0;
     state.cbedsIds = [];
     state.shipmentId = null;
     state.productIds = [];
+    setPath();
     await updateData();
   }
 );
@@ -852,7 +942,7 @@ const handleOpenProfile = (id: number): void => {
 
 const clearAssembleFilters = async () => {
   assembleStore.clearAssemble();
-  state.responsible_user = null;
+  state.responsibleUser = null;
   state.sortKitCount = 'all';
   state.searchStr = '';
   state.shipmentId = null;
@@ -862,12 +952,7 @@ const clearAssembleFilters = async () => {
   state.productIds = [];
 };
 
-const toSetOrders = async (ids: number[]): Promise<void> => {
-  state.loader = true;
-  state.responsible_user = null;
-  state.sortKitCount = 'all';
-  state.searchStr = '';
-  state.shipmentId = ids[0];
+const setIdsForRequest = async (): Promise<void> => {
   if (state.shipmentId) {
     const shipment = await shipmentsStore.fetchAllIzdToShipments(
       state.shipmentId
@@ -880,6 +965,13 @@ const toSetOrders = async (ids: number[]): Promise<void> => {
     state.cbedsIds = [];
     state.productIds = [];
   }
+};
+
+const toSetOrders = async (ids: number[]): Promise<void> => {
+  state.loader = true;
+  state.shipmentId = ids[0];
+  await setIdsForRequest();
+  setPath();
 
   assembleStore.clearAssemble();
   state.currentPage = 0;
@@ -920,23 +1012,20 @@ const moreMinNull = (num: number): number => {
   return moreMinusNum(num);
 };
 
-const unmount_user = async (user: ModelUser): Promise<void> => {
+const unmountUser = async (user: ModelUser): Promise<void> => {
   if (state.type_open_user === 'set_for_kits') {
     await assembleStore.fetchUpdateAssembleKitResponsible({
       id: state.getAssembles[state.selectUserIndex]?.kit?.id,
       userId: user?.id
     });
   }
+
   if (state.type_open_user === 'filter_responsible') {
     state.loader = true;
     assembleStore.clearAssemble();
     state.currentPage = 0;
-    state.sortKitCount = 'all';
-    state.searchStr = '';
-    state.cbedsIds = [];
-    state.shipmentId = null;
-    state.productIds = [];
-    state.responsible_user = user;
+    state.responsibleUser = user;
+    setPath();
     await updateData();
     state.loader = false;
   }
@@ -1018,9 +1107,10 @@ const keySearch = async str => {
   state.shipmentId = null;
   state.cbedsIds = [];
   state.productIds = [];
-  state.responsible_user = null;
+  state.responsibleUser = null;
   assembleStore.clearAssemble();
   state.currentPage = 0;
+  setPath();
   await updateData();
   state.loader = false;
 };
@@ -1064,7 +1154,7 @@ const updateData = async () => {
     searchStr: state.searchStr,
     shipmentId: state.shipmentId,
     sortKitCount: state.sortKitCount,
-    responsibleId: state.responsible_user?.id,
+    responsibleId: state.responsibleUser?.id,
     assemblyId: routerAssemblyId(),
     cbedsIds: state.cbedsIds,
     productIds: state.productIds,
@@ -1136,6 +1226,7 @@ const cleanSelectedShipments = async (): Promise<void> => {
   await clearAllKomplect();
   await clearAssembleFilters();
   state.loader = true;
+
   await updateData();
 };
 
@@ -1145,6 +1236,7 @@ const showDesactiveKits = async (): Promise<void> => {
   assembleStore.clearAssemble();
   state.currentPage = 0;
   state.isShowDeactivate = true;
+
   await updateData();
 };
 
@@ -1163,8 +1255,35 @@ const handleSelectEntityId = (id: number): void => {
   state.selectedEntityId = id;
 };
 
+const setPath = (): void => {
+  const query = {
+    q: state.searchStr,
+    userId: state.responsibleUser?.id
+      ? String(state.responsibleUser.id)
+      : undefined,
+    sortKitCount: state.sortKitCount || undefined,
+    orderId: state.shipmentId ? String(state.shipmentId) : undefined,
+    listType: state.listType || undefined
+  };
+  setQueries(query);
+};
+
+const initUser = async (): Promise<void> => {
+  if (!props.userId) return;
+  state.type_open_user = 'filter_responsible';
+  const user = await fetchGetUserById({
+    id: +props.userId,
+    attributes: ['tabel', 'login', 'id'],
+    includes: []
+  });
+
+  state.responsibleUser = user;
+};
+
 onMounted(async () => {
   state.loader = true;
+  await initUser();
+  await setIdsForRequest();
   state.disactiveCount = await assembleStore.fetchСountDisactiveKits('all');
 
   assembleStore.clearAssemble();
@@ -1320,6 +1439,10 @@ onUnmounted(() => {
 
 .complect-table__row_entity:first-child + .complect-table__row_kit td {
   border-top: 0.5px solid transparent;
+}
+
+.complect-table__row:nth-last-child(2) td {
+  border-bottom: 0.5px solid var(--border-color);
 }
 
 .complect-table__td:nth-child(3) .complect-table__skeleton {

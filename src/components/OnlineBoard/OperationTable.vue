@@ -64,6 +64,12 @@
         style="width: 120px"
       />
 
+      <!-- Дата плановой готовности склада -->
+      <col
+        v-if="visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)"
+        style="width: 100px"
+      />
+
       <!-- Дата плановой отгрузки -->
       <col
         v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
@@ -76,10 +82,10 @@
         style="width: 90px"
       />
 
-      <!-- Заказано -->
+      <!-- Заказано на производстве  -->
       <col
         v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-        style="width: 90px"
+        style="width: 120px"
       />
 
       <!-- Готово к комплектации -->
@@ -256,6 +262,22 @@
         </YTableTh>
 
         <YTableTh
+          v-if="
+            visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+          "
+          class="operation-table__th"
+          data-testid="OperationTable-thWarehouseReadinessDate"
+          data-tour-id="OperationTable-thWarehouseReadinessDate"
+          rowspan="2"
+          style="height: 30px"
+          :class="{
+            'selected-th': selectedColumns.has('warehouseReadinessDate')
+          }"
+        >
+          Дата плановой готовности склада
+        </YTableTh>
+
+        <YTableTh
           v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
           class="operation-table__th"
           data-testid="OperationTable-thPlanDate"
@@ -298,7 +320,7 @@
             'selected-th': selectedColumns.has(tablesEnumConfig.ordered)
           }"
         >
-          Заказано
+          Заказано на производстве
         </YTableTh>
 
         <YTableTh
@@ -517,6 +539,16 @@
           <!-- Расчётная дата изготовлеия -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
+            class="operation-table__td"
+          >
+            <YSkeleton class="operation-table__skeleton" />
+          </YTableTd>
+
+          <!-- Дата плановой готовности склада -->
+          <YTableTd
+            v-if="
+              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+            "
             class="operation-table__td"
           >
             <YSkeleton class="operation-table__skeleton" />
@@ -804,6 +836,17 @@
             />
           </YTableTd>
 
+          <!-- Дата плановой готовности склада -->
+          <YTableTd
+            v-if="
+              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+            "
+            class="center"
+            data-testid="OperationTable-tdWarehouseReadinessDate"
+          >
+            {{ getLocalDate(item.entity?.warehouseReadinessDate, '-') }}
+          </YTableTd>
+
           <!-- Дата плановой отгрузки -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
@@ -999,6 +1042,16 @@
             <YSkeleton class="operation-table__skeleton" />
           </YTableTd>
 
+          <!-- Дата плановой готовности склада -->
+          <YTableTd
+            v-if="
+              visibleColumns.includes(tablesEnumConfig.warehouseReadinessDate)
+            "
+            class="operation-table__td"
+          >
+            <YSkeleton class="operation-table__skeleton" />
+          </YTableTd>
+
           <!-- Дата плановой отгрузки -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.dateShipment)"
@@ -1189,6 +1242,13 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalWorkersForIzd
+          :izd="state.workersForIzd"
+          :open="state.isShowWorkersForIzd"
+          :type="state.workersForIzd?.type"
+          @unmount-close="unmountCloseModal"
+        />
+
         <ModalShipments
           :id-shipments="state.selectedId"
           :open="state.isShowShipmentsModal"
@@ -1201,7 +1261,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { computed, reactive } from 'vue';
+import { computed, defineAsyncComponent, reactive } from 'vue';
 import {
   dateToFormat,
   StockOrderType,
@@ -1215,23 +1275,16 @@ import {
   onlineBoardTableConfig
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import {
   IOperationTabelProps,
   IOperationTableEmit
 } from '@/components/OnlineBoard/interfaces/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { showMessage } from '@/utils';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
@@ -1243,15 +1296,50 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
-import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import Loader from '@/UI/Loader.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+const ModalOperationPathMetaloworking = defineAsyncComponent(
+  () =>
+    import('@/components/Metalloworking/ModalOperationPathMetaloworking.vue')
+);
+const ModalOperationPath = defineAsyncComponent(
+  () => import('@/components/Assembly/ModalOperationPath.vue')
+);
+const ModalOperationByPt = defineAsyncComponent(
+  () => import('@/components/ProductionTask/ModalOperationByPt.vue')
+);
+const ModalProductionTaskByParents = defineAsyncComponent(
+  () =>
+    import(
+      '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue'
+    )
+);
+const ModalOneProductionTaskNew = defineAsyncComponent(
+  () => import('@/components/Production/ModalOneProductionTaskNew.vue')
+);
+const ModalWorkersForIzd = defineAsyncComponent(
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
+);
+const ModalShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipments.vue')
+);
 
 const props = withDefaults(defineProps<IOperationTabelProps>(), {});
 
@@ -1291,7 +1379,11 @@ const dynamicCountColumn = computed<number>(() => {
     });
   }
 
-  count += getMaxLengthOperation.value;
+  if (visibleColumns.value.includes(tablesEnumConfig.operationList)) {
+    count += getMaxLengthOperation.value;
+  } else {
+    count++;
+  }
 
   return count;
 });
@@ -1362,7 +1454,9 @@ const state = reactive({
   showAssembleOperationPathModal: false,
   isShowProductionTaskByParentsModal: false,
   isShowProductionTaskModal: false,
-  isShowShipmentsModal: false
+  isShowShipmentsModal: false,
+  isShowWorkersForIzd: false,
+  workersForIzd: null
 });
 
 const unmountBanMark = (mark: ModelMarks): void => {
@@ -1389,17 +1483,19 @@ const unmountCloseModal = (): void => {
   state.isShowShipmentsModal = false;
   state.isShowProductionTaskByParentsModal = false;
   state.isShowProductionTaskModal = false;
+  state.isShowWorkersForIzd = false;
 };
 
 const handleClickOnRequiredTime = async (item: any): Promise<void> => {
   state.selectedId = item.entity.id;
+
   let type: IzdType = IzdType.detal;
 
-  if (item.cbed_id) {
+  if (item.type_izd === ActionEntityTypes.cbed) {
     type = IzdType.cbed;
-  } else if (item.product_id) {
+  } else if (item.type_izd === ActionEntityTypes.product) {
     type = IzdType.product;
-  } else if (item.detal_id) {
+  } else {
     type = IzdType.detal;
   }
   try {
@@ -1414,6 +1510,7 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
 
       case ActionEntityTypes.cbed:
       case ActionEntityTypes.product:
+      case ActionEntityTypes.detal:
         state.selectedId = item.entity.id;
         state.isShowProductionTaskByParentsModal = true;
         state.selecteEntityType = type;
@@ -1422,6 +1519,16 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
       case ActionEntityTypes.shipment:
         state.selectedId = response.relativeId;
         state.isShowShipmentsModal = true;
+        break;
+
+      case ActionEntityTypes.stock_order:
+        state.workersForIzd = {
+          id: item.entity.id,
+          type
+        };
+
+        state.isShowWorkersForIzd = true;
+
         break;
 
       default:
@@ -1503,14 +1610,17 @@ const getLeftTime = (
 };
 
 const drawOperations = ({ entity }) => {
-  const differenseSize =
-    getMaxLengthOperation.value - entity?.techProcesses?.operations.length;
+  const operationLength = entity?.techProcesses?.operations?.length || 0;
+  const differenseSize = getMaxLengthOperation.value - operationLength;
+
+  const operations = entity?.techProcesses?.operations || [];
+
   if (differenseSize) {
     const generateEmptyOperation = new Array(differenseSize).fill(0);
-    return entity?.techProcesses?.operations.concat(generateEmptyOperation);
+    return operations.concat(generateEmptyOperation);
   }
 
-  return entity?.techProcesses?.operations;
+  return operations;
 };
 
 const returnFirstDate = productionEntity => {
@@ -1623,6 +1733,10 @@ td {
   height: 125px;
 }
 
+.operation-table__row_result td {
+  height: auto;
+}
+
 th {
   padding-inline: 5px !important;
 }
@@ -1717,8 +1831,8 @@ td.operation-table__cell_left,
 }
 
 .operation-table__skeleton_image {
-  width: 86px;
-  height: 75px;
+  width: 100px;
+  height: 100px;
   margin: 0 auto;
 }
 

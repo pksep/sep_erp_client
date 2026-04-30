@@ -84,7 +84,7 @@ export const issueShipmentTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="IssueShipment-Table-QuanityPies"]' },
     content: {
-      title: 'Кол-во, шт',
+      title: 'Потребность по заказам покупателя',
       description: 'Количество изделий в заказе.'
     }
   },
@@ -130,6 +130,16 @@ export const issueShipmentTour: TourStep[] = [
     content: {
       title: 'Статус',
       description: 'Текущий статус выполнения задачи.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-DatePlannedStorageReady"]'
+    },
+    content: {
+      title: 'Дата плановой готовности склада',
+      description:
+        'Дата, к которой необходимо произвести сущность, по требованию склада.'
     }
   },
   {

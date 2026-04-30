@@ -300,7 +300,11 @@ const useDeficitCbedTable = (
     });
   };
 
-  const getDeficiCbedItem = (cbed: ModelCbed): IDeficitCbedItem => {
+  const getDeficiCbedItem = (
+    cbed: ModelCbed & {
+      warehouseReadinessDate: string | null;
+    }
+  ): IDeficitCbedItem => {
     const statusType: 'green' | 'red' =
       cbed.production_ordered > 0 &&
       cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad >=
@@ -339,7 +343,8 @@ const useDeficitCbedTable = (
       status,
       statusType,
       shipmentsCount: cbed.shipments_kolvo,
-      listCbed: cbed.listCbed
+      listCbed: cbed.listCbed,
+      warehouseReadinessDate: getLocalDate(cbed.warehouseReadinessDate, '-')
     };
   };
 

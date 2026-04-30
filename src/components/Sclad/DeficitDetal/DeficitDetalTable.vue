@@ -54,6 +54,13 @@
         </YTableTh>
 
         <YTableTh
+          class="deficit-detal-table__th deficit-detal-table__th_plane-ready"
+          data-testid="DeficitIzdTable-HeadRow-datePlane"
+        >
+          Дата плановой готовности склада
+        </YTableTh>
+
+        <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_plane"
           data-testid="DeficitIzdTable-HeadRow-datePlane"
         >
@@ -205,7 +212,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 25" :key="l" class="deficit-detal-table__row">
-          <YTableTd v-for="i in 19" :key="i" class="deficit-detal-table__td">
+          <YTableTd v-for="i in 20" :key="i" class="deficit-detal-table__td">
             <YSkeleton class="deficit-detal-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -289,9 +296,17 @@
             </TableNameCell>
           </YTableTd>
 
+          <!-- Дата плановой готовности склада -->
+          <YTableTd
+            class="deficit-detal-table__td center"
+            :data-testid="`DeficitIzdTable-Row-DateReady-${detal.id}`"
+          >
+            {{ detal.warehouseReadinessDate }}
+          </YTableTd>
+
           <!-- Дата плановой отгрузки -->
           <YTableTd
-            class="deficit-detal-table__td"
+            class="deficit-detal-table__td center"
             :data-testid="`DeficitIzdTable-Row-DateShipments-${detal.id}`"
           >
             {{ detal.datePlane }}
@@ -489,20 +504,15 @@
 </template>
 
 <script setup lang="ts">
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 import {
   IDeficitDetalTableEmit,
   IDeficitDetalTableItem,
   IDeficitDetalTableItemWithAction,
   IDeficitDetalTableProps
 } from '@/components/Sclad/DeficitDetal/interface/interface';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
 import { useAuthStore } from '@/stores/auth';
-import ModalDescription from '@/UI/ModalDescription.vue';
 import { showMessage } from '@/utils';
 import {
   EntityTypes,
@@ -513,9 +523,32 @@ import {
   ModelStockOrderItem
 } from '@pksep/zod-shared';
 
-import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  onUnmounted,
+  reactive,
+  watch
+} from 'vue';
 import { ITableItemPopoverOption } from '@/UI/interfaces/interfaces';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalTechProcess = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalTechProcess.vue')
+);
+const ModalNeedShipmentsToSclad = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
+);
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
 
 defineOptions({
   name: 'DeficitIzdTable'
@@ -786,6 +819,10 @@ onUnmounted(() => {
 .deficit-detal-table__th_plane,
 .deficit-detal-table__th_into-account-cbed-and-product {
   width: 100px;
+}
+
+.deficit-detal-table__th_plane-ready {
+  width: 130px;
 }
 
 .deficit-detal-table__th_deficit {

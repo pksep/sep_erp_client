@@ -61,7 +61,7 @@
         <YTableTh
           class="production-task-position-table__th production-task-position-table__th_access-count"
         >
-          Доступ к планированию по ПЗ
+          Доступно к планированию по ПЗ
         </YTableTh>
 
         <YTableTh
@@ -166,18 +166,13 @@
               @click="handleClickName(entity)"
             >
               <div class="production-task-position-table__name-wrapper">
-                <div class="production-task-position-table__name">
+                <TableNameCell
+                  :attention="entity.attention"
+                  :description="entity.description"
+                  :discontinued="entity.discontinued"
+                >
                   {{ entity.name }}
-                </div>
-
-                <div class="production-task-position-table__state" @click.stop>
-                  <AlertTriangle
-                    v-if="entity.attention"
-                    :text="entity.description"
-                  />
-
-                  <DiscontinuedIcon v-if="entity.discontinued" />
-                </div>
+                </TableNameCell>
               </div>
             </YTableTd>
 
@@ -338,11 +333,6 @@
 </template>
 
 <script setup lang="ts">
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import {
   IProductionTaskPosition,
   IProductionTaskPositionQueueItem,
@@ -350,20 +340,42 @@ import {
   IProductionTaskPositionTableProps,
   IProductionTaskPositionWithAction
 } from '@/components/Production/interface';
-import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import {
   EntityTypes,
   StockOrderType,
   WorkingItemType
 } from '@pksep/zod-shared';
-import { onMounted, reactive, watch } from 'vue';
+import { defineAsyncComponent, onMounted, reactive, watch } from 'vue';
 import Draggable from 'vuedraggable';
+
+const ModalOperationPath = defineAsyncComponent(
+  () => import('@/components/Assembly/ModalOperationPath.vue')
+);
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+const ModalOperationPathMetaloworking = defineAsyncComponent(
+  () =>
+    import('@/components/Metalloworking/ModalOperationPathMetaloworking.vue')
+);
+const ModalAddWaybill = defineAsyncComponent(
+  () => import('@/components/Sclad/Complect/ModalAddWaybill.vue')
+);
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
 
 defineOptions({
   name: 'ProductionTaskPositionTable'

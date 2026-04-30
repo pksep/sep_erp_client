@@ -46,6 +46,13 @@
         </YTableTh>
 
         <YTableTh
+          class="deficit-material-table__th deficit-material-table__th_date-warehouse"
+          :data-testid="`${dataTestid}-HeadRow-DateWarehouseTh`"
+        >
+          Дата плановой готовности склада
+        </YTableTh>
+
+        <YTableTh
           class="deficit-material-table__th deficit-material-table__th_date-shipment"
           :data-testid="`${dataTestid}-HeadRow-DateShipmentTh`"
         >
@@ -181,7 +188,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 25" :key="l" class="deficit-material-table__row">
-          <YTableTd v-for="i in 18" :key="i" class="deficit-material-table__td">
+          <YTableTd v-for="i in 19" :key="i" class="deficit-material-table__td">
             <YSkeleton class="deficit-material-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -251,6 +258,14 @@
               >
                 {{ item.name }}
               </TableNameCell>
+            </YTableTd>
+
+            <!-- Дата плановой готовности склада -->
+            <YTableTd
+              class="deficit-material-table__td center"
+              :rowspan="item.unitItems?.length + 1"
+            >
+              -
             </YTableTd>
 
             <!-- Дата плановой отгрузки -->
@@ -361,7 +376,7 @@
       </template>
 
       <YTableRow v-if="isPaginating" class="deficit-material-table__row">
-        <YTableTd v-for="i in 18" :key="i" class="deficit-material-table__td">
+        <YTableTd v-for="i in 19" :key="i" class="deficit-material-table__td">
           <YSkeleton class="deficit-material-table__skeleton" />
         </YTableTd>
       </YTableRow>
@@ -398,7 +413,6 @@
 </template>
 
 <script setup lang="ts">
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import {
   IDeficitMaterialTableEmit,
   IDeficitMaterialItem,
@@ -406,13 +420,29 @@ import {
   IDeficitMaterialTableProps,
   IDeficitMaterialUnitItem
 } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
-import ModalDescription from '@/UI/ModalDescription.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { EntityTypes, IzdType } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
+
+const ModalMaterialInformation = defineAsyncComponent(
+  () => import('@/components/Materials/ModalMaterialInformation.vue')
+);
+const ModalNeedShipmentsToSclad = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
+);
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
 
 defineOptions({
   name: 'DeficitMaterialTable'
@@ -621,6 +651,10 @@ th.deficit-material-table__th {
 .deficit-material-table__th_taking-account-entity,
 .deficit-material-table__th_ordered {
   width: 100px;
+}
+
+.deficit-material-table__th_date-warehouse {
+  width: 130px;
 }
 
 .deficit-material-table__th_measurement,

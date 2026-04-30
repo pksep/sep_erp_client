@@ -207,8 +207,13 @@
 
 import { ModelUser, OrderTypeEnum } from '@pksep/zod-shared';
 import { useAuthStore } from '@/stores/auth';
-import { reactive, onMounted, computed, onUnmounted } from 'vue';
-import ModalUsersList from '@/components/Users/ModalListUser.vue';
+import {
+  reactive,
+  onMounted,
+  computed,
+  onUnmounted,
+  defineAsyncComponent
+} from 'vue';
 import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
@@ -217,10 +222,20 @@ import useMetalloworkinScladTable from '@/components/Sclad/MetalloworkingSclad/e
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import ParentFilter from '@/UI/ParentFilter.vue';
-import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations.vue';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { showMessage } from '@/utils';
+
+const ModalUsersList = defineAsyncComponent(
+  () => import('@/components/Users/ModalListUser.vue')
+);
+
+const ModalWorkingsOperations = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalWorkingsOperations.vue')
+);
+
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
 
 const authStore = useAuthStore();
 

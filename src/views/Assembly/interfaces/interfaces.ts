@@ -1,5 +1,5 @@
 import { IDataTestidProp } from '@/utils/types/types';
-import { AssembleIzdEnum } from '@pksep/zod-shared';
+import { IzdType } from '@pksep/zod-shared';
 
 export interface AssembleTableBodyItem {
   number?: number;
@@ -7,7 +7,7 @@ export interface AssembleTableBodyItem {
   cbedId?: number;
   discontinued?: boolean;
   image: string;
-  type?: AssembleIzdEnum;
+  type?: IzdType;
   designation: string;
   description?: string;
   name?: string;

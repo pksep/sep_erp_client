@@ -1,18 +1,14 @@
 import { ModelComment } from '@pksep/zod-shared';
 
 export interface ICommentItemEmit {
-  (
-    e: 'unmount-reply',
-    content: string,
-    threadId: string,
-    repliedId?: string
-  ): void;
+  (e: 'unmount-reply', params: ICommentsUnmountReplyEmitParams): void;
 }
 
 export interface ICommentsUnmountReplyEmitParams {
   content: string;
   threadId: string;
   answerCommentId?: string;
+  files?: File[];
 }
 
 export interface ICommentsContentEmit {

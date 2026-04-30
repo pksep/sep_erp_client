@@ -63,6 +63,7 @@
             <SettingsChip
               v-model="isOpen"
               data-testid="TaskByOperationMetalloworking-Content-Row-Label-Settings"
+              data-tour-id="TaskByTOperation-Settings"
             />
           </div>
 
@@ -95,6 +96,7 @@
               ref="table"
               class="task-by-operation__table"
               data-testid="TaskByOperationMetalloworking-Content-RowTable-List-Table"
+              :executer-options="stateEquipments.options"
               :items="state.positions"
               :product-type="productionOperationType"
               :search-value="state.searchString"
@@ -469,7 +471,6 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       ? getLocalDateAndTime(item.calculateNeedsTime, true)
       : '-',
     planReadyTime: item.planReadyTime,
-    createTimeMax: item.createTimeMax,
     attention: item.entity.attention,
     description: item.entity.description,
     discontinued: item.entity.discontinued,
@@ -477,9 +478,6 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     idx: item.operationPosId,
     operationPosId: item.operationPosId,
     deltaTime: getTimeHoursFromMinutes(item.deltaTime),
-    calculatedTimeToPrepare: item.createTimeMax
-      ? getTimeFromMinute(item.createTimeMax)
-      : '-',
     dateExecution: item.productionTaskDueData
       ? getLocalDate(item.productionTaskDueData)
       : '-',
@@ -530,7 +528,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     marks:
       item.currentOperation?.marks?.filter(item => !item.ban).map(getMark) ||
       [],
-    timeToPrepare: getTimeToProduction(item)
+    timeToPrepare: item.timeToPrepare
   };
 };
 
@@ -577,14 +575,6 @@ const getOperation = (
     isHasMaterial,
     startTime: dataOperation.startTime
   };
-};
-
-const getTimeToProduction = (item: any): string => {
-  const operation = item.currentOperation;
-  if (!operation) getTimeFromMinute(0);
-  const timeInMinute = worksHors(operation, item.remainingByProductionTask);
-
-  return getTimeFromMinute(timeInMinute);
 };
 
 const getMark = (mark: ModelMarks): IExecutiveMark => {

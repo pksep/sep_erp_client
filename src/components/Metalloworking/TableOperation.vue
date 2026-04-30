@@ -4,6 +4,191 @@
     :data-testid="`${props.dataTestid}-Element-Modifier`"
     @unmount-scroll="unmountScroll"
   >
+    <template #colspan>
+      <!-- checkbox -->
+      <col
+        class="no-print"
+        style="width: 50px; display: none"
+        :data-testid="`${props.dataTestid}-Table-ColumnCheckbox`"
+      />
+
+      <!-- popover -->
+      <col
+        class="no-print"
+        style="width: 28px"
+        :data-testid="`${props.dataTestid}-Table-ColumnPopover`"
+      />
+
+      <!-- № -->
+      <col
+        style="width: 45px"
+        :class="{
+          'no-print': !selectedColumns.has('number')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnNumber`"
+      />
+
+      <!-- Создать отметку -->
+      <col
+        class="no-print"
+        style="width: 80px"
+        :data-testid="`${props.dataTestid}-Table-ColumnCreateMark`"
+      />
+
+      <!-- Изображение -->
+      <col
+        style="width: 140px"
+        :class="{
+          'no-print': !selectedColumns.has('image')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnImage`"
+      />
+
+      <!-- Обозначение -->
+      <col
+        style="width: 140px"
+        :class="{
+          'no-print': !selectedColumns.has('designation')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnDesignation`"
+      />
+
+      <!-- Наименование -->
+      <col
+        style="width: 170px"
+        :class="{
+          'no-print': !selectedColumns.has('name')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnName`"
+      />
+
+      <!-- Заказано на производстве -->
+      <col
+        style="width: 120px"
+        :class="{
+          'no-print': !selectedColumns.has('count')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnCount`"
+      />
+
+      <!-- Дата плановой отгрузки -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !selectedColumns.has('dateShipment')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnDateShipment`"
+      />
+
+      <!-- Параметры заготовки -->
+      <col
+        style="width: 270px"
+        :class="{
+          'no-print': !selectedColumns.has('parametrs')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnParametrs`"
+      />
+
+      <!-- Заготовка -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !selectedColumns.has('workpiece')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnWorkpiece`"
+      />
+
+      <!-- Операции -->
+      <col
+        style="width: 90px"
+        :class="{
+          'no-print': !selectedColumns.has('operations')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnOperations`"
+      />
+
+      <!-- Предыдущая операция -->
+      <col
+        style="width: 115px"
+        :class="{
+          'no-print': !selectedColumns.has('prevOperation')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnPrevOperation`"
+      />
+
+      <!-- Статус -->
+      <col
+        style="width: 110px"
+        :class="{
+          'no-print': !selectedColumns.has('status')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnStatus`"
+      />
+
+      <!-- Сделано, шт -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !selectedColumns.has('complited')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnComplited`"
+      />
+
+      <!-- Осталось, шт -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !selectedColumns.has('remaining')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnRemaining`"
+      />
+
+      <!-- Норма времени -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !selectedColumns.has('standartTime')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnStandartTime`"
+      />
+
+      <!-- Дата исполнения -->
+      <col
+        style="width: 110px"
+        :class="{
+          'no-print': !selectedColumns.has('dataExecution')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnDataExecution`"
+      />
+
+      <!-- Исполнитель -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !selectedColumns.has('executer')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnExecuter`"
+      />
+
+      <!-- Отработано -->
+      <col
+        style="width: 110px"
+        :class="{
+          'no-print': !selectedColumns.has('worked')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnWorked`"
+      />
+
+      <!-- Следущая операция -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !selectedColumns.has('nextOperation')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnNextOperation`"
+      />
+    </template>
+
     <template #head>
       <YHeadTableRow
         class="table-operation-new__head-row"
@@ -90,7 +275,7 @@
           }"
           :data-testid="`${props.dataTestid}-ThCount-Element-Modifier`"
         >
-          Кол-во, шт
+          Заказано на производстве
         </YTableTh>
 
         <YTableTh
@@ -252,6 +437,7 @@
 
     <template #search>
       <YSearch
+        v-model="state.searchValue"
         class="table-operation-new__search"
         placeholder="Поиск по обозначению, наименованию и заготовке"
         show-history
@@ -714,8 +900,6 @@
 </template>
 
 <script setup lang="ts">
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import {
   IMetalloworkingTableOperationItemExtenasion,
   IMetalloworkingTableOperationItemWithAction,
@@ -723,14 +907,9 @@ import {
   IMetalloworkinTableOperationProps,
   IShortOperationItem
 } from '@/components/Metalloworking/interfaces/interfaces';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
-import ModalMark from '@/components/Sclad/ModalMark.vue';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
-import ModalDescription from '@/UI/ModalDescription.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import {
@@ -740,8 +919,42 @@ import {
   openInNewTab,
   ProductionOperationType
 } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
 import { useRouter } from 'vue-router';
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+
+const ModalOperationPathMetaloworking = defineAsyncComponent(
+  () =>
+    import('@/components/Metalloworking/ModalOperationPathMetaloworking.vue')
+);
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+const ModalNeedShipmentsToSclad = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
+);
+
+const ModalMark = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalMark.vue')
+);
+
+const ModalAttachFileComponent = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalAttachFileComponent.vue')
+);
+
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
 
 defineOptions({
   name: 'TableOperation'
@@ -784,6 +997,7 @@ const state = reactive<{
   selectedShipmentId: number | null;
   selecteOperationId: number | null;
   selecteTypeOperationId: number | null;
+  searchValue: string;
 }>({
   isShowDetalModal: false,
   isShowOperationPathModal: false,
@@ -801,7 +1015,8 @@ const state = reactive<{
   selectedMetalloworkingId: null,
   selectedDescription: '',
   selecteOperationId: null,
-  selecteTypeOperationId: null
+  selecteTypeOperationId: null,
+  searchValue: props.searchValue || ''
 });
 
 const unmountSelect = (): void => emit('unmount-select', selectedIds.value);
@@ -999,13 +1214,16 @@ th.table-operation-new__th {
   width: 170px;
 }
 
-.table-operation-new__th_count,
 .table-operation-new__th_date-urgency,
 .table-operation-new__th_date-shipment,
 .table-operation-new__th_complited,
 .table-operation-new__th_remaining,
 .table-operation-new__th_standart-time {
   width: 100px;
+}
+
+.table-operation-new__th_count {
+  width: 120px;
 }
 
 .table-operation-new__th_patametrs {

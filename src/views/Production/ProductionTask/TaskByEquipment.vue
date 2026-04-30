@@ -37,37 +37,15 @@
             class="task-by-equipment__filter"
             data-testid="TaskByEquipment-Content-LabelDateTime"
           >
-            <div
-              class="task-by-equipment__label-title"
-              data-testid="TaskByEquipment-Content-LabelDateTime-Title"
-            >
-              Дата:
-            </div>
-
             <YCalendar
               class="task-by-equipment__date"
               data-testid="TaskByEquipment-Content-LabelDateTime-DatePicter"
               data-tour-id="TaskByEquipment-Filter-Date"
+              is-select-time
               is-small
               :set-date="date"
               @change="handleChangeDate"
             />
-
-            <div
-              class="task-by-equipment__label-title"
-              data-testid="TaskByEquipment-Content-LabelDateTime-Time"
-            >
-              Время:
-            </div>
-
-            <div data-tour-id="TaskByEquipment-Filter-Time">
-              <YTimePicker
-                data-testid="TaskByEquipment-Content-LabelDateTime-TimePicter"
-                hide-clear-button
-                :model-value="date"
-                @update:model-value="handleChangeTime"
-              />
-            </div>
 
             <YCalendar
               data-tour-id="TaskByEquipment-Filter-Range"
@@ -79,6 +57,7 @@
             <SettingsChip
               v-model="isOpen"
               data-testid="TaskByEquipment-Content-LabelDateTime-Settings"
+              data-tour-id="TaskByEquipment-Filter-Settings"
             />
           </div>
 
@@ -242,9 +221,7 @@ const { configTables, isSending } = storeToRefs(tableStore);
 const { fetchSetEquipmentToProductionTaskItem } = useProductionTask();
 
 const { date, handleChange } = useCalendar({
-  defaultDate: await fetchGetStartTimeDetalByEquipmentId(
-    +route.params.equipmentId
-  ).then(res => new Date(res?.time || Date.now()))
+  defaultDate: new Date()
 });
 
 const { setQueries } = useFilters();
@@ -360,13 +337,11 @@ const unmountSearch = (value: string): void => {
   state.searchString = value;
 };
 
-const handleChangeTime = (newDate: Date): void => {
-  date.value = new Date(newDate);
-};
-
 const handleChangeDate = (newDate: Date): void => {
-  const hours = date.value.getHours();
-  const minuts = date.value.getMinutes();
+  if (!newDate) return handleChange(null);
+
+  const hours = newDate.getHours();
+  const minuts = newDate.getMinutes();
 
   const formatedDate = new Date(
     newDate.getFullYear(),
@@ -531,7 +506,7 @@ const getTaskByEquipmentItem = (
         )
       : null,
     marks: item.mainOperation?.marks?.map(getMark) || [],
-    timeToPrepare: getTimeFromMinute(getTimeToProduction(item)),
+    timeToPrepare: getTimeFromMinute(item.timeToPrepare),
     productionTaskId: item.productionTaskId,
     productionOperationType: operationTypeAssign[item.operationPosType],
     requiredTime: item?.planReadyTime?.toString() || '',
@@ -605,14 +580,6 @@ const getOperation = (
     isHasMaterial,
     startTime: dataOperation.startTime
   };
-};
-
-const getTimeToProduction = (item: any): number => {
-  const operation = item.mainOperation;
-  if (!operation) getTimeFromMinute(0);
-  const timeInMinute = worksHors(operation, item.remainingByProductionTask);
-
-  return timeInMinute;
 };
 
 const getMark = (mark: ModelMarks): IExecutiveMark => {
@@ -802,6 +769,21 @@ onMounted(async () => {
     showMessage('', 'Не верно переданы параметры', 'w');
     return router.go(-1);
   }
+
+  try {
+    const res = await fetchGetStartTimeDetalByEquipmentId(
+      +route.params.equipmentId
+    );
+
+    date.value = new Date(res?.time || Date.now());
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 });
 </script>
 
@@ -849,17 +831,9 @@ onMounted(async () => {
   align-items: center;
 }
 
-:deep(.date-picker-yui-kit__header-btn_table-view) {
-  padding: 9px 10px !important;
-}
-
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
   padding: 0;
   min-height: fit-content;
-}
-
-.task-by-equipment__date:deep(.date-picker-close-yui-kit) {
-  display: none !important;
 }
 
 .task-by-equipment__accordion {
@@ -888,5 +862,10 @@ onMounted(async () => {
 .task-by-equipment__chip {
   padding: 9px;
   color: var(--text-neutral-color);
+}
+
+.task-by-equipment__date
+  :is(button button, .time-picker-select-content .time-picker-select-clear) {
+  display: none;
 }
 </style>

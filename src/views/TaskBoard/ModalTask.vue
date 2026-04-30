@@ -1,0 +1,1460 @@
+<template>
+  <ModalRight
+    class="task-modal short-information__modal"
+    :class="{ 'task-modal--expanded': state.isExpanded }"
+    :data-testid="props.dataTestid"
+    :open="props.open"
+    @unmount-close="handleCancel"
+  >
+    <template #default>
+      <div
+        class="task-modal__body"
+        :class="{ 'task-modal__body--expanded': state.isExpanded }"
+      >
+        <!-- === Шапка с номером задачи === -->
+        <div class="task-modal__header">
+          <YTooltip
+            hint="Свернуть/развернуть"
+            position="bottom-center"
+            size="small"
+          >
+            <button
+              class="task-modal__expand-btn"
+              type="button"
+              :data-testid="`${props.dataTestid}-ExpandBtn`"
+              @click="state.isExpanded = !state.isExpanded"
+            >
+              <YIcon color="#b8b8b8" name="sidebar" :height="24" :width="24" />
+            </button>
+          </YTooltip>
+          <YTooltip
+            v-if="parentTask"
+            hint="Родительская задача"
+            position="bottom-center"
+            size="small"
+          >
+            <span
+              class="task-modal__parent-number"
+              @click.stop="emit('open-parent', parentTask.id)"
+            >
+              {{ props.prefix ? props.prefix + '-' : '№'
+              }}{{ parentTask.taskNumber }}
+            </span>
+          </YTooltip>
+          <span v-if="parentTask" class="task-modal__number-separator">/</span>
+          <span v-if="hasPersistedTask" class="task-modal__number-text"
+            >{{ props.prefix ? props.prefix + '-' : '№'
+            }}{{ state.taskNumber }}</span
+          >
+          <span v-else class="task-modal__number-text">{{ draftTitle }}</span>
+          <div v-if="hasPersistedTask" class="task-modal__header-actions">
+            <YTooltip
+              v-if="canDetachSubtask"
+              hint="Открепить"
+              position="bottom-center"
+              size="small"
+            >
+              <button
+                class="task-modal__header-action"
+                type="button"
+                :data-testid="`${props.dataTestid}-DetachBtn`"
+                @click.stop="emit('detach-subtask', props.task!.id)"
+              >
+                <YIcon
+                  color="#b8b8b8"
+                  name="git-pull-request"
+                  :height="24"
+                  :width="24"
+                />
+              </button>
+            </YTooltip>
+            <YTooltip hint="Поделиться" position="bottom-center" size="small">
+              <button
+                class="task-modal__header-action"
+                type="button"
+                :data-testid="`${props.dataTestid}-LinkBtn`"
+                @click.stop="copyTaskLink"
+              >
+                <YIcon
+                  color="#b8b8b8"
+                  name="external-link"
+                  :height="24"
+                  :width="24"
+                />
+              </button>
+            </YTooltip>
+            <YTooltip hint="Удалить" position="bottom-center" size="small">
+              <button
+                class="task-modal__header-action"
+                type="button"
+                :data-testid="`${props.dataTestid}-DeleteBtn`"
+                @click.stop="emit('unmount-delete', state.taskNumber)"
+              >
+                <YIcon
+                  color="#b8b8b8"
+                  name="delete-small"
+                  :height="24"
+                  :width="24"
+                />
+              </button>
+            </YTooltip>
+          </div>
+        </div>
+
+        <hr class="task-modal__divider" />
+
+        <!-- Колонки -->
+        <div
+          class="task-modal__columns"
+          :class="{ 'task-modal__columns--expanded': state.isExpanded }"
+        >
+          <!-- Левая колонка -->
+          <div class="task-modal__left">
+            <!-- === Секция 1: Заголовок + атрибуты === -->
+            <section class="task-modal__section task-modal__attributes">
+              <!-- Наименование задачи -->
+              <input
+                v-model="state.form.title"
+                class="task-modal__title-input"
+                placeholder="Наименование задачи"
+                :data-testid="`${props.dataTestid}-TitleInput`"
+              />
+
+              <!-- Атрибуты -->
+              <div class="task-modal__attr-list">
+                <div class="task-modal__attr-row">
+                  <div class="task-modal__attr-label">
+                    <YIcon
+                      color="#757D8A"
+                      name="task-status"
+                      :height="16"
+                      :width="16"
+                    />
+                    <span>Утверждено в работу</span>
+                  </div>
+                  <YFilterTag
+                    class="task-modal__approval-tag"
+                    title="Не выбран"
+                    show-clear-button
+                    :data-testid="`${props.dataTestid}-ApprovalFilter`"
+                    :icon-name="''"
+                    :multiply="false"
+                    :options="approvalOptions"
+                    :selected-values="
+                      state.form.approvalStatus
+                        ? [state.form.approvalStatus]
+                        : []
+                    "
+                    @change="
+                      vals => (state.form.approvalStatus = vals[0] || '')
+                    "
+                  />
+                </div>
+
+                <div class="task-modal__attr-row">
+                  <div class="task-modal__attr-label">
+                    <YIcon
+                      color="#757D8A"
+                      name="task-priority"
+                      :height="16"
+                      :width="16"
+                    />
+                    <span>Приоритет</span>
+                  </div>
+                  <TaskPrioritySelect
+                    v-model="state.form.priority"
+                    :data-testid="`${props.dataTestid}-PrioritySelect`"
+                  />
+                </div>
+
+                <div class="task-modal__attr-row">
+                  <div class="task-modal__attr-label">
+                    <YIcon
+                      color="#757D8A"
+                      name="task-assignees"
+                      :height="16"
+                      :width="16"
+                    />
+                    <span>Исполнители</span>
+                  </div>
+                  <YBaseFilter
+                    v-model="state.form.assigneeIds"
+                    class="task-modal__compact-filter"
+                    default-option="Не выбран"
+                    is-posible-to-clear
+                    is-search
+                    :data-testid="`${props.dataTestid}-AssigneesFilter`"
+                    :options="usersOptions"
+                  />
+                </div>
+
+                <div class="task-modal__attr-row">
+                  <div class="task-modal__attr-label">
+                    <YIcon
+                      color="#757D8A"
+                      name="task-tags"
+                      :height="16"
+                      :width="16"
+                    />
+                    <span>Теги</span>
+                  </div>
+                  <TaskTagsSelect
+                    v-model="state.form.tags"
+                    :data-testid="`${props.dataTestid}-TagsSelect`"
+                    :options="tagOptions"
+                  />
+                </div>
+
+                <div class="task-modal__attr-row">
+                  <div class="task-modal__attr-label">
+                    <YIcon
+                      color="#757D8A"
+                      name="task-due-date"
+                      :height="16"
+                      :width="16"
+                    />
+                    <span>Дата выполнения</span>
+                  </div>
+                  <YCalendar
+                    class="task-modal__due-date"
+                    :data-testid="`${props.dataTestid}-DueDate`"
+                    :set-date="state.form.dueDate"
+                    @change="val => (state.form.dueDate = val)"
+                  />
+                </div>
+              </div>
+            </section>
+
+            <!-- === Секция 2: Описание (tiptap) === -->
+            <section class="task-modal__section task-modal__description">
+              <TiptapEditor
+                v-model="state.form.description"
+                placeholder="Описание задачи"
+                :data-testid="`${props.dataTestid}-Description`"
+              />
+            </section>
+
+            <!-- === Секция 2.5: Подзадачи === -->
+            <section
+              v-if="props.task && !props.task.parentTaskId"
+              class="task-modal__section task-modal__subtasks"
+            >
+              <div class="task-modal__subtasks-header">
+                <div class="task-modal__subtasks-title-group">
+                  <span class="task-modal__subtasks-title">Подзадачи</span>
+                  <span
+                    v-if="subtasks.length"
+                    class="task-modal__subtasks-count"
+                    >{{ subtasks.length }}</span
+                  >
+                </div>
+                <YButton
+                  v-if="canCreateSubtasks"
+                  class="task-modal__add-subtask-btn"
+                  size="small"
+                  type="primary"
+                  :data-testid="`${props.dataTestid}-AddSubtaskBtn`"
+                  @click="handleAddSubtask"
+                >
+                  <template v-slot:left-icon>
+                    <YIcon name="plus" :height="14" :width="14" />
+                  </template>
+                  Добавить подзадачу
+                </YButton>
+              </div>
+
+              <!-- Список подзадач -->
+              <div v-if="subtasks.length" class="task-modal__subtasks-list">
+                <div
+                  v-for="sub in subtasks"
+                  :key="sub.id"
+                  class="task-modal__subtask-row"
+                >
+                  <!-- Клик по номеру/названию → открыть подзадачу -->
+                  <div
+                    class="task-modal__subtask-info"
+                    @click="emit('open-subtask', sub.id)"
+                  >
+                    <span class="task-modal__subtask-number"
+                      >{{ props.prefix ? props.prefix + '-' : '#'
+                      }}{{ sub.taskNumber }}</span
+                    >
+                    <span class="task-modal__subtask-name">{{
+                      sub.title
+                    }}</span>
+                  </div>
+
+                  <!-- Inline-контролы -->
+                  <div class="task-modal__subtask-controls" @click.stop>
+                    <!-- Приоритет -->
+                    <div class="task-modal__subtask-ctrl">
+                      <TaskPrioritySelect
+                        :model-value="sub.priority"
+                        :placeholder="sub.priority ? '' : '—'"
+                        @update:model-value="
+                          val => emit('update-subtask', sub.id, 'priority', val)
+                        "
+                      />
+                    </div>
+
+                    <!-- Теги -->
+                    <div
+                      v-if="sub.tags.length"
+                      class="task-modal__subtask-ctrl"
+                    >
+                      <TaskTagsSelect
+                        :model-value="sub.tags"
+                        :options="tagOptions"
+                        @update:model-value="
+                          val => emit('update-subtask', sub.id, 'tags', val)
+                        "
+                      />
+                    </div>
+
+                    <!-- Дата -->
+                    <div v-if="sub.dueDate" class="task-modal__subtask-ctrl">
+                      <YCalendar
+                        is-small
+                        :set-date="sub.dueDate"
+                        @change="
+                          val => emit('update-subtask', sub.id, 'dueDate', val)
+                        "
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- === Секция 3: Комментарии (вертикальный режим) === -->
+            <section
+              v-if="!state.isExpanded"
+              class="task-modal__section task-modal__comments-section"
+            >
+              <TaskComments
+                :data-testid="`${props.dataTestid}-Comments`"
+                :task-id="props.task?.id"
+              />
+            </section>
+          </div>
+
+          <!-- Правая колонка (только в expanded) -->
+          <div v-if="state.isExpanded" class="task-modal__right">
+            <TaskComments
+              :data-testid="`${props.dataTestid}-CommentsExpanded`"
+              :task-id="props.task?.id"
+            />
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template #bottom>
+      <div class="task-modal__bottom-buttons">
+        <YButton
+          type="outline"
+          :data-testid="`${props.dataTestid}-CancelBtn`"
+          @click="handleCancel"
+        >
+          Отменить
+        </YButton>
+        <YButton
+          :data-testid="`${props.dataTestid}-SaveBtn`"
+          :disabled="!state.form.title.trim()"
+          @click="handleSave"
+        >
+          {{ props.task ? 'Сохранить' : 'Создать' }}
+        </YButton>
+      </div>
+    </template>
+  </ModalRight>
+</template>
+
+<script setup lang="ts">
+import { reactive, watch, computed } from 'vue';
+import { useRoute } from 'vue-router';
+import ModalRight from '@/UI/ModalRight.vue';
+import TiptapEditor from '@/components/TiptapEditor/TiptapEditor.vue';
+import TaskComments from '@/views/TaskBoard/TaskComments.vue';
+import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
+import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
+import type { TagOption } from '@/views/TaskBoard/TaskTagsSelect.vue';
+import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
+import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
+import {
+  deleteTaskDraft,
+  ITaskDraftContext,
+  loadTaskDraft,
+  saveTaskDraft
+} from '@/views/TaskBoard/composables/useTaskDrafts';
+
+defineOptions({ name: 'ModalTask' });
+
+export interface IModalTaskProps {
+  open: boolean;
+  prefix?: string;
+  dataTestid?: string;
+  columnId?: number | null;
+  draftKind?: 'task' | 'subtask';
+  draftParentTaskId?: number | null;
+  tagOptions?: TagOption[];
+  users?: { key: string; value: string }[];
+  /** Все задачи проекта — для поиска подзадач */
+  allTasks?: ITask[];
+  task?: {
+    id: number;
+    taskNumber: number;
+    title: string;
+    description: string;
+    assigneeIds: string[];
+    priority: string;
+    tags: string[];
+    dueDate: Date | null;
+    approvalStatus: string;
+    columnId: number | null;
+    parentTaskId?: number | null;
+  } | null;
+}
+
+const props = withDefaults(defineProps<IModalTaskProps>(), {
+  dataTestid: 'ModalTask',
+  columnId: null,
+  draftKind: 'task',
+  draftParentTaskId: null,
+  prefix: '',
+  tagOptions: () => [],
+  users: () => [],
+  allTasks: () => [],
+  task: null
+});
+
+export interface ITaskSavePayload {
+  title: string;
+  description: string;
+  columnId: number | null;
+  parentTaskId?: number | null;
+  assigneeIds: string[];
+  priority: string;
+  tags: string[];
+  dueDate: Date | null;
+  approvalStatus: string;
+  taskNumber: number;
+}
+
+const emit = defineEmits<{
+  (e: 'unmount-close'): void;
+  (e: 'unmount-delete', taskNumber: number): void;
+  (e: 'open-subtask', taskId: number): void;
+  (e: 'open-parent', taskId: number): void;
+  (e: 'create-subtask', parentTaskId: number): void;
+  (e: 'detach-subtask', taskId: number): void;
+  (e: 'update-subtask', taskId: number, field: string, value: unknown): void;
+  (e: 'unmount-save', payload: ITaskSavePayload): void;
+}>();
+
+const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
+
+const usersOptions = computed(() => props.users);
+const hasPersistedTask = computed(() => Boolean(props.task?.id));
+const canCreateSubtasks = computed(
+  () => Boolean(props.task?.id) && !props.task?.parentTaskId
+);
+const canDetachSubtask = computed(
+  () => Boolean(props.task?.id) && Boolean(props.task?.parentTaskId)
+);
+const draftTitle = computed(() =>
+  props.draftKind === 'subtask' ? 'Создание Подзадачи' : 'Создание Задачи'
+);
+
+const approvalOptions = computed(() => [
+  { value: 'yes', label: 'Да', type: 'green' },
+  { value: 'no', label: 'Нет', type: 'red' }
+]);
+
+const tagOptions = computed(() => props.tagOptions);
+const route = useRoute();
+const { showError, showSuccess } = useBoardNotifications();
+
+const DRAFT_SAVE_DEBOUNCE_MS = 800;
+
+let draftSaveTimer: ReturnType<typeof setTimeout> | null = null;
+let isHydratingDraft = false;
+
+const state = reactive({
+  isExpanded: false,
+  taskNumber: generateTaskNumber(),
+  form: {
+    title: '',
+    description: '',
+    assigneeIds: [] as string[],
+    dueDate: null as Date | null,
+    approvalStatus: '' as string,
+    priority: '' as string,
+    tags: [] as string[]
+  }
+});
+
+// Подзадачи текущей задачи
+const subtasks = computed(() => {
+  if (!props.task?.id || !props.allTasks) return [];
+  return props.allTasks.filter(t => t.parentTaskId === props.task!.id);
+});
+
+// Ближайший родитель текущей задачи
+const parentTask = computed(() => {
+  const parentTaskId = props.draftParentTaskId ?? props.task?.parentTaskId;
+  if (!parentTaskId || !props.allTasks) return null;
+  return props.allTasks.find(t => t.id === parentTaskId) || null;
+});
+
+const getDraftContext = (): ITaskDraftContext => ({
+  projectId: Number(route.params.id),
+  columnId: props.columnId ?? props.task?.columnId ?? null,
+  taskId: props.task?.id ?? null,
+  parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,
+  modalKind: props.draftKind
+});
+
+const applyBaseFormState = () => {
+  if (props.task) {
+    state.form.title = props.task.title;
+    state.form.description = props.task.description;
+    state.form.assigneeIds = [...props.task.assigneeIds];
+    state.form.dueDate = props.task.dueDate
+      ? new Date(props.task.dueDate)
+      : null;
+    state.form.approvalStatus = props.task.approvalStatus;
+    state.form.priority = props.task.priority;
+    state.form.tags = [...props.task.tags];
+    state.taskNumber = props.task.taskNumber;
+    return;
+  }
+
+  state.form.title = '';
+  state.form.description = '';
+  state.form.assigneeIds = [];
+  state.form.dueDate = null;
+  state.form.approvalStatus = '';
+  state.form.priority = '';
+  state.form.tags = [];
+  state.taskNumber = generateTaskNumber();
+};
+
+const persistDraftNow = async () => {
+  if (!props.open) {
+    return;
+  }
+
+  try {
+    await saveTaskDraft(getDraftContext(), {
+      title: state.form.title,
+      description: state.form.description,
+      assigneeIds: [...state.form.assigneeIds],
+      dueDate: state.form.dueDate,
+      approvalStatus: state.form.approvalStatus,
+      priority: state.form.priority,
+      tags: [...state.form.tags],
+      taskNumber: state.taskNumber
+    });
+  } catch {
+    // draft autosave is best-effort
+  }
+};
+
+const scheduleDraftSave = () => {
+  if (!props.open || isHydratingDraft) {
+    return;
+  }
+
+  if (draftSaveTimer) {
+    clearTimeout(draftSaveTimer);
+  }
+
+  draftSaveTimer = setTimeout(() => {
+    void persistDraftNow();
+  }, DRAFT_SAVE_DEBOUNCE_MS);
+};
+
+watch(
+  () => ({
+    title: state.form.title,
+    description: state.form.description,
+    assigneeIds: state.form.assigneeIds,
+    dueDate: state.form.dueDate,
+    approvalStatus: state.form.approvalStatus,
+    priority: state.form.priority,
+    tags: state.form.tags,
+    taskNumber: state.taskNumber,
+    open: props.open
+  }),
+  () => {
+    scheduleDraftSave();
+  },
+  { deep: true }
+);
+
+watch(
+  () => [props.open, props.task?.id, props.columnId, props.draftParentTaskId],
+  async ([isOpen]) => {
+    if (!isOpen) {
+      return;
+    }
+
+    isHydratingDraft = true;
+    applyBaseFormState();
+
+    try {
+      const draft = await loadTaskDraft(getDraftContext());
+      if (draft) {
+        state.form.title = draft.title;
+        state.form.description = draft.description;
+        state.form.assigneeIds = [...draft.assigneeIds];
+        state.form.dueDate = draft.dueDate ? new Date(draft.dueDate) : null;
+        state.form.approvalStatus = draft.approvalStatus;
+        state.form.priority = draft.priority;
+        state.form.tags = [...draft.tags];
+        state.taskNumber = draft.taskNumber;
+      }
+    } catch {
+      // ignore draft restore errors
+    } finally {
+      state.isExpanded = false;
+      isHydratingDraft = false;
+    }
+  },
+  { immediate: true }
+);
+
+const handleCancel = async () => {
+  if (draftSaveTimer) {
+    clearTimeout(draftSaveTimer);
+    draftSaveTimer = null;
+  }
+
+  await persistDraftNow();
+  emit('unmount-close');
+};
+
+const copyTaskLink = async () => {
+  if (!props.task?.id) {
+    showError('Ссылка доступна только для сохраненной задачи');
+    return;
+  }
+
+  const url = new URL(window.location.href);
+  url.searchParams.set('task', String(props.task.id));
+
+  try {
+    const tempElement = document.createElement('textarea');
+    tempElement.value = url.toString();
+    const openDialogs = document.querySelectorAll('dialog[open]');
+    const lastDialog = openDialogs.length
+      ? openDialogs[openDialogs.length - 1]
+      : null;
+    if (lastDialog) {
+      lastDialog.append(tempElement);
+    } else {
+      document.body.append(tempElement);
+    }
+    tempElement.select();
+    tempElement.setSelectionRange(0, 99999);
+    document.execCommand('copy');
+    tempElement.remove();
+
+    showSuccess('Ссылка на задачу скопирована');
+  } catch {
+    showError('Не удалось скопировать ссылку');
+  }
+};
+
+const handleSave = () => {
+  if (!state.form.title.trim()) return;
+  emit('unmount-save', {
+    title: state.form.title,
+    description: state.form.description,
+    columnId: props.columnId,
+    parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,
+    assigneeIds: state.form.assigneeIds,
+    priority: state.form.priority,
+    tags: state.form.tags,
+    dueDate: state.form.dueDate,
+    approvalStatus: state.form.approvalStatus,
+    taskNumber: state.taskNumber
+  });
+};
+
+const handleAddSubtask = () => {
+  if (!canCreateSubtasks.value || !props.task?.id) return;
+  // Закрываем текущий модал и просим ProjectPage открыть новый с parentTaskId
+  emit('create-subtask', props.task.id);
+};
+
+watch(
+  () => props.open,
+  async isOpen => {
+    if (isOpen) {
+      return;
+    }
+
+    if (draftSaveTimer) {
+      clearTimeout(draftSaveTimer);
+      draftSaveTimer = null;
+    }
+
+    if (
+      !props.task &&
+      !state.form.title.trim() &&
+      !state.form.description.trim()
+    ) {
+      try {
+        await deleteTaskDraft(getDraftContext());
+      } catch {
+        // ignore cleanup errors
+      }
+    }
+  }
+);
+</script>
+
+<style scoped>
+/* === Ширина модала (как у доски) === */
+.task-modal :deep(.modal-yui-kit__modal-content) {
+  width: 666px;
+}
+
+/* === Расширенный модал === */
+.task-modal.task-modal--expanded :deep(.modal-yui-kit__modal-content) {
+  width: clamp(900px, 70vw, 1200px);
+}
+
+/* === Body === */
+.task-modal__body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* === Columns wrapper === */
+.task-modal__columns {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.task-modal__columns--expanded {
+  flex-direction: row;
+  margin-top: 20px;
+}
+
+.task-modal__left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-width: 0;
+}
+
+.task-modal__columns--expanded .task-modal__left {
+  padding-right: 20px;
+}
+
+/* В expanded убираем нижний border у описания */
+.task-modal__columns--expanded .task-modal__description {
+  border-bottom: none;
+}
+
+.task-modal__right {
+  width: 50%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #e7e7e7;
+  padding-left: 20px;
+  padding-top: 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-width: 0;
+}
+
+/* === Шапка === */
+.task-modal__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.task-modal__divider {
+  border: none;
+  border-top: 1px solid #e7e7e7;
+  margin: 0;
+}
+
+.task-modal__number-text {
+  font-size: 14px;
+  color: #757d8a;
+}
+
+.task-modal__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.task-modal__header-action {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.task-modal__header-action:hover {
+  background: var(--primary-hoverLight, #f2f7ff);
+}
+
+.task-modal__expand-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.task-modal__expand-btn:hover {
+  background: var(--primary-hoverLight, #f2f7ff);
+}
+
+/* === Номер родительской задачи (inline) === */
+.task-modal__parent-number {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary-color, #407bff);
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.task-modal__parent-number:hover {
+  opacity: 0.7;
+}
+
+.task-modal__number-separator {
+  font-size: 14px;
+  color: #b8b8b8;
+  margin: 0;
+}
+
+/* === Секции === */
+.task-modal__section {
+  padding: 16px 0;
+}
+
+.task-modal__attributes {
+  padding-top: 20px;
+  border-bottom: 1px solid #e7e7e7;
+}
+
+.task-modal__description {
+  border-bottom: 1px solid #e7e7e7;
+  flex: 1;
+  min-height: 180px;
+  position: relative;
+  z-index: 2;
+}
+
+.task-modal__comments-section {
+  padding-top: 16px;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+/* === Title input === */
+.task-modal__title-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--text-black);
+  padding: 0;
+  margin-bottom: 12px;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+.task-modal__title-input::placeholder {
+  color: #b8b8b8;
+}
+
+/* === Атрибуты === */
+.task-modal__attr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-modal__attr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.task-modal__attr-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #757d8a;
+}
+
+.task-modal__attr-value {
+  background: none;
+  border: 1px solid var(--border-color, #e8e8e8);
+  border-radius: 5px;
+  padding: 4px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.task-modal__attr-value--empty {
+  color: #757d8a;
+}
+
+.task-modal__attr-value:hover {
+  background: var(--primary-hoverLight, #f2f7ff);
+  border-color: var(--primary-color);
+}
+
+/* === Дата === */
+.task-modal__attr-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.task-modal__attr-date-text {
+  font-size: 13px;
+  color: #b8b8b8;
+  letter-spacing: 1px;
+}
+
+/* === Общий компактный фильтр для атрибутов === */
+.task-modal__compact-filter {
+  --filter-padding: 7px 10px;
+  margin-left: auto;
+  width: fit-content;
+}
+
+.task-modal__compact-filter :deep(.select-list-yui-kit) {
+  --width: fit-content;
+}
+
+.task-modal__compact-filter :deep(.filter__header) {
+  height: 34px;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+}
+
+.task-modal__compact-filter :deep(.filter__header-title:empty) {
+  display: none;
+}
+
+.task-modal__compact-filter :deep(.filter__header:hover) {
+  background: var(--primary-hoverLight, #f2f7ff);
+  border-color: transparent;
+}
+
+.task-modal__compact-filter :deep(.filter__values) {
+  right: 0;
+  left: auto;
+}
+
+.task-modal__compact-filter :deep(.filter__options) {
+  right: 0;
+  left: auto;
+  max-width: 220px;
+}
+
+/* === Фильтр утверждения (YFilterTag компактный) === */
+.task-modal__approval-tag {
+  margin-left: auto;
+  width: fit-content;
+}
+
+.task-modal__approval-tag :deep(.filter-yui-kit__wrapper) {
+  height: 34px;
+  padding: 7px 10px;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+  gap: 5px;
+}
+
+.task-modal__approval-tag :deep(.filter-yui-kit__wrapper:hover) {
+  background: var(--primary-hoverLight, #f2f7ff);
+}
+
+.task-modal__approval-tag :deep(.filter-yui-kit__select-wrapper) {
+  right: 0;
+  left: auto;
+  min-width: 120px;
+  width: auto;
+}
+
+/* Скрываем дивидер когда ничего не выбрано */
+.task-modal__approval-tag
+  :deep(
+    .filter-yui-kit__select-list.selected-yui-kit:not(
+        :has(.green-yui-kit, .red-yui-kit)
+      )
+      + .filter-yui-kit__select__divider
+  ) {
+  display: none;
+}
+
+/* Скрываем иконку фильтра */
+.task-modal__approval-tag :deep(.filter-yui-kit__wrapper > .icon-yui-kit) {
+  display: none;
+}
+
+/* Скрываем badge «Все» (класс default-yui-kit) */
+.task-modal__approval-tag :deep(.base-yui-kit.default-yui-kit) {
+  display: none;
+}
+
+/* Когда тег выбран — скрываем title «Не выбрано» */
+.task-modal__approval-tag
+  :deep(.filter-yui-kit__wrapper:has(.green-yui-kit, .red-yui-kit) > span) {
+  display: none;
+}
+
+/* Стиль span «Не выбрано» — точно как badge default-yui-kit */
+.task-modal__approval-tag :deep(.filter-yui-kit__wrapper > span) {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-neutral-color);
+  background-color: var(--background-light-color);
+  padding: 2px 6px 3px 6px;
+  border-radius: 5px;
+  line-height: normal;
+}
+
+/* === Дата выполнения (компактный) === */
+.task-modal__due-date {
+  margin-left: auto;
+  width: fit-content;
+}
+
+.task-modal__due-date :deep(.date-picker-yui-kit__header-btn) {
+  --header-padding: 7px 10px;
+  --border: #e7e7e7;
+  padding-left: 10px;
+  height: 34px;
+  box-sizing: border-box;
+}
+
+.task-modal__due-date
+  :deep(.date-picker-yui-kit__header-btn > .icon-yui-kit:first-child) {
+  display: none;
+}
+
+.task-modal__due-date :deep(.date-picker-yui-kit__header-btn:hover) {
+  background: var(--primary-hoverLight, #f2f7ff);
+}
+
+.task-modal__due-date :deep(.date-picker-yui-kit__wrapper) {
+  position: relative;
+  z-index: 100;
+}
+
+.task-modal__due-date :deep(.popover-content) {
+  right: 0 !important;
+  left: auto !important;
+  z-index: 9999;
+}
+
+.task-modal__due-date :deep(.date-picker-close-yui-kit) {
+  padding: 0;
+  min-height: auto;
+  min-width: auto;
+}
+
+/* === Нижние кнопки === */
+.task-modal__bottom-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* === Подзадачи === */
+.task-modal__subtasks {
+  padding-top: 16px;
+}
+
+.task-modal__subtasks-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.task-modal__subtasks-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-modal__subtasks-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #757d8a;
+}
+
+.task-modal__subtasks-count {
+  font-size: 14px;
+  font-weight: bold;
+  color: #757d8a;
+}
+
+.task-modal__subtasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+
+.task-modal__subtask-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  transition: background 0.12s;
+}
+
+.task-modal__subtask-row:hover {
+  background: var(--background-light-color, #f8f9fd);
+}
+
+.task-modal__subtask-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.task-modal__subtask-number {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-neutral-color, #757d8a);
+  flex-shrink: 0;
+}
+
+.task-modal__subtask-name {
+  font-size: 13px;
+  color: var(--text-black, #333);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.12s;
+}
+
+.task-modal__subtask-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  max-width: 50%;
+}
+
+.task-modal__subtask-ctrl {
+  display: flex;
+  align-items: center;
+}
+
+/* === Приоритет (компакт, как в TaskCard) === */
+.task-modal__subtask-ctrl :deep(.priority-select__trigger) {
+  height: 20px;
+  min-width: 20px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: var(--primary-backgroundLight, #f8f9fd);
+  border: none;
+  gap: 2px;
+  align-items: center;
+  overflow: visible;
+}
+
+.task-modal__subtask-ctrl
+  :deep(.priority-select__trigger .priority-select__badge) {
+  display: none;
+}
+
+.task-modal__subtask-ctrl
+  :deep(.priority-select__trigger .priority-select__clear) {
+  display: none;
+}
+
+.task-modal__subtask-ctrl :deep(.priority-select__placeholder) {
+  font-size: 13px;
+  font-weight: 400;
+  padding: 0 2px;
+  background: none;
+  color: #b8b8b8;
+  line-height: 20px;
+}
+
+/* === Теги (компакт, как в TaskCard) === */
+.task-modal__subtask-ctrl :deep(.tags-select) {
+  max-width: 100px;
+}
+
+.task-modal__subtask-ctrl :deep(.tags-select__trigger) {
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: var(--primary-backgroundLight, #f8f9fd);
+  border: none;
+  gap: 3px;
+  min-height: auto;
+  max-width: 100px;
+  overflow: hidden;
+}
+
+.task-modal__subtask-ctrl :deep(.tags-select__trigger > .tags-select__badge) {
+  padding: 0;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 3px;
+  background: none !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 50px;
+  display: inline-block;
+}
+
+.task-modal__subtask-ctrl :deep(.tags-select__trigger .tags-select__count) {
+  font-size: 10px;
+}
+
+.task-modal__subtask-ctrl :deep(.tags-select__count) {
+  font-size: 10px;
+}
+
+.task-modal__subtask-ctrl :deep(.tags-select__clear) {
+  display: none;
+}
+
+.task-modal__subtask-ctrl :deep(.tags-select__placeholder) {
+  font-size: 10px;
+  padding: 0;
+  background: none;
+  color: #757d8a;
+}
+
+/* === Дата (компакт, как в TaskCard) === */
+.task-modal__subtask-ctrl :deep(.date-picker-yui-kit__header-btn) {
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  gap: 4px;
+  border: 0.5px solid #e7e7e7;
+  background: transparent;
+  color: #757d8a;
+}
+
+.task-modal__subtask-ctrl :deep(.date-picker-yui-kit__header-btn:hover) {
+  background: var(--primary-hover-light-color, #f5f5f5);
+}
+
+.task-modal__subtask-ctrl
+  :deep(.date-picker-yui-kit__header-btn .icon-yui-kit) {
+  width: 12px;
+  height: 12px;
+}
+
+.task-modal__subtask-ctrl :deep(.date-picker-close-yui-kit) {
+  display: none;
+}
+
+.task-modal__subtask-ctrl :deep(.date-picker-yui-kit__header-btn__dash) {
+  font-size: 11px;
+}
+
+/* Календарь попап — не выходит за правый край */
+.task-modal__subtask-ctrl :deep(.popover-content) {
+  right: 0 !important;
+  left: auto !important;
+  z-index: 9999;
+}
+
+/* Аватарки исполнителей */
+.task-modal__subtask-avatars {
+  display: flex;
+  align-items: center;
+  gap: -4px;
+}
+
+.task-modal__subtask-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--primary-background, #d6e4ff);
+  color: var(--primary-color, #407bff);
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--white, #fff);
+  margin-left: -4px;
+}
+
+.task-modal__subtask-avatar:first-child {
+  margin-left: 0;
+}
+
+.task-modal__subtask-avatar-more {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--background-light-color, #f0f0f5);
+  color: var(--text-neutral-color, #757d8a);
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--white, #fff);
+  margin-left: -4px;
+}
+
+.task-modal__add-subtask-btn {
+  transform: scale(0.75);
+  transform-origin: right center;
+}
+</style>
+
+<!-- Unscoped: разрешаем overflow для дропдаунов подзадач внутри модала -->
+<style>
+/* Подзадача с открытым дропдауном — поднять z-index */
+.task-modal__subtask-row {
+  position: relative;
+}
+
+.task-modal__subtask-row:has(.priority-select__dropdown),
+.task-modal__subtask-row:has(.tags-select__dropdown),
+.task-modal__subtask-row:has(.popover-content.popover-show) {
+  z-index: 200;
+}
+
+.task-modal__description:has(.tiptap-editor__slash-menu),
+.task-modal__description:has(.tiptap-editor__bubble-menu) {
+  z-index: 300;
+}
+
+/* Снимаем overflow со ВСЕЙ цепочки контейнеров когда дропдаун открыт */
+.task-modal .modal-yui-kit__modal-content:has(.priority-select__dropdown),
+.task-modal .modal-yui-kit__modal-content:has(.tags-select__dropdown),
+.task-modal .modal-yui-kit__modal-content:has(.popover-content.popover-show),
+.task-modal .modal-yui-kit__modal-content:has(.tiptap-editor__slash-menu),
+.task-modal .modal-yui-kit__modal-content:has(.tiptap-editor__bubble-menu) {
+  overflow: visible !important;
+}
+
+.task-modal .modal-right__content:has(.priority-select__dropdown),
+.task-modal .modal-right__content:has(.tags-select__dropdown),
+.task-modal .modal-right__content:has(.popover-content.popover-show),
+.task-modal .modal-right__content:has(.tiptap-editor__slash-menu),
+.task-modal .modal-right__content:has(.tiptap-editor__bubble-menu) {
+  overflow: visible !important;
+}
+
+.task-modal .modal-right__main:has(.priority-select__dropdown),
+.task-modal .modal-right__main:has(.tags-select__dropdown),
+.task-modal .modal-right__main:has(.popover-content.popover-show),
+.task-modal .modal-right__main:has(.tiptap-editor__slash-menu),
+.task-modal .modal-right__main:has(.tiptap-editor__bubble-menu) {
+  overflow: visible !important;
+}
+
+.task-modal__body:has(.priority-select__dropdown),
+.task-modal__body:has(.tags-select__dropdown),
+.task-modal__body:has(.popover-content.popover-show),
+.task-modal__body:has(.tiptap-editor__slash-menu),
+.task-modal__body:has(.tiptap-editor__bubble-menu) {
+  overflow: visible !important;
+}
+
+.task-modal__columns:has(.priority-select__dropdown),
+.task-modal__columns:has(.tags-select__dropdown),
+.task-modal__columns:has(.popover-content.popover-show),
+.task-modal__columns:has(.tiptap-editor__slash-menu),
+.task-modal__columns:has(.tiptap-editor__bubble-menu) {
+  overflow: visible !important;
+}
+
+.task-modal__left:has(.priority-select__dropdown),
+.task-modal__left:has(.tags-select__dropdown),
+.task-modal__left:has(.popover-content.popover-show),
+.task-modal__left:has(.tiptap-editor__slash-menu),
+.task-modal__left:has(.tiptap-editor__bubble-menu) {
+  overflow: visible !important;
+}
+
+.task-modal__subtasks:has(.priority-select__dropdown),
+.task-modal__subtasks:has(.tags-select__dropdown),
+.task-modal__subtasks:has(.popover-content.popover-show) {
+  overflow: visible !important;
+}
+
+/* Дропдаун с высоким z-index */
+.task-modal__subtask-ctrl .priority-select__dropdown,
+.task-modal__subtask-ctrl .tags-select__dropdown {
+  z-index: 9999 !important;
+}
+
+.task-modal__subtask-ctrl .popover-content {
+  z-index: 9999 !important;
+}
+
+/* Дропдаун — position absolute, привязка к правому краю */
+.task-modal__subtask-ctrl .priority-select__dropdown {
+  position: absolute !important;
+  top: 100% !important;
+  right: 0 !important;
+  left: auto !important;
+  min-width: 180px;
+}
+
+.task-modal__subtask-ctrl .tags-select__dropdown {
+  position: absolute !important;
+  top: 100% !important;
+  right: 0 !important;
+  left: auto !important;
+  min-width: 200px;
+}
+</style>

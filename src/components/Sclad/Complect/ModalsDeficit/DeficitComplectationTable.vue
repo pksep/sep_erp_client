@@ -10,6 +10,7 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_checkbox no-print"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Checkbox`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationCheckboxColumn`"
         >
           <div
             class="deficit-complectation-table__wrapper"
@@ -30,6 +31,7 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_popover no-print"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Popover`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationPopoverColumn`"
         />
 
         <YTableTh
@@ -37,6 +39,7 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_belongin"
           colspan="2"
           :data-testid="`${dataTestid}-HeadRow-Belongin`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationBelongingColumns`"
         >
           Принадлежность
         </YTableTh>
@@ -45,6 +48,7 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_designation"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Designation`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationDesignationColumn`"
         >
           Обозначение
         </YTableTh>
@@ -53,6 +57,7 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_name"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Name`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationNameColumn`"
         >
           Наименование
         </YTableTh>
@@ -61,6 +66,7 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_ei"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-EI`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationEIColumn`"
         >
           ЕИ
         </YTableTh>
@@ -69,6 +75,7 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_count-per-unit"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-CountPerUnit`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationCountPerUnitColumn`"
         >
           Кол-во на ед.
         </YTableTh>
@@ -77,6 +84,7 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_demand"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Demand`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationDemandColumn`"
         >
           Потребность
         </YTableTh>
@@ -85,6 +93,7 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_deficit-by-complectation"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-DeficitByComplectation`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationDeficitByComplectationColumn`"
         >
           Дефицит по комплектации
         </YTableTh>
@@ -94,6 +103,7 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_complited-by-parent"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-ComplitedByParent`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationCompletedByParentColumn`"
         >
           Собрано наборов родителя
         </YTableTh>
@@ -102,14 +112,16 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_total-demand"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-TotalDemand`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationTotalDemandColumn`"
         >
-          Общая потребность на склад
+          Потребность по ЗС
         </YTableTh>
 
         <YTableTh
           class="deficit-complectation-table__th deficit-complectation-table__th_total-deficit"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-TotalDeficit`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationTotalDeficitColumn`"
         >
           Общий дефицит
         </YTableTh>
@@ -118,6 +130,7 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_on-storage"
           colspan="4"
           :data-testid="`${dataTestid}-HeadRow-OnStorage`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationOnStorageColumns`"
         >
           На складе
         </YTableTh>
@@ -126,6 +139,7 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_status"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Status`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationStatusColumn`"
         >
           Статус
         </YTableTh>
@@ -134,6 +148,7 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_order-on-production"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-OrderOnProduction`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationOrderOnProductionColumn`"
         >
           Заказано на производство
         </YTableTh>
@@ -142,6 +157,7 @@
           class="deficit-complectation-table__th deficit-complectation-table__th_readness"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Readness`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationReadinessColumn`"
         >
           Процент готовности
         </YTableTh>
@@ -155,6 +171,7 @@
           v-if="isFull"
           class="deficit-complectation-table__th deficit-complectation-table__th_sub-designation"
           :data-testid="`${dataTestid}-HeadRowSub-Designation`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationBelongingDesignationColumn`"
         >
           Обозначение
         </YTableTh>
@@ -163,6 +180,7 @@
           v-if="isFull"
           class="deficit-complectation-table__th deficit-complectation-table__th_sub-name"
           :data-testid="`${dataTestid}-HeadRowSub-Name`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationBelongingNameColumn`"
         >
           Наименование
         </YTableTh>
@@ -170,6 +188,7 @@
         <YTableTh
           class="deficit-complectation-table__th deficit-complectation-table__th_free-count"
           :data-testid="`${dataTestid}-HeadRowSub-FreeCount`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationFreeCountColumn`"
         >
           Свободное кол-во
         </YTableTh>
@@ -177,6 +196,7 @@
         <YTableTh
           class="deficit-complectation-table__th deficit-complectation-table__th_count"
           :data-testid="`${dataTestid}-HeadRowSub-Count`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationCountColumn`"
         >
           Кол-во
         </YTableTh>
@@ -184,6 +204,7 @@
         <YTableTh
           class="deficit-complectation-table__th deficit-complectation-table__th_in-kits"
           :data-testid="`${dataTestid}-HeadRowSub-InKits`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationInKitsColumn`"
         >
           В наборах
         </YTableTh>
@@ -191,6 +212,7 @@
         <YTableTh
           class="deficit-complectation-table__th deficit-complectation-table__th_pleace"
           :data-testid="`${dataTestid}-HeadRowSub-Pleace`"
+          :data-tour-id="`${props.dataTourPrefix}-ComplectationPlaceColumn`"
         >
           Место
         </YTableTh>
@@ -585,7 +607,8 @@ const router = useRouter();
 const props = withDefaults(defineProps<IDeficitCompectationTableProps>(), {
   dataTestid: 'DeficitComplectationTable',
   isFull: false,
-  isSelect: false
+  isSelect: false,
+  dataTourPrefix: 'DeficitComplectationTable'
 });
 
 const emit = defineEmits<IDeficitComplectationTableEmit>();
