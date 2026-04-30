@@ -67,15 +67,7 @@
         Медиа файлы
       </h4>
       <div v-if="state.getOneMaterial" class="short-information__btns">
-        <YButton
-          type="outline"
-          @click="
-            router.push({
-              name: 'material-edit',
-              params: { copy: 'false', id: state.getOneMaterial.id }
-            })
-          "
-        >
+        <YButton type="outline" @click="handleClickFullInformation">
           Полная информация
         </YButton>
       </div>
@@ -155,7 +147,7 @@ import type {
 } from '@/components/Materials/interfaces/interfaces';
 import { checkIsArrayExist } from '@/utils';
 import ModalLoader from '@/UI/ModalLoader.vue';
-import { ActionEntityTypes } from '@pksep/zod-shared';
+import { ActionEntityTypes, openInNewTab } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 
@@ -192,6 +184,15 @@ watchEffect(() => {
 
 const changeSlide = (id: number): void => {
   mediaSliderRef.value.changeSlide(id);
+};
+
+const handleClickFullInformation = (): void => {
+  const route = router.resolve({
+    name: 'material-edit',
+    params: { copy: 'false', id: state.getOneMaterial.id }
+  });
+
+  openInNewTab(route.fullPath);
 };
 
 const closeModal = (): void => {

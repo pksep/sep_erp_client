@@ -715,24 +715,42 @@
 </template>
 
 <script setup lang="ts">
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import {
   IMetalloworkingScladExtensionTableItem,
   IMetalloworkingScladTableEmit,
   IMetalloworkingScladTableProps,
   IMetalloworkinScladTableItemWithActions
 } from '@/components/Sclad/MetalloworkingSclad/interface';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import TableImage from '@/UI/TableImage.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { IzdType, EntityTypes } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalOperationPathMetaloworking = defineAsyncComponent(
+  () =>
+    import('@/components/Metalloworking/ModalOperationPathMetaloworking.vue')
+);
+const ModalNeedShipmentsToSclad = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
+);
+const ModalWorkersForIzd = defineAsyncComponent(
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
+);
 
 defineOptions({
   name: 'MetalloworkingScladTable'

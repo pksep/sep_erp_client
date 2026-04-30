@@ -87,9 +87,14 @@
 <script setup lang="ts">
 import { useMaterialStore } from '@/stores/material';
 import { InstansMaterial } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
 import Filter from '@/UI/Filter.vue';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import PaginationTable from '@/UI/PaginationTableNew';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -98,6 +103,10 @@ import type {
   IMaterialTableListProps,
   IMaterialTableListEmits
 } from '@/components/Materials/interfaces/interfaces';
+
+const ModalMaterialInformation = defineAsyncComponent(
+  () => import('@/components/Materials/ModalMaterialInformation.vue')
+);
 
 const materialStore = useMaterialStore();
 

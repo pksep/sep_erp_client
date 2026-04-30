@@ -420,12 +420,10 @@
     />
 
     <ModalInformation
-      v-if="
-        !!state.showItemId && state.showItemType === ActionEntityTypes.equipment
-      "
       :id="state.showItemId"
       :data-testid="`${props.dataTestid}-ModalInformation`"
-      @unmount="unmountCloseModal"
+      :open="state.isShowEquipmentModal"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalAddOperation
@@ -500,7 +498,7 @@ import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import print from 'print-js';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
-import ModalInformation from '@/components/Equipment/ModalInformation';
+import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import { isClientError } from '@pksep/reqi';
 import useTechProcess from '@/api/tech-process';
 import useOperation from '@/api/operation';
@@ -528,6 +526,7 @@ const state = reactive({
   banDialogOpen: false,
   openModal: false,
   isShowInstrumentInformation: false,
+  isShowEquipmentModal: false,
   showItemId: null,
   showItemType: null as typeOfItem,
   formData: null,
@@ -591,8 +590,8 @@ const unmountSaveOperation = (operation: ModelOperation): void => {
 const unmountCloseModal = (): void => {
   state.isShowConfirm = false;
   state.isShowInstrumentInformation = false;
+  state.isShowEquipmentModal = false;
   state.historyShow = false;
-  state.isShowInstrumentInformation = false;
   state.operationShow = false;
   state.banDialogOpen = false;
   state.showItemId = null;
@@ -613,8 +612,11 @@ const openItemModal = (id: number, type: ActionEntityTypes) => {
   state.showItemId = id;
   state.showItemType = type;
 
-  if (state.showItemType === ActionEntityTypes.instrument)
+  if (state.showItemType === ActionEntityTypes.instrument) {
     state.isShowInstrumentInformation = true;
+  } else {
+    state.isShowEquipmentModal = true;
+  }
 };
 
 const handleSelect = (operation: ModelOperation) => {

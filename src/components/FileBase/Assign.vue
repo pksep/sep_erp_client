@@ -90,23 +90,20 @@
   </YDialog>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeMount, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeMount,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 
 import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/documents';
 import { useAssignButtons } from '@/extensions/items/use-assign';
-
-import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed.vue';
-import ModalBaseTools from '@/components/Instrument/ModalBaseTool.vue';
-import ModalUsersList from '@/components/Users/ModalListUser.vue';
-import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal.vue';
-import ModalBaseInventary from '@/components/Inventary/ModalBaseInventary.vue';
-import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment.vue';
-import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
-import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct.vue';
-import ModalListCompany from '@/components/Company/ModalListCompany.vue';
 
 import {
   type ModelCbed,
@@ -122,6 +119,34 @@ import {
   ModuleIncludeForDocumentEnum
 } from '@pksep/zod-shared';
 import type { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
+
+const ModalBaseDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalBaseDetal.vue')
+);
+const ModalBaseCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalBaseCbed.vue')
+);
+const ModalBaseTools = defineAsyncComponent(
+  () => import('@/components/Instrument/ModalBaseTool.vue')
+);
+const ModalUsersList = defineAsyncComponent(
+  () => import('@/components/Users/ModalListUser.vue')
+);
+const ModalBaseInventary = defineAsyncComponent(
+  () => import('@/components/Inventary/ModalBaseInventary.vue')
+);
+const ModalBaseEquipment = defineAsyncComponent(
+  () => import('@/components/Equipment/ModalBaseEquipment.vue')
+);
+const ModalBaseMaterial = defineAsyncComponent(
+  () => import('@/components/Materials/ModalBaseMaterial.vue')
+);
+const ModalAllProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalAllProduct.vue')
+);
+const ModalListCompany = defineAsyncComponent(
+  () => import('@/components/Company/ModalListCompany.vue')
+);
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();

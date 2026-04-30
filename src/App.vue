@@ -11,14 +11,7 @@
         :items="breadcrumbs"
         @click="routesSelect"
       />
-      <Suspense>
-        <template #default>
-          <router-view />
-        </template>
-        <template #fallback>
-          <Loader />
-        </template>
-      </Suspense>
+      <router-view />
     </div>
   </div>
   <template v-if="!state.renderApplication">

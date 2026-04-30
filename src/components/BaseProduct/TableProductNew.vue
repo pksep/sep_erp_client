@@ -23,6 +23,7 @@
         >
           Обозначение
         </YTableTh>
+
         <YTableTh
           class="table-product__articl"
           data-testid="TableProduct-TableHead-Article"
@@ -30,6 +31,7 @@
         >
           Артикул
         </YTableTh>
+
         <YTableTh
           class="table-product__name"
           data-testid="TableProduct-TableHead-Name"
@@ -38,6 +40,7 @@
           Наименование
         </YTableTh>
       </template>
+
       <template v-slot:table-body>
         <YTableRow
           v-for="product in state.allProduct"
@@ -53,6 +56,7 @@
           >
             {{ product.designation }}
           </YTableTd>
+
           <YTableTd
             class="table-yui-kit__td break-word"
             width="20%"
@@ -60,19 +64,20 @@
           >
             {{ product.articl }}
           </YTableTd>
+
           <YTableTd
             class="table-yui-kit__td"
             width="55%"
             :data-testid="`TableProduct-TableBody-Name${product.id}`"
           >
-            {{ product.name }}
-            <div>
-              <AlertTriangle
-                v-if="product?.attention"
-                :text="product?.description"
-              />
-              <DiscontinuedIcon v-if="product.discontinued" />
-            </div>
+            <TableNameCell
+              :attention="product?.attention"
+              :description="product?.description"
+              :discontinued="product.discontinued"
+              :is-link="false"
+            >
+              {{ product.name }}
+            </TableNameCell>
           </YTableTd>
         </YTableRow>
       </template>
@@ -85,13 +90,12 @@ import { isClientError } from '@pksep/reqi';
 import { useProductStore } from '@/stores/product';
 import { useActiveElements } from '@/extensions/use-active-elements';
 import BasePaginationTable from '@/UI/BasePaginationTable.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import type { ModelProduct } from '@pksep/zod-shared';
 import type { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import type { ITableProductNewProps } from '@/components/BaseProduct/interfaces/interfaces';
 import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { showMessage } from '@/utils';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const productStore = useProductStore();
 

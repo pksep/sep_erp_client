@@ -1,5 +1,6 @@
 import serverApi from '@/utils/api/server-api';
 import {
+  GetTypeOperationByIdDtoType,
   ITypeOperationInWork,
   ModelOperation,
   ModelTypeOperation,
@@ -90,13 +91,29 @@ const useOperation = () => {
     return res;
   };
 
+  /**
+   * Возвращает тип операции по id
+   * @param dto
+   * @returns
+   */
+  const fetchGetTypeOperationById = async (
+    dto: GetTypeOperationByIdDtoType
+  ): Promise<ModelTypeOperation> => {
+    const result = await serverApi.post(`/operation/typeoperation/get`, dto, {
+      parsed: true
+    });
+
+    return result;
+  };
+
   return {
     getAllTypeOperations,
     updateOperation,
     createOperation,
     fetchOneOperationById,
     fetchBanOperation,
-    fetchGetAllTypeOperationsStatic
+    fetchGetAllTypeOperationsStatic,
+    fetchGetTypeOperationById
   };
 };
 
