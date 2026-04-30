@@ -59,17 +59,20 @@ defineProps<{
 .diff {
   display: flex;
   flex-direction: column;
+  gap: 10px;
 }
 
 .diff-block {
   display: flex;
   flex-direction: column;
+  gap: 5px;
 }
 
 .diff-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+   gap: 5px;
 }
 
 .diff-row__label {
