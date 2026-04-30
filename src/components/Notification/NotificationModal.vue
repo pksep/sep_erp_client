@@ -4,7 +4,6 @@
     data-testid="NotificationModal"
     display-close-btn
     :open="notificationStore.isModalOpen"
-    @scroll="onScroll"
     @unmount-close="close"
   >
     <template #title>Уведомления</template>
@@ -37,10 +36,12 @@
       data-testid="NotificationModal-List"
     >
       <TransitionGroup
+        ref="listRef"
         class="notification-modal__list"
         data-testid="NotificationModal-List"
         name="list"
         tag="div"
+        @scroll="onScroll"
       >
         <NotificationMessage
           v-for="item in notificationStore.unreadNotifications"
@@ -61,14 +62,14 @@
           @entity-click="handleEntityClick"
           @read="notificationStore.markRead(item.uuid)"
         />
+
+        <div
+          v-if="notificationStore.hasMore"
+          ref="loadMoreTrigger"
+          class="notification-modal__load-more-trigger"
+        ></div>
       </TransitionGroup>
     </div>
-
-    <div
-      v-if="notificationStore.hasMore"
-      ref="loadMoreTrigger"
-      class="notification-modal__load-more-trigger"
-    ></div>
 
     <template #bottom>
       <div
@@ -117,7 +118,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useNotificationStore } from '@/stores/erp-notifications';
 import type { INotification } from '@/api/notification-api';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -128,15 +129,40 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 
 const notificationStore = useNotificationStore();
+const listRef = ref<HTMLElement | { $el?: HTMLElement } | null>(null);
 
 const onScroll = async (e: Event) => {
-  const el = e.target as HTMLElement;
+  const el = e.currentTarget as HTMLElement | null;
+  if (!el) return;
 
   const isBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 50;
 
   if (isBottom && notificationStore.hasMore && !notificationStore.isLoading) {
     await notificationStore.loadMore();
   }
+};
+
+const getListElement = () => {
+  const target = listRef.value;
+  if (!target) return null;
+
+  if (target instanceof HTMLElement) {
+    return target;
+  }
+
+  return target.$el instanceof HTMLElement ? target.$el : null;
+};
+
+const bindScrollListener = () => {
+  const el = getListElement();
+  if (!el) return;
+
+  el.removeEventListener('scroll', onScroll);
+  el.addEventListener('scroll', onScroll, { passive: true });
+};
+
+const unbindScrollListener = () => {
+  getListElement()?.removeEventListener('scroll', onScroll);
 };
 
 const state = reactive({
@@ -182,11 +208,32 @@ const unmountCloseModal = () => {
   state.isShowMaterialModal = false;
   state.selectedEntityId = null;
 };
+
+watch(
+  () => [
+    notificationStore.isModalOpen,
+    notificationStore.getNotifications.length
+  ],
+  async ([isOpen, notificationsCount]) => {
+    unbindScrollListener();
+
+    if (!isOpen || notificationsCount === 0) return;
+
+    await nextTick();
+    bindScrollListener();
+  },
+  { immediate: true }
+);
+
+onBeforeUnmount(() => {
+  unbindScrollListener();
+});
 </script>
 
 <style scoped>
 .notification-modal {
   min-width: 587px;
+  overflow: hidden;
 }
 
 .notification-modal :deep(.modal-right__content) {
@@ -200,8 +247,6 @@ const unmountCloseModal = () => {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
 }
 
 .notification-modal__content {
@@ -209,11 +254,14 @@ const unmountCloseModal = () => {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  max-height: calc(100vh - 230px);
 }
 
 .notification-modal__list {
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 15px;
