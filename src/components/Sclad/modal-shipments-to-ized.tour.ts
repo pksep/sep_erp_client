@@ -118,7 +118,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Дата плановой отгрузки',
       description:
-        'Ближайшая <a class="link" href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.'
+        'Ближайшая <a class="link" href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.'
     }
   },
   // 12. Столбец «Кол-во на заказ»
