@@ -139,7 +139,7 @@ export interface IModalStockOrderEmit extends IModalStockOrderSubEmit {
 }
 
 export interface IModalWorkersForIzdProps extends IDataTestidProp, IYModal {
-  type?: IzdType | null;
+  type: IzdType | null | undefined;
   izd?: { id: number; name: string; designation?: string } | null;
   access?: boolean;
 }

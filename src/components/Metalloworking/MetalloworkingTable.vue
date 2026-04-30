@@ -583,27 +583,18 @@
 
 <script setup lang="ts">
 import useProductionTask from '@/api/production-task';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import {
   IMetalloworkingExtensionTableItem,
   IMetalloworkingTableEmit,
   IMetalloworkingTableItemWithActions,
   IMetalloworkingTableProps
 } from '@/components/Metalloworking/interfaces/interfaces';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
-import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import useTablesStore from '@/stores/tables';
 import Loader from '@/UI/Loader.vue';
-import ModalDescription from '@/UI/ModalDescription.vue';
-import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
@@ -630,6 +621,39 @@ import {
   watch
 } from 'vue';
 
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+
+const ModalOperationPathMetaloworking = defineAsyncComponent(
+  () =>
+    import('@/components/Metalloworking/ModalOperationPathMetaloworking.vue')
+);
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+const ModalNeedShipmentsToSclad = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalNeedShipmentsToSclad.vue')
+);
+const ModalProductionTaskByParents = defineAsyncComponent(
+  () =>
+    import(
+      '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue'
+    )
+);
+const ModalOneProductionTaskNew = defineAsyncComponent(
+  () => import('@/components/Production/ModalOneProductionTaskNew.vue')
+);
+const ModalShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipments.vue')
+);
+const ModalAttachFileComponent = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalAttachFileComponent.vue')
+);
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
 const ModalWorkersForIzd = defineAsyncComponent(
   () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
 );

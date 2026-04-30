@@ -202,7 +202,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { reactive, computed, onBeforeMount } from 'vue';
+import { reactive, computed, onBeforeMount, defineAsyncComponent } from 'vue';
 import { showMessage } from '@/utils/';
 import { useScladStore } from '@/stores/sclad';
 import { useDetalStore } from '@/stores/detal';
@@ -215,10 +215,6 @@ import { useTour } from '@/extensions/use-tour';
 import { revisionTour } from './revision.tour';
 import useFilters from '@/extensions/filters/use-filter';
 
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableRevisionPagination from '@/components/Sclad/Revision/TableRevisionPagination.vue';
 import TableHistoryRevision from '@/components/Sclad/Revision/TableHistoryRevision.vue';
@@ -236,10 +232,29 @@ import {
 import { useInstrumentStore } from '@/stores/instrument';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useInventaryStore } from '@/stores/inventary';
-import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
-import ModalEquipmentInformation from '@/components/Equipment/ModalInformation.vue';
-import ModalInventaryInformation from '@/components/Inventary/ModalInformation.vue';
 import { useTemplateRef } from 'vue';
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct')
+);
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal')
+);
+const ModalMaterialInformation = defineAsyncComponent(
+  () => import('@/components/Materials/ModalMaterialInformation.vue')
+);
+const ModalInstrumentInformation = defineAsyncComponent(
+  () => import('@/components/Instrument/ModalInstrumentInformation.vue')
+);
+const ModalInventaryInformation = defineAsyncComponent(
+  () => import('@/components/Inventary/ModalInformation.vue')
+);
+const ModalEquipmentInformation = defineAsyncComponent(
+  () => import('@/components/Equipment/ModalInformation.vue')
+);
 
 const route = useRoute();
 const { setQueries } = useFilters();

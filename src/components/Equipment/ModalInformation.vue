@@ -66,12 +66,7 @@
         <YButton
           v-if="state.equipment"
           type="outline"
-          @click="
-            $router.push({
-              name: 'equipment-edit',
-              params: { copy: 'false', id: state.equipment.id }
-            })
-          "
+          @click="handleClickFullInformation"
         >
           Полная информация
         </YButton>
@@ -141,14 +136,16 @@ import { useEquipmentStore } from '@/stores/equipment';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 import { IModalInformationProps } from '@/components/Equipment/interfaces/interfaces';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
-import { ActionEntityTypes } from '@pksep/zod-shared';
+import { ActionEntityTypes, openInNewTab } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import { useRouter } from 'vue-router';
 
 const equipmentStore = useEquipmentStore();
 
 const emits = defineEmits<IYModalEmit>();
 const props = withDefaults(defineProps<IModalInformationProps>(), {});
+const router = useRouter();
 
 const state = reactive({
   inputs: '',
@@ -175,6 +172,15 @@ const changeSlide = (id: number): void => {
 
 const closeModal = (): void => {
   emits('unmount-close');
+};
+
+const handleClickFullInformation = (): void => {
+  const route = router.resolve({
+    name: 'equipment-edit',
+    params: { copy: 'false', id: state.equipment.id }
+  });
+
+  openInNewTab(route.fullPath);
 };
 
 watch(

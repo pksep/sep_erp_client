@@ -9,6 +9,8 @@ import {
   IGetByUser,
   ITotalTimeData,
   GetProductionTaskByUserDtoZodType,
+  GetProductionTaskDtoZodType,
+  IPaginationReturnData,
   ModelUser,
   ModelProductionTask,
   QueueResponseType,
@@ -27,6 +29,21 @@ import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
 
 const useProductionTask = () => {
+  /**
+   * Возвращает список производственных заданий с пагинацией
+   * @param data - параметры фильтрации и пагинации
+   * @returns страница производственных заданий
+   */
+  const fetchGetProductionTaskPagination = async (
+    data: GetProductionTaskDtoZodType
+  ): Promise<IPaginationReturnData<ModelProductionTask>> => {
+    const response = await serverApi.post(`/production-task/list`, data, {
+      parsed: true
+    });
+
+    return response;
+  };
+
   /**
    * Возвращает задачи по операции
    * @param data
@@ -392,6 +409,7 @@ const useProductionTask = () => {
 
   return {
     fetchProductionTaskById,
+    fetchGetProductionTaskPagination,
     fetchProductionTaskByTOperation,
     fetchSetEquipmentToProductionTaskItem,
     fetchGetStartTimeDetalByEquipmentId,

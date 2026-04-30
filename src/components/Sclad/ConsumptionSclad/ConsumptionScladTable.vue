@@ -135,6 +135,7 @@
 
     <template #search>
       <YSearch
+        v-model="state.searchValue"
         class="consumption-sclad-table__search"
         placeholder="Поиск по обозначению и наименованию"
         show-history
@@ -389,18 +390,6 @@
 </template>
 
 <script setup lang="ts">
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalEquipment from '@/components/Equipment/ModalInformation.vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
-import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
-import ModalInventary from '@/components/Inventary/ModalInformation.vue';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
-import ModalExpendituresComplect from '@/components/Sclad/ConsumptionSclad/ModalExpendituresComplect.vue';
-import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import {
   IConsumptionItem,
@@ -416,8 +405,52 @@ import {
 } from '@pksep/zod-shared';
 import { random } from 'lodash';
 import { Table } from '@pksep/yui';
-import { onMounted, reactive, useTemplateRef, watch } from 'vue';
+import {
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  useTemplateRef,
+  watch
+} from 'vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+const ModalEquipment = defineAsyncComponent(
+  () => import('@/components/Equipment/ModalInformation.vue')
+);
+const ModalInventary = defineAsyncComponent(
+  () => import('@/components/Inventary/ModalInformation.vue')
+);
+const ModalMaterialInformation = defineAsyncComponent(
+  () => import('@/components/Materials/ModalMaterialInformation.vue')
+);
+const ModalInstrumentInformation = defineAsyncComponent(
+  () => import('@/components/Instrument/ModalInstrumentInformation.vue')
+);
+const ModalOpenFile = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalOpenFile.vue')
+);
+const ModalUpComing = defineAsyncComponent(
+  () => import('@/components/Sclad/ComingToSclad/ModalUpComing.vue')
+);
+const ModalShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipments.vue')
+);
+const ModalShComlitUpdate = defineAsyncComponent(
+  () => import('@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue')
+);
+const ModalExpendituresComplect = defineAsyncComponent(
+  () =>
+    import('@/components/Sclad/ConsumptionSclad/ModalExpendituresComplect.vue')
+);
 
 defineOptions({
   name: 'ConsumptionScladTable'
@@ -449,6 +482,7 @@ const state = reactive<{
   selectedShComplitId: number | null;
   selectedShipmentId: number | null;
   selectedType: PositionItemType | null;
+  searchValue: string;
   documentParametrs: { id: number } | null;
 }>({
   orders: [],
@@ -471,6 +505,7 @@ const state = reactive<{
   selectedShipmentId: null,
   selectedType: null,
   documentParametrs: null,
+  searchValue: props.searchValue || '',
   keyModal: null
 });
 

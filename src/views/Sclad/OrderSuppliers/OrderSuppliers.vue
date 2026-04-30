@@ -106,12 +106,15 @@ import {
   ModelStockOrder
 } from '@pksep/zod-shared';
 import { useAuthStore } from '@/stores/auth';
-import { reactive, computed, onMounted } from 'vue';
+import { reactive, computed, onMounted, defineAsyncComponent } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useOrderSuppliersTable from '@/components/Sclad/OrderSuppliers/extensions/use-order-suppliers-table';
 import OrderSuppliersTable from '@/components/Sclad/OrderSuppliers/OrderSuppliersTable.vue';
-import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder.vue';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
+
+const ModalAddOrder = defineAsyncComponent(
+  () => import('@/components/Sclad/OrderSuppliers/ModalAddOrder.vue')
+);
 
 const authStore = useAuthStore();
 

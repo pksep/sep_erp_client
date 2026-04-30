@@ -100,10 +100,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
 
 import TableResultWorkers from '@/components/ResultWork/ResultWorkTable.vue';
-import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { useOperationStore } from '@/stores/operation';
 import { areDatesEqual } from '@/utils';
 
@@ -112,6 +118,10 @@ import useResultWorkTable from '@/components/ResultWork/extensions/use-result-wo
 import printJS from 'print-js';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { resultWorkTour } from '@/views/ResultWork/result-work.tour';
+
+const ModalUsersList = defineAsyncComponent(
+  () => import('@/components/Users/ModalListUser.vue')
+);
 
 const operationStore = useOperationStore();
 

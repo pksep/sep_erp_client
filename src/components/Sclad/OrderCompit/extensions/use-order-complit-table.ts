@@ -8,11 +8,24 @@ import { reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { printFromHtml } from '@/utils/print/print-from-html';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { IRangeForDatePicker } from '@pksep/yui';
+import useFilters from '@/extensions/filters/use-filter';
 
-const useOrderComplitTable = (options?: IExtenstionOptions) => {
+const useOrderComplitTable = (
+  options?: IExtenstionOptions & {
+    filters?: {
+      q?: string;
+      range?: IRangeForDatePicker;
+    };
+  }
+) => {
   const shipmentsStore = useShipmentStore();
+  const { setQueries } = useFilters();
 
-  const { range, handleChange: handleRange } = useCalendar();
+  const { range, handleChange: handleRange } = useCalendar({
+    // Диапазон дат восстанавливаем из query-параметров маршрута.
+    defaultRange: options?.filters?.range
+  });
 
   const { getShComplits, getShComplitsCount } = storeToRefs(shipmentsStore);
 
@@ -26,7 +39,8 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
   }>({
     isScrolling: false,
     page: 0,
-    searchString: '',
+    // Поиск должен переживать перезагрузку страницы и переход по ссылке.
+    searchString: options?.filters?.q || '',
     items: [],
     loader: false,
     isPaginating: false
@@ -62,6 +76,7 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
 
   const fetchShComplitPagination = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
+      syncQueries();
       const date = getTimeForRequest(range.value);
 
       const res = await shipmentsStore.fetchShComplitPagination({
@@ -129,6 +144,24 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
 
   const getActulaShipmentDate = (date: Date): string => getLocalDate(date, '-');
 
+  /**
+   * Сохраняет строку поиска и период в query-параметры страницы.
+   */
+  const syncQueries = (): void => {
+    setQueries({
+      q: state.searchString || undefined,
+      rangeStart: range.value.start?.toISOString() || undefined,
+      rangeEnd: range.value.end?.toISOString() || undefined
+    });
+  };
+
+  /**
+   * Обработчик поиска с синхронизацией query.
+   */
+  const unmountSearch = (value: string): void => {
+    state.searchString = value;
+  };
+
   return {
     state,
     fetchShComplitPagination,
@@ -138,7 +171,8 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
     range,
     handleRange,
     getActulaShipmentDate,
-    printOrder
+    printOrder,
+    unmountSearch
   };
 };
 

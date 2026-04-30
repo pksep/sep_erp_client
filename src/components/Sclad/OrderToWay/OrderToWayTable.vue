@@ -1,11 +1,11 @@
 <template>
-  <YTableNew
+  <YTable
     class="order-to-way-table"
     :data-testid="dataTestid"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
-      <YHeadTableRowNew
+      <YHeadTableRow
         class="order-to-way-table__head-row"
         :data-testid="`${dataTestid}-HeadRow`"
       >
@@ -68,7 +68,7 @@
         >
           {{ $t('orderToWay.table.headers.sum') }}
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #search>
@@ -102,7 +102,7 @@
           :type="material.tooltipType"
         >
           <template #default="{ handleMouseLeave, handleMouseEnter }">
-            <YTableRowNew
+            <YTableRow
               class="order-to-way-table__row"
               :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row`"
               @click="handleCheckout(!material.isSelected, material)"
@@ -198,7 +198,7 @@
               >
                 {{ material.sum }}
               </YTableTd>
-            </YTableRowNew>
+            </YTableRow>
           </template>
         </OrderTooltip>
       </template>
@@ -219,11 +219,10 @@
         />
       </Teleport>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
-import ModalCompany from '@/components/Company/ModalCompany.vue';
 import OrderTooltip from '@/components/Sclad/Order/OrderTooltip.vue';
 import {
   IOrderToWayTableEmit,
@@ -231,7 +230,17 @@ import {
   IOrderToWayTableProps
 } from '@/components/Sclad/OrderToWay/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
+
+const ModalCompany = defineAsyncComponent(
+  () => import('@/components/Company/ModalCompany.vue')
+);
 
 defineOptions({
   name: 'OrderToWayTable'

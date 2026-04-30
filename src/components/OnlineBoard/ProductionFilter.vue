@@ -62,10 +62,22 @@ import {
   IOrderFilterProps
 } from '@/UI/OrderFilter/interface';
 import { ModelProductionTask, OrderTypeEnum } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, watch } from 'vue';
-import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
 import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
 import useProductionTask from '@/api/production-task';
+
+const ModalProductionTask = defineAsyncComponent(
+  () =>
+    import(
+      '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue'
+    )
+);
 
 defineOptions({
   name: 'ProductionFilter'

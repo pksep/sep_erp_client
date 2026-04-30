@@ -83,14 +83,17 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, defineAsyncComponent, reactive } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
-import TableInstrumentList from '@/components/Instrument/TableInstrumentList';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
+import TableInstrumentList from '@/components/Instrument/TableInstrumentList.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useTour } from '@/extensions/use-tour';
 import { baseToolsTour } from './base-tools.tour';
+
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
 
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();

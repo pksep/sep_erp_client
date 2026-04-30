@@ -31,7 +31,7 @@
             :data-testid="`${props.dataTestid}-Information-Name`"
           >
             <span :data-testid="`${props.dataTestid}-Name-Title`">{{
-              state.selectedCbEd.name
+              state.selectedCbEd?.name
             }}</span>
             <YTooltip
               hint="Копировать"
@@ -41,7 +41,7 @@
               :data-testid="`${props.dataTestid}-Name-CopyIconTooltip`"
             >
               <YCopyIcon
-                :content="state.selectedCbEd.name"
+                :content="state.selectedCbEd?.name"
                 :data-testid="`${props.dataTestid}-Name-CopyIcon`"
               />
             </YTooltip>
@@ -63,7 +63,7 @@
             class="short-information__information-text"
             :data-testid="`${props.dataTestid}-Designation-Text`"
           >
-            <span> {{ state.selectedCbEd.designation }}</span>
+            <span> {{ state.selectedCbEd?.designation }}</span>
 
             <YTooltip
               hint="Копировать"
@@ -73,7 +73,7 @@
               :data-testid="`${props.dataTestid}-Designation-CopyIconTooltip`"
             >
               <YCopyIcon
-                :content="state.selectedCbEd.designation"
+                :content="state.selectedCbEd?.designation"
                 :data-testid="`${props.dataTestid}-Designation-CopyIcon`"
               />
             </YTooltip>
@@ -255,7 +255,7 @@
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                 >{{
                   calculateProducitonTime(
-                    state.selectedCbEd.production_time_metalloworking
+                    state.selectedCbEd?.production_time_metalloworking
                   )
                 }}
               </span>
@@ -282,7 +282,7 @@
               >
                 {{
                   calculateProducitonTime(
-                    state.selectedCbEd.production_time_assemble
+                    state.selectedCbEd?.production_time_assemble
                   )
                 }}
               </span>
@@ -309,10 +309,10 @@
                 >{{
                   Number(
                     calculateProducitonTime(
-                      state.selectedCbEd.production_time_metalloworking
+                      state.selectedCbEd?.production_time_metalloworking
                     ) +
                       calculateProducitonTime(
-                        state.selectedCbEd.production_time_assemble
+                        state.selectedCbEd?.production_time_assemble
                       )
                   ).toFixed(2)
                 }}
@@ -321,7 +321,7 @@
           </div>
         </div>
         <div
-          v-if="state.selectedCbEd.parametrs"
+          v-if="state.selectedCbEd?.parametrs"
           class="short-information__category"
           :data-testid="`${props.dataTestid}-Parameters-Category`"
         >
@@ -336,7 +336,7 @@
             :data-testid="`${props.dataTestid}-Parameters-Border`"
           >
             <div
-              v-for="par in state.selectedCbEd.parametrs"
+              v-for="par in state.selectedCbEd?.parametrs"
               :key="par"
               class="short-information__characteristic"
               :data-testid="`${props.dataTestid}-Parameters-Table`"
