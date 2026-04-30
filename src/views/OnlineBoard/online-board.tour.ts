@@ -14,7 +14,8 @@ export const onlineBoardTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BoardFilters-Calendar"]' },
     content: {
       title: 'Фильтр по дате',
-      description: 'Фильтр списка по выбранному периоду требуемое время готовности.'
+      description:
+        'Фильтр списка по выбранному периоду требуемое время готовности.'
     }
   },
   {
@@ -87,7 +88,8 @@ export const onlineBoardTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTable-Popover"]' },
     content: {
       title: 'Меню действий',
-      description: 'При клике по троеточию доступно открытие модального окна: заказы.'
+      description:
+        'При клике по троеточию доступно открытие модального окна: заказы.'
     }
   },
   {
@@ -181,7 +183,8 @@ export const onlineBoardTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTable-thOrdered"]' },
     content: {
       title: 'Заказано на производстве',
-      description: 'Сумма["Кол-во сущностей на ЗС" - "Оприходованное по ЗС кол-во"].'
+      description:
+        'Сумма["Кол-во сущностей на ЗС" - "Оприходованное по ЗС кол-во"].'
     }
   },
   {

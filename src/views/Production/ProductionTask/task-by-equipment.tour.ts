@@ -42,8 +42,7 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="WorkloadExecuterTable-Th-Executer"]' },
     content: {
       title: 'Оборудование',
-      description:
-        'Название оборудование.'
+      description: 'Название оборудование.'
     }
   },
   {
@@ -115,7 +114,8 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Popup"]' },
     content: {
       title: 'Меню действий',
-      description: 'При клике по троеточию доступно открытие модальных окон: Список заказов, ПЗ по родителям.'
+      description:
+        'При клике по троеточию доступно открытие модальных окон: Список заказов, ПЗ по родителям.'
     }
   },
   {
@@ -136,8 +136,7 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Equipment"]' },
     content: {
       title: 'Оборудование',
-      description:
-        'Название оборудование.'
+      description: 'Название оборудование.'
     }
   },
   {
@@ -217,7 +216,7 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
     content: {
       title: 'Дельта по времени',
-      description: 'разница между плановой и требуемой готовностью.'
+      description: 'Разница между Дата планируемой готовности на операцию и Дата требуемой готовности на операцию. Показывает загруженность на операцию.'
     }
   },
   {

@@ -118,7 +118,8 @@ export const productionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ProductionTask-Accordion-Assembly"]' },
     content: {
       title: 'Операции Сборки',
-      description: 'Список сборочных операций по выбранному ПЗ или текущей выборке.'
+      description:
+        'Список сборочных операций по выбранному ПЗ или текущей выборке.'
     },
     options: { placement: 'left' }
   },
@@ -141,7 +142,8 @@ export const productionTaskTour: TourStep[] = [
     },
     content: {
       title: 'Меню действий',
-      description: 'При клике по троеточию доступно открытие модальных окон: Смотреть ПЗ'
+      description:
+        'При клике по троеточию доступно открытие модальных окон: Смотреть ПЗ'
     },
     options: { placement: 'left' }
   },

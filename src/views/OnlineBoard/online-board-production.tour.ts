@@ -18,7 +18,8 @@ export const onlineBoardProductionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BoardFilters-Calendar"]' },
     content: {
       title: 'Фильтр по дате',
-      description: 'Фильтр списка по выбранному периоду требуемое время готовности.'
+      description:
+        'Фильтр списка по выбранному периоду требуемое время готовности.'
     }
   },
   {
@@ -90,7 +91,8 @@ export const onlineBoardProductionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationTableProduction-Popover"]' },
     content: {
       title: 'Меню действий',
-      description: 'При клике по троеточию доступно открытие модального окна: производственные задания.'
+      description:
+        'При клике по троеточию доступно открытие модального окна: производственные задания.'
     }
   },
   {
@@ -122,7 +124,8 @@ export const onlineBoardProductionTour: TourStep[] = [
     },
     content: {
       title: 'Меню действия (ПЗ)',
-      description: 'При клике по троеточию доступно открытие модального окна: заказы.'
+      description:
+        'При клике по троеточию доступно открытие модального окна: заказы.'
     }
   },
   {
@@ -163,7 +166,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        'Начало работ это самая ранняя дата начала работ на самое раннее производственное задание.'
+        'Начало работ это самая ранняя начало работ на самое раннее производственное задание, на самой первой операции этой сущности.'
     },
     options: { forType: StockOrderType.ass }
   },
@@ -232,7 +235,8 @@ export const onlineBoardProductionTour: TourStep[] = [
     },
     content: {
       title: 'Заказано на производстве',
-      description: 'Сумма["Кол-во сущностей на ЗС" - "Оприходованное по ЗС кол-во"].'
+      description:
+        'Сумма["Кол-во сущностей на ЗС" - "Оприходованное по ЗС кол-во"].'
     }
   },
   {

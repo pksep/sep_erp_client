@@ -38,8 +38,7 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Production-Nav-OnlineBoard"]' },
     content: {
       title: 'Онлайн табло',
-      description:
-        'Страница отображает общее состояние производства.'
+      description: 'Страница отображает общее состояние производства.'
     }
   },
   {
@@ -81,7 +80,7 @@ export const productionTour: TourStep[] = [
       title: 'Фильтр подразделение',
       description: 'Фильтр подразделение.'
     }
-  },  
+  },
   {
     attachTo: { element: '[data-tour-id="WorkloadTable-Th-Executer"]' },
     content: {
@@ -153,7 +152,8 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="UserTable-Th-Actions"]' },
     content: {
       title: 'Меню действий',
-      description: 'При клике по троеточию доступно открытие модальных окон: Онлайн табло по ПЗ, ПЗ по пользователю.'
+      description:
+        'При клике по троеточию доступно открытие модальных окон: Онлайн табло по ПЗ, ПЗ по пользователю.'
     }
   },
   {
@@ -319,7 +319,8 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="EquipmentTable-Th-Actions"]' },
     content: {
       title: 'Меню действия',
-      description: 'При клике по троеточию доступно открытие модальных окон: ПЗ по оборудованию'
+      description:
+        'При клике по троеточию доступно открытие модальных окон: ПЗ по оборудованию'
     }
   },
   {
@@ -344,8 +345,7 @@ export const productionTour: TourStep[] = [
     },
     content: {
       title: 'Занятость: Кол-во сущностей',
-      description:
-        'Количество сущностей в работе.'
+      description: 'Количество сущностей в работе.'
     }
   },
   {
@@ -371,8 +371,7 @@ export const productionTour: TourStep[] = [
     },
     content: {
       title: 'Текущая: Кол-во сущностей',
-      description:
-        'Количество сущностей, выполняемых в данный момент.'
+      description: 'Количество сущностей, выполняемых в данный момент.'
     }
   },
   {
@@ -396,8 +395,7 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Production-Accordion-Results"]' },
     content: {
       title: 'Результаты работ',
-      description:
-        'Сводка выполненных работ за период.'
+      description: 'Сводка выполненных работ за период.'
     }
   },
   {
