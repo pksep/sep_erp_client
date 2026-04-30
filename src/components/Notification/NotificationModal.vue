@@ -143,17 +143,15 @@ const observeLoadMoreTrigger = () => {
 
     intersectionObserver.observe(loadMoreTrigger.value);
   });
-
 };
 
 const intersectionObserver = new IntersectionObserver(
-  (entries, observer) => {
+  entries => {
     entries.forEach(async entry => {
       if (!entry.isIntersecting) {
         return;
       }
       await notificationStore.loadMore();
- 
     });
   },
   {

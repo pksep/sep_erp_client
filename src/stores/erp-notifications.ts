@@ -97,6 +97,11 @@ export const useNotificationStore = defineStore('notification', {
       this._unreadCount = count;
     },
 
+    syncUnreadCount(count: number) {
+      this.setUnreadCount(count);
+      this.broadcastUnread(count);
+    },
+
     broadcastUnread(count: number) {
       if (this._broadcastTimer) {
         clearTimeout(this._broadcastTimer);
@@ -296,13 +301,15 @@ export const useNotificationStore = defineStore('notification', {
       });
 
       this._socket.on('notification', async (notification: INotification) => {
+        if (!notification.isRead) {
+          this.syncUnreadCount(this._unreadCount + 1);
+        }
+
         this.enqueueNotification(notification);
 
         const count = await this.loadUnreadCount();
 
-        this.setUnreadCount(count);
-
-        this.broadcastUnread(count);
+        this.syncUnreadCount(count);
       });
 
       this._socket.on('disconnect', reason => {
