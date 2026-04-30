@@ -10,7 +10,7 @@ export const revisionTour: TourStep[] = [
     content: {
       title: 'Ревизия',
       description:
-        'Страница ревизии позволяет сверить фактическое количество позиций на складе с данными в системе. Выберите тип сущности (Изделие, СБЕД, Деталь, Материал, Инструмент, Оборудование или Инвентарь), кликните на строку для просмотра истории изменений или введите новое количество для обновления остатков.'
+        'Страница ревизии позволяет сверить фактическое количество позиций на складе с данными в системе. Выберите тип сущности (изделие, сборочная единица, деталь, материал, инструмент, оборудование или инвентарь), кликните на строку для просмотра истории изменений или введите новое количество для обновления остатков.'
     }
   },
   {
@@ -18,7 +18,7 @@ export const revisionTour: TourStep[] = [
     content: {
       title: 'Переключатель типа',
       description:
-        'Выбор типа сущности для ревизии: Изделие, СБЕД, Деталь, Материал, Инструмент, Оборудование или Инвентарь.'
+        'Переключатель типа сущности для ревизии: Изделие, Сборочная единица, Деталь, Материал, Инструмент, Оборудование или Инвентарь.'
     }
   },
   {
@@ -26,7 +26,7 @@ export const revisionTour: TourStep[] = [
     content: {
       title: 'Поиск',
       description:
-        'Поиск по наименованию или обозначению. Введите текст и нажмите Enter.'
+        'Поиск по наименованию или обозначению.'
     }
   },
   {
@@ -35,9 +35,8 @@ export const revisionTour: TourStep[] = [
         '[data-tour-id="TableRevisionPagination-Thead-RevisionTableFactoryNumber"]'
     },
     content: {
-      title: 'Заводской номер',
-      description:
-        'Заводской номер или артикул позиции. Столбец отображается только для изделий.'
+      title: 'Артикул',
+      description: 'Уникальное обозначение Изделия которое используется для внешнего покупателя.'
     }
   },
   {
@@ -47,8 +46,7 @@ export const revisionTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description:
-        'Конструкторское обозначение позиции. Столбец отображается для изделий, СБЕД и деталей.'
+      description: 'Обозначение сущности.'
     }
   },
   {
@@ -58,7 +56,7 @@ export const revisionTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Название позиции (изделие, деталь, материал и т.д.).'
+      description: 'Наименование сущности.'
     }
   },
   {
@@ -66,8 +64,8 @@ export const revisionTour: TourStep[] = [
       element: '[data-tour-id="TableRevisionPagination-Thead-Current"]'
     },
     content: {
-      title: 'Текущий',
-      description: 'Текущее количество позиции в системе.'
+      title: 'Текущее количество',
+      description: 'Текущее количество сущности в системе.'
     }
   },
   {
@@ -75,9 +73,9 @@ export const revisionTour: TourStep[] = [
       element: '[data-tour-id="TableRevisionPagination-Thead-Actual"]'
     },
     content: {
-      title: 'Фактический',
+      title: 'Фактическое количество',
       description:
-        'Фактическое количество после ревизии. Кликните на строку, затем введите новое значение для обновления.'
+        'Фактическое количество после ревизии. Для обновления кликните на строку, затем введите новое значение и нажмите Enter.'
     }
   },
   {
@@ -91,7 +89,7 @@ export const revisionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableHistoryRevision-Thead-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер записи в истории.'
+      description: 'Порядковый номер в списке.'
     }
   },
   {
@@ -101,7 +99,7 @@ export const revisionTour: TourStep[] = [
     content: {
       title: 'Обозначение',
       description:
-        'Обозначение позиции. Столбец отображается для изделий, СБЕД и деталей.'
+        'Обозначение сущности.'
     }
   },
   {
@@ -110,7 +108,7 @@ export const revisionTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Название позиции в истории изменений.'
+      description: 'Наименование сущности.'
     }
   },
   {
@@ -120,7 +118,7 @@ export const revisionTour: TourStep[] = [
     },
     content: {
       title: 'Ответственный',
-      description: 'Логин пользователя, который внёс изменения.'
+      description: 'ФИО пользователя, который внёс изменения.'
     }
   },
   {
@@ -149,7 +147,7 @@ export const revisionTour: TourStep[] = [
         '[data-tour-id="TableHistoryRevision-Thead-RevisionHistoryTableDateTime"]'
     },
     content: {
-      title: 'Дата-время',
+      title: 'Дата и время',
       description: 'Дата и время внесения изменения.'
     }
   }

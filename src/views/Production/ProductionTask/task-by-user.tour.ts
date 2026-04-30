@@ -26,7 +26,7 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TaskByUser-Accordion-Workload"]' },
     content: {
       title: 'Загрузка оборудования',
-      description: 'Аккордеон с таблицей загрузки сотрудника по дням.'
+      description: 'Таблица с информацией по загрузке сотрудника по дням.'
     }
   },
   {
@@ -41,15 +41,15 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Исполнитель',
       description:
-        'ФИО сотрудника. При клике открывает список задач в новой вкладке.'
+        'ФИО сотрудника. При клике открывается список задач для выбранного сотрудника в новой вкладке.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="WorkloadExecuterTable-Th-Debt"]' },
     content: {
-      title: 'Задолжность',
+      title: 'Задолженность',
       description:
-        'Столбец показывает наличие задолженности по загрузке. Красный — есть задолженность.'
+        'Отображает наличие сущностей у которых начало работ по операции позже текущего дня.'
     }
   },
   {
@@ -57,9 +57,9 @@ export const taskByUserTour: TourStep[] = [
       element: '[data-tour-id="WorkloadExecuterTable-Th-Date-0"]'
     },
     content: {
-      title: 'Дата',
+      title: 'Сегодняшняя дата',
       description:
-        'Столбцы с датами. Отображают загрузку в формате: норма времени / отклонение. Зелёный — норма выполнена, красный — просрочено.'
+        'Столбец с сегодняшней датой. Отображают загрузку в формате: норма времени / дельта. Зелёный — дельта положительная и производство укладывается в срок, красный — просрочено.'
     }
   },
   {
@@ -68,36 +68,32 @@ export const taskByUserTour: TourStep[] = [
     },
     content: {
       title: 'Дата',
-      description: 'Следующий столбец с датой загрузки.'
+      description: 'Загрузка по следующим дням.'
     }
   },
   // Filters
   {
     attachTo: { element: '[data-tour-id="TaskByUser-Filter-Date"]' },
     content: {
-      title: 'Дата',
-      description: 'Выбор даты для фильтрации заданий.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskByUser-Filter-Time"]' },
-    content: {
-      title: 'Время',
-      description: 'Выбор времени для фильтрации заданий.'
+      title: 'Дата и время начала работ',
+      description:
+        'Здесь можно установить дату и время начала работ по сотруднику.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TaskByUser-Filter-Range"]' },
     content: {
-      title: 'Диапазон дат',
-      description: 'Выбор диапазона дат для фильтрации заданий.'
+      title: 'Фильтр по дате начала работ',
+      description:
+        'Выбор диапазона дат для фильтрации заданий по дате начала работ.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TaskByUser-Filter-Settings"]' },
     content: {
-      title: 'Конфигурация таблиц',
-      description: 'Настройка отображения таблиц.'
+      title: 'Конфигурация столбцов',
+      description:
+        'Настройка отображения столбцов в таблице. Здесь можно выбрать, какие столбцы отображать, а какие скрывать.'
     }
   },
   // Search
@@ -105,7 +101,7 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Search"]' },
     content: {
       title: 'Поиск',
-      description: 'Поле для поиска по обозначению и наименованию изделия.'
+      description: 'Поле для поиска по обозначению и наименованию.'
     }
   },
   // Executive Table Headers
@@ -113,21 +109,22 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Drag"]' },
     content: {
       title: 'Перетаскивание',
-      description: 'Поле для перетаскивания задач между строками.'
+      description: 'Поле для изменения приоритета задач. Функционал отключен'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Popup"]' },
     content: {
       title: 'Меню действий',
-      description: 'Открывает меню с дополнительными действиями для задачи.'
+      description:
+        'При клике по троеточию доступно открытие модальных окон Список заказов, ПЗ по родителям.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер задачи в списке.'
+      description: 'Порядковый номер в списке.'
     }
   },
   {
@@ -141,98 +138,96 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Equipment"]' },
     content: {
       title: 'Исполнитель',
-      description: 'ФИО сотрудника, назначенного на задачу. Можно изменить.'
+      description:
+        'ФИО сотрудника, который назначен на выполнение операции. Можно изменить на другого сотрудника, который доступен для выполнения данной операции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DateExecute"]' },
     content: {
       title: 'Дата выполнения',
-      description: 'Дата выполнения задачи.'
+      description: 'Плановая дата выполнения ПЗ'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Description"]' },
     content: {
       title: 'Описание',
-      description: 'Описание задачи или позиции.'
+      description: 'Описание, которое указано при создании ПЗ.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Mark"]' },
     content: {
       title: 'Создать отметку',
-      description: 'Позволяет создать отметку для позиции.'
+      description: 'При клике открывается модальное окно Отметка о выполнении.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Type"]' },
     content: {
       title: 'Тип',
-      description: 'Тип изделия: Д (деталь), ИЗД (изделие), СБ (сборка).'
+      description: 'Тип сущности: ИЗД (изделие), СБ (сборка).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Image"]' },
     content: {
       title: 'Изображение',
-      description: 'Изображение изделия.'
+      description: 'Превью сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение изделия.'
+      description: 'Обозначение сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Name"]' },
     content: {
       title: 'Наименование',
-      description: 'Наименование изделия. При клике открывает карточку изделия.'
+      description:
+        'Наименование сущности. При клике открывается модальное окно Краткая информация о сборочной единице или изделии(в зависимости от типа сущности).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Time"]' },
     content: {
-      title: 'Время изг. дефицитных',
-      description: 'Время изготовления дефицитных деталей/сборок.'
+      title: 'Время изг. дефицитных Д/СБ',
+      description: 'Время изготовления дефицитных Деталей и Сборок по спецификации в часах и минутах. Стандартная формула времени для всех операций ТП сущности (подготовительное время + (основное время + вспомогательное) * Кол-во отметок ).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
     content: {
       title: 'Начало работ',
-      description: 'Дата и время начала работ по операции.'
+      description: '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-RequiredTime"]' },
     content: {
       title: 'Дата требуемой готовности',
-      description: 'Дата, к которой операция должна быть готова.'
+      description:
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата</a>, к которой сущность по операции должна быть готова.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]' },
     content: {
       title: 'Дата планируемой готовности',
-      description: 'Планируемая дата готовности операции.'
+      description:
+        'Рассчетная дата выполнения на операцию, рассчитывается по формуле: Начало работ по операции + (подготовительное время + (основное время + вспомогательное) * Кол-во заказанное по ПЗ).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
     content: {
       title: 'Дельта по времени',
-      description: 'Разница между плановым и фактическим временем.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DateShipment"]' },
-    content: {
-      title: 'Расчетное время',
-      description: 'Расчетное время выполнения в часах/минутах.'
+      description:
+        ' Разница между Дата планируемой готовности на операцию и Дата требуемой готовности на операцию. Показывает загруженность на операцию'
     }
   },
   {
@@ -240,36 +235,40 @@ export const taskByUserTour: TourStep[] = [
       element: '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]'
     },
     content: {
-      title: 'Кол-во по ПЗ',
-      description: 'Количество, заказанное по производственному заданию.'
+      title: 'Кол-во заказанное по ПЗ',
+      description: 'Заказаное количество по текущему ПЗ'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Remaining"]' },
     content: {
       title: 'Осталось сделать',
-      description: 'Оставшееся количество для изготовления.'
+      description:
+        'Оставшееся по текущей операции кол-во отметок'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]' },
     content: {
       title: 'Время на изготовление',
-      description: 'Время на изготовление в часах/минутах.'
+      description:
+        'Время выполнения. Стандартная формула времени для всех операций ТП сущности (подготовительное время + (основное время + вспомогательное) * Кол-во заказанное по ПЗ )'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Operation"]' },
     content: {
       title: 'Операции',
-      description: 'Количество операций. При клике открывает список операций.'
+      description:
+        'Количество операций в технологическом процессе. При клике открывается модальное окно производственный путь.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-PrevOperation"]' },
     content: {
       title: 'Предыдущая операция',
-      description: 'Информация о предыдущей операции.'
+      description:
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о предыдущей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
     }
   },
   {
@@ -278,14 +277,16 @@ export const taskByUserTour: TourStep[] = [
     },
     content: {
       title: 'Текущая операция',
-      description: 'Информация о текущей операции.'
+      description:
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о текущей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-NextOperation"]' },
     content: {
       title: 'Следующая операция',
-      description: 'Информация о следующей операции.'
+      description:
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о следующей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
     }
   },
   {
@@ -321,7 +322,7 @@ export const taskByUserTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во, собрано',
-      description: 'Количество собранных/изготовленных деталей.'
+      description: 'Количество выполненных отметок.'
     }
   },
   {

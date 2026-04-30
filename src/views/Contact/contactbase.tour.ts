@@ -48,13 +48,6 @@ export const contactBaseTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="BaseContact-Table-Search"]' },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск контакта по ФИО.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="BaseContact-Table-Check"]' },
     content: {
       title: 'Выбор',
@@ -95,6 +88,13 @@ export const contactBaseTour: TourStep[] = [
     content: {
       title: 'Дата создания',
       description: 'Дата добавления контакта в базу.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="BaseContact-Table-Search"]' },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск контакта по ФИО.'
     }
   },
   {

@@ -67,8 +67,6 @@
 </template>
 
 <script setup lang="ts">
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 import useOrderShipments from '@/UI/OrderFilter/extension/use-order-shipments';
 import useOrderStorage from '@/UI/OrderFilter/extension/use-order-storage';
@@ -81,10 +79,18 @@ import {
 } from '@/UI/OrderFilter/interface';
 import OrderFilterTable from '@/UI/OrderFilter/OrderFilterTable.vue';
 import { OrderTypeEnum } from '@pksep/zod-shared';
-import { ref, useTemplateRef } from 'vue';
+import { defineAsyncComponent, ref, useTemplateRef } from 'vue';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
+
+const ModalWorker = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalWorker.vue')
+);
+
+const ModalShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipments.vue')
+);
 
 defineOptions({
   name: 'OrderFilterSettings',

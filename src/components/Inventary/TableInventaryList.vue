@@ -60,9 +60,14 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { computed, reactive, watch, onMounted } from 'vue';
+import {
+  computed,
+  reactive,
+  watch,
+  onMounted,
+  defineAsyncComponent
+} from 'vue';
 import PaginationTable from '@/UI/PaginationTableNew.vue';
-import ModalInformation from '@/components/Inventary/ModalInformation.vue';
 import { useInventaryStore } from '@/stores/inventary';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -71,6 +76,10 @@ import { ParametrsType } from '@/UI/types/pagination-table';
 import { IInventaryTableListProps } from '@/components/Inventary/interfaces/interfaces';
 import { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { ModelInventary } from '@pksep/zod-shared';
+
+const ModalInformation = defineAsyncComponent(
+  () => import('@/components/Inventary/ModalInformation.vue')
+);
 
 const inventaryStore = useInventaryStore();
 

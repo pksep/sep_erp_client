@@ -179,7 +179,13 @@
   />
 </template>
 <script setup lang="ts">
-import { computed, reactive, watch, onMounted } from 'vue';
+import {
+  computed,
+  reactive,
+  watch,
+  onMounted,
+  defineAsyncComponent
+} from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
@@ -193,16 +199,25 @@ import TableCbed from '@/components/CbEd/TableCbedNew.vue';
 import TableDetal from '@/components/BaseDetal/TableDetalNew.vue';
 import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
 import Loader from '@/UI/Loader.vue';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { EntityTypes } from '@pksep/zod-shared';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { baseProductsTour } from '@/views/Product/baseproducts.tour';
 
 import { allowRefetch } from '@/utils/helpers/base-product.utils';
+
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

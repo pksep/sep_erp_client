@@ -30,6 +30,7 @@ export interface IDeficitObjectItem extends ITableItemState {
 export interface IDeficitObjectTableProps extends IDataTestidProp {
   item?: IDeficitObjectItem;
   isFull?: boolean;
+  dataTourPrefix?: string;
 }
 
 export interface IModalDeficitForObjectProps extends IYModal {
@@ -87,6 +88,7 @@ export interface IDeficitCompectationTableProps extends IDataTestidProp {
   items: IDeficitComplectationArrItems<IDeficitCompectationItem>[] | undefined;
   isFull?: boolean;
   isSelect?: boolean;
+  dataTourPrefix?: string;
 }
 
 export interface IDeficitComplectationTableEmit {

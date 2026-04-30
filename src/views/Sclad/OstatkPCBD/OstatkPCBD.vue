@@ -15,6 +15,7 @@
           :items="state.allProduct"
           :items-count="state.allProductsCount"
           :key-search-text="$tt('tables.product.placeholder')"
+          :search-string="state.qProduct"
           :title="$tt('tables.product.title')"
           :type="ActionEntityTypes.product"
           @clear-item-data="
@@ -27,6 +28,7 @@
             (id: number) => openinfoModal(id, EntityTypes.product)
           "
           @pagination-fetch="loadProduction"
+          @unmount-search="(value: string) => handleProductSearch(value)"
         />
         <OstatkiPCBDTable
           data-testid="OstatkPCBD-Cbed"
@@ -38,6 +40,7 @@
           :items-count="state.totalCbedCount"
           :key-search-text="$tt('tables.cbed.placeholder')"
           :relative-data="state.relative"
+          :search-string="state.qCbed"
           :title="$tt('tables.cbed.title')"
           :type="ActionEntityTypes.cbed"
           @clear-item-data="
@@ -48,6 +51,7 @@
           @click-item="setCbed"
           @dblclick-item="(id: number) => openinfoModal(id, EntityTypes.cbed)"
           @pagination-fetch="loadCbed"
+          @unmount-search="(value: string) => handleCbedSearch(value)"
         />
         <OstatkiPCBDTable
           data-testid="OstatkPCBD-Detal"
@@ -59,6 +63,7 @@
           :items-count="state.allDetalCount"
           :key-search-text="$tt('tables.cbed.placeholder')"
           :relative-data="state.relativeDetal"
+          :search-string="state.qDetal"
           :title="$tt('tables.detal.title')"
           :type="ActionEntityTypes.detal"
           @clear-item-data="
@@ -69,6 +74,7 @@
           @click-item="setDetal"
           @dblclick-item="(id: number) => openinfoModal(id, EntityTypes.detal)"
           @pagination-fetch="loadDetal"
+          @unmount-search="(value: string) => handleDetalSearch(value)"
         />
       </section>
       <ModalDetal
@@ -94,7 +100,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { reactive, computed } from 'vue';
+import { reactive, computed, defineAsyncComponent } from 'vue';
 
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
@@ -103,9 +109,6 @@ import { useCbedStore } from '@/stores/cbed';
 
 import OstatkiPCBDTable from '@/components/Sclad/OstatkPCBD/OstatkiPCBDTable.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import {
   ActionEntityTypes,
   EntityTypes,
@@ -114,11 +117,29 @@ import {
   GetRemainsProductDtoZodType,
   ParentTypeEnum
 } from '@pksep/zod-shared';
+import useFilters from '@/extensions/filters/use-filter';
+
+const props = defineProps<{
+  qProduct?: string;
+  qCbed?: string;
+  qDetal?: string;
+}>();
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
 
 const cbedStore = useCbedStore();
 const productStore = useProductStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
+const { setQueries } = useFilters();
 
 const state = reactive({
   listDetalIds: [],
@@ -154,6 +175,9 @@ const state = reactive({
     parentId: null
   },
   loader: false,
+  qProduct: props.qProduct || '',
+  qCbed: props.qCbed || '',
+  qDetal: props.qDetal || '',
   allDetal: computed(() => detalStore.allDetal),
   allCbed: computed(() => cbedStore.allCbed),
   allProduct: computed(() => productStore.allProduct),
@@ -164,6 +188,33 @@ const state = reactive({
     authStore.hasRoleAccess('sclad', 'changeEverything', 'residuals', true)
   )
 });
+
+/**
+ * Храним независимые поисковые строки по каждой таблице в query,
+ * чтобы можно было восстанавливать сразу несколько фильтров.
+ */
+const syncQueries = (): void => {
+  setQueries({
+    qProduct: state.qProduct || undefined,
+    qCbed: state.qCbed || undefined,
+    qDetal: state.qDetal || undefined
+  });
+};
+
+const handleProductSearch = (value: string): void => {
+  state.qProduct = value;
+  syncQueries();
+};
+
+const handleCbedSearch = (value: string): void => {
+  state.qCbed = value;
+  syncQueries();
+};
+
+const handleDetalSearch = (value: string): void => {
+  state.qDetal = value;
+  syncQueries();
+};
 
 const openinfoModal = (id: number, entity: EntityTypes): false | void => {
   if (!id) return false;

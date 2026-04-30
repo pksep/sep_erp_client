@@ -195,6 +195,16 @@
             <template #default>{{ $tt('settings.action') }}</template>
           </Card>
         </router-link>
+
+        <router-link
+          data-testid="SettingsPage-Link-Notifications"
+          data-tour-id="SettingsPage-Link-Notifications"
+          :to="{ name: 'notifications' }"
+        >
+          <Card class="setting-card">
+            <template #default>{{ $tt('settings.notifications') }}</template>
+          </Card>
+        </router-link>
       </div>
     </template>
   </BasePage>

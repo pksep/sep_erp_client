@@ -61,7 +61,9 @@ watch(
   justify-content: flex-start;
   gap: 10px;
   overflow-y: auto;
-  width: calc(100% - 6px);
+  overflow-x: hidden;
+  width: 100%;
+  min-width: 0;
 }
 
 :global(.editor-component .emoji-picker) {

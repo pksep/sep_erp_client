@@ -6,37 +6,36 @@ export const baseProductsTour: TourStep[] = [
     content: {
       title: 'База продукции',
       description:
-        'Добро пожаловать в базу изделий, сборок и деталей. Здесь хранится вся информация о вашей продукции.'
+        'База изделий, сборок и деталей. Здесь смотрят состав сущностей первого уровня и переходят к созданию, редактированию и архивации.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Filter-Attention"]' },
     content: {
       title: 'Фильтр по отметке',
-      description:
-        'Показывает только те элементы, на которые стоит обратить внимание.'
+      description: 'Фильтр позиций с отметкой выделения.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Filter-Date"]' },
     content: {
       title: 'Сортировка по дате',
-      description: 'Упорядочивает список по дате создания.'
+      description: 'Сортировка списка по дате создания карточек.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Filter-Own"]' },
     content: {
       title: 'Показать мои',
-      description: 'Оставляет в списке только те элементы, которые создали вы.'
+      description:
+        'На этой странице фильтр по текущему пользователю не используется.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Filter-Discontinued"]' },
     content: {
       title: 'Снято с производства',
-      description:
-        'Позволяет увидеть архивные позиции, которые больше не производятся.'
+      description: 'Фильтр позиций, снятых с производства.'
     }
   },
   // --- ТАБЛИЦА ИЗДЕЛИЙ ---
@@ -44,8 +43,7 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseProducts-Table-Product"]' },
     content: {
       title: 'Таблица Изделий',
-      description:
-        'В этом списке отображаются готовые изделия. Кликните на строку, чтобы увидеть подчиненные сборочные единицы и детали.'
+      description: 'Таблица изделий.'
     }
   },
   {
@@ -55,8 +53,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Количество изделий',
-      description:
-        'Общее число изделий в базе, соответствующих текущим фильтрам.'
+      description: 'Количество изделий, найденных с учетом фильтров.'
     }
   },
   {
@@ -66,8 +63,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Изделия без тех. операций',
-      description:
-        'Количество изделий, для которых еще не заполнены технологические операции.'
+      description: 'Количество изделий без технологических операций.'
     }
   },
   {
@@ -77,8 +73,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Поиск изделий',
-      description:
-        'Введите часть названия или обозначения изделия для быстрого поиска.'
+      description: 'Поиск по обозначению и наименованию изделия.'
     }
   },
   {
@@ -87,7 +82,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение изделия',
-      description: 'Уникальный код или чертежный номер изделия.'
+      description: 'Обозначение изделия.'
     }
   },
   {
@@ -96,14 +91,14 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Артикул изделия',
-      description: 'Заводской артикул позиции.'
+      description: 'Артикул изделия.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseProducts-TableProduct-Th-Name"]' },
     content: {
       title: 'Наименование изделия',
-      description: 'Полное торговое или техническое наименование.'
+      description: 'Наименование изделия.'
     }
   },
   // --- ТАБЛИЦА СБОРОК ---
@@ -111,8 +106,7 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseProducts-Table-Cbed"]' },
     content: {
       title: 'Таблица Сборок',
-      description:
-        'Здесь отображаются сборочные единицы (СБ), входящие в состав выбранного изделия.'
+      description: 'Таблица сборочных единиц.'
     }
   },
   {
@@ -122,7 +116,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Количество сборок',
-      description: 'Общее число найденных сборочных единиц.'
+      description: 'Количество сборочных единиц, найденных с учетом фильтров.'
     }
   },
   {
@@ -132,8 +126,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Сборки без операций',
-      description:
-        'Число сборок, требующих заполнения технологических операций.'
+      description: 'Количество сборочных единиц без операций.'
     }
   },
   {
@@ -143,7 +136,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Поиск сборок',
-      description: 'Поиск конкретной сборочной единицы по тексту.'
+      description: 'Поиск по обозначению и наименованию сборочной единицы.'
     }
   },
   {
@@ -152,14 +145,14 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение сборки',
-      description: 'Чертежный шифр сборочной единицы.'
+      description: 'Обозначение сборочной единицы.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseProducts-TableCbed-Th-Name"]' },
     content: {
       title: 'Наименование сборки',
-      description: 'Название сборочной единицы.'
+      description: 'Наименование сборочной единицы.'
     }
   },
   // --- ТАБЛИЦА ДЕТАЛЕЙ ---
@@ -167,8 +160,7 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseProducts-Table-Detal"]' },
     content: {
       title: 'Таблица Деталей',
-      description:
-        'В этом списке представлены отдельные детали, входящие в изделия или сборки.'
+      description: 'Таблица деталей.'
     }
   },
   {
@@ -178,7 +170,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Количество деталей',
-      description: 'Общее число зарегистрированных деталей.'
+      description: 'Количество деталей, найденных с учетом фильтров.'
     }
   },
   {
@@ -188,7 +180,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Детали без операций',
-      description: 'Число деталей, для которых не прописан техпроцесс.'
+      description: 'Количество деталей без операций.'
     }
   },
   {
@@ -198,7 +190,7 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Поиск деталей',
-      description: 'Удобный поиск по справочнику деталей.'
+      description: 'Поиск по обозначению и наименованию детали.'
     }
   },
   {
@@ -207,14 +199,14 @@ export const baseProductsTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение детали',
-      description: 'Уникальный номер или шифр детали.'
+      description: 'Обозначение детали.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseProducts-TableDetal-Th-Name"]' },
     content: {
       title: 'Наименование детали',
-      description: 'Техническое название детали.'
+      description: 'Наименование детали.'
     }
   },
   // --- КНОПКИ ДЕЙСТВИЙ ---
@@ -222,31 +214,29 @@ export const baseProductsTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseProducts-Button-Create"]' },
     content: {
       title: 'Кнопка Создать',
-      description: 'Позволяет добавить новое изделие, сборку или деталь в базу.'
+      description:
+        'Создание новой карточки изделия, сборочной единицы или детали.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseProducts-Button-CreateCopy"]' },
     content: {
       title: 'Создать копированием',
-      description:
-        'Создает точную копию выбранного элемента для быстрого редактирования.'
+      description: 'Создание новой карточки на основе выбранной позиции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseProducts-Button-Edit"]' },
     content: {
       title: 'Кнопка Редактировать',
-      description:
-        'Открывает форму редактирования параметров выбранной позиции.'
+      description: 'Открывает страницу редактирования выбранной сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BaseProducts-Button-Archive"]' },
     content: {
       title: 'Кнопка Архив',
-      description:
-        'Переносит выбранный элемент в архив (скрывает из основного списка).'
+      description: 'Перенос выбранной позиции в архив.'
     }
   }
 ];

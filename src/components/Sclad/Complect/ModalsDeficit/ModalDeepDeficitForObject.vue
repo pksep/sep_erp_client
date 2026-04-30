@@ -2,10 +2,12 @@
   <ModalRight
     v-bind="props"
     class="modal-deep-deficit-for-object"
+    data-tour-id="ModalDeepDeficitForObject-Main"
     width="1723px"
     :loader="state.loader"
     @unmount-close="$emit('unmount-close')"
     @unmount-end-animation="$emit('unmount-end-animation')"
+    @unmount-support="startThisTour"
     @unmount-unmounted="$emit('unmount-unmounted')"
   >
     <template #title> Полный дефицит на комплектацию </template>
@@ -18,12 +20,14 @@
         <div class="modal-deep-deficit-for-object__row">
           <DeficitObjectTable
             class="modal-deep-deficit-for-object__table"
+            data-tour-prefix="ModalDeepDeficitForObject"
             :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
             :item="state.izd"
           />
 
           <TableAssemblyOrdes
             class="modal-deep-deficit-for-object__info"
+            data-tour-prefix="ModalDeepDeficitForObject"
             :shipemnt-orders="stateOrders.shipmentOrders"
             :storage-orders="stateOrders.storageOrders"
             :total-shipment-count="stateOrders.allKolvoLeftToDo"
@@ -54,6 +58,7 @@
             <DeficitComplectationTable
               ref="tableComplectation"
               class="modal-deep-deficit-for-object__table"
+              data-tour-prefix="ModalDeepDeficitForObject"
               is-full
               is-select
               :items="stateComplectation.complectations"
@@ -68,6 +73,7 @@
       <div class="modal-deep-deficit-for-object__buttons">
         <YButton
           class="modal-deep-deficit-for-object__button"
+          data-tour-id="ModalDeepDeficitForObject-RefreshButton"
           type="outline"
           autofocus
           @click="handleRefresh"
@@ -77,6 +83,7 @@
 
         <YButton
           class="modal-deep-deficit-for-object__button"
+          data-tour-id="ModalDeepDeficitForObject-ComplectationSelectionFilter"
           type="outline"
           :disabled="isDisabledComplectationPrintButton"
           @click="handlePrintComplectation"
@@ -95,6 +102,7 @@
 
         <YButton
           class="modal-deep-deficit-for-object__button"
+          data-tour-id="ModalDeepDeficitForObject-PrintPageButton"
           type="outline"
           @click="handlePrintModal"
         >
@@ -125,7 +133,9 @@ import {
   IDeficitComplectationArrItems,
   IDeficitObjectItem
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
+import { modalDeepDeficitForObjectTour } from '@/components/Sclad/Complect/ModalsDeficit/modal-deep-deficit-for-object.tour';
 import Accordion from '@/UI/Accordion/Accordion.vue';
+import { useTour } from '@/extensions/use-tour';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
@@ -150,6 +160,10 @@ const props = withDefaults(defineProps<IDeepDeficitForObjectProps>(), {
 });
 
 defineEmits<IYModalEmit>();
+const { startThisTour } = useTour(
+  'modal-deep-deficit-for-object',
+  modalDeepDeficitForObjectTour
+);
 
 const state = reactive<{
   assembly: ModelAssemble | null;

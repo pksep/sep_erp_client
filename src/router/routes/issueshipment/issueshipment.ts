@@ -4,7 +4,14 @@ const issueshipmentChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'issueshipment',
-    component: () => import('@/views/IssueShipment/IssueShipment.vue')
+    component: () => import('@/views/IssueShipment/IssueShipment.vue'),
+    props: route => ({
+      q: route.query.q,
+      rangeStart: route.query.rangeStart,
+      rangeEnd: route.query.rangeEnd,
+      buyerId: route.query.buyerId,
+      status: route.query.status
+    })
   },
 
   {

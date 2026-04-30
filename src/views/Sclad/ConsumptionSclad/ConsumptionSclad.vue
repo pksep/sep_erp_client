@@ -44,6 +44,7 @@
             :is-loading="stateTable.loader"
             :is-paginating="stateTable.isPaginating"
             :orders="stateTable.items"
+            :search-value="stateTable.searchString"
             @unmount-save-waybill="unmountChangeWaybill"
             @unmount-scroll="callPagination"
             @unmount-search="unmountSearch"
@@ -79,6 +80,14 @@ import FilterType from '@/UI/Filters/FilterType.vue';
 import useConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
 import ConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
 import print from 'print-js';
+import { ExpenditureTypeEnum } from '@pksep/zod-shared';
+
+const props = defineProps<{
+  q?: string;
+  rangeStart?: string | null;
+  rangeEnd?: string | null;
+  type?: ExpenditureTypeEnum | ExpenditureTypeEnum[];
+}>();
 
 const {
   state: stateTable,
@@ -96,6 +105,18 @@ const {
         return await calle();
       };
     }
+  },
+  filters: {
+    q: props.q,
+    range: {
+      start: props.rangeStart ? new Date(props.rangeStart) : null,
+      end: props.rangeEnd ? new Date(props.rangeEnd) : null
+    },
+    type: props.type
+      ? Array.isArray(props.type)
+        ? props.type
+        : [props.type]
+      : undefined
   }
 });
 
@@ -106,7 +127,7 @@ const printPage = () => {
     targetStyles: ['*'],
     documentTitle: 'Расход со склада',
     font_size: '10pt',
-    maxWidth: '100%',
+    maxWidth: 100,
     style: `
       @media print {
         * {
@@ -114,7 +135,7 @@ const printPage = () => {
           height: auto !important;
         }
         body {
-          zoom: 0.8;
+          zoom: 0.7;
         }
       }
     `

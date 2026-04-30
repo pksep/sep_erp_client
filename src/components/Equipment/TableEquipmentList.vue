@@ -59,9 +59,8 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { computed, reactive, watch } from 'vue';
+import { computed, defineAsyncComponent, reactive, watch } from 'vue';
 import PaginationTable from '@/UI/PaginationTableNew.vue';
-import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -71,6 +70,9 @@ import {
 } from '@/UI/types/pagination-table';
 import { ITableEquipmentList } from '@/components/Equipment/interfaces/interfaces';
 import { ModelEquipment } from '@pksep/zod-shared';
+const ModalInformation = defineAsyncComponent(
+  () => import('@/components/Equipment/ModalInformation.vue')
+);
 
 const props = withDefaults(defineProps<ITableEquipmentList>(), {
   dataTestid: 'TableEquipmentList',
