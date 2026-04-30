@@ -116,7 +116,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
+import { nextTick, onMounted, onUnmounted, reactive, useTemplateRef, watch } from 'vue';
 import { useNotificationStore } from '@/stores/erp-notifications';
 import type { INotification } from '@/api/notification-api';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -127,47 +127,37 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 
 const notificationStore = useNotificationStore();
-const loadMoreTrigger = ref<HTMLElement | null>(null);
-let loadMoreObserver: IntersectionObserver | null = null;
+const loadMoreTrigger = useTemplateRef<HTMLElement | null>('loadMoreTrigger');
 
-const disconnectObserver = () => {
-  loadMoreObserver?.disconnect();
-  loadMoreObserver = null;
-};
+const observeLoadMoreTrigger = async (): Promise<void> => {
+  await nextTick();
 
-const initObserver = () => {
-  disconnectObserver();
-
-  const target = loadMoreTrigger.value;
-  const root = target?.closest('.modal-right__main') as HTMLElement | null;
-
-  if (!root || !target || !notificationStore.hasMore) {
+  if (!loadMoreTrigger.value || !notificationStore.hasMore) {
     return;
   }
 
-  loadMoreObserver = new IntersectionObserver(
-    async entries => {
-      const isVisible = entries.some(entry => entry.isIntersecting);
+  intersectionObserver.observe(loadMoreTrigger.value);
+};
 
-      if (
-        !isVisible ||
-        notificationStore.isLoading ||
-        !notificationStore.hasMore
-      ) {
+const intersectionObserver = new IntersectionObserver(
+  (entries, observer) => {
+    entries.forEach(async entry => {
+      if (!entry.isIntersecting || notificationStore.isLoading) {
         return;
       }
 
+      observer.unobserve(entry.target);
       await notificationStore.loadMore();
-    },
-    {
-      root,
-      rootMargin: '0px 0px 50px 0px',
-      threshold: 0
-    }
-  );
 
-  loadMoreObserver.observe(target);
-};
+      if (notificationStore.hasMore) {
+        await observeLoadMoreTrigger();
+      }
+    });
+  },
+  {
+    rootMargin: '0px 0px 50px 0px'
+  }
+);
 
 const state = reactive({
   selectedEntityId: null as number | null,
@@ -220,20 +210,25 @@ watch(
     notificationStore.hasMore
   ],
   async ([isOpen]) => {
-    disconnectObserver();
+    intersectionObserver.disconnect();
 
     if (!isOpen) {
       return;
     }
 
-    await nextTick();
-    initObserver();
+    await observeLoadMoreTrigger();
   },
   { immediate: true }
 );
 
-onBeforeUnmount(() => {
-  disconnectObserver();
+onMounted(async () => {
+  if (notificationStore.isModalOpen) {
+    await observeLoadMoreTrigger();
+  }
+});
+
+onUnmounted(() => {
+  intersectionObserver.disconnect();
 });
 </script>
 
