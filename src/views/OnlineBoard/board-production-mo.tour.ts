@@ -87,7 +87,7 @@ export const boardProductionMOTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер строки.'
+      description: 'Порядковый номер в списке.'
     }
   },
   {
@@ -125,7 +125,7 @@ export const boardProductionMOTour: TourStep[] = [
     },
     content: {
       title: 'Изображение',
-      description: 'Чертёж или изображение детали.'
+      description: 'Превью детали.'
     }
   },
   {
@@ -134,14 +134,14 @@ export const boardProductionMOTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Конструкторское обозначение детали.'
+      description: 'Обозначение детали.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationTableProductionMO-thName"]' },
     content: {
       title: 'Наименование',
-      description: 'Название детали с переходом в карточку.'
+      description: 'Наименование детали.'
     }
   },
   {
@@ -150,7 +150,7 @@ export const boardProductionMOTour: TourStep[] = [
     },
     content: {
       title: 'Начало работ',
-      description: 'Дата и время начала выполнения операции.'
+      description: 'Самая ранняя дата начала работ по самому раннему производственному заданию и первой операции этой сущности.'
     }
   },
   {
@@ -159,7 +159,7 @@ export const boardProductionMOTour: TourStep[] = [
     },
     content: {
       title: 'Требуемая готовность',
-      description: 'Крайний срок выполнения.'
+      description: 'Требуемая дата по самому последнему производственному заданию и последней операции этой сущности.'
     }
   },
   {
@@ -168,7 +168,7 @@ export const boardProductionMOTour: TourStep[] = [
     },
     content: {
       title: 'Расчётная дата',
-      description: 'Прогноз завершения: зелёный — в срок, красный — просрочено.'
+      description: 'Расчётная дата из самого крайнего ПЗ этой сущности по последней операции и полю плановой готовности.'
     }
   },
   {
@@ -187,7 +187,7 @@ export const boardProductionMOTour: TourStep[] = [
     },
     content: {
       title: 'Дефицит',
-      description: 'Количество недостающих деталей по заданию.'
+      description: '"Кол-во" - "Минимальный остаток" + "Потребность по ЗО".'
     }
   },
   {
@@ -197,7 +197,7 @@ export const boardProductionMOTour: TourStep[] = [
     },
     content: {
       title: 'Заказано по ПЗ МО',
-      description: 'Количество деталей, заказанных по ПЗ металлообработки.'
+      description: 'Сумма всех значений «Потребность по ПЗ» для конкретной сущности.'
     }
   },
   {
@@ -206,7 +206,7 @@ export const boardProductionMOTour: TourStep[] = [
     },
     content: {
       title: 'Заказано',
-      description: 'Общее количество деталей в производстве.'
+      description: 'Заказанное количество на склад у производства.'
     }
   },
   {
@@ -226,7 +226,7 @@ export const boardProductionMOTour: TourStep[] = [
     content: {
       title: 'Операции',
       description:
-        'Информация по операциям: название, прогресс выполнения, время и дата завершения.'
+        'Информация о предыдущей, текущей и следующей операции технологического процесса.'
     }
   },
   {
