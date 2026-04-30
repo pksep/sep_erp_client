@@ -113,7 +113,7 @@ export const deficitmaterialTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitMaterialTable-Deficit"]' },
     content: {
       title: 'Общий дефицит',
-      description: '???'
+      description: '"Кол-во" - "Минимальный остаток" + "Потребность по ЗО"'
     }
   },
   {
@@ -137,7 +137,7 @@ export const deficitmaterialTour: TourStep[] = [
     },
     content: {
       title: 'С учетом прихода',
-      description: '???'
+      description: ''
     }
   },
   {
@@ -152,7 +152,8 @@ export const deficitmaterialTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitMaterialTable-MinRemaining"]' },
     content: {
       title: 'Минимальный остаток',
-      description: '???'
+      description:
+        'Сумма[("Потребность родителя" * "Минимальный остаток родителя")]'
     }
   },
   {
@@ -178,7 +179,7 @@ export const deficitmaterialTour: TourStep[] = [
     content: {
       title: 'Заказано',
       description:
-        '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
+        'Сумма["Кол-во сущностей по заказам поставщика" - "Оприходованное по заказу кол-во"]'
     }
   },
   {

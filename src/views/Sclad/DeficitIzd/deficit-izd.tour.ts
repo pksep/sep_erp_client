@@ -69,7 +69,7 @@ export const deficitizdTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitIzd-HeadRow-Article"]' },
     content: {
       title: 'Артикул',
-      description: 'Артикул изделия.'
+      description: 'Уникальное обозначение изделия, предназначенное для использования внешним покупателем'
     }
   },
   {
@@ -99,7 +99,7 @@ export const deficitizdTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitIzdTable-Deficit"]' },
     content: {
       title: 'Общий дефицит',
-      description: '???'
+      description: '"Кол-во" - "Минимальный остаток" + "Потребность по ЗО"'
     }
   },
   {

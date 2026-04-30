@@ -17,8 +17,7 @@ export const metalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Metalloworking-DetalByOperation"]' },
     content: {
       title: 'Детали по операциям',
-      description:
-        'Отображает список деталей с разбивкой по технологическим операциям и их текущему состоянию.'
+      description: 'Список деталей с разбивкой по операциям и текущему состоянию.'
     }
   },
   {
@@ -33,22 +32,21 @@ export const metalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Metalloworking-ParentFilter"]' },
     content: {
       title: 'Родитель',
-      description:
-        'Фильтрация по изделию или узлу, в состав которого входит деталь.'
+      description: 'Фильтрация по изделию или узлу.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Metalloworking-ExecutorFilter"]' },
     content: {
       title: 'Исполнитель',
-      description: 'Фильтрация заданий по назначенному исполнителю.'
+      description: 'Фильтрация по назначенному исполнителю.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Metalloworking-Settings"]' },
     content: {
       title: 'Настройки таблицы',
-      description: 'Управление отображением данных в таблице.'
+      description: 'Управление отображением данных таблицы.'
     }
   },
   {
@@ -57,7 +55,7 @@ export const metalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Выбрать все',
-      description: 'Выделение всех строк в текущем списке.'
+      description: 'Выделение всех строк в списке.'
     }
   },
   {
@@ -66,8 +64,7 @@ export const metalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Действия',
-      description:
-        'Доступ к дополнительным операциям: заказы, документы, примечания.'
+      description: 'Дополнительные операции: заказы, документы, примечания.'
     }
   },
   {
@@ -76,15 +73,14 @@ export const metalloworkingTour: TourStep[] = [
     },
     content: {
       title: '№',
-      description: 'Порядковый номер строки.'
+      description: 'Порядковый номер в списке.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="MetalloworkingTable-HeadRow-Image"]' },
     content: {
       title: 'Изображение',
-      description:
-        'Превью чертежа или изображения детали с возможностью увеличения.'
+      description: 'Превью детали.'
     }
   },
   {
@@ -93,14 +89,14 @@ export const metalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Уникальный идентификатор детали.'
+      description: 'Обозначение детали.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="MetalloworkingTable-HeadRow-Name"]' },
     content: {
       title: 'Наименование',
-      description: 'Название детали с доступом к карточке с полной информацией.'
+      description: 'Наименование детали.'
     }
   },
   {
@@ -108,9 +104,9 @@ export const metalloworkingTour: TourStep[] = [
       element: '[data-tour-id="MetalloworkingTable-HeadRow-calculateNeedsTime"]'
     },
     content: {
-      title: 'Требуемая готовность',
+      title: 'Требуемая дата готовности',
       description:
-        'Плановая дата и время завершения изготовления по производственному плану.'
+        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
     }
   },
   {
@@ -120,7 +116,8 @@ export const metalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Расчётная дата',
-      description: 'Прогнозируемая дата завершения с учетом текущего прогресса.'
+      description:
+        'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
     }
   },
   {
@@ -130,8 +127,7 @@ export const metalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Заказано по ПЗ',
-      description:
-        'Количество деталей, запланированное к изготовлению по заданию.'
+      description: 'Сумма всех "Потребность по ПЗ" на конкретную сущность.'
     }
   },
   {
@@ -140,7 +136,7 @@ export const metalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Заказано',
-      description: 'Общее количество деталей в производстве.'
+      description: 'Заказанное кол-во на склад у производства.'
     }
   },
   {
@@ -149,7 +145,7 @@ export const metalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Плановая отгрузка',
-      description: 'Дата, к которой продукция должна быть отгружена.'
+      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
     }
   },
   {
@@ -167,7 +163,7 @@ export const metalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Материал',
-      description: 'Материал, из которого изготавливается деталь.'
+      description: 'Материал детали.'
     }
   },
   {
@@ -177,7 +173,7 @@ export const metalloworkingTour: TourStep[] = [
     content: {
       title: 'Операции',
       description:
-        'Перечень технологических операций с возможностью контроля статусов.'
+        'Информация о предыдущей, текущей и следующей операции технологического процесса.'
     }
   },
   {
@@ -186,7 +182,7 @@ export const metalloworkingTour: TourStep[] = [
     },
     content: {
       title: 'Готовность',
-      description: 'Процент выполнения производственного задания.'
+      description: 'Процент выполнения задания.'
     }
   },
   {
@@ -200,14 +196,14 @@ export const metalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="MetalloworkingTable-HeadRow-Waste"]' },
     content: {
       title: 'Отходы',
-      description: 'Расчетный объем отходов в процессе обработки.'
+      description: 'Расчетный объем отходов.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Metalloworking-ColumnButton"]' },
     content: {
       title: 'Столбцы',
-      description: 'Настройка отображаемых колонок таблицы.'
+      description: 'Настройка отображаемых колонок.'
     }
   },
   {

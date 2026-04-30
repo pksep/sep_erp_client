@@ -91,8 +91,7 @@ export const deficitСbedTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitCbedTable-Deficit"]' },
     content: {
       title: 'Общий дефицит',
-      description:
-        '???'
+      description: '"Кол-во" - "Минимальный остаток" + "Потребность по ЗО"'
     }
   },
   {
