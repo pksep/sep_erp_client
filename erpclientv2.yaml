@@ -3,10 +3,10 @@
   cycles: 1
   deleted: 8
   inserted: 8
-  seconds: 69.9278598
+  seconds: 118.935257751
   version: 0.60.0
   what: judges-summary
-  when: 2026-05-02 20:24:04.998745965 Z
+  when: 2026-05-02 21:25:56.212667433 Z
 - _id: 1
   _job: 22134392999
   _time: 2026-02-18 09:40:14.372892980 Z
@@ -39255,18 +39255,6 @@
   when: 2025-05-14 08:18:14.000000000 Z
   where: github
   who: 49451722
-- _id: 2052
-  _job: 25260175244
-  _time: 2026-05-02 19:40:40.834713041 Z
-  _version: 0.19.6/0.60.0/0.17.11
-  earliest_issue_was_found: 1
-  events_were_scanned: 11333089006
-  latest_issue_was_found: 1799
-  min_issue_was_found: 961
-  min_pull_was_found: 1999
-  repository: 399541192
-  what: iterate
-  where: github
 - _id: 2053
   _job: 25260175244
   _time: 2026-05-02 19:40:54.436139395 Z
@@ -39932,6 +39920,7 @@
   is_human: 1
   issue: 937
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -39956,6 +39945,7 @@
   is_human: 1
   issue: 938
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -39980,6 +39970,7 @@
   is_human: 1
   issue: 939
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -40005,6 +39996,7 @@
   issue: 940
   repository: 399541192
   review: 2025-05-20 08:27:09.000000000 Z
+  review_comments: 1
   succeeded_builds: 0
   suggestions: 1
   what: pull-was-merged
@@ -40030,6 +40022,7 @@
   issue: 941
   repository: 399541192
   review: 2025-06-05 08:16:15.000000000 Z
+  review_comments: 2
   succeeded_builds: 0
   suggestions: 1
   what: pull-was-merged
@@ -40054,6 +40047,7 @@
   is_human: 1
   issue: 942
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -40079,6 +40073,7 @@
   issue: 943
   repository: 399541192
   review: 2025-05-28 14:42:44.000000000 Z
+  review_comments: 3
   succeeded_builds: 0
   suggestions: 3
   what: pull-was-merged
@@ -40103,6 +40098,7 @@
   is_human: 1
   issue: 944
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -40128,6 +40124,7 @@
   issue: 945
   repository: 399541192
   review: 2025-05-20 08:09:52.000000000 Z
+  review_comments: 1
   succeeded_builds: 0
   suggestions: 1
   what: pull-was-merged
@@ -40152,6 +40149,7 @@
   is_human: 1
   issue: 946
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -40177,6 +40175,7 @@
   issue: 947
   repository: 399541192
   review: 2025-05-28 11:14:22.000000000 Z
+  review_comments: 8
   succeeded_builds: 0
   suggestions: 6
   what: pull-was-merged
@@ -40201,6 +40200,7 @@
   is_human: 1
   issue: 948
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -40225,6 +40225,7 @@
   is_human: 1
   issue: 949
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -40249,6 +40250,7 @@
   is_human: 1
   issue: 950
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -40273,6 +40275,7 @@
   is_human: 1
   issue: 951
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -40298,6 +40301,7 @@
   issue: 952
   repository: 399541192
   review: 2025-05-29 11:38:25.000000000 Z
+  review_comments: 4
   succeeded_builds: 0
   suggestions: 3
   what: pull-was-merged
@@ -40322,6 +40326,7 @@
   is_human: 1
   issue: 953
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -40549,3 +40554,644 @@
   when: 2025-05-23 19:08:48.000000000 Z
   where: github
   who: 39346864
+- _id: 2121
+  _job: 25262204302
+  _time: 2026-05-02 21:24:01.501163744 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  earliest_issue_was_found: 1
+  events_were_scanned: 11335233289
+  latest_issue_was_found: 1799
+  min_issue_was_found: 961
+  min_pull_was_found: 1999
+  repository: 399541192
+  what: iterate
+  where: github
+- _id: 2122
+  _job: 25262204302
+  _time: 2026-05-02 21:24:17.706492798 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-743
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#954 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 10
+  is_human: 1
+  issue: 954
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-21 07:01:54.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2123
+  _job: 25262204302
+  _time: 2026-05-02 21:24:25.534500009 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-749
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#955 has been "pull-was-merged".
+  failed_builds: 0
+  files: 5
+  hoc: 82
+  is_human: 1
+  issue: 955
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-22 06:08:48.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2124
+  _job: 25262204302
+  _time: 2026-05-02 21:24:29.053395263 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-754
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#958 has been "pull-was-merged".
+  failed_builds: 0
+  files: 12
+  hoc: 39
+  is_human: 1
+  issue: 958
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-22 06:30:02.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2125
+  _job: 25262204302
+  _time: 2026-05-02 21:24:32.345501945 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-751
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#962 has been "pull-was-merged".
+  failed_builds: 0
+  files: 1
+  hoc: 22
+  is_human: 1
+  issue: 962
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-26 14:36:51.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2126
+  _job: 25262204302
+  _time: 2026-05-02 21:24:35.726493270 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: canary
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#963 has been "pull-was-merged".
+  failed_builds: 0
+  files: 87
+  hoc: 7194
+  is_human: 1
+  issue: 963
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-22 06:11:20.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2127
+  _job: 25262204302
+  _time: 2026-05-02 21:24:39.661735369 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: canary
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#964 has been "pull-was-merged".
+  failed_builds: 0
+  files: 12
+  hoc: 39
+  is_human: 1
+  issue: 964
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-22 07:36:25.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2128
+  _job: 25262204302
+  _time: 2026-05-02 21:24:44.081359645 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-559
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#965 has been "pull-was-merged".
+  failed_builds: 0
+  files: 10
+  hoc: 6937
+  is_human: 1
+  issue: 965
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-28 14:29:50.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2129
+  _job: 25262204302
+  _time: 2026-05-02 21:24:47.271311957 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-715
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#966 has been "pull-was-merged".
+  failed_builds: 0
+  files: 25
+  hoc: 93
+  is_human: 1
+  issue: 966
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-23 08:26:27.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2130
+  _job: 25262204302
+  _time: 2026-05-02 21:24:50.490789612 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-713
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#967 has been "pull-was-merged".
+  failed_builds: 0
+  files: 20
+  hoc: 195
+  is_human: 1
+  issue: 967
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-26 09:21:16.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2131
+  _job: 25262204302
+  _time: 2026-05-02 21:24:54.331655855 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: sep-242
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#968 has been "pull-was-closed".
+  failed_builds: 0
+  files: 1
+  hoc: 168
+  is_human: 1
+  issue: 968
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-closed
+  when: 2025-05-23 08:26:49.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2132
+  _job: 25262204302
+  _time: 2026-05-02 21:24:57.609067217 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: sep-242
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#969 has been "pull-was-merged".
+  failed_builds: 0
+  files: 1
+  hoc: 168
+  is_human: 1
+  issue: 969
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-23 08:27:32.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2133
+  _job: 25262204302
+  _time: 2026-05-02 21:24:59.882523154 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: canary
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#970 has been "pull-was-merged".
+  failed_builds: 0
+  files: 26
+  hoc: 261
+  is_human: 1
+  issue: 970
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-23 08:27:53.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2134
+  _job: 25262204302
+  _time: 2026-05-02 21:25:03.765958727 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: sep-242
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#971 has been "pull-was-merged".
+  failed_builds: 0
+  files: 1
+  hoc: 2
+  is_human: 1
+  issue: 971
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-23 08:59:48.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2135
+  _job: 25262204302
+  _time: 2026-05-02 21:25:07.181119454 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: canary
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#972 has been "pull-was-merged".
+  failed_builds: 0
+  files: 29
+  hoc: 3260
+  is_human: 1
+  issue: 972
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-23 09:03:04.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2136
+  _job: 25262204302
+  _time: 2026-05-02 21:25:12.013758998 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-715
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#973 has been "pull-was-merged".
+  failed_builds: 0
+  files: 18
+  hoc: 144
+  is_human: 1
+  issue: 973
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-27 07:25:36.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2137
+  _job: 25262204302
+  _time: 2026-05-02 21:25:15.134231236 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-779
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#974 has been "pull-was-merged".
+  failed_builds: 0
+  files: 1
+  hoc: 2
+  is_human: 1
+  issue: 974
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-05-26 09:16:52.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2138
+  _job: 25262204302
+  _time: 2026-05-02 21:25:18.485510996 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-763
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, pksep/sep_erp_client#975 has been "pull-was-merged".
+  failed_builds: 0
+  files: 5
+  hoc: 2126
+  is_human: 1
+  issue: 975
+  repository: 399541192
+  succeeded_builds: 0
+  suggestions: 0
+  what: pull-was-merged
+  when: 2025-06-03 10:06:09.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2139
+  _job: 25262204302
+  _time: 2026-05-02 21:25:32.450882521 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-346
+  details: The missing pull pksep/sep_erp_client#976 has been opened by @ekn1000.
+  is_human: 1
+  issue: 976
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-26 09:28:59.000000000 Z
+  where: github
+  who: 93074025
+- _id: 2140
+  _job: 25262204302
+  _time: 2026-05-02 21:25:33.411567897 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-735
+  details: The missing pull pksep/sep_erp_client#977 has been opened by @ekn1000.
+  is_human: 1
+  issue: 977
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-26 10:51:47.000000000 Z
+  where: github
+  who: 93074025
+- _id: 2141
+  _job: 25262204302
+  _time: 2026-05-02 21:25:34.468158785 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: canary
+  details: The missing pull pksep/sep_erp_client#978 has been opened by @sertimberrners-lee.
+  is_human: 1
+  issue: 978
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-26 11:17:07.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2142
+  _job: 25262204302
+  _time: 2026-05-02 21:25:35.345419288 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-556
+  details: The missing pull pksep/sep_erp_client#979 has been opened by @sherkios.
+  is_human: 1
+  issue: 979
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-26 13:01:12.000000000 Z
+  where: github
+  who: 54083024
+- _id: 2143
+  _job: 25262204302
+  _time: 2026-05-02 21:25:36.392556152 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: canary
+  details: The missing pull pksep/sep_erp_client#980 has been opened by @sertimberrners-lee.
+  is_human: 1
+  issue: 980
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-26 14:37:41.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2144
+  _job: 25262204302
+  _time: 2026-05-02 21:25:37.353839850 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-771
+  details: The missing pull pksep/sep_erp_client#981 has been opened by @kogeletey.
+  is_human: 1
+  issue: 981
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-26 14:58:18.000000000 Z
+  where: github
+  who: 39346864
+- _id: 2145
+  _job: 25262204302
+  _time: 2026-05-02 21:25:38.549068352 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-806
+  details: The missing pull pksep/sep_erp_client#982 has been opened by @ekn1000.
+  is_human: 1
+  issue: 982
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-27 06:44:12.000000000 Z
+  where: github
+  who: 93074025
+- _id: 2146
+  _job: 25262204302
+  _time: 2026-05-02 21:25:39.452003368 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-804
+  details: The missing pull pksep/sep_erp_client#983 has been opened by @ekn1000.
+  is_human: 1
+  issue: 983
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-27 07:15:42.000000000 Z
+  where: github
+  who: 93074025
+- _id: 2147
+  _job: 25262204302
+  _time: 2026-05-02 21:25:40.350385091 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: canary
+  details: The missing pull pksep/sep_erp_client#984 has been opened by @sertimberrners-lee.
+  is_human: 1
+  issue: 984
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-27 07:57:22.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2148
+  _job: 25262204302
+  _time: 2026-05-02 21:25:41.348774021 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-808
+  details: The missing pull pksep/sep_erp_client#985 has been opened by @ekn1000.
+  is_human: 1
+  issue: 985
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-27 09:31:53.000000000 Z
+  where: github
+  who: 93074025
+- _id: 2149
+  _job: 25262204302
+  _time: 2026-05-02 21:25:42.205948977 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: canary
+  details: The missing pull pksep/sep_erp_client#986 has been opened by @sertimberrners-lee.
+  is_human: 1
+  issue: 986
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-27 14:08:05.000000000 Z
+  where: github
+  who: 49451722
+- _id: 2150
+  _job: 25262204302
+  _time: 2026-05-02 21:25:43.117761103 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-715
+  details: The missing pull pksep/sep_erp_client#987 has been opened by @ekn1000.
+  is_human: 1
+  issue: 987
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-27 14:28:54.000000000 Z
+  where: github
+  who: 93074025
+- _id: 2151
+  _job: 25262204302
+  _time: 2026-05-02 21:25:44.109694416 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-735
+  details: The missing pull pksep/sep_erp_client#988 has been opened by @ekn1000.
+  is_human: 1
+  issue: 988
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-27 15:35:19.000000000 Z
+  where: github
+  who: 93074025
+- _id: 2152
+  _job: 25262204302
+  _time: 2026-05-02 21:25:45.130626713 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-804
+  details: The missing pull pksep/sep_erp_client#989 has been opened by @ekn1000.
+  is_human: 1
+  issue: 989
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-28 06:35:39.000000000 Z
+  where: github
+  who: 93074025
+- _id: 2153
+  _job: 25262204302
+  _time: 2026-05-02 21:25:46.098337756 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-782
+  details: The missing pull pksep/sep_erp_client#990 has been opened by @zumbost1k.
+  is_human: 1
+  issue: 990
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-28 09:00:55.000000000 Z
+  where: github
+  who: 103276474
+- _id: 2154
+  _job: 25262204302
+  _time: 2026-05-02 21:25:47.110838863 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-823
+  details: The missing pull pksep/sep_erp_client#991 has been opened by @ekn1000.
+  is_human: 1
+  issue: 991
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-28 09:19:51.000000000 Z
+  where: github
+  who: 93074025
+- _id: 2155
+  _job: 25262204302
+  _time: 2026-05-02 21:25:48.052427851 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  branch: erp-813
+  details: The missing pull pksep/sep_erp_client#992 has been opened by @ekn1000.
+  is_human: 1
+  issue: 992
+  repository: 399541192
+  what: pull-was-opened
+  when: 2025-05-28 09:30:19.000000000 Z
+  where: github
+  who: 93074025
