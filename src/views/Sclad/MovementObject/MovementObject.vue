@@ -334,18 +334,23 @@
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils';
-import { reactive, computed, onUnmounted, onMounted, watch } from 'vue';
+import {
+  reactive,
+  computed,
+  onUnmounted,
+  onMounted,
+  watch,
+  defineAsyncComponent
+} from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { $tt } from '@/utils/translate';
 
-import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { handleScroll } from '@/utils/pagination';
 import { printFromHtml } from '@/utils/print/print-from-html';
-import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import { useRouter } from 'vue-router';
 import {
   EntityTypes,
@@ -358,11 +363,24 @@ import {
 import { useShipmentStore } from '@/stores/shipments';
 import { nextTick } from 'process';
 import { ProductTypeEnum } from '@/utils/enums';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import useCalendar from '@/extensions/use-calendar';
 import { getTimeForRequest } from '@/utils/date/default-date';
+
+const ModalUpComing = defineAsyncComponent(
+  () => import('@/components/Sclad/ComingToSclad/ModalUpComing.vue')
+);
+const ModalShComlitUpdate = defineAsyncComponent(
+  () => import('@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue')
+);
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
 
 const router = useRouter();
 const movementObjectStore = useMovementObjectStore();

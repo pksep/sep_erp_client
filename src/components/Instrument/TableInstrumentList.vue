@@ -74,9 +74,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue';
+import { computed, defineAsyncComponent, reactive, watch } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
-import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import Filter from '@/UI/Filter';
 import PaginationTable from '@/UI/PaginationTableNew.vue';
@@ -87,6 +86,10 @@ import {
 } from '@/UI/types/pagination-table';
 import { ITableInstrumentList } from '@/components/Instrument/interfaces/interfaces';
 import { ModelInstrument } from '@pksep/zod-shared';
+
+const ModalInstrumentInformation = defineAsyncComponent(
+  () => import('@/components/Instrument/ModalInstrumentInformation.vue')
+);
 
 const instrumentStore = useInstrumentStore();
 

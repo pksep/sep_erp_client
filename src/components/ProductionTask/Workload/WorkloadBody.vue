@@ -15,6 +15,7 @@
         v-if="state.type === StockOrderType.ass"
         v-model="state.subdivision"
         class="workload-body__filter"
+        data-tour-id="Workload-Subdivision"
         :disabled="isDisabledSubdivision"
         @change="handleChangeSubdivision"
       />

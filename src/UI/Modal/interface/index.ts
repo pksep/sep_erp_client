@@ -10,6 +10,7 @@ export interface ITemplateRightModalProps extends IYModal, IDataTestidProp {
   isShowPrint?: boolean;
   isActivePrint?: boolean;
   loader?: boolean;
+  displayCloseBtn?: boolean;
 }
 
 export interface ITemplateRightModalEmit extends IYModalEmit {
@@ -35,6 +36,7 @@ export interface ITemplateRightModalProps extends IYModal, IDataTestidProp {
   isShowPrint?: boolean;
   isActivePrint?: boolean;
   loader?: boolean;
+  displayCloseBtn?: boolean;
 }
 
 export interface ITemplateItemModalEmit extends IYModalEmit {

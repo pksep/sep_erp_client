@@ -206,9 +206,7 @@ const { configTables, isSending } = storeToRefs(tableStore);
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 
 const { date, handleChange } = useCalendar({
-  defaultDate: await fetchGetStartTimeByUserID(+route.params.userId).then(
-    res => new Date(res?.time || Date.now())
-  )
+  defaultDate: new Date()
 });
 
 const { setQueries } = useFilters();
@@ -709,12 +707,16 @@ const startTour = () => {
   onboardingStore.runTour('task-by-user');
 };
 
-onMounted(() => {
+onMounted(async () => {
   const userId = Number(route.params.userId);
   if (!userId) {
     showMessage('', 'Не верно переданы параметры', 'w');
     return router.go(-1);
   }
+
+  const res = await fetchGetStartTimeByUserID(userId);
+
+  date.value = new Date(res?.time || Date.now());
 });
 
 onUnmounted(() => {

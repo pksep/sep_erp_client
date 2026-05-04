@@ -71,8 +71,13 @@
 
 <script setup lang="ts">
 import { showMessage } from '@/utils';
-import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
-import { reactive, computed, onMounted, onUnmounted } from 'vue';
+import {
+  reactive,
+  computed,
+  onMounted,
+  onUnmounted,
+  defineAsyncComponent
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import {
   IzdType,
@@ -86,6 +91,11 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import { useDeficitDetalTable } from '@/components/Sclad/DeficitDetal/extension/use-deficit-detal-table';
 import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
 import { IDeficitDetalTableItem } from '@/components/Sclad/DeficitDetal/interface/interface';
+
+const ModalStartProduction = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalStartProduction.vue')
+);
+
 const authStore = useAuthStore();
 
 const props = defineProps<{

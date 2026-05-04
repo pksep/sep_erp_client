@@ -23,10 +23,13 @@
 </template>
 
 <script setup lang="ts">
-import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
-import { reactive, watch } from 'vue';
+import { defineAsyncComponent, reactive, watch } from 'vue';
 import { IFileLoaderProps } from '@/UI/interfaces/interfaces';
 import DropZone from '@/UI/DropZone.vue';
+
+const ModalAddFile = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalAddFile.vue')
+);
 
 const props = withDefaults(defineProps<IFileLoaderProps>(), {
   dropTitle: 'Загрузить файл'

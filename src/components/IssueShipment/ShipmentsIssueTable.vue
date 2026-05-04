@@ -175,7 +175,7 @@
             <template v-else>
               <YTableRow
                 v-for="(shipments, index) of state.getShipments"
-                :key="shipments"
+                :key="shipments.id"
                 :class="[
                   'table-yui-kit__tr',
                   {
@@ -474,7 +474,8 @@ import {
   onMounted,
   nextTick,
   ref,
-  defineAsyncComponent
+  defineAsyncComponent,
+  onUnmounted
 } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import {
@@ -488,6 +489,9 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import useShipments from '@/api/shipments';
+import { isClientError } from '@pksep/reqi';
+import useSignal from '@/extensions/use-signal';
 
 const ModalShipments = defineAsyncComponent(
   () => import('@/components/IssueShipment/ModalShipments.vue')
@@ -512,7 +516,9 @@ const ModalCompany = defineAsyncComponent(
 );
 
 const shipmentsStore = useShipmentStore();
+const { fetchShipmentsPagination } = useShipments();
 const assembleStore = useAssembleStore();
+const { signal, createUpdateDataSignal } = useSignal();
 
 const emit = defineEmits<IShipmentsTableEmit>();
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
@@ -750,27 +756,44 @@ const clearAllFilters = async () => {
 };
 
 const updateData = async () => {
-  if (state.currentPage === 0) {
-    state.activedShipment = null;
-    emit('unmount', null);
+  signal.value = createUpdateDataSignal();
+
+  try {
+    if (state.currentPage === 0) {
+      state.activedShipment = null;
+      emit('unmount', null);
+    }
+
+    const res = await fetchShipmentsPagination(
+      {
+        offset: state.currentPage,
+        parentId: props?.parentId || null,
+        status: props.shipmentStatus,
+        dateRange: getTimeForRequest(state.range),
+        companyId: state.buyerIdFromProps,
+        searchStr: state.searchString
+      },
+      signal.value
+    );
+
+    if (signal.value?.aborted) return;
+    concatShipmentsPagination(res);
+
+    if (Array.isArray(props.shipments)) {
+      emit('unmount-set-props', shipmentsStore.getShipments.slice(0));
+    }
+  } catch (error) {
+    if (signal.value?.aborted) return;
+
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.loader = false;
   }
-
-  const res = await shipmentsStore.fetchShipmentsPagination({
-    offset: state.currentPage,
-    parentId: props?.parentId || null,
-    status: props.shipmentStatus,
-    dateRange: getTimeForRequest(state.range),
-    companyId: state.buyerIdFromProps,
-    searchStr: state.searchString
-  });
-
-  concatShipmentsPagination(res);
-
-  if (Array.isArray(props.shipments)) {
-    emit('unmount-set-props', shipmentsStore.getShipments.slice(0));
-  }
-
-  state.loader = false;
 };
 
 const concatShipmentsPagination = (
@@ -881,6 +904,10 @@ onMounted(async () => {
     state.loader = true;
     await updateData();
   }
+});
+
+onUnmounted(() => {
+  state.updateDataController?.abort();
 });
 
 defineExpose({

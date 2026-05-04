@@ -44,10 +44,16 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { defineAsyncComponent, reactive } from 'vue';
 import { IFilterProps } from '@/UI/interfaces/interfaces';
-import ModalListCompany from '@/components/Company/ModalListCompany.vue';
-import ModalCompany from '@/components/Company/ModalCompany.vue';
+
+const ModalCompany = defineAsyncComponent(
+  () => import('@/components/Company/ModalCompany.vue')
+);
+
+const ModalListCompany = defineAsyncComponent(
+  () => import('@/components/Company/ModalListCompany.vue')
+);
 
 const emits = defineEmits(['unmount']);
 

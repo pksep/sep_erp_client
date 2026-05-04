@@ -244,29 +244,60 @@ import {
   ITableActionEmits,
   ITableActionProps
 } from '@/components/Actions/interfaces/interfaces';
-import { reactive, useId } from 'vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import { defineAsyncComponent, reactive, useId } from 'vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import {
   ActionEntityTypes,
   ModelActions,
   RevisionEntityTypes
 } from '@pksep/zod-shared';
-import ModalChain from './ModalChain.vue';
 import { random } from 'lodash';
-import ModalCbed from '../CbEd/ModalCbed.vue';
-import ModalDetal from '../BaseDetal/ModalDetal.vue';
-import ModalProduct from '../BaseProduct/ModalProduct.vue';
-import ModalTechProcess from '../BaseDetal/ModalTechProcess.vue';
-import ModalShipments from '../IssueShipment/ModalShipments.vue';
-import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
-import ModalMark from '../Sclad/ModalMark.vue';
-import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
-import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
-import ModalInformationEquipment from '@/components/Equipment/ModalInformation.vue';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import ModalInformationInventary from '@/components/Inventary/ModalInformation.vue';
-import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+const ModalTechProcess = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalTechProcess.vue')
+);
+const ModalShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipments.vue')
+);
+const ModalUpComing = defineAsyncComponent(
+  () => import('@/components/Sclad/ComingToSclad/ModalUpComing.vue')
+);
+const ModalShComlitUpdate = defineAsyncComponent(
+  () => import('@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue')
+);
+const ModalMark = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalMark.vue')
+);
+const ModalUserInfo = defineAsyncComponent(
+  () => import('@/components/Users/ModalUserInfo.vue')
+);
+const ModalInformationEquipment = defineAsyncComponent(
+  () => import('@/components/Equipment/ModalInformation.vue')
+);
+const ModalMaterialInformation = defineAsyncComponent(
+  () => import('@/components/Materials/ModalMaterialInformation.vue')
+);
+const ModalInformationInventary = defineAsyncComponent(
+  () => import('@/components/Inventary/ModalInformation.vue')
+);
+const ModalInstrumentInformation = defineAsyncComponent(
+  () => import('@/components/Instrument/ModalInstrumentInformation.vue')
+);
+const ModalOpenFile = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalOpenFile.vue')
+);
+const ModalChain = defineAsyncComponent(
+  () => import('@/components/Actions/ModalChain.vue')
+);
 
 defineOptions({
   name: 'TableAction'

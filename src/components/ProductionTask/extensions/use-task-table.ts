@@ -1,21 +1,21 @@
-import { useProductionTaskStore } from '@/stores/production-task';
+import useProductionTaskApi from '@/api/production-task';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handlePagination, handleScroll } from '@/utils/pagination';
 import {
   GetProductionTaskDtoZodType,
+  IPaginationReturnData,
+  ModelProductionTask,
   StatusProductionTaskEnum,
   StockOrderType
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
 import { onUnmounted, reactive, watch } from 'vue';
 
 const useTaskTable = (options?: IExtenstionOptions) => {
-  const productionTaskStore = useProductionTaskStore();
-
-  const { getProductionTask, getProductionTaskCount } =
-    storeToRefs(productionTaskStore);
+  const productionTaskApi = useProductionTaskApi();
 
   const state = reactive<{
+    items: ModelProductionTask[];
+    count: number;
     isScrolling: boolean;
     page: number;
     status: StatusProductionTaskEnum;
@@ -26,6 +26,8 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     isCanPaginate: boolean;
     isFetching: boolean;
   }>({
+    items: [],
+    count: 0,
     isScrolling: false,
     page: 0,
     status: StatusProductionTaskEnum.active,
@@ -53,35 +55,42 @@ const useTaskTable = (options?: IExtenstionOptions) => {
    * Подгружает произодственные задания
    * @returns
    */
-  const fetchProductionTask = async (): Promise<any | null> => {
-    const func = async (): Promise<any | null> => {
+  const fetchProductionTask = async (): Promise<void> => {
+    const func = async (): Promise<void> => {
       state.isFetching = true;
-      const params: GetProductionTaskDtoZodType = {
-        page: state.page,
-        isBan: state.status !== StatusProductionTaskEnum.active,
-        responsibleUserIds: [],
-        searchValue: state.searchValue
-      };
+      try {
+        const params: GetProductionTaskDtoZodType = {
+          page: state.page,
+          isBan: state.status !== StatusProductionTaskEnum.active,
+          responsibleUserIds: [],
+          searchValue: state.searchValue,
+          responsibleEquipmentIds: []
+        };
 
-      if (
-        Array.isArray(state.responsibleUserIds) &&
-        state.responsibleUserIds.length
-      )
-        params.responsibleUserIds = state.responsibleUserIds;
+        if (
+          Array.isArray(state.responsibleUserIds) &&
+          state.responsibleUserIds.length
+        )
+          params.responsibleUserIds = state.responsibleUserIds;
 
-      if (state.productionOperationType)
-        params.productionOperationType = state.productionOperationType;
+        if (state.productionOperationType)
+          params.productionOperationType = state.productionOperationType;
 
-      const res =
-        await productionTaskStore.fetchGetProductionTaskPagination(params);
+        const res =
+          await productionTaskApi.fetchGetProductionTaskPagination(params);
 
-      if (state.isCanPaginate) {
-        return await paginationFetch();
+        refreshProductionTaskState(res);
+
+        if (state.isCanPaginate) {
+          await paginationFetch();
+
+          return;
+        }
+
+        return;
+      } finally {
+        state.isFetching = false;
       }
-
-      state.isFetching = false;
-
-      return res;
     };
 
     if (options?.decorators?.fetch) {
@@ -94,12 +103,26 @@ const useTaskTable = (options?: IExtenstionOptions) => {
   };
 
   /**
-   * Очищает данный
+   * Записывает данные производственных заданий в локальное состояние таблицы
+   * @param result - результат запроса списка производственных заданий
+   */
+  const refreshProductionTaskState = (
+    result: IPaginationReturnData<ModelProductionTask> | null
+  ): void => {
+    if (!result) return;
+
+    state.items = state.page ? state.items.concat(result.rows) : result.rows;
+    state.count = result.count;
+  };
+
+  /**
+   * Очищает данные пагинации
    * @returns
    */
-  const clearPagination = () => {
+  const clearPagination = (): void => {
     const func = (): void => {
-      productionTaskStore.cleanProductionTask();
+      state.items = [];
+      state.count = 0;
       state.page = 0;
     };
 
@@ -111,6 +134,9 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     func();
   };
 
+  /**
+   * Сбрасывает состояние таблицы к значениям по умолчанию
+   */
   const reset = (): void => {
     clearPagination();
     state.isCanWatch = false;
@@ -125,14 +151,14 @@ const useTaskTable = (options?: IExtenstionOptions) => {
    * Подгружает ещё произодственные задания
    */
   const paginationFetch = async (): Promise<void> => {
-    if (getProductionTask.value.length) {
+    if (state.items.length) {
       // Блокируем возможность прямой пагинации из-за множества событий
       state.isCanPaginate = false;
       state.page += 1;
       return await handlePagination({
         fetchFunction: fetchProductionTask,
-        itemsCount: getProductionTaskCount.value,
-        itemsLength: getProductionTask.value.length
+        itemsCount: state.count,
+        itemsLength: state.items.length
       });
     }
   };
@@ -150,12 +176,18 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     }
   };
 
-  // Заменяет значение поиска
+  /**
+   * Заменяет значение поиска в состоянии таблицы
+   * @param value - строка поиска
+   */
   const unmountSearchValue = (value: string): void => {
     state.searchValue = value;
   };
 
-  // Обрабатывает изменение статуса
+  /**
+   * Обрабатывает изменение статуса производственных заданий
+   * @param status - выбранный статус
+   */
   const unmountChangeStatus = (status: StatusProductionTaskEnum): void => {
     state.status = status;
   };
@@ -168,11 +200,21 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      itemsCount: getProductionTaskCount.value,
-      itemsLength: getProductionTask.value.length,
+      itemsCount: state.count,
+      itemsLength: state.items.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
+  };
+
+  /**
+   * Удаляет производственное задание из списка
+   * @param id
+   */
+  const deleteItem = (id: number): void => {
+    if (state.status === StatusProductionTaskEnum.active)
+      state.items = state.items.filter(item => item.id !== id);
+    state.count--;
   };
 
   onUnmounted(() => {
@@ -188,7 +230,8 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     unmountSearchValue,
     unmountChangeStatus,
     unmountPaginate,
-    reset
+    reset,
+    deleteItem
   };
 };
 
