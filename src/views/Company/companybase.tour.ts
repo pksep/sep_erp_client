@@ -26,6 +26,14 @@ export const companyBaseTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="BaseCompany-Filter-Attachment"]' },
+    content: {
+      title: 'Поставка/Покупка',
+      description:
+        'Фильтр по типу продукции: Материалы, Оборудование, Инструменты, Инвентарь.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="BaseCompany-Filter-Features-Date"]' },
     content: {
       title: 'Сортировка по дате',
@@ -49,11 +57,10 @@ export const companyBaseTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="BaseCompany-Filter-Attachment"]' },
+    attachTo: { element: '[data-tour-id="BaseCompany-Table-Search"]' },
     content: {
-      title: 'Поставка/Покупка',
-      description:
-        'Фильтр по типу продукции: Материалы, Оборудование, Инструменты, Инвентарь.'
+      title: 'Поиск',
+      description: 'Поиск компании по ИНН или наименованию.'
     }
   },
   {
@@ -89,13 +96,6 @@ export const companyBaseTour: TourStep[] = [
     content: {
       title: 'Дата создания',
       description: 'Дата добавления компании в базу.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="BaseCompany-Table-Search"]' },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск компании по ИНН или наименованию.'
     }
   },
   {
