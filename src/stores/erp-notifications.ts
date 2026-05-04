@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
-import useNotificationApi, { type INotification } from '@/api/notification-api';
+import useNotificationApi from '@/api/notification-api';
+import type { INotification } from '@/types/notification';
 import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from './auth';
 import { v4 as uuidv4 } from 'uuid';

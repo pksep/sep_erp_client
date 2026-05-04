@@ -136,11 +136,11 @@
 </template>
 
 <script setup lang="ts">
-import type { INotification } from '@/api/notification-api';
+import type { INotification } from '@/types/notification';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import NotificationDiff from '@/components/Notification/NotificationDiff.vue';
 import { nextTick, onMounted, ref, watch } from 'vue';
-import NotificationDiff from './NotificationDiff.vue';
 
 const EVENT_ICON_MAP: Record<string, string> = {
   create: 'add-plus',
@@ -184,7 +184,7 @@ const getCollapsedNotificationMaxHeight = () =>
     ? READ_COLLAPSED_NOTIFICATION_MAX_HEIGHT
     : UNREAD_COLLAPSED_NOTIFICATION_MAX_HEIGHT;
 
-const getTextTwoLinesHeight = (element: HTMLElement) => {
+const getTextTwoLinesHeight = (element: HTMLElement): number => {
   const styles = getComputedStyle(element);
   const lineHeight =
     getPxNumber(styles.lineHeight) || getPxNumber(styles.fontSize);
@@ -192,7 +192,7 @@ const getTextTwoLinesHeight = (element: HTMLElement) => {
   return lineHeight * COLLAPSED_DESCRIPTION_ELEMENTS_COUNT;
 };
 
-const getTwoNestedElementsHeight = (element: HTMLElement) => {
+const getTwoNestedElementsHeight = (element: HTMLElement): number => {
   let container: HTMLElement | null = element;
 
   while (container && container.children.length === 1) {
@@ -228,7 +228,7 @@ const getTwoNestedElementsHeight = (element: HTMLElement) => {
   );
 };
 
-const getNestedVisibleElements = (element: HTMLElement) => {
+const getNestedVisibleElements = (element: HTMLElement): HTMLElement[] => {
   let container: HTMLElement | null = element;
 
   while (container && container.children.length === 1) {
@@ -247,12 +247,12 @@ const getNestedVisibleElements = (element: HTMLElement) => {
   }
 
   return Array.from(container.children).filter(
-    child =>
+    (child): child is HTMLElement =>
       child instanceof HTMLElement && child.getBoundingClientRect().height > 0
-  ) as HTMLElement[];
+  );
 };
 
-const getRenderedLineCount = (element: HTMLElement) => {
+const getRenderedLineCount = (element: HTMLElement): number => {
   const text = element.textContent?.trim();
 
   if (!text) {
@@ -271,98 +271,99 @@ const getRenderedLineCount = (element: HTMLElement) => {
   return rects.length;
 };
 
-const checkOverflow = async () => {
-  await nextTick();
+const checkOverflow = (): void => {
+  nextTick(() => {
+    const descriptionEl = descriptionRef.value;
+    const notificationEl = notificationRef.value;
+    const containerEl = containerRef.value;
+    const infoEl = infoRef.value;
+    const contentEl = contentRef.value;
+    const titleEl = titleRef.value;
 
-  const descriptionEl = descriptionRef.value;
-  const notificationEl = notificationRef.value;
-  const containerEl = containerRef.value;
-  const infoEl = infoRef.value;
-  const contentEl = contentRef.value;
-  const titleEl = titleRef.value;
+    if (
+      !descriptionEl ||
+      !notificationEl ||
+      !containerEl ||
+      !infoEl ||
+      !contentEl ||
+      !titleEl
+    ) {
+      return;
+    }
 
-  if (
-    !descriptionEl ||
-    !notificationEl ||
-    !containerEl ||
-    !infoEl ||
-    !contentEl ||
-    !titleEl
-  ) {
-    return;
-  }
+    const notificationStyles = getComputedStyle(notificationEl);
+    const containerStyles = getComputedStyle(containerEl);
+    const contentStyles = getComputedStyle(contentEl);
 
-  const notificationStyles = getComputedStyle(notificationEl);
-  const containerStyles = getComputedStyle(containerEl);
-  const contentStyles = getComputedStyle(contentEl);
+    const notificationPadding =
+      getPxNumber(notificationStyles.paddingTop) +
+      getPxNumber(notificationStyles.paddingBottom);
+    const notificationGap =
+      !props.notification.isRead && actionButtonWrapperRef.value
+        ? getPxNumber(notificationStyles.gap)
+        : 0;
+    const containerGap = getPxNumber(containerStyles.gap);
+    const contentGap = getPxNumber(contentStyles.gap);
 
-  const notificationPadding =
-    getPxNumber(notificationStyles.paddingTop) +
-    getPxNumber(notificationStyles.paddingBottom);
-  const notificationGap =
-    !props.notification.isRead && actionButtonWrapperRef.value
-      ? getPxNumber(notificationStyles.gap)
-      : 0;
-  const containerGap = getPxNumber(containerStyles.gap);
-  const contentGap = getPxNumber(contentStyles.gap);
+    const infoHeight = infoEl.getBoundingClientRect().height;
+    const titleHeight = titleEl.getBoundingClientRect().height;
+    const actionHeight =
+      actionButtonWrapperRef.value?.getBoundingClientRect().height ?? 0;
 
-  const infoHeight = infoEl.getBoundingClientRect().height;
-  const titleHeight = titleEl.getBoundingClientRect().height;
-  const actionHeight =
-    actionButtonWrapperRef.value?.getBoundingClientRect().height ?? 0;
+    const occupiedHeight =
+      notificationPadding +
+      notificationGap +
+      containerGap +
+      contentGap +
+      infoHeight +
+      titleHeight +
+      actionHeight;
 
-  const occupiedHeight =
-    notificationPadding +
-    notificationGap +
-    containerGap +
-    contentGap +
-    infoHeight +
-    titleHeight +
-    actionHeight;
+    const availableDescriptionHeight = Math.max(
+      0,
+      getCollapsedNotificationMaxHeight() - occupiedHeight
+    );
+    const nestedElements = getNestedVisibleElements(descriptionEl);
+    const nestedElementsHeight = getTwoNestedElementsHeight(descriptionEl);
+    const collapsedContentHeight =
+      nestedElementsHeight || getTextTwoLinesHeight(descriptionEl);
 
-  const availableDescriptionHeight = Math.max(
-    0,
-    getCollapsedNotificationMaxHeight() - occupiedHeight
-  );
-  const nestedElements = getNestedVisibleElements(descriptionEl);
-  const nestedElementsHeight = getTwoNestedElementsHeight(descriptionEl);
-  const collapsedContentHeight =
-    nestedElementsHeight || getTextTwoLinesHeight(descriptionEl);
-
-  collapsedDescriptionHeight.value = Math.min(
-    availableDescriptionHeight,
-    collapsedContentHeight
-  );
-
-  const fullHeight = descriptionEl.scrollHeight;
-  const singleNestedElementHeight =
-    nestedElements.length === 1
-      ? nestedElements[0].getBoundingClientRect().height
-      : null;
-  const singleNestedElementLineCount =
-    nestedElements.length === 1
-      ? getRenderedLineCount(nestedElements[0])
-      : null;
-
-  isOverflowing.value =
-    fullHeight > collapsedDescriptionHeight.value + 1 &&
-    !(
-      singleNestedElementHeight !== null &&
-      (singleNestedElementHeight <= SINGLE_COLLAPSED_ELEMENT_MAX_HEIGHT ||
-        (singleNestedElementLineCount !== null &&
-          singleNestedElementLineCount <= COLLAPSED_DESCRIPTION_ELEMENTS_COUNT))
+    collapsedDescriptionHeight.value = Math.min(
+      availableDescriptionHeight,
+      collapsedContentHeight
     );
 
-  if (!isOverflowing.value) {
-    isExpanded.value = false;
-  }
+    const fullHeight = descriptionEl.scrollHeight;
+    const singleNestedElementHeight =
+      nestedElements.length === 1
+        ? nestedElements[0].getBoundingClientRect().height
+        : null;
+    const singleNestedElementLineCount =
+      nestedElements.length === 1
+        ? getRenderedLineCount(nestedElements[0])
+        : null;
+
+    isOverflowing.value =
+      fullHeight > collapsedDescriptionHeight.value + 1 &&
+      !(
+        singleNestedElementHeight !== null &&
+        (singleNestedElementHeight <= SINGLE_COLLAPSED_ELEMENT_MAX_HEIGHT ||
+          (singleNestedElementLineCount !== null &&
+            singleNestedElementLineCount <=
+              COLLAPSED_DESCRIPTION_ELEMENTS_COUNT))
+      );
+
+    if (!isOverflowing.value) {
+      isExpanded.value = false;
+    }
+  });
 };
 
-const toggleExpand = () => {
+const toggleExpand = (): void => {
   isExpanded.value = !isExpanded.value;
 };
 
-const getIconUrl = (event: string) => {
+const getIconUrl = (event: string): string => {
   return EVENT_ICON_MAP[event] || '';
 };
 
@@ -371,7 +372,7 @@ const formatDate = (dateStr: string): string => {
   return formattedDate.slice(0, 16);
 };
 
-const handleTitleClick = (event: MouseEvent) => {
+const handleTitleClick = (event: MouseEvent): void => {
   const target = event.target as HTMLElement;
   if (target.tagName === 'MARK') {
     event.stopPropagation();

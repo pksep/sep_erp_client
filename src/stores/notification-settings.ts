@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia';
-import useNotificationApi, {
+import useNotificationApi from '@/api/notification-api';
+import type {
   IRoleNotificationSettings,
   IRoleNotificationSetting
-} from '@/api/notification-api';
+} from '@/types/notification';
 import { useNotificationStore } from './erp-notifications';
 
 export const useNotificationSettingsStore = defineStore(
@@ -19,7 +20,7 @@ export const useNotificationSettingsStore = defineStore(
       /**
        * Загрузить настройки для конкретной роли.
        */
-      async fetchSettings(roleId: number) {
+      async fetchSettings(roleId: number): Promise<void> {
         this.isLoading = true;
         const api = useNotificationApi();
         try {
@@ -45,7 +46,7 @@ export const useNotificationSettingsStore = defineStore(
       /**
        * Создать или обновить настройки для роли.
        */
-      async saveSettings(roleId: number) {
+      async saveSettings(roleId: number): Promise<boolean> {
         const api = useNotificationApi();
         try {
           if (this.currentRoleSetting) {
@@ -79,7 +80,7 @@ export const useNotificationSettingsStore = defineStore(
         entity: string,
         event: string,
         value: boolean
-      ) {
+      ): void {
         if (!this.currentSettings[domain]) {
           this.currentSettings[domain] = {};
         }
@@ -97,7 +98,7 @@ export const useNotificationSettingsStore = defineStore(
         entities: string[],
         event: string,
         value: boolean
-      ) {
+      ): void {
         entities.forEach(entity => {
           this.updateLocalSettings(domain, entity, event, value);
         });

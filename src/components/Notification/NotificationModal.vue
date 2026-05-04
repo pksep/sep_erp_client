@@ -124,7 +124,10 @@ import {
   watch
 } from 'vue';
 import { useNotificationStore } from '@/stores/erp-notifications';
-import type { INotification } from '@/api/notification-api';
+import type {
+  INotification,
+  NotificationEntityModalType
+} from '@/types/notification';
 import ModalRight from '@/UI/ModalRight.vue';
 import NotificationMessage from './NotificationMessage.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
@@ -167,17 +170,23 @@ const state = reactive({
   isShowMaterialModal: false
 });
 
-const close = () => {
+const close = (): void => {
   notificationStore.closeModal();
 };
 
-const onItemClick = (item: INotification) => {
+const onItemClick = (item: INotification): void => {
   if (!item.isRead) {
     notificationStore.markRead(item.uuid);
   }
 };
 
-const handleEntityClick = ({ id, type }: { id: number; type: string }) => {
+const handleEntityClick = ({
+  id,
+  type
+}: {
+  id: number;
+  type: NotificationEntityModalType;
+}): void => {
   state.selectedEntityId = id;
   switch (type) {
     case 'detal':
@@ -195,7 +204,7 @@ const handleEntityClick = ({ id, type }: { id: number; type: string }) => {
   }
 };
 
-const unmountCloseModal = () => {
+const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
   state.isShowProductModal = false;
   state.isShowCbedModal = false;
