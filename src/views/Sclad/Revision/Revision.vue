@@ -379,7 +379,10 @@ const unmountClickTable = async (data: any): Promise<void> => {
 const unmountSearchRevision = async (data: string): Promise<void> => {
   clearPaginationData();
   state.searchString = data;
+
   await tableRevisionRef.value.clearAllData();
+  state.isLoading = true;
+  await updateData();
 };
 
 const changeTypeObject = async (data: number): Promise<void> => {
