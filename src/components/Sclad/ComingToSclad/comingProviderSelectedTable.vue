@@ -100,7 +100,6 @@
             v-model="coming.countParish"
             class="coming-provider-selected-table__number-input minor"
             size="small"
-            is-integer
             :data-testid="`${dataTestid}-Row${coming.id}-TdCount-Input`"
             :min="0"
           />
