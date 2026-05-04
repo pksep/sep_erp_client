@@ -1397,7 +1397,6 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
 };
 
 const updateData = async () => {
-  state.loader = true;
   let orderIds = [];
 
   if (state.filteringType === OrderTypeEnum.buyer) {

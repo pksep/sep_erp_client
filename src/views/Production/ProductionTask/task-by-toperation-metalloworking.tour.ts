@@ -191,7 +191,8 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
     content: {
       title: 'Начало работ',
-      description: '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию.'
+      description:
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию.'
     }
   },
   {
@@ -231,8 +232,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Remaining"]' },
     content: {
       title: 'Осталось сделать',
-      description:
-        'Оставшееся по текущей операции кол-во отметок'
+      description: 'Оставшееся по текущей операции кол-во отметок'
     }
   },
   {

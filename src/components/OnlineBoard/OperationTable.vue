@@ -769,8 +769,11 @@
             v-if="
               visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)
             "
-            class="center operation-table__td link"
+            class="center operation-table__td"
             data-testid="OperationTable-tdStartTime"
+            :class="{
+              link: item.calculatedCreateTime
+            }"
             @click="handleClickOnRequiredTime(item)"
           >
             {{
@@ -1486,7 +1489,10 @@ const unmountCloseModal = (): void => {
   state.isShowWorkersForIzd = false;
 };
 
+// Открывает связанный объект для требуемого времени только при наличии расчетной даты.
 const handleClickOnRequiredTime = async (item: any): Promise<void> => {
+  if (!item.calculatedCreateTime) return;
+
   state.selectedId = item.entity.id;
 
   let type: IzdType = IzdType.detal;
