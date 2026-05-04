@@ -136,6 +136,7 @@ const props = withDefaults(defineProps<IPaginationTableProps>(), {
   items: () => [],
   title: '',
   count: 0,
+  searchString: '',
   subTypeId: null,
   typeId: null,
   itemId: null,
@@ -147,7 +148,7 @@ const props = withDefaults(defineProps<IPaginationTableProps>(), {
 const state = reactive({
   isActive: false,
   page: 0,
-  searchString: '',
+  searchString: props.searchString,
   isTableScrolling: false
 });
 
@@ -253,7 +254,7 @@ const callPagination = (event: Event): void => {
 };
 
 const handleSearch = async (): Promise<void> => {
-  state.page = 0;
+  clearPaginationData();
   await updateData();
 };
 
@@ -261,6 +262,13 @@ onMounted(async () => {
   emit('unmountClearItems');
   await updateData();
 });
+
+watch(
+  () => props.searchString,
+  newValue => {
+    state.searchString = newValue || '';
+  }
+);
 
 watch(
   () => props.instans,
