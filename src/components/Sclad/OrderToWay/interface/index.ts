@@ -4,7 +4,7 @@ import {
 } from '@/components/Sclad/Order/interface';
 import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { StockOrderType } from '@pksep/zod-shared';
+import { ModelDeliveries, StockOrderType } from '@pksep/zod-shared';
 
 export interface IOrderToWayTableProps
   extends ITableProps,
@@ -26,6 +26,7 @@ export interface IOrderToWayTableOrder {
   numberOrder: string;
   numberBill?: string;
   companyId?: number;
+  delivery?: ModelDeliveries;
   type?: StockOrderType | 'delivery';
   typeColor?: TOrderToWayTableOrderColor;
   tooltips: IOrderTooltip[];

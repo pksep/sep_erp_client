@@ -129,6 +129,7 @@ const useOrderTooltip = () => {
       const name = entity.name;
 
       results.push({
+        entityId: item.entityId,
         name,
         designation: '-',
         note: item.description,
