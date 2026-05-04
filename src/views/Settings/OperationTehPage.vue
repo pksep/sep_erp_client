@@ -424,12 +424,17 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, toRaw } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  toRaw
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ModalOperationTeh from '@/components/OperationTeh/ModalOperationTeh.vue';
 import { IUser } from '@/stores/interfaces/users';
 import {
   OperationTehCutType,
@@ -439,6 +444,10 @@ import { IOperationTehOption } from '@/views/Settings/interface';
 import { IModalOperationTehForm } from '@/components/OperationTeh/interface';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
+
+const ModalOperationTeh = defineAsyncComponent(
+  () => import('@/components/OperationTeh/ModalOperationTeh.vue')
+);
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
