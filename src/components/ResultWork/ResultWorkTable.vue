@@ -309,12 +309,7 @@ import { $tt } from '@/utils/translate';
 
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
-import {
-  ActionEntityTypes,
-  ModelMarks,
-  OperationTime,
-  worksHors
-} from '@pksep/zod-shared';
+import { ActionEntityTypes, ModelMarks } from '@pksep/zod-shared';
 import type {
   IResultWorkTableEmit,
   IResultWorkTableProps
@@ -433,21 +428,6 @@ watch(
 const openDescription = (description: string): void => {
   stateNew.isShowDescriptionModal = true;
   stateNew.description = description;
-};
-
-const getTime = (operation: {
-  preTime: number;
-  helperTime: number;
-  mainTime: number;
-}): {
-  preTime: number;
-  helperTime: number;
-  mainTime: number;
-  count: number;
-} => {
-  if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0, count: 0 };
-  const ot = new OperationTime(operation);
-  return ot;
 };
 
 const handleSearch = async (newValue: string): Promise<void> => {
