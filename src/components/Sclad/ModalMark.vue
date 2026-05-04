@@ -115,6 +115,7 @@
           <span data-testid="ModalMark-FieldsDateLabel">Дата исполнения:</span>
           <YCalendar
             v-model="state.date"
+            class="modal-mark__calendar"
             data-testid="ModalMark-DatePicterCustom"
             is-small
             @change="changeDatePicter"
@@ -1084,5 +1085,9 @@ h5 {
 
 :deep(.description-textarea .input-yui-kit__input) {
   height: 140px !important;
+}
+
+.modal-mark__calendar :deep(button button) {
+  padding: 0;
 }
 </style>
