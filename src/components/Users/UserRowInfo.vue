@@ -120,13 +120,13 @@ defineExpose({
   width: 51.7%;
 }
 
+.user-row-info:not(:has(.user-row-info__del)) .user-row-info__main {
+  width: 62.2%;
+}
+
 .user-row-info__del {
   color: var(--border-color);
   width: 10.3%;
-}
-
-.user-row-info::not(:has(.user-row-info__del)) .user-row-info__title {
-  width: 48.2%;
 }
 
 .user-row-info__del_can {

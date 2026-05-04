@@ -39,13 +39,19 @@
             class="task-by-operation__label"
             data-testid="TaskByOperationMetalloworking-Content-Row-Label"
           >
-            <YCalendar
-              data-testid="TaskByOperationMetalloworking-Content-Row-Label-DateRange"
-              data-tour-id="TaskByTOperation-DateRange"
-              is-range
-              :range
-              @change="handleChange"
-            />
+            <YTooltip
+              hint="Начало работ по операции"
+              position="top-center"
+              :data-testid="`TaskByOperationMetalloworking-Content-LabelDateTime-Tooltip`"
+            >
+              <YCalendar
+                data-testid="TaskByOperationMetalloworking-Content-Row-Label-DateRange"
+                data-tour-id="TaskByTOperation-DateRange"
+                is-range
+                :range
+                @change="handleChange"
+              />
+            </YTooltip>
 
             <YBaseFilter
               v-model="stateEquipments.equipmentIds"

@@ -1,6 +1,7 @@
 <template>
   <div
     class="uni-table__wrapper"
+    :column-count="props.data.header.length"
     :data-testid="`${props.dataTestid}-Wrapper`"
     :data-tour-id="props.dataTourId"
   >

@@ -1,5 +1,10 @@
-import { ModelRevision, RevisionEntityTypes } from '@pksep/zod-shared';
+import {
+  ModelRemain,
+  ModelRevision,
+  RevisionEntityTypes
+} from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
+import { ITableEmit, ITableLoadProps } from '@/UI/interfaces/interfaces';
 
 export interface ITableRevisionProps extends IDataTestidProp {
   typeObject?: RevisionEntityTypes;
@@ -7,16 +12,22 @@ export interface ITableRevisionProps extends IDataTestidProp {
   selectedItemName?: string;
 }
 
-export interface ITableRevisionPaginationProps extends IDataTestidProp {
+export interface ITableRevisionPaginationProps
+  extends IDataTestidProp,
+    ITableLoadProps {
   isTypeChanged: boolean;
   typeObject: RevisionEntityTypes;
   totalCount: number;
-  items: any[];
+  items: (ModelRemain & {
+    articl: string;
+    attention: boolean;
+    modalQuantity: number;
+  })[];
   title: string;
   searchStringPlaceholder: string;
 }
 
-export interface IRevisionEmits {
+export interface IRevisionEmits extends ITableEmit {
   (e: 'unmount-click', data: ModelRevision): void;
   (e: 'unmount-dbl-click', data: any): void;
   (e: 'unmount', data: any): void;

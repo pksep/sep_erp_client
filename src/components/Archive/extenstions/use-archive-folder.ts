@@ -37,6 +37,7 @@ export const useArchiveTable = <T>(): {
   });
 
   const processTableData = (data: IDataType<T>): void => {
+    if (!data?.header) return;
     const headers = [...data.header, { label: 'id' }];
     const body = data.body.map((item, inx) => {
       const bodyItem: TableBodyItem = {};

@@ -12,7 +12,6 @@
         />
 
         <ArchiveTable
-          v-if="state.data !== null"
           class="archive__table"
           data-testid="Archive-Content-Table"
           :data="state.data"
