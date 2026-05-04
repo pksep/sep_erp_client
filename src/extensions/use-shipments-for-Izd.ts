@@ -89,7 +89,9 @@ const shipmentForIzd = state => {
     state.stockOrders = state.stockOrders.sort((a, b) => {
       if (!a.date_order) return Infinity;
       if (!b.date_order) return 0;
-      return new Date(a.date_order) < new Date(b.date_order) ? 1 : -1;
+      return (
+        new Date(a.date_order).getTime() - new Date(b.date_order).getTime()
+      );
     });
   };
 
