@@ -23,6 +23,8 @@ export interface IYModal extends IDataTestidProp {
   animateType?: string;
   position?: 'center' | 'right';
   onUnmountSupport?: () => void;
+  isResetFocus?: boolean;
+  displayCloseBtn?: boolean;
 }
 
 export interface IYModalEmit {
@@ -86,6 +88,10 @@ export interface IDiscontinuedState {
 export interface IModalConfirm extends IYModal {
   confirmLabel?: string;
   cancelLabel?: string;
+  autofocus?: {
+    confirm?: boolean;
+    cancel?: boolean;
+  };
 }
 
 export interface IBasePaginationTableProps extends IDataTestidProp {

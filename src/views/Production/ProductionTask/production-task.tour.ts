@@ -20,7 +20,7 @@ export const productionTaskTour: TourStep[] = [
     content: {
       title: 'Тип производства',
       description:
-        'Переключайте вид между Сборкой, Металлообработкой или просматривайте все задания одновременно.'
+        'Фильтр типа производственных заданий: все, сборка или металлообработка.'
     }
   },
 
@@ -30,7 +30,7 @@ export const productionTaskTour: TourStep[] = [
     content: {
       title: 'Таблица заданий',
       description:
-        'Основной список производственных заданий с детальной информацией по каждому из них.'
+        'Таблица производственных заданий, отсортированных по сроку выполнения.'
     }
   },
   {
@@ -38,7 +38,7 @@ export const productionTaskTour: TourStep[] = [
     content: {
       title: 'Статус задания',
       description:
-        'Фильтруйте задания по их текущему состоянию: Действующие или Архивные.'
+        'Фильтр статуса производственных заданий: текущие или архивные.'
     }
   },
 
@@ -48,51 +48,50 @@ export const productionTaskTour: TourStep[] = [
     content: {
       title: 'Поиск',
       description:
-        'Находите нужные задания по номеру ПЗ, наименованию или обозначению.'
+        'Поиск производственных заданий по номеру и связанным сущностям.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ProductionTaskTable-thPZNumber"]' },
     content: {
       title: 'Номер ПЗ',
-      description: 'Уникальный идентификатор производственного задания.'
+      description: 'Номер производственного задания.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ProductionTaskTable-thDateCreate"]' },
     content: {
       title: 'Дата создания',
-      description: 'Когда задание было сформировано в системе.'
+      description: 'Дата создания производственного задания.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ProductionTaskTable-thType"]' },
     content: {
-      title: 'Тип ПЗ',
-      description: 'Метка типа: МО (Металлообработка) или СБ (Сборка).'
+      title: 'ПЗ на Сборку/МО',
+      description: 'Тип производственного задания: МО или СБ.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ProductionTaskTable-thDueDate"]' },
     content: {
       title: 'Дата выполнения',
-      description:
-        'Срок, к которому задание должно быть завершено. Нажмите для изменения даты.'
+      description: 'Плановая дата выполнения ПЗ.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ProductionTaskTable-thDescription"]' },
     content: {
       title: 'Описание',
-      description: 'Краткая информация или комментарий к заданию.'
+      description: 'Описание или комментарий к производственному заданию.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ProductionTaskTable-thStatus"]' },
     content: {
-      title: 'Управление статусом',
+      title: 'Статус',
       description:
-        'Позволяет перенести задание в архив или увидеть его текущий статус.'
+        'Статус производственного задания и управление архивированием.'
     }
   },
 
@@ -101,8 +100,7 @@ export const productionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ProductionTask-CreateButton"]' },
     content: {
       title: 'Создание ПЗ',
-      description:
-        'Нажмите здесь, чтобы начать процесс создания нового производственного задания.'
+      description: 'Создание нового производственного задания.'
     }
   },
 
@@ -112,7 +110,7 @@ export const productionTaskTour: TourStep[] = [
     content: {
       title: 'Операции МО',
       description:
-        'Список всех технологических операций по металлообработке в рамках выбранных заданий.'
+        'Список операций металлообработки по выбранному ПЗ или текущей выборке.'
     },
     options: { placement: 'left' }
   },
@@ -120,7 +118,8 @@ export const productionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ProductionTask-Accordion-Assembly"]' },
     content: {
       title: 'Операции Сборки',
-      description: 'Список операций по сборке, сгруппированных по типам.'
+      description:
+        'Список сборочных операций по выбранному ПЗ или текущей выборке.'
     },
     options: { placement: 'left' }
   },
@@ -131,7 +130,7 @@ export const productionTaskTour: TourStep[] = [
     content: {
       title: 'Исполнители',
       description:
-        'Список сотрудников, назначенных на операции в выбранных ПЗ, с указанием их загрузки.'
+        'Сводка по исполнителям, назначенным на операции выбранного ПЗ или текущей выборки.'
     },
     options: { placement: 'left' }
   },
@@ -144,7 +143,7 @@ export const productionTaskTour: TourStep[] = [
     content: {
       title: 'Меню действий',
       description:
-        'Возможность просмотреть детальный список работ для данного исполнителя.'
+        'При клике по троеточию доступно открытие модальных окон: Смотреть ПЗ'
     },
     options: { placement: 'left' }
   },
@@ -152,7 +151,7 @@ export const productionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ProductionTask-Executors-thTabel"]' },
     content: {
       title: 'Табельный номер',
-      description: 'Уникальный номер сотрудника в системе учёта кадров.'
+      description: 'Табельный номер сотрудника.'
     },
     options: { placement: 'left' }
   },
@@ -160,7 +159,7 @@ export const productionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ProductionTask-Executors-thName"]' },
     content: {
       title: 'ФИО',
-      description: 'Имя и фамилия сотрудника, выполняющего работы.'
+      description: 'ФИО исполнителя.'
     },
     options: { placement: 'left' }
   },
@@ -169,16 +168,16 @@ export const productionTaskTour: TourStep[] = [
     content: {
       title: 'Кол-во позиций',
       description:
-        'Общее количество изделий или деталей, назначенных этому сотруднику.'
+        'Количество позиций, попавших в текущую выборку по исполнителю.'
     },
     options: { placement: 'left' }
   },
   {
     attachTo: { element: '[data-tour-id="ProductionTask-Executors-thTime"]' },
     content: {
-      title: 'Необходимое время',
+      title: 'Необходимое время на ПЗ ч/мин',
       description:
-        'Нормативное время, требуемое сотруднику для выполнения всех назначенных работ.'
+        'Расчетное время, необходимое исполнителю для выполнения работ.'
     },
     options: { placement: 'left' }
   }

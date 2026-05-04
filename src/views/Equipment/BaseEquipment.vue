@@ -7,6 +7,7 @@
           <Chip
             v-model="state.isSortedByAttention"
             class="base-equipment__chip"
+            data-tour-id="BaseEquipment-Filter-Attention"
             name="attention"
             :value="true"
           >
@@ -16,6 +17,7 @@
           <Chip
             v-model="state.isSortedByDate"
             class="base-equipment__chip"
+            data-tour-id="BaseEquipment-Filter-Date"
             name="date-create"
             :value="true"
           >
@@ -25,6 +27,7 @@
           <Chip
             v-model="state.isSortedByOwn"
             class="base-equipment__chip"
+            data-tour-id="BaseEquipment-Filter-Own"
             name="own"
             :value="true"
           >

@@ -1,5 +1,9 @@
 <template>
-  <YModal class="right-menu-modal" :open @close="handleCloseModal">
+  <YModal
+    class="right-menu-modal modal-shipments"
+    :open
+    @close="handleCloseModal"
+  >
     <div
       v-if="state.getOneShipments"
       id="print-content"
@@ -593,7 +597,7 @@ watch(
 </script>
 
 <style scoped>
-.right-menu-modal {
+.modal-shipments {
   width: max-content;
 }
 

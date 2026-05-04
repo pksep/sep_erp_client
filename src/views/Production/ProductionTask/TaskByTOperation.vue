@@ -34,7 +34,13 @@
             class="task-by-operation__label"
             data-testid="TaskByOperation-Content-Label"
           >
-            <YCalendar is-range :range @change="handleChange" />
+            <YTooltip
+              hint="Начало работ по операции"
+              position="top-center"
+              :data-testid="`TaskByOperation-Content-LabelDateTime-Tooltip`"
+            >
+              <YCalendar is-range :range @change="handleChange" />
+            </YTooltip>
 
             <YBaseFilter
               v-model="stateEquipments.equipmentIds"
