@@ -266,8 +266,6 @@ const getRenderedLineCount = (element: HTMLElement): number => {
     rect => rect.height > 0
   );
 
-  range.detach?.();
-
   return rects.length;
 };
 
@@ -446,7 +444,7 @@ watch(
 }
 
 .modal-notification--unread {
-  background: var(--primary-hover-light-color);
+  background: var(--background-light-color);
   border: 1px solid var(--primary-color);
   min-height: 164px;
   max-height: 190px;
