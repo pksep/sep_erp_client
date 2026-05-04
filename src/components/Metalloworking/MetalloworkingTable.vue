@@ -359,7 +359,10 @@
         <!-- Требуемое время готовности -->
         <YTableTd
           v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
-          class="metalloworking-table__td center link"
+          class="metalloworking-table__td center"
+          :class="{
+            link: item.calculatedCreateTime
+          }"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
           @click.stop="handleClickOnRequiredTime(item)"
         >
@@ -837,6 +840,7 @@ const handleClickOperation = (
 const handleClickOnRequiredTime = async (
   item: IMetalloworkingTableItemWithActions
 ): Promise<void> => {
+  if (!item.calculatedCreateTime) return;
   try {
     state.loader = true;
     const response = await fetchGetRelativeDateForEntity(

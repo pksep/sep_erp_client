@@ -737,8 +737,11 @@
               v-if="
                 visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)
               "
-              class="center operation-table-production-mo__td link"
+              class="center operation-table-production-mo__td"
               data-testid="OperationTable-tdUrgencyDate"
+              :class="{
+                link: item.startTime
+              }"
               @click="handleClickOnRequiredTime(item)"
             >
               {{
@@ -1605,9 +1608,12 @@ const unmountCloseModal = (): void => {
   state.selectProductionTaskId = null;
 };
 
+// Открывает связанный объект для требуемого времени только при наличии даты старта.
 const handleClickOnRequiredTime = async (
   item: IGetDeficitsDetalByProductionTask
 ): Promise<void> => {
+  if (!item.startTime) return;
+
   state.selectedId = item.detalId;
 
   state.selecteEntityType = IzdType.detal;

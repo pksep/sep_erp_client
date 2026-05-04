@@ -974,8 +974,11 @@
                 v-if="
                   visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)
                 "
-                class="operation-table-production__td center link"
+                class="operation-table-production__td center"
                 data-testid="OperationTableProduction-tdUrgencyDate"
+                :class="{
+                  link: productionItem.calculatedCreateTime
+                }"
                 :rowspan="1"
                 @click="handleClickOnRequiredTime(productionItem)"
               >
@@ -1792,7 +1795,10 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
     emit('unmount-change-operations', operations, state.assembleId);
 };
 
+// Открывает связанный объект для требуемого времени только при наличии расчетной даты.
 const handleClickOnRequiredTime = async (item: any): Promise<void> => {
+  if (!item.calculatedCreateTime) return;
+
   state.selectedId = item.entity.id;
   let type: IzdType = IzdType.detal;
 
