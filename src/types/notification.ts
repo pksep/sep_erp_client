@@ -86,3 +86,10 @@ export interface IRoleNotificationSetting {
   createdAt?: string;
   updatedAt?: string;
 }
+
+/**
+ * Пропсы модального окна уведомлений.
+ */
+export interface INotificationModalProps {
+  open: boolean;
+}

@@ -15,7 +15,6 @@ export const useNotificationStore = defineStore('notification', {
   state: () => ({
     _notifications: [] as INotification[],
     _unreadCount: 0,
-    _isModalOpen: false,
     _isLoading: false,
     _socket: null as Socket | null,
 
@@ -60,7 +59,6 @@ export const useNotificationStore = defineStore('notification', {
     hasMore: state => state._hasMore,
 
     getUnreadCount: state => state._unreadCount,
-    isModalOpen: state => state._isModalOpen,
     isLoading: state => state._isLoading
   },
 
@@ -234,20 +232,6 @@ export const useNotificationStore = defineStore('notification', {
         console.error('Ошибка загрузки счётчика непрочитанных:', err);
         return this._unreadCount;
       }
-    },
-
-    /** Открыть/закрыть модальное окно уведомлений */
-    toggleModal() {
-      this._isModalOpen = !this._isModalOpen;
-      if (this._isModalOpen) {
-        this.loadNotifications();
-      }
-    },
-
-    /** Закрыть модальное окно */
-    closeModal() {
-      this._isModalOpen = false;
-      this.resetPagination();
     },
 
     /** Отметить одно уведомление как прочитанное */

@@ -3,7 +3,7 @@
     class="notification-modal"
     data-testid="NotificationModal"
     display-close-btn
-    :open="notificationStore.isModalOpen"
+    :open="props.open"
     @unmount-close="close"
   >
     <template #title>Уведомления</template>
@@ -126,6 +126,7 @@ import {
 import { useNotificationStore } from '@/stores/erp-notifications';
 import type {
   INotification,
+  INotificationModalProps,
   NotificationEntityModalType
 } from '@/types/notification';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -136,6 +137,8 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 
 const notificationStore = useNotificationStore();
+const props = defineProps<INotificationModalProps>();
+const emit = defineEmits(['close']);
 const loadMoreTrigger = useTemplateRef<HTMLElement | null>('loadMoreTrigger');
 
 const observeLoadMoreTrigger = () => {
@@ -171,7 +174,7 @@ const state = reactive({
 });
 
 const close = (): void => {
-  notificationStore.closeModal();
+  emit('close');
 };
 
 const onItemClick = (item: INotification): void => {
@@ -213,10 +216,7 @@ const unmountCloseModal = (): void => {
 };
 
 watch(
-  () => [
-    notificationStore.isModalOpen,
-    notificationStore.getNotifications.length
-  ],
+  () => [props.open, notificationStore.getNotifications.length],
   async ([isOpen]) => {
     intersectionObserver.disconnect();
 
@@ -230,7 +230,7 @@ watch(
 );
 
 onMounted(async () => {
-  if (notificationStore.isModalOpen) {
+  if (props.open) {
     await observeLoadMoreTrigger();
   }
 });
