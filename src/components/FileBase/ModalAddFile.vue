@@ -448,6 +448,8 @@ const addFiles = async (getFormData = 'pushfile') => {
     showMessage('', 'Произошла ошибка при загрузке файлов', 'e');
     state.loader = false;
     return;
+  } else {
+    showMessage('', 'Файлы успешно загружены', 's');
   }
 
   emit('unmount', {
