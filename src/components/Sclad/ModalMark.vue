@@ -1090,4 +1090,8 @@ h5 {
 .modal-mark__calendar :deep(button button) {
   padding: 0;
 }
+
+.modal-mark__calendar :deep(.date-picker-yui-kit__header-btn) {
+  --header-padding: 9px 10px;
+}
 </style>
