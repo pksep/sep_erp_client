@@ -1,3 +1,4 @@
+import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import useNotificationApi from '@/api/notification-api';
 import type { INotification } from '@/types/notification';
@@ -6,312 +7,323 @@ import { useAuthStore } from './auth';
 import { v4 as uuidv4 } from 'uuid';
 
 const api = useNotificationApi();
-
 const bc = new BroadcastChannel('notifications-channel');
-
 const TAB_ID = uuidv4();
+const PAGE_SIZE = 20;
+const NOTIFICATION_LIMIT = 50;
 
-export const useNotificationStore = defineStore('notification', {
-  state: () => ({
-    _notifications: [] as INotification[],
-    _unreadCount: 0,
-    _isLoading: false,
-    _socket: null as Socket | null,
-
-    _notificationQueue: [] as INotification[],
-    _queueTimer: null as ReturnType<typeof setTimeout> | null,
-
-    _hasMore: true,
-    _pageSize: 20,
-    _lastUnreadRequestId: 0,
-    _broadcastTimer: null as ReturnType<typeof setTimeout> | null
-  }),
-
-  getters: {
-    allSortedNotifications: state => {
-      return [...state._notifications].sort((a, b) => {
-        if (a.isRead !== b.isRead) return a.isRead ? 1 : -1;
-        return (
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
-      });
-    },
-
-    unreadNotifications: state => {
-      return [...state._notifications]
-        .filter(n => !n.isRead)
-        .sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
-    },
-
-    readNotifications: state => {
-      return [...state._notifications]
-        .filter(n => n.isRead)
-        .sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
-    },
-
-    getNotifications: state => state._notifications,
-    hasMore: state => state._hasMore,
-
-    getUnreadCount: state => state._unreadCount,
-    isLoading: state => state._isLoading
-  },
-
-  actions: {
-    /**
-     * Cross-tab synchronization setup
-     */
-    initCrossTabSync() {
-      bc.onmessage = event => {
-        if (!event.data) return;
-
-        if (event.data.from === TAB_ID) return;
-
-        if (event.data.type === 'UNREAD_UPDATED') {
-          this.setUnreadCount(event.data.count);
-        }
-
-        if (event.data.type === 'SYNC_UNREAD') {
-          this.loadUnreadCount();
-        }
-
-        if (event.data.type === 'SYNC_NOTIFICATIONS') {
-          this.loadNotifications();
-        }
-      };
-
-      window.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          this.loadUnreadCount();
-        }
-      });
-    },
-
-    setUnreadCount(count: number) {
-      this._unreadCount = count;
-    },
-
-    syncUnreadCount(count: number) {
-      this.setUnreadCount(count);
-      this.broadcastUnread(count);
-    },
-
-    broadcastUnread(count: number) {
-      if (this._broadcastTimer) {
-        clearTimeout(this._broadcastTimer);
-      }
-
-      this._broadcastTimer = setTimeout(() => {
-        bc.postMessage({
-          type: 'UNREAD_UPDATED',
-          count,
-          from: TAB_ID
-        });
-      }, 50);
-    },
-
-    resetPagination() {
-      this._hasMore = true;
-      this._notifications = [];
-    },
-
-    async loadMore() {
-      if (this._isLoading) return;
-
-      this._isLoading = true;
-
-      try {
-        const offset = this._notifications.length;
-
-        const batch = await api.fetchNotifications(offset);
-        const enriched = await api.enrichNotifications(batch);
-
-        const sorted = enriched.sort((a, b) => {
-          if (a.isRead !== b.isRead) {
-            return a.isRead ? 1 : -1;
-          }
-          return (
-            new Date(b.createdAt as string).getTime() -
-            new Date(a.createdAt as string).getTime()
-          );
-        });
-
-        this._notifications.push(...sorted);
-
-        this._hasMore = batch.length >= this._pageSize;
-      } catch (err) {
-        console.error('Ошибка loadMore:', err);
-      } finally {
-        this._isLoading = false;
-      }
-    },
-
-    async loadNotifications(offset = 0) {
-      this._isLoading = true;
-
-      try {
-        if (offset === 0) {
-          this.resetPagination();
-        }
-
-        const batch = await api.fetchNotifications(offset);
-        const enriched = await api.enrichNotifications(batch);
-        this._notifications = enriched.sort((a, b) => {
-          if (a.isRead !== b.isRead) {
-            return a.isRead ? 1 : -1;
-          }
-          return (
-            new Date(b.createdAt as string).getTime() -
-            new Date(a.createdAt as string).getTime()
-          );
-        });
-
-        this._hasMore = batch.length >= this._pageSize;
-      } catch (err) {
-        console.error('Ошибка загрузки уведомлений:', err);
-      } finally {
-        this._isLoading = false;
-      }
-    },
-
-    enqueueNotification(notification: INotification) {
-      this._notificationQueue.push(notification);
-
-      if (!this._queueTimer) {
-        this._queueTimer = setTimeout(() => this.flushQueue(), 100);
-      }
-    },
-
-    async flushQueue() {
-      const batch = [...this._notificationQueue];
-      this._notificationQueue.length = 0;
-      this._queueTimer = null;
-
-      try {
-        const enrichedMap = await api.enrichNotifications(batch);
-
-        enrichedMap.forEach((item: INotification) => {
-          this._notifications.unshift(item);
-        });
-
-        if (this._notifications.length > 50) {
-          this._notifications.length = 50;
-        }
-
-        const count = await this.loadUnreadCount();
-
-        this.setUnreadCount(count);
-
-        this.broadcastUnread(count);
-      } catch (e) {
-        console.error('Batch enrichment failed', e);
-        batch.forEach(n => this._notifications.unshift(n));
-      }
-    },
-
-    /** Загрузить количество непрочитанных уведомлений (для бейджа) */
-    async loadUnreadCount(): Promise<number> {
-      const requestId = ++this._lastUnreadRequestId;
-
-      try {
-        const result = await api.fetchUnreadCount();
-
-        // защита от race condition
-        if (requestId !== this._lastUnreadRequestId) {
-          return this._unreadCount;
-        }
-
-        this._unreadCount = result.count;
-        return result.count;
-      } catch (err) {
-        console.error('Ошибка загрузки счётчика непрочитанных:', err);
-        return this._unreadCount;
-      }
-    },
-
-    /** Отметить одно уведомление как прочитанное */
-    async markRead(notificationUuid: string) {
-      try {
-        await api.markAsRead(notificationUuid);
-
-        const item = this._notifications.find(n => n.uuid === notificationUuid);
-        if (item) item.isRead = true;
-
-        const count = await this.loadUnreadCount();
-
-        this.setUnreadCount(count);
-
-        this.broadcastUnread(count);
-      } catch (err) {
-        console.error('Ошибка отметки уведомления:', err);
-      }
-    },
-
-    /** Настройка WebSocket соединения для получения уведомлений в реальном времени */
-    setupWebSockets() {
-      const authStore = useAuthStore();
-      const token = authStore.getAuth?.token;
-
-      if (!token) {
-        console.warn('WebSocket: токен отсутствует, соединение невозможно');
-        this.cleanupWebSockets();
-        return;
-      }
-
-      // Если сокет уже есть, не пересоздаем его без необходимости
-      // В будущем можно добавить проверку соответствия токена,
-      // но для простоты принудительно пересоздаем при вызове из вотчера
-      this.cleanupWebSockets();
-
-      const url = import.meta.env.VITE_NOTIFICATION_SERVICE_URL;
-
-      this._socket = io(url, {
-        path: '/api/ws/notifications',
-        auth: {
-          token: `Bearer ${token}`
-        },
-        transports: ['websocket'],
-        reconnection: true,
-        reconnectionAttempts: 5
-      });
-
-      this._socket.on('connect', () => {
-        console.log('WebSocket: подключено к сервису уведомлений');
-        this.loadUnreadCount();
-      });
-
-      this._socket.on('notification', async (notification: INotification) => {
-        if (!notification.isRead) {
-          this.syncUnreadCount(this._unreadCount + 1);
-        }
-
-        this.enqueueNotification(notification);
-
-        const count = await this.loadUnreadCount();
-
-        this.syncUnreadCount(count);
-      });
-
-      this._socket.on('disconnect', reason => {
-        console.log('WebSocket: отключено от сервиса уведомлений:', reason);
-      });
-
-      this._socket.on('connect_error', err => {
-        console.error('WebSocket: ошибка подключения:', err.message);
-      });
-    },
-
-    /** Закрытие WebSocket соединения */
-    cleanupWebSockets() {
-      if (this._socket) {
-        this._socket.disconnect();
-        this._socket = null;
-      }
+/**
+ * Сортирует уведомления так, чтобы непрочитанные были сверху.
+ */
+const sortNotifications = (items: INotification[]): INotification[] => {
+  return [...items].sort((a, b) => {
+    if (a.isRead !== b.isRead) {
+      return a.isRead ? 1 : -1;
     }
-  }
+
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+};
+
+export const useNotificationStore = defineStore('notification', () => {
+  const notifications = ref<INotification[]>([]);
+  const unreadCount = ref(0);
+  const isLoading = ref(false);
+  const hasMore = ref(true);
+
+  let socket: Socket | null = null;
+  let notificationQueue: INotification[] = [];
+  let queueTimer: ReturnType<typeof setTimeout> | null = null;
+  let lastUnreadRequestId = 0;
+  let broadcastTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const allSortedNotifications = computed(() =>
+    sortNotifications(notifications.value)
+  );
+
+  const unreadNotifications = computed(() =>
+    notifications.value
+      .filter(notification => !notification.isRead)
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      )
+  );
+
+  const readNotifications = computed(() =>
+    notifications.value
+      .filter(notification => notification.isRead)
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      )
+  );
+
+  const getNotifications = computed(() => notifications.value);
+  const getUnreadCount = computed(() => unreadCount.value);
+
+  /**
+   * Настройка синхронизации непрочитанных уведомлений между вкладками.
+   */
+  const initCrossTabSync = (): void => {
+    bc.onmessage = event => {
+      if (!event.data) return;
+
+      if (event.data.from === TAB_ID) return;
+
+      if (event.data.type === 'UNREAD_UPDATED') {
+        setUnreadCount(event.data.count);
+      }
+
+      if (event.data.type === 'SYNC_UNREAD') {
+        void loadUnreadCount();
+      }
+
+      if (event.data.type === 'SYNC_NOTIFICATIONS') {
+        void loadNotifications();
+      }
+    };
+
+    window.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        void loadUnreadCount();
+      }
+    });
+  };
+
+  const setUnreadCount = (count: number): void => {
+    unreadCount.value = count;
+  };
+
+  const syncUnreadCount = (count: number): void => {
+    setUnreadCount(count);
+    broadcastUnread(count);
+  };
+
+  const broadcastUnread = (count: number): void => {
+    if (broadcastTimer) {
+      clearTimeout(broadcastTimer);
+    }
+
+    broadcastTimer = setTimeout(() => {
+      bc.postMessage({
+        type: 'UNREAD_UPDATED',
+        count,
+        from: TAB_ID
+      });
+    }, 50);
+  };
+
+  const resetPagination = (): void => {
+    hasMore.value = true;
+    notifications.value = [];
+  };
+
+  const loadMore = async (): Promise<void> => {
+    if (isLoading.value) return;
+
+    isLoading.value = true;
+
+    try {
+      const offset = notifications.value.length;
+      const batch = await api.fetchNotifications(offset);
+      const enriched = await api.enrichNotifications(batch);
+
+      notifications.value.push(...sortNotifications(enriched));
+      hasMore.value = batch.length >= PAGE_SIZE;
+    } catch (err) {
+      console.error('Ошибка loadMore:', err);
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  const loadNotifications = async (offset = 0): Promise<void> => {
+    isLoading.value = true;
+
+    try {
+      if (offset === 0) {
+        resetPagination();
+      }
+
+      const batch = await api.fetchNotifications(offset);
+      const enriched = await api.enrichNotifications(batch);
+
+      notifications.value = sortNotifications(enriched);
+      hasMore.value = batch.length >= PAGE_SIZE;
+    } catch (err) {
+      console.error('Ошибка загрузки уведомлений:', err);
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  const enqueueNotification = (notification: INotification): void => {
+    notificationQueue.push(notification);
+
+    if (!queueTimer) {
+      queueTimer = setTimeout(() => {
+        void flushQueue();
+      }, 100);
+    }
+  };
+
+  const flushQueue = async (): Promise<void> => {
+    const batch = [...notificationQueue];
+    notificationQueue = [];
+    queueTimer = null;
+
+    try {
+      const enrichedNotifications = await api.enrichNotifications(batch);
+
+      enrichedNotifications.forEach(item => {
+        notifications.value.unshift(item);
+      });
+
+      if (notifications.value.length > NOTIFICATION_LIMIT) {
+        notifications.value.length = NOTIFICATION_LIMIT;
+      }
+
+      const count = await loadUnreadCount();
+      setUnreadCount(count);
+      broadcastUnread(count);
+    } catch (error) {
+      console.error('Batch enrichment failed', error);
+      batch.forEach(notification => notifications.value.unshift(notification));
+    }
+  };
+
+  /**
+   * Загрузить количество непрочитанных уведомлений для бейджа.
+   */
+  const loadUnreadCount = async (): Promise<number> => {
+    const requestId = ++lastUnreadRequestId;
+
+    try {
+      const result = await api.fetchUnreadCount();
+
+      // защита от race condition
+      if (requestId !== lastUnreadRequestId) {
+        return unreadCount.value;
+      }
+
+      unreadCount.value = result.count;
+      return result.count;
+    } catch (error) {
+      console.error('Ошибка загрузки счётчика непрочитанных:', error);
+      return unreadCount.value;
+    }
+  };
+
+  /**
+   * Отметить одно уведомление как прочитанное.
+   */
+  const markRead = async (notificationUuid: string): Promise<void> => {
+    try {
+      await api.markAsRead(notificationUuid);
+
+      const item = notifications.value.find(
+        notification => notification.uuid === notificationUuid
+      );
+
+      if (item) {
+        item.isRead = true;
+      }
+
+      const count = await loadUnreadCount();
+      setUnreadCount(count);
+      broadcastUnread(count);
+    } catch (error) {
+      console.error('Ошибка отметки уведомления:', error);
+    }
+  };
+
+  /**
+   * Настройка WebSocket соединения для получения уведомлений в реальном времени.
+   */
+  const setupWebSockets = (): void => {
+    const authStore = useAuthStore();
+    const token = authStore.getAuth?.token;
+
+    if (!token) {
+      console.warn('WebSocket: токен отсутствует, соединение невозможно');
+      cleanupWebSockets();
+      return;
+    }
+    // Если сокет уже есть, не пересоздаем его без необходимости
+    // В будущем можно добавить проверку соответствия токена,
+    // но для простоты принудительно пересоздаем при вызове из вотчера
+    cleanupWebSockets();
+
+    const url = import.meta.env.VITE_NOTIFICATION_SERVICE_URL;
+
+    socket = io(url, {
+      path: '/api/ws/notifications',
+      auth: {
+        token: `Bearer ${token}`
+      },
+      transports: ['websocket'],
+      reconnection: true,
+      reconnectionAttempts: 5
+    });
+
+    socket.on('connect', () => {
+      console.log('WebSocket: подключено к сервису уведомлений');
+      void loadUnreadCount();
+    });
+
+    socket.on('notification', async (notification: INotification) => {
+      if (!notification.isRead) {
+        syncUnreadCount(unreadCount.value + 1);
+      }
+
+      enqueueNotification(notification);
+
+      const count = await loadUnreadCount();
+      syncUnreadCount(count);
+    });
+
+    socket.on('disconnect', reason => {
+      console.log('WebSocket: отключено от сервиса уведомлений:', reason);
+    });
+
+    socket.on('connect_error', error => {
+      console.error('WebSocket: ошибка подключения:', error.message);
+    });
+  };
+
+  /**
+   * Закрытие WebSocket соединения.
+   */
+  const cleanupWebSockets = (): void => {
+    if (socket) {
+      socket.disconnect();
+      socket = null;
+    }
+  };
+
+  return {
+    notifications,
+    unreadCount,
+    isLoading,
+    hasMore,
+    allSortedNotifications,
+    unreadNotifications,
+    readNotifications,
+    getNotifications,
+    getUnreadCount,
+    initCrossTabSync,
+    setUnreadCount,
+    syncUnreadCount,
+    broadcastUnread,
+    resetPagination,
+    loadMore,
+    loadNotifications,
+    enqueueNotification,
+    flushQueue,
+    loadUnreadCount,
+    markRead,
+    setupWebSockets,
+    cleanupWebSockets
+  };
 });
