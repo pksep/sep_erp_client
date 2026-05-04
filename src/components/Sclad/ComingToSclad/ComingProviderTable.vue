@@ -270,7 +270,7 @@ const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
  */
 const unmountSearch = (value: string): void => emit('unmount-search', value);
 
-watch([() => props.items, () => props.hideIds], () => {
+watch([() => props.items, () => props.hideIds, () => props.provider], () => {
   init();
 });
 
@@ -364,6 +364,13 @@ const setAllSelected = (): void => {
  * Инициализирует данные
  */
 const init = (): void => {
+  if (!isProviderSelected.value) {
+    state.items = [];
+    state.isAllSelected = false;
+    emit('unmount-select', []);
+    return;
+  }
+
   const oldSelectedItems = selectedItems.value.map(item => item.id);
   state.items = getProviderItemsComing(props.items);
 

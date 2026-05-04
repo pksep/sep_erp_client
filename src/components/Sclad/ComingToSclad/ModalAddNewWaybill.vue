@@ -134,6 +134,7 @@
               <YSwitch
                 class="modal-add-new-waybill__switch"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Switch`"
+                :default-value="stateProvider.typeEntity"
                 :items="switchTypeEntityItems"
                 @change="unmountSwitchTypeEntity"
               />
@@ -142,6 +143,7 @@
                 v-if="stateProvider.typeEntity === RecourcesEntityEnum.material"
                 class="modal-add-new-waybill__switch"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Switch`"
+                :default-value="stateProvider.typeDirection"
                 :items="switchTypeDirectionItems"
                 @change="unmountSwitchTypeDirection"
               />
@@ -304,7 +306,7 @@ import {
   WaybilTypeComingEnums
 } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
-import ModalListWayBillProviders from './ModalListWayBillProviders.vue';
+import ModalListWayBillProviders from '@/components/Sclad/ComingToSclad/ModalListWayBillProviders.vue';
 defineOptions({
   name: 'ModalAddNewWaybill'
 });
@@ -356,6 +358,8 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
           break;
 
         case WaybilTypeComingEnums.provider: {
+          clearProviderTableData();
+
           if (stateProvider.selectedProvider?.id) {
             const types = stateProvider.selectedProvider?.type;
 
@@ -373,8 +377,6 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
             );
 
             state.allProviderItems = mapDeliveriesToProviderItems(deliveries);
-            state.selectedProviderComing = [];
-            state.choosedProviderComing = [];
             setProviderItems(state.allProviderItems);
           }
           break;
@@ -442,6 +444,7 @@ const {
   unmountSwitchTypeEntity,
   switchTypeDirectionItems,
   switchTypeEntityItems,
+  resetTableFilters: resetProviderTableFilters,
   resetFilters: resetProviderFilters,
   setItems: setProviderItems,
   filteredItems: filteredProviderItems
@@ -651,6 +654,26 @@ const unmountSelecteKits = async (assembleId: number): Promise<void> => {
 };
 
 /**
+ * Очищает данные таблицы и выбранных позиций поставщика.
+ */
+const clearProviderTableData = (): void => {
+  state.allProviderItems = [];
+  state.selectedProviderComing = [];
+  state.choosedProviderComing = [];
+  setProviderItems([]);
+};
+
+/**
+ * Сбрасывает фильтры поставщика к начальному состоянию.
+ * Используется при выборе или смене поставщика, чтобы всегда показывать
+ * таблицу в режиме "Материалы" -> "Все".
+ */
+const resetProviderTableState = (): void => {
+  resetProviderTableFilters();
+  clearProviderTableData();
+};
+
+/**
  * Обрабатывает сохранение наборов сборки
  */
 const unmountSaveKits = (kits: IKitAssemble[]): void => {
@@ -664,16 +687,14 @@ const unmountSaveKits = (kits: IKitAssemble[]): void => {
  * @param provider
  */
 const unmountChangeProvider = async (provider: ModelCompany): Promise<void> => {
-  stateProvider.selectedProvider = provider;
+  resetProviderTableState();
 
   if (!provider?.id) {
-    state.allProviderItems = [];
-    state.selectedProviderComing = [];
-    state.choosedProviderComing = [];
-    setProviderItems([]);
+    stateProvider.selectedProvider = null;
     return;
   }
 
+  stateProvider.selectedProvider = provider;
   await fetchProviderItemsComing();
 };
 
@@ -682,8 +703,7 @@ const unmountChangeProvider = async (provider: ModelCompany): Promise<void> => {
  */
 const unmountClearProvider = (): void => {
   stateProvider.selectedProvider = null;
-  state.allProviderItems = [];
-  setProviderItems([]);
+  clearProviderTableData();
   resetFilters();
 };
 
@@ -1026,6 +1046,11 @@ const init = async (): Promise<void> => {
   // clearPagination();
   state.isSclad = props.type !== WaybilTypeComingEnums.provider;
 
+  if (props.type === WaybilTypeComingEnums.provider) {
+    stateProvider.selectedProvider = null;
+    resetProviderTableState();
+  }
+
   if (props.parentData) {
     stateAssemble.parentId = props.parentData.parentId;
     stateMetalloworking.parentId = props.parentData.parentId;
@@ -1106,10 +1131,9 @@ watch(
     } else {
       state.allComing = [];
       state.oldComing = [];
+      clearProviderTableData();
       state.selectedComing = [];
-      state.selectedProviderComing = [];
       state.choosedComing = [];
-      state.choosedProviderComing = [];
       state.assembleKits = {};
       resetFilters();
       clearPagination();

@@ -184,17 +184,29 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
   };
 
   /**
-   * Сбрасывает фильтров
+   * Сбрасывает фильтры таблицы поставщика к значениям по умолчанию.
+   * Выбранный поставщик при этом сохраняется.
    */
-  const resetFilters = (): void => {
+  const resetTableFilters = (): void => {
     state.typeEntity = RecourcesEntityEnum.material;
     state.typeDirection = 'all';
-    state.selectedProvider = null;
     state.searchString = '';
     state.choosedProviderComing = [];
   };
 
-  const setItems = (items: IProviderItem[]) => {
+  /**
+   * Сбрасывает фильтры и выбранного поставщика
+   */
+  const resetFilters = (): void => {
+    resetTableFilters();
+    state.selectedProvider = null;
+  };
+
+  /**
+   * Обновляет исходный список строк для таблицы поставщика.
+   * @param items
+   */
+  const setItems = (items: IProviderItem[]): void => {
     sourceItems.value = items;
   };
 
@@ -243,6 +255,7 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
     unmountSwitchTypeEntity,
     switchTypeDirectionItems,
     switchTypeEntityItems,
+    resetTableFilters,
     resetFilters
   };
 };
