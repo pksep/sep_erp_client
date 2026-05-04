@@ -351,7 +351,6 @@ const useOrderToWayTable = (
       id: item.id,
       isSelected: false,
       companyId: item.company_id,
-      delivery: item,
       numberOrder,
       numberBill,
       type,

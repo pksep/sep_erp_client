@@ -1,7 +1,6 @@
 import { StockOrderType } from '@pksep/zod-shared';
 
 export interface IOrderTooltip {
-  entityId?: number;
   designation: string;
   name: string;
   quantity: number;

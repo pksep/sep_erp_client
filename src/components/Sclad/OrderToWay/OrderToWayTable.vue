@@ -97,7 +97,7 @@
           v-for="(material, idx) in state.orders"
           :key="material.id"
           :data-testid="`${dataTestid}-Tooltip${material.id}`"
-          :items="getTooltipItems(material)"
+          :items="material.tooltips"
           :total-sum="0"
           :type="material.tooltipType"
         >
@@ -223,7 +223,6 @@
 </template>
 
 <script setup lang="ts">
-import { IOrderTooltip } from '@/components/Sclad/Order/interface';
 import OrderTooltip from '@/components/Sclad/Order/OrderTooltip.vue';
 import {
   IOrderToWayTableEmit,
@@ -231,7 +230,6 @@ import {
   IOrderToWayTableProps
 } from '@/components/Sclad/OrderToWay/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { ItemTypeEnum } from '@/utils/enums';
 import {
   computed,
   defineAsyncComponent,
@@ -320,37 +318,6 @@ const setAllSelected = (): void => {
   const isAllSelected = state.orders.every(order => order.isSelected);
 
   state.isAllSelected = isAllSelected;
-};
-
-/**
- * Возвращает элементы подсказки с корректным количеством для материалов в поставках.
- * Для страницы "Заказано/в пути" у материалов берем quantity из связанной delivery.
- * @param order
- * @returns
- */
-const getTooltipItems = (order: IOrderToWayTableOrder): IOrderTooltip[] => {
-  if (order.type !== 'delivery' || !order.delivery?.materials?.length) {
-    return order.tooltips;
-  }
-
-  return order.tooltips.map(item => {
-    if (item.typeLabel !== ItemTypeEnum.material || !item.entityId) {
-      return item;
-    }
-
-    const material = order.delivery?.materials?.find(
-      deliveryMaterial => deliveryMaterial.id === item.entityId
-    );
-
-    if (!material) {
-      return item;
-    }
-
-    return {
-      ...item,
-      quantity: Number(material.quantity || 0)
-    };
-  });
 };
 
 const setMaterial = (): void => {

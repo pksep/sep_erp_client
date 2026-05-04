@@ -129,13 +129,12 @@ const useOrderTooltip = () => {
       const name = entity.name;
 
       results.push({
-        entityId: item.entityId,
         name,
         designation: '-',
         note: item.description,
         edShortName,
         typeLabel,
-        quantity: item.quantity,
+        quantity: Number(item.quantity || 0) - Number(item.shipped || 0),
         sum: item.sum
       });
     }
