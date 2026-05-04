@@ -192,17 +192,29 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
-import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  useTemplateRef,
+  watch
+} from 'vue';
 import { useContactsStore } from '@/stores/contacts';
-import ModalContact from '@/components/Contact/ModalContact.vue';
 import { ITableContactProps } from '@/views/Contact/interfaces/interface';
 import { getEmails } from '@/utils/requisites';
-import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { EnumCompanyType } from '@pksep/zod-shared';
 import { IContactWithCompany } from '@/stores/interfaces/contacts';
 import { TableNew } from '@pksep/yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+
+const ModalContact = defineAsyncComponent(
+  () => import('@/components/Contact/ModalContact.vue')
+);
+const ModalCompany = defineAsyncComponent(
+  () => import('@/components/Company/ModalCompany.vue')
+);
 
 const contactStore = useContactsStore();
 

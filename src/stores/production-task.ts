@@ -203,23 +203,6 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result.data;
     },
-    async fetchGetProductionTaskPagination(
-      data: GetProductionTaskDtoZodType
-    ): Promise<IPaginationReturnData<ModelProductionTask>> {
-      const result = await Reqi(`api/production-task/list`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (!result) return null;
-      this.refreshProductionTask(result);
-      return result;
-    },
-
     async fetchGetProductionTaskWithOperationsPagination(
       data: GetProductionTaskDtoZodType
     ): Promise<IPaginationReturnData<ModelProductionTask>> {

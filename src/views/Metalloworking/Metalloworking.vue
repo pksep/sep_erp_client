@@ -236,9 +236,14 @@ import {
   OrderTypeEnum,
   ProductionOperationType
 } from '@pksep/zod-shared';
-import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
-import ModalUsersList from '@/components/Users/ModalListUser.vue';
-import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations.vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useMetalloworkinTable from '@/components/Metalloworking/extensions/use-metalloworking-table';
@@ -247,12 +252,22 @@ import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import MetalloworkingTable from '@/components/Metalloworking/MetalloworkingTable.vue';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { showMessage } from '@/utils';
 import { useTour } from '@/extensions/use-tour';
 import { metalloworkingTour } from './metalloworking.tour';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
+
+const ModalUsersList = defineAsyncComponent(
+  () => import('@/components/Users/ModalListUser.vue')
+);
+const ModalWorkingsOperations = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalWorkingsOperations.vue')
+);
+
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
 
 const authStore = useAuthStore();
 

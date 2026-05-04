@@ -162,7 +162,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, watch } from 'vue';
+import { defineAsyncComponent, onMounted, reactive, watch } from 'vue';
 import {
   ActionEntityTypes,
   eSelectSpan,
@@ -177,18 +177,35 @@ import {
 } from '@pksep/zod-shared';
 import { useSpecificationStore } from '@/stores/specification';
 import { useAccessories } from '@/extensions/items/use-info-accessories';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalEquipment from '@/components/Equipment/ModalInformation.vue';
-import ModalCompany from '@/components/Company/ModalCompany.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
-import ModalInventaryInformation from '@/components/Inventary/ModalInformation.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import type { IAccessoryProps } from './interface/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal')
+);
+const ModalEquipment = defineAsyncComponent(
+  () => import('@/components/Equipment/ModalInformation')
+);
+const ModalCompany = defineAsyncComponent(
+  () => import('@/components/Company/ModalCompany')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct')
+);
+const ModalMaterialInformation = defineAsyncComponent(
+  () => import('@/components/Materials/ModalMaterialInformation')
+);
+const ModalInstrumentInformation = defineAsyncComponent(
+  () => import('@/components/Instrument/ModalInstrumentInformation')
+);
+const ModalInventaryInformation = defineAsyncComponent(
+  () => import('@/components/Inventary/ModalInformation')
+);
 
 const specificationStore = useSpecificationStore();
 

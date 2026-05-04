@@ -57,13 +57,6 @@ export const companyBaseTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="BaseCompany-Table-Search"]' },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск компании по ИНН или наименованию.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="BaseCompany-Table-Check"]' },
     content: {
       title: 'Выбор',
@@ -96,6 +89,13 @@ export const companyBaseTour: TourStep[] = [
     content: {
       title: 'Дата создания',
       description: 'Дата добавления компании в базу.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="BaseCompany-Table-Search"]' },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск компании по ИНН или наименованию.'
     }
   },
   {

@@ -289,11 +289,10 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
+import { defineAsyncComponent, reactive, watch } from 'vue';
 import { toPascalCase } from '@/utils';
 import { $tt } from '@/utils/translate';
 
-import ModalDescription from '@/UI/ModalDescription.vue';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
 import {
@@ -305,17 +304,29 @@ import type {
   IResultWorkTableEmit,
   IResultWorkTableProps
 } from './interfaces/interfaces';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
-import ModalUserInfo from '../Users/ModalUserInfo.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { resultWorkItems } from '@/components/ResultWork/result-work-items';
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+
+const ModalDescription = defineAsyncComponent(
+  () => import('@/UI/ModalDescription.vue')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalUserInfo = defineAsyncComponent(
+  () => import('../Users/ModalUserInfo.vue')
+);
 
 const props = defineProps<IResultWorkTableProps>();
 const emit = defineEmits<IResultWorkTableEmit>();

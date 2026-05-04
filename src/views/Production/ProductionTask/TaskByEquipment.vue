@@ -221,9 +221,7 @@ const { configTables, isSending } = storeToRefs(tableStore);
 const { fetchSetEquipmentToProductionTaskItem } = useProductionTask();
 
 const { date, handleChange } = useCalendar({
-  defaultDate: await fetchGetStartTimeDetalByEquipmentId(
-    +route.params.equipmentId
-  ).then(res => new Date(res?.time || Date.now()))
+  defaultDate: new Date()
 });
 
 const { setQueries } = useFilters();
@@ -770,6 +768,21 @@ onMounted(async () => {
   if (!props.equipmentId || props.equipmentId === 'null') {
     showMessage('', 'Не верно переданы параметры', 'w');
     return router.go(-1);
+  }
+
+  try {
+    const res = await fetchGetStartTimeDetalByEquipmentId(
+      +route.params.equipmentId
+    );
+
+    date.value = new Date(res?.time || Date.now());
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
 });
 </script>

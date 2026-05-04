@@ -2,10 +2,12 @@
   <ModalRight
     v-bind="props"
     class="modal-deficit-for-object"
+    data-tour-id="ModalDeficitForObject-Main"
     width="1536px"
     :loader="state.loader"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
+    @unmount-support="startThisTour"
     @unmount-unmounted="unmountUnmounted"
   >
     <template #title> Краткий дефицит на комплектацию </template>
@@ -13,6 +15,7 @@
     <template #default>
       <YButton
         class="modal-deficit-for-object__button modal-deficit-for-object__button_full"
+        data-tour-id="ModalDeficitForObject-FullDeficitButton"
         size="small"
         type="outline"
         :data-testid="`${props.dataTestid}-ButtonFullDeficit`"
@@ -28,6 +31,7 @@
       >
         <DeficitObjectTable
           class="modal-deficit-for-object__table"
+          data-tour-prefix="ModalDeficitForObject"
           is-full
           :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
           :item="state.izd"
@@ -41,6 +45,7 @@
           :data-testid="`${props.dataTestid}-Content-AccordionComplectation`"
         >
           <DeficitComplectationTable
+            data-tour-prefix="ModalDeficitForObject"
             :data-testid="`${props.dataTestid}-Content-AccordionComplectation-DeficitComplectationTable`"
             :items="stateComplectation.complectations"
           />
@@ -61,6 +66,7 @@
       >
         <YButton
           class="modal-deficit-for-object__button"
+          data-tour-id="ModalDeficitForObject-RefreshButton"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonRefresh`"
           @click="handleRefresh"
@@ -70,6 +76,7 @@
 
         <YButton
           class="modal-deficit-for-object__button"
+          data-tour-id="ModalDeficitForObject-PrintButton"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonPrintDeficit`"
           @click="handleClickPrint"
@@ -104,11 +111,13 @@ import { useAssembleStore } from '@/stores/assemble';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
+import { useTour } from '@/extensions/use-tour';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
 import printJS from 'print-js';
 import { reactive, useTemplateRef, watch } from 'vue';
+import { modalDeficitForObjectTour } from './modal-deficit-for-object.tour';
 
 defineOptions({
   name: 'ModalDeficitForObject'
@@ -125,6 +134,10 @@ const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {
   dataTestid: 'ModalDeficitForObject'
 });
 const emit = defineEmits<IYModalEmit>();
+const { startThisTour } = useTour(
+  'modal-deficit-for-object',
+  modalDeficitForObjectTour
+);
 
 const state = reactive<{
   loader: boolean;

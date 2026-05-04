@@ -31,12 +31,7 @@
             :data-testid="`${dataTestid}-OperationHeader`"
           >
             <div :data-testid="`${dataTestid}-Operation`">
-              <div
-                v-if="
-                  operation?.idx !== 1 || props.entityType === IzdType.detal
-                "
-                :data-testid="`${dataTestid}-OperationSelector`"
-              >
+              <div :data-testid="`${dataTestid}-OperationSelector`">
                 <div
                   class="modal-add-operation__filter-wrapper"
                   :data-testid="`${dataTestid}-Operation-Wrapper`"
@@ -51,13 +46,38 @@
                     default-option="Не выбран"
                     title="Тип операции:"
                     is-search
-                    :disabled="!isCanUpdateTechProcess"
+                    :disabled="
+                      !isCanUpdateTechProcess ||
+                      (operation?.idx === 1 &&
+                        props.entityType !== IzdType.detal)
+                    "
                     :options="unwrapTitle(getTypeOperations)"
                     @change="handleSelect"
                   />
                 </div>
               </div>
             </div>
+
+            <RowLabel
+              class="modal-add-operation__type-start-time"
+              :data-testid="`${dataTestid}-Operation-TypeStartTime`"
+            >
+              <template #title>
+                Расчет Начала работ для типа операции:
+              </template>
+
+              <template v-if="state.typeOperation" #default>
+                <template v-if="!state.isLoadingTypeOperation">
+                  {{
+                    WorkStartCalcTypeLabel[
+                      state.typeOperation.workStartCalcType
+                    ]
+                  }}
+                </template>
+
+                <YSkeleton v-else class="modal-add-operation__skeleton-label" />
+              </template>
+            </RowLabel>
 
             <div
               class="modal-add-operation__time-fields"
@@ -533,25 +553,45 @@ import {
   IModalAddOperationProps
 } from '@/components/BaseDetal/interfaces/interfaces';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
-import { IzdType, ModelOperation } from '@pksep/zod-shared';
+import { IzdType, ModelOperation, WorkStartCalcType } from '@pksep/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
 import printJS from 'print-js';
 import { showMessage } from '@/utils';
-import { RecourcesEntityEnum } from '@/utils/enums';
+import { RecourcesEntityEnum, WorkStartCalcTypeLabelEnum } from '@/utils/enums';
 import ModalRight from '@/UI/ModalRight.vue';
 import { storeToRefs } from 'pinia';
 import useOperation from '@/api/operation';
 import { isClientError } from '@pksep/reqi';
+import RowLabel from '@/UI/Labels/RowLabel.vue';
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
-const { fetchOneOperationById, createOperation, updateOperation } =
-  useOperation();
+const {
+  fetchOneOperationById,
+  createOperation,
+  updateOperation,
+  fetchGetTypeOperationById
+} = useOperation();
 const props = withDefaults(defineProps<IModalAddOperationProps>(), {
   techProcessId: null,
   isCanUpdateTechProcess: false
 });
 const emits = defineEmits<IModalAddOperationEmit>();
 const defaultOption = ref(null);
+
+const WorkStartCalcTypeLabel: Record<
+  WorkStartCalcType,
+  WorkStartCalcTypeLabelEnum
+> = {
+  [WorkStartCalcType.automatic]: WorkStartCalcTypeLabelEnum.automatic,
+  [WorkStartCalcType.byStockOrderDate]:
+    WorkStartCalcTypeLabelEnum.byStockOrderDate,
+  [WorkStartCalcType.byDeficitChildren]:
+    WorkStartCalcTypeLabelEnum.byDeficitChildren,
+  [WorkStartCalcType.prevOperationReadinessDate]:
+    WorkStartCalcTypeLabelEnum.prevOperationReadinessDate,
+  [WorkStartCalcType.nextOperationWorkStart]:
+    WorkStartCalcTypeLabelEnum.nextOperationWorkStart
+};
 
 type typeOfAttachment =
   | 'instrument'
@@ -574,7 +614,9 @@ const state = reactive({
   generalCountTime: 0,
   name: null,
   description: '',
-  id: null
+  id: null,
+  isLoadingTypeOperation: false,
+  typeOperation: null
 });
 
 const { getTypeOperations } = storeToRefs(operationStore);
@@ -618,6 +660,8 @@ const handleSelect = (selectedName: string): void => {
   state.name = typeOperation.id;
   state.preTime = typeOperation.preTimeMinute;
   state.helperTime = typeOperation.helperTimeMinute;
+
+  loadTypeOperation(typeOperation.id);
 };
 
 const instrumentTypeIndex = computed(() => {
@@ -740,6 +784,26 @@ const saveOperation = async (): Promise<void> => {
   }
 };
 
+const loadTypeOperation = async (id: number): Promise<void> => {
+  try {
+    state.isLoadingTypeOperation = true;
+    state.typeOperation = await fetchGetTypeOperationById({
+      id: id,
+      attributes: ['id', 'name', 'workStartCalcType']
+    });
+  } catch (error) {
+    state.typeOperation = null;
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.isLoadingTypeOperation = false;
+  }
+};
+
 const addAttachment = (type: typeOfAttachment) => {
   state.attachmentType = type;
 };
@@ -751,6 +815,7 @@ const closeModal = () => {
 const init = async (): Promise<void> => {
   try {
     state.loader = true;
+    state.isLoadingTypeOperation = true;
     const promises = [];
     const promiseFuncGetType = async (): Promise<void> => {
       // Если уже подгрузили операции, то не грузим снова
@@ -783,6 +848,8 @@ const init = async (): Promise<void> => {
           state.instrumentOsnList = JSON.parse(op.instrumentOsnList);
         if (op.eqList) state.eqList = JSON.parse(op.eqList);
         defaultOption.value = op.typeOperation.name;
+
+        state.typeOperation = op.typeOperation;
       }
     };
 
@@ -799,6 +866,7 @@ const init = async (): Promise<void> => {
 
     throw error;
   } finally {
+    state.isLoadingTypeOperation = false;
     state.loader = false;
   }
 };
@@ -1026,5 +1094,15 @@ th.modal-add-operation__th {
   height: 40px;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.modal-add-operation .modal-add-operation__type-start-time {
+  justify-self: flex-start;
+  gap: 10px;
+}
+
+.modal-add-operation__skeleton-label {
+  width: 15ch;
+  height: 1lh;
 }
 </style>

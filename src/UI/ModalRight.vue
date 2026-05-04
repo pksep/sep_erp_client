@@ -34,14 +34,26 @@
         :class="classMain"
         :data-testid="`${props.dataTestid}-Main`"
       >
-        <BaseTitle
-          v-if="$slots['title']"
-          class="modal-right__title"
-          :data-testid="`${props.dataTestid}-Main-Title`"
-          @unmount-support="props.onUnmountSupport"
-        >
-          <slot name="title"></slot>
-        </BaseTitle>
+        <div class="modal-right__header">
+          <BaseTitle
+            v-if="$slots['title']"
+            class="modal-right__title"
+            :data-testid="`${props.dataTestid}-Main-Title`"
+            @unmount-support="props.onUnmountSupport"
+          >
+            <slot name="title"></slot>
+          </BaseTitle>
+          <YButton
+            v-if="props.displayCloseBtn"
+            class="modal-right__button"
+            size="small"
+            type="ghost"
+            :data-testid="`${props.dataTestid}-Main-CloseButton`"
+            @click="closeModal"
+          >
+            <YIcon name="cross-small" />
+          </YButton>
+        </div>
 
         <slot></slot>
       </div>
@@ -73,7 +85,8 @@ const props = withDefaults(
   {
     height: '100%',
     loader: false,
-    dataTestid: 'ModalRight'
+    dataTestid: 'ModalRight',
+    displayCloseBtn: false
   }
 );
 const emit = defineEmits<{
@@ -129,6 +142,11 @@ onMounted(() => {
   }
 }
 
+.modal-right__button {
+  min-height: 22px !important;
+  padding: 0px !important;
+}
+
 .modal-right__content,
 .modal-right__main {
   display: flex;
@@ -157,6 +175,11 @@ onMounted(() => {
 
 .modal-right__main_with-bottom {
   padding-bottom: var(--modal-right-vertical-padding);
+}
+.modal-right__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 .modal-right__title {
   margin: 0;

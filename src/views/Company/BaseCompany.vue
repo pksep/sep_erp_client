@@ -73,17 +73,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, defineAsyncComponent, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import TableCompany from '@/views/Company/TableCompany.vue';
-import ModalCompany from '@/components/Company/ModalCompany.vue';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { useCompanyStore } from '@/stores/company';
 import { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useTour } from '@/extensions/use-tour';
 import { companyBaseTour } from './companybase.tour';
 import BaseCompanyFilter from './BaseCompanyFilter.vue';
+
+const ModalCompany = defineAsyncComponent(
+  () => import('@/components/Company/ModalCompany.vue')
+);
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
 
 const authStore = useAuthStore();
 const companyStore = useCompanyStore();

@@ -1353,7 +1353,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, useTemplateRef } from 'vue';
+import { computed, defineAsyncComponent, reactive, useTemplateRef } from 'vue';
 import {
   StockOrderType,
   ModelOperation,
@@ -1365,25 +1365,18 @@ import {
   tablesEnumConfig,
   metalDeficitByAssembleTableConfig
 } from '@pksep/zod-shared';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import {
   IOperationTabelProps,
   IOperationTableEmit
 } from '@/components/OnlineBoard/interfaces/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { showMessage } from '@/utils';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
-import ModalNeedShipmentsToSclad from '../Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
-import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
@@ -1394,14 +1387,44 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import Loader from '@/UI/Loader.vue';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
-import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import { Table } from '@pksep/yui';
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalOperationPathMetaloworking = defineAsyncComponent(
+  () =>
+    import('@/components/Metalloworking/ModalOperationPathMetaloworking.vue')
+);
+const ModalOneProductionTaskNew = defineAsyncComponent(
+  () => import('@/components/Production/ModalOneProductionTaskNew.vue')
+);
+const ModalNeedShipmentsToSclad = defineAsyncComponent(
+  () => import('../Sclad/ModalNeedShipmentsToSclad.vue')
+);
+const ModalProductionTaskByParents = defineAsyncComponent(
+  () =>
+    import(
+      '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue'
+    )
+);
+const ModalOperationByPt = defineAsyncComponent(
+  () => import('@/components/ProductionTask/ModalOperationByPt.vue')
+);
+const ModalWorkersForIzd = defineAsyncComponent(
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
+);
+const ModalShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipments.vue')
+);
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
 
 const props = defineProps<IOperationTabelProps>();
 

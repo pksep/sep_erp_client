@@ -68,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
+import { defineAsyncComponent, reactive, watch } from 'vue';
 import type {
   IParentFilterType,
   IParentFilterEmits,
@@ -77,7 +77,6 @@ import type {
 } from './interfaces/parent-filter';
 
 import ParentFilterTable from './ParentFilterTable.vue';
-import ModalBaseProduct from '@/components/BaseProduct/ModalBaseProductNew.vue';
 
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
@@ -85,6 +84,10 @@ import { useDetalStore } from '@/stores/detal';
 import { EntityTypes } from '@pksep/zod-shared';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
+
+const ModalBaseProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalBaseProductNew.vue')
+);
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

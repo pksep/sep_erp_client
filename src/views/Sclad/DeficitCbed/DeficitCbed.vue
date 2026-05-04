@@ -80,6 +80,7 @@ import {
 } from '@pksep/zod-shared';
 import {
   computed,
+  defineAsyncComponent,
   onBeforeUnmount,
   onMounted,
   reactive,
@@ -87,13 +88,16 @@ import {
 } from 'vue';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import DeficitCbedTable from '@/components/Sclad/DeficitCbed/DeficitCbedTable.vue';
 import useDeficitCbedTable from '@/components/Sclad/DeficitCbed/extension/use-deficit-cbed-table';
 import { IDeficitCbedTableItem } from '@/components/Sclad/DeficitCbed/interface/interface';
+
+const ModalStartProduction = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalStartProduction.vue')
+);
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
