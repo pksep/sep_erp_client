@@ -196,14 +196,16 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Time"]' },
     content: {
       title: 'Время изг. дефицитных Д/СБ',
-      description: 'Время изготовления дефицитных Деталей и Сборок по спецификации в часах и минутах. Стандартная формула времени для всех операций ТП сущности (подготовительное время + (основное время + вспомогательное) * Кол-во отметок ).'
+      description:
+        'Время изготовления дефицитных Деталей и Сборок по спецификации в часах и минутах. Стандартная формула времени для всех операций ТП сущности (подготовительное время + (основное время + вспомогательное) * Кол-во отметок ).'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
     content: {
       title: 'Начало работ',
-      description: '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию.'
+      description:
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию.'
     }
   },
   {
@@ -243,8 +245,7 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Remaining"]' },
     content: {
       title: 'Осталось сделать',
-      description:
-        'Оставшееся по текущей операции кол-во отметок'
+      description: 'Оставшееся по текущей операции кол-во отметок'
     }
   },
   {

@@ -72,7 +72,7 @@ defineProps<{
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-   gap: 5px;
+  gap: 5px;
 }
 
 .diff-row__label {
