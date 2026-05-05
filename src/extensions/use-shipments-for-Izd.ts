@@ -85,12 +85,12 @@ const shipmentForIzd = state => {
       );
       if (countLeftToDo) state.allKolvoLeftToDo += countLeftToDo;
     }
-
     state.stockOrders = state.stockOrders.sort((a, b) => {
-      if (!a.date_order) return Infinity;
-      if (!b.date_order) return 0;
+      if (!a?.stock_order?.date_order) return 0;
+      if (!b?.stock_order?.date_order) return Infinity;
       return (
-        new Date(a.date_order).getTime() - new Date(b.date_order).getTime()
+        new Date(a.stock_order.date_order).getTime() -
+        new Date(b.stock_order.date_order).getTime()
       );
     });
   };
