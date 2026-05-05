@@ -48,7 +48,7 @@
         </YTableTh>
 
         <YTableTh
-          class="operation-by-pt-table__th operation-by-pt-table__th_executer"
+          class="operation-by-pt-table__th operation-by-pt-table__th_calculated-start-time"
           :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTime`"
         >
           Расчетное начало работ
@@ -629,6 +629,7 @@ th.operation-by-pt-table__th {
 }
 
 .operation-by-pt-table__th_time-per-item,
+.operation-by-pt-table__th_calculated-start-time,
 .operation-by-pt-table__th_start-time {
   width: 105px;
 }
