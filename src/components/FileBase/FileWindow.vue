@@ -170,7 +170,9 @@ const state = reactive({
   data: {
     type: ActionEntityTypes.document,
     placeholder: 'Поиск по наименованию',
-    searchString: props.saveFiltersToQuery ? getQueryString(route.query.fileQ) : '',
+    searchString: props.saveFiltersToQuery
+      ? getQueryString(route.query.fileQ)
+      : '',
     header: [
       { label: 'number' },
       { label: 'type' },

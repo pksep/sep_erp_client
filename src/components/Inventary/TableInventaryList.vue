@@ -131,7 +131,9 @@ const state = reactive({
     isDiscontinued: false
   },
   search: {
-    type: shouldUseSavedFilters ? getQueryString(route.query.inventaryTypeQ) : '',
+    type: shouldUseSavedFilters
+      ? getQueryString(route.query.inventaryTypeQ)
+      : '',
     subType: shouldUseSavedFilters
       ? getQueryString(route.query.inventarySubTypeQ)
       : '',

@@ -326,7 +326,9 @@ const state = reactive({
  * Обновляет chip-фильтры базы продукции и сохраняет их в query.
  * @param filter Новое состояние фильтра по отметке, дате, владельцу и архивности.
  */
-const unmountFilterParams = async (filter: IStateFilterDetal): Promise<void> => {
+const unmountFilterParams = async (
+  filter: IStateFilterDetal
+): Promise<void> => {
   // Передаем новые фильтры в таблицы.
   state.filterParams = filter;
 

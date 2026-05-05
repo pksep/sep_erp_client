@@ -152,7 +152,9 @@ const state = reactive({
       shouldUseSavedFilters && getQueryBoolean(route.query.materialOwn)
   },
   search: {
-    type: shouldUseSavedFilters ? getQueryString(route.query.materialTypeQ) : '',
+    type: shouldUseSavedFilters
+      ? getQueryString(route.query.materialTypeQ)
+      : '',
     subType: shouldUseSavedFilters
       ? getQueryString(route.query.materialSubTypeQ)
       : '',

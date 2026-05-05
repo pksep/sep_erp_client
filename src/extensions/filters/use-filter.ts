@@ -31,14 +31,16 @@ const useFilters = () => {
     // Запоминаем query до завершения router.replace.
     pendingQuery = query;
 
-    void router.replace({
-      name,
-      query,
-      params
-    }).finally(() => {
-      // Очищаем pending только если за это время не появился более свежий replace.
-      if (pendingQuery === query) pendingQuery = null;
-    });
+    void router
+      .replace({
+        name,
+        query,
+        params
+      })
+      .finally(() => {
+        // Очищаем pending только если за это время не появился более свежий replace.
+        if (pendingQuery === query) pendingQuery = null;
+      });
   };
 
   return {
