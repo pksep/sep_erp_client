@@ -281,6 +281,7 @@ export interface IOperationTableByPtOperation {
   mainTime: number;
   requiredTime: string;
   plannedTime: string | null;
+  calculatedStartTime: string | null;
   type: StockOrderType;
   executerEntity: IExecutiveTableItemAbstact | null;
   executerType: ExecutiveTypeEnum;

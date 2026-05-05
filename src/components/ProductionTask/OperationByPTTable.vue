@@ -48,6 +48,13 @@
         </YTableTh>
 
         <YTableTh
+          class="operation-by-pt-table__th operation-by-pt-table__th_executer"
+          :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTime`"
+        >
+          Расчетное начало работ
+        </YTableTh>
+
+        <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_start-time"
           :data-testid="`${dataTestid}-HeadRow-ThStartTime`"
         >
@@ -275,6 +282,14 @@
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-Complited`"
           >
             {{ operation.complited }}
+          </YTableTd>
+
+          <!-- Расчетное начало работ -->
+          <YTableTd
+            class="operation-by-pt-table__td center"
+            :data-testid="`${dataTestid}-RowOperation-${pt.id}-CalculatedStartTime`"
+          >
+            {{ getLocalDateAndTime(operation.calculatedStartTime, true) }}
           </YTableTd>
 
           <!-- Начало работ по операции -->
