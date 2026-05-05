@@ -20,6 +20,13 @@
         </YTableTh>
 
         <YTableTh
+          class="table-pt-by-entity__th table-pt-by-entity__th_calculated-start-time"
+          :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTime`"
+        >
+          Расчетное начало работ
+        </YTableTh>
+
+        <YTableTh
           class="table-pt-by-entity__th table-pt-by-entity__th_start-time"
           :data-testid="`${dataTestid}-HeadRow-ThStartTime`"
         >
@@ -92,6 +99,15 @@
             :rowspan="task.items.length + 1 || 2"
           >
             {{ task.id }}
+          </YTableTd>
+
+          <!-- Расчетное начало работ -->
+          <YTableTd
+            class="table-pt-by-entity__td center"
+            :data-testid="`${dataTestid}-Row${task.id}-CalculatedStartTime`"
+            :rowspan="task.items.length + 1 || 2"
+          >
+            {{ getLocalDateAndTime(task.calculatedStartTime, true) }}
           </YTableTd>
 
           <!-- Начало работ -->
@@ -301,6 +317,7 @@ th.table-pt-by-entity__th {
 
 .table-pt-by-entity__th_pt-number,
 .table-pt-by-entity__th_start-time,
+.table-pt-by-entity__th_calculated-start-time,
 .table-pt-by-entity__th_demand {
   width: 100px;
 }

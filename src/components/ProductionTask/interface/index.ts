@@ -238,6 +238,7 @@ export interface ITablePTByEntityItem
 
 export interface ITablePTByEntityTask {
   id: number;
+  calculatedStartTime: string | undefined | null;
   startTime: string;
   dateExecution: string;
   equipmentId: number | null;
