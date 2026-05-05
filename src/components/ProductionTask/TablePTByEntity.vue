@@ -104,10 +104,10 @@
           <!-- Расчетное начало работ -->
           <YTableTd
             class="table-pt-by-entity__td center"
-            :data-testid="`${dataTestid}-Row${task.id}-CalculatedStartTime`"
+            :data-testid="`${dataTestid}-Row${task.id}-CalculateStartTime`"
             :rowspan="task.items.length + 1 || 2"
           >
-            {{ getLocalDateAndTime(task.calculatedStartTime, true) }}
+            {{ getLocalDateAndTime(task.calculateStartTime, true) }}
           </YTableTd>
 
           <!-- Начало работ -->

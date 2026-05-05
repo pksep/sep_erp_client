@@ -120,7 +120,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       requiredTime: item.planReadyTime?.toString(),
       timeToPrepare: worksHors(item),
       type: item.type,
-      calculatedStartTime: item.calculateStartTime?.toString(),
+      calculateStartTime: item.calculateStartTime?.toString(),
       equipmentId: item.equipmentId,
       userId: item.userId,
       mainTime: item.mainTime,

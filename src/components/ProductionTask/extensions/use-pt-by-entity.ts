@@ -20,7 +20,7 @@ const usePTByEntity = () => {
           userId: task.userId,
           items: [],
           type: task.relativeType as IzdType,
-          calculatedStartTime: task.calculatedStartTime
+          calculateStartTime: task.calculateStartTime
         });
       } else {
         isExist = true;

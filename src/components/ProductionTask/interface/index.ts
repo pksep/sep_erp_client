@@ -238,7 +238,7 @@ export interface ITablePTByEntityItem
 
 export interface ITablePTByEntityTask {
   id: number;
-  calculatedStartTime: string | undefined | null;
+  calculateStartTime: string | undefined | null;
   startTime: string;
   dateExecution: string;
   equipmentId: number | null;
@@ -282,7 +282,7 @@ export interface IOperationTableByPtOperation {
   mainTime: number;
   requiredTime: string;
   plannedTime: string | null;
-  calculatedStartTime: string | null;
+  calculateStartTime: string | null;
   type: StockOrderType;
   executerEntity: IExecutiveTableItemAbstact | null;
   executerType: ExecutiveTypeEnum;

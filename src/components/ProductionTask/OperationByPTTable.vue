@@ -287,9 +287,9 @@
           <!-- Расчетное начало работ -->
           <YTableTd
             class="operation-by-pt-table__td center"
-            :data-testid="`${dataTestid}-RowOperation-${pt.id}-CalculatedStartTime`"
+            :data-testid="`${dataTestid}-RowOperation-${pt.id}-CalculateStartTime`"
           >
-            {{ getLocalDateAndTime(operation.calculatedStartTime, true) }}
+            {{ getLocalDateAndTime(operation.calculateStartTime, true) }}
           </YTableTd>
 
           <!-- Начало работ по операции -->
