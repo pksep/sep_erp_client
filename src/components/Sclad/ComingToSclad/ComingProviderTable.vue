@@ -1,25 +1,25 @@
 <template>
   <YTable
-    class="coming-provier-table"
+    class="coming-provider-table"
     :data-testid
     @unmount-scroll="unmountScroll"
   >
     <template #head>
       <YHeadTableRow
-        class="coming-provier-table__head-row"
+        class="coming-provider-table__head-row"
         :data-testid="`${dataTestid}-HeadRow`"
       >
         <YTableTh
-          class="coming-provier-table__th coming-provier-table__th_checkbox"
+          class="coming-provider-table__th coming-provider-table__th_checkbox"
           :data-testid="`${dataTestid}-HeadRow-Checkbox`"
         >
           <div
-            class="coming-provier-table__wrapper"
+            class="coming-provider-table__wrapper"
             :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper`"
           >
             <YCheckbox
               v-model="state.isAllSelected"
-              class="coming-provier-table__checkbox"
+              class="coming-provider-table__checkbox"
               size="small"
               :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper-Checkbox`"
               :disabled="isCanChangeTotalSelect"
@@ -29,42 +29,42 @@
         </YTableTh>
 
         <YTableTh
-          class="coming-provier-table__th coming-provier-table__th_name"
+          class="coming-provider-table__th coming-provider-table__th_name"
           :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
-          class="coming-provier-table__th coming-provier-table__th_image"
+          class="coming-provider-table__th coming-provider-table__th_image"
           :data-testid="`${dataTestid}-HeadRow-ThImage`"
         >
           Изображение
         </YTableTh>
 
         <YTableTh
-          class="coming-provier-table__th coming-provier-table__th_unit"
+          class="coming-provider-table__th coming-provider-table__th_unit"
           :data-testid="`${dataTestid}-HeadRow-ThUnit`"
         >
           ЕИ
         </YTableTh>
 
         <YTableTh
-          class="coming-provier-table__th coming-provier-table__th_count"
+          class="coming-provider-table__th coming-provider-table__th_count"
           :data-testid="`${dataTestid}-HeadRow-ThCount`"
         >
           Кол-во
         </YTableTh>
 
         <YTableTh
-          class="coming-provier-table__th coming-provier-table__th_sum"
+          class="coming-provider-table__th coming-provider-table__th_sum"
           :data-testid="`${dataTestid}-HeadRow-ThSum`"
         >
           Сумма, руб
         </YTableTh>
 
         <YTableTh
-          class="coming-provier-table__th coming-provier-table__th_note"
+          class="coming-provider-table__th coming-provider-table__th_note"
           :data-testid="`${dataTestid}-HeadRow-ThNote`"
         >
           Примечание
@@ -74,7 +74,7 @@
 
     <template #search>
       <YSearch
-        class="coming-provier-table__search"
+        class="coming-provider-table__search"
         placeholder="Поиск по наименованию"
         show-history
         :data-testid="`${dataTestid}-Search`"
@@ -87,16 +87,16 @@
       <YTableRow
         v-for="item in state.items"
         :key="item.id"
-        class="coming-provier-table__row"
+        class="coming-provider-table__row"
         :data-testid="`${dataTestid}-Row${item.id}`"
         @click="handleSelectItem(item, !item.isSelected)"
       >
         <YTableTd
-          class="coming-provier-table__td"
+          class="coming-provider-table__td"
           :data-testid="`${dataTestid}-Row${item.id}-TdCheckbox`"
         >
           <div
-            class="coming-provier-table__wrapper"
+            class="coming-provider-table__wrapper"
             :data-testid="`${dataTestid}-Row${item.id}-TdCheckbox-Wrapper`"
           >
             <YTooltip
@@ -108,7 +108,7 @@
             >
               <YCheckbox
                 v-model="item.isSelected"
-                class="coming-provier-table__checkbox"
+                class="coming-provider-table__checkbox"
                 size="small"
                 :data-testid="`${dataTestid}-Row${item.id}-TdCheckbox-Wrapper-Checkbox`"
                 :disabled="!isProviderSelected"
@@ -120,20 +120,20 @@
         </YTableTd>
 
         <YTableTd
-          class="coming-provier-table__td coming-provier-table__td_link"
+          class="coming-provider-table__td coming-provider-table__td_link"
           :data-testid="`${dataTestid}-Row${item.id}-TdName`"
-          @click.stop="handleOpenModal"
+          @click.stop="handleOpenModal(item)"
         >
           {{ item.name }}
         </YTableTd>
 
         <!-- Изображение -->
         <YTableTd
-          class="coming-provier-table__td coming-provier-table__td_center"
+          class="coming-provider-table__td coming-provider-table__td_center"
           :data-testid="`${dataTestid}-Row${item.id}-TdImage`"
         >
           <TableImage
-            class="coming-provier-table__image"
+            class="coming-provider-table__image"
             :ava-alt="item.name"
             :ava-path="item?.ava_path"
             :data-testid="`${dataTestid}-Row${item.id}-TdImage-Image`"
@@ -141,28 +141,28 @@
         </YTableTd>
 
         <YTableTd
-          class="coming-provier-table__td coming-provier-table__td_center"
+          class="coming-provider-table__td coming-provider-table__td_center"
           :data-testid="`${dataTestid}-Row${item.id}-TdUnit`"
         >
           {{ item.unitType }}
         </YTableTd>
 
         <YTableTd
-          class="coming-provier-table__td coming-provier-table__td_center"
+          class="coming-provider-table__td coming-provider-table__td_center"
           :data-testid="`${dataTestid}-Row${item.id}-TdCount`"
         >
           {{ item.countParish }}
         </YTableTd>
 
         <YTableTd
-          class="coming-provier-table__td coming-provier-table__td_center"
+          class="coming-provider-table__td coming-provider-table__td_center"
           :data-testid="`${dataTestid}-Row${item.id}-TdSum`"
         >
           {{ item.sum }}
         </YTableTd>
 
         <YTableTd
-          class="coming-provier-table__td"
+          class="coming-provider-table__td"
           :data-testid="`${dataTestid}-Row${item.id}-TdNote`"
         >
           {{ item.note || '-' }}
@@ -170,9 +170,43 @@
       </YTableRow>
     </template>
   </YTable>
+
+  <Teleport to="body">
+    <ModalEquipment
+      :id="state.selectedEntityId"
+      :data-testid="`${dataTestid}-ModalEquipment`"
+      :open="state.isShowEquipmentModal"
+      @unmount-close="handleCloseModal"
+    />
+
+    <ModalInstrumentInformation
+      :id="state.selectedEntityId"
+      :data-testid="`${dataTestid}-ModalInstrumentInformation`"
+      :open="state.isShowInstrumentModal"
+      @unmount-close="handleCloseModal"
+    />
+
+    <ModalInventaryInformation
+      :id="state.selectedEntityId"
+      :data-testid="`${dataTestid}-ModalInventaryInformation`"
+      :open="state.isShowInventaryModal"
+      @unmount-close="handleCloseModal"
+    />
+
+    <ModalMaterialInformation
+      :id="state.selectedEntityId"
+      :data-testid="`${dataTestid}-ModalMaterialInformation`"
+      :open="state.isShowMaterialModal"
+      @unmount-close="handleCloseModal"
+    />
+  </Teleport>
 </template>
 
 <script setup lang="ts">
+import ModalEquipment from '@/components/Equipment/ModalInformation.vue';
+import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
+import ModalInventaryInformation from '@/components/Inventary/ModalInformation.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import useComingProviderTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-provider-table';
 import {
   IComingProviderItemWithSelect,
@@ -180,7 +214,7 @@ import {
   IComingProviderTableProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import TableImage from '@/UI/TableImage.vue';
-import { showMessage } from '@/utils';
+import { RecourcesEntityEnum } from '@/utils/enums';
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -209,16 +243,34 @@ const selectedItems = computed(() =>
 const state = reactive<{
   items: IComingProviderItemWithSelect[];
   isAllSelected: boolean;
+  isShowEquipmentModal: boolean;
+  isShowInstrumentModal: boolean;
+  isShowInventaryModal: boolean;
+  isShowMaterialModal: boolean;
+  selectedEntityId: number | null;
 }>({
   items: [],
-  isAllSelected: false
+  isAllSelected: false,
+  isShowEquipmentModal: false,
+  isShowInstrumentModal: false,
+  isShowInventaryModal: false,
+  isShowMaterialModal: false,
+  selectedEntityId: null
 });
 
+/**
+ * Пробрасывает событие размонтирования скролла наружу.
+ * @param event
+ */
 const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
 
+/**
+ * Пробрасывает поисковое значение наружу.
+ * @param value
+ */
 const unmountSearch = (value: string): void => emit('unmount-search', value);
 
-watch([() => props.items, () => props.hideIds], () => {
+watch([() => props.items, () => props.hideIds, () => props.provider], () => {
   init();
 });
 
@@ -239,6 +291,10 @@ const handleSelectItem = (
   emit('unmount-select', selectedItems.value);
 };
 
+/**
+ * Переключает выделение всех строк таблицы.
+ * @param isSelected
+ */
 const handleChangeAllSelected = (isSelected: boolean): void => {
   state.isAllSelected = isSelected;
 
@@ -251,14 +307,49 @@ const handleChangeAllSelected = (isSelected: boolean): void => {
 };
 
 /**
- * Обрабатывает открытие модального окна
+ * Открывает модальное окно информации по выбранному ресурсу.
+ * @param item
  */
-const handleOpenModal = (): void => {
-  showMessage('', 'Открываем модалку', 'i');
+const handleOpenModal = (item: IComingProviderItemWithSelect): void => {
+  handleCloseModal();
+  state.selectedEntityId = item.entityId ?? item.id;
+
+  switch (item.type) {
+    case RecourcesEntityEnum.material:
+      state.isShowMaterialModal = true;
+      break;
+
+    case RecourcesEntityEnum.equipment:
+      state.isShowEquipmentModal = true;
+      break;
+
+    case RecourcesEntityEnum.instrument:
+      state.isShowInstrumentModal = true;
+      break;
+
+    case RecourcesEntityEnum.inventary:
+      state.isShowInventaryModal = true;
+      break;
+
+    default:
+      state.selectedEntityId = null;
+      break;
+  }
 };
 
 /**
- * устанавливает глобальный чекбокс
+ * Закрывает модальные окна и очищает выбранный идентификатор.
+ */
+const handleCloseModal = (): void => {
+  state.isShowEquipmentModal = false;
+  state.isShowInstrumentModal = false;
+  state.isShowInventaryModal = false;
+  state.isShowMaterialModal = false;
+  state.selectedEntityId = null;
+};
+
+/**
+ * Устанавливает состояние глобального чекбокса.
  */
 const setAllSelected = (): void => {
   if (state.items.length === 0) {
@@ -273,6 +364,13 @@ const setAllSelected = (): void => {
  * Инициализирует данные
  */
 const init = (): void => {
+  if (!isProviderSelected.value) {
+    state.items = [];
+    state.isAllSelected = false;
+    emit('unmount-select', []);
+    return;
+  }
+
   const oldSelectedItems = selectedItems.value.map(item => item.id);
   state.items = getProviderItemsComing(props.items);
 
@@ -288,70 +386,77 @@ const init = (): void => {
   emit('unmount-select', selectedItems.value);
 };
 
+/**
+ * Инициализирует таблицу после монтирования компонента.
+ */
 onMounted(() => {
   init();
 });
 
+/**
+ * Очищает локальное состояние при размонтировании компонента.
+ */
 onUnmounted(() => {
   state.items = [];
+  handleCloseModal();
 });
 </script>
 
 <style scoped>
-th.coming-provier-table__th {
+th.coming-provider-table__th {
   line-height: 100%;
   height: 66px;
 }
 
-.coming-provier-table__th,
-.coming-provier-table__td {
+.coming-provider-table__th,
+.coming-provider-table__td {
   hyphens: auto;
   overflow-wrap: anywhere;
 }
 
-.coming-provier-table__td {
+.coming-provider-table__td {
   --td-vertical-padding: 2px;
 }
 
-.coming-provier-table__wrapper {
+.coming-provider-table__wrapper {
   display: flex;
   justify-content: center;
 }
 
-.coming-provier-table__td_center {
+.coming-provider-table__td_center {
   text-align: center;
 }
 
-.coming-provier-table__td_link {
+.coming-provider-table__td_link {
   color: var(--primary-color);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
 }
 
-.coming-provier-table__th_checkbox {
+.coming-provider-table__th_checkbox {
   width: 50px;
 }
 
-.coming-provier-table__th_name {
+.coming-provider-table__th_name {
   width: 374px;
 }
 
-.coming-provier-table__th_image {
+.coming-provider-table__th_image {
   width: 140px;
 }
 
-.coming-provier-table__th_count,
-.coming-provier-table__th_sum,
-.coming-provier-table__th_unit {
+.coming-provider-table__th_count,
+.coming-provider-table__th_sum,
+.coming-provider-table__th_unit {
   width: 100px;
 }
 
-.coming-provier-table__th_note {
+.coming-provider-table__th_note {
   width: 299px;
 }
 
-.coming-provier-table__image {
+.coming-provider-table__image {
   --width: 85px;
   --height: 76px;
   border-radius: 5px;

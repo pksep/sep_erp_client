@@ -88,17 +88,7 @@
           class="coming-provider-selected-table__td coming-provider-selected-table__td_center"
           :data-testid="`${dataTestid}-Row${coming.id}-TdUnit`"
         >
-          <YDropdown
-            v-if="coming.type === RecourcesEntityEnum.material"
-            class="coming-provider-selected-table__dropdown minor"
-            :data-testid="`${dataTestid}-Row${coming.id}-TdUnit-Dropdown`"
-            :default-option="coming.unitType"
-            :options="state.unitsOptions"
-          />
-
-          <template v-else>
-            {{ coming.unitType }}
-          </template>
+          {{ coming.unitType }}
         </YTableTd>
 
         <!-- Кол-во -->
@@ -110,7 +100,6 @@
             v-model="coming.countParish"
             class="coming-provider-selected-table__number-input minor"
             size="small"
-            is-integer
             :data-testid="`${dataTestid}-Row${coming.id}-TdCount-Input`"
             :min="0"
           />
@@ -167,14 +156,10 @@
 </template>
 
 <script setup lang="ts">
-import { IOption } from '@/components/interface';
 import {
   IComingProviderSelectedTableEmit,
   IComingProviderSelectedTableProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { RecourcesEntityEnum } from '@/utils/enums';
-import { UnitsEnum } from '@pksep/zod-shared';
-import { reactive } from 'vue';
 
 defineOptions({
   name: 'ComingProviderSelectedTable'
@@ -185,33 +170,10 @@ withDefaults(defineProps<IComingProviderSelectedTableProps>(), {
 });
 const emit = defineEmits<IComingProviderSelectedTableEmit>();
 
-const state = reactive<{
-  unitsOptions: IOption<UnitsEnum>[];
-}>({
-  unitsOptions: [
-    {
-      key: UnitsEnum.pc,
-      value: 'шт'
-    },
-    {
-      key: UnitsEnum.l,
-      value: 'л'
-    },
-    {
-      key: UnitsEnum.kg,
-      value: 'кг'
-    },
-    {
-      key: UnitsEnum.m,
-      value: 'м'
-    },
-    {
-      key: UnitsEnum.mCub,
-      value: 'м.Куб'
-    }
-  ]
-});
-
+/**
+ * Удаляет строку из таблицы выбранных позиций.
+ * @param id
+ */
 const unmountDelete = (id: number): void => emit('unmount-delete', id);
 </script>
 

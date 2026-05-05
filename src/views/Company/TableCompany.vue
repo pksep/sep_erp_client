@@ -318,6 +318,9 @@ onMounted(async () => {
   display: flex;
   justify-content: center;
 }
+.table-company__search {
+  width: 590px !important;
+}
 
 .badges {
   display: flex;

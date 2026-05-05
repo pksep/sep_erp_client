@@ -18,6 +18,13 @@ export const contactBaseTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="BaseContact-Filter-Company"]' },
+    content: {
+      title: 'По компании',
+      description: 'Фильтрация списка контактов по конкретной компании.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="BaseCompany-Filter-Features-Date"]' },
     content: {
       title: 'Сортировка по дате',
@@ -41,10 +48,10 @@ export const contactBaseTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="BaseContact-Filter-Company-Btn"]' },
+    attachTo: { element: '[data-tour-id="BaseContact-Table-Search"]' },
     content: {
-      title: 'По компании',
-      description: 'Фильтрация списка контактов по конкретной компании.'
+      title: 'Поиск',
+      description: 'Поиск контакта по ФИО.'
     }
   },
   {
@@ -88,13 +95,6 @@ export const contactBaseTour: TourStep[] = [
     content: {
       title: 'Дата создания',
       description: 'Дата добавления контакта в базу.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="BaseContact-Table-Search"]' },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск контакта по ФИО.'
     }
   },
   {

@@ -134,13 +134,16 @@
               <YSwitch
                 class="modal-add-new-waybill__switch"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Switch`"
+                :default-value="stateProvider.typeEntity"
                 :items="switchTypeEntityItems"
                 @change="unmountSwitchTypeEntity"
               />
 
               <YSwitch
+                v-if="stateProvider.typeEntity === RecourcesEntityEnum.material"
                 class="modal-add-new-waybill__switch"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Switch`"
+                :default-value="stateProvider.typeDirection"
                 :items="switchTypeDirectionItems"
                 @change="unmountSwitchTypeDirection"
               />
@@ -149,7 +152,7 @@
                 class="modal-add-new-waybill__table"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Table`"
                 :hide-ids="choosedIdsProviderItems"
-                :items="state.allProviderItems"
+                :items="filteredProviderItems"
                 :provider="stateProvider?.selectedProvider?.id"
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
@@ -159,26 +162,6 @@
           </ContrastBlock>
 
           <div class="modal-add-new-waybill__actions-buttons">
-            <YButton
-              v-if="isProvider"
-              class="modal-add-new-waybill__button"
-              size="small"
-              :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Button-AddedFromBase`"
-              @click="handleAddedFromBase"
-            >
-              <template #left-icon>
-                <YIcon
-                  class="modal-add-new-waybill__icon"
-                  height="16"
-                  name="plus16"
-                  width="16"
-                  :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Button-AddedFromBase-Icon`"
-                />
-              </template>
-
-              <template #default> Добавить из базы </template>
-            </YButton>
-
             <YButton
               class="modal-add-new-waybill__button"
               size="small"
@@ -268,7 +251,7 @@
         @unmount-save="unmountSaveKits"
       />
 
-      <ModalListBuyer
+      <ModalListWayBillProviders
         v-if="state.isShowProvidersModal"
         :data-testid="`${dataTestid}-ModalListBuyer`"
         :default-buyer="stateProvider.selectedProvider"
@@ -281,14 +264,13 @@
         :list="state.providersList"
         :open="state.isShowAttachmentCompanyEntity"
         @unmount-close="unmountCloseModal"
-        @unmount-select="unmountSelectFromBase"
       />
     </template>
   </WaybillTemplateModal>
 </template>
 
 <script setup lang="ts">
-import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
+import useDelivery, { type IDeliveryByCompany } from '@/api/delivery';
 import { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
 import ModalAttachmentCompanyEntity from '@/components/Company/ModalAttachmentCompanyEntity.vue';
 import ComingProviderSelectedTable from '@/components/Sclad/ComingToSclad/comingProviderSelectedTable.vue';
@@ -312,6 +294,7 @@ import { useWaybillsStore } from '@/stores/waybills';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
+import { RecourcesEntityEnum } from '@/utils/enums';
 import { showMessage } from '@/utils';
 import {
   CreateWaybillProductDto,
@@ -319,9 +302,11 @@ import {
   ModelCompany,
   ModelDocuments,
   PositionItemType,
+  UnitsEnum,
   WaybilTypeComingEnums
 } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
+import ModalListWayBillProviders from '@/components/Sclad/ComingToSclad/ModalListWayBillProviders.vue';
 defineOptions({
   name: 'ModalAddNewWaybill'
 });
@@ -372,13 +357,30 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
           }
           break;
 
-        /**
-         * TODO при реализации бэка заменить моковые данные
-         */
-        case WaybilTypeComingEnums.provider:
-          state.allProviderItems = getMockProvider();
-          break;
+        case WaybilTypeComingEnums.provider: {
+          clearProviderTableData();
 
+          if (stateProvider.selectedProvider?.id) {
+            const types = stateProvider.selectedProvider?.type;
+
+            if (!types || !types.includes(EnumCompanyType.provider)) {
+              showMessage(
+                '',
+                'Выбранная компания не является поставщиком',
+                'e'
+              );
+              break;
+            }
+
+            const deliveries = await fetchDeliveriesByCompany(
+              stateProvider.selectedProvider.id
+            );
+
+            state.allProviderItems = mapDeliveriesToProviderItems(deliveries);
+            setProviderItems(state.allProviderItems);
+          }
+          break;
+        }
         default:
           break;
       }
@@ -438,12 +440,14 @@ const {
   callPagination: callPaginationProvider,
   fetchProviderItemsComing,
   clearPagination: clearPaginationProvider,
-  getMockProvider,
   unmountSwitchTypeDirection,
   unmountSwitchTypeEntity,
   switchTypeDirectionItems,
   switchTypeEntityItems,
-  resetFilters: resetProviderFilters
+  resetTableFilters: resetProviderTableFilters,
+  resetFilters: resetProviderFilters,
+  setItems: setProviderItems,
+  filteredItems: filteredProviderItems
 } = useComingProviderTable({
   decorators: {
     fetch: fetchDecorator
@@ -451,6 +455,7 @@ const {
 });
 
 const authStore = useAuthStore();
+const { fetchDeliveriesByCompany } = useDelivery();
 const waybillStore = useWaybillsStore();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
@@ -649,6 +654,26 @@ const unmountSelecteKits = async (assembleId: number): Promise<void> => {
 };
 
 /**
+ * Очищает данные таблицы и выбранных позиций поставщика.
+ */
+const clearProviderTableData = (): void => {
+  state.allProviderItems = [];
+  state.selectedProviderComing = [];
+  state.choosedProviderComing = [];
+  setProviderItems([]);
+};
+
+/**
+ * Сбрасывает фильтры поставщика к начальному состоянию.
+ * Используется при выборе или смене поставщика, чтобы всегда показывать
+ * таблицу в режиме "Материалы" -> "Все".
+ */
+const resetProviderTableState = (): void => {
+  resetProviderTableFilters();
+  clearProviderTableData();
+};
+
+/**
  * Обрабатывает сохранение наборов сборки
  */
 const unmountSaveKits = (kits: IKitAssemble[]): void => {
@@ -661,8 +686,16 @@ const unmountSaveKits = (kits: IKitAssemble[]): void => {
  * Обрабатывает изменения поставщика
  * @param provider
  */
-const unmountChangeProvider = (provider: ModelCompany): void => {
+const unmountChangeProvider = async (provider: ModelCompany): Promise<void> => {
+  resetProviderTableState();
+
+  if (!provider?.id) {
+    stateProvider.selectedProvider = null;
+    return;
+  }
+
   stateProvider.selectedProvider = provider;
+  await fetchProviderItemsComing();
 };
 
 /**
@@ -670,6 +703,8 @@ const unmountChangeProvider = (provider: ModelCompany): void => {
  */
 const unmountClearProvider = (): void => {
   stateProvider.selectedProvider = null;
+  clearProviderTableData();
+  resetFilters();
 };
 
 /**
@@ -696,28 +731,11 @@ const handleChoseComings = (): void => {
 };
 
 /**
- * Обрабатывает получения сущностей ресурсов из базы
- */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const unmountSelectFromBase = (list: IFilterAttachmentList): void => {
-  showMessage('', 'Элементы выбранны, но функционал еще не реализован', 'i');
-};
-
-/**
- * Обрабатывает клик на добавление из базы для сущностей от поставщиков
- */
-const handleAddedFromBase = (): void => {
-  state.isShowAttachmentCompanyEntity = true;
-};
-
-/**
  * Обрабатывает создания накладной
  */
 const handleCreateWaybill = async (): Promise<void> => {
   if (!hasAccess.value) return showMessage('', 'Недостаточно прав', 'w');
 
-  if (props.type === WaybilTypeComingEnums.provider)
-    return showMessage('', 'Пока что данный функционал не работает', 'i');
   state.loader = true;
 
   try {
@@ -740,7 +758,11 @@ const handleCreateWaybill = async (): Promise<void> => {
       }
     }
 
-    const productList = getProductList(state.choosedComing);
+    const isProvider = props.type === WaybilTypeComingEnums.provider;
+
+    const productList = getProductList(
+      isProvider ? state.choosedProviderComing : state.choosedComing
+    );
 
     if (productList.length === 0) {
       state.loader = false;
@@ -753,8 +775,7 @@ const handleCreateWaybill = async (): Promise<void> => {
       productList,
       typeComing: props.type,
       description: state.description,
-      // TODO при верстке поставщиков - поменять
-      providerId: null
+      companyId: stateProvider.selectedProvider?.id || null
     });
 
     showMessage('', 'Приход создан', 's');
@@ -765,6 +786,87 @@ const handleCreateWaybill = async (): Promise<void> => {
   } finally {
     state.loader = false;
   }
+};
+
+/**
+ * Нормализует единицу измерения из ответа поставок к enum, который ожидают таблицы прихода
+ * @param unit
+ * @returns
+ */
+const normalizeProviderUnit = (unit?: string): UnitsEnum => {
+  switch (unit?.toLowerCase()) {
+    case 'л':
+      return UnitsEnum.l;
+    case 'кг':
+      return UnitsEnum.kg;
+    case 'м':
+      return UnitsEnum.m;
+    case 'м.куб':
+    case 'м3':
+    case 'м^3':
+      return UnitsEnum.mCub;
+    case 'шт':
+    default:
+      return UnitsEnum.pc;
+  }
+};
+
+/**
+ * Возвращает числовой id единицы измерения из ответа поставок.
+ * Используется для отправки корректного `unitType` на бек.
+ * @param unit
+ * @returns
+ */
+const getProviderUnitTypeId = (unit?: string): number => {
+  switch (unit?.toLowerCase()) {
+    case 'л':
+      return 2;
+    case 'кг':
+      return 3;
+    case 'м':
+      return 4;
+    case 'м.куб':
+    case 'м3':
+    case 'м^3':
+      return 5;
+    case 'шт':
+    default:
+      return 1;
+  }
+};
+
+/**
+ * Преобразует список поставок компании в строки таблицы выбранных позиций
+ * Сохраняет идентификаторы поставки и индекс позиции, чтобы их можно было
+ * пробросить в payload при создании прихода.
+ * @param deliveries
+ * @returns
+ */
+const mapDeliveriesToProviderItems = (
+  deliveries: IDeliveryByCompany[]
+): IProviderItem[] => {
+  let rowId = 0;
+
+  return deliveries.flatMap(delivery =>
+    delivery.delivery_position_list.map(position => {
+      rowId += 1;
+
+      return {
+        id: rowId,
+        deliveryId: position.deliveryId,
+        deliveryPositionIndex: position.deliveryPositionIndex,
+        entityId: position.entityId,
+        name: position.name,
+        unitType: normalizeProviderUnit(position.unit),
+        unitTypeId: getProviderUnitTypeId(position.unit),
+        countParish: Number(position.quantity) || 0,
+        sum: Number(position.sum) || 0,
+        note: position.description || '',
+        type: position.type as RecourcesEntityEnum,
+        ava_path: position.image || undefined
+      };
+    })
+  );
 };
 
 /**
@@ -841,10 +943,19 @@ const setKitsToAssemble = async (
     });
 };
 
+type TWaybillProductPayload = CreateWaybillProductDto & {
+  deliveryId?: number | null;
+  deliveryPositionIndex?: number | null;
+  unitTypeId?: number | null;
+};
+
 /**
  * Получаем продукт для отправки на сервер
+ * Для поставщиков дополнительно дублируем числовой id единицы измерения
+ * в поле `unitTypeId`, а также сохраняем ссылку на исходную позицию поставки
+ * через `deliveryId` и `deliveryPositionIndex`.
  */
-const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
+const getProductList = (data: IComing[] | any[]): TWaybillProductPayload[] => {
   const cloned = JSON.parse(JSON.stringify(data));
 
   return cloned
@@ -852,7 +963,8 @@ const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
       const isCbed = currentElement.type === PositionItemType.cbed;
       const id =
         currentElement.entityId ||
-        (isCbed ? currentElement.cbed_id : currentElement.product_id);
+        (isCbed ? currentElement.cbed_id : currentElement.product_id) ||
+        currentElement.id;
 
       const quantity = Number(currentElement.countParish);
 
@@ -880,10 +992,22 @@ const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
         props.type === WaybilTypeComingEnums.metal
           ? currentElement.worker_id
           : null;
-      const providerId =
+      const companyId =
         props.type === WaybilTypeComingEnums.provider
-          ? currentElement.worker_id
+          ? stateProvider.selectedProvider?.id
           : null;
+      const unitType =
+        currentElement?.unitTypeId ?? currentElement?.unitType ?? null;
+      const unitTypeId =
+        props.type === WaybilTypeComingEnums.provider ? unitType : undefined;
+      const deliveryId =
+        props.type === WaybilTypeComingEnums.provider
+          ? currentElement.deliveryId ?? null
+          : undefined;
+      const deliveryPositionIndex =
+        props.type === WaybilTypeComingEnums.provider
+          ? currentElement.deliveryPositionIndex ?? null
+          : undefined;
 
       return {
         art: currentElement.designation || currentElement.articl,
@@ -892,10 +1016,13 @@ const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
         ezId: 1,
         entityType: currentElement.type,
         workerType: props.type,
-        description: currentElement.description,
+        description: currentElement.note ?? currentElement.description,
         sum: currentElement.sum,
         kitsSelected: currentElement.kitsSelected,
-        unitType: currentElement?.unitTypeId || null,
+        deliveryId,
+        deliveryPositionIndex,
+        unitType,
+        unitTypeId,
         materialId,
         toolsId,
         productId,
@@ -906,7 +1033,7 @@ const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
         equipmentId,
         assembleId,
         metalloworkingId,
-        providerId
+        companyId
       };
     })
     .filter(productListItem => productListItem.quantity > 0);
@@ -918,6 +1045,11 @@ const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
 const init = async (): Promise<void> => {
   // clearPagination();
   state.isSclad = props.type !== WaybilTypeComingEnums.provider;
+
+  if (props.type === WaybilTypeComingEnums.provider) {
+    stateProvider.selectedProvider = null;
+    resetProviderTableState();
+  }
 
   if (props.parentData) {
     stateAssemble.parentId = props.parentData.parentId;
@@ -999,10 +1131,9 @@ watch(
     } else {
       state.allComing = [];
       state.oldComing = [];
+      clearProviderTableData();
       state.selectedComing = [];
-      state.selectedProviderComing = [];
       state.choosedComing = [];
-      state.choosedProviderComing = [];
       state.assembleKits = {};
       resetFilters();
       clearPagination();
@@ -1015,8 +1146,6 @@ watch(
 </script>
 
 <style scoped>
-.modal-add-new-waybill {
-}
 .modal-add-new-waybill__main,
 .modal-add-new-waybill__table-wrapper,
 .modal-add-new-waybill__block {
@@ -1041,9 +1170,6 @@ watch(
 
 .modal-add-new-waybill__provider-title {
   color: var(--primary-color);
-}
-
-.modal-add-new-waybill__provider {
 }
 
 .modal-add-new-waybill__table-wrapper,

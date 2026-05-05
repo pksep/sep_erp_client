@@ -10,29 +10,11 @@
     <template #default>
       <section class="base_company__content">
         <div class="base_company__content__filter">
-          <h3>Фильтрация</h3>
-          <div>
-            <FilterType
-              is="companyType"
-              data-tour-id="BaseCompany-Filter-Type"
-              label="По типу:"
-              placeholder="Тип:"
-              @change="unmountFilterTypes"
-            />
-            <FilterByFeatures
-              class="base_company__content__filter_component"
-              data-tour-id="BaseCompany-Filter-Features"
-              label="По особенностям:"
-              disable-sort-by-own
-              @unmount="unmountFilterParams"
-            />
-            <div class="divider" />
-            <FilterByAttachment
-              data-tour-id="BaseCompany-Filter-Attachment"
-              label="По поставке/покупке:"
-              @unmount="unmountFilterByAttachment"
-            />
-          </div>
+          <BaseCompanyFilter
+            @update-attachment="unmountFilterByAttachment"
+            @update-params="unmountFilterParams"
+            @update-types="unmountFilterTypes"
+          />
         </div>
         <div>
           <TableCompany
@@ -95,13 +77,11 @@ import { computed, defineAsyncComponent, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import TableCompany from '@/views/Company/TableCompany.vue';
 import { useCompanyStore } from '@/stores/company';
-import FilterType from '@/UI/FilterType.vue';
-import FilterByAttachment from '@/components/Company/FilterByAttachment.vue';
 import { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
-import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useTour } from '@/extensions/use-tour';
 import { companyBaseTour } from './companybase.tour';
+import BaseCompanyFilter from './BaseCompanyFilter.vue';
 
 const ModalCompany = defineAsyncComponent(
   () => import('@/components/Company/ModalCompany.vue')
@@ -113,6 +93,8 @@ const ModalConfirm = defineAsyncComponent(
 const authStore = useAuthStore();
 const companyStore = useCompanyStore();
 const { startThisTour } = useTour('company-base-tour', companyBaseTour);
+
+defineEmits(['update-types', 'update-params', 'update-attachment']);
 
 const state = reactive({
   hasAccess: computed(() =>
@@ -173,48 +155,13 @@ const banCompanies = async (): Promise<void> => {
 </script>
 
 <style scoped>
-h3 {
-  font-size: 18px;
-  margin-top: 10px;
-  margin-bottom: 15px;
-}
-
 .base_company__content {
   display: flex;
   gap: 13px;
-
-  & .base_company__content__filter {
-    flex-shrink: 0;
-    width: 467px;
-    height: min-content;
-    border-radius: 5px;
-    background-color: var(--white);
-    padding: 20px;
-
-    & > h3 {
-      margin-top: 0;
-    }
-
-    & > div {
-      display: grid;
-      gap: 15px;
-    }
-
-    & .base_company__content__filter_component {
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    & .divider {
-      width: 100%;
-      height: 1px;
-      background-color: var(--border-color);
-    }
-  }
+  flex-direction: column;
 
   & .base_company__content__table {
     border-radius: 5px;
-    width: calc(100vw - 767px);
     background-color: var(--white);
     padding: 12px;
   }
@@ -229,7 +176,7 @@ h3 {
 }
 
 .base_company__content__table {
-  height: calc(100vh - 217px);
+  height: calc(100vh - 330px);
 }
 
 @media screen and (width <= 1000px) {
