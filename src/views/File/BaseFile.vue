@@ -12,6 +12,7 @@
           <FileWindow
             data-testid="BaseFile-FileWindow"
             data-tour-id="BaseFile-FileWindow"
+            save-filters-to-query
             @change-category-filter="changeBannedFilterType"
             @db-push-file="dbPushFile"
             @get-files-to-click="getFilesToClick"

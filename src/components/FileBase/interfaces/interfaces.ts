@@ -65,6 +65,7 @@ export interface ITableDocumentProps extends IDataTestidProp {
 export interface IPropsFileWindow extends IDataTestidProp {
   inModal?: boolean;
   selectedDocuments?: ModelDocuments[];
+  saveFiltersToQuery?: boolean;
 }
 
 export interface ISelectUniTableEmits extends IUniTableEmits<ModelDocuments> {

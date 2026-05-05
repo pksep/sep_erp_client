@@ -108,7 +108,7 @@ const state = reactive({
   isActive: false,
   loader: false,
   page: 0,
-  searchString: '',
+  searchString: props.searchString || '',
   isTableScrolling: false
 });
 

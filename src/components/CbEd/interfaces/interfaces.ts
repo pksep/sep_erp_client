@@ -27,6 +27,7 @@ export interface ITableCbedProps extends IDataTestidProp {
   status?: 'active' | 'passive' | null;
   enableDiscontinuedView?: boolean;
   refetchData?: boolean;
+  searchString?: string;
 }
 
 export interface IEditModals extends IDataTestidProp {}

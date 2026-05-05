@@ -62,6 +62,12 @@ import UniTable from '@/UI/UniTable.vue';
 import type { IPropsFileWindow } from './interfaces/interfaces';
 import { useFileTable } from './extenstions/use-file-table';
 import { debounce } from 'lodash';
+import { useRoute } from 'vue-router';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  getQueryString,
+  setQueryString
+} from '@/extensions/filters/query-filter-utils';
 
 const filesStore = useFilesStore();
 
@@ -75,39 +81,96 @@ const emits = defineEmits([
 const props = withDefaults(defineProps<IPropsFileWindow>(), {
   inModal: false,
   dataTestid: 'FileWindow',
-  selectedDocuments: () => []
+  selectedDocuments: () => [],
+  saveFiltersToQuery: false
 });
 
+const route = useRoute();
+const { setQueries } = useFilters();
+const category = ['Все', 'Архив', 'Без связи', 'Без типа'];
+const fileTypeMap = {
+  '': 'Фильтрация по типу',
+  [FileType.MD]: 'Медиа (тип МД)',
+  [FileType.KD]: 'Конструкторская документация (тип КД)',
+  [FileType.CHZ]: 'Чертежи (тип ЧЖ)',
+  [FileType.DXF]: 'DXF',
+  [FileType.SD]: 'Сопутствующие документы (тип СД)'
+};
+
+/**
+ * Возвращает начальный фильтр категории файлов из query.
+ * @returns Категория файлов или null для режима "Все".
+ */
+const getInitialCategory = (): FileCategory | null => {
+  // В модальных окнах фильтры страницы не должны влиять на список файлов.
+  if (!props.saveFiltersToQuery) return null;
+
+  // Читаем значение категории из query только для страницы базы файлов.
+  const queryCategory = getQueryString(route.query.fileCategory);
+
+  // Проверяем, что значение действительно относится к enum категорий файлов.
+  return Object.values(FileCategory).includes(queryCategory as FileCategory)
+    ? (queryCategory as FileCategory)
+    : null;
+};
+
+/**
+ * Возвращает подпись категории для switch.
+ * @param value Значение категории файлов.
+ * @returns Подпись пункта switch.
+ */
+const getCategoryLabel = (value: FileCategory | null): string => {
+  // Для пустой категории выбран пункт "Все".
+  if (!value) return category[0];
+
+  // Индекс в switch смещен на один, потому что первым идет пункт "Все".
+  const index = Object.values(FileCategory).indexOf(value) + 1;
+
+  // Возвращаем найденную подпись или безопасный fallback.
+  return category[index] || category[0];
+};
+
+/**
+ * Возвращает начальный тип файла из query.
+ * @returns Тип файла или пустую строку для режима без фильтра.
+ */
+const getInitialFileType = (): FileType | null => {
+  // В модальных окнах фильтры страницы не должны влиять на список файлов.
+  if (!props.saveFiltersToQuery) return null;
+
+  // Читаем тип файла из query.
+  const queryType = getQueryString(route.query.fileType);
+
+  // Пропускаем только значения, которые есть в enum типов файлов.
+  return Object.values(FileType).includes(queryType as FileType)
+    ? (queryType as FileType)
+    : null;
+};
+
 const state = reactive({
-  searchData: '',
+  searchData: props.saveFiltersToQuery ? getQueryString(route.query.fileQ) : '',
   targetLink: null,
   searchFileType: '',
   filterOptions: {
-    category: null,
-    typeFile: null
+    category: getInitialCategory(),
+    typeFile: getInitialFileType()
   },
-  fileTypeMap: {
-    '': 'Фильтрация по типу',
-    [FileType.MD]: 'Медиа (тип МД)',
-    [FileType.KD]: 'Конструкторская документация (тип КД)',
-    [FileType.CHZ]: 'Чертежи (тип ЧЖ)',
-    [FileType.DXF]: 'DXF',
-    [FileType.SD]: 'Сопутствующие документы (тип СД)'
-  },
+  fileTypeMap,
   currentParam: '',
   loader: false,
   isScrolling: false,
   currentPage: 0,
   filesByParamsCount: computed(() => filesStore.filesByParamsCount),
   filesByParams: computed(() => filesStore.filesByParams),
-  category: ['Все', 'Архив', 'Без связи', 'Без типа'],
-  defaultCategory: '0',
-  dropdownDefaultValue: '',
+  category,
+  defaultCategory: getCategoryLabel(getInitialCategory()),
+  dropdownDefaultValue: fileTypeMap[getInitialFileType() || ''],
   selectedDocuments: [],
   checkedDocuments: new Set(),
   data: {
     type: ActionEntityTypes.document,
     placeholder: 'Поиск по наименованию',
+    searchString: props.saveFiltersToQuery ? getQueryString(route.query.fileQ) : '',
     header: [
       { label: 'number' },
       { label: 'type' },
@@ -171,12 +234,14 @@ watch(
 
 const debounceFetch = debounce(fetchFiles, 300);
 
-const getType = (item: string): FileType | '' => {
-  if (typeof item !== 'string') return '';
+const getType = (item: string): FileType | null => {
+  if (typeof item !== 'string') return null;
 
-  return Object.keys(state.fileTypeMap).find(
+  const type = Object.keys(state.fileTypeMap).find(
     key => state.fileTypeMap[key] === item
-  ) as FileType;
+  );
+
+  return type ? (type as FileType) : null;
 };
 
 const getCategory = (index: number): FileCategory | null => {
@@ -211,6 +276,14 @@ const changeParams = async (
 
   emits('changeCategoryFilter', state.filterOptions.category);
 
+  // Сохраняем switch и dropdown фильтры базы файлов в query.
+  if (props.saveFiltersToQuery) {
+    setQueries({
+      fileCategory: state.filterOptions.category || undefined,
+      fileType: state.filterOptions.typeFile || undefined
+    });
+  }
+
   state.checkedDocuments.clear();
 
   state.loader = true;
@@ -225,6 +298,11 @@ const keySearch = async (str: string): Promise<void> => {
   if (str === state.searchData) return;
   filesStore.clearAllFiles();
   state.searchData = str;
+  if (props.saveFiltersToQuery) {
+    setQueries({
+      fileQ: setQueryString(str)
+    });
+  }
   state.currentPage = 0;
   await fetchFiles(state.filterOptions);
 };
