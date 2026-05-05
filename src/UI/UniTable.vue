@@ -111,7 +111,7 @@ const props = withDefaults(defineProps<IUniTableProps<T>>(), {
 const emits = defineEmits<IUniTableEmits<T>>();
 
 const state = reactive<{ searchString: string; checked: Set<number> }>({
-  searchString: '',
+  searchString: props.data.searchString || '',
   checked: new Set()
 });
 
@@ -123,7 +123,11 @@ const allCheckedValue = computed(
 watch(
   () => props.data.searchString,
   () => {
+    // Синхронизируем локальный v-model поиска с внешним значением таблицы.
     state.searchString = props.data.searchString;
+  },
+  {
+    immediate: true
   }
 );
 
