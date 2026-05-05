@@ -4,7 +4,15 @@ const equipmentChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'baseequipment',
-    component: () => import('@/views/Equipment/BaseEquipment.vue')
+    component: () => import('@/views/Equipment/BaseEquipment.vue'),
+    props: route => ({
+      // Фильтр по отметке
+      equipmentAttention: route.query.equipmentAttention,
+      // Сортировка по дате
+      equipmentDate: route.query.equipmentDate,
+      // Фильтр "показать мои"
+      equipmentOwn: route.query.equipmentOwn
+    })
   },
 
   {

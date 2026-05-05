@@ -64,6 +64,32 @@ export const getQueryNumber = (
 };
 
 /**
+ * Возвращает массив чисел из query-параметра.
+ * @param value Значение query-параметра из vue-router.
+ * @returns Массив корректных чисел.
+ */
+export const getQueryNumberArray = (
+  value: QueryValue | undefined
+): number[] => {
+  // Преобразуем каждую строку query в число.
+  return getQueryStringArray(value)
+    .map(Number)
+    .filter(numberValue => !Number.isNaN(numberValue));
+};
+
+/**
+ * Возвращает query-значение для массива чисел.
+ * @param value Текущий массив числовых идентификаторов.
+ * @returns Массив строк или undefined для очистки query.
+ */
+export const setQueryNumberArray = (
+  value: number[] | null | undefined
+): string[] | undefined => {
+  // Пустой массив удаляет параметр из query.
+  return value?.length ? value.map(String) : undefined;
+};
+
+/**
  * Возвращает query-значение для строки.
  * @param value Текущая строка фильтра.
  * @returns Строка без крайних пробелов или undefined для очистки query.
@@ -73,4 +99,16 @@ export const setQueryString = (
 ): string | undefined => {
   // Пустую строку удаляем из query.
   return value?.trim() || undefined;
+};
+
+/**
+ * Возвращает query-значение для массива строк.
+ * @param value Текущий массив строковых фильтров.
+ * @returns Массив строк или undefined для очистки query.
+ */
+export const setQueryStringArray = (
+  value: string[] | null | undefined
+): string[] | undefined => {
+  // Пустой массив удаляет параметр из query.
+  return value?.length ? value : undefined;
 };

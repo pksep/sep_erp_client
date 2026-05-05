@@ -11,6 +11,9 @@
       <section class="base_company__content">
         <div class="base_company__content__filter">
           <BaseCompanyFilter
+            :initial-attachment-ids="state.params.filterByEntities"
+            :initial-feature-params="state.params"
+            :initial-types="state.params.filterByTypes"
             @update-attachment="unmountFilterByAttachment"
             @update-params="unmountFilterParams"
             @update-types="unmountFilterTypes"
@@ -20,7 +23,9 @@
           <TableCompany
             class="base_company__content__table"
             :params="state.params"
+            :search-string="state.searchString"
             @select="handleSelectCompanies"
+            @unmount-search="saveSearchQuery"
           />
           <div class="base_company__content__buttons">
             <YButton
@@ -75,6 +80,8 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import { useRoute } from 'vue-router';
+import type { LocationQueryValue } from 'vue-router';
 import TableCompany from '@/views/Company/TableCompany.vue';
 import { useCompanyStore } from '@/stores/company';
 import { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
@@ -82,6 +89,17 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import { useTour } from '@/extensions/use-tour';
 import { companyBaseTour } from './companybase.tour';
 import BaseCompanyFilter from './BaseCompanyFilter.vue';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  getQueryBoolean,
+  getQueryNumberArray,
+  getQueryString,
+  getQueryStringArray,
+  setQueryBoolean,
+  setQueryNumberArray,
+  setQueryString,
+  setQueryStringArray
+} from '@/extensions/filters/query-filter-utils';
 
 const ModalCompany = defineAsyncComponent(
   () => import('@/components/Company/ModalCompany.vue')
@@ -90,8 +108,24 @@ const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
 );
 
+type QueryProp = LocationQueryValue | LocationQueryValue[];
+
+defineProps<{
+  companyQ?: QueryProp;
+  companyAttention?: QueryProp;
+  companyDate?: QueryProp;
+  companyOwn?: QueryProp;
+  companyTypes?: QueryProp;
+  companyEquipmentIds?: QueryProp;
+  companyInstrumentIds?: QueryProp;
+  companyInventaryIds?: QueryProp;
+  companyMaterialIds?: QueryProp;
+}>();
+
 const authStore = useAuthStore();
 const companyStore = useCompanyStore();
+const route = useRoute();
+const { setQueries } = useFilters();
 const { startThisTour } = useTour('company-base-tour', companyBaseTour);
 
 defineEmits(['update-types', 'update-params', 'update-attachment']);
@@ -104,34 +138,73 @@ const state = reactive({
   banDialogOpen: false,
   loader: false,
   selectedIds: [],
+  searchString: getQueryString(route.query.companyQ),
   params: {
-    isSortedByAttention: false,
-    isSortedByDate: false,
-    isSortedByOwn: false,
-    filterByTypes: [],
+    isSortedByAttention: getQueryBoolean(route.query.companyAttention),
+    isSortedByDate: getQueryBoolean(route.query.companyDate),
+    isSortedByOwn: getQueryBoolean(route.query.companyOwn),
+    filterByTypes: getQueryStringArray(route.query.companyTypes),
     filterByEntities: {
-      equipmentIds: [],
-      instrumentIds: [],
-      inventaryIds: [],
-      materialIds: []
+      equipmentIds: getQueryNumberArray(route.query.companyEquipmentIds),
+      instrumentIds: getQueryNumberArray(route.query.companyInstrumentIds),
+      inventaryIds: getQueryNumberArray(route.query.companyInventaryIds),
+      materialIds: getQueryNumberArray(route.query.companyMaterialIds)
     }
   }
 });
 
+/**
+ * Сохраняет строку поиска компаний в query.
+ * @param searchString Новая строка поиска.
+ */
+const saveSearchQuery = (searchString: string): void => {
+  // Локальное состояние нужно для восстановления поиска при перерисовке таблицы.
+  state.searchString = searchString;
+
+  // Пустая строка удаляет query-параметр.
+  setQueries({
+    companyQ: setQueryString(searchString)
+  });
+};
+
+/**
+ * Сохраняет chip-фильтры компаний в query.
+ * @param params Новое состояние фильтров.
+ */
 const unmountFilterParams = async (params): Promise<void> => {
   state.params = {
     ...state.params,
     ...params
   };
+
+  // Сохраняем только активные boolean-фильтры.
+  setQueries({
+    companyAttention: setQueryBoolean(params.isSortedByAttention),
+    companyDate: setQueryBoolean(params.isSortedByDate),
+    companyOwn: setQueryBoolean(params.isSortedByOwn)
+  });
 };
 
+/**
+ * Сохраняет фильтр типов компаний в query.
+ * @param types Выбранные типы компаний.
+ */
 const unmountFilterTypes = async (types: string[]): Promise<void> => {
   state.params = {
     ...state.params,
     filterByTypes: types
   };
+
+  // Пустой список типов очищает query.
+  setQueries({
+    companyTypes: setQueryStringArray(types)
+  });
 };
 
+/**
+ * Сохраняет фильтр связанных объектов компаний в query.
+ * @param entity Выбранные связанные объекты.
+ */
 const unmountFilterByAttachment = async (
   entity: IFilterAttachmentList
 ): Promise<void> => {
@@ -141,6 +214,22 @@ const unmountFilterByAttachment = async (
     i => i.id
   );
   state.params.filterByEntities.inventaryIds = entity.inventary.map(i => i.id);
+
+  // В URL храним только идентификаторы выбранных объектов.
+  setQueries({
+    companyMaterialIds: setQueryNumberArray(
+      state.params.filterByEntities.materialIds
+    ),
+    companyEquipmentIds: setQueryNumberArray(
+      state.params.filterByEntities.equipmentIds
+    ),
+    companyInstrumentIds: setQueryNumberArray(
+      state.params.filterByEntities.instrumentIds
+    ),
+    companyInventaryIds: setQueryNumberArray(
+      state.params.filterByEntities.inventaryIds
+    )
+  });
 };
 
 const handleSelectCompanies = (ids: number[]): void => {

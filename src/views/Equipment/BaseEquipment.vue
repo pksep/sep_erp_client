@@ -171,9 +171,18 @@ import {
   setQueryBoolean
 } from '@/extensions/filters/query-filter-utils';
 import { useRoute } from 'vue-router';
+import type { LocationQueryValue } from 'vue-router';
 const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
 );
+
+type QueryProp = LocationQueryValue | LocationQueryValue[];
+
+defineProps<{
+  equipmentAttention?: QueryProp;
+  equipmentDate?: QueryProp;
+  equipmentOwn?: QueryProp;
+}>();
 
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();

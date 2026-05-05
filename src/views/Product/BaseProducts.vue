@@ -194,6 +194,7 @@ import {
   defineAsyncComponent
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import type { LocationQueryValue } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
@@ -232,6 +233,18 @@ const ModalDetal = defineAsyncComponent(
 const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct.vue')
 );
+
+type QueryProp = LocationQueryValue | LocationQueryValue[];
+
+defineProps<{
+  productAttention?: QueryProp;
+  productDate?: QueryProp;
+  productOwn?: QueryProp;
+  productDiscontinued?: QueryProp;
+  productQ?: QueryProp;
+  cbedQ?: QueryProp;
+  detalQ?: QueryProp;
+}>();
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
