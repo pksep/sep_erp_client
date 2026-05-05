@@ -536,6 +536,13 @@
                   </YTableTh>
 
                   <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-quantity"
+                    data-testid="ModalShipmentsToIzed-DeliveryList-Row-Colvo"
+                  >
+                    {{ $t('orderList.table.headers.measurementUnit') }}
+                  </YTableTh>
+
+                  <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-shipped"
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row-Shipped"
                   >
@@ -577,6 +584,13 @@
                     data-testid="ModalShipmentsToIzed-TbodyDeliveryList-CountShipments"
                   >
                     {{ delivery.countEntityInDelivery }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyDeliveryList-Unit"
+                  >
+                    {{ delivery.unit || '-' }}
                   </YTableTd>
 
                   <YTableTd
@@ -900,6 +914,7 @@ const getDeliveriesList = (
       countEntityInDelivery: item.quantity,
       dateCreated: delivery.createdAt,
       numberOrder: delivery.number_order,
+      unit: item.unit,
       shippedEntityInDelivery: item.shipped
     });
   });

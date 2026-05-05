@@ -799,7 +799,8 @@ export default {
         dateCreate: 'Дата создания',
         countDelivery: 'Кол-во материалов на заказ',
         shippedDelivery: 'Оприходавано по заказу',
-        provider: 'Поставщик'
+        provider: 'Поставщик',
+        measurementUnit: 'ЕИ'
       }
     },
     info: {

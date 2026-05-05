@@ -525,7 +525,8 @@ export default {
         dateCreate: 'Create date',
         countDelivery: 'Quantity of materials to order',
         shippedDelivery: 'Arrived as per order',
-        provider: 'Provider'
+        provider: 'Provider',
+        measurementUnit: 'Units of measurement'
       }
     },
     info: {
