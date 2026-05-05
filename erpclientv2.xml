@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<fb version="0.19.6" size="1026294">
+<fb version="0.19.6" size="1037789">
   <f>
     <added t="I">8</added>
     <cycles t="I">1</cycles>
     <deleted t="I">8</deleted>
     <inserted t="I">8</inserted>
-    <seconds t="F">119.244164374</seconds>
+    <seconds t="F">99.008498168</seconds>
     <version t="S">0.60.0</version>
     <what t="S">judges-summary</what>
-    <when t="T">2026-05-05T17:10:17Z</when>
+    <when t="T">2026-05-05T18:58:37Z</when>
   </f>
   <f>
     <_id t="I">1</_id>
@@ -64387,6 +64387,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1424</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64413,6 +64414,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1425</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64439,6 +64441,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1426</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64465,6 +64468,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1427</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64491,6 +64495,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1428</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64517,6 +64522,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1429</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64543,6 +64549,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1430</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64569,6 +64576,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1431</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64595,6 +64603,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1432</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64621,6 +64630,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1433</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64647,6 +64657,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1434</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64673,6 +64684,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1435</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64699,6 +64711,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1436</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64725,6 +64738,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1437</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64751,6 +64765,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1438</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64777,6 +64792,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1439</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64803,6 +64819,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1440</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64829,6 +64846,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1441</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64855,6 +64873,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1442</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64881,6 +64900,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1443</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64907,6 +64927,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1444</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64933,6 +64954,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1445</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64959,6 +64981,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1446</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -64985,6 +65008,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1447</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -65012,6 +65036,7 @@
     <issue t="I">1448</issue>
     <repository t="I">399541192</repository>
     <review t="T">2025-10-07T13:02:25Z</review>
+    <review_comments t="I">11</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">5</suggestions>
     <what t="S">pull-was-merged</what>
@@ -65038,6 +65063,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1449</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -65064,6 +65090,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1450</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -65090,27 +65117,13 @@
     <is_human t="I">1</is_human>
     <issue t="I">1451</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
     <when t="T">2025-10-09T09:30:48Z</when>
     <where t="S">github</where>
     <who t="I">49451722</who>
-  </f>
-  <f>
-    <_id t="I">3122</_id>
-    <_job t="I">25390735760</_job>
-    <_time t="T">2026-05-05T17:09:51Z</_time>
-    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
-    <earliest_issue_was_found t="I">1</earliest_issue_was_found>
-    <events_were_scanned t="I">10946127032</events_were_scanned>
-    <latest_issue_was_found t="I">1799</latest_issue_was_found>
-    <merges_were_scanned t="I">1423</merges_were_scanned>
-    <min_issue_was_found t="I">961</min_issue_was_found>
-    <min_pull_was_found t="I">2009</min_pull_was_found>
-    <repository t="I">399541192</repository>
-    <what t="S">iterate</what>
-    <where t="S">github</where>
   </f>
   <f>
     <_id t="I">3123</_id>
@@ -65366,5 +65379,717 @@
     <when t="T">2025-10-13T11:33:15Z</when>
     <where t="S">github</where>
     <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3140</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:57:09Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <earliest_issue_was_found t="I">1</earliest_issue_was_found>
+    <events_were_scanned t="I">11449200746</events_were_scanned>
+    <latest_issue_was_found t="I">1799</latest_issue_was_found>
+    <merges_were_scanned t="I">1423</merges_were_scanned>
+    <min_issue_was_found t="I">961</min_issue_was_found>
+    <min_pull_was_found t="I">2009</min_pull_was_found>
+    <repository t="I">399541192</repository>
+    <what t="S">iterate</what>
+    <where t="S">github</where>
+  </f>
+  <f>
+    <_id t="I">3141</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:57:29Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-2223</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1452 has been "pull-was-merged".</details>
+    <failed_builds t="I">0</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">21</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1452</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">0</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-merged</what>
+    <when t="T">2025-10-09T09:29:34Z</when>
+    <where t="S">github</where>
+    <who t="I">49451722</who>
+  </f>
+  <f>
+    <_id t="I">3142</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:57:35Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-2249</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1453 has been "pull-was-merged".</details>
+    <failed_builds t="I">1</failed_builds>
+    <files t="I">8</files>
+    <hoc t="I">177</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1453</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">0</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-merged</what>
+    <when t="T">2025-10-16T09:14:00Z</when>
+    <where t="S">github</where>
+    <who t="I">49451722</who>
+  </f>
+  <f>
+    <_id t="I">3143</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:57:37Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-2234</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1454 has been "pull-was-merged".</details>
+    <failed_builds t="I">0</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">2</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1454</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">0</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-merged</what>
+    <when t="T">2025-10-16T11:00:04Z</when>
+    <where t="S">github</where>
+    <who t="I">49451722</who>
+  </f>
+  <f>
+    <_id t="I">3144</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:57:39Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-2258</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1455 has been "pull-was-merged".</details>
+    <failed_builds t="I">0</failed_builds>
+    <files t="I">2</files>
+    <hoc t="I">16</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1455</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">0</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-merged</what>
+    <when t="T">2025-10-15T12:39:27Z</when>
+    <where t="S">github</where>
+    <who t="I">49451722</who>
+  </f>
+  <f>
+    <_id t="I">3145</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:57:41Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">cicd</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1456 has been "pull-was-merged".</details>
+    <failed_builds t="I">0</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">21</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1456</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">0</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-merged</what>
+    <when t="T">2025-10-13T09:47:09Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3146</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:57:43Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1457 has been "pull-was-closed".</details>
+    <failed_builds t="I">9</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">2</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1457</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">11</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-closed</what>
+    <when t="T">2025-10-13T10:20:50Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3147</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:57:54Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1458 has been "pull-was-closed".</details>
+    <failed_builds t="I">9</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">2</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1458</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">11</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-closed</what>
+    <when t="T">2025-10-13T10:39:32Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3148</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:57:55Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1459 has been "pull-was-closed".</details>
+    <failed_builds t="I">9</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">2</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1459</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">11</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-closed</what>
+    <when t="T">2025-10-13T10:51:07Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3149</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:57:57Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1460 has been "pull-was-closed".</details>
+    <failed_builds t="I">9</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">2</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1460</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">11</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-closed</what>
+    <when t="T">2025-10-13T11:03:14Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3150</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:57:59Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1461 has been "pull-was-closed".</details>
+    <failed_builds t="I">9</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">2</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1461</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">11</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-closed</what>
+    <when t="T">2025-10-13T11:04:47Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3151</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:00Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1462 has been "pull-was-closed".</details>
+    <failed_builds t="I">9</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">2</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1462</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">11</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-closed</what>
+    <when t="T">2025-10-13T11:08:33Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3152</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:02Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1463 has been "pull-was-closed".</details>
+    <failed_builds t="I">9</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">2</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1463</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">11</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-closed</what>
+    <when t="T">2025-10-13T11:10:49Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3153</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:04Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1464 has been "pull-was-closed".</details>
+    <failed_builds t="I">9</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">2</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1464</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">11</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-closed</what>
+    <when t="T">2025-10-13T11:13:59Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3154</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:06Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1465 has been "pull-was-closed".</details>
+    <failed_builds t="I">9</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">2</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1465</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">11</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-closed</what>
+    <when t="T">2025-10-13T11:16:52Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3155</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:07Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1466 has been "pull-was-closed".</details>
+    <failed_builds t="I">9</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">2</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1466</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">11</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-closed</what>
+    <when t="T">2025-10-13T11:25:53Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3156</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:09Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1467 has been "pull-was-closed".</details>
+    <failed_builds t="I">9</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">2</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1467</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">11</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-closed</what>
+    <when t="T">2025-10-13T11:32:51Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3157</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:11Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <comments t="I">0</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">0</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#1468 has been "pull-was-closed".</details>
+    <failed_builds t="I">9</failed_builds>
+    <files t="I">1</files>
+    <hoc t="I">2</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1468</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">11</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-closed</what>
+    <when t="T">2025-10-13T11:34:22Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3158</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:19Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1469 has been opened by @atomant1969.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1469</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-13T11:34:46Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3159</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:20Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1470 has been opened by @atomant1969.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1470</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-13T11:38:28Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3160</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:20Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1471 has been opened by @atomant1969.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1471</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-13T11:53:29Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3161</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:21Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1472 has been opened by @atomant1969.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1472</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-14T03:40:28Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3162</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:22Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-2239</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1473 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1473</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-14T09:04:01Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">3163</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:23Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1474 has been opened by @atomant1969.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1474</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-14T10:59:25Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3164</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:23Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1475 has been opened by @atomant1969.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1475</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-14T11:16:13Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3165</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:24Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-2269</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1476 has been opened by @zumbost1k.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1476</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-14T11:40:38Z</when>
+    <where t="S">github</where>
+    <who t="I">103276474</who>
+  </f>
+  <f>
+    <_id t="I">3166</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:25Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1477 has been opened by @atomant1969.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1477</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-15T04:43:29Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3167</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:25Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-2216</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1478 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1478</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-15T12:27:00Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">3168</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:26Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary_test2</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1479 has been opened by @atomant1969.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1479</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-16T07:08:34Z</when>
+    <where t="S">github</where>
+    <who t="I">89906484</who>
+  </f>
+  <f>
+    <_id t="I">3169</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:27Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-2241</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1480 has been opened by @ekn1000.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1480</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-16T07:25:39Z</when>
+    <where t="S">github</where>
+    <who t="I">93074025</who>
+  </f>
+  <f>
+    <_id t="I">3170</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:27Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-2281</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1481 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1481</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-16T08:41:04Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">3171</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:28Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-2268</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1482 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1482</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-16T08:41:25Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">3172</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:29Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1483 has been opened by @sertimberrners-lee.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1483</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-16T22:15:22Z</when>
+    <where t="S">github</where>
+    <who t="I">49451722</who>
+  </f>
+  <f>
+    <_id t="I">3173</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:30Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-2289</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1484 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1484</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-17T07:25:58Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">3174</_id>
+    <_job t="I">25396061426</_job>
+    <_time t="T">2026-05-05T18:58:30Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-2263</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#1485 has been opened by @ekn1000.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1485</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2025-10-17T07:52:53Z</when>
+    <where t="S">github</where>
+    <who t="I">93074025</who>
   </f>
 </fb>
