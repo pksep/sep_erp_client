@@ -1,79 +1,136 @@
 <template>
-  <div class="filters_by_company" :data-testid="props.dataTestid">
-    <div data-testid="FiltersByCompany-Wrapper">
-      <p v-if="props.label" data-testid="FiltersByCompany-Label">
+  <YSelectList
+    class="filter-by-attachment"
+    :data-testid="`${props.dataTestid}`"
+    :is-opened="state.isFilterByAttachmentOpened"
+    @change="val => (state.isFilterByAttachmentOpened = val)"
+  >
+    <template #header>
+      <p v-if="props.label" data-testid="FilterByAttachment-Header-Label">
         {{ props.label }}
       </p>
+
       <YButton
-        class="filters_by_company__button"
-        data-testid="FiltersByCompany-Button"
-        data-tour-id="BaseCompany-Filter-Attachment-Btn"
-        size="small"
-        type="outline"
-        pill
+        data-testid="FilterByAttachment-Button-Choose"
+        size="little"
+        type="primary"
         @click="() => (state.showDialog = true)"
       >
-        Выбрать
+        Выбрать поставки
       </YButton>
-    </div>
-    <template v-for="attachment in state.attachmentDialogElements">
-      <YAccordion
-        v-if="state.obj[attachment.is].length"
-        :key="attachment.is"
-        class="filters_by_company__accordion"
-        data-testid="FiltersByCompany-Accordion"
-        open
-      >
-        <template v-slot:summary>
-          <p data-testid="FiltersByCompany-Accordion-Title">
-            {{ attachment.title }}:
-          </p>
-        </template>
-        <div
-          class="filters_by_company__accordion__content"
-          data-testid="FiltersByCompany-Accordion-Content"
-        >
-          <div
-            v-for="(item, i) in state.obj[attachment.is]"
-            :key="item.id"
-            :data-testid="`FiltersByCompany-Accordion-Attachments${item.id}`"
-          >
-            <YIcon
-              class="filters-by-company__exit"
-              data-testid="`FiltersByCompany-Accordion-Icon${item.id}`"
-              height="22"
-              name="exit-small"
-              width="22"
-              @click="deleteAttachment(i, attachment.is)"
-            />
-            <p
-              class="filters_by_company__accordion__content__paragraph"
-              data-testid="FiltersByCompany-Accordion-Name"
-            >
-              {{ item.name }}
-            </p>
-          </div>
-        </div>
-      </YAccordion>
-    </template>
-  </div>
 
-  <ModalAttachmentCompanyEntity
-    :list="state.obj"
-    :open="state.showDialog"
-    @unmount-close="state.showDialog = false"
-    @unmount-select="setAttachment"
-  />
+      <YButton
+        data-testid="FilterByAttachment-Button-Clear"
+        size="little"
+        type="outline"
+        :disabled="!hasSelectedItems"
+        @click.stop="removeAllItems"
+      >
+        Сбросить
+      </YButton>
+
+      <YIcon
+        v-if="state.isFilterByAttachmentOpened"
+        class="parent-filter__close-icon"
+        data-testid="FilterByAttachment-Icon-Up"
+        name="chevron-up"
+      />
+
+      <YIcon
+        v-else
+        class="parent-filter__close-icon"
+        data-testid="FilterByAttachment-Icon-Down"
+        name="chevron-down"
+      />
+
+      <ModalAttachmentCompanyEntity
+        :list="state.obj"
+        :open="state.showDialog"
+        @unmount-close="state.showDialog = false"
+        @unmount-select="setAttachment"
+      />
+    </template>
+
+    <template #options>
+      <YTableSimple
+        v-if="hasSelectedItems"
+        class="parent-filter__table"
+        data-testid="FilterByAttachment-Table"
+      >
+        <template #head>
+          <YHeadTableRowNew>
+            <YTableTh data-testid="FilterByAttachment-Table-Head-Name">
+              Наименование
+            </YTableTh>
+
+            <YTableTh
+              class="parent-filter__th-remove"
+              data-testid="FilterByAttachment-Table-Head-Remove"
+            />
+          </YHeadTableRowNew>
+        </template>
+
+        <template #body>
+          <template
+            v-for="attachment in state.attachmentDialogElements"
+            :key="attachment.is"
+          >
+            <YTableRowNew
+              v-if="state.obj[attachment.is].length"
+              data-testid="FilterByAttachment-Table-Row-Category"
+            >
+              <YTableTd class="parent-filter__sub-header" colspan="2">
+                {{ attachment.title }}
+              </YTableTd>
+            </YTableRowNew>
+
+            <YTableRowNew
+              v-for="(item, i) in state.obj[attachment.is]"
+              :key="item.id"
+              data-testid="FilterByAttachment-Table-Row-Item"
+            >
+              <YTableTd class="parent-filter__td">
+                {{ item.name }}
+              </YTableTd>
+
+              <YTableTd class="parent-filter__td">
+                <YButton
+                  class="remove-button"
+                  data-testid="FilterByAttachment-Table-Button-Remove"
+                  size="little"
+                  type="ghost"
+                  @click="deleteAttachment(i, attachment.is)"
+                >
+                  <YIcon height="24" name="delete-small" width="24" />
+                </YButton>
+              </YTableTd>
+            </YTableRowNew>
+          </template>
+        </template>
+      </YTableSimple>
+
+      <span
+        v-else
+        class="parent-filter__description"
+        data-testid="FilterByAttachment-Empty"
+      >
+        <span class="red">*</span>
+        Ничего не выбрано. Нажмите «Выбрать объект», чтобы добавить.
+      </span>
+    </template>
+  </YSelectList>
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, reactive } from 'vue';
+import { reactive } from 'vue';
 import { IFilterProps } from '@/UI/interfaces/interfaces';
 import { RecourcesEntityEnum } from '@/utils/enums';
+import ModalAttachmentCompanyEntity from '@/components/Company/ModalAttachmentCompanyEntity.vue';
+import { computed } from 'vue';
 
-const ModalAttachmentCompanyEntity = defineAsyncComponent(
-  () => import('@/components/Company/ModalAttachmentCompanyEntity.vue')
-);
+const hasSelectedItems = computed(() => {
+  return Object.values(state.obj).some(arr => arr.length > 0);
+});
 
 const emits = defineEmits(['unmount']);
 
@@ -108,11 +165,18 @@ const state = reactive({
       icon: 'baseOfEquipmentAndInventory',
       is: RecourcesEntityEnum.inventary
     }
-  ]
+  ],
+  isFilterByAttachmentOpened: false
 });
 
-const deleteAttachment = (index: number, is: RecourcesEntityEnum) => {
-  state.obj[is] = state.obj[is].filter((_, i) => i !== index);
+const removeAllItems = (): void => {
+  state.obj = {
+    [RecourcesEntityEnum.material]: [],
+    [RecourcesEntityEnum.equipment]: [],
+    [RecourcesEntityEnum.instrument]: [],
+    [RecourcesEntityEnum.inventary]: []
+  };
+
   emits('unmount', state.obj);
 };
 
@@ -122,121 +186,85 @@ const setAttachment = (res: any): void => {
   state.showDialog = false;
 };
 
+const deleteAttachment = (index: number, is: RecourcesEntityEnum) => {
+  state.obj[is] = state.obj[is].filter((_, i) => i !== index);
+  emits('unmount', state.obj);
+};
+
 const props = withDefaults(defineProps<IFilterProps>(), {});
 </script>
 
 <style scoped>
-p {
-  margin: 0;
+.filter-by-attachment {
+  width: inherit;
 }
 
-.filters-by-company__exit {
-  opacity: 0;
-  transition: all 0.2s ease;
+.filter-by-attachment :deep(.select-list-yui-kit__current) {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-start;
+  padding: 6px 5px;
 }
 
-.filters_by_company {
-  & > div {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-  }
+.filter-by-attachment :deep(.select-list-yui-kit__current.active-yui-kit) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom: 0;
+}
 
-  & .filters_by_company__button {
-    height: 40px;
-  }
+.parent-filter__close-icon {
+  margin-left: auto;
+  font-size: 16px;
+}
 
-  & .filters_by_company__accordion {
-    --background: transparent;
-    --padding: 0;
-    margin-top: 10px;
+.filter-by-attachment :deep(.select-list-yui-kit__list) {
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  margin-top: -1px;
+  padding: 5px;
+}
 
-    &:deep(summary.accordion-yui-kit__summary) {
-      display: flex;
-      align-items: center;
-      justify-content: start;
-      flex-direction: row-reverse;
-      gap: 4px;
+.parent-filter__description {
+  font-size: 12px;
+  cursor: pointer;
+}
 
-      &:hover {
-        background-color: transparent;
+.parent-filter__description .red {
+  color: var(--error-color);
+}
 
-        > svg {
-          padding: 4px;
-          color: inherit;
-        }
-      }
+.parent-filter__table {
+  --th-vertical-padding: 7.5px;
+  --th-horizontal-padding: 7px;
+  --td-vertical-padding: 5px;
+  --td-horizontal-padding: 5px;
+  --border-radius: 10px;
+  font-size: 12px;
+}
 
-      & p {
-        font-weight: 700;
-        font-size: 18px;
-      }
+.parent-filter__th-remove {
+  width: 30px;
+}
 
-      & > svg {
-        padding: 4px;
-        color: black;
-      }
-    }
+.parent-filter__sub-header {
+  --td-vertical-padding: 2.5px;
+  font-size: 12px;
+  color: var(--primary-color);
+  font-weight: bold;
+  text-align: center;
+}
 
-    & .filters_by_company__accordion__content {
-      margin-top: 7px;
-      display: grid;
-      gap: 5px;
+.parent-filter__td {
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
 
-      & > div {
-        border-radius: 3px;
-        font-size: 14px;
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        padding: 3px;
+.remove-button {
+  padding: 1px;
+  margin-left: -7px;
+}
 
-        &:hover {
-          background-color: var(--background-light-color);
-
-          .filters-by-company__exit {
-            opacity: 1;
-          }
-        }
-
-        & svg {
-          color: var(--text-light-color);
-          flex-shrink: 0;
-
-          &:hover {
-            cursor: pointer;
-            color: var(--primary-color);
-          }
-        }
-      }
-    }
-  }
-
-  & .attachment-dialog {
-    padding: 0;
-    .attachment-dialog__wrapper {
-      display: grid;
-      grid-template-areas:
-        '. .'
-        '. .';
-      gap: 20px;
-    }
-
-    .attachment-dialog__card {
-      width: 220px;
-      height: 140px;
-      padding: 20px;
-    }
-
-    .attachment-dialog__icon {
-      width: 40px;
-      height: 40px;
-      margin-right: 5px;
-    }
-
-    .attachment-dialog__span {
-      width: min-content;
-    }
-  }
+.remove-button :deep(.icon-yui-kit) {
+  color: var(--color, var(--error-color));
 }
 </style>

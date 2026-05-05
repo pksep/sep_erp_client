@@ -417,6 +417,10 @@ watch(
   justify-content: center;
 }
 
+.table-contacts__search {
+  width: 590px !important;
+}
+
 .table-contacts__tr:nth-child(2n) {
   background-color: var(--background-light-color);
 }

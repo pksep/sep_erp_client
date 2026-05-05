@@ -1,6 +1,7 @@
 <template>
   <div class="filters">
     <p v-if="props.label">{{ props.label }}</p>
+
     <button
       data-tour-id="BaseCompany-Filter-Features-Date"
       :class="[`filters__btn`, { active: state.isSortedByDate }]"
@@ -56,7 +57,8 @@ const state = reactive({
 });
 
 const props = withDefaults(defineProps<IFilterProps>(), {
-  disableSortByOwn: false
+  disableSortByOwn: false,
+  isVisibleInboundSupplier: false
 });
 
 watch(
