@@ -52,15 +52,41 @@ export const setQueryBoolean = (value: boolean): string | undefined => {
  * @param fallback Значение по умолчанию.
  * @returns Число из query или fallback, если значение некорректно.
  */
-export const getQueryNumber = (
+export function getQueryNumber(
   value: QueryValue | undefined,
-  fallback = 0
-): number => {
+  fallback?: number
+): number;
+export function getQueryNumber(
+  value: QueryValue | undefined,
+  fallback: null
+): number | null;
+export function getQueryNumber(
+  value: QueryValue | undefined,
+  fallback: number | null = 0
+): number | null {
+  // Нормализуем значение один раз, чтобы отличить пустой query от числа 0.
+  const stringValue = getQueryString(value);
+
+  // Пустое значение заменяем fallback.
+  if (!stringValue) return fallback;
+
   // Преобразуем нормализованную строку в число.
-  const numberValue = Number(getQueryString(value));
+  const numberValue = Number(stringValue);
 
   // Некорректное значение заменяем fallback.
   return Number.isNaN(numberValue) ? fallback : numberValue;
+}
+
+/**
+ * Возвращает query-значение для числа.
+ * @param value Текущее числовое значение фильтра.
+ * @returns Строковое число или undefined для очистки query.
+ */
+export const setQueryNumber = (
+  value: number | null | undefined
+): string | undefined => {
+  // null и undefined удаляют параметр из query.
+  return value === null || value === undefined ? undefined : String(value);
 };
 
 /**

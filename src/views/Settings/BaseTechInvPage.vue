@@ -22,11 +22,12 @@
               isTypeTable
               :count="state.getTypeInventaryCount"
               :items="state.getTypeInventary"
+              :search-string="state.typeSearchString"
               :subTypeId="state.subTypeId"
               :type="PaginationTableTypes.type"
               :typeId="state.typeId"
               @change="clickItem"
-              @pagination-function="inventaryStore.fetchInventaryTypePagination"
+              @pagination-function="fetchInventaryTypePagination"
               @unmount-clear-items="clearInventaryType"
             />
           </div>
@@ -42,6 +43,7 @@
               title="Подтип"
               :count="state.getSubtypeInventaryCount"
               :items="state.getSubtypeInventary"
+              :search-string="state.subtypeSearchString"
               :subTypeId="state.subTypeId"
               :type="PaginationTableTypes.subtype"
               :typeId="state.typeId"
@@ -170,7 +172,9 @@
 <script setup lang="ts">
 import { debounce, random } from 'lodash';
 import ModalAddEdit from '@/components/Inventary/ModalAddEdit.vue';
-import { computed, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { useRoute } from 'vue-router';
+import type { LocationQueryValue } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useInventaryStore } from '@/stores/inventary';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -180,9 +184,27 @@ import { IModalInventoryActionDto } from '@/components/Inventary/interfaces/inte
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  getQueryNumber,
+  getQueryString,
+  setQueryNumber,
+  setQueryString
+} from '@/extensions/filters/query-filter-utils';
+
+type QueryProp = LocationQueryValue | LocationQueryValue[];
+
+defineProps<{
+  settingsInventaryTypeId?: QueryProp;
+  settingsInventarySubtypeId?: QueryProp;
+  settingsInventaryTypeQ?: QueryProp;
+  settingsInventarySubtypeQ?: QueryProp;
+}>();
 
 const inventaryStore = useInventaryStore();
 const authStore = useAuthStore();
+const route = useRoute();
+const { setQueries } = useFilters();
 const state = reactive({
   keyModalInventary: null,
   showModalInventary: false,
@@ -190,8 +212,10 @@ const state = reactive({
   inventarySubtype: null,
   parametrs: null,
   loader: false,
-  typeId: null,
-  subTypeId: null,
+  typeId: getQueryNumber(route.query.settingsInventaryTypeId, null),
+  subTypeId: getQueryNumber(route.query.settingsInventarySubtypeId, null),
+  typeSearchString: getQueryString(route.query.settingsInventaryTypeQ),
+  subtypeSearchString: getQueryString(route.query.settingsInventarySubtypeQ),
   isShowConfirm: false,
   getTypeInventaryCount: computed(() => inventaryStore.getTypeInventaryCount),
   getSubtypeInventaryCount: computed(
@@ -214,12 +238,41 @@ const state = reactive({
 const subtypeInventaryRef = ref(null);
 const typeInventarRef = ref(null);
 
-//Нужна задержка из-за дублирования запроса при обновление typeId
-// дублирование происходит при срабатывание watch внутри PaginationTableNew
-const debounceSubtypeFetch = debounce(
-  inventaryStore.fetchInventarySubypePagination,
-  200
-);
+/**
+ * Загружает типы инвентаря и сохраняет строку поиска в query.
+ * @param data Параметры пагинации таблицы типов.
+ */
+const fetchInventaryTypePagination = async (data: any): Promise<void> => {
+  // Поиск живет внутри таблицы, поэтому забираем его из параметров загрузки.
+  state.typeSearchString = data.searchString || '';
+
+  // Пустая строка очищает query.
+  setQueries({
+    settingsInventaryTypeQ: setQueryString(state.typeSearchString)
+  });
+
+  await inventaryStore.fetchInventaryTypePagination(data);
+};
+
+/**
+ * Загружает подтипы инвентаря и сохраняет строку поиска в query.
+ * @param data Параметры пагинации таблицы подтипов.
+ */
+const fetchInventarySubtypePagination = async (data: any): Promise<void> => {
+  // Поиск живет внутри таблицы, поэтому забираем его из параметров загрузки.
+  state.subtypeSearchString = data.searchString || '';
+
+  // Пустая строка очищает query.
+  setQueries({
+    settingsInventarySubtypeQ: setQueryString(state.subtypeSearchString)
+  });
+
+  await inventaryStore.fetchInventarySubypePagination(data);
+};
+
+// Нужна задержка из-за дублирования запроса при обновлении typeId.
+// Дублирование происходит при срабатывании watch внутри PaginationTableNew.
+const debounceSubtypeFetch = debounce(fetchInventarySubtypePagination, 200);
 
 const unmount = async (res: IModalInventoryActionDto): Promise<void> => {
   if (res.type === TypeSubTypeEntities.type) {
@@ -276,17 +329,30 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
     }
     subtypeInventaryRef.value.clearFilters();
     state.subTypeId = null;
+    state.inventarySubtype = null;
+
+    // Выбор типа влияет на список подтипов, поэтому сохраненный подтип очищается.
+    setQueries({
+      settingsInventaryTypeId: setQueryNumber(state.typeId),
+      settingsInventarySubtypeId: undefined
+    });
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
     if (state.subTypeId === parametrs.id) {
       state.subTypeId = null;
+      state.inventarySubtype = null;
     } else {
       state.subTypeId = parametrs.id;
       state.inventarySubtype = await inventaryStore.getOneInventarySubType(
         state.subTypeId
       );
     }
+
+    // Сохраняем выбранный подтип отдельно от выбранного типа.
+    setQueries({
+      settingsInventarySubtypeId: setQueryNumber(state.subTypeId)
+    });
   }
 };
 
@@ -335,6 +401,26 @@ const clearInventaryType = () => {
 const clearInventarySubtype = () => {
   inventaryStore.clearInventarySubtype();
 };
+
+/**
+ * Восстанавливает выбранные тип и подтип из query.
+ */
+const initSelectedFilters = async (): Promise<void> => {
+  // В query хранится только id, поэтому для действий страницы нужен объект типа.
+  if (state.typeId) {
+    state.inventaryType = await inventaryStore.getOneInventaryType(
+      state.typeId
+    );
+  }
+
+  // Подтип восстанавливается отдельно от типа.
+  if (state.subTypeId) {
+    state.inventarySubtype = await inventaryStore.getOneInventarySubType(
+      state.subTypeId
+    );
+  }
+};
+
 const remove = async (): Promise<void> => {
   state.loader = true;
 
@@ -347,6 +433,12 @@ const remove = async (): Promise<void> => {
     if (res) {
       state.typeId = null;
       state.inventaryType = null;
+
+      // После архивации выбранный тип и зависящий от него подтип очищаются из URL.
+      setQueries({
+        settingsInventaryTypeId: undefined,
+        settingsInventarySubtypeId: undefined
+      });
     }
   }
   if (type === TypeSubTypeEntities.subtype && state.subTypeId) {
@@ -354,10 +446,20 @@ const remove = async (): Promise<void> => {
     if (res) {
       state.subTypeId = null;
       state.inventarySubtype = null;
+
+      // После архивации выбранный подтип очищается из URL.
+      setQueries({
+        settingsInventarySubtypeId: undefined
+      });
     }
   }
   state.loader = false;
 };
+
+onMounted(async () => {
+  // После монтирования восстанавливаем объекты выбранных строк из сохраненных ids.
+  await initSelectedFilters();
+});
 </script>
 
 <style scoped>

@@ -18,7 +18,7 @@ const useFilters = () => {
    * @param queries
    */
   const setQueries = (
-    queries: Record<string, string | string[] | undefined>
+    queries: Record<string, string | string[] | null | undefined>
   ): void => {
     const { name, params } = route;
 

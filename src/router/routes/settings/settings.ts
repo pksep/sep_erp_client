@@ -10,6 +10,19 @@ const settingsChildren: RouteRecordRaw[] = [
     path: 'materials/:instance',
     name: 'materials',
     component: () => import('@/views/Settings/MaterialsPage'),
+    props: route => ({
+      // Выбранный тип материала
+      settingsMaterialTypeId: route.query.settingsMaterialTypeId,
+
+      // Выбранный подтип материала
+      settingsMaterialSubtypeId: route.query.settingsMaterialSubtypeId,
+
+      // Поиск по типам материалов
+      settingsMaterialTypeQ: route.query.settingsMaterialTypeQ,
+
+      // Поиск по подтипам материалов
+      settingsMaterialSubtypeQ: route.query.settingsMaterialSubtypeQ
+    }),
     beforeEnter: (to, from, next) => {
       const instance = to.params.instance;
       switch (instance) {
@@ -58,6 +71,19 @@ const settingsChildren: RouteRecordRaw[] = [
     path: 'basetech',
     name: 'basetech',
     component: () => import('@/views/Settings/BaseTechInvPage'),
+    props: route => ({
+      // Выбранный тип инвентаря
+      settingsInventaryTypeId: route.query.settingsInventaryTypeId,
+
+      // Выбранный подтип инвентаря
+      settingsInventarySubtypeId: route.query.settingsInventarySubtypeId,
+
+      // Поиск по типам инвентаря
+      settingsInventaryTypeQ: route.query.settingsInventaryTypeQ,
+
+      // Поиск по подтипам инвентаря
+      settingsInventarySubtypeQ: route.query.settingsInventarySubtypeQ
+    }),
     meta: {
       title: 'База непроизводственной техники и инвентаря'
     }
@@ -82,6 +108,19 @@ const settingsChildren: RouteRecordRaw[] = [
     path: 'instrosn',
     name: 'instrosn',
     component: () => import('@/views/Settings/InstrOsnastPage'),
+    props: route => ({
+      // Выбранный тип инструмента
+      settingsInstrumentTypeId: route.query.settingsInstrumentTypeId,
+
+      // Выбранный подтип инструмента
+      settingsInstrumentSubtypeId: route.query.settingsInstrumentSubtypeId,
+
+      // Поиск по типам инструмента
+      settingsInstrumentTypeQ: route.query.settingsInstrumentTypeQ,
+
+      // Поиск по подтипам инструмента
+      settingsInstrumentSubtypeQ: route.query.settingsInstrumentSubtypeQ
+    }),
     meta: {
       title: 'База инструмента и оснастки'
     }
@@ -100,6 +139,13 @@ const settingsChildren: RouteRecordRaw[] = [
     path: 'uthetwtime',
     name: 'uthetwtime',
     component: () => import('@/views/Settings/UthetWorkTimePage'),
+    props: route => ({
+      // Начало диапазона учета времени
+      uthetWorkTimeStartDate: route.query.uthetWorkTimeStartDate,
+
+      // Окончание диапазона учета времени
+      uthetWorkTimeEndDate: route.query.uthetWorkTimeEndDate
+    }),
     meta: {
       title: 'Учет времени'
     }
