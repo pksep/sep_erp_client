@@ -66,7 +66,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/archive',
     name: 'archive',
     component: () => import('@/views/Archive/Archive.vue'),
-    meta: { title: 'Архив' }
+    meta: { title: 'Архив' },
+    props: route => ({
+      // Фильтр старта даты
+      type: route.query.type
+    })
   },
 
   {

@@ -43,6 +43,7 @@ import { useFilesStore } from '@/stores/documents';
 import { $tt } from '@/utils/translate';
 import { usePagination } from '@/extensions/use-pagination';
 import FilterActionType from '@/UI/Filters/FilterActionType.vue';
+import useFilters from '@/extensions/filters/use-filter';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
@@ -54,11 +55,17 @@ const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const documentStore = useFilesStore();
 
+const { setQueries } = useFilters();
+
+const props = defineProps<{
+  type?: ActionEntityTypes;
+}>();
+
 const state = reactive({
   loader: false,
   data: null,
   parametrs: null,
-  chooseOptions: ActionEntityTypes.product
+  chooseOptions: props.type || ActionEntityTypes.product
 });
 
 const includeCategory = computed(() => [
@@ -230,6 +237,9 @@ watch(
   () => state.chooseOptions,
   async () => {
     state.data = null;
+    setQueries({
+      type: state.chooseOptions
+    });
     await loadData();
   }
 );
