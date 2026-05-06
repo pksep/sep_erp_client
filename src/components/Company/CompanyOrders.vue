@@ -86,7 +86,11 @@
       </template>
 
       <template #search>
-        <YSearch placeholder="Поиск" show-history />
+        <YSearch
+          v-model="state.searchString"
+          placeholder="Поиск по номеру счета и заказа"
+          show-history
+        />
       </template>
 
       <template #body>
@@ -249,7 +253,8 @@ const isMatchedDeliveryStatus = (delivery: ModelDeliveries): boolean => {
 };
 
 /**
- * Проверяет, подходит ли поставка под строку поиска.
+ * Проверяет, подходит ли поставка под строку поиска
+ * по частичному номеру счета и номеру заказа.
  */
 const isMatchedDelivery = (
   delivery: ModelDeliveries,
@@ -259,17 +264,12 @@ const isMatchedDelivery = (
     return true;
   }
 
-  const searchableFields = [
-    delivery.number_check,
-    delivery.number_order,
-    getDeliveryStatus(delivery),
-    delivery.description
-  ];
+  const normalizedSearchString = searchString.trim().toLowerCase();
 
-  return searchableFields.some(field =>
-    String(field || '')
+  return [delivery.number_check, delivery.number_order].some(value =>
+    String(value || '')
       .toLowerCase()
-      .includes(searchString.trim().toLowerCase())
+      .includes(normalizedSearchString)
   );
 };
 
