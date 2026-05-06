@@ -14,7 +14,6 @@ export const resultWorkItems: {
     { label: 'operation', rowspan: 2 },
 
     { label: 'essence', colspan: 5 },
-    { label: 'timeInMark', rowspan: 2 },
     { label: 'oneItem', colspan: 3 },
     { label: 'party', colspan: 3 },
     { label: 'allTime', rowspan: 2 }
