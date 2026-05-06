@@ -7,6 +7,7 @@ import {
   ModelComment
 } from '@pksep/zod-shared';
 import { IComment } from '@/components/Sclad/Complect/interfaces/interfaces';
+import { VNodeChild } from 'vue';
 
 type listItem = {
   id: number;
@@ -33,9 +34,23 @@ export interface IYModalEmit {
   (e: 'unmount-end-animation'): void;
 }
 
-export interface ITableProps<T extends string | number = string> {
-  selectedColumns?: Set<T>;
+export interface ITableProps {
   searchValue?: string;
+}
+
+export interface ITableSelectProps<T extends string | number = string> {
+  selectedColumns?: Set<T>;
+}
+
+export interface ITableSortProps<T extends string | number = string> {
+  sortArr?: T[];
+}
+
+export interface ITableSortItem<T extends string | number = string> {
+  key: T;
+  headerLabel: (data?: any) => VNodeChild;
+  width?: number;
+  render: (data?: any) => VNodeChild;
 }
 
 export interface ITableLoadProps {
