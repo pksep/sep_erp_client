@@ -8,7 +8,12 @@ const productionTaskChildren: RouteRecordRaw[] = [
     path: '',
     name: 'production-task',
     component: () =>
-      import('@/views/Production/ProductionTask/ProductionTask.vue')
+      import('@/views/Production/ProductionTask/ProductionTask.vue'),
+    props: route => ({
+      type: route.query.type,
+      status: route.query.status,
+      q: route.query.q
+    })
   },
 
   {

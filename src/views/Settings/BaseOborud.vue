@@ -17,11 +17,12 @@
               isTypeTable
               :count="state.allEquipmentTypeCount"
               :items="state.allEquipmentType"
+              :search-string="state.searchType"
               :sub-type-id="state.subTypeId"
               :type="PaginationTableTypes.type"
               :type-id="state.typeId"
               @change="unmountsChange"
-              @pagination-function="equipmentStore.fetchEquipmentTypePagination"
+              @pagination-function="unmountFetchPagination"
               @unmount-clear-items="unmountsClearEquipmentType"
             />
           </div>
@@ -37,6 +38,7 @@
               title="Подтип"
               :count="state.allEquipmentSubtypeCount"
               :items="state.allEquipmentSubtype"
+              :search-string="state.searchSubType"
               :sub-type-id="state.subTypeId"
               :type="PaginationTableTypes.subtype"
               :type-id="state.typeId"
@@ -164,7 +166,7 @@
 </template>
 <script setup lang="ts">
 import { debounce, random } from 'lodash';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import ModalAddEditEquipment from '@/components/Equipment/ModalAddEditEquipment.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useEquipmentStore } from '@/stores/equipment';
@@ -175,9 +177,23 @@ import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { IModalEquipmentActionDto } from '@/components/Equipment/interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
+import useFilters from '@/extensions/filters/use-filter';
 
 const equipmentStore = useEquipmentStore();
 const authStore = useAuthStore();
+const { setQueries } = useFilters();
+
+const props = withDefaults(
+  defineProps<{
+    qType?: string;
+    qSubType?: string;
+  }>(),
+  {
+    qSubType: '',
+    qType: ''
+  }
+);
+
 const state = reactive({
   showIs: false,
   parametrs: null,
@@ -188,6 +204,8 @@ const state = reactive({
   typeId: null,
   subTypeId: null,
   isShowConfirm: false,
+  searchType: props.qType,
+  searchSubType: props.qSubType,
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
   allEquipmentTypeCount: computed(() => equipmentStore.allEquipmentTypeCount),
@@ -248,6 +266,19 @@ const unmount = async (res: IModalEquipmentActionDto): Promise<void> => {
   state.loader = false;
 };
 
+const unmountFetchPagination = (data: {
+  page: number;
+  instans: number;
+  searchString: string;
+  subTypeId: number;
+  typeId: number;
+}): void => {
+  setQueries({
+    qType: data.searchString
+  });
+  equipmentStore.fetchEquipmentTypePagination(data);
+};
+
 const showConfirmRemove = (): void => {
   state.isShowConfirm = true;
 };
@@ -255,7 +286,18 @@ const showConfirmRemove = (): void => {
 //Нужна задержка из-за дублирования запроса при обновление typeId
 // дублирование происходит при срабатывание watch внутри PaginationTableNew
 const unmountsDebounceSubtypeFetch = debounce(
-  equipmentStore.fetchEquipmentSubtypePagination,
+  (data: {
+    page: number;
+    instans: number;
+    searchString: string;
+    subTypeId: number;
+    typeId: number;
+  }) => {
+    setQueries({
+      qSubType: data.searchString
+    });
+    equipmentStore.fetchEquipmentSubtypePagination(data);
+  },
   200
 );
 
@@ -358,13 +400,6 @@ const remove = async (): Promise<void> => {
   }
   state.loader = false;
 };
-
-onMounted(async () => {
-  state.loader = true;
-  await equipmentStore.fetchAllEquipmentType();
-  await equipmentStore.getAllEquipmentPType();
-  state.loader = false;
-});
 </script>
 
 <style scoped>

@@ -1,7 +1,7 @@
 <template>
   <div
     class="uni-table__wrapper"
-    :column-count="props.data.header.length"
+    :column-count="props.data?.header?.length"
     :data-testid="`${props.dataTestid}-Wrapper`"
     :data-tour-id="props.dataTourId"
   >
@@ -32,7 +32,7 @@
                 v-model="allCheckedValue"
                 size="small"
                 :data-testid="`${props.dataTestid}-Thead-Checkbox`"
-                :disabled="props.data.body.length === 0"
+                :disabled="props.data?.body?.length === 0"
                 @change="handleCheckAll"
               />
               <template v-else>
@@ -111,7 +111,7 @@ const props = withDefaults(defineProps<IUniTableProps<T>>(), {
 const emits = defineEmits<IUniTableEmits<T>>();
 
 const state = reactive<{ searchString: string; checked: Set<number> }>({
-  searchString: '',
+  searchString: props.data.searchString || '',
   checked: new Set()
 });
 
@@ -123,7 +123,11 @@ const allCheckedValue = computed(
 watch(
   () => props.data.searchString,
   () => {
+    // Синхронизируем локальный v-model поиска с внешним значением таблицы.
     state.searchString = props.data.searchString;
+  },
+  {
+    immediate: true
   }
 );
 

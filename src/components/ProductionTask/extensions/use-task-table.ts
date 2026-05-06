@@ -1,4 +1,6 @@
 import useProductionTaskApi from '@/api/production-task';
+import useFilters from '@/extensions/filters/use-filter';
+import useSwitch from '@/extensions/use-switch';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handlePagination, handleScroll } from '@/utils/pagination';
 import {
@@ -8,10 +10,35 @@ import {
   StatusProductionTaskEnum,
   StockOrderType
 } from '@pksep/zod-shared';
-import { onUnmounted, reactive, watch } from 'vue';
+import { computed, onUnmounted, reactive, watch } from 'vue';
 
-const useTaskTable = (options?: IExtenstionOptions) => {
+const useTaskTable = (
+  options?: IExtenstionOptions & {
+    filters?: {
+      type?: StockOrderType;
+      status?: StatusProductionTaskEnum;
+      searchString?: string;
+    };
+  }
+) => {
   const productionTaskApi = useProductionTaskApi();
+
+  const { setQueries } = useFilters();
+
+  const { types, getLabelByValue, handleSwitch } = useSwitch([
+    {
+      label: 'Все',
+      value: null
+    },
+    {
+      label: 'Сборка',
+      value: StockOrderType.ass
+    },
+    {
+      label: 'Металлообработка',
+      value: StockOrderType.metall
+    }
+  ]);
 
   const state = reactive<{
     items: ModelProductionTask[];
@@ -30,14 +57,18 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     count: 0,
     isScrolling: false,
     page: 0,
-    status: StatusProductionTaskEnum.active,
+    status: options?.filters?.status || StatusProductionTaskEnum.active,
     responsibleUserIds: null,
-    productionOperationType: null,
-    searchValue: '',
+    productionOperationType: options?.filters?.type || null,
+    searchValue: options?.filters?.searchString || '',
     isCanWatch: true,
     isCanPaginate: false,
     isFetching: false
   });
+
+  const selecteSwitchLabel = computed(() =>
+    getLabelByValue(state.productionOperationType)
+  );
 
   watch(
     [() => state.status, () => state.searchValue],
@@ -182,6 +213,9 @@ const useTaskTable = (options?: IExtenstionOptions) => {
    */
   const unmountSearchValue = (value: string): void => {
     state.searchValue = value;
+    setQueries({
+      q: value
+    });
   };
 
   /**
@@ -190,6 +224,9 @@ const useTaskTable = (options?: IExtenstionOptions) => {
    */
   const unmountChangeStatus = (status: StatusProductionTaskEnum): void => {
     state.status = status;
+    setQueries({
+      status
+    });
   };
 
   /**
@@ -231,7 +268,11 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     unmountChangeStatus,
     unmountPaginate,
     reset,
-    deleteItem
+    deleteItem,
+    types,
+    getLabelByValue,
+    handleSwitch,
+    selecteSwitchLabel
   };
 };
 

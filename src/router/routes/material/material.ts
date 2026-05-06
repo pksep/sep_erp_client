@@ -4,7 +4,23 @@ const materialChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'basematerial',
-    component: () => import('@/views/Materials/BaseMaterial.vue')
+    component: () => import('@/views/Materials/BaseMaterial.vue'),
+    props: route => ({
+      // Выбранный раздел материалов
+      materialInstans: route.query.materialInstans,
+      // Фильтр по отметке
+      materialAttention: route.query.materialAttention,
+      // Сортировка по дате
+      materialDate: route.query.materialDate,
+      // Фильтр "показать мои"
+      materialOwn: route.query.materialOwn,
+      // Поиск по типам
+      materialTypeQ: route.query.materialTypeQ,
+      // Поиск по подтипам
+      materialSubTypeQ: route.query.materialSubTypeQ,
+      // Поиск по материалам
+      materialQ: route.query.materialQ
+    })
   },
 
   {

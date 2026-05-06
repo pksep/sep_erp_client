@@ -218,18 +218,19 @@ const ModalCompany = defineAsyncComponent(
 
 const contactStore = useContactsStore();
 
-const emit = defineEmits(['select']);
+const emit = defineEmits(['select', 'unmount-search']);
 
 const props = withDefaults(defineProps<ITableContactProps>(), {
   params: () => ({
     isSortedByAttention: false,
     isSortedByDate: false
-  })
+  }),
+  searchString: ''
 });
 
 const state = reactive({
   currentPage: 0,
-  searchString: '',
+  searchString: props.searchString,
   loader: false,
   isSortedByAttention: false,
   isSortedByDate: false,
@@ -241,7 +242,7 @@ const state = reactive({
   showModal: false,
   showCompanyModal: false,
   checkedIds: [],
-  params: null
+  params: JSON.parse(JSON.stringify(props.params))
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof TableNew> | null>('table');
@@ -300,6 +301,7 @@ const closeCompanyModal = () => {
 const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
+  emit('unmount-search', key);
   await updateData();
   await checkFirstOpenTable();
 };
@@ -361,6 +363,7 @@ const checkFirstOpenTable = async (): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
+  state.searchString = props.searchString;
   await updateData();
   await checkFirstOpenTable();
   state.loader = false;

@@ -49,16 +49,17 @@ import { IFilterProps } from '@/UI/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
 
-const state = reactive({
-  isSortedByAttention: false,
-  isSortedByDate: false,
-  isSortedByOwn: false,
-  isClear: false
-});
-
 const props = withDefaults(defineProps<IFilterProps>(), {
   disableSortByOwn: false,
-  isVisibleInboundSupplier: false
+  isVisibleInboundSupplier: false,
+  initialFilterParams: () => ({})
+});
+
+const state = reactive({
+  isSortedByAttention: props.initialFilterParams.isSortedByAttention || false,
+  isSortedByDate: props.initialFilterParams.isSortedByDate || false,
+  isSortedByOwn: props.initialFilterParams.isSortedByOwn || false,
+  isClear: false
 });
 
 watch(

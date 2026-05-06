@@ -216,6 +216,12 @@ export interface IFilterProps extends IDataTestidProp {
   label?: string;
   addFilterByDiscontinued?: boolean;
   isVisibleInboundSupplier?: boolean;
+  initialFilterParams?: {
+    isSortedByAttention?: boolean;
+    isSortedByDate?: boolean;
+    isSortedByOwn?: boolean;
+    isDiscontinued?: boolean;
+  };
 }
 
 export interface IPushNotificationProps {
