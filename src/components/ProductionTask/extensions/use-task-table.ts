@@ -17,6 +17,7 @@ const useTaskTable = (
     filters?: {
       type?: StockOrderType;
       status?: StatusProductionTaskEnum;
+      searchString?: string;
     };
   }
 ) => {
@@ -59,7 +60,7 @@ const useTaskTable = (
     status: options?.filters?.status || StatusProductionTaskEnum.active,
     responsibleUserIds: null,
     productionOperationType: options?.filters?.type || null,
-    searchValue: '',
+    searchValue: options?.filters?.searchString || '',
     isCanWatch: true,
     isCanPaginate: false,
     isFetching: false
@@ -212,6 +213,9 @@ const useTaskTable = (
    */
   const unmountSearchValue = (value: string): void => {
     state.searchValue = value;
+    setQueries({
+      q: value
+    });
   };
 
   /**

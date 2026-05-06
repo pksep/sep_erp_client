@@ -220,6 +220,7 @@ const { startThisTour } = useTour('production-task-tour', productionTaskTour);
 const props = defineProps<{
   type?: StockOrderType;
   status?: StatusProductionTaskEnum;
+  q?: string;
 }>();
 
 const usersStore = useUsersStore();
@@ -251,7 +252,8 @@ const {
   },
   filters: {
     type: props.type,
-    status: props.status
+    status: props.status,
+    searchString: props.q
   }
 });
 
