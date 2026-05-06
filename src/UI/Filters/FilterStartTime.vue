@@ -1,0 +1,52 @@
+<template>
+  <YBaseFilter
+    v-model="model"
+    class="filter-start-time"
+    default-option="Все"
+    title="Тип расчета:"
+    is-search
+    is-use-anchor
+    :data-testid="props.dataTestid"
+    :is-posible-to-clear="props.isPosibleToClear"
+    :options="optionsStartTime"
+  />
+</template>
+
+<script setup lang="ts">
+import { IOption } from '@/components/interface';
+import { IFilterStartTimeProps } from '@/UI/Filters/interface';
+import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
+import { WorkStartCalcTypeFilter } from '@pksep/zod-shared';
+
+defineOptions({
+  name: 'FilterStartTime'
+});
+
+const props = withDefaults(defineProps<IFilterStartTimeProps>(), {
+  dataTestid: 'FilterStartTime',
+  isPosibleToClear: false
+});
+
+const model = defineModel<WorkStartCalcTypeFilter>();
+
+const optionsStartTime: IOption<WorkStartCalcTypeFilter>[] = [
+  {
+    key: WorkStartCalcTypeFilter.automatic,
+    value: WorkStartCalcTypeLabelEnum.automatic
+  },
+  {
+    key: WorkStartCalcTypeFilter.byPrevOperation,
+    value: WorkStartCalcTypeLabelEnum.prevOperationReadinessDate
+  },
+  {
+    key: WorkStartCalcTypeFilter.byNextOperation,
+    value: WorkStartCalcTypeLabelEnum.nextOperationWorkStart
+  }
+];
+</script>
+
+<style scoped>
+.filter-start-time.select-list-yui-kit {
+  width: auto;
+}
+</style>
