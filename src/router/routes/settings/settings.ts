@@ -94,7 +94,11 @@ const settingsChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Settings/BaseOborud'),
     meta: {
       title: 'База оборудования'
-    }
+    },
+    props: route => ({
+      qType: route.query.qType,
+      qSubType: route.query.qSubType
+    })
   },
   {
     path: 'diffsklad',

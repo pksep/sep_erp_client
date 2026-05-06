@@ -7,7 +7,7 @@
       v-if="state.loader"
       :data-testid="`${props.dataTestid}-Loader`"
     />
-    <YTableNew
+    <YTable
       ref="table"
       class="base-pagination-table__table table-yui-kit"
       is-show-vertical-scroll
@@ -15,7 +15,7 @@
       @unmount-scroll="callPagination"
     >
       <template #head>
-        <YHeadTableRowNew
+        <YHeadTableRow
           class="table-yui-kit__tr base-pagination-table__head-row"
           :data-testid="`${props.dataTestid}-Thead`"
         >
@@ -27,7 +27,7 @@
             "
             >{{ title }}</YTableTh
           >
-        </YHeadTableRowNew>
+        </YHeadTableRow>
       </template>
 
       <template #search>
@@ -46,7 +46,7 @@
       </template>
 
       <template #body>
-        <YTableRowNew
+        <YTableRow
           v-for="mat in items"
           :key="mat.id"
           class="base-pagination-table__row"
@@ -63,9 +63,9 @@
             {{ mat.name }}
             <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
           </YTableTd>
-        </YTableRowNew>
+        </YTableRow>
       </template>
-    </YTableNew>
+    </YTable>
   </div>
 </template>
 <script setup lang="ts">
