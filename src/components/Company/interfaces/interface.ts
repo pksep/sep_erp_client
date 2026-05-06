@@ -1,9 +1,11 @@
 import {
   ModelCompany,
+  ModelDeliveries,
   ModelEquipment,
   ModelInstrument,
   ModelInventary,
-  ModelMaterial
+  ModelMaterial,
+  EnumCompanyType
 } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import type { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
@@ -32,6 +34,11 @@ export interface IAttachmentList extends IDataTestidProp {
   equipments: ModelEquipment[];
   instruments: ModelInstrument[];
   inventary: ModelInventary[];
+}
+
+export interface ICompanyOrdersProps extends IDataTestidProp {
+  type?: EnumCompanyType[];
+  deliveries?: ModelDeliveries[];
 }
 
 export interface IFilterAttachmentList {

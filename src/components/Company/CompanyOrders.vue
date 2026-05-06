@@ -11,123 +11,274 @@
       title="Статус:"
       :data-testid="`${props.dataTestid}-FilterType`"
       :max-show-count="1"
+      :selected-values="state.statuses"
+      @change="handleChangeStatus"
     />
-    <div :data-testid="`${props.dataTestid}-Wrapper`">
-      <div
-        class="table-yui-kit__border table-yui-kit-with-scroll"
-        :data-testid="`${props.dataTestid}-Table-Border`"
-      >
-        <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
-          <thead
-            class="table-yui-kit__thead table-file-head"
-            :data-testid="`${props.dataTestid}-Table-Thead`"
-          >
-            <tr
-              class="table-yui-kit__tr"
-              :data-testid="`${props.dataTestid}-Thead-TableRow`"
-            >
-              <th
-                class="table-yui-kit__th colored center"
-                width="70"
-                :data-testid="`${props.dataTestid}-Thead-Number`"
-              >
-                №
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="140"
-                :data-testid="`${props.dataTestid}-Thead-Number`"
-              >
-                номер счета
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="140"
-                :data-testid="`${props.dataTestid}-Thead-DateComing`"
-              >
-                План дата прихода
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="135"
-                :data-testid="`${props.dataTestid}-Thead-DateOrder`"
-              >
-                Дата заказов
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="140"
-                :data-testid="`${props.dataTestid}-Thead-Sum`"
-              >
-                Сумма (рубли)
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="100"
-                :data-testid="`${props.dataTestid}-Thead-Check`"
-              >
-                Счет
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="100"
-                :data-testid="`${props.dataTestid}-Thead-Count`"
-              >
-                Кол-во позиций
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="100"
-                :data-testid="`${props.dataTestid}-Thead-Description`"
-              >
-                Примечание
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="105"
-                :data-testid="`${props.dataTestid}-Thead-Status`"
-              >
-                Статус
-              </th>
-            </tr>
-            <tr
-              class="table-yui-kit__tr"
-              :data-testid="`${props.dataTestid}-Search-TableRow`"
-            >
-              <td
-                class="table-yui-kit__td table-yui-kit__td-search"
-                colspan="9"
-                :data-testid="`${props.dataTestid}-TableCell-Search`"
-              >
-                <YSearch
-                  placeholder="Поиск по наименованию"
-                  show-history
-                  :data-testid="`${props.dataTestid}-TableCell-SearchInput`"
-                />
-              </td>
-            </tr>
-          </thead>
 
-          <tbody
-            ref="tbodyRef"
-            class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
-            :data-testid="`${props.dataTestid}-Tbody`"
-          ></tbody>
-        </table>
-      </div>
-    </div>
+    <YTable :data-testid="`${props.dataTestid}-Table`">
+      <template #head>
+        <YHeadTableRow class="select-attachment__head-row">
+          <YTableTh
+            class="table-yui-kit__th colored center"
+            width="70"
+            :data-testid="`${props.dataTestid}-Thead-Index`"
+          >
+            №
+          </YTableTh>
+
+          <YTableTh
+            class="table-yui-kit__th colored"
+            width="140"
+            :data-testid="`${props.dataTestid}-Thead-NumberOrder`"
+          >
+            Номер заказа
+          </YTableTh>
+          <YTableTh
+            class="table-yui-kit__th colored"
+            width="140"
+            :data-testid="`${props.dataTestid}-Thead-DateComing`"
+          >
+            План дата прихода
+          </YTableTh>
+          <YTableTh
+            class="table-yui-kit__th colored"
+            width="135"
+            :data-testid="`${props.dataTestid}-Thead-DateOrder`"
+          >
+            Дата заказа
+          </YTableTh>
+          <YTableTh
+            class="table-yui-kit__th colored"
+            width="140"
+            :data-testid="`${props.dataTestid}-Thead-Sum`"
+          >
+            Сумма (рубли)
+          </YTableTh>
+          <YTableTh
+            class="table-yui-kit__th colored"
+            width="100"
+            :data-testid="`${props.dataTestid}-Thead-Check`"
+          >
+            Счет
+          </YTableTh>
+          <YTableTh
+            class="table-yui-kit__th colored"
+            width="100"
+            :data-testid="`${props.dataTestid}-Thead-Count`"
+          >
+            Кол-во позиций
+          </YTableTh>
+          <YTableTh
+            class="table-yui-kit__th colored"
+            width="100"
+            :data-testid="`${props.dataTestid}-Thead-Description`"
+          >
+            Примечание
+          </YTableTh>
+          <YTableTh
+            class="table-yui-kit__th colored"
+            width="105"
+            :data-testid="`${props.dataTestid}-Thead-Status`"
+          >
+            Статус
+          </YTableTh>
+        </YHeadTableRow>
+      </template>
+
+      <template #search>
+        <YSearch placeholder="Поиск" show-history />
+      </template>
+
+      <template #body>
+        <YTableRow
+          v-for="(delivery, index) in filteredDeliveries"
+          :key="delivery.id || `${delivery.number_order}-${index}`"
+          class="table-yui-kit__tr"
+          :data-testid="`${props.dataTestid}-Tbody-Row-${index}`"
+        >
+          <YTableTd
+            class="table-yui-kit__td center"
+            :data-testid="`${props.dataTestid}-Tbody-Row-${index}-Index`"
+          >
+            {{ index + 1 }}
+          </YTableTd>
+          <YTableTd
+            class="table-yui-kit__td"
+            :data-testid="`${props.dataTestid}-Tbody-Row-${index}-NumberOrder`"
+          >
+            {{ delivery.number_order || '-' }}
+          </YTableTd>
+          <YTableTd
+            class="table-yui-kit__td"
+            :data-testid="`${props.dataTestid}-Tbody-Row-${index}-DateComing`"
+          >
+            {{ getLocalDate(delivery.date_shipments, '-') }}
+          </YTableTd>
+          <YTableTd
+            class="table-yui-kit__td"
+            :data-testid="`${props.dataTestid}-Tbody-Row-${index}-DateOrder`"
+          >
+            {{ getLocalDate(delivery.createdAt, '-') }}
+          </YTableTd>
+          <YTableTd
+            class="table-yui-kit__td"
+            :data-testid="`${props.dataTestid}-Tbody-Row-${index}-Sum`"
+          >
+            {{ delivery.count }}
+          </YTableTd>
+          <YTableTd
+            class="table-yui-kit__td"
+            :data-testid="`${props.dataTestid}-Tbody-Row-${index}-Check`"
+          >
+            {{ delivery.number_check || '-' }}
+          </YTableTd>
+          <YTableTd
+            class="table-yui-kit__td center"
+            :data-testid="`${props.dataTestid}-Tbody-Row-${index}-Count`"
+          >
+            {{ getDeliveryPositionsCount(delivery) }}
+          </YTableTd>
+          <YTableTd
+            class="table-yui-kit__td"
+            :data-testid="`${props.dataTestid}-Tbody-Row-${index}-Description`"
+          >
+            {{ delivery.description || '-' }}
+          </YTableTd>
+          <YTableTd
+            class="table-yui-kit__td"
+            :data-testid="`${props.dataTestid}-Tbody-Row-${index}-Status`"
+          >
+            <YBadges
+              v-if="getDeliveryStatus(delivery) !== '-'"
+              class="badge"
+              disabled
+              readonly
+              :data-testid="`${props.dataTestid}-StatusOrder-Badges`"
+              :text="getDeliveryStatus(delivery)"
+              :type="getDeliveryStatusBadgeType(delivery)"
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
   </div>
 </template>
 
 <script setup lang="ts">
-import { IFilterOrders } from '@/UI/interfaces/interfaces';
-import { EnumCompanyType } from '@pksep/zod-shared';
 import FilterOrders from '@/components/Company/FilterOrders.vue';
 import FilterType from '@/UI/FilterType.vue';
+import { computed, reactive } from 'vue';
+import type { ICompanyOrdersProps } from '@/components/Company/interfaces/interface';
+import { EnumCompanyType, type ModelDeliveries } from '@pksep/zod-shared';
+import { EnumOrderSuppliersItemStatus } from '@/components/Sclad/OrderSuppliers/enum';
+import { getLocalDate } from '@/utils/date/date-to-locale';
+import { $tt } from '@/utils/translate';
 
-const props = withDefaults(defineProps<IFilterOrders>(), {
+const props = withDefaults(defineProps<ICompanyOrdersProps>(), {
   type: () => [EnumCompanyType.provider, EnumCompanyType.buyer],
+  deliveries: () => [],
   dataTestid: 'CompanyOrders'
+});
+
+const state = reactive({
+  searchString: '',
+  statuses: [] as string[]
+});
+
+/**
+ * Возвращает количество позиций внутри поставки.
+ */
+const getDeliveryPositionsCount = (delivery: ModelDeliveries): number => {
+  return delivery.delivery_position_list?.length || 0;
+};
+
+/**
+ * Возвращает отображаемый статус поставки с учетом просрочки.
+ */
+const getDeliveryStatus = (delivery: ModelDeliveries): string => {
+  // Используем ту же проверку просрочки, что и на странице заказов у поставщиков.
+  const isOverdue = new Date() > new Date(delivery.date_shipments);
+
+  // Просрочка имеет приоритет над исходным статусом поставки.
+  if (isOverdue) {
+    return $tt(
+      `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.overdue}`
+    );
+  }
+
+  return delivery.status || '-';
+};
+
+const DELIVERY_STATUS_BADGE_TYPES = {
+  Удалено: 'pink',
+  Отгружено: 'green',
+  Заказано: 'orange',
+  Просрочено: 'red'
+} as const;
+
+/**
+ * Возвращает цвет бейджа для статуса поставки.
+ */
+const getDeliveryStatusBadgeType = (
+  delivery: ModelDeliveries
+): 'pink' | 'green' | 'orange' | 'red' | undefined => {
+  const status = getDeliveryStatus(delivery);
+
+  return DELIVERY_STATUS_BADGE_TYPES[
+    status as keyof typeof DELIVERY_STATUS_BADGE_TYPES
+  ];
+};
+
+/**
+ * Обновляет выбранные значения фильтра статусов.
+ */
+const handleChangeStatus = (values: string[]): void => {
+  state.statuses = values;
+};
+
+/**
+ * Проверяет, проходит ли поставка фильтр по статусам.
+ */
+const isMatchedDeliveryStatus = (delivery: ModelDeliveries): boolean => {
+  // Если статусы не выбраны, не ограничиваем таблицу по этому фильтру.
+  if (!state.statuses.length) {
+    return true;
+  }
+
+  return state.statuses.includes(getDeliveryStatus(delivery));
+};
+
+/**
+ * Проверяет, подходит ли поставка под строку поиска.
+ */
+const isMatchedDelivery = (
+  delivery: ModelDeliveries,
+  searchString: string
+): boolean => {
+  if (!searchString.trim()) {
+    return true;
+  }
+
+  const searchableFields = [
+    delivery.number_check,
+    delivery.number_order,
+    getDeliveryStatus(delivery),
+    delivery.description
+  ];
+
+  return searchableFields.some(field =>
+    String(field || '')
+      .toLowerCase()
+      .includes(searchString.trim().toLowerCase())
+  );
+};
+
+const filteredDeliveries = computed(() => {
+  const deliveries = [...props.deliveries];
+
+  return deliveries
+    .filter(delivery => isMatchedDeliveryStatus(delivery))
+    .filter(delivery => isMatchedDelivery(delivery, state.searchString));
 });
 </script>
 
@@ -138,6 +289,16 @@ const props = withDefaults(defineProps<IFilterOrders>(), {
   display: grid;
   gap: 15px;
 }
+
+.company_orders__search {
+  max-width: 420px;
+}
+
+.company_orders__empty {
+  text-align: center;
+  color: var(--text-light-color);
+}
+
 h4 {
   margin: 0 0;
   font-weight: 400;
@@ -155,9 +316,16 @@ table.table-yui-kit {
       padding: 0;
     }
   }
+
   & tbody.table-yui-kit__tbody {
     &.table-file-body {
-      height: 100px;
+      display: table-row-group;
+      height: auto;
+    }
+
+    & td.table-yui-kit__td {
+      padding: 8px 10px;
+      vertical-align: middle;
     }
   }
 }

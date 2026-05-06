@@ -265,6 +265,7 @@
         >
           <CompanyOrders
             :data-testid="`${props.dataTestid}-CompanyOrders`"
+            :deliveries="state.entity.deliveries || []"
             :type="state.entity.type"
           />
         </div>
@@ -422,12 +423,12 @@ watch(
       promises.push(
         companyStore.fetchIncludesCompany(props.id, [
           'documents',
-          'shipments',
           'instruments',
           'materials',
           'equipments',
           'inventary',
-          'contacts'
+          'contacts',
+          'deliveries'
         ])
       );
 
