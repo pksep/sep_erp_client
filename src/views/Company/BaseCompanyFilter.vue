@@ -5,6 +5,7 @@
         is="companyType"
         data-tour-id="BaseCompany-Filter-Type"
         placeholder="Тип:"
+        :selected-values="props.initialTypes"
         @change="onTypesChange"
       />
 
@@ -12,6 +13,7 @@
         <FilterByAttachment
           data-testid="FilterByAttachment"
           data-tour-id="BaseCompany-Filter-Attachment"
+          :initial-attachment-ids="props.initialAttachmentIds"
           @unmount="onAttachmentChange"
         />
       </div>
@@ -22,6 +24,7 @@
         class="filter__features"
         data-tour-id="BaseCompany-Filter-Features"
         disable-sort-by-own
+        :initial-filter-params="props.initialFeatureParams"
         @unmount="onParamsChange"
       />
     </div>
@@ -34,6 +37,28 @@ import FilterByAttachment from '@/components/Company/FilterByAttachment.vue';
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 import type { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
 
+const props = withDefaults(
+  defineProps<{
+    initialTypes?: string[];
+    initialFeatureParams?: {
+      isSortedByAttention?: boolean;
+      isSortedByDate?: boolean;
+      isSortedByOwn?: boolean;
+    };
+    initialAttachmentIds?: {
+      equipmentIds?: number[];
+      instrumentIds?: number[];
+      inventaryIds?: number[];
+      materialIds?: number[];
+    };
+  }>(),
+  {
+    initialTypes: () => [],
+    initialFeatureParams: () => ({}),
+    initialAttachmentIds: () => ({})
+  }
+);
+
 const emit = defineEmits<{
   (e: 'update-types', value: string[]): void;
   (e: 'update-params', value: any): void;
@@ -41,15 +66,30 @@ const emit = defineEmits<{
   (e: 'update-parent', value: any[]): void;
 }>();
 
-const onTypesChange = (types: string[]) => {
+/**
+ * Передает выбранные типы компаний родителю.
+ * @param types Список выбранных типов.
+ */
+const onTypesChange = (types: string[]): void => {
+  // Родитель применяет фильтр и сохраняет его в query.
   emit('update-types', types);
 };
 
-const onParamsChange = (params: any) => {
+/**
+ * Передает chip-фильтры родителю.
+ * @param params Состояние фильтров по отметке, дате и владельцу.
+ */
+const onParamsChange = (params: any): void => {
+  // Сохранение query находится на уровне страницы.
   emit('update-params', params);
 };
 
-const onAttachmentChange = (entity: IFilterAttachmentList) => {
+/**
+ * Передает выбранные связанные объекты родителю.
+ * @param entity Списки выбранных объектов по категориям.
+ */
+const onAttachmentChange = (entity: IFilterAttachmentList): void => {
+  // Родитель преобразует выбранные объекты в ids для запроса и query.
   emit('update-attachment', entity);
 };
 </script>

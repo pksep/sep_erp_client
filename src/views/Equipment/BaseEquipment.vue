@@ -157,7 +157,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, reactive } from 'vue';
+import { computed, defineAsyncComponent, reactive, watch } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
@@ -165,22 +165,39 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import { useTour } from '@/extensions/use-tour';
 import { baseEquipmentTour } from './base-equipment.tour';
 import Chip from '@/UI/Chips/Chip.vue';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  getQueryBoolean,
+  setQueryBoolean
+} from '@/extensions/filters/query-filter-utils';
+import { useRoute } from 'vue-router';
+import type { LocationQueryValue } from 'vue-router';
 const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
 );
 
+type QueryProp = LocationQueryValue | LocationQueryValue[];
+
+defineProps<{
+  equipmentAttention?: QueryProp;
+  equipmentDate?: QueryProp;
+  equipmentOwn?: QueryProp;
+}>();
+
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
 const { startThisTour } = useTour('base-equipment-tour', baseEquipmentTour);
+const route = useRoute();
+const { setQueries } = useFilters();
 const state = reactive({
   loader: false,
   itemFiles: null,
   showFile: false,
   showProviders: false,
   banDialogOpen: false,
-  isSortedByAttention: false,
-  isSortedByDate: false,
-  isSortedByOwn: false,
+  isSortedByAttention: getQueryBoolean(route.query.equipmentAttention),
+  isSortedByDate: getQueryBoolean(route.query.equipmentDate),
+  isSortedByOwn: getQueryBoolean(route.query.equipmentOwn),
 
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
@@ -199,6 +216,22 @@ const banned = async (): Promise<void> => {
   await equipmentStore.banEquipment(state.equipment.id);
   state.banDialogOpen = false;
 };
+
+watch(
+  [
+    () => state.isSortedByAttention,
+    () => state.isSortedByDate,
+    () => state.isSortedByOwn
+  ],
+  () => {
+    // Сохраняем активные chip-фильтры оборудования в адресной строке.
+    setQueries({
+      equipmentAttention: setQueryBoolean(state.isSortedByAttention),
+      equipmentDate: setQueryBoolean(state.isSortedByDate),
+      equipmentOwn: setQueryBoolean(state.isSortedByOwn)
+    });
+  }
+);
 </script>
 
 <style scoped>

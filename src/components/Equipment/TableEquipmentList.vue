@@ -8,6 +8,7 @@
       :filter-params="state.filterParams"
       :item-id="state.selectEntities.itemId"
       :items="state.allEquipmentType"
+      :search-string="state.search.type"
       :show-search="true"
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.type"
@@ -25,6 +26,7 @@
       :filter-params="state.filterParams"
       :item-id="state.selectEntities.itemId"
       :items="state.allEquipmentSubtype"
+      :search-string="state.search.subType"
       :show-search="true"
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.subtype"
@@ -41,6 +43,7 @@
       :filter-params="state.filterParams"
       :item-id="state.selectEntities.itemId"
       :items="state.allEquipment"
+      :search-string="state.search.equipment"
       :show-search="true"
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.item"
@@ -70,6 +73,12 @@ import {
 } from '@/UI/types/pagination-table';
 import { ITableEquipmentList } from '@/components/Equipment/interfaces/interfaces';
 import { ModelEquipment } from '@pksep/zod-shared';
+import { useRoute } from 'vue-router';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  getQueryString,
+  setQueryString
+} from '@/extensions/filters/query-filter-utils';
 const ModalInformation = defineAsyncComponent(
   () => import('@/components/Equipment/ModalInformation.vue')
 );
@@ -84,6 +93,9 @@ const props = withDefaults(defineProps<ITableEquipmentList>(), {
 });
 
 const equipmentStore = useEquipmentStore();
+const route = useRoute();
+const { setQueries } = useFilters();
+const canSaveFilters = computed(() => route.name === 'baseequipment');
 
 const state = reactive({
   typeId: null,
@@ -94,7 +106,13 @@ const state = reactive({
   filterParams: {
     isSortedByAttention: props.isSortedByAttention,
     isSortedByDate: props.isSortedByDate,
-    isSortedByOwn: props.isSortedByOwn
+    isSortedByOwn: props.isSortedByOwn,
+    isDiscontinued: false
+  },
+  search: {
+    type: getQueryString(route.query.equipmentTypeQ),
+    subType: getQueryString(route.query.equipmentSubTypeQ),
+    equipment: getQueryString(route.query.equipmentQ)
   },
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
@@ -215,17 +233,48 @@ const updateFunction = {
     })
 };
 
+/**
+ * Сохраняет поисковую строку конкретной таблицы оборудования.
+ * @param key Ключ таблицы в локальном состоянии поиска.
+ * @param searchString Новая поисковая строка.
+ */
+const saveSearchQuery = (
+  key: keyof typeof state.search,
+  searchString: string
+): void => {
+  // Обновляем локальное состояние поиска для начального значения таблицы.
+  state.search[key] = searchString;
+
+  // Query нужен только основной странице базы оборудования.
+  if (!canSaveFilters.value) return;
+
+  // Сопоставляем таблицы оборудования с query-параметрами.
+  const queryKey = {
+    type: 'equipmentTypeQ',
+    subType: 'equipmentSubTypeQ',
+    equipment: 'equipmentQ'
+  }[key];
+
+  // Пустой поиск очищает query-параметр.
+  setQueries({
+    [queryKey]: setQueryString(searchString)
+  });
+};
+
 const paginationFunction = {
   type: data => {
     state.unmountPagination.type = data;
+    saveSearchQuery('type', data.searchString);
     updateFunction.type(state.unmountPagination.type);
   },
   subType: data => {
     state.unmountPagination.subType = data;
+    saveSearchQuery('subType', data.searchString);
     updateFunction.subType(state.unmountPagination.subType);
   },
   equipment: data => {
     state.unmountPagination.equipment = data;
+    saveSearchQuery('equipment', data.searchString);
     state.unmountPagination.equipment.typeOperationId = props.tOperationId;
 
     updateFunction.equipment(state.unmountPagination.equipment);

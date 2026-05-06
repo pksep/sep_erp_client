@@ -11,6 +11,9 @@
       <section class="base_contacts__content">
         <div class="base_contacts__content__filter">
           <BaseContactFilter
+            :initial-company-ids="state.params.companyIds"
+            :initial-feature-params="state.params"
+            :initial-types="state.params.filterByTypes"
             @update-company="unmountFilterByCompany"
             @update-params="unmountFilterParams"
             @update-types="unmountFilterTypes"
@@ -20,7 +23,9 @@
           <TableContacts
             class="base_contacts__content__table"
             :params="state.params"
+            :search-string="state.searchString"
             @select="handleSelectContacts"
+            @unmount-search="saveSearchQuery"
           />
           <div class="base_contacts__content__buttons">
             <YButton
@@ -76,6 +81,8 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import { useRoute } from 'vue-router';
+import type { LocationQueryValue } from 'vue-router';
 import TableContacts from '@/views/Contact/TableContacts.vue';
 import { useContactsStore } from '@/stores/contacts';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -83,6 +90,17 @@ import { ModelCompany } from '@pksep/zod-shared';
 import { useTour } from '@/extensions/use-tour';
 import { contactBaseTour } from './contactbase.tour';
 import BaseContactFilter from './BaseContactFilter.vue';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  getQueryBoolean,
+  getQueryNumberArray,
+  getQueryString,
+  getQueryStringArray,
+  setQueryBoolean,
+  setQueryNumberArray,
+  setQueryString,
+  setQueryStringArray
+} from '@/extensions/filters/query-filter-utils';
 
 const ModalContact = defineAsyncComponent(
   () => import('@/components/Contact/ModalContact.vue')
@@ -91,7 +109,21 @@ const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
 );
 
+type QueryProp = LocationQueryValue | LocationQueryValue[];
+
+defineProps<{
+  contactQ?: QueryProp;
+  contactAttention?: QueryProp;
+  contactDate?: QueryProp;
+  contactOwn?: QueryProp;
+  contactInboundSupplier?: QueryProp;
+  contactTypes?: QueryProp;
+  contactCompanyIds?: QueryProp;
+}>();
+
 const authStore = useAuthStore();
+const route = useRoute();
+const { setQueries } = useFilters();
 const { startThisTour } = useTour('contact-base-tour', contactBaseTour);
 
 const state = reactive({
@@ -102,36 +134,83 @@ const state = reactive({
   banDialogOpen: false,
   loader: false,
   selectedIds: [],
+  searchString: getQueryString(route.query.contactQ),
   params: {
-    isSortedByAttention: false,
-    isSortedByDate: false,
-    isSortedByOwn: false,
-    isFilteredByInboundSupplier: false,
-    filterByTypes: [],
-    companyIds: []
+    isSortedByAttention: getQueryBoolean(route.query.contactAttention),
+    isSortedByDate: getQueryBoolean(route.query.contactDate),
+    isSortedByOwn: getQueryBoolean(route.query.contactOwn),
+    isFilteredByInboundSupplier: getQueryBoolean(
+      route.query.contactInboundSupplier
+    ),
+    filterByTypes: getQueryStringArray(route.query.contactTypes),
+    companyIds: getQueryNumberArray(route.query.contactCompanyIds)
   }
 });
 
 const contactStore = useContactsStore();
 
+/**
+ * Сохраняет строку поиска контактов в query.
+ * @param searchString Новая строка поиска.
+ */
+const saveSearchQuery = (searchString: string): void => {
+  // Держим локальное состояние синхронизированным с таблицей.
+  state.searchString = searchString;
+
+  // Пустая строка удаляется из URL.
+  setQueries({
+    contactQ: setQueryString(searchString)
+  });
+};
+
+/**
+ * Сохраняет фильтр типов контактов в query.
+ * @param types Выбранные типы компаний контакта.
+ */
 const unmountFilterTypes = async (types: string[]): Promise<void> => {
   state.params = {
     ...state.params,
     filterByTypes: types
   };
+
+  // Пустой список очищает query-параметр.
+  setQueries({
+    contactTypes: setQueryStringArray(types)
+  });
 };
 
+/**
+ * Сохраняет chip-фильтры контактов в query.
+ * @param params Новое состояние фильтров.
+ */
 const unmountFilterParams = async (params: any): Promise<void> => {
   state.params = {
     ...state.params,
     ...params
   };
+
+  // Сохраняем только активные boolean-фильтры.
+  setQueries({
+    contactAttention: setQueryBoolean(params.isSortedByAttention),
+    contactDate: setQueryBoolean(params.isSortedByDate),
+    contactOwn: setQueryBoolean(params.isSortedByOwn),
+    contactInboundSupplier: setQueryBoolean(params.isFilteredByInboundSupplier)
+  });
 };
 
+/**
+ * Сохраняет фильтр контактов по компаниям в query.
+ * @param companies Выбранные компании.
+ */
 const unmountFilterByCompany = async (
   companies: ModelCompany[]
 ): Promise<void> => {
   state.params.companyIds = companies.map(c => c.id);
+
+  // В query достаточно хранить ids выбранных компаний.
+  setQueries({
+    contactCompanyIds: setQueryNumberArray(state.params.companyIds)
+  });
 };
 
 const handleSelectContacts = (ids: number[]): void => {

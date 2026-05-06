@@ -84,6 +84,7 @@
 </template>
 <script setup lang="ts">
 import { computed, defineAsyncComponent, reactive } from 'vue';
+import type { LocationQueryValue } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList.vue';
@@ -94,6 +95,18 @@ import { baseToolsTour } from './base-tools.tour';
 const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
 );
+
+type QueryProp = LocationQueryValue | LocationQueryValue[];
+
+defineProps<{
+  toolsInstance?: QueryProp;
+  toolsAttention?: QueryProp;
+  toolsDate?: QueryProp;
+  toolsOwn?: QueryProp;
+  toolsTypeQ?: QueryProp;
+  toolsSubTypeQ?: QueryProp;
+  toolsQ?: QueryProp;
+}>();
 
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();

@@ -12,6 +12,7 @@
           <FileWindow
             data-testid="BaseFile-FileWindow"
             data-tour-id="BaseFile-FileWindow"
+            save-filters-to-query
             @change-category-filter="changeBannedFilterType"
             @db-push-file="dbPushFile"
             @get-files-to-click="getFilesToClick"
@@ -132,6 +133,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { computed, defineAsyncComponent, reactive } from 'vue';
+import type { LocationQueryValue } from 'vue-router';
 import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 
@@ -153,6 +155,14 @@ const ModalOpenFile = defineAsyncComponent(
 const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
 );
+
+type QueryProp = LocationQueryValue | LocationQueryValue[];
+
+defineProps<{
+  fileCategory?: QueryProp;
+  fileType?: QueryProp;
+  fileQ?: QueryProp;
+}>();
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();

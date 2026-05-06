@@ -19,7 +19,8 @@ const usePTByEntity = () => {
           equipmentId: task.equipmentId,
           userId: task.userId,
           items: [],
-          type: task.relativeType as IzdType
+          type: task.relativeType as IzdType,
+          calculateStartTime: task.calculateStartTime
         });
       } else {
         isExist = true;

@@ -1,3 +1,4 @@
+import { ITableProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp, TableHeaderItem } from '@/utils/types/types';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 
@@ -10,7 +11,7 @@ export interface ITable {
   body: TableBodyItem[];
 }
 
-export interface IArchiveTableProps<T> extends IDataTestidProp {
+export interface IArchiveTableProps<T> extends IDataTestidProp, ITableProps {
   data: {
     type: ActionEntityTypes;
     header: TableHeaderItem[];

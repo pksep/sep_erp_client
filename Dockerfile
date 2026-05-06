@@ -3,7 +3,7 @@ FROM node:22-alpine AS build
 
 WORKDIR /app
 
-RUN npm install -g bun
+RUN npm install -g bun@1.3.13
 
 # Отключаем prepare / postinstall в CI
 ENV CI=1

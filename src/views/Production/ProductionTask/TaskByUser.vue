@@ -334,6 +334,8 @@ const unmountChangeResponsible = async (
 
     if (!task) return;
 
+    if (task.responsibleUser.id === userId) return;
+
     await fetchSetResponsibleToProductionTaskItem({
       productionPosId: operationPosId,
       userId

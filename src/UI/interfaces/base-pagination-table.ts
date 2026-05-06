@@ -27,4 +27,5 @@ export interface IBasePaginationTableProps {
   placeholder?: string;
   loader?: boolean;
   dataTourId?: string;
+  searchString?: string;
 }
