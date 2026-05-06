@@ -550,7 +550,9 @@ export default {
       total: 'Total',
       totalByOrders: 'Total by orders',
       remaining: 'Remaining to do',
-      onTheWay: 'On the way'
+      onTheWay: 'On the way',
+      totalPieces: 'Total (p)',
+      onTheWayPieces: 'On the way (p)'
     },
 
     empty: {

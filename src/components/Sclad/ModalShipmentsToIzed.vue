@@ -616,15 +616,15 @@
                 class="modal-shipments-to-ized__count"
                 data-testid="ModalShipmentsToIzed-TotalLabel"
               >
-                {{ $t('orderList.totals.total') }}: {{ deliveriesCount }}
+                {{ $t('orderList.totals.totalPieces') }}: {{ deliveriesCount }}
               </p>
 
               <p
                 class="modal-shipments-to-ized__count"
                 data-testid="ModalShipmentsToIzed-TotalLabel"
               >
-                {{ $t('orderList.totals.onTheWay') }}:
-                {{ deliveriesCount - deliveriesShippedCount }}
+                {{ $t('orderList.totals.onTheWayPieces') }}:
+                {{ deliveriesShippedCount }}
               </p>
             </div>
           </template>
@@ -790,15 +790,14 @@ const hasAcess = computed(() =>
 );
 
 const deliveriesCount = computed(() => {
-  return state.deliveriesList.reduce((acc, item) => {
-    return acc + item.countEntityInDelivery;
-  }, 0);
+  return (
+    Number(state.izdels?.delivery_ordered || 0) +
+    Number(state.izdels?.quantity || 0)
+  );
 });
 
 const deliveriesShippedCount = computed(() => {
-  return state.deliveriesList.reduce((acc, item) => {
-    return acc + item.shippedEntityInDelivery;
-  }, 0);
+  return Number(state.izdels?.delivery_ordered || 0);
 });
 
 const destroyModalF = (): void => {
