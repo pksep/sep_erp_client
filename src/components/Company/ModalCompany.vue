@@ -417,22 +417,18 @@ watch(
   async () => {
     if (!props.open) return;
     if (props.id) {
-      const promises = [];
-      promises.push(companyStore.fetchOneCompany(props.id));
-
-      promises.push(
-        companyStore.fetchIncludesCompany(props.id, [
-          'documents',
-          'instruments',
-          'materials',
-          'equipments',
-          'inventary',
-          'contacts',
-          'deliveries'
-        ])
-      );
-
-      await Promise.all(promises);
+      // Сначала загружаем базовую сущность, затем include,
+      // чтобы поздний ответ первой ручки не перетер include-данные.
+      await companyStore.fetchOneCompany(props.id);
+      await companyStore.fetchIncludesCompany(props.id, [
+        'documents',
+        'instruments',
+        'materials',
+        'equipments',
+        'inventary',
+        'contacts',
+        'deliveries'
+      ]);
 
       state.entity = JSON.parse(JSON.stringify(state.company));
     } else {
