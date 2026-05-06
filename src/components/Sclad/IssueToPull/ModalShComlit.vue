@@ -13,7 +13,8 @@
             <span
               class="info-title"
               data-testid="ModalShComlit-Label-OrderNumber"
-              >№ заказа:
+            >
+              № заказа:
             </span>
             <span>{{ toShortText(state.numberOrder || '-', 40) }}</span>
           </div>

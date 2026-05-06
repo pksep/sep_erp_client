@@ -2,6 +2,7 @@
   <Filter
     v-if="!props.noFilter"
     disable-sort-by-own
+    :initial-filter-params="state.filterParams"
     @unmount="unmountFilterParams"
   />
   <div class="switch">
@@ -22,6 +23,7 @@
       :instans="state.instanceType"
       :item-id="state.selectEntities.itemId"
       :items="state.allTypeInstrument"
+      :search-string="state.search.type"
       :show-search="true"
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.type"
@@ -39,6 +41,7 @@
       :instans="state.instanceType"
       :item-id="state.selectEntities.itemId"
       :items="state.allSubtypeInstrument"
+      :search-string="state.search.subType"
       :show-search="true"
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.subtype"
@@ -56,6 +59,7 @@
       :instans="state.instanceType"
       :item-id="state.selectEntities.itemId"
       :items="state.allInstruments"
+      :search-string="state.search.instrument"
       :show-search="true"
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.item"
@@ -86,12 +90,23 @@ import {
 } from '@/UI/types/pagination-table';
 import { ITableInstrumentList } from '@/components/Instrument/interfaces/interfaces';
 import { ModelInstrument } from '@pksep/zod-shared';
+import { useRoute } from 'vue-router';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  getQueryBoolean,
+  getQueryNumber,
+  getQueryString,
+  setQueryBoolean,
+  setQueryString
+} from '@/extensions/filters/query-filter-utils';
 
 const ModalInstrumentInformation = defineAsyncComponent(
   () => import('@/components/Instrument/ModalInstrumentInformation.vue')
 );
 
 const instrumentStore = useInstrumentStore();
+const route = useRoute();
+const { setQueries } = useFilters();
 
 const props = withDefaults(defineProps<ITableInstrumentList>(), {
   instanceTypeIndex: 0,
@@ -100,15 +115,29 @@ const props = withDefaults(defineProps<ITableInstrumentList>(), {
 });
 
 const emits = defineEmits<IBasePaginationTableNewEmits<ModelInstrument>>();
+const shouldUseSavedFilters = route.name === 'basetools' && !props.noFilter;
+const canSaveFilters = computed(() => shouldUseSavedFilters);
 
 const state = reactive({
   showInstrument: false,
-  instanceType: props.instanceTypeIndex,
+  instanceType: shouldUseSavedFilters
+    ? getQueryNumber(route.query.toolsInstance, props.instanceTypeIndex)
+    : props.instanceTypeIndex,
   filterParams: {
-    isSortedByAttention: false,
-    isSortedByDate: false,
-    isSortedByOwn: false,
+    isSortedByAttention:
+      shouldUseSavedFilters && getQueryBoolean(route.query.toolsAttention),
+    isSortedByDate:
+      shouldUseSavedFilters && getQueryBoolean(route.query.toolsDate),
+    isSortedByOwn:
+      shouldUseSavedFilters && getQueryBoolean(route.query.toolsOwn),
     isDiscontinued: false
+  },
+  search: {
+    type: shouldUseSavedFilters ? getQueryString(route.query.toolsTypeQ) : '',
+    subType: shouldUseSavedFilters
+      ? getQueryString(route.query.toolsSubTypeQ)
+      : '',
+    instrument: shouldUseSavedFilters ? getQueryString(route.query.toolsQ) : ''
   },
   instruments: ['Все', 'Инструмент', 'Оснастка', 'Мерительный инструмент'],
   unmountPagination: {
@@ -178,9 +207,68 @@ const clearInstrument = () => {
   instrumentStore.clearInstrument();
 };
 
-const instansTools = index => (state.instanceType = index);
+/**
+ * Обновляет выбранный switch типа инструмента и сохраняет его в query.
+ * @param index Индекс выбранного раздела инструмента.
+ */
+const instansTools = index => {
+  // Меняем тип инструмента для следующих запросов таблиц.
+  state.instanceType = index;
 
-const unmountFilterParams = async filter => (state.filterParams = filter);
+  // Сохраняем switch только на основной странице базы инструмента.
+  if (canSaveFilters.value) {
+    setQueries({
+      toolsInstance: String(index)
+    });
+  }
+};
+
+/**
+ * Обновляет chip-фильтры инструмента и сохраняет их в query.
+ * @param filter Новое состояние фильтра по отметке, дате и владельцу.
+ */
+const unmountFilterParams = async filter => {
+  // Передаем новые фильтры в таблицы.
+  state.filterParams = filter;
+
+  // Не пишем query, когда компонент используется вне страницы базы инструмента.
+  if (!canSaveFilters.value) return;
+
+  // Сохраняем только активные chip-фильтры.
+  setQueries({
+    toolsAttention: setQueryBoolean(filter.isSortedByAttention),
+    toolsDate: setQueryBoolean(filter.isSortedByDate),
+    toolsOwn: setQueryBoolean(filter.isSortedByOwn)
+  });
+};
+
+/**
+ * Сохраняет поисковую строку конкретной таблицы инструмента.
+ * @param key Ключ таблицы в локальном состоянии поиска.
+ * @param searchString Новая поисковая строка.
+ */
+const saveSearchQuery = (
+  key: keyof typeof state.search,
+  searchString: string
+): void => {
+  // Поддерживаем локальное состояние поиска актуальным.
+  state.search[key] = searchString;
+
+  // Query сохраняется только для страницы базы инструмента.
+  if (!canSaveFilters.value) return;
+
+  // Связываем таблицы с их query-параметрами.
+  const queryKey = {
+    type: 'toolsTypeQ',
+    subType: 'toolsSubTypeQ',
+    instrument: 'toolsQ'
+  }[key];
+
+  // Пустая строка удаляет параметр из адреса.
+  setQueries({
+    [queryKey]: setQueryString(searchString)
+  });
+};
 
 const updateDataFetch = async (data, fn) =>
   useFilterFetch(data, fn, state.filterParams);
@@ -219,14 +307,17 @@ watch(
 const paginationFunction = {
   type: data => {
     state.unmountPagination.type = data;
+    saveSearchQuery('type', data.searchString);
     updateFunction.type(state.unmountPagination.type);
   },
   subType: data => {
     state.unmountPagination.subType = data;
+    saveSearchQuery('subType', data.searchString);
     updateFunction.subType(state.unmountPagination.subType);
   },
   instrument: data => {
     state.unmountPagination.instrument = data;
+    saveSearchQuery('instrument', data.searchString);
     updateFunction.instrument(state.unmountPagination.instrument);
   }
 };

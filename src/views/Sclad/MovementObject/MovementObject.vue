@@ -14,6 +14,7 @@
           <ParentFilter
             data-testid="MovementObject-ParentFilter"
             multiple
+            :initial-ids="initialParentIds"
             @unmount-select="unmountParentFilter"
           />
 
@@ -365,6 +366,8 @@ import { nextTick } from 'process';
 import { ProductTypeEnum } from '@/utils/enums';
 import useCalendar from '@/extensions/use-calendar';
 import { getTimeForRequest } from '@/utils/date/default-date';
+import useFilters from '@/extensions/filters/use-filter';
+import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
 
 const ModalUpComing = defineAsyncComponent(
   () => import('@/components/Sclad/ComingToSclad/ModalUpComing.vue')
@@ -385,8 +388,22 @@ const ModalProduct = defineAsyncComponent(
 const router = useRouter();
 const movementObjectStore = useMovementObjectStore();
 const shipmentsStore = useShipmentStore();
+const { setQueries } = useFilters();
 
-const { range, handleChange } = useCalendar();
+const props = defineProps<{
+  parentIds?: string;
+  rangeStart?: string;
+  rangeEnd?: string;
+}>();
+
+const initialParentIds = parseInitialParentIds(props.parentIds || '');
+
+const { range, handleChange } = useCalendar({
+  defaultRange: {
+    start: props.rangeStart ? new Date(props.rangeStart) : null,
+    end: props.rangeEnd ? new Date(props.rangeEnd) : null
+  }
+});
 
 const assigneType = {
   [IzdType.product]: ProductTypeEnum.product,
@@ -419,12 +436,45 @@ const state = reactive({
     () => movementObjectStore.movementObjectsHistory
   ),
   byParents: {
-    productIds: [],
-    cbedIds: [],
-    detalIds: []
+    productIds: initialParentIds
+      .filter(item => item.type === EntityTypes.product)
+      .map(item => item.id),
+    cbedIds: initialParentIds
+      .filter(item => item.type === EntityTypes.cbed)
+      .map(item => item.id),
+    detalIds: initialParentIds
+      .filter(item => item.type === EntityTypes.detal)
+      .map(item => item.id)
   },
   isCanFetch: true
 });
+
+/**
+ * Сериализует текущие фильтры страницы в query,
+ * чтобы их можно было восстановить по ссылке после reload.
+ */
+const syncQueries = (): void => {
+  const parentIds: IParentItems[] = [
+    ...state.byParents.cbedIds.map(id => ({
+      id,
+      type: EntityTypes.cbed as EntityTypes
+    })),
+    ...state.byParents.productIds.map(id => ({
+      id,
+      type: EntityTypes.product as EntityTypes
+    })),
+    ...state.byParents.detalIds.map(id => ({
+      id,
+      type: EntityTypes.detal as EntityTypes
+    }))
+  ];
+
+  setQueries({
+    parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined,
+    rangeStart: range.value.start?.toString() || undefined,
+    rangeEnd: range.value.end?.toString() || undefined
+  });
+};
 
 const unmountCloseModal = (): void => {
   state.isShowShComplitModal = false;
@@ -456,6 +506,7 @@ const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
 
   clearHistory();
   state.loader = true;
+  syncQueries();
   await fetchHistory();
 };
 
@@ -515,6 +566,7 @@ const handleClickRevision = (id: number, type: string): void => {
 watch([() => range.value.start, () => range.value.end], () => {
   clearHistory();
   state.loader = true;
+  syncQueries();
   fetchHistory();
 });
 
@@ -532,6 +584,7 @@ const fetchHistory = async (): Promise<void> => {
     await movementObjectStore.fetchOneObjectHistory({
       byParents: state.byParents,
       date,
+      isCheckChildrens: false,
       page: state.page
     });
   } finally {

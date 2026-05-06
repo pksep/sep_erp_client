@@ -93,7 +93,7 @@ const useStartProduction = () => {
       return null;
     }
 
-    showMessage('', `Заказ №${numberOrder} отправлен в производство`, 's');
+    showMessage('', `Заказ отправлен в производство`, 's');
 
     return res;
   };

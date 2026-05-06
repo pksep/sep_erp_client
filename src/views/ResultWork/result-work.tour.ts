@@ -52,7 +52,8 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-Table-Search"]' },
     content: {
       title: 'Поиск',
-      description: 'Быстрый поиск по таблице по наименованию и обозначению сущности).'
+      description:
+        'Быстрый поиск по таблице по наименованию и обозначению сущности).'
     }
   },
   {
@@ -186,14 +187,16 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow2-Auxtime-9"]' },
     content: {
       title: 'Вспомогательное время',
-      description: '"Вспомогательное время по операции" * "Кол-во выполненных сущностей"'
+      description:
+        '"Вспомогательное время по операции" * "Кол-во выполненных сущностей"'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ResultWork-TheadRow2-Machtime-10"]' },
     content: {
       title: 'Основное время',
-      description: '"Основное время по операции" * "Кол-во выполненных сущностей"'
+      description:
+        '"Основное время по операции" * "Кол-во выполненных сущностей"'
     }
   },
 

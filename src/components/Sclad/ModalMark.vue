@@ -115,6 +115,7 @@
           <span data-testid="ModalMark-FieldsDateLabel">Дата исполнения:</span>
           <YCalendar
             v-model="state.date"
+            class="modal-mark__calendar"
             data-testid="ModalMark-DatePicterCustom"
             is-small
             @change="changeDatePicter"
@@ -547,7 +548,8 @@ import {
   moreMinusNum,
   openInNewTab,
   ProductionOperationType,
-  returnKolvoCreateWorking
+  returnKolvoCreateWorking,
+  worksHors
 } from '@pksep/zod-shared';
 import Loader from '@/UI/Loader.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -833,13 +835,8 @@ const init = async (): Promise<void> => {
   state.oldMainTime = state.izd.current.mainTime;
   state.operationExecutionTime.helperTime = state.izd.current.helperTime;
   state.description = state.izd.current.description;
-  state.executionTime = Number(
-    (
-      state.operationExecutionTime.preTime +
-      state.operationExecutionTime.helperTime * state.actualKol +
-      state.operationExecutionTime.mainTime * state.actualKol
-    ).toFixed(1)
-  );
+  state.executionTime =
+    state.izd.execution_time || worksHors(state.izd.current, state.actualKol);
   // Сортируем пользователей по отношению к операции
   const typeOperations = state.getTypeOperations.find(
     item => item.id === state.izd.tOperationId
@@ -1088,5 +1085,13 @@ h5 {
 
 :deep(.description-textarea .input-yui-kit__input) {
   height: 140px !important;
+}
+
+.modal-mark__calendar :deep(button button) {
+  padding: 0;
+}
+
+.modal-mark__calendar :deep(.date-picker-yui-kit__header-btn) {
+  --header-padding: 9px 10px;
 }
 </style>

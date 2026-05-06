@@ -76,7 +76,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
   ): IOperationByPtTableItem => {
     return {
       id: item.productionTaskId,
-      number: item.productionTaskId,
+      number: String(item.productionTaskId),
       orderedByPt: item.quantity,
       operations: operations.map(operation => getOperation(operation))
     };
@@ -112,14 +112,15 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       id: item.operationId,
       operationPosId: item.operationPositionId,
       complited: +item.countCreated,
-      startTime: item.startTime,
-      typeOperationId: item.name,
+      startTime: item.startTime?.toString(),
+      typeOperationId: +item.name,
       productionOperationId: item.productionOperationId,
       plannedTime: item.calculateNeedsTime,
       name: item.fullName,
-      requiredTime: item.planReadyTime,
+      requiredTime: item.planReadyTime?.toString(),
       timeToPrepare: worksHors(item),
       type: item.type,
+      calculateStartTime: item.calculateStartTime?.toString(),
       equipmentId: item.equipmentId,
       userId: item.userId,
       mainTime: item.mainTime,

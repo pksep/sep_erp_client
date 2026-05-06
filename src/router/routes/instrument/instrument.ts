@@ -4,7 +4,23 @@ const instrumentChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'basetools',
-    component: () => import('@/views/Instrument/BaseTools.vue')
+    component: () => import('@/views/Instrument/BaseTools.vue'),
+    props: route => ({
+      // Выбранный раздел инструмента
+      toolsInstance: route.query.toolsInstance,
+      // Фильтр по отметке
+      toolsAttention: route.query.toolsAttention,
+      // Сортировка по дате
+      toolsDate: route.query.toolsDate,
+      // Фильтр "показать мои"
+      toolsOwn: route.query.toolsOwn,
+      // Поиск по типам
+      toolsTypeQ: route.query.toolsTypeQ,
+      // Поиск по подтипам
+      toolsSubTypeQ: route.query.toolsSubTypeQ,
+      // Поиск по инструменту
+      toolsQ: route.query.toolsQ
+    })
   },
 
   {

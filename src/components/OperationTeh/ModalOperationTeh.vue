@@ -423,8 +423,11 @@ const listEquipments = computed<ITableListItem[]>(() =>
   state.equipments.map(eq => ({ id: eq.id, name: eq.name }))
 );
 
-const isDisabledTypeStartTime = computed<boolean>(() =>
-  state.form.workStartCalcType === WorkStartCalcType.byDeficitChildren || state.form.workStartCalcType === WorkStartCalcType.byStockOrderDate)
+const isDisabledTypeStartTime = computed<boolean>(
+  () =>
+    state.form.workStartCalcType === WorkStartCalcType.byDeficitChildren ||
+    state.form.workStartCalcType === WorkStartCalcType.byStockOrderDate
+);
 
 watch(
   () => props.open,

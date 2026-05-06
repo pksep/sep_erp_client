@@ -1,6 +1,24 @@
 import serverApi from '@/utils/api/server-api';
 import { CreateDeliveriesDtoZodType, ModelDeliveries } from '@pksep/zod-shared';
 
+export interface IDeliveryByCompanyPosition {
+  deliveryId: number;
+  deliveryPositionIndex: number;
+  entityId: number;
+  type: string;
+  name: string;
+  image: string | null;
+  unit: string;
+  quantity: number;
+  sum: number;
+  description: string;
+}
+
+export interface IDeliveryByCompany {
+  id: number;
+  delivery_position_list: IDeliveryByCompanyPosition[];
+}
+
 const useDelivery = () => {
   /**
    * Создает новую доставку и возвращает ее
@@ -23,8 +41,24 @@ const useDelivery = () => {
     return res;
   };
 
+  /**
+   * Возвращает поставки выбранной компании
+   * @param companyId
+   * @returns
+   */
+  const fetchDeliveriesByCompany = async (
+    companyId: number
+  ): Promise<IDeliveryByCompany[]> => {
+    const res = await serverApi.get(`/deliveries/by-company/${companyId}`, {
+      parsed: true
+    });
+
+    return res || [];
+  };
+
   return {
-    fetchNewDeliveries
+    fetchNewDeliveries,
+    fetchDeliveriesByCompany
   };
 };
 

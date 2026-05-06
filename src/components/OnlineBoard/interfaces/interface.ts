@@ -13,6 +13,7 @@ import {
 import { IRangeForDatePicker } from '@pksep/yui';
 import { ComputedRef } from 'vue';
 import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
+import type { IParentItems } from '@/UI/interfaces/parent-filter';
 
 export interface IOperationTabelProps extends ITableProps, ITableLoadProps {
   page: number;
@@ -63,6 +64,7 @@ export interface IBoardFilterProps {
   workingType?: StockOrderType;
   isDisabled?: boolean;
   tooltipTextDate: string | undefined | null;
+  initialFilters?: Partial<IFilterObject>;
 }
 
 export interface IOperationTableProduction
@@ -91,6 +93,8 @@ export interface IOperationTableProductionEmit {
 export interface IStateBoardFilter {
   defaultOption?: string[];
   defaultSelectedOperations: string[];
+  initialParentIds?: IParentItems[];
+  selectedOrderIds?: number[];
   operationModalKey?: string | null;
   productionTaskModalKey?: null | number;
   keyModalUser: string | null;

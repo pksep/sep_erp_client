@@ -211,7 +211,10 @@ const getTwoNestedElementsHeight = (element: HTMLElement) => {
     return 0;
   }
 
-  const limitedChildren = children.slice(0, COLLAPSED_DESCRIPTION_ELEMENTS_COUNT);
+  const limitedChildren = children.slice(
+    0,
+    COLLAPSED_DESCRIPTION_ELEMENTS_COUNT
+  );
   const containerStyles = getComputedStyle(container);
   const gap =
     getPxNumber(containerStyles.rowGap) || getPxNumber(containerStyles.gap);
@@ -244,7 +247,8 @@ const getNestedVisibleElements = (element: HTMLElement) => {
   }
 
   return Array.from(container.children).filter(
-    child => child instanceof HTMLElement && child.getBoundingClientRect().height > 0
+    child =>
+      child instanceof HTMLElement && child.getBoundingClientRect().height > 0
   ) as HTMLElement[];
 };
 
@@ -336,7 +340,9 @@ const checkOverflow = async () => {
       ? nestedElements[0].getBoundingClientRect().height
       : null;
   const singleNestedElementLineCount =
-    nestedElements.length === 1 ? getRenderedLineCount(nestedElements[0]) : null;
+    nestedElements.length === 1
+      ? getRenderedLineCount(nestedElements[0])
+      : null;
 
   isOverflowing.value =
     fullHeight > collapsedDescriptionHeight.value + 1 &&
@@ -344,8 +350,7 @@ const checkOverflow = async () => {
       singleNestedElementHeight !== null &&
       (singleNestedElementHeight <= SINGLE_COLLAPSED_ELEMENT_MAX_HEIGHT ||
         (singleNestedElementLineCount !== null &&
-          singleNestedElementLineCount <=
-            COLLAPSED_DESCRIPTION_ELEMENTS_COUNT))
+          singleNestedElementLineCount <= COLLAPSED_DESCRIPTION_ELEMENTS_COUNT))
     );
 
   if (!isOverflowing.value) {

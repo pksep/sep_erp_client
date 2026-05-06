@@ -6,4 +6,5 @@ export type ParametrsType = {
 export interface IBasePaginationTableNewEmits<T> {
   (e: 'unmount-set', model: T): void;
   (e: 'unmount-dbl-set', model: T): void;
+  (e: 'unmount-search', searchString: string): void;
 }

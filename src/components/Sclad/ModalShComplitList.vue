@@ -11,7 +11,7 @@
         class="modal-sh-complit-list-info"
         data-testid="ModalShComplitList-Type-Name"
       >
-        <span data-testid="ModalShComplitList-Name">№ заказа:</span> >
+        <span data-testid="ModalShComplitList-Name">№ заказа:</span>
         {{ state.selectShipment?.number_order }}
       </p>
 

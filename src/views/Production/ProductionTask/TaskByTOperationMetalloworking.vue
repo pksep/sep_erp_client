@@ -39,13 +39,19 @@
             class="task-by-operation__label"
             data-testid="TaskByOperationMetalloworking-Content-Row-Label"
           >
-            <YCalendar
-              data-testid="TaskByOperationMetalloworking-Content-Row-Label-DateRange"
-              data-tour-id="TaskByTOperation-DateRange"
-              is-range
-              :range
-              @change="handleChange"
-            />
+            <YTooltip
+              hint="Начало работ по операции"
+              position="top-center"
+              :data-testid="`TaskByOperationMetalloworking-Content-LabelDateTime-Tooltip`"
+            >
+              <YCalendar
+                data-testid="TaskByOperationMetalloworking-Content-Row-Label-DateRange"
+                data-tour-id="TaskByTOperation-DateRange"
+                is-range
+                :range
+                @change="handleChange"
+              />
+            </YTooltip>
 
             <YBaseFilter
               v-model="stateEquipments.equipmentIds"
@@ -105,7 +111,6 @@
               :type="ExecutiveTypeEnum.equipment"
               @unmount-change-executer="unmountChangeExecuter"
               @unmount-change-idx="unmountChangePosition"
-              @unmount-reset-executer="unmountResetExecuter"
               @unmount-search="unmountSearch"
             />
           </div>
@@ -371,30 +376,14 @@ const unmountChangeExecuter = (
 
   if (!task) return;
 
+  if (task?.executerEntity?.id === executerId) return;
+
   task.executerEntity = {
     id: executerId,
     label: executerLabel
   };
 
   changeEquipmentInPosition(task.operationPosId, executerId);
-};
-
-/**
- * Сбрасывает исполнителя задачи (оборудование)
- * @param idTask
- */
-const unmountResetExecuter = async (operationPosId: number): Promise<void> => {
-  // Находим позицию
-  const task = state.positions.find(
-    item => item.operationPosId === operationPosId
-  );
-
-  if (!task) return;
-
-  // Сбрасываем позицию
-  task.executerEntity = null;
-  // Отправляем запрос на свервер на сброс
-  changeEquipmentInPosition(task.operationPosId, null);
 };
 
 const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {

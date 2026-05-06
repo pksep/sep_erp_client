@@ -3,6 +3,7 @@
     v-if="!props.noFilter"
     disable-sort-by-own
     :data-testid="`${props.dataTestid}-Filter`"
+    :initial-filter-params="state.filterParams"
     @unmount="unmountFilterParams"
   />
   <div class="switch" :data-testid="`${props.dataTestid}-Switch-Wrapper`">
@@ -27,6 +28,7 @@
       :instans="state.instansLet"
       :item-id="state.selectEntities.materialId"
       :items="state.allTypeMaterials"
+      :search-string="state.search.type"
       :sub-type-id="state.selectEntities.subTypeId"
       :title="
         state.instansLet != 0 && state.instansLet != 1
@@ -47,6 +49,7 @@
       :instans="state.instansLet"
       :item-id="state.selectEntities.materialId"
       :items="state.allSubTypeMaterial"
+      :search-string="state.search.subType"
       :sub-type-id="state.selectEntities.subTypeId"
       :title="
         state.instansLet != 0 && state.instansLet != 1
@@ -68,6 +71,7 @@
       :instans="state.instansLet"
       :item-id="state.selectEntities.materialId"
       :items="state.getAllMaterials"
+      :search-string="state.search.material"
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.item"
       :type-id="state.selectEntities.typeId"
@@ -86,7 +90,6 @@
 </template>
 <script setup lang="ts">
 import { useMaterialStore } from '@/stores/material';
-import { InstansMaterial } from '@pksep/zod-shared';
 import {
   computed,
   defineAsyncComponent,
@@ -103,12 +106,23 @@ import type {
   IMaterialTableListProps,
   IMaterialTableListEmits
 } from '@/components/Materials/interfaces/interfaces';
+import { useRoute } from 'vue-router';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  getQueryBoolean,
+  getQueryNumber,
+  getQueryString,
+  setQueryBoolean,
+  setQueryString
+} from '@/extensions/filters/query-filter-utils';
 
 const ModalMaterialInformation = defineAsyncComponent(
   () => import('@/components/Materials/ModalMaterialInformation.vue')
 );
 
 const materialStore = useMaterialStore();
+const route = useRoute();
+const { setQueries } = useFilters();
 
 const props = withDefaults(defineProps<IMaterialTableListProps>(), {
   defaultInstans: 0,
@@ -118,17 +132,33 @@ const props = withDefaults(defineProps<IMaterialTableListProps>(), {
 });
 
 const emits = defineEmits<IMaterialTableListEmits>();
+const shouldUseSavedFilters = route.name === 'basematerial' && !props.noFilter;
+const canSaveFilters = computed(() => shouldUseSavedFilters);
 
 const state = reactive({
-  instansLet: props.defaultInstans,
+  instansLet: shouldUseSavedFilters
+    ? getQueryNumber(route.query.materialInstans, props.defaultInstans)
+    : props.defaultInstans,
   showModal: false,
   loader: false,
   material: null,
   itemFiles: null,
   filterParams: {
-    isSortedByAttention: false,
-    isSortedByDate: false,
-    isSortedByOwn: false
+    isSortedByAttention:
+      shouldUseSavedFilters && getQueryBoolean(route.query.materialAttention),
+    isSortedByDate:
+      shouldUseSavedFilters && getQueryBoolean(route.query.materialDate),
+    isSortedByOwn:
+      shouldUseSavedFilters && getQueryBoolean(route.query.materialOwn)
+  },
+  search: {
+    type: shouldUseSavedFilters
+      ? getQueryString(route.query.materialTypeQ)
+      : '',
+    subType: shouldUseSavedFilters
+      ? getQueryString(route.query.materialSubTypeQ)
+      : '',
+    material: shouldUseSavedFilters ? getQueryString(route.query.materialQ) : ''
   },
   activated: false,
   materialCategory: [
@@ -167,19 +197,71 @@ const state = reactive({
 });
 
 const switchDefaultValue = computed(
-  () => state.materialCategory[props.defaultInstans]
+  () => state.materialCategory[state.instansLet] || state.materialCategory[0]
 );
 
-const unmountFilterParams = async filter => (state.filterParams = filter);
+/**
+ * Обновляет chip-фильтры таблиц материалов и сохраняет их в query страницы.
+ * @param filter Новое состояние фильтра по отметке, дате и владельцу.
+ */
+const unmountFilterParams = async filter => {
+  // Передаем новые параметры в запросы таблиц.
+  state.filterParams = filter;
+
+  // Сохраняем фильтры только на основной странице базы материалов.
+  if (!canSaveFilters.value) return;
+
+  // Пустые boolean-фильтры удаляются из query через undefined.
+  setQueries({
+    materialAttention: setQueryBoolean(filter.isSortedByAttention),
+    materialDate: setQueryBoolean(filter.isSortedByDate),
+    materialOwn: setQueryBoolean(filter.isSortedByOwn)
+  });
+};
 
 /**
  * Меняем инстанс и изменяем выбранный материал
  */
-const instansMaterial = (instans: InstansMaterial) => {
+const instansMaterial = (instans: string) => {
   state.selectEntities.typeId = null;
   state.selectEntities.subTypeId = null;
   state.material = null;
   state.instansLet = state.materialCategory.indexOf(instans);
+
+  // Сохраняем выбранный switch, чтобы вернуться на тот же раздел материалов.
+  if (canSaveFilters.value) {
+    setQueries({
+      materialInstans: String(state.instansLet)
+    });
+  }
+};
+
+/**
+ * Сохраняет поисковую строку конкретной таблицы материалов.
+ * @param key Ключ поискового фильтра в локальном состоянии.
+ * @param searchString Новая поисковая строка.
+ */
+const saveSearchQuery = (
+  key: keyof typeof state.search,
+  searchString: string
+): void => {
+  // Обновляем локальное состояние для стабильного начального значения.
+  state.search[key] = searchString;
+
+  // Не пишем query, когда компонент используется вне страницы базы материалов.
+  if (!canSaveFilters.value) return;
+
+  // Сопоставляем внутренний ключ таблицы с именем query-параметра.
+  const queryKey = {
+    type: 'materialTypeQ',
+    subType: 'materialSubTypeQ',
+    material: 'materialQ'
+  }[key];
+
+  // Пустой поиск удаляется из query.
+  setQueries({
+    [queryKey]: setQueryString(searchString)
+  });
 };
 
 const clearSubtypeMaterial = () => {
@@ -238,14 +320,17 @@ watch(
 const paginationFunction = {
   type: data => {
     state.unmountPagination.type = data;
+    saveSearchQuery('type', data.searchString);
     updateFunction.type(state.unmountPagination.type);
   },
   subType: data => {
     state.unmountPagination.subType = data;
+    saveSearchQuery('subType', data.searchString);
     updateFunction.subType(state.unmountPagination.subType);
   },
   material: data => {
     state.unmountPagination.material = data;
+    saveSearchQuery('material', data.searchString);
     updateFunction.material(state.unmountPagination.material);
   }
 };

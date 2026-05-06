@@ -47,12 +47,18 @@
               @change="handleChangeDate"
             />
 
-            <YCalendar
-              data-tour-id="TaskByUser-Filter-Range"
-              is-range
-              :range
-              @change="handleChangeRange"
-            />
+            <YTooltip
+              hint="Начало работ по операции"
+              position="top-center"
+              :data-testid="`TaskByUser-Content-LabelDateTime-Tooltip`"
+            >
+              <YCalendar
+                data-tour-id="TaskByUser-Filter-Range"
+                is-range
+                :range
+                @change="handleChangeRange"
+              />
+            </YTooltip>
 
             <SettingsChip
               v-model="isOpen"
@@ -328,6 +334,8 @@ const unmountChangeResponsible = async (
 
     if (!task) return;
 
+    if (task.responsibleUser.id === userId) return;
+
     await fetchSetResponsibleToProductionTaskItem({
       productionPosId: operationPosId,
       userId
@@ -565,11 +573,17 @@ const callPagination = (event: Event): void => {
 
 const setTime = async (): Promise<void> => {
   const userId = Number(route.params.userId);
-
-  await fetchSetStartTimeByUserId({
-    userId,
-    time: date.value.toString()
-  });
+  try {
+    await fetchSetStartTimeByUserId({
+      userId,
+      time: date.value.toString()
+    });
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+  }
 };
 
 const getData = async (userId: number): Promise<void> => {
@@ -677,6 +691,7 @@ watch(
     }
     const userId = Number(route.params.userId);
 
+    reset();
     init(userId);
   },
   { immediate: true }

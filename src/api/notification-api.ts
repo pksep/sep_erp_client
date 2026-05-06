@@ -1,14 +1,12 @@
 import { Reqi } from '@pksep/reqi';
 import { withAuthGuard } from '@/utils/api/with-auth-guard';
 import serverApi from '@/utils/api/server-api';
+import { NOTIFICATION_SERVICE_URL } from '@/utils/notification-service';
 
 /**
  * API-клиент для сервиса уведомлений.
  * Использует отдельный инстанс Reqi, указывающий на VITE_NOTIFICATION_SERVICE_URL.
  */
-const NOTIFICATION_SERVICE_URL =
-  import.meta.env.VITE_NOTIFICATION_SERVICE_URL || 'http://localhost:3001';
-
 const notificationApi = new Reqi(NOTIFICATION_SERVICE_URL + '/api', {
   credentials: 'include'
 });
@@ -74,7 +72,9 @@ const useNotificationApi = () => {
   const fetchNotifications = async (offset = 0): Promise<INotification[]> => {
     const response = await notificationApi.get(
       `/notifications?offset=${offset}`,
-      { parsed: true }
+      {
+        parsed: true
+      }
     );
     return response;
   };
@@ -96,7 +96,9 @@ const useNotificationApi = () => {
     const response = await notificationApi.post(
       `/notifications/${uuid}/read`,
       {},
-      { parsed: true }
+      {
+        parsed: true
+      }
     );
     return response;
   };
@@ -111,7 +113,9 @@ const useNotificationApi = () => {
     const response = await notificationApi.post(
       '/notifications/read-all',
       {},
-      { parsed: true }
+      {
+        parsed: true
+      }
     );
     return response;
   };
@@ -157,7 +161,9 @@ const useNotificationApi = () => {
     const response = await notificationApi.patch(
       `/notifications/settings/${roleId}`,
       data,
-      { parsed: true }
+      {
+        parsed: true
+      }
     );
     return response;
   };

@@ -11,6 +11,7 @@
       <BoardFilters
         v-model:settings="isOpen"
         data-testid="OnlineBoard-boardFilters"
+        :initial-filters="initialFilters"
         :is-disabled="isDisabledFilter"
         :tooltip-text-date="tooltipForCalendar"
         :type="OnlineBoardEnum.onlineBoard"
@@ -135,6 +136,12 @@ import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import { handleScroll } from '@/utils/pagination';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  buildOnlineBoardQueries,
+  IOnlineBoardQueryProps,
+  parseOnlineBoardFilters
+} from '@/views/OnlineBoard/query';
 
 const productionTaskStore = useProductionTaskStore();
 const onboardingStore = useOnboardingStore();
@@ -142,6 +149,7 @@ const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 
 const { isOpen, handleOpen, handleClose } = useExportTable();
+const { setQueries } = useFilters();
 
 const updateTour = () => {
   const steps = onlineBoardTour.filter(step => {
@@ -173,10 +181,25 @@ const { types, handleSwitch } = useSwitch(swtichItems);
 const props = withDefaults(
   defineProps<{
     orderType?: StockOrderType;
+    q?: string;
+    rangeStart?: string;
+    rangeEnd?: string;
+    typeOperationIds?: string | string[];
+    employeIds?: string | string[];
+    parentIds?: string;
+    ordersIds?: string | string[];
+    orderFilterType?: string;
+    childrenByProductionTaskIds?: string | string[];
+    userIdByProductionTask?: string;
+    isReadnessToComplectation?: string;
   }>(),
   {
     orderType: StockOrderType.metall
   }
+);
+
+const initialFilters = parseOnlineBoardFilters(
+  props as unknown as IOnlineBoardQueryProps
 );
 
 const state = reactive<{
@@ -200,7 +223,7 @@ const state = reactive<{
   itemsTotalCount: number;
 }>({
   page: 0,
-  searchString: '',
+  searchString: props.q || '',
   filters: null,
   keyOperationTable: uuidv4(),
   itemReadyToComplectationIds: [],
@@ -220,6 +243,19 @@ const state = reactive<{
   selectedColumns: new Set(),
   exportColumns: []
 });
+
+/**
+ * Держит query параметры страницы синхронизированными с активным состоянием.
+ */
+const syncQueries = (): void => {
+  setQueries(
+    buildOnlineBoardQueries({
+      searchString: state.searchString,
+      filters: state.filters,
+      orderType: state.workingType
+    })
+  );
+};
 
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
@@ -298,6 +334,22 @@ const unmountRefreshFilter = async (
 
     if (state.workingType === StockOrderType.ass) {
       if (state.filters.isReadnessToComplectation) {
+        /**
+         * При старте страницы с включенным фильтром "Готовность к комплектации"
+         * и при любых обновлениях первой страницы нужно сначала получить
+         * актуальный список complect без этого фильтра, а затем уже
+         * выполнить основной запрос с productionIds.
+         */
+        if (!state.page) {
+          const initialRes = await productionTaskStore.fetchOnlineBoardItems({
+            ...parametrs,
+            productionIds: undefined,
+            isComplect: false
+          });
+
+          state.itemReadyToComplectationIds = initialRes?.complect || [];
+        }
+
         if (!state.itemReadyToComplectationIds.length) {
           productionTaskStore.clearOnlineBoardItems();
           return [];
@@ -337,6 +389,10 @@ const unmountChangeOperations = (
 
 const handleFilters = async (filters?: IFilterObject): Promise<void> => {
   state.isLoading = true;
+  if (filters) {
+    state.filters = filters;
+    syncQueries();
+  }
   state.items = await unmountRefreshFilter(filters);
 };
 
@@ -344,6 +400,7 @@ const handleSearch = async (q: string): Promise<void> => {
   state.searchString = q.trim();
   state.page = 0;
   state.isLoading = true;
+  syncQueries();
   state.items = await unmountRefreshFilter();
 };
 
@@ -419,6 +476,7 @@ const filterTypeWorkers = async (item: ISwitchEmitItem<StockOrderType>) => {
   state.keyOperationTable = uuidv4();
   state.page = 0;
   state.isLoading = true;
+  syncQueries();
   state.items = await unmountRefreshFilter();
 };
 

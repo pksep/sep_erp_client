@@ -544,15 +544,19 @@
           </YTableTd>
 
           <!-- Операции -->
-          <YTableTd
+          <template
             v-if="visibleColumns.includes(tablesEnumConfig.operationList)"
-            class="operation-table__td operation-table__td_operation"
           >
-            <YSkeleton
-              class="operation-table__skeleton operation-table__skeleton_operation"
-            />
-          </YTableTd>
-
+            <YTableTd
+              v-for="i in getMaxLengthOperation"
+              :key="i"
+              class="operation-table__td operation-table__td_operation"
+            >
+              <YSkeleton
+                class="operation-table__skeleton operation-table__skeleton_operation"
+              />
+            </YTableTd>
+          </template>
           <!-- 1 шт -->
           <YTableTd
             v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
@@ -737,8 +741,11 @@
               v-if="
                 visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)
               "
-              class="center operation-table-production-mo__td link"
+              class="center operation-table-production-mo__td"
               data-testid="OperationTable-tdUrgencyDate"
+              :class="{
+                link: item.startTime
+              }"
               @click="handleClickOnRequiredTime(item)"
             >
               {{
@@ -1246,6 +1253,7 @@
         </YTableRow>
 
         <YTableRow
+          v-if="items.length"
           class="td-row operation-table__row operation-table__row_result result-row"
           data-testid="OperationTable-tbodyRow"
         >
@@ -1605,9 +1613,12 @@ const unmountCloseModal = (): void => {
   state.selectProductionTaskId = null;
 };
 
+// Открывает связанный объект для требуемого времени только при наличии даты старта.
 const handleClickOnRequiredTime = async (
   item: IGetDeficitsDetalByProductionTask
 ): Promise<void> => {
+  if (!item.startTime) return;
+
   state.selectedId = item.detalId;
 
   state.selecteEntityType = IzdType.detal;

@@ -26,7 +26,7 @@
           data-tour-id="WorkloadExecuterTable-Th-Debt"
           :data-testid="`${dataTestid}-HeadRow-ThDebt`"
         >
-          Задолжность
+          Задолженность
         </YTableTh>
 
         <YTableTh

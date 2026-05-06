@@ -84,6 +84,7 @@
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, reactive } from 'vue';
+import type { LocationQueryValue } from 'vue-router';
 import { useInventaryStore } from '@/stores/inventary';
 import { useAuthStore } from '@/stores/auth';
 import TableInventaryList from '@/components/Inventary/TableInventaryList.vue';
@@ -94,6 +95,17 @@ import { inventoryTour } from './inventory.tour';
 const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
 );
+
+type QueryProp = LocationQueryValue | LocationQueryValue[];
+
+defineProps<{
+  inventaryAttention?: QueryProp;
+  inventaryDate?: QueryProp;
+  inventaryOwn?: QueryProp;
+  inventaryTypeQ?: QueryProp;
+  inventarySubTypeQ?: QueryProp;
+  inventaryQ?: QueryProp;
+}>();
 
 const authStore = useAuthStore();
 const inventaryStore = useInventaryStore();

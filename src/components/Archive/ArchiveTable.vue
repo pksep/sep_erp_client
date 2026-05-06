@@ -1,6 +1,6 @@
 <template>
   <div
-    :class="`archive-table archive-table__${props.data.type}`"
+    :class="`archive-table archive-table__${props.data?.type}`"
     :data-testid="`${props.dataTestid}`"
   >
     <div
@@ -17,58 +17,65 @@
       translation-prefix="archiveTable"
       :data="{
         ...state,
-        type: props.data.type,
-        placeholder: props.data.placeholder
+        type: props?.data?.type,
+        placeholder: props?.data?.placeholder
       }"
       @unmount-click="openModal"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
     />
     <Teleport to="body">
-      <template v-if="props.data.type === ActionEntityTypes.detal">
+      <template v-if="props.data?.type === ActionEntityTypes.detal">
         <ModalDetal
           :id="state.parameter"
+          :data-testid="`${props.dataTestid}-ModalDetal`"
           :open="state.open"
           @unmount="closeModal"
         />
       </template>
-      <template v-if="props.data.type === ActionEntityTypes.product">
+      <template v-if="props.data?.type === ActionEntityTypes.product">
         <ModalProduct
           :id="state.parameter"
+          :data-testid="`${props.dataTestid}-ModalProduct`"
           :open="state.open"
           @unmount="closeModal"
         />
       </template>
-      <template v-if="props.data.type === ActionEntityTypes.cbed">
+      <template v-if="props.data?.type === ActionEntityTypes.cbed">
         <ModalCbed
           :id="state.parameter"
+          :data-testid="`${props.dataTestid}-ModalCbed`"
           :open="state.open"
           @unmount="closeModal"
         />
       </template>
-      <template v-if="props.data.type === ActionEntityTypes.material">
+      <template v-if="props.data?.type === ActionEntityTypes.material">
         <ModalMaterialInformation
           :id="state.parameter"
+          :data-testid="`${props.dataTestid}-ModalMaterial`"
           :open="state.open"
           @unmount-close="closeModal"
         />
       </template>
-      <template v-if="props.data.type === ActionEntityTypes.equipment">
+      <template v-if="props.data?.type === ActionEntityTypes.equipment">
         <ModalEquipmentInformation
           :id="state.parameter"
+          :data-testid="`${props.dataTestid}-ModalEquipment`"
           :open="state.open"
           @unmount-close="closeModal"
         />
       </template>
-      <template v-if="props.data.type === ActionEntityTypes.inventary">
+      <template v-if="props.data?.type === ActionEntityTypes.inventary">
         <ModalInventaryInformation
           :id="state.parameter"
+          :data-testid="`${props.dataTestid}-ModalInventary`"
           :open="state.open"
           @unmount-close="closeModal"
         />
       </template>
-      <template v-if="props.data.type === ActionEntityTypes.document">
+      <template v-if="props.data?.type === ActionEntityTypes.document">
         <ModalOpenFile
+          :data-testid="`${props.dataTestid}-ModalOpenFile`"
           :open="state.open"
           :parametrs="state.parameter"
           @unmount-close="closeModal"
@@ -115,7 +122,11 @@ const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
   dataTestid: `TableArchive`
 });
 
-const { state, openModal, closeModal, processTableData } = useArchiveTable();
+const { state, openModal, closeModal, processTableData } = useArchiveTable({
+  filters: {
+    searchString: props.searchValue
+  }
+});
 
 const emits = defineEmits<IArchiveTableEmits>();
 

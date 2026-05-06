@@ -460,8 +460,11 @@
               <!-- Требуемое время готовности -->
               <YTableTd
                 v-if="typeWorking === StockOrderType.metall"
-                class="center link"
+                class="center"
                 data-testid="CommonTable-Row-requiredTimeToReady"
+                :class="{
+                  link: item.actualStartTime
+                }"
                 @click="handleClickOnRequiredTime(item)"
               >
                 {{
@@ -858,7 +861,10 @@ const unmountCloseModal = (): void => {
   state.metalloworkingId = null;
 };
 
+// Открывает связанный объект для требуемого времени только при наличии даты старта.
 const handleClickOnRequiredTime = async (item: any): Promise<void> => {
+  if (!item.actualStartTime) return;
+
   let type: IzdType = IzdType.detal;
   const entityId = item.cbed_id || item.product_id || item.detal_id;
 
