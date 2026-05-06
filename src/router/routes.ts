@@ -69,7 +69,9 @@ export const routes: RouteRecordRaw[] = [
     meta: { title: 'Архив' },
     props: route => ({
       // Фильтр старта даты
-      type: route.query.type
+      type: route.query.type,
+
+      q: route.query.q
     })
   },
 

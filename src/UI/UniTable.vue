@@ -1,7 +1,7 @@
 <template>
   <div
     class="uni-table__wrapper"
-    :column-count="props.data.header.length"
+    :column-count="props.data?.header?.length"
     :data-testid="`${props.dataTestid}-Wrapper`"
     :data-tour-id="props.dataTourId"
   >
@@ -32,7 +32,7 @@
                 v-model="allCheckedValue"
                 size="small"
                 :data-testid="`${props.dataTestid}-Thead-Checkbox`"
-                :disabled="props.data.body.length === 0"
+                :disabled="props.data?.body?.length === 0"
                 @change="handleCheckAll"
               />
               <template v-else>
