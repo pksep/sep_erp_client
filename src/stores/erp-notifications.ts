@@ -3,6 +3,10 @@ import useNotificationApi, { type INotification } from '@/api/notification-api';
 import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from './auth';
 import { v4 as uuidv4 } from 'uuid';
+import {
+  IS_NOTIFICATION_SERVICE_ENABLED,
+  NOTIFICATION_SERVICE_URL
+} from '@/utils/notification-service';
 
 const api = useNotificationApi();
 
@@ -217,6 +221,12 @@ export const useNotificationStore = defineStore('notification', {
 
     /** Загрузить количество непрочитанных уведомлений (для бейджа) */
     async loadUnreadCount(): Promise<number> {
+      // При выключенном сервисе уведомлений запрос за бейджем не выполняем.
+      if (!IS_NOTIFICATION_SERVICE_ENABLED) {
+        this._unreadCount = 0;
+        return 0;
+      }
+
       const requestId = ++this._lastUnreadRequestId;
 
       try {
@@ -269,6 +279,12 @@ export const useNotificationStore = defineStore('notification', {
 
     /** Настройка WebSocket соединения для получения уведомлений в реальном времени */
     setupWebSockets() {
+      // При выключенном сервисе не создаем соединение и чистим старый сокет.
+      if (!IS_NOTIFICATION_SERVICE_ENABLED) {
+        this.cleanupWebSockets();
+        return;
+      }
+
       const authStore = useAuthStore();
       const token = authStore.getAuth?.token;
 
@@ -283,9 +299,7 @@ export const useNotificationStore = defineStore('notification', {
       // но для простоты принудительно пересоздаем при вызове из вотчера
       this.cleanupWebSockets();
 
-      const url = import.meta.env.VITE_NOTIFICATION_SERVICE_URL;
-
-      this._socket = io(url, {
+      this._socket = io(NOTIFICATION_SERVICE_URL, {
         path: '/api/ws/notifications',
         auth: {
           token: `Bearer ${token}`
