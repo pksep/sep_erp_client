@@ -381,7 +381,7 @@ const state = reactive({
   typeObject: getInitialTypeObject(),
   selectedItemName: '',
   selectedObjectId: null,
-  searchString: '',
+  searchString: props.q || '',
   page: 0,
   items: [],
   itemsTotalCount: 0,
