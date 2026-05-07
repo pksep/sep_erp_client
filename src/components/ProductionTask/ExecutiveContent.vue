@@ -1988,6 +1988,47 @@ const visibleColumns = computed<tablesEnumConfig[]>(
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 
+/**
+ * Рендерит ячейку с наименованием через функциональные слоты Vue.
+ *
+ * @param data - Данные строки таблицы для построения ячейки.
+ */
+function renderNameCell(data: {
+  position: IExecutiveContentItem;
+  pIdx: number;
+}) {
+  // Останавливаем всплытие клика, чтобы открывалась только карточка позиции.
+  const handleClick = (event: Event): void => {
+    // Блокируем обработчики родительской строки таблицы.
+    event.stopPropagation();
+
+    // Открываем модальное окно сущности по наименованию.
+    handleClickName(data.position);
+  };
+
+  return h(
+    TableTd,
+    {
+      onClick: handleClick
+    },
+    {
+      default: () =>
+        h(
+          TableNameCell,
+          {
+            attention: data.position.attention,
+            description: data.position.description,
+            discontinued: data.position.discontinued,
+            dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdName-TableNameCell`
+          },
+          {
+            default: () => data.position.name
+          }
+        )
+    }
+  );
+}
+
 const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
   const visibleItems: ITableSortItem<tablesEnumConfig>[] = [];
 
@@ -2209,13 +2250,14 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                                       slotBodyProps.closeOpenList();
                                     }
                                   },
-                                  h(Icon, {
-                                    class: 'executive-table__executer-icon',
-                                    height: 16,
-                                    name: IconNameEnum.reset,
-                                    width: 16,
-                                    'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset-Icon`
-                                  })
+                                  () =>
+                                    h(Icon, {
+                                      class: 'executive-table__executer-icon',
+                                      height: 16,
+                                      name: IconNameEnum.reset,
+                                      width: 16,
+                                      'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset-Icon`
+                                    })
                                 )
                               ]
                             )
@@ -2266,29 +2308,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Наименование',
           width: 200,
-          render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
-            h(
-              TableTd,
-              {
-                onClick: (event: Event) => {
-                  event.stopPropagation();
-                  handleClickName(data.position);
-                }
-              },
-              {
-                default: () =>
-                  h(
-                    TableNameCell,
-                    {
-                      attention: data.position.attention,
-                      description: data.position.description,
-                      discontinued: data.position.discontinued,
-                      dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdName-TableNameCell`
-                    },
-                    data.position.name
-                  )
-              }
-            )
+          render: renderNameCell
         });
         break;
 
