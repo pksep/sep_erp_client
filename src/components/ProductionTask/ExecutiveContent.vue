@@ -20,185 +20,192 @@
           :data-testid="`${dataTestid}-Table-ColumnPopover`"
         />
 
-        <!-- № -->
         <col
+          v-for="column in sortedColumnItems"
+          :key="column.key"
+          :data-testid="`${dataTestid}-Table-Column${column.key}`"
+          :style="{ width: `${column.width}px` }"
+        />
+
+        <!-- № -->
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.number)"
           style="width: 38px"
           :data-testid="`${dataTestid}-Table-ColumnNumber`"
-        />
+        /> -->
 
         <!-- № ПЗ -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.productionTaskId)"
           style="width: 96px"
           :data-testid="`${dataTestid}-Table-ColumnNumberPZ`"
-        />
+        /> -->
 
         <!-- Исполнитель -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.responsibleUserName)"
           style="width: 140px"
           :data-testid="`${dataTestid}-Table-ColumnExecutor`"
-        />
+        /> -->
 
         <!-- Дата выполнения -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)"
           style="width: 110px"
           :data-testid="`${dataTestid}-Table-ColumnDate`"
-        />
+        /> -->
 
         <!-- Описание -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.description)"
           style="width: 150px"
           :data-testid="`${dataTestid}-Table-ColumnDescription`"
-        />
+        /> -->
 
         <!-- Создать отметку -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
           class="no-print"
           style="width: 80px"
           :data-testid="`${dataTestid}-Table-ColumnCreateMark`"
-        />
+        /> -->
 
         <!-- тип -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.entityType)"
           style="width: 60px"
           :data-testid="`${dataTestid}-Table-ColumnType`"
-        />
+        /> -->
 
         <!-- Изображение -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.image)"
           style="width: 140px"
           :data-testid="`${dataTestid}-Table-ColumnImage`"
-        />
+        /> -->
 
         <!-- Обозначение -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.designation)"
           style="width: 140px"
           :data-testid="`${dataTestid}-Table-ColumnDesignation`"
-        />
+        /> -->
 
         <!-- Наименование -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.name)"
           style="width: 200px"
           :data-testid="`${dataTestid}-Table-ColumnName`"
-        />
+        /> -->
 
         <!-- Время изг. дефицитных Д/СБ -->
-        <col
+        <!-- <col
           v-if="
             visibleColumns.includes(tablesEnumConfig.deficitChildCreateTime)
           "
           style="width: 150px"
           :data-testid="`${dataTestid}-Table-ColumnTime`"
-        />
+        /> -->
 
         <!-- Начало работ по операции -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
           style="width: 100px"
           :data-testid="`${dataTestid}-Table-ColumnStartTime`"
-        />
+        /> -->
 
         <!-- Дата требуемой готовности на операцию -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
           style="width: 110px"
           :data-testid="`${dataTestid}-Table-ColumnReadyTime`"
-        />
+        /> -->
 
         <!-- Дата планируемой готовности на операцию -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
           style="width: 120px"
           :data-testid="`${dataTestid}-Table-ColumnCalculateDate`"
-        />
+        /> -->
 
         <!-- Дельта по времени -->
-        <col
-          v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
+        <!-- <col
+          v-if="visibleColumns.includes(tablesEnumConfig.deltaTime)"
           style="width: 100px"
           :data-testid="`${dataTestid}-Table-ColumnDeltaTime`"
-        />
+        /> -->
 
         <!-- Кол-во заказанное по ПЗ -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
           style="width: 120px"
           :data-testid="`${dataTestid}-Table-ColumnQuantity`"
-        />
+        /> -->
 
         <!-- Осталось сделать -->
-        <col
+        <!-- <col
           v-if="
             visibleColumns.includes(tablesEnumConfig.remainingByProductionTask)
           "
           style="width: 100px"
           :data-testid="`${dataTestid}-Table-ColumnQuantityLeft`"
-        />
+        /> -->
 
         <!-- Время на изготовление ч/мин  -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.timeToProduction)"
           style="width: 140px"
           :data-testid="`${dataTestid}-Table-ColumnTimePerMinute`"
-        />
+        /> -->
 
         <!-- Операции -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
           style="width: 100px"
           :data-testid="`${dataTestid}-Table-ColumnOperations`"
-        />
+        /> -->
 
         <!-- Предыдущая операция -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.prevOperation)"
           style="width: 150px"
           :data-testid="`${dataTestid}-Table-ColumnPreviousOperation`"
-        />
+        /> -->
 
         <!-- Текущая операция -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.currentOperation)"
           style="width: 130px"
           :data-testid="`${dataTestid}-Table-ColumnCurrentOperation`"
-        />
+        /> -->
 
         <!-- Следующая операция -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.nextOperation)"
           style="width: 130px"
           :data-testid="`${dataTestid}-Table-ColumnNextOperation`"
-        />
+        /> -->
 
         <!-- Дата исполнения -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
           style="width: 110px"
           :data-testid="`${dataTestid}-Table-ColumnExecutorDate`"
-        />
+        /> -->
 
         <!-- Время ч/мин -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
           style="width: 130px"
           :data-testid="`${dataTestid}-Table-ColumnTimePerMinute`"
-        />
+        /> -->
 
         <!-- Кол-во, собрано -->
-        <col
+        <!-- <col
           v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
           style="width: 100px"
           :data-testid="`${dataTestid}-Table-ColumnQuantity`"
-        />
+        /> -->
       </template>
 
       <template #head>
@@ -220,7 +227,7 @@
             :data-testid="`${dataTestid}-Table-HeadRow1-ThPopover`"
           />
 
-          <YTableTh
+          <!-- <YTableTh
             v-if="visibleColumns.includes(tablesEnumConfig.number)"
             class="executive-table__th"
             data-tour-id="ExecutiveTable-Th-Number"
@@ -538,7 +545,17 @@
             :data-testid="`${dataTestid}-Table-HeadRow1-ThNextOperation`"
           >
             Следующая операция
-          </YTableTh>
+          </YTableTh> -->
+
+          <template v-for="column in sortedColumnItems" :key="column.key">
+            <YTableTh
+              v-if="!markColumns.includes(column.key)"
+              class="executive-table__th"
+              :rowspan="2"
+            >
+              {{ column.headerLabel() }}
+            </YTableTh>
+          </template>
 
           <YTableTh
             v-if="
@@ -1974,575 +1991,20 @@ const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
   const visibleItems: ITableSortItem<tablesEnumConfig>[] = [];
 
-  for (const item of visibleColumns.value) {
-    switch (item) {
-      case tablesEnumConfig.responsibleUserName:
-        {
-          visibleItems.push({
-            key: item,
-            headerLabel: () => item,
-            render: (data: { position: IExecutiveContentItem }) =>
-              h(
-                TableTd,
-                h(
-                  BaseFilter,
-                  {
-                    class: 'executive-table__equipment-filter',
-                    isSearch: true,
-                    isUseAnchor: true,
-                    dataTestid: `${props.dataTestid}-Main-Info-Executer-Filter`,
-                    title: '',
-                    options:
-                      stateUsers.optionsByTypeOperationId[
-                        data.position.currentOperation.typeOperationId
-                      ] || [],
-                    onChange: (id: string) =>
-                      unmountChangeUser(id, data.position.operationPositionId),
-                    onUnmountOpenOnce: () =>
-                      handleLoadOptionsUsers(
-                        data.position.currentOperation.typeOperationId
-                      )
-                  },
-                  {
-                    body: slotBodyProps =>
-                      data.position?.responsibleUser?.login
-                        ? h(
-                            'div',
-                            {
-                              class: 'executive-table__executer-wrapper',
-                              'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Wrapper`
-                            },
-                            [
-                              h(
-                                'div',
-                                {
-                                  class: 'executive-table__executer link',
-                                  'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Executer`,
-                                  onClick: () =>
-                                    handleClickOnUser(
-                                      data.position.responsibleUser?.id
-                                    )
-                                },
-                                data.position.responsibleUser?.login
-                              ),
-                              h(
-                                Button,
-                                {
-                                  class: 'executive-table__executer-button',
-                                  size: SizesEnum.little,
-                                  type: ButtonTypeEnum.secondary,
-                                  'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset`,
-                                  onClick: () => {
-                                    slotBodyProps.closeOpenList();
-                                  }
-                                },
-                                h(Icon, {
-                                  class: 'executive-table__executer-icon',
-                                  height: 16,
-                                  name: IconNameEnum.reset,
-                                  width: 16,
-                                  'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset-Icon`
-                                })
-                              )
-                            ]
-                          )
-                        : h(
-                            'div',
-                            {
-                              class: 'executive-table__executer-empty',
-                              'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Empty`
-                            },
-                            h(Button, {
-                              class: 'executive-table__executer-button',
-                              size: SizesEnum.little,
-                              type: ButtonTypeEnum.secondary,
-                              'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Empty-Button`,
-                              onClick: () => {
-                                slotBodyProps.closeOpenList();
-                              }
-                            })
-                          )
-                  }
-                )
-              )
-          });
-        }
-        break;
+  const marksRender = (data: {
+    position: IExecutiveContentItem;
+    pIdx: number;
+  }) =>
+    h(
+      TableTd,
+      {
+        colspan: markCountColumn.value,
+        class: 'executive-table__td center p-0',
+        dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks`
+      },
 
-      case tablesEnumConfig.image:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
-            h(
-              TableTd,
-              h(TableImage, {
-                class: 'executive-table__table-image',
-                avaAlt: data.position.name,
-                avaPath: data.position.image,
-                dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdImage-TableImage`,
-                scrolledElement: tableRef?.value?.scrollWrapperRef?.slotRef
-              })
-            )
-        });
-        break;
-
-      case tablesEnumConfig.name:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
-            h(
-              TableTd,
-              {
-                onClick: (event: Event) => {
-                  event.stopPropagation();
-                  handleClickName(data.position);
-                }
-              },
-              h(
-                TableNameCell,
-                {
-                  attention: data.position.attention,
-                  description: data.position.description,
-                  discontinued: data.position.discontinued,
-                  dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdName-TableNameCell`
-                },
-                data.position.name
-              )
-            )
-        });
-        break;
-
-      case tablesEnumConfig.deficitChildCreateTime:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
-              TableTd,
-              {
-                class: 'center'
-              },
-              getTimeFromMinute(+data.position.fabricationTime)
-            )
-        });
-        break;
-
-      case tablesEnumConfig.startTime:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
-              TableTd,
-              {
-                class: [
-                  'executive-table__td center',
-                  getStartTimeClass(
-                    data.position.startTime,
-                    data.position.firstPlanReadyDate
-                  )
-                ]
-              },
-              [
-                data.position.startTime,
-                getCheckOverlayStartTime(
-                  data.position.startTime,
-                  data.position.firstPlanReadyDate
-                ) || getCheckLateStartTime(data.position.startTime)
-                  ? h(TableTimeAttentionIcon, {
-                      class: 'executive-table__icon_time',
-                      tooltip: getDateTooltip([
-                        [
-                          getCheckOverlayStartTime(
-                            data.position.startTime,
-                            data.position.firstPlanReadyDate
-                          ),
-                          DateAlertMessage.earlyStartTimeOperation
-                        ],
-                        [
-                          getCheckLateStartTime(data.position.startTime),
-                          DateAlertMessage.earlyStartTime
-                        ]
-                      ])
-                    })
-                  : ''
-              ]
-            )
-        });
-        break;
-
-      case tablesEnumConfig.calculatedCreateTime:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
-              TableTd,
-              {
-                class: 'executive-table__td center'
-              },
-              getLocalDateAndTime(data.position.calculatedTime, true)
-            )
-        });
-        break;
-
-      case tablesEnumConfig.calculateNeedsTime:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
-              TableTd,
-              {
-                class: [
-                  'executive-table__td center',
-                  {
-                    color_red:
-                      getAlertIsNotExistMainTime(data.position.operationArr) ||
-                      getAlertDateClass(
-                        data.position.requiredTime,
-                        data.position.calculatedTime
-                      )
-                  }
-                ]
-              },
-              [
-                getLocalDateAndTime(data.position.requiredTime, true),
-                getAlertDateClass(
-                  data.position.requiredTime,
-                  data.position.calculatedTime
-                )
-                  ? h(TableTimeAttentionIcon, {
-                      class: 'executive-table__icon_time',
-                      tooltip: getDateTooltip([
-                        [
-                          getAlertDateClass(
-                            data.position.requiredTime,
-                            data.position.calculatedTime
-                          ),
-                          DateAlertMessage.latePlaned
-                        ]
-                      ])
-                    })
-                  : '',
-                getAlertIsNotExistMainTime(data.position.operationArr)
-                  ? h(TableIsNotExistTimeIcon, {
-                      class:
-                        'executive-table__icon executive-table__icon_not-exist'
-                    })
-                  : ''
-              ]
-            )
-        });
-        break;
-
-      case tablesEnumConfig.deltaTime:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
-              TableTd,
-              {
-                class: 'center'
-              },
-              getTimeHoursFromMinutes(+data.position?.deltaTime)
-            )
-        });
-        break;
-
-      case tablesEnumConfig.orderedByProduction:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
-              TableTd,
-              {
-                class: 'center'
-              },
-              data.position?.countByProductionTask || '-'
-            )
-        });
-        break;
-
-      case tablesEnumConfig.remainingByProductionTask:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
-              TableTd,
-              {
-                class: 'center'
-              },
-              data.position.remaining
-            )
-        });
-        break;
-
-      case tablesEnumConfig.timeToProduction:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
-              TableTd,
-              {
-                class: 'center'
-              },
-              getTimeFromMinute(data.position.createTimeMax)
-            )
-        });
-        break;
-
-      case tablesEnumConfig.operationsLength:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
-              TableTd,
-              {
-                class: 'center link',
-                onClick: () => handleClickOperation(data.position)
-              },
-              data.position.operation
-            )
-        });
-        break;
-
-      case tablesEnumConfig.number:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { pIdx: number }) =>
-            h(
-              TableTd,
-              {
-                class: 'center'
-              },
-              data.pIdx + 1
-            )
-        });
-        break;
-
-      case tablesEnumConfig.productionTaskId:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(TableTd, data.position.numberTask)
-        });
-        break;
-
-      case tablesEnumConfig.productionTaskDueDate:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
-              TableTd,
-              {
-                class: 'center'
-              },
-              data.position.dateExecution
-            )
-        });
-        break;
-
-      case tablesEnumConfig.description:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(TableTd, data.position.productionTaskDescription)
-        });
-        break;
-
-      case tablesEnumConfig.designation:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(TableTd, data.position.designation)
-        });
-        break;
-
-      case tablesEnumConfig.entityType:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
-              TableTd,
-              h(
-                'div',
-                {
-                  class: 'executive-table__wrapper'
-                },
-                h(Badges, {
-                  class: 'executive-table__badges',
-                  type: BadgesTypeEnum.contrastBlue,
-                  disabled: true,
-                  text: data.position.typeLabel
-                })
-              )
-            )
-        });
-        break;
-
-      case tablesEnumConfig.createMarkLabel:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
-              TableTd,
-              h(
-                'div',
-                {
-                  class: 'executive-table__wrapper'
-                },
-                h(
-                  Button,
-                  {
-                    class: 'executive-table__button',
-                    type: ButtonTypeEnum.ghost,
-                    onClick: () => handleClickCreateMark(data.position)
-                  },
-                  h(Icon, {
-                    class: 'executive-table__icon',
-                    height: 16,
-                    name: IconNameEnum.openDocument,
-                    width: 16
-                  })
-                )
-              )
-            )
-        });
-        break;
-
-      case tablesEnumConfig.prevOperation:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
-            h(
-              TableTdOperationExtension,
-              {
-                id: data.position?.prevOperation?.id,
-                class: 'executive-table__td executive-table__td-operation',
-                count: data.position.prevOperation?.total,
-                dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-PrevOperation`,
-                dateExecute: data.position.prevOperation?.dateExecute,
-                executionTime: data?.position?.prevOperation?.executionTime,
-                finishedCount: data.position.prevOperation?.complited,
-                isCorrectDate: data?.position?.prevOperation?.isCorrectDate,
-                mainTime: data?.position?.prevOperation?.mainTime,
-                onUnmountClick: operationId =>
-                  handleClickOnOperationCell(
-                    operationId,
-                    data.position.productionTaskId,
-                    data.position.id,
-                    StockOrderType.ass,
-                    data.position.countByProductionTask
-                  )
-              },
-              data.position.prevOperation?.name
-            )
-        });
-        break;
-
-      case tablesEnumConfig.currentOperation:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
-            h(
-              TableTdOperationExtension,
-              {
-                id: data.position?.currentOperation?.id,
-                class: 'executive-table__td executive-table__td-operation',
-                count: data.position.currentOperation?.total,
-                dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-CurrentOperation`,
-                dateExecute: data.position.currentOperation?.dateExecute,
-                executionTime: data?.position?.currentOperation?.executionTime,
-                finishedCount: data.position.currentOperation?.complited,
-                isCorrectDate: data?.position?.currentOperation?.isCorrectDate,
-                mainTime: data?.position?.currentOperation?.mainTime,
-                onUnmountClick: operationId =>
-                  handleClickOnOperationCell(
-                    operationId,
-                    data.position.productionTaskId,
-                    data.position.id,
-                    StockOrderType.ass,
-                    data.position.countByProductionTask
-                  )
-              },
-              data.position.currentOperation?.name
-            )
-        });
-        break;
-
-      case tablesEnumConfig.nextOperation:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
-            h(
-              TableTdOperationExtension,
-              {
-                id: data.position?.nextOperation?.id,
-                class: 'executive-table__td executive-table__td-operation',
-                count: data.position.nextOperation?.total,
-                dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-NextOperation`,
-                dateExecute: data.position.nextOperation?.dateExecute,
-                executionTime: data?.position?.nextOperation?.executionTime,
-                finishedCount: data.position.nextOperation?.complited,
-                isCorrectDate: data?.position?.nextOperation?.isCorrectDate,
-                mainTime: data?.position?.nextOperation?.mainTime,
-                onUnmountClick: operationId =>
-                  handleClickOnOperationCell(
-                    operationId,
-                    data.position.productionTaskId,
-                    data.position.id,
-                    StockOrderType.ass,
-                    data.position.countByProductionTask
-                  )
-              },
-              data.position.nextOperation?.name
-            )
-        });
-        break;
-
-      default:
-        visibleItems.push({
-          key: item,
-          headerLabel: () => item,
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(TableTd, () => data.position.name)
-        });
-        break;
-    }
-  }
-
-  if (markCountColumn.value) {
-    const mark = markColumns.find(item => visibleColumns.value.includes(item));
-
-    visibleItems.push({
-      key: mark,
-      headerLabel: () => mark,
-      render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
-        h(
-          TableTd,
-          {
-            colspan: markCountColumn.value,
-            class: 'executive-table__td center p-0',
-            dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks`
-          },
+      {
+        default: () =>
           data.position.marks.length
             ? h(
                 'div',
@@ -2678,14 +2140,639 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                   return marksCell;
                 }
               )
-        )
-    });
+      }
+    );
+
+  for (const item of visibleColumns.value) {
+    switch (item) {
+      case tablesEnumConfig.responsibleUserName:
+        {
+          visibleItems.push({
+            key: item,
+            headerLabel: () => 'Исполнитель',
+            width: 140,
+            render: (data: { position: IExecutiveContentItem }) =>
+              h(TableTd, null, {
+                default: () =>
+                  h(
+                    BaseFilter,
+                    {
+                      class: 'executive-table__equipment-filter',
+                      isSearch: true,
+                      isUseAnchor: true,
+                      dataTestid: `${props.dataTestid}-Main-Info-Executer-Filter`,
+                      title: '',
+                      options:
+                        stateUsers.optionsByTypeOperationId[
+                          data.position.currentOperation.typeOperationId
+                        ] || [],
+                      onChange: (id: string) =>
+                        unmountChangeUser(
+                          id,
+                          data.position.operationPositionId
+                        ),
+                      onUnmountOpenOnce: () =>
+                        handleLoadOptionsUsers(
+                          data.position.currentOperation.typeOperationId
+                        )
+                    },
+                    {
+                      body: slotBodyProps =>
+                        data.position?.responsibleUser?.login
+                          ? h(
+                              'div',
+                              {
+                                class: 'executive-table__executer-wrapper',
+                                'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Wrapper`
+                              },
+                              [
+                                h(
+                                  'div',
+                                  {
+                                    class: 'executive-table__executer link',
+                                    'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Executer`,
+                                    onClick: () =>
+                                      handleClickOnUser(
+                                        data.position.responsibleUser?.id
+                                      )
+                                  },
+                                  data.position.responsibleUser?.login
+                                ),
+                                h(
+                                  Button,
+                                  {
+                                    class: 'executive-table__executer-button',
+                                    size: SizesEnum.little,
+                                    type: ButtonTypeEnum.secondary,
+                                    'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset`,
+                                    onClick: () => {
+                                      slotBodyProps.closeOpenList();
+                                    }
+                                  },
+                                  h(Icon, {
+                                    class: 'executive-table__executer-icon',
+                                    height: 16,
+                                    name: IconNameEnum.reset,
+                                    width: 16,
+                                    'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset-Icon`
+                                  })
+                                )
+                              ]
+                            )
+                          : h(
+                              'div',
+                              {
+                                class: 'executive-table__executer-empty',
+                                'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Empty`
+                              },
+                              h(Button, {
+                                class: 'executive-table__executer-button',
+                                size: SizesEnum.little,
+                                type: ButtonTypeEnum.secondary,
+                                'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Empty-Button`,
+                                onClick: () => {
+                                  slotBodyProps.closeOpenList();
+                                }
+                              })
+                            )
+                    }
+                  )
+              })
+          });
+        }
+        break;
+
+      case tablesEnumConfig.image:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Изображение',
+          width: 140,
+          render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
+            h(TableTd, null, {
+              default: () =>
+                h(TableImage, {
+                  class: 'executive-table__table-image',
+                  avaAlt: data.position.name,
+                  avaPath: data.position.image,
+                  dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdImage-TableImage`,
+                  scrolledElement: tableRef?.value?.scrollWrapperRef?.slotRef
+                })
+            })
+        });
+        break;
+
+      case tablesEnumConfig.name:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Наименование',
+          width: 200,
+          render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
+            h(
+              TableTd,
+              {
+                onClick: (event: Event) => {
+                  event.stopPropagation();
+                  handleClickName(data.position);
+                }
+              },
+              {
+                default: () =>
+                  h(
+                    TableNameCell,
+                    {
+                      attention: data.position.attention,
+                      description: data.position.description,
+                      discontinued: data.position.discontinued,
+                      dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdName-TableNameCell`
+                    },
+                    data.position.name
+                  )
+              }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.deficitChildCreateTime:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Время изг. дефицитных Д/СБ',
+          width: 150,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(
+              TableTd,
+              {
+                class: 'center'
+              },
+              {
+                default: () => getTimeFromMinute(+data.position.fabricationTime)
+              }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.startTime:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Начало работ по операции',
+          width: 100,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(
+              TableTd,
+              {
+                class: [
+                  'executive-table__td center',
+                  getStartTimeClass(
+                    data.position.startTime,
+                    data.position.firstPlanReadyDate
+                  )
+                ]
+              },
+              {
+                default: () => [
+                  data.position.startTime,
+                  getCheckOverlayStartTime(
+                    data.position.startTime,
+                    data.position.firstPlanReadyDate
+                  ) || getCheckLateStartTime(data.position.startTime)
+                    ? h(TableTimeAttentionIcon, {
+                        class: 'executive-table__icon_time',
+                        tooltip: getDateTooltip([
+                          [
+                            getCheckOverlayStartTime(
+                              data.position.startTime,
+                              data.position.firstPlanReadyDate
+                            ),
+                            DateAlertMessage.earlyStartTimeOperation
+                          ],
+                          [
+                            getCheckLateStartTime(data.position.startTime),
+                            DateAlertMessage.earlyStartTime
+                          ]
+                        ])
+                      })
+                    : ''
+                ]
+              }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.calculatedCreateTime:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Дата требуемой готовности на операцию',
+          width: 110,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(
+              TableTd,
+              {
+                class: 'executive-table__td center'
+              },
+              {
+                default: () =>
+                  getLocalDateAndTime(data.position.calculatedTime, true)
+              }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.calculateNeedsTime:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Дата планируемой готовности на операцию',
+          width: 120,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(
+              TableTd,
+              {
+                class: [
+                  'executive-table__td center',
+                  {
+                    color_red:
+                      getAlertIsNotExistMainTime(data.position.operationArr) ||
+                      getAlertDateClass(
+                        data.position.requiredTime,
+                        data.position.calculatedTime
+                      )
+                  }
+                ]
+              },
+              {
+                default: () => [
+                  getLocalDateAndTime(data.position.requiredTime, true),
+                  getAlertDateClass(
+                    data.position.requiredTime,
+                    data.position.calculatedTime
+                  )
+                    ? h(TableTimeAttentionIcon, {
+                        class: 'executive-table__icon_time',
+                        tooltip: getDateTooltip([
+                          [
+                            getAlertDateClass(
+                              data.position.requiredTime,
+                              data.position.calculatedTime
+                            ),
+                            DateAlertMessage.latePlaned
+                          ]
+                        ])
+                      })
+                    : '',
+                  getAlertIsNotExistMainTime(data.position.operationArr)
+                    ? h(TableIsNotExistTimeIcon, {
+                        class:
+                          'executive-table__icon executive-table__icon_not-exist'
+                      })
+                    : ''
+                ]
+              }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.deltaTime:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Дельта по времени',
+          width: 100,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(
+              TableTd,
+              {
+                class: 'center'
+              },
+              {
+                default: () =>
+                  getTimeHoursFromMinutes(+data.position?.deltaTime)
+              }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.orderedByProduction:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Кол-во заказанное по ПЗ',
+          width: 120,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(
+              TableTd,
+              {
+                class: 'center'
+              },
+              { default: () => data.position?.countByProductionTask || '-' }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.remainingByProductionTask:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Осталось сделать',
+          width: 100,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(
+              TableTd,
+              {
+                class: 'center'
+              },
+              { default: () => data.position.remaining }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.timeToProduction:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Время на изготовление ч/мин',
+          width: 140,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(
+              TableTd,
+              {
+                class: 'center'
+              },
+              { default: () => getTimeFromMinute(data.position.createTimeMax) }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.operationsLength:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Операции',
+          width: 100,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(
+              TableTd,
+              {
+                class: 'center link',
+                onClick: () => handleClickOperation(data.position)
+              },
+              { default: () => data.position.operation }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.number:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => '№',
+          width: 38,
+          render: (data: { pIdx: number }) =>
+            h(
+              TableTd,
+              {
+                class: 'center'
+              },
+              { default: () => data.pIdx + 1 }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.productionTaskId:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => '№ ПЗ',
+          width: 96,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(TableTd, null, { default: () => data.position.numberTask })
+        });
+        break;
+
+      case tablesEnumConfig.productionTaskDueDate:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Дата выполнения',
+          width: 110,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(
+              TableTd,
+              {
+                class: 'center'
+              },
+              { default: () => data.position.dateExecution }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.description:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Описание',
+          width: 150,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(TableTd, null, {
+              default: () => data.position.productionTaskDescription
+            })
+        });
+        break;
+
+      case tablesEnumConfig.designation:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Обозначение',
+          width: 140,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(TableTd, null, { default: () => data.position.designation })
+        });
+        break;
+
+      case tablesEnumConfig.entityType:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Тип',
+          width: 60,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(TableTd, null, {
+              default: () =>
+                h(
+                  'div',
+                  {
+                    class: 'executive-table__wrapper'
+                  },
+                  h(Badges, {
+                    class: 'executive-table__badges',
+                    type: BadgesTypeEnum.contrastBlue,
+                    disabled: true,
+                    text: data.position.typeLabel
+                  })
+                )
+            })
+        });
+        break;
+
+      case tablesEnumConfig.createMarkLabel:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Создать отметку',
+          width: 80,
+          render: (data: { position: IExecutiveContentItem }) =>
+            h(TableTd, null, {
+              default: () =>
+                h(
+                  'div',
+                  {
+                    class: 'executive-table__wrapper'
+                  },
+                  h(
+                    Button,
+                    {
+                      class: 'executive-table__button',
+                      type: ButtonTypeEnum.ghost,
+                      onClick: () => handleClickCreateMark(data.position)
+                    },
+                    {
+                      default: () =>
+                        h(Icon, {
+                          class: 'executive-table__icon',
+                          height: 16,
+                          name: IconNameEnum.openDocument,
+                          width: 16
+                        })
+                    }
+                  )
+                )
+            })
+        });
+        break;
+
+      case tablesEnumConfig.prevOperation:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Предыдущая операция',
+          width: 150,
+          render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
+            h(
+              TableTdOperationExtension,
+              {
+                id: data.position?.prevOperation?.id,
+                class: 'executive-table__td executive-table__td-operation',
+                count: data.position.prevOperation?.total,
+                dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-PrevOperation`,
+                dateExecute: data.position.prevOperation?.dateExecute,
+                executionTime: data?.position?.prevOperation?.executionTime,
+                finishedCount: data.position.prevOperation?.complited,
+                isCorrectDate: data?.position?.prevOperation?.isCorrectDate,
+                mainTime: data?.position?.prevOperation?.mainTime,
+                onUnmountClick: operationId =>
+                  handleClickOnOperationCell(
+                    operationId,
+                    data.position.productionTaskId,
+                    data.position.id,
+                    StockOrderType.ass,
+                    data.position.countByProductionTask
+                  )
+              },
+              { default: () => data.position.prevOperation?.name }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.currentOperation:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Текущая операция',
+          width: 130,
+          render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
+            h(
+              TableTdOperationExtension,
+              {
+                id: data.position?.currentOperation?.id,
+                class: 'executive-table__td executive-table__td-operation',
+                count: data.position.currentOperation?.total,
+                dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-CurrentOperation`,
+                dateExecute: data.position.currentOperation?.dateExecute,
+                executionTime: data?.position?.currentOperation?.executionTime,
+                finishedCount: data.position.currentOperation?.complited,
+                isCorrectDate: data?.position?.currentOperation?.isCorrectDate,
+                mainTime: data?.position?.currentOperation?.mainTime,
+                onUnmountClick: operationId =>
+                  handleClickOnOperationCell(
+                    operationId,
+                    data.position.productionTaskId,
+                    data.position.id,
+                    StockOrderType.ass,
+                    data.position.countByProductionTask
+                  )
+              },
+              { default: () => data.position.currentOperation?.name }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.nextOperation:
+        visibleItems.push({
+          key: item,
+          headerLabel: () => 'Следующая операция',
+          width: 130,
+          render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
+            h(
+              TableTdOperationExtension,
+              {
+                id: data.position?.nextOperation?.id,
+                class: 'executive-table__td executive-table__td-operation',
+                count: data.position.nextOperation?.total,
+                dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-NextOperation`,
+                dateExecute: data.position.nextOperation?.dateExecute,
+                executionTime: data?.position?.nextOperation?.executionTime,
+                finishedCount: data.position.nextOperation?.complited,
+                isCorrectDate: data?.position?.nextOperation?.isCorrectDate,
+                mainTime: data?.position?.nextOperation?.mainTime,
+                onUnmountClick: operationId =>
+                  handleClickOnOperationCell(
+                    operationId,
+                    data.position.productionTaskId,
+                    data.position.id,
+                    StockOrderType.ass,
+                    data.position.countByProductionTask
+                  )
+              },
+              { deafult: () => data.position.nextOperation?.name }
+            )
+        });
+        break;
+
+      case tablesEnumConfig.totalTimePerItem:
+        visibleItems.push({
+          key: item,
+          width: 110,
+          headerLabel: () => 'Дата исполнения',
+          render: marksRender
+        });
+        break;
+
+      case tablesEnumConfig.totalTime:
+        visibleItems.push({
+          key: item,
+          width: 130,
+          headerLabel: () => 'Время ч/мин',
+          render: marksRender
+        });
+        break;
+
+      case tablesEnumConfig.totalRemainingTime:
+        visibleItems.push({
+          key: item,
+          width: 100,
+          headerLabel: () => 'Кол-во, собрано',
+          render: marksRender
+        });
+        break;
+      default:
+        break;
+    }
   }
 
   return visibleItems;
 });
 
-const sortedColumnItems = computed(() => visibleItems.value);
+const sortedColumnItems = computed(() =>
+  props.sortArr && props.sortArr.length
+    ? [...visibleItems.value].sort(
+        (a, b) => props.sortArr.indexOf(a.key) - props.sortArr.indexOf(b.key)
+      )
+    : visibleItems.value
+);
 
 const handleChangeOrder = (val: {
   moved: { oldIndex: number; newIndex: number; element: IExecutiveContentItem };

@@ -95,6 +95,7 @@
               :positions="state.positions"
               :search-value="state.searchString"
               :selected-columns="state.selectedColumns"
+              :sort-arr="visibleColumns"
               :total-info="state.totalInfo"
               @unmount-change-executer="unmountChangeResponsible"
               @unmount-changed-idx="unmountChangeIndex"
@@ -306,9 +307,16 @@ const state = reactive<{
 
 const executiveContent = useTemplateRef('executiveContent');
 
+const sortedColumns = computed(
+  () =>
+    [...(configTables.value?.production_task_by_user || [])].sort(
+      (a, b) => a.position - b.position
+    ) || configTables.value.production_task_by_user
+);
+
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
-    configTables.value?.production_task_by_user
+    sortedColumns.value
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || productionTaskByUserTableConfig
 );
