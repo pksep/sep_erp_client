@@ -720,11 +720,11 @@
                   </div>
                 </YTableTd>
 
-                <template v-for="column in sortedColumnItems" :key="column.key">
-                  <component
-                    :is="column.render({ position, pIdx })"
-                    v-if="!markColumns.includes(column.key)"
-                  />
+                <template
+                  v-for="column in sortedColumnItemsBody"
+                  :key="column.key"
+                >
+                  <component :is="column.render({ position, pIdx })" />
                 </template>
 
                 <!-- № -->
@@ -2124,62 +2124,69 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                   class: 'marks',
                   dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div`
                 },
-                () => {
-                  const marksCell = [];
+                h(
+                  'div',
+                  {
+                    dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div-MarkEmpty`,
+                    key: data.pIdx
+                  },
+                  (() => {
+                    const marksCell = [];
 
-                  if (
-                    visibleColumns.value.includes(
-                      tablesEnumConfig.totalTimePerItem
-                    )
-                  ) {
-                    marksCell.push(
-                      h(
-                        'div',
-                        {
-                          dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div-Empty-DateExecute`,
-                          class:
-                            'center_block executive-content__date-execution-mark'
-                        },
-                        '-'
+                    if (
+                      visibleColumns.value.includes(
+                        tablesEnumConfig.totalTimePerItem
                       )
-                    );
-                  }
+                    ) {
+                      marksCell.push(
+                        h(
+                          'div',
+                          {
+                            dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div-Empty-DateExecute`,
+                            class:
+                              'center_block executive-content__date-execution-mark'
+                          },
+                          '-'
+                        )
+                      );
+                    }
 
-                  if (
-                    visibleColumns.value.includes(tablesEnumConfig.totalTime)
-                  ) {
-                    marksCell.push(
-                      h(
-                        'div',
-                        {
-                          dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div-Empty-TimeExecute`,
-                          class: 'center_block executive-content__time-mark'
-                        },
-                        '-'
+                    if (
+                      visibleColumns.value.includes(tablesEnumConfig.totalTime)
+                    ) {
+                      marksCell.push(
+                        h(
+                          'div',
+                          {
+                            dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div-Empty-TimeExecute`,
+                            class: 'center_block executive-content__time-mark'
+                          },
+                          '-'
+                        )
+                      );
+                    }
+
+                    if (
+                      visibleColumns.value.includes(
+                        tablesEnumConfig.totalRemainingTime
                       )
-                    );
-                  }
+                    ) {
+                      marksCell.push(
+                        h(
+                          'div',
+                          {
+                            dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div-Empty-CountComplited`,
+                            class:
+                              'center_block executive-content__complited-mark'
+                          },
+                          '-'
+                        )
+                      );
+                    }
 
-                  if (
-                    visibleColumns.value.includes(
-                      tablesEnumConfig.totalRemainingTime
-                    )
-                  ) {
-                    marksCell.push(
-                      h(
-                        'div',
-                        {
-                          dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div-Empty-CountComplited`,
-                          class:
-                            'center_block executive-content__complited-mark'
-                        },
-                        '-'
-                      )
-                    );
-                  }
-
-                  return marksCell;
-                }
+                    return marksCell;
+                  })()
+                )
               )
       }
     );
@@ -2794,6 +2801,27 @@ const sortedColumnItems = computed(() =>
     : visibleItems.value
 );
 
+const sortedColumnItemsBody = computed(() => {
+  let isMarkExist = false;
+  const items = [];
+  sortedColumnItems.value.forEach(element => {
+    if (
+      element.key === tablesEnumConfig.totalTimePerItem ||
+      element.key === tablesEnumConfig.totalTime ||
+      element.key === tablesEnumConfig.totalRemainingTime
+    ) {
+      if (!isMarkExist) {
+        items.push(element);
+      }
+      isMarkExist = true;
+    } else {
+      items.push(element);
+    }
+  });
+
+  return items;
+});
+
 const handleChangeOrder = (val: {
   moved: { oldIndex: number; newIndex: number; element: IExecutiveContentItem };
 }): void => {
@@ -3020,7 +3048,7 @@ defineExpose({
 }
 
 .executive-table__td-operation {
-  height: 150px;
+  height: 126px;
 }
 
 .center_block {
