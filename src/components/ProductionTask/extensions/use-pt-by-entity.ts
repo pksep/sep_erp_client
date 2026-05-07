@@ -35,11 +35,14 @@ const usePTByEntity = () => {
             ? task.startTime?.toString()
             : mapItem.startTime;
 
-        mapItem.calculateStartTime =
-          new Date(mapItem.calculateStartTime) >
-          new Date(task.calculateStartTime)
-            ? task.calculateStartTime?.toString()
-            : mapItem.calculateStartTime;
+        mapItem.calculateStartTime = task.calculateStartTime
+          ? mapItem.calculateStartTime
+            ? new Date(mapItem.calculateStartTime) >
+              new Date(task.calculateStartTime)
+              ? task.calculateStartTime?.toString()
+              : mapItem.calculateStartTime
+            : task.calculateStartTime
+          : mapItem.calculateStartTime;
       }
 
       let typeLabel: string = ProductTypeEnum.cbed;
