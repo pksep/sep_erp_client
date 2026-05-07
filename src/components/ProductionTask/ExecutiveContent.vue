@@ -551,6 +551,7 @@
             <YTableTh
               v-if="!markColumns.includes(column.key)"
               class="executive-table__th"
+              :class="{ 'selected-th': selectedColumns.has(column.key) }"
               :rowspan="2"
             >
               {{ column.headerLabel() }}
@@ -3245,5 +3246,9 @@ button.executive-table__button {
   left: 0;
   right: 0;
   bottom: 0;
+}
+
+.executive-table__row td.executive-table__td {
+  border-bottom: 0.5px solid transparent;
 }
 </style>
