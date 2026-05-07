@@ -704,7 +704,10 @@
                 </YTableTd>
 
                 <template v-for="column in sortedColumnItems" :key="column.key">
-                  <component :is="column.render({ position, pIdx })" />
+                  <component
+                    :is="column.render({ position, pIdx })"
+                    v-if="!markColumns.includes(column.key)"
+                  />
                 </template>
 
                 <!-- № -->
@@ -1783,10 +1786,12 @@ import { ITableSortItem } from '@/UI/interfaces/interfaces';
 import {
   Badges,
   BadgesTypeEnum,
+  BaseFilter,
   Button,
   ButtonTypeEnum,
   Icon,
   IconNameEnum,
+  SizesEnum,
   Table,
   TableTd
 } from '@pksep/yui';
@@ -1966,8 +1971,8 @@ const visibleColumns = computed<tablesEnumConfig[]>(
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 
-const visibleItems = computed<ITableSortItem[]>(() => {
-  const visibleItems: ITableSortItem[] = [];
+const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
+  const visibleItems: ITableSortItem<tablesEnumConfig>[] = [];
 
   for (const item of visibleColumns.value) {
     switch (item) {
@@ -1980,12 +1985,13 @@ const visibleItems = computed<ITableSortItem[]>(() => {
               h(
                 TableTd,
                 h(
-                  'YBaseFilter',
+                  BaseFilter,
                   {
                     class: 'executive-table__equipment-filter',
                     isSearch: true,
                     isUseAnchor: true,
                     dataTestid: `${props.dataTestid}-Main-Info-Executer-Filter`,
+                    title: '',
                     options:
                       stateUsers.optionsByTypeOperationId[
                         data.position.currentOperation.typeOperationId
@@ -1997,7 +2003,66 @@ const visibleItems = computed<ITableSortItem[]>(() => {
                         data.position.currentOperation.typeOperationId
                       )
                   },
-                  ''
+                  {
+                    body: slotBodyProps =>
+                      data.position?.responsibleUser?.login
+                        ? h(
+                            'div',
+                            {
+                              class: 'executive-table__executer-wrapper',
+                              'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Wrapper`
+                            },
+                            [
+                              h(
+                                'div',
+                                {
+                                  class: 'executive-table__executer link',
+                                  'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Executer`,
+                                  onClick: () =>
+                                    handleClickOnUser(
+                                      data.position.responsibleUser?.id
+                                    )
+                                },
+                                data.position.responsibleUser?.login
+                              ),
+                              h(
+                                Button,
+                                {
+                                  class: 'executive-table__executer-button',
+                                  size: SizesEnum.little,
+                                  type: ButtonTypeEnum.secondary,
+                                  'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset`,
+                                  onClick: () => {
+                                    slotBodyProps.closeOpenList();
+                                  }
+                                },
+                                h(Icon, {
+                                  class: 'executive-table__executer-icon',
+                                  height: 16,
+                                  name: IconNameEnum.reset,
+                                  width: 16,
+                                  'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Reset-Icon`
+                                })
+                              )
+                            ]
+                          )
+                        : h(
+                            'div',
+                            {
+                              class: 'executive-table__executer-empty',
+                              'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Empty`
+                            },
+                            h(Button, {
+                              class: 'executive-table__executer-button',
+                              size: SizesEnum.little,
+                              type: ButtonTypeEnum.secondary,
+                              'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Empty-Button`,
+                              onClick: () => {
+                                slotBodyProps.closeOpenList();
+                              }
+                            })
+                          )
+                  }
                 )
               )
           });
@@ -2462,6 +2527,159 @@ const visibleItems = computed<ITableSortItem[]>(() => {
         });
         break;
     }
+  }
+
+  if (markCountColumn.value) {
+    const mark = markColumns.find(item => visibleColumns.value.includes(item));
+
+    visibleItems.push({
+      key: mark,
+      headerLabel: () => mark,
+      render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
+        h(
+          TableTd,
+          {
+            colspan: markCountColumn.value,
+            class: 'executive-table__td center p-0',
+            dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks`
+          },
+          data.position.marks.length
+            ? h(
+                'div',
+                {
+                  class: 'marks',
+                  dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div`
+                },
+                data.position.marks.map((mark, idx) => {
+                  const marksCell = [];
+
+                  if (
+                    visibleColumns.value.includes(
+                      tablesEnumConfig.totalTimePerItem
+                    )
+                  ) {
+                    marksCell.push(
+                      h(
+                        'div',
+                        {
+                          dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div-Mark${mark.id}-DateExecute`,
+                          class:
+                            'center_block executive-content__date-execution-mark'
+                        },
+                        mark.dateExecution
+                      )
+                    );
+                  }
+
+                  if (
+                    visibleColumns.value.includes(tablesEnumConfig.totalTime)
+                  ) {
+                    marksCell.push(
+                      h(
+                        'div',
+                        {
+                          dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div-Mark${mark.id}-TimeExecute`,
+                          class: 'center_block executive-content__time-mark'
+                        },
+                        mark.timeExecution
+                      )
+                    );
+                  }
+
+                  if (
+                    visibleColumns.value.includes(
+                      tablesEnumConfig.totalRemainingTime
+                    )
+                  ) {
+                    marksCell.push(
+                      h(
+                        'div',
+                        {
+                          dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div-Mark${mark.id}-CountComplited`,
+                          class:
+                            'center_block executive-content__complited-mark'
+                        },
+                        mark.countComplited
+                      )
+                    );
+                  }
+
+                  return h(
+                    'div',
+                    {
+                      dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div-Mark${mark.id}`,
+                      key: idx,
+                      onClick: () => handleClickMark(data.position, mark)
+                    },
+                    marksCell
+                  );
+                })
+              )
+            : h(
+                'div',
+                {
+                  class: 'marks',
+                  dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div`
+                },
+                () => {
+                  const marksCell = [];
+
+                  if (
+                    visibleColumns.value.includes(
+                      tablesEnumConfig.totalTimePerItem
+                    )
+                  ) {
+                    marksCell.push(
+                      h(
+                        'div',
+                        {
+                          dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div-Empty-DateExecute`,
+                          class:
+                            'center_block executive-content__date-execution-mark'
+                        },
+                        '-'
+                      )
+                    );
+                  }
+
+                  if (
+                    visibleColumns.value.includes(tablesEnumConfig.totalTime)
+                  ) {
+                    marksCell.push(
+                      h(
+                        'div',
+                        {
+                          dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div-Empty-TimeExecute`,
+                          class: 'center_block executive-content__time-mark'
+                        },
+                        '-'
+                      )
+                    );
+                  }
+
+                  if (
+                    visibleColumns.value.includes(
+                      tablesEnumConfig.totalRemainingTime
+                    )
+                  ) {
+                    marksCell.push(
+                      h(
+                        'div',
+                        {
+                          dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdMarks-Div-Empty-CountComplited`,
+                          class:
+                            'center_block executive-content__complited-mark'
+                        },
+                        '-'
+                      )
+                    );
+                  }
+
+                  return marksCell;
+                }
+              )
+        )
+    });
   }
 
   return visibleItems;
