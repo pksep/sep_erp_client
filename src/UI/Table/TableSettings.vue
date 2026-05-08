@@ -38,6 +38,10 @@
             </YTableTh>
 
             <YTableTh
+              class="export-table__table-th export-table__table-th_draggable"
+            />
+
+            <YTableTh
               class="export-table__table-th export-table__table-th_name"
               :data-testid="`${props.dataTestid}-Thead-Name`"
             >
@@ -54,17 +58,25 @@
         </template>
         <template #body-group>
           <draggableComponent
-            v-model="state.columns"
             class="table-yui-kit__body"
             group="positions"
             handle=".drag-handle_active"
-            item-key="position"
             style="display: contents"
             tag="tbody"
             :data-testid="`${dataTestid}-Tbody`"
+            :item-key="getColumnKey"
+            :list="state.columns"
+            :move="handleMoveOrder"
+            @change="handleChangeOrder"
+            @end="handleEndOrder"
+            @start="handleStartOrder"
           >
             <template #item="{ element: position, index: pIdx }">
               <YTableRow
+                :class="{
+                  'export-table__row_drop-before': isDropIndicatorBefore(pIdx),
+                  'export-table__row_drop-after': isDropIndicatorAfter(pIdx)
+                }"
                 :data-testid="`${props.dataTestid}-TbodyRow${pIdx}`"
                 @click="handleSelect(position.field)"
               >
@@ -82,6 +94,22 @@
                       :model-value="state.checkColumns.has(position.field)"
                       @click.stop
                       @update:model-value="() => handleSelect(position.field)"
+                    />
+                  </div>
+                </YTableTd>
+
+                <YTableTd
+                  v-if="!position.idx"
+                  :data-testid="`${dataTestid}-Tbody-TdDrag${pIdx}`"
+                  :rowspan="position?.rowspan || 1"
+                >
+                  <div
+                    class="export-table__wrapper drag-handle_active"
+                    :data-testid="`${dataTestid}-Tbody-TdDrag${pIdx}-Div`"
+                  >
+                    <YIcon
+                      name="move"
+                      :data-testid="`${dataTestid}-Tbody-TdDrag${pIdx}-Div-IconMove`"
                     />
                   </div>
                 </YTableTd>
@@ -152,14 +180,27 @@ const emits = defineEmits<ITableSettingsEmits>();
 const state = reactive<{
   checkColumns: Set<number | string>;
   columns: ITableSettingsItems<T>[];
+  dropIndicatorIndex: number | null;
+  isDropIndicatorAfterLast: boolean;
+  oldColumns: ITableSettingsItems<T>[];
   searchString: string;
   totalChecked: boolean;
 }>({
   checkColumns: props.checkColumns ?? new Set(),
   columns: [],
+  dropIndicatorIndex: null,
+  isDropIndicatorAfterLast: false,
+  oldColumns: [],
   searchString: '',
   totalChecked: false
 });
+
+let dragBlockState: {
+  blockLength: number;
+  sourceIndex: number;
+  lastColumns: ITableSettingsItems<T>[] | null;
+  startColumns: ITableSettingsItems<T>[];
+} | null = null;
 
 const unmountSelect = (): void => {
   emits('unmount-select', state.checkColumns);
@@ -191,32 +232,443 @@ const setTotalCheck = (): void => {
     chekectColumns.length === state.columns.length && chekectColumns.length > 0;
 };
 
-const initColumns = (cols: unknown[]): void => {
-  state.columns = JSON.parse(JSON.stringify(cols));
+/**
+ * Создает независимую копию колонок без ссылок на исходный массив.
+ * @param cols - Список колонок таблицы.
+ * @returns Скопированный список колонок.
+ */
+const cloneColumns = (
+  cols: ITableSettingsItems<T>[] = []
+): ITableSettingsItems<T>[] => {
+  // JSON-копия достаточна для простых настроек колонок.
+  return JSON.parse(JSON.stringify(cols));
 };
 
-const handleSearch = (key: string): void => {
-  state.checkColumns.clear();
-  if (key !== '') {
-    state.columns = JSON.parse(
-      JSON.stringify(
-        props.columns.filter(col =>
-          key
-            .toLowerCase()
-            .split(' ')
-            .every(val => {
-              const field = props.translationPrefix
-                ? $tt(`${props.translationPrefix}.${col.field}`)
-                : col.label;
+/**
+ * Возвращает стабильный ключ строки для vuedraggable.
+ * @param column - Колонка таблицы.
+ * @returns Ключ строки, который не меняется при пересчете position.
+ */
+const getColumnKey = (column: ITableSettingsItems<T>): string | number => {
+  // field стабильнее position, потому position меняется во время drag.
+  if (column.field !== undefined) return column.field;
 
-              return field.toLowerCase().includes(val);
-            })
-        )
-      )
-    );
+  // label используется как fallback для колонок без field.
+  return column.label;
+};
+
+/**
+ * Записывает локальный список колонок с корректным типом reactive.
+ * @param cols - Новый список колонок.
+ */
+const setStateColumns = (cols: ITableSettingsItems<T>[]): void => {
+  // Приведение компенсирует Vue UnwrapRef для generic-поля field.
+  state.columns = cols as typeof state.columns;
+};
+
+/**
+ * Читает локальный список колонок в исходном generic-типе.
+ * @returns Текущие колонки в порядке отображения.
+ */
+const getStateColumns = (): ITableSettingsItems<T>[] => {
+  // Runtime-структура не меняется, приводится только тип TypeScript.
+  return state.columns as unknown as ITableSettingsItems<T>[];
+};
+
+/**
+ * Сохраняет снимок текущего порядка для следующего drag.
+ * @param cols - Колонки в текущем порядке.
+ */
+const setOldColumns = (cols: ITableSettingsItems<T>[]): void => {
+  // Снимок должен быть независимым от текущих мутаций state.columns.
+  state.oldColumns = cloneColumns(cols) as typeof state.oldColumns;
+};
+
+/**
+ * Сортирует колонки по полю position.
+ * @param cols - Список колонок.
+ * @returns Новый массив в порядке position.
+ */
+const sortColumnsByPosition = (
+  cols: ITableSettingsItems<T>[]
+): ITableSettingsItems<T>[] => {
+  // Сортируем копию, чтобы не менять переданный массив.
+  return [...cols].sort((firstColumn, secondColumn) => {
+    // position является источником порядка.
+    return firstColumn.position - secondColumn.position;
+  });
+};
+
+/**
+ * Проставляет position в соответствии с индексом массива.
+ * @param cols - Колонки в новом логическом порядке.
+ * @returns Колонки с обновленным position.
+ */
+const normalizeColumnsPosition = (
+  cols: ITableSettingsItems<T>[]
+): ITableSettingsItems<T>[] => {
+  // Каждой колонке назначается position, равный ее индексу.
+  return cols.map((column, index) => ({
+    ...column,
+    position: index
+  }));
+};
+
+/**
+ * Применяет новый порядок колонок к state и oldColumns.
+ * @param cols - Колонки в новом логическом порядке.
+ */
+const applyColumnsOrder = (cols: ITableSettingsItems<T>[]): void => {
+  // Сначала нормализуем position по индексу.
+  const normalizedColumns = normalizeColumnsPosition(cols);
+
+  // Затем обновляем отображаемый список.
+  setStateColumns(normalizedColumns);
+
+  // Снимок нужен для корректного следующего change/move.
+  setOldColumns(normalizedColumns);
+};
+
+/**
+ * Проверяет, является ли колонка родителем блока rowspan.
+ * @param column - Колонка таблицы.
+ * @returns true, если колонка должна переноситься вместе со связанными строками.
+ */
+const isRowspanColumn = (column?: ITableSettingsItems<T>): boolean => {
+  // Групповой drag нужен только для rowspan больше единицы.
+  return Boolean(column?.rowspan && column.rowspan > 1);
+};
+
+/**
+ * Ограничивает число заданным диапазоном.
+ * @param value - Проверяемое число.
+ * @param min - Нижняя граница.
+ * @param max - Верхняя граница.
+ * @returns Число внутри диапазона.
+ */
+const clamp = (value: number, min: number, max: number): number => {
+  // Не даем значению уйти ниже допустимой границы.
+  if (value < min) return min;
+
+  // Не даем значению выйти за верхнюю границу.
+  if (value > max) return max;
+
+  return value;
+};
+
+/**
+ * Очищает позицию линии вставки.
+ */
+const clearDropIndicator = (): void => {
+  // Убираем индекс строки, перед которой рисовалась линия.
+  state.dropIndicatorIndex = null;
+
+  // Убираем линию после последней строки.
+  state.isDropIndicatorAfterLast = false;
+};
+
+/**
+ * Проверяет, нужно ли показать линию перед строкой.
+ * @param index - Индекс строки в текущем списке.
+ * @returns true, если перед строкой нужно показать линию вставки.
+ */
+const isDropIndicatorBefore = (index: number): boolean => {
+  // Линия перед строкой показывается только для активного индекса.
+  return state.dropIndicatorIndex === index && !state.isDropIndicatorAfterLast;
+};
+
+/**
+ * Проверяет, нужно ли показать линию после последней строки.
+ * @param index - Индекс строки в текущем списке.
+ * @returns true, если после строки нужно показать линию вставки.
+ */
+const isDropIndicatorAfter = (index: number): boolean => {
+  // Линию после строки показываем только на последней строке таблицы.
+  return (
+    state.isDropIndicatorAfterLast && index === getStateColumns().length - 1
+  );
+};
+
+/**
+ * Возвращает индекс строки, около которой нужно показать линию вставки.
+ * @param sourceIndex - Индекс родительской строки переносимого блока.
+ * @param targetIndex - Индекс вставки в массиве без переносимого блока.
+ * @param blockLength - Количество строк в переносимом блоке.
+ * @returns Индекс строки в текущем видимом списке.
+ */
+const getDropIndicatorIndex = (
+  sourceIndex: number,
+  targetIndex: number,
+  blockLength: number
+): number => {
+  // При вставке выше блока индекс совпадает с видимым индексом.
+  if (targetIndex <= sourceIndex) return targetIndex;
+
+  // При вставке ниже блока компенсируем строки самого переносимого блока.
+  return targetIndex + blockLength;
+};
+
+/**
+ * Обновляет линию вставки для группового переноса.
+ * @param sourceIndex - Индекс родительской строки переносимого блока.
+ * @param targetIndex - Индекс вставки в массиве без переносимого блока.
+ * @param blockLength - Количество строк в переносимом блоке.
+ */
+const setDropIndicator = (
+  sourceIndex: number,
+  targetIndex: number,
+  blockLength: number
+): void => {
+  // Получаем индекс линии в текущем DOM-списке.
+  const indicatorIndex = getDropIndicatorIndex(
+    sourceIndex,
+    targetIndex,
+    blockLength
+  );
+
+  // Если блок будет вставлен после всех строк, рисуем линию после последней строки.
+  if (indicatorIndex >= getStateColumns().length) {
+    state.dropIndicatorIndex = getStateColumns().length - 1;
+    state.isDropIndicatorAfterLast = true;
+
     return;
   }
+
+  // В остальных случаях рисуем линию перед строкой с рассчитанным индексом.
+  state.dropIndicatorIndex = clamp(indicatorIndex, 0, getStateColumns().length);
+  state.isDropIndicatorAfterLast = false;
+};
+
+/**
+ * Инициализирует колонки в порядке position.
+ * @param cols - Колонки из props.
+ */
+const initColumns = (cols: ITableSettingsItems<T>[] = []): void => {
+  // Всегда показываем колонки согласно их position.
+  const sortedColumns = sortColumnsByPosition(cloneColumns(cols));
+
+  // Записываем порядок в state и снимок oldColumns.
+  applyColumnsOrder(sortedColumns);
+};
+
+/**
+ * Фильтрует список колонок по строке поиска.
+ * @param key - Строка поиска.
+ */
+const handleSearch = (key: string): void => {
+  // Сохраняем прежнее поведение: поиск сбрасывает выбранные колонки.
+  state.checkColumns.clear();
+
+  if (key !== '') {
+    // Фильтруем исходные колонки без мутации props.
+    const filteredColumns = (props.columns ?? []).filter(col =>
+      key
+        .toLowerCase()
+        .split(' ')
+        .every(val => {
+          // Для поиска используем перевод, если он настроен.
+          const field = props.translationPrefix
+            ? $tt(`${props.translationPrefix}.${col.field}`)
+            : col.label;
+
+          // Каждое слово из строки поиска должно входить в название.
+          return field.toLowerCase().includes(val);
+        })
+    );
+
+    // Отфильтрованные колонки тоже держим в порядке position.
+    applyColumnsOrder(sortColumnsByPosition(cloneColumns(filteredColumns)));
+
+    return;
+  }
+
+  // Пустая строка поиска возвращает полный список.
   initColumns(props.columns);
+};
+
+/**
+ * Возвращает новый порядок после переноса блока.
+ * @param sourceIndex - Текущий индекс блока.
+ * @param targetIndex - Индекс вставки блока.
+ * @param blockLength - Количество строк в блоке.
+ * @returns Новый порядок колонок.
+ */
+const getColumnsAfterBlockMove = (
+  columnsSource: ITableSettingsItems<T>[],
+  sourceIndex: number,
+  targetIndex: number,
+  blockLength: number
+): ITableSettingsItems<T>[] => {
+  // Работаем со снимком порядка на старте drag, чтобы move не мутировал state.
+  const columns = cloneColumns(columnsSource);
+
+  // Удаляем из массива весь блок.
+  const movedColumns = columns.splice(sourceIndex, blockLength);
+
+  // После удаления блока последний индекс вставки равен длине массива.
+  const safeTargetIndex = clamp(targetIndex, 0, columns.length);
+
+  // Вставляем блок целиком в новое место.
+  columns.splice(safeTargetIndex, 0, ...movedColumns);
+
+  return columns;
+};
+
+/**
+ * Возвращает индекс вставки блока по индексу, который предлагает Sortable.
+ * @param currentIndex - Текущий индекс блока.
+ * @param futureIndex - Будущий индекс одиночной строки по версии Sortable.
+ * @param blockLength - Количество строк в блоке.
+ * @returns Индекс вставки для всего блока.
+ */
+const getBlockTargetIndex = (
+  currentIndex: number,
+  futureIndex: number,
+  blockLength: number
+): number => {
+  // При движении вниз учитываем, что из массива удалится весь блок.
+  if (futureIndex > currentIndex) return futureIndex - blockLength + 1;
+
+  // При движении вверх индекс можно использовать напрямую.
+  return futureIndex;
+};
+
+/**
+ * Запоминает блок rowspan перед началом drag.
+ * @param val - Событие Sortable start.
+ */
+const handleStartOrder = (val: { oldIndex?: number }): void => {
+  // Новый drag всегда начинается без старой линии вставки.
+  clearDropIndicator();
+
+  // Находим колонку, которую начали переносить.
+  const element = getStateColumns()[val.oldIndex ?? -1];
+
+  if (!isRowspanColumn(element) || val.oldIndex === undefined) {
+    // Для обычных строк используется стандартный drag одной строки.
+    dragBlockState = null;
+
+    return;
+  }
+
+  // Запоминаем состояние группового переноса.
+  dragBlockState = {
+    blockLength: element.rowspan ?? 1,
+    sourceIndex: val.oldIndex,
+    lastColumns: null,
+    startColumns: cloneColumns(getStateColumns())
+  };
+};
+
+const handleChangeOrder = (val: {
+  moved: {
+    oldIndex: number;
+    newIndex: number;
+    element: ITableSettingsItems<T>;
+  };
+}): void | boolean => {
+  // Если Sortable не сообщил moved, сохранять нечего.
+  if (!val.moved) return;
+
+  if (isRowspanColumn(val.moved.element)) {
+    // После сохранения порядка линия вставки больше не нужна.
+    clearDropIndicator();
+
+    // Для rowspan не доверяем одиночному moved от Sortable.
+    if (dragBlockState?.lastColumns) {
+      // Если change пришел до end, применяем рассчитанный групповой порядок.
+      applyColumnsOrder(dragBlockState.lastColumns);
+    }
+
+    return;
+  }
+
+  // Для обычной строки vuedraggable уже изменил state.columns, нужно обновить position.
+  applyColumnsOrder(getStateColumns());
+};
+
+/**
+ * Завершает drag и очищает визуальное состояние.
+ */
+const handleEndOrder = (): void => {
+  if (dragBlockState) {
+    // Применяем последний групповой порядок или возвращаем стартовый порядок блока.
+    applyColumnsOrder(
+      dragBlockState.lastColumns ?? dragBlockState.startColumns
+    );
+  } else {
+    // Для обычных строк фиксируем текущий порядок как базовый.
+    setOldColumns(getStateColumns());
+  }
+
+  // Сбрасываем состояние группового drag.
+  dragBlockState = null;
+
+  // Убираем линию вставки после завершения drag.
+  clearDropIndicator();
+};
+
+const handleMoveOrder = (val: {
+  draggedContext: {
+    element: ITableSettingsItems<T>;
+    futureIndex: number;
+    index: number;
+  };
+}): void | boolean => {
+  const element = val.draggedContext.element;
+
+  // Обычные строки переносит сам vuedraggable.
+  if (!isRowspanColumn(element)) return true;
+
+  // Без dragBlockState запрещаем одиночное перемещение tr.
+  if (!dragBlockState) return false;
+
+  // Сохраняем будущий индекс, который рассчитал Sortable.
+  const futureIndex = val.draggedContext.futureIndex;
+
+  // Не переставляем блок внутрь самого себя.
+  if (
+    futureIndex >= dragBlockState.sourceIndex &&
+    futureIndex < dragBlockState.sourceIndex + dragBlockState.blockLength
+  ) {
+    return false;
+  }
+
+  // Считаем индекс вставки всего блока.
+  const targetIndex = getBlockTargetIndex(
+    dragBlockState.sourceIndex,
+    futureIndex,
+    dragBlockState.blockLength
+  );
+
+  // Если индекс не изменился, сохранять новый порядок не нужно.
+  if (targetIndex === dragBlockState.sourceIndex) {
+    dragBlockState.lastColumns = null;
+    clearDropIndicator();
+
+    return false;
+  }
+
+  // Показываем линию там, куда будет вставлен весь блок.
+  setDropIndicator(
+    dragBlockState.sourceIndex,
+    targetIndex,
+    dragBlockState.blockLength
+  );
+
+  // Получаем новый порядок для всего блока.
+  const columns = getColumnsAfterBlockMove(
+    dragBlockState.startColumns,
+    dragBlockState.sourceIndex,
+    targetIndex,
+    dragBlockState.blockLength
+  );
+
+  // Запоминаем последний порядок для возможного события change.
+  dragBlockState.lastColumns = columns;
+
+  // Возвращаем false, чтобы Sortable не мутировал DOM и не разрывал блок.
+  return false;
 };
 
 watch(
@@ -300,10 +752,14 @@ p.export-table__description {
     line-height: 100%;
   }
   & th.export-table__table-th_checkbox {
-    width: 50px;
+    width: 32px;
+  }
+
+  & th.export-table__table-th_draggable {
+    width: 32px;
   }
   & th.export-table__table-th_name {
-    width: 225px;
+    width: 218px;
   }
 }
 
@@ -313,6 +769,14 @@ p.export-table__description {
   & th {
     background: var(--white);
   }
+}
+
+:deep(.export-table__row_drop-before td) {
+  box-shadow: inset 0 3px 0 0 var(--primary-color);
+}
+
+:deep(.export-table__row_drop-after td) {
+  box-shadow: inset 0 -3px 0 0 var(--primary-color);
 }
 
 button.export-table__table-button {

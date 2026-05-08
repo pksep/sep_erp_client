@@ -340,15 +340,23 @@ const state = reactive<{
     {
       label: 'Дата исполнения',
       field: tablesEnumConfig.totalTimePerItem,
-      position: 22
+      position: 22,
+      idx: 0,
+      rowspan: 3
     },
 
-    { label: 'Время ч/мин', field: tablesEnumConfig.totalTime, position: 23 },
+    {
+      label: 'Время ч/мин',
+      field: tablesEnumConfig.totalTime,
+      position: 23,
+      idx: 1
+    },
 
     {
       label: 'Кол-во, собрано',
       field: tablesEnumConfig.totalRemainingTime,
-      position: 24
+      position: 24,
+      idx: 2
     }
   ],
   selectedColumns: new Set()

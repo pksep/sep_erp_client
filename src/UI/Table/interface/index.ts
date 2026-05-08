@@ -61,6 +61,8 @@ export interface ITableSettingsItems<T extends string | number> {
   label: string;
   field?: T;
   position: number;
+  idx?: number;
+  rowspan?: number;
 }
 
 export interface ITableSettingsEmits {
