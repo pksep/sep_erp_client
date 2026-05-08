@@ -5,10 +5,7 @@ import type { INotification } from '@/types/notification';
 import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from './auth';
 import { v4 as uuidv4 } from 'uuid';
-import {
-  IS_NOTIFICATION_SERVICE_ENABLED,
-  NOTIFICATION_SERVICE_URL
-} from '@/utils/notification-service';
+import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
 
 const api = useNotificationApi();
 const bc = new BroadcastChannel('notifications-channel');
@@ -211,7 +208,7 @@ export const useNotificationStore = defineStore('notification', () => {
    * Загрузить количество непрочитанных уведомлений для бейджа.
    */
   const loadUnreadCount = async (): Promise<number> => {
-  // Если сервис уведомлений выключен, сразу сбрасываем счетчик.
+    // Если сервис уведомлений выключен, сразу сбрасываем счетчик.
     if (!IS_NOTIFICATION_SERVICE_ENABLED) {
       unreadCount.value = 0;
       return 0;
