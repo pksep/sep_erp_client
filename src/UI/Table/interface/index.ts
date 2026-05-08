@@ -53,7 +53,6 @@ export interface ITableSettingsProps<T extends string | number, ExportElements>
   columns?: ITableSettingsItems<T>[];
   elements?: ExportElements[];
   checkColumns?: Set<T>;
-  translationPrefix?: string;
   onUnmountPrint?: () => void;
 }
 

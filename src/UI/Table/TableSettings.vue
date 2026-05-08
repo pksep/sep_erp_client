@@ -64,64 +64,81 @@
             style="display: contents"
             tag="tbody"
             :data-testid="`${dataTestid}-Tbody`"
-            :item-key="getColumnKey"
-            :list="state.columns"
-            :move="handleMoveOrder"
+            :item-key="getDragItemKey"
+            :list="state.dragItems"
             @change="handleChangeOrder"
-            @end="handleEndOrder"
-            @start="handleStartOrder"
           >
-            <template #item="{ element: position, index: pIdx }">
-              <YTableRow
-                :class="{
-                  'export-table__row_drop-before': isDropIndicatorBefore(pIdx),
-                  'export-table__row_drop-after': isDropIndicatorAfter(pIdx)
-                }"
-                :data-testid="`${props.dataTestid}-TbodyRow${pIdx}`"
-                @click="handleSelect(position.field)"
-              >
+            <template #item="{ element: item, index: pIdx }">
+              <YTableRow :data-testid="`${props.dataTestid}-TbodyRow${pIdx}`">
                 <YTableTd
-                  class="center"
-                  :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(position.label)}`"
+                  class="export-table__group-td"
+                  :colspan="3"
+                  :data-testid="`${props.dataTestid}-Tbody-Group${pIdx}`"
                 >
                   <div
-                    class="export-table__wrapper"
-                    data-testid="Checkbox-Wrapper"
+                    class="export-table__group"
+                    :data-testid="`${props.dataTestid}-Tbody-Group${pIdx}-Wrapper`"
                   >
-                    <YCheckbox
-                      data-testid="Checkbox-Element"
-                      size="small"
-                      :model-value="state.checkColumns.has(position.field)"
-                      @click.stop
-                      @update:model-value="() => handleSelect(position.field)"
-                    />
-                  </div>
-                </YTableTd>
+                    <div
+                      class="export-table__group-cell export-table__group-cell_draggable"
+                      :data-testid="`${dataTestid}-Tbody-TdDrag${pIdx}`"
+                      :style="{ gridRow: `1 / span ${item.columns.length}` }"
+                    >
+                      <div
+                        class="export-table__wrapper drag-handle_active"
+                        :data-testid="`${dataTestid}-Tbody-TdDrag${pIdx}-Div`"
+                      >
+                        <YIcon
+                          name="move"
+                          :data-testid="`${dataTestid}-Tbody-TdDrag${pIdx}-Div-IconMove`"
+                        />
+                      </div>
+                    </div>
 
-                <YTableTd
-                  v-if="!position.idx"
-                  :data-testid="`${dataTestid}-Tbody-TdDrag${pIdx}`"
-                  :rowspan="position?.rowspan || 1"
-                >
-                  <div
-                    class="export-table__wrapper drag-handle_active"
-                    :data-testid="`${dataTestid}-Tbody-TdDrag${pIdx}-Div`"
-                  >
-                    <YIcon
-                      name="move"
-                      :data-testid="`${dataTestid}-Tbody-TdDrag${pIdx}-Div-IconMove`"
-                    />
-                  </div>
-                </YTableTd>
+                    <template
+                      v-for="(position, positionIndex) in item.columns"
+                      :key="getColumnKey(position)"
+                    >
+                      <div
+                        class="export-table__group-cell export-table__group-cell_checkbox"
+                        :class="{
+                          'export-table__group-cell_row-separated':
+                            positionIndex > 0
+                        }"
+                        :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(position.label)}`"
+                        @click="handleSelect(position.field)"
+                      >
+                        <div
+                          class="export-table__wrapper"
+                          data-testid="Checkbox-Wrapper"
+                        >
+                          <YCheckbox
+                            data-testid="Checkbox-Element"
+                            size="small"
+                            :model-value="
+                              state.checkColumns.has(position.field)
+                            "
+                            @click.stop
+                            @update:model-value="
+                              () => handleSelect(position.field)
+                            "
+                          />
+                        </div>
+                      </div>
 
-                <YTableTd
-                  :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(position.label)}`"
-                >
-                  {{
-                    props.translationPrefix
-                      ? $tt(`${props.translationPrefix}.${position.field}`)
-                      : position.label
-                  }}
+                      <div
+                        class="export-table__group-cell export-table__group-cell_name"
+                        :class="{
+                          'export-table__group-cell_row-separated':
+                            positionIndex > 0
+                        }"
+                        :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(position.label)}`"
+                        @click="handleSelect(position.field)"
+                      >
+                        {{ position.label }}
+                      </div>
+                    </template>
+                  </div>
                 </YTableTd>
               </YTableRow>
             </template>
@@ -177,57 +194,86 @@ const props = withDefaults(defineProps<ITableSettingsProps<T, ExportData>>(), {
 
 const emits = defineEmits<ITableSettingsEmits>();
 
+type TableSettingsDragItem<T extends string | number> = {
+  columns: ITableSettingsItems<T>[];
+  id: string | number;
+};
+
 const state = reactive<{
   checkColumns: Set<number | string>;
   columns: ITableSettingsItems<T>[];
-  dropIndicatorIndex: number | null;
-  isDropIndicatorAfterLast: boolean;
+  dragItems: TableSettingsDragItem<T>[];
   oldColumns: ITableSettingsItems<T>[];
   searchString: string;
   totalChecked: boolean;
 }>({
   checkColumns: props.checkColumns ?? new Set(),
   columns: [],
-  dropIndicatorIndex: null,
-  isDropIndicatorAfterLast: false,
+  dragItems: [],
   oldColumns: [],
   searchString: '',
   totalChecked: false
 });
 
-let dragBlockState: {
-  blockLength: number;
-  sourceIndex: number;
-  lastColumns: ITableSettingsItems<T>[] | null;
-  startColumns: ITableSettingsItems<T>[];
-} | null = null;
-
+/**
+ * Отправляет наружу актуальный набор выбранных колонок.
+ */
 const unmountSelect = (): void => {
+  // Родитель получает тот же Set, который использует локальное состояние.
   emits('unmount-select', state.checkColumns);
 };
 
+/**
+ * Выбирает или снимает выбор со всех доступных колонок.
+ * @param isSelected - Состояние общего чекбокса.
+ */
 const handleCheckAll = (isSelected: boolean | null): void => {
+  // null приходит из indeterminate-состояния и не должен менять выбор.
   if (isSelected === null) return;
+
   if (isSelected) {
+    // При выборе добавляем все поля текущего списка.
     state.columns.forEach(item => state.checkColumns.add(item.field));
-  } else state.checkColumns.clear();
+  } else {
+    // При снятии выбора очищаем весь набор.
+    state.checkColumns.clear();
+  }
+
+  // Синхронизируем выбранные колонки с родителем.
   unmountSelect();
+
+  // Пересчитываем состояние общего чекбокса.
   setTotalCheck();
 };
 
+/**
+ * Переключает выбор одной колонки.
+ * @param id - Идентификатор колонки.
+ */
 const handleSelect = (id: string | number): void => {
   if (state.checkColumns.has(id)) {
+    // Если колонка уже выбрана, удаляем ее из набора.
     state.checkColumns.delete(id);
   } else {
+    // Если колонки еще нет в наборе, добавляем ее.
     state.checkColumns.add(id);
   }
+
+  // После изменения набора обновляем общий чекбокс.
   setTotalCheck();
+
+  // Сообщаем родителю об актуальном выборе.
   unmountSelect();
 };
 
+/**
+ * Обновляет состояние общего чекбокса.
+ */
 const setTotalCheck = (): void => {
+  // Переводим Set в массив, чтобы сравнить количество выбранных колонок.
   const chekectColumns = Array.from(state.checkColumns);
 
+  // Общий чекбокс включен только когда выбраны все видимые колонки.
   state.totalChecked =
     chekectColumns.length === state.columns.length && chekectColumns.length > 0;
 };
@@ -258,6 +304,16 @@ const getColumnKey = (column: ITableSettingsItems<T>): string | number => {
 };
 
 /**
+ * Возвращает стабильный ключ группы для vuedraggable.
+ * @param item - Группа колонок, которая переносится как один элемент.
+ * @returns Ключ группы.
+ */
+const getDragItemKey = (item: TableSettingsDragItem<T>): string | number => {
+  // id создается из первой колонки группы и не зависит от position.
+  return item.id;
+};
+
+/**
  * Записывает локальный список колонок с корректным типом reactive.
  * @param cols - Новый список колонок.
  */
@@ -267,12 +323,21 @@ const setStateColumns = (cols: ITableSettingsItems<T>[]): void => {
 };
 
 /**
- * Читает локальный список колонок в исходном generic-типе.
- * @returns Текущие колонки в порядке отображения.
+ * Записывает группы колонок с корректным типом reactive.
+ * @param items - Группы, которые отображает vuedraggable.
  */
-const getStateColumns = (): ITableSettingsItems<T>[] => {
+const setStateDragItems = (items: TableSettingsDragItem<T>[]): void => {
+  // Приведение компенсирует Vue UnwrapRef для generic-структуры.
+  state.dragItems = items as typeof state.dragItems;
+};
+
+/**
+ * Читает группы колонок в исходном generic-типе.
+ * @returns Текущие draggable-группы.
+ */
+const getStateDragItems = (): TableSettingsDragItem<T>[] => {
   // Runtime-структура не меняется, приводится только тип TypeScript.
-  return state.columns as unknown as ITableSettingsItems<T>[];
+  return state.dragItems as unknown as TableSettingsDragItem<T>[];
 };
 
 /**
@@ -315,6 +380,53 @@ const normalizeColumnsPosition = (
 };
 
 /**
+ * Создает группы для drag: обычная строка или блок строк по rowspan.
+ * @param cols - Колонки в порядке отображения.
+ * @returns Список групп для vuedraggable.
+ */
+const createDragItems = (
+  cols: ITableSettingsItems<T>[]
+): TableSettingsDragItem<T>[] => {
+  // Группы собираются в том же порядке, что и колонки.
+  const items: TableSettingsDragItem<T>[] = [];
+
+  for (let index = 0; index < cols.length; index += 1) {
+    // Первая колонка группы определяет ее размер и ключ.
+    const column = cols[index];
+
+    // rowspan больше единицы означает, что следующие строки связаны с первой.
+    const blockLength =
+      column.rowspan && column.rowspan > 1 ? column.rowspan : 1;
+
+    // Не выходим за границы массива, даже если входной rowspan некорректен.
+    const columns = cols.slice(index, index + blockLength);
+
+    // vuedraggable будет переставлять этот блок как один элемент.
+    items.push({
+      columns,
+      id: getColumnKey(column)
+    });
+
+    // Пропускаем строки, которые уже попали в текущий блок.
+    index += columns.length - 1;
+  }
+
+  return items;
+};
+
+/**
+ * Разворачивает draggable-группы обратно в плоский список колонок.
+ * @param items - Группы после перестановки.
+ * @returns Плоский список колонок в новом порядке.
+ */
+const getColumnsFromDragItems = (
+  items: TableSettingsDragItem<T>[] = getStateDragItems()
+): ITableSettingsItems<T>[] => {
+  // Итоговый порядок остается плоским, чтобы emit/props работали как раньше.
+  return items.flatMap(item => item.columns);
+};
+
+/**
  * Применяет новый порядок колонок к state и oldColumns.
  * @param cols - Колонки в новом логическом порядке.
  */
@@ -325,118 +437,11 @@ const applyColumnsOrder = (cols: ITableSettingsItems<T>[]): void => {
   // Затем обновляем отображаемый список.
   setStateColumns(normalizedColumns);
 
+  // vuedraggable получает уже сгруппированный список для цельного переноса.
+  setStateDragItems(createDragItems(normalizedColumns));
+
   // Снимок нужен для корректного следующего change/move.
   setOldColumns(normalizedColumns);
-};
-
-/**
- * Проверяет, является ли колонка родителем блока rowspan.
- * @param column - Колонка таблицы.
- * @returns true, если колонка должна переноситься вместе со связанными строками.
- */
-const isRowspanColumn = (column?: ITableSettingsItems<T>): boolean => {
-  // Групповой drag нужен только для rowspan больше единицы.
-  return Boolean(column?.rowspan && column.rowspan > 1);
-};
-
-/**
- * Ограничивает число заданным диапазоном.
- * @param value - Проверяемое число.
- * @param min - Нижняя граница.
- * @param max - Верхняя граница.
- * @returns Число внутри диапазона.
- */
-const clamp = (value: number, min: number, max: number): number => {
-  // Не даем значению уйти ниже допустимой границы.
-  if (value < min) return min;
-
-  // Не даем значению выйти за верхнюю границу.
-  if (value > max) return max;
-
-  return value;
-};
-
-/**
- * Очищает позицию линии вставки.
- */
-const clearDropIndicator = (): void => {
-  // Убираем индекс строки, перед которой рисовалась линия.
-  state.dropIndicatorIndex = null;
-
-  // Убираем линию после последней строки.
-  state.isDropIndicatorAfterLast = false;
-};
-
-/**
- * Проверяет, нужно ли показать линию перед строкой.
- * @param index - Индекс строки в текущем списке.
- * @returns true, если перед строкой нужно показать линию вставки.
- */
-const isDropIndicatorBefore = (index: number): boolean => {
-  // Линия перед строкой показывается только для активного индекса.
-  return state.dropIndicatorIndex === index && !state.isDropIndicatorAfterLast;
-};
-
-/**
- * Проверяет, нужно ли показать линию после последней строки.
- * @param index - Индекс строки в текущем списке.
- * @returns true, если после строки нужно показать линию вставки.
- */
-const isDropIndicatorAfter = (index: number): boolean => {
-  // Линию после строки показываем только на последней строке таблицы.
-  return (
-    state.isDropIndicatorAfterLast && index === getStateColumns().length - 1
-  );
-};
-
-/**
- * Возвращает индекс строки, около которой нужно показать линию вставки.
- * @param sourceIndex - Индекс родительской строки переносимого блока.
- * @param targetIndex - Индекс вставки в массиве без переносимого блока.
- * @param blockLength - Количество строк в переносимом блоке.
- * @returns Индекс строки в текущем видимом списке.
- */
-const getDropIndicatorIndex = (
-  sourceIndex: number,
-  targetIndex: number,
-  blockLength: number
-): number => {
-  // При вставке выше блока индекс совпадает с видимым индексом.
-  if (targetIndex <= sourceIndex) return targetIndex;
-
-  // При вставке ниже блока компенсируем строки самого переносимого блока.
-  return targetIndex + blockLength;
-};
-
-/**
- * Обновляет линию вставки для группового переноса.
- * @param sourceIndex - Индекс родительской строки переносимого блока.
- * @param targetIndex - Индекс вставки в массиве без переносимого блока.
- * @param blockLength - Количество строк в переносимом блоке.
- */
-const setDropIndicator = (
-  sourceIndex: number,
-  targetIndex: number,
-  blockLength: number
-): void => {
-  // Получаем индекс линии в текущем DOM-списке.
-  const indicatorIndex = getDropIndicatorIndex(
-    sourceIndex,
-    targetIndex,
-    blockLength
-  );
-
-  // Если блок будет вставлен после всех строк, рисуем линию после последней строки.
-  if (indicatorIndex >= getStateColumns().length) {
-    state.dropIndicatorIndex = getStateColumns().length - 1;
-    state.isDropIndicatorAfterLast = true;
-
-    return;
-  }
-
-  // В остальных случаях рисуем линию перед строкой с рассчитанным индексом.
-  state.dropIndicatorIndex = clamp(indicatorIndex, 0, getStateColumns().length);
-  state.isDropIndicatorAfterLast = false;
 };
 
 /**
@@ -487,211 +492,46 @@ const handleSearch = (key: string): void => {
 };
 
 /**
- * Возвращает новый порядок после переноса блока.
- * @param sourceIndex - Текущий индекс блока.
- * @param targetIndex - Индекс вставки блока.
- * @param blockLength - Количество строк в блоке.
- * @returns Новый порядок колонок.
+ * Сохраняет порядок после drag/drop.
  */
-const getColumnsAfterBlockMove = (
-  columnsSource: ITableSettingsItems<T>[],
-  sourceIndex: number,
-  targetIndex: number,
-  blockLength: number
-): ITableSettingsItems<T>[] => {
-  // Работаем со снимком порядка на старте drag, чтобы move не мутировал state.
-  const columns = cloneColumns(columnsSource);
+const handleChangeOrder = (): void => {
+  // vuedraggable уже переставил группы в state.dragItems.
+  const columns = getColumnsFromDragItems();
 
-  // Удаляем из массива весь блок.
-  const movedColumns = columns.splice(sourceIndex, blockLength);
-
-  // После удаления блока последний индекс вставки равен длине массива.
-  const safeTargetIndex = clamp(targetIndex, 0, columns.length);
-
-  // Вставляем блок целиком в новое место.
-  columns.splice(safeTargetIndex, 0, ...movedColumns);
-
-  return columns;
-};
-
-/**
- * Возвращает индекс вставки блока по индексу, который предлагает Sortable.
- * @param currentIndex - Текущий индекс блока.
- * @param futureIndex - Будущий индекс одиночной строки по версии Sortable.
- * @param blockLength - Количество строк в блоке.
- * @returns Индекс вставки для всего блока.
- */
-const getBlockTargetIndex = (
-  currentIndex: number,
-  futureIndex: number,
-  blockLength: number
-): number => {
-  // При движении вниз учитываем, что из массива удалится весь блок.
-  if (futureIndex > currentIndex) return futureIndex - blockLength + 1;
-
-  // При движении вверх индекс можно использовать напрямую.
-  return futureIndex;
-};
-
-/**
- * Запоминает блок rowspan перед началом drag.
- * @param val - Событие Sortable start.
- */
-const handleStartOrder = (val: { oldIndex?: number }): void => {
-  // Новый drag всегда начинается без старой линии вставки.
-  clearDropIndicator();
-
-  // Находим колонку, которую начали переносить.
-  const element = getStateColumns()[val.oldIndex ?? -1];
-
-  if (!isRowspanColumn(element) || val.oldIndex === undefined) {
-    // Для обычных строк используется стандартный drag одной строки.
-    dragBlockState = null;
-
-    return;
-  }
-
-  // Запоминаем состояние группового переноса.
-  dragBlockState = {
-    blockLength: element.rowspan ?? 1,
-    sourceIndex: val.oldIndex,
-    lastColumns: null,
-    startColumns: cloneColumns(getStateColumns())
-  };
-};
-
-const handleChangeOrder = (val: {
-  moved: {
-    oldIndex: number;
-    newIndex: number;
-    element: ITableSettingsItems<T>;
-  };
-}): void | boolean => {
-  // Если Sortable не сообщил moved, сохранять нечего.
-  if (!val.moved) return;
-
-  if (isRowspanColumn(val.moved.element)) {
-    // После сохранения порядка линия вставки больше не нужна.
-    clearDropIndicator();
-
-    // Для rowspan не доверяем одиночному moved от Sortable.
-    if (dragBlockState?.lastColumns) {
-      // Если change пришел до end, применяем рассчитанный групповой порядок.
-      applyColumnsOrder(dragBlockState.lastColumns);
-    }
-
-    return;
-  }
-
-  // Для обычной строки vuedraggable уже изменил state.columns, нужно обновить position.
-  applyColumnsOrder(getStateColumns());
-};
-
-/**
- * Завершает drag и очищает визуальное состояние.
- */
-const handleEndOrder = (): void => {
-  if (dragBlockState) {
-    // Применяем последний групповой порядок или возвращаем стартовый порядок блока.
-    applyColumnsOrder(
-      dragBlockState.lastColumns ?? dragBlockState.startColumns
-    );
-  } else {
-    // Для обычных строк фиксируем текущий порядок как базовый.
-    setOldColumns(getStateColumns());
-  }
-
-  // Сбрасываем состояние группового drag.
-  dragBlockState = null;
-
-  // Убираем линию вставки после завершения drag.
-  clearDropIndicator();
-};
-
-const handleMoveOrder = (val: {
-  draggedContext: {
-    element: ITableSettingsItems<T>;
-    futureIndex: number;
-    index: number;
-  };
-}): void | boolean => {
-  const element = val.draggedContext.element;
-
-  // Обычные строки переносит сам vuedraggable.
-  if (!isRowspanColumn(element)) return true;
-
-  // Без dragBlockState запрещаем одиночное перемещение tr.
-  if (!dragBlockState) return false;
-
-  // Сохраняем будущий индекс, который рассчитал Sortable.
-  const futureIndex = val.draggedContext.futureIndex;
-
-  // Не переставляем блок внутрь самого себя.
-  if (
-    futureIndex >= dragBlockState.sourceIndex &&
-    futureIndex < dragBlockState.sourceIndex + dragBlockState.blockLength
-  ) {
-    return false;
-  }
-
-  // Считаем индекс вставки всего блока.
-  const targetIndex = getBlockTargetIndex(
-    dragBlockState.sourceIndex,
-    futureIndex,
-    dragBlockState.blockLength
-  );
-
-  // Если индекс не изменился, сохранять новый порядок не нужно.
-  if (targetIndex === dragBlockState.sourceIndex) {
-    dragBlockState.lastColumns = null;
-    clearDropIndicator();
-
-    return false;
-  }
-
-  // Показываем линию там, куда будет вставлен весь блок.
-  setDropIndicator(
-    dragBlockState.sourceIndex,
-    targetIndex,
-    dragBlockState.blockLength
-  );
-
-  // Получаем новый порядок для всего блока.
-  const columns = getColumnsAfterBlockMove(
-    dragBlockState.startColumns,
-    dragBlockState.sourceIndex,
-    targetIndex,
-    dragBlockState.blockLength
-  );
-
-  // Запоминаем последний порядок для возможного события change.
-  dragBlockState.lastColumns = columns;
-
-  // Возвращаем false, чтобы Sortable не мутировал DOM и не разрывал блок.
-  return false;
+  // Разворачиваем группы, нормализуем position и пересобираем группы.
+  applyColumnsOrder(columns);
 };
 
 watch(
   () => state.searchString,
   () => {
+    // Поиск всегда строит новый список колонок из исходных props.
     handleSearch(state.searchString);
   }
 );
 
+/**
+ * Сбрасывает локальный выбор и сообщает родителю об отмене.
+ */
 const handleCancel = (): void => {
+  // Очищаем выбранные колонки в локальном состоянии.
   state.checkColumns.clear();
+
+  // Родитель закрывает/откатывает настройки.
   emits('unmount-cancel');
 };
 
 watch(
   () => props.columns,
   newVal => {
+    // Любое изменение props пересобирает локальный порядок и группы.
     initColumns(newVal);
   },
   { immediate: true }
 );
 
 onMounted(() => {
+  // После первичной отрисовки синхронизируем общий чекбокс.
   setTotalCheck();
 });
 </script>
@@ -771,12 +611,60 @@ p.export-table__description {
   }
 }
 
-:deep(.export-table__row_drop-before td) {
-  box-shadow: inset 0 3px 0 0 var(--primary-color);
+:deep(td.export-table__group-td) {
+  --td-vertical-padding: 0px;
+  --td-horizontal-padding: 0px;
+  padding: 0;
 }
 
-:deep(.export-table__row_drop-after td) {
-  box-shadow: inset 0 -3px 0 0 var(--primary-color);
+.export-table__group {
+  display: grid;
+  grid-auto-rows: minmax(40px, auto);
+  grid-template-columns: 32px 32px minmax(0, 1fr);
+  width: 100%;
+}
+
+.export-table__group-cell {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 11px 8px;
+  line-height: 100%;
+}
+
+.export-table__group-cell_row-separated {
+  border-top: 0.5px solid var(--border-color, #e8e8e8);
+}
+
+.export-table__group-cell_checkbox {
+  grid-column: 1;
+  cursor: pointer;
+  justify-content: center;
+}
+
+.export-table__group-cell_draggable {
+  grid-column: 2;
+  justify-content: center;
+  box-shadow:
+    inset 0.5px 0 0 var(--border-color, #e8e8e8),
+    inset -0.5px 0 0 var(--border-color, #e8e8e8);
+}
+
+.export-table__group-cell_checkbox,
+.export-table__group-cell_name {
+  cursor: pointer;
+}
+
+.export-table__group-cell_checkbox,
+.export-table__group-cell_draggable {
+  justify-content: center;
+}
+
+.export-table__group-cell_name {
+  grid-column: 3;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 button.export-table__table-button {
