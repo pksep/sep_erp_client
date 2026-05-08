@@ -23,20 +23,14 @@
               alt="avatar"
               class="modal-notification-avatar-img"
               :data-testid="`NotificationMessage-${notification.uuid}-Avatar`"
-              :src="
-                notification.isSystem ? 'system' : notification.userInfo?.avatar
-              "
+              :src="notificationAvatar"
             />
           </div>
           <div class="modal-notification-author">
             <span
               class="modal-notification-author-name"
               :data-testid="`NotificationMessage-${notification.uuid}-AuthorName`"
-              >{{
-                notification.isSystem
-                  ? `Системное`
-                  : formatUserName(notification.userInfo?.name)
-              }}</span
+              >{{ notificationAuthorName }}</span
             >
           </div>
         </div>
@@ -247,6 +241,16 @@ const previewChangeBlock = computed<INotificationChangeBlock | null>(() => {
 const previewChangeItem = computed<INotificationDiffValue | null>(() => {
   return previewChangeBlock.value?.items?.[0] ?? null;
 });
+
+const notificationAvatar = computed(() =>
+  props.notification.isSystem ? 'system' : props.notification.userInfo?.avatar
+);
+
+const notificationAuthorName = computed(() =>
+  props.notification.isSystem
+    ? 'Системное'
+    : formatUserName(props.notification.userInfo?.name)
+);
 
 const getPxNumber = (value: string) => Number.parseFloat(value) || 0;
 
