@@ -142,11 +142,18 @@ export const useNotificationStore = defineStore('notification', () => {
     }
   };
 
+  /**
+   * Загрузить список уведомлений с учетом пагинации.
+   */
   const loadNotifications = async (offset = 0): Promise<void> => {
+    // При выключенном сервисе очищаем локальное состояние и не выполняем запросы
     if (!IS_NOTIFICATION_SERVICE_ENABLED) {
-        this._unreadCount = 0;
-        return 0;
+      notifications.value = [];
+      hasMore.value = false;
+      unreadCount.value = 0;
+      return;
     }
+
     isLoading.value = true;
 
     try {
@@ -156,12 +163,10 @@ export const useNotificationStore = defineStore('notification', () => {
 
       const batch = await api.fetchNotifications(offset);
       const enriched = await api.enrichNotifications(batch);
-      const requestId = ++this._lastUnreadRequestId;
-  
       notifications.value = sortNotifications(enriched);
       hasMore.value = batch.length >= PAGE_SIZE;
-    } catch (err) {
-      console.error('Ошибка загрузки уведомлений:', err);
+    } catch (error) {
+      console.error('Ошибка загрузки уведомлений:', error);
     } finally {
       isLoading.value = false;
     }
