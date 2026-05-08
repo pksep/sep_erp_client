@@ -5,6 +5,10 @@ import type { INotification } from '@/types/notification';
 import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from './auth';
 import { v4 as uuidv4 } from 'uuid';
+import {
+  IS_NOTIFICATION_SERVICE_ENABLED,
+  NOTIFICATION_SERVICE_URL
+} from '@/utils/notification-service';
 
 const api = useNotificationApi();
 const bc = new BroadcastChannel('notifications-channel');
@@ -139,6 +143,10 @@ export const useNotificationStore = defineStore('notification', () => {
   };
 
   const loadNotifications = async (offset = 0): Promise<void> => {
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) {
+        this._unreadCount = 0;
+        return 0;
+    }
     isLoading.value = true;
 
     try {
@@ -148,7 +156,8 @@ export const useNotificationStore = defineStore('notification', () => {
 
       const batch = await api.fetchNotifications(offset);
       const enriched = await api.enrichNotifications(batch);
-
+      const requestId = ++this._lastUnreadRequestId;
+  
       notifications.value = sortNotifications(enriched);
       hasMore.value = batch.length >= PAGE_SIZE;
     } catch (err) {
@@ -197,20 +206,32 @@ export const useNotificationStore = defineStore('notification', () => {
    * Загрузить количество непрочитанных уведомлений для бейджа.
    */
   const loadUnreadCount = async (): Promise<number> => {
+  // Если сервис уведомлений выключен, сразу сбрасываем счетчик.
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) {
+      unreadCount.value = 0;
+      return 0;
+    }
+
+    // Сохраняем идентификатор текущего запроса для защиты от race condition.
     const requestId = ++lastUnreadRequestId;
 
     try {
+      // Запрашиваем количество непрочитанных уведомлений.
       const result = await api.fetchUnreadCount();
 
-      // защита от race condition
+      // Если за время запроса был запущен более новый запрос, не обновляем состояние.
       if (requestId !== lastUnreadRequestId) {
         return unreadCount.value;
       }
 
+      // Обновляем локальное состояние актуальным значением.
       unreadCount.value = result.count;
+
       return result.count;
     } catch (error) {
+      // Логируем ошибку и возвращаем последнее известное значение.
       console.error('Ошибка загрузки счётчика непрочитанных:', error);
+
       return unreadCount.value;
     }
   };

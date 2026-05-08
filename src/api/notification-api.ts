@@ -15,7 +15,9 @@ const useNotificationApi = () => {
   ): Promise<INotification[]> => {
     const response = await notificationApi.get(
       `/notifications?offset=${offset}`,
-      { parsed: true }
+      {
+        parsed: true
+      }
     );
     return response;
   };
@@ -37,7 +39,9 @@ const useNotificationApi = () => {
     const response = await notificationApi.post(
       `/notifications/${uuid}/read`,
       {},
-      { parsed: true }
+      {
+        parsed: true
+      }
     );
     return response;
   };
@@ -52,7 +56,9 @@ const useNotificationApi = () => {
     const response = await notificationApi.post(
       '/notifications/read-all',
       {},
-      { parsed: true }
+      {
+        parsed: true
+      }
     );
     return response;
   };
@@ -98,7 +104,9 @@ const useNotificationApi = () => {
     const response = await notificationApi.patch(
       `/notifications/settings/${roleId}`,
       data,
-      { parsed: true }
+      {
+        parsed: true
+      }
     );
     return response;
   };

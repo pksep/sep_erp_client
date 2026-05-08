@@ -13,13 +13,12 @@
               is-type-table
               :count="state.allTypeInstrumentCount"
               :items="state.allTypeInstrument"
+              :search-string="state.typeSearchString"
               :sub-type-id="state.subTypeId"
               :type="PaginationTableTypes.type"
               :type-id="state.typeId"
               @change="clickItem"
-              @pagination-function="
-                instrumentStore.fetchAllTypeInstrumentPagination
-              "
+              @pagination-function="fetchTypeInstrumentPagination"
               @unmount-clear-items="unmountsClearTypeInstrument"
             />
           </div>
@@ -31,6 +30,7 @@
               title="Подтип"
               :count="state.allSubtypeInstrumentCount"
               :items="state.allSubtypeInstrument"
+              :search-string="state.subtypeSearchString"
               :sub-type-id="state.subTypeId"
               :type="PaginationTableTypes.subtype"
               :type-id="state.typeId"
@@ -159,6 +159,8 @@
 <script setup lang="ts">
 import { debounce, random } from 'lodash';
 import { computed, onMounted, reactive, ref } from 'vue';
+import { useRoute } from 'vue-router';
+import type { LocationQueryValue } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useInstrumentStore } from '@/stores/instrument';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -169,9 +171,27 @@ import { IModalInstrumentActionDto } from '@/components/Instrument/interfaces/in
 import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument.vue';
 import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  getQueryNumber,
+  getQueryString,
+  setQueryNumber,
+  setQueryString
+} from '@/extensions/filters/query-filter-utils';
+
+type QueryProp = LocationQueryValue | LocationQueryValue[];
+
+defineProps<{
+  settingsInstrumentTypeId?: QueryProp;
+  settingsInstrumentSubtypeId?: QueryProp;
+  settingsInstrumentTypeQ?: QueryProp;
+  settingsInstrumentSubtypeQ?: QueryProp;
+}>();
 
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
+const route = useRoute();
+const { setQueries } = useFilters();
 const state = reactive({
   showIs: false,
   parametrs: null,
@@ -179,8 +199,10 @@ const state = reactive({
   instrumentType: null,
   instrumentSubtype: null,
   loader: false,
-  typeId: null,
-  subTypeId: null,
+  typeId: getQueryNumber(route.query.settingsInstrumentTypeId, null),
+  subTypeId: getQueryNumber(route.query.settingsInstrumentSubtypeId, null),
+  typeSearchString: getQueryString(route.query.settingsInstrumentTypeQ),
+  subtypeSearchString: getQueryString(route.query.settingsInstrumentSubtypeQ),
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   allTypeInstrumentCount: computed(
@@ -206,10 +228,42 @@ const state = reactive({
 const subtypeInstrumentRef = ref(null);
 const typeInstrumentRef = ref(null);
 
-//Нужна задержка из-за дублирования запроса при обновление typeId
-// дублирование происходит при срабатывание watch внутри PaginationTableNew
+/**
+ * Загружает типы инструмента и сохраняет строку поиска в query.
+ * @param data Параметры пагинации таблицы типов.
+ */
+const fetchTypeInstrumentPagination = async (data: any): Promise<void> => {
+  // Поиск живет внутри таблицы, поэтому забираем его из параметров загрузки.
+  state.typeSearchString = data.searchString || '';
+
+  // Пустая строка очищает query.
+  setQueries({
+    settingsInstrumentTypeQ: setQueryString(state.typeSearchString)
+  });
+
+  await instrumentStore.fetchAllTypeInstrumentPagination(data);
+};
+
+/**
+ * Загружает подтипы инструмента и сохраняет строку поиска в query.
+ * @param data Параметры пагинации таблицы подтипов.
+ */
+const fetchSubtypeInstrumentPagination = async (data: any): Promise<void> => {
+  // Поиск живет внутри таблицы, поэтому забираем его из параметров загрузки.
+  state.subtypeSearchString = data.searchString || '';
+
+  // Пустая строка очищает query.
+  setQueries({
+    settingsInstrumentSubtypeQ: setQueryString(state.subtypeSearchString)
+  });
+
+  await instrumentStore.fetchAllSubtypeInstrumentPagination(data);
+};
+
+// Нужна задержка из-за дублирования запроса при обновлении typeId.
+// Дублирование происходит при срабатывании watch внутри PaginationTableNew.
 const unmountsDebounceSubtypeFetch = debounce(
-  instrumentStore.fetchAllSubtypeInstrumentPagination,
+  fetchSubtypeInstrumentPagination,
   200
 );
 
@@ -285,6 +339,13 @@ const clickItem = async (parametrs: {
     }
     subtypeInstrumentRef.value.clearFilters();
     state.subTypeId = null;
+    state.instrumentSubtype = null;
+
+    // Выбор типа влияет на список подтипов, поэтому сохраненный подтип очищается.
+    setQueries({
+      settingsInstrumentTypeId: setQueryNumber(state.typeId),
+      settingsInstrumentSubtypeId: undefined
+    });
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
@@ -297,6 +358,11 @@ const clickItem = async (parametrs: {
         state.subTypeId
       );
     }
+
+    // Сохраняем выбранный подтип отдельно от выбранного типа.
+    setQueries({
+      settingsInstrumentSubtypeId: setQueryNumber(state.subTypeId)
+    });
   }
 };
 
@@ -360,6 +426,12 @@ const remove = async (): Promise<void> => {
     if (res) {
       state.typeId = null;
       state.instrumentType = null;
+
+      // После архивации выбранный тип и зависящий от него подтип очищаются из URL.
+      setQueries({
+        settingsInstrumentTypeId: undefined,
+        settingsInstrumentSubtypeId: undefined
+      });
     }
   }
   if (type === TypeSubTypeEntities.subtype && state.subTypeId) {
@@ -368,14 +440,41 @@ const remove = async (): Promise<void> => {
     if (res) {
       state.subTypeId = null;
       state.instrumentSubtype = null;
+
+      // После архивации выбранный подтип очищается из URL.
+      setQueries({
+        settingsInstrumentSubtypeId: undefined
+      });
     }
   }
 };
 
 onMounted(async () => {
   state.loader = true;
-  await instrumentStore.fetchAllTypeInstrumentPagination({});
-  await instrumentStore.fetchAllSubtypeInstrumentPagination({});
+  await fetchTypeInstrumentPagination({
+    page: 0,
+    searchString: state.typeSearchString
+  });
+  await fetchSubtypeInstrumentPagination({
+    page: 0,
+    searchString: state.subtypeSearchString,
+    typeId: state.typeId
+  });
+
+  // Восстанавливаем выбранный тип, чтобы редактирование и архив работали после обновления страницы.
+  if (state.typeId) {
+    state.instrumentType = await instrumentStore.getOneInstrumentType(
+      state.typeId
+    );
+  }
+
+  // Восстанавливаем выбранный подтип отдельно, потому что в query хранится только id.
+  if (state.subTypeId) {
+    state.instrumentSubtype = await instrumentStore.getOneInstrumentSubType(
+      state.subTypeId
+    );
+  }
+
   state.loader = false;
 });
 </script>

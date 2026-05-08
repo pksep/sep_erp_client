@@ -26,11 +26,38 @@ const state = reactive({
 
 const sliderRef = ref(null);
 
+/**
+ * Переключает слайдер на файл по id.
+ */
 const changeSlide = (id: number): void => {
   const index = state.files.findIndex(e => e.id === id);
+  if (index === -1) return;
+
   sliderRef.value?.setSlide(index);
 };
 
+/**
+ * Возвращает ожидаемый тип файла для валидации ответа CDN.
+ */
+const getExpectedFileType = (
+  res: Record<string, string>
+): 'img' | 'pdf' | 'movi' | 'doc' | undefined => {
+  // PDF валидируем отдельно, чтобы не передавать viewer html-ответ.
+  if (res.typename === 'pdf') {
+    return 'pdf';
+  }
+
+  // Для медиа сохраняем ожидаемый тип из распознанного расширения.
+  if (res.type === 'img' || res.type === 'movi' || res.type === 'doc') {
+    return res.type;
+  }
+
+  return undefined;
+};
+
+/**
+ * Подготавливает один файл для показа в слайдере.
+ */
 const processFile = async (file: any) => {
   return new Promise(resolve => {
     photoPreloadUrl(
@@ -43,10 +70,18 @@ const processFile = async (file: any) => {
           (res.type === 'doc' && res.typename === 'mov');
 
         if (isMedia && file.path) {
-          const loadFile = await getLoadFile(file.path);
+          // Предварительно проверяем, что по url действительно лежит нужный файл.
+          const loadFile = await getLoadFile(
+            file.path,
+            getExpectedFileType(res)
+          );
+          if (!loadFile) {
+            return resolve(null);
+          }
+
           return resolve({
             id: file.id,
-            path: loadFile || file.path,
+            path: loadFile,
             type: res.type,
             name: file.name,
             ava: file.ava,

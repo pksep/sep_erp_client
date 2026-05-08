@@ -1562,7 +1562,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-ScladNeedCell`"
                     >
-                      {{ mat.shipments_kolvo }}
+                      {{ mat.deficit_by_sclad }}
                     </YTableTd>
 
                     <!-- Общий дефицит -->
@@ -1891,7 +1891,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-ScladNeedCell`"
                     >
-                      {{ mat.shipments_kolvo }}
+                      {{ mat.deficit_by_sclad }}
                     </YTableTd>
 
                     <!-- Общий дефицит -->

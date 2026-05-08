@@ -207,6 +207,9 @@ import type {
   IRevisionEmits
 } from '@/components/Sclad/Revision/interfaces/interfaces';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import useFilters from '@/extensions/filters/use-filter';
+
+const { setQueries } = useFilters();
 
 const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
@@ -243,7 +246,7 @@ const state = reactive({
   selected: null,
   items: [],
   revisionTableItems,
-  searchString: '',
+  searchString: props.initialSearchString || '',
   userId: computed(() => authStore.getAuth?.id),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'revision', true)
@@ -305,6 +308,10 @@ const setObjectDblClick = (item): void | false => {
 
 const keySearch = async (str: string): Promise<void> => {
   clearPaginationData();
+  state.searchString = str.trim();
+  setQueries({
+    [props.queryKey || 'q']: state.searchString || undefined
+  });
   if (str !== '') {
     state.searchString = str.trim();
   }

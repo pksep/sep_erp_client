@@ -21,6 +21,7 @@
               :count="state.getMaterialTypesCount"
               :instans="Number(route.params.instance)"
               :items="state.allTypeMaterials"
+              :search-string="state.typeSearchString"
               :sub-type-id="state.subtypeId"
               :type="PaginationTableTypes.type"
               :type-id="state.typeMaterialId"
@@ -42,6 +43,7 @@
               :count="state.getSubtypeMaterialsCount"
               :instans="Number(route.params.instance)"
               :items="state.allSubTypeMaterial"
+              :search-string="state.subtypeSearchString"
               :sub-type-id="state.subtypeId"
               :type="PaginationTableTypes.subtype"
               :type-id="state.typeMaterialId"
@@ -199,6 +201,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import type { LocationQueryValue } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { InstansMaterial } from '@pksep/zod-shared';
@@ -211,11 +214,28 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { MaterialTypeEnity } from '../../components/Materials/enums/enums';
 import useMaterials from '@/api/materials';
 import { isClientError } from '@pksep/reqi';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  getQueryNumber,
+  getQueryString,
+  setQueryNumber,
+  setQueryString
+} from '@/extensions/filters/query-filter-utils';
+
+type QueryProp = LocationQueryValue | LocationQueryValue[];
+
+defineProps<{
+  settingsMaterialTypeId?: QueryProp;
+  settingsMaterialSubtypeId?: QueryProp;
+  settingsMaterialTypeQ?: QueryProp;
+  settingsMaterialSubtypeQ?: QueryProp;
+}>();
 
 const materialStore = useMaterialStore();
 const { fetchUpdatedSubtypeMaterial } = useMaterials();
 const authStore = useAuthStore();
 const route = useRoute();
+const { setQueries } = useFilters();
 
 const state = reactive({
   titlePage: '',
@@ -225,9 +245,11 @@ const state = reactive({
   isShowConfirm: false,
   isShowConfirmEdit: false,
   typeOpenModal: null,
-  subtypeId: null,
+  subtypeId: getQueryNumber(route.query.settingsMaterialSubtypeId, null),
   type: null,
   subtype: null,
+  typeSearchString: getQueryString(route.query.settingsMaterialTypeQ),
+  subtypeSearchString: getQueryString(route.query.settingsMaterialSubtypeQ),
   unmountPagination: {
     type: null,
     subType: null
@@ -237,7 +259,7 @@ const state = reactive({
   typeEntity: MaterialTypeEnity.TYPE, // SUBTYPE
   selectInstance: null,
   instance: null,
-  typeMaterialId: null,
+  typeMaterialId: getQueryNumber(route.query.settingsMaterialTypeId, null),
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
   getSubtypeMaterialsCount: computed(
@@ -325,10 +347,34 @@ const unmount = async (res): Promise<void> => {
 };
 
 const paginationFunction = {
+  /**
+   * Загружает типы материалов и сохраняет поиск по таблице типов.
+   * @param data Параметры пагинации таблицы типов.
+   */
   type: async data => {
+    // Поиск живет внутри таблицы, поэтому синхронизируем его через параметры загрузки.
+    state.typeSearchString = data.searchString || '';
+
+    // Пустой поиск удаляет query-параметр.
+    setQueries({
+      settingsMaterialTypeQ: setQueryString(state.typeSearchString)
+    });
+
     await materialStore.fetchAllTypeMaterialPagination(data);
   },
+  /**
+   * Загружает подтипы материалов и сохраняет поиск по таблице подтипов.
+   * @param data Параметры пагинации таблицы подтипов.
+   */
   subType: async data => {
+    // Поиск живет внутри таблицы, поэтому синхронизируем его через параметры загрузки.
+    state.subtypeSearchString = data.searchString || '';
+
+    // Пустой поиск удаляет query-параметр.
+    setQueries({
+      settingsMaterialSubtypeQ: setQueryString(state.subtypeSearchString)
+    });
+
     await materialStore.fetchAllSubtypeMaterialPagination(data);
   }
 };
@@ -409,21 +455,35 @@ const clickMat = async (parametrs: {
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.typeMaterialId === parametrs.id) {
       state.typeMaterialId = null;
+      state.type = null;
     } else {
       state.typeMaterialId = parametrs.id;
       state.type = await materialStore.getOneTypeMaterial(state.typeMaterialId);
     }
     state.subtypeId = null;
+    state.subtype = null;
     selectedObjectRef.value.clearFilters();
+
+    // Выбор типа влияет на список подтипов, поэтому сохраненный подтип очищается.
+    setQueries({
+      settingsMaterialTypeId: setQueryNumber(state.typeMaterialId),
+      settingsMaterialSubtypeId: undefined
+    });
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
     if (state.subtypeId === parametrs.id) {
       state.subtypeId = null;
+      state.subtype = null;
     } else {
       state.subtypeId = parametrs.id;
       state.subtype = await materialStore.getOneSubType(state.subtypeId);
     }
+
+    // Сохраняем выбранный подтип отдельно от выбранного типа.
+    setQueries({
+      settingsMaterialSubtypeId: setQueryNumber(state.subtypeId)
+    });
   }
 };
 
@@ -447,10 +507,23 @@ const removeItem = (): void => {
     if (!state.typeMaterialId) return;
     materialStore.removeMaterialType(state.typeMaterialId);
     state.typeMaterialId = null;
+    state.type = null;
+
+    // После переноса в архив выбранный тип больше не должен оставаться в URL.
+    setQueries({
+      settingsMaterialTypeId: undefined,
+      settingsMaterialSubtypeId: undefined
+    });
   } else if (type === MaterialTypeEnity.SUBTYPE) {
     if (!state.subtypeId) return null;
     materialStore.deleteSubtype(state.subtypeId);
     state.subtypeId = null;
+    state.subtype = null;
+
+    // После переноса в архив выбранный подтип больше не должен оставаться в URL.
+    setQueries({
+      settingsMaterialSubtypeId: undefined
+    });
   }
 
   closeModal();
@@ -466,6 +539,16 @@ onMounted(async () => {
     state.titlePage = 'Базы материалов; расходные материалы';
 
   state.instance = Number(instance);
+
+  // Восстанавливаем объекты выбранных строк, чтобы действия редактирования и архива работали после обновления страницы.
+  if (state.typeMaterialId) {
+    state.type = await materialStore.getOneTypeMaterial(state.typeMaterialId);
+  }
+
+  // Подтип подгружается отдельно, потому что в query хранится только id.
+  if (state.subtypeId) {
+    state.subtype = await materialStore.getOneSubType(state.subtypeId);
+  }
 });
 </script>
 

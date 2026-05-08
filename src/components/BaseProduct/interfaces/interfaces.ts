@@ -48,6 +48,7 @@ export interface ITableProductNewProps extends IDataTestidProp {
   status?: 'active' | 'passive' | null;
   enableDiscontinuedView?: boolean;
   idsToIgnore?: number[];
+  searchString?: string;
 }
 
 export interface IStateFilterProduct extends IFilterBaseDetal {}

@@ -5,7 +5,10 @@ const rackChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'racks',
-    component: () => import('@/views/Sclad/Racks/Rack.vue')
+    component: () => import('@/views/Sclad/Racks/Rack.vue'),
+    props: route => ({
+      q: route.query.q
+    })
   },
 
   {

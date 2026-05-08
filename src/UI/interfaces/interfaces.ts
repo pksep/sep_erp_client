@@ -177,6 +177,7 @@ export interface IPaginationProps extends IDataTestidProp {
 export interface IPaginationTableProps
   extends IDataTestidProp,
     ITableLoadProps {
+  searchString?: string;
   showSearch?: boolean;
   items?: any[];
   type?: string;
@@ -214,6 +215,13 @@ export interface IFilterProps extends IDataTestidProp {
   disableSortByOwn?: boolean;
   label?: string;
   addFilterByDiscontinued?: boolean;
+  isVisibleInboundSupplier?: boolean;
+  initialFilterParams?: {
+    isSortedByAttention?: boolean;
+    isSortedByDate?: boolean;
+    isSortedByOwn?: boolean;
+    isDiscontinued?: boolean;
+  };
 }
 
 export interface IPushNotificationProps {

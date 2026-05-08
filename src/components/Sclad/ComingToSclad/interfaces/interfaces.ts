@@ -177,8 +177,12 @@ export interface IComingSelectedTableEmit extends ITableEmit {
 // TODO при разработке бэка поменять на extends ModelProvider
 export interface IProviderItem {
   id: number;
+  deliveryId?: number;
+  deliveryPositionIndex?: number;
+  entityId?: number;
   name: string;
   unitType: UnitsEnum;
+  unitTypeId: number;
   countParish: number;
   sum: number;
   note: string;

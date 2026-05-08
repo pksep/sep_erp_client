@@ -49,6 +49,7 @@ export interface ITableDetalProps extends IDataTestidProp {
   idsToIgnore?: number[];
   enableDiscontinuedView?: boolean;
   refetchData?: boolean;
+  searchString?: string;
 }
 
 export interface IFilterBaseDetal {

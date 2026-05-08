@@ -187,6 +187,25 @@ const openDocs = (doc: ModelDocuments) => {
   state.showModalFiles = true;
 };
 
+/**
+ * Возвращает ожидаемый тип файла для проверки перед печатью.
+ */
+const getExpectedFileType = (name: string): 'img' | 'pdf' | undefined => {
+  // Определяем расширение, чтобы не отправлять в печать html-ответ вместо файла.
+  const extention = name.split('.').pop()?.toLowerCase();
+  if (!extention) return undefined;
+
+  if (extention === 'pdf') {
+    return 'pdf';
+  }
+
+  if (extention in ImageExtenstionsEnum) {
+    return 'img';
+  }
+
+  return undefined;
+};
+
 const checkFileExists = async (url: string): Promise<boolean> => {
   try {
     const response = await fetch(url, { method: 'HEAD' });
@@ -214,7 +233,11 @@ const printDocuments = async (): Promise<void> => {
   const preloadPromises = props.documents.map(async file => {
     if (!state.checked?.[file.id]) return;
 
-    const responseImage = await getLoadFile(file.path);
+    // Сначала убеждаемся, что CDN возвращает сам файл, а не страницу ошибки.
+    const responseImage = await getLoadFile(
+      file.path,
+      getExpectedFileType(file.name)
+    );
 
     if (!responseImage) return;
 

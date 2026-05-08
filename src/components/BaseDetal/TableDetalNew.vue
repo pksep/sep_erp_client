@@ -11,6 +11,7 @@
       :list-detal="props.listDetal"
       :loader="state.loader"
       :refetch-data="props.refetchData"
+      :search-string="props.searchString"
       :total-items-count="detalStore.allDetalCount"
       :with-operations-items-count="state.withOperationsDetalCount.length"
       @clear-all-items-mutation="detalStore.clearDetal()"
@@ -122,6 +123,7 @@ watch(
 
 const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   state.unmountPaginationData = data;
+  emits('unmount-search', data.searchString);
   await updateDataFetch();
 };
 

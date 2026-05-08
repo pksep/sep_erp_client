@@ -72,6 +72,7 @@ import DownloadChat from './DownloadChat/DownloadChat.vue';
 import { MenuTypeEnum } from '@pksep/yui';
 import { DEFAULT_AVATAR } from '@/utils/path';
 import { showMessage } from '@/utils';
+import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -239,11 +240,15 @@ watch(
 watch(
   () => authStore.getAuth?.token,
   newToken => {
+    // При выключенном сервисе уведомлений дополнительно гарантируем отсутствие сокета.
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) {
+      notificationStore.cleanupWebSockets();
+      return;
+    }
+
     if (newToken) {
-      console.log('Token changed or loaded, setting up WebSocket...');
       notificationStore.setupWebSockets();
     } else {
-      console.log('Token removed, cleaning up WebSocket...');
       notificationStore.cleanupWebSockets();
     }
   },

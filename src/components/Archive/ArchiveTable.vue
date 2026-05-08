@@ -1,6 +1,6 @@
 <template>
   <div
-    :class="`archive-table archive-table__${props.data.type}`"
+    :class="`archive-table archive-table__${props.data?.type}`"
     :data-testid="`${props.dataTestid}`"
   >
     <div
@@ -17,15 +17,15 @@
       translation-prefix="archiveTable"
       :data="{
         ...state,
-        type: props.data.type,
-        placeholder: props.data.placeholder
+        type: props?.data?.type,
+        placeholder: props?.data?.placeholder
       }"
       @unmount-click="openModal"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
     />
     <Teleport to="body">
-      <template v-if="props.data.type === ActionEntityTypes.detal">
+      <template v-if="props.data?.type === ActionEntityTypes.detal">
         <ModalDetal
           :id="state.parameter"
           :data-testid="`${props.dataTestid}-ModalDetal`"
@@ -33,7 +33,7 @@
           @unmount="closeModal"
         />
       </template>
-      <template v-if="props.data.type === ActionEntityTypes.product">
+      <template v-if="props.data?.type === ActionEntityTypes.product">
         <ModalProduct
           :id="state.parameter"
           :data-testid="`${props.dataTestid}-ModalProduct`"
@@ -41,7 +41,7 @@
           @unmount="closeModal"
         />
       </template>
-      <template v-if="props.data.type === ActionEntityTypes.cbed">
+      <template v-if="props.data?.type === ActionEntityTypes.cbed">
         <ModalCbed
           :id="state.parameter"
           :data-testid="`${props.dataTestid}-ModalCbed`"
@@ -49,7 +49,7 @@
           @unmount="closeModal"
         />
       </template>
-      <template v-if="props.data.type === ActionEntityTypes.material">
+      <template v-if="props.data?.type === ActionEntityTypes.material">
         <ModalMaterialInformation
           :id="state.parameter"
           :data-testid="`${props.dataTestid}-ModalMaterial`"
@@ -122,7 +122,11 @@ const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
   dataTestid: `TableArchive`
 });
 
-const { state, openModal, closeModal, processTableData } = useArchiveTable();
+const { state, openModal, closeModal, processTableData } = useArchiveTable({
+  filters: {
+    searchString: props.searchValue
+  }
+});
 
 const emits = defineEmits<IArchiveTableEmits>();
 

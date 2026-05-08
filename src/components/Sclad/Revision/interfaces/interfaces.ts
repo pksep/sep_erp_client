@@ -10,6 +10,8 @@ export interface ITableRevisionProps extends IDataTestidProp {
   typeObject?: RevisionEntityTypes;
   entityId?: number;
   selectedItemName?: string;
+  initialSearchString?: string;
+  queryKey?: string;
 }
 
 export interface ITableRevisionPaginationProps
@@ -25,6 +27,8 @@ export interface ITableRevisionPaginationProps
   })[];
   title: string;
   searchStringPlaceholder: string;
+  initialSearchString?: string;
+  queryKey?: string;
 }
 
 export interface IRevisionEmits extends ITableEmit {

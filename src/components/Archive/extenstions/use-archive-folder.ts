@@ -21,14 +21,20 @@ interface IDataType<T> {
   body: T[];
 }
 
-export const useArchiveTable = <T>(): {
+export const useArchiveTable = <T>(options?: {
+  filters?: {
+    searchString?: string;
+  };
+}): {
   state: IArchiveTableState;
   processTableData: (data: IDataType<T>) => void;
   openModal: <T extends { id: number }>(id?: T) => void;
   closeModal: () => void;
 } => {
+  console.log(options);
+
   const state = reactive<IArchiveTableState>({
-    searchString: '',
+    searchString: options?.filters?.searchString || '',
     open: false,
     parameter: null,
     body: [],

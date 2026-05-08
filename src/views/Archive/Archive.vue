@@ -15,6 +15,7 @@
           class="archive__table"
           data-testid="Archive-Content-Table"
           :data="state.data"
+          :search-value="state.searchString"
           @unmount-scroll="callPagination"
           @unmount-search="handleSearch"
         />
@@ -43,6 +44,7 @@ import { useFilesStore } from '@/stores/documents';
 import { $tt } from '@/utils/translate';
 import { usePagination } from '@/extensions/use-pagination';
 import FilterActionType from '@/UI/Filters/FilterActionType.vue';
+import useFilters from '@/extensions/filters/use-filter';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
@@ -54,11 +56,30 @@ const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const documentStore = useFilesStore();
 
+const { setQueries } = useFilters();
+
+const props = withDefaults(
+  defineProps<{
+    type?: ActionEntityTypes;
+    q?: string;
+  }>(),
+  {
+    type: ActionEntityTypes.product,
+    q: ''
+  }
+);
+
 const state = reactive({
   loader: false,
-  data: null,
+  data: {
+    type: props.type,
+    header: [{ label: 'designation' }, { label: 'articl' }, { label: 'name' }],
+    placeholder: $tt(`archiveTable.placeholders.${props.type}`),
+    body: []
+  },
   parametrs: null,
-  chooseOptions: ActionEntityTypes.product
+  chooseOptions: props.type,
+  searchString: props.q
 });
 
 const includeCategory = computed(() => [
@@ -73,13 +94,15 @@ const includeCategory = computed(() => [
   ActionEntityTypes.document
 ]);
 
-const loadData = async (searchString: string = '') => {
+const loadData = async () => {
   state.loader = true;
 
   try {
     switch (state.chooseOptions) {
       case ActionEntityTypes.product:
-        await productStore.getAllProductArchive({ searchString });
+        await productStore.getAllProductArchive({
+          searchString: state.searchString
+        });
         state.data = {
           type: state.chooseOptions,
           header: [
@@ -92,7 +115,7 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.cbed:
-        await cbedStore.getAllCbedArchive({ searchString });
+        await cbedStore.getAllCbedArchive({ searchString: state.searchString });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'designation' }, { label: 'name' }],
@@ -101,7 +124,9 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.detal:
-        await detalStore.getAllDetalsArchive({ searchString });
+        await detalStore.getAllDetalsArchive({
+          searchString: state.searchString
+        });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'designation' }, { label: 'name' }],
@@ -110,7 +135,9 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.material:
-        await materialStore.fetchGetArchiveMaterials({ searchString });
+        await materialStore.fetchGetArchiveMaterials({
+          searchString: state.searchString
+        });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'type' }, { label: 'name' }],
@@ -119,7 +146,9 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.user:
-        await usersStore.getAllUsersArchive({ searchString });
+        await usersStore.getAllUsersArchive({
+          searchString: state.searchString
+        });
         state.data = {
           type: state.chooseOptions,
           header: [
@@ -134,7 +163,9 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.instrument:
-        await instrumentStore.getAllNameInstrumentArchive({ searchString });
+        await instrumentStore.getAllNameInstrumentArchive({
+          searchString: state.searchString
+        });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'type' }, { label: 'name' }],
@@ -143,7 +174,9 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.equipment:
-        await equipmentStore.fetchAllEquipmentArchive({ searchString });
+        await equipmentStore.fetchAllEquipmentArchive({
+          searchString: state.searchString
+        });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'name' }],
@@ -152,7 +185,9 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.inventary:
-        await inventaryStore.fetchAllNameInventaryArchive({ searchString });
+        await inventaryStore.fetchAllNameInventaryArchive({
+          searchString: state.searchString
+        });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'name' }],
@@ -161,7 +196,7 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.document:
-        await fetchDocuments(searchString);
+        await fetchDocuments(state.searchString);
         break;
       default:
         break;
@@ -223,13 +258,22 @@ const fetchDocuments = async (searchString: string = ''): Promise<void> => {
 };
 
 const handleSearch = (searchString: string): void => {
-  loadData(searchString);
+  state.searchString = searchString.trim();
+
+  setQueries({
+    q: state.searchString
+  });
+
+  loadData();
 };
 
 watch(
   () => state.chooseOptions,
   async () => {
     state.data = null;
+    setQueries({
+      type: state.chooseOptions
+    });
     await loadData();
   }
 );

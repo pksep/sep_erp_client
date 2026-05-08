@@ -134,7 +134,7 @@ const useOrderTooltip = () => {
         note: item.description,
         edShortName,
         typeLabel,
-        quantity: item.quantity,
+        quantity: Number(item.quantity || 0) - Number(item.shipped || 0),
         sum: item.sum
       });
     }
