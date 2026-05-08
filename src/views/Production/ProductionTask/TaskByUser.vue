@@ -218,6 +218,124 @@ const { range, handleChange: handleChangeRange } = useCalendar({
   defaultRange
 });
 
+type TableConfigItemWithPosition = ITableConfigItem & {
+  position?: number;
+};
+
+const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
+  { label: '№', field: tablesEnumConfig.number, position: 0 },
+  { label: '№ ПЗ', field: tablesEnumConfig.productionTaskId, position: 1 },
+  {
+    label: 'Исполнитель',
+    field: tablesEnumConfig.responsibleUserName,
+    position: 2
+  },
+  {
+    label: 'Дата выполнения',
+    field: tablesEnumConfig.productionTaskDueDate,
+    position: 3
+  },
+  { label: 'Описание', field: tablesEnumConfig.description, position: 4 },
+  {
+    label: 'Создать отметку',
+    field: tablesEnumConfig.createMarkLabel,
+    position: 5
+  },
+  { label: 'Тип', field: tablesEnumConfig.entityType, position: 6 },
+  { label: 'Изображение', field: tablesEnumConfig.image, position: 7 },
+  { label: 'Обозначение', field: tablesEnumConfig.designation, position: 8 },
+  { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
+  {
+    label: 'Время изг. дефицитных Д/СБ',
+    field: tablesEnumConfig.deficitChildCreateTime,
+    position: 10
+  },
+  {
+    label: 'Начало работ по операции',
+    field: tablesEnumConfig.startTime,
+    position: 11
+  },
+  {
+    label: 'Дата требуемой готовности на операцию',
+    field: tablesEnumConfig.calculatedCreateTime,
+    position: 12
+  },
+  {
+    label: 'Дата планируемой готовности на операцию',
+    field: tablesEnumConfig.calculateNeedsTime,
+    position: 13
+  },
+  {
+    label: 'Дельта по времени',
+    field: tablesEnumConfig.deltaTime,
+    position: 14
+  },
+  {
+    label: 'Кол-во заказанное по ПЗ',
+    field: tablesEnumConfig.orderedByProduction,
+    position: 15
+  },
+  {
+    label: 'Осталось сделать',
+    field: tablesEnumConfig.remainingByProductionTask,
+    position: 16
+  },
+  {
+    label: 'Время на изготовление ч/мин',
+    field: tablesEnumConfig.timeToProduction,
+    position: 17
+  },
+  {
+    label: 'Операции (кол-во)',
+    field: tablesEnumConfig.operationsLength,
+    position: 18
+  },
+  {
+    label: 'Предыдущая операция',
+    field: tablesEnumConfig.prevOperation,
+    position: 19
+  },
+  {
+    label: 'Текущая операция',
+    field: tablesEnumConfig.currentOperation,
+    position: 20
+  },
+  {
+    label: 'Следующая операция',
+    field: tablesEnumConfig.nextOperation,
+    position: 21
+  },
+  {
+    label: 'Дата исполнения',
+    field: tablesEnumConfig.totalTimePerItem,
+    position: 22,
+    idx: 0,
+    rowspan: 3
+  },
+  {
+    label: 'Время ч/мин',
+    field: tablesEnumConfig.totalTime,
+    position: 23,
+    idx: 1
+  },
+  {
+    label: 'Кол-во, собрано',
+    field: tablesEnumConfig.totalRemainingTime,
+    position: 24,
+    idx: 2
+  }
+];
+
+/**
+ * Создает независимую копию дефолтных колонок экспорта.
+ * @returns Колонки в базовом порядке.
+ */
+const cloneDefaultExportColumns =
+  (): ITableSettingsItems<tablesEnumConfig>[] => {
+    // Копия нужна, чтобы state не мутировал общий дефолтный массив.
+    return defaultExportColumns.map(column => ({ ...column }));
+  };
+
 const state = reactive<{
   positions: IExecutiveContentItem[];
   loader: boolean;
@@ -244,129 +362,143 @@ const state = reactive<{
   page: 0,
   searchString: '',
   itemsCount: 0,
-  exportColumns: [
-    { label: '№', field: tablesEnumConfig.number, position: 0 },
-    { label: '№ ПЗ', field: tablesEnumConfig.productionTaskId, position: 1 },
-    {
-      label: 'Исполнитель',
-      field: tablesEnumConfig.responsibleUserName,
-      position: 2
-    },
-    {
-      label: 'Дата выполнения',
-      field: tablesEnumConfig.productionTaskDueDate,
-      position: 3
-    },
-    { label: 'Описание', field: tablesEnumConfig.description, position: 4 },
-    {
-      label: 'Создать отметку',
-      field: tablesEnumConfig.createMarkLabel,
-      position: 5
-    },
-    { label: 'Тип', field: tablesEnumConfig.entityType, position: 6 },
-    { label: 'Изображение', field: tablesEnumConfig.image, position: 7 },
-    { label: 'Обозначение', field: tablesEnumConfig.designation, position: 8 },
-    { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
-    {
-      label: 'Время изг. дефицитных Д/СБ',
-      field: tablesEnumConfig.deficitChildCreateTime,
-      position: 10
-    },
-    {
-      label: 'Начало работ по операции',
-      field: tablesEnumConfig.startTime,
-      position: 11
-    },
-    {
-      label: 'Дата требуемой готовности на операцию',
-      field: tablesEnumConfig.calculatedCreateTime,
-      position: 12
-    },
-    {
-      label: 'Дата планируемой готовности на операцию',
-      field: tablesEnumConfig.calculateNeedsTime,
-      position: 13
-    },
-    {
-      label: 'Дельта по времени',
-      field: tablesEnumConfig.deltaTime,
-      position: 14
-    },
-    {
-      label: 'Кол-во заказанное по ПЗ',
-      field: tablesEnumConfig.orderedByProduction,
-      position: 15
-    },
-    {
-      label: 'Осталось сделать',
-      field: tablesEnumConfig.remainingByProductionTask,
-      position: 16
-    },
-    {
-      label: 'Время на изготовление ч/мин',
-      field: tablesEnumConfig.timeToProduction,
-      position: 17
-    },
-    {
-      label: 'Операции (кол-во)',
-      field: tablesEnumConfig.operationsLength,
-      position: 18
-    },
-    {
-      label: 'Предыдущая операция',
-      field: tablesEnumConfig.prevOperation,
-      position: 19
-    },
-    {
-      label: 'Текущая операция',
-      field: tablesEnumConfig.currentOperation,
-      position: 20
-    },
-    {
-      label: 'Следующая операция',
-      field: tablesEnumConfig.nextOperation,
-      position: 21
-    },
-    {
-      label: 'Дата исполнения',
-      field: tablesEnumConfig.totalTimePerItem,
-      position: 22,
-      idx: 0,
-      rowspan: 3
-    },
-
-    {
-      label: 'Время ч/мин',
-      field: tablesEnumConfig.totalTime,
-      position: 23,
-      idx: 1
-    },
-
-    {
-      label: 'Кол-во, собрано',
-      field: tablesEnumConfig.totalRemainingTime,
-      position: 24,
-      idx: 2
-    }
-  ],
+  exportColumns: cloneDefaultExportColumns(),
   selectedColumns: new Set()
 });
 
 const executiveContent = useTemplateRef('executiveContent');
 
-const sortedColumns = computed(
-  () =>
-    [...(configTables.value?.production_task_by_user || [])].sort(
-      (a, b) => a.position - b.position
-    ) || configTables.value.production_task_by_user
-);
+/**
+ * Возвращает конфиг текущей таблицы с учетом поля position.
+ * @returns Конфиг таблицы производственных заданий по пользователю.
+ */
+const getTaskByUserConfig = (): TableConfigItemWithPosition[] => {
+  // Конфиг может быть еще не загружен, поэтому используем пустой массив.
+  return (configTables.value?.production_task_by_user ??
+    []) as TableConfigItemWithPosition[];
+};
 
-const visibleColumns = computed<tablesEnumConfig[]>(
-  () =>
-    sortedColumns.value
-      ?.filter(item => item.isShow)
-      ?.map(item => item.columnName) || productionTaskByUserTableConfig
-);
+/**
+ * Возвращает позицию колонки из конфига или fallback-индекс.
+ * @param item - Элемент конфига таблицы.
+ * @param fallbackIndex - Индекс для конфигов без сохраненной позиции.
+ * @returns Позиция колонки.
+ */
+const getTableConfigPosition = (
+  item: TableConfigItemWithPosition,
+  fallbackIndex: number
+): number => {
+  // Новые конфиги хранят position явно.
+  if (typeof item.position === 'number') return item.position;
+
+  // Для старых конфигов без position сохраняем порядок массива.
+  return fallbackIndex;
+};
+
+/**
+ * Сортирует конфиг таблицы по сохраненному position.
+ * @param config - Конфиг таблицы.
+ * @returns Отсортированный конфиг.
+ */
+const sortTableConfigByPosition = (
+  config: TableConfigItemWithPosition[]
+): TableConfigItemWithPosition[] => {
+  // Индекс нужен как fallback для старых записей без position.
+  return config
+    .map((item, index) => ({
+      item,
+      position: getTableConfigPosition(item, index)
+    }))
+    .sort((firstItem, secondItem) => {
+      // Сортируем по рассчитанной позиции.
+      return firstItem.position - secondItem.position;
+    })
+    .map(({ item }) => item);
+};
+
+/**
+ * Создает список колонок настроек в порядке сохраненного конфига.
+ * @param config - Конфиг таблицы.
+ * @returns Колонки для TableSettings.
+ */
+const createExportColumnsByConfig = (
+  config: TableConfigItemWithPosition[]
+): ITableSettingsItems<tablesEnumConfig>[] => {
+  // Дефолтные колонки остаются источником label, idx и rowspan.
+  const columnsByField = new Map(
+    cloneDefaultExportColumns().map(column => [column.field, column])
+  );
+
+  // Использованные поля нужны, чтобы не продублировать колонки ниже.
+  const usedFields = new Set<tablesEnumConfig>();
+
+  // Сначала добавляем колонки, которые есть в сохраненном конфиге.
+  const configColumns = sortTableConfigByPosition(config).flatMap(
+    (configItem, index) => {
+      // Берем полное описание колонки из дефолтного списка.
+      const column = columnsByField.get(configItem.columnName);
+
+      if (!column) {
+        // Неизвестные старые поля игнорируем.
+        return [];
+      }
+
+      // Запоминаем, что колонка уже добавлена из конфига.
+      usedFields.add(configItem.columnName);
+
+      return [
+        {
+          ...column,
+          position: getTableConfigPosition(configItem, index)
+        }
+      ];
+    }
+  );
+
+  // Новые дефолтные колонки, которых нет в сохраненном конфиге, добавляем в конец.
+  const missedColumns = cloneDefaultExportColumns().filter(column => {
+    // Колонки без field не участвуют в конфиге.
+    if (column.field === undefined) return true;
+
+    // Добавляем только поля, которых еще нет в configColumns.
+    return !usedFields.has(column.field);
+  });
+
+  // Итоговый массив должен иметь position в соответствии с реальным индексом.
+  return [...configColumns, ...missedColumns].map((column, index) => ({
+    ...column,
+    position: index
+  }));
+};
+
+/**
+ * Обновляет exportColumns в соответствии с текущим configTable.
+ * @param config - Конфиг таблицы.
+ */
+const syncExportColumnsByConfig = (
+  config: TableConfigItemWithPosition[] = getTaskByUserConfig()
+): void => {
+  // Если конфига нет, возвращаем дефолтный порядок колонок.
+  state.exportColumns =
+    config.length > 0
+      ? createExportColumnsByConfig(config)
+      : cloneDefaultExportColumns();
+};
+
+const sortedColumns = computed<TableConfigItemWithPosition[]>(() => {
+  // visibleColumns и настройки используют одинаковую сортировку конфига.
+  return sortTableConfigByPosition(getTaskByUserConfig());
+});
+
+const visibleColumns = computed<tablesEnumConfig[]>(() => {
+  // Пока конфиг не загружен, используем дефолтный набор колонок.
+  if (sortedColumns.value.length === 0) return productionTaskByUserTableConfig;
+
+  // Отображаем только включенные пользователем колонки.
+  return sortedColumns.value
+    .filter(item => item.isShow)
+    .map(item => item.columnName);
+});
 
 const unmountChangeIndex = async (): Promise<void> => {
   showMessage('', 'Компонент перемещен успешно', 's');
@@ -429,6 +561,9 @@ const handleSaveConfig = async (
   const items: ITableConfigItem[] = [];
 
   results.forEach(item => {
+    // Колонки без field не сохраняются в пользовательский configTable.
+    if (item.field === undefined) return;
+
     items.push({
       columnName: item.field,
       isShow: state.selectedColumns.has(item.field),
@@ -685,6 +820,15 @@ watch(
   }
 );
 
+watch(
+  () => configTables.value?.production_task_by_user,
+  config => {
+    // При загрузке или сохранении настроек пересобираем порядок exportColumns.
+    syncExportColumnsByConfig((config ?? []) as TableConfigItemWithPosition[]);
+  },
+  { deep: true, immediate: true }
+);
+
 const init = async (userId: number) => {
   state.loader = true;
   if (!userId) return;
@@ -751,8 +895,7 @@ watch(
 
     reset();
     init(userId);
-  },
-  { immediate: true }
+  }
 );
 
 onBeforeRouteUpdate(to => {
