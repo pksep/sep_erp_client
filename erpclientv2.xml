@@ -5,10 +5,10 @@
     <cycles t="I">1</cycles>
     <deleted t="I">8</deleted>
     <inserted t="I">8</inserted>
-    <seconds t="F">16.632267387</seconds>
+    <seconds t="F">33.552613853</seconds>
     <version t="S">0.60.0</version>
     <what t="S">judges-summary</what>
-    <when t="T">2026-05-08T21:38:44Z</when>
+    <when t="T">2026-05-08T22:35:18Z</when>
   </f>
   <f>
     <_id t="I">1</_id>
@@ -87053,11 +87053,11 @@
   </f>
   <f>
     <_id t="I">4207</_id>
-    <_job t="I">25578299247</_job>
-    <_time t="T">2026-05-08T20:38:36Z</_time>
+    <_job t="I">25582789548</_job>
+    <_time t="T">2026-05-08T22:34:48Z</_time>
     <_version t="S">0.19.6/0.60.0/0.17.11</_version>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
-    <events_were_scanned t="I">11603615814</events_were_scanned>
+    <events_were_scanned t="I">11609029759</events_were_scanned>
     <latest_issue_was_found t="I">1799</latest_issue_was_found>
     <merges_were_scanned t="I">1423</merges_were_scanned>
     <min_issue_was_found t="I">961</min_issue_was_found>
