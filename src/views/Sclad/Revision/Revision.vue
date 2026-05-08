@@ -599,7 +599,6 @@ onMounted(async () => {
         id: entityId,
         modelsInclude: []
       });
-      state.searchString = state.entity.name;
       break;
     case RevisionEntityTypes.cbed:
       filterType(1);
@@ -608,7 +607,6 @@ onMounted(async () => {
         modelsInclude: [],
         isExtension: false
       });
-      state.searchString = state.entity.name;
       break;
     case RevisionEntityTypes.detal:
       filterType(2);
@@ -616,7 +614,6 @@ onMounted(async () => {
         id: entityId,
         modelsInclude: []
       });
-      state.searchString = state.entity.name;
       break;
     case RevisionEntityTypes.material:
       filterType(3);
@@ -624,22 +621,18 @@ onMounted(async () => {
         id: entityId,
         light: true
       });
-      state.searchString = state.entity.name;
       break;
     case RevisionEntityTypes.instrument:
       filterType(4);
       state.entity = await instrumentStore.fetchOneNameInstrument(entityId);
-      state.searchString = state.entity.name;
       break;
     case RevisionEntityTypes.equipment:
       filterType(5);
       state.entity = await equipmentStore.fetchOneEquipment(entityId);
-      state.searchString = state.entity.name;
       break;
     case RevisionEntityTypes.inventary:
       filterType(6);
       state.entity = await inventaryStore.fetchOneInventary(entityId);
-      state.searchString = state.entity.name;
       break;
     default:
       filterType(getTypeIndex(getInitialTypeObject()));
