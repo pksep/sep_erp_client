@@ -69,7 +69,7 @@ const roleOptions = computed(() => {
   }));
 });
 
-const handleRoleChange = async () => {
+const handleRoleChange = async (): Promise<void> => {
   if (state.selectedRoleId) {
     await settingsStore.fetchSettings(Number(state.selectedRoleId));
     if (settingsStore.isError) {
@@ -78,7 +78,7 @@ const handleRoleChange = async () => {
   }
 };
 
-const saveSettings = async () => {
+const saveSettings = async (): Promise<void> => {
   if (!state.selectedRoleId) return;
 
   const success = await settingsStore.saveSettings(

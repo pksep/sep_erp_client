@@ -3,7 +3,7 @@
     class="notification-modal"
     data-testid="NotificationModal"
     display-close-btn
-    :open="notificationStore.isModalOpen"
+    :open="props.open"
     @unmount-close="close"
   >
     <template #title>Уведомления</template>
@@ -124,7 +124,11 @@ import {
   watch
 } from 'vue';
 import { useNotificationStore } from '@/stores/erp-notifications';
-import type { INotification } from '@/api/notification-api';
+import type {
+  INotification,
+  INotificationModalProps,
+  NotificationEntityModalType
+} from '@/types/notification';
 import ModalRight from '@/UI/ModalRight.vue';
 import NotificationMessage from './NotificationMessage.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
@@ -133,6 +137,8 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 
 const notificationStore = useNotificationStore();
+const props = defineProps<INotificationModalProps>();
+const emit = defineEmits(['close']);
 const loadMoreTrigger = useTemplateRef<HTMLElement | null>('loadMoreTrigger');
 
 const observeLoadMoreTrigger = () => {
@@ -167,17 +173,23 @@ const state = reactive({
   isShowMaterialModal: false
 });
 
-const close = () => {
-  notificationStore.closeModal();
+const close = (): void => {
+  emit('close');
 };
 
-const onItemClick = (item: INotification) => {
+const onItemClick = (item: INotification): void => {
   if (!item.isRead) {
     notificationStore.markRead(item.uuid);
   }
 };
 
-const handleEntityClick = ({ id, type }: { id: number; type: string }) => {
+const handleEntityClick = ({
+  id,
+  type
+}: {
+  id: number;
+  type: NotificationEntityModalType;
+}): void => {
   state.selectedEntityId = id;
   switch (type) {
     case 'detal':
@@ -195,7 +207,7 @@ const handleEntityClick = ({ id, type }: { id: number; type: string }) => {
   }
 };
 
-const unmountCloseModal = () => {
+const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
   state.isShowProductModal = false;
   state.isShowCbedModal = false;
@@ -204,10 +216,7 @@ const unmountCloseModal = () => {
 };
 
 watch(
-  () => [
-    notificationStore.isModalOpen,
-    notificationStore.getNotifications.length
-  ],
+  () => [props.open, notificationStore.getNotifications.length],
   async ([isOpen]) => {
     intersectionObserver.disconnect();
 
@@ -221,7 +230,7 @@ watch(
 );
 
 onMounted(async () => {
-  if (notificationStore.isModalOpen) {
+  if (props.open) {
     await observeLoadMoreTrigger();
   }
 });

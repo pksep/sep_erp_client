@@ -13,7 +13,7 @@
       <button
         class="header__icon notification"
         data-testid="Header-UserMenu-Notification"
-        @click="notificationStore.toggleModal()"
+        @click="openNotificationModal"
       >
         <YIcon name="notification" />
         <span
@@ -44,7 +44,10 @@
       :value="qrChatUrl"
       @unmount-close="() => (state.authQrModalOpen = false)"
     />
-    <NotificationModal />
+    <NotificationModal
+      :open="state.notificationModalOpen"
+      @close="closeNotificationModal"
+    />
   </Teleport>
 
   <Teleport to="body">
@@ -97,6 +100,7 @@ const buildChatUrl = (token?: string): string => {
 const state = reactive({
   authQrModalOpen: false,
   downloadChatModalOpen: false,
+  notificationModalOpen: false,
   getAuth: computed(() => authStore.getAuth),
   avatarUrl: DEFAULT_AVATAR
 });
@@ -199,6 +203,16 @@ const unmountQrAuth = async (): Promise<void> => {
 
 const unmountDownloadChat = (): void => {
   state.downloadChatModalOpen = true;
+};
+
+const openNotificationModal = async (): Promise<void> => {
+  state.notificationModalOpen = true;
+  await notificationStore.loadNotifications();
+};
+
+const closeNotificationModal = (): void => {
+  state.notificationModalOpen = false;
+  notificationStore.resetPagination();
 };
 
 watch(

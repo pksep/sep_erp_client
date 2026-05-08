@@ -21,10 +21,9 @@
           {{ $tt(`notifications.events.${event}`) || event }}
         </div>
         <YToggle
+          v-model="eventSettings[event]"
           type="large"
           :data-testid="`NotificationCell-Event-${event}-Toggle`"
-          :model-value="getSetting(event)"
-          @update:model-value="value => updateSetting(event, value)"
         />
       </div>
     </div>
@@ -32,6 +31,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useNotificationSettingsStore } from '@/stores/notification-settings';
 
 interface Props {
@@ -44,13 +44,23 @@ const settingsStore = useNotificationSettingsStore();
 
 const events = ['create', 'change', 'ban', 'info'];
 
-const getSetting = (event: string): boolean => {
-  return !!settingsStore.currentSettings[props.domain]?.[props.entity]?.[event];
-};
-
-const updateSetting = (event: string, value: boolean) => {
-  settingsStore.updateLocalSettings(props.domain, props.entity, event, value);
-};
+const eventSettings = Object.fromEntries(
+  events.map(event => [
+    event,
+    computed({
+      get: (): boolean =>
+        !!settingsStore.currentSettings[props.domain]?.[props.entity]?.[event],
+      set: (value: boolean): void => {
+        settingsStore.updateLocalSettings(
+          props.domain,
+          props.entity,
+          event,
+          value
+        );
+      }
+    })
+  ])
+) as Record<string, { value: boolean }>;
 </script>
 
 <style scoped>

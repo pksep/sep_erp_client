@@ -75,6 +75,10 @@ defineProps<{
   gap: 5px;
 }
 
+.diff-row > * {
+  min-width: 0;
+}
+
 .diff-row__label {
   padding-right: 6px;
 }
@@ -95,6 +99,6 @@ defineProps<{
 }
 
 .diff-arrow {
-  padding: 0 4px;
+  flex-shrink: 0;
 }
 </style>

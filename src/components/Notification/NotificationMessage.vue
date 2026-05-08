@@ -91,7 +91,66 @@
             }"
           >
             <template v-if="notification.changes?.length">
-              <NotificationDiff :changes="notification.changes" />
+              <div
+                v-if="!isExpanded && previewChangeBlock && previewChangeItem"
+                ref="collapsedDiffPreviewRef"
+                class="modal-notification-diff-preview"
+              >
+                <div class="modal-notification-diff-preview__line">
+                  {{ previewChangeBlock.label }}:
+                </div>
+
+                <div
+                  class="modal-notification-diff-preview__line modal-notification-diff-preview__line--row"
+                >
+                  <span
+                    v-if="
+                      previewChangeItem.label &&
+                      previewChangeItem.label !== previewChangeBlock.label
+                    "
+                    class="modal-notification-diff-preview__row-label"
+                  >
+                    {{ previewChangeItem.label }}:
+                  </span>
+
+                  <template v-if="previewChangeItem.type === 'update'">
+                    <span
+                      v-if="previewChangeItem.before"
+                      class="modal-notification-diff-preview__value--before"
+                    >
+                      {{ previewChangeItem.before }}
+                    </span>
+                    <span
+                      v-if="previewChangeItem.before && previewChangeItem.after"
+                      class="modal-notification-diff-preview__arrow"
+                    >
+                      →
+                    </span>
+                    <span
+                      v-if="previewChangeItem.after"
+                      class="modal-notification-diff-preview__value--after"
+                    >
+                      {{ previewChangeItem.after }}
+                    </span>
+                  </template>
+
+                  <template v-else-if="previewChangeItem.type === 'add'">
+                    <span class="modal-notification-diff-preview__value--after">
+                      {{ previewChangeItem.after }}
+                    </span>
+                  </template>
+
+                  <template v-else-if="previewChangeItem.type === 'remove'">
+                    <span
+                      class="modal-notification-diff-preview__value--before"
+                    >
+                      {{ previewChangeItem.before }}
+                    </span>
+                  </template>
+                </div>
+              </div>
+
+              <NotificationDiff v-else :changes="notification.changes" />
             </template>
 
             <template v-else>
@@ -130,11 +189,15 @@
 </template>
 
 <script setup lang="ts">
-import type { INotification } from '@/api/notification-api';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import type {
+  INotification,
+  INotificationChangeBlock,
+  INotificationDiffValue
+} from '@/types/notification';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import NotificationDiff from './NotificationDiff.vue';
+import NotificationDiff from '@/components/Notification/NotificationDiff.vue';
 
 const EVENT_ICON_MAP: Record<string, string> = {
   create: 'add-plus',
@@ -157,8 +220,7 @@ const emit = defineEmits(['click', 'action', 'read', 'entity-click']);
 
 const READ_COLLAPSED_NOTIFICATION_MAX_HEIGHT = 147;
 const UNREAD_COLLAPSED_NOTIFICATION_MAX_HEIGHT = 190;
-const COLLAPSED_DESCRIPTION_ELEMENTS_COUNT = 2;
-const SINGLE_COLLAPSED_ELEMENT_MAX_HEIGHT = 32;
+const COLLAPSED_DESCRIPTION_LINES_COUNT = 2;
 
 const isExpanded = ref(false);
 const isOverflowing = ref(false);
@@ -170,6 +232,15 @@ const contentRef = ref<HTMLElement | null>(null);
 const titleRef = ref<HTMLElement | null>(null);
 const actionButtonWrapperRef = ref<HTMLElement | null>(null);
 const descriptionRef = ref<HTMLElement | null>(null);
+const collapsedDiffPreviewRef = ref<HTMLElement | null>(null);
+
+const previewChangeBlock = computed<INotificationChangeBlock | null>(() => {
+  return props.notification.changes?.[0] ?? null;
+});
+
+const previewChangeItem = computed<INotificationDiffValue | null>(() => {
+  return previewChangeBlock.value?.items?.[0] ?? null;
+});
 
 const notificationAvatar = computed(() =>
   props.notification.isSystem ? 'system' : props.notification.userInfo?.avatar
@@ -188,185 +259,236 @@ const getCollapsedNotificationMaxHeight = () =>
     ? READ_COLLAPSED_NOTIFICATION_MAX_HEIGHT
     : UNREAD_COLLAPSED_NOTIFICATION_MAX_HEIGHT;
 
-const getTextTwoLinesHeight = (element: HTMLElement) => {
+const getTextLineHeight = (element: HTMLElement): number => {
   const styles = getComputedStyle(element);
-  const lineHeight =
-    getPxNumber(styles.lineHeight) || getPxNumber(styles.fontSize);
-
-  return lineHeight * COLLAPSED_DESCRIPTION_ELEMENTS_COUNT;
+  return getPxNumber(styles.lineHeight) || getPxNumber(styles.fontSize);
 };
 
-const getTwoNestedElementsHeight = (element: HTMLElement) => {
-  let container: HTMLElement | null = element;
-
-  while (container && container.children.length === 1) {
-    container = container.firstElementChild as HTMLElement | null;
-  }
-
-  if (!container || !container.children.length) {
-    return 0;
-  }
-
-  const children = Array.from(container.children).filter(
-    child => child instanceof HTMLElement
-  ) as HTMLElement[];
-
-  if (!children.length) {
-    return 0;
-  }
-
-  const limitedChildren = children.slice(
-    0,
-    COLLAPSED_DESCRIPTION_ELEMENTS_COUNT
-  );
-  const containerStyles = getComputedStyle(container);
-  const gap =
-    getPxNumber(containerStyles.rowGap) || getPxNumber(containerStyles.gap);
-
-  return (
-    limitedChildren.reduce(
-      (height, child) => height + child.getBoundingClientRect().height,
-      0
-    ) +
-    gap * Math.max(0, limitedChildren.length - 1)
-  );
+const getTextTwoLinesHeight = (element: HTMLElement): number => {
+  return getTextLineHeight(element) * COLLAPSED_DESCRIPTION_LINES_COUNT;
 };
 
-const getNestedVisibleElements = (element: HTMLElement) => {
-  let container: HTMLElement | null = element;
-
-  while (container && container.children.length === 1) {
-    container = container.firstElementChild as HTMLElement | null;
-  }
-
-  if (!container) {
-    return [];
-  }
-
-  if (!container.children.length) {
-    return container.getBoundingClientRect().height > 0 &&
-      container.textContent?.trim()
-      ? [container]
-      : [];
-  }
-
-  return Array.from(container.children).filter(
-    child =>
-      child instanceof HTMLElement && child.getBoundingClientRect().height > 0
-  ) as HTMLElement[];
-};
-
-const getRenderedLineCount = (element: HTMLElement) => {
+const getRenderedLineRects = (
+  element: HTMLElement
+): Array<{ top: number; bottom: number }> => {
   const text = element.textContent?.trim();
 
   if (!text) {
-    return 0;
+    return [];
   }
 
   const range = document.createRange();
   range.selectNodeContents(element);
 
-  const rects = Array.from(range.getClientRects()).filter(
-    rect => rect.height > 0
-  );
+  const rects = Array.from(range.getClientRects())
+    .filter(rect => rect.height > 0 && rect.width > 0)
+    .sort((a, b) => {
+      if (a.top !== b.top) {
+        return a.top - b.top;
+      }
 
-  range.detach?.();
+      return a.left - b.left;
+    });
 
-  return rects.length;
+  const lines: Array<{ top: number; bottom: number }> = [];
+  const LINE_TOP_TOLERANCE = 1;
+
+  rects.forEach(rect => {
+    const lastLine = lines[lines.length - 1];
+
+    if (!lastLine || Math.abs(lastLine.top - rect.top) > LINE_TOP_TOLERANCE) {
+      lines.push({
+        top: rect.top,
+        bottom: rect.bottom
+      });
+      return;
+    }
+
+    lastLine.bottom = Math.max(lastLine.bottom, rect.bottom);
+  });
+
+  return lines;
 };
 
-const checkOverflow = async () => {
-  await nextTick();
+const getCollapsedContentHeight = (
+  element: HTMLElement,
+  availableHeight: number
+): number => {
+  const renderedLineRects = getRenderedLineRects(element);
 
-  const descriptionEl = descriptionRef.value;
-  const notificationEl = notificationRef.value;
-  const containerEl = containerRef.value;
-  const infoEl = infoRef.value;
-  const contentEl = contentRef.value;
-  const titleEl = titleRef.value;
-
-  if (
-    !descriptionEl ||
-    !notificationEl ||
-    !containerEl ||
-    !infoEl ||
-    !contentEl ||
-    !titleEl
-  ) {
-    return;
+  if (!renderedLineRects.length) {
+    return 0;
   }
 
-  const notificationStyles = getComputedStyle(notificationEl);
-  const containerStyles = getComputedStyle(containerEl);
-  const contentStyles = getComputedStyle(contentEl);
-
-  const notificationPadding =
-    getPxNumber(notificationStyles.paddingTop) +
-    getPxNumber(notificationStyles.paddingBottom);
-  const notificationGap =
-    !props.notification.isRead && actionButtonWrapperRef.value
-      ? getPxNumber(notificationStyles.gap)
-      : 0;
-  const containerGap = getPxNumber(containerStyles.gap);
-  const contentGap = getPxNumber(contentStyles.gap);
-
-  const infoHeight = infoEl.getBoundingClientRect().height;
-  const titleHeight = titleEl.getBoundingClientRect().height;
-  const actionHeight =
-    actionButtonWrapperRef.value?.getBoundingClientRect().height ?? 0;
-
-  const occupiedHeight =
-    notificationPadding +
-    notificationGap +
-    containerGap +
-    contentGap +
-    infoHeight +
-    titleHeight +
-    actionHeight;
-
-  const availableDescriptionHeight = Math.max(
+  const elementTop = element.getBoundingClientRect().top;
+  const visibleLineRects = renderedLineRects.slice(
     0,
-    getCollapsedNotificationMaxHeight() - occupiedHeight
-  );
-  const nestedElements = getNestedVisibleElements(descriptionEl);
-  const nestedElementsHeight = getTwoNestedElementsHeight(descriptionEl);
-  const collapsedContentHeight =
-    nestedElementsHeight || getTextTwoLinesHeight(descriptionEl);
-
-  collapsedDescriptionHeight.value = Math.min(
-    availableDescriptionHeight,
-    collapsedContentHeight
+    COLLAPSED_DESCRIPTION_LINES_COUNT
   );
 
-  const fullHeight = descriptionEl.scrollHeight;
-  const singleNestedElementHeight =
-    nestedElements.length === 1
-      ? nestedElements[0].getBoundingClientRect().height
-      : null;
-  const singleNestedElementLineCount =
-    nestedElements.length === 1
-      ? getRenderedLineCount(nestedElements[0])
-      : null;
+  const fittedHeight = visibleLineRects.reduce((height, rect) => {
+    const lineBottom = rect.bottom - elementTop;
 
-  isOverflowing.value =
-    fullHeight > collapsedDescriptionHeight.value + 1 &&
-    !(
-      singleNestedElementHeight !== null &&
-      (singleNestedElementHeight <= SINGLE_COLLAPSED_ELEMENT_MAX_HEIGHT ||
-        (singleNestedElementLineCount !== null &&
-          singleNestedElementLineCount <= COLLAPSED_DESCRIPTION_ELEMENTS_COUNT))
+    if (lineBottom <= availableHeight + 1) {
+      return lineBottom;
+    }
+
+    return height;
+  }, 0);
+
+  if (fittedHeight > 0) {
+    return fittedHeight;
+  }
+
+  return Math.min(getTextTwoLinesHeight(element), availableHeight);
+};
+
+const isCollapsedDiffHidden = (): boolean => {
+  if (!props.notification.changes?.length) {
+    return false;
+  }
+
+  const firstChangeBlock = previewChangeBlock.value;
+
+  if (!firstChangeBlock) {
+    return false;
+  }
+
+  return (
+    props.notification.changes.length > 1 || firstChangeBlock.items.length > 1
+  );
+};
+
+const isCollapsedDiffPreviewOverflowing = (): boolean => {
+  const collapsedDiffPreviewEl = collapsedDiffPreviewRef.value;
+
+  if (!collapsedDiffPreviewEl) {
+    return false;
+  }
+
+  const previewLines = Array.from(
+    collapsedDiffPreviewEl.querySelectorAll<HTMLElement>(
+      '.modal-notification-diff-preview__line'
+    )
+  );
+
+  const previewEllipsisItems = Array.from(
+    collapsedDiffPreviewEl.querySelectorAll<HTMLElement>(
+      `
+        .modal-notification-diff-preview__line,
+        .modal-notification-diff-preview__value--before,
+        .modal-notification-diff-preview__value--after
+      `
+    )
+  );
+
+  return [...previewLines, ...previewEllipsisItems].some(
+    item => item.scrollWidth > item.clientWidth + 1
+  );
+};
+
+const checkOverflow = (): void => {
+  nextTick(() => {
+    const descriptionEl = descriptionRef.value;
+    const notificationEl = notificationRef.value;
+    const containerEl = containerRef.value;
+    const infoEl = infoRef.value;
+    const contentEl = contentRef.value;
+    const titleEl = titleRef.value;
+
+    if (
+      !descriptionEl ||
+      !notificationEl ||
+      !containerEl ||
+      !infoEl ||
+      !contentEl ||
+      !titleEl
+    ) {
+      return;
+    }
+
+    const notificationStyles = getComputedStyle(notificationEl);
+    const containerStyles = getComputedStyle(containerEl);
+    const contentStyles = getComputedStyle(contentEl);
+
+    const notificationPadding =
+      getPxNumber(notificationStyles.paddingTop) +
+      getPxNumber(notificationStyles.paddingBottom);
+    const notificationGap =
+      !props.notification.isRead && actionButtonWrapperRef.value
+        ? getPxNumber(notificationStyles.gap)
+        : 0;
+    const containerGap = getPxNumber(containerStyles.gap);
+    const contentGap = getPxNumber(contentStyles.gap);
+
+    const infoHeight = infoEl.getBoundingClientRect().height;
+    const titleHeight = titleEl.getBoundingClientRect().height;
+    const actionHeight =
+      actionButtonWrapperRef.value?.getBoundingClientRect().height ?? 0;
+
+    const occupiedHeight =
+      notificationPadding +
+      notificationGap +
+      containerGap +
+      contentGap +
+      infoHeight +
+      titleHeight +
+      actionHeight;
+
+    const availableDescriptionHeight = Math.max(
+      0,
+      getCollapsedNotificationMaxHeight() - occupiedHeight
     );
 
-  if (!isOverflowing.value) {
-    isExpanded.value = false;
-  }
+    if (props.notification.changes?.length && collapsedDiffPreviewRef.value) {
+      const collapsedDiffPreviewHeight =
+        collapsedDiffPreviewRef.value.getBoundingClientRect().height;
+
+      collapsedDescriptionHeight.value = Math.min(
+        availableDescriptionHeight,
+        collapsedDiffPreviewHeight
+      );
+
+      isOverflowing.value =
+        availableDescriptionHeight + 1 < collapsedDiffPreviewHeight ||
+        isCollapsedDiffHidden() ||
+        isCollapsedDiffPreviewOverflowing();
+
+      if (!isOverflowing.value) {
+        isExpanded.value = false;
+      }
+
+      return;
+    }
+
+    const renderedLineRects = getRenderedLineRects(descriptionEl);
+    const collapsedContentHeight = getCollapsedContentHeight(
+      descriptionEl,
+      availableDescriptionHeight
+    );
+
+    collapsedDescriptionHeight.value = Math.min(
+      availableDescriptionHeight,
+      collapsedContentHeight
+    );
+
+    const fullHeight = descriptionEl.scrollHeight;
+
+    isOverflowing.value =
+      renderedLineRects.length > COLLAPSED_DESCRIPTION_LINES_COUNT ||
+      fullHeight > collapsedDescriptionHeight.value + 1;
+
+    if (!isOverflowing.value) {
+      isExpanded.value = false;
+    }
+  });
 };
 
-const toggleExpand = () => {
+const toggleExpand = (): void => {
   isExpanded.value = !isExpanded.value;
 };
 
-const getIconUrl = (event: string) => {
+const getIconUrl = (event: string): string => {
   return EVENT_ICON_MAP[event] || '';
 };
 
@@ -375,7 +497,7 @@ const formatDate = (dateStr: string): string => {
   return formattedDate.slice(0, 16);
 };
 
-const handleTitleClick = (event: MouseEvent) => {
+const handleTitleClick = (event: MouseEvent): void => {
   const target = event.target as HTMLElement;
   if (target.tagName === 'MARK') {
     event.stopPropagation();
@@ -449,7 +571,7 @@ watch(
 }
 
 .modal-notification--unread {
-  background: var(--primary-hover-light-color);
+  background: var(--background-light-color);
   border: 1px solid var(--primary-color);
   min-height: 164px;
   max-height: 190px;
@@ -621,6 +743,56 @@ watch(
   max-height: none;
   opacity: 1;
   overflow: visible;
+}
+
+.modal-notification-diff-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.modal-notification-diff-preview__line {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal-notification-diff-preview__line--row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.modal-notification-diff-preview__line--row > * {
+  min-width: 0;
+}
+
+.modal-notification-diff-preview__row-label {
+  flex-shrink: 0;
+}
+
+.modal-notification-diff-preview__value--before,
+.modal-notification-diff-preview__value--after {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 5px;
+  border-radius: 5px;
+  color: var(--color-text);
+}
+
+.modal-notification-diff-preview__value--before {
+  background: #f5f5f5;
+}
+
+.modal-notification-diff-preview__value--after {
+  background: #d8f2da;
+}
+
+.modal-notification-diff-preview__arrow {
+  flex-shrink: 0;
 }
 
 .modal-notification-expand-btn {
