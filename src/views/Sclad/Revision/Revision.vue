@@ -245,7 +245,7 @@ import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { $tt } from '@/utils/translate';
 import { useMaterialStore } from '@/stores/material';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useTour } from '@/extensions/use-tour';
 import { revisionTour } from './revision.tour';
 import useFilters from '@/extensions/filters/use-filter';
@@ -295,6 +295,7 @@ const ModalEquipmentInformation = defineAsyncComponent(
 );
 
 const route = useRoute();
+const router = useRouter();
 const { setQueries } = useFilters();
 
 const props = defineProps<{
@@ -587,19 +588,9 @@ const callPagination = (event: Event): void => {
   });
 };
 
-watch(
-  () => state.typeObject,
-  async () => {
-    clearPaginationData();
-    state.isLoading = true;
-    await updateData();
-  }
-);
-
 onMounted(async () => {
   state.isLoading = true;
   const entityId = Number(route.params.entityId);
-  updateData(entityId);
 
   switch (route.params.entityType) {
     case RevisionEntityTypes.product:
@@ -608,6 +599,7 @@ onMounted(async () => {
         id: entityId,
         modelsInclude: []
       });
+      state.searchString = state.entity.name;
       break;
     case RevisionEntityTypes.cbed:
       filterType(1);
@@ -616,6 +608,7 @@ onMounted(async () => {
         modelsInclude: [],
         isExtension: false
       });
+      state.searchString = state.entity.name;
       break;
     case RevisionEntityTypes.detal:
       filterType(2);
@@ -623,6 +616,7 @@ onMounted(async () => {
         id: entityId,
         modelsInclude: []
       });
+      state.searchString = state.entity.name;
       break;
     case RevisionEntityTypes.material:
       filterType(3);
@@ -630,22 +624,45 @@ onMounted(async () => {
         id: entityId,
         light: true
       });
+      state.searchString = state.entity.name;
       break;
     case RevisionEntityTypes.instrument:
       filterType(4);
       state.entity = await instrumentStore.fetchOneNameInstrument(entityId);
+      state.searchString = state.entity.name;
       break;
     case RevisionEntityTypes.equipment:
       filterType(5);
       state.entity = await equipmentStore.fetchOneEquipment(entityId);
+      state.searchString = state.entity.name;
       break;
     case RevisionEntityTypes.inventary:
       filterType(6);
       state.entity = await inventaryStore.fetchOneInventary(entityId);
+      state.searchString = state.entity.name;
       break;
     default:
       filterType(getTypeIndex(getInitialTypeObject()));
   }
+
+  updateData(entityId);
+
+  router.replace({
+    name: 'revision',
+    params: {
+      entityId: 'null',
+      entityType: 'null'
+    }
+  });
+
+  watch(
+    () => state.typeObject,
+    async () => {
+      clearPaginationData();
+      state.isLoading = true;
+      await updateData();
+    }
+  );
 
   if (state.entity) {
     scladStore.clearRevision();
