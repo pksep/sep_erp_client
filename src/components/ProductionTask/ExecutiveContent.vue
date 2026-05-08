@@ -237,65 +237,14 @@
           class="executive-table__row executive-table__row_result no-print"
         >
           <YTableTd
-            class="executive-table__td executive-table__td_bold"
-            :colspan="mainCountColumn"
-          >
-            Итого:
-          </YTableTd>
-
-          <YTableTd
-            v-if="
-              visibleColumns.includes(tablesEnumConfig.deficitChildCreateTime)
-            "
-            class="executive-table__td center"
-          >
-            {{ getTimeFromMinute(totalInfo?.deficitTime || 0) }}
-          </YTableTd>
-
-          <YTableTd
-            v-if="
-              visibleColumns.includes(
-                tablesEnumConfig.deficitChildCreateTime
-              ) && isCountColumnsExist
-            "
+            v-for="cell in resultRowCells"
+            :key="cell.key"
             class="executive-table__td"
-            :colspan="betweenCountColumn"
-          />
-
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
-            class="executive-table__td center"
+            :class="cell.classes"
+            :colspan="cell.colspan"
           >
-            {{ totalInfo?.remainingForPt || 0 }}
+            {{ cell.value }}
           </YTableTd>
-
-          <YTableTd
-            v-if="
-              visibleColumns.includes(
-                tablesEnumConfig.remainingByProductionTask
-              )
-            "
-            class="executive-table__td center"
-          >
-            {{ totalInfo?.remaining || 0 }}
-          </YTableTd>
-
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.timeToProduction)"
-            class="executive-table__td center"
-          >
-            {{ getTimeFromMinute(totalInfo?.timeToPrepare || 0) }}
-          </YTableTd>
-
-          <YTableTd
-            v-if="
-              visibleColumns.includes(
-                tablesEnumConfig.deficitChildCreateTime
-              ) || isCountColumnsExist
-            "
-            class="executive-table__td"
-            :colspan="afterCountColumn"
-          />
         </YTableRow>
       </template>
     </YTable>
@@ -550,6 +499,13 @@ type ExecutiveHeaderItem =
       type: 'marks';
     };
 
+type ExecutiveResultRowCell = {
+  classes: string[];
+  colspan: number;
+  key: string;
+  value: number | string;
+};
+
 /**
  * Проверяет, относится ли колонка к группе отметок о выполнении.
  * @param key - Ключ колонки таблицы.
@@ -614,33 +570,6 @@ const getMarkHeaderStyle = (
   return undefined;
 };
 
-const beforeTimePrepareColumns = [
-  tablesEnumConfig.number,
-  tablesEnumConfig.productionTaskId,
-  tablesEnumConfig.responsibleUserName,
-  tablesEnumConfig.productionTaskDueDate,
-  tablesEnumConfig.description,
-  tablesEnumConfig.createMarkLabel,
-  tablesEnumConfig.entityType,
-  tablesEnumConfig.image,
-  tablesEnumConfig.designation,
-  tablesEnumConfig.name
-];
-
-const afterTimePrepareColumns = [
-  tablesEnumConfig.startTime,
-  tablesEnumConfig.calculatedCreateTime,
-  tablesEnumConfig.calculateNeedsTime,
-  tablesEnumConfig.deltaTime
-];
-
-const operationsColumns = [
-  tablesEnumConfig.operationsLength,
-  tablesEnumConfig.prevOperation,
-  tablesEnumConfig.currentOperation,
-  tablesEnumConfig.nextOperation
-];
-
 const markCountColumn = computed(() => {
   return markColumns.filter(item => visibleColumns.value.includes(item)).length;
 });
@@ -649,61 +578,6 @@ const dynamicCountColumn = computed<number>(() => {
   let count = visibleColumns.value.length;
 
   count += 2;
-
-  return count;
-});
-
-const isCountColumnsExist = computed(
-  () =>
-    visibleColumns.value.includes(tablesEnumConfig.orderedByProduction) ||
-    visibleColumns.value.includes(tablesEnumConfig.remainingByProductionTask) ||
-    visibleColumns.value.includes(tablesEnumConfig.timeToProduction)
-);
-
-const betweenCountColumn = computed(() => {
-  let count = 0;
-
-  visibleColumns.value.forEach(item => {
-    if (afterTimePrepareColumns.includes(item)) count++;
-  });
-
-  return count;
-});
-
-const mainCountColumn = computed(() => {
-  let count = dynamicCountColumn.value;
-
-  if (
-    visibleColumns.value.includes(tablesEnumConfig.deficitChildCreateTime) ||
-    isCountColumnsExist.value
-  ) {
-    count = 2;
-
-    visibleColumns.value.forEach(item => {
-      if (beforeTimePrepareColumns.includes(item)) {
-        count++;
-      }
-    });
-    if (
-      !visibleColumns.value.includes(tablesEnumConfig.deficitChildCreateTime)
-    ) {
-      if (isCountColumnsExist.value) {
-        count += betweenCountColumn.value;
-      }
-    }
-  }
-
-  return count;
-});
-
-const afterCountColumn = computed(() => {
-  let count = 0;
-
-  visibleColumns.value.forEach(item => {
-    if (operationsColumns.includes(item)) count++;
-  });
-
-  count += markCountColumn.value;
 
   return count;
 });
@@ -1643,6 +1517,137 @@ const sortedColumnItemsBody = computed(() => {
   }
 
   return items;
+});
+
+/**
+ * Возвращает colspan для ячейки итоговой строки по колонке.
+ * @param key - Ключ колонки таблицы.
+ * @returns Количество колонок, которое занимает итоговая ячейка.
+ */
+const getResultColumnColspan = (key: tablesEnumConfig): number => {
+  // Группа отметок в body занимает все видимые mark-колонки.
+  if (isMarkColumn(key)) return markCountColumn.value;
+
+  // Обычная колонка занимает одну ячейку.
+  return 1;
+};
+
+/**
+ * Возвращает итоговое значение для колонки.
+ * @param key - Ключ колонки таблицы.
+ * @returns Значение итога или null для пустой колонки.
+ */
+const getResultColumnValue = (
+  key: tablesEnumConfig
+): number | string | null => {
+  // Итог по дефицитному времени отображается в своей колонке.
+  if (key === tablesEnumConfig.deficitChildCreateTime) {
+    return getTimeFromMinute(props.totalInfo?.deficitTime || 0);
+  }
+
+  // Итог заказанного количества отображается в своей колонке.
+  if (key === tablesEnumConfig.orderedByProduction) {
+    return props.totalInfo?.remainingForPt || 0;
+  }
+
+  // Итог оставшегося количества отображается в своей колонке.
+  if (key === tablesEnumConfig.remainingByProductionTask) {
+    return props.totalInfo?.remaining || 0;
+  }
+
+  // Итог времени на изготовление отображается в своей колонке.
+  if (key === tablesEnumConfig.timeToProduction) {
+    return getTimeFromMinute(props.totalInfo?.timeToPrepare || 0);
+  }
+
+  return null;
+};
+
+/**
+ * Создает ячейку итоговой строки.
+ * @param key - Ключ ячейки.
+ * @param colspan - Количество объединенных колонок.
+ * @param value - Отображаемое значение.
+ * @param classes - Дополнительные классы ячейки.
+ * @returns Описание ячейки итоговой строки.
+ */
+const createResultRowCell = (
+  key: string,
+  colspan: number,
+  value: number | string = '',
+  classes: string[] = []
+): ExecutiveResultRowCell => {
+  // Template рендерит только готовое описание ячейки.
+  return {
+    classes,
+    colspan,
+    key,
+    value
+  };
+};
+
+const resultRowCells = computed<ExecutiveResultRowCell[]>(() => {
+  // Первые две технические колонки: drag и popover.
+  const fixedColumnsCount = 2;
+
+  // Итоговые ячейки строятся в том же порядке, что и body-колонки.
+  const cells: ExecutiveResultRowCell[] = [];
+
+  // Накапливаем пустые колонки, чтобы объединять их в один colspan.
+  let pendingEmptyColspan = fixedColumnsCount;
+
+  // Метка "Итого" должна появиться в первом пустом блоке до значения.
+  let isLabelRendered = false;
+
+  sortedColumnItemsBody.value.forEach(column => {
+    // Значение есть только у колонок с итогами.
+    const value = getResultColumnValue(column.key);
+
+    // Colspan учитывает сгруппированные mark-колонки.
+    const colspan = getResultColumnColspan(column.key);
+
+    if (value === null) {
+      // Пустые колонки объединяются до ближайшего итогового значения.
+      pendingEmptyColspan += colspan;
+
+      return;
+    }
+
+    if (pendingEmptyColspan > 0) {
+      // Перед первым значением выводим подпись "Итого".
+      cells.push(
+        createResultRowCell(
+          `summary-${cells.length}`,
+          pendingEmptyColspan,
+          isLabelRendered ? '' : 'Итого:',
+          isLabelRendered ? [] : ['executive-table__td_bold']
+        )
+      );
+
+      // После вывода пустого блока начинаем новый накопитель.
+      pendingEmptyColspan = 0;
+      isLabelRendered = true;
+    }
+
+    // Значение итога ставится под свою отсортированную колонку.
+    cells.push(
+      createResultRowCell(`value-${column.key}`, colspan, value, ['center'])
+    );
+  });
+
+  if (pendingEmptyColspan > 0) {
+    // Хвостовые пустые колонки закрывают строку до полного числа столбцов.
+    cells.push(
+      createResultRowCell(
+        `tail-${cells.length}`,
+        pendingEmptyColspan,
+        isLabelRendered ? '' : 'Итого:',
+        isLabelRendered ? [] : ['executive-table__td_bold']
+      )
+    );
+  }
+
+  return cells;
 });
 
 const handleChangeOrder = (val: {
