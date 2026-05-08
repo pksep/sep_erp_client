@@ -103,7 +103,7 @@
                         class="export-table__group-cell export-table__group-cell_checkbox"
                         :class="{
                           'export-table__group-cell_row-separated':
-                            positionIndex > 0
+                            +positionIndex > 0
                         }"
                         :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(position.label)}`"
                         @click="handleSelect(position.field)"
@@ -115,9 +115,7 @@
                           <YCheckbox
                             data-testid="Checkbox-Element"
                             size="small"
-                            :model-value="
-                              state.checkColumns.has(position.field)
-                            "
+                            :model-value="isColumnSelected(position.field)"
                             @click.stop
                             @update:model-value="
                               () => handleSelect(position.field)
@@ -130,7 +128,7 @@
                         class="export-table__group-cell export-table__group-cell_name"
                         :class="{
                           'export-table__group-cell_row-separated':
-                            positionIndex > 0
+                            +positionIndex > 0
                         }"
                         :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(position.label)}`"
                         @click="handleSelect(position.field)"
@@ -165,11 +163,9 @@
           class="export-table__table-button"
           size="medium"
           :data-testid="`${props.dataTestid}-Buttons-Print`"
+          :disabled="props.disabledAction"
+          @click="handleSave"
         >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-
           <template #default> Сохранить </template>
         </YButton>
       </slot>
@@ -192,7 +188,7 @@ const props = withDefaults(defineProps<ITableSettingsProps<T, ExportData>>(), {
   dataTestid: 'TableSettings'
 });
 
-const emits = defineEmits<ITableSettingsEmits>();
+const emits = defineEmits<ITableSettingsEmits<T>>();
 
 type TableSettingsDragItem<T extends string | number> = {
   columns: ITableSettingsItems<T>[];
@@ -200,14 +196,14 @@ type TableSettingsDragItem<T extends string | number> = {
 };
 
 const state = reactive<{
-  checkColumns: Set<number | string>;
+  checkColumns: Set<T>;
   columns: ITableSettingsItems<T>[];
   dragItems: TableSettingsDragItem<T>[];
   oldColumns: ITableSettingsItems<T>[];
   searchString: string;
   totalChecked: boolean;
 }>({
-  checkColumns: props.checkColumns ?? new Set(),
+  checkColumns: props.checkColumns ?? new Set<T>(),
   columns: [],
   dragItems: [],
   oldColumns: [],
@@ -216,11 +212,20 @@ const state = reactive<{
 });
 
 /**
+ * Читает выбранные колонки в исходном generic-типе.
+ * @returns Набор выбранных полей колонок.
+ */
+const getStateCheckColumns = (): Set<T> => {
+  // Приведение компенсирует Vue UnwrapRef для generic-значений Set.
+  return state.checkColumns as unknown as Set<T>;
+};
+
+/**
  * Отправляет наружу актуальный набор выбранных колонок.
  */
 const unmountSelect = (): void => {
   // Родитель получает тот же Set, который использует локальное состояние.
-  emits('unmount-select', state.checkColumns);
+  emits('unmount-select', getStateCheckColumns());
 };
 
 /**
@@ -231,12 +236,18 @@ const handleCheckAll = (isSelected: boolean | null): void => {
   // null приходит из indeterminate-состояния и не должен менять выбор.
   if (isSelected === null) return;
 
+  // Работаем с Set<T>, а не с unwrap-типом reactive.
+  const checkColumns = getStateCheckColumns();
+
   if (isSelected) {
     // При выборе добавляем все поля текущего списка.
-    state.columns.forEach(item => state.checkColumns.add(item.field));
+    getStateColumns().forEach(item => {
+      // field опциональный, поэтому пустые значения не добавляются в Set<T>.
+      if (item.field !== undefined) checkColumns.add(item.field);
+    });
   } else {
     // При снятии выбора очищаем весь набор.
-    state.checkColumns.clear();
+    checkColumns.clear();
   }
 
   // Синхронизируем выбранные колонки с родителем.
@@ -250,13 +261,19 @@ const handleCheckAll = (isSelected: boolean | null): void => {
  * Переключает выбор одной колонки.
  * @param id - Идентификатор колонки.
  */
-const handleSelect = (id: string | number): void => {
-  if (state.checkColumns.has(id)) {
+const handleSelect = (id?: T): void => {
+  // Колонки без field нельзя сохранить в Set<T>.
+  if (id === undefined) return;
+
+  // Работаем с Set<T>, а не с unwrap-типом reactive.
+  const checkColumns = getStateCheckColumns();
+
+  if (checkColumns.has(id)) {
     // Если колонка уже выбрана, удаляем ее из набора.
-    state.checkColumns.delete(id);
+    checkColumns.delete(id);
   } else {
     // Если колонки еще нет в наборе, добавляем ее.
-    state.checkColumns.add(id);
+    checkColumns.add(id);
   }
 
   // После изменения набора обновляем общий чекбокс.
@@ -267,11 +284,24 @@ const handleSelect = (id: string | number): void => {
 };
 
 /**
+ * Проверяет, выбрана ли колонка.
+ * @param id - Идентификатор колонки.
+ * @returns true, если колонка выбрана.
+ */
+const isColumnSelected = (id?: T): boolean => {
+  // Колонки без field не могут быть выбраны.
+  if (id === undefined) return false;
+
+  // Проверка идет по типизированному Set<T>.
+  return getStateCheckColumns().has(id);
+};
+
+/**
  * Обновляет состояние общего чекбокса.
  */
 const setTotalCheck = (): void => {
   // Переводим Set в массив, чтобы сравнить количество выбранных колонок.
-  const chekectColumns = Array.from(state.checkColumns);
+  const chekectColumns = Array.from(getStateCheckColumns());
 
   // Общий чекбокс включен только когда выбраны все видимые колонки.
   state.totalChecked =
@@ -320,6 +350,15 @@ const getDragItemKey = (item: TableSettingsDragItem<T>): string | number => {
 const setStateColumns = (cols: ITableSettingsItems<T>[]): void => {
   // Приведение компенсирует Vue UnwrapRef для generic-поля field.
   state.columns = cols as typeof state.columns;
+};
+
+/**
+ * Читает локальный список колонок в исходном generic-типе.
+ * @returns Текущие колонки в порядке отображения.
+ */
+const getStateColumns = (): ITableSettingsItems<T>[] => {
+  // Runtime-структура не меняется, приводится только тип TypeScript.
+  return state.columns as unknown as ITableSettingsItems<T>[];
 };
 
 /**
@@ -462,7 +501,7 @@ const initColumns = (cols: ITableSettingsItems<T>[] = []): void => {
  */
 const handleSearch = (key: string): void => {
   // Сохраняем прежнее поведение: поиск сбрасывает выбранные колонки.
-  state.checkColumns.clear();
+  getStateCheckColumns().clear();
 
   if (key !== '') {
     // Фильтруем исходные колонки без мутации props.
@@ -472,9 +511,7 @@ const handleSearch = (key: string): void => {
         .split(' ')
         .every(val => {
           // Для поиска используем перевод, если он настроен.
-          const field = props.translationPrefix
-            ? $tt(`${props.translationPrefix}.${col.field}`)
-            : col.label;
+          const field = col.label;
 
           // Каждое слово из строки поиска должно входить в название.
           return field.toLowerCase().includes(val);
@@ -502,6 +539,21 @@ const handleChangeOrder = (): void => {
   applyColumnsOrder(columns);
 };
 
+/**
+ * Сбрасывает локальный выбор и сообщает родителю об отмене.
+ */
+const handleCancel = (): void => {
+  // Очищаем выбранные колонки в локальном состоянии.
+  getStateCheckColumns().clear();
+
+  // Родитель закрывает/откатывает настройки.
+  emits('unmount-cancel');
+};
+
+const handleSave = (): void => {
+  emits('unmount-save', getStateColumns());
+};
+
 watch(
   () => state.searchString,
   () => {
@@ -509,17 +561,6 @@ watch(
     handleSearch(state.searchString);
   }
 );
-
-/**
- * Сбрасывает локальный выбор и сообщает родителю об отмене.
- */
-const handleCancel = (): void => {
-  // Очищаем выбранные колонки в локальном состоянии.
-  state.checkColumns.clear();
-
-  // Родитель закрывает/откатывает настройки.
-  emits('unmount-cancel');
-};
 
 watch(
   () => props.columns,
@@ -644,6 +685,7 @@ p.export-table__description {
 }
 
 .export-table__group-cell_draggable {
+  color: var(--text-light-color);
   grid-column: 2;
   justify-content: center;
   box-shadow:

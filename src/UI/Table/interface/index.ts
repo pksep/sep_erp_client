@@ -53,7 +53,7 @@ export interface ITableSettingsProps<T extends string | number, ExportElements>
   columns?: ITableSettingsItems<T>[];
   elements?: ExportElements[];
   checkColumns?: Set<T>;
-  onUnmountPrint?: () => void;
+  disabledAction?: boolean;
 }
 
 export interface ITableSettingsItems<T extends string | number> {
@@ -64,7 +64,8 @@ export interface ITableSettingsItems<T extends string | number> {
   rowspan?: number;
 }
 
-export interface ITableSettingsEmits {
-  (e: 'unmount-select', item: Set<string | number>): void;
+export interface ITableSettingsEmits<T extends string | number> {
+  (e: 'unmount-select', item: Set<T>): void;
+  (e: 'unmount-save', item: ITableSettingsItems<T>[]): void;
   (e: 'unmount-cancel'): void;
 }

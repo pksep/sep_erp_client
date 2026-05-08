@@ -110,23 +110,13 @@
               class="task-by-user__select"
               :check-columns="state.selectedColumns"
               :columns="state.exportColumns"
+              :disabled-actions="isSending"
               @unmount-cancel="handleCloseSelectColumns"
+              @unmount-save="handleSaveConfig"
               @unmount-select="unmountSelectColumn"
             >
               <template #description>
                 Укажите какие столбцы будут отображаться в таблице
-              </template>
-
-              <template #active-button>
-                <YButton
-                  data-testid="TaskByUser-Content-List-Buttons-PrintButton"
-                  data-tour-id="TaskByUser-PrintButton"
-                  size="small"
-                  :disabled="isSending"
-                  @click="handleSaveConfig"
-                >
-                  Сохранить
-                </YButton>
               </template>
             </TableSettings>
           </ShiftTransition>
@@ -433,13 +423,16 @@ const handleCloseSelectColumns = (): void => {
   handleClose();
 };
 
-const handleSaveConfig = async (): Promise<void> => {
+const handleSaveConfig = async (
+  results: ITableSettingsItems<tablesEnumConfig>[]
+): Promise<void> => {
   const items: ITableConfigItem[] = [];
 
-  state.exportColumns.forEach(item => {
+  results.forEach(item => {
     items.push({
       columnName: item.field,
-      isShow: state.selectedColumns.has(item.field)
+      isShow: state.selectedColumns.has(item.field),
+      position: item.position
     });
   });
 
