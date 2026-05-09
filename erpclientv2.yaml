@@ -3,10 +3,10 @@
   cycles: 1
   deleted: 8
   inserted: 8
-  seconds: 15.473473555
+  seconds: 31.887223654
   version: 0.60.0
   what: judges-summary
-  when: 2026-05-08 23:34:43.827463009 Z
+  when: 2026-05-09 01:21:42.393545239 Z
 - _id: 1
   _job: 22134392999
   _time: 2026-02-18 09:40:14.372892980 Z
@@ -78957,11 +78957,11 @@
   what: assessment
   when: 2026-05-08 18:57:38.099482993 Z
 - _id: 4207
-  _job: 25582789548
-  _time: 2026-05-08 22:34:48.841365678 Z
+  _job: 25587543668
+  _time: 2026-05-09 01:21:15.278673497 Z
   _version: 0.19.6/0.60.0/0.17.11
   earliest_issue_was_found: 1
-  events_were_scanned: 11609029759
+  events_were_scanned: 11611923260
   latest_issue_was_found: 1799
   merges_were_scanned: 1423
   min_issue_was_found: 961
