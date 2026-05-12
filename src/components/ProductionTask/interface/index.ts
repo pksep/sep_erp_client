@@ -131,7 +131,11 @@ export interface IExecutiveTableProps extends IDataTestidProp, ITableProps {
   totalInfo?: IExecutiveBodyTotalProps;
 }
 
-export interface IExecutiveTableNewProps extends IDataTestidProp, ITableProps {
+export interface IExecutiveTableNewProps
+  extends IDataTestidProp,
+    ITableProps,
+    ITableSelectProps,
+    ITableSortProps {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
   totalInfo?: IExecutiveBodyTotalProps;

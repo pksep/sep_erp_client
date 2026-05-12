@@ -219,7 +219,7 @@ const { range, handleChange: handleChangeRange } = useCalendar({
 });
 
 type TableConfigItemWithPosition = ITableConfigItem & {
-  position?: number;
+  dataTourId?: string;
 };
 
 const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
@@ -309,20 +309,17 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     label: 'Дата исполнения',
     field: tablesEnumConfig.totalTimePerItem,
     position: 22,
-    idx: 0,
     rowspan: 3
   },
   {
     label: 'Время ч/мин',
     field: tablesEnumConfig.totalTime,
-    position: 23,
-    idx: 1
+    position: 23
   },
   {
     label: 'Кол-во, собрано',
     field: tablesEnumConfig.totalRemainingTime,
-    position: 24,
-    idx: 2
+    position: 24
   }
 ];
 
@@ -407,7 +404,7 @@ const sortTableConfigByPosition = (
   return config
     .map((item, index) => ({
       item,
-      position: getTableConfigPosition(item, index)
+      position: item.position ?? index
     }))
     .sort((firstItem, secondItem) => {
       // Сортируем по рассчитанной позиции.

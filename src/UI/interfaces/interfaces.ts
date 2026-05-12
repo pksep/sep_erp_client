@@ -51,6 +51,7 @@ export interface ITableSortItem<T extends string | number = string> {
   headerLabel: (data?: any) => VNodeChild;
   width?: number;
   render: (data?: any) => VNodeChild;
+  dataTestId?: string;
 }
 
 export interface ITableLoadProps {
