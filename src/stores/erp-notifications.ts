@@ -12,6 +12,121 @@ const bc = new BroadcastChannel('notifications-channel');
 const TAB_ID = uuidv4();
 const PAGE_SIZE = 20;
 const NOTIFICATION_LIMIT = 50;
+const PUSH_NOTIFICATION_POOL_STORAGE_KEY = 'erp-push-notification-pool';
+const PUSH_NOTIFICATION_NON_SYSTEM_CUTOFF_STORAGE_KEY =
+  'erp-push-notification-non-system-cutoff';
+
+/**
+ * Читает пул popup-уведомлений из localStorage.
+ */
+const getStoredPushNotificationPool = (): INotification[] => {
+  if (typeof window === 'undefined') {
+    return [];
+  }
+
+  const rawNotificationPool = window.localStorage.getItem(
+    PUSH_NOTIFICATION_POOL_STORAGE_KEY
+  );
+
+  if (!rawNotificationPool) {
+    return [];
+  }
+
+  try {
+    const notificationPool = JSON.parse(rawNotificationPool);
+
+    if (!Array.isArray(notificationPool)) {
+      window.localStorage.removeItem(PUSH_NOTIFICATION_POOL_STORAGE_KEY);
+      return [];
+    }
+
+    return notificationPool as INotification[];
+  } catch (error) {
+    console.error(
+      'Ошибка чтения пула popup-уведомлений из localStorage:',
+      error
+    );
+    window.localStorage.removeItem(PUSH_NOTIFICATION_POOL_STORAGE_KEY);
+
+    return [];
+  }
+};
+
+/**
+ * Сохраняет пул popup-уведомлений в localStorage.
+ *
+ * @param notifications Актуальный пул popup-уведомлений.
+ */
+const persistPushNotificationPool = (notifications: INotification[]): void => {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  if (!notifications.length) {
+    window.localStorage.removeItem(PUSH_NOTIFICATION_POOL_STORAGE_KEY);
+    return;
+  }
+
+  window.localStorage.setItem(
+    PUSH_NOTIFICATION_POOL_STORAGE_KEY,
+    JSON.stringify(notifications)
+  );
+};
+
+/**
+ * Читает границу показа несистемных popup-уведомлений из localStorage.
+ */
+const getStoredNonSystemPushNotificationCutoff = (): string | null => {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+
+  const cutoff = window.localStorage.getItem(
+    PUSH_NOTIFICATION_NON_SYSTEM_CUTOFF_STORAGE_KEY
+  );
+
+  if (!cutoff) {
+    return null;
+  }
+
+  return Number.isNaN(new Date(cutoff).getTime()) ? null : cutoff;
+};
+
+/**
+ * Сохраняет границу, после которой разрешено показывать несистемные popup-уведомления.
+ *
+ * @param cutoffIsoString ISO-дата последнего прочитанного нового несистемного уведомления.
+ */
+const persistNonSystemPushNotificationCutoff = (
+  cutoffIsoString: string | null
+): void => {
+  if (typeof window === 'undefined') {
+    return;
+  }
+
+  if (!cutoffIsoString) {
+    window.localStorage.removeItem(
+      PUSH_NOTIFICATION_NON_SYSTEM_CUTOFF_STORAGE_KEY
+    );
+    return;
+  }
+
+  window.localStorage.setItem(
+    PUSH_NOTIFICATION_NON_SYSTEM_CUTOFF_STORAGE_KEY,
+    cutoffIsoString
+  );
+};
+
+/**
+ * Сортирует уведомления по времени создания от новых к старым.
+ */
+const sortNotificationsByCreatedAt = (
+  items: INotification[]
+): INotification[] => {
+  return [...items].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+};
 
 /**
  * Сортирует уведомления так, чтобы непрочитанные были сверху.
@@ -31,6 +146,13 @@ export const useNotificationStore = defineStore('notification', () => {
   const unreadCount = ref(0);
   const isLoading = ref(false);
   const hasMore = ref(true);
+  const pushNotificationPool = ref<INotification[]>(
+    getStoredPushNotificationPool()
+  );
+  const nonSystemPushNotificationCutoff = ref<string | null>(
+    getStoredNonSystemPushNotificationCutoff()
+  );
+  const pushNotificationsKey = ref(0);
 
   let socket: Socket | null = null;
   let notificationQueue: INotification[] = [];
@@ -62,6 +184,128 @@ export const useNotificationStore = defineStore('notification', () => {
 
   const getNotifications = computed(() => notifications.value);
   const getUnreadCount = computed(() => unreadCount.value);
+  const getPushNotifications = computed(() => {
+    const unreadSystemNotifications = sortNotificationsByCreatedAt(
+      pushNotificationPool.value.filter(notification => notification.isSystem)
+    );
+    const latestUnreadNonSystemNotification =
+      sortNotificationsByCreatedAt(
+        pushNotificationPool.value.filter(notification => {
+          if (notification.isSystem) {
+            return false;
+          }
+
+          if (!nonSystemPushNotificationCutoff.value) {
+            return true;
+          }
+
+          // Старые несистемные уведомления не должны возвращаться после чтения более нового несистемного уведомления.
+          return (
+            new Date(notification.createdAt).getTime() >
+            new Date(nonSystemPushNotificationCutoff.value).getTime()
+          );
+        })
+      )[0] ?? null;
+
+    if (!latestUnreadNonSystemNotification) {
+      return unreadSystemNotifications;
+    }
+
+    return [latestUnreadNonSystemNotification, ...unreadSystemNotifications];
+  });
+  const getPushNotificationsKey = computed(() => pushNotificationsKey.value);
+
+  /**
+   * Нормализует пул popup-уведомлений и сохраняет его в реактивном состоянии
+   */
+  const setPushNotificationPool = (notificationPool: INotification[]): void => {
+    const normalizedNotificationPool = sortNotificationsByCreatedAt(
+      Array.from(
+        new Map(
+          notificationPool
+            .filter(notification => !notification.isRead)
+            .map(notification => [notification.uuid, notification])
+        ).values()
+      )
+    );
+
+    // Храним весь пул непрочитанных уведомлений, чтобы отдельно управлять отображением системных и несистемных popup-уведомлений.
+    pushNotificationPool.value = normalizedNotificationPool;
+    persistPushNotificationPool(normalizedNotificationPool);
+  };
+
+  /**
+   * Добавляет новые websocket-уведомления в пул popup-уведомлений
+   */
+  const mergePushNotificationPool = (
+    incomingNotifications: INotification[]
+  ): void => {
+    const unreadIncomingNotifications = incomingNotifications.filter(
+      notification => !notification.isRead
+    );
+
+    if (!unreadIncomingNotifications.length) {
+      return;
+    }
+
+    setPushNotificationPool([
+      ...pushNotificationPool.value,
+      ...unreadIncomingNotifications
+    ]);
+
+    pushNotificationsKey.value += 1;
+  };
+
+  /**
+   * Удаляет уведомление из пула popup-уведомлений
+   */
+  const removePushNotification = (notificationUuid: string): void => {
+    setPushNotificationPool(
+      pushNotificationPool.value.filter(
+        notification => notification.uuid !== notificationUuid
+      )
+    );
+  };
+
+  /**
+   * Возвращает самое новое непрочитанное несистемное popup-уведомление
+   */
+  const getLatestUnreadNonSystemPushNotification = (): INotification | null => {
+    return (
+      sortNotificationsByCreatedAt(
+        pushNotificationPool.value.filter(
+          notification => !notification.isSystem
+        )
+      )[0] ?? null
+    );
+  };
+
+  /**
+   * Обновляет границу отображения несистемных popup-уведомлений
+   */
+  const setNonSystemPushNotificationCutoff = (
+    cutoffIsoString: string | null
+  ): void => {
+    nonSystemPushNotificationCutoff.value = cutoffIsoString;
+    persistNonSystemPushNotificationCutoff(cutoffIsoString);
+  };
+
+  /**
+   * Удаляет все несистемные уведомления из popup-пула.
+   */
+  const removeNonSystemPushNotifications = (): void => {
+    setPushNotificationPool(
+      pushNotificationPool.value.filter(notification => notification.isSystem)
+    );
+  };
+
+  /**
+   * Полностью очищает пул popup-уведомлений.
+   */
+  const clearPushNotifications = (): void => {
+    setPushNotificationPool([]);
+    setNonSystemPushNotificationCutoff(null);
+  };
 
   /**
    * Настройка синхронизации непрочитанных уведомлений между вкладками.
@@ -191,6 +435,9 @@ export const useNotificationStore = defineStore('notification', () => {
         notifications.value.unshift(item);
       });
 
+      // Обновляем пул popup только после обонащения уведомления
+      mergePushNotificationPool(enrichedNotifications);
+
       if (notifications.value.length > NOTIFICATION_LIMIT) {
         notifications.value.length = NOTIFICATION_LIMIT;
       }
@@ -243,6 +490,11 @@ export const useNotificationStore = defineStore('notification', () => {
    */
   const markRead = async (notificationUuid: string): Promise<void> => {
     try {
+      const latestUnreadNonSystemPushNotification =
+        getLatestUnreadNonSystemPushNotification();
+      const shouldHideAllNonSystemPushNotifications =
+        latestUnreadNonSystemPushNotification?.uuid === notificationUuid;
+
       await api.markAsRead(notificationUuid);
 
       const item = notifications.value.find(
@@ -251,6 +503,16 @@ export const useNotificationStore = defineStore('notification', () => {
 
       if (item) {
         item.isRead = true;
+      }
+
+      // Если пользователь прочитал самое новое несистемное popup-уведомление, более старые несистемные больше не показываем. Системные оставляем
+      if (shouldHideAllNonSystemPushNotifications) {
+        setNonSystemPushNotificationCutoff(
+          latestUnreadNonSystemPushNotification?.createdAt ?? null
+        );
+        removeNonSystemPushNotifications();
+      } else {
+        removePushNotification(notificationUuid);
       }
 
       const count = await loadUnreadCount();
@@ -335,6 +597,8 @@ export const useNotificationStore = defineStore('notification', () => {
     readNotifications,
     getNotifications,
     getUnreadCount,
+    getPushNotifications,
+    getPushNotificationsKey,
     initCrossTabSync,
     setUnreadCount,
     syncUnreadCount,
@@ -347,6 +611,7 @@ export const useNotificationStore = defineStore('notification', () => {
     loadUnreadCount,
     markRead,
     setupWebSockets,
-    cleanupWebSockets
+    cleanupWebSockets,
+    clearPushNotifications
   };
 });
