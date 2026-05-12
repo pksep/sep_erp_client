@@ -85,7 +85,11 @@
                       :style="{ gridRow: `1 / span ${item.columns.length}` }"
                     >
                       <div
-                        class="export-table__wrapper drag-handle_active"
+                        class="export-table__wrapper"
+                        :class="{
+                          'drag-handle_active': !item.disabled,
+                          'drag-handle_disabled': item.disabled
+                        }"
                         :data-testid="`${dataTestid}-Tbody-TdDrag${pIdx}-Div`"
                       >
                         <YIcon
@@ -193,6 +197,7 @@ const emits = defineEmits<ITableSettingsEmits<T>>();
 type TableSettingsDragItem<T extends string | number> = {
   columns: ITableSettingsItems<T>[];
   id: string | number;
+  disabled: boolean;
 };
 
 const state = reactive<{
@@ -443,7 +448,8 @@ const createDragItems = (
     // vuedraggable будет переставлять этот блок как один элемент.
     items.push({
       columns,
-      id: getColumnKey(column)
+      id: getColumnKey(column),
+      disabled: Boolean(column.disabled)
     });
 
     // Пропускаем строки, которые уже попали в текущий блок.

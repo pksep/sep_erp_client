@@ -34,10 +34,11 @@
           :page="state.page"
           :search-string="state.searchString"
           :selected-columns="state.selectedColumns"
+          :sort-arr="visibleColumns"
           :total-remaining-time="state.totalRemainingTime"
           :total-time="state.totalTime"
           :total-time-per-item="state.totalTimePerItem"
-          :type-operation-id="state.filters?.typeOperationId"
+          :type-operation-ids="state.filters?.typeOperationIds"
           @unmount-change-operations="unmountChangeOperations"
           @unmount-pagination="handlePaginate"
           @unmount-search="handleSearch"
@@ -45,31 +46,20 @@
       </div>
 
       <ShiftTransition>
-        <ExportTable
+        <TableSettings
           v-if="isOpen"
           class="online-tablo__select"
           :check-columns="state.selectedColumns"
           :columns="state.exportColumns"
+          :disabled-action="isSending"
           @unmount-cancel="handleCloseSelectColumns"
+          @unmount-save="handleSaveConfig"
           @unmount-select="unmountSelectColumn"
         >
           <template #description>
             Укажите какие столбцы будут отображаться в таблице
           </template>
-
-          <template #active-button>
-            <YButton
-              class="online-tablo__button"
-              data-testid="OnlineBoardProductionMO-Content-WithFilters-Buttons-PrintButton"
-              data-tour-id="OnlineBoardProductionMO-PrintButton"
-              size="small"
-              :disabled="isSending"
-              @click="handleSaveConfig"
-            >
-              Сохранить
-            </YButton>
-          </template>
-        </ExportTable>
+        </TableSettings>
       </ShiftTransition>
     </div>
 
@@ -110,12 +100,11 @@ import { useTour } from '@/extensions/use-tour';
 import { boardProductionMOTour } from '@/views/OnlineBoard/board-production-mo.tour';
 import { useOnboardingStore } from '@/stores/onboarding';
 import useSelectTablePrint from '@/UI/ExportTable/extensions/use-export-table';
-import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
-import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import TableSettings from '@/UI/Table/TableSettings.vue';
 import { handleScroll } from '@/utils/pagination';
 import useFilters from '@/extensions/filters/use-filter';
 import {
@@ -123,6 +112,7 @@ import {
   IOnlineBoardQueryProps,
   parseOnlineBoardFilters
 } from '@/views/OnlineBoard/query';
+import { ITableSettingsItems } from '@/UI/Table/interface';
 
 useTour('board-production-mo', boardProductionMOTour);
 
@@ -151,6 +141,108 @@ const initialFilters = parseOnlineBoardFilters(
   props as unknown as IOnlineBoardQueryProps
 );
 
+const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
+  {
+    label: '№',
+    field: tablesEnumConfig.number,
+    position: 0
+  },
+  {
+    label: 'Номер ПЗ сборки',
+    field: tablesEnumConfig.relativeProductionTaskId,
+    position: 1
+  },
+  {
+    label: 'Дата выполнения ПЗ',
+    field: tablesEnumConfig.productionTaskDueDate,
+    position: 2
+  },
+  {
+    label: 'Изображение',
+    field: tablesEnumConfig.image,
+    position: 3
+  },
+  {
+    label: 'Обозначение',
+    field: tablesEnumConfig.designation,
+    position: 4
+  },
+  {
+    label: 'Наименование',
+    field: tablesEnumConfig.name,
+    position: 5
+  },
+  {
+    label: 'Начало работ по ПЗ сборки',
+    field: tablesEnumConfig.startTime,
+    position: 6
+  },
+  {
+    label: 'Требуемое время готовности',
+    field: tablesEnumConfig.calculatedCreateTime,
+    position: 7
+  },
+  {
+    label: 'Расчетная дата изготовления',
+    field: tablesEnumConfig.calculateNeedsTime,
+    position: 8
+  },
+  {
+    label: 'Дефицит по ПЗ',
+    field: tablesEnumConfig.deficitByProductionTask,
+    position: 9
+  },
+  {
+    label: 'Заказано по ПЗ МО',
+    field: tablesEnumConfig.orderedByProduction,
+    position: 10
+  },
+  {
+    label: 'Заказано',
+    field: tablesEnumConfig.ordered,
+    position: 11
+  },
+  {
+    label: 'Операции (кол-во)',
+    field: tablesEnumConfig.operationsLength,
+    position: 12
+  },
+  {
+    label: 'Операции',
+    field: tablesEnumConfig.operationList,
+    position: 13
+  },
+  {
+    label: '1 шт',
+    field: tablesEnumConfig.totalTimePerItem,
+    position: 14,
+    rowspan: 3,
+    disabled: true
+  },
+  {
+    label: 'Все',
+    field: tablesEnumConfig.totalTime,
+    position: 15,
+    disabled: true
+  },
+  {
+    label: 'Оставшиеся',
+    field: tablesEnumConfig.totalRemainingTime,
+    position: 16,
+    disabled: true
+  }
+];
+
+/**
+ * Создает независимую копию дефолтных колонок настроек.
+ * @returns Колонки настроек в базовом порядке.
+ */
+const cloneDefaultExportColumns =
+  (): ITableSettingsItems<tablesEnumConfig>[] => {
+    // Копия нужна, чтобы state не мутировал общий дефолтный массив.
+    return defaultExportColumns.map(column => ({ ...column }));
+  };
+
 const state = reactive<{
   page: number;
   searchString: string;
@@ -168,7 +260,7 @@ const state = reactive<{
   totalTime: number;
   totalRemainingTime: number;
   selectedColumns: Set<tablesEnumConfig>;
-  exportColumns: IExportTableItems<tablesEnumConfig>[];
+  exportColumns: ITableSettingsItems<tablesEnumConfig>[];
 }>({
   page: 0,
   searchString: props.q || '',
@@ -188,92 +280,7 @@ const state = reactive<{
   totalRemainingTime: 0,
   itemsTotalCount: 0,
   selectedColumns: new Set(),
-  exportColumns: [
-    {
-      label: '№',
-      field: tablesEnumConfig.number
-    },
-
-    {
-      label: 'Номер ПЗ сборки',
-      field: tablesEnumConfig.relativeProductionTaskId
-    },
-
-    {
-      label: 'Дата выполнения ПЗ',
-      field: tablesEnumConfig.productionTaskDueDate
-    },
-
-    {
-      label: 'Изображение',
-      field: tablesEnumConfig.image
-    },
-
-    {
-      label: 'Обозначение',
-      field: tablesEnumConfig.designation
-    },
-
-    {
-      label: 'Наименование',
-      field: tablesEnumConfig.name
-    },
-
-    {
-      label: 'Начало работ по ПЗ сборки',
-      field: tablesEnumConfig.startTime
-    },
-
-    {
-      label: 'Требуемое время готовности',
-      field: tablesEnumConfig.calculatedCreateTime
-    },
-
-    {
-      label: 'Расчетная дата изготовления',
-      field: tablesEnumConfig.calculateNeedsTime
-    },
-
-    {
-      label: 'Дефицит по ПЗ',
-      field: tablesEnumConfig.deficitByProductionTask
-    },
-
-    {
-      label: 'Заказано по ПЗ МО',
-      field: tablesEnumConfig.orderedByProduction
-    },
-
-    {
-      label: 'Заказано',
-      field: tablesEnumConfig.ordered
-    },
-
-    {
-      label: 'Операции (кол-вол)',
-      field: tablesEnumConfig.operationsLength
-    },
-
-    {
-      label: 'Операции',
-      field: tablesEnumConfig.operationList
-    },
-
-    {
-      label: '1 шт',
-      field: tablesEnumConfig.totalTimePerItem
-    },
-
-    {
-      label: 'Все',
-      field: tablesEnumConfig.totalTime
-    },
-
-    {
-      label: 'Оставшиеся',
-      field: tablesEnumConfig.totalRemainingTime
-    }
-  ]
+  exportColumns: cloneDefaultExportColumns()
 });
 
 /**
@@ -289,11 +296,130 @@ const syncQueries = (): void => {
   );
 };
 
-const visibleColumns = computed<tablesEnumConfig[]>(
-  () =>
-    configTables.value?.metalworking_deficit_by_assemble
-      ?.filter(item => item.isShow)
-      ?.map(item => item.columnName) || metalDeficitByAssembleTableConfig
+/**
+ * Возвращает конфиг таблицы онлайн-доски МО по ПЗ сборки.
+ * @returns Конфиг таблицы из store или пустой массив.
+ */
+const getProductionMOConfig = (): ITableConfigItem[] => {
+  // Конфиг может быть еще не загружен, поэтому используем пустой массив.
+  return (configTables.value?.metalworking_deficit_by_assemble ??
+    []) as ITableConfigItem[];
+};
+
+/**
+ * Сортирует конфиг таблицы по сохраненной позиции.
+ * @param config - Конфиг таблицы.
+ * @returns Отсортированный конфиг.
+ */
+const sortTableConfigByPosition = (
+  config: ITableConfigItem[]
+): ITableConfigItem[] => {
+  // Индекс нужен как fallback для старого конфига без position.
+  return config
+    .map((item, index) => ({
+      item,
+      position: item.position ?? index
+    }))
+    .sort((firstItem, secondItem) => {
+      // position является источником пользовательского порядка.
+      return firstItem.position - secondItem.position;
+    })
+    .map(({ item }) => item);
+};
+
+/**
+ * Создает список колонок настроек в порядке сохраненного конфига.
+ * @param config - Конфиг таблицы.
+ * @returns Колонки для TableSettings.
+ */
+const createExportColumnsByConfig = (
+  config: ITableConfigItem[]
+): ITableSettingsItems<tablesEnumConfig>[] => {
+  // Дефолтные колонки остаются источником label и дополнительных настроек.
+  const columnsByField = new Map(
+    cloneDefaultExportColumns().map(column => [column.field, column])
+  );
+
+  // Использованные поля нужны, чтобы не продублировать колонки ниже.
+  const usedFields = new Set<tablesEnumConfig>();
+
+  const configColumns = sortTableConfigByPosition(config).flatMap(
+    (configItem, index) => {
+      // Берем полное описание колонки из дефолтного списка.
+      const column = columnsByField.get(configItem.columnName);
+
+      if (!column) {
+        // Неизвестные старые поля игнорируем.
+        return [];
+      }
+
+      // Запоминаем, что колонка уже добавлена из конфига.
+      usedFields.add(configItem.columnName);
+
+      return [
+        {
+          ...column,
+          position: configItem.position ?? index
+        }
+      ];
+    }
+  );
+
+  const missedColumns = cloneDefaultExportColumns().filter(column => {
+    // Колонки без field не участвуют в конфиге.
+    if (column.field === undefined) return true;
+
+    // Добавляем только поля, которых еще нет в configColumns.
+    return !usedFields.has(column.field);
+  });
+
+  // Итоговый массив должен иметь position в соответствии с реальным индексом.
+  return [...configColumns, ...missedColumns].map((column, index) => ({
+    ...column,
+    position: index
+  }));
+};
+
+/**
+ * Обновляет exportColumns в соответствии с текущим configTable.
+ * @param config - Конфиг таблицы.
+ */
+const syncExportColumnsByConfig = (
+  config: ITableConfigItem[] = getProductionMOConfig()
+): void => {
+  // Если конфига нет, возвращаем дефолтный порядок колонок.
+  state.exportColumns =
+    config.length > 0
+      ? createExportColumnsByConfig(config)
+      : cloneDefaultExportColumns();
+};
+
+const sortedColumns = computed<ITableConfigItem[]>(() => {
+  // visibleColumns и TableSettings используют одинаковую сортировку конфига.
+  return sortTableConfigByPosition(getProductionMOConfig());
+});
+
+const visibleColumns = computed<tablesEnumConfig[]>(() => {
+  // Пока конфиг не загружен, используем дефолтный набор колонок.
+  if (sortedColumns.value.length === 0)
+    return metalDeficitByAssembleTableConfig;
+
+  // Отображаем только включенные пользователем колонки.
+  return sortedColumns.value
+    .filter(item => item.isShow)
+    .map(item => item.columnName);
+});
+
+watch(
+  () => configTables.value?.metalworking_deficit_by_assemble,
+  config => {
+    // При загрузке или изменении конфига обновляем порядок TableSettings.
+    syncExportColumnsByConfig((config ?? []) as ITableConfigItem[]);
+  },
+  {
+    deep: true,
+    immediate: true
+  }
 );
 
 watch(isOpen, () => {
@@ -335,13 +461,13 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
       typeOperationIds: state.filters.typeOperationIds,
       employeIds: state.filters.employeIds,
       range: range,
+      assembleIds: [],
+      isOnlyDetalId: false,
       searchString: state.searchString,
       byParents: state.filters.byParents,
-      productionIds: undefined,
       byOrder: state.filters.byOrder,
       childrenByProductionTaskIds:
-        state.filters.childrenByProductionTaskIds || [],
-      userByProductioinTask: state.filters.userByProductioinTask
+        state.filters.childrenByProductionTaskIds || []
     };
 
     const res =
@@ -384,24 +510,36 @@ const handleCloseSelectColumns = (): void => {
   handleClose();
 };
 
-const handleSaveConfig = async (): Promise<void> => {
+const handleSaveConfig = async (
+  results: ITableSettingsItems<tablesEnumConfig>[] = state.exportColumns
+): Promise<void> => {
   const items: ITableConfigItem[] = [];
 
-  state.exportColumns.forEach(item => {
+  results.forEach(item => {
+    // Колонки без field не сохраняются в пользовательский configTable.
+    if (item.field === undefined) return;
+
     items.push({
       columnName: item.field,
-      isShow: state.selectedColumns.has(item.field)
+      isShow: state.selectedColumns.has(item.field),
+      position: item.position
     });
   });
 
   await tableStore.setConfigTable('metalworking_deficit_by_assemble', items);
 
+  syncExportColumnsByConfig(items);
+
   handleCloseSelectColumns();
 };
 
 const handleOpenSelectedVisible = (): void => {
+  state.selectedColumns = new Set();
+
   visibleColumns.value.forEach(item => {
+    // Выбираем только колонки, которые есть в текущем списке настроек.
     const existinsColumn = state.exportColumns.map(item => item.field);
+
     if (existinsColumn.includes(item)) {
       state.selectedColumns.add(item);
     }
