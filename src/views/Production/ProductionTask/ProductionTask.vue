@@ -13,9 +13,9 @@
         <YSwitch
           data-testid="ProductionTask-FilterByProductTask"
           data-tour-id="ProductionTask-TypeSwitch"
-          :default-item="false"
+          :default-value="selecteSwitchLabel"
           :disabled="state.loader"
-          :items="['Все', 'Сборка', 'Металлообработка']"
+          :items="types"
           @change="switchProductionOperationType"
         />
       </div>
@@ -195,6 +195,8 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { Loader } from '@pksep/yui';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { productionTaskTour } from './production-task.tour';
+import useFilters from '@/extensions/filters/use-filter';
+import { setQueryString } from '@/extensions/filters/query-filter-utils';
 
 const ModalSelectProductionType = defineAsyncComponent(
   () =>
@@ -209,9 +211,18 @@ const TaskByUsersTable = defineAsyncComponent(
   () => import('@/views/Production/ProductionTask/TaskByUsersTable.vue')
 );
 
+const { setQueries } = useFilters();
+
 const router = useRouter();
 const onboardingStore = useOnboardingStore();
 const { startThisTour } = useTour('production-task-tour', productionTaskTour);
+
+const props = defineProps<{
+  type?: StockOrderType;
+  status?: StatusProductionTaskEnum;
+  q?: string;
+}>();
+
 const usersStore = useUsersStore();
 const productionTaskStore = useProductionTaskStore();
 const {
@@ -222,7 +233,10 @@ const {
   unmountChangeStatus,
   unmountSearchValue,
   unmountPaginate,
-  deleteItem
+  deleteItem,
+  types,
+  handleSwitch,
+  selecteSwitchLabel
 } = useTaskTable({
   decorators: {
     fetch: calle => {
@@ -235,6 +249,11 @@ const {
         }
       };
     }
+  },
+  filters: {
+    type: props.type,
+    status: props.status,
+    searchString: props.q
   }
 });
 
@@ -418,20 +437,18 @@ const fetchTOpeartionList = async (
  * @param data
  */
 const switchProductionOperationType = async (
-  data: ISwitchEmitItem<number>
+  data: ISwitchEmitItem<StockOrderType>
 ): Promise<void> => {
   if (state.loader) return;
   // очищаем данные
   clearPagination();
   // в завивисимости от индекса меняем тип
-  if (data.index === 0) {
-    stateTaskTable.productionOperationType = null;
-  } else if (data.index === 1) {
-    stateTaskTable.productionOperationType = StockOrderType.ass;
-  } else if (data.index === 2) {
-    stateTaskTable.productionOperationType = StockOrderType.metall;
-  }
+  stateTaskTable.productionOperationType = handleSwitch(data);
   state.loader = true;
+
+  setQueries({
+    type: setQueryString(stateTaskTable.productionOperationType)
+  });
   // подгружаем задачи
   await fetchProductionTask();
   //  подгружаем операции и пользователей

@@ -1,7 +1,6 @@
 <template>
   <ModalRight
     class="modal-production-task-by-parents"
-    width="953px"
     :data-testid
     :loader="state.loader"
     :open
@@ -317,6 +316,7 @@ watch(
 
 <style scoped>
 .modal-production-task-by-parents {
+  max-width: 1053px;
   color: var(--text-color);
 }
 .modal-production-task-by-parents__content,

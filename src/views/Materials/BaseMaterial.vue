@@ -92,6 +92,7 @@ import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
 import { computed, defineAsyncComponent, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
+import type { LocationQueryValue } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import type { ModelMaterial } from '@pksep/zod-shared';
@@ -102,6 +103,18 @@ import { baseMaterialsTour } from './basematerials.tour';
 const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
 );
+
+type QueryProp = LocationQueryValue | LocationQueryValue[];
+
+defineProps<{
+  materialInstans?: QueryProp;
+  materialAttention?: QueryProp;
+  materialDate?: QueryProp;
+  materialOwn?: QueryProp;
+  materialTypeQ?: QueryProp;
+  materialSubTypeQ?: QueryProp;
+  materialQ?: QueryProp;
+}>();
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();

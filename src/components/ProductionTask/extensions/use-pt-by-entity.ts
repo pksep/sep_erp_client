@@ -19,7 +19,8 @@ const usePTByEntity = () => {
           equipmentId: task.equipmentId,
           userId: task.userId,
           items: [],
-          type: task.relativeType as IzdType
+          type: task.relativeType as IzdType,
+          calculateStartTime: task.calculateStartTime
         });
       } else {
         isExist = true;
@@ -33,6 +34,15 @@ const usePTByEntity = () => {
           new Date(mapItem.startTime) > new Date(task.startTime)
             ? task.startTime?.toString()
             : mapItem.startTime;
+
+        mapItem.calculateStartTime = task.calculateStartTime
+          ? mapItem.calculateStartTime
+            ? new Date(mapItem.calculateStartTime) >
+              new Date(task.calculateStartTime)
+              ? task.calculateStartTime?.toString()
+              : mapItem.calculateStartTime
+            : task.calculateStartTime
+          : mapItem.calculateStartTime;
       }
 
       let typeLabel: string = ProductTypeEnum.cbed;

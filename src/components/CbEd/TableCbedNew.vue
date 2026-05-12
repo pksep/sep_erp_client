@@ -11,6 +11,7 @@
       :list-cbed="props.listCbed"
       :loader="state.loader"
       :refetch-data="props.refetchData"
+      :search-string="props.searchString"
       :total-items-count="cbedStore.totalCbedCount"
       :with-operations-items-count="state.withOperationsCbedCount.length"
       @clear-all-items-mutation="cbedStore.clearAllCbed()"
@@ -119,6 +120,7 @@ watch(
 
 const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   state.unmountPaginationData = data;
+  emits('unmount-search', data.searchString);
   await updateDataFetch();
 };
 

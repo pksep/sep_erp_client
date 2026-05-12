@@ -109,7 +109,7 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
 
 const state = reactive({
   currentPage: 0,
-  searchData: '',
+  searchData: props.searchString || '',
   isScrolling: false,
   loader: false
 });

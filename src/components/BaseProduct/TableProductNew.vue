@@ -9,6 +9,7 @@
       :light="props.light"
       :loader="state.loader"
       :placeholder="$tt('tables.product.placeholder')"
+      :search-string="props.searchString"
       :title="$tt('tables.product.title')"
       :total-items-count="productStore.allProductsCount"
       :with-operations-items-count="state.withOperationsProductsCount.length"
@@ -132,6 +133,7 @@ watch(
 
 const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   state.unmountPaginationData = data;
+  emits('unmount-search', data.searchString);
   await updateDataFetch();
 };
 

@@ -60,6 +60,12 @@
               />
             </YTooltip>
 
+            <FilterStartTime
+              v-model="state.startTimeType"
+              data-testid="TaskByEquipment-Filter-StartTime"
+              is-posible-to-clear
+            />
+
             <SettingsChip
               v-model="isOpen"
               data-testid="TaskByEquipment-Content-LabelDateTime-Settings"
@@ -174,7 +180,8 @@ import {
   IGetByEquipment,
   ModelEquipment,
   tablesEnumConfig,
-  productionTaskByEquipmentTableConfig
+  productionTaskByEquipmentTableConfig,
+  WorkStartCalcTypeFilter
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
@@ -201,6 +208,7 @@ import { ITableConfigItem } from '@/stores/interfaces/tables';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import TableSettings from '@/UI/Table/TableSettings.vue';
 import { ITableSettingsItems } from '@/UI/Table/interface';
+import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -224,12 +232,24 @@ const { date, handleChange } = useCalendar({
 
 const { setQueries } = useFilters();
 
-const props = defineProps<{
-  startDate?: string | null;
-  endDate?: string | null;
-  taskId: string | null;
-  equipmentId: string | null;
-}>();
+const props = withDefaults(
+  defineProps<{
+    startDate?: string | null;
+    endDate?: string | null;
+    taskId: string | null;
+    equipmentId: string | null;
+    q?: string;
+    startTimeType?: WorkStartCalcTypeFilter;
+  }>(),
+  {
+    startDate: null,
+    endDate: null,
+    taskId: null,
+    equipmentId: null,
+    q: '',
+    startTimeType: null
+  }
+);
 
 const defaultRange: IRangeForDatePicker = {
   start: props.startDate ? new Date(props.startDate) : null,
@@ -349,10 +369,12 @@ const state = reactive<{
   tasks: IExecutiveTableItem[];
   totalInfo: IExecutiveBodyTotalProps;
   searchString: string;
+  startTimeType: WorkStartCalcTypeFilter | null;
   selectedColumns: Set<tablesEnumConfig>;
   exportColumns: ITableSettingsItems<tablesEnumConfig>[];
 }>({
   loader: true,
+  startTimeType: props.startTimeType,
   data: {
     positions: [],
     equipment: { name: '' },
@@ -370,7 +392,7 @@ const state = reactive<{
     remainingForPt: 0,
     timeToPrepare: 0
   },
-  searchString: '',
+  searchString: props.q,
   selectedColumns: new Set(),
   exportColumns: cloneDefaultExportColumns()
 });
@@ -829,7 +851,8 @@ const getData = async (equipmentId: number): Promise<void> => {
     equipmentId,
     taskId,
     range: range.value,
-    searchString: state.searchString
+    searchString: state.searchString,
+    workStartCalcTypeFilter: state.startTimeType || WorkStartCalcTypeFilter.all
   });
 };
 
@@ -886,17 +909,21 @@ const setPath = (): void => {
   setQueries({
     startDate: range.value?.start ? range.value?.start.toString() : null,
 
-    endDate: range.value?.end ? range.value?.end.toString() : null
+    endDate: range.value?.end ? range.value?.end.toString() : null,
+
+    startTimeType: state.startTimeType,
+    q: state.searchString
   });
 };
 
-watch(
-  () => state.searchString,
-  async () => {
-    const equipmentId = Number(route.params.equipmentId);
-    await setData(equipmentId);
-  }
-);
+watch([() => state.searchString, () => state.startTimeType], async () => {
+  state.loader = true;
+
+  const equipmentId = Number(route.params.equipmentId);
+  setPath();
+  await setData(equipmentId);
+  state.loader = false;
+});
 
 watch(
   () => configTables.value?.production_task_by_equipment,
@@ -1007,9 +1034,9 @@ onMounted(async () => {
 .task-by-equipment__filter {
   display: flex;
   font-size: 18px;
-  max-height: 44px;
   gap: 10px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {

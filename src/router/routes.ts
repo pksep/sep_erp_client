@@ -31,7 +31,10 @@ export const routes: RouteRecordRaw[] = [
         path: '',
         name: 'main',
         component: WorkTable,
-        meta: { title: 'Главная' }
+        meta: { title: 'Главная' },
+        props: route => ({
+          type: route.query.type
+        })
       },
 
       getMultyRoute(taskByToperationRoute, 'task-by-toperation'),
@@ -63,7 +66,13 @@ export const routes: RouteRecordRaw[] = [
     path: '/archive',
     name: 'archive',
     component: () => import('@/views/Archive/Archive.vue'),
-    meta: { title: 'Архив' }
+    meta: { title: 'Архив' },
+    props: route => ({
+      // Фильтр старта даты
+      type: route.query.type,
+
+      q: route.query.q
+    })
   },
 
   {
@@ -102,18 +111,62 @@ export const routes: RouteRecordRaw[] = [
     path: '/filebase',
     name: 'filebase',
     component: () => import('@/views/File/BaseFile.vue'),
+    props: route => ({
+      // Категория файлов
+      fileCategory: route.query.fileCategory,
+      // Тип файла
+      fileType: route.query.fileType,
+      // Поисковая строка
+      fileQ: route.query.fileQ
+    }),
     meta: { title: 'База Файлов' }
   },
   {
     path: '/contactbase',
     name: 'contactbase',
     component: () => import('@/views/Contact/BaseContacts.vue'),
+    props: route => ({
+      // Поисковая строка
+      contactQ: route.query.contactQ,
+      // Фильтр по отметке
+      contactAttention: route.query.contactAttention,
+      // Сортировка по дате
+      contactDate: route.query.contactDate,
+      // Фильтр "показать мои"
+      contactOwn: route.query.contactOwn,
+      // Фильтр по входящему поставщику
+      contactInboundSupplier: route.query.contactInboundSupplier,
+      // Выбранные типы компаний контакта
+      contactTypes: route.query.contactTypes,
+      // Выбранные компании
+      contactCompanyIds: route.query.contactCompanyIds
+    }),
     meta: { title: 'База контактов' }
   },
   {
     path: '/companybase',
     name: 'companybase',
     component: () => import('@/views/Company/BaseCompany.vue'),
+    props: route => ({
+      // Поисковая строка
+      companyQ: route.query.companyQ,
+      // Фильтр по отметке
+      companyAttention: route.query.companyAttention,
+      // Сортировка по дате
+      companyDate: route.query.companyDate,
+      // Фильтр "показать мои"
+      companyOwn: route.query.companyOwn,
+      // Выбранные типы компаний
+      companyTypes: route.query.companyTypes,
+      // Выбранное оборудование
+      companyEquipmentIds: route.query.companyEquipmentIds,
+      // Выбранные инструменты
+      companyInstrumentIds: route.query.companyInstrumentIds,
+      // Выбранная техника и инвентарь
+      companyInventaryIds: route.query.companyInventaryIds,
+      // Выбранные материалы
+      companyMaterialIds: route.query.companyMaterialIds
+    }),
     meta: { title: 'База компаний' }
   },
 

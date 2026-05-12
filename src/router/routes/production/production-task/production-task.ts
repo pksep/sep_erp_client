@@ -8,7 +8,12 @@ const productionTaskChildren: RouteRecordRaw[] = [
     path: '',
     name: 'production-task',
     component: () =>
-      import('@/views/Production/ProductionTask/ProductionTask.vue')
+      import('@/views/Production/ProductionTask/ProductionTask.vue'),
+    props: route => ({
+      type: route.query.type,
+      status: route.query.status,
+      q: route.query.q
+    })
   },
 
   {
@@ -36,7 +41,11 @@ const productionTaskChildren: RouteRecordRaw[] = [
       taskId: route.params.taskId,
 
       // Пользователь
-      userId: route.params.userId
+      userId: route.params.userId,
+
+      q: route.query.q,
+
+      startTimeType: route.query.startTimeType
     }),
     meta: { title: 'Производственное задание для пользователя' }
   },
@@ -57,7 +66,11 @@ const productionTaskChildren: RouteRecordRaw[] = [
       taskId: route.params.taskId,
 
       // Оборудование
-      equipmentId: route.params.equipmentId
+      equipmentId: route.params.equipmentId,
+
+      q: route.query.q,
+
+      startTimeType: route.query.startTimeType
     }),
     meta: { title: 'Производственное задание для оборудованию' }
   },

@@ -7,11 +7,7 @@
       data-tour-id="Filter-Attention"
       :class="[`filters__btn`, { active: state.isSortedByAttention }]"
       :data-testid="`${props.dataTestid}-SortByAttention`"
-      @click="
-        () => {
-          state.isSortedByAttention = !state.isSortedByAttention;
-        }
-      "
+      @click="toggleFilter('isSortedByAttention')"
     >
       Фильтровать по отметке
     </button>
@@ -19,11 +15,7 @@
       data-tour-id="Filter-Date"
       :class="[`filters__btn`, { active: state.isSortedByDate }]"
       :data-testid="`${props.dataTestid}-SortByDate`"
-      @click="
-        () => {
-          state.isSortedByDate = !state.isSortedByDate;
-        }
-      "
+      @click="toggleFilter('isSortedByDate')"
     >
       Сортировать по дате создания
     </button>
@@ -32,11 +24,7 @@
       :class="[`filters__btn`, { active: state.isSortedByOwn }]"
       :data-testid="`${props.dataTestid}-SortByOwn`"
       :disabled="props.disableSortByOwn"
-      @click="
-        () => {
-          state.isSortedByOwn = !state.isSortedByOwn;
-        }
-      "
+      @click="toggleFilter('isSortedByOwn')"
     >
       Показать мои
     </button>
@@ -45,11 +33,7 @@
       data-tour-id="Filter-Discontinued"
       :class="[`filters__btn`, { active: state.isDiscontinued }]"
       :data-testid="`${props.dataTestid}-DominatedProduction`"
-      @click="
-        () => {
-          state.isDiscontinued = !state.isDiscontinued;
-        }
-      "
+      @click="toggleFilter('isDiscontinued')"
     >
       Снято с производства
     </button>
@@ -62,30 +46,75 @@ import { IFilterProps } from '@/UI/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
 
-const state = reactive({
-  isSortedByAttention: false,
-  isSortedByDate: false,
-  isSortedByOwn: false,
-  isDiscontinued: false
-});
-
 const props = withDefaults(defineProps<IFilterProps>(), {
   disableSortByOwn: false,
   addFilterByDiscontinued: false,
-  dataTestid: 'Filter'
+  dataTestid: 'Filter',
+  initialFilterParams: () => ({})
 });
 
+type FilterKey = keyof NonNullable<IFilterProps['initialFilterParams']>;
+
+/**
+ * Возвращает начальное значение фильтра из props.
+ * @param key Ключ фильтра.
+ * @returns Начальное boolean-значение.
+ */
+const getInitialFilterValue = (key: FilterKey): boolean => {
+  // Приводим необязательное значение к boolean для состояния кнопки.
+  return Boolean(props.initialFilterParams[key]);
+};
+
+const state = reactive({
+  isSortedByAttention: getInitialFilterValue('isSortedByAttention'),
+  isSortedByDate: getInitialFilterValue('isSortedByDate'),
+  isSortedByOwn: getInitialFilterValue('isSortedByOwn'),
+  isDiscontinued: getInitialFilterValue('isDiscontinued')
+});
+
+/**
+ * Синхронизирует локальное состояние кнопок с начальными параметрами родителя.
+ */
+const syncInitialFilterParams = (): void => {
+  // Обновляем только UI-состояние, query остается зоной ответственности родителя.
+  state.isSortedByAttention = getInitialFilterValue('isSortedByAttention');
+  state.isSortedByDate = getInitialFilterValue('isSortedByDate');
+  state.isSortedByOwn = getInitialFilterValue('isSortedByOwn');
+  state.isDiscontinued = getInitialFilterValue('isDiscontinued');
+};
+
+/**
+ * Передает родителю актуальное состояние chip-фильтров.
+ */
+const emitFilterParams = (): void => {
+  // Родитель отвечает за применение фильтров и сохранение их в query.
+  emits('unmount', {
+    isSortedByAttention: state.isSortedByAttention,
+    isSortedByDate: state.isSortedByDate,
+    isSortedByOwn: state.isSortedByOwn,
+    ...(props.addFilterByDiscontinued
+      ? { isDiscontinued: state.isDiscontinued }
+      : {})
+  });
+};
+
+/**
+ * Переключает выбранный chip-фильтр и сразу сообщает родителю новое состояние.
+ * @param key Ключ фильтра, который нужно переключить.
+ */
+const toggleFilter = (key: FilterKey): void => {
+  // Сначала обновляем локальный active-класс кнопки.
+  state[key] = !state[key];
+
+  // Затем синхронно отправляем новое состояние родителю.
+  emitFilterParams();
+};
+
 watch(
-  state,
+  () => props.initialFilterParams,
   () => {
-    emits('unmount', {
-      isSortedByAttention: state.isSortedByAttention,
-      isSortedByDate: state.isSortedByDate,
-      isSortedByOwn: state.isSortedByOwn,
-      ...(props.addFilterByDiscontinued
-        ? { isDiscontinued: state.isDiscontinued }
-        : {})
-    });
+    // Если родитель восстановил фильтры из query, отображаем их активными chip-кнопками.
+    syncInitialFilterParams();
   },
   { deep: true }
 );

@@ -245,7 +245,7 @@ import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { $tt } from '@/utils/translate';
 import { useMaterialStore } from '@/stores/material';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useTour } from '@/extensions/use-tour';
 import { revisionTour } from './revision.tour';
 import useFilters from '@/extensions/filters/use-filter';
@@ -295,6 +295,7 @@ const ModalEquipmentInformation = defineAsyncComponent(
 );
 
 const route = useRoute();
+const router = useRouter();
 const { setQueries } = useFilters();
 
 const props = defineProps<{
@@ -381,7 +382,7 @@ const state = reactive({
   typeObject: getInitialTypeObject(),
   selectedItemName: '',
   selectedObjectId: null,
-  searchString: '',
+  searchString: props.q || '',
   page: 0,
   items: [],
   itemsTotalCount: 0,
@@ -587,19 +588,9 @@ const callPagination = (event: Event): void => {
   });
 };
 
-watch(
-  () => state.typeObject,
-  async () => {
-    clearPaginationData();
-    state.isLoading = true;
-    await updateData();
-  }
-);
-
 onMounted(async () => {
   state.isLoading = true;
   const entityId = Number(route.params.entityId);
-  updateData(entityId);
 
   switch (route.params.entityType) {
     case RevisionEntityTypes.product:
@@ -646,6 +637,25 @@ onMounted(async () => {
     default:
       filterType(getTypeIndex(getInitialTypeObject()));
   }
+
+  updateData(entityId);
+
+  router.replace({
+    name: 'revision',
+    params: {
+      entityId: 'null',
+      entityType: 'null'
+    }
+  });
+
+  watch(
+    () => state.typeObject,
+    async () => {
+      clearPaginationData();
+      state.isLoading = true;
+      await updateData();
+    }
+  );
 
   if (state.entity) {
     scladStore.clearRevision();
