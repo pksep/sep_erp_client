@@ -66,7 +66,10 @@
             :data-testid="`${dataTestid}-Tbody`"
             :item-key="getDragItemKey"
             :list="state.dragItems"
+            :move="handleMove"
             @change="handleChangeOrder"
+            @end="handleEndOrder"
+            @start="handleStartOrder"
           >
             <template #item="{ element: item, index: pIdx }">
               <YTableRow :data-testid="`${props.dataTestid}-TbodyRow${pIdx}`">
@@ -178,7 +181,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends string | number, ExportData">
-import { reactive, watch, onMounted } from 'vue';
+import { nextTick, onMounted, reactive, watch } from 'vue';
 import { $tt } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
 import {
@@ -200,11 +203,23 @@ type TableSettingsDragItem<T extends string | number> = {
   disabled: boolean;
 };
 
+type TableSettingsMoveEvent<T extends string | number> = {
+  draggedContext?: {
+    element?: TableSettingsDragItem<T>;
+    futureIndex?: number;
+    index?: number;
+  };
+  relatedContext?: {
+    index?: number;
+  };
+};
+
 const state = reactive<{
   checkColumns: Set<T>;
   columns: ITableSettingsItems<T>[];
   dragItems: TableSettingsDragItem<T>[];
   oldColumns: ITableSettingsItems<T>[];
+  rollbackColumns: ITableSettingsItems<T>[];
   searchString: string;
   totalChecked: boolean;
 }>({
@@ -212,6 +227,7 @@ const state = reactive<{
   columns: [],
   dragItems: [],
   oldColumns: [],
+  rollbackColumns: [],
   searchString: '',
   totalChecked: false
 });
@@ -385,12 +401,39 @@ const getStateDragItems = (): TableSettingsDragItem<T>[] => {
 };
 
 /**
+ * Читает снимок предыдущего порядка колонок.
+ * @returns Колонки в порядке до текущего drag/drop.
+ */
+const getOldColumns = (): ITableSettingsItems<T>[] => {
+  // Runtime-структура не меняется, приводится только тип TypeScript.
+  return state.oldColumns as unknown as ITableSettingsItems<T>[];
+};
+
+/**
+ * Читает снимок порядка на начало текущего drag/drop.
+ * @returns Колонки в порядке до начала перетаскивания.
+ */
+const getRollbackColumns = (): ITableSettingsItems<T>[] => {
+  // Runtime-структура не меняется, приводится только тип TypeScript.
+  return state.rollbackColumns as unknown as ITableSettingsItems<T>[];
+};
+
+/**
  * Сохраняет снимок текущего порядка для следующего drag.
  * @param cols - Колонки в текущем порядке.
  */
 const setOldColumns = (cols: ITableSettingsItems<T>[]): void => {
   // Снимок должен быть независимым от текущих мутаций state.columns.
   state.oldColumns = cloneColumns(cols) as typeof state.oldColumns;
+};
+
+/**
+ * Сохраняет порядок, к которому можно откатиться при запрещенном drop.
+ * @param cols - Колонки до начала drag/drop.
+ */
+const setRollbackColumns = (cols: ITableSettingsItems<T>[]): void => {
+  // Снимок должен пережить промежуточные мутации vuedraggable.
+  state.rollbackColumns = cloneColumns(cols) as typeof state.rollbackColumns;
 };
 
 /**
@@ -449,7 +492,7 @@ const createDragItems = (
     items.push({
       columns,
       id: getColumnKey(column),
-      disabled: Boolean(column.disabled)
+      disabled: columns.some(column => column.disabled)
     });
 
     // Пропускаем строки, которые уже попали в текущий блок.
@@ -457,6 +500,184 @@ const createDragItems = (
   }
 
   return items;
+};
+
+/**
+ * Возвращает количество disabled-групп в начале списка.
+ * @param items - Группы колонок.
+ * @returns Размер фиксированного префикса.
+ */
+const getDisabledPrefixLength = (items: TableSettingsDragItem<T>[]): number => {
+  let length = 0;
+
+  for (const item of items) {
+    // Считаем только непрерывный disabled-блок с начала.
+    if (!item.disabled) break;
+    length += 1;
+  }
+
+  return length;
+};
+
+/**
+ * Возвращает количество disabled-групп в конце списка.
+ * @param items - Группы колонок.
+ * @returns Размер фиксированного суффикса.
+ */
+const getDisabledSuffixLength = (items: TableSettingsDragItem<T>[]): number => {
+  let length = 0;
+
+  for (let index = items.length - 1; index >= 0; index -= 1) {
+    // Считаем только непрерывный disabled-блок с конца.
+    if (!items[index]?.disabled) break;
+    length += 1;
+  }
+
+  return length;
+};
+
+/**
+ * Проверяет, что фиксированный disabled-префикс остался в начале.
+ * @param items - Новый порядок групп.
+ * @param previousItems - Порядок групп до drag/drop.
+ * @returns true, если префикс не нарушен.
+ */
+const isDisabledPrefixValid = (
+  items: TableSettingsDragItem<T>[],
+  previousItems: TableSettingsDragItem<T>[]
+): boolean => {
+  const prefixLength = getDisabledPrefixLength(previousItems);
+
+  // Если disabled-префикса нет, ограничивать начало списка не нужно.
+  if (!prefixLength) return true;
+
+  return previousItems
+    .slice(0, prefixLength)
+    .every((previousItem, index) => items[index]?.id === previousItem.id);
+};
+
+/**
+ * Проверяет, что фиксированный disabled-суффикс остался в конце.
+ * @param items - Новый порядок групп.
+ * @param previousItems - Порядок групп до drag/drop.
+ * @returns true, если суффикс не нарушен.
+ */
+const isDisabledSuffixValid = (
+  items: TableSettingsDragItem<T>[],
+  previousItems: TableSettingsDragItem<T>[]
+): boolean => {
+  const suffixLength = getDisabledSuffixLength(previousItems);
+
+  // Если disabled-суффикса нет, ограничивать конец списка не нужно.
+  if (!suffixLength) return true;
+
+  const previousSuffix = previousItems.slice(
+    previousItems.length - suffixLength
+  );
+  const currentSuffix = items.slice(items.length - suffixLength);
+
+  return previousSuffix.every(
+    (previousItem, index) => currentSuffix[index]?.id === previousItem.id
+  );
+};
+
+/**
+ * Проверяет, что disabled-группы остались на прежних позициях.
+ * @param items - Новый порядок draggable-групп.
+ * @returns true, если фиксированные группы не сдвинулись.
+ */
+const isDisabledDragOrderValid = (
+  items: TableSettingsDragItem<T>[]
+): boolean => {
+  // Сравниваем с последним подтвержденным порядком, сохраненным до drag/drop.
+  const previousItems = createDragItems(
+    getRollbackColumns().length ? getRollbackColumns() : getOldColumns()
+  );
+
+  if (!isDisabledPrefixValid(items, previousItems)) return false;
+  if (!isDisabledSuffixValid(items, previousItems)) return false;
+
+  return previousItems.every((previousItem, index) => {
+    if (!previousItem.disabled) return true;
+
+    // disabled-группа не должна менять индекс даже при переносе других групп.
+    return items[index]?.id === previousItem.id;
+  });
+};
+
+/**
+ * Возвращает колонки для отката текущего drag/drop.
+ * @returns Снимок начала drag/drop или последний валидный порядок.
+ */
+const getColumnsForRollback = (): ITableSettingsItems<T>[] => {
+  // Во время drag/drop главным источником отката является start-снимок.
+  return getRollbackColumns().length ? getRollbackColumns() : getOldColumns();
+};
+
+/**
+ * Откатывает порядок после завершения текущего DOM-обновления vuedraggable.
+ */
+const rollbackInvalidOrder = (): void => {
+  const columns = getColumnsForRollback();
+
+  // nextTick нужен, чтобы откат не был перезаписан поздней мутацией Sortable.
+  void nextTick(() => {
+    applyColumnsOrder(columns);
+  });
+};
+
+/**
+ * Строит порядок групп, который получится после перемещения.
+ * @param event - Событие vuedraggable move.
+ * @returns Предполагаемый порядок групп или null, если индексы неизвестны.
+ */
+const getNextDragItemsByMoveEvent = (
+  event: TableSettingsMoveEvent<T>
+): TableSettingsDragItem<T>[] | null => {
+  const currentIndex = event.draggedContext?.index;
+  const futureIndex =
+    event.draggedContext?.futureIndex ?? event.relatedContext?.index;
+
+  if (currentIndex === undefined || futureIndex === undefined) return null;
+
+  // Копия нужна, чтобы не мутировать state во время проверки move.
+  const items = [...getStateDragItems()];
+  const [movedItem] = items.splice(currentIndex, 1);
+
+  if (!movedItem) return null;
+
+  // Вставляем переносимую группу на предполагаемую позицию.
+  items.splice(futureIndex, 0, movedItem);
+
+  return items;
+};
+
+/**
+ * Запрещает drag/drop, если он сдвигает disabled-группы.
+ * @param event - Событие проверки перемещения от vuedraggable.
+ * @returns true, если перемещение можно выполнить.
+ */
+const handleMove = (event: TableSettingsMoveEvent<T>): boolean => {
+  const draggedItem = event.draggedContext?.element;
+
+  // disabled-группу нельзя перетаскивать за ручку и программно через Sortable.
+  if (!draggedItem || draggedItem.disabled) return false;
+
+  const nextItems = getNextDragItemsByMoveEvent(event);
+
+  // Если Sortable не дал индексы, финальная проверка сработает в change.
+  if (!nextItems) return true;
+
+  // Запрещаем перенос перед/за фиксированные disabled-группы.
+  return isDisabledDragOrderValid(nextItems);
+};
+
+/**
+ * Сохраняет порядок на начало drag/drop.
+ */
+const handleStartOrder = (): void => {
+  // Этот снимок используется для отката, если элемент положили за disabled-блок.
+  setRollbackColumns(getStateColumns());
 };
 
 /**
@@ -538,11 +759,31 @@ const handleSearch = (key: string): void => {
  * Сохраняет порядок после drag/drop.
  */
 const handleChangeOrder = (): void => {
+  const dragItems = getStateDragItems();
+
+  if (!isDisabledDragOrderValid(dragItems)) {
+    // Если Sortable успел изменить порядок, возвращаем последний валидный снимок.
+    rollbackInvalidOrder();
+    return;
+  }
+
   // vuedraggable уже переставил группы в state.dragItems.
-  const columns = getColumnsFromDragItems();
+  const columns = getColumnsFromDragItems(dragItems);
 
   // Разворачиваем группы, нормализуем position и пересобираем группы.
   applyColumnsOrder(columns);
+};
+
+/**
+ * Проверяет порядок после завершения drag/drop и откатывает недопустимый drop.
+ */
+const handleEndOrder = (): void => {
+  const dragItems = getStateDragItems();
+
+  if (isDisabledDragOrderValid(dragItems)) return;
+
+  // end страхует случаи, когда Sortable не отдал корректный futureIndex в move.
+  rollbackInvalidOrder();
 };
 
 /**
@@ -722,5 +963,9 @@ button.export-table__table-button {
 .export-table__wrapper {
   display: flex;
   justify-content: center;
+}
+
+.drag-handle_disabled {
+  opacity: 0.6;
 }
 </style>
