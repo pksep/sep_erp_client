@@ -867,7 +867,7 @@
             class="center"
             data-testid="OperationTable-tdOrdered"
           >
-            {{ item.actualCountByProduction?.quantity || 0 }}
+            {{ item.totalOrderedByProductionTask || 0 }}
           </YTableTd>
 
           <!-- Заказано -->
