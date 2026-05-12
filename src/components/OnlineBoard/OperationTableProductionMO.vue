@@ -311,7 +311,8 @@ import {
   Fragment,
   h,
   reactive,
-  useTemplateRef
+  useTemplateRef,
+  VNodeChild
 } from 'vue';
 import {
   StockOrderType,
@@ -485,7 +486,7 @@ const renderSimpleCell = (
   className: string | string[],
   dataTestId: string,
   value: string | number
-) =>
+): VNodeChild =>
   h(
     TableTd,
     {
@@ -500,7 +501,7 @@ const renderSimpleCell = (
 /**
  * Рендерит ячейку с изображением детали.
  */
-const renderImageCell = (data: OperationTableRenderData) =>
+const renderImageCell = (data: OperationTableRenderData): VNodeChild =>
   h(
     TableTd,
     {
@@ -521,7 +522,7 @@ const renderImageCell = (data: OperationTableRenderData) =>
 /**
  * Рендерит кликабельную ячейку наименования с предупреждающими иконками.
  */
-const renderNameCell = (data: OperationTableRenderData) =>
+const renderNameCell = (data: OperationTableRenderData): VNodeChild =>
   h(
     TableTd,
     {
@@ -545,7 +546,7 @@ const renderNameCell = (data: OperationTableRenderData) =>
 /**
  * Рендерит ячейку начала работ с проверкой раннего старта.
  */
-const renderStartTimeCell = (data: OperationTableRenderData) =>
+const renderStartTimeCell = (data: OperationTableRenderData): VNodeChild =>
   h(
     TableTd,
     {
@@ -583,7 +584,7 @@ const renderStartTimeCell = (data: OperationTableRenderData) =>
 /**
  * Рендерит ячейку требуемого времени готовности.
  */
-const renderRequiredTimeCell = (data: OperationTableRenderData) =>
+const renderRequiredTimeCell = (data: OperationTableRenderData): VNodeChild =>
   h(
     TableTd,
     {
@@ -607,7 +608,7 @@ const renderRequiredTimeCell = (data: OperationTableRenderData) =>
 /**
  * Рендерит расчетную дату изготовления с предупреждениями по датам и времени.
  */
-const renderPlanDateCell = (data: OperationTableRenderData) =>
+const renderPlanDateCell = (data: OperationTableRenderData): VNodeChild =>
   h(
     TableTd,
     {
@@ -663,7 +664,9 @@ const renderPlanDateCell = (data: OperationTableRenderData) =>
 /**
  * Рендерит количество операций и открывает маршрут при клике.
  */
-const renderOperationsLengthCell = (data: OperationTableRenderData) =>
+const renderOperationsLengthCell = (
+  data: OperationTableRenderData
+): VNodeChild =>
   h(
     TableTd,
     {
@@ -684,7 +687,7 @@ const renderOperationsLengthCell = (data: OperationTableRenderData) =>
 /**
  * Рендерит набор ячеек операций с учетом максимальной длины списка операций.
  */
-const renderOperationListCell = (data: OperationTableRenderData) =>
+const renderOperationListCell = (data: OperationTableRenderData): VNodeChild =>
   h(
     Fragment,
     null,
