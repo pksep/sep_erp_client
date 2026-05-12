@@ -218,10 +218,6 @@ const { range, handleChange: handleChangeRange } = useCalendar({
   defaultRange
 });
 
-type TableConfigItemWithPosition = ITableConfigItem & {
-  dataTourId?: string;
-};
-
 const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: '№', field: tablesEnumConfig.number, position: 0 },
   { label: '№ ПЗ', field: tablesEnumConfig.productionTaskId, position: 1 },
@@ -369,10 +365,10 @@ const executiveContent = useTemplateRef('executiveContent');
  * Возвращает конфиг текущей таблицы с учетом поля position.
  * @returns Конфиг таблицы производственных заданий по пользователю.
  */
-const getTaskByUserConfig = (): TableConfigItemWithPosition[] => {
+const getTaskByUserConfig = (): ITableConfigItem[] => {
   // Конфиг может быть еще не загружен, поэтому используем пустой массив.
   return (configTables.value?.production_task_by_user ??
-    []) as TableConfigItemWithPosition[];
+    []) as ITableConfigItem[];
 };
 
 /**
@@ -381,8 +377,8 @@ const getTaskByUserConfig = (): TableConfigItemWithPosition[] => {
  * @returns Отсортированный конфиг.
  */
 const sortTableConfigByPosition = (
-  config: TableConfigItemWithPosition[]
-): TableConfigItemWithPosition[] => {
+  config: ITableConfigItem[]
+): ITableConfigItem[] => {
   // Индекс нужен как fallback для старых записей без position.
   return config
     .map((item, index) => ({
@@ -402,7 +398,7 @@ const sortTableConfigByPosition = (
  * @returns Колонки для TableSettings.
  */
 const createExportColumnsByConfig = (
-  config: TableConfigItemWithPosition[]
+  config: ITableConfigItem[]
 ): ITableSettingsItems<tablesEnumConfig>[] => {
   // Дефолтные колонки остаются источником label, idx и rowspan.
   const columnsByField = new Map(
@@ -456,7 +452,7 @@ const createExportColumnsByConfig = (
  * @param config - Конфиг таблицы.
  */
 const syncExportColumnsByConfig = (
-  config: TableConfigItemWithPosition[] = getTaskByUserConfig()
+  config: ITableConfigItem[] = getTaskByUserConfig()
 ): void => {
   // Если конфига нет, возвращаем дефолтный порядок колонок.
   state.exportColumns =
@@ -465,7 +461,7 @@ const syncExportColumnsByConfig = (
       : cloneDefaultExportColumns();
 };
 
-const sortedColumns = computed<TableConfigItemWithPosition[]>(() => {
+const sortedColumns = computed<ITableConfigItem[]>(() => {
   // visibleColumns и настройки используют одинаковую сортировку конфига.
   return sortTableConfigByPosition(getTaskByUserConfig());
 });
@@ -804,7 +800,7 @@ watch(
   () => configTables.value?.production_task_by_user,
   config => {
     // При загрузке или сохранении настроек пересобираем порядок exportColumns.
-    syncExportColumnsByConfig((config ?? []) as TableConfigItemWithPosition[]);
+    syncExportColumnsByConfig((config ?? []) as ITableConfigItem[]);
   },
   { deep: true, immediate: true }
 );

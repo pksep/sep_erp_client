@@ -125,7 +125,11 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   shipmentId?: number | null | undefined;
 }
 
-export interface IExecutiveTableProps extends IDataTestidProp, ITableProps {
+export interface IExecutiveTableProps
+  extends IDataTestidProp,
+    ITableProps,
+    ITableSelectProps,
+    ITableSortProps {
   items: IExecutiveTableItem[];
   isShowExtensionTime?: boolean;
   totalInfo?: IExecutiveBodyTotalProps;
