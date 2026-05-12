@@ -1738,10 +1738,6 @@ th.executive-table__th {
   height: 30px;
 }
 
-.executive-table__head-row:first-child .executive-table__th:not(:last-child) {
-  border-bottom: 0.5px solid var(--border-grey);
-}
-
 .executive-table__equipment-filter {
   width: 100%;
 }

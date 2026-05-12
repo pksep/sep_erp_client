@@ -1943,10 +1943,6 @@ th.executive-table__th {
   color: var(--primary-color);
 }
 
-.executive-table__head-row:first-child .executive-table__th {
-  border-bottom: 0.5px solid var(--border-color);
-}
-
 .executive-table__head-row:first-child .executive-table__th:last-child {
   border-bottom: 0.5px solid transparent;
 }
