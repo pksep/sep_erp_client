@@ -376,23 +376,6 @@ const getTaskByUserConfig = (): TableConfigItemWithPosition[] => {
 };
 
 /**
- * Возвращает позицию колонки из конфига или fallback-индекс.
- * @param item - Элемент конфига таблицы.
- * @param fallbackIndex - Индекс для конфигов без сохраненной позиции.
- * @returns Позиция колонки.
- */
-const getTableConfigPosition = (
-  item: TableConfigItemWithPosition,
-  fallbackIndex: number
-): number => {
-  // Новые конфиги хранят position явно.
-  if (typeof item.position === 'number') return item.position;
-
-  // Для старых конфигов без position сохраняем порядок массива.
-  return fallbackIndex;
-};
-
-/**
  * Сортирует конфиг таблицы по сохраненному position.
  * @param config - Конфиг таблицы.
  * @returns Отсортированный конфиг.
@@ -446,7 +429,7 @@ const createExportColumnsByConfig = (
       return [
         {
           ...column,
-          position: getTableConfigPosition(configItem, index)
+          position: configItem.position || index
         }
       ];
     }

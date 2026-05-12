@@ -34,7 +34,7 @@
                 headItem.column.key === tablesEnumConfig.createMarkLabel,
               'selected-th': selectedColumns?.has(headItem.column.key)
             }"
-            :data-tour-id="getHeaderTourId(headItem.column.key)"
+            :data-tour-id="headItem.dataTestid"
           >
             {{ headItem.column.headerLabel() }}
           </YTableTh>
@@ -63,8 +63,7 @@
           :class="{
             'selected-th': selectedColumns?.has(column.key)
           }"
-          :data-tour-id="getMarkHeaderTourId(column.key)"
-          :style="getMarkHeaderStyle(column.key)"
+          :data-tour-id="column.dataTestId"
         >
           {{ column.headerLabel() }}
         </YTableTh>
@@ -407,9 +406,14 @@ const markColumns = [
   tablesEnumConfig.totalRemainingTime
 ];
 
+type ExecutiveTableSortItem = ITableSortItem<tablesEnumConfig> & {
+  dataTestId?: string;
+};
+
 type ExecutiveHeaderItem =
   | {
-      column: ITableSortItem<tablesEnumConfig>;
+      column: ExecutiveTableSortItem;
+      dataTestid?: string;
       key: tablesEnumConfig;
       type: 'column';
     }
@@ -490,76 +494,6 @@ const isOperationColumn = (key: tablesEnumConfig): boolean => {
     tablesEnumConfig.currentOperation,
     tablesEnumConfig.nextOperation
   ].includes(key);
-};
-
-/**
- * Возвращает tour-id для заголовка обычной колонки.
- * @param key - Ключ колонки таблицы.
- * @returns Идентификатор тура для data-tour-id.
- */
-const getHeaderTourId = (key: tablesEnumConfig): string => {
-  // Сохраняем прежние tour-id, чтобы существующие туры не ломались.
-  const tourIdByColumn: Partial<Record<tablesEnumConfig, string>> = {
-    [tablesEnumConfig.number]: 'ExecutiveTable-Th-Number',
-    [tablesEnumConfig.productionTaskId]: 'ExecutiveTable-Th-NumberPT',
-    [tablesEnumConfig.responsibleEquipment]: 'ExecutiveTable-Th-Equipment',
-    [tablesEnumConfig.productionTaskDueDate]: 'ExecutiveTable-Th-DateExecute',
-    [tablesEnumConfig.description]: 'ExecutiveTable-Th-Description',
-    [tablesEnumConfig.createMarkLabel]: 'ExecutiveTable-Th-Mark',
-    [tablesEnumConfig.entityType]: 'ExecutiveTable-Th-Type',
-    [tablesEnumConfig.image]: 'ExecutiveTable-Th-Image',
-    [tablesEnumConfig.designation]: 'ExecutiveTable-Th-Designation',
-    [tablesEnumConfig.name]: 'ExecutiveTable-Th-Name',
-    [tablesEnumConfig.startTime]: 'ExecutiveTable-Th-StartTime',
-    [tablesEnumConfig.calculatedCreateTime]: 'ExecutiveTable-Th-RequiredTime',
-    [tablesEnumConfig.calculateNeedsTime]: 'ExecutiveTable-Th-CalculatedDate',
-    [tablesEnumConfig.calculateAssembleTime]:
-      'ExecutiveTable-Th-CalculateAssembleTime',
-    [tablesEnumConfig.deltaTime]: 'ExecutiveTable-Th-DeltaTime',
-    [tablesEnumConfig.orderedByProduction]:
-      'ExecutiveTable-Th-CountByProductionTask',
-    [tablesEnumConfig.remainingByProductionTask]: 'ExecutiveTable-Th-Remaining',
-    [tablesEnumConfig.timeToProduction]: 'ExecutiveTable-Th-TimeToPrepare',
-    [tablesEnumConfig.operationsLength]: 'ExecutiveTable-Th-Operation',
-    [tablesEnumConfig.prevOperation]: 'ExecutiveTable-Th-PrevOperation',
-    [tablesEnumConfig.currentOperation]: 'ExecutiveTable-Th-CurrentOperation',
-    [tablesEnumConfig.nextOperation]: 'ExecutiveTable-Th-NextOperation'
-  };
-
-  return tourIdByColumn[key] || `ExecutiveTable-Th-${key}`;
-};
-
-/**
- * Возвращает tour-id для дочернего заголовка отметки.
- * @param key - Ключ колонки отметки.
- * @returns Идентификатор тура.
- */
-const getMarkHeaderTourId = (key: tablesEnumConfig): string => {
-  // Для даты исполнения оставляем прежний идентификатор.
-  if (key === tablesEnumConfig.totalTimePerItem) {
-    return 'ExecutiveTable-Th-DateExecuteMark';
-  }
-
-  // Для времени оставляем прежний идентификатор.
-  if (key === tablesEnumConfig.totalTime) {
-    return 'ExecutiveTable-Th-TimeExecuteMark';
-  }
-
-  return 'ExecutiveTable-Th-CountComplitedMark';
-};
-
-/**
- * Возвращает inline-стили заголовка отметки.
- * @param key - Ключ колонки отметки.
- * @returns Стили заголовка или undefined.
- */
-const getMarkHeaderStyle = (
-  key: tablesEnumConfig
-): Record<string, string> | undefined => {
-  // Для времени сохраняем дополнительный горизонтальный отступ из старой таблицы.
-  if (key === tablesEnumConfig.totalTime) return { paddingInline: '40px' };
-
-  return undefined;
 };
 
 /**
@@ -918,9 +852,9 @@ const renderMarksCell = (data: { position: IExecutiveTableItemNew }) => {
   );
 };
 
-const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
+const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
   // Описания колонок строятся только для видимых ключей из настроек таблицы.
-  const items: ITableSortItem<tablesEnumConfig>[] = [];
+  const items: ExecutiveTableSortItem[] = [];
 
   visibleColumns.value.forEach(item => {
     switch (item) {
@@ -929,6 +863,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => '№',
           width: 68,
+          dataTestId: 'ExecutiveTable-Th-Number',
           render: (data: { pIdx: number }) =>
             h(
               TableTd,
@@ -943,6 +878,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => '№ ПЗ',
           width: 90,
+          dataTestId: 'ExecutiveTable-Th-NumberPT',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
               TableTd,
@@ -960,6 +896,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               ? 'Исполнитель'
               : 'Оборудование',
           width: 140,
+          dataTestId: 'ExecutiveTable-Th-Equipment',
           render: renderExecuterCell
         });
         break;
@@ -969,6 +906,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Дата выполнения',
           width: 110,
+          dataTestId: 'ExecutiveTable-Th-DateExecute',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
               TableTd,
@@ -983,6 +921,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Описание',
           width: 150,
+          dataTestId: 'ExecutiveTable-Th-Description',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
               TableTd,
@@ -997,6 +936,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Создать отметку',
           width: 80,
+          dataTestId: 'ExecutiveTable-Th-Mark',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td no-print' }, () =>
               h('div', { class: 'executive-table__wrapper' }, [
@@ -1025,6 +965,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Тип',
           width: 60,
+          dataTestId: 'ExecutiveTable-Th-Type',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td' }, () =>
               h('div', { class: 'executive-table__wrapper' }, [
@@ -1044,6 +985,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Изображение',
           width: 140,
+          dataTestId: 'ExecutiveTable-Th-Image',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td' }, () =>
               h(TableImage, {
@@ -1061,6 +1003,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Обозначение',
           width: 140,
+          dataTestId: 'ExecutiveTable-Th-Designation',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
               TableTd,
@@ -1075,6 +1018,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Наименование',
           width: 200,
+          dataTestId: 'ExecutiveTable-Th-Name',
           render: renderNameCell
         });
         break;
@@ -1084,6 +1028,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Начало работ по операции',
           width: 100,
+          dataTestId: 'ExecutiveTable-Th-StartTime',
           render: renderStartTimeCell
         });
         break;
@@ -1093,6 +1038,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Дата требуемой готовности на операцию',
           width: 110,
+          dataTestId: 'ExecutiveTable-Th-RequiredTime',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td center' }, () =>
               data.position.planReadyTime
@@ -1107,6 +1053,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Дата планируемой готовности на операцию',
           width: 120,
+          dataTestId: 'ExecutiveTable-Th-CalculatedDate',
           render: renderCalculatedNeedsTimeCell
         });
         break;
@@ -1116,6 +1063,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Расчётное время выполнения ч/мин',
           width: 150,
+          dataTestId: 'ExecutiveTable-Th-CalculateAssembleTime',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
               TableTd,
@@ -1130,6 +1078,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Дельта по времени',
           width: 100,
+          dataTestId: 'ExecutiveTable-Th-DeltaTime',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
               TableTd,
@@ -1149,6 +1098,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Кол-во заказанное по ПЗ',
           width: 120,
+          dataTestId: 'ExecutiveTable-Th-CountByProductionTask',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
               TableTd,
@@ -1163,6 +1113,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Осталось сделать',
           width: 100,
+          dataTestId: 'ExecutiveTable-Th-Remaining',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
               TableTd,
@@ -1177,6 +1128,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Время на изготовление ч/мин',
           width: 140,
+          dataTestId: 'ExecutiveTable-Th-TimeToPrepare',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td center' }, () =>
               getTimeFromMinute(+data.position.timeToPrepare)
@@ -1189,6 +1141,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Операции',
           width: 100,
+          dataTestId: 'ExecutiveTable-Th-Operation',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
               TableTd,
@@ -1213,6 +1166,12 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 ? 'Текущая операция'
                 : 'Следующая операция',
           width: 180,
+          dataTestId:
+            item === tablesEnumConfig.prevOperation
+              ? 'ExecutiveTable-Th-PrevOperation'
+              : item === tablesEnumConfig.currentOperation
+                ? 'ExecutiveTable-Th-CurrentOperation'
+                : 'ExecutiveTable-Th-NextOperation',
           render: (data: { position: IExecutiveTableItemNew }) =>
             renderOperationCell(item, data)
         });
@@ -1223,6 +1182,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Дата исполнения',
           width: 110,
+          dataTestId: 'ExecutiveTable-Th-DateExecuteMark',
           render: renderMarksCell
         });
         break;
@@ -1232,6 +1192,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Время ч/мин',
           width: 130,
+          dataTestId: 'ExecutiveTable-Th-TimeExecuteMark',
           render: renderMarksCell
         });
         break;
@@ -1241,6 +1202,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           key: item,
           headerLabel: () => 'Кол-во, собрано',
           width: 100,
+          dataTestId: 'ExecutiveTable-Th-CountComplitedMark',
           render: renderMarksCell
         });
         break;
@@ -1261,7 +1223,7 @@ const sortedColumnItems = computed(() =>
     : visibleItems.value
 );
 
-const markColumnItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
+const markColumnItems = computed<ExecutiveTableSortItem[]>(() => {
   // Дочерние колонки отметок сортируются общим порядком колонок.
   return sortedColumnItems.value.filter(column => isMarkColumn(column.key));
 });
@@ -1278,9 +1240,7 @@ const markGroupAnchorIndex = computed<number>(() => {
   return sortedColumnItems.value.findIndex(column => isMarkColumn(column.key));
 });
 
-const markBodyColumnItem = computed<
-  ITableSortItem<tablesEnumConfig> | undefined
->(() => {
+const markBodyColumnItem = computed<ExecutiveTableSortItem | undefined>(() => {
   // Для body берем колонку даты, чтобы позиция группы была стабильной.
   const dateColumn = markColumnItems.value.find(
     column => column.key === tablesEnumConfig.totalTimePerItem
@@ -1309,7 +1269,12 @@ const sortedHeaderItems = computed<ExecutiveHeaderItem[]>(() => {
 
     if (!isMarkColumn(column.key)) {
       // Обычные колонки остаются самостоятельными заголовками.
-      items.push({ column, key: column.key, type: 'column' });
+      items.push({
+        column,
+        dataTestid: column.dataTestId,
+        key: column.key,
+        type: 'column'
+      });
     }
   });
 
@@ -1321,9 +1286,9 @@ const sortedHeaderItems = computed<ExecutiveHeaderItem[]>(() => {
   return items;
 });
 
-const sortedColgroupItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
+const sortedColgroupItems = computed<ExecutiveTableSortItem[]>(() => {
   // colgroup должен повторять фактический порядок ячеек после группировки отметок.
-  const items: ITableSortItem<tablesEnumConfig>[] = [];
+  const items: ExecutiveTableSortItem[] = [];
 
   // Флаг исключает повторную вставку дочерних колонок отметок.
   let isMarkGroupInserted = false;
@@ -1355,7 +1320,7 @@ const sortedColgroupItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
 
 const sortedColumnItemsBody = computed(() => {
   // Body повторяет порядок head, но отметки рендерит одной td с colspan.
-  const items: ITableSortItem<tablesEnumConfig>[] = [];
+  const items: ExecutiveTableSortItem[] = [];
 
   // Флаг исключает повторную вставку общей td отметок.
   let isMarkGroupInserted = false;
