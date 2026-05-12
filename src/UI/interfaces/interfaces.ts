@@ -49,9 +49,11 @@ export interface ITableSortProps<T extends string | number = string> {
 export interface ITableSortItem<T extends string | number = string> {
   key: T;
   headerLabel: (data?: any) => VNodeChild;
+  headerClass?: string;
   width?: number;
   render: (data?: any) => VNodeChild;
   dataTestId?: string;
+  dataTourId?: string;
 }
 
 export interface ITableLoadProps {
