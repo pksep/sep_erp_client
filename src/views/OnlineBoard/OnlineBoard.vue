@@ -498,7 +498,7 @@ const getColumnVisibleState = (field: tablesEnumConfig): boolean => {
 
   if (configItem) {
     // Для сохраненных колонок источник видимости - пользовательский конфиг.
-    return configItem.isShow;
+    return configItem.isShow ?? onlineBoardTableConfig.includes(field);
   }
 
   // Для новых колонок без сохраненного конфига используем дефолтную видимость.

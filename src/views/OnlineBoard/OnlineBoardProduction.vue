@@ -490,13 +490,40 @@ const sortedColumns = computed<ITableConfigItem[]>(() => {
   return sortTableConfigByPosition(getProductionConfig());
 });
 
+/**
+ * Проверяет видимость колонки по сохраненному конфигу.
+ * @param field - Поле колонки таблицы.
+ * @returns true, если колонку нужно показывать.
+ */
+const getProductionColumnVisibleState = (field: tablesEnumConfig): boolean => {
+  const configItem = getProductionConfig().find(item => {
+    // Ищем сохраненную настройку именно для текущего поля.
+    return item.columnName === field;
+  });
+
+  if (configItem) {
+    // Для сохраненных колонок источник видимости - пользовательский конфиг.
+    return (
+      configItem.isShow ?? onlineBoardProductionTableConfig.includes(field)
+    );
+  }
+
+  // Для новых колонок без сохраненного конфига используем дефолтную видимость.
+  return onlineBoardProductionTableConfig.includes(field);
+};
+
 const visibleColumns = computed<tablesEnumConfig[]>(() => {
   if (sortedColumns.value.length === 0) return onlineBoardProductionTableConfig;
 
-  // В таблицу передаются только включенные пользователем колонки.
-  return sortedColumns.value
-    .filter(item => item.isShow)
-    .map(item => item.columnName);
+  // В таблицу передаются колонки в том же порядке, что и в TableSettings.
+  return state.exportColumns.flatMap(column => {
+    if (column.field === undefined) return [];
+
+    // Скрытые пользователем колонки исключаются из sort-arr и таблицы.
+    if (!getProductionColumnVisibleState(column.field)) return [];
+
+    return [column.field];
+  });
 });
 
 watch(
