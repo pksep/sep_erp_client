@@ -699,21 +699,138 @@ const handleCloseSelectColumns = (): void => {
   handleClose();
 };
 
+/**
+ * Создает элемент пользовательского конфига из колонки TableSettings.
+ * @param item - Колонка из текущих настроек таблицы.
+ * @returns Элемент конфига таблицы или null для колонок без field.
+ */
+const createConfigItemByColumn = (
+  item: ITableSettingsItems<tablesEnumConfig>
+): ITableConfigItem | null => {
+  // Колонки без field не сохраняются в пользовательский configTable.
+  if (item.field === undefined) return null;
+
+  return {
+    columnName: item.field,
+    isShow: state.selectedColumns.has(item.field),
+    position: item.position
+  };
+};
+
+/**
+ * Возвращает полный набор колонок, включая колонки режима "Сборка".
+ * @returns Полный список колонок текущей таблицы.
+ */
+const getFullDefaultExportColumns =
+  (): ITableSettingsItems<tablesEnumConfig>[] => {
+    // Для этой таблицы режим сборки содержит максимальный набор колонок.
+    return cloneDefaultExportColumns(StockOrderType.ass);
+  };
+
+/**
+ * Создает элемент конфига для колонки, которой нет в текущем режиме.
+ * @param column - Колонка из полного дефолтного набора.
+ * @param savedConfig - Ранее сохраненный конфиг таблицы.
+ * @returns Элемент конфига с сохраненной или дефолтной видимостью.
+ */
+const createPreservedConfigItem = (
+  column: ITableSettingsItems<tablesEnumConfig>,
+  savedConfig: Map<tablesEnumConfig, ITableConfigItem>
+): ITableConfigItem | null => {
+  // Колонки без field не сохраняются в пользовательский configTable.
+  if (column.field === undefined) return null;
+
+  const savedItem = savedConfig.get(column.field);
+
+  return {
+    columnName: column.field,
+    isShow:
+      savedItem?.isShow ??
+      onlineBoardProductionTableConfig.includes(column.field),
+    position: savedItem?.position ?? column.position
+  };
+};
+
+/**
+ * Собирает полный конфиг без потери колонок, скрытых текущим типом работ.
+ * @param results - Колонки, которые видны и редактируются в TableSettings.
+ * @returns Конфиг для сохранения в пользовательских настройках.
+ */
+const createConfigForSave = (
+  results: ITableSettingsItems<tablesEnumConfig>[]
+): ITableConfigItem[] => {
+  const editedItems = results.flatMap(item => {
+    const configItem = createConfigItemByColumn(item);
+
+    // flatMap позволяет убрать колонки без field без отдельной фильтрации.
+    return configItem ? [configItem] : [];
+  });
+  const editedFields = new Set(editedItems.map(item => item.columnName));
+  const savedConfig = new Map(
+    getProductionConfig().map(item => [item.columnName, item])
+  );
+  const fullDefaultColumns = getFullDefaultExportColumns();
+  const defaultConfig = fullDefaultColumns.flatMap(column => {
+    const configItem = createPreservedConfigItem(column, savedConfig);
+
+    // Колонки без field не входят в сохраненный конфиг.
+    return configItem ? [configItem] : [];
+  });
+  const orderTemplate = sortTableConfigByPosition(
+    getProductionConfig().length ? getProductionConfig() : defaultConfig
+  );
+  const preservedByField = new Map(
+    defaultConfig
+      .filter(item => !editedFields.has(item.columnName))
+      .map(item => [item.columnName, item])
+  );
+  const mergedItems: ITableConfigItem[] = [];
+  const usedPreservedFields = new Set<tablesEnumConfig>();
+  let editedIndex = 0;
+
+  orderTemplate.forEach(templateItem => {
+    if (editedFields.has(templateItem.columnName)) {
+      // Текущие колонки сохраняют порядок, заданный в TableSettings.
+      const editedItem = editedItems[editedIndex];
+
+      if (editedItem) {
+        mergedItems.push(editedItem);
+        editedIndex += 1;
+      }
+
+      return;
+    }
+
+    const preservedItem = preservedByField.get(templateItem.columnName);
+
+    if (preservedItem) {
+      // Колонка другого режима остается на своей прежней позиции.
+      mergedItems.push(preservedItem);
+      usedPreservedFields.add(preservedItem.columnName);
+    }
+  });
+
+  // Новые текущие колонки, которых не было в шаблоне, добавляются после известных.
+  mergedItems.push(...editedItems.slice(editedIndex));
+
+  preservedByField.forEach(preservedItem => {
+    if (usedPreservedFields.has(preservedItem.columnName)) return;
+
+    // Новые скрытые колонки добавляются по дефолтному порядку полного набора.
+    mergedItems.push(preservedItem);
+  });
+
+  // Перед сохранением position синхронизируется с итоговым порядком.
+  return mergedItems.map((item, index) => ({
+    ...item,
+    position: index
+  }));
+};
+
 const handleSaveConfig = async (
   results: ITableSettingsItems<tablesEnumConfig>[] = state.exportColumns
 ): Promise<void> => {
-  const items: ITableConfigItem[] = [];
-
-  results.forEach(item => {
-    // Колонки без field не сохраняются в пользовательский configTable.
-    if (item.field === undefined) return;
-
-    items.push({
-      columnName: item.field,
-      isShow: state.selectedColumns.has(item.field),
-      position: item.position
-    });
-  });
+  const items = createConfigForSave(results);
 
   await tableStore.setConfigTable('online_board_production', items);
 
