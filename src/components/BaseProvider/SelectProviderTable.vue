@@ -1,62 +1,72 @@
 <template>
   <div>
     <div class="table-yui-kit__border table-yui-kit-with-scroll">
-      <table class="table-yui-kit">
-        <thead class="table-yui-kit__thead table-file-head">
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored center">
-              <YCheckbox
-                size="small"
-                :model-value="isCheckedAll()"
-                @update:model-value="checked => checkFileAll(checked)"
-              />
-            </th>
-            <th class="table-yui-kit__th colored" width="181">ИНН</th>
-            <th class="table-yui-kit__th colored" width="465">
-              Наименование поставщика
-            </th>
-          </tr>
-          <tr class="table-yui-kit__tr">
-            <td class="table-yui-kit__td table-yui-kit__td-search" colspan="3">
-              <YSearch
-                v-model="state.searchData"
-                placeholder="Поиск по ИНН и наименованию"
-                show-history
-                @enter="keySearch"
-              />
-            </td>
-          </tr>
-        </thead>
+      <YTable
+        class="select-provider-table__table"
+        @unmount-scroll="callPagination"
+      >
+        <template #head>
+          <YHeadTableRow>
+            <YTableTh class="select-provider-table__th">
+              <div class="select-provider-table__wrapper">
+                <YCheckbox
+                  size="small"
+                  :model-value="isCheckedAll()"
+                  @update:model-value="checked => checkFileAll(checked)"
+                />
+              </div>
+            </YTableTh>
 
-        <tbody
-          class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
-          @scroll="e => nextTick(() => callPagination(e))"
-        >
-          <tr
+            <YTableTh class="select-provider-table__th" width="181">
+              ИНН
+            </YTableTh>
+
+            <YTableTh class="select-provider-table__th" width="465">
+              Наименование поставщика
+            </YTableTh>
+          </YHeadTableRow>
+        </template>
+
+        <template #search>
+          <YSearch
+            v-model="state.searchData"
+            placeholder="Поиск по ИНН и наименованию"
+            show-history
+            @enter="keySearch"
+          />
+        </template>
+
+        <template #body>
+          <YTableRow
             v-for="provider in filteredProviders"
             :key="provider.id"
-            :class="['table-yui-kit__tr', { active: isChecked(provider.id) }]"
+            :class="[, { active: isChecked(provider.id) }]"
             @click="checkProvider(provider, !isChecked(provider.id))"
           >
-            <td class="table-yui-kit__td center" width="52" @click.stop>
-              <YCheckbox
-                size="small"
-                :model-value="isChecked(provider.id)"
-                @update:model-value="
-                  checked => checkProvider(provider, checked)
-                "
-              />
-            </td>
-            <td class="table-yui-kit__td" width="181">
+            <YTableTd
+              @click.stop="checkProvider(provider, !isChecked(provider.id))"
+            >
+              <div class="select-provider-table__wrapper">
+                <YCheckbox
+                  size="small"
+                  :model-value="isChecked(provider.id)"
+                  @update:model-value="
+                    checked => checkProvider(provider, checked)
+                  "
+                />
+              </div>
+            </YTableTd>
+
+            <YTableTd>
               {{ provider.inn }}
-            </td>
-            <td class="table-yui-kit__td" width="465">
+            </YTableTd>
+
+            <YTableTd>
               {{ provider.name }}
-            </td>
-          </tr>
-          <tr class="table-yui-kit__empty"></tr>
-        </tbody>
-      </table>
+            </YTableTd>
+          </YTableRow>
+        </template>
+      </YTable>
     </div>
 
     <YButton
@@ -76,9 +86,9 @@
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
 import { useCompanyStore } from '@/stores/company';
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { ITableProviderProps } from '@/components/BaseProvider/interfaces/interfaces';
-import { EnumCompanyType, ModelProviders } from '@pksep/zod-shared';
+import { EnumCompanyType, ModelCompany } from '@pksep/zod-shared';
 
 const companyStore = useCompanyStore();
 
@@ -111,7 +121,7 @@ const filteredProviders = computed(() =>
 
 const isChecked = (id: number) => state.checkedProviders.some(p => p.id === id);
 
-const checkProvider = (provider: ModelProviders, checked: boolean) => {
+const checkProvider = (provider: ModelCompany, checked: boolean) => {
   if (checked) {
     state.checkedProviders = [...state.checkedProviders, provider];
   } else {
@@ -235,6 +245,19 @@ table.table-yui-kit thead.table-yui-kit__thead {
   & tr.table-yui-kit__tr {
     cursor: default;
   }
+}
+
+.select-provider-table__table {
+  max-height: calc(100vh - 300px);
+}
+
+.select-provider-table__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+th.select-provider-table__th {
+  height: 44px;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
