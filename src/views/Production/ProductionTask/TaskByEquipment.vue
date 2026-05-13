@@ -1064,7 +1064,7 @@ onMounted(async () => {
 
 .task-by-equipment__select {
   width: 312px;
-  --export-table-offset: 509px;
+  --export-table-offset: 489px;
 }
 
 .task-by-equipment__chip {

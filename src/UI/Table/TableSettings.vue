@@ -1,17 +1,24 @@
 <template>
   <aside class="export-table" :data-testid="`${props.dataTestid}-Aside`">
-    <h4 class="export-table__title" :data-testid="`${props.dataTestid}-Title`">
-      <slot name="title"> Выбор столбцов </slot>
-    </h4>
-    <p
-      class="export-table__description"
-      :data-testid="`${props.dataTestid}-Description`"
-    >
-      <span>*</span>
-      <slot name="description">
-        Укажите какие столбцы будут отображаться в таблице
-      </slot>
-    </p>
+    <div class="export-table__block">
+      <h4
+        class="export-table__title"
+        :data-testid="`${props.dataTestid}-Title`"
+      >
+        <slot name="title"> Выбор столбцов </slot>
+      </h4>
+
+      <p
+        class="export-table__description"
+        :data-testid="`${props.dataTestid}-Description`"
+      >
+        <span>*</span>
+        <slot name="description">
+          Укажите какие столбцы будут отображаться в таблице
+        </slot>
+      </p>
+    </div>
+
     <div class="export-table__table-wrapper">
       <YTable
         class="export-table__table"
@@ -151,31 +158,34 @@
         </template>
       </YTable>
     </div>
-    <div
-      class="export-table__table-buttons"
-      :data-testid="`${props.dataTestid}-Buttons`"
-    >
-      <YButton
-        class="export-table__table-button export-table__table-button_cancel"
-        size="medium"
-        type="outline"
-        :data-testid="`${props.dataTestid}-Buttons-Cancel`"
-        @click="handleCancel"
-      >
-        {{ $tt('exportTable.buttons.cancel') }}
-      </YButton>
 
-      <slot name="active-button">
+    <div class="export-table__block">
+      <div
+        class="export-table__table-buttons"
+        :data-testid="`${props.dataTestid}-Buttons`"
+      >
         <YButton
-          class="export-table__table-button"
-          size="medium"
-          :data-testid="`${props.dataTestid}-Buttons-Print`"
-          :disabled="props.disabledAction"
-          @click="emits('unmount-save', state.columns)"
+          class="export-table__table-button export-table__table-button_cancel"
+          size="little"
+          type="outline"
+          :data-testid="`${props.dataTestid}-Buttons-Cancel`"
+          @click="handleCancel"
         >
-          <template #default> Сохранить </template>
+          {{ $tt('exportTable.buttons.cancel') }}
         </YButton>
-      </slot>
+
+        <slot name="active-button">
+          <YButton
+            class="export-table__table-button"
+            size="little"
+            :data-testid="`${props.dataTestid}-Buttons-Print`"
+            :disabled="props.disabledAction"
+            @click="emits('unmount-save', state.columns)"
+          >
+            <template #default> Сохранить </template>
+          </YButton>
+        </slot>
+      </div>
     </div>
   </aside>
 </template>
@@ -609,13 +619,25 @@ watch(
 
 <style scoped>
 aside.export-table {
-  display: grid;
-  align-content: start;
-  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 6px 15px 15px;
   box-shadow: 0px 0px 22px 0px #00000008;
   background: var(--white);
   gap: 10px;
   border-radius: 10px;
+}
+
+.export-table__block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 9px;
+}
+
+.export-table__block:last-child {
+  flex-grow: 1;
+  justify-content: flex-end;
 }
 
 h4.export-table__title,
@@ -648,7 +670,7 @@ p.export-table__description {
 
 .export-table__table-wrapper {
   background: transparent;
-  height: calc(100vh - var(--export-table-offset, 350px));
+  height: calc(100vh - var(--export-table-offset, 360px));
   & .export-table__table {
     max-height: calc(100vh - var(--export-table-offset, 350px));
   }
@@ -670,7 +692,7 @@ p.export-table__description {
     width: 32px;
   }
   & th.export-table__table-th_name {
-    width: 218px;
+    width: 210px;
   }
 }
 

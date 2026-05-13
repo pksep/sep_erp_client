@@ -489,7 +489,7 @@ onBeforeUnmount(async () => {
 
 .metalloworking__select-print {
   grid-area: select;
-  --export-table-offset: 473px;
+  --export-table-offset: 453px;
   max-width: 312px;
 }
 

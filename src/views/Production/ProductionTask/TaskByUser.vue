@@ -991,7 +991,7 @@ onUnmounted(() => {
 
 .task-by-user__select {
   width: 312px;
-  --export-table-offset: 509px;
+  --export-table-offset: 489px;
 }
 
 .task-by-user__chip {

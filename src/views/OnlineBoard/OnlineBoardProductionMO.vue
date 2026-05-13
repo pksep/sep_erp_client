@@ -673,6 +673,6 @@ onUnmounted(() => {
 
 .online-tablo__select {
   width: 312px;
-  --export-table-offset: 540px;
+  --export-table-offset: 520px;
 }
 </style>

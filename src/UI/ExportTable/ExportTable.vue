@@ -95,7 +95,7 @@
     >
       <YButton
         class="export-table__table-button export-table__table-button_cancel"
-        size="medium"
+        size="little"
         type="outline"
         :data-testid="`${props.dataTestid}-Buttons-Cancel`"
         @click="handleCancel"
@@ -106,7 +106,7 @@
       <slot name="active-button">
         <YButton
           class="export-table__table-button export-table__table-button_print"
-          size="medium"
+          size="little"
           :data-testid="`${props.dataTestid}-Buttons-Print`"
           :disabled="!isCanPrint"
           @click="handlePrint"

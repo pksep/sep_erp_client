@@ -923,7 +923,7 @@ onMounted(async () => {
 
 .task-by-operation__select {
   width: 312px;
-  --export-table-offset: 509px;
+  --export-table-offset: 489px;
 }
 
 .task-by-operation__chip {
