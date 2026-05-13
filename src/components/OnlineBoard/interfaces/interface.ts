@@ -81,6 +81,8 @@ export interface IBoardFilterProps {
 export interface IOperationTableProduction
   extends ITotalTimeForOnlineBoard,
     ITableProps,
+    ITableSelectProps<tablesEnumConfig>,
+    ITableSortProps<tablesEnumConfig>,
     ITableLoadProps {
   items?: any[];
   workingType: StockOrderType;

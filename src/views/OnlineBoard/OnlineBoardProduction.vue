@@ -50,6 +50,7 @@
             :page="state.page"
             :search-string="state.searchString"
             :selected-columns="state.selectedColumns"
+            :sort-arr="visibleColumns"
             :total-remaining-time="state.totalRemainingTime"
             :total-time="state.totalTime"
             :total-time-per-item="state.totalTimePerItem"
@@ -63,31 +64,20 @@
         </div>
 
         <ShiftTransition>
-          <ExportTable
+          <TableSettings
             v-if="isOpen"
             class="online-tablo__select"
             :check-columns="state.selectedColumns"
             :columns="state.exportColumns"
+            :disabled-action="isSending"
             @unmount-cancel="handleCloseSelectColumns"
+            @unmount-save="handleSaveConfig"
             @unmount-select="unmountSelectColumn"
           >
             <template #description>
               Укажите какие столбцы будут отображаться в таблице
             </template>
-
-            <template #active-button>
-              <YButton
-                class="online-tablo__button"
-                data-testid="OnlineBoardProduction-Content-WithFilters-Buttons-PrintButton"
-                data-tour-id="OnlineBoardProduction-PrintButton"
-                size="small"
-                :disabled="isSending"
-                @click="handleSaveConfig"
-              >
-                Сохранить
-              </YButton>
-            </template>
-          </ExportTable>
+          </TableSettings>
         </ShiftTransition>
       </div>
 
@@ -142,9 +132,7 @@ import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
-import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
-import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { handleScroll } from '@/utils/pagination';
 import useFilters from '@/extensions/filters/use-filter';
 import {
@@ -152,6 +140,8 @@ import {
   IOnlineBoardQueryProps,
   parseOnlineBoardFilters
 } from '@/views/OnlineBoard/query';
+import { ITableSettingsItems } from '@/UI/Table/interface';
+import TableSettings from '@/UI/Table/TableSettings.vue';
 
 const { types, handleSwitch } = useSwitch([
   {
@@ -197,6 +187,168 @@ const props = withDefaults(
 const initialFilters = parseOnlineBoardFilters(
   props as unknown as IOnlineBoardQueryProps
 );
+
+/**
+ * Создает дефолтные настройки колонок для текущего типа работ.
+ * @param workingType - Текущий тип работ онлайн-доски.
+ * @returns Колонки настроек таблицы в базовом порядке.
+ */
+const createDefaultExportColumns = (
+  workingType: StockOrderType
+): ITableSettingsItems<tablesEnumConfig>[] => {
+  const items: ITableSettingsItems<tablesEnumConfig>[] = [
+    {
+      label: '№',
+      field: tablesEnumConfig.number,
+      position: 0,
+      disabled: true
+    },
+
+    {
+      label: 'Номер ПЗ',
+      field: tablesEnumConfig.productionTaskId,
+      position: 1,
+      disabled: true
+    },
+
+    {
+      label: 'Дата выполнения',
+      field: tablesEnumConfig.productionTaskDueDate,
+      position: 2,
+      disabled: true
+    },
+
+    {
+      label: 'Изображение',
+      field: tablesEnumConfig.image,
+      position: 3
+    },
+
+    {
+      label: 'Обозначение',
+      field: tablesEnumConfig.designation,
+      position: 4
+    },
+
+    {
+      label: 'Наименование',
+      field: tablesEnumConfig.name,
+      position: 5
+    },
+
+    {
+      label: 'Требуемое время готовности',
+      field: tablesEnumConfig.calculatedCreateTime,
+      position: 8
+    },
+
+    {
+      label: 'Расчетная дата изготовления',
+      field: tablesEnumConfig.calculateNeedsTime,
+      position: 9
+    },
+
+    {
+      label: 'Дата плановой готовности склада',
+      field: tablesEnumConfig.warehouseReadinessDate,
+      position: 10
+    },
+
+    {
+      label: 'Дата плановой отгрузки',
+      field: tablesEnumConfig.dateShipment,
+      position: 11
+    },
+
+    {
+      label: 'Заказано по ПЗ',
+      field: tablesEnumConfig.deficitByCurrentProductionTask,
+      position: 12
+    },
+
+    {
+      label: 'Заказано по всем ПЗ',
+      field: tablesEnumConfig.deficitByProductionTask,
+      position: 13
+    },
+
+    {
+      label: 'Заказано на производстве',
+      field: tablesEnumConfig.ordered,
+      position: 14
+    },
+
+    {
+      label: 'Операции (кол-во)',
+      field: tablesEnumConfig.operationsLength,
+      position: 16
+    },
+
+    {
+      label: 'Операции',
+      field: tablesEnumConfig.operationList,
+      position: 17
+    },
+
+    {
+      label: '1 шт',
+      field: tablesEnumConfig.totalTimePerItem,
+      position: 18,
+      rowspan: 3,
+      disabled: true
+    },
+
+    {
+      label: 'Все',
+      field: tablesEnumConfig.totalTime,
+      position: 19,
+      disabled: true
+    },
+
+    {
+      label: 'Оставшиеся',
+      field: tablesEnumConfig.totalRemainingTime,
+      position: 20,
+      disabled: true
+    }
+  ];
+
+  if (workingType === StockOrderType.ass) {
+    // Эти колонки доступны только для сборки.
+    items.splice(6, 0, {
+      label: 'Тип',
+      field: tablesEnumConfig.entityType,
+      position: 6
+    });
+
+    items.splice(7, 0, {
+      label: 'Начало работ',
+      field: tablesEnumConfig.startTime,
+      position: 7
+    });
+
+    items.splice(13, 0, {
+      label: 'Готово к комплектации',
+      field: tablesEnumConfig.readyToComplect,
+      position: 15
+    });
+  }
+
+  return items;
+};
+
+/**
+ * Создает независимую копию дефолтных колонок.
+ * @param workingType - Текущий тип работ онлайн-доски.
+ * @returns Копия дефолтных колонок настроек.
+ */
+const cloneDefaultExportColumns = (
+  workingType: StockOrderType
+): ITableSettingsItems<tablesEnumConfig>[] => {
+  // Копия защищает базовые настройки от мутаций TableSettings.
+  return createDefaultExportColumns(workingType).map(column => ({ ...column }));
+};
+
 const state = reactive({
   page: 0,
   searchString: props.q || '',
@@ -217,7 +369,9 @@ const state = reactive({
   isPaginating: false,
   itemsTotalCount: 0,
   selectedColumns: new Set() as Set<tablesEnumConfig>,
-  exportColumns: []
+  exportColumns: cloneDefaultExportColumns(
+    props.orderType || StockOrderType.metall
+  )
 });
 
 /**
@@ -234,11 +388,127 @@ const syncQueries = (): void => {
   );
 };
 
-const visibleColumns = computed<tablesEnumConfig[]>(
-  () =>
-    configTables.value?.online_board_production
-      ?.filter(item => item.isShow)
-      ?.map(item => item.columnName) || onlineBoardProductionTableConfig
+/**
+ * Возвращает сохраненный конфиг таблицы онлайн-доски.
+ * @returns Конфиг таблицы из store или пустой массив.
+ */
+const getProductionConfig = (): ITableConfigItem[] => {
+  // Конфиг может быть еще не загружен, поэтому используем пустой массив.
+  return (configTables.value?.online_board_production ??
+    []) as ITableConfigItem[];
+};
+
+/**
+ * Сортирует конфиг таблицы по сохраненной позиции.
+ * @param config - Конфиг таблицы.
+ * @returns Отсортированный конфиг.
+ */
+const sortTableConfigByPosition = (
+  config: ITableConfigItem[]
+): ITableConfigItem[] => {
+  // Индекс нужен как fallback для старого конфига без position.
+  return config
+    .map((item, index) => ({
+      item,
+      position: item.position ?? index
+    }))
+    .sort((firstItem, secondItem) => {
+      // position является источником пользовательского порядка.
+      return firstItem.position - secondItem.position;
+    })
+    .map(({ item }) => item);
+};
+
+/**
+ * Создает список настроек колонок в порядке сохраненного конфига.
+ * @param config - Конфиг таблицы.
+ * @returns Колонки для TableSettings.
+ */
+const createExportColumnsByConfig = (
+  config: ITableConfigItem[]
+): ITableSettingsItems<tablesEnumConfig>[] => {
+  const defaultColumns = cloneDefaultExportColumns(state.workingType);
+
+  // Дефолтные колонки остаются источником label, disabled и rowspan.
+  const columnsByField = new Map(
+    defaultColumns.map(column => [column.field, column])
+  );
+
+  // Использованные поля нужны, чтобы не продублировать колонки ниже.
+  const usedFields = new Set<tablesEnumConfig>();
+
+  const configColumns = sortTableConfigByPosition(config).flatMap(
+    (configItem, index) => {
+      const column = columnsByField.get(configItem.columnName);
+
+      if (!column) {
+        // Неактуальные для текущего типа работ колонки не показываем.
+        return [];
+      }
+
+      usedFields.add(configItem.columnName);
+
+      return [
+        {
+          ...column,
+          position: configItem.position ?? index
+        }
+      ];
+    }
+  );
+
+  const missedColumns = defaultColumns.filter(column => {
+    if (column.field === undefined) return true;
+
+    // Новые или отсутствующие в конфиге колонки добавляются в конец.
+    return !usedFields.has(column.field);
+  });
+
+  // Реальный индекс синхронизируется с position после сборки списка.
+  return [...configColumns, ...missedColumns].map((column, index) => ({
+    ...column,
+    position: index
+  }));
+};
+
+/**
+ * Обновляет настройки колонок по текущему конфигу таблицы.
+ * @param config - Конфиг таблицы.
+ */
+const syncExportColumnsByConfig = (
+  config: ITableConfigItem[] = getProductionConfig()
+): void => {
+  // При отсутствии конфига используем дефолтный порядок текущего типа работ.
+  state.exportColumns =
+    config.length > 0
+      ? createExportColumnsByConfig(config)
+      : cloneDefaultExportColumns(state.workingType);
+};
+
+const sortedColumns = computed<ITableConfigItem[]>(() => {
+  // visibleColumns и TableSettings используют одинаковую сортировку.
+  return sortTableConfigByPosition(getProductionConfig());
+});
+
+const visibleColumns = computed<tablesEnumConfig[]>(() => {
+  if (sortedColumns.value.length === 0) return onlineBoardProductionTableConfig;
+
+  // В таблицу передаются только включенные пользователем колонки.
+  return sortedColumns.value
+    .filter(item => item.isShow)
+    .map(item => item.columnName);
+});
+
+watch(
+  () => configTables.value?.online_board_production,
+  config => {
+    // При загрузке или изменении конфига обновляем порядок TableSettings.
+    syncExportColumnsByConfig((config ?? []) as ITableConfigItem[]);
+  },
+  {
+    deep: true,
+    immediate: true
+  }
 );
 
 const isDisabledFilter = computed(() => state.isLoading || state.isPaginating);
@@ -402,17 +672,25 @@ const handleCloseSelectColumns = (): void => {
   handleClose();
 };
 
-const handleSaveConfig = async (): Promise<void> => {
+const handleSaveConfig = async (
+  results: ITableSettingsItems<tablesEnumConfig>[] = state.exportColumns
+): Promise<void> => {
   const items: ITableConfigItem[] = [];
 
-  state.exportColumns.forEach(item => {
+  results.forEach(item => {
+    // Колонки без field не сохраняются в пользовательский configTable.
+    if (item.field === undefined) return;
+
     items.push({
       columnName: item.field,
-      isShow: state.selectedColumns.has(item.field)
+      isShow: state.selectedColumns.has(item.field),
+      position: item.position
     });
   });
 
   await tableStore.setConfigTable('online_board_production', items);
+
+  syncExportColumnsByConfig(items);
 
   handleCloseSelectColumns();
 };
@@ -462,8 +740,12 @@ const printPage = () => {
 };
 
 const handleOpenSelectedVisible = (): void => {
+  state.selectedColumns = new Set();
+
   visibleColumns.value.forEach(item => {
+    // Выбираем только колонки, которые есть в текущем списке настроек.
     const existinsColumn = state.exportColumns.map(item => item.field);
+
     if (existinsColumn.includes(item)) {
       state.selectedColumns.add(item);
     }
@@ -522,119 +804,6 @@ const updateTour = () => {
   onboardingStore.registerTour('online-board-production', steps);
 };
 
-const setSelectedColumnOptions = (): void => {
-  const items: IExportTableItems<tablesEnumConfig>[] = [
-    {
-      label: '№',
-      field: tablesEnumConfig.number
-    },
-
-    {
-      label: 'Номер ПЗ',
-      field: tablesEnumConfig.productionTaskId
-    },
-
-    {
-      label: 'Дата выполнения',
-      field: tablesEnumConfig.productionTaskDueDate
-    },
-
-    {
-      label: 'Изображение',
-      field: tablesEnumConfig.image
-    },
-
-    {
-      label: 'Обозначение',
-      field: tablesEnumConfig.designation
-    },
-
-    {
-      label: 'Наименование',
-      field: tablesEnumConfig.name
-    },
-
-    {
-      label: 'Требуемое время готовности',
-      field: tablesEnumConfig.calculatedCreateTime
-    },
-
-    {
-      label: 'Расчетная дата изготовления',
-      field: tablesEnumConfig.calculateNeedsTime
-    },
-
-    {
-      label: 'Дата плановой готовности склада',
-      field: tablesEnumConfig.warehouseReadinessDate
-    },
-
-    {
-      label: 'Дата плановой отгрузки',
-      field: tablesEnumConfig.dateShipment
-    },
-
-    {
-      label: 'Заказано по ПЗ',
-      field: tablesEnumConfig.deficitByCurrentProductionTask
-    },
-
-    {
-      label: 'Заказано по всем ПЗ',
-      field: tablesEnumConfig.deficitByProductionTask
-    },
-
-    {
-      label: 'Заказано',
-      field: tablesEnumConfig.ordered
-    },
-
-    {
-      label: 'Операции (кол-вол)',
-      field: tablesEnumConfig.operationsLength
-    },
-
-    {
-      label: 'Операции',
-      field: tablesEnumConfig.operationList
-    },
-
-    {
-      label: '1 шт',
-      field: tablesEnumConfig.totalTimePerItem
-    },
-
-    {
-      label: 'Все',
-      field: tablesEnumConfig.totalTime
-    },
-
-    {
-      label: 'Оставшиеся',
-      field: tablesEnumConfig.totalRemainingTime
-    }
-  ];
-
-  if (state.workingType === StockOrderType.ass) {
-    items.splice(6, 0, {
-      label: 'Тип',
-      field: tablesEnumConfig.entityType
-    });
-
-    items.splice(7, 0, {
-      label: 'Начало работ',
-      field: tablesEnumConfig.startTime
-    });
-
-    items.splice(13, 0, {
-      label: 'Готово к комплектации',
-      field: tablesEnumConfig.readyToComplect
-    });
-  }
-
-  state.exportColumns = items;
-};
-
 watch(isOpen, () => {
   if (isOpen.value) {
     handleOpenSelectedVisible();
@@ -647,19 +816,12 @@ watch(
   () => state.workingType,
   () => {
     updateTour();
-    const oldExportColumns: IExportTableItems<tablesEnumConfig>[] = JSON.parse(
-      JSON.stringify(state.exportColumns)
-    );
-    setSelectedColumnOptions();
-    if (isOpen.value) {
-      if (oldExportColumns.length !== state.exportColumns.length) {
-        state.exportColumns.forEach(item => {
-          if (oldExportColumns.find(el => el.field === item.field)) return;
 
-          if (visibleColumns.value.includes(item.field))
-            state.selectedColumns.add(item.field);
-        });
-      }
+    syncExportColumnsByConfig();
+
+    if (isOpen.value) {
+      // После смены типа работ список колонок меняется, поэтому пересобираем selection.
+      handleOpenSelectedVisible();
     }
   }
 );
@@ -668,7 +830,7 @@ onMounted(() => {
   state.defaultWorkingLabel =
     props.orderType === StockOrderType.ass ? 'Сборка' : 'Металлообработка';
   updateTour();
-  setSelectedColumnOptions();
+  syncExportColumnsByConfig();
 });
 </script>
 
