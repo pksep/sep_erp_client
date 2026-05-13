@@ -3,11 +3,27 @@
     <div v-for="(change, i) in changes" :key="i" class="diff-block">
       <div class="diff-block__label">{{ change.label }}:</div>
 
-      <div v-if="isGroupedAddChange(change)" class="diff-item">
-        <div class="diff-row">
+      <div v-if="isGroupedStructuredChange(change)" class="diff-item">
+        <div class="diff-row diff-row--tables">
           <NotificationValue
+            v-if="getGroupedStructuredBeforeValue(change).length"
+            value-class="diff-value--before"
+            :value="getGroupedStructuredBeforeValue(change)"
+            @entity-click="handleEntityClick"
+          />
+          <span
+            v-if="
+              getGroupedStructuredBeforeValue(change).length &&
+              getGroupedStructuredAfterValue(change).length
+            "
+            class="diff-arrow"
+          >
+            <YIcon height="14" name="arrow-left" />
+          </span>
+          <NotificationValue
+            v-if="getGroupedStructuredAfterValue(change).length"
             value-class="diff-value--after"
-            :value="getGroupedAddStructuredValue(change)"
+            :value="getGroupedStructuredAfterValue(change)"
             @entity-click="handleEntityClick"
           />
         </div>
@@ -17,7 +33,7 @@
         <div v-for="(item, j) in change.items" :key="j" class="diff-item">
           <div class="diff-row">
             <span
-              v-if="item.label && item.label !== change.label"
+              v-if="shouldShowItemLabel(item, change)"
               class="diff-row__label"
             >
               {{ item.label }}:
@@ -30,7 +46,9 @@
                 :value="item.before"
                 @entity-click="handleEntityClick"
               />
-              <span v-if="item.before && item.after" class="diff-arrow">→</span>
+              <span v-if="item.before && item.after" class="diff-arrow">
+                <YIcon  height="14" name="arrow-left"
+              /></span>
               <NotificationValue
                 v-if="item.after"
                 value-class="diff-value--after"
@@ -134,23 +152,50 @@ const normalizeStructuredValues = (
 };
 
 /**
- * Определяет, можно ли объединить add-строки в одну таблицу.
+ * Определяет, можно ли отрисовать блок изменений как агрегированные таблицы.
  */
-const isGroupedAddChange = (change: ChangeBlock): boolean => {
+const isGroupedStructuredChange = (change: ChangeBlock): boolean => {
   return (
-    change.type === 'add' &&
     change.items.length > 0 &&
-    change.items.every(item => normalizeStructuredValues(item.after).length > 0)
+    change.items.every(item => {
+      const beforeValues = normalizeStructuredValues(item.before);
+      const afterValues = normalizeStructuredValues(item.after);
+
+      return beforeValues.length > 0 || afterValues.length > 0;
+    })
   );
 };
 
 /**
- * Собирает добавленные структурированные значения в одну таблицу.
+ * Собирает структурированные значения "до" в одну таблицу.
  */
-const getGroupedAddStructuredValue = (
+const getGroupedStructuredBeforeValue = (
+  change: ChangeBlock
+): INotificationStructuredValueItem[] => {
+  return change.items.flatMap(item => normalizeStructuredValues(item.before));
+};
+
+/**
+ * Собирает структурированные значения "после" в одну таблицу.
+ */
+const getGroupedStructuredAfterValue = (
   change: ChangeBlock
 ): INotificationStructuredValueItem[] => {
   return change.items.flatMap(item => normalizeStructuredValues(item.after));
+};
+
+/**
+ * Проверяет, что строковый label нужно показать отдельно от значения.
+ */
+const shouldShowItemLabel = (item: DiffValue, change: ChangeBlock): boolean => {
+  if (!item.label || item.label === change.label) {
+    return false;
+  }
+
+  return (
+    normalizeStructuredValues(item.before).length === 0 &&
+    normalizeStructuredValues(item.after).length === 0
+  );
 };
 
 /**
@@ -184,6 +229,11 @@ const handleEntityClick = (payload: {
   gap: 5px;
 }
 
+.diff-row--tables {
+  display: flex;
+  align-items: center;
+}
+
 .diff-row > * {
   min-width: 0;
 }
@@ -202,5 +252,6 @@ const handleEntityClick = (payload: {
 
 .diff-arrow {
   flex-shrink: 0;
+  transform: rotate(180deg) scaleX(1.5);
 }
 </style>

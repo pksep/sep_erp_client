@@ -90,7 +90,7 @@
               '--notification-description-collapsed-height': `${collapsedDescriptionHeight}px`
             }"
           >
-            <template v-if="notification.changes?.length">
+            <template v-if="orderedNotificationChanges.length">
               <div
                 v-if="!isExpanded && previewChangeBlock && previewChangeItem"
                 ref="collapsedDiffPreviewRef"
@@ -132,7 +132,7 @@
                       "
                       class="modal-notification-diff-preview__arrow"
                     >
-                      →
+                      <YIcon height="14" name="arrow-left" />
                     </span>
                     <NotificationValue
                       v-if="
@@ -167,7 +167,7 @@
 
               <NotificationDiff
                 v-else
-                :changes="notification.changes"
+                :changes="orderedNotificationChanges"
                 @entity-click="handleEntityClick"
               />
             </template>
@@ -215,6 +215,7 @@ import type {
   INotificationDiffValue
 } from '@/types/notification';
 import { getNotificationLinkPayloadFromTarget } from '@/utils/helpers/notification-link';
+import { sortNotificationChanges } from '@/utils/helpers/notification-changes';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import NotificationDiff from '@/components/Notification/NotificationDiff.vue';
@@ -255,8 +256,15 @@ const actionButtonWrapperRef = ref<HTMLElement | null>(null);
 const descriptionRef = ref<HTMLElement | null>(null);
 const collapsedDiffPreviewRef = ref<HTMLElement | null>(null);
 
+/**
+ * Сортирует блоки изменений для единообразного порядка в preview и полном diff.
+ */
+const orderedNotificationChanges = computed<INotificationChangeBlock[]>(() => {
+  return sortNotificationChanges(props.notification.changes);
+});
+
 const previewChangeBlock = computed<INotificationChangeBlock | null>(() => {
-  return props.notification.changes?.[0] ?? null;
+  return orderedNotificationChanges.value[0] ?? null;
 });
 
 const previewChangeItem = computed<INotificationDiffValue | null>(() => {
@@ -407,7 +415,7 @@ const getCollapsedContentHeight = (
 };
 
 const isCollapsedDiffHidden = (): boolean => {
-  if (!props.notification.changes?.length) {
+  if (!orderedNotificationChanges.value.length) {
     return false;
   }
 
@@ -418,7 +426,8 @@ const isCollapsedDiffHidden = (): boolean => {
   }
 
   return (
-    props.notification.changes.length > 1 || firstChangeBlock.items.length > 1
+    orderedNotificationChanges.value.length > 1 ||
+    firstChangeBlock.items.length > 1
   );
 };
 
@@ -503,7 +512,7 @@ const checkOverflow = (): void => {
       getCollapsedNotificationMaxHeight() - occupiedHeight
     );
 
-    if (props.notification.changes?.length && collapsedDiffPreviewRef.value) {
+    if (orderedNotificationChanges.value.length && collapsedDiffPreviewRef.value) {
       const collapsedDiffPreviewHeight =
         collapsedDiffPreviewRef.value.getBoundingClientRect().height;
 
@@ -878,6 +887,7 @@ watch(
 
 .modal-notification-diff-preview__arrow {
   flex-shrink: 0;
+  transform: rotate(180deg) scaleX(1.5);
 }
 
 .modal-notification-expand-btn {

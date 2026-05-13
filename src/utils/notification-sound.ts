@@ -1,7 +1,6 @@
 import notificationAlertSound from '@/assets/sounds/notification-alert.mp3';
 
-const PLAYED_NOTIFICATION_SOUND_STORAGE_KEY =
-  'erp-played-notification-sound';
+const PLAYED_NOTIFICATION_SOUND_STORAGE_KEY = 'erp-played-notification-sound';
 const PLAYED_NOTIFICATION_SOUND_TTL_MS = 5000;
 
 let notificationAudio: HTMLAudioElement | null = null;

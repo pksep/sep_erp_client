@@ -20,11 +20,24 @@
             :class="['notification-value__table-cell']"
           >
             <div
-              v-if="getStructuredValueCell(item, column.key)"
+              v-if="
+                getStructuredValueCell(item, column.key) &&
+                !isStructuredCellLinkValue(item, column.key)
+              "
               :class="[props.valueClass, 'notification-value__table-text']"
             >
               {{ getStructuredValueCell(item, column.key) }}
             </div>
+            <span
+              v-else-if="getStructuredValueCell(item, column.key)"
+              v-html="getStructuredFormattedCellHtml(item, column.key)"
+              :class="[
+                props.valueClass,
+                'notification-value__table-text',
+                'notification-value--link'
+              ]"
+              @click.stop="handleValueClick"
+            ></span>
           </td>
         </tr>
       </tbody>
@@ -189,6 +202,26 @@ const getStructuredValueCell = (
 };
 
 /**
+ * Проверяет, что значение ячейки структурированной таблицы является ссылкой.
+ */
+const isStructuredCellLinkValue = (
+  value: INotificationStructuredValueItem,
+  columnKey: StructuredColumnKey
+): boolean => {
+  return isNotificationLinkValue(getStructuredValueCell(value, columnKey));
+};
+
+/**
+ * Возвращает html для ссылки внутри структурированной ячейки.
+ */
+const getStructuredFormattedCellHtml = (
+  value: INotificationStructuredValueItem,
+  columnKey: StructuredColumnKey
+): string | null => {
+  return formatNotificationValueHtml(getStructuredValueCell(value, columnKey));
+};
+
+/**
  * Пробрасывает клик по ссылке внутри значения уведомления наружу.
  */
 const handleValueClick = (event: MouseEvent): void => {
@@ -243,8 +276,8 @@ const handleValueClick = (event: MouseEvent): void => {
   text-align: left;
   font-size: 14px;
   vertical-align: middle;
-  min-width: 100px;
   border: 0.5px var(--border-color) solid;
+  max-width: 300px;
 }
 
 .notification-value__table-cell {
@@ -280,7 +313,6 @@ const handleValueClick = (event: MouseEvent): void => {
   display: inline-block;
   max-width: 100%;
   text-overflow: ellipsis;
-  white-space: nowrap;
   vertical-align: bottom;
   color: var(--text-color) !important;
   text-decoration: underline;
