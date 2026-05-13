@@ -412,7 +412,7 @@
                   <div class="center">
                     {{
                       getLocalDateAndTime(
-                        shipments.warehouseReadinessDate,
+                        shipments.warehouse_readiness_date,
                         true
                       )
                     }}

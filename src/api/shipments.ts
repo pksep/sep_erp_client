@@ -189,6 +189,30 @@ const useShipments = () => {
     return res;
   };
 
+  /**
+   * Устанавливае дату плановой готовности склада
+   * @param stockOrderItemId
+   * @param date
+   * @returns
+   */
+  const fetchSetWarehouseReadinessDate = async (
+    shipmentId: number,
+    date: Date
+  ): Promise<void> => {
+    const response = await serverApi.put(
+      '/shipments/set/warehouse/date',
+      {
+        shipmentId,
+        date
+      },
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
   return {
     fetchCreateShipments,
     createShComplit,
@@ -208,7 +232,8 @@ const useShipments = () => {
     fetchAttributes,
     fetchAllShipmentsListPagination,
     updateDateUrgency,
-    fetchDocumentsShipments
+    fetchDocumentsShipments,
+    fetchSetWarehouseReadinessDate
   };
 };
 
