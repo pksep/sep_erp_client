@@ -101,6 +101,7 @@
                 </div>
 
                 <div
+                  v-if="!collapsedPreviewContainsTable"
                   class="modal-notification-diff-preview__line modal-notification-diff-preview__line--row"
                 >
                   <span
@@ -115,19 +116,29 @@
 
                   <template v-if="previewChangeItem.type === 'update'">
                     <NotificationValue
-                      v-if="previewChangeItem.before"
+                      v-if="
+                        previewChangeItem.before &&
+                        !collapsedPreviewContainsStructuredBefore
+                      "
                       value-class="modal-notification-diff-preview__value--before"
                       :value="previewChangeItem.before"
                       @entity-click="handleEntityClick"
                     />
                     <span
-                      v-if="previewChangeItem.before && previewChangeItem.after"
+                      v-if="
+                        previewChangeItem.before &&
+                        previewChangeItem.after &&
+                        !collapsedPreviewContainsTable
+                      "
                       class="modal-notification-diff-preview__arrow"
                     >
                       →
                     </span>
                     <NotificationValue
-                      v-if="previewChangeItem.after"
+                      v-if="
+                        previewChangeItem.after &&
+                        !collapsedPreviewContainsStructuredAfter
+                      "
                       value-class="modal-notification-diff-preview__value--after"
                       :value="previewChangeItem.after"
                       @entity-click="handleEntityClick"
@@ -136,6 +147,7 @@
 
                   <template v-else-if="previewChangeItem.type === 'add'">
                     <NotificationValue
+                      v-if="!collapsedPreviewContainsStructuredAfter"
                       value-class="modal-notification-diff-preview__value--after"
                       :value="previewChangeItem.after"
                       @entity-click="handleEntityClick"
@@ -144,6 +156,7 @@
 
                   <template v-else-if="previewChangeItem.type === 'remove'">
                     <NotificationValue
+                      v-if="!collapsedPreviewContainsStructuredBefore"
                       value-class="modal-notification-diff-preview__value--before"
                       :value="previewChangeItem.before"
                       @entity-click="handleEntityClick"
@@ -248,6 +261,48 @@ const previewChangeBlock = computed<INotificationChangeBlock | null>(() => {
 
 const previewChangeItem = computed<INotificationDiffValue | null>(() => {
   return previewChangeBlock.value?.items?.[0] ?? null;
+});
+
+/**
+ * Проверяет, что значение diff-поля будет отображаться таблицей.
+ *
+ * @param value Значение поля уведомления.
+ * @returns `true`, если значение соответствует structured-таблице.
+ */
+const isStructuredTableValue = (value: unknown): boolean => {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+
+  if (Array.isArray(value)) {
+    return value.some(item => isStructuredTableValue(item));
+  }
+
+  const candidate = value as Record<string, unknown>;
+
+  return (
+    typeof candidate.id === 'number' &&
+    typeof candidate.name === 'string' &&
+    typeof candidate.designation === 'string' &&
+    (typeof candidate.quantity === 'number' ||
+      typeof candidate.quantity === 'string') &&
+    typeof candidate.measure === 'string'
+  );
+};
+
+const collapsedPreviewContainsStructuredBefore = computed<boolean>(() => {
+  return isStructuredTableValue(previewChangeItem.value?.before);
+});
+
+const collapsedPreviewContainsStructuredAfter = computed<boolean>(() => {
+  return isStructuredTableValue(previewChangeItem.value?.after);
+});
+
+const collapsedPreviewContainsTable = computed<boolean>(() => {
+  return (
+    collapsedPreviewContainsStructuredBefore.value ||
+    collapsedPreviewContainsStructuredAfter.value
+  );
 });
 
 const notificationAvatar = computed(() =>
@@ -459,6 +514,7 @@ const checkOverflow = (): void => {
 
       isOverflowing.value =
         availableDescriptionHeight + 1 < collapsedDiffPreviewHeight ||
+        collapsedPreviewContainsTable.value ||
         isCollapsedDiffHidden() ||
         isCollapsedDiffPreviewOverflowing();
 
@@ -587,7 +643,6 @@ watch(
   border: 0.5px solid var(--border-color);
   overflow: hidden;
   overflow-wrap: anywhere;
-  font-size: 16px;
   gap: 10px;
   isolation: isolate;
   position: relative;
@@ -820,8 +875,6 @@ watch(
 .modal-notification-diff-preview__value--after {
   background: #d8f2da;
 }
-
-
 
 .modal-notification-diff-preview__arrow {
   flex-shrink: 0;

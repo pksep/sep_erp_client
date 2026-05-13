@@ -200,14 +200,6 @@ const handleEntityClick = (payload: {
   min-width: 0;
 }
 
-.diff-value--before {
-  background: #f5f5f5;
-}
-
-.diff-value--after {
-  background: #d8f2da;
-}
-
 .diff-arrow {
   flex-shrink: 0;
 }

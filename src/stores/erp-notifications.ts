@@ -6,6 +6,7 @@ import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from './auth';
 import { v4 as uuidv4 } from 'uuid';
 import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
+import { playNotificationSound } from '@/utils/notification-sound';
 
 const api = useNotificationApi();
 const bc = new BroadcastChannel('notifications-channel');
@@ -560,6 +561,7 @@ export const useNotificationStore = defineStore('notification', () => {
     socket.on('notification', async (notification: INotification) => {
       if (!notification.isRead) {
         syncUnreadCount(unreadCount.value + 1);
+        void playNotificationSound(notification.uuid);
       }
 
       enqueueNotification(notification);

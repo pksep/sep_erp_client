@@ -6,27 +6,25 @@
     @click.stop="handleValueClick"
   ></span>
 
-  <div
-    v-else-if="normalizedStructuredValue.length"
-    class="notification-value__table-wrapper"
-  >
+  <div v-else-if="normalizedStructuredValue.length">
     <table class="notification-value__table">
       <tbody>
         <tr
           v-for="item in normalizedStructuredValue"
           :key="getStructuredValueKey(item)"
+          class="notification-value__table-row"
         >
           <td
             v-for="column in visibleStructuredColumns"
             :key="`${getStructuredValueKey(item)}-${column.key}`"
-            class="notification-value__table-cell"
+            :class="['notification-value__table-cell']"
           >
-            <span
+            <div
               v-if="getStructuredValueCell(item, column.key)"
               :class="[props.valueClass, 'notification-value__table-text']"
             >
               {{ getStructuredValueCell(item, column.key) }}
-            </span>
+            </div>
           </td>
         </tr>
       </tbody>
@@ -51,7 +49,7 @@ import type {
 } from '@/types/notification';
 import { computed } from 'vue';
 
-type StructuredColumnKey = 'designation' | 'name' | 'quantity' | 'measure';
+type StructuredColumnKey = 'designation' | 'name' | 'measure' | 'quantity';
 
 interface INotificationStructuredValueColumn {
   key: StructuredColumnKey;
@@ -72,8 +70,8 @@ const emit = defineEmits<{
 const structuredValueColumns: INotificationStructuredValueColumn[] = [
   { key: 'designation' },
   { key: 'name' },
-  { key: 'quantity' },
-  { key: 'measure' }
+  { key: 'measure' },
+  { key: 'quantity' }
 ];
 
 /**
@@ -210,38 +208,91 @@ const handleValueClick = (event: MouseEvent): void => {
 <style scoped>
 .notification-value__table-wrapper {
   display: block;
-  width: 100%;
-  max-width: 100%;
   overflow-x: auto;
-  min-width: 100%;
 }
 
 .notification-value__table {
-  width: 100%;
-  min-width: 100%;
-  border-collapse: collapse;
-  font-size: 16px;
-  line-height: 1.35;
+  table-layout: fixed;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.notification-value__table-row:first-child
+  .notification-value__table-cell:first-child {
+  border-top-left-radius: 10px;
+}
+
+.notification-value__table-row:first-child
+  .notification-value__table-cell:last-child {
+  border-top-right-radius: 10px;
+}
+
+.notification-value__table-row:last-child
+  .notification-value__table-cell:first-child {
+  border-bottom-left-radius: 10px;
+}
+
+.notification-value__table-row:last-child
+  .notification-value__table-cell:last-child {
+  border-bottom-right-radius: 10px;
 }
 
 .notification-value__table-cell {
-  padding: 6px 8px;
+  padding: 5px;
   text-align: left;
-  vertical-align: top;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  overflow-wrap: anywhere;
+  font-size: 14px;
+  vertical-align: middle;
+  min-width: 100px;
+  border: 0.5px var(--border-color) solid;
+}
+
+.notification-value__table-cell {
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.notification-value__table-cell:first-child {
+  border-left: 0.5px var(--border-color) solid;
+}
+
+.notification-value__table-row:last-child .notification-value__table-cell {
+  border-bottom: 0.5px var(--border-color) solid;
+}
+
+.notification-value__table-cell:nth-last-child(1),
+.notification-value__table-cell:nth-last-child(2) {
+  min-width: 35px;
+  width: 35px;
+  white-space: nowrap;
+  text-align: center;
 }
 
 .notification-value__table-text {
   display: inline;
+  border-radius: 5px;
+  gap: 10px;
+  opacity: 1;
+  padding: 2px 5px;
 }
 
 .notification-value--link:deep(.link) {
   display: inline-block;
   max-width: 100%;
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   vertical-align: bottom;
+  color: var(--text-color) !important;
+  text-decoration: underline;
+}
+
+.diff-value--before {
+  background: #f5f5f5;
+  display: inline-block;
+}
+
+.diff-value--after {
+  background: #d8f2da;
+  display: inline-block;
 }
 </style>
