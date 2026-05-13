@@ -114,43 +114,49 @@
                   </span>
 
                   <template v-if="previewChangeItem.type === 'update'">
-                    <span
+                    <NotificationValue
                       v-if="previewChangeItem.before"
-                      class="modal-notification-diff-preview__value--before"
-                    >
-                      {{ previewChangeItem.before }}
-                    </span>
+                      value-class="modal-notification-diff-preview__value--before"
+                      :value="previewChangeItem.before"
+                      @entity-click="handleEntityClick"
+                    />
                     <span
                       v-if="previewChangeItem.before && previewChangeItem.after"
                       class="modal-notification-diff-preview__arrow"
                     >
                       →
                     </span>
-                    <span
+                    <NotificationValue
                       v-if="previewChangeItem.after"
-                      class="modal-notification-diff-preview__value--after"
-                    >
-                      {{ previewChangeItem.after }}
-                    </span>
+                      value-class="modal-notification-diff-preview__value--after"
+                      :value="previewChangeItem.after"
+                      @entity-click="handleEntityClick"
+                    />
                   </template>
 
                   <template v-else-if="previewChangeItem.type === 'add'">
-                    <span class="modal-notification-diff-preview__value--after">
-                      {{ previewChangeItem.after }}
-                    </span>
+                    <NotificationValue
+                      value-class="modal-notification-diff-preview__value--after"
+                      :value="previewChangeItem.after"
+                      @entity-click="handleEntityClick"
+                    />
                   </template>
 
                   <template v-else-if="previewChangeItem.type === 'remove'">
-                    <span
-                      class="modal-notification-diff-preview__value--before"
-                    >
-                      {{ previewChangeItem.before }}
-                    </span>
+                    <NotificationValue
+                      value-class="modal-notification-diff-preview__value--before"
+                      :value="previewChangeItem.before"
+                      @entity-click="handleEntityClick"
+                    />
                   </template>
                 </div>
               </div>
 
-              <NotificationDiff v-else :changes="notification.changes" />
+              <NotificationDiff
+                v-else
+                :changes="notification.changes"
+                @entity-click="handleEntityClick"
+              />
             </template>
 
             <template v-else>
@@ -195,9 +201,11 @@ import type {
   INotificationChangeBlock,
   INotificationDiffValue
 } from '@/types/notification';
+import { getNotificationLinkPayloadFromTarget } from '@/utils/helpers/notification-link';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import NotificationDiff from '@/components/Notification/NotificationDiff.vue';
+import NotificationValue from '@/components/Notification/NotificationValue.vue';
 
 const EVENT_ICON_MAP: Record<string, string> = {
   create: 'add-plus',
@@ -497,16 +505,38 @@ const formatDate = (dateStr: string): string => {
   return formattedDate.slice(0, 16);
 };
 
-const handleTitleClick = (event: MouseEvent): void => {
-  const target = event.target as HTMLElement;
-  if (target.tagName === 'MARK') {
-    event.stopPropagation();
-    const id = target.dataset.id;
-    const type = target.dataset.type;
-    if (id && type) {
-      emit('entity-click', { id: Number(id), type });
-    }
+/**
+ * Пробрасывает клик по ссылке сущности или документа наверх.
+ *
+ * @param event DOM-событие клика или готовый payload из дочернего компонента.
+ */
+const handleEntityClick = (
+  event: MouseEvent | { id: number; type: string }
+): void => {
+  // NotificationDiff уже отдает готовый payload, поэтому эмитим его сразу.
+  if ('id' in event && 'type' in event) {
+    emit('entity-click', event);
+    return;
   }
+
+  // Для title и preview достаем данные ссылки прямо из mark-элемента.
+  const payload = getNotificationLinkPayloadFromTarget(event.target);
+
+  if (!payload) {
+    return;
+  }
+
+  event.stopPropagation();
+  emit('entity-click', payload);
+};
+
+/**
+ * Обрабатывает клик по ссылке в заголовке уведомления.
+ *
+ * @param event Событие клика по заголовку.
+ */
+const handleTitleClick = (event: MouseEvent): void => {
+  handleEntityClick(event);
 };
 
 const formatUserName = (fullName?: string): string | null => {
@@ -629,7 +659,7 @@ watch(
 .modal-notification-author-name {
   display: block;
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--text-color);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -780,7 +810,7 @@ watch(
   white-space: nowrap;
   padding: 2px 5px;
   border-radius: 5px;
-  color: var(--color-text);
+  color: var(--text-color);
 }
 
 .modal-notification-diff-preview__value--before {
@@ -790,6 +820,8 @@ watch(
 .modal-notification-diff-preview__value--after {
   background: #d8f2da;
 }
+
+
 
 .modal-notification-diff-preview__arrow {
   flex-shrink: 0;
@@ -847,7 +879,7 @@ watch(
   height: 22px;
   padding: 3px;
   border-radius: 6px;
-  color: var(--color-text);
+  color: var(--text-color);
   background: #f5f5f5;
   cursor: pointer;
   z-index: 4;

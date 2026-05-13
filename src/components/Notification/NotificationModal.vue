@@ -111,6 +111,13 @@
       :open="state.isShowMaterialModal"
       @unmount-close="unmountCloseModal"
     />
+
+    <ModalOpenFile
+      data-testid="NotificationModal-ModalOpenFile"
+      :open="state.isShowDocumentModal"
+      :parametrs="state.selectedDocumentId"
+      @unmount-close="unmountCloseModal"
+    />
   </ModalRight>
 </template>
 
@@ -135,6 +142,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 
 const notificationStore = useNotificationStore();
 const props = defineProps<INotificationModalProps>();
@@ -167,10 +175,12 @@ const intersectionObserver = new IntersectionObserver(
 
 const state = reactive({
   selectedEntityId: null as number | null,
+  selectedDocumentId: null as number | null,
   isShowDetalModal: false,
   isShowProductModal: false,
   isShowCbedModal: false,
-  isShowMaterialModal: false
+  isShowMaterialModal: false,
+  isShowDocumentModal: false
 });
 
 const close = (): void => {
@@ -183,6 +193,11 @@ const onItemClick = (item: INotification): void => {
   }
 };
 
+/**
+ * Открывает связанную модалку по клику на ссылку из уведомления.
+ *
+ * @param payload Идентификатор и тип сущности уведомления.
+ */
 const handleEntityClick = ({
   id,
   type
@@ -204,15 +219,25 @@ const handleEntityClick = ({
     case 'material':
       state.isShowMaterialModal = true;
       break;
+    case 'document':
+      // Сохраняем id документа, чтобы открыть карточку файла по клику.
+      state.selectedDocumentId = id;
+      state.isShowDocumentModal = true;
+      break;
   }
 };
 
+/**
+ * Сбрасывает состояние всех вложенных модальных окон уведомлений.
+ */
 const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
   state.isShowProductModal = false;
   state.isShowCbedModal = false;
   state.isShowMaterialModal = false;
+  state.isShowDocumentModal = false;
   state.selectedEntityId = null;
+  state.selectedDocumentId = null;
 };
 
 watch(

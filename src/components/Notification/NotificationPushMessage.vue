@@ -22,11 +22,20 @@
           @read="handleRead(notification.uuid)"
         />
       </div>
+
+      <ModalOpenFile
+        data-testid="NotificationPushMessage-ModalOpenFile"
+        :open="state.isShowDocumentModal"
+        :parametrs="state.selectedDocumentId"
+        @unmount-close="unmountCloseModal"
+      />
     </div>
   </Transition>
 </template>
 
 <script setup lang="ts">
+import { reactive } from 'vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import NotificationMessage from '@/components/Notification/NotificationMessage.vue';
 import type {
   INotification,
@@ -46,6 +55,11 @@ const emit = defineEmits<{
   (e: 'read', notificationUuid: string): void;
 }>();
 
+const state = reactive({
+  selectedDocumentId: null as number | null,
+  isShowDocumentModal: false
+});
+
 /**
  * Пробрасывает клик по ссылке сущности наружу
  */
@@ -53,6 +67,13 @@ const handleEntityClick = (payload: {
   id: number;
   type: NotificationEntityModalType;
 }): void => {
+  // Для документов открываем карточку файла прямо из push-уведомления.
+  if (payload.type === 'document') {
+    state.selectedDocumentId = payload.id;
+    state.isShowDocumentModal = true;
+    return;
+  }
+
   emit('entity-click', payload);
 };
 
@@ -62,6 +83,14 @@ const handleEntityClick = (payload: {
 const handleRead = (notificationUuid: string): void => {
   // Передаем uuid конкретного уведомления, чтобы родитель мог снять его из пула
   emit('read', notificationUuid);
+};
+
+/**
+ * Закрывает модалку документа и очищает выбранный id.
+ */
+const unmountCloseModal = (): void => {
+  state.isShowDocumentModal = false;
+  state.selectedDocumentId = null;
 };
 </script>
 
@@ -108,12 +137,6 @@ const handleRead = (notificationUuid: string): void => {
   border-width: 0 15px 20px 15px;
   border-color: transparent transparent var(--background-light-color)
     transparent;
-}
-
-.notification-push-message-enter-from,
-.notification-push-message-leave-to {
-  opacity: 0;
-  transform: translateY(-10px);
 }
 
 .notification-push-message:deep(.modal-notification) {

@@ -153,7 +153,7 @@ const updateAllInGroup = (event: string, value: boolean) => {
 .notification-accordion__title {
   font-size: 20px;
   font-weight: 700;
-  color: var(--color-text);
+  color: var(--text-color);
 }
 
 .notification-accordion__master-toggles {

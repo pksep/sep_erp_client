@@ -15,7 +15,8 @@ export type NotificationEntityModalType =
   | 'detal'
   | 'product'
   | 'cbed'
-  | 'material';
+  | 'material'
+  | 'document';
 
 /**
  * Информация об авторе уведомления.
@@ -29,12 +30,31 @@ export interface INotificationUserInfo {
 /**
  * Отдельная строка diff-описания изменения.
  */
+export interface INotificationStructuredValueItem {
+  id: number;
+  name: string;
+  designation: string;
+  quantity: number | string;
+  measure: string;
+}
+
+/**
+ * Поддерживаемый формат значения в diff-уведомлении.
+ */
+export type NotificationDiffFieldValue =
+  | string
+  | INotificationStructuredValueItem
+  | INotificationStructuredValueItem[];
+
+/**
+ * Отдельная строка diff-описания изменения.
+ */
 export interface INotificationDiffValue {
   type: NotificationDiffType;
   label?: string;
   groupLabel?: string;
-  before?: string;
-  after?: string;
+  before?: NotificationDiffFieldValue;
+  after?: NotificationDiffFieldValue;
 }
 
 /**
