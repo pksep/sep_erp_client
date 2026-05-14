@@ -195,7 +195,8 @@ import TableSettings from '@/UI/Table/TableSettings.vue';
 const router = useRouter();
 const {
   fetchProductionTaskByTOperation,
-  fetchSetEquipmentToProductionTaskItem
+  fetchSetEquipmentToProductionTaskItem,
+  fetchSetResponsibleToProductionTaskItem
 } = useProductionTask();
 
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
@@ -506,28 +507,33 @@ const unmountChangePosition = async (): Promise<void> => {
 /**
  * Обрабатывает событие выбора из таблицы
  *
- * Заменяет значение исполнителя (оборудование) в задаче
- * @param idTask
+ * Заменяет значение исполнителя в задаче
+ * @param operationPosId - Id позиции операции.
+ * @param executerId - Id выбранного пользователя или оборудования.
+ * @param executerLabel - Подпись выбранного пользователя или оборудования.
  */
-const unmountChangeExecuter = (
+const unmountChangeExecuter = async (
   operationPosId: number,
   executerId: number,
   executerLabel: string
-): void => {
+): Promise<void> => {
   const task = state.positions.find(
     item => item.operationPosId === operationPosId
   );
 
+  // Если строка не найдена, сохранять нечего.
   if (!task) return;
 
+  // Повторный выбор текущего исполнителя не отправляем на сервер.
   if (task?.executerEntity?.id === executerId) return;
 
+  // Сразу обновляем локальную строку, чтобы интерфейс отреагировал без перезагрузки.
   task.executerEntity = {
     id: executerId,
     label: executerLabel
   };
 
-  changeEquipmentInPosition(task.operationPosId, executerId);
+  await saveExecuterInPosition(task, executerId);
 };
 
 const unmountSearch = (value: string): void => {
@@ -576,22 +582,39 @@ const handleOpenSelectedVisible = (): void => {
 };
 
 /**
- * Изменяет оборудование в позиции задачи
- * @param operationPosId
- * @param equipmentId
+ * Сохраняет выбранного исполнителя в позиции задачи.
+ * @param task - Строка производственного задания.
+ * @param executerId - Id выбранного пользователя или оборудования.
  */
-const changeEquipmentInPosition = async (
-  operationPosId: number,
-  equipmentId: number | null
+const saveExecuterInPosition = async (
+  task: IExecutiveTableItemNew,
+  executerId: number
 ): Promise<void> => {
   try {
+    // Показываем загрузчик на время сохранения исполнителя.
     state.loader = true;
-    await fetchSetEquipmentToProductionTaskItem(operationPosId, equipmentId);
+
+    if (task.executerType === ExecutiveTypeEnum.equipment) {
+      // Для оборудования используем  API назначения оборудования.
+      await fetchSetEquipmentToProductionTaskItem(
+        task.operationPosId,
+        executerId
+      );
+      return;
+    }
+
+    // Для пользователя используем API назначения ответственного.
+    await fetchSetResponsibleToProductionTaskItem({
+      productionPosId: task.operationPosId,
+      userId: executerId
+    });
   } catch (error) {
     if (isClientError(error)) {
+      // Ошибки API показываем пользователю.
       showMessage('', error.message, 'e');
     }
   } finally {
+    // Загрузчик нужно снять и при успехе, и при ошибке.
     state.loader = false;
   }
 };
@@ -623,17 +646,17 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     dateExecution: item.productionTaskDueData
       ? getLocalDate(item.productionTaskDueData)
       : '-',
-    executerType: ExecutiveTypeEnum.equipment,
+    executerType: ExecutiveTypeEnum.user,
     nameEntity: item.entity.name,
     operations: item.operationsLength || 0,
     quantityByPt: item.myQuantity,
     timeToPrepareDeficit: getTimeFromMinute(timeToPrepareDeficit),
     deltaTime: getTimeHoursFromMinutes(item.deltaTime),
     assembleId: item.assembleId,
-    executerEntity: item.mainEquipment
+    executerEntity: item.responsibleUser
       ? {
-          id: item.mainEquipment.id,
-          label: item.mainEquipment.name
+          id: item.responsibleUser.id,
+          label: item.responsibleUser.login
         }
       : null,
 
