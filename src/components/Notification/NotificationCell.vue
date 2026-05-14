@@ -21,9 +21,10 @@
           {{ $tt(`notifications.events.${event}`) || event }}
         </div>
         <YToggle
-          v-model="eventSettings[event]"
+          :model-value="getEventValue(event)"
           type="large"
           :data-testid="`NotificationCell-Event-${event}-Toggle`"
+          @update:model-value="value => updateEventValue(event, value)"
         />
       </div>
     </div>
@@ -31,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import type { NotificationEvent } from '@/types/notification';
 import { useNotificationSettingsStore } from '@/stores/notification-settings';
 
 interface Props {
@@ -42,25 +43,21 @@ interface Props {
 const props = defineProps<Props>();
 const settingsStore = useNotificationSettingsStore();
 
-const events = ['create', 'change', 'ban', 'info'];
+const events: NotificationEvent[] = ['create', 'change', 'ban', 'info'];
 
-const eventSettings = Object.fromEntries(
-  events.map(event => [
-    event,
-    computed({
-      get: (): boolean =>
-        !!settingsStore.currentSettings[props.domain]?.[props.entity]?.[event],
-      set: (value: boolean): void => {
-        settingsStore.updateLocalSettings(
-          props.domain,
-          props.entity,
-          event,
-          value
-        );
-      }
-    })
-  ])
-) as Record<string, { value: boolean }>;
+/**
+ * Возвращает текущее значение переключателя события.
+ */
+const getEventValue = (event: NotificationEvent): boolean => {
+  return !!settingsStore.currentSettings[props.domain]?.[props.entity]?.[event];
+};
+
+/**
+ * Обновляет текущее значение переключателя события.
+ */
+const updateEventValue = (event: NotificationEvent, value: boolean): void => {
+  settingsStore.updateLocalSettings(props.domain, props.entity, event, value);
+};
 </script>
 
 <style scoped>

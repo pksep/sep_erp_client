@@ -1,7 +1,7 @@
 /**
  * Поддерживаемые события уведомлений в интерфейсе.
  */
-export type NotificationEvent = 'create' | 'change' | 'ban' | 'info';
+export type NotificationEvent = 'create' | 'change' | 'ban' | 'delete' | 'info';
 
 /**
  * Поддерживаемые типы diff-элементов в уведомлении.

@@ -84,6 +84,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import type { NotificationEvent } from '@/types/notification';
 import { useNotificationSettingsStore } from '@/stores/notification-settings';
 import AccordionButton from '@/UI/AccordionButton.vue';
 import NotificationCell from './NotificationCell.vue';
@@ -97,7 +98,7 @@ const props = defineProps<Props>();
 const settingsStore = useNotificationSettingsStore();
 const isOpen = ref(true);
 
-const events = ['create', 'change', 'ban', 'info'];
+const events: NotificationEvent[] = ['create', 'change', 'ban', 'info'];
 
 const toggle = () => {
   isOpen.value = !isOpen.value;
@@ -106,7 +107,7 @@ const toggle = () => {
 /**
  * Проверяет, выбрано ли событие для всех сущностей в группе
  */
-const isAllSelected = (event: string): boolean => {
+const isAllSelected = (event: NotificationEvent): boolean => {
   if (props.entities.length === 0) return false;
   return props.entities.every(
     entity => !!settingsStore.currentSettings['erp']?.[entity]?.[event]
@@ -116,7 +117,7 @@ const isAllSelected = (event: string): boolean => {
 /**
  * Обновляет состояние события для всех сущностей в группе
  */
-const updateAllInGroup = (event: string, value: boolean) => {
+const updateAllInGroup = (event: NotificationEvent, value: boolean) => {
   settingsStore.updateGroupSettings('erp', props.entities, event, value);
 };
 </script>
