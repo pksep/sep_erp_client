@@ -413,14 +413,9 @@
                   <div class="shipments-content__wrapper">
                     <YCalendar
                       is-select-time
-                      :disabled="!shipments.stockOrderItemId"
-                      :set-date="shipments.warehouseReadinessDate"
+                      :set-date="shipments.warehouse_readiness_date"
                       @change="
-                        value =>
-                          handleChangeWarehouseDate(
-                            value,
-                            shipments.stockOrderItemId
-                          )
+                        value => handleChangeWarehouseDate(value, shipments)
                       "
                     />
                   </div>
@@ -644,7 +639,6 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 import { getTimeFromMinute } from '@/utils/time';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
-import useStockOrder from '@/api/stock-order';
 import { isClientError } from '@pksep/reqi';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import useAssemble from '@/api/assemble';
@@ -681,11 +675,10 @@ const ModalComments = defineAsyncComponent(
 );
 
 const shipmentsStore = useShipmentStore();
-const { fetchShipmentsPagination } = useShipments();
+const { fetchShipmentsPagination, fetchSetWarehouseReadinessDate } =
+  useShipments();
 const assembleStore = useAssembleStore();
 const { fetchAssembleByIzdId } = useAssemble();
-
-const { fetchSetWarehouseReadinessDate } = useStockOrder();
 
 const { signal, createUpdateDataSignal } = useSignal();
 
@@ -1115,10 +1108,12 @@ const checkShipments = (shipment: ModelShipments) => {
 
 const handleChangeWarehouseDate = async (
   value: Date | null,
-  stockOrderId: number
+  shipment: ModelShipments
 ): Promise<void> => {
   try {
-    await fetchSetWarehouseReadinessDate(stockOrderId, value);
+    const res = await fetchSetWarehouseReadinessDate(shipment.id, value);
+
+    shipment.warehouse_readiness_date = res.warehouse_readiness_date;
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
