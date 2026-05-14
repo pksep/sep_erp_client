@@ -21,9 +21,9 @@
           {{ $tt(`notifications.events.${event}`) || event }}
         </div>
         <YToggle
-          :model-value="getEventValue(event)"
           type="large"
           :data-testid="`NotificationCell-Event-${event}-Toggle`"
+          :model-value="getEventValue(event)"
           @update:model-value="value => updateEventValue(event, value)"
         />
       </div>
