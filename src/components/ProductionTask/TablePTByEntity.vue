@@ -280,15 +280,16 @@ const handleClickOnStartTime = (item: ITablePTByEntityTask): void => {
     route = router.resolve({
       name: 'task-by-equipment',
       params: {
-        taskId: 'null',
+        taskId: item.id,
         equipmentId: item.equipmentId
-      }
+      },
+      query: {}
     });
   } else {
     route = router.resolve({
       name: 'task-by-user',
       params: {
-        taskId: 'null',
+        taskId: item.id,
         userId: item.userId
       }
     });

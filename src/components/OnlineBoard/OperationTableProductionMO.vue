@@ -4,114 +4,17 @@
     class="operation-table"
     data-testid="OperationTable-table"
     data-tour-id="OperationTableProductionMO-Table"
-    :column-count="dynamicCountColumn - 1"
+    :column-count="dynamicCountColumn"
     @unmount-scroll="handlePaginate"
   >
     <template #colspan>
       <!-- popover -->
       <col class="no-print" style="width: 28px" />
 
-      <!-- № -->
       <col
-        v-if="visibleColumns.includes(tablesEnumConfig.number)"
-        style="width: 60px"
-      />
-
-      <!-- Номер ПЗ сборки -->
-      <col
-        v-if="
-          visibleColumns.includes(tablesEnumConfig.relativeProductionTaskId)
-        "
-        style="width: 70px"
-      />
-
-      <!-- Дата выполнения ПЗ -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)"
-        style="width: 100px"
-      />
-
-      <!-- Изображение -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.image)"
-        style="width: 145px"
-      />
-
-      <!-- Обозначение -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-        style="width: 110px"
-      />
-
-      <!-- Наименование -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.name)"
-        style="width: 185px"
-      />
-
-      <!-- Начало работ по ПЗ сборки -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
-        style="width: 100px"
-      />
-
-      <!-- Требуемое время готовности -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
-        style="width: 100px"
-      />
-
-      <!-- Расчетная дата изготовления -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
-        style="width: 120px"
-      />
-
-      <!-- Дефицит по ПЗ -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.deficitByProductionTask)"
-        style="width: 110px"
-      />
-
-      <!-- Заказано по ПЗ МО -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
-        style="width: 90px"
-      />
-
-      <!-- Заказано на производстве  -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-        style="width: 120px"
-      />
-
-      <!-- Операции кол-во -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
-        style="width: 90px"
-      />
-
-      <!-- Операции -->
-      <template v-if="visibleColumns.includes(tablesEnumConfig.operationList)">
-        <col v-for="i in getMaxLengthOperation" :key="i" style="width: 135px" />
-      </template>
-
-      <!-- 1 шт -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
-        style="width: 90px"
-      />
-
-      <!-- Все -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-        style="width: 90px"
-      />
-
-      <!-- Оставшиеся -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
-        style="width: 105px"
+        v-for="column in sortedColgroupItems"
+        :key="column.key"
+        :style="{ width: `${column.width}px` }"
       />
     </template>
 
@@ -128,227 +31,37 @@
           style="height: 30px"
         />
 
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.number)"
-          data-testid="OperationTable-thNumber"
-          data-tour-id="OperationTableProductionMO-thNumber"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.number)
-          }"
-        >
-          №
-        </YTableTh>
+        <template v-for="headItem in sortedHeaderItems" :key="headItem.key">
+          <YTableTh
+            v-if="headItem.type === 'column'"
+            rowspan="2"
+            style="height: 30px"
+            :class="{
+              'selected-th': selectedColumns?.has(headItem.column.key)
+            }"
+            :colspan="headItem.colspan"
+            :data-testid="headItem.column.dataTestId"
+            :data-tour-id="headItem.column.dataTourId"
+          >
+            {{ headItem.column.headerLabel() }}
+          </YTableTh>
 
-        <YTableTh
-          v-if="
-            visibleColumns.includes(tablesEnumConfig.relativeProductionTaskId)
-          "
-          data-testid="OperationTable-thProductionTaskNumber"
-          data-tour-id="OperationTableProductionMO-thProductionTaskNumber"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.relativeProductionTaskId
-            )
-          }"
-        >
-          Номер ПЗ сборки
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)"
-          data-testid="OperationTable-thProductionTaskFinishDate"
-          data-tour-id="OperationTableProductionMO-thProductionTaskFinishDate"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.productionTaskDueDate
-            )
-          }"
-        >
-          Дата выполнения ПЗ
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.image)"
-          data-testid="OperationTable-thImage"
-          data-tour-id="OperationTableProductionMO-thImage"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.image)
-          }"
-        >
-          Изображение
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-          data-testid="OperationTable-thDesignation"
-          data-tour-id="OperationTableProductionMO-thDesignation"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.designation)
-          }"
-        >
-          Обозначение
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.name)"
-          data-testid="OperationTable-thName"
-          data-tour-id="OperationTableProductionMO-thName"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.name)
-          }"
-        >
-          Наименование
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
-          data-testid="OperationTable-thStartDate"
-          data-tour-id="OperationTableProductionMO-thStartDate"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.startTime)
-          }"
-        >
-          Начало работ по ПЗ сборки
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
-          data-testid="OperationTable-thUrgencyDate"
-          data-tour-id="OperationTableProductionMO-thUrgencyDate"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.calculatedCreateTime
-            )
-          }"
-        >
-          Требуемое время готовности
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
-          data-testid="OperationTable-thPlanDate"
-          data-tour-id="OperationTableProductionMO-thPlanDate"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.calculateNeedsTime
-            )
-          }"
-        >
-          Расчетная дата изготовления
-        </YTableTh>
-
-        <YTableTh
-          v-if="
-            visibleColumns.includes(tablesEnumConfig.deficitByProductionTask)
-          "
-          data-testid="OperationTable-thNeedDeficitCount"
-          data-tour-id="OperationTableProductionMO-thNeedDeficitCount"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.deficitByProductionTask
-            )
-          }"
-        >
-          Дефицит по ПЗ
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
-          data-testid="OperationTable-thOrderedProductionTaskMO"
-          data-tour-id="OperationTableProductionMO-thOrderedProductionTaskMO"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.orderedByProduction
-            )
-          }"
-        >
-          Заказано по ПЗ МО
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-          data-testid="OperationTable-thOrdered"
-          data-tour-id="OperationTableProductionMO-thOrdered"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.ordered)
-          }"
-        >
-          Заказано на производстве
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
-          data-testid="OperationTable-thOperations-count"
-          data-tour-id="OperationTableProductionMO-thOperations-count"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.operationsLength
-            )
-          }"
-        >
-          Операции
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.operationList)"
-          data-testid="OperationTable-thOperations"
-          data-tour-id="OperationTableProductionMO-thOperations"
-          rowspan="2"
-          style="height: 30px"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.operationList)
-          }"
-          :colspan="getMaxLengthOperation"
-        >
-          Операции
-        </YTableTh>
-
-        <YTableTh
-          v-if="
-            visibleColumns.includes(tablesEnumConfig.totalTime) ||
-            visibleColumns.includes(tablesEnumConfig.totalRemainingTime) ||
-            visibleColumns.includes(tablesEnumConfig.totalTimePerItem)
-          "
-          class="operation-table__th operation-table__th_time"
-          data-testid="OperationTable-thExecutionTime"
-          data-tour-id="OperationTableProductionMO-thExecutionTime"
-          style="height: 30px"
-          :class="{
-            'selected-th':
-              selectedColumns.has(tablesEnumConfig.totalTime) ||
-              selectedColumns.has(tablesEnumConfig.totalRemainingTime) ||
-              selectedColumns.has(tablesEnumConfig.totalTimePerItem)
-          }"
-          :colspan="countNotIncludeColumns"
-        >
-          Время выполнения, ч/мин
-        </YTableTh>
+          <YTableTh
+            v-else
+            class="operation-table__th operation-table__th_time"
+            data-testid="OperationTable-thExecutionTime"
+            data-tour-id="OperationTableProductionMO-thExecutionTime"
+            style="height: 30px"
+            :class="{
+              'selected-th': timeColumnItems.some(column =>
+                selectedColumns?.has(column.key)
+              )
+            }"
+            :colspan="timeColumnItems.length"
+          >
+            Время выполнения, ч/мин
+          </YTableTh>
+        </template>
       </YHeadTableRow>
 
       <YHeadTableRow
@@ -356,54 +69,18 @@
         data-testid="OperationTable-theadRow-2"
       >
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
-          class="operation-table__th operation-table__cell_per-item"
-          data-testid="OperationTable-thItemTime"
-          data-tour-id="OperationTableProductionMO-thItemTime"
-          style="
-            color: var(--primary-color);
-            height: 50px;
-            border-left: 1px solid var(--border-color);
-          "
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.totalTimePerItem
-            )
-          }"
+          v-for="column in timeColumnItems"
+          :key="column.key"
+          class="operation-table__th"
+          :class="[
+            column.timeClass,
+            { 'selected-th': selectedColumns?.has(column.key) }
+          ]"
+          :data-testid="column.dataTestId"
+          :data-tour-id="column.dataTourId"
+          :style="column.timeHeaderStyle"
         >
-          1 шт
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-          class="operation-table__th operation-table__cell_total"
-          data-testid="OperationTable-thAllTime"
-          data-tour-id="OperationTableProductionMO-thAllTime"
-          style="
-            color: var(--primary-color);
-            height: 50px;
-            padding-inline: 22px !important;
-          "
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.totalTime)
-          }"
-        >
-          Все
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
-          class="operation-table__th operation-table__cell_left"
-          data-testid="OperationTable-thLeftTime"
-          data-tour-id="OperationTableProductionMO-thLeftTime"
-          style="color: var(--primary-color); height: 50px"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.totalRemainingTime
-            )
-          }"
-        >
-          Оставшиеся
+          {{ column.headerLabel() }}
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -429,156 +106,16 @@
             <YSkeleton class="operation-table__skeleton" />
           </YTableTd>
 
-          <!-- № -->
           <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.number)"
+            v-for="column in sortedColgroupItems"
+            :key="column.key"
             class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Номер ПЗ сборки -->
-          <YTableTd
-            v-if="
-              visibleColumns.includes(tablesEnumConfig.relativeProductionTaskId)
-            "
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Дата выполнения ПЗ -->
-          <YTableTd
-            v-if="
-              visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)
-            "
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Изображение -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.image)"
-            class="operation-table__td"
+            :class="getSkeletonCellClass(column.columnKey)"
           >
             <YSkeleton
-              class="operation-table__skeleton operation-table__skeleton_image"
+              class="operation-table__skeleton"
+              :class="getSkeletonClass(column.columnKey)"
             />
-          </YTableTd>
-
-          <!-- Обозначение -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Наименование -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.name)"
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Начало работ по ПЗ сборки -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Требуемое время готовности -->
-          <YTableTd
-            v-if="
-              visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)
-            "
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Расчетная дата изготовления -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Дефицит по ПЗ-->
-          <YTableTd
-            v-if="
-              visibleColumns.includes(tablesEnumConfig.deficitByProductionTask)
-            "
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Заказано по ПЗ МО -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Заказано -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Операции кол-во -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Операции -->
-          <template
-            v-if="visibleColumns.includes(tablesEnumConfig.operationList)"
-          >
-            <YTableTd
-              v-for="i in getMaxLengthOperation"
-              :key="i"
-              class="operation-table__td operation-table__td_operation"
-            >
-              <YSkeleton
-                class="operation-table__skeleton operation-table__skeleton_operation"
-              />
-            </YTableTd>
-          </template>
-          <!-- 1 шт -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
-            class="operation-table__td operation-table__cell_per-item"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Все -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-            class="operation-table__td operation-table__cell_total"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Оставшиеся -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
-            class="operation-table__td operation-table__cell_left"
-          >
-            <YSkeleton class="operation-table__skeleton" />
           </YTableTd>
         </YTableRow>
       </template>
@@ -634,291 +171,9 @@
               </div>
             </YTableTd>
 
-            <!-- № -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.number)"
-              class="center"
-              data-testid="OperationTable-tdNumber"
-            >
-              {{ inx + 1 }}
-            </YTableTd>
-
-            <!-- Номер ПЗ сборки -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(
-                  tablesEnumConfig.relativeProductionTaskId
-                )
-              "
-              class="center"
-              data-testid="OperationTable-tdProductionTaskNumber"
-              >{{ item.productionTaskId }}</YTableTd
-            >
-
-            <!-- Дата выполнения ПЗ -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)
-              "
-              class="center"
-              data-testid="OperationTable-tdProductionTaskFinishDate"
-              >{{ getLocalDate(item.productionTaskDueDate) }}</YTableTd
-            >
-
-            <!-- Изображение -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.image)"
-              class="center"
-              data-testid="OperationTable-tdImage"
-            >
-              <TableImage
-                class="operation-table__image"
-                :ava-alt="item?.detalAva"
-                :ava-path="item?.detalAva"
-                :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
-              />
-            </YTableTd>
-
-            <!-- Обозначение -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-              data-testid="OperationTable-tdDesignation"
-            >
-              {{ item.detalDesignation }}
-            </YTableTd>
-
-            <!-- Наименование -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.name)"
-              class="link"
-              data-testid="OperationTable-tdName"
-              @click="openModal(item.detalId)"
-            >
-              {{ item.detalName }}
-              <AlertTriangle
-                v-if="item?.entity?.attention"
-                :text="item?.entity?.description"
-              />
-              <DiscontinuedIcon v-if="item.entity?.discontinued" />
-            </YTableTd>
-
-            <!-- Начало работ по ПЗ сборки -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
-              class="center operation-table-production-mo__td"
-              data-testid="OperationTable-tdStartDate"
-              :class="[
-                getStartTimeClass(item.startTime, item.firstPlanReadyDate)
-              ]"
-            >
-              {{ getLocalDateAndTime(item.startTime, true) }}
-
-              <TableTimeAttentionIcon
-                v-if="
-                  getStartTimeClass(item.startTime, item.firstPlanReadyDate)
-                "
-                class="operation-table-production-mo__icon_time"
-                :tooltip="
-                  getDateTooltip([
-                    [
-                      getCheckLateStartTime(item.startTime),
-                      DateAlertMessage.earlyStartTime
-                    ],
-                    [
-                      getCheckOverlayStartTime(
-                        item.startTime,
-                        item.firstPlanReadyDate
-                      ),
-                      DateAlertMessage.earlyStartTimeOperation
-                    ]
-                  ])
-                "
-              />
-            </YTableTd>
-
-            <!-- Требуемое время готовности -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)
-              "
-              class="center operation-table-production-mo__td"
-              data-testid="OperationTable-tdUrgencyDate"
-              :class="{
-                link: item.startTime
-              }"
-              @click="handleClickOnRequiredTime(item)"
-            >
-              {{
-                item.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
-              }}
-            </YTableTd>
-
-            <!-- Расчетная дата изготовления -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)
-              "
-              class="operation-table-production-mo__td"
-              data-testid="OperationTable-tdPlanDate"
-              :class="[
-                'center',
-                getAlertDateClass(item.calculateNeedsTime, item.startTime),
-                {
-                  color_red: getAlertIsNotExistMainTime(
-                    item.detalTechProcess?.operations
-                  )
-                }
-              ]"
-            >
-              {{
-                item.calculateNeedsTime
-                  ? getLocalDateAndTime(item.calculateNeedsTime, true)
-                  : '-'
-              }}
-
-              <TableTimeAttentionIcon
-                v-if="
-                  item.isHasIncorrectDate ||
-                  getAlertDateClass(
-                    item.calculateNeedsTime,
-                    item.calculatedCreateTime
-                  )
-                "
-                class="operation-table-production-mo__icon_time"
-                :tooltip="
-                  getDateTooltip([
-                    [
-                      item.isHasIncorrectDate,
-                      DateAlertMessage.lateNextOperation
-                    ],
-                    [
-                      getAlertDateClass(
-                        item.calculateNeedsTime,
-                        item.calculatedCreateTime
-                      ),
-                      DateAlertMessage.latePrepare
-                    ]
-                  ])
-                "
-              />
-
-              <TableIsNotExistTimeIcon
-                v-if="
-                  getAlertIsNotExistMainTime(item.detalTechProcess?.operations)
-                "
-                class="operation-table-production-mo__icon operation-table-production-mo__icon_not-exist"
-              />
-            </YTableTd>
-
-            <!-- Дефицит по ПЗ -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(
-                  tablesEnumConfig.deficitByProductionTask
-                )
-              "
-              class="center"
-              data-testid="OperationTable-tdNeedDeficitCount"
-            >
-              {{ item.deficitByDetal }}
-            </YTableTd>
-
-            <!-- Заказано по ПЗ МО -->
-
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.orderedByProduction)
-              "
-              class="center"
-              data-testid="OperationTable-tdOrderedProductionTaskMO"
-            >
-              {{ item.shipmentByProductionTask || 0 }}
-            </YTableTd>
-
-            <!-- Заказано -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-              class="center"
-              data-testid="OperationTable-tdOrdered"
-            >
-              {{ item.actualCount }}
-            </YTableTd>
-
-            <!-- Операции -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
-              class="center"
-              data-testid="OperationTable-tdOperations-count"
-              :class="{ link: !!item.detalTechProcess?.operations?.length }"
-              @click="openOperationPath(item)"
-            >
-              {{ item.detalTechProcess?.operations?.length || '-' }}
-            </YTableTd>
-
-            <!-- Операции -->
-            <template
-              v-if="visibleColumns.includes(tablesEnumConfig.operationList)"
-            >
-              <TableTdOperationExtension
-                v-for="(operation, operInx) of drawOperations(item)"
-                :id="operation.id"
-                :key="`oper_${operInx}`"
-                class="operation-table-production-mo__td operation-table-production-mo__td_operation"
-                :count="operation.actualCount"
-                :date-execute="operation.calculateNeedsTime"
-                :execution-time="operation.minutesToDo"
-                :finished-count="operation.markCreated"
-                :is-correct-date="operation.isCorrectDate"
-                :is-has-material="item.isHasMaterial"
-                :is-show-material-info="operInx === 0"
-                :main-time="operation.mainTime"
-                :prev-date-execute="
-                  drawOperations(item)?.[operInx - 1]?.calculateNeedsTime
-                "
-                :start-time="item.startTime"
-                @unmount-click="
-                  operationId =>
-                    handleClickOnOperation(
-                      operationId,
-                      item.detalProductionTaskId,
-                      item.metalloworkingDetalId,
-                      StockOrderType.metall,
-                      item.shipmentByProductionTask || 0
-                    )
-                "
-              >
-                {{ operation.full_name }}
-              </TableTdOperationExtension>
+            <template v-for="column in sortedColumnItemsBody" :key="column.key">
+              <component :is="column.render({ item, inx })" />
             </template>
-
-            <!-- 1 шт -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
-              class="center operation-table__cell_per-item"
-              data-testid="OperationTable-tdItemTime"
-            >
-              {{ getTimeFromMinute(item.totalTimePerItem) }}
-            </YTableTd>
-
-            <!-- Все по ПЗ -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-              class="center operation-table__cell_total"
-              data-testid="OperationTable-tdAllTime"
-            >
-              {{ getTimeFromMinute(item.totalTime) }}
-            </YTableTd>
-
-            <!-- Осталось на ПЗ -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.totalRemainingTime)
-              "
-              class="center operation-table__cell_left"
-              data-testid="OperationTable-tdLeftTime"
-            >
-              {{ getTimeFromMinute(item.totalRemainingTime) }}
-            </YTableTd>
           </template>
 
           <template #skeleton>
@@ -927,167 +182,16 @@
               <YSkeleton class="operation-table__skeleton" />
             </YTableTd>
 
-            <!-- № -->
             <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.number)"
+              v-for="column in sortedColgroupItems"
+              :key="column.key"
               class="operation-table__td"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Номер ПЗ сборки -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(
-                  tablesEnumConfig.relativeProductionTaskId
-                )
-              "
-              class="operation-table__td"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Дата выполнения ПЗ -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)
-              "
-              class="operation-table__td"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Изображение -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.image)"
-              class="operation-table__td"
+              :class="getSkeletonCellClass(column.columnKey)"
             >
               <YSkeleton
-                class="operation-table__skeleton operation-table__skeleton_image"
+                class="operation-table__skeleton"
+                :class="getSkeletonClass(column.columnKey)"
               />
-            </YTableTd>
-
-            <!-- Обозначение -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-              class="operation-table__td"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Наименование -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.name)"
-              class="operation-table__td"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Начало работ по ПЗ сборки -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
-              class="operation-table__td"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Требуемое время готовности -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)
-              "
-              class="operation-table__td"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Расчетная дата изготовления -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)
-              "
-              class="operation-table__td"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Дефицит по ПЗ-->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(
-                  tablesEnumConfig.deficitByProductionTask
-                )
-              "
-              class="operation-table__td"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Заказано по ПЗ МО -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.orderedByProduction)
-              "
-              class="operation-table__td"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Заказано -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-              class="operation-table__td"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Операции кол-во -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
-              class="operation-table__td"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Операции -->
-            <template
-              v-if="visibleColumns.includes(tablesEnumConfig.operationList)"
-            >
-              <YTableTd
-                v-for="i in getMaxLengthOperation"
-                :key="i"
-                class="operation-table__td operation-table__td_operation"
-              >
-                <YSkeleton
-                  class="operation-table__skeleton operation-table__skeleton_operation"
-                />
-              </YTableTd>
-            </template>
-
-            <!-- 1 шт -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
-              class="operation-table__td operation-table__cell_per-item"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Все -->
-            <YTableTd
-              v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-              class="operation-table__td operation-table__cell_total"
-            >
-              <YSkeleton class="operation-table__skeleton" />
-            </YTableTd>
-
-            <!-- Оставшиеся -->
-            <YTableTd
-              v-if="
-                visibleColumns.includes(tablesEnumConfig.totalRemainingTime)
-              "
-              class="operation-table__td operation-table__cell_left"
-            >
-              <YSkeleton class="operation-table__skeleton" />
             </YTableTd>
           </template>
         </YTableRow>
@@ -1098,157 +202,16 @@
             <YSkeleton class="operation-table__skeleton" />
           </YTableTd>
 
-          <!-- № -->
           <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.number)"
+            v-for="column in sortedColgroupItems"
+            :key="column.key"
             class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Номер ПЗ сборки -->
-          <YTableTd
-            v-if="
-              visibleColumns.includes(tablesEnumConfig.relativeProductionTaskId)
-            "
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Дата выполнения ПЗ -->
-          <YTableTd
-            v-if="
-              visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)
-            "
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Изображение -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.image)"
-            class="operation-table__td"
+            :class="getSkeletonCellClass(column.columnKey)"
           >
             <YSkeleton
-              class="operation-table__skeleton operation-table__skeleton_image"
+              class="operation-table__skeleton"
+              :class="getSkeletonClass(column.columnKey)"
             />
-          </YTableTd>
-
-          <!-- Обозначение -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Наименование -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.name)"
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Начало работ по ПЗ сборки -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Требуемое время готовности -->
-          <YTableTd
-            v-if="
-              visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)
-            "
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Расчетная дата изготовления -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Дефицит по ПЗ-->
-          <YTableTd
-            v-if="
-              visibleColumns.includes(tablesEnumConfig.deficitByProductionTask)
-            "
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Заказано по ПЗ МО -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Заказано -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.ordered)"
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Операции кол-во -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
-            class="operation-table__td"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Операции -->
-          <template
-            v-if="visibleColumns.includes(tablesEnumConfig.operationList)"
-          >
-            <YTableTd
-              v-for="i in getMaxLengthOperation"
-              :key="i"
-              class="operation-table__td operation-table__td_operation"
-            >
-              <YSkeleton
-                class="operation-table__skeleton operation-table__skeleton_operation"
-              />
-            </YTableTd>
-          </template>
-
-          <!-- 1 шт -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
-            class="operation-table__td operation-table__cell_per-item"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Все -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-            class="operation-table__td operation-table__cell_total"
-          >
-            <YSkeleton class="operation-table__skeleton" />
-          </YTableTd>
-
-          <!-- Оставшиеся -->
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
-            class="operation-table__td operation-table__cell_left"
-          >
-            <YSkeleton class="operation-table__skeleton" />
           </YTableTd>
         </YTableRow>
 
@@ -1257,33 +220,14 @@
           class="td-row operation-table__row operation-table__row_result result-row"
           data-testid="OperationTable-tbodyRow"
         >
-          <!-- Итого -->
           <YTableTd
-            class="operation-table__td operation-table__td_result"
-            :colspan="mainCountColumn"
+            v-for="cell in resultRowCells"
+            :key="cell.key"
+            class="operation-table__td"
+            :class="cell.classes"
+            :colspan="cell.colspan"
           >
-            Итого:
-          </YTableTd>
-
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
-            class="operation-table__td operation-table__cell operation-table__cell_per-item center"
-          >
-            {{ getTimeFromMinute(totalTimePerItem) }}
-          </YTableTd>
-
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-            class="operation-table__td operation-table__cell operation-table__cell_total center"
-          >
-            {{ getTimeFromMinute(totalTime) }}
-          </YTableTd>
-
-          <YTableTd
-            v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
-            class="operation-table__td operation-table__cell operation-table__cell_left center"
-          >
-            {{ getTimeFromMinute(totalRemainingTime) }}
+            {{ cell.value }}
           </YTableTd>
         </YTableRow>
       </template>
@@ -1361,7 +305,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, reactive, useTemplateRef } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  Fragment,
+  h,
+  reactive,
+  useTemplateRef,
+  VNodeChild
+} from 'vue';
 import {
   StockOrderType,
   ModelOperation,
@@ -1400,7 +352,8 @@ import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
-import { Table } from '@pksep/yui';
+import { Table, TableTd } from '@pksep/yui';
+import { ITableSortItem } from '@/UI/interfaces/interfaces';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -1444,57 +397,6 @@ const productionTaskStore = useProductionTaskStore();
 const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);
 
-const dynamicCountColumn = computed<number>(() => {
-  const assIncludeColumns = [
-    tablesEnumConfig.startTime,
-    tablesEnumConfig.entityType,
-    tablesEnumConfig.readyToComplect
-  ];
-
-  let count = visibleColumns.value.length;
-
-  count += 1;
-
-  assIncludeColumns.forEach(item => {
-    if (visibleColumns.value.includes(item)) {
-      count -= 1;
-    }
-  });
-
-  let countOperation = 0;
-  if (visibleColumns.value.includes(tablesEnumConfig.operationList)) {
-    for (const item of props.items) {
-      countOperation = Math.max(
-        countOperation,
-        item?.detalTechProcess?.operations?.length || 0
-      );
-    }
-  }
-  count += countOperation;
-
-  return count;
-});
-
-const mainCountColumn = computed(() => {
-  let count = dynamicCountColumn.value;
-
-  count -= countNotIncludeColumns.value;
-
-  if (visibleColumns.value.includes(tablesEnumConfig.operationList)) count--;
-
-  return count;
-});
-
-const getMaxLengthOperation = computed(() => {
-  let maxSize = 1;
-  for (const item of props.items) {
-    const size = item.detalTechProcess?.operations?.length || 0;
-    if (maxSize < size) maxSize = size;
-  }
-
-  return maxSize;
-});
-
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
     configTables.value?.metalworking_deficit_by_assemble
@@ -1502,21 +404,840 @@ const visibleColumns = computed<tablesEnumConfig[]>(
       ?.map(item => item.columnName) || metalDeficitByAssembleTableConfig
 );
 
-const countNotIncludeColumns = computed(() => {
-  const notIncludeColumns = [
-    tablesEnumConfig.totalTimePerItem,
-    tablesEnumConfig.totalTime,
-    tablesEnumConfig.totalRemainingTime
-  ];
+const timeColumns = new Set<tablesEnumConfig>([
+  tablesEnumConfig.totalTimePerItem,
+  tablesEnumConfig.totalTime,
+  tablesEnumConfig.totalRemainingTime
+]);
 
-  let count = 0;
-  notIncludeColumns.forEach(item => {
-    if (visibleColumns.value.includes(item)) {
-      count += 1;
+type OperationListItem = Partial<ModelOperation> & {
+  actualCount?: number;
+  calculateNeedsTime?: string;
+  full_name?: string;
+  isCorrectDate?: boolean;
+  markCreated?: number;
+  minutesToDo?: number;
+};
+
+type OperationTableItem = IGetDeficitsDetalByProductionTask & {
+  calculatedCreateTime?: string;
+  entity?: {
+    attention?: boolean;
+    description?: string;
+    discontinued?: boolean;
+  };
+};
+
+type OperationTableRenderData = {
+  item: OperationTableItem;
+  inx: number;
+};
+
+type OperationTableColumn = ITableSortItem<tablesEnumConfig> & {
+  dataTourId?: string;
+  timeClass?: string;
+  timeHeaderStyle?: string | Record<string, string>;
+};
+
+type OperationColgroupItem = {
+  columnKey: tablesEnumConfig;
+  key: string;
+  width: number;
+};
+
+type OperationHeaderItem =
+  | {
+      column: OperationTableColumn;
+      colspan?: number;
+      key: string;
+      type: 'column';
     }
+  | {
+      key: string;
+      type: 'time';
+    };
+
+type OperationResultRowCell = {
+  classes: string[];
+  colspan: number;
+  key: string;
+  value: string | number;
+};
+
+/**
+ * Возвращает максимальное количество операций в строке таблицы.
+ */
+const getMaxLengthOperation = computed(() => {
+  let maxSize = 1;
+
+  for (const item of props.items) {
+    // Колонка операций должна иметь одинаковую ширину для всех строк.
+    const size = item.detalTechProcess?.operations?.length || 0;
+    if (maxSize < size) maxSize = size;
+  }
+
+  return maxSize;
+});
+
+/**
+ * Рендерит простую текстовую ячейку таблицы.
+ */
+const renderSimpleCell = (
+  className: string | string[],
+  dataTestId: string,
+  value: string | number
+): VNodeChild =>
+  h(
+    TableTd,
+    {
+      class: className,
+      'data-testid': dataTestId
+    },
+    {
+      default: () => value
+    }
+  );
+
+/**
+ * Рендерит ячейку с изображением детали.
+ */
+const renderImageCell = (data: OperationTableRenderData): VNodeChild =>
+  h(
+    TableTd,
+    {
+      class: 'center',
+      'data-testid': 'OperationTable-tdImage'
+    },
+    {
+      default: () =>
+        h(TableImage, {
+          class: 'operation-table__image',
+          avaAlt: data.item?.detalAva,
+          avaPath: data.item?.detalAva,
+          scrolledElement: tableRef?.value?.scrollWrapperRef?.slotRef
+        })
+    }
+  );
+
+/**
+ * Рендерит кликабельную ячейку наименования с предупреждающими иконками.
+ */
+const renderNameCell = (data: OperationTableRenderData): VNodeChild =>
+  h(
+    TableTd,
+    {
+      class: 'link',
+      'data-testid': 'OperationTable-tdName',
+      onClick: () => openModal(data.item.detalId)
+    },
+    {
+      default: () => [
+        data.item.detalName,
+        data.item?.entity?.attention
+          ? h(AlertTriangle, {
+              text: data.item?.entity?.description
+            })
+          : '',
+        data.item.entity?.discontinued ? h(DiscontinuedIcon) : ''
+      ]
+    }
+  );
+
+/**
+ * Рендерит ячейку начала работ с проверкой раннего старта.
+ */
+const renderStartTimeCell = (data: OperationTableRenderData): VNodeChild =>
+  h(
+    TableTd,
+    {
+      class: [
+        'center operation-table-production-mo__td',
+        getStartTimeClass(data.item.startTime, data.item.firstPlanReadyDate)
+      ],
+      'data-testid': 'OperationTable-tdStartDate'
+    },
+    {
+      default: () => [
+        getLocalDateAndTime(data.item.startTime, true),
+        getStartTimeClass(data.item.startTime, data.item.firstPlanReadyDate)
+          ? h(TableTimeAttentionIcon, {
+              class: 'operation-table-production-mo__icon_time',
+              tooltip: getDateTooltip([
+                [
+                  getCheckLateStartTime(data.item.startTime),
+                  DateAlertMessage.earlyStartTime
+                ],
+                [
+                  getCheckOverlayStartTime(
+                    data.item.startTime,
+                    data.item.firstPlanReadyDate
+                  ),
+                  DateAlertMessage.earlyStartTimeOperation
+                ]
+              ])
+            })
+          : ''
+      ]
+    }
+  );
+
+/**
+ * Рендерит ячейку требуемого времени готовности.
+ */
+const renderRequiredTimeCell = (data: OperationTableRenderData): VNodeChild =>
+  h(
+    TableTd,
+    {
+      class: [
+        'center operation-table-production-mo__td',
+        {
+          link: data.item.startTime
+        }
+      ],
+      'data-testid': 'OperationTable-tdUrgencyDate',
+      onClick: () => handleClickOnRequiredTime(data.item)
+    },
+    {
+      default: () =>
+        data.item.startTime
+          ? getLocalDateAndTime(data.item.startTime, true)
+          : '-'
+    }
+  );
+
+/**
+ * Рендерит расчетную дату изготовления с предупреждениями по датам и времени.
+ */
+const renderPlanDateCell = (data: OperationTableRenderData): VNodeChild =>
+  h(
+    TableTd,
+    {
+      class: [
+        'operation-table-production-mo__td',
+        'center',
+        getAlertDateClass(data.item.calculateNeedsTime, data.item.startTime),
+        {
+          color_red: getAlertIsNotExistMainTime(
+            data.item.detalTechProcess?.operations
+          )
+        }
+      ],
+      'data-testid': 'OperationTable-tdPlanDate'
+    },
+    {
+      default: () => [
+        data.item.calculateNeedsTime
+          ? getLocalDateAndTime(data.item.calculateNeedsTime, true)
+          : '-',
+        data.item.isHasIncorrectDate ||
+        getAlertDateClass(
+          data.item.calculateNeedsTime,
+          data.item.calculatedCreateTime
+        )
+          ? h(TableTimeAttentionIcon, {
+              class: 'operation-table-production-mo__icon_time',
+              tooltip: getDateTooltip([
+                [
+                  data.item.isHasIncorrectDate,
+                  DateAlertMessage.lateNextOperation
+                ],
+                [
+                  getAlertDateClass(
+                    data.item.calculateNeedsTime,
+                    data.item.calculatedCreateTime
+                  ),
+                  DateAlertMessage.latePrepare
+                ]
+              ])
+            })
+          : '',
+        getAlertIsNotExistMainTime(data.item.detalTechProcess?.operations)
+          ? h(TableIsNotExistTimeIcon, {
+              class:
+                'operation-table-production-mo__icon operation-table-production-mo__icon_not-exist'
+            })
+          : ''
+      ]
+    }
+  );
+
+/**
+ * Рендерит количество операций и открывает маршрут при клике.
+ */
+const renderOperationsLengthCell = (
+  data: OperationTableRenderData
+): VNodeChild =>
+  h(
+    TableTd,
+    {
+      class: [
+        'center',
+        {
+          link: !!data.item.detalTechProcess?.operations?.length
+        }
+      ],
+      'data-testid': 'OperationTable-tdOperations-count',
+      onClick: () => openOperationPath(data.item)
+    },
+    {
+      default: () => data.item.detalTechProcess?.operations?.length || '-'
+    }
+  );
+
+/**
+ * Рендерит набор ячеек операций с учетом максимальной длины списка операций.
+ */
+const renderOperationListCell = (data: OperationTableRenderData): VNodeChild =>
+  h(
+    Fragment,
+    null,
+    drawOperations(data.item).map((operation, operInx) => {
+      // В пустые позиции приходит 0, поэтому свойства операции читаются безопасно.
+      const operationItem = operation as OperationListItem;
+      const prevOperation = drawOperations(data.item)?.[operInx - 1] as
+        | OperationListItem
+        | undefined;
+
+      return h(
+        TableTdOperationExtension,
+        {
+          id: operationItem.id,
+          key: `oper_${data.item.detalId}_${operInx}`,
+          class:
+            'operation-table-production-mo__td operation-table-production-mo__td_operation',
+          count: operationItem.actualCount,
+          dateExecute: operationItem.calculateNeedsTime,
+          executionTime: operationItem.minutesToDo,
+          finishedCount: operationItem.markCreated,
+          isCorrectDate: operationItem.isCorrectDate,
+          isHasMaterial: data.item.isHasMaterial,
+          isShowMaterialInfo: operInx === 0,
+          mainTime: operationItem.mainTime,
+          prevDateExecute: prevOperation?.calculateNeedsTime,
+          startTime: data.item.startTime,
+          onUnmountClick: (operationId: number) =>
+            handleClickOnOperation(
+              operationId,
+              data.item.detalProductionTaskId,
+              data.item.metalloworkingDetalId,
+              StockOrderType.metall,
+              data.item.shipmentByProductionTask || 0
+            )
+        },
+        {
+          default: () => operationItem.full_name
+        }
+      );
+    })
+  );
+
+/**
+ * Формирует список видимых колонок таблицы с функциями рендера ячеек.
+ */
+const visibleItems = computed<OperationTableColumn[]>(() => {
+  const items: OperationTableColumn[] = [];
+
+  for (const item of visibleColumns.value) {
+    // Порядок switch повторяет конфигурацию колонок и задает поведение каждой ячейки.
+    switch (item) {
+      case tablesEnumConfig.number:
+        items.push({
+          key: item,
+          headerLabel: () => '№',
+          width: 60,
+          dataTestId: 'OperationTable-thNumber',
+          dataTourId: 'OperationTableProductionMO-thNumber',
+          render: (data: OperationTableRenderData) =>
+            renderSimpleCell('center', 'OperationTable-tdNumber', data.inx + 1)
+        });
+        break;
+
+      case tablesEnumConfig.relativeProductionTaskId:
+        items.push({
+          key: item,
+          headerLabel: () => 'Номер ПЗ сборки',
+          width: 70,
+          dataTestId: 'OperationTable-thProductionTaskNumber',
+          dataTourId: 'OperationTableProductionMO-thProductionTaskNumber',
+          render: (data: OperationTableRenderData) =>
+            renderSimpleCell(
+              'center',
+              'OperationTable-tdProductionTaskNumber',
+              data.item.productionTaskId
+            )
+        });
+        break;
+
+      case tablesEnumConfig.productionTaskDueDate:
+        items.push({
+          key: item,
+          headerLabel: () => 'Дата выполнения ПЗ',
+          width: 100,
+          dataTestId: 'OperationTable-thProductionTaskFinishDate',
+          dataTourId: 'OperationTableProductionMO-thProductionTaskFinishDate',
+          render: (data: OperationTableRenderData) =>
+            renderSimpleCell(
+              'center',
+              'OperationTable-tdProductionTaskFinishDate',
+              getLocalDate(data.item.productionTaskDueDate)
+            )
+        });
+        break;
+
+      case tablesEnumConfig.image:
+        items.push({
+          key: item,
+          headerLabel: () => 'Изображение',
+          width: 145,
+          dataTestId: 'OperationTable-thImage',
+          dataTourId: 'OperationTableProductionMO-thImage',
+          render: renderImageCell
+        });
+        break;
+
+      case tablesEnumConfig.designation:
+        items.push({
+          key: item,
+          headerLabel: () => 'Обозначение',
+          width: 110,
+          dataTestId: 'OperationTable-thDesignation',
+          dataTourId: 'OperationTableProductionMO-thDesignation',
+          render: (data: OperationTableRenderData) =>
+            renderSimpleCell(
+              '',
+              'OperationTable-tdDesignation',
+              data.item.detalDesignation
+            )
+        });
+        break;
+
+      case tablesEnumConfig.name:
+        items.push({
+          key: item,
+          headerLabel: () => 'Наименование',
+          width: 185,
+          dataTestId: 'OperationTable-thName',
+          dataTourId: 'OperationTableProductionMO-thName',
+          render: renderNameCell
+        });
+        break;
+
+      case tablesEnumConfig.startTime:
+        items.push({
+          key: item,
+          headerLabel: () => 'Начало работ по ПЗ сборки',
+          width: 100,
+          dataTestId: 'OperationTable-thStartDate',
+          dataTourId: 'OperationTableProductionMO-thStartDate',
+          render: renderStartTimeCell
+        });
+        break;
+
+      case tablesEnumConfig.calculatedCreateTime:
+        items.push({
+          key: item,
+          headerLabel: () => 'Требуемое время готовности',
+          width: 100,
+          dataTestId: 'OperationTable-thUrgencyDate',
+          dataTourId: 'OperationTableProductionMO-thUrgencyDate',
+          render: renderRequiredTimeCell
+        });
+        break;
+
+      case tablesEnumConfig.calculateNeedsTime:
+        items.push({
+          key: item,
+          headerLabel: () => 'Расчетная дата изготовления',
+          width: 120,
+          dataTestId: 'OperationTable-thPlanDate',
+          dataTourId: 'OperationTableProductionMO-thPlanDate',
+          render: renderPlanDateCell
+        });
+        break;
+
+      case tablesEnumConfig.deficitByProductionTask:
+        items.push({
+          key: item,
+          headerLabel: () => 'Дефицит по ПЗ',
+          width: 110,
+          dataTestId: 'OperationTable-thNeedDeficitCount',
+          dataTourId: 'OperationTableProductionMO-thNeedDeficitCount',
+          render: (data: OperationTableRenderData) =>
+            renderSimpleCell(
+              'center',
+              'OperationTable-tdNeedDeficitCount',
+              data.item.deficitByDetal
+            )
+        });
+        break;
+
+      case tablesEnumConfig.orderedByProduction:
+        items.push({
+          key: item,
+          headerLabel: () => 'Заказано по ПЗ МО',
+          width: 90,
+          dataTestId: 'OperationTable-thOrderedProductionTaskMO',
+          dataTourId: 'OperationTableProductionMO-thOrderedProductionTaskMO',
+          render: (data: OperationTableRenderData) =>
+            renderSimpleCell(
+              'center',
+              'OperationTable-tdOrderedProductionTaskMO',
+              data.item.shipmentByProductionTask || 0
+            )
+        });
+        break;
+
+      case tablesEnumConfig.ordered:
+        items.push({
+          key: item,
+          headerLabel: () => 'Заказано на производстве',
+          width: 120,
+          dataTestId: 'OperationTable-thOrdered',
+          dataTourId: 'OperationTableProductionMO-thOrdered',
+          render: (data: OperationTableRenderData) =>
+            renderSimpleCell(
+              'center',
+              'OperationTable-tdOrdered',
+              data.item.actualCount
+            )
+        });
+        break;
+
+      case tablesEnumConfig.operationsLength:
+        items.push({
+          key: item,
+          headerLabel: () => 'Операции',
+          width: 90,
+          dataTestId: 'OperationTable-thOperations-count',
+          dataTourId: 'OperationTableProductionMO-thOperations-count',
+          render: renderOperationsLengthCell
+        });
+        break;
+
+      case tablesEnumConfig.operationList:
+        items.push({
+          key: item,
+          headerLabel: () => 'Операции',
+          width: 135,
+          dataTestId: 'OperationTable-thOperations',
+          dataTourId: 'OperationTableProductionMO-thOperations',
+          render: renderOperationListCell
+        });
+        break;
+
+      case tablesEnumConfig.totalTimePerItem:
+        items.push({
+          key: item,
+          headerLabel: () => '1 шт',
+          width: 90,
+          dataTestId: 'OperationTable-thItemTime',
+          dataTourId: 'OperationTableProductionMO-thItemTime',
+          timeClass: 'operation-table__cell_per-item',
+          timeHeaderStyle:
+            'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-color);',
+          render: (data: OperationTableRenderData) =>
+            renderSimpleCell(
+              'center operation-table__cell_per-item',
+              'OperationTable-tdItemTime',
+              getTimeFromMinute(data.item.totalTimePerItem)
+            )
+        });
+        break;
+
+      case tablesEnumConfig.totalTime:
+        items.push({
+          key: item,
+          headerLabel: () => 'Все',
+          width: 90,
+          dataTestId: 'OperationTable-thAllTime',
+          dataTourId: 'OperationTableProductionMO-thAllTime',
+          timeClass: 'operation-table__cell_total',
+          timeHeaderStyle:
+            'color: var(--primary-color); height: 50px; padding-inline: 22px !important;',
+          render: (data: OperationTableRenderData) =>
+            renderSimpleCell(
+              'center operation-table__cell_total',
+              'OperationTable-tdAllTime',
+              getTimeFromMinute(data.item.totalTime)
+            )
+        });
+        break;
+
+      case tablesEnumConfig.totalRemainingTime:
+        items.push({
+          key: item,
+          headerLabel: () => 'Оставшиеся',
+          width: 105,
+          dataTestId: 'OperationTable-thLeftTime',
+          dataTourId: 'OperationTableProductionMO-thLeftTime',
+          timeClass: 'operation-table__cell_left',
+          timeHeaderStyle: 'color: var(--primary-color); height: 50px;',
+          render: (data: OperationTableRenderData) =>
+            renderSimpleCell(
+              'center operation-table__cell_left',
+              'OperationTable-tdLeftTime',
+              getTimeFromMinute(data.item.totalRemainingTime)
+            )
+        });
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  return items;
+});
+
+/**
+ * Возвращает позицию колонки в сохраненном пользовательском порядке.
+ */
+const getSortIndex = (key: tablesEnumConfig): number => {
+  const index = props.sortArr?.indexOf(key) ?? -1;
+
+  // Колонки без сохраненной позиции остаются после отсортированных.
+  return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+};
+
+/**
+ * Сортирует видимые колонки по сохраненному конфигу позиций.
+ */
+const sortedColumnItems = computed<OperationTableColumn[]>(() => {
+  if (!props.sortArr?.length) return visibleItems.value;
+
+  return [...visibleItems.value].sort(
+    (firstColumn, secondColumn) =>
+      getSortIndex(firstColumn.key) - getSortIndex(secondColumn.key)
+  );
+});
+
+/**
+ * Возвращает колонки времени для второй строки заголовка.
+ */
+const timeColumnItems = computed<OperationTableColumn[]>(() =>
+  sortedColumnItems.value.filter(column => timeColumns.has(column.key))
+);
+
+/**
+ * Формирует первую строку заголовков с общей группой для колонок времени.
+ */
+const sortedHeaderItems = computed<OperationHeaderItem[]>(() => {
+  const headerItems: OperationHeaderItem[] = [];
+  let isTimeGroupAdded = false;
+
+  sortedColumnItems.value.forEach(column => {
+    if (timeColumns.has(column.key)) {
+      // Группа времени должна появиться один раз на позиции первой time-колонки.
+      if (!isTimeGroupAdded && timeColumnItems.value.length) {
+        headerItems.push({
+          key: 'time',
+          type: 'time'
+        });
+        isTimeGroupAdded = true;
+      }
+
+      return;
+    }
+
+    headerItems.push({
+      column,
+      colspan:
+        column.key === tablesEnumConfig.operationList
+          ? getMaxLengthOperation.value
+          : undefined,
+      key: column.key,
+      type: 'column'
+    });
   });
 
-  return count;
+  return headerItems;
+});
+
+/**
+ * Разворачивает логические колонки в физические colgroup-колонки таблицы.
+ */
+const sortedColgroupItems = computed<OperationColgroupItem[]>(() => {
+  const items: OperationColgroupItem[] = [];
+
+  sortedColumnItems.value.forEach(column => {
+    if (column.key === tablesEnumConfig.operationList) {
+      // Операции занимают несколько физических колонок в зависимости от данных.
+      for (let index = 0; index < getMaxLengthOperation.value; index++) {
+        items.push({
+          columnKey: column.key,
+          key: `${column.key}_${index}`,
+          width: column.width || 135
+        });
+      }
+
+      return;
+    }
+
+    items.push({
+      columnKey: column.key,
+      key: column.key,
+      width: column.width || 100
+    });
+  });
+
+  return items;
+});
+
+/**
+ * Возвращает отсортированные элементы тела таблицы.
+ */
+const sortedColumnItemsBody = computed<OperationTableColumn[]>(
+  () => sortedColumnItems.value
+);
+
+/**
+ * Возвращает количество физических колонок таблицы с учетом popover-колонки.
+ */
+const dynamicCountColumn = computed<number>(() => {
+  // popover-колонка не входит в пользовательский конфиг, но входит в разметку.
+  return sortedColgroupItems.value.length + 1;
+});
+
+/**
+ * Возвращает классы ячейки skeleton для специальных колонок.
+ */
+const getSkeletonCellClass = (columnKey: tablesEnumConfig): string[] => {
+  switch (columnKey) {
+    case tablesEnumConfig.operationList:
+      return ['operation-table__td_operation'];
+
+    case tablesEnumConfig.totalTimePerItem:
+      return ['operation-table__cell_per-item'];
+
+    case tablesEnumConfig.totalTime:
+      return ['operation-table__cell_total'];
+
+    case tablesEnumConfig.totalRemainingTime:
+      return ['operation-table__cell_left'];
+
+    default:
+      return [];
+  }
+};
+
+/**
+ * Возвращает классы skeleton-элемента для специальных колонок.
+ */
+const getSkeletonClass = (columnKey: tablesEnumConfig): string[] => {
+  switch (columnKey) {
+    case tablesEnumConfig.image:
+      return ['operation-table__skeleton_image'];
+
+    case tablesEnumConfig.operationList:
+      return ['operation-table__skeleton_operation'];
+
+    default:
+      return [];
+  }
+};
+
+/**
+ * Возвращает количество физических колонок, которое занимает итоговая ячейка.
+ */
+const getResultColumnColspan = (columnKey: tablesEnumConfig): number => {
+  if (columnKey === tablesEnumConfig.operationList) {
+    // Итоговая строка должна учитывать все развернутые колонки операций.
+    return getMaxLengthOperation.value;
+  }
+
+  return 1;
+};
+
+/**
+ * Возвращает значение итоговой ячейки для колонки времени.
+ */
+const getResultColumnValue = (
+  columnKey: tablesEnumConfig
+): string | undefined => {
+  switch (columnKey) {
+    case tablesEnumConfig.totalTimePerItem:
+      return getTimeFromMinute(props.totalTimePerItem);
+
+    case tablesEnumConfig.totalTime:
+      return getTimeFromMinute(props.totalTime);
+
+    case tablesEnumConfig.totalRemainingTime:
+      return getTimeFromMinute(props.totalRemainingTime);
+
+    default:
+      return undefined;
+  }
+};
+
+/**
+ * Возвращает классы итоговой ячейки для колонки времени.
+ */
+const getResultColumnClasses = (columnKey: tablesEnumConfig): string[] => {
+  switch (columnKey) {
+    case tablesEnumConfig.totalTimePerItem:
+      return [
+        'operation-table__cell',
+        'operation-table__cell_per-item',
+        'center'
+      ];
+
+    case tablesEnumConfig.totalTime:
+      return ['operation-table__cell', 'operation-table__cell_total', 'center'];
+
+    case tablesEnumConfig.totalRemainingTime:
+      return ['operation-table__cell', 'operation-table__cell_left', 'center'];
+
+    default:
+      return [];
+  }
+};
+
+/**
+ * Формирует ячейки итоговой строки в том же порядке, что и тело таблицы.
+ */
+const resultRowCells = computed<OperationResultRowCell[]>(() => {
+  const cells: OperationResultRowCell[] = [];
+  let mergedColspan = 1;
+  let isResultTitleAdded = false;
+
+  sortedColumnItemsBody.value.forEach(column => {
+    const resultValue = getResultColumnValue(column.key);
+
+    if (resultValue === undefined) {
+      // Неитоговые колонки объединяются до первой колонки со значением.
+      mergedColspan += getResultColumnColspan(column.key);
+      return;
+    }
+
+    if (mergedColspan) {
+      cells.push({
+        classes: ['operation-table__td_result'],
+        colspan: mergedColspan,
+        key: `result_${column.key}_title`,
+        value: isResultTitleAdded ? '' : 'Итого:'
+      });
+      isResultTitleAdded = true;
+      mergedColspan = 0;
+    }
+
+    cells.push({
+      classes: getResultColumnClasses(column.key),
+      colspan: 1,
+      key: `result_${column.key}`,
+      value: resultValue
+    });
+  });
+
+  if (mergedColspan) {
+    cells.push({
+      classes: ['operation-table__td_result'],
+      colspan: mergedColspan,
+      key: 'result_empty_tail',
+      value: isResultTitleAdded ? '' : 'Итого:'
+    });
+  }
+
+  return cells;
 });
 
 const state = reactive({
@@ -1548,12 +1269,20 @@ const state = reactive({
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 
+/**
+ * Прокидывает событие блокировки отметки наружу с текущим id МО.
+ */
 const unmountBanMark = (mark: ModelMarks): void => {
+  // Без выбранного МО событие не имеет контекста для родителя.
   if (state.metaloworkingId)
     emit('unmount-ban-mark', mark, state.metaloworkingId);
 };
 
+/**
+ * Прокидывает измененный список операций наружу с текущим id МО.
+ */
 const unmountChangeOperations = (operations: ModelOperation[]): void => {
+  // Проверяем id, чтобы не отправлять событие после закрытия модального окна.
   if (state.metaloworkingId)
     emit('unmount-change-operations', operations, state.metaloworkingId);
 };
@@ -1565,14 +1294,20 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
  * @param id
  */
 const handleClickOnParentPT = (id: number): void => {
+  // Сохраняем id детали для модального окна ПЗ родителей.
   state.selectDetalId = id;
   state.isShowProductionTaskByParentsModal = true;
 };
 
+/**
+ * Дополняет список операций пустыми ячейками до максимальной длины.
+ */
 const drawOperations = (item: IGetDeficitsDetalByProductionTask) => {
   const operations = item.detalTechProcess?.operations || [];
   const differenseSize = getMaxLengthOperation.value - operations?.length;
+
   if (differenseSize) {
+    // Пустые значения нужны, чтобы строки сохраняли одинаковое количество td.
     const generateEmptyOperation = new Array(differenseSize).fill(0);
     return operations.concat(generateEmptyOperation);
   }
@@ -1580,24 +1315,41 @@ const drawOperations = (item: IGetDeficitsDetalByProductionTask) => {
   return operations;
 };
 
+/**
+ * Открывает карточку детали.
+ */
 const openModal = (detalId: number) => {
+  // Сначала задаем флаг открытия, затем передаем id выбранной детали.
   state.openDetal = true;
   state.selectDetalId = detalId;
 };
 
+/**
+ * Открывает модальное окно заказов по детали.
+ */
 const openShipments = (item: IGetDeficitsDetalByProductionTask): void => {
+  // В модалку заказов передается id детали из текущей строки.
   state.entityIdForShipment = item.detalId;
   state.isShowOrdersModal = true;
 };
 
+/**
+ * Переключает popover действий для строки.
+ */
 const openPopover = (id: number): void => {
   if (!state.openPopover[id]) {
+    // При открытии нового popover закрываем предыдущие.
     state.openPopover = {};
   }
+
   state.openPopover[id] = !state.openPopover[id];
 };
 
+/**
+ * Сбрасывает состояние всех модальных окон таблицы.
+ */
 const unmountCloseModal = (): void => {
+  // Очистка нужна, чтобы следующее открытие не использовало старые id.
   state.metaloworkingId = null;
   state.showOperationPathModal = false;
   state.isShowOrdersModal = false;
@@ -1613,10 +1365,13 @@ const unmountCloseModal = (): void => {
   state.selectProductionTaskId = null;
 };
 
-// Открывает связанный объект для требуемого времени только при наличии даты старта.
+/**
+ * Открывает связанный объект для требуемого времени только при наличии даты старта.
+ */
 const handleClickOnRequiredTime = async (
   item: IGetDeficitsDetalByProductionTask
 ): Promise<void> => {
+  // Если старт не рассчитан, переходить к связанному объекту нечего.
   if (!item.startTime) return;
 
   state.selectedId = item.detalId;
@@ -1632,6 +1387,7 @@ const handleClickOnRequiredTime = async (
 
     switch (response.relativeType) {
       case ActionEntityTypes.production_task:
+        // Связанная сущность является ПЗ, открываем карточку ПЗ.
         state.selectProductionTaskId = response.relativeId;
         state.isShowProductionTaskModal = true;
         break;
@@ -1639,16 +1395,19 @@ const handleClickOnRequiredTime = async (
       case ActionEntityTypes.cbed:
       case ActionEntityTypes.product:
       case ActionEntityTypes.detal:
+        // Для производственных сущностей открываем список ПЗ родителей.
         state.selectDetalId = item.detalId;
         state.isShowProductionTaskByParentsModal = true;
         break;
 
       case ActionEntityTypes.shipment:
+        // Для отгрузки открываем модальное окно отгрузки.
         state.selectedId = response.relativeId;
         state.isShowShipmentsModal = true;
         break;
 
       case ActionEntityTypes.stock_order:
+        // Для складского заказа открываем исполнителей по изделию.
         state.workersForIzd = {
           id: item.detalId,
           type: IzdType.detal
@@ -1663,6 +1422,7 @@ const handleClickOnRequiredTime = async (
     }
   } catch (error) {
     if (isClientError(error)) {
+      // Клиентскую ошибку показываем пользователю без падения компонента.
       showMessage('', error.message, 'e');
       return;
     }
@@ -1673,6 +1433,9 @@ const handleClickOnRequiredTime = async (
   }
 };
 
+/**
+ * Открывает модальное окно операции по ПЗ.
+ */
 const handleClickOnOperation = (
   operationId: number,
   productionTaskId: number,
@@ -1681,10 +1444,12 @@ const handleClickOnOperation = (
   shipmentByProductionTask?: number
 ): void => {
   if (!shipmentByProductionTask || shipmentByProductionTask === 0) {
+    // Нельзя открыть операцию по ПЗ, если деталь не заказана.
     showMessage('', 'Деталь не заказана в ПЗ', 'w');
     return;
   }
 
+  // Сохраняем контекст операции для модального окна.
   state.selectedId = operationId;
   state.selecteEntityType = entityType;
   state.selectedEntityId = entityId;
@@ -1692,6 +1457,9 @@ const handleClickOnOperation = (
   state.isShowOperationByPtModal = true;
 };
 
+/**
+ * Открывает маршрут операций металлообработки.
+ */
 const openOperationPath = (entity: IGetDeficitsDetalByProductionTask) => {
   if (
     !entity.detalTechProcess?.operations?.length ||
@@ -1699,14 +1467,24 @@ const openOperationPath = (entity: IGetDeficitsDetalByProductionTask) => {
   )
     return showMessage('', 'Нет Технологической операции!', 'w');
 
+  // В модалку маршрута передается id позиции металлообработки.
   state.metaloworkingId = entity.metalloworkingDetalId;
   state.showOperationPathModal = true;
 };
 
+/**
+ * Отправляет поисковую строку родительскому компоненту.
+ */
 const handleSearch = (val: string) => {
+  // Поиск выполняется на уровне родителя, таблица только эмитит значение.
   emit('unmount-search', val);
 };
+
+/**
+ * Отправляет событие пагинации родительскому компоненту.
+ */
 const handlePaginate = (event: Event) => {
+  // YTable передает событие скролла, родитель решает загружать ли следующую страницу.
   emit('unmount-pagination', event);
 };
 </script>

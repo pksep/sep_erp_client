@@ -4,7 +4,6 @@ import {
   IMetalloworkingTableItem
 } from '@/components/Metalloworking/interfaces/interfaces';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { showMessage } from '@/utils';
@@ -32,12 +31,21 @@ import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import useTablesStore from '@/stores/tables';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
+import { ITableSettingsItems } from '@/UI/Table/interface';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
     archive?: <T extends () => any>(calle: T) => () => Promise<void>;
   };
 }) => {
+  type MetalloworkingTableSourceItem = ModelMetaloworking & {
+    calculateNeedsTime: string;
+    calculatedCreateTime: string;
+    precentCreated: string;
+    production_operation_pos?: ModelDetal[];
+    tech_process?: ModelTechProcess;
+  };
+
   const metalWorkingStore = useMetalworkingStore();
   const tablesStore = useTablesStore();
   const { configTables, isSending } = storeToRefs(tablesStore);
@@ -56,10 +64,99 @@ const useMetalloworkinTable = (options?: {
 
   const { getMetaloworkings, getMetaloworkingsCount } =
     storeToRefs(metalWorkingStore);
+  const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
+    {
+      label: '№',
+      field: tablesEnumConfig.number,
+      position: 0
+    },
+    {
+      label: 'Изображение',
+      field: tablesEnumConfig.image,
+      position: 1
+    },
+    {
+      label: 'Обозначение',
+      field: tablesEnumConfig.designation,
+      position: 2
+    },
+    {
+      label: 'Наименование',
+      field: tablesEnumConfig.name,
+      position: 3
+    },
+    {
+      label: 'Требуемое время готовности',
+      field: tablesEnumConfig.calculatedCreateTime,
+      position: 4
+    },
+    {
+      label: 'Расчётная дата изготовления',
+      field: tablesEnumConfig.calculateNeedsTime,
+      position: 5
+    },
+    {
+      label: 'Заказано по ПЗ',
+      field: tablesEnumConfig.orderedByProduction,
+      position: 6
+    },
+    {
+      label: 'Заказано',
+      field: tablesEnumConfig.ordered,
+      position: 7
+    },
+    {
+      label: 'Дата плановой отгрузки',
+      field: tablesEnumConfig.dateShipment,
+      position: 8
+    },
+    {
+      label: 'Параметры заготовки',
+      field: tablesEnumConfig.workpieceParameters,
+      position: 9
+    },
+    {
+      label: 'Материал',
+      field: tablesEnumConfig.material,
+      position: 10
+    },
+
+    {
+      label: 'Операции',
+      field: tablesEnumConfig.operationsLength,
+      position: 11
+    },
+    {
+      label: 'Готовность в %',
+      field: tablesEnumConfig.readyInProcent,
+      position: 12
+    },
+
+    {
+      label: 'Время на изготовление, ч/мин',
+      field: tablesEnumConfig.timeToProduction,
+      position: 13
+    },
+    {
+      label: 'Отходы (стружка), кг',
+      field: tablesEnumConfig.waste,
+      position: 14
+    }
+  ];
+
+  /**
+   * Создает независимую копию дефолтных колонок экспорта.
+   * @returns Колонки в базовом порядке.
+   */
+  const cloneDefaultExportColumns =
+    (): ITableSettingsItems<tablesEnumConfig>[] => {
+      // Копия нужна, чтобы state не мутировал общий дефолтный массив.
+      return defaultExportColumns.map(column => ({ ...column }));
+    };
 
   const state = reactive<{
     isScrolling: boolean;
-    optionsSelectColumn: IExportTableItems<tablesEnumConfig>[];
+    optionsSelectColumn: ITableSettingsItems<tablesEnumConfig>[];
     items: IMetalloworkingExtensionTableItem[];
     page: number;
     shipmentsIds: number[] | null;
@@ -82,70 +179,7 @@ const useMetalloworkinTable = (options?: {
     searchString: '',
     typeEntity: OrderTypeEnum.buyer,
     selectColumns: new Set(),
-    optionsSelectColumn: [
-      {
-        label: '№',
-        field: tablesEnumConfig.number
-      },
-      {
-        label: 'Изображение',
-        field: tablesEnumConfig.image
-      },
-      {
-        label: 'Обозначение',
-        field: tablesEnumConfig.designation
-      },
-      {
-        label: 'Наименование',
-        field: tablesEnumConfig.name
-      },
-      {
-        label: 'Требуемое время готовности',
-        field: tablesEnumConfig.calculatedCreateTime
-      },
-      {
-        label: 'Расчётная дата изготовления',
-        field: tablesEnumConfig.calculateNeedsTime
-      },
-      {
-        label: 'Заказано по ПЗ',
-        field: tablesEnumConfig.orderedByProduction
-      },
-      {
-        label: 'Заказано',
-        field: tablesEnumConfig.ordered
-      },
-      {
-        label: 'Дата плановой отгрузки',
-        field: tablesEnumConfig.dateShipment
-      },
-      {
-        label: 'Параметры заготовки',
-        field: tablesEnumConfig.workpieceParameters
-      },
-      {
-        label: 'Материал',
-        field: tablesEnumConfig.material
-      },
-
-      {
-        label: 'Операции',
-        field: tablesEnumConfig.operationsLength
-      },
-      {
-        label: 'Готовность в %',
-        field: tablesEnumConfig.readyInProcent
-      },
-
-      {
-        label: 'Время на изготовление, ч/мин',
-        field: tablesEnumConfig.timeToProduction
-      },
-      {
-        label: 'Отходы (стружка), кг',
-        field: tablesEnumConfig.waste
-      }
-    ],
+    optionsSelectColumn: cloneDefaultExportColumns(),
     isCanWatch: true,
     usersOptions: [],
     usersId: [],
@@ -156,11 +190,128 @@ const useMetalloworkinTable = (options?: {
     }
   });
 
-  const visibleColumns = computed<tablesEnumConfig[]>(
-    () =>
-      configTables.value?.metalworking
-        ?.filter(item => item.isShow)
-        ?.map(item => item.columnName) || metalloworkingTableConfig
+  /**
+   * Возвращает конфиг таблицы металлообработки.
+   * @returns Конфиг таблицы из store или пустой массив.
+   */
+  const getMetalloworkingConfig = (): ITableConfigItem[] => {
+    // Конфиг может быть еще не загружен, поэтому используем пустой массив.
+    return (configTables.value?.metalworking ?? []) as ITableConfigItem[];
+  };
+
+  /**
+   * Сортирует конфиг таблицы по сохраненной позиции.
+   * @param config - Конфиг таблицы.
+   * @returns Отсортированный конфиг.
+   */
+  const sortTableConfigByPosition = (
+    config: ITableConfigItem[]
+  ): ITableConfigItem[] => {
+    // Индекс нужен как fallback для старого конфига без поля position.
+    return config
+      .map((item, index) => ({
+        item,
+        position: item.position ?? index
+      }))
+      .sort((firstItem, secondItem) => {
+        // position является источником пользовательского порядка.
+        return firstItem.position - secondItem.position;
+      })
+      .map(({ item }) => item);
+  };
+
+  /**
+   * Создает список колонок настроек в порядке сохраненного конфига.
+   * @param config - Конфиг таблицы.
+   * @returns Колонки для TableSettings.
+   */
+  const createOptionsSelectColumnByConfig = (
+    config: ITableConfigItem[]
+  ): ITableSettingsItems<tablesEnumConfig>[] => {
+    // Дефолтные колонки остаются источником label и дополнительных настроек.
+    const columnsByField = new Map(
+      cloneDefaultExportColumns().map(column => [column.field, column])
+    );
+
+    // Использованные поля нужны, чтобы новые дефолтные колонки не дублировались.
+    const usedFields = new Set<tablesEnumConfig>();
+
+    const configColumns = sortTableConfigByPosition(config).flatMap(
+      (configItem, index) => {
+        // Берем описание колонки из дефолтного списка.
+        const column = columnsByField.get(configItem.columnName);
+
+        if (!column) {
+          // Неизвестные старые поля игнорируем.
+          return [];
+        }
+
+        // Запоминаем обработанное поле.
+        usedFields.add(configItem.columnName);
+
+        return [
+          {
+            ...column,
+            position: configItem.position ?? index
+          }
+        ];
+      }
+    );
+
+    const missedColumns = cloneDefaultExportColumns().filter(column => {
+      // Колонки без field не участвуют в конфиге.
+      if (column.field === undefined) return true;
+
+      // Добавляем только новые поля, которых еще нет в сохраненном конфиге.
+      return !usedFields.has(column.field);
+    });
+
+    // Нормализуем position по итоговому порядку.
+    return [...configColumns, ...missedColumns].map((column, index) => ({
+      ...column,
+      position: index
+    }));
+  };
+
+  /**
+   * Синхронизирует колонки настроек с текущим конфигом таблицы.
+   * @param config - Конфиг таблицы.
+   */
+  const syncOptionsSelectColumnByConfig = (
+    config: ITableConfigItem[] = getMetalloworkingConfig()
+  ): void => {
+    // При отсутствии конфига используем дефолтный порядок колонок.
+    state.optionsSelectColumn =
+      config.length > 0
+        ? createOptionsSelectColumnByConfig(config)
+        : cloneDefaultExportColumns();
+  };
+
+  const sortedColumns = computed<ITableConfigItem[]>(() => {
+    // Таблица и настройки используют одинаковый порядок из configTable.
+    return sortTableConfigByPosition(getMetalloworkingConfig());
+  });
+
+  const visibleColumns = computed<tablesEnumConfig[]>(() => {
+    // Пока конфиг не загружен, используем дефолтный набор колонок.
+    if (sortedColumns.value.length === 0) return metalloworkingTableConfig;
+
+    // Отображаем только включенные пользователем колонки.
+    return sortedColumns.value
+      .filter(item => item.isShow)
+      .map(item => item.columnName);
+  });
+
+  watch(
+    () => configTables.value?.metalworking,
+    config => {
+      // При загрузке или изменении конфига обновляем порядок TableSettings.
+      syncOptionsSelectColumnByConfig((config ?? []) as ITableConfigItem[]);
+    },
+    {
+      deep: true,
+      immediate: true
+    }
   );
 
   const printedOptionsColumn = computed(() => {
@@ -175,11 +326,11 @@ const useMetalloworkinTable = (options?: {
     const newMetalloworking =
       await metalWorkingStore.fetchMetalloworkingByDetalIdLight(detalId);
 
-    const newItemWithAdditionalData = {
+    const newItemWithAdditionalData: MetalloworkingTableSourceItem = {
       ...newMetalloworking,
       precentCreated: String(precentWorksAsOperation(newMetalloworking)),
       tech_process: newMetalloworking.detal.techProcesses
-    };
+    } as MetalloworkingTableSourceItem;
 
     const formtedItem = getMetalloworkingExtensionTableItem(
       newItemWithAdditionalData
@@ -298,27 +449,18 @@ const useMetalloworkinTable = (options?: {
   };
 
   const getMetalloworkingExtensionTableItems = (
-    items: (ModelMetaloworking & {
-      tech_process?: ModelTechProcess;
-      precentCreated: string;
-      calculatedCreateTime: string;
-      calculateNeedsTime: string;
-    })[]
+    items: MetalloworkingTableSourceItem[]
   ): IMetalloworkingExtensionTableItem[] =>
     items.map(item => getMetalloworkingExtensionTableItem(item));
 
   const getMetalloworkingExtensionTableItem = (
-    item: ModelMetaloworking & {
-      tech_process?: ModelTechProcess;
-      precentCreated: string;
-      calculatedCreateTime: string;
-      calculateNeedsTime: string;
-    }
+    item: MetalloworkingTableSourceItem
   ): IMetalloworkingExtensionTableItem => {
-    const orderedByProduction = item?.production_operation_pos.reduce(
-      (sum: number, item: ModelDetal) => sum + item.quantity,
-      0
-    );
+    const orderedByProduction =
+      item?.production_operation_pos?.reduce(
+        (sum: number, item: ModelDetal) => sum + item.quantity,
+        0
+      ) ?? 0;
 
     const ordered = moreMinusNum(item?.kolvo_shipments - item?.kolvo_create);
 
@@ -384,7 +526,17 @@ const useMetalloworkinTable = (options?: {
   };
 
   const unmountOpenSelectTableVisible = (): void => {
-    visibleColumns.value.forEach(item => state.selectColumns.add(item));
+    // Перед открытием сбрасываем прошлый выбор, чтобы настройки отражали конфиг.
+    state.selectColumns = new Set();
+
+    visibleColumns.value.forEach(item => {
+      // Выбираем только колонки, которые есть в текущем списке настроек.
+      const existingColumn = state.optionsSelectColumn.map(item => item.field);
+
+      if (existingColumn.includes(item)) {
+        state.selectColumns.add(item);
+      }
+    });
 
     handleOpenSelectTableVisible();
   };
@@ -505,17 +657,25 @@ const useMetalloworkinTable = (options?: {
     });
   };
 
-  const handleSaveConfig = async (): Promise<void> => {
+  const handleSaveConfig = async (
+    results: ITableSettingsItems<tablesEnumConfig>[] = state.optionsSelectColumn
+  ): Promise<void> => {
     const items: ITableConfigItem[] = [];
 
-    state.optionsSelectColumn.forEach(item => {
+    results.forEach(item => {
+      // Колонки без field не сохраняются в пользовательский configTable.
+      if (item.field === undefined) return;
+
       items.push({
         columnName: item.field,
-        isShow: state.selectColumns.has(item.field)
+        isShow: state.selectColumns.has(item.field),
+        position: item.position
       });
     });
 
     await tablesStore.setConfigTable('metalworking', items);
+
+    syncOptionsSelectColumnByConfig(items);
 
     unmountCloseSelectTableVisible();
   };
@@ -540,6 +700,7 @@ const useMetalloworkinTable = (options?: {
     unmountOpenSelectTableVisible,
     handleSaveConfig,
     printedOptionsColumn,
+    visibleColumns,
     isSending
   };
 };

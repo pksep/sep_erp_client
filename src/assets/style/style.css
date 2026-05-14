@@ -1570,7 +1570,10 @@ mark {
 
 .drag-handle_active {
   cursor: move;
+}
 
+.drag-handle_disabled {
+  cursor: not-allowed;
 }
 
 th.table-th.selected-th {
