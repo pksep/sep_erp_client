@@ -3,11 +3,12 @@ import type {
   NotificationDiffType
 } from '@/types/notification';
 
-const NOTIFICATION_CHANGE_TYPE_PRIORITY: Record<NotificationDiffType, number> = {
-  add: 0,
-  remove: 1,
-  update: 2
-};
+const NOTIFICATION_CHANGE_TYPE_PRIORITY: Record<NotificationDiffType, number> =
+  {
+    add: 0,
+    remove: 1,
+    update: 2
+  };
 
 /**
  * Возвращает приоритет типа изменения для сортировки блоков уведомления.

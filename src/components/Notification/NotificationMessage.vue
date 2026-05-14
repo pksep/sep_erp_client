@@ -512,7 +512,10 @@ const checkOverflow = (): void => {
       getCollapsedNotificationMaxHeight() - occupiedHeight
     );
 
-    if (orderedNotificationChanges.value.length && collapsedDiffPreviewRef.value) {
+    if (
+      orderedNotificationChanges.value.length &&
+      collapsedDiffPreviewRef.value
+    ) {
       const collapsedDiffPreviewHeight =
         collapsedDiffPreviewRef.value.getBoundingClientRect().height;
 

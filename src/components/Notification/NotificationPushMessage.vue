@@ -6,7 +6,7 @@
       data-testid="NotificationPushMessage"
     >
       <div
-        v-for="(notification, index) in props.notifications"
+        v-for="(notification, index) in visibleNotifications"
         :key="notification.uuid"
         :class="[
           'notification-push-message__item',
@@ -34,7 +34,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import NotificationMessage from '@/components/Notification/NotificationMessage.vue';
 import type {
@@ -58,6 +58,13 @@ const emit = defineEmits<{
 const state = reactive({
   selectedDocumentId: null as number | null,
   isShowDocumentModal: false
+});
+
+/**
+ * Ограничивает количество одновременно видимых push-уведомлений.
+ */
+const visibleNotifications = computed<INotification[]>(() => {
+  return props.notifications.slice(0, 3);
 });
 
 /**

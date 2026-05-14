@@ -47,7 +47,7 @@
                 @entity-click="handleEntityClick"
               />
               <span v-if="item.before && item.after" class="diff-arrow">
-                <YIcon  height="14" name="arrow-left"
+                <YIcon height="14" name="arrow-left"
               /></span>
               <NotificationValue
                 v-if="item.after"
