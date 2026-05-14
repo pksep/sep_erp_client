@@ -49,3 +49,7 @@ export interface IFilterTypeMaterialEmit {
 export interface IFilterSubdivisionProps extends IDataTestidProp {
   disabled?: boolean;
 }
+
+export interface IFilterStartTimeProps extends IDataTestidProp {
+  isPosibleToClear?: boolean;
+}

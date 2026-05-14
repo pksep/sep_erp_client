@@ -60,6 +60,12 @@
               />
             </YTooltip>
 
+            <FilterStartTime
+              v-model="state.startTimeType"
+              data-testid="TaskByUser-Filter-StartTime"
+              is-posible-to-clear
+            />
+
             <SettingsChip
               v-model="isOpen"
               data-testid="TaskByUser-Content-Settings"
@@ -95,6 +101,7 @@
               :positions="state.positions"
               :search-value="state.searchString"
               :selected-columns="state.selectedColumns"
+              :sort-arr="visibleColumns"
               :total-info="state.totalInfo"
               @unmount-change-executer="unmountChangeResponsible"
               @unmount-changed-idx="unmountChangeIndex"
@@ -104,30 +111,20 @@
           </div>
 
           <ShiftTransition>
-            <ExportTable
+            <TableSettings
               v-if="isOpen"
               class="task-by-user__select"
               :check-columns="state.selectedColumns"
               :columns="state.exportColumns"
+              :disabled-actions="isSending"
               @unmount-cancel="handleCloseSelectColumns"
+              @unmount-save="handleSaveConfig"
               @unmount-select="unmountSelectColumn"
             >
               <template #description>
                 Укажите какие столбцы будут отображаться в таблице
               </template>
-
-              <template #active-button>
-                <YButton
-                  data-testid="TaskByUser-Content-List-Buttons-PrintButton"
-                  data-tour-id="TaskByUser-PrintButton"
-                  size="small"
-                  :disabled="isSending"
-                  @click="handleSaveConfig"
-                >
-                  Сохранить
-                </YButton>
-              </template>
-            </ExportTable>
+            </TableSettings>
           </ShiftTransition>
         </div>
       </div>
@@ -162,7 +159,8 @@ import {
   productionTaskByUserTableConfig,
   StockOrderType,
   tablesEnumConfig,
-  worksHors
+  worksHors,
+  WorkStartCalcTypeFilter
 } from '@pksep/zod-shared';
 import { getTimeFromMinute } from '@/utils/time';
 import useCalendar from '@/extensions/use-calendar';
@@ -181,14 +179,15 @@ import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/exten
 import { useOnboardingStore } from '@/stores/onboarding';
 import { taskByUserTour } from '@/views/Production/ProductionTask/task-by-user.tour';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
-import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import useSelectTablePrint from '@/UI/ExportTable/extensions/use-export-table';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
-import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import { handleScroll } from '@/utils/pagination';
+import TableSettings from '@/UI/Table/TableSettings.vue';
+import { ITableSettingsItems } from '@/UI/Table/interface';
+import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -211,12 +210,24 @@ const { date, handleChange } = useCalendar({
 
 const { setQueries } = useFilters();
 
-const props = defineProps<{
-  startDate?: string | null;
-  endDate?: string | null;
-  taskId: string | null;
-  userId: string | null;
-}>();
+const props = withDefaults(
+  defineProps<{
+    startDate?: string | null;
+    endDate?: string | null;
+    taskId: string | null;
+    userId: string | null;
+    q?: string;
+    startTimeType?: WorkStartCalcTypeFilter;
+  }>(),
+  {
+    startDate: null,
+    endDate: null,
+    taskId: null,
+    userId: null,
+    q: '',
+    startTimeType: null
+  }
+);
 
 const defaultRange: IRangeForDatePicker = {
   start: props.startDate ? new Date(props.startDate) : null,
@@ -227,22 +238,135 @@ const { range, handleChange: handleChangeRange } = useCalendar({
   defaultRange
 });
 
+const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
+  { label: '№', field: tablesEnumConfig.number, position: 0 },
+  { label: '№ ПЗ', field: tablesEnumConfig.productionTaskId, position: 1 },
+  {
+    label: 'Исполнитель',
+    field: tablesEnumConfig.responsibleUserName,
+    position: 2
+  },
+  {
+    label: 'Дата выполнения',
+    field: tablesEnumConfig.productionTaskDueDate,
+    position: 3
+  },
+  { label: 'Описание', field: tablesEnumConfig.description, position: 4 },
+  {
+    label: 'Создать отметку',
+    field: tablesEnumConfig.createMarkLabel,
+    position: 5
+  },
+  { label: 'Тип', field: tablesEnumConfig.entityType, position: 6 },
+  { label: 'Изображение', field: tablesEnumConfig.image, position: 7 },
+  { label: 'Обозначение', field: tablesEnumConfig.designation, position: 8 },
+  { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
+  {
+    label: 'Время изг. дефицитных Д/СБ',
+    field: tablesEnumConfig.deficitChildCreateTime,
+    position: 10
+  },
+  {
+    label: 'Начало работ по операции',
+    field: tablesEnumConfig.startTime,
+    position: 11
+  },
+  {
+    label: 'Дата требуемой готовности на операцию',
+    field: tablesEnumConfig.calculatedCreateTime,
+    position: 12
+  },
+  {
+    label: 'Дата планируемой готовности на операцию',
+    field: tablesEnumConfig.calculateNeedsTime,
+    position: 13
+  },
+  {
+    label: 'Дельта по времени',
+    field: tablesEnumConfig.deltaTime,
+    position: 14
+  },
+  {
+    label: 'Кол-во заказанное по ПЗ',
+    field: tablesEnumConfig.orderedByProduction,
+    position: 15
+  },
+  {
+    label: 'Осталось сделать',
+    field: tablesEnumConfig.remainingByProductionTask,
+    position: 16
+  },
+  {
+    label: 'Время на изготовление ч/мин',
+    field: tablesEnumConfig.timeToProduction,
+    position: 17
+  },
+  {
+    label: 'Операции (кол-во)',
+    field: tablesEnumConfig.operationsLength,
+    position: 18
+  },
+  {
+    label: 'Предыдущая операция',
+    field: tablesEnumConfig.prevOperation,
+    position: 19
+  },
+  {
+    label: 'Текущая операция',
+    field: tablesEnumConfig.currentOperation,
+    position: 20
+  },
+  {
+    label: 'Следующая операция',
+    field: tablesEnumConfig.nextOperation,
+    position: 21
+  },
+  {
+    label: 'Дата исполнения',
+    field: tablesEnumConfig.totalTimePerItem,
+    position: 22,
+    rowspan: 3
+  },
+  {
+    label: 'Время ч/мин',
+    field: tablesEnumConfig.totalTime,
+    position: 23
+  },
+  {
+    label: 'Кол-во, собрано',
+    field: tablesEnumConfig.totalRemainingTime,
+    position: 24
+  }
+];
+
+/**
+ * Создает независимую копию дефолтных колонок экспорта.
+ * @returns Колонки в базовом порядке.
+ */
+const cloneDefaultExportColumns =
+  (): ITableSettingsItems<tablesEnumConfig>[] => {
+    // Копия нужна, чтобы state не мутировал общий дефолтный массив.
+    return defaultExportColumns.map(column => ({ ...column }));
+  };
+
 const state = reactive<{
   positions: IExecutiveContentItem[];
   loader: boolean;
   data: any;
   totalInfo: IExecutiveBodyTotalProps;
   searchString: string;
+  startTimeType: WorkStartCalcTypeFilter | null;
   selectedColumns: Set<tablesEnumConfig>;
   page: number;
   itemsCount: number;
-  exportColumns: IExportTableItems<tablesEnumConfig>[];
+  exportColumns: ITableSettingsItems<tablesEnumConfig>[];
 }>({
   loader: true,
   data: {
     positions: [],
     user: { login: '' }
   },
+  startTimeType: props.startTimeType,
   positions: [],
   totalInfo: {
     deficitTime: 0,
@@ -251,67 +375,128 @@ const state = reactive<{
     timeToPrepare: 0
   },
   page: 0,
-  searchString: '',
+  searchString: props.q,
   itemsCount: 0,
-  exportColumns: [
-    { label: '№', field: tablesEnumConfig.number },
-    { label: '№ ПЗ', field: tablesEnumConfig.productionTaskId },
-    { label: 'Исполнитель', field: tablesEnumConfig.responsibleUserName },
-    { label: 'Дата выполнения', field: tablesEnumConfig.productionTaskDueDate },
-    { label: 'Описание', field: tablesEnumConfig.description },
-    { label: 'Создать отметку', field: tablesEnumConfig.createMarkLabel },
-    { label: 'Тип', field: tablesEnumConfig.entityType },
-    { label: 'Изображение', field: tablesEnumConfig.image },
-    { label: 'Обозначение', field: tablesEnumConfig.designation },
-    { label: 'Наименование', field: tablesEnumConfig.name },
-    {
-      label: 'Время изг. дефицитных Д/СБ',
-      field: tablesEnumConfig.deficitChildCreateTime
-    },
-    { label: 'Начало работ по операции', field: tablesEnumConfig.startTime },
-    {
-      label: 'Дата требуемой готовности на операцию',
-      field: tablesEnumConfig.calculatedCreateTime
-    },
-    {
-      label: 'Дата планируемой готовности на операцию',
-      field: tablesEnumConfig.calculateNeedsTime
-    },
-    {
-      label: 'Дельта по времени',
-      field: tablesEnumConfig.deltaTime
-    },
-    {
-      label: 'Кол-во заказанное по ПЗ',
-      field: tablesEnumConfig.orderedByProduction
-    },
-    {
-      label: 'Осталось сделать',
-      field: tablesEnumConfig.remainingByProductionTask
-    },
-    {
-      label: 'Время на изготовление ч/мин',
-      field: tablesEnumConfig.timeToProduction
-    },
-    { label: 'Операции (кол-во)', field: tablesEnumConfig.operationsLength },
-    { label: 'Предыдущая операция', field: tablesEnumConfig.prevOperation },
-    { label: 'Текущая операция', field: tablesEnumConfig.currentOperation },
-    { label: 'Следующая операция', field: tablesEnumConfig.nextOperation },
-    { label: 'Дата исполнения', field: tablesEnumConfig.totalTimePerItem },
-    { label: 'Время ч/мин', field: tablesEnumConfig.totalTime },
-    { label: 'Кол-во, собрано', field: tablesEnumConfig.totalRemainingTime }
-  ],
+  exportColumns: cloneDefaultExportColumns(),
   selectedColumns: new Set()
 });
 
 const executiveContent = useTemplateRef('executiveContent');
 
-const visibleColumns = computed<tablesEnumConfig[]>(
-  () =>
-    configTables.value?.production_task_by_user
-      ?.filter(item => item.isShow)
-      ?.map(item => item.columnName) || productionTaskByUserTableConfig
-);
+/**
+ * Возвращает конфиг текущей таблицы с учетом поля position.
+ * @returns Конфиг таблицы производственных заданий по пользователю.
+ */
+const getTaskByUserConfig = (): ITableConfigItem[] => {
+  // Конфиг может быть еще не загружен, поэтому используем пустой массив.
+  return (configTables.value?.production_task_by_user ??
+    []) as ITableConfigItem[];
+};
+
+/**
+ * Сортирует конфиг таблицы по сохраненному position.
+ * @param config - Конфиг таблицы.
+ * @returns Отсортированный конфиг.
+ */
+const sortTableConfigByPosition = (
+  config: ITableConfigItem[]
+): ITableConfigItem[] => {
+  // Индекс нужен как fallback для старых записей без position.
+  return config
+    .map((item, index) => ({
+      item,
+      position: item.position ?? index
+    }))
+    .sort((firstItem, secondItem) => {
+      // Сортируем по рассчитанной позиции.
+      return firstItem.position - secondItem.position;
+    })
+    .map(({ item }) => item);
+};
+
+/**
+ * Создает список колонок настроек в порядке сохраненного конфига.
+ * @param config - Конфиг таблицы.
+ * @returns Колонки для TableSettings.
+ */
+const createExportColumnsByConfig = (
+  config: ITableConfigItem[]
+): ITableSettingsItems<tablesEnumConfig>[] => {
+  // Дефолтные колонки остаются источником label, idx и rowspan.
+  const columnsByField = new Map(
+    cloneDefaultExportColumns().map(column => [column.field, column])
+  );
+
+  // Использованные поля нужны, чтобы не продублировать колонки ниже.
+  const usedFields = new Set<tablesEnumConfig>();
+
+  // Сначала добавляем колонки, которые есть в сохраненном конфиге.
+  const configColumns = sortTableConfigByPosition(config).flatMap(
+    (configItem, index) => {
+      // Берем полное описание колонки из дефолтного списка.
+      const column = columnsByField.get(configItem.columnName);
+
+      if (!column) {
+        // Неизвестные старые поля игнорируем.
+        return [];
+      }
+
+      // Запоминаем, что колонка уже добавлена из конфига.
+      usedFields.add(configItem.columnName);
+
+      return [
+        {
+          ...column,
+          position: configItem.position || index
+        }
+      ];
+    }
+  );
+
+  // Новые дефолтные колонки, которых нет в сохраненном конфиге, добавляем в конец.
+  const missedColumns = cloneDefaultExportColumns().filter(column => {
+    // Колонки без field не участвуют в конфиге.
+    if (column.field === undefined) return true;
+
+    // Добавляем только поля, которых еще нет в configColumns.
+    return !usedFields.has(column.field);
+  });
+
+  // Итоговый массив должен иметь position в соответствии с реальным индексом.
+  return [...configColumns, ...missedColumns].map((column, index) => ({
+    ...column,
+    position: index
+  }));
+};
+
+/**
+ * Обновляет exportColumns в соответствии с текущим configTable.
+ * @param config - Конфиг таблицы.
+ */
+const syncExportColumnsByConfig = (
+  config: ITableConfigItem[] = getTaskByUserConfig()
+): void => {
+  // Если конфига нет, возвращаем дефолтный порядок колонок.
+  state.exportColumns =
+    config.length > 0
+      ? createExportColumnsByConfig(config)
+      : cloneDefaultExportColumns();
+};
+
+const sortedColumns = computed<ITableConfigItem[]>(() => {
+  // visibleColumns и настройки используют одинаковую сортировку конфига.
+  return sortTableConfigByPosition(getTaskByUserConfig());
+});
+
+const visibleColumns = computed<tablesEnumConfig[]>(() => {
+  // Пока конфиг не загружен, используем дефолтный набор колонок.
+  if (sortedColumns.value.length === 0) return productionTaskByUserTableConfig;
+
+  // Отображаем только включенные пользователем колонки.
+  return sortedColumns.value
+    .filter(item => item.isShow)
+    .map(item => item.columnName);
+});
 
 const unmountChangeIndex = async (): Promise<void> => {
   showMessage('', 'Компонент перемещен успешно', 's');
@@ -368,13 +553,19 @@ const handleCloseSelectColumns = (): void => {
   handleClose();
 };
 
-const handleSaveConfig = async (): Promise<void> => {
+const handleSaveConfig = async (
+  results: ITableSettingsItems<tablesEnumConfig>[]
+): Promise<void> => {
   const items: ITableConfigItem[] = [];
 
-  state.exportColumns.forEach(item => {
+  results.forEach(item => {
+    // Колонки без field не сохраняются в пользовательский configTable.
+    if (item.field === undefined) return;
+
     items.push({
       columnName: item.field,
-      isShow: state.selectedColumns.has(item.field)
+      isShow: state.selectedColumns.has(item.field),
+      position: item.position
     });
   });
 
@@ -597,7 +788,8 @@ const getData = async (userId: number): Promise<void> => {
     taskId,
     range: range.value,
     page: state.page,
-    searchString: state.searchString
+    searchString: state.searchString,
+    workStartCalcTypeFilter: state.startTimeType || WorkStartCalcTypeFilter.all
   });
 
   state.itemsCount = state.data.count;
@@ -617,14 +809,19 @@ const clearPagination = (): void => {
   state.page = 0;
 };
 
+watch([() => state.searchString, () => state.startTimeType], async () => {
+  state.page = 0;
+  state.positions = [];
+  setPath();
+});
+
 watch(
-  () => state.searchString,
-  async () => {
-    state.page = 0;
-    state.positions = [];
-    const userId = Number(route.params.userId);
-    await setData(userId);
-  }
+  () => configTables.value?.production_task_by_user,
+  config => {
+    // При загрузке или сохранении настроек пересобираем порядок exportColumns.
+    syncExportColumnsByConfig((config ?? []) as ITableConfigItem[]);
+  },
+  { deep: true, immediate: true }
 );
 
 const init = async (userId: number) => {
@@ -657,7 +854,10 @@ const setPath = (): void => {
   setQueries({
     startDate: range.value?.start ? range.value?.start.toString() : null,
 
-    endDate: range.value?.end ? range.value?.end.toString() : null
+    endDate: range.value?.end ? range.value?.end.toString() : null,
+
+    startTimeType: state.startTimeType,
+    q: state.searchString
   });
 };
 
@@ -693,8 +893,7 @@ watch(
 
     reset();
     init(userId);
-  },
-  { immediate: true }
+  }
 );
 
 onBeforeRouteUpdate(to => {
@@ -790,7 +989,7 @@ onUnmounted(() => {
 
 .task-by-user__select {
   width: 312px;
-  --export-table-offset: 509px;
+  --export-table-offset: 489px;
 }
 
 .task-by-user__chip {

@@ -47,3 +47,25 @@ export interface ITableListProps<T = number> {
 export interface ITableListEmit<T = number> {
   (e: 'unmount-delete', id: T): void;
 }
+
+export interface ITableSettingsProps<T extends string | number, ExportElements>
+  extends IDataTestidProp {
+  columns?: ITableSettingsItems<T>[];
+  elements?: ExportElements[];
+  checkColumns?: Set<T>;
+  disabledAction?: boolean;
+}
+
+export interface ITableSettingsItems<T extends string | number> {
+  label: string;
+  field?: T;
+  position: number;
+  rowspan?: number;
+  disabled?: boolean;
+}
+
+export interface ITableSettingsEmits<T extends string | number> {
+  (e: 'unmount-select', item: Set<T>): void;
+  (e: 'unmount-save', item: ITableSettingsItems<T>[]): void;
+  (e: 'unmount-cancel'): void;
+}
