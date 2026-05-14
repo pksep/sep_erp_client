@@ -239,7 +239,6 @@ import { showMessage } from '@/utils/';
 // import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 // import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { computed, reactive, watch } from 'vue';
-import { useScladStore } from '@/stores/sclad';
 import {
   IBelonginItem,
   IModalNeedShipmentsToScladProps
@@ -258,10 +257,11 @@ import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import { useProductStore } from '@/stores/product';
+import useSclad from '@/api/sclad';
 
-const scladStore = useScladStore();
 const productStore = useProductStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
+const { fetchNeedsByParents } = useSclad();
 
 const props = withDefaults(defineProps<IModalNeedShipmentsToScladProps>(), {});
 const emit = defineEmits<IYModalEmit>();
@@ -330,7 +330,7 @@ const init = async (): Promise<void> => {
   if (!props.id || !props.type) return unmountClose();
   state.loader = true;
 
-  const data = await scladStore.fetchNeedsByParents({
+  const data = await fetchNeedsByParents({
     type: props.type,
     id: props.id
   });
@@ -408,14 +408,14 @@ const getItem = (
     }
   ];
   return {
-    needsForIzd: needsForIzd,
-    needsForIzdSclad: needsForIzd * item.production_ordered,
+    needsForIzd: item.childrenNeeds,
+    needsForIzdSclad: item.childrenNeeds * item.productionOrdered,
     type,
     designation: item.designation,
     id: item.id,
     name: item.name,
-    productionOrdered: item.production_ordered,
-    shipmentsCount: item.shipments_kolvo,
+    productionOrdered: item.productionOrdered,
+    shipmentsCount: item.shipmentsKolvo,
     typeLabel,
     popovers
   };
