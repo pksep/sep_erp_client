@@ -176,8 +176,11 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
-import { useOnboardingStore } from '@/stores/onboarding';
-import { taskByUserTour } from '@/views/Production/ProductionTask/task-by-user.tour';
+import {
+  taskByUserColumnTourSelectors,
+  taskByUserFooterTourSelectors,
+  taskByUserTour
+} from '@/views/Production/ProductionTask/task-by-user.tour';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import useSelectTablePrint from '@/UI/ExportTable/extensions/use-export-table';
 import useTablesStore from '@/stores/tables';
@@ -188,10 +191,11 @@ import { handleScroll } from '@/utils/pagination';
 import TableSettings from '@/UI/Table/TableSettings.vue';
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
+import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
+import { useTour } from '@/extensions/use-tour';
 
 const route = useRoute();
 const router = useRouter();
-const onboardingStore = useOnboardingStore();
 const {
   fetchGetTaskByUser,
   fetchGetStartTimeByUserID,
@@ -382,6 +386,20 @@ const state = reactive<{
 });
 
 const executiveContent = useTemplateRef('executiveContent');
+
+const orderedTaskByUserTour = computed(() =>
+  createOrderedTour({
+    columnSelectors: taskByUserColumnTourSelectors,
+    footerSelectors: taskByUserFooterTourSelectors,
+    orderedColumns: visibleColumns.value,
+    tour: taskByUserTour
+  })
+);
+
+const { startThisTour: startTour } = useTour(
+  'task-by-user',
+  orderedTaskByUserTour
+);
 
 /**
  * Возвращает конфиг текущей таблицы с учетом поля position.
@@ -902,11 +920,6 @@ onBeforeRouteUpdate(to => {
   const userId = Number(to.params.userId);
   init(userId);
 });
-
-const startTour = () => {
-  onboardingStore.registerTour('task-by-user', taskByUserTour);
-  onboardingStore.runTour('task-by-user');
-};
 
 onMounted(async () => {
   const userId = Number(route.params.userId);

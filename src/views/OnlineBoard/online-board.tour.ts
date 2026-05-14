@@ -1,5 +1,5 @@
-import { TourStep } from '@/stores/onboarding';
-import { StockOrderType } from '@pksep/zod-shared';
+import { StockOrderType, tablesEnumConfig } from '@pksep/zod-shared';
+import type { TourStep } from '@/stores/onboarding';
 
 export const onlineBoardTour: TourStep[] = [
   {
@@ -241,4 +241,41 @@ export const onlineBoardTour: TourStep[] = [
       description: 'Печать текущего табло.'
     }
   }
+];
+
+export const onlineBoardColumnTourSelectors: Partial<
+  Record<tablesEnumConfig, string>
+> = {
+  [tablesEnumConfig.number]: '[data-tour-id="OperationTable-thNumber"]',
+  [tablesEnumConfig.image]: '[data-tour-id="OperationTable-thImage"]',
+  [tablesEnumConfig.designation]:
+    '[data-tour-id="OperationTable-thDesignation"]',
+  [tablesEnumConfig.name]: '[data-tour-id="OperationTable-thName"]',
+  [tablesEnumConfig.entityType]: '[data-tour-id="OperationTable-thType"]',
+  [tablesEnumConfig.startTime]: '[data-tour-id="OperationTable-thStartTime"]',
+  [tablesEnumConfig.calculatedCreateTime]:
+    '[data-tour-id="OperationTable-thNeedTime"]',
+  [tablesEnumConfig.calculateNeedsTime]:
+    '[data-tour-id="OperationTable-thEstimateDate"]',
+  [tablesEnumConfig.warehouseReadinessDate]:
+    '[data-tour-id="OperationTable-thWarehouseReadinessDate"]',
+  [tablesEnumConfig.dateShipment]: '[data-tour-id="OperationTable-thPlanDate"]',
+  [tablesEnumConfig.deficitByProductionTask]:
+    '[data-tour-id="OperationTable-thOrderedByProduction"]',
+  [tablesEnumConfig.ordered]: '[data-tour-id="OperationTable-thOrdered"]',
+  [tablesEnumConfig.readyToComplect]:
+    '[data-tour-id="OperationTable-thRendessToComplectation"]',
+  [tablesEnumConfig.operationsLength]:
+    '[data-tour-id="OperationTable-thOperations-count"]',
+  [tablesEnumConfig.operationList]:
+    '[data-tour-id="OperationTable-thOperations"]',
+  [tablesEnumConfig.totalTimePerItem]:
+    '[data-tour-id="OperationTable-thItemTime"]',
+  [tablesEnumConfig.totalTime]: '[data-tour-id="OperationTable-thAllTime"]',
+  [tablesEnumConfig.totalRemainingTime]:
+    '[data-tour-id="OperationTable-thLeftTime"]'
+};
+
+export const onlineBoardFooterTourSelectors = [
+  '[data-tour-id="OnlineBoard-PrintButton"]'
 ];
