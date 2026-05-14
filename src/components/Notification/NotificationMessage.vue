@@ -52,6 +52,7 @@
         ref="contentRef"
         class="modal-notification-content"
         :data-testid="`NotificationMessage-${notification.uuid}-Content`"
+        @click="handleContentClick"
       >
         <div
           ref="titleRef"
@@ -564,6 +565,20 @@ const toggleExpand = (): void => {
   isExpanded.value = !isExpanded.value;
 };
 
+/**
+ * Переключает collapsed/expanded по клику на текстовую область уведомления.
+ */
+const handleContentClick = (event: MouseEvent): void => {
+  // Ссылки внутри текста должны продолжать открывать сущности
+  const payload = getNotificationLinkPayloadFromTarget(event.target);
+
+  if (payload || !isOverflowing.value) {
+    return;
+  }
+
+  toggleExpand();
+};
+
 const getIconUrl = (event: string): string => {
   return EVENT_ICON_MAP[event] || '';
 };
@@ -744,6 +759,7 @@ watch(
   flex-direction: column;
   overflow: hidden;
   gap: 5px;
+  cursor: pointer;
 }
 
 .modal-notification--expanded .modal-notification-content,
