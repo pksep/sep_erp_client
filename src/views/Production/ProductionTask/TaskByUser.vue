@@ -60,6 +60,12 @@
               />
             </YTooltip>
 
+            <FilterStartTime
+              v-model="state.startTimeType"
+              data-testid="TaskByUser-Filter-StartTime"
+              is-posible-to-clear
+            />
+
             <SettingsChip
               v-model="isOpen"
               data-testid="TaskByUser-Content-Settings"
@@ -162,7 +168,8 @@ import {
   productionTaskByUserTableConfig,
   StockOrderType,
   tablesEnumConfig,
-  worksHors
+  worksHors,
+  WorkStartCalcTypeFilter
 } from '@pksep/zod-shared';
 import { getTimeFromMinute } from '@/utils/time';
 import useCalendar from '@/extensions/use-calendar';
@@ -189,6 +196,7 @@ import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import { handleScroll } from '@/utils/pagination';
+import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -211,12 +219,24 @@ const { date, handleChange } = useCalendar({
 
 const { setQueries } = useFilters();
 
-const props = defineProps<{
-  startDate?: string | null;
-  endDate?: string | null;
-  taskId: string | null;
-  userId: string | null;
-}>();
+const props = withDefaults(
+  defineProps<{
+    startDate?: string | null;
+    endDate?: string | null;
+    taskId: string | null;
+    userId: string | null;
+    q?: string;
+    startTimeType?: WorkStartCalcTypeFilter;
+  }>(),
+  {
+    startDate: null,
+    endDate: null,
+    taskId: null,
+    userId: null,
+    q: '',
+    startTimeType: null
+  }
+);
 
 const defaultRange: IRangeForDatePicker = {
   start: props.startDate ? new Date(props.startDate) : null,
@@ -233,6 +253,7 @@ const state = reactive<{
   data: any;
   totalInfo: IExecutiveBodyTotalProps;
   searchString: string;
+  startTimeType: WorkStartCalcTypeFilter | null;
   selectedColumns: Set<tablesEnumConfig>;
   page: number;
   itemsCount: number;
@@ -243,6 +264,7 @@ const state = reactive<{
     positions: [],
     user: { login: '' }
   },
+  startTimeType: props.startTimeType,
   positions: [],
   totalInfo: {
     deficitTime: 0,
@@ -251,7 +273,7 @@ const state = reactive<{
     timeToPrepare: 0
   },
   page: 0,
-  searchString: '',
+  searchString: props.q,
   itemsCount: 0,
   exportColumns: [
     { label: '№', field: tablesEnumConfig.number },
@@ -597,7 +619,8 @@ const getData = async (userId: number): Promise<void> => {
     taskId,
     range: range.value,
     page: state.page,
-    searchString: state.searchString
+    searchString: state.searchString,
+    workStartCalcTypeFilter: state.startTimeType || WorkStartCalcTypeFilter.all
   });
 
   state.itemsCount = state.data.count;
@@ -617,15 +640,13 @@ const clearPagination = (): void => {
   state.page = 0;
 };
 
-watch(
-  () => state.searchString,
-  async () => {
-    state.page = 0;
-    state.positions = [];
-    const userId = Number(route.params.userId);
-    await setData(userId);
-  }
-);
+watch([() => state.searchString, () => state.startTimeType], async () => {
+  state.page = 0;
+  state.positions = [];
+  const userId = Number(route.params.userId);
+  setPath();
+  await setData(userId);
+});
 
 const init = async (userId: number) => {
   state.loader = true;
@@ -657,7 +678,10 @@ const setPath = (): void => {
   setQueries({
     startDate: range.value?.start ? range.value?.start.toString() : null,
 
-    endDate: range.value?.end ? range.value?.end.toString() : null
+    endDate: range.value?.end ? range.value?.end.toString() : null,
+
+    startTimeType: state.startTimeType,
+    q: state.searchString
   });
 };
 

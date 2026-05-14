@@ -583,10 +583,27 @@ const printDocument = (image: string) => {
   }
 };
 
+/**
+ * Возвращает ожидаемый тип файла для безопасной загрузки превью.
+ */
+const getExpectedFileType = (): 'img' | 'pdf' | undefined => {
+  // Для модального просмотра важны только изображения и pdf.
+  if (state.typeFile?.name === 'pdf') {
+    return 'pdf';
+  }
+
+  if (state.typeFile?.get === 'img') {
+    return 'img';
+  }
+
+  return undefined;
+};
+
 const loadFile = async (): Promise<void> => {
   if (!state.requestUrl) return;
 
-  const response = await getLoadFile(state.requestUrl);
+  // Проверяем, что backend вернул ожидаемый контент для превью.
+  const response = await getLoadFile(state.requestUrl, getExpectedFileType());
 
   if (response === null) {
     state.urlImg = '';

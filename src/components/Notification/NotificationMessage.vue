@@ -23,20 +23,14 @@
               alt="avatar"
               class="modal-notification-avatar-img"
               :data-testid="`NotificationMessage-${notification.uuid}-Avatar`"
-              :src="
-                notification.isSystem ? 'system' : notification.userInfo?.avatar
-              "
+              :src="notificationAvatar"
             />
           </div>
           <div class="modal-notification-author">
             <span
               class="modal-notification-author-name"
               :data-testid="`NotificationMessage-${notification.uuid}-AuthorName`"
-              >{{
-                notification.isSystem
-                  ? `Системное`
-                  : formatUserName(notification.userInfo?.name)
-              }}</span
+              >{{ notificationAuthorName }}</span
             >
           </div>
         </div>
@@ -139,7 +133,7 @@
 import type { INotification } from '@/api/notification-api';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import NotificationDiff from './NotificationDiff.vue';
 
 const EVENT_ICON_MAP: Record<string, string> = {
@@ -176,6 +170,16 @@ const contentRef = ref<HTMLElement | null>(null);
 const titleRef = ref<HTMLElement | null>(null);
 const actionButtonWrapperRef = ref<HTMLElement | null>(null);
 const descriptionRef = ref<HTMLElement | null>(null);
+
+const notificationAvatar = computed(() =>
+  props.notification.isSystem ? 'system' : props.notification.userInfo?.avatar
+);
+
+const notificationAuthorName = computed(() =>
+  props.notification.isSystem
+    ? 'Системное'
+    : formatUserName(props.notification.userInfo?.name)
+);
 
 const getPxNumber = (value: string) => Number.parseFloat(value) || 0;
 

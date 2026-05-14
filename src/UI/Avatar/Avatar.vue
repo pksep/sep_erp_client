@@ -11,7 +11,8 @@
 import { ref, watch } from 'vue';
 import { IAvatarProps } from './interface';
 import useFile from '@/extensions/file/use-file';
-import { DEFAULT_AVATAR, SYSTEM_AVATAR } from '@/utils/path';
+import { DEFAULT_AVATAR } from '@/utils/path';
+import systemAvatarUrl from '@/assets/img/avatar_system.svg';
 
 const { getLoadFile } = useFile();
 
@@ -30,7 +31,7 @@ watch(
       return;
     }
     if (props.src === 'system') {
-      image.value = SYSTEM_AVATAR;
+      image.value = systemAvatarUrl;
       return;
     }
     if (props.src) {
