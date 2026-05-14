@@ -5,6 +5,7 @@ import {
   ModelDocuments,
   ModelMarks,
   ModelOperation,
+  OrderTypeEnum,
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
@@ -15,6 +16,8 @@ import {
   ITableLoadProps,
   ITableProps,
   ITableSelectEmit,
+  ITableSelectProps,
+  ITableSortProps,
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
@@ -121,7 +124,8 @@ export interface IMetalloworkingTableOperationItemWithAction
     ITableItemPopover {}
 
 export interface IMetalloworkinTableOperationProps
-  extends ITableProps<keyof IMetalloworkingTableOperationItem>,
+  extends ITableProps,
+    ITableSelectProps<keyof IMetalloworkingTableOperationItem>,
     IDataTestidProp,
     ITableLoadProps {
   items: IMetalloworkingTableOperationItemExtenasion[];
@@ -167,7 +171,9 @@ export interface IMetalloworkingTableItemWithActions
 }
 
 export interface IMetalloworkingTableProps
-  extends ITableProps<tablesEnumConfig>,
+  extends ITableProps,
+    ITableSelectProps<tablesEnumConfig>,
+    ITableSortProps<tablesEnumConfig>,
     IDataTestidProp {
   items: IMetalloworkingExtensionTableItem[];
 }
