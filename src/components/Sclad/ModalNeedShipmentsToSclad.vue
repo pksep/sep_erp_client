@@ -312,20 +312,6 @@ const unmountCloseModal = (): void => {
   state.selectedEntityType = EntityTypes.detal;
 };
 
-const getCountForIzd = izd => {
-  if (!izd.childrens?.length) {
-    return 0;
-  }
-
-  for (const item of izd.childrens) {
-    if (item.id === props.id) {
-      return Number(item.quantity || 1);
-    }
-  }
-
-  return 0;
-};
-
 const init = async (): Promise<void> => {
   if (!props.id || !props.type) return unmountClose();
   state.loader = true;
@@ -379,7 +365,6 @@ const getItem = (
   item: ModelProduct | ModelCbed | ModelDetal,
   type: IzdType
 ): IBelonginItem => {
-  const needsForIzd = getCountForIzd(item);
   let typeLabel = 'Д';
 
   switch (type) {
