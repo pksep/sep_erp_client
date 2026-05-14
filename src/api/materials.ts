@@ -1,5 +1,6 @@
 import serverApi from '@/utils/api/server-api';
 import {
+  CreateMaterialDtoZodType,
   IResponseRowsPagination,
   ModelMaterial,
   GetMaterialDeficitDto,
@@ -115,13 +116,50 @@ const useMaterials = () => {
     return result;
   };
 
+  /**
+   * Создает или обновляет материал
+   * @param data
+   * @returns
+   */
+  const fetchCreateOrUpdateMaterial = async (
+    data: CreateMaterialDtoZodType
+  ): Promise<ModelMaterial> => {
+    const result = await serverApi.post(`/material/material/`, data, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /**
+   * Возвращает информацию об активных поставках материала
+   * @param id
+   * @returns
+   */
+  const fetchActiveDeliveriesInfo = async (
+    id: number
+  ): Promise<{
+    materialId: number;
+    hasActiveDeliveries: boolean;
+    activeDeliveryUnitIds: number[];
+    activeDeliveryUnits: { unitTypeId: number; name: string }[];
+  }> => {
+    const result = await serverApi.get(`/material/active-deliveries/${id}`, {
+      parsed: true
+    });
+
+    return result;
+  };
+
   return {
     fetchDeficitMaterial,
     fetchShipmentAndOrders,
     fetchMaterialById,
     fetchGetRelativesProductionTask,
     fetchAllTypeMaterialPagination,
-    fetchUpdatedSubtypeMaterial
+    fetchUpdatedSubtypeMaterial,
+    fetchCreateOrUpdateMaterial,
+    fetchActiveDeliveriesInfo
   };
 };
 
