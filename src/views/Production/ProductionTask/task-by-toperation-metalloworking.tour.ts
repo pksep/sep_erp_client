@@ -94,8 +94,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TaskByTOperation-Settings"]' },
     content: {
       title: 'Конфигурация столбцов',
-      description:
-        'Настройка отображения столбцов в таблице. Здесь можно выбрать, какие столбцы отображать, а какие скрывать.'
+      description: 'Настройка видимости и позиций колонок таблицы.'
     }
   },
   // Search

@@ -91,7 +91,7 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
     content: {
       title: 'Конфигурация таблиц',
-      description: 'Настройка видимости колонок таблицы.'
+      description: 'Настройка видимости и позиций колонок таблицы.'
     }
   },
   // Search

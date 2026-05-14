@@ -70,7 +70,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BoardFilters-Settings"]' },
     content: {
       title: 'Конфигурация таблицы',
-      description: 'Настройка видимости колонок таблицы.'
+      description: 'Настройка видимости и позиций колонок таблицы.'
     }
   },
   {

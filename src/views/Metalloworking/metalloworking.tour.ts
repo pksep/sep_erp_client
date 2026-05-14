@@ -50,7 +50,7 @@ export const metalloworkingBaseTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Metalloworking-Settings"]' },
     content: {
       title: 'Конфигурация таблицы',
-      description: 'Настройка отображения таблицы.'
+      description: 'Настройка видимости и позиций колонок таблицы.'
     }
   }
 ];

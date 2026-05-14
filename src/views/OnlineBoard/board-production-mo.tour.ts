@@ -63,7 +63,7 @@ export const boardProductionMOTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BoardFilters-Settings"]' },
     content: {
       title: 'Конфигурация таблицы',
-      description: 'Настройка отображения таблицы.'
+      description: 'Настройка видимости и позиций колонок таблицы.'
     }
   },
   {
