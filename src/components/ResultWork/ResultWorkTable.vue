@@ -275,7 +275,7 @@
           :id="stateNew.selectEntityId"
           :data-testid="`TableDetal-Modal${ActionEntityTypes.product}`"
           :open="stateNew.isShowProductModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalCbed

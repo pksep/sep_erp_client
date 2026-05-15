@@ -40,7 +40,7 @@
     :id="stateSelect.parametrs.product"
     :data-testid="`${props.dataTestid}-ModalProduct`"
     :open="stateSelect.showModal.product"
-    @unmount="closeModal(EntityTypes.product)"
+    @unmount-close="closeModal(EntityTypes.product)"
   />
 </template>
 <script setup lang="ts">

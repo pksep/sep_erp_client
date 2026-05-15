@@ -645,7 +645,7 @@
           :id="state.selectEntityId"
           :data-testid="`CommonTable-ModalProduct${state.selectEntityId}`"
           :open="state.isShowProductModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
         <ModalDetal
           :id="state.selectEntityId"

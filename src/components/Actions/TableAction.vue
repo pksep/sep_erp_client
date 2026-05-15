@@ -168,7 +168,7 @@
           <ModalProduct
             :id="state.entityId"
             :open="state.isShowProductModal"
-            @unmount="unmountCloseModal"
+            @unmount-close="unmountCloseModal"
           />
 
           <ModalTechProcess

@@ -779,7 +779,7 @@
       :id="state.productId"
       :data-testid="`Assembly-Modal-Product${state.productId}`"
       :open="state.modalProduct"
-      @unmount="closeProduct"
+      @unmount-close="closeProduct"
     />
     <ModalUsersList
       get-one

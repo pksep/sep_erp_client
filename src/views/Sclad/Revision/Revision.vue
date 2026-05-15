@@ -202,7 +202,7 @@
       :id="state.parametrs.product"
       :data-testid="`Revision-ModalProduct`"
       :open="state.openModal.product"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalMaterialInformation
       :id="state.parametrs.material"

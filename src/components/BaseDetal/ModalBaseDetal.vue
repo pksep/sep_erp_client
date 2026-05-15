@@ -34,7 +34,7 @@
   <ModalProduct
     :id="stateSelect.parametrs.product"
     :open="stateSelect.showModal.product"
-    @unmount="closeModal(EntityTypes.product)"
+    @unmount-close="closeModal(EntityTypes.product)"
   />
   <ModalCbed
     :id="stateSelect.parametrs.cbed"

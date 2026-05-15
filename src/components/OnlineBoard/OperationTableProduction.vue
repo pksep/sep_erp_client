@@ -254,7 +254,7 @@
       :id="state.selectProduct?.id"
       :data-testid="`OperationTableProduction-ModalProduct${state.selectProduct?.id}`"
       :open="state.openProduct"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalDetal
       v-if="state.openDetal"

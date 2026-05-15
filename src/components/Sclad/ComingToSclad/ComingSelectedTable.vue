@@ -141,7 +141,7 @@
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalProduct`"
           :open="state.isShowProduct"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalCbed

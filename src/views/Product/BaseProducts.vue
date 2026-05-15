@@ -182,7 +182,7 @@
     :id="stateSelect.parametrs.product"
     data-testid="BaseDetals-Modal-Product"
     :open="stateSelect.showModal.product"
-    @unmount="closeModal(EntityTypes.product)"
+    @unmount-close="closeModal(EntityTypes.product)"
   />
 </template>
 <script setup lang="ts">

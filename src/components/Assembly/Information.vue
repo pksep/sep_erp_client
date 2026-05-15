@@ -139,11 +139,10 @@
   />
 
   <ModalProduct
-    v-if="state.entityType === ActionEntityTypes.product"
     :id="state.openEntityId"
     data-testid="TableProduct-Modal"
     :open="state.isShowProductModal"
-    @unmount="unmountCloseModal"
+    @unmount-close="unmountCloseModal"
   />
 
   <ModalShipments

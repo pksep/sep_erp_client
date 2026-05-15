@@ -338,7 +338,7 @@
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalProduct`"
           :open="state.isShowProduct"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalInstrumentInformation

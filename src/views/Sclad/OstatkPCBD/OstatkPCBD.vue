@@ -93,7 +93,7 @@
         :id="Number(state.parameters.product)"
         :data-testid="`OstatkPCBD-ModalProduct${state.parameters.product}`"
         :open="state.show.product"
-        @unmount="unmountCloseModal"
+        @unmount-close="unmountCloseModal"
       />
       <Loader v-if="state.loader" data-testid="OstatkPCBD-Loader" />
     </template>

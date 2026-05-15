@@ -139,7 +139,7 @@
     :id="state.parametrs.product"
     :data-testid="`${props.dataTestid}-ModalProduct`"
     :open="state.show.product"
-    @unmount="closeModal(ActionEntityTypes.product)"
+    @unmount-close="closeModal(ActionEntityTypes.product)"
   />
   <ModalMaterialInformation
     :id="state.parametrs.material"
@@ -183,28 +183,28 @@ import type { IAccessoryProps } from './interface/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const ModalDetal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/ModalDetal')
+  () => import('@/components/BaseDetal/ModalDetal.vue')
 );
 const ModalEquipment = defineAsyncComponent(
-  () => import('@/components/Equipment/ModalInformation')
+  () => import('@/components/Equipment/ModalInformation.vue')
 );
 const ModalCompany = defineAsyncComponent(
-  () => import('@/components/Company/ModalCompany')
+  () => import('@/components/Company/ModalCompany.vue')
 );
 const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/ModalCbed')
+  () => import('@/components/CbEd/ModalCbed.vue')
 );
 const ModalProduct = defineAsyncComponent(
-  () => import('@/components/BaseProduct/ModalProduct')
+  () => import('@/components/BaseProduct/ModalProduct.vue')
 );
 const ModalMaterialInformation = defineAsyncComponent(
-  () => import('@/components/Materials/ModalMaterialInformation')
+  () => import('@/components/Materials/ModalMaterialInformation.vue')
 );
 const ModalInstrumentInformation = defineAsyncComponent(
-  () => import('@/components/Instrument/ModalInstrumentInformation')
+  () => import('@/components/Instrument/ModalInstrumentInformation.vue')
 );
 const ModalInventaryInformation = defineAsyncComponent(
-  () => import('@/components/Inventary/ModalInformation')
+  () => import('@/components/Inventary/ModalInformation.vue')
 );
 
 const specificationStore = useSpecificationStore();

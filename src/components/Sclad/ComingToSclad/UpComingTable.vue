@@ -159,7 +159,7 @@
         <ModalProduct
           :id="state.selectedId"
           :open="state.isShowProductModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalMaterialInformation

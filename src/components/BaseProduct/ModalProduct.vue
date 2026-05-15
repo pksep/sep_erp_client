@@ -415,8 +415,8 @@
         :entity-type="IzdType.product"
         :open="state.isShowTechProcessModal"
         :tech-process-id="state.selectedProduct?.techProcesses?.id"
-        @unmount="unmountTechProcess"
         @unmount-close="unmountCloseModal"
+        @unmount-save="unmountTechProcess"
       />
       <ModalHistoryAction
         v-if="!!state.selectedProduct"
@@ -468,13 +468,17 @@ import { useProductStore } from '@/stores/product';
 import {
   ActionEntityTypes,
   IzdType,
+  ModelTechProcess,
   ModuleInclude,
   openInNewTab,
   OperationTime,
   ProductionTimeType
 } from '@pksep/zod-shared';
 
-import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfaces';
+import {
+  IModalProductEmit,
+  IModalProductProps
+} from '@/components/BaseProduct/interfaces/interfaces';
 import { useRouter } from 'vue-router';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -483,7 +487,7 @@ import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 const productStore = useProductStore();
 const router = useRouter();
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits<IModalProductEmit>();
 const props = withDefaults(defineProps<IModalProductProps>(), {
   dataTestid: 'ModalProduct'
 });
@@ -529,11 +533,10 @@ const unmountCloseModal = (): void => {
   state.isShowTechProcessModal = false;
 };
 
-const unmountTechProcess = tp => {
-  if (!tp?.id) return false;
+const unmountTechProcess = (tp: ModelTechProcess): Promise<void> => {
+  if (!tp?.id) return;
 
   state.selectedProduct.techProcesses = tp;
-  state.selectedProduct.techProcesses.operations = tp.opers;
 };
 
 const handleClickOnComplectation = (): void => {
@@ -568,7 +571,7 @@ const showTechProcess = () => {
 };
 
 const closeModal = (): void => {
-  emits('unmount');
+  emits('unmount-close');
 };
 
 watchEffect(() => {

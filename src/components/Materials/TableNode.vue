@@ -181,7 +181,7 @@
       :id="state.parametrs_product"
       :data-testid="`TableNode-ModalProduct${state.parametrs_product}`"
       :open="state.isShowProductModal"
-      @unmount="unmountClose"
+      @unmount-close="unmountClose"
     />
   </div>
 </template>

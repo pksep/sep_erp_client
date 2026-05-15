@@ -38,7 +38,7 @@
           :id="state.parameter"
           :data-testid="`${props.dataTestid}-ModalProduct`"
           :open="state.open"
-          @unmount="closeModal"
+          @unmount-close="closeModal"
         />
       </template>
       <template v-if="props.data?.type === ActionEntityTypes.cbed">
