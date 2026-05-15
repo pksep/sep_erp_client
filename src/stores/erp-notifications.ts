@@ -17,6 +17,12 @@ const PUSH_NOTIFICATION_POOL_STORAGE_KEY = 'erp-push-notification-pool';
 const PUSH_NOTIFICATION_NON_SYSTEM_CUTOFF_STORAGE_KEY =
   'erp-push-notification-non-system-cutoff';
 
+interface IReadNotificationSyncPayload {
+  notificationUuid: string;
+  shouldHideAllNonSystemPushNotifications: boolean;
+  cutoffIsoString: string | null;
+}
+
 /**
  * Читает пул popup-уведомлений из localStorage.
  */
@@ -217,6 +223,22 @@ export const useNotificationStore = defineStore('notification', () => {
   const getPushNotificationsKey = computed(() => pushNotificationsKey.value);
 
   /**
+   * Помечает уведомление прочитанным только в локальном реактивном списке.
+   */
+  const markNotificationAsReadLocally = (notificationUuid: string): void => {
+    // Обновляем только уже загруженную коллекцию, чтобы не делать лишний запрос.
+    const item = notifications.value.find(
+      notification => notification.uuid === notificationUuid
+    );
+
+    if (!item) {
+      return;
+    }
+
+    item.isRead = true;
+  };
+
+  /**
    * Нормализует пул popup-уведомлений и сохраняет его в реактивном состоянии
    */
   const setPushNotificationPool = (notificationPool: INotification[]): void => {
@@ -309,6 +331,41 @@ export const useNotificationStore = defineStore('notification', () => {
   };
 
   /**
+   * Синхронизирует локальное состояние после чтения уведомления в другой вкладке.
+   */
+  const applyReadNotificationSync = (
+    payload: IReadNotificationSyncPayload
+  ): void => {
+    // Сначала обновляем список уведомлений, если он уже был загружен в текущей вкладке.
+    markNotificationAsReadLocally(payload.notificationUuid);
+
+    if (payload.shouldHideAllNonSystemPushNotifications) {
+      // При чтении самого нового несистемного popup скрываем все несистемные popup во всех вкладках.
+      setNonSystemPushNotificationCutoff(payload.cutoffIsoString);
+      removeNonSystemPushNotifications();
+      return;
+    }
+
+    // Для обычного случая достаточно убрать только конкретное popup-уведомление.
+    removePushNotification(payload.notificationUuid);
+  };
+
+  /**
+   * Рассылает событие чтения уведомления в другие вкладки браузера.
+   *
+   * @param payload Данные, необходимые для синхронного удаления popup-уведомления.
+   */
+  const broadcastReadNotification = (
+    payload: IReadNotificationSyncPayload
+  ): void => {
+    bc.postMessage({
+      type: 'NOTIFICATION_READ',
+      from: TAB_ID,
+      ...payload
+    });
+  };
+
+  /**
    * Настройка синхронизации непрочитанных уведомлений между вкладками.
    */
   const initCrossTabSync = (): void => {
@@ -327,6 +384,15 @@ export const useNotificationStore = defineStore('notification', () => {
 
       if (event.data.type === 'SYNC_NOTIFICATIONS') {
         void loadNotifications();
+      }
+
+      if (event.data.type === 'NOTIFICATION_READ') {
+        applyReadNotificationSync({
+          notificationUuid: event.data.notificationUuid,
+          shouldHideAllNonSystemPushNotifications:
+            event.data.shouldHideAllNonSystemPushNotifications,
+          cutoffIsoString: event.data.cutoffIsoString
+        });
       }
     };
 
@@ -495,26 +561,29 @@ export const useNotificationStore = defineStore('notification', () => {
         getLatestUnreadNonSystemPushNotification();
       const shouldHideAllNonSystemPushNotifications =
         latestUnreadNonSystemPushNotification?.uuid === notificationUuid;
+      const cutoffIsoString = shouldHideAllNonSystemPushNotifications
+        ? latestUnreadNonSystemPushNotification?.createdAt ?? null
+        : null;
 
       await api.markAsRead(notificationUuid);
 
-      const item = notifications.value.find(
-        notification => notification.uuid === notificationUuid
-      );
-
-      if (item) {
-        item.isRead = true;
-      }
+      // Сразу обновляем локальное состояние, чтобы popup исчезал без ожидания следующей загрузки.
+      markNotificationAsReadLocally(notificationUuid);
 
       // Если пользователь прочитал самое новое несистемное popup-уведомление, более старые несистемные больше не показываем. Системные оставляем
       if (shouldHideAllNonSystemPushNotifications) {
-        setNonSystemPushNotificationCutoff(
-          latestUnreadNonSystemPushNotification?.createdAt ?? null
-        );
+        setNonSystemPushNotificationCutoff(cutoffIsoString);
         removeNonSystemPushNotifications();
       } else {
         removePushNotification(notificationUuid);
       }
+
+      // Отдельно синхронизируем удаление popup-уведомления между вкладками.
+      broadcastReadNotification({
+        notificationUuid,
+        shouldHideAllNonSystemPushNotifications,
+        cutoffIsoString
+      });
 
       const count = await loadUnreadCount();
       setUnreadCount(count);
