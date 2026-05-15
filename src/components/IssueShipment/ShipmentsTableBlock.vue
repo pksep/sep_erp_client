@@ -164,7 +164,8 @@ const unmountSortStatus = async (val: statusShipment[]) => {
       statusShipment.order,
       statusShipment.overbue,
       statusShipment.ban,
-      statusShipment.done
+      statusShipment.done,
+      statusShipment.readyToShip
     ];
   }
 

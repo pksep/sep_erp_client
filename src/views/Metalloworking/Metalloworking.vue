@@ -81,6 +81,7 @@
               data-testid="Metalloworking-Content-WithFilters-Table-Table"
               :items="stateMetalloworkinTable.items"
               :selected-columns="stateMetalloworkinTable.selectColumns"
+              :sort-arr="visibleColumns"
               @unmount-scroll="unmountScroll"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectMetalloworking"
@@ -99,31 +100,20 @@
               @unmount-select="unmountSelectColumn"
             />
 
-            <ExportTable
+            <TableSettings
               v-if="isOpenSelectTableVisible"
               class="metalloworking__select-print"
               :check-columns="stateMetalloworkinTable.selectColumns"
               :columns="stateMetalloworkinTable.optionsSelectColumn"
+              :disabled-action="isSending"
               @unmount-cancel="unmountCloseSelectTableVisiblePage"
+              @unmount-save="unmountSaveConfig"
               @unmount-select="unmountSelectColumn"
             >
               <template #description>
                 Укажите какие столбцы будут отображаться в таблице
               </template>
-
-              <template #active-button>
-                <YButton
-                  class="metalloworking__button"
-                  data-testid="Metalloworking-Content-WithFilters-Buttons-PrintButton"
-                  data-tour-id="Metalloworking-PrintButton"
-                  size="small"
-                  :disabled="isSending"
-                  @click="unmountSaveConfig"
-                >
-                  Сохранить
-                </YButton>
-              </template>
-            </ExportTable>
+            </TableSettings>
           </ShiftTransition>
 
           <div
@@ -257,6 +247,7 @@ import { showMessage } from '@/utils';
 import { useTour } from '@/extensions/use-tour';
 import { metalloworkingTour } from './metalloworking.tour';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
+import TableSettings from '@/UI/Table/TableSettings.vue';
 
 const ModalUsersList = defineAsyncComponent(
   () => import('@/components/Users/ModalListUser.vue')
@@ -292,6 +283,7 @@ const {
   unmountOpenSelectTableVisible,
   handleSaveConfig,
   printedOptionsColumn,
+  visibleColumns,
   isSending
 } = useMetalloworkinTable({
   decorators: {
@@ -411,8 +403,10 @@ const handleClickArchive = (): void => {
   state.isShowConfirm = true;
 };
 
-const unmountSaveConfig = async (): Promise<void> => {
-  await handleSaveConfig();
+const unmountSaveConfig = async (
+  results: Parameters<typeof handleSaveConfig>[0]
+): Promise<void> => {
+  await handleSaveConfig(results);
 
   unmountCloseSelectTableVisiblePage();
 };
@@ -495,7 +489,7 @@ onBeforeUnmount(async () => {
 
 .metalloworking__select-print {
   grid-area: select;
-  --export-table-offset: 473px;
+  --export-table-offset: 453px;
   max-width: 312px;
 }
 
