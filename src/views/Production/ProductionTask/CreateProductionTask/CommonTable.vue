@@ -438,7 +438,7 @@
               <YTableTd
                 class="link"
                 data-testid="CommonTable-Row-Name"
-                @click="openInformationModal(item)"
+                @click.stop="openInformationModal(item)"
               >
                 <TableNameCell
                   :attention="item.entity?.attention"
@@ -507,7 +507,7 @@
               <YTableTd
                 class="center link"
                 data-testid="CommonTable-Row-Operations"
-                @click="openOperationPath(item)"
+                @click.stop="openOperationPath(item)"
               >
                 {{ showOperationLength(item.entity) }}
               </YTableTd>
