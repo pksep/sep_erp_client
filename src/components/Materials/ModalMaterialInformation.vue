@@ -2,13 +2,10 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
+    :loader="state.loader"
     @unmount-close="closeModal"
   >
-    <ModalLoader v-if="state.loader" />
-    <section
-      v-else-if="state.getOneMaterial && state.getOneMaterial?.name"
-      class="short-information"
-    >
+    <section class="short-information">
       <h3 class="short-information__headings">
         Краткая информация о материале
       </h3>
