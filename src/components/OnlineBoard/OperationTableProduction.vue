@@ -52,7 +52,7 @@
               }"
               :colspan="timeColumnItems.length"
             >
-              Время выполнения ч.
+              Время выполнения ч/мин.
             </YTableTh>
           </template>
         </YHeadTableRow>

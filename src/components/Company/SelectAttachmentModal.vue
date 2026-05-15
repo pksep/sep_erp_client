@@ -126,7 +126,7 @@ const titles = ref({
 const selectTitleLabel = computed(() => {
   switch (props.typeRecource) {
     case RecourcesEntityEnum.equipment:
-      return 'Выбрынные оборудования';
+      return 'Выбрынное оборудование';
 
     default:
       return 'Выбранные инструменты';
