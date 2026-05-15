@@ -198,8 +198,11 @@ import WorkloadExecuterTable from '@/components/ProductionTask/Workload/Workload
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
-import { useOnboardingStore } from '@/stores/onboarding';
-import { taskByEquipmentTour } from '@/views/Production/ProductionTask/task-by-equipment.tour';
+import {
+  taskByEquipmentColumnTourSelectors,
+  taskByEquipmentFooterTourSelectors,
+  taskByEquipmentTour
+} from '@/views/Production/ProductionTask/task-by-equipment.tour';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
@@ -209,10 +212,11 @@ import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import TableSettings from '@/UI/Table/TableSettings.vue';
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
+import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
+import { useTour } from '@/extensions/use-tour';
 
 const route = useRoute();
 const router = useRouter();
-const onboardingStore = useOnboardingStore();
 
 const {
   fetchGetStartTimeDetalByEquipmentId,
@@ -400,6 +404,20 @@ const state = reactive<{
 const executiveTable = useTemplateRef<InstanceType<
   typeof ExecutiveEquipment
 > | null>('table');
+
+const orderedTaskByEquipmentTour = computed(() =>
+  createOrderedTour({
+    columnSelectors: taskByEquipmentColumnTourSelectors,
+    footerSelectors: taskByEquipmentFooterTourSelectors,
+    orderedColumns: visibleColumns.value,
+    tour: taskByEquipmentTour
+  })
+);
+
+const { startThisTour: startTour } = useTour(
+  'task-by-equipment',
+  orderedTaskByEquipmentTour
+);
 
 /**
  * Возвращает конфиг текущей таблицы с учетом поля position.
@@ -966,11 +984,6 @@ onBeforeRouteUpdate(to => {
   reset();
   init(equipmentId);
 });
-
-const startTour = () => {
-  onboardingStore.registerTour('task-by-equipment', taskByEquipmentTour);
-  onboardingStore.runTour('task-by-equipment');
-};
 
 onMounted(async () => {
   if (!props.equipmentId || props.equipmentId === 'null') {

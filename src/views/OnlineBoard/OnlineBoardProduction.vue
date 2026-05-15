@@ -118,8 +118,11 @@ import {
 import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction.vue';
 import { showMessage } from '@/utils';
 import { useTour } from '@/extensions/use-tour';
-import { useOnboardingStore } from '@/stores/onboarding';
-import { onlineBoardProductionTour } from './online-board-production.tour';
+import {
+  onlineBoardProductionColumnTourSelectors,
+  onlineBoardProductionFooterTourSelectors,
+  onlineBoardProductionTour
+} from './online-board-production.tour';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
@@ -142,6 +145,7 @@ import {
 } from '@/views/OnlineBoard/query';
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import TableSettings from '@/UI/Table/TableSettings.vue';
+import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 
 const { types, handleSwitch } = useSwitch([
   {
@@ -160,11 +164,6 @@ const { isOpen, handleOpen, handleClose } = useExportTable();
 const { setQueries } = useFilters();
 
 const productionTaskStore = useProductionTaskStore();
-const { startThisTour } = useTour(
-  'online-board-production',
-  [] // Инициализируем пустым, так как будем обновлять динамически
-);
-const onboardingStore = useOnboardingStore();
 const props = withDefaults(
   defineProps<{
     orderType?: StockOrderType;
@@ -525,6 +524,29 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     return [column.field];
   });
 });
+
+const orderedOnlineBoardProductionTour = computed(() =>
+  createOrderedTour({
+    columnSelectors: onlineBoardProductionColumnTourSelectors,
+    footerSelectors: onlineBoardProductionFooterTourSelectors,
+    orderedColumns: visibleColumns.value,
+    stepFilter: step => {
+      // Шаги с forType показываются только для подходящего типа производства.
+      if (step.options?.forType) {
+        return step.options.forType === state.workingType;
+      }
+
+      // Шаги без forType являются общими.
+      return true;
+    },
+    tour: onlineBoardProductionTour
+  })
+);
+
+const { startThisTour } = useTour(
+  'online-board-production',
+  orderedOnlineBoardProductionTour
+);
 
 watch(
   () => configTables.value?.online_board_production,
@@ -938,16 +960,6 @@ const filterTypeWorkers = async (choosed: ISwitchEmitItem<StockOrderType>) => {
   state.items = await unmountRefreshFilter();
 };
 
-const updateTour = () => {
-  const steps = onlineBoardProductionTour.filter(step => {
-    if (step.options?.forType) {
-      return step.options.forType === state.workingType;
-    }
-    return true;
-  });
-  onboardingStore.registerTour('online-board-production', steps);
-};
-
 watch(isOpen, () => {
   if (isOpen.value) {
     handleOpenSelectedVisible();
@@ -959,8 +971,6 @@ watch(isOpen, () => {
 watch(
   () => state.workingType,
   () => {
-    updateTour();
-
     syncExportColumnsByConfig();
 
     if (isOpen.value) {
@@ -973,7 +983,6 @@ watch(
 onMounted(() => {
   state.defaultWorkingLabel =
     props.orderType === StockOrderType.ass ? 'Сборка' : 'Металлообработка';
-  updateTour();
   syncExportColumnsByConfig();
 });
 </script>

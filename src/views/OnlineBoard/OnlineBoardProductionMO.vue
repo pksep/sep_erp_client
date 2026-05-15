@@ -97,8 +97,11 @@ import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import OperationTableProductionMO from '@/components/OnlineBoard/OperationTableProductionMO.vue';
 import { useTour } from '@/extensions/use-tour';
-import { boardProductionMOTour } from '@/views/OnlineBoard/board-production-mo.tour';
-import { useOnboardingStore } from '@/stores/onboarding';
+import {
+  boardProductionMOColumnTourSelectors,
+  boardProductionMOFooterTourSelectors,
+  boardProductionMOTour
+} from '@/views/OnlineBoard/board-production-mo.tour';
 import useSelectTablePrint from '@/UI/ExportTable/extensions/use-export-table';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import useTablesStore from '@/stores/tables';
@@ -113,8 +116,7 @@ import {
   parseOnlineBoardFilters
 } from '@/views/OnlineBoard/query';
 import { ITableSettingsItems } from '@/UI/Table/interface';
-
-useTour('board-production-mo', boardProductionMOTour);
+import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 
 const productionTaskStore = useProductionTaskStore();
 const { clearOnlineBoardProductionMOItems } = productionTaskStore;
@@ -123,7 +125,6 @@ const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 const { setQueries } = useFilters();
 
-const onboardingStore = useOnboardingStore();
 const props = defineProps<{
   q?: string;
   rangeStart?: string;
@@ -410,6 +411,20 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     .map(item => item.columnName);
 });
 
+const orderedBoardProductionMOTour = computed(() =>
+  createOrderedTour({
+    columnSelectors: boardProductionMOColumnTourSelectors,
+    footerSelectors: boardProductionMOFooterTourSelectors,
+    orderedColumns: visibleColumns.value,
+    tour: boardProductionMOTour
+  })
+);
+
+const { startThisTour: startTour } = useTour(
+  'board-production-mo',
+  orderedBoardProductionMOTour
+);
+
 watch(
   () => configTables.value?.metalworking_deficit_by_assemble,
   config => {
@@ -577,10 +592,6 @@ const handlePaginate = (event: Event): void => {
     state: state,
     scrollElement: '.scroll-wrapper__slot'
   });
-};
-
-const startTour = () => {
-  onboardingStore.runTour('board-production-mo');
 };
 
 const printPage = () => {

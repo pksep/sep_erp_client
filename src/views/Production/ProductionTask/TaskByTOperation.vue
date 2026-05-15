@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="task-by-operation" data-testid="TaskByOperation">
+  <BasePage
+    class="task-by-operation"
+    data-testid="TaskByOperation"
+    @unmount-support="startTour"
+  >
     <template #title> Производственные задания по операции </template>
 
     <template #default>
@@ -21,6 +25,7 @@
           <div
             class="task-by-operation__equipment"
             data-testid="TaskByOperation-Content-OperationLabel-Name"
+            data-tour-id="TaskByTOperation-Operation"
           >
             {{ state.data.operation?.name }}
           </div>
@@ -39,13 +44,19 @@
               position="top-center"
               :data-testid="`TaskByOperation-Content-LabelDateTime-Tooltip`"
             >
-              <YCalendar is-range :range @change="handleChange" />
+              <YCalendar
+                data-tour-id="TaskByTOperation-DateRange"
+                is-range
+                :range
+                @change="handleChange"
+              />
             </YTooltip>
 
             <YBaseFilter
               v-model="stateEquipments.equipmentIds"
               class="task-by-operation__equipment-filter"
               data-testid="TaskByOperation-Content-Label-EquipmentFilter"
+              data-tour-id="TaskByTOperation-EquipmentFilter"
               default-option="Не выбрано"
               title="Оборудование:"
               is-posible-to-clear
@@ -57,12 +68,14 @@
             <SettingsChip
               v-model="isOpen"
               data-testid="TaskByOperation-Content-Label-Settings"
+              data-tour-id="TaskByTOperation-Settings"
             />
           </div>
 
           <Accordion
             class="task-by-operation__accordion"
             data-testid="TaskByOperation-Content-Accordion"
+            data-tour-id="TaskByTOperation-Accordion-Workload"
             title="Загрузка оборудования"
             open
             :type="AccordionTypeEnum.white"
@@ -124,6 +137,7 @@
           id="task-by-operation-print"
           class="task-by-operation__button"
           data-testid="TaskByOperation-Content-ButtonPrint"
+          data-tour-id="TaskByTOperation-Print"
           size="small"
           @click="handlePrint"
         >
@@ -191,6 +205,13 @@ import { ITableConfigItem } from '@/stores/interfaces/tables';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import TableSettings from '@/UI/Table/TableSettings.vue';
+import {
+  taskByTOperationColumnTourSelectors,
+  taskByTOperationFooterTourSelectors,
+  taskByTOperationTour
+} from '@/views/Production/ProductionTask/task-by-toperation.tour';
+import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
+import { useTour } from '@/extensions/use-tour';
 
 const router = useRouter();
 const {
@@ -374,6 +395,20 @@ const state = reactive<{
   selectedColumns: new Set(),
   exportColumns: cloneDefaultExportColumns()
 });
+
+const orderedTaskByTOperationTour = computed(() =>
+  createOrderedTour({
+    columnSelectors: taskByTOperationColumnTourSelectors,
+    footerSelectors: taskByTOperationFooterTourSelectors,
+    orderedColumns: visibleColumns.value,
+    tour: taskByTOperationTour
+  })
+);
+
+const { startThisTour: startTour } = useTour(
+  'task-by-toperation',
+  orderedTaskByTOperationTour
+);
 
 /**
  * Возвращает конфиг текущей таблицы с учетом поля position.
