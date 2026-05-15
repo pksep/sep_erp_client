@@ -143,7 +143,6 @@ import type {
   IModalMaterialInformationEmits
 } from '@/components/Materials/interfaces/interfaces';
 import { checkIsArrayExist } from '@/utils';
-import ModalLoader from '@/UI/ModalLoader.vue';
 import { ActionEntityTypes, openInNewTab } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import ModalRight from '@/UI/ModalRight.vue';
