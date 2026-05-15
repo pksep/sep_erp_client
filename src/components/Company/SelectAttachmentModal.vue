@@ -53,7 +53,7 @@
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
               <th class="table-yui-kit__th colored" colspan="2">
-                Выбранный инструмент
+                {{ selectTitleLabel }}
               </th>
             </tr>
           </thead>
@@ -86,7 +86,7 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { reactive, ref, toRaw, watch } from 'vue';
+import { computed, reactive, ref, toRaw, watch } from 'vue';
 import { ISelectAttachmentModal } from '@/components/Company/interfaces/interface';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList.vue';
@@ -121,6 +121,16 @@ const titles = ref({
   [RecourcesEntityEnum.equipment]: 'Фильтр по оборудованию',
   [RecourcesEntityEnum.instrument]: 'Добавление инструмента',
   [RecourcesEntityEnum.inventary]: 'Фильтр по технике и инвентарю'
+});
+
+const selectTitleLabel = computed(() => {
+  switch (props.typeRecource) {
+    case RecourcesEntityEnum.equipment:
+      return 'Выбрынные оборудования';
+
+    default:
+      return 'Выбранные инструменты';
+  }
 });
 
 const addItem = () => {
