@@ -651,6 +651,7 @@
           :id="state.selectEntityId"
           :data-testid="`CommonTable-ModalDetal${state.selectEntityId}`"
           :open="state.isShowDetalModal"
+          @unmount-change-techprocess="unmountChangeTechprocess"
           @unmount-close="unmountCloseModal"
         />
         <ModalShipmentsToIzed
@@ -719,6 +720,7 @@ import {
   ActionEntityTypes,
   EntityTypes,
   IzdType,
+  ModelTechProcess,
   ModuleInclude,
   moreMinusNum,
   movingPositionsInArray,
@@ -859,6 +861,14 @@ const unmountCloseModal = (): void => {
   state.selecteEntityType = null;
 
   state.metalloworkingId = null;
+};
+
+const unmountChangeTechprocess = (techProcess: ModelTechProcess): void => {
+  const item = state.items.find(item => item.entity.id);
+
+  if (!item) return;
+
+  item.entity.techProcesses = techProcess;
 };
 
 // Открывает связанный объект для требуемого времени только при наличии даты старта.

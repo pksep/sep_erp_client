@@ -407,6 +407,8 @@ const unmountTechProcess = async (tp: ModelTechProcess): Promise<void> => {
     state.techProcess = tp;
   }
 
+  emits('unmount-change-techprocess', tp);
+
   if (!tp.id || !tp.operations.length) return;
   tp.operations.forEach(op => {
     state.generateTime = (
