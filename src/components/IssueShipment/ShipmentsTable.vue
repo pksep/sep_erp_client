@@ -134,7 +134,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Status"
-                width="101"
+                width="110"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
                 Статус
@@ -396,7 +396,8 @@
                           Удалено: 'pink',
                           Отгружено: 'green',
                           Заказано: 'orange',
-                          Просрочено: 'red'
+                          Просрочено: 'red',
+                          'Готово к отгрузке': 'green'
                         }[shipments.status]
                       "
                     />
@@ -412,7 +413,7 @@
                   <div class="center">
                     {{
                       getLocalDateAndTime(
-                        shipments.warehouseReadinessDate,
+                        shipments.warehouse_readiness_date,
                         true
                       )
                     }}

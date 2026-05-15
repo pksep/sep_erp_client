@@ -241,7 +241,12 @@ onMounted(async () => {
           used: true
         });
       } else {
-        otherUsers.push({ ...user, key: user.login, value: user.login });
+        otherUsers.push({
+          ...user,
+          key: user.login,
+          value: user.login,
+          used: false
+        });
       }
     }
 
@@ -252,7 +257,16 @@ onMounted(async () => {
       });
     }
 
-    state.getUsersForMultiselect = [...responsibleUsers, ...otherUsers];
+    state.getUsersForMultiselect = [...responsibleUsers, ...otherUsers].sort(
+      (a, b) =>
+        Number(b.used) - Number(a.used) || a.login.localeCompare(b.login)
+    );
+
+    console.log(
+      'state.getEquipmentsForMultiselect',
+      state.getEquipmentsForMultiselect
+    );
+
     defaultUser.value = props.items
       .map(item => item.selectedUsers)
       .map(item =>
@@ -296,7 +310,9 @@ onMounted(async () => {
       });
     }
 
-    state.getEquipmentsForMultiselect = [...responsibleEquipments];
+    state.getEquipmentsForMultiselect = [...responsibleEquipments].sort(
+      (a, b) => a.name.localeCompare(b.name)
+    );
 
     let inx = 0;
     for (const item of props.items) {

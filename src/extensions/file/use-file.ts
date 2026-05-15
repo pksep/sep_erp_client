@@ -1,6 +1,8 @@
 import imageApi from '@/utils/api/image-api';
 import { isClientError, isNotFoundError } from '@pksep/reqi';
 
+type TExpectedFileType = 'img' | 'pdf' | 'movi' | 'doc';
+
 const useFile = () => {
   /**
    * Возвращает путь до файла по наменованию файла
@@ -40,11 +42,61 @@ const useFile = () => {
     }
   };
 
-  // Возвращает путь до файла в minio
-  const getLoadFile = async (url: string): Promise<string | null> => {
+  /**
+   * Проверяет, что backend не отдал html/json вместо бинарного файла.
+   */
+  const isInvalidBinaryResponse = (contentType: string): boolean =>
+    contentType.includes('text/html') ||
+    contentType.includes('application/json');
+
+  /**
+   * Проверяет, подходит ли content-type под ожидаемый тип файла.
+   */
+  const isMatchedExpectedType = (
+    contentType: string,
+    expectedType?: TExpectedFileType
+  ): boolean => {
+    // Если сервер не прислал content-type, не блокируем загрузку по этой причине.
+    if (!contentType || !expectedType) {
+      return true;
+    }
+
+    if (contentType.includes('application/octet-stream')) {
+      return true;
+    }
+
+    if (expectedType === 'img') {
+      return contentType.startsWith('image/');
+    }
+
+    if (expectedType === 'pdf') {
+      return contentType.includes('application/pdf');
+    }
+
+    // Для остальных файлов на этом уровне валидация не требуется.
+    return true;
+  };
+
+  /**
+   * Возвращает путь до файла в Minio после базовой проверки ответа.
+   */
+  const getLoadFile = async (
+    url: string,
+    expectedType?: TExpectedFileType
+  ): Promise<string | null> => {
     try {
       const isExist = await imageApi.head(url);
       if (!isExist.ok) {
+        return null;
+      }
+
+      // Проверяем content-type, чтобы не передавать viewer html-страницу 404.
+      const contentType = isExist.headers.get('content-type')?.toLowerCase();
+      if (
+        contentType &&
+        (isInvalidBinaryResponse(contentType) ||
+          !isMatchedExpectedType(contentType, expectedType))
+      ) {
         return null;
       }
 
