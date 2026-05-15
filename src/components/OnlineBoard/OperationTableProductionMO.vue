@@ -1410,7 +1410,9 @@ const handleClickOnRequiredTime = async (
         // Для складского заказа открываем исполнителей по изделию.
         state.workersForIzd = {
           id: item.detalId,
-          type: IzdType.detal
+          type: IzdType.detal,
+          name: item.detalName,
+          designation: item.detalDesignation
         };
 
         state.isShowWorkersForIzd = true;
