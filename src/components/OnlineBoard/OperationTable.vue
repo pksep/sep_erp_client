@@ -730,7 +730,7 @@ const renderOperationListCell = (data: OperationRenderData): VNodeChild =>
               data.item?.actualCountByProduction?.id,
               data.item.id,
               props.workingType,
-              data.item.actualCountByProduction?.quantity || 0
+              data.item.totalOrderedByProductionTask || 0
             )
         },
         {
@@ -889,7 +889,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
             renderTextCell(
               'center',
               'OperationTable-tdOrdered',
-              data.item.actualCountByProduction?.quantity || 0
+              data.item.totalOrderedByProductionTask || 0
             )
         });
         break;
