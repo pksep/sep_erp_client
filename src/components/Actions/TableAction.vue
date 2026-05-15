@@ -250,7 +250,6 @@ import {
   ModelActions,
   RevisionEntityTypes
 } from '@pksep/zod-shared';
-import { random } from 'lodash';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
