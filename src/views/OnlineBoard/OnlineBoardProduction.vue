@@ -145,7 +145,7 @@ import TableSettings from '@/UI/Table/TableSettings.vue';
 
 const { types, handleSwitch } = useSwitch([
   {
-    label: 'Металлобработка',
+    label: 'Металлообработка',
     value: StockOrderType.metall
   },
   {
