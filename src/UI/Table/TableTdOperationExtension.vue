@@ -188,7 +188,7 @@ const tootlipCount = computed(
   () => `Сделано ${props.finishedCount || 0} из ${props.count || 0}`
 );
 
-const tooltipPlannedTime = computed(() => `Оставшееся время в минутах и часах`);
+const tooltipPlannedTime = computed(() => `Оставшееся время в ч/мин`);
 
 const tooltipStorage = computed(() => {
   if (props.isHasMaterial) return 'Материал есть на складе';
