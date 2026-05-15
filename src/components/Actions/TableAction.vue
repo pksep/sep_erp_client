@@ -162,7 +162,7 @@
           <ModalDetal
             :id="state.entityId"
             :open="state.isShowDetalModal"
-            @unmount="unmountCloseModal"
+            @unmount-close="unmountCloseModal"
           />
 
           <ModalProduct
