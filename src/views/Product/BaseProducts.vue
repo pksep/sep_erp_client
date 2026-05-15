@@ -170,7 +170,7 @@
     :id="stateSelect.parametrs.detal"
     data-testid="BaseDetals-Modal-Detal"
     :open="stateSelect.showModal.detal"
-    @unmount="closeModal(EntityTypes.detal)"
+    @unmount-close="closeModal(EntityTypes.detal)"
   />
   <ModalCbed
     :id="stateSelect.parametrs.cbed"

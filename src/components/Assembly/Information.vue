@@ -135,7 +135,7 @@
     :id="state.openEntityId"
     data-testid="TableDetal-Modal"
     :open="state.isShowDetalModal"
-    @unmount="unmountCloseModal"
+    @unmount-close="unmountCloseModal"
   />
 
   <ModalProduct

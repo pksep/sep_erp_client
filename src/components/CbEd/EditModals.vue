@@ -7,10 +7,10 @@
       @unmount="unmountCloseModal"
     />
     <ModalDetal
-      v-if="state.parametrsDetal.id"
       :id="state.parametrsDetal.id"
-      :key="state.parametrsDetal.key"
       :data-testid="`${props.dataTestid}-ModalDetal`"
+      :open="state.parametrsDetal.isShow"
+      @unmount-close="unmountCloseModal"
     />
     <ModalMaterialInformation
       :id="state.parametrsMaterial.id"
@@ -34,6 +34,14 @@ import ModalComplect from '@/components/BaseProduct/ModalComplect';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { IDataTestidProp } from '@/utils/types/types';
 
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+
 const props = withDefaults(defineProps<IDataTestidProp>(), {
   dataTestid: 'EditModals'
 });
@@ -45,7 +53,7 @@ const state = reactive({
   },
   parametrsDetal: {
     id: null,
-    key: random(1, 999)
+    isShow: false
   },
   parametrsMaterial: {
     id: null
@@ -57,13 +65,7 @@ const state = reactive({
 const unmountCloseModal = (): void => {
   state.parametrsMaterial.id = null;
   state.parametrsCbed.isShow = false;
+  state.parametrsDetal.id = null;
+  state.parametrsDetal.isShow = false;
 };
-
-const ModalDetal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/ModalDetal')
-);
-
-const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/ModalCbed')
-);
 </script>

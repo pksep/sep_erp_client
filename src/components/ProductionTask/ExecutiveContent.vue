@@ -293,7 +293,7 @@
       :id="state.selectedId"
       :key="state.keyModal"
       :data-testid="`${dataTestid}-ModalDetal`"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalOperationPathMetaloworking

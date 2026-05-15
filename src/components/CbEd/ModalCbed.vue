@@ -418,8 +418,8 @@
         :entity-type="IzdType.cbed"
         :open="state.isShowTechProcessModal"
         :tech-process-id="state.selectedCbEd?.techProcesses?.id"
-        @close="unmountCloseModal"
-        @unmount="unmountTechProcess"
+        @unmount-close="unmountCloseModal"
+        @unmount-save="unmountTechProcess"
       />
 
       <ModalHistoryAction
@@ -474,7 +474,8 @@ import {
   ModuleInclude,
   openInNewTab,
   ProductionTimeType,
-  OperationTime
+  OperationTime,
+  ModelTechProcess
 } from '@pksep/zod-shared';
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory';
@@ -570,11 +571,12 @@ const openInNewTabHandle = () => {
   });
   openInNewTab(route.fullPath);
 };
-const unmountTechProcess = tp => {
-  if (!tp?.id) return false;
+const unmountTechProcess = (tp: ModelTechProcess): Promise<void> => {
+  if (!tp?.id) return;
+
+  console.log('tp', tp);
 
   state.selectedCbEd.techProcesses = tp;
-  state.selectedCbEd.techProcesses.operations = tp.opers;
 };
 
 const createTechProcess = () => {
@@ -612,7 +614,8 @@ const updateCbedForModal = async (): Promise<void> => {
       ModuleInclude.detal,
       ModuleInclude.product,
       ModuleInclude.document
-    ]
+    ],
+    isExtension: false
   });
   const { techProcesses } = await cbedStore.getOneCbedTechProcess(props.id);
   if (techProcesses) state.selectedCbEd.techProcesses = techProcesses;

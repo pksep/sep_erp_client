@@ -197,7 +197,7 @@
         <ModalDetal
           :id="state.selectedId"
           :open="state.isShowDetalModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPath

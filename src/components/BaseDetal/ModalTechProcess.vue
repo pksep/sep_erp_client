@@ -490,8 +490,10 @@ import Draggable from 'vuedraggable';
 import { computed, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
-import { useTechProcess as useTechProcessStore } from '@/stores/techprocess';
-import { IModalTechProcessProps } from '@/components/BaseDetal/interfaces/interfaces';
+import {
+  IModalTechProcessEmit,
+  IModalTechProcessProps
+} from '@/components/BaseDetal/interfaces/interfaces';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation.vue';
@@ -506,13 +508,13 @@ import ModalRight from '@/UI/ModalRight.vue';
 
 type typeOfItem = ActionEntityTypes | null;
 
-const techProcessStore = useTechProcessStore();
-const { fetchGetTechProcess } = useTechProcess();
+const { fetchGetTechProcess, fetchCreateOrUpdatedTechProcess } =
+  useTechProcess();
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const { fetchBanOperation } = useOperation();
 
-const emits = defineEmits(['unmount', 'close']);
+const emits = defineEmits<IModalTechProcessEmit>();
 
 const props = withDefaults(defineProps<IModalTechProcessProps>(), {
   dataTestid: 'ModalTechProcess'
@@ -604,7 +606,7 @@ const unmountConfirmClose = (): void => {
 };
 
 const unmountEndAnimationConfirm = (): void => {
-  if (state.hasAccessToCloseConfirm) emits('close');
+  if (state.hasAccessToCloseConfirm) emits('unmount-close');
   state.hasAccessToCloseConfirm = false;
 };
 
@@ -649,7 +651,7 @@ const closeModal = () => {
     return;
   }
 
-  emits('close');
+  emits('unmount-close');
 };
 
 const saveTechProcess = async () => {
@@ -667,7 +669,7 @@ const saveTechProcess = async () => {
     showMessage('', 'Не удалось обновить Технологический процесс', 'e');
   }
 
-  emits('close');
+  emits('unmount-close');
 };
 
 const createTechProcess = async (): Promise<ModelTechProcess> => {
@@ -683,15 +685,11 @@ const createTechProcess = async (): Promise<ModelTechProcess> => {
     state.formData.append('izd_id', props.entityId);
   }
 
-  const res = await techProcessStore.createTechProcess(state.formData);
+  const res = await fetchCreateOrUpdatedTechProcess(state.formData);
   state.formData = null;
 
   if (res) {
-    emits('unmount', {
-      id: res.id,
-      opers: state.operations,
-      operations: state.operations
-    });
+    emits('unmount-save', res);
   }
 
   return res;

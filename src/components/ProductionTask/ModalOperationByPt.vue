@@ -443,7 +443,7 @@
         :data-testid="`${dataTestid}-ModalTechProcess`"
         :open="state.isShowTechProcessModal"
         :tech-process-id="state.techProcessId"
-        @close="unmountCloseModal"
+        @unmount-close="unmountCloseModal"
       />
 
       <ModalInformation

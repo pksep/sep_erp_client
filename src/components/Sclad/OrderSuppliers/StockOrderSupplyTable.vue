@@ -248,10 +248,10 @@
         />
 
         <ModalDetal
-          v-if="state.isShowDetal && state.selectedId"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-Modal-Detal`"
-          @unmount="unmountCloseModal"
+          :open="state.isShowDetal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalShipmentsToIzed

@@ -166,10 +166,10 @@
     @unmount="unmountCloseModal"
   />
   <ModalDetal
-    v-if="!!state.parametrs.detalId"
     :id="state.parametrs.detalId"
     :data-testid="`ModalDetal`"
-    @unmount="state.parametrs.detalId = null"
+    :open="state.isShowDetalModal"
+    @unmount-close="unmountCloseModal"
   />
   <ModalMaterialInformation
     :id="state.parametrs.materialId"
@@ -221,6 +221,7 @@ const state = reactive<{
     cbedId: number | null;
   };
   isShowCbedModal: boolean;
+  isShowDetalModal: boolean;
   units: ModelEdizm[];
 }>({
   tableSpecification: [],
@@ -230,11 +231,13 @@ const state = reactive<{
     cbedId: null
   },
   isShowCbedModal: false,
+  isShowDetalModal: false,
   units: []
 });
 
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
+  state.isShowDetalModal = false;
 };
 
 const clickFn = (type: TSpecificatuionItemsType, id: number): void => {
@@ -246,6 +249,7 @@ const clickFn = (type: TSpecificatuionItemsType, id: number): void => {
 
     case ActionEntityTypes.detal:
       state.parametrs.detalId = id;
+      state.isShowDetalModal = true;
       break;
 
     case ActionEntityTypes.material:

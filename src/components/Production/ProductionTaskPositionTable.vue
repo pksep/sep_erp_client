@@ -282,7 +282,7 @@
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalDetal`"
           :open="state.isShowDetalModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalProduct

@@ -115,7 +115,7 @@
     :id="state.parametrs.detal"
     :data-testid="`${props.dataTestid}-ModalDetal`"
     :open="state.show.detal"
-    @unmount="closeModal(ActionEntityTypes.detal)"
+    @unmount-close="closeModal(ActionEntityTypes.detal)"
   />
   <ModalEquipment
     :id="state.parametrs.equipment"

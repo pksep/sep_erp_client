@@ -415,8 +415,8 @@
         :entity-type="IzdType.product"
         :open="state.isShowTechProcessModal"
         :tech-process-id="state.selectedProduct?.techProcesses?.id"
-        @close="unmountCloseModal"
         @unmount="unmountTechProcess"
+        @unmount-close="unmountCloseModal"
       />
       <ModalHistoryAction
         v-if="!!state.selectedProduct"

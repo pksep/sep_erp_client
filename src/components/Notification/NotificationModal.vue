@@ -88,7 +88,7 @@
       :id="state.selectedEntityId"
       data-testid="NotificationModal-ModalDetal"
       :open="state.isShowDetalModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalProduct

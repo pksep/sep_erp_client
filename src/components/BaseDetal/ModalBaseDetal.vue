@@ -44,7 +44,7 @@
   <ModalDetal
     :id="stateSelect.parametrs.detal"
     :open="stateSelect.showModal.detal"
-    @unmount="closeModal(EntityTypes.cbed)"
+    @unmount-close="closeModal(EntityTypes.cbed)"
   />
 </template>
 <script setup lang="ts">

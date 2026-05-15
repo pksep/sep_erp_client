@@ -3,7 +3,7 @@
     class="short-information__modal"
     :data-testid="props.dataTestid"
     :loader="state.loader"
-    :open="state.openModal"
+    :open="props.open"
     @unmount-close="closeModal"
   >
     <section
@@ -300,8 +300,8 @@
     :entity-type="IzdType.detal"
     :open="state.techProcessIsShow"
     :tech-process-id="state.techProcess?.id"
-    @close="unmountCloseModal"
-    @unmount="unmountTechProcess"
+    @unmount-close="unmountCloseModal"
+    @unmount-save="unmountTechProcess"
   />
 
   <ModalHistoryAction
@@ -330,11 +330,15 @@ import { computed, onMounted, reactive, ref, watchEffect, watch } from 'vue';
 import {
   ActionEntityTypes,
   IzdType,
+  ModelTechProcess,
   ModuleInclude,
   openInNewTab
 } from '@pksep/zod-shared';
 import { useDetalStore } from '@/stores/detal';
-import { IModalDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
+import {
+  IModalDetalEmits,
+  IModalDetalProps
+} from '@/components/BaseDetal/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory.vue';
 import { checkIsArrayExist } from '@/utils';
 import { useRouter } from 'vue-router';
@@ -344,14 +348,13 @@ import ModalRight from '@/UI/ModalRight.vue';
 const detalStore = useDetalStore();
 const router = useRouter();
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits<IModalDetalEmits>();
 const props = withDefaults(defineProps<IModalDetalProps>(), {});
 
 const state = reactive({
   inputs: '',
   itemFiles: null,
   showProviders: false,
-  openModal: false,
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
   mat_zag: null,
@@ -396,17 +399,16 @@ const unmountCloseModal = (): void => {
   state.techProcessIsShow = false;
 };
 
-const unmountTechProcess = async tp => {
-  if (!tp?.id) return false;
+const unmountTechProcess = async (tp: ModelTechProcess): Promise<void> => {
+  if (!tp?.id) return;
 
   await setDetal(props.id);
   if (tp && tp.id) {
     state.techProcess = tp;
-    state.techProcess.operations = tp.opers;
   }
 
-  if (!tp.id || !tp.opers.length) return false;
-  tp.opers.forEach(op => {
+  if (!tp.id || !tp.operations.length) return;
+  tp.operations.forEach(op => {
     state.generateTime = (
       Number(op.preTime) +
       Number(op.helperTime) +
@@ -444,7 +446,7 @@ const setDetal = async _id => {
       ModuleInclude.product
     ]
   });
-  if (isEmpty(getDetal)) return (state.openModal = false);
+  if (isEmpty(getDetal)) return emits('unmount-close');
   state.getOneSelectDetal = getDetal;
 
   state.selectedDetal = getDetal;
@@ -456,8 +458,7 @@ const showTechProcess = () => {
 };
 
 const closeModal = (): void => {
-  state.openModal = false;
-  setTimeout(() => emits('unmount'), 10);
+  emits('unmount-close');
 };
 
 watchEffect(() => {
@@ -490,7 +491,6 @@ const updateDetalForModal = async (): Promise<void> => {
 watch(
   () => props.open,
   async () => {
-    state.openModal = props.open;
     if (props.open) {
       await updateDetalForModal();
     }
@@ -499,10 +499,8 @@ watch(
 
 onMounted(async () => {
   if (!props.id) {
-    return (state.openModal = false);
-  }
-  if (!props.open) {
-    state.openModal = true;
+    emits('unmount-close');
+    return;
   }
 
   await updateDetalForModal();

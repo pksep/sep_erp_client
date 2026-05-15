@@ -131,15 +131,16 @@
       </div>
     </div>
     <ModalDetal
-      v-if="state.parametrsDetal"
       :id="state.parametrsDetal"
-      :key="state.detalModalKey"
       :data-testid="`ModalKomplect-Modal-Detal${state.parametrsDetal}`"
+      :open="state.isShowDetalModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalCbed
       :id="state.parametrsCbed"
       :data-testid="`ModalKomplect-Modal-Cbed${state.parametrsCbed}`"
       :open="state.isShowCbedModal"
+      @unmount="unmountCloseModal"
     />
   </ModalRight>
 </template>
@@ -151,9 +152,8 @@
  * Кликнул на ячейку "иконка крестик" в колонке Комплектация/особенности заказа
  */
 
-import { random } from 'lodash';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import { computed, reactive, watchEffect } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
@@ -174,12 +174,17 @@ const state = reactive({
   komplect: [],
   parametrsCbed: null,
   isShowCbedModal: false,
+  isShowDetalModal: false,
   parametrsDetal: null,
-  detalModalKey: random(1, 999),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   )
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowDetalModal = false;
+};
 
 const printComplit = () => {
   print({
@@ -202,7 +207,7 @@ const openModal = (id, type) => {
   if (type === IzdType.detal) {
     if (id) {
       state.parametrsDetal = id;
-      state.detalModalKey = random(1, 999);
+      state.isShowDetalModal = true;
     }
   }
 };

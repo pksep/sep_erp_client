@@ -174,7 +174,7 @@
           <ModalTechProcess
             :open="state.isShowTechProcessModal"
             :tech-process-id="state.entityId"
-            @close="unmountCloseModal"
+            @unmount-close="unmountCloseModal"
           />
 
           <ModalShipments

@@ -62,7 +62,7 @@
   <ModalDetal
     :id="state.parameters.detal"
     :open="state.modals.detal"
-    @unmount="state.modals.detal = false"
+    @unmount-close="state.modals.detal = false"
   />
 </template>
 

@@ -145,9 +145,9 @@
 
       <Teleport to="body">
         <ModalDetal
-          v-if="state.isShowDetalModal"
           :id="state.selectedId"
-          @unmount="unmountCloseModal"
+          :open="state.isShowDetalModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalCbed

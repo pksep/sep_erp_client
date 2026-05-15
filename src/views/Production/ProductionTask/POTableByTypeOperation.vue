@@ -146,10 +146,10 @@
       @unmount="unmountCloseModal"
     />
     <ModalDetal
-      v-if="state.entityType === EntityTypes.detal"
       :id="state.entityId"
       :data-testid="`CommonTable-ModalDetal${state.entityId}`"
-      @unmount="state.entityType = null"
+      :open="state.isShowDetalModal"
+      @unmount-close="unmountCloseModal"
     />
   </div>
 </template>
@@ -184,7 +184,7 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers),
   getEquipments: computed(() => equipmentStore.allEquipment),
   entityId: null,
-  entityType: null,
+  isShowDetalModal: false,
   isShowProductModal: false,
   isShowCbedModal: false
 });
@@ -192,7 +192,7 @@ const state = reactive({
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
-  state.entityType = null;
+  state.isShowDetalModal = false;
   state.entityId = null;
 };
 
@@ -209,14 +209,16 @@ const handleSelectEquipment = (val: string, item) => {
 };
 
 const handleOpenEntityModal = item => {
-  state.entityType = item.typeIzd;
-
   if (item.typeIzd === EntityTypes.cbed) {
     state.isShowCbedModal = true;
   }
 
   if (item.typeIzd === EntityTypes.product) {
     state.isShowProductModal = true;
+  }
+
+  if (item.typeIzd === EntityTypes.detal) {
+    state.isShowDetalModal = true;
   }
   state.entityId = item.entity.id;
 };

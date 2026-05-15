@@ -300,10 +300,10 @@
 
       <Teleport to="body">
         <ModalDetal
-          v-if="state.isShowDetal"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalDetal`"
-          @unmount="unmountCloseModal"
+          :open="state.isShowDetal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalCbed

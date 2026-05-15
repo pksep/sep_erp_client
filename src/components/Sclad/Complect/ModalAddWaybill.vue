@@ -2083,8 +2083,8 @@
     <ModalDetal
       :id="state.modalDetalId"
       :data-testid="`OstatkPCBD-ModalDetal${state.modalDetalId}`"
-      :open="!!state.modalDetalId"
-      @unmount="state.modalDetalId = null"
+      :open="state.isShowDetalModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalCbed
       :id="state.modalCbedId"
@@ -2258,17 +2258,18 @@ const state = reactive({
   modalCbedId: null,
   modalDetalId: null,
   modalMaterialId: null,
+  isShowDetalModal: false,
   isShowShipmentModal: false,
   isShowAssembleModal: false,
   isShowMetalloworkinOperationModal: false,
-  shipmentsId: null,
   isShowAddWaybillModal: false,
-  selectedAssembleId: null,
   isShowBelongin: false,
   isShowModalComing: false,
+  isShowWorkerModal: false,
+  shipmentsId: null,
+  selectedAssembleId: null,
 
   selectWorkerId: null,
-  isShowWorkerModal: false,
   isCanCompletations: true,
   activeShipmentId: null,
   comingModal: false,
@@ -2357,6 +2358,7 @@ const unmountCloseModal = (): void => {
   state.isShowModalComing = false;
   state.isShowAssembleModal = false;
   state.isShowBelongin = false;
+  state.isShowDetalModal = false;
   state.isShowAddWaybillModal = false;
 };
 
@@ -2577,6 +2579,7 @@ const createComplectKit = async () => {
 
 const openDetal = (detal: ModelDetal): void => {
   state.modalDetalId = detal.id;
+  state.isShowDetalModal = true;
 };
 
 const openCbed = (cbed: ModelCbed): void => {

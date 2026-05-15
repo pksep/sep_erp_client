@@ -209,7 +209,7 @@
           :id="state.selectDetal?.id"
           :data-testid="`OperationTable-ModalDetal${state.selectDetal?.id}`"
           :open="state.openDetal"
-          @unmount="state.openDetal = false"
+          @unmount-close="state.openDetal = false"
         />
 
         <ModalShipmentsToIzed

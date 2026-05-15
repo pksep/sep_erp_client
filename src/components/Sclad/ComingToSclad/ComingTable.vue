@@ -323,10 +323,10 @@
         />
 
         <ModalDetal
-          v-if="state.isShowDetal"
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalDetal`"
-          @unmount="unmountCloseModal"
+          :open="state.isShowDetal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalProduct

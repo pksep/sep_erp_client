@@ -286,10 +286,10 @@
         />
 
         <ModalDetal
-          v-if="stateNew.isShowDetalModal"
           :id="stateNew.selectEntityId"
           :data-testid="`TableDetal-Modal${ActionEntityTypes.detal}`"
-          @unmount="unmountCloseModal"
+          :open="stateNew.isShowDetalModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalUserInfo
