@@ -2,7 +2,7 @@ import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { IListType } from '@/layouts/interfaces/interfaces';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { ModelCbed } from '@pksep/zod-shared';
+import { ModelCbed, ModelTechProcess } from '@pksep/zod-shared';
 
 export interface IListCbedType extends IListType {}
 
