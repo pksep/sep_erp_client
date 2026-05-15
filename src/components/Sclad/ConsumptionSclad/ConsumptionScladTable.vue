@@ -310,7 +310,7 @@
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalCbed`"
           :open="state.isShowCbed"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalEquipment

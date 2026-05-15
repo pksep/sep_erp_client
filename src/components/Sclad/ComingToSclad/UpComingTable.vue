@@ -153,7 +153,7 @@
         <ModalCbed
           :id="state.selectedId"
           :open="state.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalProduct

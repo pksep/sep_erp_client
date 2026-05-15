@@ -197,7 +197,7 @@
           :id="state.selectCbed?.id"
           :data-testid="`OperationTable-ModalCbed${state.selectCbed?.id}`"
           :open="state.openCbed"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
         <ModalProduct
           :id="state.selectProduct?.id"

@@ -878,7 +878,7 @@
       :id="state.parametrsCbed"
       :data-testid="`${props.dataTestid}-ModalCbed${state.parametrsCbed}`"
       :open="state.isShowCbedModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalMaterialInformation
       :id="state.materialId"

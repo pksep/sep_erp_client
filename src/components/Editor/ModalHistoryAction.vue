@@ -196,7 +196,7 @@
         <ModalCbed
           :id="state.selectedEntityId"
           :open="state.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalMaterialInformation

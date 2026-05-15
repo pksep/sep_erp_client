@@ -133,7 +133,7 @@
     :id="state.parametrs.cbed"
     :data-testid="`${props.dataTestid}-ModalCbed`"
     :open="state.show.cbed"
-    @unmount="closeModal(ActionEntityTypes.cbed)"
+    @unmount-close="closeModal(ActionEntityTypes.cbed)"
   />
   <ModalProduct
     :id="state.parametrs.product"

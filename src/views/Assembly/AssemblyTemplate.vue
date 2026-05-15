@@ -814,7 +814,7 @@
       :id="state.cbedId"
       :data-testid="`${props.dataTestid}-ModalCbed${state.cbedId}`"
       :open="state.modalCbed"
-      @unmount="closeCbed"
+      @unmount-close="closeCbed"
     />
     <ModalProduct
       :id="state.productId"

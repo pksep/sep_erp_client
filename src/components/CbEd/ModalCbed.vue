@@ -477,7 +477,10 @@ import {
   OperationTime,
   ModelTechProcess
 } from '@pksep/zod-shared';
-import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
+import {
+  IModalCbedEmit,
+  IModalCbedProps
+} from '@/components/CbEd/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory';
 import { checkIsArrayExist } from '@/utils';
 import { useRouter } from 'vue-router';
@@ -488,7 +491,7 @@ import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 const cbedStore = useCbedStore();
 const router = useRouter();
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits<IModalCbedEmit>();
 const props = withDefaults(defineProps<IModalCbedProps>(), {});
 
 const state = reactive({
@@ -571,12 +574,11 @@ const openInNewTabHandle = () => {
   });
   openInNewTab(route.fullPath);
 };
-const unmountTechProcess = (tp: ModelTechProcess): Promise<void> => {
+const unmountTechProcess = (tp: ModelTechProcess): void => {
   if (!tp?.id) return;
 
-  console.log('tp', tp);
-
   state.selectedCbEd.techProcesses = tp;
+  emits('unmount-change-techprocess', tp);
 };
 
 const createTechProcess = () => {
@@ -603,7 +605,7 @@ const openDrafts = async () => {
 };
 
 const closeModal = (): void => {
-  emits('unmount');
+  emits('unmount-close');
 };
 
 const updateCbedForModal = async (): Promise<void> => {

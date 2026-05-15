@@ -4,7 +4,7 @@
       :id="state.parametrsCbed.id"
       :data-testid="`${props.dataTestid}-ModalCbed`"
       :open="state.parametrsCbed.isShow"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalDetal
       :id="state.parametrsDetal.id"

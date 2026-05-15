@@ -706,7 +706,7 @@
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalCbed${state.keyModal}`"
           :open="state.isShowCbed"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalProduct

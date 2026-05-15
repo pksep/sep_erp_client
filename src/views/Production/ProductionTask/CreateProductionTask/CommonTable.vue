@@ -639,7 +639,8 @@
           :id="state.selectEntityId"
           :data-testid="`CommonTable-ModalCbed${state.selectEntityId}`"
           :open="state.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-change-techprocess="unmountChangeTechprocess"
+          @unmount-close="unmountCloseModal"
         />
         <ModalProduct
           :id="state.selectEntityId"

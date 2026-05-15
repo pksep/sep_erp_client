@@ -517,7 +517,7 @@
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalCbed`"
           :open="state.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalDetal

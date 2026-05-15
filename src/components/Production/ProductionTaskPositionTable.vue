@@ -296,7 +296,7 @@
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalCbed`"
           :open="state.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking

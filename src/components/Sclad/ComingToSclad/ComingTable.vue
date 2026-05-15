@@ -340,7 +340,7 @@
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalCbed`"
           :open="state.isShowCbed"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>

@@ -143,7 +143,7 @@
       :id="state.entityId"
       :data-testid="`CommonTable-ModalCbed${state.entityId}`"
       :open="state.isShowCbedModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalDetal
       :id="state.entityId"

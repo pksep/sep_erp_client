@@ -102,7 +102,7 @@
       :id="state.selectedEntityId"
       data-testid="NotificationModal-ModalCbed"
       :open="state.isShowCbedModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalMaterialInformation

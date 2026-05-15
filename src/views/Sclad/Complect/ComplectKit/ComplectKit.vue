@@ -665,7 +665,7 @@
         :id="state.parametrsCbed"
         :data-testid="`ComplectKit-Modal-Cbed${state.parametrsCbed}`"
         :open="state.isShowCbedModal"
-        @unmount="unmountCloseModal"
+        @unmount-close="unmountCloseModal"
       />
       <ModalProduct
         :id="state.parametrsProduct"

@@ -57,7 +57,7 @@
   <ModalCbed
     :id="state.parameters.cbed"
     :open="state.modals.cbed"
-    @unmount="unmountCloseModal"
+    @unmount-close="unmountCloseModal"
   />
   <ModalDetal
     :id="state.parameters.detal"

@@ -773,7 +773,7 @@
       :id="state.cbedId"
       :data-testid="`Assembly-ModalCbed${state.cbedId}`"
       :open="state.modalCbed"
-      @unmount="closeCbed"
+      @unmount-close="closeCbed"
     />
     <ModalProduct
       :id="state.productId"

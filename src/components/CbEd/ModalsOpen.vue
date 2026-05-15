@@ -1,9 +1,9 @@
 <template>
   <ModalCbed
-    v-if="state.parametrsCbed"
     :id="state.parametrsCbed"
     data-testid="ModalsOpen-ModalCbed"
-    @unmount="state.parametrsCbed = null"
+    :open="state.isShowCbedModal"
+    @unmount-close="unmountCloseModal"
   />
   <ModalDetal
     :id="state.parametrsDetal"
@@ -40,9 +40,8 @@ const props = withDefaults(defineProps<IModalsProps>(), {});
 
 const state = reactive({
   parametrsDetal: null,
-  detalModalKey: random(1, 999),
-  cbedModalKey: random(1, 999),
   isShowDetalModal: false,
+  isShowCbedModal: false,
 
   parametrsCbed: null,
   materialKey: random(1, 999),
@@ -54,6 +53,7 @@ const state = reactive({
 
 const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
+  state.isShowCbedModal = false;
 };
 
 const ModalDetal = defineAsyncComponent(

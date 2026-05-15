@@ -282,7 +282,7 @@
           :id="stateNew.selectEntityId"
           :data-testid="`TableDetal-Modal${ActionEntityTypes.cbed}`"
           :open="stateNew.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalDetal

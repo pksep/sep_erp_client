@@ -157,7 +157,7 @@
           <ModalCbed
             :id="state.entityId"
             :open="state.isShowCbedModal"
-            @unmount="unmountCloseModal"
+            @unmount-close="unmountCloseModal"
           />
           <ModalDetal
             :id="state.entityId"

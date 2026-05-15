@@ -212,7 +212,7 @@
         :id="state.entityId"
         :data-testid="`${props.dataTestid}-ModalCbed`"
         :open="state.isShowCbedModal"
-        @unmount="unmountModalInfo"
+        @unmount-close="unmountModalInfo"
       />
 
       <ModalDetal

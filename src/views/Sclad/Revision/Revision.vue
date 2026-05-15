@@ -195,7 +195,7 @@
       :id="state.parametrs.cbed"
       :data-testid="`Revision-ModalCbed`"
       :open="state.openModal.cbed"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalProduct

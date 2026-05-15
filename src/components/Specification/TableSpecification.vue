@@ -163,7 +163,7 @@
     :id="state.parametrs.cbedId"
     :data-testid="`ModalCbed`"
     :open="state.isShowCbedModal"
-    @unmount="unmountCloseModal"
+    @unmount-close="unmountCloseModal"
   />
   <ModalDetal
     :id="state.parametrs.detalId"

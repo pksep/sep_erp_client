@@ -39,7 +39,7 @@
   <ModalCbed
     :id="stateSelect.parametrs.cbed"
     :open="stateSelect.showModal.cbed"
-    @unmount="closeModal(EntityTypes.cbed)"
+    @unmount-close="closeModal(EntityTypes.cbed)"
   />
   <ModalDetal
     :id="stateSelect.parametrs.detal"

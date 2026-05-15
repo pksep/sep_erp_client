@@ -2089,8 +2089,8 @@
     <ModalCbed
       :id="state.modalCbedId"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalCbed${state.modalCbedId}`"
-      :open="!!state.modalCbedId"
-      @unmount="state.modalCbedId = null"
+      :open="state.isShowCbedModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalMaterialInformation
       :id="state.modalMaterialId"
@@ -2259,6 +2259,7 @@ const state = reactive({
   modalDetalId: null,
   modalMaterialId: null,
   isShowDetalModal: false,
+  isShowCbedModal: false,
   isShowShipmentModal: false,
   isShowAssembleModal: false,
   isShowMetalloworkinOperationModal: false,
@@ -2360,6 +2361,7 @@ const unmountCloseModal = (): void => {
   state.isShowBelongin = false;
   state.isShowDetalModal = false;
   state.isShowAddWaybillModal = false;
+  state.isShowCbedModal = false;
 };
 
 const unmountOperationPathMo = () => {
@@ -2587,6 +2589,7 @@ const openCbed = (cbed: ModelCbed): void => {
     return showMessage('', 'Не удалось открыть модальное окно', 'w');
 
   state.modalCbedId = cbed.id;
+  state.isShowCbedModal = true;
 };
 
 const openShipments = _id => {

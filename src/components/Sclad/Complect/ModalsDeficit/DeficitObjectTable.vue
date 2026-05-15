@@ -175,7 +175,7 @@
           :id="item?.id"
           :data-testid="`${dataTestid}-ModalCbed`"
           :open="state.isShowCbedModal"
-          @unmount="unmountCloseModals"
+          @unmount-close="unmountCloseModals"
         />
       </Teleport>
     </template>

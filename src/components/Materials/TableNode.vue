@@ -175,7 +175,7 @@
       :id="state.parametrs_cbed"
       :data-testid="`TableNode-ModalCbed${state.parametrs_cbed}`"
       :open="state.isShowCbedModal"
-      @unmount="unmountClose"
+      @unmount-close="unmountClose"
     />
     <ModalProduct
       :id="state.parametrs_product"

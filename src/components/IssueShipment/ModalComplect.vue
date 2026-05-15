@@ -140,7 +140,7 @@
       :id="state.parametrsCbed"
       :data-testid="`ModalKomplect-Modal-Cbed${state.parametrsCbed}`"
       :open="state.isShowCbedModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
   </ModalRight>
 </template>
