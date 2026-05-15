@@ -23,6 +23,34 @@
         />
       </div>
 
+      <ModalDetal
+        :id="state.selectedEntityId"
+        data-testid="NotificationPushMessage-ModalDetal"
+        :open="state.isShowDetalModal"
+        @unmount="unmountCloseModal"
+      />
+
+      <ModalProduct
+        :id="state.selectedEntityId"
+        data-testid="NotificationPushMessage-ModalProduct"
+        :open="state.isShowProductModal"
+        @unmount="unmountCloseModal"
+      />
+
+      <ModalCbed
+        :id="state.selectedEntityId"
+        data-testid="NotificationPushMessage-ModalCbed"
+        :open="state.isShowCbedModal"
+        @unmount="unmountCloseModal"
+      />
+
+      <ModalMaterialInformation
+        :id="state.selectedEntityId"
+        data-testid="NotificationPushMessage-ModalMaterialInformation"
+        :open="state.isShowMaterialModal"
+        @unmount-close="unmountCloseModal"
+      />
+
       <ModalOpenFile
         data-testid="NotificationPushMessage-ModalOpenFile"
         :open="state.isShowDocumentModal"
@@ -36,6 +64,10 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import NotificationMessage from '@/components/Notification/NotificationMessage.vue';
 import type {
   INotification,
@@ -48,15 +80,16 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (
-    e: 'entity-click',
-    payload: { id: number; type: NotificationEntityModalType }
-  ): void;
   (e: 'read', notificationUuid: string): void;
 }>();
 
 const state = reactive({
+  selectedEntityId: null as number | null,
   selectedDocumentId: null as number | null,
+  isShowDetalModal: false,
+  isShowProductModal: false,
+  isShowCbedModal: false,
+  isShowMaterialModal: false,
   isShowDocumentModal: false
 });
 
@@ -68,20 +101,34 @@ const visibleNotifications = computed<INotification[]>(() => {
 });
 
 /**
- * Пробрасывает клик по ссылке сущности наружу
+ * Открывает связанную модалку по клику на сущность из push-уведомления.
  */
 const handleEntityClick = (payload: {
   id: number;
   type: NotificationEntityModalType;
 }): void => {
-  // Для документов открываем карточку файла прямо из push-уведомления.
-  if (payload.type === 'document') {
-    state.selectedDocumentId = payload.id;
-    state.isShowDocumentModal = true;
-    return;
-  }
+  // Сохраняем выбранную сущность, чтобы открыть соответствующую краткую информацию.
+  state.selectedEntityId = payload.id;
 
-  emit('entity-click', payload);
+  switch (payload.type) {
+    case 'detal':
+      state.isShowDetalModal = true;
+      break;
+    case 'product':
+      state.isShowProductModal = true;
+      break;
+    case 'cbed':
+      state.isShowCbedModal = true;
+      break;
+    case 'material':
+      state.isShowMaterialModal = true;
+      break;
+    case 'document':
+      // Для документов открываем карточку файла прямо из push-уведомления.
+      state.selectedDocumentId = payload.id;
+      state.isShowDocumentModal = true;
+      break;
+  }
 };
 
 /**
@@ -93,10 +140,15 @@ const handleRead = (notificationUuid: string): void => {
 };
 
 /**
- * Закрывает модалку документа и очищает выбранный id.
+ * Закрывает вложенные модалки и очищает выбранные идентификаторы.
  */
 const unmountCloseModal = (): void => {
+  state.isShowDetalModal = false;
+  state.isShowProductModal = false;
+  state.isShowCbedModal = false;
+  state.isShowMaterialModal = false;
   state.isShowDocumentModal = false;
+  state.selectedEntityId = null;
   state.selectedDocumentId = null;
 };
 </script>
