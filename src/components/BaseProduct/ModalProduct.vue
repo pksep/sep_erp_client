@@ -536,6 +536,7 @@ const unmountCloseModal = (): void => {
 const unmountTechProcess = (tp: ModelTechProcess): Promise<void> => {
   if (!tp?.id) return;
 
+  emits('unmount-change-techprocess', tp);
   state.selectedProduct.techProcesses = tp;
 };
 
