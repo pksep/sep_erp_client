@@ -296,7 +296,6 @@ const handleValueClick = (event: MouseEvent): void => {
 .notification-value__table-cell:nth-last-child(1),
 .notification-value__table-cell:nth-last-child(2) {
   min-width: 35px;
-  width: 35px;
   white-space: nowrap;
   text-align: center;
 }
@@ -324,10 +323,18 @@ const handleValueClick = (event: MouseEvent): void => {
 .diff-value--before {
   background: #f5f5f5;
   display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .diff-value--after {
   background: #d8f2da;
   display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 </style>
