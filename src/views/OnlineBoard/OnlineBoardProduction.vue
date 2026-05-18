@@ -13,13 +13,9 @@
           v-model:settings="isOpen"
           data-testid="OnlineBoard-boardFilters"
           data-tour-id="OnlineBoard-boardFilters"
+          tooltip-text-date="Требуемое время готовности"
           :initial-filters="initialFilters"
           :is-disabled="isDisabledFilter"
-          :tooltip-text-date="
-            state.workingType === StockOrderType.ass
-              ? 'Начало работ'
-              : 'Требуемое время готовности'
-          "
           :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
           @unmount="handleFilters"
