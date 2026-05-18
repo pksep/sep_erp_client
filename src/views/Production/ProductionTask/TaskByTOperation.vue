@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="task-by-operation" data-testid="TaskByOperation">
+  <BasePage
+    class="task-by-operation"
+    data-testid="TaskByOperation"
+    @unmount-support="startTour"
+  >
     <template #title> Производственные задания по операции </template>
 
     <template #default>
@@ -21,6 +25,7 @@
           <div
             class="task-by-operation__equipment"
             data-testid="TaskByOperation-Content-OperationLabel-Name"
+            data-tour-id="TaskByTOperation-Operation"
           >
             {{ state.data.operation?.name }}
           </div>
@@ -39,13 +44,19 @@
               position="top-center"
               :data-testid="`TaskByOperation-Content-LabelDateTime-Tooltip`"
             >
-              <YCalendar is-range :range @change="handleChange" />
+              <YCalendar
+                data-tour-id="TaskByTOperation-DateRange"
+                is-range
+                :range
+                @change="handleChange"
+              />
             </YTooltip>
 
             <YBaseFilter
               v-model="stateEquipments.equipmentIds"
               class="task-by-operation__equipment-filter"
               data-testid="TaskByOperation-Content-Label-EquipmentFilter"
+              data-tour-id="TaskByTOperation-EquipmentFilter"
               default-option="Не выбрано"
               title="Оборудование:"
               is-posible-to-clear
@@ -57,12 +68,14 @@
             <SettingsChip
               v-model="isOpen"
               data-testid="TaskByOperation-Content-Label-Settings"
+              data-tour-id="TaskByTOperation-Settings"
             />
           </div>
 
           <Accordion
             class="task-by-operation__accordion"
             data-testid="TaskByOperation-Content-Accordion"
+            data-tour-id="TaskByTOperation-Accordion-Workload"
             title="Загрузка оборудования"
             open
             :type="AccordionTypeEnum.white"
@@ -124,6 +137,7 @@
           id="task-by-operation-print"
           class="task-by-operation__button"
           data-testid="TaskByOperation-Content-ButtonPrint"
+          data-tour-id="TaskByTOperation-Print"
           size="small"
           @click="handlePrint"
         >
@@ -191,11 +205,19 @@ import { ITableConfigItem } from '@/stores/interfaces/tables';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import TableSettings from '@/UI/Table/TableSettings.vue';
+import {
+  taskByTOperationColumnTourSelectors,
+  taskByTOperationFooterTourSelectors,
+  taskByTOperationTour
+} from '@/views/Production/ProductionTask/task-by-toperation.tour';
+import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
+import { useTour } from '@/extensions/use-tour';
 
 const router = useRouter();
 const {
   fetchProductionTaskByTOperation,
-  fetchSetEquipmentToProductionTaskItem
+  fetchSetEquipmentToProductionTaskItem,
+  fetchSetResponsibleToProductionTaskItem
 } = useProductionTask();
 
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
@@ -375,6 +397,20 @@ const state = reactive<{
   exportColumns: cloneDefaultExportColumns()
 });
 
+const orderedTaskByTOperationTour = computed(() =>
+  createOrderedTour({
+    columnSelectors: taskByTOperationColumnTourSelectors,
+    footerSelectors: taskByTOperationFooterTourSelectors,
+    orderedColumns: visibleColumns.value,
+    tour: taskByTOperationTour
+  })
+);
+
+const { startThisTour: startTour } = useTour(
+  'task-by-toperation',
+  orderedTaskByTOperationTour
+);
+
 /**
  * Возвращает конфиг текущей таблицы с учетом поля position.
  * @returns Конфиг таблицы производственных заданий по операции.
@@ -506,28 +542,33 @@ const unmountChangePosition = async (): Promise<void> => {
 /**
  * Обрабатывает событие выбора из таблицы
  *
- * Заменяет значение исполнителя (оборудование) в задаче
- * @param idTask
+ * Заменяет значение исполнителя в задаче
+ * @param operationPosId - Id позиции операции.
+ * @param executerId - Id выбранного пользователя или оборудования.
+ * @param executerLabel - Подпись выбранного пользователя или оборудования.
  */
-const unmountChangeExecuter = (
+const unmountChangeExecuter = async (
   operationPosId: number,
   executerId: number,
   executerLabel: string
-): void => {
+): Promise<void> => {
   const task = state.positions.find(
     item => item.operationPosId === operationPosId
   );
 
+  // Если строка не найдена, сохранять нечего.
   if (!task) return;
 
+  // Повторный выбор текущего исполнителя не отправляем на сервер.
   if (task?.executerEntity?.id === executerId) return;
 
+  // Сразу обновляем локальную строку, чтобы интерфейс отреагировал без перезагрузки.
   task.executerEntity = {
     id: executerId,
     label: executerLabel
   };
 
-  changeEquipmentInPosition(task.operationPosId, executerId);
+  await saveExecuterInPosition(task, executerId);
 };
 
 const unmountSearch = (value: string): void => {
@@ -576,22 +617,39 @@ const handleOpenSelectedVisible = (): void => {
 };
 
 /**
- * Изменяет оборудование в позиции задачи
- * @param operationPosId
- * @param equipmentId
+ * Сохраняет выбранного исполнителя в позиции задачи.
+ * @param task - Строка производственного задания.
+ * @param executerId - Id выбранного пользователя или оборудования.
  */
-const changeEquipmentInPosition = async (
-  operationPosId: number,
-  equipmentId: number | null
+const saveExecuterInPosition = async (
+  task: IExecutiveTableItemNew,
+  executerId: number
 ): Promise<void> => {
   try {
+    // Показываем загрузчик на время сохранения исполнителя.
     state.loader = true;
-    await fetchSetEquipmentToProductionTaskItem(operationPosId, equipmentId);
+
+    if (task.executerType === ExecutiveTypeEnum.equipment) {
+      // Для оборудования используем  API назначения оборудования.
+      await fetchSetEquipmentToProductionTaskItem(
+        task.operationPosId,
+        executerId
+      );
+      return;
+    }
+
+    // Для пользователя используем API назначения ответственного.
+    await fetchSetResponsibleToProductionTaskItem({
+      productionPosId: task.operationPosId,
+      userId: executerId
+    });
   } catch (error) {
     if (isClientError(error)) {
+      // Ошибки API показываем пользователю.
       showMessage('', error.message, 'e');
     }
   } finally {
+    // Загрузчик нужно снять и при успехе, и при ошибке.
     state.loader = false;
   }
 };
@@ -623,17 +681,17 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     dateExecution: item.productionTaskDueData
       ? getLocalDate(item.productionTaskDueData)
       : '-',
-    executerType: ExecutiveTypeEnum.equipment,
+    executerType: ExecutiveTypeEnum.user,
     nameEntity: item.entity.name,
     operations: item.operationsLength || 0,
     quantityByPt: item.myQuantity,
     timeToPrepareDeficit: getTimeFromMinute(timeToPrepareDeficit),
     deltaTime: getTimeHoursFromMinutes(item.deltaTime),
     assembleId: item.assembleId,
-    executerEntity: item.mainEquipment
+    executerEntity: item.responsibleUser
       ? {
-          id: item.mainEquipment.id,
-          label: item.mainEquipment.name
+          id: item.responsibleUser.id,
+          label: item.responsibleUser.login
         }
       : null,
 

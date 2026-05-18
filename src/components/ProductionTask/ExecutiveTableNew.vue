@@ -266,6 +266,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import type { IOption } from '@/components/interface';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
   IExecutiveTableEmit,
@@ -276,6 +277,7 @@ import {
 import ModalMark from '@/components/Sclad/ModalMark.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import useUsersFilter from '@/extensions/users/use-users-filter';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getTimeFromMinute } from '@/utils/time';
@@ -339,8 +341,6 @@ const assigneTypeItem = {
   [StockOrderType.metall]: ProductionOperationType.metalworking
 };
 
-const BaseFilterComponent = BaseFilter as any;
-
 const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);
 
@@ -356,6 +356,8 @@ const {
   state: stateEquipment,
   getEquipmentById
 } = useEquipemntesFilter(+typeOperationId);
+
+const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
 const state = reactive<{
   positons: IExecutiveTableItemNew[];
@@ -575,6 +577,68 @@ const getOperationEntityType = (
 };
 
 /**
+ * Проверяет, что таблица работает в режиме выбора пользователя.
+ * @returns true, если исполнителем строки является пользователь.
+ */
+const isUserExecuterType = (): boolean => {
+  // Тип исполнителя приходит из родителя и определяет источник данных фильтра.
+  return props.type === ExecutiveTypeEnum.user;
+};
+
+/**
+ * Возвращает тип операции для загрузки исполнителей строки.
+ * @param position - Строка производственного задания.
+ * @returns Id типа операции или 0, если операция отсутствует.
+ */
+const getPositionTypeOperationId = (
+  position: IExecutiveTableItemNew
+): number => {
+  // Пользовательские и оборудование-фильтры привязаны к текущей операции.
+  return position.currentOperation?.typeOperationId || 0;
+};
+
+/**
+ * Загружает пользователей для фильтра строки при первом открытии списка.
+ * @param position - Строка производственного задания.
+ */
+const handleLoadOptionsUsers = (position: IExecutiveTableItemNew): void => {
+  // Берем тип операции из строки, чтобы поднять подходящих исполнителей выше.
+  const currentTypeOperationId = getPositionTypeOperationId(position);
+
+  // Без типа операции список нельзя связать с текущей операцией.
+  if (!currentTypeOperationId) return;
+
+  if (
+    !stateUsers.optionsByTypeOperationId?.[currentTypeOperationId] ||
+    stateUsers.optionsByTypeOperationId?.[currentTypeOperationId]?.length === 0
+  ) {
+    // Загружаем пользователей только если для операции еще нет кеша.
+    loadUsersForFilter(currentTypeOperationId);
+  }
+};
+
+/**
+ * Возвращает список опций для фильтра исполнителя строки.
+ * @param position - Строка производственного задания.
+ * @returns Опции пользователей или оборудования.
+ */
+const getExecuterFilterOptions = (
+  position: IExecutiveTableItemNew
+): IOption<string>[] => {
+  if (isUserExecuterType()) {
+    // Для пользователя опции всегда берем из user-фильтра по типу операции.
+    return (
+      stateUsers.optionsByTypeOperationId[
+        getPositionTypeOperationId(position)
+      ] || []
+    );
+  }
+
+  // Для оборудования сохраняем прежний источник опций от родителя или composable.
+  return props.executerOptions || stateEquipment.options;
+};
+
+/**
  * Рендерит ячейку выбора исполнителя.
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки исполнителя.
@@ -583,19 +647,23 @@ const renderExecuterCell = (data: { position: IExecutiveTableItemNew }) => {
   return h(TableTd, null, {
     default: () =>
       h(
-        BaseFilterComponent,
+        BaseFilter,
         {
           class: 'executive-table__equipment-filter',
+          'data-tour-id': 'ExecutiveTable-ExecuterFilter',
           isSearch: true,
           isUseAnchor: true,
           title: '',
-          options: props.executerOptions || stateEquipment.options,
+          options: getExecuterFilterOptions(data.position),
           onChange: (id: string) =>
             handleChangeExecuter(data.position.operationPosId, id),
-          onUnmountPagination: paginate
+          onUnmountOpenOnce: isUserExecuterType()
+            ? () => handleLoadOptionsUsers(data.position)
+            : undefined,
+          onUnmountPagination: isUserExecuterType() ? undefined : paginate
         },
         {
-          body: slotBodyProps =>
+          body: (slotBodyProps: { closeOpenList: () => void }) =>
             data.position.executerEntity
               ? h('div', { class: 'executive-table__executer-wrapper' }, [
                   h(
@@ -613,8 +681,12 @@ const renderExecuterCell = (data: { position: IExecutiveTableItemNew }) => {
                       size: SizesEnum.little,
                       type: ButtonTypeEnum.secondary,
                       onClick: () => {
-                        // Сбрасываем исполнителя и закрываем список фильтра.
-                        handleResetExecuter(data.position.operationPosId);
+                        // Пользовательский reset только закрывает фильтр.
+                        if (!isUserExecuterType()) {
+                          handleResetExecuter(data.position.operationPosId);
+                        }
+
+                        // После клика закрываем выпадающий список фильтра.
                         slotBodyProps.closeOpenList();
                       }
                     },
@@ -1559,35 +1631,41 @@ const handleClickCreateMark = (item: IExecutiveTableItemNew) => {
 };
 
 /**
- * Обрабатывает событие клика на кнопку "Выбрать"
- *
- * Отправляет событие родителю на изменение исполнителя
- * @param idTask
+ * Обрабатывает выбор исполнителя из фильтра.
+ * @param operationPosId - Id позиции операции.
+ * @param executerId - Id выбранного пользователя или оборудования.
  */
 const handleChangeExecuter = (
   operationPosId: number,
   executerId: string
 ): void => {
-  let executer: {
-    name: string;
-  };
+  // Подпись зависит от текущего типа исполнителя таблицы.
+  const executerLabel = getExecuterLabel(executerId);
 
-  if (!isParentFilterOptionsExist.value) {
-    executer = getEquipmentById(executerId);
-  } else {
-    const option = props.executerOptions.find(
-      item => +item.key === +executerId
-    );
-
-    executer = { name: option.value };
-  }
-
-  if (!executer) {
+  if (!executerLabel) {
     showMessage('', 'Не возможно найти исполнителя', 'e');
     return;
   }
 
-  emit('unmount-change-executer', operationPosId, +executerId, executer.name);
+  emit('unmount-change-executer', operationPosId, +executerId, executerLabel);
+};
+
+/**
+ * Возвращает подпись выбранного исполнителя.
+ * @param executerId - Id выбранного пользователя или оборудования.
+ * @returns Логин пользователя, название оборудования или undefined.
+ */
+const getExecuterLabel = (executerId: string): string | undefined => {
+  if (isUserExecuterType()) {
+    // Для пользователя отображаем login из загруженного списка пользователей.
+    return getUserById(executerId)?.login;
+  }
+
+  // Для оборудования сначала используем опции родителя, потом локальный кеш.
+  return (
+    props.executerOptions?.find(item => +item.key === +executerId)?.value ||
+    getEquipmentById(executerId)?.name
+  );
 };
 
 /**
@@ -1645,7 +1723,9 @@ const openShipmentsModal = (item: IExecutiveTableItemNew): void => {
 
 onMounted(() => {
   // Подгружаем данные по фильтру оборудованию
-  if (!isParentFilterOptionsExist.value) loadEquipmentForFilter();
+  if (!isUserExecuterType() && !isParentFilterOptionsExist.value) {
+    loadEquipmentForFilter();
+  }
 });
 
 defineExpose({ refreshPositions });

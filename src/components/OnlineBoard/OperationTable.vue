@@ -730,7 +730,7 @@ const renderOperationListCell = (data: OperationRenderData): VNodeChild =>
               data.item?.actualCountByProduction?.id,
               data.item.id,
               props.workingType,
-              data.item.actualCountByProduction?.quantity || 0
+              data.item.totalOrderedByProductionTask || 0
             )
         },
         {
@@ -889,7 +889,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
             renderTextCell(
               'center',
               'OperationTable-tdOrdered',
-              data.item.actualCountByProduction?.quantity || 0
+              data.item.totalOrderedByProductionTask || 0
             )
         });
         break;
@@ -1412,7 +1412,9 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
         // Для складского заказа показываем исполнителей по изделию.
         state.workersForIzd = {
           id: item.entity.id,
-          type
+          type,
+          name: item.entity.name,
+          designation: item.entity.designation
         };
 
         state.isShowWorkersForIzd = true;

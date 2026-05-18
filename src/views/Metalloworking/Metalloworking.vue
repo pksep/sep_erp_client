@@ -224,7 +224,8 @@ import {
   IzdType,
   ModelUser,
   OrderTypeEnum,
-  ProductionOperationType
+  ProductionOperationType,
+  tablesEnumConfig
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -245,9 +246,15 @@ import MetalloworkingTable from '@/components/Metalloworking/MetalloworkingTable
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { showMessage } from '@/utils';
 import { useTour } from '@/extensions/use-tour';
-import { metalloworkingTour } from './metalloworking.tour';
+import {
+  metalloworkingBaseTour,
+  metalloworkingColumnTourByField,
+  metalloworkingFooterTour,
+  metalloworkingTableFixedTour
+} from './metalloworking.tour';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import TableSettings from '@/UI/Table/TableSettings.vue';
+import type { TourStep } from '@/stores/onboarding';
 
 const ModalUsersList = defineAsyncComponent(
   () => import('@/components/Users/ModalListUser.vue')
@@ -261,8 +268,6 @@ const ModalConfirm = defineAsyncComponent(
 );
 
 const authStore = useAuthStore();
-
-const { startThisTour } = useTour('metalloworking-tour', metalloworkingTour);
 
 const {
   handleOpenSelectTablePrint,
@@ -309,6 +314,29 @@ const {
     }
   }
 });
+
+/**
+ * Создает шаги тура для колонок таблицы в текущем пользовательском порядке.
+ */
+const createMetalloworkingColumnTour = (): TourStep[] => {
+  // visibleColumns уже содержит только видимые колонки в сохраненном порядке.
+  return visibleColumns.value.flatMap((column: tablesEnumConfig) => {
+    // Шаг берется из словаря описаний по ключу колонки.
+    const columnTourStep = metalloworkingColumnTourByField[column];
+
+    // Новые или неподдержанные колонки пропускаются, чтобы тур не ломался.
+    return columnTourStep ? [columnTourStep] : [];
+  });
+};
+
+const metalloworkingTour = computed<TourStep[]>(() => [
+  ...metalloworkingBaseTour,
+  ...metalloworkingTableFixedTour,
+  ...createMetalloworkingColumnTour(),
+  ...metalloworkingFooterTour
+]);
+
+const { startThisTour } = useTour('metalloworking-tour', metalloworkingTour);
 
 const hasAcess = computed(() =>
   authStore.hasRoleAccess('metalloworking', 'changeEverything')

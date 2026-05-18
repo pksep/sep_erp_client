@@ -1,0 +1,355 @@
+import { tablesEnumConfig } from '@pksep/zod-shared';
+import type { TourStep } from '@/stores/onboarding';
+
+/**
+ * @title Производственные задания по операции
+ * @type Страница
+ */
+export const taskByTOperationTour: TourStep[] = [
+  {
+    attachTo: { element: '[data-tour-id="BasePage-Title"]' },
+    content: {
+      title: 'Производственные задания по операции',
+      description:
+        'Страница отображает список производственных заданий по выбранной операции.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskByTOperation-Operation"]' },
+    content: {
+      title: 'Операция',
+      description: 'Название выбранной операции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByTOperation-Accordion-Workload"]'
+    },
+    content: {
+      title: 'Загрузка оборудования',
+      description: 'Таблица с информацией по загрузке оборудования по дням.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="WorkloadExecuterTable-Th-Number"]' },
+    content: {
+      title: '№',
+      description: 'Порядковый номер в списке.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="WorkloadExecuterTable-Th-Executer"]' },
+    content: {
+      title: 'Оборудование',
+      description: 'Оборудование, по которому отображается загрузка.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="WorkloadExecuterTable-Th-Debt"]' },
+    content: {
+      title: 'Задолженность',
+      description:
+        'Отображает наличие сущностей, у которых начало работ по операции позже текущего дня.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="WorkloadExecuterTable-Th-Date-0"]' },
+    content: {
+      title: 'Сегодняшняя дата',
+      description: 'Загрузка оборудования на текущую дату.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="WorkloadExecuterTable-Th-Date-1"]' },
+    content: {
+      title: 'Дата',
+      description: 'Загрузка оборудования по следующим дням.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskByTOperation-DateRange"]' },
+    content: {
+      title: 'Фильтр по дате начала работ',
+      description:
+        'Выбор диапазона дат для фильтрации заданий по дате начала работ.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskByTOperation-EquipmentFilter"]' },
+    content: {
+      title: 'Фильтр по оборудованию',
+      description:
+        'Фильтр по оборудованию для отображения задач только для выбранного оборудования.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskByTOperation-Settings"]' },
+    content: {
+      title: 'Конфигурация столбцов',
+      description:
+        'Настройка отображения столбцов в таблице. Здесь можно выбрать, какие столбцы отображать, а какие скрывать.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Search"]' },
+    content: {
+      title: 'Поиск',
+      description: 'Поле для поиска по обозначению и наименованию.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Popup"]' },
+    content: {
+      title: 'Меню действий',
+      description:
+        'При клике по троеточию доступно открытие связанных модальных окон.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Number"]' },
+    content: {
+      title: '№',
+      description: 'Порядковый номер в списке.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-NumberPT"]' },
+    content: {
+      title: '№ ПЗ',
+      description: 'Номер производственного задания.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Equipment"]' },
+    content: {
+      title: 'Исполнитель',
+      description: 'Исполнитель или оборудование, назначенное на операцию.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DateExecute"]' },
+    content: {
+      title: 'Дата выполнения',
+      description: 'Плановая дата выполнения ПЗ.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Description"]' },
+    content: {
+      title: 'Описание',
+      description: 'Описание, которое указано при создании ПЗ.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Mark"]' },
+    content: {
+      title: 'Создать отметку',
+      description: 'При клике открывается модальное окно отметки о выполнении.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Type"]' },
+    content: {
+      title: 'Тип',
+      description: 'Тип производственной сущности.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Image"]' },
+    content: {
+      title: 'Изображение',
+      description: 'Превью сущности.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Designation"]' },
+    content: {
+      title: 'Обозначение',
+      description: 'Обозначение сущности.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Name"]' },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование сущности.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
+    content: {
+      title: 'Начало работ',
+      description: 'Дата начала работ по операции.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-RequiredTime"]' },
+    content: {
+      title: 'Дата требуемой готовности',
+      description: 'Дата, к которой сущность по операции должна быть готова.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]' },
+    content: {
+      title: 'Дата планируемой готовности',
+      description: 'Расчетная дата выполнения операции.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
+    content: {
+      title: 'Дельта по времени',
+      description:
+        'Разница между планируемой и требуемой датой готовности по операции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-CalculateAssembleTime"]'
+    },
+    content: {
+      title: 'Расчётное время',
+      description: 'Расчётное время выполнения задачи.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]'
+    },
+    content: {
+      title: 'Кол-во заказанное по ПЗ',
+      description: 'Заказанное количество по текущему ПЗ.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Remaining"]' },
+    content: {
+      title: 'Осталось сделать',
+      description: 'Оставшееся по текущей операции количество отметок.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]' },
+    content: {
+      title: 'Время на изготовление',
+      description: 'Время выполнения операции в формате ч/мин.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Operation"]' },
+    content: {
+      title: 'Операции',
+      description: 'Количество операций в технологическом процессе.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-PrevOperation"]' },
+    content: {
+      title: 'Предыдущая операция',
+      description: 'Предыдущая операция технологического процесса.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]'
+    },
+    content: {
+      title: 'Текущая операция',
+      description: 'Текущая операция технологического процесса.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-NextOperation"]' },
+    content: {
+      title: 'Следующая операция',
+      description: 'Следующая операция технологического процесса.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]'
+    },
+    content: {
+      title: 'Дата исполнения',
+      description: 'Дата исполнения отметки.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]'
+    },
+    content: {
+      title: 'Время ч/мин',
+      description: 'Время выполнения отметки в часах/минутах.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
+    },
+    content: {
+      title: 'Кол-во, собрано',
+      description: 'Количество выполненных отметок.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskByTOperation-Print"]' },
+    content: {
+      title: 'Печать',
+      description: 'Кнопка для печати списка заданий.'
+    }
+  }
+];
+
+export const taskByTOperationColumnTourSelectors: Partial<
+  Record<tablesEnumConfig, string>
+> = {
+  [tablesEnumConfig.number]: '[data-tour-id="ExecutiveTable-Th-Number"]',
+  [tablesEnumConfig.productionTaskId]:
+    '[data-tour-id="ExecutiveTable-Th-NumberPT"]',
+  [tablesEnumConfig.responsibleEquipment]:
+    '[data-tour-id="ExecutiveTable-Th-Equipment"]',
+  [tablesEnumConfig.productionTaskDueDate]:
+    '[data-tour-id="ExecutiveTable-Th-DateExecute"]',
+  [tablesEnumConfig.description]:
+    '[data-tour-id="ExecutiveTable-Th-Description"]',
+  [tablesEnumConfig.createMarkLabel]: '[data-tour-id="ExecutiveTable-Th-Mark"]',
+  [tablesEnumConfig.entityType]: '[data-tour-id="ExecutiveTable-Th-Type"]',
+  [tablesEnumConfig.image]: '[data-tour-id="ExecutiveTable-Th-Image"]',
+  [tablesEnumConfig.designation]:
+    '[data-tour-id="ExecutiveTable-Th-Designation"]',
+  [tablesEnumConfig.name]: '[data-tour-id="ExecutiveTable-Th-Name"]',
+  [tablesEnumConfig.startTime]: '[data-tour-id="ExecutiveTable-Th-StartTime"]',
+  [tablesEnumConfig.calculatedCreateTime]:
+    '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
+  [tablesEnumConfig.calculateNeedsTime]:
+    '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
+  [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
+  [tablesEnumConfig.calculateAssembleTime]:
+    '[data-tour-id="ExecutiveTable-Th-CalculateAssembleTime"]',
+  [tablesEnumConfig.orderedByProduction]:
+    '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]',
+  [tablesEnumConfig.remainingByProductionTask]:
+    '[data-tour-id="ExecutiveTable-Th-Remaining"]',
+  [tablesEnumConfig.timeToProduction]:
+    '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]',
+  [tablesEnumConfig.operationsLength]:
+    '[data-tour-id="ExecutiveTable-Th-Operation"]',
+  [tablesEnumConfig.prevOperation]:
+    '[data-tour-id="ExecutiveTable-Th-PrevOperation"]',
+  [tablesEnumConfig.currentOperation]:
+    '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]',
+  [tablesEnumConfig.nextOperation]:
+    '[data-tour-id="ExecutiveTable-Th-NextOperation"]',
+  [tablesEnumConfig.totalTimePerItem]:
+    '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]',
+  [tablesEnumConfig.totalTime]:
+    '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]',
+  [tablesEnumConfig.totalRemainingTime]:
+    '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
+};
+
+export const taskByTOperationFooterTourSelectors = [
+  '[data-tour-id="TaskByTOperation-Print"]'
+];

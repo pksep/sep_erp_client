@@ -1689,7 +1689,9 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
         // Для складского заказа показываем исполнителей по изделию.
         state.workersForIzd = {
           id: item.entity.id,
-          type
+          type,
+          name: item.entity.name,
+          designation: item.entity.designation
         };
 
         state.isShowWorkersForIzd = true;
