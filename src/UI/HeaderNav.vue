@@ -13,7 +13,7 @@
       <button
         class="header__icon notification"
         data-testid="Header-UserMenu-Notification"
-        @click="notificationStore.toggleModal()"
+        @click="openNotificationModal"
       >
         <YIcon name="notification" />
         <span
@@ -37,6 +37,13 @@
       />
     </div>
   </header>
+
+  <NotificationPushMessage
+    :notifications="pushNotifications"
+    :open="isNotificationPushVisible"
+    @read="handleNotificationRead"
+  />
+
   <Teleport to="body">
     <QrAuth
       data-testid="Header-QrAuth"
@@ -44,7 +51,10 @@
       :value="qrChatUrl"
       @unmount-close="() => (state.authQrModalOpen = false)"
     />
-    <NotificationModal />
+    <NotificationModal
+      :open="state.notificationModalOpen"
+      @close="closeNotificationModal"
+    />
   </Teleport>
 
   <Teleport to="body">
@@ -63,6 +73,7 @@ import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
 import { $tt } from '@/utils/translate';
 import NotificationModal from '@/components/Notification/NotificationModal.vue';
+import NotificationPushMessage from '@/components/Notification/NotificationPushMessage.vue';
 import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
 import DownloadChat from './DownloadChat/DownloadChat.vue';
@@ -77,6 +88,10 @@ const notificationStore = useNotificationStore();
 const { getLoadFile } = useFile();
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;
+const isNotificationPushVisible = ref(false);
+const pushNotifications = computed(
+  () => notificationStore.getPushNotifications
+);
 
 const buildChatUrl = (token?: string): string => {
   if (!CHAT_URL) return '';
@@ -97,6 +112,7 @@ const buildChatUrl = (token?: string): string => {
 const state = reactive({
   authQrModalOpen: false,
   downloadChatModalOpen: false,
+  notificationModalOpen: false,
   getAuth: computed(() => authStore.getAuth),
   avatarUrl: DEFAULT_AVATAR
 });
@@ -201,6 +217,58 @@ const unmountDownloadChat = (): void => {
   state.downloadChatModalOpen = true;
 };
 
+const openNotificationModal = async (): Promise<void> => {
+  state.notificationModalOpen = true;
+  await notificationStore.loadNotifications();
+};
+
+/**
+ * Скрывает push последнего websocket-уведомления
+ */
+const hideNotificationPush = (): void => {
+  isNotificationPushVisible.value = false;
+};
+
+/**
+ * Показывает push последнего websocket-уведомления
+ */
+const showNotificationPush = (): void => {
+  isNotificationPushVisible.value = true;
+};
+
+/**
+ * Отмечает уведомление прочитанным из push-режима
+ */
+const handleNotificationRead = async (
+  notificationUuid: string
+): Promise<void> => {
+  await notificationStore.markRead(notificationUuid);
+
+  // Если в пуле остались системные или более ранние несистемные уведомления, продолжаем показывать стек. Иначе скрываем push полностью.
+  if (pushNotifications.value.length) {
+    showNotificationPush();
+    return;
+  }
+
+  hideNotificationPush();
+};
+
+const closeNotificationModal = (): void => {
+  state.notificationModalOpen = false;
+  notificationStore.resetPagination();
+};
+
+watch(
+  () => notificationStore.getPushNotificationsKey,
+  newKey => {
+    if (!newKey || !pushNotifications.value.length) {
+      return;
+    }
+
+    showNotificationPush();
+  }
+);
+
 watch(
   () => authStore.getAuth?.image,
   async newImage => {
@@ -229,6 +297,8 @@ watch(
     // При выключенном сервисе уведомлений дополнительно гарантируем отсутствие сокета.
     if (!IS_NOTIFICATION_SERVICE_ENABLED) {
       notificationStore.cleanupWebSockets();
+      notificationStore.clearPushNotifications();
+      hideNotificationPush();
       return;
     }
 
@@ -236,6 +306,8 @@ watch(
       notificationStore.setupWebSockets();
     } else {
       notificationStore.cleanupWebSockets();
+      notificationStore.clearPushNotifications();
+      hideNotificationPush();
     }
   },
   { immediate: true }
@@ -244,9 +316,14 @@ watch(
 onMounted(() => {
   notificationStore.initCrossTabSync();
   notificationStore.loadUnreadCount();
+
+  if (pushNotifications.value.length) {
+    showNotificationPush();
+  }
 });
 
 onUnmounted(() => {
+  hideNotificationPush();
   notificationStore.cleanupWebSockets();
 });
 </script>

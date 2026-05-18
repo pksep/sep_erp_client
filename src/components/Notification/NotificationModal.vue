@@ -3,7 +3,7 @@
     class="notification-modal"
     data-testid="NotificationModal"
     display-close-btn
-    :open="notificationStore.isModalOpen"
+    :open="props.open"
     @unmount-close="close"
   >
     <template #title>Уведомления</template>
@@ -111,6 +111,13 @@
       :open="state.isShowMaterialModal"
       @unmount-close="unmountCloseModal"
     />
+
+    <ModalOpenFile
+      data-testid="NotificationModal-ModalOpenFile"
+      :open="state.isShowDocumentModal"
+      :parametrs="state.selectedDocumentId"
+      @unmount-close="unmountCloseModal"
+    />
   </ModalRight>
 </template>
 
@@ -124,15 +131,22 @@ import {
   watch
 } from 'vue';
 import { useNotificationStore } from '@/stores/erp-notifications';
-import type { INotification } from '@/api/notification-api';
+import type {
+  INotification,
+  INotificationModalProps,
+  NotificationEntityModalType
+} from '@/types/notification';
 import ModalRight from '@/UI/ModalRight.vue';
 import NotificationMessage from './NotificationMessage.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 
 const notificationStore = useNotificationStore();
+const props = defineProps<INotificationModalProps>();
+const emit = defineEmits(['close']);
 const loadMoreTrigger = useTemplateRef<HTMLElement | null>('loadMoreTrigger');
 
 const observeLoadMoreTrigger = () => {
@@ -161,23 +175,36 @@ const intersectionObserver = new IntersectionObserver(
 
 const state = reactive({
   selectedEntityId: null as number | null,
+  selectedDocumentId: null as number | null,
   isShowDetalModal: false,
   isShowProductModal: false,
   isShowCbedModal: false,
-  isShowMaterialModal: false
+  isShowMaterialModal: false,
+  isShowDocumentModal: false
 });
 
-const close = () => {
-  notificationStore.closeModal();
+const close = (): void => {
+  emit('close');
 };
 
-const onItemClick = (item: INotification) => {
+const onItemClick = (item: INotification): void => {
   if (!item.isRead) {
     notificationStore.markRead(item.uuid);
   }
 };
 
-const handleEntityClick = ({ id, type }: { id: number; type: string }) => {
+/**
+ * Открывает связанную модалку по клику на ссылку из уведомления.
+ *
+ * @param payload Идентификатор и тип сущности уведомления.
+ */
+const handleEntityClick = ({
+  id,
+  type
+}: {
+  id: number;
+  type: NotificationEntityModalType;
+}): void => {
   state.selectedEntityId = id;
   switch (type) {
     case 'detal':
@@ -192,22 +219,29 @@ const handleEntityClick = ({ id, type }: { id: number; type: string }) => {
     case 'material':
       state.isShowMaterialModal = true;
       break;
+    case 'document':
+      // Сохраняем id документа, чтобы открыть карточку файла по клику.
+      state.selectedDocumentId = id;
+      state.isShowDocumentModal = true;
+      break;
   }
 };
 
-const unmountCloseModal = () => {
+/**
+ * Сбрасывает состояние всех вложенных модальных окон уведомлений.
+ */
+const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
   state.isShowProductModal = false;
   state.isShowCbedModal = false;
   state.isShowMaterialModal = false;
+  state.isShowDocumentModal = false;
   state.selectedEntityId = null;
+  state.selectedDocumentId = null;
 };
 
 watch(
-  () => [
-    notificationStore.isModalOpen,
-    notificationStore.getNotifications.length
-  ],
+  () => [props.open, notificationStore.getNotifications.length],
   async ([isOpen]) => {
     intersectionObserver.disconnect();
 
@@ -221,7 +255,7 @@ watch(
 );
 
 onMounted(async () => {
-  if (notificationStore.isModalOpen) {
+  if (props.open) {
     await observeLoadMoreTrigger();
   }
 });
