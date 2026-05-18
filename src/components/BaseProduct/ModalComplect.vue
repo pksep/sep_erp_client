@@ -869,18 +869,16 @@
       </div>
     </div>
     <ModalDetal
-      :is="ModalDetal"
-      v-if="state.parametrsDetal"
       :id="state.parametrsDetal"
-      :key="state.detalModalKey"
       :data-testid="`${props.dataTestid}-ModalDetal${state.parametrsDetal}`"
+      :open="state.isShowDetalModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalCbed
-      :is="ModalCbed"
       :id="state.parametrsCbed"
       :data-testid="`${props.dataTestid}-ModalCbed${state.parametrsCbed}`"
       :open="state.isShowCbedModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalMaterialInformation
       :id="state.materialId"
@@ -908,8 +906,8 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
 import { ActionEntityTypes, IzdType, copyObject } from '@pksep/zod-shared';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
@@ -930,7 +928,7 @@ const state = reactive({
   parametrsCbed: null,
   isShowCbedModal: false,
   parametrsDetal: null,
-  detalModalKey: random(1, 999),
+  isShowDetalModal: false,
   materialKey: random(1, 999),
   materialId: null,
   deepSpetification: null,
@@ -949,6 +947,7 @@ const state = reactive({
 const unmountCloseModal = (): void => {
   state.materialId = null;
   state.isShowCbedModal = false;
+  state.isShowDetalModal = false;
 };
 
 const handlePrint = (): void => {
@@ -990,7 +989,7 @@ const showInformIzdel = (id: number, type: ActionEntityTypes): void => {
 
   if (type === ActionEntityTypes.detal) {
     state.parametrsDetal = id;
-    state.detalModalKey = random(1, 999);
+    state.isShowDetalModal = true;
   }
 };
 

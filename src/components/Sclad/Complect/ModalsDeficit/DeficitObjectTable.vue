@@ -168,14 +168,14 @@
           :id="item?.id"
           :data-testid="`${dataTestid}-ModalProduct`"
           :open="state.isShowProductModal"
-          @unmount="unmountCloseModals"
+          @unmount-close="unmountCloseModals"
         />
 
         <ModalCbed
           :id="item?.id"
           :data-testid="`${dataTestid}-ModalCbed`"
           :open="state.isShowCbedModal"
-          @unmount="unmountCloseModals"
+          @unmount-close="unmountCloseModals"
         />
       </Teleport>
     </template>

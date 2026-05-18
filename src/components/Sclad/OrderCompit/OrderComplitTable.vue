@@ -260,7 +260,7 @@
           :id="state.selectedProductId"
           :data-testid="`${dataTestid}-ModalProduct-ProductModal`"
           :open="state.isShowProductModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
       </teleport>
     </template>

@@ -185,47 +185,47 @@
     </section>
 
     <ModalDetal
-      v-if="state.openModal.detal"
       :id="state.parametrs.detal"
       :data-testid="`Revision-ModalDetal`"
-      @unmount="state.openModal.detal = false"
+      :open="state.openModal.detal"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalCbed
       :id="state.parametrs.cbed"
       :data-testid="`Revision-ModalCbed`"
       :open="state.openModal.cbed"
-      @unmount="state.openModal.cbed = false"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalProduct
       :id="state.parametrs.product"
       :data-testid="`Revision-ModalProduct`"
       :open="state.openModal.product"
-      @unmount="state.openModal.product = false"
+      @unmount-close="unmountCloseModal"
     />
     <ModalMaterialInformation
       :id="state.parametrs.material"
       :open="state.openModal.material"
-      @unmount-close="state.openModal.material = false"
+      @unmount-close="unmountCloseModal"
     />
     <ModalInstrumentInformation
       :id="state.parametrs.instrument"
       :data-testid="`Revision-ModalInstrument`"
       :open="state.openModal.instrument"
-      @unmount-close="state.openModal.instrument = false"
+      @unmount-close="unmountCloseModal"
     />
     <ModalInventaryInformation
       :id="state.parametrs.inventary"
       :data-testid="`Revision-ModalInventary`"
       :open="state.openModal.inventary"
-      @unmount-close="state.openModal.inventary = false"
+      @unmount-close="unmountCloseModal"
     />
     <ModalEquipmentInformation
       :id="state.parametrs.equipment"
       :data-testid="`Revision-ModalEquipment`"
       :open="state.openModal.equipment"
-      @unmount-close="state.openModal.equipment = false"
+      @unmount-close="unmountCloseModal"
     />
   </BasePage>
 </template>
@@ -273,13 +273,13 @@ import { isClientError } from '@pksep/reqi';
 import { handleScroll } from '@/utils/pagination';
 
 const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/ModalCbed')
+  () => import('@/components/CbEd/ModalCbed.vue')
 );
 const ModalProduct = defineAsyncComponent(
-  () => import('@/components/BaseProduct/ModalProduct')
+  () => import('@/components/BaseProduct/ModalProduct.vue')
 );
 const ModalDetal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/ModalDetal')
+  () => import('@/components/BaseDetal/ModalDetal.vue')
 );
 const ModalMaterialInformation = defineAsyncComponent(
   () => import('@/components/Materials/ModalMaterialInformation.vue')
@@ -404,6 +404,16 @@ const isDisabledSwitch = computed<boolean>(() => {
     tableRevisionRef.value.state.isPaginating
   );
 });
+
+const unmountCloseModal = (): void => {
+  state.openModal.cbed = false;
+  state.openModal.detal = false;
+  state.openModal.product = false;
+  state.openModal.material = false;
+  state.openModal.instrument = false;
+  state.openModal.equipment = false;
+  state.openModal.inventary = false;
+};
 
 const unmountDetalTable = async (data: ModelDetal): Promise<void> => {
   state.parametrs.detal = data.id;

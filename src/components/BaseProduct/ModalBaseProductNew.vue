@@ -52,17 +52,17 @@
   <ModalProduct
     :id="state.parameters.product"
     :open="state.modals.product"
-    @unmount="state.modals.product = false"
+    @unmount-close="unmountCloseModal"
   />
   <ModalCbed
     :id="state.parameters.cbed"
     :open="state.modals.cbed"
-    @unmount="state.modals.cbed = false"
+    @unmount-close="unmountCloseModal"
   />
   <ModalDetal
     :id="state.parameters.detal"
     :open="state.modals.detal"
-    @unmount="state.modals.detal = false"
+    @unmount-close="unmountCloseModal"
   />
 </template>
 
@@ -139,6 +139,12 @@ const state = reactive({
   oneProductListDetal: [],
   idsToIgnore: []
 });
+
+const unmountCloseModal = (): void => {
+  state.modals.product = false;
+  state.modals.cbed = false;
+  state.modals.detal = false;
+};
 
 const infoDetal = (detal: ModelDetal): void | false => {
   if (!detal) return false;

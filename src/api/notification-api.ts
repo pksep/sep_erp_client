@@ -1,75 +1,18 @@
-import { Reqi } from '@pksep/reqi';
-import { withAuthGuard } from '@/utils/api/with-auth-guard';
+import notificationApi from '@/utils/api/notification-api';
 import serverApi from '@/utils/api/server-api';
-import { NOTIFICATION_SERVICE_URL } from '@/utils/notification-service';
-
-/**
- * API-клиент для сервиса уведомлений.
- * Использует отдельный инстанс Reqi, указывающий на VITE_NOTIFICATION_SERVICE_URL.
- */
-const notificationApi = new Reqi(NOTIFICATION_SERVICE_URL + '/api', {
-  credentials: 'include'
-});
-
-// Перехватчик: добавление JWT токена из localStorage
-notificationApi.request.use(request => {
-  const user = localStorage.getItem('auth')
-    ? JSON.parse(localStorage.getItem('auth'))
-    : null;
-
-  const token = user?.token || null;
-
-  if (token) {
-    request.headers.set('Authorization', `Bearer ${token}`);
-  }
-  return request;
-});
-
-withAuthGuard(notificationApi);
-
-/** Интерфейс уведомления */
-export interface INotification {
-  changes: any;
-  id: number;
-  uuid: string;
-  event: string;
-  entityId: number;
-  entityType: string;
-  title: string;
-  message: string;
-  authorId: number;
-  userInfo: {
-    id: number;
-    avatar: string | null;
-    name: string;
-  } | null;
-  isRead: boolean;
-  isSystem: boolean;
-  createdAt: string;
-}
-
-/** Интерфейс настроек уведомлений для роли */
-export interface IRoleNotificationSettings {
-  [domain: string]: {
-    [entity: string]: {
-      [event: string]: boolean;
-    };
-  };
-}
-
-export interface IRoleNotificationSetting {
-  uuid: string;
-  roleId: number;
-  settings: IRoleNotificationSettings;
-  createdAt?: string;
-  updatedAt?: string;
-}
+import type {
+  INotification,
+  IRoleNotificationSetting,
+  IRoleNotificationSettings
+} from '@/types/notification';
 
 const useNotificationApi = () => {
   /**
    * Получить список уведомлений с пагинацией (по 20 штук).
    */
-  const fetchNotifications = async (offset = 0): Promise<INotification[]> => {
+  const fetchNotifications = async (
+    offset: number = 0
+  ): Promise<INotification[]> => {
     const response = await notificationApi.get(
       `/notifications?offset=${offset}`,
       {
