@@ -330,6 +330,73 @@ export const useNotificationStore = defineStore('notification', () => {
     setNonSystemPushNotificationCutoff(null);
   };
 
+  let rebuildPushNotificationPoolPromise: Promise<void> | null = null;
+
+  /**
+   * Полностью пересобирает popup-пул после перезагрузки страницы.
+   * Источником истины выступает notification-service, который уже применяет актуальные настройки роли.
+   */
+  const rebuildPushNotificationPool = async (): Promise<void> => {
+    if (rebuildPushNotificationPoolPromise) {
+      return rebuildPushNotificationPoolPromise;
+    }
+
+    rebuildPushNotificationPoolPromise = (async () => {
+      // Во время refresh не показываем устаревший snapshot из localStorage.
+      setPushNotificationPool([]);
+
+      const unreadNotificationsCount = await loadUnreadCount();
+
+      if (!unreadNotificationsCount) {
+        return;
+      }
+
+      const unreadNotifications: INotification[] = [];
+      let offset = 0;
+      let shouldContinue = true;
+
+      while (
+        shouldContinue &&
+        unreadNotifications.length < unreadNotificationsCount
+      ) {
+        const batch = await api.fetchNotifications(offset);
+
+        if (!batch.length) {
+          break;
+        }
+
+        const enrichedBatch = await api.enrichNotifications(batch);
+        const unreadBatch = enrichedBatch.filter(notification => {
+          return !notification.isRead;
+        });
+
+        unreadNotifications.push(...unreadBatch);
+
+        // Сервер сортирует список так, что сначала идут unread, а после них read.
+        const hasReadNotifications = enrichedBatch.some(notification => {
+          return notification.isRead;
+        });
+
+        shouldContinue =
+          !hasReadNotifications &&
+          batch.length >= PAGE_SIZE &&
+          unreadBatch.length > 0;
+        offset += batch.length;
+      }
+
+      setPushNotificationPool(unreadNotifications);
+    })()
+      .catch(error => {
+        console.error('Ошибка пересборки пула popup-уведомлений:', error);
+        throw error;
+      })
+      .finally(() => {
+        rebuildPushNotificationPoolPromise = null;
+      });
+
+    return rebuildPushNotificationPoolPromise;
+  };
+
   /**
    * Синхронизирует локальное состояние после чтения уведомления в другой вкладке.
    */
@@ -684,6 +751,7 @@ export const useNotificationStore = defineStore('notification', () => {
     markRead,
     setupWebSockets,
     cleanupWebSockets,
-    clearPushNotifications
+    clearPushNotifications,
+    rebuildPushNotificationPool
   };
 });

@@ -293,7 +293,7 @@ watch(
 
 watch(
   () => authStore.getAuth?.token,
-  newToken => {
+  async newToken => {
     // При выключенном сервисе уведомлений дополнительно гарантируем отсутствие сокета.
     if (!IS_NOTIFICATION_SERVICE_ENABLED) {
       notificationStore.cleanupWebSockets();
@@ -303,7 +303,16 @@ watch(
     }
 
     if (newToken) {
+      hideNotificationPush();
+      await notificationStore.rebuildPushNotificationPool();
       notificationStore.setupWebSockets();
+
+      if (pushNotifications.value.length) {
+        showNotificationPush();
+        return;
+      }
+
+      hideNotificationPush();
     } else {
       notificationStore.cleanupWebSockets();
       notificationStore.clearPushNotifications();
@@ -316,10 +325,6 @@ watch(
 onMounted(() => {
   notificationStore.initCrossTabSync();
   notificationStore.loadUnreadCount();
-
-  if (pushNotifications.value.length) {
-    showNotificationPush();
-  }
 });
 
 onUnmounted(() => {
