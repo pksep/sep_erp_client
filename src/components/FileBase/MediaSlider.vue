@@ -69,6 +69,15 @@ const processFile = async (file: any) => {
           res.typename === 'pdf' ||
           (res.type === 'doc' && res.typename === 'mov');
 
+        const errorFile = {
+          id: file.id,
+          path: 'error',
+          type: res.type,
+          name: file.name,
+          ava: file.ava,
+          createdAt: file.createdAt
+        };
+
         if (isMedia && file.path) {
           // Предварительно проверяем, что по url действительно лежит нужный файл.
           const loadFile = await getLoadFile(
@@ -76,7 +85,7 @@ const processFile = async (file: any) => {
             getExpectedFileType(res)
           );
           if (!loadFile) {
-            return resolve(null);
+            return resolve(errorFile);
           }
 
           return resolve({
@@ -88,7 +97,7 @@ const processFile = async (file: any) => {
             createdAt: file.createdAt
           });
         }
-        resolve(null);
+        resolve(errorFile);
       },
       true
     );
