@@ -769,7 +769,7 @@ const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
 );
 const ModalProduct = defineAsyncComponent(
-  () => import('@/components/BaseProduct/ModalProduct.vue`')
+  () => import('@/components/BaseProduct/ModalProduct.vue')
 );
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
