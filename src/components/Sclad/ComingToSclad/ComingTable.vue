@@ -323,24 +323,24 @@
         />
 
         <ModalDetal
-          v-if="state.isShowDetal"
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalDetal`"
-          @unmount="unmountCloseModal"
+          :open="state.isShowDetal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalProduct
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalProduct`"
           :open="state.isShowProduct"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalCbed
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalCbed`"
           :open="state.isShowCbed"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>

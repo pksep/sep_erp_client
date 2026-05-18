@@ -1,15 +1,15 @@
 <template>
   <ModalCbed
-    v-if="state.parametrsCbed"
     :id="state.parametrsCbed"
     data-testid="ModalsOpen-ModalCbed"
-    @unmount="state.parametrsCbed = null"
+    :open="state.isShowCbedModal"
+    @unmount-close="unmountCloseModal"
   />
   <ModalDetal
-    v-if="state.parametrsDetal"
     :id="state.parametrsDetal"
     data-testid="ModalsOpen-ModalDetal"
-    @unmount="state.parametrsDetal = null"
+    :open="state.isShowDetalModal"
+    @unmount-close="unmountCloseModal"
   />
   <ModalMaterialInformation
     :id="state.materialId"
@@ -36,12 +36,13 @@ interface IModalsProps {
   izd: any;
 }
 
-const props = withDefaults(defineProps<IModalsProps>());
+const props = withDefaults(defineProps<IModalsProps>(), {});
 
 const state = reactive({
   parametrsDetal: null,
-  detalModalKey: random(1, 999),
-  cbedModalKey: random(1, 999),
+  isShowDetalModal: false,
+  isShowCbedModal: false,
+
   parametrsCbed: null,
   materialKey: random(1, 999),
   materialId: null,
@@ -50,12 +51,17 @@ const state = reactive({
   keyComplectModal: random(1, 999)
 });
 
+const unmountCloseModal = (): void => {
+  state.isShowDetalModal = false;
+  state.isShowCbedModal = false;
+};
+
 const ModalDetal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/ModalDetal')
+  () => import('@/components/BaseDetal/ModalDetal.vue')
 );
 
 const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/ModalCbed')
+  () => import('@/components/CbEd/ModalCbed.vue')
 );
 </script>
 

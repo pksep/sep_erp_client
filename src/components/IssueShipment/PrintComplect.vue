@@ -163,7 +163,7 @@
       :id="state.parametrs_product"
       :data-testid="`PrintComplect-Modal-Product${state?.parametrs_product}`"
       :open="state.isShowProductModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
   </div>
 </template>

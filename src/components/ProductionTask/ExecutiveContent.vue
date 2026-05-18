@@ -278,14 +278,14 @@
       :id="state.selectedId"
       :data-testid="`${dataTestid}-ModalCbed`"
       :open="state.isShowCbedModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalProduct
       :id="state.selectedId"
       :data-testid="`${dataTestid}-ModalProduct`"
       :open="state.isShowProductModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalDetal
@@ -293,7 +293,7 @@
       :id="state.selectedId"
       :key="state.keyModal"
       :data-testid="`${dataTestid}-ModalDetal`"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalOperationPathMetaloworking

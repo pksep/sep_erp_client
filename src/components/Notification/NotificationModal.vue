@@ -88,21 +88,21 @@
       :id="state.selectedEntityId"
       data-testid="NotificationModal-ModalDetal"
       :open="state.isShowDetalModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalProduct
       :id="state.selectedEntityId"
       data-testid="NotificationModal-ModalProduct"
       :open="state.isShowProductModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalCbed
       :id="state.selectedEntityId"
       data-testid="NotificationModal-ModalCbed"
       :open="state.isShowCbedModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalMaterialInformation

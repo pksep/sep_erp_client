@@ -301,8 +301,8 @@
         :entity-type="props.is"
         :open="state.parametrs.techProcessesModal"
         :tech-process-id="state.entity.techProcesses?.id"
-        @close="state.parametrs.techProcessesModal = false"
-        @unmount="unmountTechProcess"
+        @unmount-close="state.parametrs.techProcessesModal = false"
+        @unmount-save="unmountTechProcess"
       />
       <ModalHistoryAction
         :data-testid="`${props.dataTestid}-ModalHistoryAction`"
