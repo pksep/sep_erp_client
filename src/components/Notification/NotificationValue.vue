@@ -312,10 +312,13 @@ const handleValueClick = (event: MouseEvent): void => {
 .notification-value--link:deep(.link) {
   display: inline-block;
   max-width: 100%;
-  text-overflow: ellipsis;
-  vertical-align: bottom;
+  line-height: inherit;
+  vertical-align: top;
   color: var(--text-color) !important;
-  text-decoration: underline;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+  box-sizing: border-box;
 }
 
 .diff-value--before {
