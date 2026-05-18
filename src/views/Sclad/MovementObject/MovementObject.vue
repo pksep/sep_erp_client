@@ -316,19 +316,19 @@
       <ModalDetal
         :id="state.selectedId"
         :open="state.isShowDetalModal"
-        @unmount="unmountCloseModal"
+        @unmount-close="unmountCloseModal"
       />
 
       <ModalCbed
         :id="state.selectedId"
         :open="state.isShowCbedModal"
-        @unmount="unmountCloseModal"
+        @unmount-close="unmountCloseModal"
       />
 
       <ModalProduct
         :id="state.selectedId"
         :open="state.isShowProductModal"
-        @unmount="unmountCloseModal"
+        @unmount-close="unmountCloseModal"
       />
     </template>
   </BasePage>

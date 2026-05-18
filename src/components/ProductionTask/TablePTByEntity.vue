@@ -206,14 +206,14 @@
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalCbed`"
           :open="state.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalProduct
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalProduct`"
           :open="state.isShowProductModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>
@@ -280,15 +280,16 @@ const handleClickOnStartTime = (item: ITablePTByEntityTask): void => {
     route = router.resolve({
       name: 'task-by-equipment',
       params: {
-        taskId: 'null',
+        taskId: item.id,
         equipmentId: item.equipmentId
-      }
+      },
+      query: {}
     });
   } else {
     route = router.resolve({
       name: 'task-by-user',
       params: {
-        taskId: 'null',
+        taskId: item.id,
         userId: item.userId
       }
     });

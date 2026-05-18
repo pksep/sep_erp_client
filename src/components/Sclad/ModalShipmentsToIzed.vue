@@ -3,7 +3,7 @@
     class="modal-shipments-to-ized"
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
     data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"
-    width="758px"
+    width="866px"
     :loader="state.loader"
     :open="state.openModal"
     @close="destroyModalF"
@@ -308,6 +308,14 @@
                   >
                     {{ $t('orderList.table.headers.arrivedOnOrder') }}
                   </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_deficit"
+                    data-testid="ModalShipmentsToIzed-TheadSclad-deficit"
+                    data-tour-id="ModalShipmentsToIzed-TheadSclad-deficit"
+                  >
+                    Дефицит на заказ
+                  </YTableTh>
                 </YHeadTableRow>
               </template>
 
@@ -357,6 +365,16 @@
                     data-testid="ModalShipmentsToIzed-TbodySclad-CountCreate"
                   >
                     {{ work.count_create }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodySclad-CountCreate"
+                    :class="{
+                      color_red: work.deficitByStockOrderItem < 0
+                    }"
+                  >
+                    {{ work.deficitByStockOrderItem }}
                   </YTableTd>
                 </YTableRow>
               </template>
@@ -1139,6 +1157,10 @@ th.modal-shipments-to-ized__th {
 
 .modal-shipments-to-ized__th_storage:nth-child(1) {
   width: 170px;
+}
+
+.modal-shipments-to-ized__th_deficit {
+  width: 108px;
 }
 
 .modal-shipments-to-ized__th_storage:nth-child(1) {

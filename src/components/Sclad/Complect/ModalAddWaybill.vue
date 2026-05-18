@@ -2083,14 +2083,14 @@
     <ModalDetal
       :id="state.modalDetalId"
       :data-testid="`OstatkPCBD-ModalDetal${state.modalDetalId}`"
-      :open="!!state.modalDetalId"
-      @unmount="state.modalDetalId = null"
+      :open="state.isShowDetalModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalCbed
       :id="state.modalCbedId"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalCbed${state.modalCbedId}`"
-      :open="!!state.modalCbedId"
-      @unmount="state.modalCbedId = null"
+      :open="state.isShowCbedModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalMaterialInformation
       :id="state.modalMaterialId"
@@ -2258,17 +2258,19 @@ const state = reactive({
   modalCbedId: null,
   modalDetalId: null,
   modalMaterialId: null,
+  isShowDetalModal: false,
+  isShowCbedModal: false,
   isShowShipmentModal: false,
   isShowAssembleModal: false,
   isShowMetalloworkinOperationModal: false,
-  shipmentsId: null,
   isShowAddWaybillModal: false,
-  selectedAssembleId: null,
   isShowBelongin: false,
   isShowModalComing: false,
+  isShowWorkerModal: false,
+  shipmentsId: null,
+  selectedAssembleId: null,
 
   selectWorkerId: null,
-  isShowWorkerModal: false,
   isCanCompletations: true,
   activeShipmentId: null,
   comingModal: false,
@@ -2357,7 +2359,9 @@ const unmountCloseModal = (): void => {
   state.isShowModalComing = false;
   state.isShowAssembleModal = false;
   state.isShowBelongin = false;
+  state.isShowDetalModal = false;
   state.isShowAddWaybillModal = false;
+  state.isShowCbedModal = false;
 };
 
 const unmountOperationPathMo = () => {
@@ -2577,6 +2581,7 @@ const createComplectKit = async () => {
 
 const openDetal = (detal: ModelDetal): void => {
   state.modalDetalId = detal.id;
+  state.isShowDetalModal = true;
 };
 
 const openCbed = (cbed: ModelCbed): void => {
@@ -2584,6 +2589,7 @@ const openCbed = (cbed: ModelCbed): void => {
     return showMessage('', 'Не удалось открыть модальное окно', 'w');
 
   state.modalCbedId = cbed.id;
+  state.isShowCbedModal = true;
 };
 
 const openShipments = _id => {

@@ -1,5 +1,9 @@
 import serverApi from '@/utils/api/server-api';
-import { TechProcessWithOptions } from '@pksep/zod-shared';
+import {
+  ModelTechProcess,
+  TechProcessWithOptions,
+  UpCreateTechProcessDtoZodType
+} from '@pksep/zod-shared';
 
 const useTechProcess = () => {
   /**
@@ -17,8 +21,24 @@ const useTechProcess = () => {
     return response;
   };
 
+  /**
+   * Создает или обновляет техпроцесс
+   * @param data
+   * @returns
+   */
+  const fetchCreateOrUpdatedTechProcess = async (
+    data: UpCreateTechProcessDtoZodType
+  ): Promise<ModelTechProcess> => {
+    const res = await serverApi.post(`/tech-process/`, data, {
+      parsed: true
+    });
+
+    return res;
+  };
+
   return {
-    fetchGetTechProcess
+    fetchGetTechProcess,
+    fetchCreateOrUpdatedTechProcess
   };
 };
 

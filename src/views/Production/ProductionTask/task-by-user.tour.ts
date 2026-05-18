@@ -1,4 +1,5 @@
-import { TourStep } from '@/stores/onboarding';
+import { tablesEnumConfig } from '@pksep/zod-shared';
+import type { TourStep } from '@/stores/onboarding';
 
 /**
  * @title Производственные задания для пользователя
@@ -92,8 +93,7 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TaskByUser-Filter-Settings"]' },
     content: {
       title: 'Конфигурация столбцов',
-      description:
-        'Настройка отображения столбцов в таблице. Здесь можно выбрать, какие столбцы отображать, а какие скрывать.'
+      description: 'Настройка видимости и позиций колонок таблицы.'
     }
   },
   // Search
@@ -335,4 +335,58 @@ export const taskByUserTour: TourStep[] = [
       description: 'Кнопка для печати списка задач.'
     }
   }
+];
+
+export const taskByUserColumnTourSelectors: Partial<
+  Record<tablesEnumConfig, string | string[]>
+> = {
+  [tablesEnumConfig.number]: '[data-tour-id="ExecutiveTable-Th-Number"]',
+  [tablesEnumConfig.productionTaskId]:
+    '[data-tour-id="ExecutiveTable-Th-NumberPT"]',
+  [tablesEnumConfig.responsibleUserName]:
+    '[data-tour-id="ExecutiveTable-Th-Equipment"]',
+  [tablesEnumConfig.productionTaskDueDate]:
+    '[data-tour-id="ExecutiveTable-Th-DateExecute"]',
+  [tablesEnumConfig.description]:
+    '[data-tour-id="ExecutiveTable-Th-Description"]',
+  [tablesEnumConfig.createMarkLabel]: '[data-tour-id="ExecutiveTable-Th-Mark"]',
+  [tablesEnumConfig.entityType]: '[data-tour-id="ExecutiveTable-Th-Type"]',
+  [tablesEnumConfig.image]: '[data-tour-id="ExecutiveTable-Th-Image"]',
+  [tablesEnumConfig.designation]:
+    '[data-tour-id="ExecutiveTable-Th-Designation"]',
+  [tablesEnumConfig.name]: '[data-tour-id="ExecutiveTable-Th-Name"]',
+  [tablesEnumConfig.deficitChildCreateTime]:
+    '[data-tour-id="ExecutiveTable-Th-Time"]',
+  [tablesEnumConfig.startTime]: '[data-tour-id="ExecutiveTable-Th-StartTime"]',
+  [tablesEnumConfig.calculatedCreateTime]:
+    '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
+  [tablesEnumConfig.calculateNeedsTime]:
+    '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
+  [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
+  [tablesEnumConfig.orderedByProduction]:
+    '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]',
+  [tablesEnumConfig.remainingByProductionTask]:
+    '[data-tour-id="ExecutiveTable-Th-Remaining"]',
+  [tablesEnumConfig.timeToProduction]:
+    '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]',
+  [tablesEnumConfig.operationsLength]:
+    '[data-tour-id="ExecutiveTable-Th-Operation"]',
+  [tablesEnumConfig.prevOperation]:
+    '[data-tour-id="ExecutiveTable-Th-PrevOperation"]',
+  [tablesEnumConfig.currentOperation]:
+    '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]',
+  [tablesEnumConfig.nextOperation]:
+    '[data-tour-id="ExecutiveTable-Th-NextOperation"]',
+  [tablesEnumConfig.totalTimePerItem]: [
+    '[data-tour-id="ExecutiveTable-Th-MarkOfCompletion"]',
+    '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]'
+  ],
+  [tablesEnumConfig.totalTime]:
+    '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]',
+  [tablesEnumConfig.totalRemainingTime]:
+    '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
+};
+
+export const taskByUserFooterTourSelectors = [
+  '[data-tour-id="TaskByUser-PrintButton"]'
 ];

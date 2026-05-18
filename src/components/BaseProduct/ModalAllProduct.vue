@@ -44,7 +44,7 @@
         :id="state.productId"
         :data-testid="`ModalAllProducts-ModalProduct${state.productId}`"
         :open="state.showProduct"
-        @unmount="state.showProduct = false"
+        @unmount-close="unmountCloseModal"
       />
     </template>
   </ModalRight>
@@ -57,7 +57,7 @@
  * Кликнул на "Выбрать изделие - Выбрать"
  */
 
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { ModelProduct, ModuleInclude } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -88,6 +88,10 @@ const state = reactive({
     authStore.hasRoleAccess('baseProduct', 'changeEverything')
   )
 });
+
+const unmountCloseModal = (): void => {
+  state.showProduct = false;
+};
 
 const setProduct = (product: ModelProduct): void => {
   if (state.selecteProduct?.id === product.id) {

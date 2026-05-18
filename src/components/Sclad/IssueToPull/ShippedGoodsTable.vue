@@ -154,7 +154,7 @@
         <ModalProduct
           :id="state.selectedProductId"
           :open="state.isShowProductModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalListUser

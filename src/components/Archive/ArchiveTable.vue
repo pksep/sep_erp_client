@@ -30,7 +30,7 @@
           :id="state.parameter"
           :data-testid="`${props.dataTestid}-ModalDetal`"
           :open="state.open"
-          @unmount="closeModal"
+          @unmount-close="closeModal"
         />
       </template>
       <template v-if="props.data?.type === ActionEntityTypes.product">
@@ -38,7 +38,7 @@
           :id="state.parameter"
           :data-testid="`${props.dataTestid}-ModalProduct`"
           :open="state.open"
-          @unmount="closeModal"
+          @unmount-close="closeModal"
         />
       </template>
       <template v-if="props.data?.type === ActionEntityTypes.cbed">
@@ -46,7 +46,7 @@
           :id="state.parameter"
           :data-testid="`${props.dataTestid}-ModalCbed`"
           :open="state.open"
-          @unmount="closeModal"
+          @unmount-close="closeModal"
         />
       </template>
       <template v-if="props.data?.type === ActionEntityTypes.material">
