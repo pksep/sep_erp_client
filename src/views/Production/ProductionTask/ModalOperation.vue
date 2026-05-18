@@ -11,6 +11,7 @@
     <template #default>
       <POTableByTypeOperation
         data-testid="ModalOperation-POTableByTypeOperation"
+        :already-used-equipments-id="usedEquipmentsIds"
         :items="props.operation.productionOperatioins"
         :type-operation-id="props.operation.tOperationId"
       />
@@ -45,6 +46,25 @@ const emits = defineEmits(['unmount-close']);
 const props = defineProps<IModalOperationProps>();
 
 const prevProductionOperatioins = ref(null);
+
+const usedEquipmentsIds = computed<number[]>(() => {
+  const result = props.operation.productionOperatioins.reduce(
+    (
+      acc: number[],
+      item: {
+        selectedEquipments: number[];
+        selectedUsers: number[];
+      }
+    ) => {
+      return acc.concat(item.selectedEquipments);
+    },
+    []
+  );
+
+  const uniqueArr: number[] = Array.from(new Set(result));
+
+  return uniqueArr;
+});
 
 const isDisableSave = computed(
   () =>

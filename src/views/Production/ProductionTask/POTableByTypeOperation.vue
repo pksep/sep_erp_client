@@ -127,6 +127,7 @@
               is-search
               :options="state.getEquipmentsForMultiselect"
               @change="val => handleSelectEquipment(val, item)"
+              @disabled-click="val => handleSelectDisabledValue(val)"
             />
           </YTableTd>
         </YTableRow>
@@ -165,17 +166,21 @@ import { EntityTypes } from '@pksep/zod-shared';
 import { useEquipmentStore } from '@/stores/equipment';
 import TableImage from '@/UI/TableImage.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { showMessage } from '@/utils';
 
 interface IPOTableByTypeOperationProps {
   items: any[];
   typeOperationId: number;
+  alreadyUsedEquipmentsId?: number[];
 }
 
 const usersStore = useUsersStore();
 const equipmentStore = useEquipmentStore();
 const defaultUser = ref(null);
 const defaultEquipment = ref({});
-const props = withDefaults(defineProps<IPOTableByTypeOperationProps>(), {});
+const props = withDefaults(defineProps<IPOTableByTypeOperationProps>(), {
+  alreadyUsedEquipmentsId: () => []
+});
 
 const state = reactive({
   getUsersForMultiselect: [],
@@ -199,6 +204,17 @@ const unmountCloseModal = (): void => {
 const handleSelectUser = (val: string, item) => {
   const user = state.getUsersForMultiselect.find(user => user.login === val);
   item.selectedUsers = user ? [user.id] : [];
+};
+
+const handleSelectDisabledValue = (val: string): void => {
+  const equipment = state.getEquipmentsForMultiselect.find(
+    equipment => equipment.id === +val
+  );
+  showMessage(
+    '',
+    `Нельзя выбрать ${equipment.name} , т.к. используется в другой операции`,
+    'w'
+  );
 };
 
 const handleSelectEquipment = (val: string, item) => {
@@ -262,11 +278,6 @@ onMounted(async () => {
         Number(b.used) - Number(a.used) || a.login.localeCompare(b.login)
     );
 
-    console.log(
-      'state.getEquipmentsForMultiselect',
-      state.getEquipmentsForMultiselect
-    );
-
     defaultUser.value = props.items
       .map(item => item.selectedUsers)
       .map(item =>
@@ -292,13 +303,15 @@ onMounted(async () => {
           ...equipment,
           key: String(equipment.id),
           value: equipment.name,
-          used: true
+          used: true,
+          disabled: props.alreadyUsedEquipmentsId.includes(equipment.id)
         });
       } else {
         otherEquipments.push({
           ...equipment,
           key: equipment.id,
-          value: equipment.name
+          value: equipment.name,
+          disabled: props.alreadyUsedEquipmentsId.includes(equipment.id)
         });
       }
     }
