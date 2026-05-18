@@ -171,7 +171,7 @@ import { showMessage } from '@/utils';
 interface IPOTableByTypeOperationProps {
   items: any[];
   typeOperationId: number;
-  usedEquipmentsByPositionId?: Record<number, number[]>;
+  usedEquipmentsByEntityId?: Record<number, number[]>;
 }
 
 const usersStore = useUsersStore();
@@ -179,7 +179,7 @@ const equipmentStore = useEquipmentStore();
 const defaultUser = ref(null);
 const defaultEquipment = ref({});
 const props = withDefaults(defineProps<IPOTableByTypeOperationProps>(), {
-  usedEquipmentsByPositionId: () => ({})
+  usedEquipmentsByEntityId: () => ({})
 });
 
 const state = reactive({
@@ -249,12 +249,43 @@ const handleSelectDisabledValue = (val: string): void => {
  * @param item - Позиция операции, в которую нужно записать оборудование.
  */
 const handleSelectEquipment = (val: string, item) => {
+  // Если значение очищено, сбрасываем выбранное оборудование.
+  if (!val) {
+    item.selectedEquipments = [];
+    return;
+  }
+
+  // Не записываем оборудование, занятое другой операцией этой детали.
+  if (isEquipmentDisabledForItem(item, +val)) {
+    handleSelectDisabledValue(val);
+    return;
+  }
+
   // Ищем оборудование по id из списка options.
   const equipment = state.getEquipmentsForMultiselect.find(
     equipment => equipment.id === +val
   );
+
   // Записываем id оборудования или очищаем выбор, если значение сброшено.
   item.selectedEquipments = equipment ? [equipment.id] : [];
+};
+
+/**
+ * Возвращает занятое оборудование по этой же детали внутри текущей операции.
+ *
+ * @param item - Позиция операции, для которой нужно найти соседние назначения.
+ * @returns Список id оборудования, выбранного в других строках этой же детали.
+ */
+const getUsedEquipmentIdsInCurrentOperation = (item): number[] => {
+  // Без id сущности нельзя связать одинаковую деталь между строками.
+  if (!item.entity?.id) return [];
+
+  // Ищем другие строки текущей операции с этой же сущностью детали.
+  return props.items
+    .filter(position => position !== item)
+    .filter(position => position.typeIzd === EntityTypes.detal)
+    .filter(position => position.entity?.id === item.entity.id)
+    .flatMap(position => position.selectedEquipments || []);
 };
 
 /**
@@ -268,8 +299,24 @@ const isEquipmentDisabledForItem = (item, equipmentId: number): boolean => {
   // Для сборок и изделий правило блокировки оборудования не применяется.
   if (item.typeIzd !== EntityTypes.detal) return false;
 
-  // Получаем оборудование, занятое другими операциями этой же позиции детали.
-  const usedEquipmentIds = props.usedEquipmentsByPositionId[item.id] || [];
+  // Без id сущности нельзя связать одинаковую деталь между операциями.
+  if (!item.entity?.id) return false;
+
+  // Получаем оборудование, занятое другими операциями этой же детали.
+  const usedEquipmentIdsByOtherOperations =
+    props.usedEquipmentsByEntityId[item.entity.id] || [];
+
+  // Получаем оборудование, занятое другой строкой текущей операции этой же детали.
+  const usedEquipmentIdsByCurrentOperation =
+    getUsedEquipmentIdsInCurrentOperation(item);
+
+  // Объединяем внешние и текущие занятые станки без дублей.
+  const usedEquipmentIds = Array.from(
+    new Set([
+      ...usedEquipmentIdsByOtherOperations,
+      ...usedEquipmentIdsByCurrentOperation
+    ])
+  );
 
   // Оборудование заблокировано, если оно уже выбрано в другой операции детали.
   return usedEquipmentIds.includes(equipmentId);
