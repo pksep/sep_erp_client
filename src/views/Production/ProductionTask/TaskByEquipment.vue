@@ -653,8 +653,16 @@ const setTime = async (): Promise<void> => {
   }
 };
 
+/**
+ * Преобразует позицию из API в строку таблицы задач по оборудованию.
+ * @param item - Позиция производственного задания из API.
+ * @param equipment - Текущее оборудование страницы.
+ * @returns Строка для компонента ExecutiveEquipment.
+ */
 const getTaskByEquipmentItem = (
-  item: IGetByEquipment,
+  item: IGetByEquipment & {
+    equipmentIds?: number[];
+  },
   equipment: ModelEquipment
 ): IExecutiveTableItem => {
   const [type, typeLabel] = getType(item);
@@ -726,7 +734,8 @@ const getTaskByEquipmentItem = (
     startTime: item?.startTime
       ? getLocalDateAndTime(item.startTime, true)
       : '-',
-    deltaTime: getTimeHoursFromMinutes(item.deltaTime)
+    deltaTime: getTimeHoursFromMinutes(item.deltaTime),
+    usedEquipmentsId: item.equipmentIds || []
   };
 };
 
