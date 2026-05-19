@@ -680,15 +680,6 @@ const unmountResetExecuter = async (operationPosId: number): Promise<void> => {
     .find(item => item.operationPosId === operationPosId);
 
   if (!task) return;
-
-  // Сбрасываем позицию
-  task.executerEntity = null;
-
-  if (operationPosId === state.operationPosId) {
-    state.executerEntity = null;
-  }
-  // Отправляем запрос на свервер на сброс
-  changeEquipmentInPosition(task.operationPosId, null);
 };
 
 /**
@@ -850,10 +841,12 @@ const changeEquipmentInPosition = async (
   equipmentId: number | null
 ): Promise<void> => {
   try {
-    state.loader = true;
     await fetchSetEquipmentToProductionTaskItem(operationPosId, equipmentId);
-  } finally {
-    state.loader = false;
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
   }
 };
 
@@ -862,13 +855,15 @@ const changeResponsibleInPosition = async (
   responsibleId: number | null
 ): Promise<void> => {
   try {
-    state.loader = true;
     await fetchSetResponsibleToProductionTaskItem({
       productionPosId: operationPosId,
       userId: responsibleId
     });
-  } finally {
-    state.loader = false;
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
   }
 };
 
