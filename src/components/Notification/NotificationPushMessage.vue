@@ -27,21 +27,21 @@
         :id="state.selectedEntityId"
         data-testid="NotificationPushMessage-ModalDetal"
         :open="state.isShowDetalModal"
-        @unmount="unmountCloseModal"
+        @unmount-close="unmountCloseModal"
       />
 
       <ModalProduct
         :id="state.selectedEntityId"
         data-testid="NotificationPushMessage-ModalProduct"
         :open="state.isShowProductModal"
-        @unmount="unmountCloseModal"
+        @unmount-close="unmountCloseModal"
       />
 
       <ModalCbed
         :id="state.selectedEntityId"
         data-testid="NotificationPushMessage-ModalCbed"
         :open="state.isShowCbedModal"
-        @unmount="unmountCloseModal"
+        @unmount-close="unmountCloseModal"
       />
 
       <ModalMaterialInformation
