@@ -258,6 +258,35 @@ export const useNotificationStore = defineStore('notification', () => {
   };
 
   /**
+   * Достраивает пересобранный popup-пул данными из локального snapshot, если backend вернул меньше unread-элементов, чем обещал unread-count.
+   */
+  const resolvePushNotificationPoolAfterRebuild = (
+    rebuiltNotifications: INotification[],
+    unreadNotificationsCount: number
+  ): INotification[] => {
+    const resolvedNotifications = [...rebuiltNotifications];
+    const resolvedNotificationUuids = new Set(
+      rebuiltNotifications.map(notification => notification.uuid)
+    );
+
+    // Если серверная пересборка вернула не весь набор unread, временно достраиваем пул сохраненным snapshot из localStorage.
+    for (const notification of pushNotificationPool.value) {
+      if (resolvedNotifications.length >= unreadNotificationsCount) {
+        break;
+      }
+
+      if (resolvedNotificationUuids.has(notification.uuid)) {
+        continue;
+      }
+
+      resolvedNotifications.push(notification);
+      resolvedNotificationUuids.add(notification.uuid);
+    }
+
+    return sortNotificationsByCreatedAt(resolvedNotifications);
+  };
+
+  /**
    * Добавляет новые websocket-уведомления в пул popup-уведомлений
    */
   const mergePushNotificationPool = (
@@ -342,12 +371,20 @@ export const useNotificationStore = defineStore('notification', () => {
     }
 
     rebuildPushNotificationPoolPromise = (async () => {
-      // Во время refresh не показываем устаревший snapshot из localStorage.
-      setPushNotificationPool([]);
+      // Для пересборки пула нужен фактический ответ сервера без влияния race-защиты из loadUnreadCount, иначе параллельный запрос может вернуть 0 и преждевременно очистить push после F5 или открытия дубликата вкладки.
+      const unreadCountResult = await api.fetchUnreadCount();
+      const unreadNotificationsCount = unreadCountResult.count;
 
-      const unreadNotificationsCount = await loadUnreadCount();
+      if (
+        unreadCount.value === 0 ||
+        unreadNotificationsCount > unreadCount.value
+      ) {
+        setUnreadCount(unreadNotificationsCount);
+      }
 
       if (!unreadNotificationsCount) {
+        // Если непрочитанных уведомлений больше нет, очищаем сохраненный snapshot.
+        setPushNotificationPool([]);
         return;
       }
 
@@ -372,19 +409,19 @@ export const useNotificationStore = defineStore('notification', () => {
 
         unreadNotifications.push(...unreadBatch);
 
-        // Сервер сортирует список так, что сначала идут unread, а после них read.
-        const hasReadNotifications = enrichedBatch.some(notification => {
-          return notification.isRead;
-        });
-
+        // Не останавливаем поиск на первом read-элементе
         shouldContinue =
-          !hasReadNotifications &&
           batch.length >= PAGE_SIZE &&
-          unreadBatch.length > 0;
+          unreadNotifications.length < unreadNotificationsCount;
         offset += batch.length;
       }
 
-      setPushNotificationPool(unreadNotifications);
+      const resolvedNotifications = resolvePushNotificationPoolAfterRebuild(
+        unreadNotifications,
+        unreadNotificationsCount
+      );
+
+      setPushNotificationPool(resolvedNotifications);
     })()
       .catch(error => {
         console.error('Ошибка пересборки пула popup-уведомлений:', error);
@@ -609,7 +646,6 @@ export const useNotificationStore = defineStore('notification', () => {
 
       // Обновляем локальное состояние актуальным значением.
       unreadCount.value = result.count;
-
       return result.count;
     } catch (error) {
       // Логируем ошибку и возвращаем последнее известное значение.
