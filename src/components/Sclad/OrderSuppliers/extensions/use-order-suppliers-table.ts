@@ -261,13 +261,11 @@ const useOrderSuppliersTable = (
     stock: ModelStockOrder
   ): IOrderSuppliersItem => {
     let badgesStatus: TOrderSuppliersBadges = stock.ban ? 'pink' : 'yellow';
-    let status = stock.ban
-      ? $tt(
-          `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.archive}`
-        )
-      : $tt(
-          `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.onTheWay}`
-        );
+    const status = $tt(`orderSuppliers.table.status.${stock.status}`);
+
+    if (stock.status === EnumOrderSuppliersItemStatus.shipped) {
+      badgesStatus = 'green';
+    }
     const tooltips = getTooltipByStockOrderItems(stock.items);
 
     const name =
@@ -281,30 +279,6 @@ const useOrderSuppliersTable = (
 
     const tooltipType: TOrderTypeTooltip = stock.type;
 
-    // Проверяем каждый заказ на отгрузку
-    if (stock.items && !stock.ban) {
-      // Проходимся по каждому элементу в заказе и суммируем сколько сделано и сколько заказано
-      const sum = stock.items.reduce(
-        (acc, item) => {
-          if (item.ban) return acc;
-
-          acc.created += item.count_create;
-          acc.shipment += item.count_shipments;
-
-          return acc;
-        },
-        {
-          shipment: 0,
-          created: 0
-        }
-      );
-
-      // Если сделаного больше или равно заказаному, то заказ - отгружен
-      if (sum.created >= sum.shipment) {
-        badgesStatus = 'green';
-        status = 'Отгружено';
-      }
-    }
     return {
       badgesStatus,
       dateArrival: '-',
