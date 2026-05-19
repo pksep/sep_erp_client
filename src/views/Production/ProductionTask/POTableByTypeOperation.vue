@@ -137,19 +137,19 @@
       :id="state.entityId"
       :data-testid="`CommonTable-ModalProduct${state.entityId}`"
       :open="state.isShowProductModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalCbed
       :id="state.entityId"
       :data-testid="`CommonTable-ModalCbed${state.entityId}`"
       :open="state.isShowCbedModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalDetal
-      v-if="state.entityType === EntityTypes.detal"
       :id="state.entityId"
       :data-testid="`CommonTable-ModalDetal${state.entityId}`"
-      @unmount="state.entityType = null"
+      :open="state.isShowDetalModal"
+      @unmount-close="unmountCloseModal"
     />
   </div>
 </template>
@@ -184,7 +184,7 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers),
   getEquipments: computed(() => equipmentStore.allEquipment),
   entityId: null,
-  entityType: null,
+  isShowDetalModal: false,
   isShowProductModal: false,
   isShowCbedModal: false
 });
@@ -192,7 +192,7 @@ const state = reactive({
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
-  state.entityType = null;
+  state.isShowDetalModal = false;
   state.entityId = null;
 };
 
@@ -209,14 +209,16 @@ const handleSelectEquipment = (val: string, item) => {
 };
 
 const handleOpenEntityModal = item => {
-  state.entityType = item.typeIzd;
-
   if (item.typeIzd === EntityTypes.cbed) {
     state.isShowCbedModal = true;
   }
 
   if (item.typeIzd === EntityTypes.product) {
     state.isShowProductModal = true;
+  }
+
+  if (item.typeIzd === EntityTypes.detal) {
+    state.isShowDetalModal = true;
   }
   state.entityId = item.entity.id;
 };
@@ -241,7 +243,12 @@ onMounted(async () => {
           used: true
         });
       } else {
-        otherUsers.push({ ...user, key: user.login, value: user.login });
+        otherUsers.push({
+          ...user,
+          key: user.login,
+          value: user.login,
+          used: false
+        });
       }
     }
 
@@ -252,7 +259,16 @@ onMounted(async () => {
       });
     }
 
-    state.getUsersForMultiselect = [...responsibleUsers, ...otherUsers];
+    state.getUsersForMultiselect = [...responsibleUsers, ...otherUsers].sort(
+      (a, b) =>
+        Number(b.used) - Number(a.used) || a.login.localeCompare(b.login)
+    );
+
+    console.log(
+      'state.getEquipmentsForMultiselect',
+      state.getEquipmentsForMultiselect
+    );
+
     defaultUser.value = props.items
       .map(item => item.selectedUsers)
       .map(item =>
@@ -296,7 +312,9 @@ onMounted(async () => {
       });
     }
 
-    state.getEquipmentsForMultiselect = [...responsibleEquipments];
+    state.getEquipmentsForMultiselect = [...responsibleEquipments].sort(
+      (a, b) => a.name.localeCompare(b.name)
+    );
 
     let inx = 0;
     for (const item of props.items) {

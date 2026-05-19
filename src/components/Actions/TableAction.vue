@@ -157,24 +157,24 @@
           <ModalCbed
             :id="state.entityId"
             :open="state.isShowCbedModal"
-            @unmount="unmountCloseModal"
+            @unmount-close="unmountCloseModal"
           />
           <ModalDetal
             :id="state.entityId"
             :open="state.isShowDetalModal"
-            @unmount="unmountCloseModal"
+            @unmount-close="unmountCloseModal"
           />
 
           <ModalProduct
             :id="state.entityId"
             :open="state.isShowProductModal"
-            @unmount="unmountCloseModal"
+            @unmount-close="unmountCloseModal"
           />
 
           <ModalTechProcess
             :open="state.isShowTechProcessModal"
             :tech-process-id="state.entityId"
-            @close="unmountCloseModal"
+            @unmount-close="unmountCloseModal"
           />
 
           <ModalShipments

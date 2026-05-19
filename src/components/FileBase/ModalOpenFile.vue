@@ -612,16 +612,37 @@ const loadFile = async (): Promise<void> => {
   }
 };
 
-const setState = async () => {
-  if (!props.parametrs || !props.parametrs?.id) {
+/**
+ * Возвращает id документа из пропса `parametrs`.
+ */
+const getDocumentId = (): number | null => {
+  // Уведомления передают в модалку только числовой id документа.
+  if (typeof props.parametrs === 'number') {
+    return props.parametrs;
+  }
+
+  // Остальные сценарии проекта передают полноценную модель файла.
+  if (props.parametrs?.id) {
+    return Number(props.parametrs.id);
+  }
+
+  return null;
+};
+
+/**
+ * Заполняет состояние карточки файла данными документа.
+ */
+const setState = async (): Promise<void> => {
+  const id = getDocumentId();
+
+  if (!id) {
     closeModal();
     return;
   }
 
-  const id = props.parametrs?.id || props.parametrs;
-
   let file;
 
+  // В режиме редактирования используем уже загруженную модель без повторного запроса.
   if (props.parametrs.type_open_modal == 'edit') {
     file = props.parametrs;
   } else {
@@ -639,7 +660,12 @@ const setState = async () => {
   state.version = file.version;
   state.id = file.id;
   state.ava = file.ava;
-  state.responsibleName = props.parametrs.responible_user?.login;
+
+  state.responsibleName =
+    file.responible_user?.login ||
+    file.responsible_user?.login ||
+    props.parametrs?.responible_user?.login ||
+    '';
 
   state.accessory = file;
   await usersStore.getAllUsers({ light: true, checkedCache: false });

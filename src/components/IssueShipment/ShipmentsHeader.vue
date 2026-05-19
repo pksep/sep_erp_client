@@ -37,7 +37,8 @@
                 Удалено: 'pink',
                 Отгружено: 'green',
                 Заказано: 'orange',
-                Просрочено: 'red'
+                Просрочено: 'red',
+                [statusShipment.readyToShip]: 'green'
               }[state.getOneShipments.status]
             "
           />
@@ -107,6 +108,7 @@ import { useCompanyStore } from '@/stores/company';
 
 import type { IShipmentsHeaderProps } from './interfaces/interfaces';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { statusShipment } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<IShipmentsHeaderProps>(), {
   dataTestid: 'ShipmentsHeader'

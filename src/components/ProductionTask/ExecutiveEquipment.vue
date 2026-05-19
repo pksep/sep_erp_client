@@ -20,176 +20,12 @@
         :data-testid="`${dataTestid}-Table-ColumnPopover`"
       />
 
-      <!-- № -->
       <col
-        v-if="visibleColumns.includes(tablesEnumConfig.number)"
-        style="width: 68px"
-        :data-testid="`${dataTestid}-Table-ColumnNumber`"
-      />
-
-      <!-- № ПЗ -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.productionTaskId)"
-        style="width: 90px"
-        :data-testid="`${dataTestid}-Table-ColumnNumberPZ`"
-      />
-
-      <!-- Оборудование -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.responsibleEquipment)"
-        style="width: 140px"
-        :data-testid="`${dataTestid}-Table-Equipment`"
-      />
-
-      <!-- Дата выполнения -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)"
-        style="width: 110px"
-        :data-testid="`${dataTestid}-Table-ColumnDate`"
-      />
-
-      <!-- Описание -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.description)"
-        style="width: 150px"
-        :data-testid="`${dataTestid}-Table-ColumnDescription`"
-      />
-
-      <!-- Создать отметку -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
-        class="no-print"
-        style="width: 80px"
-        :data-testid="`${dataTestid}-Table-ColumnCreateMark`"
-      />
-
-      <!-- тип -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.entityType)"
-        style="width: 60px"
-        :data-testid="`${dataTestid}-Table-ColumnType`"
-      />
-
-      <!-- Изображение -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.image)"
-        class="executive-equipment__col_image"
-        style="width: 140px"
-        :data-testid="`${dataTestid}-Table-ColumnImage`"
-      />
-
-      <!-- Обозначение -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-        style="width: 140px"
-        :data-testid="`${dataTestid}-Table-ColumnDesignation`"
-      />
-
-      <!-- Наименование -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.name)"
-        style="width: 200px"
-        :data-testid="`${dataTestid}-Table-ColumnName`"
-      />
-
-      <!-- Начало работ по операции -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
-        style="width: 100px"
-        :data-testid="`${dataTestid}-Table-ColumnTime`"
-      />
-
-      <!-- Дата требуемой готовности на операцию -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
-        style="width: 110px"
-        :data-testid="`${dataTestid}-Table-ColumnStartTime`"
-      />
-
-      <!-- Дата планируемой готовности на операцию -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
-        style="width: 120px"
-        :data-testid="`${dataTestid}-Table-ColumnReadyTime`"
-      />
-
-      <!-- Дельта по времени -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.deltaTime)"
-        style="width: 100px"
-        :data-testid="`${dataTestid}-Table-ColumnDeltaTime`"
-      />
-
-      <!-- Кол-во заказанное по ПЗ -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
-        style="width: 120px"
-        :data-testid="`${dataTestid}-Table-ColumnQuantity`"
-      />
-
-      <!-- Осталось сделать -->
-      <col
-        v-if="
-          visibleColumns.includes(tablesEnumConfig.remainingByProductionTask)
-        "
-        style="width: 100px"
-        :data-testid="`${dataTestid}-Table-ColumnQuantityLeft`"
-      />
-
-      <!-- Время на изготовление ч/мин  -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.timeToProduction)"
-        style="width: 140px"
-        :data-testid="`${dataTestid}-Table-ColumnTimePerMinute`"
-      />
-
-      <!-- Операции -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
-        style="width: 100px"
-        :data-testid="`${dataTestid}-Table-ColumnOperations`"
-      />
-
-      <!-- Предыдущая операция -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.prevOperation)"
-        style="width: 150px"
-        :data-testid="`${dataTestid}-Table-ColumnPreviousOperation`"
-      />
-
-      <!-- Текущая операция -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.currentOperation)"
-        style="width: 130px"
-        :data-testid="`${dataTestid}-Table-ColumnCurrentOperation`"
-      />
-
-      <!-- Следующая операция -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.nextOperation)"
-        style="width: 130px"
-        :data-testid="`${dataTestid}-Table-ColumnNextOperation`"
-      />
-
-      <!-- Дата исполнения -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
-        style="width: 110px"
-        :data-testid="`${dataTestid}-Table-ColumnExecutorDate`"
-      />
-
-      <!-- Время ч/мин -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-        style="width: 130px"
-        :data-testid="`${dataTestid}-Table-ColumnTimePerMinute`"
-      />
-
-      <!-- Кол-во, собрано -->
-      <col
-        v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
-        style="width: 100px"
-        :data-testid="`${dataTestid}-Table-ColumnQuantity`"
+        v-for="column in sortedColgroupItems"
+        :key="column.key"
+        :class="column.colClass"
+        :data-testid="`${dataTestid}-Table-Column${column.key}`"
+        :style="{ width: `${column.width}px` }"
       />
     </template>
 
@@ -212,319 +48,36 @@
           :data-testid="`${dataTestid}-HeadRow1-ThPopover`"
         />
 
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.number)"
-          class="executive-table__th executive-table__th_number"
-          data-tour-id="ExecutiveTable-Th-Number"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.number)
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
-        >
-          №
-        </YTableTh>
+        <template v-for="headItem in sortedHeaderItems" :key="headItem.key">
+          <YTableTh
+            v-if="headItem.type === 'column'"
+            class="executive-table__th"
+            rowspan="2"
+            :class="[
+              headItem.column.headerClass,
+              { 'selected-th': selectedColumns?.has(headItem.column.key) }
+            ]"
+            :data-testid="`${dataTestid}-HeadRow1-Th${headItem.column.key}`"
+            :data-tour-id="headItem.dataTestid"
+          >
+            {{ headItem.column.headerLabel() }}
+          </YTableTh>
 
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.productionTaskId)"
-          class="executive-table__th executive-table__th_pt"
-          data-tour-id="ExecutiveTable-Th-NumberPT"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.productionTaskId
-            )
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
-        >
-          № ПЗ
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.responsibleEquipment)"
-          class="executive-table__th executive-table__th_equipment"
-          data-tour-id="ExecutiveTable-Th-Equipment"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.responsibleEquipment
-            )
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThEquipment`"
-        >
-          Оборудование
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.productionTaskDueDate)"
-          class="executive-table__th executive-table__th_date-execute"
-          data-tour-id="ExecutiveTable-Th-DateExecute"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.productionTaskDueDate
-            )
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
-        >
-          Дата выполнения
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.description)"
-          class="executive-table__th executive-table__th_description"
-          data-tour-id="ExecutiveTable-Th-Description"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.description)
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
-        >
-          Описание
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
-          id="executive-table__th_mark"
-          class="executive-table__th executive-table__th_mark"
-          data-tour-id="ExecutiveTable-Th-Mark"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.createMarkLabel)
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThMark`"
-        >
-          Создать отметку
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.entityType)"
-          class="executive-table__th executive-table__th_type"
-          data-tour-id="ExecutiveTable-Th-Type"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.entityType)
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThType`"
-        >
-          Тип
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.image)"
-          class="executive-table__th executive-table__th_image"
-          data-tour-id="ExecutiveTable-Th-Image"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.image)
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThImage`"
-        >
-          Изображение
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-          class="executive-table__th executive-table__th_designation"
-          data-tour-id="ExecutiveTable-Th-Designation"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.designation)
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThDesignation`"
-        >
-          Обозначение
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.name)"
-          class="executive-table__th executive-table__th_name"
-          data-tour-id="ExecutiveTable-Th-Name"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.name)
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThName`"
-        >
-          Наименование
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
-          class="executive-table__th executive-table__th_startTime"
-          data-tour-id="ExecutiveTable-Th-StartTime"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.startTime)
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThRequiredTime`"
-        >
-          Начало работ по операции
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)"
-          class="executive-table__th executive-table__th_required-time"
-          data-tour-id="ExecutiveTable-Th-RequiredTime"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.calculatedCreateTime
-            )
-          }"
-        >
-          Дата Требуемой готовности на операцию
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)"
-          class="executive-table__th executive-table__th_calculated-date"
-          data-tour-id="ExecutiveTable-Th-CalculatedDate"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.calculateNeedsTime
-            )
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThCalculatedDate`"
-        >
-          Дата планируемой готовности на операцию
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.deltaTime)"
-          class="executive-table__th executive-table__th_delta-time"
-          data-tour-id="ExecutiveTable-Th-DeltaTime"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.deltaTime)
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThDeltaTme`"
-        >
-          Дельта по времени
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
-          class="executive-table__th executive-table__th_count-by-production-task"
-          data-tour-id="ExecutiveTable-Th-CountByProductionTask"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.orderedByProduction
-            )
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThCountByProductionTask`"
-        >
-          Кол-во заказанное по ПЗ
-        </YTableTh>
-
-        <YTableTh
-          v-if="
-            visibleColumns.includes(tablesEnumConfig.remainingByProductionTask)
-          "
-          class="executive-table__th executive-table__th_remaining"
-          data-tour-id="ExecutiveTable-Th-Remaining"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.remainingByProductionTask
-            )
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThRemaining`"
-        >
-          Осталось сделать
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.timeToProduction)"
-          class="executive-table__th executive-table__th_time-to-prepare"
-          data-tour-id="ExecutiveTable-Th-TimeToPrepare"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.timeToProduction
-            )
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThTimeToPrepare`"
-        >
-          Время на изготовление ч/мин
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.operationsLength)"
-          class="executive-table__th executive-table__th_operation"
-          data-tour-id="ExecutiveTable-Th-Operation"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.operationsLength
-            )
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThOperation`"
-        >
-          Операции
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.prevOperation)"
-          class="executive-table__th executive-table__th_prev-operation"
-          data-tour-id="ExecutiveTable-Th-PrevOperation"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.prevOperation)
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThPrevOperation`"
-        >
-          Предыдущая операция
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.currentOperation)"
-          class="executive-table__th executive-table__th_current-operation"
-          data-tour-id="ExecutiveTable-Th-CurrentOperation"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.currentOperation
-            )
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThCurrentOperation`"
-        >
-          Текущая операция
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.nextOperation)"
-          class="executive-table__th executive-table__th_next-operation"
-          data-tour-id="ExecutiveTable-Th-NextOperation"
-          rowspan="2"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.nextOperation)
-          }"
-          :data-testid="`${dataTestid}-HeadRow1-ThNextOperation`"
-        >
-          Следующая операция
-        </YTableTh>
-
-        <YTableTh
-          v-if="
-            visibleColumns.includes(tablesEnumConfig.totalTimePerItem) ||
-            visibleColumns.includes(tablesEnumConfig.totalTime) ||
-            visibleColumns.includes(tablesEnumConfig.totalRemainingTime)
-          "
-          class="executive-table__th executive-table__th_mark-of-completion"
-          :class="{
-            'selected-th':
-              selectedColumns.has(tablesEnumConfig.totalRemainingTime) ||
-              selectedColumns.has(tablesEnumConfig.totalTimePerItem) ||
-              selectedColumns.has(tablesEnumConfig.totalTime)
-          }"
-          :colspan="markCountColumn"
-          :data-testid="`${dataTestid}-HeadRow1-ThMarkOfCompletion`"
-        >
-          Отметки о выполнении
-        </YTableTh>
+          <YTableTh
+            v-else
+            class="executive-table__th executive-table__th_mark-of-completion"
+            rowspan="1"
+            :class="{
+              'selected-th': markColumnItems.some(column =>
+                selectedColumns?.has(column.key)
+              )
+            }"
+            :colspan="markCountColumn"
+            :data-testid="`${dataTestid}-HeadRow1-ThMarkOfCompletion`"
+          >
+            Отметки о выполнении
+          </YTableTh>
+        </template>
       </YHeadTableRow>
 
       <YHeadTableRow
@@ -532,43 +85,17 @@
         :data-testid="`${dataTestid}-HeadRow2`"
       >
         <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.totalTimePerItem)"
-          class="executive-table__th executive-table__th_date-execution"
-          data-tour-id="ExecutiveTable-Th-DateExecuteMark"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.totalTimePerItem
-            )
-          }"
-          :data-testid="`${dataTestid}-HeadRow2-ThDateExecute`"
+          v-for="column in markColumnItems"
+          :key="column.key"
+          class="executive-table__th"
+          :class="[
+            column.headerClass,
+            { 'selected-th': selectedColumns?.has(column.key) }
+          ]"
+          :data-testid="`${dataTestid}-HeadRow2-Th${column.key}`"
+          :data-tour-id="column.dataTestId"
         >
-          Дата исполнения
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-          class="executive-table__th executive-table__th_time-execution"
-          data-tour-id="ExecutiveTable-Th-TimeExecuteMark"
-          :class="{
-            'selected-th': selectedColumns.has(tablesEnumConfig.totalTime)
-          }"
-          :data-testid="`${dataTestid}-HeadRow2-ThTimeExecute`"
-        >
-          Время ч/мин
-        </YTableTh>
-
-        <YTableTh
-          v-if="visibleColumns.includes(tablesEnumConfig.totalRemainingTime)"
-          class="executive-table__th executive-table__th_count-complited"
-          data-tour-id="ExecutiveTable-Th-CountComplitedMark"
-          :class="{
-            'selected-th': selectedColumns.has(
-              tablesEnumConfig.totalRemainingTime
-            )
-          }"
-          :data-testid="`${dataTestid}-HeadRow2-ThCountComplited`"
-        >
-          Кол-во, собрано
+          {{ column.headerLabel() }}
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -659,550 +186,12 @@
                 </div>
               </YTableTd>
 
-              <!-- № -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.number)"
-                class="executive-table__td center"
-                :data-testid="`${dataTestid}-Row${item.id}-Number`"
+              <template
+                v-for="column in sortedColumnItemsBody"
+                :key="column.key"
               >
-                {{ idx + 1 }}
-              </YTableTd>
-
-              <!-- № ПЗ -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.productionTaskId)
-                "
-                class="executive-table__td center"
-                :data-testid="`${dataTestid}-Row${item.id}-Number`"
-              >
-                {{ item.productionTaskId }}
-              </YTableTd>
-
-              <!-- Оборудование -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.responsibleEquipment)
-                "
-                class="executive-table__td center"
-                :data-testid="`${dataTestid}-Row${item.id}-Equipment`"
-              >
-                <YBaseFilter
-                  class="executive-table__equipment-filter"
-                  is-search
-                  is-use-anchor
-                  :options="
-                    stateEquipment.optionsByTypeOperationId[
-                      item.currentOperation.typeOperationId
-                    ] || []
-                  "
-                  @change="
-                    (id: string) =>
-                      handleChangeExecuter(item.operationPosId, id)
-                  "
-                  @unmount-open.once="
-                    handleLoadOptionsEquipment(
-                      item.currentOperation.typeOperationId
-                    )
-                  "
-                  @unmount-pagination="
-                    paginate(item.currentOperation.typeOperationId)
-                  "
-                >
-                  <template #body="slotBodyProps">
-                    <div
-                      v-if="item.executerEntity"
-                      class="executive-table__executer-wrapper"
-                    >
-                      <div
-                        class="executive-table__executer link"
-                        @click="handleClickOnExecuter(item)"
-                      >
-                        {{ item?.executerEntity?.label }}
-                      </div>
-
-                      <YButton
-                        class="executive-table__executer-button"
-                        size="little"
-                        type="secondary"
-                        @click="
-                          () => {
-                            handleResetExecuter(item.operationPosId);
-                            slotBodyProps.closeOpenList();
-                          }
-                        "
-                      >
-                        <YIcon
-                          class="executive-table__executer-icon"
-                          height="16"
-                          name="reset"
-                          width="16"
-                        />
-                      </YButton>
-                    </div>
-
-                    <div v-else class="executive-table__executer-empty">
-                      <YButton
-                        class="executive-table__executer-button"
-                        size="little"
-                        type="secondary"
-                        @click="slotBodyProps.closeOpenList"
-                      >
-                        Выбрать
-                      </YButton>
-                    </div>
-                  </template>
-                </YBaseFilter>
-              </YTableTd>
-
-              <!-- Дата выполнения -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(
-                    tablesEnumConfig.productionTaskDueDate
-                  )
-                "
-                class="executive-table__td center"
-                :data-testid="`${dataTestid}-Row${item.id}-Number`"
-              >
-                {{ item.dateExecution }}
-              </YTableTd>
-
-              <!-- Описание -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.description)"
-                class="executive-table__td"
-                :data-testid="`${dataTestid}-Row${item.id}-Number`"
-              >
-                {{ item.positionDescription }}
-              </YTableTd>
-
-              <!-- Создать отметку -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
-                id="executive-table__td_mark"
-                class="executive-table__td"
-                :data-testid="`${dataTestid}-Row${item.id}-CreateMark`"
-              >
-                <div
-                  class="executive-table__wrapper"
-                  :data-testid="`${dataTestid}-Row${item.id}-CreateMark-Wrapper`"
-                >
-                  <YButton
-                    class="executive-table__button"
-                    type="ghost"
-                    :data-testid="`${dataTestid}-Row${item.id}-CreateMark-Button`"
-                    @click="handleClickCreateMark(item)"
-                  >
-                    <YIcon
-                      class="executive-table__icon"
-                      height="16"
-                      name="open-document"
-                      width="16"
-                      :data-testid="`${dataTestid}-Row${item.id}-CreateMark-Button-Icon`"
-                    />
-                  </YButton>
-                </div>
-              </YTableTd>
-
-              <!-- Тип -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.entityType)"
-                class="executive-table__td"
-                :data-testid="`${dataTestid}-Row${item.id}-Type`"
-              >
-                <div
-                  class="executive-table__wrapper"
-                  :data-testid="`${dataTestid}-Row${item.id}-Type-Wrapper`"
-                >
-                  <YBadges
-                    class="executive-table__badges"
-                    type="contrast-blue"
-                    disabled
-                    :data-testid="`${dataTestid}-Row${item.id}-Type-Badges`"
-                    :text="item.typeLabel"
-                  />
-                </div>
-              </YTableTd>
-
-              <!-- Изображение -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.image)"
-                class="executive-table__td"
-                :data-testid="`${dataTestid}-Row${item.id}-Image`"
-              >
-                <div
-                  class="executive-table__wrapper"
-                  :data-testid="`${dataTestid}-Row${item.id}-Image-Wrapper`"
-                >
-                  <TableImage
-                    class="executive-table__table-image"
-                    :ava-alt="item.name"
-                    :ava-path="item.image"
-                    :data-testid="`${dataTestid}-Row${item.id}-Image-TableImage`"
-                    :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
-                  />
-                </div>
-              </YTableTd>
-
-              <!-- Обозначение -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-                class="executive-table__td"
-                :data-testid="`${dataTestid}-Row${item.id}-Designation`"
-              >
-                {{ item.designation }}
-              </YTableTd>
-
-              <!-- Наименование -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.name)"
-                class="executive-table__td link"
-                :data-testid="`${dataTestid}-Row${item.id}-Name`"
-                @click.stop="handleClickName(item)"
-              >
-                <TableNameCell
-                  :attention="item.attention"
-                  :data-testid="`${dataTestid}-Row${item.id}-Name-TableNameCell`"
-                  :description="item?.description"
-                  :discontinued="item.discontinued"
-                >
-                  {{ item.name }}
-                </TableNameCell>
-              </YTableTd>
-
-              <!-- Начало работ по операции -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
-                class="executive-table__td center"
-                :class="[
-                  getStartTimeClass(item.startTime, item.firstPlanReadyDate)
-                ]"
-                :data-testid="`${dataTestid}-Row${item.id}-RequiredTime`"
-              >
-                {{ item?.startTime || '-' }}
-
-                <TableTimeAttentionIcon
-                  v-if="
-                    getStartTimeClass(item.startTime, item.firstPlanReadyDate)
-                  "
-                  class="executive-table__icon_time"
-                  :tooltip="
-                    getDateTooltip([
-                      [
-                        getCheckLateStartTime(item.startTime),
-                        DateAlertMessage.earlyStartTime
-                      ],
-                      [
-                        getCheckOverlayStartTime(
-                          item.startTime,
-                          item.firstPlanReadyDate
-                        ),
-                        DateAlertMessage.earlyStartTimeOperation
-                      ]
-                    ])
-                  "
-                />
-              </YTableTd>
-
-              <!-- Дата Требуемой готовности на операцию -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)
-                "
-                class="executive-table__td center"
-                :data-testid="`${dataTestid}-Row${item.id}-DateShipment`"
-              >
-                {{
-                  item.requiredTime
-                    ? getLocalDateAndTime(item.requiredTime, true)
-                    : '-'
-                }}
-              </YTableTd>
-
-              <!-- Дата планируемой готовности на операцию -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)
-                "
-                class="executive-table__td center"
-                :class="{
-                  'executive-table__td_danger': getAlertDateClass(
-                    item.calculatedTime,
-                    item.requiredTime
-                  ),
-                  color_red: getAlertIsNotExistMainTime(item.operationArr)
-                }"
-              >
-                {{
-                  item.calculatedTime
-                    ? getLocalDateAndTime(item.calculatedTime, true)
-                    : '-'
-                }}
-
-                <TableTimeAttentionIcon
-                  v-if="
-                    getAlertDateClass(item.calculatedTime, item.requiredTime)
-                  "
-                  class="executive-table__icon_time"
-                  :tooltip="
-                    getDateTooltip([
-                      [
-                        getAlertDateClass(
-                          item.calculateNeedsTime,
-                          item.calculatedCreateTime
-                        ),
-                        DateAlertMessage.latePlaned
-                      ]
-                    ])
-                  "
-                />
-
-                <TableIsNotExistTimeIcon
-                  v-if="getAlertIsNotExistMainTime(item.operationArr)"
-                  class="executive-table__icon executive-table__icon_not-exist"
-                />
-              </YTableTd>
-
-              <!-- Дельта по времени -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.deltaTime)"
-                class="executive-table__td center"
-                :data-testid="`${dataTestid}-Row${item.id}-DeltaTime`"
-              >
-                {{ item.deltaTime }}
-              </YTableTd>
-
-              <!-- Кол-во заказанное по ПЗ -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.orderedByProduction)
-                "
-                class="executive-table__td center"
-                :data-testid="`${dataTestid}-Row${item.id}-CountByProductionTask`"
-              >
-                {{ item.countByProductionTask }}
-              </YTableTd>
-
-              <!-- Осталось сделать -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(
-                    tablesEnumConfig.remainingByProductionTask
-                  )
-                "
-                class="executive-table__td center"
-                :data-testid="`${dataTestid}-Row${item.id}-Remaining`"
-              >
-                {{ item.remaining }}</YTableTd
-              >
-
-              <!-- Время на изготовление ч/мин -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.timeToProduction)
-                "
-                class="executive-table__td center"
-                :data-testid="`${dataTestid}-Row${item.id}-TimeToPrepare`"
-              >
-                {{ item.timeToPrepare }}
-              </YTableTd>
-
-              <!-- Операции -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.operationsLength)
-                "
-                class="executive-table__td center link"
-                :data-testid="`${dataTestid}-Row${item.id}-Operation`"
-                @click="handleClickOperation(item)"
-              >
-                {{ item.operation }}
-              </YTableTd>
-
-              <!-- Предыдущая операция -->
-              <TableTdOperationExtension
-                v-if="visibleColumns.includes(tablesEnumConfig.prevOperation)"
-                :id="item?.prevOperation?.id"
-                class="executive-table__td"
-                :count="item?.prevOperation?.total"
-                :data-testid="`${dataTestid}-Row${item.id}-PrevOperation`"
-                :date-execute="item?.prevOperation?.dateExecute"
-                :execution-time="item?.prevOperation?.executionTime"
-                :finished-count="item?.prevOperation?.complited"
-                :is-correct-date="item?.prevOperation?.isCorrectDate"
-                :is-has-material="item?.prevOperation?.isHasMaterial"
-                :is-show-material-info="
-                  item.type === IzdType.detal &&
-                  item?.prevOperation?.id === item?.operationArr[0]?.id
-                "
-                :main-time="item?.prevOperation?.mainTime"
-                @unmount-click="
-                  operationId =>
-                    handleClickOnOperation(
-                      operationId,
-                      item.productionTaskId,
-                      item?.id,
-                      item.type === IzdType.detal
-                        ? StockOrderType.metall
-                        : StockOrderType.ass,
-                      item.countByProductionTask || 0
-                    )
-                "
-              >
-                {{ item.prevOperation.name }}
-              </TableTdOperationExtension>
-
-              <!-- Текущая операция -->
-              <TableTdOperationExtension
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.currentOperation)
-                "
-                :id="item?.currentOperation?.id"
-                class="executive-table__td"
-                :count="item?.currentOperation?.total"
-                :data-testid="`${dataTestid}-Row${item.id}-CurrentOperation`"
-                :date-execute="item?.currentOperation?.dateExecute"
-                :execution-time="item?.currentOperation?.executionTime"
-                :finished-count="item?.currentOperation?.complited"
-                :is-correct-date="item?.currentOperation?.isCorrectDate"
-                :is-has-material="item?.currentOperation?.isHasMaterial"
-                :is-show-material-info="
-                  item.type === IzdType.detal &&
-                  item?.currentOperation?.id === item?.operationArr[0]?.id
-                "
-                :main-time="item?.currentOperation?.mainTime"
-                @unmount-click="
-                  operationId =>
-                    handleClickOnOperation(
-                      operationId,
-                      item.productionTaskId,
-                      item?.id,
-                      item.type === IzdType.detal
-                        ? StockOrderType.metall
-                        : StockOrderType.ass,
-                      item.countByProductionTask || 0
-                    )
-                "
-              >
-                {{ item.currentOperation.name }}
-              </TableTdOperationExtension>
-
-              <!-- Следующая операция -->
-              <TableTdOperationExtension
-                v-if="visibleColumns.includes(tablesEnumConfig.nextOperation)"
-                :id="item?.nextOperation?.id"
-                class="executive-table__td"
-                :count="item?.nextOperation?.total"
-                :data-testid="`${dataTestid}-Row${item.id}-NextOperation`"
-                :date-execute="item?.nextOperation?.dateExecute"
-                :execution-time="item?.nextOperation?.executionTime"
-                :finished-count="item?.nextOperation?.complited"
-                :is-correct-date="item?.nextOperation?.isCorrectDate"
-                :is-has-material="item?.nextOperation?.isHasMaterial"
-                :main-time="item?.nextOperation?.mainTime"
-                @unmount-click="
-                  operationId =>
-                    handleClickOnOperation(
-                      operationId,
-                      item.productionTaskId,
-                      item?.id,
-                      item.type === IzdType.detal
-                        ? StockOrderType.metall
-                        : StockOrderType.ass,
-                      item.countByProductionTask || 0
-                    )
-                "
-              >
-                {{ item.nextOperation.name }}
-              </TableTdOperationExtension>
-
-              <!-- marks -->
-              <YTableTd
-                v-if="markCountColumn"
-                class="executive-table__td center p-0"
-                :colspan="markCountColumn"
-                :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks`"
-              >
-                <div
-                  v-if="item.marks.length"
-                  class="marks"
-                  :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div`"
-                >
-                  <div
-                    v-for="(mark, idx) in item.marks"
-                    :key="idx"
-                    :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Mark${mark.id}`"
-                    @click="handleClickMark(item, mark)"
-                  >
-                    <div
-                      v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-                      class="center_block executive-table__date-execution-mark"
-                      :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Mark${mark.id}-DateExecute`"
-                    >
-                      {{ mark.dateExecution }}
-                    </div>
-
-                    <div
-                      v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-                      class="center_block executive-table__time-mark"
-                      :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Mark${mark.id}-TimeExecute`"
-                    >
-                      {{ mark.timeExecution }}
-                    </div>
-
-                    <div
-                      v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-                      class="center_block executive-table__complited-mark"
-                      :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Mark${mark.id}-CountComplited`"
-                    >
-                      {{ mark.countComplited }}
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  v-else
-                  class="marks"
-                  :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div`"
-                >
-                  <div
-                    :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Empty`"
-                  >
-                    <div
-                      v-if="
-                        visibleColumns.includes(
-                          tablesEnumConfig.totalTimePerItem
-                        )
-                      "
-                      class="center_block executive-table__date-execution-mark"
-                      :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Empty-DateExecute`"
-                    >
-                      -
-                    </div>
-
-                    <div
-                      v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-                      class="center_block executive-table__time-mark"
-                      :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Empty-TimeExecute`"
-                    >
-                      -
-                    </div>
-
-                    <div
-                      v-if="
-                        visibleColumns.includes(
-                          tablesEnumConfig.totalRemainingTime
-                        )
-                      "
-                      class="center_block executive-table__complited-mark"
-                      :data-testid="`${dataTestid}-Tbody-Row${item}-TdMarks-Div-Empty-CountComplited`"
-                    >
-                      -
-                    </div>
-                  </div>
-                </div>
-              </YTableTd>
+                <component :is="column.render({ item, idx })" />
+              </template>
             </template>
 
             <template #skeleton>
@@ -1216,232 +205,24 @@
                 <YSkeleton class="executive-table__skeleton" />
               </YTableTd>
 
-              <!-- № -->
               <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.number)"
+                v-for="column in sortedColgroupItems"
+                :key="column.key"
                 class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- № ПЗ -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.productionTaskId)
-                "
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Оборудование -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.responsibleEquipment)
-                "
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Дата выполнения -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(
-                    tablesEnumConfig.productionTaskDueDate
-                  )
-                "
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Описание -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.description)"
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Создать отметку -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.createMarkLabel)"
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Тип -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.entityType)"
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Изображение -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.image)"
-                class="executive-table__td no-print"
+                :class="{
+                  'executive-table__td_operation': isOperationColumn(column.key)
+                }"
               >
                 <YSkeleton
-                  class="executive-table__skeleton executive-table__skeleton_image"
+                  class="executive-table__skeleton"
+                  :class="{
+                    'executive-table__skeleton_image':
+                      column.key === tablesEnumConfig.image,
+                    'executive-table__skeleton_operation': isOperationColumn(
+                      column.key
+                    )
+                  }"
                 />
-              </YTableTd>
-
-              <!-- Обозначение -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.designation)"
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Наименование -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.name)"
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Начало работ по операции -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.startTime)"
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Дата требуемой готовности на операцию -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.calculatedCreateTime)
-                "
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Дата планируемой готовности на операцию -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.calculateNeedsTime)
-                "
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Дельта по времени -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.deltaTime)"
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Кол-во заказнное по ПЗ -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.orderedByProduction)
-                "
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Осталось сделать -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(
-                    tablesEnumConfig.remainingByProductionTask
-                  )
-                "
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Время на изготовление ч/мин -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.timeToProduction)
-                "
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Операции -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.operationsLength)
-                "
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Предыдущая операция -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.prevOperation)"
-                class="executive-table__td executive-table__td_operation no-print"
-              >
-                <YSkeleton
-                  class="executive-table__skeleton executive-table__skeleton_operation"
-                />
-              </YTableTd>
-
-              <!-- Текущая операция -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.currentOperation)
-                "
-                class="executive-table__td executive-table__td_operation no-print"
-              >
-                <YSkeleton
-                  class="executive-table__skeleton executive-table__skeleton_operation"
-                />
-              </YTableTd>
-
-              <!-- Следующая операция -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.nextOperation)"
-                class="executive-table__td executive-table__td_operation no-print"
-              >
-                <YSkeleton
-                  class="executive-table__skeleton executive-table__skeleton_operation"
-                />
-              </YTableTd>
-
-              <!-- Дата исполнения -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.totalTimePerItem)
-                "
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Время ч/мин -->
-              <YTableTd
-                v-if="visibleColumns.includes(tablesEnumConfig.totalTime)"
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
-              </YTableTd>
-
-              <!-- Кол-во, собрано -->
-              <YTableTd
-                v-if="
-                  visibleColumns.includes(tablesEnumConfig.totalRemainingTime)
-                "
-                class="executive-table__td no-print"
-              >
-                <YSkeleton class="executive-table__skeleton" />
               </YTableTd>
             </template>
           </YTableRow>
@@ -1453,40 +234,14 @@
         class="executive-table__row executive-table__row_result no-print"
       >
         <YTableTd
-          class="executive-table__td executive-table__td_bold"
-          :colspan="mainCountColumn"
-        >
-          Итого:
-        </YTableTd>
-
-        <YTableTd
-          v-if="
-            visibleColumns.includes(tablesEnumConfig.remainingByProductionTask)
-          "
-          class="executive-table__td center"
-        >
-          {{ totalInfo?.remainingForPt || 0 }}
-        </YTableTd>
-
-        <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.orderedByProduction)"
-          class="executive-table__td center"
-        >
-          {{ totalInfo?.remaining || 0 }}
-        </YTableTd>
-
-        <YTableTd
-          v-if="visibleColumns.includes(tablesEnumConfig.timeToProduction)"
-          class="executive-table__td center"
-        >
-          {{ getTimeFromMinute(totalInfo?.timeToPrepare || 0) }}
-        </YTableTd>
-
-        <YTableTd
-          v-if="isExistCountColumns"
+          v-for="cell in resultRowCells"
+          :key="cell.key"
           class="executive-table__td"
-          :colspan="afterCalcCountColumns"
-        />
+          :class="cell.classes"
+          :colspan="cell.colspan"
+        >
+          {{ cell.value }}
+        </YTableTd>
       </YTableRow>
 
       <Teleport to="body">
@@ -1494,7 +249,7 @@
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalCbed`"
           :open="state.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalShipmentsToIzed
@@ -1516,14 +271,14 @@
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalProduct`"
           :open="state.isShowProductModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalDetal
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalDetal`"
           :open="state.isShowDetalModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking
@@ -1614,7 +369,7 @@ import {
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
-import { computed, reactive, useTemplateRef, watch } from 'vue';
+import { computed, h, reactive, useTemplateRef, watch } from 'vue';
 import draggableComponent from 'vuedraggable';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
@@ -1622,7 +377,19 @@ import { DateAlertMessage } from '@/utils/enums';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
-import { Table } from '@pksep/yui';
+import {
+  Badges,
+  BadgesTypeEnum,
+  BaseFilter,
+  Button,
+  ButtonTypeEnum,
+  Icon,
+  IconNameEnum,
+  SizesEnum,
+  Table,
+  TableTd
+} from '@pksep/yui';
+import { ITableSortItem } from '@/UI/interfaces/interfaces';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -1630,7 +397,8 @@ defineOptions({
 
 const props = withDefaults(defineProps<IExecutiveTableProps>(), {
   isShowExtensionTime: false,
-  searchValue: ''
+  searchValue: '',
+  sortArr: () => productionTaskByEquipmentTableConfig
 });
 
 const emit = defineEmits<IExecutiveEquipmentEmit>();
@@ -1699,43 +467,38 @@ const markColumns = [
   tablesEnumConfig.totalRemainingTime
 ];
 
-const beforeCalcTimeColumns = [
-  tablesEnumConfig.number,
-  tablesEnumConfig.productionTaskId,
-  tablesEnumConfig.responsibleEquipment,
-  tablesEnumConfig.productionTaskDueDate,
-  tablesEnumConfig.description,
-  tablesEnumConfig.createMarkLabel,
-  tablesEnumConfig.entityType,
-  tablesEnumConfig.image,
-  tablesEnumConfig.designation,
-  tablesEnumConfig.name,
-  tablesEnumConfig.startTime,
-  tablesEnumConfig.calculatedCreateTime,
-  tablesEnumConfig.calculateNeedsTime,
-  tablesEnumConfig.deltaTime
-];
+type ExecutiveEquipmentColumn = ITableSortItem<tablesEnumConfig> & {
+  colClass?: string;
+  headerClass?: string;
+};
 
-const afterCalcTimeColumns = [
-  tablesEnumConfig.operationsLength,
-  tablesEnumConfig.prevOperation,
-  tablesEnumConfig.currentOperation,
-  tablesEnumConfig.nextOperation,
-  tablesEnumConfig.totalTimePerItem,
-  tablesEnumConfig.totalTime,
-  tablesEnumConfig.totalRemainingTime
-];
+type ExecutiveEquipmentHeaderItem =
+  | {
+      column: ExecutiveEquipmentColumn;
+      dataTestid?: string;
+      key: tablesEnumConfig;
+      type: 'column';
+    }
+  | {
+      key: 'marks';
+      type: 'marks';
+    };
+
+type ExecutiveEquipmentResultCell = {
+  classes: string[];
+  colspan: number;
+  key: string;
+  value: number | string;
+};
+
+type ExecutiveEquipmentRenderData = {
+  idx: number;
+  item: IExecutiveTableItem;
+};
 
 const markCountColumn = computed(() => {
   return markColumns.filter(item => visibleColumns.value.includes(item)).length;
 });
-
-const isExistCountColumns = computed(
-  () =>
-    visibleColumns.value.includes(tablesEnumConfig.remainingByProductionTask) ||
-    visibleColumns.value.includes(tablesEnumConfig.orderedByProduction) ||
-    visibleColumns.value.includes(tablesEnumConfig.timeToProduction)
-);
 
 const dynamicCountColumn = computed<number>(() => {
   let count = visibleColumns.value.length;
@@ -1745,33 +508,1109 @@ const dynamicCountColumn = computed<number>(() => {
   return count;
 });
 
-const mainCountColumn = computed(() => {
-  let count = dynamicCountColumn.value;
-
-  if (isExistCountColumns.value) {
-    count = 2;
-
-    visibleColumns.value.forEach(item => {
-      if (beforeCalcTimeColumns.includes(item)) count++;
-    });
-  }
-
-  return count;
-});
-const afterCalcCountColumns = computed(() => {
-  let count = 0;
-  visibleColumns.value.forEach(item => {
-    if (afterCalcTimeColumns.includes(item)) count++;
-  });
-  return count;
-});
-
 const visibleColumns = computed<tablesEnumConfig[]>(
   () =>
     configTables.value?.production_task_by_equipment
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || productionTaskByEquipmentTableConfig
 );
+
+/**
+ * Рендерит простую td-ячейку таблицы.
+ * @param classes - Css-классы ячейки.
+ * @param testId - Значение data-testid.
+ * @param value - Содержимое ячейки.
+ * @returns VNode ячейки таблицы.
+ */
+const renderSimpleCell = (
+  classes: string | string[],
+  testId: string,
+  value: number | string
+) => {
+  // TableTd используется как компонент yui, чтобы основной template рендерил component.
+  return h(
+    TableTd,
+    {
+      class: classes,
+      'data-testid': testId
+    },
+    () => value
+  );
+};
+
+/**
+ * Рендерит ячейку выбора оборудования.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки оборудования.
+ */
+const renderEquipmentCell = (data: ExecutiveEquipmentRenderData) => {
+  return h(
+    TableTd,
+    {
+      class: 'executive-table__td center',
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-Equipment`
+    },
+    () =>
+      h(
+        BaseFilter as any,
+        {
+          class: 'executive-table__equipment-filter',
+          isSearch: true,
+          isUseAnchor: true,
+          options:
+            stateEquipment.optionsByTypeOperationId[
+              data.item.currentOperation.typeOperationId
+            ] || [],
+          onChange: (id: string) =>
+            handleChangeExecuter(data.item.operationPosId, id),
+          onUnmountOpenOnce: () =>
+            handleLoadOptionsEquipment(
+              data.item.currentOperation.typeOperationId
+            ),
+          onUnmountPagination: () =>
+            paginate(data.item.currentOperation.typeOperationId)
+        },
+        {
+          body: (slotBodyProps: { closeOpenList: () => void }) =>
+            data.item.executerEntity
+              ? h('div', { class: 'executive-table__executer-wrapper' }, [
+                  h(
+                    'div',
+                    {
+                      class: 'executive-table__executer link',
+                      onClick: () => handleClickOnExecuter(data.item)
+                    },
+                    data.item.executerEntity?.label
+                  ),
+                  h(
+                    Button,
+                    {
+                      class: 'executive-table__executer-button',
+                      size: SizesEnum.little,
+                      type: ButtonTypeEnum.secondary,
+                      onClick: () => {
+                        // Сначала сбрасываем исполнителя у строки.
+                        handleResetExecuter(data.item.operationPosId);
+
+                        // Затем закрываем выпадающий список фильтра.
+                        slotBodyProps.closeOpenList();
+                      }
+                    },
+                    () =>
+                      h(Icon, {
+                        class: 'executive-table__executer-icon',
+                        height: 16,
+                        name: IconNameEnum.reset,
+                        width: 16
+                      })
+                  )
+                ])
+              : h(
+                  'div',
+                  { class: 'executive-table__executer-empty' },
+                  h(
+                    Button,
+                    {
+                      class: 'executive-table__executer-button',
+                      size: SizesEnum.little,
+                      type: ButtonTypeEnum.secondary,
+                      onClick: () => slotBodyProps.closeOpenList()
+                    },
+                    () => 'Выбрать'
+                  )
+                )
+        }
+      )
+  );
+};
+
+/**
+ * Рендерит ячейку создания отметки.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки создания отметки.
+ */
+const renderCreateMarkCell = (data: ExecutiveEquipmentRenderData) => {
+  return h(
+    TableTd,
+    {
+      id: 'executive-table__td_mark',
+      class: 'executive-table__td',
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-CreateMark`
+    },
+    () =>
+      h(
+        'div',
+        {
+          class: 'executive-table__wrapper',
+          'data-testid': `${props.dataTestid}-Row${data.item.id}-CreateMark-Wrapper`
+        },
+        h(
+          Button,
+          {
+            class: 'executive-table__button',
+            type: ButtonTypeEnum.ghost,
+            'data-testid': `${props.dataTestid}-Row${data.item.id}-CreateMark-Button`,
+            onClick: () => handleClickCreateMark(data.item)
+          },
+          () =>
+            h(Icon, {
+              class: 'executive-table__icon',
+              height: 16,
+              name: IconNameEnum.openDocument,
+              width: 16,
+              'data-testid': `${props.dataTestid}-Row${data.item.id}-CreateMark-Button-Icon`
+            })
+        )
+      )
+  );
+};
+
+/**
+ * Рендерит ячейку типа позиции.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки типа.
+ */
+const renderEntityTypeCell = (data: ExecutiveEquipmentRenderData) => {
+  return h(
+    TableTd,
+    {
+      class: 'executive-table__td',
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-Type`
+    },
+    () =>
+      h(
+        'div',
+        {
+          class: 'executive-table__wrapper',
+          'data-testid': `${props.dataTestid}-Row${data.item.id}-Type-Wrapper`
+        },
+        h(Badges, {
+          class: 'executive-table__badges',
+          disabled: true,
+          text: data.item.typeLabel,
+          type: BadgesTypeEnum.contrastBlue,
+          'data-testid': `${props.dataTestid}-Row${data.item.id}-Type-Badges`
+        })
+      )
+  );
+};
+
+/**
+ * Рендерит ячейку изображения.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки изображения.
+ */
+const renderImageCell = (data: ExecutiveEquipmentRenderData) => {
+  return h(
+    TableTd,
+    {
+      class: 'executive-table__td',
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-Image`
+    },
+    () =>
+      h(
+        'div',
+        {
+          class: 'executive-table__wrapper',
+          'data-testid': `${props.dataTestid}-Row${data.item.id}-Image-Wrapper`
+        },
+        h(TableImage, {
+          class: 'executive-table__table-image',
+          avaAlt: data.item.name,
+          avaPath: data.item.image,
+          dataTestid: `${props.dataTestid}-Row${data.item.id}-Image-TableImage`,
+          scrolledElement: tableRef?.value?.scrollWrapperRef?.slotRef
+        })
+      )
+  );
+};
+
+/**
+ * Рендерит кликабельную ячейку наименования.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки наименования.
+ */
+const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
+  return h(
+    TableTd,
+    {
+      class: 'executive-table__td link',
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-Name`,
+      onClick: () => handleClickName(data.item)
+    },
+    () =>
+      h(
+        TableNameCell,
+        {
+          attention: data.item.attention,
+          dataTestid: `${props.dataTestid}-Row${data.item.id}-Name-TableNameCell`,
+          description: data.item?.description,
+          discontinued: data.item.discontinued
+        },
+        () => data.item.name
+      )
+  );
+};
+
+/**
+ * Рендерит ячейку начала работ.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки начала работ.
+ */
+const renderStartTimeCell = (data: ExecutiveEquipmentRenderData) => {
+  const startTimeClass = getStartTimeClass(
+    data.item.startTime,
+    data.item.firstPlanReadyDate
+  );
+
+  return h(
+    TableTd,
+    {
+      class: ['executive-table__td center', startTimeClass],
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-RequiredTime`
+    },
+    () => [
+      data.item?.startTime || '-',
+      startTimeClass
+        ? h(TableTimeAttentionIcon, {
+            class: 'executive-table__icon_time',
+            tooltip: getDateTooltip([
+              [
+                getCheckLateStartTime(data.item.startTime),
+                DateAlertMessage.earlyStartTime
+              ],
+              [
+                getCheckOverlayStartTime(
+                  data.item.startTime,
+                  data.item.firstPlanReadyDate
+                ),
+                DateAlertMessage.earlyStartTimeOperation
+              ]
+            ])
+          })
+        : ''
+    ]
+  );
+};
+
+/**
+ * Рендерит ячейку требуемой готовности.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки требуемой готовности.
+ */
+const renderRequiredTimeCell = (data: ExecutiveEquipmentRenderData) => {
+  return renderSimpleCell(
+    'executive-table__td center',
+    `${props.dataTestid}-Row${data.item.id}-DateShipment`,
+    data.item.requiredTime
+      ? getLocalDateAndTime(data.item.requiredTime, true)
+      : '-'
+  );
+};
+
+/**
+ * Рендерит ячейку планируемой готовности.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки планируемой готовности.
+ */
+const renderCalculatedTimeCell = (data: ExecutiveEquipmentRenderData) => {
+  return h(
+    TableTd,
+    {
+      class: [
+        'executive-table__td center',
+        {
+          'executive-table__td_danger': getAlertDateClass(
+            data.item.calculatedTime,
+            data.item.requiredTime
+          ),
+          color_red: getAlertIsNotExistMainTime(data.item.operationArr)
+        }
+      ]
+    },
+    () => [
+      data.item.calculatedTime
+        ? getLocalDateAndTime(data.item.calculatedTime, true)
+        : '-',
+      getAlertDateClass(data.item.calculatedTime, data.item.requiredTime)
+        ? h(TableTimeAttentionIcon, {
+            class: 'executive-table__icon_time',
+            tooltip: getDateTooltip([
+              [
+                getAlertDateClass(
+                  data.item.calculatedTime,
+                  data.item.requiredTime
+                ),
+                DateAlertMessage.latePlaned
+              ]
+            ])
+          })
+        : '',
+      getAlertIsNotExistMainTime(data.item.operationArr)
+        ? h(TableIsNotExistTimeIcon, {
+            class: 'executive-table__icon executive-table__icon_not-exist'
+          })
+        : ''
+    ]
+  );
+};
+
+/**
+ * Рендерит ячейку количества операций.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки операций.
+ */
+const renderOperationsLengthCell = (data: ExecutiveEquipmentRenderData) => {
+  return h(
+    TableTd,
+    {
+      class: 'executive-table__td center link',
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-Operation`,
+      onClick: () => handleClickOperation(data.item)
+    },
+    () => data.item.operation
+  );
+};
+
+/**
+ * Рендерит ячейку операции.
+ * @param data - Данные строки таблицы.
+ * @param key - Ключ операции.
+ * @returns VNode ячейки операции.
+ */
+const renderOperationCell = (
+  data: ExecutiveEquipmentRenderData,
+  key: tablesEnumConfig
+) => {
+  const operation =
+    key === tablesEnumConfig.prevOperation
+      ? data.item.prevOperation
+      : key === tablesEnumConfig.currentOperation
+        ? data.item.currentOperation
+        : data.item.nextOperation;
+
+  const testId =
+    key === tablesEnumConfig.prevOperation
+      ? 'PrevOperation'
+      : key === tablesEnumConfig.currentOperation
+        ? 'CurrentOperation'
+        : 'NextOperation';
+
+  return h(
+    TableTdOperationExtension,
+    {
+      id: operation?.id,
+      class: 'executive-table__td',
+      count: operation?.total,
+      dataTestid: `${props.dataTestid}-Row${data.item.id}-${testId}`,
+      dateExecute: operation?.dateExecute,
+      executionTime: operation?.executionTime,
+      finishedCount: operation?.complited,
+      isCorrectDate: operation?.isCorrectDate,
+      isHasMaterial: operation?.isHasMaterial,
+      isShowMaterialInfo:
+        key !== tablesEnumConfig.nextOperation &&
+        data.item.type === IzdType.detal &&
+        operation?.id === data.item?.operationArr[0]?.id,
+      mainTime: operation?.mainTime,
+      onUnmountClick: (operationId: number) =>
+        handleClickOnOperation(
+          operationId,
+          data.item.productionTaskId,
+          data.item?.id,
+          data.item.type === IzdType.detal
+            ? StockOrderType.metall
+            : StockOrderType.ass,
+          data.item.countByProductionTask || 0
+        )
+    },
+    () => operation?.name
+  );
+};
+
+/**
+ * Рендерит общую ячейку отметок.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки отметок.
+ */
+const renderMarksCell = (data: ExecutiveEquipmentRenderData) => {
+  return h(
+    TableTd,
+    {
+      class: 'executive-table__td center p-0',
+      colspan: markCountColumn.value,
+      'data-testid': `${props.dataTestid}-Tbody-Row${data.item.id}-TdMarks`
+    },
+    () =>
+      h(
+        'div',
+        {
+          class: 'marks',
+          'data-testid': `${props.dataTestid}-Tbody-Row${data.item.id}-TdMarks-Div`
+        },
+        data.item.marks.length
+          ? data.item.marks.map((mark, markIdx) =>
+              h(
+                'div',
+                {
+                  key: markIdx,
+                  'data-testid': `${props.dataTestid}-Tbody-Row${data.item.id}-TdMarks-Div-Mark${mark.id}`,
+                  onClick: () => handleClickMark(data.item, mark)
+                },
+                markColumnItems.value.map(markColumn =>
+                  h(
+                    'div',
+                    {
+                      key: markColumn.key,
+                      class: ['center_block', getMarkCellClass(markColumn.key)],
+                      'data-testid': `${props.dataTestid}-Tbody-Row${data.item.id}-TdMarks-Div-Mark${mark.id}-${markColumn.key}`
+                    },
+                    getMarkCellValue(markColumn.key, mark)
+                  )
+                )
+              )
+            )
+          : h(
+              'div',
+              {
+                'data-testid': `${props.dataTestid}-Tbody-Row${data.item.id}-TdMarks-Div-Empty`
+              },
+              markColumnItems.value.map(markColumn =>
+                h(
+                  'div',
+                  {
+                    key: markColumn.key,
+                    class: ['center_block', getMarkCellClass(markColumn.key)],
+                    'data-testid': `${props.dataTestid}-Tbody-Row${data.item.id}-TdMarks-Div-Empty-${markColumn.key}`
+                  },
+                  '-'
+                )
+              )
+            )
+      )
+  );
+};
+
+const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
+  // Описания колонок создаются только для видимых ключей из настроек таблицы.
+  const items: ExecutiveEquipmentColumn[] = [];
+
+  visibleColumns.value.forEach(item => {
+    switch (item) {
+      case tablesEnumConfig.number:
+        items.push({
+          key: item,
+          headerLabel: () => '№',
+          width: 68,
+          dataTestId: 'ExecutiveTable-Th-Number',
+          headerClass: 'executive-table__th_number',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderSimpleCell(
+              'executive-table__td center',
+              `${props.dataTestid}-Row${data.item.id}-Number`,
+              data.idx + 1
+            )
+        });
+        break;
+
+      case tablesEnumConfig.productionTaskId:
+        items.push({
+          key: item,
+          headerLabel: () => '№ ПЗ',
+          width: 90,
+          dataTestId: 'ExecutiveTable-Th-NumberPT',
+          headerClass: 'executive-table__th_pt',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderSimpleCell(
+              'executive-table__td center',
+              `${props.dataTestid}-Row${data.item.id}-Number`,
+              data.item.productionTaskId
+            )
+        });
+        break;
+
+      case tablesEnumConfig.responsibleEquipment:
+        items.push({
+          key: item,
+          headerLabel: () => 'Оборудование',
+          width: 140,
+          dataTestId: 'ExecutiveTable-Th-Equipment',
+          headerClass: 'executive-table__th_equipment',
+          render: renderEquipmentCell
+        });
+        break;
+
+      case tablesEnumConfig.productionTaskDueDate:
+        items.push({
+          key: item,
+          headerLabel: () => 'Дата выполнения',
+          width: 110,
+          dataTestId: 'ExecutiveTable-Th-DateExecute',
+          headerClass: 'executive-table__th_date-execute',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderSimpleCell(
+              'executive-table__td center',
+              `${props.dataTestid}-Row${data.item.id}-Number`,
+              data.item.dateExecution
+            )
+        });
+        break;
+
+      case tablesEnumConfig.description:
+        items.push({
+          key: item,
+          headerLabel: () => 'Описание',
+          width: 150,
+          dataTestId: 'ExecutiveTable-Th-Description',
+          headerClass: 'executive-table__th_description',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderSimpleCell(
+              'executive-table__td',
+              `${props.dataTestid}-Row${data.item.id}-Number`,
+              data.item.positionDescription || ''
+            )
+        });
+        break;
+
+      case tablesEnumConfig.createMarkLabel:
+        items.push({
+          key: item,
+          headerLabel: () => 'Создать отметку',
+          width: 80,
+          colClass: 'no-print',
+          dataTestId: 'ExecutiveTable-Th-Mark',
+          headerClass: 'executive-table__th_mark',
+          render: renderCreateMarkCell
+        });
+        break;
+
+      case tablesEnumConfig.entityType:
+        items.push({
+          key: item,
+          headerLabel: () => 'Тип',
+          width: 60,
+          dataTestId: 'ExecutiveTable-Th-Type',
+          headerClass: 'executive-table__th_type',
+          render: renderEntityTypeCell
+        });
+        break;
+
+      case tablesEnumConfig.image:
+        items.push({
+          key: item,
+          headerLabel: () => 'Изображение',
+          width: 140,
+          colClass: 'executive-equipment__col_image',
+          dataTestId: 'ExecutiveTable-Th-Image',
+          headerClass: 'executive-table__th_image',
+          render: renderImageCell
+        });
+        break;
+
+      case tablesEnumConfig.designation:
+        items.push({
+          key: item,
+          headerLabel: () => 'Обозначение',
+          width: 140,
+          dataTestId: 'ExecutiveTable-Th-Designation',
+          headerClass: 'executive-table__th_designation',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderSimpleCell(
+              'executive-table__td',
+              `${props.dataTestid}-Row${data.item.id}-Designation`,
+              data.item.designation
+            )
+        });
+        break;
+
+      case tablesEnumConfig.name:
+        items.push({
+          key: item,
+          headerLabel: () => 'Наименование',
+          width: 200,
+          dataTestId: 'ExecutiveTable-Th-Name',
+          headerClass: 'executive-table__th_name',
+          render: renderNameCell
+        });
+        break;
+
+      case tablesEnumConfig.startTime:
+        items.push({
+          key: item,
+          headerLabel: () => 'Начало работ по операции',
+          width: 100,
+          dataTestId: 'ExecutiveTable-Th-StartTime',
+          headerClass: 'executive-table__th_startTime',
+          render: renderStartTimeCell
+        });
+        break;
+
+      case tablesEnumConfig.calculatedCreateTime:
+        items.push({
+          key: item,
+          headerLabel: () => 'Дата Требуемой готовности на операцию',
+          width: 110,
+          dataTestId: 'ExecutiveTable-Th-RequiredTime',
+          headerClass: 'executive-table__th_required-time',
+          render: renderRequiredTimeCell
+        });
+        break;
+
+      case tablesEnumConfig.calculateNeedsTime:
+        items.push({
+          key: item,
+          headerLabel: () => 'Дата планируемой готовности на операцию',
+          width: 120,
+          dataTestId: 'ExecutiveTable-Th-CalculatedDate',
+          headerClass: 'executive-table__th_calculated-date',
+          render: renderCalculatedTimeCell
+        });
+        break;
+
+      case tablesEnumConfig.deltaTime:
+        items.push({
+          key: item,
+          headerLabel: () => 'Дельта по времени',
+          width: 100,
+          dataTestId: 'ExecutiveTable-Th-DeltaTime',
+          headerClass: 'executive-table__th_delta-time',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderSimpleCell(
+              'executive-table__td center',
+              `${props.dataTestid}-Row${data.item.id}-DeltaTime`,
+              data.item.deltaTime
+            )
+        });
+        break;
+
+      case tablesEnumConfig.calculateAssembleTime:
+        items.push({
+          key: item,
+          headerLabel: () => 'Расчетное время выполнения ч/мин',
+          width: 150,
+          dataTestId: 'ExecutiveTable-Th-CalculateAssembleTime',
+          headerClass: 'executive-table__th_calculate-assemble-time',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderSimpleCell(
+              'executive-table__td center',
+              `${props.dataTestid}-Row${data.item.id}-CalculateAssembleTime`,
+              data.item.dateShipment
+            )
+        });
+        break;
+
+      case tablesEnumConfig.orderedByProduction:
+        items.push({
+          key: item,
+          headerLabel: () => 'Кол-во заказанное по ПЗ',
+          width: 120,
+          dataTestId: 'ExecutiveTable-Th-CountByProductionTask',
+          headerClass: 'executive-table__th_count-by-production-task',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderSimpleCell(
+              'executive-table__td center',
+              `${props.dataTestid}-Row${data.item.id}-CountByProductionTask`,
+              data.item.countByProductionTask
+            )
+        });
+        break;
+
+      case tablesEnumConfig.remainingByProductionTask:
+        items.push({
+          key: item,
+          headerLabel: () => 'Осталось сделать',
+          width: 100,
+          dataTestId: 'ExecutiveTable-Th-Remaining',
+          headerClass: 'executive-table__th_remaining',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderSimpleCell(
+              'executive-table__td center',
+              `${props.dataTestid}-Row${data.item.id}-Remaining`,
+              data.item.remaining
+            )
+        });
+        break;
+
+      case tablesEnumConfig.timeToProduction:
+        items.push({
+          key: item,
+          headerLabel: () => 'Время на изготовление ч/мин',
+          width: 140,
+          dataTestId: 'ExecutiveTable-Th-TimeToPrepare',
+          headerClass: 'executive-table__th_time-to-prepare',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderSimpleCell(
+              'executive-table__td center',
+              `${props.dataTestid}-Row${data.item.id}-TimeToPrepare`,
+              data.item.timeToPrepare
+            )
+        });
+        break;
+
+      case tablesEnumConfig.operationsLength:
+        items.push({
+          key: item,
+          headerLabel: () => 'Операции',
+          width: 100,
+          dataTestId: 'ExecutiveTable-Th-Operation',
+          headerClass: 'executive-table__th_operation',
+          render: renderOperationsLengthCell
+        });
+        break;
+
+      case tablesEnumConfig.prevOperation:
+        items.push({
+          key: item,
+          headerLabel: () => 'Предыдущая операция',
+          width: 150,
+          dataTestId: 'ExecutiveTable-Th-PrevOperation',
+          headerClass: 'executive-table__th_prev-operation',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderOperationCell(data, tablesEnumConfig.prevOperation)
+        });
+        break;
+
+      case tablesEnumConfig.currentOperation:
+        items.push({
+          key: item,
+          headerLabel: () => 'Текущая операция',
+          width: 130,
+          dataTestId: 'ExecutiveTable-Th-CurrentOperation',
+          headerClass: 'executive-table__th_current-operation',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderOperationCell(data, tablesEnumConfig.currentOperation)
+        });
+        break;
+
+      case tablesEnumConfig.nextOperation:
+        items.push({
+          key: item,
+          headerLabel: () => 'Следующая операция',
+          width: 130,
+          dataTestId: 'ExecutiveTable-Th-NextOperation',
+          headerClass: 'executive-table__th_next-operation',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderOperationCell(data, tablesEnumConfig.nextOperation)
+        });
+        break;
+
+      case tablesEnumConfig.totalTimePerItem:
+        items.push({
+          key: item,
+          headerLabel: () => 'Дата исполнения',
+          width: 110,
+          dataTestId: 'ExecutiveTable-Th-DateExecuteMark',
+          headerClass: 'executive-table__th_date-execution',
+          render: renderMarksCell
+        });
+        break;
+
+      case tablesEnumConfig.totalTime:
+        items.push({
+          key: item,
+          headerLabel: () => 'Время ч/мин',
+          width: 130,
+          dataTestId: 'ExecutiveTable-Th-TimeExecuteMark',
+          headerClass: 'executive-table__th_time-execution',
+          render: renderMarksCell
+        });
+        break;
+
+      case tablesEnumConfig.totalRemainingTime:
+        items.push({
+          key: item,
+          headerLabel: () => 'Кол-во, собрано',
+          width: 100,
+          dataTestId: 'ExecutiveTable-Th-CountComplitedMark',
+          headerClass: 'executive-table__th_count-complited',
+          render: renderMarksCell
+        });
+        break;
+
+      default:
+        break;
+    }
+  });
+
+  return items;
+});
+
+const sortedColumnItems = computed<ExecutiveEquipmentColumn[]>(() =>
+  props.sortArr && props.sortArr.length
+    ? [...visibleItems.value].sort(
+        (a, b) => props.sortArr.indexOf(a.key) - props.sortArr.indexOf(b.key)
+      )
+    : visibleItems.value
+);
+
+const markColumnItems = computed<ExecutiveEquipmentColumn[]>(() => {
+  // Дочерние колонки отметок сортируются тем же порядком, что и вся таблица.
+  return sortedColumnItems.value.filter(column => isMarkColumn(column.key));
+});
+
+const markGroupAnchorIndex = computed<number>(() => {
+  // Группа отметок занимает позицию первой видимой колонки отметок.
+  const dateIndex = sortedColumnItems.value.findIndex(
+    column => column.key === tablesEnumConfig.totalTimePerItem
+  );
+
+  if (dateIndex !== -1) return dateIndex;
+
+  return sortedColumnItems.value.findIndex(column => isMarkColumn(column.key));
+});
+
+const markBodyColumnItem = computed<ExecutiveEquipmentColumn | undefined>(
+  () => {
+    // Body рендерит отметки одной td, поэтому нужен только якорный элемент группы.
+    const dateColumn = markColumnItems.value.find(
+      column => column.key === tablesEnumConfig.totalTimePerItem
+    );
+
+    return dateColumn ?? markColumnItems.value[0];
+  }
+);
+
+const sortedHeaderItems = computed<ExecutiveEquipmentHeaderItem[]>(() => {
+  // Первая строка head содержит обычные th и один общий th для отметок.
+  const items: ExecutiveEquipmentHeaderItem[] = [];
+
+  // Флаг исключает повторную вставку группового th.
+  let isMarkGroupInserted = false;
+
+  sortedColumnItems.value.forEach((column, index) => {
+    if (
+      index === markGroupAnchorIndex.value &&
+      markColumnItems.value.length > 0 &&
+      !isMarkGroupInserted
+    ) {
+      items.push({ key: 'marks', type: 'marks' });
+      isMarkGroupInserted = true;
+    }
+
+    if (!isMarkColumn(column.key)) {
+      items.push({
+        column,
+        dataTestid: column.dataTestId,
+        key: column.key,
+        type: 'column'
+      });
+    }
+  });
+
+  if (markColumnItems.value.length > 0 && !isMarkGroupInserted) {
+    items.push({ key: 'marks', type: 'marks' });
+  }
+
+  return items;
+});
+
+const sortedColgroupItems = computed<ExecutiveEquipmentColumn[]>(() => {
+  // colgroup повторяет фактический порядок колонок с раскрытой группой отметок.
+  const items: ExecutiveEquipmentColumn[] = [];
+
+  // Флаг исключает повторное добавление колонок отметок.
+  let isMarkGroupInserted = false;
+
+  sortedColumnItems.value.forEach((column, index) => {
+    if (
+      index === markGroupAnchorIndex.value &&
+      markColumnItems.value.length > 0 &&
+      !isMarkGroupInserted
+    ) {
+      items.push(...markColumnItems.value);
+      isMarkGroupInserted = true;
+    }
+
+    if (!isMarkColumn(column.key)) {
+      items.push(column);
+    }
+  });
+
+  if (markColumnItems.value.length > 0 && !isMarkGroupInserted) {
+    items.push(...markColumnItems.value);
+  }
+
+  return items;
+});
+
+const sortedColumnItemsBody = computed<ExecutiveEquipmentColumn[]>(() => {
+  // Body повторяет порядок head, но отметки рендерит одной td с colspan.
+  const items: ExecutiveEquipmentColumn[] = [];
+
+  // Флаг исключает повторную вставку общей td отметок.
+  let isMarkGroupInserted = false;
+
+  sortedColumnItems.value.forEach((column, index) => {
+    if (
+      index === markGroupAnchorIndex.value &&
+      markBodyColumnItem.value &&
+      !isMarkGroupInserted
+    ) {
+      items.push(markBodyColumnItem.value);
+      isMarkGroupInserted = true;
+    }
+
+    if (!isMarkColumn(column.key)) {
+      items.push(column);
+    }
+  });
+
+  if (markBodyColumnItem.value && !isMarkGroupInserted) {
+    items.push(markBodyColumnItem.value);
+  }
+
+  return items;
+});
+
+/**
+ * Проверяет, относится ли колонка к группе отметок о выполнении.
+ * @param key - Ключ колонки таблицы.
+ * @returns true, если колонка является частью группы отметок.
+ */
+const isMarkColumn = (key: tablesEnumConfig): boolean => {
+  // Только эти ключи рендерятся под общим заголовком "Отметки о выполнении".
+  return markColumns.includes(key);
+};
+
+/**
+ * Проверяет, относится ли колонка к операциям.
+ * @param key - Ключ колонки таблицы.
+ * @returns true, если колонка содержит карточку операции.
+ */
+const isOperationColumn = (key: tablesEnumConfig): boolean => {
+  // Операционные колонки используют растянутый skeleton.
+  return [
+    tablesEnumConfig.prevOperation,
+    tablesEnumConfig.currentOperation,
+    tablesEnumConfig.nextOperation
+  ].includes(key);
+};
+
+/**
+ * Возвращает css-класс для ячейки отметки.
+ * @param key - Ключ колонки отметки.
+ * @returns Css-класс внутренней ячейки отметки.
+ */
+const getMarkCellClass = (key: tablesEnumConfig): string => {
+  // Дата исполнения имеет собственную ширину.
+  if (key === tablesEnumConfig.totalTimePerItem) {
+    return 'executive-table__date-execution-mark';
+  }
+
+  // Время выполнения имеет собственную ширину.
+  if (key === tablesEnumConfig.totalTime) return 'executive-table__time-mark';
+
+  return 'executive-table__complited-mark';
+};
+
+/**
+ * Возвращает значение для ячейки отметки.
+ * @param key - Ключ колонки отметки.
+ * @param mark - Отметка о выполнении.
+ * @returns Текст ячейки или прочерк для пустого значения.
+ */
+const getMarkCellValue = (
+  key: tablesEnumConfig,
+  mark: IExecutiveMark
+): number | string => {
+  // Дата исполнения берется из отметки.
+  if (key === tablesEnumConfig.totalTimePerItem) return mark.dateExecution;
+
+  // Время выполнения берется из отметки.
+  if (key === tablesEnumConfig.totalTime) return mark.timeExecution;
+
+  return mark.countComplited;
+};
+
+/**
+ * Возвращает colspan для итоговой строки.
+ * @param key - Ключ колонки таблицы или технической колонки.
+ * @returns Количество столбцов, занимаемых итоговой ячейкой.
+ */
+const getResultColumnColspan = (key: string): number => {
+  // Сгруппированная td отметок занимает все видимые колонки отметок.
+  if (isMarkColumn(key as tablesEnumConfig)) return markCountColumn.value;
+
+  return 1;
+};
+
+/**
+ * Возвращает значение итоговой строки для расчетной колонки.
+ * @param key - Ключ колонки таблицы.
+ * @returns Значение итога или undefined для обычной колонки.
+ */
+const getResultColumnValue = (
+  key: tablesEnumConfig
+): number | string | undefined => {
+  // Остаток по ПЗ сохраняет прежнее значение итоговой строки.
+  if (key === tablesEnumConfig.remainingByProductionTask) {
+    return props.totalInfo?.remainingForPt || 0;
+  }
+
+  // Заказанное количество сохраняет прежнее значение итоговой строки.
+  if (key === tablesEnumConfig.orderedByProduction) {
+    return props.totalInfo?.remaining || 0;
+  }
+
+  // Время выводится в прежнем формате ч/мин.
+  if (key === tablesEnumConfig.timeToProduction) {
+    return getTimeFromMinute(props.totalInfo?.timeToPrepare || 0);
+  }
+
+  return undefined;
+};
+
+const resultRowCells = computed<ExecutiveEquipmentResultCell[]>(() => {
+  // Итоговая строка строится по тому же порядку, что и body таблицы.
+  const cells: ExecutiveEquipmentResultCell[] = [];
+
+  // Первые две технические колонки тоже должны входить в colspan.
+  let pendingColspan = 2;
+
+  // Первая накопленная ячейка содержит текст "Итого:", остальные остаются пустыми.
+  let isResultLabelRendered = false;
+
+  /**
+   * Сбрасывает накопленный colspan в ячейку итоговой строки.
+   * @returns void.
+   */
+  const flushPendingCell = (): void => {
+    // Если накопленных колонок нет, добавлять ячейку не нужно.
+    if (pendingColspan === 0) return;
+
+    cells.push({
+      classes: isResultLabelRendered ? [] : ['executive-table__td_bold'],
+      colspan: pendingColspan,
+      key: `spacer-${cells.length}`,
+      value: isResultLabelRendered ? '' : 'Итого:'
+    });
+
+    isResultLabelRendered = true;
+    pendingColspan = 0;
+  };
+
+  sortedColumnItemsBody.value.forEach(column => {
+    const value = getResultColumnValue(column.key);
+
+    if (value === undefined) {
+      pendingColspan += getResultColumnColspan(column.key);
+      return;
+    }
+
+    flushPendingCell();
+
+    cells.push({
+      classes: ['center'],
+      colspan: getResultColumnColspan(column.key),
+      key: column.key,
+      value
+    });
+  });
+
+  flushPendingCell();
+
+  return cells;
+});
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 
@@ -1974,10 +1813,6 @@ th.executive-table__th {
 .executive-table .executive-table__head-row:nth-child(2) .executive-table__th {
   height: 50px;
   color: var(--primary-color);
-}
-
-.executive-table__head-row:first-child .executive-table__th {
-  border-bottom: 0.5px solid var(--border-color);
 }
 
 .executive-table__head-row:first-child .executive-table__th:last-child {

@@ -2,6 +2,7 @@ import serverApi from '@/utils/api/server-api';
 import {
   GetRemainsDtoZodType,
   IResponseRowsPagination,
+  IzdType,
   ModelRevision
 } from '@pksep/zod-shared';
 
@@ -26,9 +27,26 @@ const useSclad = () => {
     return res || null;
   };
 
+  /**
+   * Потребность по родителям
+   * @param {*} {
+   *    type: string; cbed | detal
+   *    id: number;
+   * }
+   * @returns
+   */
+  const fetchNeedsByParents = async (data: { type: IzdType; id: number }) => {
+    const { id, type } = data;
+    const res = await serverApi.get(`/sclad/needs-by-parents/${type}/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
   // Экспортируем методы склада единым объектом по паттерну остальных API-модулей.
   return {
-    putRemains
+    putRemains,
+    fetchNeedsByParents
   };
 };
 

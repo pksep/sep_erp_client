@@ -1,7 +1,8 @@
 import {
   ITableEmit,
   ITableLoadProps,
-  ITableProps
+  ITableProps,
+  ITableSelectProps
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 
@@ -38,7 +39,8 @@ export interface IMetalloworkinScladTableItemWithActions
 }
 
 export interface IMetalloworkingScladTableProps
-  extends ITableProps<keyof IMetalloworkingScladTableItem>,
+  extends ITableProps,
+    ITableSelectProps<keyof IMetalloworkingScladTableItem>,
     IDataTestidProp,
     ITableLoadProps {
   items: IMetalloworkingScladExtensionTableItem[];

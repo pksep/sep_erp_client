@@ -170,19 +170,19 @@
     :id="stateSelect.parametrs.detal"
     data-testid="BaseDetals-Modal-Detal"
     :open="stateSelect.showModal.detal"
-    @unmount="closeModal(EntityTypes.detal)"
+    @unmount-close="closeModal(EntityTypes.detal)"
   />
   <ModalCbed
     :id="stateSelect.parametrs.cbed"
     data-testid="BaseDetals-Modal-Cbed"
     :open="stateSelect.showModal.cbed"
-    @unmount="closeModal(EntityTypes.cbed)"
+    @unmount-close="closeModal(EntityTypes.cbed)"
   />
   <ModalProduct
     :id="stateSelect.parametrs.product"
     data-testid="BaseDetals-Modal-Product"
     :open="stateSelect.showModal.product"
-    @unmount="closeModal(EntityTypes.product)"
+    @unmount-close="closeModal(EntityTypes.product)"
   />
 </template>
 <script setup lang="ts">

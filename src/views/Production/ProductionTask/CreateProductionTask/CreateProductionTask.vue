@@ -7,6 +7,7 @@
         :class="{ 'in-modal': state.inModal }"
         :disabled-next="stepsDisabled"
         :translate-x="state.inModal ? -20 : isCollapsedMenu ? 40 : 220"
+        @step-change="unmountStep"
       >
         <template #1>
           <h3
@@ -208,6 +209,12 @@ const operations = computed(() => {
     ? state.uniqueOperationsMo
     : state.uniqueOperationsAss;
 });
+
+const unmountStep = (step: number): void => {
+  if (step === 3) {
+    updateOperationList();
+  }
+};
 
 const isOperationsWithUsers = operationsParam => {
   if (!operationsParam) return;
