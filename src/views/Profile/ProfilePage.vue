@@ -24,7 +24,6 @@ import {
 } from '@/components/Users/interfaces/interfaces';
 import UsersBlock from '@/components/Users/UsersBlock.vue';
 import { useAuthStore } from '@/stores/auth';
-import { useFilesStore } from '@/stores/documents';
 import { IUserData } from '@/stores/interfaces/users';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
@@ -34,6 +33,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useRoute } from 'vue-router';
 import { v4 } from 'uuid';
 import useUsers from '@/api/users';
+import useDocuments from '@/api/documents';
 
 defineOptions({
   name: 'ProfilePage'
@@ -43,7 +43,7 @@ const route = useRoute();
 const userStore = useUsersStore();
 const { fetchGetUserById } = useUsers();
 const authStore = useAuthStore();
-const filesStore = useFilesStore();
+const { pushDocuments } = useDocuments();
 
 const hasAccess = computed(() =>
   authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
@@ -171,7 +171,7 @@ const unmountsSaveUser = async (
   }
 };
 const saveFiles = async (formData: FormData): Promise<ModelDocuments[]> => {
-  const res = await filesStore.pushDocuments(formData);
+  const res = await pushDocuments(formData);
   return res;
 };
 

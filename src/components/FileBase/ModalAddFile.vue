@@ -279,7 +279,7 @@ import { useFilesStore } from '@/stores/documents';
 
 const filesStore = useFilesStore();
 
-const { checkNameUniq } = useDocuments();
+const { checkNameUniq, pushDocuments } = useDocuments();
 const authStore = useAuthStore();
 
 const emit = defineEmits(['unmount', 'close']);
@@ -453,25 +453,28 @@ const addFiles = async (getFormData = 'pushfile') => {
     return;
   }
 
-  const res = await filesStore.pushDocuments(formData);
+  try {
+    const res = await pushDocuments(formData);
 
-  if (!res) {
-    showMessage('', 'Произошла ошибка при загрузке файлов', 'e');
-    state.loader = false;
-    return;
-  } else {
     showMessage('', 'Файлы успешно загружены', 's');
+
+    emit('unmount', {
+      files: res,
+      type: 'w',
+      message: 'Файлы переданы на сервер для обработки'
+    });
+
+    filesStore.addFileByParam(res);
+
+    closeModal();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+  } finally {
+    state.loader = false;
   }
-
-  emit('unmount', {
-    files: res,
-    type: 'w',
-    message: 'Файлы переданы на сервер для обработки'
-  });
-
-  filesStore.addFileByParam(res);
-
-  closeModal();
 };
 
 const closeModal = (): void => {

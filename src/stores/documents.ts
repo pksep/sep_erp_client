@@ -2,7 +2,6 @@ import useDocumentsApi from '@/api/documents';
 import { defineStore } from 'pinia';
 import {
   AttachDocumentToEntityDtoType,
-  CreateArrDocumentsDtoType,
   IPaginationReturnData,
   ModelDocuments,
   UnpinDocumentDtoType,
@@ -21,21 +20,6 @@ export const useFilesStore = defineStore('files', {
     getOneSelectedFile: state => state._oneSelectedFile
   },
   actions: {
-    /**
-     * Создает документы и возвращает созданные модели.
-     * @param data данные для создания документов
-     */
-    async pushDocuments(
-      data: CreateArrDocumentsDtoType
-    ): Promise<ModelDocuments[]> {
-      // Создаем документы через API-слой.
-      const res = await useDocumentsApi().pushDocuments(data);
-
-      if (!res) return null;
-
-      return res;
-    },
-
     /**
      * Переключает архивный статус документа и удаляет его из текущего списка.
      * @param data идентификатор документа и флаг открепления

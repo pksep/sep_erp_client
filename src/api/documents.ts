@@ -1,7 +1,6 @@
 import serverApi from '@/utils/api/server-api';
 import {
   AttachDocumentToEntityDtoType,
-  CreateArrDocumentsDtoType,
   IPaginationReturnData,
   ModelDocuments,
   QueryPaginationDtoType,
@@ -54,15 +53,12 @@ const useDocuments = () => {
    * @param data данные для создания документов
    */
   const pushDocuments = async (
-    data: CreateArrDocumentsDtoType
+    data: FormData
   ): Promise<ModelDocuments[] | null> => {
     // Передаем DTO напрямую: serverApi сам сериализует объект запроса.
     const res = await serverApi.post(`/documents/add`, data, {
       parsed: true
     });
-
-    // Сохраняем прежнюю защиту от ответа с ошибкой в теле.
-    if (!res || res?.statusCode === 400) return null;
 
     // Возвращаем созданные документы вызывающему коду.
     return res;
