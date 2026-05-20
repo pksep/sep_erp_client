@@ -11,7 +11,7 @@
       <BoardFilters
         v-model:settings="isOpen"
         data-testid="OnlineBoard-boardFilters"
-        tooltip-text-date="Начало работ"
+        tooltip-text-date="Требуемое время готовности"
         :initial-filters="initialFilters"
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="StockOrderType.metall"

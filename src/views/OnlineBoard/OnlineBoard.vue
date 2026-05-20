@@ -559,11 +559,9 @@ watch(
 );
 
 const tooltipForCalendar = computed(() => {
-  if (state.workingType === StockOrderType.ass) {
-    return 'Начало работ';
-  } else {
+
     return 'Требуемое время готовности';
-  }
+
 });
 const unmountOpenOrderFilter = (open: boolean): void => {
   state.openOrderFilter = open;
