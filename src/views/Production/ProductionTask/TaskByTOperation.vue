@@ -729,7 +729,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     marks:
       item.currentOperation?.marks?.filter(item => !item.ban).map(getMark) ||
       [],
-    timeToPrepare: item.timeToPrepare
+    timeToPrepare: item.timeToPrepare,
+    usedEquipmentsId: item.equipmentIds || []
   };
 };
 
