@@ -1541,11 +1541,18 @@
                     <YTableTd
                       class="center"
                       :class="{
-                        deficit: getMaterialComplectationDeficit(mat) < 0
+                        deficit:
+                          getMaterialComplectationDeficit(
+                            mat,
+                            'materialPok',
+                            inx
+                          ) < 0
                       }"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-DeficitCell`"
                     >
-                      {{ getMaterialComplectationDeficit(mat) }}
+                      {{
+                        getMaterialComplectationDeficit(mat, 'materialPok', inx)
+                      }}
                     </YTableTd>
 
                     <!-- Потребность по заказам склада -->
@@ -1861,11 +1868,18 @@
                     <YTableTd
                       class="center"
                       :class="{
-                        deficit: getMaterialComplectationDeficit(mat) < 0
+                        deficit:
+                          getMaterialComplectationDeficit(
+                            mat,
+                            'material',
+                            inx
+                          ) < 0
                       }"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-DeficitCell`"
                     >
-                      {{ getMaterialComplectationDeficit(mat) }}
+                      {{
+                        getMaterialComplectationDeficit(mat, 'material', inx)
+                      }}
                     </YTableTd>
 
                     <!-- Потребность по заказам покупателя -->
@@ -2414,10 +2428,10 @@ const getInitialMaterialSpecificationItem = (item: any) => {
  * @returns количество по спецификации
  */
 const getMaterialQuantityPerUnit = (item: any): number => {
-  // Берем исходную спецификацию, чтобы не потерять количество при повторной инициализации модалки.
+  // Одна и та же сущность может присутствовать и в "Расходных материалах", и в "Покупных деталях" с разными строками спецификации.
   const specificationItem = getInitialMaterialSpecificationItem(item);
   const quantityPerUnit = Number(
-    specificationItem?.quantity || item.kolForIzd || 0
+    item.kolForIzd || specificationItem?.quantity || 0
   );
 
   return quantityPerUnit;
@@ -2473,37 +2487,100 @@ const getMaterialNeedBySpecificationQuantity = (item: any): number => {
 };
 
 /**
- * Возвращает доступное количество для комплектации в единицах спецификации
+ * Возвращает потребность по материалу в складской единице
  * @param item строка из таблицы материалов
- * @returns доступное количество для комплектации
+ * @returns потребность в складской единице
  */
-const getMaterialAvailableQuantityByComplectation = (item: any): number => {
-  const availableStockQuantity = getMaterialAvailableStockQuantity(item);
+const getMaterialNeedByStockQuantity = (item: any): number => {
+  const needBySpecificationQuantity =
+    getMaterialNeedBySpecificationQuantity(item);
   const convertRate = getMaterialConvertRate(item);
 
-  // Доступный складской остаток переводим в единицу спецификации через коэффициент.
-  return availableStockQuantity * convertRate;
+  return needBySpecificationQuantity / convertRate;
+};
+/**
+ * Возвращает все строки материалов в порядке расхода общего остатка
+ * @returns строки материалов и покупных деталей
+ */
+const getMaterialRowsInConsumptionOrder = (): Array<{
+  item: any;
+  source: 'material' | 'materialPok';
+}> => {
+  return [
+    // Сначала расходуем покупные детали, потому что они отображаются в интерфейсе раньше материалов и пользователь ожидает такой же порядок.
+    ...state.materialPok.map(item => ({
+      item,
+      source: 'materialPok' as const
+    })),
+    ...state.material.map(item => ({
+      item,
+      source: 'material' as const
+    }))
+  ];
+};
+
+/**
+ * Возвращает уже израсходованный остаток по материалу до текущей строки
+ * @param item строка из таблицы материалов
+ * @param source источник строки
+ * @param rowIndex индекс строки в своей таблице
+ * @returns уже занятый остаток в складской единице
+ */
+const getMaterialConsumedStockBeforeRow = (
+  item: any,
+  source: 'material' | 'materialPok',
+  rowIndex: number
+): number => {
+  let currentRowOccurrence = -1;
+  let consumedStockBeforeRow = 0;
+
+  for (const materialRow of getMaterialRowsInConsumptionOrder()) {
+    if (materialRow.item.id !== item.id) continue;
+
+    currentRowOccurrence += 1;
+
+    if (materialRow.source === source && currentRowOccurrence === rowIndex) {
+      break;
+    }
+
+    consumedStockBeforeRow += getMaterialNeedByStockQuantity(materialRow.item);
+  }
+
+  return consumedStockBeforeRow;
 };
 
 /**
  * Возвращает дефицит по комплектации для материала в единицах спецификации
  * @param item строка из таблицы материалов
+ * @param source источник строки
+ * @param rowIndex индекс строки в таблице
  * @returns дефицит по комплектации
  */
-const getMaterialComplectationDeficit = (item: any): number => {
-  const needBySpecificationQuantity =
-    getMaterialNeedBySpecificationQuantity(item);
-  const availableQuantityByComplectation =
-    getMaterialAvailableQuantityByComplectation(item);
-
-  // Дефицит по комплектации считаем по формуле:
-  // (кол-во на складе * коэффициент) - потребность.
-  // Через returnDeficit сохраняем текущее поведение интерфейса:
-  // если материала хватает, показываем 0, а не положительный профицит.
-  return returnDeficit(
-    needBySpecificationQuantity,
-    availableQuantityByComplectation
+const getMaterialComplectationDeficit = (
+  item: any,
+  source: 'material' | 'materialPok',
+  rowIndex: number
+): number => {
+  const freeStockQuantity = getMaterialAvailableStockQuantity(item);
+  const convertRate = getMaterialConvertRate(item);
+  const currentNeedByStockQuantity = getMaterialNeedByStockQuantity(item);
+  const consumedStockBeforeRow = getMaterialConsumedStockBeforeRow(
+    item,
+    source,
+    rowIndex
   );
+
+  // Для текущей строки берем только тот свободный остаток, который не был занят предыдущими строками этой же сущности.
+  const availableStockForCurrentRow = moreMinusNum(
+    freeStockQuantity - consumedStockBeforeRow
+  );
+  const deficitByStockQuantity = moreMinusNum(
+    currentNeedByStockQuantity - availableStockForCurrentRow
+  );
+
+  // Дефицит отображаем в единице спецификации, чтобы число совпадало
+  // с колонкой "Потребность" и было понятно пользователю.
+  return deficitByStockQuantity ? -(deficitByStockQuantity * convertRate) : 0;
 };
 
 const returnFirstDate = shipments => {
@@ -2815,24 +2892,52 @@ const watchCountsForComplit = () => {
     if (needs > kolvo - in_kit) state.isCanCompletations = false;
   }
 
+  const materialConsumptionMap = new Map<
+    number,
+    {
+      availableStockQuantity: number;
+      needByStockQuantity: number;
+    }
+  >();
+
   for (const item of state.material.concat(state.materialPok)) {
     if (!item) continue;
 
     const quantityPerUnit = getMaterialQuantityPerUnit(item);
-    const needBySpecificationQuantity =
-      getMaterialNeedBySpecificationQuantity(item);
-    const availableQuantityByComplectation =
-      getMaterialAvailableQuantityByComplectation(item);
+    const availableStockQuantity = getMaterialAvailableStockQuantity(item);
+    const needByStockQuantity = getMaterialNeedByStockQuantity(item);
 
     // Сохраняем исходное количество по спецификации, чтобы таблица и payload
     // всегда работали с одними и теми же данными.
     item.kolForIzd = quantityPerUnit;
+    item.measureId = Number(item.measureId || item.measure_id || 1) || 1;
 
-    // Для материалов и покупных деталей кнопка ориентируется на ту же формулу,
-    // что и колонка "Дефицит по комплектации":
-    // (кол-во на складе * коэффициент) - потребность.
-    if (needBySpecificationQuantity > availableQuantityByComplectation)
+    // Если одна сущность попала одновременно в "Материалы" и "Покупные детали", то доступный остаток у нее общий
+    const currentConsumption = materialConsumptionMap.get(item.id);
+
+    if (!currentConsumption) {
+      materialConsumptionMap.set(item.id, {
+        availableStockQuantity,
+        needByStockQuantity
+      });
+      continue;
+    }
+
+    currentConsumption.availableStockQuantity = Math.min(
+      currentConsumption.availableStockQuantity,
+      availableStockQuantity
+    );
+    currentConsumption.needByStockQuantity += needByStockQuantity;
+  }
+
+  for (const materialConsumption of materialConsumptionMap.values()) {
+    // Для материалов и покупных деталей кнопка должна учитывать суммарную потребность по одной и той же сущности из обеих таблиц
+    if (
+      materialConsumption.needByStockQuantity >
+      materialConsumption.availableStockQuantity
+    ) {
       state.isCanCompletations = false;
+    }
   }
 };
 
