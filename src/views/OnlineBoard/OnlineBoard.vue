@@ -559,9 +559,7 @@ watch(
 );
 
 const tooltipForCalendar = computed(() => {
-
-    return 'Требуемое время готовности';
-
+  return 'Требуемое время готовности';
 });
 const unmountOpenOrderFilter = (open: boolean): void => {
   state.openOrderFilter = open;

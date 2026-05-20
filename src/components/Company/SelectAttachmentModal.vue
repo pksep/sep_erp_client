@@ -28,6 +28,7 @@
           @unmount-set="unmountSetAttachment"
         />
         <TableInstrumentList
+        ref="tableInstrument"
           v-if="props.typeRecource === RecourcesEntityEnum.instrument"
           no-filter
           :hidden-ids="state.list.map(item => item.id)"
@@ -86,7 +87,7 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { computed, reactive, ref, toRaw, watch } from 'vue';
+import { computed, reactive, ref, toRaw, useTemplateRef, watch } from 'vue';
 import { ISelectAttachmentModal } from '@/components/Company/interfaces/interface';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList.vue';
@@ -116,6 +117,8 @@ const state = reactive<IStateType>({
   selectedItem: null
 });
 
+const tableInstrumentRef = useTemplateRef('tableInstrument')
+
 const titles = ref({
   [RecourcesEntityEnum.material]: 'Фильтр по материалу',
   [RecourcesEntityEnum.equipment]: 'Фильтр по оборудованию',
@@ -127,6 +130,14 @@ const selectTitleLabel = computed(() => {
   switch (props.typeRecource) {
     case RecourcesEntityEnum.equipment:
       return 'Выбрынное оборудование';
+
+    case RecourcesEntityEnum.instrument:
+
+      if (tableInstrumentRef.value?.subtypeInstrument === 2) return 'Выбранная оснастка'
+
+      if (tableInstrumentRef.value?.subtypeInstrument === 3) return 'Выбранные мерительные инструменты'
+
+      return 'Выбранные инструменты';
 
     default:
       return 'Выбранные инструменты';
