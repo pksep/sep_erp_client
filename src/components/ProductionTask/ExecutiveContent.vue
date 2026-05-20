@@ -1934,8 +1934,6 @@ defineExpose({
 
 th.executive-table__th {
   line-height: 18px;
-
-  --th-horizontal-padding: 5px;
 }
 
 .executive-table .executive-table__head-row:nth-child(2) .executive-table__th {
