@@ -197,19 +197,19 @@
           :id="state.selectCbed?.id"
           :data-testid="`OperationTable-ModalCbed${state.selectCbed?.id}`"
           :open="state.openCbed"
-          @unmount="state.openCbed = false"
+          @unmount-close="unmountCloseModal"
         />
         <ModalProduct
           :id="state.selectProduct?.id"
           :data-testid="`OperationTable-ModalProduct${state.selectProduct?.id}`"
           :open="state.openProduct"
-          @unmount="state.openProduct = false"
+          @unmount-close="unmountCloseModal"
         />
         <ModalDetal
           :id="state.selectDetal?.id"
           :data-testid="`OperationTable-ModalDetal${state.selectDetal?.id}`"
           :open="state.openDetal"
-          @unmount="state.openDetal = false"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalShipmentsToIzed
@@ -1357,6 +1357,9 @@ const unmountCloseModal = (): void => {
   state.isShowProductionTaskByParentsModal = false;
   state.isShowProductionTaskModal = false;
   state.isShowWorkersForIzd = false;
+  state.openProduct = false;
+  state.openCbed = false;
+  state.openDetal = false;
 };
 
 /**

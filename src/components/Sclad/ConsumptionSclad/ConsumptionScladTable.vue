@@ -300,17 +300,17 @@
 
       <Teleport to="body">
         <ModalDetal
-          v-if="state.isShowDetal"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalDetal`"
-          @unmount="unmountCloseModal"
+          :open="state.isShowDetal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalCbed
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalCbed`"
           :open="state.isShowCbed"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalEquipment
@@ -338,7 +338,7 @@
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalProduct`"
           :open="state.isShowProduct"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalInstrumentInformation

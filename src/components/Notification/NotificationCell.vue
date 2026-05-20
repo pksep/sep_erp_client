@@ -23,8 +23,8 @@
         <YToggle
           type="large"
           :data-testid="`NotificationCell-Event-${event}-Toggle`"
-          :model-value="getSetting(event)"
-          @update:model-value="value => updateSetting(event, value)"
+          :model-value="getEventValue(event)"
+          @update:model-value="value => updateEventValue(event, value)"
         />
       </div>
     </div>
@@ -32,6 +32,7 @@
 </template>
 
 <script setup lang="ts">
+import type { NotificationEvent } from '@/types/notification';
 import { useNotificationSettingsStore } from '@/stores/notification-settings';
 
 interface Props {
@@ -42,13 +43,19 @@ interface Props {
 const props = defineProps<Props>();
 const settingsStore = useNotificationSettingsStore();
 
-const events = ['create', 'change', 'ban', 'info'];
+const events: NotificationEvent[] = ['create', 'change', 'ban', 'info'];
 
-const getSetting = (event: string): boolean => {
+/**
+ * Возвращает текущее значение переключателя события.
+ */
+const getEventValue = (event: NotificationEvent): boolean => {
   return !!settingsStore.currentSettings[props.domain]?.[props.entity]?.[event];
 };
 
-const updateSetting = (event: string, value: boolean) => {
+/**
+ * Обновляет текущее значение переключателя события.
+ */
+const updateEventValue = (event: NotificationEvent, value: boolean): void => {
   settingsStore.updateLocalSettings(props.domain, props.entity, event, value);
 };
 </script>

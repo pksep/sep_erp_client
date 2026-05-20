@@ -138,19 +138,19 @@
       :id="state.entityId"
       :data-testid="`CommonTable-ModalProduct${state.entityId}`"
       :open="state.isShowProductModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalCbed
       :id="state.entityId"
       :data-testid="`CommonTable-ModalCbed${state.entityId}`"
       :open="state.isShowCbedModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalDetal
-      v-if="state.entityType === EntityTypes.detal"
       :id="state.entityId"
       :data-testid="`CommonTable-ModalDetal${state.entityId}`"
-      @unmount="state.entityType = null"
+      :open="state.isShowDetalModal"
+      @unmount-close="unmountCloseModal"
     />
   </div>
 </template>
@@ -189,7 +189,7 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers),
   getEquipments: computed(() => equipmentStore.allEquipment),
   entityId: null,
-  entityType: null,
+  isShowDetalModal: false,
   isShowProductModal: false,
   isShowCbedModal: false
 });
@@ -202,9 +202,8 @@ const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   // Закрываем модалку изделия.
   state.isShowProductModal = false;
-  // Сбрасываем тип открытой сущности.
-  state.entityType = null;
   // Сбрасываем идентификатор открытой сущности.
+  state.isShowDetalModal = false;
   state.entityId = null;
 };
 
@@ -383,7 +382,6 @@ const setDefaultAvailableEquipment = (item, index: number): void => {
  */
 const handleOpenEntityModal = item => {
   // Запоминаем тип сущности для выбора нужной модалки.
-  state.entityType = item.typeIzd;
 
   // Открываем модалку сборки.
   if (item.typeIzd === EntityTypes.cbed) {
@@ -395,7 +393,9 @@ const handleOpenEntityModal = item => {
     state.isShowProductModal = true;
   }
 
-  // Запоминаем id сущности для загрузки данных в модалке.
+  if (item.typeIzd === EntityTypes.detal) {
+    state.isShowDetalModal = true;
+  }
   state.entityId = item.entity.id;
 };
 

@@ -582,7 +582,7 @@
         :id="state.selectedProductId"
         :data-testid="`${props.dataTestid}-ModalProduct`"
         :open="state.isShowProductModal"
-        @unmount="unmountCloseModal"
+        @unmount-close="unmountCloseModal"
       />
       <ModalCompany
         :id="state.modalBuyerId"

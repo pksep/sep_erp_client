@@ -706,14 +706,14 @@
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalCbed${state.keyModal}`"
           :open="state.isShowCbed"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalProduct
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalProduct${state.keyModal}`"
           :open="state.isShowProduct"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalShipmentsToIzed
@@ -804,30 +804,34 @@ import { Table } from '@pksep/yui';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
-  () => import('@/components/Sclad/ModalShipmentsToIzed')
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
 );
 const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/ModalCbed')
+  () => import('@/components/CbEd/ModalCbed.vue')
 );
 const ModalProduct = defineAsyncComponent(
-  () => import('@/components/BaseProduct/ModalProduct')
+  () => import('@/components/BaseProduct/ModalProduct.vue')
 );
 const ModalOperationPath = defineAsyncComponent(
-  () => import('@/components/Assembly/ModalOperationPath')
+  () => import('@/components/Assembly/ModalOperationPath.vue')
 );
 const ModalDeficitForObjectNew = defineAsyncComponent(
   () =>
-    import('@/components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject')
+    import(
+      '@/components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject.vue'
+    )
 );
 const ModalAddWaybill = defineAsyncComponent(
-  () => import('@/components/Sclad/Complect/ModalAddWaybill')
+  () => import('@/components/Sclad/Complect/ModalAddWaybill.vue')
 );
 const ModalDescription = defineAsyncComponent(
-  () => import('@/UI/ModalDescription')
+  () => import('@/UI/ModalDescription.vue')
 );
-const ModalComments = defineAsyncComponent(() => import('@/UI/ModalComments'));
+const ModalComments = defineAsyncComponent(
+  () => import('@/UI/ModalComments.vue')
+);
 const ModalHistoryAction = defineAsyncComponent(
-  () => import('@/components/Editor/ModalHistoryAction')
+  () => import('@/components/Editor/ModalHistoryAction.vue')
 );
 
 defineOptions({

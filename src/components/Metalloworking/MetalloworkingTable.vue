@@ -134,7 +134,7 @@
         <ModalDetal
           :id="state.selectedDetalId"
           :open="state.isShowDetal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking

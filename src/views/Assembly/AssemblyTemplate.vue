@@ -814,13 +814,13 @@
       :id="state.cbedId"
       :data-testid="`${props.dataTestid}-ModalCbed${state.cbedId}`"
       :open="state.modalCbed"
-      @unmount="closeCbed"
+      @unmount-close="closeCbed"
     />
     <ModalProduct
       :id="state.productId"
       :data-testid="`${props.dataTestid}-Modal-Product${state.productId}`"
       :open="state.modalProduct"
-      @unmount="closeProduct"
+      @unmount-close="closeProduct"
     />
     <ModalUsersList
       get-one

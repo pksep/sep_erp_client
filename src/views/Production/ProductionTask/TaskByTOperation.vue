@@ -103,7 +103,7 @@
               data-testid="TaskByOperation-Content-RowTable-List-Table"
               :executer-options="stateEquipments.options"
               :items="state.positions"
-              :product-type="productionOperationType"
+              :product-type="StockOrderType.ass"
               :search-value="state.searchString"
               :selected-columns="state.selectedColumns"
               :sort-arr="visibleColumns"

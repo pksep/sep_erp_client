@@ -249,7 +249,7 @@
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalCbed`"
           :open="state.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalShipmentsToIzed
@@ -271,14 +271,14 @@
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalProduct`"
           :open="state.isShowProductModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalDetal
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalDetal`"
           :open="state.isShowDetalModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking

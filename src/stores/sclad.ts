@@ -93,18 +93,6 @@ export const useScladStore = defineStore('sclad', {
       return res;
     },
     /**
-     * Потребность по родителям
-     * @param {*} {
-     *    type: string; cbed | detal
-     *    id: number;
-     * }
-     * @returns
-     */
-    async fetchNeedsByParents({ type, id }) {
-      const res = await Reqi(`api/sclad/needs_by_parents/${type}/${id}`);
-      return res;
-    },
-    /**
      * Потребность по родителю
      * @param {*} data: {
      *    type: string; cbed | detal

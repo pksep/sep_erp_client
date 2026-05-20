@@ -335,7 +335,7 @@
         :id="state.selectedProduct?.id"
         :data-testid="`${props.dataTestid}-ModalProduct`"
         :open="state.openModalProduct"
-        @unmount="state.openModalProduct = false"
+        @unmount-close="unmountCloseModal"
       />
 
       <ModalListProduct
@@ -396,9 +396,14 @@
  *
  */
 
-import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage, toShortText } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
@@ -413,21 +418,36 @@ import {
 } from '@pksep/zod-shared';
 import { useCompanyStore } from '@/stores/company';
 import { useUsersStore } from '@/stores/users';
-import ModalCompany from '@/components/Company/ModalCompany.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
 import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import ModalListProduct from '@/components/BaseProduct/ModalListProduct.vue';
-import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import PrintComplect from '@/components/IssueShipment/PrintComplect.vue';
 import Loader from '@/UI/Loader.vue';
 import type { IDataTestidProp } from '@/utils/types/types';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import printJS from 'print-js';
+
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+const ModalListProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalListProduct.vue')
+);
+const ModalListBuyer = defineAsyncComponent(
+  () => import('@/components/BaseBuyer/ModalListBuyer.vue')
+);
+const ModalHistoryAction = defineAsyncComponent(
+  () => import('@/components/Editor/ModalHistoryAction.vue')
+);
+const ModalOpenFile = defineAsyncComponent(
+  () => import('@/components/FileBase/ModalOpenFile.vue')
+);
+const ModalCompany = defineAsyncComponent(
+  () => import('@/components/Company/ModalCompany.vue')
+);
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
@@ -621,6 +641,7 @@ const openChangeProductModal = (): void => {
 
 const unmountCloseModal = (): void => {
   state.openModalBase = false;
+  state.openModalProduct = false;
 };
 
 const unmountBuyer = async buyer => {

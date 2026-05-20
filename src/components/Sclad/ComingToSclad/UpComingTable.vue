@@ -145,21 +145,21 @@
 
       <Teleport to="body">
         <ModalDetal
-          v-if="state.isShowDetalModal"
           :id="state.selectedId"
-          @unmount="unmountCloseModal"
+          :open="state.isShowDetalModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalCbed
           :id="state.selectedId"
           :open="state.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalProduct
           :id="state.selectedId"
           :open="state.isShowProductModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalMaterialInformation

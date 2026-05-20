@@ -125,21 +125,21 @@
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-Modal-Product`"
           :open="state.isShowProduct"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalCbed
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-Modal-Cbed`"
           :open="state.isShowCbed"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalDetal
-          v-if="state.isShowDetal && state.selectedId"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-Modal-Detal`"
-          @unmount="unmountCloseModal"
+          :open="state.isShowDetal"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>
