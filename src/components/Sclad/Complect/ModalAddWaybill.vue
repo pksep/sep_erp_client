@@ -1541,20 +1541,11 @@
                     <YTableTd
                       class="center"
                       :class="{
-                        deficit:
-                          returnDeficit(
-                            mat.kolForIzd * state.myCount,
-                            mat.quantity
-                          ) < 0
+                        deficit: getMaterialComplectationDeficit(mat) < 0
                       }"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-DeficitCell`"
                     >
-                      {{
-                        returnDeficit(
-                          mat.kolForIzd * state.myCount,
-                          mat.quantity
-                        )
-                      }}
+                      {{ getMaterialComplectationDeficit(mat) }}
                     </YTableTd>
 
                     <!-- Потребность по заказам склада -->
@@ -1870,20 +1861,11 @@
                     <YTableTd
                       class="center"
                       :class="{
-                        deficit:
-                          returnDeficit(
-                            mat.kolForIzd * state.myCount,
-                            mat.quantity
-                          ) < 0
+                        deficit: getMaterialComplectationDeficit(mat) < 0
                       }"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-DeficitCell`"
                     >
-                      {{
-                        returnDeficit(
-                          mat.kolForIzd * state.myCount,
-                          mat.quantity
-                        )
-                      }}
+                      {{ getMaterialComplectationDeficit(mat) }}
                     </YTableTd>
 
                     <!-- Потребность по заказам покупателя -->
@@ -2168,8 +2150,11 @@ import {
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import {
   ActionEntityTypes,
+  calculateByMeasurementRate,
   compareShipmentWorkingDate,
   compressJson,
+  CreateAssembleKitDtoType,
+  EntityCommonSpecificationArray,
   EntityTypes,
   IzdType,
   ModelCbed,
@@ -2408,6 +2393,119 @@ const returnDeficit = (needs, kolvo) => {
   return -moreMinusNum(needs - kolvo);
 };
 
+/**
+ * Возвращает исходную строку спецификации для материала или покупной детали
+ * @param item строка из таблицы материалов
+ * @returns строка спецификации
+ */
+const getInitialMaterialSpecificationItem = (item: any) => {
+  // Сначала ищем строку в материалах.
+  const materialItem = state.initListMaterial.find(spec => spec.id === item.id);
+
+  // Если это не материал, значит ищем в покупных деталях.
+  if (materialItem) return materialItem;
+
+  return state.initListPokMaterial.find(spec => spec.id === item.id);
+};
+
+/**
+ * Возвращает потребность по спецификации на одну комплектуемую единицу
+ * @param item строка из таблицы материалов
+ * @returns количество по спецификации
+ */
+const getMaterialQuantityPerUnit = (item: any): number => {
+  // Берем исходную спецификацию, чтобы не потерять количество при повторной инициализации модалки.
+  const specificationItem = getInitialMaterialSpecificationItem(item);
+  const quantityPerUnit = Number(
+    specificationItem?.quantity || item.kolForIzd || 0
+  );
+
+  return quantityPerUnit;
+};
+
+/**
+ * Возвращает коэффициент пересчета материала в складскую единицу
+ * @param item строка из таблицы материалов
+ * @returns коэффициент пересчета
+ */
+const getMaterialConvertRate = (item: any): number => {
+  // В waybill строка спецификации и строка остатка объединены,
+  // поэтому measureId может прийти как из спецификации, так и из enrich-данных сервера.
+  const specificationItem = getInitialMaterialSpecificationItem(item);
+  const measureId =
+    Number(
+      item.measureId || item.measure_id || specificationItem?.measureId || 1
+    ) || 1;
+
+  // Если сервер уже прислал готовый коэффициент, используем его.
+  const preparedConvertRate = Number(item.convertRate || item.coefficient || 0);
+  if (preparedConvertRate > 0) return preparedConvertRate;
+
+  // Иначе считаем коэффициент локально по единицам измерения.
+  const calculatedConvertRate = calculateByMeasurementRate(
+    item.units_measurement || [],
+    measureId
+  );
+
+  return calculatedConvertRate || 1;
+};
+
+/**
+ * Возвращает доступный складской остаток по материалу
+ * @param item строка из таблицы материалов
+ * @returns доступное количество на складе
+ */
+const getMaterialAvailableStockQuantity = (item: any): number => {
+  // Из общего остатка вычитаем уже зарезервированное количество в наборах.
+  return moreMinusNum(Number(item.quantity || 0) - Number(item.in_kit || 0));
+};
+
+/**
+ * Возвращает общую потребность по материалу в единицах спецификации
+ * @param item строка из таблицы материалов
+ * @returns потребность по спецификации
+ */
+const getMaterialNeedBySpecificationQuantity = (item: any): number => {
+  const quantityPerUnit = getMaterialQuantityPerUnit(item);
+
+  // Потребность считаем в той же единице, в которой материал указан в спецификации.
+  return quantityPerUnit * Number(state.myCount || 0);
+};
+
+/**
+ * Возвращает доступное количество для комплектации в единицах спецификации
+ * @param item строка из таблицы материалов
+ * @returns доступное количество для комплектации
+ */
+const getMaterialAvailableQuantityByComplectation = (item: any): number => {
+  const availableStockQuantity = getMaterialAvailableStockQuantity(item);
+  const convertRate = getMaterialConvertRate(item);
+
+  // Доступный складской остаток переводим в единицу спецификации через коэффициент.
+  return availableStockQuantity * convertRate;
+};
+
+/**
+ * Возвращает дефицит по комплектации для материала в единицах спецификации
+ * @param item строка из таблицы материалов
+ * @returns дефицит по комплектации
+ */
+const getMaterialComplectationDeficit = (item: any): number => {
+  const needBySpecificationQuantity =
+    getMaterialNeedBySpecificationQuantity(item);
+  const availableQuantityByComplectation =
+    getMaterialAvailableQuantityByComplectation(item);
+
+  // Дефицит по комплектации считаем по формуле:
+  // (кол-во на складе * коэффициент) - потребность.
+  // Через returnDeficit сохраняем текущее поведение интерфейса:
+  // если материала хватает, показываем 0, а не положительный профицит.
+  return returnDeficit(
+    needBySpecificationQuantity,
+    availableQuantityByComplectation
+  );
+};
+
 const returnFirstDate = shipments => {
   return compareShipmentWorkingDate({ shipment: shipments[0] });
 };
@@ -2558,20 +2656,87 @@ const printInit = () => {
   style.remove();
 };
 
+/**
+ * Подготавливает спецификацию перед отправкой на сервер
+ * @param specification спецификация из таблицы
+ * @returns строка со спецификацией
+ */
+const getCompressedSpecification = (
+  specification?: EntityCommonSpecificationArray
+): string => {
+  // Всегда отправляем спецификацию в сжатом виде,
+  // чтобы контракт с бекендом оставался единым во всех окружениях.
+  return compressJson(JSON.stringify(specification || []));
+};
+
+/**
+ * Приводит строки таблицы к формату спецификации
+ * @param items строки текущей таблицы
+ * @param initialSpecification исходная спецификация, если она была загружена ранее
+ * @returns спецификация в формате, который ожидает бекенд
+ */
+const getSpecificationFromTableItems = (
+  items: any[],
+  initialSpecification: EntityCommonSpecificationArray = []
+): EntityCommonSpecificationArray => {
+  return items.map(item => {
+    const specificationItem = initialSpecification.find(
+      specification => specification.id === item.id
+    );
+
+    return {
+      id: item.id,
+      name: specificationItem?.name || item.name || '',
+      designation:
+        specificationItem?.designation || item.designation || item.mark || '',
+      discontinued:
+        specificationItem?.discontinued || item.discontinued || false,
+      quantity: Number(item.kolForIzd || specificationItem?.quantity || 0),
+      measureId:
+        Number(
+          specificationItem?.measureId || item.measureId || item.measure_id
+        ) || 1
+    };
+  });
+};
+
+/**
+ * Формирует payload для создания комплекта сборки
+ * @returns данные для запроса создания комплекта
+ */
+const getCreateComplectKitPayload = (): CreateAssembleKitDtoType => {
+  const materialList = getSpecificationFromTableItems(
+    state.material,
+    state.initListMaterial
+  );
+  const listPokDet = getSpecificationFromTableItems(
+    state.materialPok,
+    state.initListPokMaterial
+  );
+
+  // Собираем все спецификации из текущих таблиц, чтобы бекенд получил полный состав комплекта.
+  return {
+    kolvoCollected: Number(state.myCount),
+    assembleId: state.ass.id,
+    actionSendlerId: 0,
+    shipmentsIds: state.activeShipmentId === -1 ? [] : [state.activeShipmentId],
+    listCbed: getCompressedSpecification(state.initListCbed),
+    listDetal: getCompressedSpecification(state.initListDetal),
+    listPokDet: getCompressedSpecification(listPokDet),
+    materialList: getCompressedSpecification(materialList)
+  };
+};
+
 const createComplectKit = async () => {
   if (!state.activeShipmentId) return showMessage('', 'Выберите заказ', 'w');
 
   if (!props.assemblyId) return showMessage('', 'Сборка не выбрана', 'w');
 
+  // Формируем payload отдельно, чтобы в запрос ушли и материалы, и покупные детали.
+  const payload = getCreateComplectKitPayload();
+
   state.loader = true;
-  const res = await assembleStore.fetchCreateAssembleKit({
-    kolvoCollected: Number(state.myCount),
-    assembleId: state.ass.id,
-    actionSendlerId: 0,
-    shipmentsIds: state.activeShipmentId === -1 ? [] : [state.activeShipmentId],
-    listCbed: compressJson(JSON.stringify(state.initListCbed)),
-    listDetal: compressJson(JSON.stringify(state.initListDetal))
-  });
+  const res = await assembleStore.fetchCreateAssembleKit(payload);
   state.loader = false;
 
   if (res) showMessage('', 'Собрано!', 's');
@@ -2653,21 +2818,21 @@ const watchCountsForComplit = () => {
   for (const item of state.material.concat(state.materialPok)) {
     if (!item) continue;
 
-    let listMaterialItem = state.initListMaterial.find(i => i.id === item.id);
+    const quantityPerUnit = getMaterialQuantityPerUnit(item);
+    const needBySpecificationQuantity =
+      getMaterialNeedBySpecificationQuantity(item);
+    const availableQuantityByComplectation =
+      getMaterialAvailableQuantityByComplectation(item);
 
-    if (!listMaterialItem)
-      listMaterialItem = state.initListPokMaterial.find(i => i.id === item.id);
+    // Сохраняем исходное количество по спецификации, чтобы таблица и payload
+    // всегда работали с одними и теми же данными.
+    item.kolForIzd = quantityPerUnit;
 
-    if (!listMaterialItem) continue;
-
-    const quantity = listMaterialItem?.quantity || 0;
-
-    const { material_kolvo, in_kit } = item;
-    const needs = quantity * state.myCount;
-    item.kolForIzd = quantity;
-
-    // Если по потребности больше чем кол-ва = значит скомплектовать не можем.
-    if (needs > material_kolvo - in_kit) state.isCanCompletations = false;
+    // Для материалов и покупных деталей кнопка ориентируется на ту же формулу,
+    // что и колонка "Дефицит по комплектации":
+    // (кол-во на складе * коэффициент) - потребность.
+    if (needBySpecificationQuantity > availableQuantityByComplectation)
+      state.isCanCompletations = false;
   }
 };
 
@@ -2732,8 +2897,13 @@ const initByAssembleId = async () => {
     return;
   }
 
-  state.initListCbed = state.ass.cbed.listCbed.slice(0);
-  state.initListDetal = state.ass.cbed.listDetal.slice(0);
+  // Сохраняем исходные спецификации, если они пришли в ответе.
+  // Для части сборок материалы и покупные детали могут отсутствовать в `assemblyWaybill`,
+  // поэтому подставляем пустые массивы и не даем модалке упасть.
+  state.initListCbed = state.ass.cbed?.listCbed?.slice(0) || [];
+  state.initListDetal = state.ass.cbed?.listDetal?.slice(0) || [];
+  state.initListMaterial = state.ass.cbed?.materialList?.slice(0) || [];
+  state.initListPokMaterial = state.ass.cbed?.listPokDet?.slice(0) || [];
 
   state.shipmentsList = state.ass.assembleShipments;
 
