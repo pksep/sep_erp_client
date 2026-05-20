@@ -4,8 +4,7 @@ import {
   AttachDocumentToEntityDtoType,
   IPaginationReturnData,
   ModelDocuments,
-  UnpinDocumentDtoType,
-  UpdateDocumentDtoType
+  UnpinDocumentDtoType
 } from '@pksep/zod-shared';
 
 export const useFilesStore = defineStore('files', {
@@ -20,41 +19,6 @@ export const useFilesStore = defineStore('files', {
     getOneSelectedFile: state => state._oneSelectedFile
   },
   actions: {
-    /**
-     * Загружает документ по идентификатору и сохраняет его выбранным.
-     * @param id идентификатор документа
-     * @param light получить облегченную модель документа
-     */
-    async fetchFileById(id: number, light = false): Promise<ModelDocuments> {
-      // Получаем документ через API-слой.
-      const res = await useDocumentsApi().fetchFileById(id, light);
-
-      if (!res) return null;
-
-      // Сохраняем документ как выбранный.
-      this.setOneSelectedFile(res);
-      return res;
-    },
-
-    /**
-     * Обновляет данные документа и заменяет его в текущем списке.
-     * @param data данные обновления документа
-     */
-    async updateDataFile(data: UpdateDocumentDtoType): Promise<ModelDocuments> {
-      // Отправляем обновление через API-слой.
-      const res = await useDocumentsApi().updateDataFile(data);
-
-      if (!res) return null;
-
-      // Находим текущий документ в списке.
-      const index = this._filesByParams.findIndex(file => file.id === res.id);
-      if (index !== -1) {
-        // Заменяем элемент обновленной моделью.
-        this._filesByParams[index] = res;
-      }
-      return res;
-    },
-
     /**
      * Прикрепляет файл к сущности по id сущности и id файла(-ов)
      * @param data

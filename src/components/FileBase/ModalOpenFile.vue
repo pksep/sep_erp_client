@@ -362,7 +362,6 @@
 
 import print from 'print-js';
 import { computed, reactive, ref } from 'vue';
-import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { ActionEntityTypes, FileType, ModelUser } from '@pksep/zod-shared';
@@ -387,8 +386,7 @@ import { isClientError } from '@pksep/reqi';
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const { downloadFile, getLoadFile } = useFile();
-const filesStore = useFilesStore();
-const { checkNameUniq, fetchFileById } = useDocuments();
+const { checkNameUniq, fetchFileById, updateDataFile } = useDocuments();
 
 const props = withDefaults(defineProps<IModalOpenFileProps>(), {
   editable: false,
@@ -556,21 +554,29 @@ const update = async (): Promise<void> => {
     )
   };
 
-  const res = await filesStore.updateDataFile(data);
-  if (res) {
+  try {
+    const res = await updateDataFile(data);
+
     emit('unmount-change', res);
     emit('unmount-status', {
       status: 'OK',
       message: 'Документ успешно обновлен',
       type: 's'
     });
-  } else
-    emit('unmount-status', {
-      message: 'Произошла ошибка при обновлении документа',
-      type: 'e'
-    });
 
-  emit('unmount-close');
+    emit('unmount-close');
+  } catch (error) {
+    if (isClientError(error)) {
+      emit('unmount-status', {
+        message: 'Произошла ошибка при обновлении документа',
+        type: 'e'
+      });
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 const printDocument = (image: string) => {

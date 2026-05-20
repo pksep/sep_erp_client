@@ -78,7 +78,6 @@ import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
 import { computed, onMounted, onUnmounted, reactive } from 'vue';
-import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 import { IModalBaseFilesEmit } from '@/components/Users/interfaces/interfaces';
 import { IModalBaseFilesProps } from '@/components/FileBase/interfaces/interfaces';
@@ -88,7 +87,6 @@ import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 
 const authStore = useAuthStore();
-const filesStore = useFilesStore();
 const { fetchFileById } = useDocuments();
 const props = withDefaults(defineProps<IModalBaseFilesProps>(), {});
 const emit = defineEmits<IModalBaseFilesEmit>();
