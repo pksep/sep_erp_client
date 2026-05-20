@@ -341,6 +341,13 @@ const callPagination = (event: Event): void => {
   state.loader = false;
 };
 
+const deleteDocument = (id: number): void => {
+  state.filesByParams = state.filesByParams.filter(item => item.id !== id);
+  if (state.filterOptions.category !== FileCategory.ban) {
+    state.filesByParamsCount--;
+  }
+};
+
 const setChecked = (files: Set<number>): void => {
   state.checkedDocuments = files;
 };
@@ -379,6 +386,10 @@ onMounted(async (): Promise<void> => {
   debounceFetch(state.filterOptions);
   state.loader = false;
   state.selectedDocuments = props.selectedDocuments;
+});
+
+defineExpose({
+  deleteDocument
 });
 </script>
 

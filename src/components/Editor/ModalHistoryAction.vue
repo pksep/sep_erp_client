@@ -272,7 +272,6 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
-import { useFilesStore } from '@/stores/documents.js';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import { areDatesEqual, showMessage } from '@/utils';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -289,12 +288,13 @@ import FilterUser from '@/UI/Filters/FilterUser.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useActionTable from '@/extensions/actions/use-action-table';
 import { IRangeForDatePicker } from '@/utils/interface';
+import useDocuments from '@/api/documents';
 
 const handleClose = () => {
   closeModal();
 };
 
-const fileStore = useFilesStore();
+const { fetchFileById } = useDocuments();
 
 const props = withDefaults(defineProps<IModalHistoryActionProps>(), {
   dataTestid: 'ModalHistoryAction'
@@ -340,7 +340,6 @@ const state = reactive<{
   selectedEntityId: number | null;
   selectedFile: ModelDocuments | null;
   choosenCategory: ActionEntityTypes | null;
-  keyModal: number;
   responsibleId: string[];
 }>({
   openModal: false,
@@ -360,7 +359,6 @@ const state = reactive<{
   isShowUserModal: false,
   selectedEntityId: null,
   selectedFile: null,
-  keyModal: 0,
   choosenCategory: null,
   responsibleId: []
 });
@@ -458,14 +456,21 @@ const fetchActions = async () => {
 const handleOpenCompanyModal = (id: number): void => {
   state.selectedEntityId = id;
   state.isShowCompanyModal = true;
-  state.keyModal++;
 };
 
 const handleOpenFileModal = async (id: number): Promise<void> => {
-  const document = await fileStore.fetchFileById(id);
-  state.selectedFile = document;
-  state.isShowFileModal = true;
-  state.keyModal++;
+  try {
+    const document = await fetchFileById(id);
+    state.selectedFile = document;
+    state.isShowFileModal = true;
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 const handleOpenDetalModal = (id: number): void => {

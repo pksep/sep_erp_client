@@ -382,12 +382,13 @@ import useFile from '@/extensions/file/use-file';
 import ModalRight from '@/UI/ModalRight.vue';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
 import useDocuments from '@/api/documents';
+import { isClientError } from '@pksep/reqi';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const { downloadFile, getLoadFile } = useFile();
 const filesStore = useFilesStore();
-const { checkNameUniq } = useDocuments();
+const { checkNameUniq, fetchFileById } = useDocuments();
 
 const props = withDefaults(defineProps<IModalOpenFileProps>(), {
   editable: false,
@@ -643,46 +644,55 @@ const setState = async (): Promise<void> => {
     return;
   }
 
-  let file;
+  try {
+    let file;
 
-  // В режиме редактирования используем уже загруженную модель без повторного запроса.
-  if (props.parametrs.type_open_modal == 'edit') {
-    file = props.parametrs;
-  } else {
-    file = await filesStore.fetchFileById(id);
+    // В режиме редактирования используем уже загруженную модель без повторного запроса.
+    if (props.parametrs.type_open_modal == 'edit') {
+      file = props.parametrs;
+    } else {
+      file = await fetchFileById(id);
+    }
+
+    state.typeDocument = state.fileTypeMap[file.type];
+    state.description = file.description;
+    state.responsibleUserId = file.responsible_user_id;
+    const nameParts = file.name.split('.');
+    if (nameParts.length > 1) {
+      nameParts.pop();
+    }
+    state.name = nameParts.join('.');
+    state.version = file.version;
+    state.id = file.id;
+    state.ava = file.ava;
+
+    state.responsibleName =
+      file.responible_user?.login ||
+      file.responsible_user?.login ||
+      props.parametrs?.responible_user?.login ||
+      '';
+
+    state.accessory = file;
+    await usersStore.getAllUsers({ light: true, checkedCache: false });
+    defaultOptionResponsible.value = state.getUsers.find(
+      val => val.id === state.responsibleUserId
+    )?.login;
+
+    if (!Array.isArray(file)) {
+      showDocs(file);
+    } else {
+      showDocs(file[0]);
+    }
+
+    await loadFile();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
-
-  state.typeDocument = state.fileTypeMap[file.type];
-  state.description = file.description;
-  state.responsibleUserId = file.responsible_user_id;
-  const nameParts = file.name.split('.');
-  if (nameParts.length > 1) {
-    nameParts.pop();
-  }
-  state.name = nameParts.join('.');
-  state.version = file.version;
-  state.id = file.id;
-  state.ava = file.ava;
-
-  state.responsibleName =
-    file.responible_user?.login ||
-    file.responsible_user?.login ||
-    props.parametrs?.responible_user?.login ||
-    '';
-
-  state.accessory = file;
-  await usersStore.getAllUsers({ light: true, checkedCache: false });
-  defaultOptionResponsible.value = state.getUsers.find(
-    val => val.id === state.responsibleUserId
-  )?.login;
-
-  if (!Array.isArray(file)) {
-    showDocs(file);
-  } else {
-    showDocs(file[0]);
-  }
-
-  await loadFile();
 };
 
 const reset = (): void => {

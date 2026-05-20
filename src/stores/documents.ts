@@ -21,24 +21,6 @@ export const useFilesStore = defineStore('files', {
   },
   actions: {
     /**
-     * Переключает архивный статус документа и удаляет его из текущего списка.
-     * @param data идентификатор документа и флаг открепления
-     */
-    async bannedFiles(data: { id: number; unpin?: boolean }) {
-      // Выполняем архивирование через API-слой.
-      const res = await useDocumentsApi().bannedFiles(data);
-
-      if (!res) return null;
-
-      // Удаляем документ из локального списка после успешного ответа.
-      this.removeFileById(data.id);
-      if (res.ban) {
-        return { type: 's', message: 'Файл отправлен в архив' };
-      }
-      return { type: 's', message: 'Файл возвращен из архива' };
-    },
-
-    /**
      * Загружает документ по идентификатору и сохраняет его выбранным.
      * @param id идентификатор документа
      * @param light получить облегченную модель документа

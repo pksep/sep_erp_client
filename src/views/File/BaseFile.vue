@@ -10,6 +10,7 @@
       <section class="base-file-page" data-testid="BaseFile-Section">
         <div data-testid="BaseFile-Section-Wrapper">
           <FileWindow
+            ref="fileWindow"
             data-testid="BaseFile-FileWindow"
             data-tour-id="BaseFile-FileWindow"
             save-filters-to-query
@@ -132,9 +133,8 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { computed, defineAsyncComponent, reactive } from 'vue';
+import { computed, defineAsyncComponent, reactive, useTemplateRef } from 'vue';
 import type { LocationQueryValue } from 'vue-router';
-import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -147,6 +147,8 @@ import { fileBaseTour } from './filebase.tour';
 
 import { FileCategory, ModelDocuments } from '@pksep/zod-shared';
 import FileLoader from '@/UI/FileLoader.vue';
+import useDocuments from '@/api/documents';
+import { isClientError } from '@pksep/reqi';
 
 const ModalOpenFile = defineAsyncComponent(
   () => import('@/components/FileBase/ModalOpenFile.vue')
@@ -164,7 +166,7 @@ defineProps<{
   fileQ?: QueryProp;
 }>();
 
-const filesStore = useFilesStore();
+const { bannedFiles, fetchFileById } = useDocuments();
 const authStore = useAuthStore();
 const { startThisTour } = useTour('filebase-tour', fileBaseTour);
 
@@ -182,6 +184,8 @@ const state = reactive({
   )
 });
 
+const fileWindowRef = useTemplateRef('fileWindow');
+
 const unmountCloseModal = (): void => {
   state.showModalOpenFile = false;
 };
@@ -196,40 +200,64 @@ const unmount = (res): void => {
 };
 
 const banned = async (): Promise<void> => {
-  const result = await filesStore.bannedFiles({
-    id: state.itemFiles.id,
-    unpin: false
-  });
+  try {
+    const result = await bannedFiles({
+      id: state.itemFiles.id,
+      unpin: false
+    });
 
-  showMessage('', result.message, result.type);
-  state.banDialogOpen = false;
-  state.isDisabled = true;
+    fileWindowRef.value.deleteDocument(result.id);
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  } finally {
+    state.banDialogOpen = false;
+    state.isDisabled = true;
+  }
 };
 
 const changeBannedFilterType = (val: FileCategory | null): void => {
   state.isBanCategory = val;
 };
 
-const getFilesToClick = (file: ModelDocuments): void => {
+const getFilesToClick = async (file: ModelDocuments): Promise<void> => {
   state.isDisabled = false;
   if (file.id !== state.itemFiles?.id) {
-    state.itemFiles = null;
-    filesStore.fetchFileById(file.id).then(res => {
+    try {
+      state.itemFiles = null;
+      const res = await fetchFileById(file.id);
       state.itemFiles = { ...res, type_open_modal: 'edit' };
       state.nodeTableKey = random(5, 999);
-    });
+    } catch (error) {
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+        return;
+      }
+
+      throw error;
+    }
   }
 };
 
-const dbPushFile = (file): void => {
+const dbPushFile = async (file: ModelDocuments): Promise<void> => {
   if (file) {
     state.showModalOpenFile = true;
   } else {
-    filesStore.fetchFileById(file.id).then(res => {
-      if (!res) return false;
+    try {
+      const res = await fetchFileById(file.id);
       state.itemFiles = { ...res, type_open_modal: 'edit' };
       state.showModalOpenFile = true;
-    });
+    } catch (error) {
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+        return;
+      }
+
+      throw error;
+    }
   }
 };
 
