@@ -81,6 +81,7 @@ export interface IExecutiveTableItem {
   executerType?: ExecutiveTypeEnum;
   executerEntity?: IExecutiveTableItemAbstact | null;
   firstPlanReadyDate?: string | null;
+  usedEquipmentsId?: number[];
 }
 
 // Сущность пользователя или оборудования
@@ -123,6 +124,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   positionDescription?: string;
   firstPlanReadyDate?: string | null;
   shipmentId?: number | null | undefined;
+  usedEquipmentsId?: number[];
 }
 
 export interface IExecutiveTableProps

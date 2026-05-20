@@ -557,10 +557,7 @@ const renderEquipmentCell = (data: ExecutiveEquipmentRenderData) => {
           class: 'executive-table__equipment-filter',
           isSearch: true,
           isUseAnchor: true,
-          options:
-            stateEquipment.optionsByTypeOperationId[
-              data.item.currentOperation.typeOperationId
-            ] || [],
+          options: getEquipmentFilterOptions(data.item),
           onChange: (id: string) =>
             handleChangeExecuter(data.item.operationPosId, id),
           onUnmountOpenOnce: () =>
@@ -568,7 +565,8 @@ const renderEquipmentCell = (data: ExecutiveEquipmentRenderData) => {
               data.item.currentOperation.typeOperationId
             ),
           onUnmountPagination: () =>
-            paginate(data.item.currentOperation.typeOperationId)
+            paginate(data.item.currentOperation.typeOperationId),
+          onDisabledClick: handleDisabledEquipmentOptionClick
         },
         {
           body: (slotBodyProps: { closeOpenList: () => void }) =>
@@ -621,6 +619,65 @@ const renderEquipmentCell = (data: ExecutiveEquipmentRenderData) => {
                 )
         }
       )
+  );
+};
+
+/**
+ * Проверяет, нужно ли заблокировать оборудование для строки.
+ * @param item - Строка производственного задания.
+ * @param equipmentId - Id оборудования из option.
+ * @returns true, если оборудование занято другой операцией этой детали.
+ */
+const isEquipmentOptionDisabled = (
+  item: IExecutiveTableItem,
+  equipmentId: number
+): boolean => {
+  // Для сборок и изделий правило блокировки оборудования не применяется.
+  if (item.type !== IzdType.detal) return false;
+
+  // Без списка занятых станков блокировать нечего.
+  if (!item.usedEquipmentsId?.length) return false;
+
+  // Текущий станок этой операции должен оставаться доступным в списке.
+  if (item.executerEntity?.id === equipmentId) return false;
+
+  // Блокируем станок, если он уже используется в другой операции этой детали.
+  return item.usedEquipmentsId.some(id => +id === equipmentId);
+};
+
+/**
+ * Возвращает список оборудования с disabled-статусом для строки.
+ * @param item - Строка производственного задания.
+ * @returns Опции оборудования с учетом занятости по детали.
+ */
+const getEquipmentFilterOptions = (item: IExecutiveTableItem) => {
+  // Берем options по типу текущей операции.
+  const equipmentOptions =
+    stateEquipment.optionsByTypeOperationId[
+      item.currentOperation.typeOperationId
+    ] || [];
+
+  // Создаем новый массив, чтобы disabled пересчитывался отдельно для каждой строки.
+  return equipmentOptions.map(option => ({
+    ...option,
+    // Сохраняем внешний disabled и добавляем запрет по занятости детали.
+    disabled: option.disabled || isEquipmentOptionDisabled(item, +option.key)
+  }));
+};
+
+/**
+ * Обрабатывает клик по заблокированной option оборудования.
+ * @param equipmentId - Id оборудования, по которому кликнул пользователь.
+ */
+const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
+  // Находим подпись станка в локальном кеше оборудования.
+  const equipmentLabel = getEquipmentById(equipmentId)?.name || 'Оборудование';
+
+  // Сообщаем пользователю причину блокировки выбора.
+  showMessage(
+    '',
+    `Нельзя выбрать ${equipmentLabel}, т.к. используется в другой операции`,
+    'w'
   );
 };
 
@@ -1692,6 +1749,18 @@ const handleChangeExecuter = (
   operationPosId: number,
   executerId: string
 ): void => {
+  // Находим строку, чтобы проверить ограничения выбора оборудования.
+  const item = state.positions.find(
+    position => position.operationPosId === operationPosId
+  );
+
+  if (item && isEquipmentOptionDisabled(item, +executerId)) {
+    // Не позволяем сохранить станок, занятый другой операцией детали.
+    handleDisabledEquipmentOptionClick(executerId);
+
+    return;
+  }
+
   const executer = getEquipmentById(executerId);
 
   if (!executer) {
