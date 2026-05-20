@@ -28,8 +28,8 @@
           @unmount-set="unmountSetAttachment"
         />
         <TableInstrumentList
-        ref="tableInstrument"
           v-if="props.typeRecource === RecourcesEntityEnum.instrument"
+          ref="tableInstrument"
           no-filter
           :hidden-ids="state.list.map(item => item.id)"
           :instance-type-index="props.filterInstanceTypeIndex"
@@ -117,7 +117,7 @@ const state = reactive<IStateType>({
   selectedItem: null
 });
 
-const tableInstrumentRef = useTemplateRef('tableInstrument')
+const tableInstrumentRef = useTemplateRef('tableInstrument');
 
 const titles = ref({
   [RecourcesEntityEnum.material]: 'Фильтр по материалу',
@@ -132,10 +132,11 @@ const selectTitleLabel = computed(() => {
       return 'Выбрынное оборудование';
 
     case RecourcesEntityEnum.instrument:
+      if (tableInstrumentRef.value?.subtypeInstrument === 2)
+        return 'Выбранная оснастка';
 
-      if (tableInstrumentRef.value?.subtypeInstrument === 2) return 'Выбранная оснастка'
-
-      if (tableInstrumentRef.value?.subtypeInstrument === 3) return 'Выбранные мерительные инструменты'
+      if (tableInstrumentRef.value?.subtypeInstrument === 3)
+        return 'Выбранные мерительные инструменты';
 
       return 'Выбранные инструменты';
 

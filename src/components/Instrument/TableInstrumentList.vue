@@ -167,7 +167,7 @@ const state = reactive({
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
 });
 
-const subtypeInstrument = computed(() => state.instanceType)
+const subtypeInstrument = computed(() => state.instanceType);
 
 const clickItem = async (parametrs: ParametrsType): Promise<void> => {
   if (parametrs.type === PaginationTableTypes.type) {
@@ -331,7 +331,7 @@ const dbClickItem = async (id: number): Promise<void> => {
 
 defineExpose({
   subtypeInstrument
-})
+});
 </script>
 
 <style scoped>
