@@ -275,9 +275,6 @@ import type { IModalAddFileProps } from '@/components/FileBase/interfaces/interf
 import BaseImage from '@/UI/Files/BaseImage.vue';
 import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
-import { useFilesStore } from '@/stores/documents';
-
-const filesStore = useFilesStore();
 
 const { checkNameUniq, pushDocuments } = useDocuments();
 const authStore = useAuthStore();
@@ -430,10 +427,6 @@ const addFiles = async (getFormData = 'pushfile') => {
       newVersion: currentFileItem.newVersion,
       ava: currentFileItem.ava
     });
-
-    if (currentFileItem.newVersion) {
-      filesStore.banOneSelectedFileById(currentFileItem.oldProductId);
-    }
   }
 
   // Проверка на верхнюю границу кол-ва загрузки файла
@@ -463,8 +456,6 @@ const addFiles = async (getFormData = 'pushfile') => {
       type: 'w',
       message: 'Файлы переданы на сервер для обработки'
     });
-
-    filesStore.addFileByParam(res);
 
     closeModal();
   } catch (error) {

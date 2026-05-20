@@ -56,7 +56,12 @@
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
 import { onMounted, reactive, ref, watch } from 'vue';
-import { FileType, FileCategory, ActionEntityTypes } from '@pksep/zod-shared';
+import {
+  FileType,
+  FileCategory,
+  ActionEntityTypes,
+  ModelDocuments
+} from '@pksep/zod-shared';
 import UniTable from '@/UI/UniTable.vue';
 import type { IPropsFileWindow } from './interfaces/interfaces';
 import { useFileTable } from './extenstions/use-file-table';
@@ -348,6 +353,11 @@ const deleteDocument = (id: number): void => {
   }
 };
 
+const addedDocument = (files: ModelDocuments[]): void => {
+  state.filesByParams = state.filesByParams.concat(files);
+  state.filesByParamsCount = state.filesByParamsCount + files.length;
+};
+
 const setChecked = (files: Set<number>): void => {
   state.checkedDocuments = files;
 };
@@ -389,7 +399,8 @@ onMounted(async (): Promise<void> => {
 });
 
 defineExpose({
-  deleteDocument
+  deleteDocument,
+  addedDocument
 });
 </script>
 

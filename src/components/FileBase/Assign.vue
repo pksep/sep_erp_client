@@ -102,7 +102,6 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 
 import { useAuthStore } from '@/stores/auth';
-import { useFilesStore } from '@/stores/documents';
 import { useAssignButtons } from '@/extensions/items/use-assign';
 
 import {
@@ -164,7 +163,6 @@ const state = reactive({
   show: {},
   key: {},
   files: [],
-  getOneSelectedFile: computed(() => filesStore.getOneSelectedFile),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )

@@ -195,6 +195,8 @@ const unmount = (res): void => {
     return;
   }
 
+  fileWindowRef.value?.addedDocument(res.files);
+
   showMessage('', res.message, res.type);
   state.itemFiles = null;
 };
@@ -206,7 +208,7 @@ const banned = async (): Promise<void> => {
       unpin: false
     });
 
-    fileWindowRef.value.deleteDocument(result.id);
+    fileWindowRef.value?.deleteDocument(result.id);
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
