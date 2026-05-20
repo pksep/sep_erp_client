@@ -1,11 +1,5 @@
-import useDocumentsApi from '@/api/documents';
 import { defineStore } from 'pinia';
-import {
-  AttachDocumentToEntityDtoType,
-  IPaginationReturnData,
-  ModelDocuments,
-  UnpinDocumentDtoType
-} from '@pksep/zod-shared';
+import { IPaginationReturnData, ModelDocuments } from '@pksep/zod-shared';
 
 export const useFilesStore = defineStore('files', {
   state: () => ({
@@ -19,36 +13,6 @@ export const useFilesStore = defineStore('files', {
     getOneSelectedFile: state => state._oneSelectedFile
   },
   actions: {
-    /**
-     * Прикрепляет файл к сущности по id сущности и id файла(-ов)
-     * @param data
-     */
-    async attachFileByIdToEntity(
-      data: AttachDocumentToEntityDtoType
-    ): Promise<ModelDocuments[] | null> {
-      // Прикрепляем документы через API-слой.
-      const res = await useDocumentsApi().attachFileByIdToEntity(data);
-
-      if (!res) return null;
-
-      return res;
-    },
-
-    /**
-     * Открепляет файл от сущности по id сущности и id файла(-ов)
-     * @param data
-     */
-    async unpinFile(
-      data: UnpinDocumentDtoType
-    ): Promise<ModelDocuments[] | null> {
-      // Открепляем документы через API-слой.
-      const res = await useDocumentsApi().unpinFile(data);
-
-      if (!res) return null;
-
-      return res;
-    },
-
     /**
      * Очищает список документов.
      */
