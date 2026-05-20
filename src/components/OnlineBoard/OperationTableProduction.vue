@@ -248,19 +248,19 @@
       :id="state.selectCbed?.id"
       :data-testid="`OperationTableProduction-ModalCbed${state.selectCbed?.id}`"
       :open="state.openCbed"
-      @unmount="state.openCbed = false"
+      @unmount-close="unmountCloseModal"
     />
     <ModalProduct
       :id="state.selectProduct?.id"
       :data-testid="`OperationTableProduction-ModalProduct${state.selectProduct?.id}`"
       :open="state.openProduct"
-      @unmount="state.openProduct = false"
+      @unmount-close="unmountCloseModal"
     />
     <ModalDetal
       v-if="state.openDetal"
       :id="state.selectDetal?.id"
       :data-testid="`OperationTableProduction-ModalDetal${state.selectDetal?.id}`"
-      @unmount="state.openDetal = false"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalShipmentsToIzed
@@ -382,40 +382,41 @@ import { Badges, BadgesTypeEnum, TableTd } from '@pksep/yui';
 import { ITableSortItem } from '@/UI/interfaces/interfaces';
 
 const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/ModalCbed')
+  () => import('@/components/CbEd/ModalCbed.vue')
 );
 const ModalDetal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/ModalDetal')
+  () => import('@/components/BaseDetal/ModalDetal.vue')
 );
 const ModalProduct = defineAsyncComponent(
-  () => import('@/components/BaseProduct/ModalProduct')
+  () => import('@/components/BaseProduct/ModalProduct.vue')
 );
 const ModalShipmentsToIzed = defineAsyncComponent(
-  () => import('@/components/Sclad/ModalShipmentsToIzed')
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
 );
 const ModalOperationPathMetaloworking = defineAsyncComponent(
-  () => import('@/components/Metalloworking/ModalOperationPathMetaloworking')
+  () =>
+    import('@/components/Metalloworking/ModalOperationPathMetaloworking.vue')
 );
 const ModalOperationPath = defineAsyncComponent(
-  () => import('@/components/Assembly/ModalOperationPath')
+  () => import('@/components/Assembly/ModalOperationPath.vue')
 );
 const ModalOperationByPt = defineAsyncComponent(
-  () => import('@/components/ProductionTask/ModalOperationByPt')
+  () => import('@/components/ProductionTask/ModalOperationByPt.vue')
 );
 const ModalProductionTaskByParents = defineAsyncComponent(
   () =>
     import(
-      '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents'
+      '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue'
     )
 );
 const ModalOneProductionTaskNew = defineAsyncComponent(
-  () => import('@/components/Production/ModalOneProductionTaskNew')
+  () => import('@/components/Production/ModalOneProductionTaskNew.vue')
 );
 const ModalWorkersForIzd = defineAsyncComponent(
-  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd')
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
 );
 const ModalShipments = defineAsyncComponent(
-  () => import('@/components/IssueShipment/ModalShipments')
+  () => import('@/components/IssueShipment/ModalShipments.vue')
 );
 
 const productionTaskStore = useProductionTaskStore();
@@ -1602,6 +1603,9 @@ const unmountCloseModal = (): void => {
   state.isShowShipmentsModal = false;
   state.isShowProductionTaskModal = false;
   state.isShowWorkersForIzd = false;
+  state.openCbed = false;
+  state.openDetal = false;
+  state.openProduct = false;
 
   state.selectedId = null;
   state.selecteEntityType = null;
@@ -1685,7 +1689,9 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
         // Для складского заказа показываем исполнителей по изделию.
         state.workersForIzd = {
           id: item.entity.id,
-          type
+          type,
+          name: item.entity.name,
+          designation: item.entity.designation
         };
 
         state.isShowWorkersForIzd = true;

@@ -197,19 +197,19 @@
           :id="state.selectCbed?.id"
           :data-testid="`OperationTable-ModalCbed${state.selectCbed?.id}`"
           :open="state.openCbed"
-          @unmount="state.openCbed = false"
+          @unmount-close="unmountCloseModal"
         />
         <ModalProduct
           :id="state.selectProduct?.id"
           :data-testid="`OperationTable-ModalProduct${state.selectProduct?.id}`"
           :open="state.openProduct"
-          @unmount="state.openProduct = false"
+          @unmount-close="unmountCloseModal"
         />
         <ModalDetal
           :id="state.selectDetal?.id"
           :data-testid="`OperationTable-ModalDetal${state.selectDetal?.id}`"
           :open="state.openDetal"
-          @unmount="state.openDetal = false"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalShipmentsToIzed
@@ -730,7 +730,7 @@ const renderOperationListCell = (data: OperationRenderData): VNodeChild =>
               data.item?.actualCountByProduction?.id,
               data.item.id,
               props.workingType,
-              data.item.actualCountByProduction?.quantity || 0
+              data.item.totalOrderedByProductionTask || 0
             )
         },
         {
@@ -889,7 +889,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
             renderTextCell(
               'center',
               'OperationTable-tdOrdered',
-              data.item.actualCountByProduction?.quantity || 0
+              data.item.totalOrderedByProductionTask || 0
             )
         });
         break;
@@ -1357,6 +1357,9 @@ const unmountCloseModal = (): void => {
   state.isShowProductionTaskByParentsModal = false;
   state.isShowProductionTaskModal = false;
   state.isShowWorkersForIzd = false;
+  state.openProduct = false;
+  state.openCbed = false;
+  state.openDetal = false;
 };
 
 /**
@@ -1409,7 +1412,9 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
         // Для складского заказа показываем исполнителей по изделию.
         state.workersForIzd = {
           id: item.entity.id,
-          type
+          type,
+          name: item.entity.name,
+          designation: item.entity.designation
         };
 
         state.isShowWorkersForIzd = true;

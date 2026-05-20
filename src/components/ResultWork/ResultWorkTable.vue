@@ -275,21 +275,21 @@
           :id="stateNew.selectEntityId"
           :data-testid="`TableDetal-Modal${ActionEntityTypes.product}`"
           :open="stateNew.isShowProductModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalCbed
           :id="stateNew.selectEntityId"
           :data-testid="`TableDetal-Modal${ActionEntityTypes.cbed}`"
           :open="stateNew.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalDetal
-          v-if="stateNew.isShowDetalModal"
           :id="stateNew.selectEntityId"
           :data-testid="`TableDetal-Modal${ActionEntityTypes.detal}`"
-          @unmount="unmountCloseModal"
+          :open="stateNew.isShowDetalModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalUserInfo

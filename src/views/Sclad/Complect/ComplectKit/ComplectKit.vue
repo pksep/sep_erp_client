@@ -665,13 +665,13 @@
         :id="state.parametrsCbed"
         :data-testid="`ComplectKit-Modal-Cbed${state.parametrsCbed}`"
         :open="state.isShowCbedModal"
-        @unmount="unmountCloseModal"
+        @unmount-close="unmountCloseModal"
       />
       <ModalProduct
         :id="state.parametrsProduct"
         :data-testid="`ComplectKit-Modal-Product${state.parametrsProduct}`"
         :open="state.isShowProductModal"
-        @unmount="unmountCloseModal"
+        @unmount-close="unmountCloseModal"
       />
       <ModalComplectKit
         :data-testid="`ComplectKit-Modal-ComplectKit${state.selectedAssembly?.id}`"
@@ -763,31 +763,35 @@ import useFilters from '@/extensions/filters/use-filter';
 import useUsers from '@/api/users';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
-  () => import('@/components/Sclad/ModalShipmentsToIzed')
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
 );
 const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/ModalCbed')
+  () => import('@/components/CbEd/ModalCbed.vue')
 );
 const ModalProduct = defineAsyncComponent(
-  () => import('@/components/BaseProduct/ModalProduct')
+  () => import('@/components/BaseProduct/ModalProduct.vue')
 );
 const ModalDescription = defineAsyncComponent(
-  () => import('@/UI/ModalDescription')
+  () => import('@/UI/ModalDescription.vue')
 );
-const ModalComments = defineAsyncComponent(() => import('@/UI/ModalComments'));
+const ModalComments = defineAsyncComponent(
+  () => import('@/UI/ModalComments.vue')
+);
 const ModalUsersList = defineAsyncComponent(
-  () => import('@/components/Users/ModalListUser')
+  () => import('@/components/Users/ModalListUser.vue')
 );
 const ModalListWaybillForStock = defineAsyncComponent(
-  () => import('@/components/Sclad/Complect/ModalListWaybillForStock')
+  () => import('@/components/Sclad/Complect/ModalListWaybillForStock.vue')
 );
 const ModalComplectKit = defineAsyncComponent(
-  () => import('@/components/Sclad/Complect/ComplectKit/ModalComplectKit')
+  () => import('@/components/Sclad/Complect/ComplectKit/ModalComplectKit.vue')
 );
 const ModalUncomplectKit = defineAsyncComponent(
-  () => import('@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit')
+  () => import('@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit.vue')
 );
-const ModalConfirm = defineAsyncComponent(() => import('@/UI/ModalConfirm'));
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
 const shipmentsStore = useShipmentStore();

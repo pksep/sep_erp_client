@@ -116,8 +116,11 @@ import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 import { getTimeForRequest } from '@/utils/date/default-date';
-import { useOnboardingStore } from '@/stores/onboarding';
-import { onlineBoardTour } from '@/views/OnlineBoard/online-board.tour';
+import {
+  onlineBoardColumnTourSelectors,
+  onlineBoardFooterTourSelectors,
+  onlineBoardTour
+} from '@/views/OnlineBoard/online-board.tour';
 import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
@@ -132,28 +135,15 @@ import {
 } from '@/views/OnlineBoard/query';
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import TableSettings from '@/UI/Table/TableSettings.vue';
+import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
+import { useTour } from '@/extensions/use-tour';
 
 const productionTaskStore = useProductionTaskStore();
-const onboardingStore = useOnboardingStore();
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 
 const { isOpen, handleOpen, handleClose } = useExportTable();
 const { setQueries } = useFilters();
-
-const updateTour = () => {
-  const steps = onlineBoardTour.filter(step => {
-    if (step.options?.forType) {
-      return step.options.forType === state.workingType;
-    }
-    return true;
-  });
-  onboardingStore.registerTour('online-board', steps);
-};
-
-const startTour = () => {
-  onboardingStore.runTour('online-board');
-};
 
 const swtichItems: ISwtichItem<StockOrderType>[] = [
   {
@@ -519,6 +509,29 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
   });
 });
 
+const orderedOnlineBoardTour = computed(() =>
+  createOrderedTour({
+    columnSelectors: onlineBoardColumnTourSelectors,
+    footerSelectors: onlineBoardFooterTourSelectors,
+    orderedColumns: visibleColumns.value,
+    stepFilter: step => {
+      // Шаги с forType показываются только для подходящего типа производства.
+      if (step.options?.forType) {
+        return step.options.forType === state.workingType;
+      }
+
+      // Шаги без forType являются общими.
+      return true;
+    },
+    tour: onlineBoardTour
+  })
+);
+
+const { startThisTour: startTour } = useTour(
+  'online-board',
+  orderedOnlineBoardTour
+);
+
 watch(
   () => configTables.value?.online_board,
   config => {
@@ -536,8 +549,6 @@ const isDisabledFilter = computed(() => state.isLoading || state.isPaginating);
 watch(
   () => state.workingType,
   () => {
-    updateTour();
-
     syncExportColumnsByConfig();
 
     if (isOpen.value) {
@@ -916,7 +927,6 @@ const printPage = () => {
 
 onMounted(() => {
   state.isLoading = true;
-  updateTour();
   syncExportColumnsByConfig();
 });
 

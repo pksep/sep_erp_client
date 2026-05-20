@@ -282,21 +282,21 @@
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalDetal`"
           :open="state.isShowDetalModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalProduct
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalProduct`"
           :open="state.isShowProductModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalCbed
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalCbed`"
           :open="state.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking

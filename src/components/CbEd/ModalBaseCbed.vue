@@ -34,13 +34,13 @@
     :id="stateSelect.parametrs.cbed"
     :data-testid="`${props.dataTestid}-ModalCbed`"
     :open="stateSelect.showModal.cbed"
-    @unmount="closeModal(EntityTypes.cbed)"
+    @unmount-close="closeModal(EntityTypes.cbed)"
   />
   <ModalProduct
     :id="stateSelect.parametrs.product"
     :data-testid="`${props.dataTestid}-ModalProduct`"
     :open="stateSelect.showModal.product"
-    @unmount="closeModal(EntityTypes.product)"
+    @unmount-close="closeModal(EntityTypes.product)"
   />
 </template>
 <script setup lang="ts">

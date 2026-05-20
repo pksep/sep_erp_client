@@ -237,7 +237,7 @@
           :id="state.selectDetalId"
           :data-testid="`OperationTable-ModalDetal${state.selectDetalId}`"
           :open="state.openDetal"
-          @unmount="state.openDetal = false"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalShipmentsToIzed
@@ -1359,6 +1359,8 @@ const unmountCloseModal = (): void => {
   state.isShowProductionTaskModal = false;
   state.isShowShipmentsModal = false;
   state.isShowWorkersForIzd = false;
+  state.openDetal = false;
+
   state.selectedId = null;
   state.selecteEntityType = null;
   state.selectedEntityId = null;
@@ -1410,7 +1412,9 @@ const handleClickOnRequiredTime = async (
         // Для складского заказа открываем исполнителей по изделию.
         state.workersForIzd = {
           id: item.detalId,
-          type: IzdType.detal
+          type: IzdType.detal,
+          name: item.detalName,
+          designation: item.detalDesignation
         };
 
         state.isShowWorkersForIzd = true;

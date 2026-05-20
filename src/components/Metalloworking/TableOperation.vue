@@ -843,7 +843,7 @@
           :id="state.selectedDetalId"
           :data-testid="`${props.dataTestid}-ModalDetal-Element-Modifier`"
           :open="state.isShowDetalModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking

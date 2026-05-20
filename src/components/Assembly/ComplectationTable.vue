@@ -212,14 +212,14 @@
         :id="state.entityId"
         :data-testid="`${props.dataTestid}-ModalCbed`"
         :open="state.isShowCbedModal"
-        @unmount="unmountModalInfo"
+        @unmount-close="unmountModalInfo"
       />
 
       <ModalDetal
         v-if="state.entityType === ActionEntityTypes.detal && state.entityId"
         :id="state.entityId"
         :data-testid="`${props.dataTestid}-ModalDetal`"
-        @unmount="unmountModalInfo"
+        @unmount-close="unmountModalInfo"
       />
 
       <ModalMaterialInformation

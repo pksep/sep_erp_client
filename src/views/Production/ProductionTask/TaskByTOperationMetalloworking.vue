@@ -104,7 +104,7 @@
               data-testid="TaskByOperationMetalloworking-Content-RowTable-List-Table"
               :executer-options="stateEquipments.options"
               :items="state.positions"
-              :product-type="productionOperationType"
+              :product-type="StockOrderType.metall"
               :search-value="state.searchString"
               :selected-columns="state.selectedColumns"
               :sort-arr="visibleColumns"
@@ -199,8 +199,11 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
-import { useOnboardingStore } from '@/stores/onboarding';
-import { taskByTOperationMetalloworkingTour } from '@/views/Production/ProductionTask/task-by-toperation-metalloworking.tour';
+import {
+  taskByTOperationMetalloworkingColumnTourSelectors,
+  taskByTOperationMetalloworkingFooterTourSelectors,
+  taskByTOperationMetalloworkingTour
+} from '@/views/Production/ProductionTask/task-by-toperation-metalloworking.tour';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import useSelectTablePrint from '@/UI/ExportTable/extensions/use-export-table';
 import useTablesStore from '@/stores/tables';
@@ -209,9 +212,10 @@ import { ITableConfigItem } from '@/stores/interfaces/tables';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import TableSettings from '@/UI/Table/TableSettings.vue';
+import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
+import { useTour } from '@/extensions/use-tour';
 
 const router = useRouter();
-const onboardingStore = useOnboardingStore();
 const {
   fetchProductionTaskByTOperation,
   fetchSetEquipmentToProductionTaskItem
@@ -394,6 +398,20 @@ const state = reactive<{
   selectedColumns: new Set(),
   exportColumns: cloneDefaultExportColumns()
 });
+
+const orderedTaskByTOperationMetalloworkingTour = computed(() =>
+  createOrderedTour({
+    columnSelectors: taskByTOperationMetalloworkingColumnTourSelectors,
+    footerSelectors: taskByTOperationMetalloworkingFooterTourSelectors,
+    orderedColumns: visibleColumns.value,
+    tour: taskByTOperationMetalloworkingTour
+  })
+);
+
+const { startThisTour: startTour } = useTour(
+  'task-by-toperation-metalloworking',
+  orderedTaskByTOperationMetalloworkingTour
+);
 
 /**
  * Возвращает конфиг текущей таблицы с учетом поля position.
@@ -867,14 +885,6 @@ const setTotalTime = (): void => {
     remainingForPt: state?.data?.totalData?.totalProductionTaskOrdered || 0,
     timeToPrepare: state?.data?.totalData?.totalProductionTime || 0
   };
-};
-
-const startTour = () => {
-  onboardingStore.registerTour(
-    'task-by-toperation-metalloworking',
-    taskByTOperationMetalloworkingTour
-  );
-  onboardingStore.runTour('task-by-toperation-metalloworking');
 };
 
 onMounted(async () => {

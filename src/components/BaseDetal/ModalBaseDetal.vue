@@ -34,17 +34,17 @@
   <ModalProduct
     :id="stateSelect.parametrs.product"
     :open="stateSelect.showModal.product"
-    @unmount="closeModal(EntityTypes.product)"
+    @unmount-close="closeModal(EntityTypes.product)"
   />
   <ModalCbed
     :id="stateSelect.parametrs.cbed"
     :open="stateSelect.showModal.cbed"
-    @unmount="closeModal(EntityTypes.cbed)"
+    @unmount-close="closeModal(EntityTypes.cbed)"
   />
   <ModalDetal
     :id="stateSelect.parametrs.detal"
     :open="stateSelect.showModal.detal"
-    @unmount="closeModal(EntityTypes.cbed)"
+    @unmount-close="closeModal(EntityTypes.cbed)"
   />
 </template>
 <script setup lang="ts">

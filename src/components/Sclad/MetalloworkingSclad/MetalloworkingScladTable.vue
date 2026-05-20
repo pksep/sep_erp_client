@@ -679,7 +679,7 @@
           :id="state.selectedDetalId"
           :data-testid="`${props.dataTestid}-ModalDetal`"
           :open="state.isShowDetal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking
