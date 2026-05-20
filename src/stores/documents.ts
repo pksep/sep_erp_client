@@ -1,16 +1,13 @@
-import Req from '@/utils/req';
+import useDocumentsApi from '@/api/documents';
 import { defineStore } from 'pinia';
-import { debounce } from 'lodash';
 import {
   AttachDocumentToEntityDtoType,
   CreateArrDocumentsDtoType,
+  IPaginationReturnData,
   ModelDocuments,
-  QueryPaginationDtoType,
   UnpinDocumentDtoType,
   UpdateDocumentDtoType
 } from '@pksep/zod-shared';
-
-let debouncedFetch = null;
 
 export const useFilesStore = defineStore('files', {
   state: () => ({
@@ -24,64 +21,32 @@ export const useFilesStore = defineStore('files', {
     getOneSelectedFile: state => state._oneSelectedFile
   },
   actions: {
-    async _fetchFilesByParams(data: QueryPaginationDtoType): Promise<boolean> {
-      const res = await Req(`api/documents/param`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-
-      if (!res) return null;
-
-      this.updateFilesByParam(res);
-      return true;
-    },
-
-    fetchFilesByParams(data: QueryPaginationDtoType, deleteOlds = false) {
-      if (!debouncedFetch) {
-        debouncedFetch = debounce(this._fetchFilesByParams, 300);
-      }
-      return debouncedFetch(data, deleteOlds);
-    },
-
-    async checkNameUniq(name: string): Promise<number | boolean> {
-      const res = await Req(`api/documents/name/check`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ name: name.trim() })
-      });
-      if (!res && !Number.isInteger(res)) return null;
-
-      return res;
-    },
-
+    /**
+     * Создает документы и возвращает созданные модели.
+     * @param data данные для создания документов
+     */
     async pushDocuments(
       data: CreateArrDocumentsDtoType
     ): Promise<ModelDocuments[]> {
-      const res = await Req(`api/documents/add`, {
-        method: 'post',
-        body: data
-      });
+      // Создаем документы через API-слой.
+      const res = await useDocumentsApi().pushDocuments(data);
 
-      if (!res || res?.statusCode === 400) return null;
+      if (!res) return null;
 
       return res;
     },
 
+    /**
+     * Переключает архивный статус документа и удаляет его из текущего списка.
+     * @param data идентификатор документа и флаг открепления
+     */
     async bannedFiles(data: { id: number; unpin?: boolean }) {
-      const unpin = Boolean(data.unpin);
-      const res = await Req(`api/documents/${data.id}/${unpin}`, {
-        method: 'delete'
-      });
+      // Выполняем архивирование через API-слой.
+      const res = await useDocumentsApi().bannedFiles(data);
 
       if (!res) return null;
 
+      // Удаляем документ из локального списка после успешного ответа.
       this.removeFileById(data.id);
       if (res.ban) {
         return { type: 's', message: 'Файл отправлен в архив' };
@@ -89,29 +54,36 @@ export const useFilesStore = defineStore('files', {
       return { type: 's', message: 'Файл возвращен из архива' };
     },
 
+    /**
+     * Загружает документ по идентификатору и сохраняет его выбранным.
+     * @param id идентификатор документа
+     * @param light получить облегченную модель документа
+     */
     async fetchFileById(id: number, light = false): Promise<ModelDocuments> {
-      const res = await Req(`api/documents/${id}/${light}`);
+      // Получаем документ через API-слой.
+      const res = await useDocumentsApi().fetchFileById(id, light);
 
       if (!res) return null;
 
+      // Сохраняем документ как выбранный.
       this.setOneSelectedFile(res);
       return res;
     },
 
+    /**
+     * Обновляет данные документа и заменяет его в текущем списке.
+     * @param data данные обновления документа
+     */
     async updateDataFile(data: UpdateDocumentDtoType): Promise<ModelDocuments> {
-      const res = await Req(`api/documents/update`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      // Отправляем обновление через API-слой.
+      const res = await useDocumentsApi().updateDataFile(data);
 
       if (!res) return null;
 
+      // Находим текущий документ в списке.
       const index = this._filesByParams.findIndex(file => file.id === res.id);
       if (index !== -1) {
+        // Заменяем элемент обновленной моделью.
         this._filesByParams[index] = res;
       }
       return res;
@@ -124,13 +96,8 @@ export const useFilesStore = defineStore('files', {
     async attachFileByIdToEntity(
       data: AttachDocumentToEntityDtoType
     ): Promise<ModelDocuments[] | null> {
-      const res = await Req(`api/documents/attach-to-entity/`, {
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        method: 'PUT',
-        body: JSON.stringify(data)
-      });
+      // Прикрепляем документы через API-слой.
+      const res = await useDocumentsApi().attachFileByIdToEntity(data);
 
       if (!res) return null;
 
@@ -144,39 +111,68 @@ export const useFilesStore = defineStore('files', {
     async unpinFile(
       data: UnpinDocumentDtoType
     ): Promise<ModelDocuments[] | null> {
-      const res = await Req(`api/documents/unpin-documents`, {
-        method: 'put',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      // Открепляем документы через API-слой.
+      const res = await useDocumentsApi().unpinFile(data);
 
       if (!res) return null;
 
       return res;
     },
 
+    /**
+     * Очищает список документов.
+     */
     clearAllFiles() {
+      // Сбрасываем массив документов.
       this._filesByParams = [];
     },
 
-    updateFilesByParam(files) {
+    /**
+     * Добавляет страницу документов в текущий список.
+     * @param files страница документов с общим количеством
+     */
+    updateFilesByParam(files: IPaginationReturnData<ModelDocuments>) {
+      // Добавляем новую страницу к уже загруженным документам.
       this._filesByParams = this._filesByParams.concat(files.rows);
+      // Обновляем общий счетчик документов.
       this._filesByParamCount = files.count;
     },
-    addFileByParam(files) {
+
+    /**
+     * Добавляет документы в начало текущего списка.
+     * @param files документы для добавления
+     */
+    addFileByParam(files: ModelDocuments[]) {
+      // Формируем новый массив, чтобы Pinia отследила изменение.
       this._filesByParams = [...files, ...this._filesByParams];
     },
-    removeFileById(id) {
+
+    /**
+     * Удаляет документ из текущего списка по идентификатору.
+     * @param id идентификатор документа
+     */
+    removeFileById(id: number) {
+      // Исключаем документ из массива по id.
       this._filesByParams = this._filesByParams.filter(file => file.id !== id);
+      // Синхронизируем счетчик с текущим количеством элементов.
       this._filesByParamCount = this._filesByParams.length;
     },
-    setOneSelectedFile(file) {
+
+    /**
+     * Сохраняет выбранный документ.
+     * @param file выбранный документ
+     */
+    setOneSelectedFile(file: ModelDocuments) {
+      // Записываем выбранный документ в state.
       this._oneSelectedFile = file;
     },
-    banOneSelectedFileById(id) {
+
+    /**
+     * Помечает документ архивным в текущем списке.
+     * @param id идентификатор документа
+     */
+    banOneSelectedFileById(id: number) {
+      // Обновляем только документ с указанным id.
       this._filesByParams = this._filesByParams.map(file =>
         file.id === id ? { ...file, ban: true } : file
       );

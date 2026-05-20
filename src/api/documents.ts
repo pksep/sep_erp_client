@@ -1,0 +1,169 @@
+import serverApi from '@/utils/api/server-api';
+import {
+  AttachDocumentToEntityDtoType,
+  CreateArrDocumentsDtoType,
+  IPaginationReturnData,
+  ModelDocuments,
+  QueryPaginationDtoType,
+  UnpinDocumentDtoType,
+  UpdateDocumentDtoType
+} from '@pksep/zod-shared';
+
+/**
+ * Возвращает методы API для работы с документами.
+ */
+const useDocuments = () => {
+  /**
+   * Получает список документов по параметрам пагинации и фильтрации.
+   * @param data параметры пагинации и фильтрации документов
+   */
+  const fetchFilesByParams = async (
+    data: QueryPaginationDtoType
+  ): Promise<IPaginationReturnData<ModelDocuments> | null> => {
+    // Запрашиваем документы по параметрам через общий API-клиент проекта.
+    const res = await serverApi.post(`/documents/param`, data, {
+      parsed: true
+    });
+
+    // Возвращаем распарсенный ответ для дальнейшего обновления store.
+    return res;
+  };
+
+  /**
+   * Проверяет уникальность имени документа.
+   * @param name имя документа для проверки
+   */
+  const checkNameUniq = async (
+    name: string
+  ): Promise<number | boolean | null> => {
+    // Отправляем на сервер нормализованное имя без крайних пробелов.
+    const res = await serverApi.post(
+      `/documents/name/check`,
+      { name: name.trim() },
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем результат проверки, включая валидное значение 0.
+    return res;
+  };
+
+  /**
+   * Создает несколько документов.
+   * @param data данные для создания документов
+   */
+  const pushDocuments = async (
+    data: CreateArrDocumentsDtoType
+  ): Promise<ModelDocuments[] | null> => {
+    // Передаем DTO напрямую: serverApi сам сериализует объект запроса.
+    const res = await serverApi.post(`/documents/add`, data, {
+      parsed: true
+    });
+
+    // Сохраняем прежнюю защиту от ответа с ошибкой в теле.
+    if (!res || res?.statusCode === 400) return null;
+
+    // Возвращаем созданные документы вызывающему коду.
+    return res;
+  };
+
+  /**
+   * Переключает архивный статус документа.
+   * @param data идентификатор документа и флаг открепления
+   */
+  const bannedFiles = async (data: {
+    id: number;
+    unpin?: boolean;
+  }): Promise<ModelDocuments | null> => {
+    // Приводим необязательный флаг к boolean для совместимости с текущим URL.
+    const unpin = Boolean(data.unpin);
+
+    // Отправляем DELETE-запрос на архивирование или возврат из архива.
+    const res = await serverApi.delete(`/documents/${data.id}/${unpin}`, {
+      parsed: true
+    });
+
+    // Возвращаем ответ сервера для обновления состояния и сообщения.
+    return res;
+  };
+
+  /**
+   * Получает документ по идентификатору.
+   * @param id идентификатор документа
+   * @param light получить облегченную модель документа
+   */
+  const fetchFileById = async (
+    id: number,
+    light = false
+  ): Promise<ModelDocuments | null> => {
+    // Запрашиваем документ с учетом режима light.
+    const res = await serverApi.get(`/documents/${id}/${light}`, {
+      parsed: true
+    });
+
+    // Возвращаем документ для записи в выбранный файл store.
+    return res;
+  };
+
+  /**
+   * Обновляет данные документа.
+   * @param data данные обновления документа
+   */
+  const updateDataFile = async (
+    data: UpdateDocumentDtoType
+  ): Promise<ModelDocuments | null> => {
+    // Отправляем DTO обновления документа на сервер.
+    const res = await serverApi.post(`/documents/update`, data, {
+      parsed: true
+    });
+
+    // Возвращаем обновленную модель документа.
+    return res;
+  };
+
+  /**
+   * Прикрепляет документы к сущности.
+   * @param data данные сущности и документов для прикрепления
+   */
+  const attachFileByIdToEntity = async (
+    data: AttachDocumentToEntityDtoType
+  ): Promise<ModelDocuments[] | null> => {
+    // Отправляем PUT-запрос на прикрепление документов к сущности.
+    const res = await serverApi.put(`/documents/attach-to-entity/`, data, {
+      parsed: true
+    });
+
+    // Возвращаем обновленный список документов.
+    return res;
+  };
+
+  /**
+   * Открепляет документы от сущности.
+   * @param data данные сущности и документов для открепления
+   */
+  const unpinFile = async (
+    data: UnpinDocumentDtoType
+  ): Promise<ModelDocuments[] | null> => {
+    // Отправляем PUT-запрос на открепление документов от сущности.
+    const res = await serverApi.put(`/documents/unpin-documents`, data, {
+      parsed: true
+    });
+
+    // Возвращаем обновленный список документов.
+    return res;
+  };
+
+  return {
+    fetchFilesByParams,
+    checkNameUniq,
+    pushDocuments,
+    bannedFiles,
+    fetchFileById,
+    updateDataFile,
+    attachFileByIdToEntity,
+    unpinFile
+  };
+};
+
+export default useDocuments;

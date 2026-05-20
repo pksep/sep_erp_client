@@ -55,8 +55,7 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
-import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { useFilesStore } from '@/stores/documents';
+import { onMounted, reactive, ref, watch } from 'vue';
 import { FileType, FileCategory, ActionEntityTypes } from '@pksep/zod-shared';
 import UniTable from '@/UI/UniTable.vue';
 import type { IPropsFileWindow } from './interfaces/interfaces';
@@ -68,8 +67,11 @@ import {
   getQueryString,
   setQueryString
 } from '@/extensions/filters/query-filter-utils';
+import useDocuments from '@/api/documents';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
-const filesStore = useFilesStore();
+const { fetchFilesByParams } = useDocuments();
 
 const emits = defineEmits([
   'getFilesToClick',
@@ -160,8 +162,8 @@ const state = reactive({
   loader: false,
   isScrolling: false,
   currentPage: 0,
-  filesByParamsCount: computed(() => filesStore.filesByParamsCount),
-  filesByParams: computed(() => filesStore.filesByParams),
+  filesByParamsCount: 0,
+  filesByParams: [],
   category,
   defaultCategory: getCategoryLabel(getInitialCategory()),
   dropdownDefaultValue: fileTypeMap[getInitialFileType() || ''],
@@ -219,20 +221,24 @@ const fetchFiles = async (filterOptions: {
   typeFile: FileType | null;
   category: FileCategory | null;
 }): Promise<void> => {
-  await filesStore._fetchFilesByParams({
-    searchString: state.searchData,
-    page: state.currentPage,
-    filterOptions
-  });
-  updateFilesParams();
-};
+  try {
+    const res = await fetchFilesByParams({
+      searchString: state.searchData,
+      page: state.currentPage,
+      filterOptions
+    });
 
-watch(
-  () => filesStore.filesByParams,
-  () => {
+    state.filesByParams = state.filesByParams.concat(res.rows);
+    state.filesByParamsCount = res.count;
+
     updateFilesParams();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
   }
-);
+};
 
 const debounceFetch = debounce(fetchFiles, 300);
 
@@ -290,7 +296,7 @@ const changeParams = async (
 
   state.loader = true;
   state.currentPage = 0;
-  filesStore.clearAllFiles();
+  clearPagination();
 
   debounceFetch(state.filterOptions);
   state.loader = false;
@@ -298,7 +304,7 @@ const changeParams = async (
 
 const keySearch = async (str: string): Promise<void> => {
   if (str === state.searchData) return;
-  filesStore.clearAllFiles();
+  clearPagination();
   state.searchData = str;
   if (props.saveFiltersToQuery) {
     setQueries({
@@ -307,6 +313,11 @@ const keySearch = async (str: string): Promise<void> => {
   }
   state.currentPage = 0;
   await fetchFiles(state.filterOptions);
+};
+
+const clearPagination = (): void => {
+  state.filesByParams = [];
+  state.filesByParamsCount = 0;
 };
 
 const paginationFetch = async () => {
@@ -364,7 +375,7 @@ watch(
 onMounted(async (): Promise<void> => {
   state.targetLink = allFilesLink.value;
   state.loader = true;
-  filesStore.clearAllFiles();
+  clearPagination();
   debounceFetch(state.filterOptions);
   state.loader = false;
   state.selectedDocuments = props.selectedDocuments;

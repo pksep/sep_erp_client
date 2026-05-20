@@ -381,11 +381,14 @@ import ModalLoader from '@/UI/ModalLoader.vue';
 import useFile from '@/extensions/file/use-file';
 import ModalRight from '@/UI/ModalRight.vue';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
+import useDocuments from '@/api/documents';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const { downloadFile, getLoadFile } = useFile();
 const filesStore = useFilesStore();
+const { checkNameUniq } = useDocuments();
+
 const props = withDefaults(defineProps<IModalOpenFileProps>(), {
   editable: false,
   open: true,
@@ -446,7 +449,7 @@ const isCanPrint = computed(
 const fullName = computed(() => state.name + '.' + state.typeFile.name);
 
 const checkUniqueName = debounce(async (): Promise<void> => {
-  const id = Number(await filesStore.checkNameUniq(fullName.value));
+  const id = Number(await checkNameUniq(fullName.value));
 
   state.noUnique = id !== 0 && id !== state.id;
 }, 300);
