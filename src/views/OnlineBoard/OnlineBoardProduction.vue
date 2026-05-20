@@ -889,6 +889,23 @@ const printPage = () => {
           height: auto !important;
           position: static !important;
         }
+        .operation-table-production__td {
+          position: relative !important;
+        }
+        .operation-table-production__icon_time,
+        .operation-table-production__icon_not-exist,
+        .table-is-not-exist-time-icon__tooltip {
+          position: absolute !important;
+        }
+        .operation-table-production__icon_time {
+          left: 8px !important;
+          bottom: 8px !important;
+        }
+        .operation-table-production__icon_not-exist,
+        .table-is-not-exist-time-icon__tooltip {
+          right: 8px !important;
+          bottom: 8px !important;
+        }
         body {
           zoom: 0.69;
         }
