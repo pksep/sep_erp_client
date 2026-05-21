@@ -2655,7 +2655,14 @@ const getMaterialComplectationDeficit = (item: any): string => {
 
   if (!deficitByStockQuantity) return '0';
 
+  const specificationItem = getInitialMaterialSpecificationItem(item);
+  const measureId =
+    Number(
+      item.measureId || item.measure_id || specificationItem?.measureId || 0
+    ) || 0;
   const measureName = getMaterialMeasureName(item);
+  if (measureId === 1)
+    return `${formatMaterialNumber(deficitByStockQuantity)} шт`;
 
   return `${formatMaterialNumber(deficitByStockQuantity)} шт / -${formatMaterialNumber(deficitBySpecificationQuantity)} ${measureName}`;
 };
