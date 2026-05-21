@@ -10,21 +10,21 @@
         :data-testid="`${props.dataTestid}-HeadRow`"
       >
         <YTableTh
-          class="exception-table__th"
+          class="exception-table__th exception-table__th_number"
           :data-testid="`${props.dataTestid}-HeadRow-ThNumber`"
         >
           №
         </YTableTh>
 
         <YTableTh
-          class="exception-table__th"
+          class="exception-table__th exception-table__th_type"
           :data-testid="`${props.dataTestid}-HeadRow-ThType`"
         >
           Поле
         </YTableTh>
 
         <YTableTh
-          class="exception-table__th"
+          class="exception-table__th exception-table__th_exception"
           :data-testid="`${props.dataTestid}-HeadRow-ThException`"
         >
           Исключение
@@ -35,28 +35,34 @@
     <template #body>
       <template v-if="props.isLoading">
         <YTableRow
-          v-for="i in 20"
+          v-for="i in 24"
           :key="i"
-          class="exception-table__td"
+          class="exception-table__td center"
           :data-testid="`${props.dataTestid}-TableRow`"
         >
-          <!-- № -->
-          <YSkeleton
-            class="exception-table__skeleton"
-            :data-testid="`${props.dataTestid}-TableRow-SkeletonNumber`"
-          />
+          <YTableTd>
+            <!-- № -->
+            <YSkeleton
+              class="exception-table__skeleton"
+              :data-testid="`${props.dataTestid}-TableRow-SkeletonNumber`"
+            />
+          </YTableTd>
 
           <!-- Поле -->
-          <YSkeleton
-            class="exception-table__skeleton"
-            :data-testid="`${props.dataTestid}-TableRow-SkeletonType`"
-          />
+          <YTableTd>
+            <YSkeleton
+              class="exception-table__skeleton"
+              :data-testid="`${props.dataTestid}-TableRow-SkeletonType`"
+            />
+          </YTableTd>
 
           <!-- Исключение -->
-          <YSkeleton
-            class="exception-table__skeleton"
-            :data-testid="`${props.dataTestid}-TableRow-SkeletonException`"
-          />
+          <YTableTd>
+            <YSkeleton
+              class="exception-table__skeleton"
+              :data-testid="`${props.dataTestid}-TableRow-SkeletonException`"
+            />
+          </YTableTd>
         </YTableRow>
       </template>
 
@@ -74,7 +80,7 @@
           <!-- № -->
 
           <YTableTd
-            class="exception-table__td"
+            class="exception-table__td center"
             :data-testid="`${props.dataTestid}-TableRow${idx}-TdNumber`"
           >
             {{ idx + 1 }}
@@ -85,7 +91,7 @@
             class="exception-table__td"
             :data-testid="`${props.dataTestid}-TableRow${idx}-TdType`"
           >
-            Обозначение
+            {{ getExceptionTypeLabel(item.exceptiontype) }}
           </YTableTd>
           <!-- Исключение -->
 
@@ -105,22 +111,28 @@
       >
         <!-- № -->
 
-        <YSkeleton
-          class="exception-table__skeleton"
-          :data-testid="`${props.dataTestid}-TableRow-SkeletonNumber`"
-        />
+        <YTableTd>
+          <YSkeleton
+            class="exception-table__skeleton"
+            :data-testid="`${props.dataTestid}-TableRow-SkeletonNumber`"
+          />
+        </YTableTd>
         <!-- Поле -->
 
-        <YSkeleton
-          class="exception-table__skeleton"
-          :data-testid="`${props.dataTestid}-TableRow-SkeletonType`"
-        />
+        <YTableTd>
+          <YSkeleton
+            class="exception-table__skeleton"
+            :data-testid="`${props.dataTestid}-TableRow-SkeletonType`"
+          />
+        </YTableTd>
         <!-- Исключение -->
 
-        <YSkeleton
-          class="exception-table__skeleton"
-          :data-testid="`${props.dataTestid}-TableRow-SkeletonException`"
-        />
+        <YTableTd>
+          <YSkeleton
+            class="exception-table__skeleton"
+            :data-testid="`${props.dataTestid}-TableRow-SkeletonException`"
+          />
+        </YTableTd>
       </YTableRow>
     </template>
   </YTable>
@@ -132,6 +144,7 @@ import {
   IExceptionTableEmit,
   IExceptionTableProps
 } from '@/components/Exception/interface';
+import { EnumExclusionType } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
 
 defineOptions({
@@ -153,26 +166,50 @@ const state = reactive<{
 watch(
   () => state.selectedId,
   () => {
+    // Передаем выбранный id родителю при изменении выбора в таблице.
     emit('unmount-select', state.selectedId);
   }
 );
 
 /**
+ * Возвращает название поля исключения для отображения в таблице.
+ * @param {EnumExclusionType} exceptionType тип исключения
+ * @returns {string} название поля исключения
+ */
+const getExceptionTypeLabel = (exceptionType: EnumExclusionType): string => {
+  // Возвращаем название поля для артикула.
+  if (exceptionType === EnumExclusionType.article) return 'Артикул';
+
+  // Возвращаем название поля для обозначения по умолчанию.
+  return 'Обозначение';
+};
+
+/**
  * Обрабатывает клик по строке
  *
  * Устанавливает выбранный элемент
+ * @param {IExceptionItem} item элемент таблицы исключений
+ * @returns {void}
  */
 const handleClickRow = (item: IExceptionItem): void => {
+  // Снимаем выбор, если пользователь повторно нажал на выбранную строку.
   if (state.selectedId === item.id) {
     state.selectedId = null;
 
     return;
   }
 
+  // Записываем id новой выбранной строки.
   state.selectedId = item.id;
 };
 
+/**
+ * Передает событие scroll родительскому компоненту.
+ * @param {Event} event событие scroll таблицы
+ * @returns {void}
+ */
 const unmountScroll = (event: Event): void => {
+  // Пробрасываем событие scroll для пагинации.
   emit('unmount-scroll', event);
 };
 </script>
@@ -186,6 +223,18 @@ const unmountScroll = (event: Event): void => {
 
 th.exception-table__th {
   height: 40px;
+}
+
+.exception-table__th_number {
+  width: 40px;
+}
+
+.exception-table__th_type {
+  width: 200px;
+}
+
+.exception-table__th_exception {
+  width: 300px;
 }
 
 .exception-table__td {

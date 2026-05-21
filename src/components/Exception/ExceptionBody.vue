@@ -7,9 +7,12 @@
     <ExceptionTable
       class="exception-body__table"
       :data-testid="`${dataTestid}-Table`"
+      :is-loading="stateTable.isLoading"
+      :is-paginating="stateTable.isPagination"
       :items="stateTable.items"
       :type
       @unmount-scroll="callPagination"
+      @unmount-select="handleSelectException"
     />
 
     <div class="exception-body__buttons" :data-testid="`${dataTestid}-Buttons`">
@@ -27,6 +30,7 @@
         size="small"
         :data-testid="`${dataTestid}-Buttons-Edit`"
         :disabled="disabledAction"
+        @click="handleClickEditException"
       >
         Редактировать
       </YButton>
@@ -36,29 +40,63 @@
         size="small"
         :data-testid="`${dataTestid}-Buttons-Delete`"
         :disabled="disabledAction"
+        @click="handleClickDeleteException"
       >
         Удалить
       </YButton>
     </div>
 
     <ModalException
+      :entity-type="type"
+      :exception-id="state.selectedId"
       :mode="state.modeExceptionModal"
       :open="state.isShowExceptionModal"
       @unmount-close="unmountCloseModal"
+      @unmount-save="handleSaveException"
     />
+
+    <ModalConfirm
+      :data-testid="`${dataTestid}-DeleteConfirm`"
+      :open="state.isShowDeleteConfirm"
+      @unmount-close="unmountCloseModal"
+      @unmount-confirm="handleConfirmDeleteException"
+    >
+      <template #title> Архив </template>
+
+      <template #default>
+        Вы уверены, что хотите удалить исключение “{{
+          selectedExceptionLabel
+        }}”?
+      </template>
+    </ModalConfirm>
   </div>
 </template>
 
 <script setup lang="ts">
+import useException from '@/api/exception';
 import ExceptionTable from '@/components/Exception/ExceptionTable.vue';
 import useExceptionTable from '@/components/Exception/extension/use-exception-table';
 import { IExceptionBodyProps } from '@/components/Exception/interface';
-import ModalException from '@/components/Exception/ModalException.vue';
 import { showMessage } from '@/utils';
 import { ModeInteractionEnum } from '@/utils/enums';
 import { isClientError } from '@pksep/reqi';
 import { IzdType } from '@pksep/zod-shared';
-import { computed, onMounted, onUnmounted, reactive } from 'vue';
+import type { ModelExclusion } from '@pksep/zod-shared';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  onUnmounted,
+  reactive
+} from 'vue';
+
+const ModalConfirm = defineAsyncComponent(
+  () => import('@/UI/ModalConfirm.vue')
+);
+
+const ModalException = defineAsyncComponent(
+  () => import('@/components/Exception/ModalException.vue')
+);
 
 defineOptions({
   name: 'ExceptionBody'
@@ -68,25 +106,43 @@ const props = withDefaults(defineProps<IExceptionBodyProps>(), {
   dataTestid: 'ExceptionBody'
 });
 
+const { fetchDeleteException } = useException();
+
 const {
   fetchExceptions,
   state: stateTable,
   callPagination,
-  clearData
+  clearData,
+  upsertExceptionItem,
+  removeExceptionItem
 } = useExceptionTable(props.type);
 
 const state = reactive<{
-  selectedId: number | number;
+  selectedId: number | null;
   isShowExceptionModal: boolean;
+  isShowDeleteConfirm: boolean;
+  isDeleting: boolean;
   modeExceptionModal: ModeInteractionEnum;
 }>({
   selectedId: null,
   isShowExceptionModal: false,
+  isShowDeleteConfirm: false,
+  isDeleting: false,
   modeExceptionModal: ModeInteractionEnum.create
 });
 
 const disabledAction = computed(() => {
-  return !state.selectedId;
+  return state.selectedId === null || state.isDeleting;
+});
+
+const selectedExceptionLabel = computed(() => {
+  // Ищем выбранное исключение в текущих строках таблицы.
+  const selectedException = stateTable.items.find(
+    item => item.id === state.selectedId
+  );
+
+  // Возвращаем значение выбранной строки для текста подтверждения.
+  return selectedException?.value ?? '';
 });
 
 const titleLabel = computed(() => {
@@ -105,32 +161,149 @@ const titleLabel = computed(() => {
   }
 });
 
+/**
+ * Закрывает модальные окна блока исключений.
+ * @returns {void}
+ */
 const unmountCloseModal = (): void => {
+  // Скрываем модальное окно создания или редактирования.
   state.isShowExceptionModal = false;
+
+  // Скрываем модальное окно подтверждения.
+  state.isShowDeleteConfirm = false;
 };
 
+/**
+ * Обновляет выбранный id исключения из таблицы.
+ * @param {number | null} id id выбранного исключения или null
+ * @returns {void}
+ */
+const handleSelectException = (id: number | null): void => {
+  // Сохраняем выбранный id для кнопок действий и режима редактирования.
+  state.selectedId = id;
+};
+
+/**
+ * Открывает модальное окно создания исключения.
+ * @returns {void}
+ */
 const handleClickCreateExecution = (): void => {
+  // Переключаем модальное окно в режим создания.
   state.modeExceptionModal = ModeInteractionEnum.create;
+
+  // Открываем модальное окно.
   state.isShowExceptionModal = true;
 };
 
-onMounted(() => {
+/**
+ * Открывает модальное окно редактирования выбранного исключения.
+ * @returns {void}
+ */
+const handleClickEditException = (): void => {
+  // Не открываем редактирование без выбранной строки.
+  if (state.selectedId === null) return;
+
+  // Переключаем модальное окно в режим редактирования.
+  state.modeExceptionModal = ModeInteractionEnum.edit;
+
+  // Открываем модальное окно.
+  state.isShowExceptionModal = true;
+};
+
+/**
+ * Открывает модальное окно подтверждения удаления выбранного исключения.
+ * @returns {void}
+ */
+const handleClickDeleteException = (): void => {
+  // Не открываем подтверждение без выбранной строки.
+  if (state.selectedId === null) return;
+
+  // Показываем модальное окно подтверждения удаления.
+  state.isShowDeleteConfirm = true;
+};
+
+/**
+ * Локально применяет сохраненное исключение к таблице без перезагрузки.
+ * @param {ModelExclusion} item сохраненное исключение
+ * @returns {void}
+ */
+const handleSaveException = (item: ModelExclusion): void => {
+  // Обновляем существующую строку или добавляем новую в конец списка.
+  upsertExceptionItem(item, state.modeExceptionModal);
+
+  // Закрываем модальное окно после успешного сохранения.
+  unmountCloseModal();
+};
+
+/**
+ * Удаляет выбранное исключение после подтверждения пользователя.
+ * @returns {Promise<void>} Promise завершения удаления исключения
+ */
+const handleConfirmDeleteException = async (): Promise<void> => {
+  // Не отправляем запрос без выбранного исключения.
+  if (state.selectedId === null) return;
+
+  // Сохраняем id до очистки выбора.
+  const deletedId = state.selectedId;
+
+  // Включаем флаг удаления для блокировки кнопок действий.
+  state.isDeleting = true;
+
   try {
-    stateTable.isLoading = true;
-    fetchExceptions();
+    // Отправляем запрос удаления исключения.
+    await fetchDeleteException(deletedId);
+
+    // Удаляем строку из текущего списка таблицы.
+    removeExceptionItem(deletedId);
+
+    // Очищаем выбранный id после успешного удаления.
+    state.selectedId = null;
+
+    // Показываем успешный статус операции.
+    showMessage('', 'Исключение удалено', 's');
   } catch (error) {
+    // Показываем сообщение API-ошибки, если ошибка пришла от клиента.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+
+      return;
+    }
+
+    // Пробрасываем неизвестную ошибку выше.
+    throw error;
+  } finally {
+    // Выключаем флаг удаления после завершения запроса.
+    state.isDeleting = false;
+
+    // Закрываем модальное окно подтверждения.
+    unmountCloseModal();
+  }
+};
+
+onMounted(async () => {
+  try {
+    // Включаем состояние первичной загрузки таблицы.
+    stateTable.isLoading = true;
+
+    // Загружаем первую страницу исключений.
+    await fetchExceptions();
+  } catch (error) {
+    // Показываем сообщение API-ошибки, если ошибка пришла от клиента.
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
       return;
     }
 
+    // Пробрасываем неизвестную ошибку выше.
     throw error;
   } finally {
+    // Выключаем состояние первичной загрузки таблицы.
     stateTable.isLoading = false;
   }
 });
 
 onUnmounted(() => {
+  // Очищаем состояние таблицы при размонтировании блока.
   clearData();
 });
 </script>
@@ -153,6 +326,7 @@ onUnmounted(() => {
 }
 
 .exception-body__table {
+  max-height: calc(100dvh - 280px);
 }
 
 .exception-body__buttons {

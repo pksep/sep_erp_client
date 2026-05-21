@@ -2,6 +2,7 @@
   <ModalRight
     class="exception-modal"
     width="587px"
+    :loader="state.isLoading"
     :open="open"
     @unmount-close="unmountClose"
   >
@@ -12,7 +13,14 @@
         <div class="exception-modal__row">
           <div class="exception-modal__label">Поле:</div>
 
-          <YDropdown class="exception-modal__dropdown" :options />
+          <YDropdown
+            ref="dropdownRef"
+            class="exception-modal__dropdown minor"
+            :default-option="selectedExceptionTypeLabel"
+            :disabled="isExceptionTypeDropdownDisabled"
+            :options="exceptionTypeOptions"
+            @change="handleChangeExceptionType"
+          />
         </div>
 
         <div class="exception-modal__row">
@@ -29,28 +37,58 @@
 
     <template #bottom>
       <div class="exception-modal__buttons">
-        <YButton class="exception-modal__button"> Отменить </YButton>
+        <YButton
+          class="exception-modal__button"
+          type="outline"
+          :disabled="state.isLoading"
+          @click="unmountClose"
+        >
+          Отменить
+        </YButton>
 
-        <YButton class="exception-modal__button"> Сохранить </YButton>
+        <YButton
+          class="exception-modal__button"
+          :disabled="state.isLoading"
+          @click="handleSave"
+        >
+          Сохранить
+        </YButton>
       </div>
     </template>
   </ModalRight>
 </template>
 
 <script setup lang="ts">
+import useException from '@/api/exception';
 import {
   IExceptionModalEmit,
   IExceptionModalProps
 } from '@/components/Exception/interface';
 import { IOption } from '@/components/interface';
 import ModalRight from '@/UI/ModalRight.vue';
+import { showMessage } from '@/utils';
+import changeStyleProperties from '@/utils/changeStyleProperties';
 import { ModeInteractionEnum } from '@/utils/enums';
-import { EnumExclusionType } from '@pksep/zod-shared';
-import { computed, reactive } from 'vue';
+import { isClientError } from '@pksep/reqi';
+import { EnumExclusionType, IzdType } from '@pksep/zod-shared';
+import {
+  computed,
+  nextTick,
+  onMounted,
+  reactive,
+  useTemplateRef,
+  watch
+} from 'vue';
+import type { ComponentPublicInstance } from 'vue';
 
 defineOptions({
   name: 'ModalException'
 });
+
+type TExceptionModalStyleProperty = '--width';
+
+const { fetchCreateException, fetchExceptionById, fetchUpdateException } =
+  useException();
 
 const emit = defineEmits<IExceptionModalEmit>();
 
@@ -59,11 +97,17 @@ const props = withDefaults(defineProps<IExceptionModalProps>(), {
   open: false
 });
 
+const dropdownRef = useTemplateRef<ComponentPublicInstance | null>(
+  'dropdownRef'
+);
+
 const state = reactive<{
   value: string;
   exceptionType: EnumExclusionType;
+  isLoading: boolean;
 }>({
   exceptionType: EnumExclusionType.disignation,
+  isLoading: false,
   value: ''
 });
 
@@ -73,7 +117,7 @@ const titleLabel = computed(() => {
   return 'Редактирование исключения';
 });
 
-const options = computed<IOption<EnumExclusionType>[]>(() => [
+const options: IOption<EnumExclusionType>[] = [
   {
     key: EnumExclusionType.disignation,
     value: 'Обозначение',
@@ -84,11 +128,283 @@ const options = computed<IOption<EnumExclusionType>[]>(() => [
     value: 'Артикул',
     disabled: false
   }
-]);
+];
 
+const designationOptions: IOption<EnumExclusionType>[] = [
+  {
+    key: EnumExclusionType.disignation,
+    value: 'Обозначение',
+    disabled: true
+  }
+];
+
+/**
+ * Проверяет, открыта ли модалка для изделия.
+ * @returns {boolean} true, если текущая сущность является изделием
+ */
+const isProductEntityType = computed(() => {
+  // Сравниваем тип сущности с product из общего enum.
+  return props.entityType === IzdType.product;
+});
+
+/**
+ * Проверяет, нужно ли заблокировать dropdown типа исключения.
+ * @returns {boolean} true, если dropdown должен быть недоступен
+ */
+const isExceptionTypeDropdownDisabled = computed(() => {
+  // Блокируем dropdown во время загрузки или для сущностей, отличных от изделия.
+  return state.isLoading || !isProductEntityType.value;
+});
+
+/**
+ * Возвращает список опций dropdown с учетом текущего типа сущности.
+ * @returns {IOption<EnumExclusionType>[]} доступные опции типа исключения
+ */
+const exceptionTypeOptions = computed(() => {
+  // Для изделия доступны оба типа исключения.
+  if (isProductEntityType.value) return options;
+
+  // Для остальных сущностей показываем только заблокированное обозначение.
+  return designationOptions;
+});
+
+const selectedExceptionTypeLabel = computed(() => {
+  return getExceptionTypeLabel(state.exceptionType);
+});
+
+/**
+ * Возвращает тип исключения, который разрешен для текущего типа сущности.
+ * @param {EnumExclusionType} exceptionType исходный тип исключения
+ * @returns {EnumExclusionType} разрешенный тип исключения
+ */
+const getAllowedExceptionType = (
+  exceptionType: EnumExclusionType
+): EnumExclusionType => {
+  // Для изделий оставляем выбранный пользователем тип исключения.
+  if (isProductEntityType.value) return exceptionType;
+
+  // Для остальных сущностей всегда используем только обозначение.
+  return EnumExclusionType.disignation;
+};
+
+/**
+ * Возвращает текстовое название типа исключения.
+ * @param {EnumExclusionType} exceptionType тип исключения
+ * @returns {string} название типа исключения для YDropdown
+ */
+const getExceptionTypeLabel = (exceptionType: EnumExclusionType): string => {
+  // Ищем опцию по ключу текущего типа исключения.
+  const currentOption = exceptionTypeOptions.value.find(
+    option => option.key === exceptionType
+  );
+
+  // Возвращаем label найденной опции или пустую строку.
+  return currentOption?.value ?? '';
+};
+
+/**
+ * Обновляет выбранный тип исключения.
+ * @param {EnumExclusionType} value выбранный тип исключения
+ * @returns {void}
+ */
+const handleChangeExceptionType = (value: EnumExclusionType): void => {
+  // Не позволяем менять тип исключения для сущностей, отличных от изделия.
+  if (!isProductEntityType.value) {
+    state.exceptionType = EnumExclusionType.disignation;
+
+    return;
+  }
+
+  // Записываем выбранный тип исключения в состояние формы.
+  state.exceptionType = value;
+};
+
+/**
+ * Сбрасывает форму исключения в состояние создания.
+ * @returns {void}
+ */
+const resetState = (): void => {
+  // Устанавливаем тип исключения по умолчанию.
+  state.exceptionType = EnumExclusionType.disignation;
+
+  // Очищаем введенное исключение.
+  state.value = '';
+};
+
+/**
+ * Инициализирует форму при открытии модального окна.
+ * @returns {Promise<void>} Promise завершения инициализации формы
+ */
+const initModalState = async (): Promise<void> => {
+  // Обновляем ширину dropdown после загрузки данных.
+  setDropdownWidthProperty();
+
+  // Сбрасываем форму перед созданием нового исключения.
+  if (props.mode === ModeInteractionEnum.create) {
+    resetState();
+
+    return;
+  }
+
+  // Не загружаем форму редактирования без id исключения.
+  if (!props.exceptionId) return;
+
+  // Включаем состояние загрузки формы.
+  state.isLoading = true;
+
+  try {
+    // Получаем актуальные данные редактируемого исключения.
+    const exception = await fetchExceptionById(props.exceptionId);
+
+    // Записываем разрешенный тип исключения в dropdown.
+    state.exceptionType = getAllowedExceptionType(exception.exclusionType);
+
+    // Записываем значение исключения в input.
+    state.value = exception.exclusion;
+  } catch (error) {
+    // Показываем сообщение API-ошибки, если ошибка пришла от клиента.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+
+      return;
+    }
+
+    // Пробрасываем неизвестную ошибку выше.
+    throw error;
+  } finally {
+    // Выключаем состояние загрузки формы.
+    state.isLoading = false;
+  }
+};
+
+/**
+ * Сохраняет исключение в режиме создания или редактирования.
+ * @returns {Promise<void>} Promise завершения сохранения исключения
+ */
+const handleSave = async (): Promise<void> => {
+  // Удаляем лишние пробелы по краям значения.
+  const exclusion = state.value.trim();
+
+  // Не отправляем запрос без значения исключения.
+  if (!exclusion) {
+    showMessage('', 'Введите исключение', 'w');
+
+    return;
+  }
+
+  // Не отправляем запрос редактирования без выбранного исключения.
+  if (props.mode === ModeInteractionEnum.edit && !props.exceptionId) {
+    showMessage('', 'Исключение для редактирования не выбрано', 'w');
+
+    return;
+  }
+
+  // Включаем состояние загрузки формы.
+  state.isLoading = true;
+
+  try {
+    // Выбираем тип исключения с учетом ограничений текущей сущности.
+    const exclusionType = getAllowedExceptionType(state.exceptionType);
+
+    // Выбираем API-операцию по текущему режиму модального окна.
+    const savedException =
+      props.mode === ModeInteractionEnum.create
+        ? await fetchCreateException({
+            entityType: props.entityType,
+            exclusion,
+            exclusionType
+          })
+        : await fetchUpdateException(props.exceptionId!, {
+            exclusion,
+            exclusionType
+          });
+
+    // Показываем успешный статус операции.
+    showMessage('', 'Исключение сохранено', 's');
+
+    // Передаем сохраненное исключение родительскому компоненту.
+    emit('unmount-save', savedException);
+  } catch (error) {
+    // Показываем сообщение API-ошибки, если ошибка пришла от клиента.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+
+      return;
+    }
+
+    // Пробрасываем неизвестную ошибку выше.
+    throw error;
+  } finally {
+    // Выключаем состояние загрузки формы.
+    state.isLoading = false;
+  }
+};
+
+/**
+ * Возвращает корневой HTMLElement компонента YDropdown.
+ * @returns {HTMLElement | null} DOM-элемент dropdown или null, если ref еще не готов
+ */
+const getDropdownElement = (): HTMLElement | null => {
+  // Получаем корневой DOM-элемент компонента через Vue $el.
+  const dropdownElement = dropdownRef.value?.$el;
+
+  // Проверяем, что полученный $el является обычным HTML-элементом.
+  return dropdownElement instanceof HTMLElement ? dropdownElement : null;
+};
+
+/**
+ * Измеряет ширину YDropdown и записывает ее в CSS-переменную --width.
+ * @returns {Promise<void>} Promise завершения обновления CSS-переменной
+ */
+const setDropdownWidthProperty = (): void => {
+  // Дожидаемся обновления DOM после изменения состояния модального окна.
+  nextTick(() => {
+    // Получаем корневой DOM-элемент YDropdown.
+    const dropdownElement = getDropdownElement();
+
+    // Не меняем стили, если dropdown еще не доступен.
+    if (!dropdownElement) return;
+
+    // Измеряем текущую отрисованную ширину dropdown.
+    const dropdownWidth = dropdownElement.getBoundingClientRect().width;
+
+    // Не записываем нулевую ширину, чтобы не сломать видимый dropdown.
+    if (!dropdownWidth) return;
+
+    // Записываем измеренную ширину в локальную CSS-переменную элемента.
+    changeStyleProperties<TExceptionModalStyleProperty>(
+      {
+        '--width': `${dropdownWidth}px`
+      },
+      dropdownElement
+    );
+  });
+};
+
+/**
+ * Закрывает модальное окно через событие наружу.
+ * @returns {void}
+ */
 const unmountClose = (): void => {
+  // Уведомляем родителя о необходимости закрыть модальное окно.
   emit('unmount-close');
 };
+
+watch(
+  () => [props.open, props.mode, props.exceptionId, props.entityType] as const,
+  ([isOpen]) => {
+    // Не инициализируем форму, если модальное окно закрыто.
+    if (!isOpen) return;
+
+    // Инициализируем состояние формы под текущий режим.
+    void initModalState();
+  }
+);
+
+onMounted(() => {
+  // Инициализируем форму, если модальное окно открыто сразу после монтирования.
+  if (props.open) void initModalState();
+});
 </script>
 
 <style scoped>
@@ -116,6 +432,9 @@ const unmountClose = (): void => {
 }
 
 .exception-modal__buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
 }
 
 .exception-modal__button {

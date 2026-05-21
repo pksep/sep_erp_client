@@ -7,6 +7,7 @@ import {
 import { ModeInteractionEnum } from '@/utils/enums';
 import { IDataTestidProp } from '@/utils/types/types';
 import { EnumExclusionType, IzdType } from '@pksep/zod-shared';
+import type { ModelExclusion } from '@pksep/zod-shared';
 
 export interface IExceptionBodyProps extends IDataTestidProp {
   type: IzdType;
@@ -30,6 +31,10 @@ export interface IExceptionTableEmit extends ITableEmit {
 
 export interface IExceptionModalProps extends IYModal {
   mode: ModeInteractionEnum;
+  entityType: IzdType;
+  exceptionId?: number | null;
 }
 
-export interface IExceptionModalEmit extends IYModalEmit {}
+export interface IExceptionModalEmit extends IYModalEmit {
+  (e: 'unmount-save', item: ModelExclusion): void;
+}
