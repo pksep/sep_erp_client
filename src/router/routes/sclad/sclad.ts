@@ -395,15 +395,6 @@ const scaldChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Sclad/Sclad.vue')
   },
 
-  {
-    path: 'exclution',
-    name: 'exclution',
-    component: () => import('@/views/Settings/Exception.vue'),
-    meta: {
-      title: 'Исключения'
-    }
-  },
-
   rackRoute,
   metalloworkingscladRoute,
   assemblescladRoute,

@@ -221,7 +221,8 @@ export default {
     hourlyRate: 'Стоимость норма-часа',
     settings: 'Сохранение баз данных, настроек, истории действий',
     action: 'История изменений',
-    notifications: 'Настройки уведомлений'
+    notifications: 'Настройки уведомлений',
+    exception: 'Настройки исключений'
   },
   leftMenu: {
     generalPage: 'Главная',

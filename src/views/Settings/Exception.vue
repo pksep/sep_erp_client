@@ -36,4 +36,15 @@ defineOptions({
 });
 </script>
 
-<style scoped></style>
+<style scoped>
+.exception {
+}
+.exception__bodies {
+  display: flex;
+  gap: 15px;
+}
+
+.exception__body {
+  flex: 1 1 0;
+}
+</style>

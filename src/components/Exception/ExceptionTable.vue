@@ -1,5 +1,9 @@
 <template>
-  <YTable class="exception-table" :data-testid="`${props.dataTestid}`">
+  <YTable
+    class="exception-table"
+    :data-testid="`${props.dataTestid}`"
+    @unmount-scroll="unmountScroll"
+  >
     <template #head>
       <YHeadTableRow
         class="exception-table__head-row"
@@ -166,6 +170,10 @@ const handleClickRow = (item: IExceptionItem): void => {
   }
 
   state.selectedId = item.id;
+};
+
+const unmountScroll = (event: Event): void => {
+  emit('unmount-scroll', event);
 };
 </script>
 
