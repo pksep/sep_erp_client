@@ -169,7 +169,7 @@ const handleClickRow = (item: IExceptionItem): void => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .exception-table {
 }
 

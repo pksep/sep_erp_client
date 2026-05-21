@@ -1,6 +1,11 @@
-import { ITableEmit, ITableLoadProps } from '@/UI/interfaces/interfaces';
+import {
+  ITableEmit,
+  ITableLoadProps,
+  IYModal
+} from '@/UI/interfaces/interfaces';
+import { ModeInteractionEnum } from '@/utils/enums';
 import { IDataTestidProp } from '@/utils/types/types';
-import { IzdType } from '@pksep/zod-shared';
+import { EnumExclusionType, IzdType } from '@pksep/zod-shared';
 
 export interface IExceptionBodyProps extends IDataTestidProp {
   type: IzdType;
@@ -9,7 +14,8 @@ export interface IExceptionBodyProps extends IDataTestidProp {
 export interface IExceptionItem {
   id: number;
   value: string;
-  type: 'designation' | 'articul';
+  exceptiontype: EnumExclusionType;
+  entityType: IzdType;
 }
 
 export interface IExceptionTableProps extends IDataTestidProp, ITableLoadProps {
@@ -19,4 +25,8 @@ export interface IExceptionTableProps extends IDataTestidProp, ITableLoadProps {
 
 export interface IExceptionTableEmit extends ITableEmit {
   (e: 'unmount-select', id: number | null): void;
+}
+
+export interface IExceptionModalProps extends IYModal {
+  mode: ModeInteractionEnum;
 }

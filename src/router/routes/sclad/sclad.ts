@@ -381,7 +381,7 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'movement-object',
     name: 'movement-object',
     component: () => import('@/views/Sclad/MovementObject/MovementObject.vue'),
-    meta: { parent: '/sclad', title: $tt('views.movement.title') },
+    meta: { title: $tt('views.movement.title') },
     props: route => ({
       parentIds: route.query.parentIds,
       rangeStart: route.query.rangeStart,
@@ -393,6 +393,15 @@ const scaldChildren: RouteRecordRaw[] = [
     path: '',
     name: 'sclad',
     component: () => import('@/views/Sclad/Sclad.vue')
+  },
+
+  {
+    path: 'exclution',
+    name: 'exclution',
+    component: () => import('@/views/Settings/Exception.vue'),
+    meta: {
+      title: 'Исключения'
+    }
   },
 
   rackRoute,

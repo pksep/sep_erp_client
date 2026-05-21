@@ -76,4 +76,27 @@ const titleLabel = computed(() => {
 });
 </script>
 
-<style scoped></style>
+<style scoped>
+.exception-body {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.exception-body__title {
+  color: var(--text-color);
+  font-size: 18px;
+}
+
+.exception-body__table {
+}
+
+.exception-body__buttons {
+  align-self: flex-end;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.exception-body__button {
+}
+</style>
