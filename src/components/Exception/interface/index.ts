@@ -1,7 +1,8 @@
 import {
   ITableEmit,
   ITableLoadProps,
-  IYModal
+  IYModal,
+  IYModalEmit
 } from '@/UI/interfaces/interfaces';
 import { ModeInteractionEnum } from '@/utils/enums';
 import { IDataTestidProp } from '@/utils/types/types';
@@ -30,3 +31,5 @@ export interface IExceptionTableEmit extends ITableEmit {
 export interface IExceptionModalProps extends IYModal {
   mode: ModeInteractionEnum;
 }
+
+export interface IExceptionModalEmit extends IYModalEmit {}

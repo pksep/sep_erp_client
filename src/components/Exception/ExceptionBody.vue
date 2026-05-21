@@ -7,7 +7,7 @@
     <ExceptionTable
       class="exception-body__table"
       :data-testid="`${dataTestid}-Table`"
-      :items="state.items"
+      :items="stateTable.items"
       :type
       @unmount-scroll="callPagination"
     />
@@ -17,6 +17,7 @@
         class="exception-body__button"
         size="small"
         :data-testid="`${dataTestid}-Buttons-Create`"
+        @click="handleClickCreateExecution"
       >
         Создать
       </YButton>
@@ -39,46 +40,49 @@
         Удалить
       </YButton>
     </div>
+
+    <ModalException
+      :mode="state.modeExceptionModal"
+      :open="state.isShowExceptionModal"
+      @unmount-close="unmountCloseModal"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import useException from '@/api/exception';
 import ExceptionTable from '@/components/Exception/ExceptionTable.vue';
-import {
-  IExceptionBodyProps,
-  IExceptionItem
-} from '@/components/Exception/interface';
+import useExceptionTable from '@/components/Exception/extension/use-exception-table';
+import { IExceptionBodyProps } from '@/components/Exception/interface';
+import ModalException from '@/components/Exception/ModalException.vue';
 import { showMessage } from '@/utils';
-import { handleScroll } from '@/utils/pagination';
+import { ModeInteractionEnum } from '@/utils/enums';
 import { isClientError } from '@pksep/reqi';
-import { IzdType, ModelExclusion } from '@pksep/zod-shared';
+import { IzdType } from '@pksep/zod-shared';
 import { computed, onMounted, onUnmounted, reactive } from 'vue';
 
 defineOptions({
   name: 'ExceptionBody'
 });
 
-const { fetchExceptionPagination } = useException();
-
 const props = withDefaults(defineProps<IExceptionBodyProps>(), {
   dataTestid: 'ExceptionBody'
 });
 
+const {
+  fetchExceptions,
+  state: stateTable,
+  callPagination,
+  clearData
+} = useExceptionTable(props.type);
+
 const state = reactive<{
-  items: IExceptionItem[];
-  itemsTotalCount: number;
-  page: number;
-  isLoading: boolean;
-  isPagination: boolean;
   selectedId: number | number;
+  isShowExceptionModal: boolean;
+  modeExceptionModal: ModeInteractionEnum;
 }>({
-  items: [],
-  page: 0,
-  isLoading: false,
-  isPagination: false,
-  itemsTotalCount: 0,
-  selectedId: null
+  selectedId: null,
+  isShowExceptionModal: false,
+  modeExceptionModal: ModeInteractionEnum.create
 });
 
 const disabledAction = computed(() => {
@@ -101,58 +105,18 @@ const titleLabel = computed(() => {
   }
 });
 
-const getExceptionItems = (res: ModelExclusion[]): IExceptionItem[] => {
-  return res.map(item => ({
-    entityType: item.entityType,
-    exceptiontype: item.exclusionType,
-    id: item.id,
-    value: item.exclusion
-  }));
+const unmountCloseModal = (): void => {
+  state.isShowExceptionModal = false;
 };
 
-const fetchExceptions = async (): Promise<void> => {
-  const res = await fetchExceptionPagination({
-    entityType: props.type,
-    page: state.page
-  });
-
-  state.items = state.items.concat(getExceptionItems(res.rows));
-  state.itemsTotalCount = res.count;
-};
-
-const paginationFetch = async (): Promise<void> => {
-  try {
-    state.isPagination = true;
-    state.page = state.page + 1;
-    await fetchExceptions();
-  } catch {
-    state.page--;
-  } finally {
-    state.isPagination = false;
-  }
-};
-
-const callPagination = (event: Event): void => {
-  if (state.isPagination) return;
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.itemsTotalCount,
-    itemsLength: state.items.length,
-    state: state,
-    scrollElement: '.scroll-wrapper__slot'
-  });
-};
-
-const clearData = (): void => {
-  state.items = [];
-  state.itemsTotalCount = 0;
-  state.page = 0;
+const handleClickCreateExecution = (): void => {
+  state.modeExceptionModal = ModeInteractionEnum.create;
+  state.isShowExceptionModal = true;
 };
 
 onMounted(() => {
   try {
-    state.isLoading = true;
+    stateTable.isLoading = true;
     fetchExceptions();
   } catch (error) {
     if (isClientError(error)) {
@@ -162,7 +126,7 @@ onMounted(() => {
 
     throw error;
   } finally {
-    state.isLoading = false;
+    stateTable.isLoading = false;
   }
 });
 

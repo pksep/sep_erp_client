@@ -184,7 +184,8 @@ const unmountScroll = (event: Event): void => {
 .exception-table__head-row {
 }
 
-.exception-table__th {
+th.exception-table__th {
+  height: 40px;
 }
 
 .exception-table__td {

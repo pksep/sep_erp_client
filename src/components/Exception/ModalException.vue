@@ -1,5 +1,10 @@
 <template>
-  <ModalRight class="exception-modal">
+  <ModalRight
+    class="exception-modal"
+    width="587px"
+    :open="open"
+    @unmount-close="unmountClose"
+  >
     <template #title> {{ titleLabel }} </template>
 
     <template #default>
@@ -7,7 +12,7 @@
         <div class="exception-modal__row">
           <div class="exception-modal__label">Поле:</div>
 
-          <div class="exception-modal__"></div>
+          <YDropdown class="exception-modal__dropdown" :options />
         </div>
 
         <div class="exception-modal__row">
@@ -33,18 +38,25 @@
 </template>
 
 <script setup lang="ts">
-import { IExceptionModalProps } from '@/components/Exception/interface';
+import {
+  IExceptionModalEmit,
+  IExceptionModalProps
+} from '@/components/Exception/interface';
+import { IOption } from '@/components/interface';
 import ModalRight from '@/UI/ModalRight.vue';
 import { ModeInteractionEnum } from '@/utils/enums';
 import { EnumExclusionType } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 
 defineOptions({
-  name: 'ExceptionModal'
+  name: 'ModalException'
 });
 
+const emit = defineEmits<IExceptionModalEmit>();
+
 const props = withDefaults(defineProps<IExceptionModalProps>(), {
-  dataTestid: 'ExceptionModal'
+  dataTestid: 'ExceptionModal',
+  open: false
 });
 
 const state = reactive<{
@@ -60,6 +72,52 @@ const titleLabel = computed(() => {
 
   return 'Редактирование исключения';
 });
+
+const options = computed<IOption<EnumExclusionType>[]>(() => [
+  {
+    key: EnumExclusionType.disignation,
+    value: 'Обозначение',
+    disabled: false
+  },
+  {
+    key: EnumExclusionType.article,
+    value: 'Артикул',
+    disabled: false
+  }
+]);
+
+const unmountClose = (): void => {
+  emit('unmount-close');
+};
 </script>
 
-<style scoped></style>
+<style scoped>
+.exception-modal {
+}
+.exception-modal__content {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.exception-modal__row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exception-modal__label {
+}
+
+.exception-modal__ {
+}
+
+.exception-modal__input {
+}
+
+.exception-modal__buttons {
+}
+
+.exception-modal__button {
+}
+</style>
