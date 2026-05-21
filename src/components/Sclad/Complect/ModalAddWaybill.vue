@@ -1334,6 +1334,7 @@
                   <col style="width: 120px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
+                  <col style="width: 115px" />
                   <col style="width: 80px" />
                   <col style="width: 62px" />
                   <col style="width: 115px" />
@@ -1406,7 +1407,7 @@
                       Общий дефицит
                     </YTableTh>
                     <YTableTh
-                      colspan="2"
+                      colspan="3"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-OnScladColumns"
                       data-tour-id="ModalAddWaybill-PurchasedDetailsOnScladColumns"
                     >
@@ -1432,6 +1433,13 @@
                   >
                     <YTableTh
                       class="th-color-blue border-left"
+                      data-testid="ModalAddWaybill-PurchasedDetailsTable-FreeQuantityColumn"
+                      data-tour-id="ModalAddWaybill-PurchasedDetailsFreeQuantityColumn"
+                    >
+                      Свободное кол-во
+                    </YTableTh>
+                    <YTableTh
+                      class="th-color-blue"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-QuantityColumn"
                       data-tour-id="ModalAddWaybill-PurchasedDetailsQuantityColumn"
                     >
@@ -1534,7 +1542,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-QuantityPerUnitCell`"
                     >
-                      {{ mat.kolForIzd }}
+                      {{ getMaterialQuantityPerUnitLabel(mat) }}
                     </YTableTd>
 
                     <!-- ЕИ -->
@@ -1550,14 +1558,16 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NeedCell`"
                     >
-                      {{ mat.kolForIzd * state.myCount }}
+                      {{ getMaterialNeedLabel(mat) }}
                     </YTableTd>
 
                     <!-- Дефицит по комплектации -->
                     <YTableTd
                       class="center"
                       :class="{
-                        deficit: getMaterialComplectationDeficit(mat) < 0
+                        deficit:
+                          getMaterialComplectationDeficitByStockQuantity(mat) <
+                          0
                       }"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-DeficitCell`"
                     >
@@ -1581,6 +1591,14 @@
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-TotalDeficitCell`"
                     >
                       {{ mat.deficit }}
+                    </YTableTd>
+
+                    <!-- Свободное кол-во -->
+                    <YTableTd
+                      class="center"
+                      :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-FreeQuantityCell`"
+                    >
+                      {{ getMaterialAvailableStockQuantity(mat) }}
                     </YTableTd>
 
                     <!-- Кол-во -->
@@ -1673,6 +1691,7 @@
                   <col style="width: 120px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
+                  <col style="width: 115px" />
                   <col style="width: 80px" />
                   <col style="width: 62px" />
                   <col style="width: 115px" />
@@ -1745,7 +1764,7 @@
                       Общий дефицит
                     </YTableTh>
                     <YTableTh
-                      colspan="2"
+                      colspan="3"
                       data-testid="ModalAddWaybill-MaterialsTable-OnScladColumns"
                       data-tour-id="ModalAddWaybill-MaterialsOnScladColumns"
                     >
@@ -1771,6 +1790,13 @@
                   >
                     <YTableTh
                       class="th-color-blue border-left"
+                      data-testid="ModalAddWaybill-MaterialsTable-FreeQuantityColumn"
+                      data-tour-id="ModalAddWaybill-MaterialsFreeQuantityColumn"
+                    >
+                      Свободное кол-во
+                    </YTableTh>
+                    <YTableTh
+                      class="th-color-blue"
                       data-testid="ModalAddWaybill-MaterialsTable-QuantityColumn"
                       data-tour-id="ModalAddWaybill-MaterialsQuantityColumn"
                     >
@@ -1870,7 +1896,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-QuantityPerUnitCell`"
                     >
-                      {{ mat.kolForIzd }}
+                      {{ getMaterialQuantityPerUnitLabel(mat) }}
                     </YTableTd>
 
                     <!-- ЕИ -->
@@ -1886,14 +1912,16 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NeedCell`"
                     >
-                      {{ mat.kolForIzd * state.myCount }}
+                      {{ getMaterialNeedLabel(mat) }}
                     </YTableTd>
 
                     <!-- Дефицит по комплектации -->
                     <YTableTd
                       class="center"
                       :class="{
-                        deficit: getMaterialComplectationDeficit(mat) < 0
+                        deficit:
+                          getMaterialComplectationDeficitByStockQuantity(mat) <
+                          0
                       }"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-DeficitCell`"
                     >
@@ -1919,10 +1947,23 @@
                       {{ mat.deficit }}
                     </YTableTd>
 
-                    <!-- Кол-во -->
+                    <!-- Свободное кол-во -->
                     <YTableTd
                       class="center"
+                      :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-FreeQuantityCell`"
+                    >
+                      {{ getMaterialAvailableStockQuantity(mat) }}
+                    </YTableTd>
+
+                    <!-- Кол-во -->
+                    <YTableTd
+                      class="center link"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-QuantityCell`"
+                      @click="
+                        () => {
+                          openRevisionPage(mat.id, ActionEntityTypes.material);
+                        }
+                      "
                     >
                       {{ mat.quantity }}
                     </YTableTd>
@@ -2428,8 +2469,6 @@ const returnDeficit = (needs, kolvo) => {
 
 /**
  * Возвращает исходную строку спецификации для материала или покупной детали
- * @param item строка из таблицы материалов
- * @returns строка спецификации
  */
 const getInitialMaterialSpecificationItem = (item: any) => {
   const materialItem = state.initListMaterial.find(spec => spec.id === item.id);
@@ -2473,8 +2512,6 @@ const getMaterialConvertRate = (item: any): number => {
 
 /**
  * Возвращает текстовое обозначение единицы измерения материала
- * @param item строка из таблицы материалов
- * @returns текстовое обозначение единицы измерения
  */
 const getMaterialMeasureName = (item: any): string => {
   const specificationItem = getInitialMaterialSpecificationItem(item);
@@ -2488,8 +2525,6 @@ const getMaterialMeasureName = (item: any): string => {
 
 /**
  * Возвращает доступный складской остаток по материалу
- * @param item строка из таблицы материалов
- * @returns доступное количество на складе
  */
 const getMaterialAvailableStockQuantity = (item: any): number => {
   return moreMinusNum(Number(item.quantity || 0) - Number(item.in_kit || 0));
@@ -2497,8 +2532,6 @@ const getMaterialAvailableStockQuantity = (item: any): number => {
 
 /**
  * Возвращает общую потребность по материалу в единицах спецификации
- * @param item строка из таблицы материалов
- * @returns потребность по спецификации
  */
 const getMaterialNeedBySpecificationQuantity = (item: any): number => {
   const quantityPerUnit = getMaterialQuantityPerUnit(item);
@@ -2507,15 +2540,50 @@ const getMaterialNeedBySpecificationQuantity = (item: any): number => {
 
 /**
  * Возвращает потребность по материалу в складской единице
- * @param item строка из таблицы материалов
- * @returns потребность в складской единице
  */
 const getMaterialNeedByStockQuantity = (item: any): number => {
-  const needBySpecificationQuantity =
-    getMaterialNeedBySpecificationQuantity(item);
+  const stockQuantityPerUnit = getMaterialStockQuantityPerUnit(item);
+  return stockQuantityPerUnit * Number(state.myCount || 0);
+};
+
+/**
+ * Возвращает потребность на одну единицу в складских штуках
+ */
+const getMaterialStockQuantityPerUnit = (item: any): number => {
+  const quantityPerUnit = getMaterialQuantityPerUnit(item);
   const convertRate = getMaterialConvertRate(item);
 
-  return needBySpecificationQuantity / convertRate;
+  return Math.ceil(quantityPerUnit / convertRate);
+};
+
+/**
+ * Возвращает число в компактном виде без лишних нулей
+ */
+const formatMaterialNumber = (value: number): string => {
+  const preparedValue = Number(value || 0);
+
+  return Number.isInteger(preparedValue)
+    ? String(preparedValue)
+    : String(preparedValue);
+};
+
+/**
+ * Возвращает число для колонки "Кол-во на ед."
+ */
+const getMaterialQuantityPerUnitLabel = (item: any): string => {
+  const quantityPerUnit = getMaterialQuantityPerUnit(item);
+
+  return formatMaterialNumber(quantityPerUnit);
+};
+
+/**
+ * Возвращает число для колонки "Потребность"
+ */
+const getMaterialNeedLabel = (item: any): string => {
+  const needBySpecificationQuantity =
+    getMaterialNeedBySpecificationQuantity(item);
+
+  return formatMaterialNumber(needBySpecificationQuantity);
 };
 /**
  * Возвращает все строки одной и той же сущности из обеих таблиц
@@ -2527,56 +2595,69 @@ const getSameMaterialRows = (item: any): any[] => {
 };
 
 /**
- * Возвращает дефицит по комплектации для материала в единицах спецификации
+ * Возвращает дефицит по комплектации для материала
  */
-const getMaterialComplectationDeficit = (item: any): number => {
-  const freeStockQuantity = getMaterialAvailableStockQuantity(item);
+const getMaterialComplectationDeficitData = (item: any) => {
   const sameMaterialRows = getSameMaterialRows(item);
-  const totalNeedByStockQuantity = sameMaterialRows.reduce((sum, row) => {
-    return sum + getMaterialNeedByStockQuantity(row);
-  }, 0);
+  let remainingFreeStockQuantity = getMaterialAvailableStockQuantity(item);
 
-  if (!totalNeedByStockQuantity) return 0;
-
-  // Для дублей в двух таблицах дефицит распределяем по одной сущности.
-  const totalDeficitByStockQuantity = moreMinusNum(
-    totalNeedByStockQuantity - freeStockQuantity
-  );
-
-  if (!totalDeficitByStockQuantity) return 0;
-
-  let distributedDeficitByStockQuantity = 0;
-
-  for (const [index, row] of sameMaterialRows.entries()) {
-    const rowNeedByStockQuantity = getMaterialNeedByStockQuantity(row);
+  for (const row of sameMaterialRows) {
+    const rowNeedBySpecificationQuantity =
+      getMaterialNeedBySpecificationQuantity(row);
     const rowConvertRate = getMaterialConvertRate(row);
-    const isLastRow = index === sameMaterialRows.length - 1;
+    const rowNeedByStockQuantity = getMaterialNeedByStockQuantity(row);
+    const availableStockQuantityForRow = Math.min(
+      remainingFreeStockQuantity,
+      rowNeedByStockQuantity
+    );
+    const availableSpecificationQuantityForRow =
+      availableStockQuantityForRow * rowConvertRate;
+    const deficitBySpecificationQuantity = moreMinusNum(
+      rowNeedBySpecificationQuantity - availableSpecificationQuantityForRow
+    );
+    const deficitByStockQuantity = moreMinusNum(
+      rowNeedByStockQuantity - availableStockQuantityForRow
+    );
 
-    let rowDeficitByStockQuantity = 0;
-
-    if (isLastRow) {
-      rowDeficitByStockQuantity = moreMinusNum(
-        totalDeficitByStockQuantity - distributedDeficitByStockQuantity
-      );
-    } else {
-      const proportionalDeficitByStockQuantity =
-        (totalDeficitByStockQuantity * rowNeedByStockQuantity) /
-        totalNeedByStockQuantity;
-
-      rowDeficitByStockQuantity = Math.floor(
-        proportionalDeficitByStockQuantity
-      );
-      distributedDeficitByStockQuantity += rowDeficitByStockQuantity;
-    }
+    remainingFreeStockQuantity = moreMinusNum(
+      remainingFreeStockQuantity - availableStockQuantityForRow
+    );
 
     if (row !== item) continue;
 
-    return rowDeficitByStockQuantity
-      ? -(rowDeficitByStockQuantity * rowConvertRate)
-      : 0;
+    return {
+      deficitBySpecificationQuantity,
+      deficitByStockQuantity: deficitByStockQuantity
+        ? -deficitByStockQuantity
+        : 0
+    };
   }
 
-  return 0;
+  return {
+    deficitBySpecificationQuantity: 0,
+    deficitByStockQuantity: 0
+  };
+};
+
+/**
+ * Возвращает дефицит по комплектации для материала в складских штуках
+ */
+const getMaterialComplectationDeficitByStockQuantity = (item: any): number => {
+  return getMaterialComplectationDeficitData(item).deficitByStockQuantity;
+};
+
+/**
+ * Возвращает дефицит по комплектации в штуках и единице материала
+ */
+const getMaterialComplectationDeficit = (item: any): string => {
+  const { deficitByStockQuantity, deficitBySpecificationQuantity } =
+    getMaterialComplectationDeficitData(item);
+
+  if (!deficitByStockQuantity) return '0';
+
+  const measureName = getMaterialMeasureName(item);
+
+  return `${formatMaterialNumber(deficitByStockQuantity)} шт / -${formatMaterialNumber(deficitBySpecificationQuantity)} ${measureName}`;
 };
 
 const returnFirstDate = shipments => {
@@ -2731,8 +2812,6 @@ const printInit = () => {
 
 /**
  * Подготавливает спецификацию перед отправкой на сервер
- * @param specification спецификация из таблицы
- * @returns строка со спецификацией
  */
 const getCompressedSpecification = (
   specification?: EntityCommonSpecificationArray
@@ -2742,9 +2821,6 @@ const getCompressedSpecification = (
 
 /**
  * Приводит строки таблицы к формату спецификации
- * @param items строки текущей таблицы
- * @param initialSpecification исходная спецификация, если она была загружена ранее
- * @returns спецификация в формате, который ожидает бекенд
  */
 const getSpecificationFromTableItems = (
   items: any[],
@@ -2773,7 +2849,6 @@ const getSpecificationFromTableItems = (
 
 /**
  * Формирует payload для создания комплекта сборки
- * @returns данные для запроса создания комплекта
  */
 const getCreateComplectKitPayload = (): CreateAssembleKitDtoType => {
   const materialList = getSpecificationFromTableItems(
@@ -2951,10 +3026,7 @@ const addShipments = (id: number) => {
 };
 
 /**
- * Подгружает дочерние cbed
- *
- * Используется для подгрузки для основной cbed
- * @param ids
+ * Подгружает дочерние cbed для основной сущности
  */
 const getCbedByIds = async (ids: number[]): Promise<ModelCbed[]> => {
   const promises = [];
@@ -3112,9 +3184,6 @@ const initByProductId = async (): Promise<void> => {
 
 /**
  * Устанавливает покупные и производимые метериалы
- *
- * Использовать для cbed и product
- * @param materials
  */
 const setMaterials = (materials: ModelMaterial[]): void => {
   state.material = [];
