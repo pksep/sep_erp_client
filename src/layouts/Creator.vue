@@ -444,7 +444,14 @@ const state = reactive({
   )
 });
 
-const emits = defineEmits(['save']);
+const emits = defineEmits<{
+  (
+    e: 'save',
+    formData: FormData,
+    callback: () => void,
+    fallback?: () => void
+  ): void;
+}>();
 
 const defaultOptionResponsible = ref(null);
 
@@ -684,21 +691,30 @@ const save = async (): Promise<void> => {
   if (props.action === ActionsEnum.update) {
     state.formData.append('id', route.params.id);
   }
-  emits('save', state.formData, () => {
-    showMessage(
-      '',
-      `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? 'обновлена' : 'создана'}.`,
-      's'
-    );
-    if (props.action === ActionsEnum.update) {
-      {
-        setTimeout(() => {
-          window.location.reload();
-          state.loader = false;
-        }, 1000);
+  emits(
+    'save',
+    state.formData,
+    () => {
+      showMessage(
+        '',
+        `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? 'обновлена' : 'создана'}.`,
+        's'
+      );
+      if (props.action === ActionsEnum.update) {
+        {
+          setTimeout(() => {
+            window.location.reload();
+            state.loader = false;
+          }, 1000);
+        }
       }
+    },
+    () => {
+      console.log('fallback');
+
+      state.loader = false;
     }
-  });
+  );
 
   state.formData = null;
 };
