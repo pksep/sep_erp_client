@@ -635,7 +635,7 @@
             :disabled="!state.selectedAssembly"
             @click="uncomplect"
           >
-            Разкомплектовать
+            Раскомплектовать
           </YButton>
 
           <YButton
