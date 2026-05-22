@@ -284,6 +284,7 @@
               :attention="product?.attention"
               :description="product?.description"
               :discontinued="product?.discontinued"
+              :is-ordered-by-stock-order="product?.isOrderedByStockOrder"
             >
               {{ product.name }}
             </TableNameCell>
