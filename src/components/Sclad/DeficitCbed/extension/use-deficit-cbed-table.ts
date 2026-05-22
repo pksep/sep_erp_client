@@ -344,7 +344,8 @@ const useDeficitCbedTable = (
       statusType,
       shipmentsCount: cbed.shipments_kolvo,
       listCbed: cbed.listCbed,
-      warehouseReadinessDate: getLocalDate(cbed.warehouseReadinessDate, '-')
+      warehouseReadinessDate: getLocalDate(cbed.warehouseReadinessDate, '-'),
+      isOrderedByStockOrder: cbed.isOrderedByStockOrder
     };
   };
 
