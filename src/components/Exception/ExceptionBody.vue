@@ -290,7 +290,7 @@ const handleConfirmDeleteException = async (): Promise<void> => {
       };
       showMessage(
         '',
-        `Нельзя удалить исключение т.к оно уже используется в ${entityWords[props.type][0]}. Сначала удалите ${entityWords[props.type][1]}`,
+        `Нельзя удалить исключение т.к оно уже используется в ${entityWords[props.type][0]}. Сначала удалите или измените ${entityWords[props.type][1]}`,
         'w'
       );
 
