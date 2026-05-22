@@ -110,7 +110,7 @@ export const useCompanyStore = defineStore('company', {
         return false;
       }
 
-      showMessage('Успешно', 'Компания успешно обновлён', 's');
+      showMessage('Успешно', 'Компания успешно обновлена', 's');
 
       this._companies = this._companies.map(c => (c.id === res?.id ? res : c));
       this._oneCompany = null;

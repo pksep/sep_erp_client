@@ -119,7 +119,9 @@ export interface IModalComingProps extends IYModal, IDataTestidProp {
   };
   kolNeed?: { id: number; kolForIzd: number }[];
 }
-export interface IModalComingEmit extends IYModalEmit {}
+export interface IModalComingEmit extends IYModalEmit {
+  (e: 'unmount-create', waybill: ModelWaybill): void;
+}
 
 export interface IModalAddNewWaybillProps extends IYModal, IDataTestidProp {
   type: WaybilTypeComingEnums;

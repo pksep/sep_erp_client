@@ -684,10 +684,16 @@ const save = async (): Promise<void> => {
   if (props.action === ActionsEnum.update) {
     state.formData.append('id', route.params.id);
   }
+
+  const asigneWords: Record<string, [string, string]> = {
+    [ActionEntityTypes.product]: ['обновлен', 'создан'],
+    [ActionEntityTypes.detal]: ['обновлена', 'создана'],
+    [ActionEntityTypes.cbed]: ['обновлена', 'создана']
+  };
   emits('save', state.formData, () => {
     showMessage(
       '',
-      `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? 'обновлена' : 'создана'}.`,
+      `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? asigneWords[props.is][0] : asigneWords[props.is][1]}.`,
       's'
     );
     if (props.action === ActionsEnum.update) {

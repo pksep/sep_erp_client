@@ -411,13 +411,17 @@
         @unmount-close="handleClose"
         @unmount-confirm="handleDelete"
       >
-        Вы уверены, что хотите перенести в архив “{{
-          state.currentOperation.name || ''
-        }}”?
-        <br />
-        <br />
-        (Все операции связанные с этим Типом отвяжутся от Технологических
-        процессов)
+        <template #title> Архив </template>
+
+        <template #default>
+          Вы уверены, что хотите перенести в архив “{{
+            state.currentOperation.name || ''
+          }}”?
+          <br />
+          <br />
+          (Все операции связанные с этим Типом отвяжутся от Технологических
+          процессов)
+        </template>
       </ModalConfirm>
       <Loader v-if="state.loader" />
     </template>

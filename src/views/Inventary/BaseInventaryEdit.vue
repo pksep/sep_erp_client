@@ -57,10 +57,10 @@ const state = reactive({
 const saveInventary = async (formData: FormData): Promise<void> => {
   if (route.params.copy === 'false') {
     await inventaryStore.fetchUpdateInventary(formData);
-    showMessage('', `Техника и инвентарь успешно обновлен`, 's');
+    showMessage('', `Техника и инвентарь успешно обновлены`, 's');
   } else {
     const res = await inventaryStore.createNewInventary(formData);
-    showMessage('', `Техники и инвентаря успешно создан.`, 's');
+    showMessage('', `Техники и инвентаря успешно созданы.`, 's');
 
     setTimeout(() => {
       router.push({
