@@ -2296,8 +2296,6 @@ const state = reactive({
 
   initListDetal: [],
   initListCbed: [],
-  initListMaterial: [],
-  initListPokMaterial: [],
 
   metalProps: null,
   assemblyProps: null,
@@ -2468,23 +2466,10 @@ const returnDeficit = (needs, kolvo) => {
 };
 
 /**
- * Возвращает исходную строку спецификации для материала или покупной детали
- */
-const getInitialMaterialSpecificationItem = (item: any) => {
-  const materialItem = state.initListMaterial.find(spec => spec.id === item.id);
-  if (materialItem) return materialItem;
-
-  return state.initListPokMaterial.find(spec => spec.id === item.id);
-};
-
-/**
  * Возвращает потребность по спецификации на одну комплектуемую единицу
  */
 const getMaterialQuantityPerUnit = (item: any): number => {
-  const specificationItem = getInitialMaterialSpecificationItem(item);
-  const quantityPerUnit = Number(
-    item.kolForIzd || specificationItem?.quantity || 0
-  );
+  const quantityPerUnit = Number(item.kolForIzd || item.quantityPerUnit || 0);
 
   return quantityPerUnit;
 };
@@ -2493,11 +2478,7 @@ const getMaterialQuantityPerUnit = (item: any): number => {
  * Возвращает коэффициент пересчета материала в складскую единицу
  */
 const getMaterialConvertRate = (item: any): number => {
-  const specificationItem = getInitialMaterialSpecificationItem(item);
-  const measureId =
-    Number(
-      item.measureId || item.measure_id || specificationItem?.measureId || 1
-    ) || 1;
+  const measureId = Number(item.measureId || item.measure_id || 1) || 1;
 
   const preparedConvertRate = Number(item.convertRate || item.coefficient || 0);
   if (preparedConvertRate > 0) return preparedConvertRate;
@@ -2514,11 +2495,7 @@ const getMaterialConvertRate = (item: any): number => {
  * Возвращает текстовое обозначение единицы измерения материала
  */
 const getMaterialMeasureName = (item: any): string => {
-  const specificationItem = getInitialMaterialSpecificationItem(item);
-  const measureId =
-    Number(
-      item.measureId || item.measure_id || specificationItem?.measureId || 0
-    ) || 0;
+  const measureId = Number(item.measureId || item.measure_id || 0) || 0;
 
   return item.measureName || (measureId ? returnEzName(measureId) : '-') || '-';
 };
@@ -2655,11 +2632,7 @@ const getMaterialComplectationDeficit = (item: any): string => {
 
   if (!deficitByStockQuantity) return '0';
 
-  const specificationItem = getInitialMaterialSpecificationItem(item);
-  const measureId =
-    Number(
-      item.measureId || item.measure_id || specificationItem?.measureId || 0
-    ) || 0;
+  const measureId = Number(item.measureId || item.measure_id || 0) || 0;
   const measureName = getMaterialMeasureName(item);
   if (measureId === 1)
     return `${formatMaterialNumber(deficitByStockQuantity)} шт`;
@@ -2830,26 +2803,16 @@ const getCompressedSpecification = (
  * Приводит строки таблицы к формату спецификации
  */
 const getSpecificationFromTableItems = (
-  items: any[],
-  initialSpecification: EntityCommonSpecificationArray = []
+  items: any[]
 ): EntityCommonSpecificationArray => {
   return items.map(item => {
-    const specificationItem = initialSpecification.find(
-      specification => specification.id === item.id
-    );
-
     return {
       id: item.id,
-      name: specificationItem?.name || item.name || '',
-      designation:
-        specificationItem?.designation || item.designation || item.mark || '',
-      discontinued:
-        specificationItem?.discontinued || item.discontinued || false,
-      quantity: Number(item.kolForIzd || specificationItem?.quantity || 0),
-      measureId:
-        Number(
-          specificationItem?.measureId || item.measureId || item.measure_id
-        ) || 1
+      name: item.name || '',
+      designation: item.designation || item.mark || '',
+      discontinued: item.discontinued || false,
+      quantity: Number(item.kolForIzd || item.quantityPerUnit || 0),
+      measureId: Number(item.measureId || item.measure_id) || 1
     };
   });
 };
@@ -2858,14 +2821,8 @@ const getSpecificationFromTableItems = (
  * Формирует payload для создания комплекта сборки
  */
 const getCreateComplectKitPayload = (): CreateAssembleKitDtoType => {
-  const materialList = getSpecificationFromTableItems(
-    state.material,
-    state.initListMaterial
-  );
-  const listPokDet = getSpecificationFromTableItems(
-    state.materialPok,
-    state.initListPokMaterial
-  );
+  const materialList = getSpecificationFromTableItems(state.material);
+  const listPokDet = getSpecificationFromTableItems(state.materialPok);
 
   return {
     kolvoCollected: Number(state.myCount),
@@ -3069,15 +3026,15 @@ const initByAssembleId = async () => {
 
   state.initListCbed = state.ass.cbed?.listCbed?.slice(0) || [];
   state.initListDetal = state.ass.cbed?.listDetal?.slice(0) || [];
-  state.initListMaterial = state.ass.cbed?.materialList?.slice(0) || [];
-  state.initListPokMaterial = state.ass.cbed?.listPokDet?.slice(0) || [];
 
   state.shipmentsList = state.ass.assembleShipments;
 
   state.cbed = state.ass.cbeds;
   state.detal = state.ass.detal;
-  state.materialPok = state.ass.materialPok;
-  state.material = state.ass.material;
+  await setMaterials(
+    state.ass.cbed?.materialList || [],
+    state.ass.cbed?.listPokDet || []
+  );
   state.avaPath = state.ass.ava_path;
 };
 
@@ -3111,8 +3068,6 @@ const initByCbedId = async () => {
 
         state.initListCbed = cbed.listCbed.slice(0);
         state.initListDetal = cbed.listDetal.slice(0);
-        state.initListMaterial = cbed.materialList.slice(0);
-        state.initListPokMaterial = cbed.listPokDet.slice(0);
 
         const cbedIds = cbed.listCbed.map(i => i.id);
         state.cbed = await getCbedByIds(cbedIds);
@@ -3120,7 +3075,7 @@ const initByCbedId = async () => {
           state.initListDetal.find(i => i.id === item.id)
         );
 
-        await setMaterials();
+        await setMaterials(cbed.materialList || [], cbed.listPokDet || []);
 
         state.avaPath = cbed.ava_path;
       })()
@@ -3162,8 +3117,6 @@ const initByProductId = async (): Promise<void> => {
 
         state.initListCbed = product.listCbed.slice(0);
         state.initListDetal = product.listDetal.slice(0);
-        state.initListMaterial = product.materialList.slice(0);
-        state.initListPokMaterial = product.listPokDet.slice(0);
 
         state.cbed = product.cbeds.filter(item =>
           state.initListCbed.find(i => i.id === item.id)
@@ -3172,7 +3125,7 @@ const initByProductId = async (): Promise<void> => {
           state.initListDetal.find(i => i.id === item.id)
         );
 
-        await setMaterials();
+        await setMaterials(product.materialList || [], product.listPokDet || []);
 
         state.avaPath = product.ava_path;
       })()
@@ -3206,6 +3159,8 @@ const mergeMaterialWithSpecification = (
       material?.designation ||
       material?.mark ||
       '',
+    kolForIzd: Number(specificationItem.quantity || 0),
+    quantityPerUnit: Number(specificationItem.quantity || 0),
     measureId:
       Number(specificationItem.measureId || material?.measureId || 1) || 1,
     quantity: Number(material?.quantity || 0),
@@ -3221,10 +3176,11 @@ const mergeMaterialWithSpecification = (
 /**
  * Устанавливает покупные и производимые материалы по спецификации
  */
-const setMaterials = async (): Promise<void> => {
-  const allSpecificationItems = state.initListPokMaterial.concat(
-    state.initListMaterial
-  );
+const setMaterials = async (
+  materialList: EntityCommonSpecificationArray = [],
+  listPokDet: EntityCommonSpecificationArray = []
+): Promise<void> => {
+  const allSpecificationItems = listPokDet.concat(materialList);
   const uniqueMaterialIds = Array.from(
     new Set(allSpecificationItems.map(item => item.id))
   );
@@ -3246,14 +3202,14 @@ const setMaterials = async (): Promise<void> => {
     materialMap.set(material.id, material);
   }
 
-  state.materialPok = state.initListPokMaterial.map(specificationItem =>
+  state.materialPok = listPokDet.map(specificationItem =>
     mergeMaterialWithSpecification(
       specificationItem,
       materialMap.get(specificationItem.id)
     )
   );
 
-  state.material = state.initListMaterial.map(specificationItem =>
+  state.material = materialList.map(specificationItem =>
     mergeMaterialWithSpecification(
       specificationItem,
       materialMap.get(specificationItem.id)
