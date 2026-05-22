@@ -802,7 +802,8 @@ const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
           attention: data.item.attention,
           dataTestid: `${props.dataTestid}-Row${data.item.id}-Name-TableNameCell`,
           description: data.item?.description,
-          discontinued: data.item.discontinued
+          discontinued: data.item.discontinued,
+          isOrderedByStockOrder: data.item.isOrderedByStockOrder
         },
         () => data.item.name
       )

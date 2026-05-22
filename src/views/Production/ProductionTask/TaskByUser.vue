@@ -697,6 +697,7 @@ const getProductionTaskProps = (position: any): IExecutiveContentItem => {
     designation: position.entity?.designation,
     name: position.entity?.name,
     attention: position.entity?.attention || false,
+    isOrderedByStockOrder: position?.isOrderedByStockOrder,
     discontinued: position.entity?.discontinued || false,
     image: position.entity?.avaPath,
     dateShipment: returnFirstDate(position),

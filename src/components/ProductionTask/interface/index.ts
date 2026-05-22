@@ -50,6 +50,7 @@ export interface IExecutiveTableItem {
   entityId: number;
   productionOperationType: ProductionOperationType;
   attention: boolean;
+  isOrderedByStockOrder?: boolean;
   positionDescription?: string;
   description?: string;
   discontinued: boolean;
@@ -100,6 +101,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   operationPosId: number;
   typeLabel: ProductTypeEnum;
   entityId: number;
+  isOrderedByStockOrder?: boolean;
   dateExecution: string;
   imageUrl?: string;
   imageName?: string;
@@ -173,6 +175,7 @@ export interface IExecutiveContentItem
   entityId: number;
   productionOperationType: ProductionOperationType;
   shipmentId: number;
+  isOrderedByStockOrder?: boolean;
   typeLabel: ProductTypeEnum;
   idxByCurrentUser: number;
   image?: string;

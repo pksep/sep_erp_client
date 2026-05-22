@@ -13,6 +13,7 @@ import {
   ITableEmit,
   ITableItemPopover,
   ITableItemSelected,
+  ITableItemState,
   ITableLoadProps,
   ITableProps,
   ITableSelectEmit,
@@ -156,10 +157,10 @@ export interface IMetalloworkingTableItem {
 }
 
 export interface IMetalloworkingExtensionTableItem
-  extends Omit<IMetalloworkingTableItem, 'number'> {
+  extends Omit<IMetalloworkingTableItem, 'number'>,
+    ITableItemState {
   id: number;
-  attention: boolean;
-  discontinued: boolean;
+  isOrderedByStockOrder?: boolean;
   entityId: number;
   description: string;
   documents: ModelDocuments[];

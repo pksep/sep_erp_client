@@ -56,7 +56,8 @@ export const useAssembleScladTable = (): {
       cbedId: item?.cbed?.id,
       discontinued: item?.cbed?.discontinued,
       attention: item?.cbed?.attention,
-      isOrderedByStockOrder: item?.cbed?.isOrderedByStockOrder,
+      isOrderedByStockOrder: (item?.cbed as { isOrderedByStockOrder?: boolean })
+        ?.isOrderedByStockOrder,
       image: item?.cbed?.ava_path || '',
       type: item?.type_izd,
       designation: item?.cbed?.designation || '-',
