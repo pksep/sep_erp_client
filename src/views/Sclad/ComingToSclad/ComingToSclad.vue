@@ -52,7 +52,7 @@
               data-testid="ComingToSclad-Main-Content-TableWrapper-Table"
               :is-loading="stateTable.loader"
               :is-paginating="stateTable.isPaginating"
-              :waybills="state.getAllWaybills"
+              :waybills="stateTable.waybills"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
             />
@@ -108,20 +108,14 @@
         :loader="true"
         :open="state.isShowComingModal"
         @unmount-close="unmountCloseComing"
+        @unmount-create="unmountCreateWaybill"
       />
     </template>
   </BasePage>
 </template>
 <script setup lang="ts">
-import {
-  reactive,
-  computed,
-  onMounted,
-  onUnmounted,
-  defineAsyncComponent
-} from 'vue';
+import { reactive, computed, onMounted, defineAsyncComponent } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useWaybillsStore } from '@/stores/waybills';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import { printFromHtml } from '@/utils/print/print-from-html';
@@ -132,7 +126,6 @@ const ModalComing = defineAsyncComponent(
   () => import('@/components/Sclad/ComingToSclad/ModalComing.vue')
 );
 
-const waybillsStore = useWaybillsStore();
 const authStore = useAuthStore();
 
 const props = defineProps<{
@@ -151,7 +144,8 @@ const {
   state: stateTable,
   unmountSwitch,
   selecteSwitchLabel,
-  unmountSearch
+  unmountSearch,
+  unmountCreateWaybill
 } = useComingToSclad({
   decorators: {
     fetch: calle => {
@@ -183,10 +177,7 @@ const {
 const state = reactive({
   isShowComingModal: false,
 
-  order: null,
-
-  getAllWaybills: computed(() => waybillsStore.getAllWaybills),
-  getAllWaybillsCount: computed(() => waybillsStore.getAllWaybillsCount)
+  order: null
 });
 
 const hasAccess = computed(() =>
@@ -227,12 +218,7 @@ const handleComing = (): void => {
 };
 
 onMounted(async () => {
-  waybillsStore.clearWaybill();
-  await fetchWaybill();
-});
-
-onUnmounted(() => {
-  waybillsStore.clearWaybill();
+  stateTable.waybills = await fetchWaybill();
 });
 </script>
 

@@ -1372,7 +1372,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                     data.position.countByProductionTask
                   )
               },
-              { deafult: () => data.position.nextOperation?.name }
+              { default: () => data.position.nextOperation?.name }
             )
         });
         break;

@@ -86,6 +86,7 @@
 import { ref } from 'vue';
 import type { NotificationEvent } from '@/types/notification';
 import { useNotificationSettingsStore } from '@/stores/notification-settings';
+import { isRoleNotificationEventEnabled } from '@/utils/helpers/notification-settings';
 import AccordionButton from '@/UI/AccordionButton.vue';
 import NotificationCell from './NotificationCell.vue';
 
@@ -109,8 +110,15 @@ const toggle = () => {
  */
 const isAllSelected = (event: NotificationEvent): boolean => {
   if (props.entities.length === 0) return false;
-  return props.entities.every(
-    entity => !!settingsStore.currentSettings['erp']?.[entity]?.[event]
+
+  // Группа считается включённой только если разрешение активно у каждой сущности.
+  return props.entities.every(entity =>
+    isRoleNotificationEventEnabled(
+      settingsStore.currentSettings,
+      'erp',
+      entity,
+      event
+    )
   );
 };
 
@@ -118,6 +126,7 @@ const isAllSelected = (event: NotificationEvent): boolean => {
  * Обновляет состояние события для всех сущностей в группе
  */
 const updateAllInGroup = (event: NotificationEvent, value: boolean) => {
+  // Одновременно обновляем status и даты разрешений для всей группы сущностей.
   settingsStore.updateGroupSettings('erp', props.entities, event, value);
 };
 </script>

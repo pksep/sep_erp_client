@@ -6,7 +6,7 @@ export enum EnumOrderSuppliersItem {
 }
 
 export enum EnumOrderSuppliersItemStatus {
-  onTheWay = 'onTheWay',
+  ordered = 'ordered',
   shipped = 'shipped',
   overdue = 'overdue',
   archive = 'archive'

@@ -192,7 +192,7 @@ const tooltipPlannedTime = computed(() => `Оставшееся время в ч
 
 const tooltipStorage = computed(() => {
   if (props.isHasMaterial) return 'Материал есть на складе';
-  return 'Материал недостаточно для производства';
+  return 'Материала недостаточно для производства';
 });
 
 const tdClass = computed(() => [

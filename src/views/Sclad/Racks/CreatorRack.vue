@@ -38,11 +38,13 @@
           {{ $tt('creator.racks.inputs.xSize') }}
           <YInputNumber
             id="x-size"
-            v-model="state.size.x"
             class="racks-creator__inputs-input"
             :data-testid="`${props.dataTestid}-Input-XSize`"
+            :max="MAX_RACK_AXIS_SIZE"
             :min="1"
+            :model-value="state.size.x"
             @keyup.enter="shelfSizeChange"
+            @update:model-value="validateXSize"
           />
         </label>
         <label
@@ -53,11 +55,13 @@
           {{ $tt('creator.racks.inputs.ySize') }}
           <YInputNumber
             id="y-size"
-            v-model="state.size.y"
             class="racks-creator__inputs-input"
             :data-testid="`${props.dataTestid}-Input-YSize`"
+            :max="MAX_RACK_AXIS_SIZE"
             :min="1"
+            :model-value="state.size.y"
             @keyup.enter="shelfSizeChange"
+            @update:model-value="validateYSize"
           />
         </label>
       </div>
@@ -180,6 +184,7 @@ import QRTableRack from '@/components/Sclad/Rack/QRTableRack.vue';
 import type { ICreatorRackProps } from './interfaces/interfaces';
 import { isNaN } from 'lodash';
 
+const MAX_RACK_AXIS_SIZE = 1000;
 const rackStore = useRackStore();
 const route = useRoute();
 const router = useRouter();
@@ -214,29 +219,62 @@ watch(
   }
 );
 
+/**
+ * Перестраивает полки стеллажа при изменении количества ячеек по X/Y.
+ */
 const shelfSizeChange = (): void => {
+  // Генерируем таблицу только при валидных положительных размерах.
   if (state.size.x > 0 && state.size.y > 0) {
     state.shelfs = generateShelfArray(state.size.x, state.size.y, state.shelfs);
   }
 };
 
-const isValidNumber = (number: number) => !(Number(number) < 1);
-
-const validateXSize = (value: number): void => {
-  if (isValidNumber(value)) {
-    state.size.x = Number(value);
-  }
+/**
+ * Проверяет, что значение можно использовать как положительный размер.
+ *
+ * @param number - Значение из числового инпута.
+ * @returns true, если значение больше или равно 1.
+ */
+const isValidNumber = (number: number) => {
+  // Приводим входное значение к Number, потому что инпут может вернуть строку.
+  return !(Number(number) < 1);
 };
 
+/**
+ * Валидирует и записывает глубину стеллажа.
+ *
+ * @param value - Новое значение глубины из инпута.
+ */
 const validateDeeptSize = (value: number): void => {
+  // Записываем глубину только если значение положительное и не NaN.
   if (isValidNumber(value) && !isNaN(value)) {
     state.deept = Number(value);
   }
 };
 
-const validateYSize = value => {
+/**
+ * Валидирует и записывает количество ячеек по оси X.
+ *
+ * @param value - Новое значение из инпута X.
+ */
+const validateXSize = (value: number): void => {
+  // Не меняем состояние, если значение меньше минимального допустимого.
   if (isValidNumber(value)) {
-    state.size.y = Number(value);
+    // Записываем уже ограниченное значение, чтобы инпут сразу показал максимум.
+    state.size.x = Math.min(Number(value), MAX_RACK_AXIS_SIZE);
+  }
+};
+
+/**
+ * Валидирует и записывает количество ячеек по оси Y.
+ *
+ * @param value - Новое значение из инпута Y.
+ */
+const validateYSize = (value: number): void => {
+  // Не меняем состояние, если значение меньше минимального допустимого.
+  if (isValidNumber(value)) {
+    // Записываем уже ограниченное значение, чтобы инпут сразу показал максимум.
+    state.size.y = Math.min(Number(value), MAX_RACK_AXIS_SIZE);
   }
 };
 
@@ -349,7 +387,7 @@ table.racks-creator-table {
       width: 160px;
     }
     &:nth-child(n + 2) {
-      width: 132px;
+      width: 150px;
     }
     & fieldset {
       width: 60px;
@@ -400,6 +438,8 @@ td.racks-creator__td {
     --td-vertical-padding: 11.5px;
     --td-horizontal-padding: 8px;
     text-align: left;
+
+    border-left: 0.5px solid var(--border-color);
   }
 }
 

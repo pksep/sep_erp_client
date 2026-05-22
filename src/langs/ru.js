@@ -1031,7 +1031,7 @@ export default {
       status: {
         [EnumOrderSuppliersItemStatus.shipped]: 'Отгружено',
         [EnumOrderSuppliersItemStatus.archive]: 'В архиве',
-        [EnumOrderSuppliersItemStatus.onTheWay]: 'В пути',
+        [EnumOrderSuppliersItemStatus.ordered]: 'В пути',
         [EnumOrderSuppliersItemStatus.overdue]: 'Просрочено'
       }
     }

@@ -247,7 +247,6 @@ const changeBan = (item: any): void => {
 const dbClick = (item: any): void => {
   if (item?.ban)
     return showMessage('', 'Невозможно получить информацию по архивному ПЗ');
-  state.selectItem = item;
 
   emits('unmount-dbclick', item);
 };
