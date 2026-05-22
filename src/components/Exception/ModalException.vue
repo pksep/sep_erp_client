@@ -101,12 +101,15 @@ const dropdownRef = useTemplateRef<ComponentPublicInstance | null>(
   'dropdownRef'
 );
 
+const defaultExceptionType: EnumExclusionType | null =
+  props.entityType === IzdType.product ? null : EnumExclusionType.disignation;
+
 const state = reactive<{
   value: string;
-  exceptionType: EnumExclusionType;
+  exceptionType: EnumExclusionType | null;
   isLoading: boolean;
 }>({
-  exceptionType: EnumExclusionType.disignation,
+  exceptionType: defaultExceptionType,
   isLoading: false,
   value: ''
 });
@@ -199,7 +202,7 @@ const getExceptionTypeLabel = (exceptionType: EnumExclusionType): string => {
   );
 
   // Возвращаем label найденной опции или пустую строку.
-  return currentOption?.value ?? '';
+  return currentOption?.value ?? 'Выберите поле';
 };
 
 /**
@@ -225,7 +228,7 @@ const handleChangeExceptionType = (value: EnumExclusionType): void => {
  */
 const resetState = (): void => {
   // Устанавливаем тип исключения по умолчанию.
-  state.exceptionType = EnumExclusionType.disignation;
+  state.exceptionType = defaultExceptionType;
 
   // Очищаем введенное исключение.
   state.value = '';
@@ -282,6 +285,11 @@ const initModalState = async (): Promise<void> => {
  * @returns {Promise<void>} Promise завершения сохранения исключения
  */
 const handleSave = async (): Promise<void> => {
+  if (!state.exceptionType) {
+    showMessage('', 'Выберите тип поля', 'w');
+    return;
+  }
+
   // Удаляем лишние пробелы по краям значения.
   const exclusion = state.value.trim();
 

@@ -222,7 +222,7 @@ export default {
     settings: 'Сохранение баз данных, настроек, истории действий',
     action: 'История изменений',
     notifications: 'Настройки уведомлений',
-    exception: 'Настройки исключений'
+    exception: 'Исключения'
   },
   leftMenu: {
     generalPage: 'Главная',

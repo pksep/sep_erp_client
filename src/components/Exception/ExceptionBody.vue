@@ -22,7 +22,11 @@
         :data-testid="`${dataTestid}-Buttons-Create`"
         @click="handleClickCreateExecution"
       >
-        Создать
+        <template #left-icon>
+          <YIcon height="16" name="plus16" width="16" />
+        </template>
+
+        <template #default> Создать </template>
       </YButton>
 
       <YButton
@@ -32,7 +36,11 @@
         :disabled="disabledAction"
         @click="handleClickEditException"
       >
-        Редактировать
+        <template #left-icon>
+          <YIcon height="16" name="editing" width="16" />
+        </template>
+
+        <template #default> Редактировать </template>
       </YButton>
 
       <YButton
@@ -42,7 +50,11 @@
         :disabled="disabledAction"
         @click="handleClickDeleteException"
       >
-        Удалить
+        <template #left-icon>
+          <YIcon height="16" name="trash" width="16" />
+        </template>
+
+        <template #default> Удалить </template>
       </YButton>
     </div>
 

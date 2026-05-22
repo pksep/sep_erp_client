@@ -42,6 +42,7 @@ defineOptions({
 .exception__bodies {
   display: flex;
   gap: 15px;
+  flex-wrap: wrap;
 }
 
 .exception__body {

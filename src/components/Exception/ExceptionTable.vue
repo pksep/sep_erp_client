@@ -230,11 +230,11 @@ th.exception-table__th {
 }
 
 .exception-table__th_type {
-  width: 200px;
+  width: 180px;
 }
 
 .exception-table__th_exception {
-  width: 300px;
+  width: 250px;
 }
 
 .exception-table__td {
@@ -246,5 +246,15 @@ th.exception-table__th {
 
 .exception-table__row_selected {
   background-color: var(--primary-hover-light-color);
+}
+
+@media (max-width: 1800px) {
+  .exception-table__th_type {
+    width: 160px;
+  }
+
+  .exception-table__th_exception {
+    width: 200px;
+  }
 }
 </style>
