@@ -91,7 +91,7 @@ import useExceptionTable from '@/components/Exception/extension/use-exception-ta
 import { IExceptionBodyProps } from '@/components/Exception/interface';
 import { showMessage } from '@/utils';
 import { ModeInteractionEnum } from '@/utils/enums';
-import { isClientError } from '@pksep/reqi';
+import { isClientError, isConflictError } from '@pksep/reqi';
 import { IzdType } from '@pksep/zod-shared';
 import type { ModelExclusion } from '@pksep/zod-shared';
 import {
@@ -274,6 +274,24 @@ const handleConfirmDeleteException = async (): Promise<void> => {
     // Показываем успешный статус операции.
     showMessage('', 'Исключение удалено', 's');
   } catch (error) {
+    if (isConflictError(error)) {
+      const entityWords: Record<
+        Exclude<IzdType, IzdType.material>,
+        [string, string]
+      > = {
+        [IzdType.detal]: ['деталях', 'детали'],
+        [IzdType.cbed]: ['сборках', 'сборки'],
+        [IzdType.product]: ['продуктах', 'продукты']
+      };
+      showMessage(
+        '',
+        `Нельзя удалить исключение т.к оно уже используется в ${entityWords[props.type][0]}. Сначала удалите ${entityWords[props.type][1]}`,
+        'w'
+      );
+
+      return;
+    }
+
     // Показываем сообщение API-ошибки, если ошибка пришла от клиента.
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
