@@ -3120,7 +3120,7 @@ const initByCbedId = async () => {
           state.initListDetal.find(i => i.id === item.id)
         );
 
-        setMaterials(cbed.materials);
+        await setMaterials();
 
         state.avaPath = cbed.ava_path;
       })()
@@ -3172,7 +3172,7 @@ const initByProductId = async (): Promise<void> => {
           state.initListDetal.find(i => i.id === item.id)
         );
 
-        setMaterials(product.materials);
+        await setMaterials();
 
         state.avaPath = product.ava_path;
       })()
@@ -3190,26 +3190,75 @@ const initByProductId = async (): Promise<void> => {
 };
 
 /**
- * Устанавливает покупные и производимые метериалы
+ * Объединяет складские данные материала со строкой спецификации
  */
-const setMaterials = (materials: ModelMaterial[]): void => {
-  state.material = [];
-  state.materialPok = [];
+const mergeMaterialWithSpecification = (
+  specificationItem: EntityCommonSpecificationArray[number],
+  material?: ModelMaterial | null
+) => {
+  return {
+    ...specificationItem,
+    ...material,
+    id: specificationItem.id,
+    name: specificationItem.name || material?.name || '',
+    designation:
+      specificationItem.designation ||
+      material?.designation ||
+      material?.mark ||
+      '',
+    measureId:
+      Number(specificationItem.measureId || material?.measureId || 1) || 1,
+    quantity: Number(material?.quantity || 0),
+    in_kit: Number(material?.in_kit || 0),
+    deficit: Number(material?.deficit || 0),
+    deficit_by_sclad: Number(material?.deficit_by_sclad || 0),
+    delivery_ordered: Number(material?.delivery_ordered || 0),
+    documents: material?.documents || [],
+    description: material?.description || ''
+  };
+};
 
-  for (const material of materials) {
-    const pokMaterial = state.initListPokMaterial.find(
-      i => i.id === material.id
-    );
+/**
+ * Устанавливает покупные и производимые материалы по спецификации
+ */
+const setMaterials = async (): Promise<void> => {
+  const allSpecificationItems = state.initListPokMaterial.concat(
+    state.initListMaterial
+  );
+  const uniqueMaterialIds = Array.from(
+    new Set(allSpecificationItems.map(item => item.id))
+  );
 
-    if (pokMaterial) state.materialPok.push(material);
-    else {
-      const listMaterial = state.initListMaterial.find(
-        i => i.id === material.id
-      );
-      if (!listMaterial) continue;
-      state.material.push({ ...listMaterial, ...material });
-    }
+  const fetchedMaterials = await Promise.all(
+    uniqueMaterialIds.map(id =>
+      materialStore.fetchGetOneMaterial({
+        id,
+        light: true
+      })
+    )
+  );
+
+  const materialMap = new Map<number, ModelMaterial>();
+
+  for (const material of fetchedMaterials) {
+    if (!material?.id) continue;
+
+    materialMap.set(material.id, material);
   }
+
+  state.materialPok = state.initListPokMaterial.map(specificationItem =>
+    mergeMaterialWithSpecification(
+      specificationItem,
+      materialMap.get(specificationItem.id)
+    )
+  );
+
+  state.material = state.initListMaterial.map(specificationItem =>
+    mergeMaterialWithSpecification(
+      specificationItem,
+      materialMap.get(specificationItem.id)
+    )
+  );
 };
 
 /**

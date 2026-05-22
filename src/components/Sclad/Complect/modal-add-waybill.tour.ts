@@ -508,6 +508,17 @@ export const modalAddWaybillTour: TourStep[] = [
   },
   {
     attachTo: {
+      element:
+        '[data-tour-id="ModalAddWaybill-PurchasedDetailsMeasureNameColumn"]'
+    },
+    content: {
+      title: 'Единица измерения покупной детали',
+      description:
+        'Единица измерения, в которой указано количество покупной позиции в спецификации.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="ModalAddWaybill-PurchasedDetailsNeedColumn"]'
     },
     content: {
@@ -543,6 +554,17 @@ export const modalAddWaybillTour: TourStep[] = [
       title: 'Общий дефицит покупных деталей',
       description:
         '"Кол-во на складе" - "Минимальный остаток" + "Потребность по сущности"'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddWaybill-PurchasedDetailsFreeQuantityColumn"]'
+    },
+    content: {
+      title: 'Свободное количество покупных деталей',
+      description:
+        'Количество, доступное для комплектации: "Кол-во на складе" - "В наборах".'
     }
   },
   {
@@ -643,6 +665,17 @@ export const modalAddWaybillTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsMeasureNameColumn"]'
+    },
+    content: {
+      title: 'Единица измерения материала',
+      description:
+        'Единица измерения, в которой указано количество материала в спецификации.'
+    }
+  },
+
+  {
+    attachTo: {
       element: '[data-tour-id="ModalAddWaybill-MaterialsNeedColumn"]'
     },
     content: {
@@ -675,6 +708,16 @@ export const modalAddWaybillTour: TourStep[] = [
     content: {
       title: 'Общий дефицит материалов',
       description: 'Суммарный дефицит материалов.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsFreeQuantityColumn"]'
+    },
+    content: {
+      title: 'Свободное количество материалов',
+      description:
+        'Количество, доступное для комплектации: "Кол-во на складе" - "В наборах".'
     }
   },
   {
