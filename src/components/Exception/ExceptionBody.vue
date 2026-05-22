@@ -7,6 +7,7 @@
     <ExceptionTable
       class="exception-body__table"
       :data-testid="`${dataTestid}-Table`"
+      :data-tour-prefix="props.dataTourPrefix"
       :is-loading="stateTable.isLoading"
       :is-paginating="stateTable.isPagination"
       :items="stateTable.items"
@@ -20,6 +21,7 @@
         class="exception-body__button"
         size="small"
         :data-testid="`${dataTestid}-Buttons-Create`"
+        :data-tour-id="`${props.dataTourPrefix}-CreateButton`"
         @click="handleClickCreateExecution"
       >
         <template #left-icon>
@@ -33,6 +35,7 @@
         class="exception-body__button"
         size="small"
         :data-testid="`${dataTestid}-Buttons-Edit`"
+        :data-tour-id="`${props.dataTourPrefix}-EditButton`"
         :disabled="disabledAction"
         @click="handleClickEditException"
       >
@@ -47,6 +50,7 @@
         class="exception-body__button"
         size="small"
         :data-testid="`${dataTestid}-Buttons-Delete`"
+        :data-tour-id="`${props.dataTourPrefix}-DeleteButton`"
         :disabled="disabledAction"
         @click="handleClickDeleteException"
       >
@@ -88,7 +92,7 @@
 import useException from '@/api/exception';
 import ExceptionTable from '@/components/Exception/ExceptionTable.vue';
 import useExceptionTable from '@/components/Exception/extension/use-exception-table';
-import { IExceptionBodyProps } from '@/components/Exception/interface';
+import type { IExceptionBodyProps } from '@/components/Exception/interface';
 import { showMessage } from '@/utils';
 import { ModeInteractionEnum } from '@/utils/enums';
 import { isClientError, isConflictError } from '@pksep/reqi';
@@ -115,7 +119,8 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IExceptionBodyProps>(), {
-  dataTestid: 'ExceptionBody'
+  dataTestid: 'ExceptionBody',
+  dataTourPrefix: 'ExceptionBody'
 });
 
 const { fetchDeleteException } = useException();
@@ -356,7 +361,7 @@ onUnmounted(() => {
 }
 
 .exception-body__table {
-  max-height: calc(100dvh - 280px);
+  max-height: calc(100dvh - 285px);
 }
 
 .exception-body__buttons {

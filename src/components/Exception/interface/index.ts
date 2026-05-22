@@ -11,6 +11,7 @@ import type { ModelExclusion } from '@pksep/zod-shared';
 
 export interface IExceptionBodyProps extends IDataTestidProp {
   type: IzdType;
+  dataTourPrefix?: string;
 }
 
 export interface IExceptionItem {
@@ -23,6 +24,7 @@ export interface IExceptionItem {
 export interface IExceptionTableProps extends IDataTestidProp, ITableLoadProps {
   items: IExceptionItem[];
   type: IzdType;
+  dataTourPrefix?: string;
 }
 
 export interface IExceptionTableEmit extends ITableEmit {

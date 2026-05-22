@@ -1,8 +1,10 @@
 <template>
   <ModalRight
     class="exception-modal"
+    data-tour-id="ModalException-Main"
     width="587px"
     :loader="state.isLoading"
+    :on-unmount-support="startThisTour"
     :open="open"
     @unmount-close="unmountClose"
   >
@@ -10,12 +12,18 @@
 
     <template #default>
       <div class="exception-modal__content">
-        <div class="exception-modal__row">
-          <div class="exception-modal__label">Поле:</div>
+        <div class="exception-modal__row" data-tour-id="ModalException-Field">
+          <div
+            class="exception-modal__label"
+            data-tour-id="ModalException-FieldLabel"
+          >
+            Поле:
+          </div>
 
           <YDropdown
             ref="dropdownRef"
             class="exception-modal__dropdown minor"
+            data-tour-id="ModalException-FieldDropdown"
             :default-option="selectedExceptionTypeLabel"
             :disabled="isExceptionTypeDropdownDisabled"
             :options="exceptionTypeOptions"
@@ -23,12 +31,21 @@
           />
         </div>
 
-        <div class="exception-modal__row">
-          <div class="exception-modal__label">Исключение:</div>
+        <div
+          class="exception-modal__row"
+          data-tour-id="ModalException-ValueField"
+        >
+          <div
+            class="exception-modal__label"
+            data-tour-id="ModalException-ValueLabel"
+          >
+            Исключение:
+          </div>
 
           <YInput
             v-model="state.value"
             class="exception-modal__input"
+            data-tour-id="ModalException-ValueInput"
             placeholder="Введите исключение"
           />
         </div>
@@ -39,6 +56,7 @@
       <div class="exception-modal__buttons">
         <YButton
           class="exception-modal__button"
+          data-tour-id="ModalException-CancelButton"
           type="outline"
           :disabled="state.isLoading"
           @click="unmountClose"
@@ -48,7 +66,8 @@
 
         <YButton
           class="exception-modal__button"
-          :disabled="state.isLoading"
+          data-tour-id="ModalException-SaveButton"
+          :disabled="disabledSaveButton"
           @click="handleSave"
         >
           Сохранить
@@ -60,12 +79,14 @@
 
 <script setup lang="ts">
 import useException from '@/api/exception';
-import {
+import type {
   IExceptionModalEmit,
   IExceptionModalProps
 } from '@/components/Exception/interface';
-import { IOption } from '@/components/interface';
+import { useTour } from '@/extensions/use-tour';
+import type { IOption } from '@/components/interface';
 import ModalRight from '@/UI/ModalRight.vue';
+import { modalExceptionTour } from '@/components/Exception/modal-exception.tour';
 import { showMessage } from '@/utils';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import { ModeInteractionEnum } from '@/utils/enums';
@@ -97,6 +118,8 @@ const props = withDefaults(defineProps<IExceptionModalProps>(), {
   open: false
 });
 
+const { startThisTour } = useTour('modal-exception-tour', modalExceptionTour);
+
 const dropdownRef = useTemplateRef<ComponentPublicInstance | null>(
   'dropdownRef'
 );
@@ -113,6 +136,10 @@ const state = reactive<{
   isLoading: false,
   value: ''
 });
+
+const disabledSaveButton = computed(
+  () => state.isLoading || !state.exceptionType || !state.value
+);
 
 const titleLabel = computed(() => {
   if (props.mode === ModeInteractionEnum.create) return 'Создание исключения';

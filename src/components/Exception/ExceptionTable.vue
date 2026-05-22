@@ -2,6 +2,7 @@
   <YTable
     class="exception-table"
     :data-testid="`${props.dataTestid}`"
+    :data-tour-id="`${props.dataTourPrefix}-Table`"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
@@ -12,6 +13,7 @@
         <YTableTh
           class="exception-table__th exception-table__th_number"
           :data-testid="`${props.dataTestid}-HeadRow-ThNumber`"
+          :data-tour-id="`${props.dataTourPrefix}-NumberColumn`"
         >
           №
         </YTableTh>
@@ -19,6 +21,7 @@
         <YTableTh
           class="exception-table__th exception-table__th_type"
           :data-testid="`${props.dataTestid}-HeadRow-ThType`"
+          :data-tour-id="`${props.dataTourPrefix}-FieldColumn`"
         >
           Поле
         </YTableTh>
@@ -26,6 +29,7 @@
         <YTableTh
           class="exception-table__th exception-table__th_exception"
           :data-testid="`${props.dataTestid}-HeadRow-ThException`"
+          :data-tour-id="`${props.dataTourPrefix}-ExceptionColumn`"
         >
           Исключение
         </YTableTh>
@@ -152,7 +156,8 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IExceptionTableProps>(), {
-  dataTestid: 'ExcetionTable'
+  dataTestid: 'ExcetionTable',
+  dataTourPrefix: 'ExceptionTable'
 });
 
 const emit = defineEmits<IExceptionTableEmit>();
