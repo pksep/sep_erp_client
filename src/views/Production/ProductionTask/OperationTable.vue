@@ -37,6 +37,7 @@
     data-testid="OperationTable-ModalOperation"
     :open="!!state.selectOperation"
     :operation="state.selectOperation"
+    :operations="state.operations"
     :work-type="props.workType"
     @unmount-close="state.selectOperation = null"
   />
@@ -54,14 +55,28 @@ const state = reactive({
   operations: computed(() => props.operations)
 });
 
+/**
+ * Открывает модалку выбранной операции.
+ *
+ * @param operation - Операция, по которой нужно показать позиции.
+ */
 const openModalOperation = async operation => {
+  // Сохраняем выбранную операцию, чтобы ModalOperation получила ее через props.
   state.selectOperation = operation;
 };
 
+/**
+ * Проверяет, есть ли в операции позиции без назначенных исполнителей.
+ *
+ * @param operation - Операция с позициями производственного задания.
+ * @returns true, если хотя бы у одной позиции нет исполнителя.
+ */
 const isNotSelectedUsers = (operation: any): boolean => {
+  // Ищем первую позицию, где массив выбранных исполнителей пустой.
   const findNonSelectedUsers = operation.productionOperatioins.find(
     el => !el.selectedUsers.length
   );
+  // Возвращаем булево значение для отображения предупреждения в карточке.
   return findNonSelectedUsers ? true : false;
 };
 </script>
