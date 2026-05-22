@@ -104,6 +104,7 @@ export interface IMetalloworkingTableOperationItemExtenasion
   descriptions: string;
   attention: boolean;
   discontinued: boolean;
+  isOrderedByStockOrder?: boolean;
   documents: ModelDocuments[];
   statusBadgesType: 'blue' | 'orange' | 'green';
 }

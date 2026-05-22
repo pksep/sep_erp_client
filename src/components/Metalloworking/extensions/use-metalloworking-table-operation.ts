@@ -37,6 +37,11 @@ import {
   watch
 } from 'vue';
 
+type StockOrderFlagSource = {
+  isOrderedByStockOrder?: boolean;
+  sOrderedByStockOrder?: boolean;
+};
+
 const useMetalloworkingTableOperation = (
   typeOperationId: () => number,
   options?: IExtenstionOptions & {
@@ -364,11 +369,20 @@ const useMetalloworkingTableOperation = (
   ): IMetalloworkingTableOperationItemExtenasion => {
     const [status, statusBadgesType] = getStatus(item);
     const count = moreMinusNum(item.kolvo_shipments - item.kolvo_create);
+    const entityWithStockOrderFlag = item.entity as StockOrderFlagSource;
+    const itemWithStockOrderFlag = item as StockOrderFlagSource;
+
     return {
       id: item.id,
       shipmentId: item.shipment_id,
       attention: item.entity.attention,
       discontinued: item.entity.discontinued,
+      isOrderedByStockOrder: Boolean(
+        entityWithStockOrderFlag?.isOrderedByStockOrder ??
+          entityWithStockOrderFlag?.sOrderedByStockOrder ??
+          itemWithStockOrderFlag?.isOrderedByStockOrder ??
+          itemWithStockOrderFlag?.sOrderedByStockOrder
+      ),
       complited: item.current.countCreated,
       count: count,
       dataExecution: getDateExecuter(item),
