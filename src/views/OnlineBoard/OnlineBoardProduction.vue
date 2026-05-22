@@ -13,13 +13,9 @@
           v-model:settings="isOpen"
           data-testid="OnlineBoard-boardFilters"
           data-tour-id="OnlineBoard-boardFilters"
+          tooltip-text-date="Требуемое время готовности"
           :initial-filters="initialFilters"
           :is-disabled="isDisabledFilter"
-          :tooltip-text-date="
-            state.workingType === StockOrderType.ass
-              ? 'Начало работ'
-              : 'Требуемое время готовности'
-          "
           :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
           @unmount="handleFilters"
@@ -149,7 +145,7 @@ import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 
 const { types, handleSwitch } = useSwitch([
   {
-    label: 'Металлобработка',
+    label: 'Металлообработка',
     value: StockOrderType.metall
   },
   {
@@ -892,6 +888,23 @@ const printPage = () => {
           overflow: visible !important;
           height: auto !important;
           position: static !important;
+        }
+        .operation-table-production__td {
+          position: relative !important;
+        }
+        .operation-table-production__icon_time,
+        .operation-table-production__icon_not-exist,
+        .table-is-not-exist-time-icon__tooltip {
+          position: absolute !important;
+        }
+        .operation-table-production__icon_time {
+          left: 8px !important;
+          bottom: 8px !important;
+        }
+        .operation-table-production__icon_not-exist,
+        .table-is-not-exist-time-icon__tooltip {
+          right: 8px !important;
+          bottom: 8px !important;
         }
         body {
           zoom: 0.69;

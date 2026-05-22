@@ -56,7 +56,7 @@ const state = reactive({
 const saveMaterial = async (formData: FormData): Promise<void> => {
   const res = await materialStore.createNewMaterial(formData);
   if (res) {
-    showMessage('', `Материал успешно Создана.`, 's');
+    showMessage('', `Материал успешно cоздан.`, 's');
     setTimeout(() => {
       router.push({
         name: 'material-edit',

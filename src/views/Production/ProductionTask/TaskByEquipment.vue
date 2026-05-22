@@ -258,7 +258,6 @@ import {
   onMounted,
   onUnmounted,
   reactive,
-  ref,
   useTemplateRef,
   watch
 } from 'vue';
@@ -310,7 +309,6 @@ const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
-const isStartTimeInitialized = ref(false);
 const accordionOpenState = reactive({
   automatic: false,
   operations: false
@@ -749,30 +747,35 @@ const handleOpenSelectedVisible = (): void => {
  * Обновляет дату и время начала работ.
  * @param newDate - Новая дата из календаря.
  */
-const handleChangeDate = (newDate: Date): void => {
-  // Пустое значение сбрасывает дату в calendar composable.
-  if (!newDate) {
+const handleChangeDate = async (newDate: Date | null): Promise<void> => {
+  if (newDate) {
+    // Берем часы из выбранной даты.
+    const hours = newDate.getHours();
+
+    // Берем минуты из выбранной даты.
+    const minutes = newDate.getMinutes();
+
+    // Создаем нормализованную дату без лишних секунд и миллисекунд.
+    const formattedDate = new Date(
+      newDate.getFullYear(),
+      newDate.getMonth(),
+      newDate.getDate(),
+      hours,
+      minutes
+    );
+
+    // Передаем дату в calendar composable.
+    handleChange(formattedDate);
+  } else {
+    // Пустое значение сбрасывает дату в calendar composable.
     handleChange(null);
-    return;
   }
 
-  // Берем часы из выбранной даты.
-  const hours = newDate.getHours();
+  // Сохраняем новое время только после emit change от календаря.
+  await setTime();
 
-  // Берем минуты из выбранной даты.
-  const minutes = newDate.getMinutes();
-
-  // Создаем нормализованную дату без лишних секунд и миллисекунд.
-  const formattedDate = new Date(
-    newDate.getFullYear(),
-    newDate.getMonth(),
-    newDate.getDate(),
-    hours,
-    minutes
-  );
-
-  // Передаем дату в calendar composable.
-  handleChange(formattedDate);
+  // Изменение времени влияет только на уже открытые таблицы.
+  await reloadInitializedTables(Number(route.params.equipmentId));
 };
 
 /**
@@ -1058,23 +1061,6 @@ watch(isOpen, () => {
   handleCloseSelectColumns();
 });
 
-watch(
-  () => date.value,
-  async (newVal, oldVal) => {
-    // Первичная установка времени из API не должна сохраняться обратно.
-    if (!isStartTimeInitialized.value) return;
-
-    // Если дата не изменилась, ничего не делаем.
-    if (oldVal && newVal?.toString() === oldVal.toString()) return;
-
-    // Сохраняем новое время оборудования.
-    await setTime();
-
-    // Изменение времени влияет только на уже открытые таблицы.
-    await reloadInitializedTables(Number(route.params.equipmentId));
-  }
-);
-
 onBeforeRouteUpdate(async to => {
   // Сбрасываем данные старого оборудования.
   reset();
@@ -1107,9 +1093,6 @@ onMounted(async () => {
 
     // Таблицы будут загружены только при открытии соответствующего accordion.
     await initOpenedTables(equipmentId);
-
-    // После первичной загрузки пользовательские изменения времени можно сохранять.
-    isStartTimeInitialized.value = true;
   } catch (error) {
     // Клиентскую ошибку показываем пользователю.
     if (isClientError(error)) {

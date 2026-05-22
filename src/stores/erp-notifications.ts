@@ -258,6 +258,35 @@ export const useNotificationStore = defineStore('notification', () => {
   };
 
   /**
+   * Достраивает пересобранный popup-пул данными из локального snapshot, если backend вернул меньше unread-элементов, чем обещал unread-count.
+   */
+  const resolvePushNotificationPoolAfterRebuild = (
+    rebuiltNotifications: INotification[],
+    unreadNotificationsCount: number
+  ): INotification[] => {
+    const resolvedNotifications = [...rebuiltNotifications];
+    const resolvedNotificationUuids = new Set(
+      rebuiltNotifications.map(notification => notification.uuid)
+    );
+
+    // Если серверная пересборка вернула не весь набор unread, временно достраиваем пул сохраненным snapshot из localStorage.
+    for (const notification of pushNotificationPool.value) {
+      if (resolvedNotifications.length >= unreadNotificationsCount) {
+        break;
+      }
+
+      if (resolvedNotificationUuids.has(notification.uuid)) {
+        continue;
+      }
+
+      resolvedNotifications.push(notification);
+      resolvedNotificationUuids.add(notification.uuid);
+    }
+
+    return sortNotificationsByCreatedAt(resolvedNotifications);
+  };
+
+  /**
    * Добавляет новые websocket-уведомления в пул popup-уведомлений
    */
   const mergePushNotificationPool = (
@@ -328,6 +357,81 @@ export const useNotificationStore = defineStore('notification', () => {
   const clearPushNotifications = (): void => {
     setPushNotificationPool([]);
     setNonSystemPushNotificationCutoff(null);
+  };
+
+  let rebuildPushNotificationPoolPromise: Promise<void> | null = null;
+
+  /**
+   * Полностью пересобирает popup-пул после перезагрузки страницы.
+   * Источником истины выступает notification-service, который уже применяет актуальные настройки роли.
+   */
+  const rebuildPushNotificationPool = async (): Promise<void> => {
+    if (rebuildPushNotificationPoolPromise) {
+      return rebuildPushNotificationPoolPromise;
+    }
+
+    rebuildPushNotificationPoolPromise = (async () => {
+      // Для пересборки пула нужен фактический ответ сервера без влияния race-защиты из loadUnreadCount, иначе параллельный запрос может вернуть 0 и преждевременно очистить push после F5 или открытия дубликата вкладки.
+      const unreadCountResult = await api.fetchUnreadCount();
+      const unreadNotificationsCount = unreadCountResult.count;
+
+      if (
+        unreadCount.value === 0 ||
+        unreadNotificationsCount > unreadCount.value
+      ) {
+        setUnreadCount(unreadNotificationsCount);
+      }
+
+      if (!unreadNotificationsCount) {
+        // Если непрочитанных уведомлений больше нет, очищаем сохраненный snapshot.
+        setPushNotificationPool([]);
+        return;
+      }
+
+      const unreadNotifications: INotification[] = [];
+      let offset = 0;
+      let shouldContinue = true;
+
+      while (
+        shouldContinue &&
+        unreadNotifications.length < unreadNotificationsCount
+      ) {
+        const batch = await api.fetchNotifications(offset);
+
+        if (!batch.length) {
+          break;
+        }
+
+        const enrichedBatch = await api.enrichNotifications(batch);
+        const unreadBatch = enrichedBatch.filter(notification => {
+          return !notification.isRead;
+        });
+
+        unreadNotifications.push(...unreadBatch);
+
+        // Не останавливаем поиск на первом read-элементе
+        shouldContinue =
+          batch.length >= PAGE_SIZE &&
+          unreadNotifications.length < unreadNotificationsCount;
+        offset += batch.length;
+      }
+
+      const resolvedNotifications = resolvePushNotificationPoolAfterRebuild(
+        unreadNotifications,
+        unreadNotificationsCount
+      );
+
+      setPushNotificationPool(resolvedNotifications);
+    })()
+      .catch(error => {
+        console.error('Ошибка пересборки пула popup-уведомлений:', error);
+        throw error;
+      })
+      .finally(() => {
+        rebuildPushNotificationPoolPromise = null;
+      });
+
+    return rebuildPushNotificationPoolPromise;
   };
 
   /**
@@ -542,7 +646,6 @@ export const useNotificationStore = defineStore('notification', () => {
 
       // Обновляем локальное состояние актуальным значением.
       unreadCount.value = result.count;
-
       return result.count;
     } catch (error) {
       // Логируем ошибку и возвращаем последнее известное значение.
@@ -605,6 +708,7 @@ export const useNotificationStore = defineStore('notification', () => {
       cleanupWebSockets();
       return;
     }
+
     // Если сокет уже есть, не пересоздаем его без необходимости
     // В будущем можно добавить проверку соответствия токена,
     // но для простоты принудительно пересоздаем при вызове из вотчера
@@ -683,6 +787,7 @@ export const useNotificationStore = defineStore('notification', () => {
     markRead,
     setupWebSockets,
     cleanupWebSockets,
-    clearPushNotifications
+    clearPushNotifications,
+    rebuildPushNotificationPool
   };
 });

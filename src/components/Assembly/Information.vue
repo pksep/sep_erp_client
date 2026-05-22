@@ -110,6 +110,7 @@
     </div>
 
     <div
+      v-if="state.izd?.documents?.length"
       class="main_img_container"
       data-testid="ModalAddWaybill-MainImgContainer"
     >

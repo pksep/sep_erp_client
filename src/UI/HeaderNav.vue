@@ -293,7 +293,9 @@ watch(
 
 watch(
   () => authStore.getAuth?.token,
-  newToken => {
+  async newToken => {
+    const hasAuthSession = Boolean(authStore.getAuth);
+
     // При выключенном сервисе уведомлений дополнительно гарантируем отсутствие сокета.
     if (!IS_NOTIFICATION_SERVICE_ENABLED) {
       notificationStore.cleanupWebSockets();
@@ -303,8 +305,38 @@ watch(
     }
 
     if (newToken) {
+      // Во время refresh сразу показываем сохраненный push, если он еще актуален локально.
+      if (pushNotifications.value.length) {
+        showNotificationPush();
+      } else {
+        hideNotificationPush();
+      }
+
+      try {
+        await notificationStore.rebuildPushNotificationPool();
+      } catch (error) {
+        console.error('Ошибка пересборки push-уведомлений:', error);
+      }
+
       notificationStore.setupWebSockets();
+
+      if (pushNotifications.value.length) {
+        showNotificationPush();
+        return;
+      }
+
+      hideNotificationPush();
     } else {
+      // Если профиль уже есть, но токен еще не восстановился, не считаем это logout
+      // и не очищаем локально сохраненный пул push-уведомлений.
+      if (hasAuthSession) {
+        if (pushNotifications.value.length) {
+          showNotificationPush();
+        }
+
+        return;
+      }
+
       notificationStore.cleanupWebSockets();
       notificationStore.clearPushNotifications();
       hideNotificationPush();
@@ -316,10 +348,6 @@ watch(
 onMounted(() => {
   notificationStore.initCrossTabSync();
   notificationStore.loadUnreadCount();
-
-  if (pushNotifications.value.length) {
-    showNotificationPush();
-  }
 });
 
 onUnmounted(() => {
