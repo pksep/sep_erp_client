@@ -3125,7 +3125,10 @@ const initByProductId = async (): Promise<void> => {
           state.initListDetal.find(i => i.id === item.id)
         );
 
-        await setMaterials(product.materialList || [], product.listPokDet || []);
+        await setMaterials(
+          product.materialList || [],
+          product.listPokDet || []
+        );
 
         state.avaPath = product.ava_path;
       })()
