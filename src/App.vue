@@ -114,6 +114,7 @@ import { RouteLocation, useRoute, useRouter } from 'vue-router';
 import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 import { useNavigationStore } from './stores/navigation';
 import { useGlobalStore } from '@/stores/global';
+import { restoreShowMessages } from '@/utils/helpers/show-message';
 import {
   VOnboardingStep,
   VOnboardingWrapper,
@@ -301,6 +302,7 @@ const handleTourClick = (event: Event) => {
 };
 
 onMounted(() => {
+  restoreShowMessages();
   // Фаза захвата, чтобы мы перехватывали до обработчиков компонентов
   document.addEventListener('click', handleTourClick, true);
   document.addEventListener('mousedown', handleTourClick, true);

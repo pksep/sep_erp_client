@@ -16,6 +16,7 @@
 
 <script setup lang="ts">
 import { useNotificationsStore } from '@/stores/notifications';
+import { clearPersistedShowMessage } from '@/utils/helpers/show-message';
 import { computed, reactive, watch, CSSProperties } from 'vue';
 import type { IPushNotificationProps } from './interfaces/interfaces';
 
@@ -30,6 +31,7 @@ const state = reactive({
 });
 
 const destroy = (id: string): void => {
+  clearPersistedShowMessage(id);
   notificationsStore.removeUserActionNotified(id);
 };
 
