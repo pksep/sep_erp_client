@@ -28,11 +28,6 @@ import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import printJS from 'print-js';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 
-type StockOrderFlagSource = {
-  isOrderedByStockOrder?: boolean;
-  sOrderedByStockOrder?: boolean;
-};
-
 const useMetalloworkinScladTable = (options?: {
   decorators: IExtensionDecorators & {
     archive?: <T extends () => any>(calle: T) => () => Promise<void>;
@@ -330,8 +325,6 @@ const useMetalloworkinScladTable = (options?: {
       ];
     }
   ): IMetalloworkingScladExtensionTableItem => {
-    const detalWithStockOrderFlag = item?.detal as StockOrderFlagSource;
-    const itemWithStockOrderFlag = item as StockOrderFlagSource;
     let productionOperationPos: ModelProductionOperationPos[] = [];
 
     if (item.production_task) {
@@ -354,12 +347,7 @@ const useMetalloworkinScladTable = (options?: {
       dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       discontinued: item?.detal?.discontinued || false,
       attention: item?.detal?.attention || false,
-      isOrderedByStockOrder: Boolean(
-        detalWithStockOrderFlag?.isOrderedByStockOrder ??
-          detalWithStockOrderFlag?.sOrderedByStockOrder ??
-          itemWithStockOrderFlag?.isOrderedByStockOrder ??
-          itemWithStockOrderFlag?.sOrderedByStockOrder
-      ),
+      isOrderedByStockOrder: item?.detal?.isOrderedByStockOrder,
       description: item?.detal?.description || '',
       demand: item?.detal?.deficit_by_sclad || 0,
       designation: item?.detal?.designation || '-',

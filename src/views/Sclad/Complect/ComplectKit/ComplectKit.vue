@@ -415,6 +415,9 @@
                           :attention="ass.cbed?.attention"
                           :description="ass?.cbed?.description"
                           :discontinued="ass.cbed?.discontinued"
+                          :is-ordered-by-stock-order="
+                            ass.cbed?.isOrderedByStockOrder
+                          "
                         >
                           {{ ass.cbed?.name }}
                         </TableNameCell>

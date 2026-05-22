@@ -61,6 +61,7 @@ export interface ITableComplectItem extends IComment {
   discontinued: boolean;
   description?: string;
   attention: boolean;
+  isOrderedByStockOrder?: boolean;
   designation: string;
   name: string;
   ordred: number;
