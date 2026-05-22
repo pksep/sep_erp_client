@@ -515,7 +515,8 @@ const getCollapsedDiffPreviewLinesCount = (): number => {
 const getCollapsedDiffPreviewLineHeight = (element: HTMLElement): number => {
   const elementStyles = getComputedStyle(element);
   const lineHeight =
-    getPxNumber(elementStyles.lineHeight) || getPxNumber(elementStyles.fontSize);
+    getPxNumber(elementStyles.lineHeight) ||
+    getPxNumber(elementStyles.fontSize);
   const verticalPadding =
     getPxNumber(elementStyles.paddingTop) +
     getPxNumber(elementStyles.paddingBottom);
