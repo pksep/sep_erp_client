@@ -642,7 +642,7 @@
                 data-testid="ModalShipmentsToIzed-TotalLabel"
               >
                 {{ $t('orderList.totals.onTheWayPieces') }}:
-                {{ deliveriesShippedCount }}
+                {{ deliveriesRemainingCount }}
               </p>
             </div>
           </template>
@@ -732,7 +732,8 @@ import {
   EntityTypes,
   EnumEntityDeliveryItem,
   IzdType,
-  ModelDeliveries,
+  ModelMaterialShipmentsDelivery,
+  ModelMaterialShipmentsResponse,
   ModelStockOrder,
   ModelStockOrderItem,
   moreMinusNum
@@ -807,15 +808,22 @@ const hasAcess = computed(() =>
   authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
 );
 
+/**
+ * Считает общее количество материала по активным поставкам в штуках.
+ */
 const deliveriesCount = computed(() => {
-  return (
-    Number(state.izdels?.delivery_ordered || 0) +
-    Number(state.izdels?.quantity || 0)
-  );
+  return state.deliveriesList.reduce((sum, delivery) => {
+    return sum + Number(delivery.totalQty || 0);
+  }, 0);
 });
 
-const deliveriesShippedCount = computed(() => {
-  return Number(state.izdels?.delivery_ordered || 0);
+/**
+ * Считает остаток материала в пути по активным поставкам в штуках.
+ */
+const deliveriesRemainingCount = computed(() => {
+  return state.deliveriesList.reduce((sum, delivery) => {
+    return sum + Number(delivery.remainingQty || 0);
+  }, 0);
 });
 
 const destroyModalF = (): void => {
@@ -912,7 +920,7 @@ const openScladShipments = (work: any): void => {
 };
 
 const getDeliveriesList = (
-  deliveries: ModelDeliveries[],
+  deliveries: ModelMaterialShipmentsDelivery[],
   idEntity: number,
   type: EnumEntityDeliveryItem = EnumEntityDeliveryItem.material
 ): IDeliverieToIzed[] => {
@@ -931,6 +939,8 @@ const getDeliveriesList = (
       countEntityInDelivery: item.quantity,
       dateCreated: delivery.createdAt,
       numberOrder: delivery.number_order,
+      totalQty: Number(delivery.totalQty) || 0,
+      remainingQty: Number(delivery.remainingQty) || 0,
       unit: item.unit,
       shippedEntityInDelivery: item.shipped
     });
@@ -991,7 +1001,8 @@ const computedShipments = async (): Promise<void> => {
 
       case EntityTypes.material:
         {
-          const material = await fetchShipmentAndOrders(props.id);
+          const material: ModelMaterialShipmentsResponse =
+            await fetchShipmentAndOrders(props.id);
           state.izdels = material;
 
           state.shipmentsList = material.shipments || [];

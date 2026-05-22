@@ -3,6 +3,7 @@ import {
   CreateMaterialDtoZodType,
   IResponseRowsPagination,
   ModelMaterial,
+  ModelMaterialShipmentsResponse,
   GetMaterialDeficitDto,
   IPaginationReturnData,
   ModelTypeMaterial,
@@ -31,7 +32,9 @@ const useMaterials = () => {
    * @param id
    * @returns
    */
-  const fetchShipmentAndOrders = async (id: number): Promise<ModelMaterial> => {
+  const fetchShipmentAndOrders = async (
+    id: number
+  ): Promise<ModelMaterialShipmentsResponse> => {
     const result = await serverApi.get(`/material/shipments/${id}`, {
       parsed: true
     });
@@ -141,8 +144,6 @@ const useMaterials = () => {
   ): Promise<{
     materialId: number;
     hasActiveDeliveries: boolean;
-    activeDeliveryUnitIds: number[];
-    activeDeliveryUnits: { unitTypeId: number; name: string }[];
   }> => {
     const result = await serverApi.get(`/material/active-deliveries/${id}`, {
       parsed: true
