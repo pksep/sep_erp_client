@@ -720,7 +720,7 @@ onMounted(async () => {
 }
 
 .operation-teh-page__col:nth-child(2) {
-  width: 693px;
+  width: 513px;
 }
 
 .operation-teh-page__col:nth-child(3) {
