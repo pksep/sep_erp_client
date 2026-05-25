@@ -326,10 +326,7 @@ import {
   useCalcParametersCbedProduct,
   useCalcParametersDetals
 } from '@/extensions/use-calc-parameters';
-import {
-  ActionEntityTypes,
-  isThisExclusionDesignation
-} from '@pksep/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
