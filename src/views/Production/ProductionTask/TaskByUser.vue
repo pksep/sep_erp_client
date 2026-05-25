@@ -263,14 +263,6 @@ const accordionOpenState = reactive({
   automatic: false,
   operations: false
 });
-const tableInitState = reactive({
-  automatic: false,
-  operations: false
-});
-const tableLoadingState = reactive({
-  automatic: false,
-  operations: false
-});
 
 const { date, handleChange } = useCalendar({
   defaultDate: new Date()
@@ -622,8 +614,8 @@ const handleChangeResponsible = async (
   // Сохраняем исполнителя через таблицу-источник.
   await table.changeResponsible(operationPosId, userId);
 
-  // После смены исполнителя обновляем только уже открытые таблицы.
-  await reloadInitializedTables(Number(route.params.userId));
+  // После смены исполнителя обновляем обе таблицы страницы.
+  await reloadTables(Number(route.params.userId));
 
   // Загрузка оборудования зависит от состава задач пользователя.
   reloadWorkload(Number(route.params.userId));
@@ -764,142 +756,36 @@ const reloadWorkload = (userId: number): void => {
 };
 
 /**
- * Загружает таблицу один раз при первом открытии accordion.
- * @param table - Экземпляр таблицы.
- * @param tableKey - Ключ таблицы в состоянии инициализации.
+ * Перезагружает обе таблицы страницы.
  * @param userId - Id пользователя из маршрута.
  */
-const initTableOnce = async (
-  table: TaskByUserTable,
-  tableKey: keyof typeof tableInitState,
-  userId: number
-): Promise<void> => {
-  // Без пользователя таблицу не загружаем.
-  if (!userId) return;
-
-  // Повторное открытие accordion не должно запускать первую загрузку еще раз.
-  if (tableInitState[tableKey]) return;
-
-  // Если первая загрузка уже идет, новый запрос не нужен.
-  if (tableLoadingState[tableKey]) return;
-
-  // Помечаем таблицу как загружающуюся, чтобы быстрые клики не дублировали запрос.
-  tableLoadingState[tableKey] = true;
-
-  try {
-    // Загружаем первую страницу таблицы.
-    await table.reload(userId);
-
-    // Помечаем таблицу инициализированной только после успешного запроса.
-    tableInitState[tableKey] = true;
-  } finally {
-    // Разрешаем повторную попытку, если запрос завершился ошибкой.
-    tableLoadingState[tableKey] = false;
-  }
-};
-
-/**
- * Перезагружает таблицы, которые уже были открыты и инициализированы.
- * @param userId - Id пользователя из маршрута.
- */
-const reloadInitializedTables = async (userId: number): Promise<void> => {
+const reloadTables = async (userId: number): Promise<void> => {
   // Без пользователя таблицы не перезагружаем.
   if (!userId) return;
 
-  const reloadPromises: Promise<void>[] = [];
-
-  // Первая таблица перезагружается только после первой инициализации.
-  if (tableInitState.automatic) {
-    reloadPromises.push(automaticTable.reload(userId));
-  }
-
-  // Вторая таблица перезагружается только после первой инициализации.
-  if (tableInitState.operations) {
-    reloadPromises.push(operationTable.reload(userId));
-  }
-
-  // Выполняем доступные перезагрузки параллельно.
-  await Promise.all(reloadPromises);
+  // Обе таблицы загружаются сразу при входе на страницу, независимо от accordion.
+  await Promise.all([
+    automaticTable.reload(userId),
+    operationTable.reload(userId)
+  ]);
 };
 
 /**
- * Загружает таблицы, если их accordion сейчас открыт.
- * @param userId - Id пользователя из маршрута.
- */
-const initOpenedTables = async (userId: number): Promise<void> => {
-  // Первая таблица инициализируется только при открытом accordion.
-  if (accordionOpenState.automatic) {
-    await initTableOnce(automaticTable, 'automatic', userId);
-  }
-
-  // Вторая таблица инициализируется только при открытом accordion.
-  if (accordionOpenState.operations) {
-    await initTableOnce(operationTable, 'operations', userId);
-  }
-};
-
-/**
- * Обрабатывает открытие accordion автоматического расчета.
+ * Обрабатывает переключение accordion автоматического расчета.
  * @param isOpen - Текущее состояние accordion.
  */
-const handleAutomaticAccordionToggle = async (
-  isOpen: boolean
-): Promise<void> => {
+const handleAutomaticAccordionToggle = (isOpen: boolean): void => {
   // Синхронизируем локальное состояние открытия.
   accordionOpenState.automatic = isOpen;
-
-  // Закрытие accordion не должно запускать загрузку.
-  if (!isOpen) return;
-
-  try {
-    // При первом открытии загружаем таблицу.
-    await initTableOnce(
-      automaticTable,
-      'automatic',
-      Number(route.params.userId)
-    );
-  } catch (error) {
-    // Клиентскую ошибку показываем пользователю.
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    // Неизвестную ошибку пробрасываем выше.
-    throw error;
-  }
 };
 
 /**
- * Обрабатывает открытие accordion расчета по операциям.
+ * Обрабатывает переключение accordion расчета по операциям.
  * @param isOpen - Текущее состояние accordion.
  */
-const handleOperationsAccordionToggle = async (
-  isOpen: boolean
-): Promise<void> => {
+const handleOperationsAccordionToggle = (isOpen: boolean): void => {
   // Синхронизируем локальное состояние открытия.
   accordionOpenState.operations = isOpen;
-
-  // Закрытие accordion не должно запускать загрузку.
-  if (!isOpen) return;
-
-  try {
-    // При первом открытии загружаем таблицу.
-    await initTableOnce(
-      operationTable,
-      'operations',
-      Number(route.params.userId)
-    );
-  } catch (error) {
-    // Клиентскую ошибку показываем пользователю.
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    // Неизвестную ошибку пробрасываем выше.
-    throw error;
-  }
 };
 
 /**
@@ -917,18 +803,6 @@ const reset = (): void => {
 
   // Сбрасываем данные второй таблицы.
   operationTable.reset();
-
-  // Сбрасываем признак первой загрузки автоматической таблицы.
-  tableInitState.automatic = false;
-
-  // Сбрасываем признак первой загрузки таблицы по операциям.
-  tableInitState.operations = false;
-
-  // Сбрасываем состояние загрузки автоматической таблицы.
-  tableLoadingState.automatic = false;
-
-  // Сбрасываем состояние загрузки таблицы по операциям.
-  tableLoadingState.operations = false;
 };
 
 watch(
@@ -963,20 +837,20 @@ watch(
     // Сохраняем новое время пользователя.
     await setTime();
 
-    // Изменение времени влияет только на уже открытые таблицы.
-    await reloadInitializedTables(Number(route.params.userId));
+    // Изменение времени влияет на обе загруженные таблицы.
+    await reloadTables(Number(route.params.userId));
   }
 );
 
-onBeforeRouteUpdate(to => {
+onBeforeRouteUpdate(async to => {
   // Сбрасываем данные старого пользователя.
   reset();
 
   // Загружаем общую загрузку оборудования для нового пользователя.
   reloadWorkload(Number(to.params.userId));
 
-  // Таблицы загружаем только если их accordion сейчас открыт.
-  initOpenedTables(Number(to.params.userId));
+  // Сразу загружаем таблицы нового пользователя.
+  await reloadTables(Number(to.params.userId));
 });
 
 onMounted(async () => {
@@ -997,8 +871,8 @@ onMounted(async () => {
   // Загружаем общую загрузку оборудования без ожидания открытия таблиц.
   reloadWorkload(userId);
 
-  // Таблицы будут загружены только при открытии соответствующего accordion.
-  await initOpenedTables(userId);
+  // Сразу загружаем обе таблицы страницы.
+  await reloadTables(userId);
 
   // После первичной загрузки пользовательские изменения времени можно сохранять.
   isStartTimeInitialized.value = true;

@@ -313,14 +313,6 @@ const accordionOpenState = reactive({
   automatic: false,
   operations: false
 });
-const tableInitState = reactive({
-  automatic: false,
-  operations: false
-});
-const tableLoadingState = reactive({
-  automatic: false,
-  operations: false
-});
 
 const { date, handleChange } = useCalendar({
   defaultDate: new Date()
@@ -657,7 +649,7 @@ const unmountChangeIndex = async (): Promise<void> => {
 };
 
 /**
- * Меняет оборудование и обновляет уже открытые таблицы.
+ * Меняет оборудование и обновляет обе таблицы.
  * @param table - Таблица, из которой пришло событие.
  * @param operationPosId - Id позиции операции.
  * @param equipmentId - Id нового оборудования.
@@ -670,8 +662,8 @@ const handleChangeEquipment = async (
   // Сохраняем оборудование через таблицу-источник.
   await table.changeEquipment(operationPosId, equipmentId);
 
-  // После смены оборудования обновляем только уже открытые таблицы.
-  await reloadInitializedTables(Number(route.params.equipmentId));
+  // После смены оборудования обновляем обе таблицы страницы.
+  await reloadTables(Number(route.params.equipmentId));
 
   // Загрузка оборудования зависит от состава задач оборудования.
   reloadWorkload(Number(route.params.equipmentId));
@@ -774,8 +766,8 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
   // Сохраняем новое время только после emit change от календаря.
   await setTime();
 
-  // Изменение времени влияет только на уже открытые таблицы.
-  await reloadInitializedTables(Number(route.params.equipmentId));
+  // Изменение времени влияет на обе загруженные таблицы.
+  await reloadTables(Number(route.params.equipmentId));
 };
 
 /**
@@ -817,142 +809,36 @@ const reloadWorkload = (equipmentId: number): void => {
 };
 
 /**
- * Загружает таблицу один раз при первом открытии accordion.
- * @param table - Экземпляр таблицы.
- * @param tableKey - Ключ таблицы в состоянии инициализации.
+ * Перезагружает обе таблицы страницы.
  * @param equipmentId - Id оборудования из маршрута.
  */
-const initTableOnce = async (
-  table: TaskByEquipmentTable,
-  tableKey: keyof typeof tableInitState,
-  equipmentId: number
-): Promise<void> => {
-  // Без оборудования таблицу не загружаем.
-  if (!equipmentId) return;
-
-  // Повторное открытие accordion не должно запускать первую загрузку еще раз.
-  if (tableInitState[tableKey]) return;
-
-  // Если первая загрузка уже идет, новый запрос не нужен.
-  if (tableLoadingState[tableKey]) return;
-
-  // Помечаем таблицу как загружающуюся, чтобы быстрые клики не дублировали запрос.
-  tableLoadingState[tableKey] = true;
-
-  try {
-    // Загружаем первую страницу таблицы.
-    await table.reload(equipmentId);
-
-    // Помечаем таблицу инициализированной только после успешного запроса.
-    tableInitState[tableKey] = true;
-  } finally {
-    // Разрешаем повторную попытку, если запрос завершился ошибкой.
-    tableLoadingState[tableKey] = false;
-  }
-};
-
-/**
- * Перезагружает таблицы, которые уже были открыты и инициализированы.
- * @param equipmentId - Id оборудования из маршрута.
- */
-const reloadInitializedTables = async (equipmentId: number): Promise<void> => {
+const reloadTables = async (equipmentId: number): Promise<void> => {
   // Без оборудования таблицы не перезагружаем.
   if (!equipmentId) return;
 
-  const reloadPromises: Promise<void>[] = [];
-
-  // Первая таблица перезагружается только после первой инициализации.
-  if (tableInitState.automatic) {
-    reloadPromises.push(automaticTable.reload(equipmentId));
-  }
-
-  // Вторая таблица перезагружается только после первой инициализации.
-  if (tableInitState.operations) {
-    reloadPromises.push(operationTable.reload(equipmentId));
-  }
-
-  // Выполняем доступные перезагрузки параллельно.
-  await Promise.all(reloadPromises);
+  // Обе таблицы загружаются сразу при входе на страницу, независимо от accordion.
+  await Promise.all([
+    automaticTable.reload(equipmentId),
+    operationTable.reload(equipmentId)
+  ]);
 };
 
 /**
- * Загружает таблицы, если их accordion сейчас открыт.
- * @param equipmentId - Id оборудования из маршрута.
- */
-const initOpenedTables = async (equipmentId: number): Promise<void> => {
-  // Первая таблица инициализируется только при открытом accordion.
-  if (accordionOpenState.automatic) {
-    await initTableOnce(automaticTable, 'automatic', equipmentId);
-  }
-
-  // Вторая таблица инициализируется только при открытом accordion.
-  if (accordionOpenState.operations) {
-    await initTableOnce(operationTable, 'operations', equipmentId);
-  }
-};
-
-/**
- * Обрабатывает открытие accordion автоматического расчета.
+ * Обрабатывает переключение accordion автоматического расчета.
  * @param isOpen - Текущее состояние accordion.
  */
-const handleAutomaticAccordionToggle = async (
-  isOpen: boolean
-): Promise<void> => {
+const handleAutomaticAccordionToggle = (isOpen: boolean): void => {
   // Синхронизируем локальное состояние открытия.
   accordionOpenState.automatic = isOpen;
-
-  // Закрытие accordion не должно запускать загрузку.
-  if (!isOpen) return;
-
-  try {
-    // При первом открытии загружаем таблицу.
-    await initTableOnce(
-      automaticTable,
-      'automatic',
-      Number(route.params.equipmentId)
-    );
-  } catch (error) {
-    // Клиентскую ошибку показываем пользователю.
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    // Неизвестную ошибку пробрасываем выше.
-    throw error;
-  }
 };
 
 /**
- * Обрабатывает открытие accordion расчета по операциям.
+ * Обрабатывает переключение accordion расчета по операциям.
  * @param isOpen - Текущее состояние accordion.
  */
-const handleOperationsAccordionToggle = async (
-  isOpen: boolean
-): Promise<void> => {
+const handleOperationsAccordionToggle = (isOpen: boolean): void => {
   // Синхронизируем локальное состояние открытия.
   accordionOpenState.operations = isOpen;
-
-  // Закрытие accordion не должно запускать загрузку.
-  if (!isOpen) return;
-
-  try {
-    // При первом открытии загружаем таблицу.
-    await initTableOnce(
-      operationTable,
-      'operations',
-      Number(route.params.equipmentId)
-    );
-  } catch (error) {
-    // Клиентскую ошибку показываем пользователю.
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    // Неизвестную ошибку пробрасываем выше.
-    throw error;
-  }
 };
 
 /**
@@ -1027,18 +913,6 @@ const reset = (): void => {
 
   // Сбрасываем данные второй таблицы.
   operationTable.reset();
-
-  // Сбрасываем признак первой загрузки автоматической таблицы.
-  tableInitState.automatic = false;
-
-  // Сбрасываем признак первой загрузки таблицы по операциям.
-  tableInitState.operations = false;
-
-  // Сбрасываем состояние загрузки автоматической таблицы.
-  tableLoadingState.automatic = false;
-
-  // Сбрасываем состояние загрузки таблицы по операциям.
-  tableLoadingState.operations = false;
 };
 
 watch(
@@ -1068,8 +942,8 @@ onBeforeRouteUpdate(async to => {
   // Загружаем общую загрузку для нового оборудования.
   reloadWorkload(Number(to.params.equipmentId));
 
-  // Таблицы загружаем только если их accordion сейчас открыт.
-  await initOpenedTables(Number(to.params.equipmentId));
+  // Сразу загружаем таблицы нового оборудования.
+  await reloadTables(Number(to.params.equipmentId));
 });
 
 onMounted(async () => {
@@ -1091,8 +965,8 @@ onMounted(async () => {
     // Загружаем общую загрузку оборудования без ожидания открытия таблиц.
     reloadWorkload(equipmentId);
 
-    // Таблицы будут загружены только при открытии соответствующего accordion.
-    await initOpenedTables(equipmentId);
+    // Сразу загружаем обе таблицы страницы.
+    await reloadTables(equipmentId);
   } catch (error) {
     // Клиентскую ошибку показываем пользователю.
     if (isClientError(error)) {
