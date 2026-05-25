@@ -320,13 +320,6 @@ const handleSave = async (): Promise<void> => {
   // Удаляем лишние пробелы по краям значения.
   const exclusion = state.value.trim();
 
-  // Не отправляем запрос без значения исключения.
-  if (!exclusion) {
-    showMessage('', 'Введите исключение', 'w');
-
-    return;
-  }
-
   // Не отправляем запрос редактирования без выбранного исключения.
   if (props.mode === ModeInteractionEnum.edit && !props.exceptionId) {
     showMessage('', 'Исключение для редактирования не выбрано', 'w');
