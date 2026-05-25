@@ -98,6 +98,7 @@
             <ExecutiveEquipment
               ref="table"
               class="task-by-equipment__table"
+              data-testid="TaskByEquipment-Content-List-Equipments"
               :items="state.tasks"
               :search-value="state.searchString"
               :selected-columns="state.selectedColumns"

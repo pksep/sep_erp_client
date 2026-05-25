@@ -398,6 +398,7 @@ defineOptions({
 const props = withDefaults(defineProps<IExecutiveTableProps>(), {
   isShowExtensionTime: false,
   searchValue: '',
+  dataTestid: 'ExecutiveTable',
   sortArr: () => productionTaskByEquipmentTableConfig
 });
 
@@ -874,6 +875,7 @@ const renderCalculatedTimeCell = (data: ExecutiveEquipmentRenderData) => {
   return h(
     TableTd,
     {
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-CalculatedDate`,
       class: [
         'executive-table__td center',
         {
@@ -1080,7 +1082,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           render: (data: ExecutiveEquipmentRenderData) =>
             renderSimpleCell(
               'executive-table__td center',
-              `${props.dataTestid}-Row${data.item.id}-Number`,
+              `${props.dataTestid}-Row${data.item.id}-NumberPT`,
               data.item.productionTaskId
             )
         });
@@ -1107,7 +1109,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           render: (data: ExecutiveEquipmentRenderData) =>
             renderSimpleCell(
               'executive-table__td center',
-              `${props.dataTestid}-Row${data.item.id}-Number`,
+              `${props.dataTestid}-Row${data.item.id}-DateExecute`,
               data.item.dateExecution
             )
         });
@@ -1123,7 +1125,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           render: (data: ExecutiveEquipmentRenderData) =>
             renderSimpleCell(
               'executive-table__td',
-              `${props.dataTestid}-Row${data.item.id}-Number`,
+              `${props.dataTestid}-Row${data.item.id}-Description`,
               data.item.positionDescription || ''
             )
         });
