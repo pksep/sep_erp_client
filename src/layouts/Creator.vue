@@ -505,10 +505,6 @@ const unmountDraggable = (data: specificationItemsType[]): void => {
 };
 
 const checkDesignationUniq = async () => {
-  if (isThisExclusionDesignation(state.entity.designation)) {
-    state.idWithThisDesignation = 0;
-    return;
-  }
   state.loader = true;
   const result = await props.store.checkDesignationUniq(
     state.entity.designation
