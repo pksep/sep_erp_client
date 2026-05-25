@@ -347,6 +347,7 @@ const callPagination = (event: Event): void => {
 };
 
 const deleteDocument = (id: number): void => {
+  state.data.body = state.data.body.filter(item => item.id !== id);
   state.filesByParams = state.filesByParams.filter(item => item.id !== id);
   if (state.filterOptions.category !== FileCategory.ban) {
     state.filesByParamsCount--;
