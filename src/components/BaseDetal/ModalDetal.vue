@@ -78,7 +78,7 @@
         </div>
         <div
           class="short-information__information"
-          :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
+          :data-testid="`${props.dataTestid}-SectionInformation-Discontinued`"
         >
           <span
             class="short-information__information-title"
@@ -347,7 +347,9 @@ const detalStore = useDetalStore();
 const router = useRouter();
 
 const emits = defineEmits<IModalDetalEmits>();
-const props = withDefaults(defineProps<IModalDetalProps>(), {});
+const props = withDefaults(defineProps<IModalDetalProps>(), {
+  dataTestid: 'ModalDetal'
+});
 
 const state = reactive({
   inputs: '',
