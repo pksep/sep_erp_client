@@ -361,7 +361,7 @@ onUnmounted(() => {
 }
 
 .exception-body__table {
-  max-height: calc(100dvh - 285px);
+  max-height: calc(100dvh - 290px);
 }
 
 .exception-body__buttons {
