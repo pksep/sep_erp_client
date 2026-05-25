@@ -137,16 +137,6 @@ const state = reactive<{
   value: ''
 });
 
-const disabledSaveButton = computed(
-  () => state.isLoading || !state.exceptionType || !state.value
-);
-
-const titleLabel = computed(() => {
-  if (props.mode === ModeInteractionEnum.create) return 'Создание исключения';
-
-  return 'Редактирование исключения';
-});
-
 const options: IOption<EnumExclusionType>[] = [
   {
     key: EnumExclusionType.disignation,
@@ -167,6 +157,16 @@ const designationOptions: IOption<EnumExclusionType>[] = [
     disabled: true
   }
 ];
+
+const disabledSaveButton = computed(
+  () => state.isLoading || !state.exceptionType
+);
+
+const titleLabel = computed(() => {
+  if (props.mode === ModeInteractionEnum.create) return 'Создание исключения';
+
+  return 'Редактирование исключения';
+});
 
 /**
  * Проверяет, открыта ли модалка для изделия.
@@ -353,7 +353,7 @@ const handleSave = async (): Promise<void> => {
     // Передаем сохраненное исключение родительскому компоненту.
     emit('unmount-save', savedException);
   } catch (error) {
-    if (isConflictError(error)) {
+    if (isConflictError(error) && props.mode === ModeInteractionEnum.edit) {
       const entityWords: Record<
         Exclude<IzdType, IzdType.material>,
         [string, string]
