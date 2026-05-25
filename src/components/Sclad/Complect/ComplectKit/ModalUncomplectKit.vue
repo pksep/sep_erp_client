@@ -5,7 +5,7 @@
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
   >
-    <template #title>Разкомплектовка</template>
+    <template #title>Раскомплектовка</template>
     <template #default>
       <div data-testid="ModalUncomplectKit-RightContent">
         <div data-testid="ModalUncomplectKit-Hiddens">
@@ -51,7 +51,7 @@
             </div>
           </div>
           <h3 :data-testid="`ModalUncomplectKit-AssemblyTitle`">
-            Наборы для разкомплектовки
+            Наборы для раскомплектовки
           </h3>
           <div :data-testid="`ModalUncomplectKit-AssemblyBlock`">
             <YTable :data-testid="`${props.dataTestid}-AssemblyTable`">
@@ -83,7 +83,7 @@
                   <YTableTh
                     :data-testid="`ModalUncomplectKit-AssemblyTableHeaderUncomplect`"
                   >
-                    К разкомплектовке
+                    К раскомплектовке
                   </YTableTh>
                 </YTableRow>
               </template>
@@ -165,7 +165,7 @@
             "
             @click="startToWokring()"
           >
-            Разкомплектовать
+            Раскомплектовать
           </YButton>
         </div>
       </div>
@@ -179,7 +179,7 @@
  * [TemplateDiscovery]:
  * /complect_kit/0 Скомплектованные наборы
  * [DiscoveryConditions]:
- * Кликнул на "отметку выбора" - "кнопка Разкомплектовать"
+ * Кликнул на "отметку выбора" - "кнопка Раскомплектовать"
  */
 
 import { computed, reactive, watch } from 'vue';

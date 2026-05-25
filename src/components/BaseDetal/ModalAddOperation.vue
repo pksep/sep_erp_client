@@ -235,7 +235,7 @@
                       class="modal-add-operation__th"
                       :data-testid="`${dataTestid}-ThToolsName`"
                     >
-                      Выбранный инструмент
+                      Выбранные инструменты
                     </YTableTh>
                   </YHeadTableRow>
                 </template>
@@ -315,7 +315,7 @@
                       class="modal-add-operation__th"
                       :data-testid="`${dataTestid}-ThEquipmentName`"
                     >
-                      Выбранный оснастки
+                      Выбранная оснастка
                     </YTableTh>
                   </YHeadTableRow>
                 </template>
@@ -375,7 +375,7 @@
               class="modal-add-operation__block-title"
               :data-testid="`${dataTestid}-ResourcesTitle`"
             >
-              Выбор мерительного инструмента
+              Выбранные мерительные инструменты
             </div>
 
             <div

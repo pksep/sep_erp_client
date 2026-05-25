@@ -98,6 +98,7 @@
             <ExecutiveEquipment
               ref="table"
               class="task-by-equipment__table"
+              data-testid="TaskByEquipment-Content-List-Equipments"
               :items="state.tasks"
               :search-value="state.searchString"
               :selected-columns="state.selectedColumns"
@@ -543,20 +544,28 @@ const unmountSearch = (value: string): void => {
   state.searchString = value;
 };
 
-const handleChangeDate = (newDate: Date): void => {
-  if (!newDate) return handleChange(null);
+const handleChangeDate = async (newDate: Date): Promise<void> => {
+  if (!newDate) {
+    return handleChange(null);
+  } else {
+    const hours = newDate.getHours();
+    const minuts = newDate.getMinutes();
 
-  const hours = newDate.getHours();
-  const minuts = newDate.getMinutes();
+    const formatedDate = new Date(
+      newDate.getFullYear(),
+      newDate.getMonth(),
+      newDate.getDate(),
+      hours,
+      minuts
+    );
+    handleChange(formatedDate);
+  }
 
-  const formatedDate = new Date(
-    newDate.getFullYear(),
-    newDate.getMonth(),
-    newDate.getDate(),
-    hours,
-    minuts
-  );
-  handleChange(formatedDate);
+  await setTime();
+
+  const equipmentId = Number(route.params.equipmentId);
+
+  init(equipmentId);
 };
 
 /**
@@ -975,19 +984,6 @@ watch([() => range.value.start, () => range.value.end], () => {
   setPath();
 });
 
-watch(
-  () => date.value,
-  async (newVal, oldVal) => {
-    if (oldVal && newVal.toString() !== oldVal.toString()) {
-      await setTime();
-    }
-    const equipmentId = Number(route.params.equipmentId);
-
-    init(equipmentId);
-  },
-  { immediate: true }
-);
-
 onBeforeRouteUpdate(to => {
   const equipmentId = Number(to.params.equipmentId);
   reset();
@@ -1001,11 +997,12 @@ onMounted(async () => {
   }
 
   try {
-    const res = await fetchGetStartTimeDetalByEquipmentId(
-      +route.params.equipmentId
-    );
+    const equipmentId = Number(route.params.equipmentId);
+    const res = await fetchGetStartTimeDetalByEquipmentId(equipmentId);
 
     date.value = new Date(res?.time || Date.now());
+
+    init(equipmentId);
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');

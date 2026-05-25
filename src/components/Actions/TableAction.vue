@@ -1,13 +1,13 @@
 <template>
   <div class="table-action">
-    <YTableNew
+    <YTable
       class="table-action__table"
       is-show-vertical-scroll
       :data-testid="`TableAction-${state.id}`"
       @unmount-scroll="unmountScroll"
     >
       <template #head>
-        <YHeadTableRowNew
+        <YHeadTableRow
           class="table-action__head-row"
           :data-testid="`TableAction-${state.id}-head-row`"
         >
@@ -50,11 +50,11 @@
           >
             Действие
           </YTableTh>
-        </YHeadTableRowNew>
+        </YHeadTableRow>
       </template>
 
       <template #body>
-        <YTableRowNew
+        <YTableRow
           v-for="(action, idx) in actions"
           :key="action.id"
           class="table-action__row"
@@ -139,7 +139,7 @@
           >
             <div v-html="parseActionsHtml(action?.parsedActionsText)" />
           </YTableTd>
-        </YTableRowNew>
+        </YTableRow>
 
         <Teleport to="body">
           <ModalOpenFile
@@ -178,9 +178,8 @@
           />
 
           <ModalShipments
-            v-if="state.modalShipmentKey"
             :id-shipments="state.entityId"
-            :open="Boolean(state.modalShipmentKey)"
+            :open="state.isShowShipmentModal"
             @unmount-close="unmountCloseModal"
           />
 
@@ -235,7 +234,7 @@
           />
         </Teleport>
       </template>
-    </YTableNew>
+    </YTable>
   </div>
 </template>
 
@@ -251,7 +250,6 @@ import {
   ModelActions,
   RevisionEntityTypes
 } from '@pksep/zod-shared';
-import { random } from 'lodash';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -310,13 +308,13 @@ const state = reactive<{
   parametrs: any;
   selectedActionId: number | null;
   modalDetalKey: number | null;
-  modalShipmentKey: number | null;
   entityId: null | number;
   modelWithModals: Set<string>;
   userId: number | null;
   isShowShComplitModal: boolean;
   isShowWaybillModal: boolean;
   openActionChain: boolean;
+  isShowShipmentModal: boolean;
   isShowProductModal: boolean;
   isShowCbedModal: boolean;
   isShowFileModal: boolean;
@@ -356,7 +354,7 @@ const state = reactive<{
   userId: null,
   parametrs: null,
   modalDetalKey: null,
-  modalShipmentKey: null,
+  isShowShipmentModal: false,
   isShowCbedModal: false,
   isShowProductModal: false,
   isShowShComplitModal: false,
@@ -375,7 +373,7 @@ const state = reactive<{
 
 const unmountCloseModal = (): void => {
   state.modalDetalKey = null;
-  state.modalShipmentKey = null;
+  state.isShowShipmentModal = false;
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
   state.isShowDetalModal = false;
@@ -466,7 +464,7 @@ const handleClickOnName = (action: ModelActions): void => {
       break;
 
     case ActionEntityTypes.shipment:
-      state.modalShipmentKey = random(1, 999);
+      state.isShowShipmentModal = true;
       state.entityId = action.shipment_id;
       break;
 

@@ -324,7 +324,7 @@ onMounted(async () => {
 }
 
 .actions__table {
-  --table-action-height: calc(100vh - 250px);
+  --table-action-height: calc(100vh - 252px);
 }
 
 .actions__row {

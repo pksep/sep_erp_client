@@ -6,18 +6,14 @@
     :open="props.open"
     @unmount-close="closeModal"
   >
+    <template #title> Краткая информация об изделии </template>
+
     <template #default>
       <div class="short-information__content">
         <section
           class="short-information"
           :data-testid="`${props.dataTestid}-Section`"
         >
-          <h3
-            class="short-information__headings"
-            :data-testid="`${props.dataTestid}-Section-Title`"
-          >
-            Краткая информация об изделии
-          </h3>
           <div
             class="short-information__information"
             :data-testid="`${props.dataTestid}-Information-Title`"

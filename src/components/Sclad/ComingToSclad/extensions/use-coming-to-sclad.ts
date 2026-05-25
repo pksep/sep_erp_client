@@ -4,7 +4,6 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import useCalendar from '@/extensions/use-calendar';
 import useTransate from '@/extensions/use-translate';
-import { useWaybillsStore } from '@/stores/waybills';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -12,7 +11,6 @@ import {
   StockOrderType,
   WaybilTypeComingEnums
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
 import { computed, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import useOrderTooltip from '@/components/Sclad/Order/extension/use-order-tooltip';
@@ -22,6 +20,9 @@ import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { IRangeForDatePicker } from '@pksep/yui';
 import { TOrderTypeTooltip } from '@/components/Sclad/Order/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import useWaybill from '@/api/waybill';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
 const useComingToSclad = (
   options?: IExtenstionOptions & {
@@ -33,7 +34,7 @@ const useComingToSclad = (
     };
   }
 ) => {
-  const waybillsStore = useWaybillsStore();
+  const { fetchWaybills } = useWaybill();
   const { $tt } = useTransate();
   const { range, handleChange } = useCalendar({
     defaultRange: {
@@ -53,8 +54,6 @@ const useComingToSclad = (
 
   const { getTooltipByWaybill, getTooltipTotalSumByWaybill } =
     useOrderTooltip();
-
-  const { getAllWaybills, getAllWaybillsCount } = storeToRefs(waybillsStore);
 
   const {
     types: switchType,
@@ -82,13 +81,17 @@ const useComingToSclad = (
     searchString: string;
     page: number;
     typeComing: WaybilTypeComingEnums;
+    waybills: ModelWaybill[];
+    totalCount: number;
   }>({
     isScrolling: false,
     page: 0,
     isPaginating: false,
     loader: false,
     searchString: options?.filters?.q || '',
-    typeComing: options?.filters?.type || WaybilTypeComingEnums.cbed
+    typeComing: options?.filters?.type || WaybilTypeComingEnums.cbed,
+    waybills: [],
+    totalCount: 0
   });
 
   const selecteSwitchLabel = computed(() => getLabelByValue(state.typeComing));
@@ -96,7 +99,7 @@ const useComingToSclad = (
   watch([() => state.searchString, () => state.typeComing], async () => {
     clearPagination();
     state.loader = true;
-    await fetchWaybill();
+    state.waybills = await fetchWaybill();
   });
 
   watch(
@@ -104,24 +107,32 @@ const useComingToSclad = (
     async () => {
       clearPagination();
       state.loader = true;
-      await fetchWaybill();
+      state.waybills = await fetchWaybill();
     },
     {
       deep: true
     }
   );
 
-  const fetchWaybill = async (): Promise<any | null> => {
-    const func = async (): Promise<any | null> => {
-      const date = getTimeForRequest(range.value);
-      const res = await waybillsStore.fetchWaybill({
-        searchString: state.searchString,
-        page: state.page,
-        dateRange: date,
-        typeComing: state.typeComing
-      });
+  const fetchWaybill = async (): Promise<ModelWaybill[] | null> => {
+    const func = async (): Promise<ModelWaybill[] | null> => {
+      try {
+        const date = getTimeForRequest(range.value);
+        const res = await fetchWaybills({
+          searchString: state.searchString,
+          page: state.page,
+          dateRange: date,
+          typeComing: state.typeComing
+        });
 
-      return res;
+        state.totalCount = res.count;
+
+        return res.rows;
+      } catch (error) {
+        if (isClientError(error)) {
+          showMessage('', error.message, 'e');
+        }
+      }
     };
 
     if (options?.decorators?.fetch) {
@@ -137,7 +148,7 @@ const useComingToSclad = (
     try {
       state.page++;
       state.isPaginating = true;
-      await fetchWaybill();
+      state.waybills = state.waybills.concat(await fetchWaybill());
     } catch {
       state.page--;
     } finally {
@@ -149,8 +160,8 @@ const useComingToSclad = (
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      itemsCount: getAllWaybillsCount.value,
-      itemsLength: getAllWaybills.value.length,
+      itemsCount: state.totalCount,
+      itemsLength: state.waybills.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot',
       doc: document
@@ -169,7 +180,8 @@ const useComingToSclad = (
   const clearPagination = (): void => {
     const func = () => {
       state.page = 0;
-      waybillsStore.clearWaybill();
+      state.totalCount = 0;
+      state.waybills = [];
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее
@@ -179,6 +191,18 @@ const useComingToSclad = (
     }
 
     return func();
+  };
+
+  /**
+   * Обрабатывает создание нового прихода.
+   *
+   * Добавляет его в список, если сейчас выбран соответсвующий тип прихода
+   * @param waybill
+   */
+  const unmountCreateWaybill = (waybill: ModelWaybill): void => {
+    if (state.typeComing === waybill.type_сoming) {
+      state.waybills = state.waybills.concat(waybill);
+    }
   };
 
   // Получаем все накладные в форматированном виде
@@ -318,7 +342,8 @@ const useComingToSclad = (
     unmountSearch,
     switchType,
     unmountSwitch,
-    selecteSwitchLabel
+    selecteSwitchLabel,
+    unmountCreateWaybill
   };
 };
 
