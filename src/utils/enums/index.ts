@@ -58,3 +58,8 @@ export enum WorkStartCalcTypeLabelEnum {
   prevOperationReadinessDate = 'По дате готовности предыдущей операции',
   nextOperationWorkStart = 'По началу работ следующей операции'
 }
+
+export enum ModeInteractionEnum {
+  create = 'create',
+  edit = 'edit'
+}
