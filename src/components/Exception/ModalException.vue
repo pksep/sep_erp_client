@@ -90,7 +90,7 @@ import { modalExceptionTour } from '@/components/Exception/modal-exception.tour'
 import { showMessage } from '@/utils';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import { ModeInteractionEnum } from '@/utils/enums';
-import { isClientError } from '@pksep/reqi';
+import { isClientError, isConflictError } from '@pksep/reqi';
 import { EnumExclusionType, IzdType } from '@pksep/zod-shared';
 import {
   computed,
@@ -360,6 +360,23 @@ const handleSave = async (): Promise<void> => {
     // Передаем сохраненное исключение родительскому компоненту.
     emit('unmount-save', savedException);
   } catch (error) {
+    if (isConflictError(error)) {
+      const entityWords: Record<
+        Exclude<IzdType, IzdType.material>,
+        [string, string]
+      > = {
+        [IzdType.detal]: ['деталях', 'детали'],
+        [IzdType.cbed]: ['сборках', 'сборки'],
+        [IzdType.product]: ['продуктах', 'продукты']
+      };
+      showMessage(
+        '',
+        `Нельзя изменить исключение т.к оно уже используется в ${entityWords[props.entityType][0]}. Сначала удалите или измените ${entityWords[props.entityType][1]}`,
+        'w'
+      );
+
+      return;
+    }
     // Показываем сообщение API-ошибки, если ошибка пришла от клиента.
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
