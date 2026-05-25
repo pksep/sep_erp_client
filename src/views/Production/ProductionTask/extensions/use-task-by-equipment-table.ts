@@ -372,9 +372,6 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
 
     // Сохраняем query только для этой таблицы.
     setPath();
-
-    // Перезагружаем только текущую таблицу.
-    await reload(Number(route.params.equipmentId));
   };
 
   /**

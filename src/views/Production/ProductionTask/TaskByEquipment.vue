@@ -824,6 +824,153 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
 };
 
 /**
+ * Приводит query-параметр к строке для сравнения дат маршрута.
+ * @param value - Значение query-параметра из vue-router.
+ * @returns Строковое значение или null, если параметр не задан.
+ */
+const normalizeQueryValue = (value: unknown): string | null => {
+  // Массивы возможны при повторяющихся query-ключах, для фильтра даты берем первый элемент.
+  if (Array.isArray(value)) return normalizeQueryValue(value[0]);
+
+  // Пустые значения маршрута считаем отсутствующим фильтром.
+  if (value === null || value === undefined) return null;
+
+  // Остальные значения приводим к строке для стабильного сравнения.
+  return String(value);
+};
+
+/**
+ * Возвращает дату таблицы из query с поддержкой общего fallback-фильтра.
+ * @param query - Query-параметры маршрута.
+ * @param primaryKey - Основной ключ даты конкретной таблицы.
+ * @param fallbackKey - Старый общий ключ даты страницы.
+ * @returns Значение даты для таблицы или null.
+ */
+const getTableDateQueryValue = (
+  query: Record<string, unknown>,
+  primaryKey: string,
+  fallbackKey: string
+): string | null => {
+  // Сначала читаем дату конкретной таблицы.
+  const primaryValue = normalizeQueryValue(query[primaryKey]);
+
+  // Если конкретная дата есть, общий fallback уже не влияет на эту таблицу.
+  if (primaryValue !== null) return primaryValue;
+
+  // Fallback нужен для старых ссылок со startDate/endDate.
+  return normalizeQueryValue(query[fallbackKey]);
+};
+
+/**
+ * Проверяет, изменился ли диапазон дат конкретной таблицы.
+ * @param toQuery - Новые query-параметры маршрута.
+ * @param fromQuery - Старые query-параметры маршрута.
+ * @param startDateKey - Query-ключ начала диапазона таблицы.
+ * @param endDateKey - Query-ключ конца диапазона таблицы.
+ * @returns true, если хотя бы одна дата диапазона изменилась.
+ */
+const isTableDateRangeChanged = (
+  toQuery: Record<string, unknown>,
+  fromQuery: Record<string, unknown>,
+  startDateKey: string,
+  endDateKey: string
+): boolean => {
+  // Сравниваем эффективную дату начала с учетом fallback startDate.
+  const startDateChanged =
+    getTableDateQueryValue(toQuery, startDateKey, 'startDate') !==
+    getTableDateQueryValue(fromQuery, startDateKey, 'startDate');
+
+  // Сравниваем эффективную дату конца с учетом fallback endDate.
+  const endDateChanged =
+    getTableDateQueryValue(toQuery, endDateKey, 'endDate') !==
+    getTableDateQueryValue(fromQuery, endDateKey, 'endDate');
+
+  // Таблицу нужно обновлять, если изменилась любая граница диапазона.
+  return startDateChanged || endDateChanged;
+};
+
+/**
+ * Приводит параметр маршрута к строке для безопасного сравнения.
+ * @param value - Значение params из vue-router.
+ * @returns Строковое значение параметра или null.
+ */
+const normalizeRouteParam = (value: unknown): string | null => {
+  // Повторяющиеся params нормализуем по первому значению.
+  if (Array.isArray(value)) return normalizeRouteParam(value[0]);
+
+  // Пустой параметр считаем отсутствующим.
+  if (value === null || value === undefined) return null;
+
+  // Сравнение выполняем строками, чтобы не смешивать id и NaN.
+  return String(value);
+};
+
+/**
+ * Проверяет, изменилась ли основная сущность страницы.
+ * @param toParams - Новые params маршрута.
+ * @param fromParams - Старые params маршрута.
+ * @returns true, если нужно полностью пересобрать страницу.
+ */
+const isPageEntityChanged = (
+  toParams: Record<string, unknown>,
+  fromParams: Record<string, unknown>
+): boolean => {
+  // Смена ПЗ меняет данные обеих таблиц.
+  const taskChanged =
+    normalizeRouteParam(toParams.taskId) !==
+    normalizeRouteParam(fromParams.taskId);
+
+  // Смена оборудования меняет заголовок, workload и обе таблицы.
+  const equipmentChanged =
+    normalizeRouteParam(toParams.equipmentId) !==
+    normalizeRouteParam(fromParams.equipmentId);
+
+  // Полная перезагрузка нужна при изменении любой основной сущности.
+  return taskChanged || equipmentChanged;
+};
+
+/**
+ * Перезагружает только таблицы с изменившимся диапазоном дат.
+ * @param equipmentId - Id оборудования из нового маршрута.
+ * @param toQuery - Новые query-параметры маршрута.
+ * @param fromQuery - Старые query-параметры маршрута.
+ */
+const reloadTablesByChangedDates = async (
+  equipmentId: number,
+  toQuery: Record<string, unknown>,
+  fromQuery: Record<string, unknown>
+): Promise<void> => {
+  const reloadPromises: Promise<void>[] = [];
+
+  // Автоматическую таблицу обновляем только при изменении ее дат.
+  if (
+    isTableDateRangeChanged(
+      toQuery,
+      fromQuery,
+      'automaticStartDate',
+      'automaticEndDate'
+    )
+  ) {
+    reloadPromises.push(automaticTable.reload(equipmentId));
+  }
+
+  // Таблицу остальных типов обновляем только при изменении ее дат.
+  if (
+    isTableDateRangeChanged(
+      toQuery,
+      fromQuery,
+      'operationsStartDate',
+      'operationsEndDate'
+    )
+  ) {
+    reloadPromises.push(operationTable.reload(equipmentId));
+  }
+
+  // Если даты не менялись, запросы таблиц не нужны.
+  await Promise.all(reloadPromises);
+};
+
+/**
  * Обрабатывает переключение accordion автоматического расчета.
  * @param isOpen - Текущее состояние accordion.
  */
@@ -935,15 +1082,24 @@ watch(isOpen, () => {
   handleCloseSelectColumns();
 });
 
-onBeforeRouteUpdate(async to => {
-  // Сбрасываем данные старого оборудования.
-  reset();
+onBeforeRouteUpdate(async (to, from) => {
+  const equipmentId = Number(to.params.equipmentId);
 
-  // Загружаем общую загрузку для нового оборудования.
-  reloadWorkload(Number(to.params.equipmentId));
+  // При смене ПЗ или оборудования нужна полная перезагрузка страницы.
+  if (isPageEntityChanged(to.params, from.params)) {
+    // Сбрасываем данные старого оборудования.
+    reset();
 
-  // Сразу загружаем таблицы нового оборудования.
-  await reloadTables(Number(to.params.equipmentId));
+    // Загружаем общую загрузку для нового оборудования.
+    reloadWorkload(equipmentId);
+
+    // Сразу загружаем таблицы нового оборудования.
+    await reloadTables(equipmentId);
+    return;
+  }
+
+  // При смене дат перезагружаем только таблицы, чьи даты реально изменились.
+  await reloadTablesByChangedDates(equipmentId, to.query, from.query);
 });
 
 onMounted(async () => {
