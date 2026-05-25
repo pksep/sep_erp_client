@@ -159,7 +159,10 @@ const designationOptions: IOption<EnumExclusionType>[] = [
 ];
 
 const disabledSaveButton = computed(
-  () => state.isLoading || !state.exceptionType
+  () =>
+    state.isLoading ||
+    !state.exceptionType ||
+    (!state.value && state.exceptionType === EnumExclusionType.disignation)
 );
 
 const titleLabel = computed(() => {
@@ -314,6 +317,11 @@ const initModalState = async (): Promise<void> => {
 const handleSave = async (): Promise<void> => {
   if (!state.exceptionType) {
     showMessage('', 'Выберите тип поля', 'w');
+    return;
+  }
+
+  if (!state.value && state.exceptionType === EnumExclusionType.disignation) {
+    showMessage('', 'Введите обозначение', 'w');
     return;
   }
 
