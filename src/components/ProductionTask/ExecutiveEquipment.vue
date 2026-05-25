@@ -398,6 +398,7 @@ defineOptions({
 const props = withDefaults(defineProps<IExecutiveTableProps>(), {
   isShowExtensionTime: false,
   searchValue: '',
+  dataTestid: 'ExecutiveTable',
   sortArr: () => productionTaskByEquipmentTableConfig
 });
 
