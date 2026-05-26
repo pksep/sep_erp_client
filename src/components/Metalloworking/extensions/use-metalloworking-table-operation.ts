@@ -370,9 +370,7 @@ const useMetalloworkingTableOperation = (
       shipmentId: item.shipment_id,
       attention: item.entity.attention,
       discontinued: item.entity.discontinued,
-      isOrderedByStockOrder: (
-        item.entity as { isOrderedByStockOrder?: boolean }
-      )?.isOrderedByStockOrder,
+      isOrderedByStockOrder: item?.isOrderedByStockOrder,
       complited: item.current.countCreated,
       count: count,
       dataExecution: getDateExecuter(item),

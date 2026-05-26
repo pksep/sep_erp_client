@@ -347,9 +347,7 @@ const useMetalloworkinScladTable = (options?: {
       dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       discontinued: item?.detal?.discontinued || false,
       attention: item?.detal?.attention || false,
-      isOrderedByStockOrder: (
-        item?.detal as { isOrderedByStockOrder?: boolean }
-      )?.isOrderedByStockOrder,
+      isOrderedByStockOrder: item?.isOrderedByStockOrder,
       description: item?.detal?.description || '',
       demand: item?.detal?.deficit_by_sclad || 0,
       designation: item?.detal?.designation || '-',
