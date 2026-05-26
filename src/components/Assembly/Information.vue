@@ -82,7 +82,7 @@
             >
               <TableNameCell
                 :discontinued="state.izd?.discontinued"
-                :is-ordered-by-stock-order="!props?.metalloworkin?.shipment"
+                :is-ordered-by-stock-order="isStorageOrder"
               >
                 {{ state.izd?.name || '-' }}
               </TableNameCell>
@@ -243,6 +243,19 @@ const state = reactive({
       value: getTypeObject(state.entityType)
     }
   ])
+});
+
+const isStorageOrder = computed(() => {
+  let isStorage = false;
+  if (props.metalloworkin && !props.metalloworkin?.shipment) {
+    isStorage = true;
+  }
+
+  if (props.assemble && !props.assemble?.shipment) {
+    isStorage = true;
+  }
+
+  return isStorage;
 });
 
 const unmountCloseModal = (): void => {
