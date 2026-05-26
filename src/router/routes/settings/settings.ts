@@ -186,6 +186,15 @@ const settingsChildren: RouteRecordRaw[] = [
     meta: {
       title: 'Настройки уведомлений'
     }
+  },
+
+  {
+    path: 'exception',
+    name: 'exception',
+    component: () => import('@/views/Settings/Exception.vue'),
+    meta: {
+      title: 'Исключения'
+    }
   }
 ];
 

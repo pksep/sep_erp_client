@@ -1,4 +1,6 @@
+import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
 import { OperationTehCutType } from '@/views/Settings/enum';
+import { WorkStartCalcType } from '@pksep/zod-shared';
 export type TRoleCategoryKey =
   | 'base'
   | 'settings'
@@ -28,4 +30,6 @@ export interface IOperationTehOption {
   preTimeMinute: number;
   helperTimeMinute: number;
   equipmentIds: number[];
+  workStartCalcType: WorkStartCalcType;
+  workStartCalcTypeLabel: WorkStartCalcTypeLabelEnum;
 }

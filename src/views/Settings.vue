@@ -205,6 +205,16 @@
             <template #default>{{ $tt('settings.notifications') }}</template>
           </Card>
         </router-link>
+
+        <router-link
+          data-testid="SettingsPage-Link-Exceptions"
+          data-tour-id="SettingsPage-Link-Exceptions"
+          :to="{ name: 'exception' }"
+        >
+          <Card class="setting-card">
+            <template #default>{{ $tt('settings.exception') }}</template>
+          </Card>
+        </router-link>
       </div>
     </template>
   </BasePage>

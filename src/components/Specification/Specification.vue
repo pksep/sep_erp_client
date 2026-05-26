@@ -83,14 +83,14 @@
         props.type === ActionEntityTypes.cbed ? Number(route.params?.id) : null
       "
       @respons-cbed="responsCbed"
-      @unmount="state.show.createCbed = false"
+      @unmount="closeCbedModal"
     />
     <ModalBaseDetal
       v-if="state.show.createDetal"
       :data-testid="`Specification-ModalBaseDetal`"
       :get-list-detal="true"
       :list-detal="state.listDetal"
-      @unmount="state.show.createDetal = false"
+      @unmount="closeDetalModal"
       @unmount-response-detal="responsDetal"
     />
     <ModalBaseMaterial
@@ -102,7 +102,7 @@
       :list-material="state.listMaterial"
       :title="state.modalLabel"
       @respons-material="unmountMaterial"
-      @unmount="state.show.createMaterial = false"
+      @unmount="closeMaterialModal"
     />
     <ModalComplect
       v-if="state.showComplectModal && props.izd"
@@ -115,7 +115,7 @@
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
+import { isEqual, random } from 'lodash';
 import { onMounted, reactive, ref, watch } from 'vue';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
@@ -166,6 +166,20 @@ const state = reactive({
     createCbed: false,
     createMaterial: false
   },
+  modalSession: {
+    cbed: {
+      isSaved: false,
+      snapshot: []
+    },
+    detal: {
+      isSaved: false,
+      snapshot: []
+    },
+    material: {
+      isSaved: false,
+      snapshot: []
+    }
+  },
   modalLabel: 'Добавление материала',
   specificationDialogElements: [
     {
@@ -195,67 +209,246 @@ const state = reactive({
   ]
 });
 
+/**
+ * Создает независимую копию списка для отката состояния модального окна.
+ */
+const cloneList = <T,>(list: T[] = []): T[] => {
+  // Разрываем ссылки на реактивные объекты, чтобы изменения в модалке не меняли снимок.
+  return JSON.parse(JSON.stringify(list));
+};
+
+/**
+ * Открывает модальное окно выбора сборочных единиц и сохраняет исходный список.
+ */
 const createCbed = (): void => {
+  // Запоминаем последнее подтвержденное состояние перед новой сессией выбора.
+  state.modalSession.cbed.snapshot = cloneList(state.listCbed);
+  state.modalSession.cbed.isSaved = false;
+
+  // Открываем окно выбора сборочных единиц.
   state.show.createCbed = true;
   state.parametrs.createCbedKey = random(1, 999);
   state.specificationDialog = false;
 };
 
+/**
+ * Открывает модальное окно выбора деталей и сохраняет исходный список.
+ */
 const createDetal = (): void => {
+  // Запоминаем последнее подтвержденное состояние перед новой сессией выбора.
+  state.modalSession.detal.snapshot = cloneList(state.listDetal);
+  state.modalSession.detal.isSaved = false;
+
+  // Открываем окно выбора деталей.
   state.show.createDetal = true;
   state.parametrs.createDetalKey = random(1, 999);
   state.specificationDialog = false;
 };
 
+/**
+ * Открывает модальное окно выбора материала нужного типа и сохраняет исходный список.
+ */
 const createMaterial = (id: number): void => {
+  // Запоминаем последнее подтвержденное состояние перед новой сессией выбора.
+  state.modalSession.material.snapshot = cloneList(state.listMaterial);
+  state.modalSession.material.isSaved = false;
+
+  // Настраиваем заголовок по типу добавляемого материала.
   if (id === 3) {
     state.modalLabel = 'Расходные материалы';
   } else {
     state.modalLabel = 'Добавление материала';
   }
+
+  // Сохраняем тип материала для корректного ответа наружу.
   state.instanMaterial = id;
   state.parametrs.createMaterialKey = random(1, 999);
   state.show.createMaterial = true;
   state.specificationDialog = false;
 };
 
+/**
+ * Сохраняет подтвержденный список сборочных единиц.
+ */
 const responsCbed = (res): void => {
+  // Помечаем сессию как сохраненную, чтобы закрытие модалки не выполняло откат.
+  state.modalSession.cbed.isSaved = true;
+
+  // Обновляем локальный список только после финального сохранения.
   state.listCbed = res;
+
+  // Передаем подтвержденный список выше по дереву компонентов.
   emits('unmountResponseList', {
     type: ActionEntityTypes.cbed,
     data: res
   });
 };
 
+/**
+ * Сохраняет подтвержденный список деталей.
+ */
 const responsDetal = (detal): void => {
+  // Помечаем сессию как сохраненную, чтобы закрытие модалки не выполняло откат.
+  state.modalSession.detal.isSaved = true;
+
+  // Обновляем локальный список только после финального сохранения.
   state.listDetal = detal;
 
+  // Передаем подтвержденный список выше по дереву компонентов.
   emits('unmountResponseList', {
     type: ActionEntityTypes.detal,
     data: detal
   });
 };
 
+/**
+ * Сохраняет подтвержденный список материалов.
+ */
 const unmountMaterial = (mat): void => {
+  // Помечаем сессию как сохраненную, чтобы закрытие модалки не выполняло откат.
+  state.modalSession.material.isSaved = true;
+
+  // Добавляем тип материала к элементам, чтобы следующая сессия корректно восстановила списки.
   state.listMaterial = mat.map(itm => ({
     ...itm,
     instan: state.instanMaterial
   }));
 
+  // Передаем подтвержденный список выше по дереву компонентов.
   emits('unmountResponseList', {
     type: state.instanMaterial === 2 ? 'pokDetal' : ActionEntityTypes.material,
     data: mat
   });
 };
 
+/**
+ * Возвращает элементы материала указанного типа из сохраненного снимка.
+ */
+const getMaterialSnapshotByInstan = (instan: number): unknown[] => {
+  // Собираем плоский список, потому что список может храниться как группами, так и элементами.
+  return state.modalSession.material.snapshot.reduce((result, item) => {
+    // Старый формат хранит элементы внутри entries с типом instan на группе.
+    if ('entries' in item && item.instan === instan) {
+      // Пустая группа не должна попадать в список восстановленных материалов.
+      if (!item.entries) return result;
+
+      // Возвращаем только вложенные материалы без служебной обертки группы.
+      return result.concat(item.entries);
+    }
+
+    // Новый формат хранит тип прямо на элементе.
+    if (item.instan === instan || item.instance_type === instan) {
+      return result.concat(item);
+    }
+
+    // Элементы других типов не участвуют в откате текущего окна.
+    return result;
+  }, []);
+};
+
+/**
+ * Закрывает окно сборочных единиц и откатывает список, если пользователь не сохранил выбор.
+ */
+const closeCbedModal = (): void => {
+  // При отмене возвращаем локальный список к состоянию на момент открытия.
+  if (!state.modalSession.cbed.isSaved) {
+    const shouldRestoreParent = !isEqual(
+      state.listCbed,
+      state.modalSession.cbed.snapshot
+    );
+
+    // Восстанавливаем список, который был сохранен до открытия модалки.
+    state.listCbed = cloneList(state.modalSession.cbed.snapshot);
+
+    // Если промежуточные изменения уже ушли выше, возвращаем родителю сохраненное состояние.
+    if (shouldRestoreParent) {
+      emits('unmountResponseList', {
+        type: ActionEntityTypes.cbed,
+        data: state.listCbed
+      });
+    }
+  }
+
+  // Убираем модалку из DOM.
+  state.show.createCbed = false;
+};
+
+/**
+ * Закрывает окно деталей и откатывает список, если пользователь не сохранил выбор.
+ */
+const closeDetalModal = (): void => {
+  // При отмене возвращаем локальный список к состоянию на момент открытия.
+  if (!state.modalSession.detal.isSaved) {
+    const shouldRestoreParent = !isEqual(
+      state.listDetal,
+      state.modalSession.detal.snapshot
+    );
+
+    // Восстанавливаем список, который был сохранен до открытия модалки.
+    state.listDetal = cloneList(state.modalSession.detal.snapshot);
+
+    // Если промежуточные изменения уже ушли выше, возвращаем родителю сохраненное состояние.
+    if (shouldRestoreParent) {
+      emits('unmountResponseList', {
+        type: ActionEntityTypes.detal,
+        data: state.listDetal
+      });
+    }
+  }
+
+  // Убираем модалку из DOM.
+  state.show.createDetal = false;
+};
+
+/**
+ * Закрывает окно материалов и откатывает список, если пользователь не сохранил выбор.
+ */
+const closeMaterialModal = (): void => {
+  // При отмене возвращаем локальный список к состоянию на момент открытия.
+  if (!state.modalSession.material.isSaved) {
+    const shouldRestoreParent = !isEqual(
+      state.listMaterial,
+      state.modalSession.material.snapshot
+    );
+    const snapshot = cloneList(state.modalSession.material.snapshot);
+    const restoredList = getMaterialSnapshotByInstan(state.instanMaterial);
+
+    // Восстанавливаем полный локальный список для следующих открытий модалки.
+    state.listMaterial = snapshot;
+
+    // Если промежуточные изменения уже ушли выше, возвращаем родителю сохраненное состояние.
+    if (shouldRestoreParent) {
+      emits('unmountResponseList', {
+        type:
+          state.instanMaterial === 2 ? 'pokDetal' : ActionEntityTypes.material,
+        data: restoredList
+      });
+    }
+  }
+
+  // Убираем модалку из DOM.
+  state.show.createMaterial = false;
+};
+
+/**
+ * Передает наружу новый порядок элементов после drag-and-drop.
+ */
 const unmountDraggable = (data: specificationItemsType[]): void => {
+  // Drag-and-drop уже является подтвержденным действием в таблице.
   emits('unmount-draggable-list', data);
 };
 
+/**
+ * Удаляет последний сегмент data-testid для формирования вложенного идентификатора.
+ */
 const removeLastPart = (str: string): string =>
   str.split('-').slice(0, -1).join('-');
 
+/**
+ * Открывает окно полной спецификации.
+ */
 const openModalComplect = (): void => {
+  // Отдельная модалка не влияет на текущие списки выбора.
   state.showComplectModal = true;
 };
 

@@ -44,21 +44,22 @@
             />
           </div>
 
-          <Accordion
+          <SectionBlock
             class="task-by-user__accordion"
             data-testid="TaskByUser-Content-Accordion"
             data-tour-id="TaskByUser-Accordion-Workload"
-            title="Загрузка оборудования"
-            open
-            :type="AccordionTypeEnum.white"
           >
-            <WorkloadExecuterTable
-              class="task-by-user__workload-table"
-              data-testid="TaskByUser-Content-Accordion-WorkloadTable"
-              :executers="stateWorkload.items"
-              :type="StockOrderType.ass"
-            />
-          </Accordion>
+            <template #title>Загрузка оборудования</template>
+
+            <template #default>
+              <WorkloadExecuterTable
+                class="task-by-user__workload-table"
+                data-testid="TaskByUser-Content-Accordion-WorkloadTable"
+                :executers="stateWorkload.items"
+                :type="StockOrderType.ass"
+              />
+            </template>
+          </SectionBlock>
         </div>
 
         <Loader v-if="isPageLoading" data-testid="TaskByUser-Loader" />
@@ -247,7 +248,7 @@ import { ITableSettingsItems } from '@/UI/Table/interface';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
 import useTaskByUserTable from '@/views/Production/ProductionTask/extensions/use-task-by-user-table';
-
+import SectionBlock from '@/UI/Block/SectionBlock.vue';
 type TaskByUserTable = ReturnType<typeof useTaskByUserTable>;
 
 const route = useRoute();
