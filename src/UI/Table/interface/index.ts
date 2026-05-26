@@ -69,3 +69,7 @@ export interface ITableSettingsEmits<T extends string | number> {
   (e: 'unmount-save', item: ITableSettingsItems<T>[]): void;
   (e: 'unmount-cancel'): void;
 }
+
+export interface ITableThSortEmits {
+  (e: 'unmount-change'): void;
+}

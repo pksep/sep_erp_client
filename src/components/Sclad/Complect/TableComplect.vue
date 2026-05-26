@@ -88,13 +88,13 @@
           Требуемое время готовности
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
           class="table-complect__th table-complect__th_estimate-date"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
         >
           Расчётная дата изготовления
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="table-complect__th table-complect__th_date-shipment"
@@ -802,6 +802,7 @@ import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import { Table } from '@pksep/yui';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
