@@ -70,24 +70,34 @@ const action = computed<ActionsEnum>(() => {
 const materialRef = useTemplateRef('materialRef');
 
 const saveMaterial = async (formData: FormData): Promise<void> => {
-  const res = await materialStore.createNewMaterial(formData);
-  if (res) {
-    if (route.params.copy === 'false') {
-      showMessage('', `Материал успешно обновлен`, 's');
-      materialRef.value?.init();
-    } else {
-      showMessage('', `Материал успешно создан`, 's');
+  try {
+    const res = await materialStore.createNewMaterial(formData);
+    if (res) {
+      if (route.params.copy === 'false') {
+        showMessage('', `Материал успешно обновлен`, 's');
+        materialRef.value?.init();
+      } else {
+        showMessage('', `Материал успешно создан`, 's');
 
-      setTimeout(() => {
-        router.push({
-          name: 'material-edit',
-          params: {
-            copy: 'false',
-            id: res.id
-          }
-        });
-      }, 1000);
+        setTimeout(() => {
+          router.push({
+            name: 'material-edit',
+            params: {
+              copy: 'false',
+              id: res.id
+            }
+          });
+        }, 1000);
+      }
     }
+  } catch (error) {
+    showMessage(
+      '',
+      error instanceof Error
+        ? error.message
+        : 'Произошла ошибка при сохранении материала',
+      'e'
+    );
   }
 };
 
