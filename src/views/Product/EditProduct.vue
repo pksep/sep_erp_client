@@ -42,8 +42,12 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import Creator from '@/layouts/Creator.vue';
 import { useAssembleStore } from '@/stores/assemble';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import useProduct from '@/api/product';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
 const productStore = useProductStore();
+const { createProduct } = useProduct();
 const route = useRoute();
 const router = useRouter();
 const assembleStore = useAssembleStore();
@@ -131,84 +135,95 @@ const updateForEdit = async (): Promise<void> => {
 
 const saveProduct = async (
   formData: FormData,
-  done: () => void
+  done: () => void,
+  fallback?: () => void
 ): Promise<void> => {
-  if (route.params.copy === 'false') {
-    const count = await assembleStore.fetchСountActiveKitsById(
-      Number(route.params.id),
-      IzdType.product
-    );
-    if (Number(count)) {
-      const newListCbed = JSON.parse(formData.get('listCbed') as any);
-      const newListDetal = JSON.parse(formData.get('listDetal') as any);
-      const newMaterialList = JSON.parse(formData.get('materialList') as any);
-      const newListPokDet = JSON.parse(formData.get('listPokDet') as any);
-
-      const differentCbedIds = returnOnlyDifferentListData(
-        state.listCbedInitial,
-        newListCbed
+  try {
+    if (route.params.copy === 'false') {
+      const count = await assembleStore.fetchСountActiveKitsById(
+        Number(route.params.id),
+        IzdType.product
       );
+      if (Number(count)) {
+        const newListCbed = JSON.parse(formData.get('listCbed') as any);
+        const newListDetal = JSON.parse(formData.get('listDetal') as any);
+        const newMaterialList = JSON.parse(formData.get('materialList') as any);
+        const newListPokDet = JSON.parse(formData.get('listPokDet') as any);
 
-      const differentDetalIds = returnOnlyDifferentListData(
-        state.listDetalInitial,
-        newListDetal
-      );
+        const differentCbedIds = returnOnlyDifferentListData(
+          state.listCbedInitial,
+          newListCbed
+        );
 
-      const differentMaterialIds = returnOnlyDifferentListData(
-        state.listMaterialInitial,
-        newMaterialList
-      );
+        const differentDetalIds = returnOnlyDifferentListData(
+          state.listDetalInitial,
+          newListDetal
+        );
 
-      const differentListPokDetIds = returnOnlyDifferentListData(
-        state.listPokDetInitial,
-        newListPokDet
-      );
+        const differentMaterialIds = returnOnlyDifferentListData(
+          state.listMaterialInitial,
+          newMaterialList
+        );
 
-      if (
-        differentCbedIds?.length ||
-        differentDetalIds?.length ||
-        differentMaterialIds?.length ||
-        differentListPokDetIds?.length
-      ) {
-        state.isOpenConfirm = true;
-        state.loader = false;
-        state.formData = formData;
+        const differentListPokDetIds = returnOnlyDifferentListData(
+          state.listPokDetInitial,
+          newListPokDet
+        );
+
+        if (
+          differentCbedIds?.length ||
+          differentDetalIds?.length ||
+          differentMaterialIds?.length ||
+          differentListPokDetIds?.length
+        ) {
+          state.isOpenConfirm = true;
+          state.loader = false;
+          state.formData = formData;
+        } else {
+          await productStore.updateProduct(formData);
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+        }
       } else {
-        await productStore.updateProduct(formData);
-        setTimeout(() => {
-          window.location.reload();
-        }, 1000);
+        const res = await productStore.updateProduct(formData);
+        if (res) {
+          done();
+        } else {
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+        }
       }
     } else {
-      const res = await productStore.updateProduct(formData);
+      const res = await createProduct(formData);
+      done();
       if (res) {
-        done();
+        setTimeout(() => {
+          router
+            .push({
+              name: 'product-edit',
+              params: {
+                copy: 'false',
+                id: res.id
+              }
+            })
+            .then(() => window.location.reload());
+        }, 1000);
       } else {
         setTimeout(() => {
           window.location.reload();
         }, 1000);
       }
     }
-  } else {
-    const res = await productStore.createNewProduct(formData);
-    done();
-    if (res) {
-      setTimeout(() => {
-        router
-          .push({
-            name: 'product-edit',
-            params: {
-              copy: 'false',
-              id: res.id
-            }
-          })
-          .then(() => window.location.reload());
-      }, 1000);
-    } else {
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      fallback();
+      return;
     }
+
+    throw error;
   }
 };
 

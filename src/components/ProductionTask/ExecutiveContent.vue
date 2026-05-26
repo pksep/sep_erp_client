@@ -289,10 +289,10 @@
     />
 
     <ModalDetal
-      v-if="state.isShowDetalModal"
       :id="state.selectedId"
       :key="state.keyModal"
       :data-testid="`${dataTestid}-ModalDetal`"
+      :open="state.isShowDetalModal"
       @unmount-close="unmountCloseModal"
     />
 
@@ -1372,7 +1372,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                     data.position.countByProductionTask
                   )
               },
-              { deafult: () => data.position.nextOperation?.name }
+              { default: () => data.position.nextOperation?.name }
             )
         });
         break;

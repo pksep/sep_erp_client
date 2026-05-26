@@ -73,21 +73,22 @@
             />
           </div>
 
-          <Accordion
+          <SectionBlock
             class="task-by-equipment__accordion"
             data-testid="TaskByEquipment-Content-Accordion"
             data-tour-id="TaskByEquipment-Accordion-Workload"
-            title="Загрузка оборудования"
-            open
-            :type="AccordionTypeEnum.white"
           >
-            <WorkloadExecuterTable
-              class="task-by-equipment__workload-table"
-              data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
-              :executers="stateWorkload.items"
-              :type="StockOrderType.metall"
-            />
-          </Accordion>
+            <template #title>Загрузка оборудования</template>
+
+            <template #default>
+              <WorkloadExecuterTable
+                class="task-by-equipment__workload-table"
+                data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+                :executers="stateWorkload.items"
+                :type="StockOrderType.metall"
+              />
+            </template>
+          </SectionBlock>
         </div>
 
         <div class="task-by-equipment__row-table">
@@ -98,6 +99,7 @@
             <ExecutiveEquipment
               ref="table"
               class="task-by-equipment__table"
+              data-testid="TaskByEquipment-Content-List-Equipments"
               :items="state.tasks"
               :search-value="state.searchString"
               :selected-columns="state.selectedColumns"
@@ -193,9 +195,7 @@ import { isClientError } from '@pksep/reqi';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@/utils/interface';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
-import Accordion from '@/UI/Accordion/Accordion.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
-import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import {
@@ -214,6 +214,7 @@ import { ITableSettingsItems } from '@/UI/Table/interface';
 import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
+import SectionBlock from '@/UI/Block/SectionBlock.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -543,20 +544,28 @@ const unmountSearch = (value: string): void => {
   state.searchString = value;
 };
 
-const handleChangeDate = (newDate: Date): void => {
-  if (!newDate) return handleChange(null);
+const handleChangeDate = async (newDate: Date): Promise<void> => {
+  if (!newDate) {
+    return handleChange(null);
+  } else {
+    const hours = newDate.getHours();
+    const minuts = newDate.getMinutes();
 
-  const hours = newDate.getHours();
-  const minuts = newDate.getMinutes();
+    const formatedDate = new Date(
+      newDate.getFullYear(),
+      newDate.getMonth(),
+      newDate.getDate(),
+      hours,
+      minuts
+    );
+    handleChange(formatedDate);
+  }
 
-  const formatedDate = new Date(
-    newDate.getFullYear(),
-    newDate.getMonth(),
-    newDate.getDate(),
-    hours,
-    minuts
-  );
-  handleChange(formatedDate);
+  await setTime();
+
+  const equipmentId = Number(route.params.equipmentId);
+
+  init(equipmentId);
 };
 
 /**
@@ -975,19 +984,6 @@ watch([() => range.value.start, () => range.value.end], () => {
   setPath();
 });
 
-watch(
-  () => date.value,
-  async (newVal, oldVal) => {
-    if (oldVal && newVal.toString() !== oldVal.toString()) {
-      await setTime();
-    }
-    const equipmentId = Number(route.params.equipmentId);
-
-    init(equipmentId);
-  },
-  { immediate: true }
-);
-
 onBeforeRouteUpdate(to => {
   const equipmentId = Number(to.params.equipmentId);
   reset();
@@ -1001,11 +997,12 @@ onMounted(async () => {
   }
 
   try {
-    const res = await fetchGetStartTimeDetalByEquipmentId(
-      +route.params.equipmentId
-    );
+    const equipmentId = Number(route.params.equipmentId);
+    const res = await fetchGetStartTimeDetalByEquipmentId(equipmentId);
 
     date.value = new Date(res?.time || Date.now());
+
+    init(equipmentId);
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');

@@ -21,7 +21,7 @@ const saveInventary = async (formData: FormData): Promise<void> => {
   const res = await inventaryStore.createNewInventary(formData);
 
   if (res) {
-    showMessage('', `Инвентаря успешно Создана.`, 's');
+    showMessage('', `Техника и инвентарь успешно созданы.`, 's');
 
     setTimeout(() => {
       router.push({

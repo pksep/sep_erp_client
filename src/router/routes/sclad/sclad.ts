@@ -381,7 +381,7 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'movement-object',
     name: 'movement-object',
     component: () => import('@/views/Sclad/MovementObject/MovementObject.vue'),
-    meta: { parent: '/sclad', title: $tt('views.movement.title') },
+    meta: { title: $tt('views.movement.title') },
     props: route => ({
       parentIds: route.query.parentIds,
       rangeStart: route.query.rangeStart,
