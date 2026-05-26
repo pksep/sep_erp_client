@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import Req, { IReqOptions, Reqi } from '@/utils/req';
+import useMaterials from '@/api/materials';
 import {
   CreateMaterialDtoZodType,
   CreateSubtypeMaterialDtoZodType,
@@ -317,13 +318,8 @@ export const useMaterialStore = defineStore('material', {
     async createNewMaterial(
       data: CreateMaterialDtoZodType
     ): Promise<ModelMaterial> {
-      const res = await Req(`api/material/material/`, {
-        method: 'post',
-        body: data
-      });
-      if (!res) return null;
-
-      return await res;
+      const { fetchCreateOrUpdateMaterial } = useMaterials();
+      return await fetchCreateOrUpdateMaterial(data);
     },
     async bannedMaterial(id: number): Promise<boolean> {
       const res = await Req(`api/material/ban/${id}`, {

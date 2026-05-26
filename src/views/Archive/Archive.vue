@@ -40,11 +40,13 @@ import { useMaterialStore } from '@/stores/material';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { ActionEntityTypes, FileCategory } from '@pksep/zod-shared';
-import { useFilesStore } from '@/stores/documents';
 import { $tt } from '@/utils/translate';
 import { usePagination } from '@/extensions/use-pagination';
 import FilterActionType from '@/UI/Filters/FilterActionType.vue';
 import useFilters from '@/extensions/filters/use-filter';
+import useDocuments from '@/api/documents';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
@@ -54,7 +56,7 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
-const documentStore = useFilesStore();
+const { fetchFilesByParams } = useDocuments();
 
 const { setQueries } = useFilters();
 
@@ -79,7 +81,9 @@ const state = reactive({
   },
   parametrs: null,
   chooseOptions: props.type,
-  searchString: props.q
+  searchString: props.q,
+  documentParams: [],
+  documentParamsCount: 0
 });
 
 const includeCategory = computed(() => [
@@ -219,42 +223,56 @@ const callPagination = (event: Event | null): void => {
 };
 
 const fetchDocuments = async (searchString: string = ''): Promise<void> => {
-  const filesByParams = computed(() => documentStore.filesByParams).value;
-
   state.parametrs = usePagination({
     type: state.chooseOptions,
-    itemsCount: computed(() => documentStore.filesByParamsCount).value,
-    itemsLength: filesByParams.length,
+    itemsCount: state.documentParamsCount,
+    itemsLength: state.documentParams.length,
     paginationFunction: async ({ page }) => {
-      await documentStore._fetchFilesByParams({
-        searchString,
-        page,
-        filterOptions: {
-          category: FileCategory.ban,
-          typeFile: null
+      try {
+        const res = await fetchFilesByParams({
+          searchString,
+          page,
+          filterOptions: {
+            category: FileCategory.ban,
+            typeFile: null
+          }
+        });
+
+        state.documentParams = state.documentParams.concat(res.rows);
+        state.documentParamsCount = res.count;
+
+        state.data = {
+          type: state.chooseOptions,
+          placeholder: $tt(`archiveTable.placeholders.name`),
+          header: [
+            { label: 'type' },
+            { label: 'name' },
+            { label: 'updatedAt' },
+            { label: 'description' }
+          ],
+          body: state.documentParams
+        };
+      } catch (error) {
+        if (isClientError(error)) {
+          showMessage('', error.message, 'e');
+          return;
         }
-      });
-      state.data = {
-        type: state.chooseOptions,
-        placeholder: $tt(`archiveTable.placeholders.name`),
-        header: [
-          { label: 'type' },
-          { label: 'name' },
-          { label: 'updatedAt' },
-          { label: 'description' }
-        ],
-        body: computed(() => documentStore.filesByParams).value
-      };
+      }
     }
   });
   state.loader = true;
-  documentStore.clearAllFiles();
+  clearDocuments();
   await state.parametrs.update();
   state.parametrs.updateItemsCount({
-    count: computed(() => documentStore.filesByParamsCount).value,
-    length: computed(() => documentStore.filesByParams).value.length
+    count: state.documentParamsCount,
+    length: state.documentParams.length
   });
   state.loader = false;
+};
+
+const clearDocuments = (): void => {
+  state.documentParams = [];
+  state.documentParamsCount = 0;
 };
 
 const handleSearch = (searchString: string): void => {
