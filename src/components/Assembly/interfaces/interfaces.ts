@@ -4,6 +4,7 @@ import {
   EntityTypes,
   IzdType,
   ModelAssemble,
+  ModelMetaloworking,
   ModelOperation,
   OrderTypeEnum
 } from '@pksep/zod-shared';
@@ -19,6 +20,8 @@ export interface IComplectationTableProps extends IDataTestidProp {
   entity: any;
   collected?: number;
   techProcessId?: number;
+  metalloworkin?: ModelMetaloworking;
+  assemble?: ModelAssemble;
   entityType?: ActionEntityTypes;
 }
 
