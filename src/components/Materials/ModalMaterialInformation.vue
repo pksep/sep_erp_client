@@ -2,13 +2,10 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
+    :loader="state.loader"
     @unmount-close="closeModal"
   >
-    <ModalLoader v-if="state.loader" />
-    <section
-      v-else-if="state.getOneMaterial && state.getOneMaterial?.name"
-      class="short-information"
-    >
+    <section class="short-information">
       <h3 class="short-information__headings">
         Краткая информация о материале
       </h3>
@@ -146,7 +143,6 @@ import type {
   IModalMaterialInformationEmits
 } from '@/components/Materials/interfaces/interfaces';
 import { checkIsArrayExist } from '@/utils';
-import ModalLoader from '@/UI/ModalLoader.vue';
 import { ActionEntityTypes, openInNewTab } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 import ModalRight from '@/UI/ModalRight.vue';

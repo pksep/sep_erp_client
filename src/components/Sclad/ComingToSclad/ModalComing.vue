@@ -52,7 +52,7 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalAddNewWaybill from '@/components/Sclad/ComingToSclad/ModalAddNewWaybill.vue';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
-import { WaybilTypeComingEnums } from '@pksep/zod-shared';
+import { ModelWaybill, WaybilTypeComingEnums } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
 
 defineOptions({
@@ -80,9 +80,11 @@ const unmountClose = (): void => {
   emit('unmount-close');
 };
 
-const unmountCreate = (): void => {
+const unmountCreate = (waybill: ModelWaybill): void => {
   state.isCreated = true;
   state.isShowWaybill = false;
+
+  emit('unmount-create', waybill);
 };
 
 const unmountCloseWaybill = (): void => {

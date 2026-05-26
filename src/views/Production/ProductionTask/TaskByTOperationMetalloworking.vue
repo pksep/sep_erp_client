@@ -73,21 +73,22 @@
             />
           </div>
 
-          <Accordion
+          <SectionBlock
             class="task-by-operation__accordion"
             data-testid="TaskByEquipment-Content-Accordion"
             data-tour-id="TaskByTOperation-Accordion-Workload"
-            title="Загрузка оборудования"
-            open
-            :type="AccordionTypeEnum.white"
           >
-            <WorkloadExecuterTable
-              class="task-by-operation__workload-table"
-              data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
-              :executers="stateWorkload.items"
-              :type="StockOrderType.metall"
-            />
-          </Accordion>
+            <template #title>Загрузка оборудования</template>
+
+            <template #default>
+              <WorkloadExecuterTable
+                class="task-by-operation__workload-table"
+                data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+                :executers="stateWorkload.items"
+                :type="StockOrderType.metall"
+              />
+            </template>
+          </SectionBlock>
         </div>
 
         <div
@@ -104,7 +105,7 @@
               data-testid="TaskByOperationMetalloworking-Content-RowTable-List-Table"
               :executer-options="stateEquipments.options"
               :items="state.positions"
-              :product-type="productionOperationType"
+              :product-type="StockOrderType.metall"
               :search-value="state.searchString"
               :selected-columns="state.selectedColumns"
               :sort-arr="visibleColumns"
@@ -195,8 +196,6 @@ import Loader from '@/UI/Loader.vue';
 import { IRangeForDatePicker } from '@/utils/interface';
 import useFilters from '@/extensions/filters/use-filter';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
-import { AccordionTypeEnum } from '@/UI/Accordion/enum';
-import Accordion from '@/UI/Accordion/Accordion.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 import {
@@ -214,6 +213,7 @@ import { ITableSettingsItems } from '@/UI/Table/interface';
 import TableSettings from '@/UI/Table/TableSettings.vue';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
+import SectionBlock from '@/UI/Block/SectionBlock.vue';
 
 const router = useRouter();
 const {
@@ -709,7 +709,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     marks:
       item.currentOperation?.marks?.filter(item => !item.ban).map(getMark) ||
       [],
-    timeToPrepare: item.timeToPrepare
+    timeToPrepare: item.timeToPrepare,
+    usedEquipmentsId: item.equipmentIds || []
   };
 };
 

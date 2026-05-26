@@ -73,21 +73,22 @@
             />
           </div>
 
-          <Accordion
+          <SectionBlock
             class="task-by-user__accordion"
             data-testid="TaskByUser-Content-Accordion"
             data-tour-id="TaskByUser-Accordion-Workload"
-            title="Загрузка оборудования"
-            open
-            :type="AccordionTypeEnum.white"
           >
-            <WorkloadExecuterTable
-              class="task-by-user__workload-table"
-              data-testid="TaskByUser-Content-Accordion-WorkloadTable"
-              :executers="stateWorkload.items"
-              :type="StockOrderType.ass"
-            />
-          </Accordion>
+            <template #title>Загрузка оборудования</template>
+
+            <template #default>
+              <WorkloadExecuterTable
+                class="task-by-user__workload-table"
+                data-testid="TaskByUser-Content-Accordion-WorkloadTable"
+                :executers="stateWorkload.items"
+                :type="StockOrderType.ass"
+              />
+            </template>
+          </SectionBlock>
         </div>
 
         <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />
@@ -172,8 +173,6 @@ import { ProductTypeEnum } from '@/utils/enums';
 import { IRangeForDatePicker } from '@/utils/interface';
 import useProductionTask from '@/api/production-task';
 import useFilters from '@/extensions/filters/use-filter';
-import { AccordionTypeEnum } from '@/UI/Accordion/enum';
-import Accordion from '@/UI/Accordion/Accordion.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
 import useWorkloadExecuterTable from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
 import {
@@ -193,6 +192,7 @@ import { ITableSettingsItems } from '@/UI/Table/interface';
 import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
+import SectionBlock from '@/UI/Block/SectionBlock.vue';
 
 const route = useRoute();
 const router = useRouter();

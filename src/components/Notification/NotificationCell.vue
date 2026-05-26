@@ -34,6 +34,7 @@
 <script setup lang="ts">
 import type { NotificationEvent } from '@/types/notification';
 import { useNotificationSettingsStore } from '@/stores/notification-settings';
+import { isRoleNotificationEventEnabled } from '@/utils/helpers/notification-settings';
 
 interface Props {
   domain: string;
@@ -49,13 +50,20 @@ const events: NotificationEvent[] = ['create', 'change', 'ban', 'info'];
  * Возвращает текущее значение переключателя события.
  */
 const getEventValue = (event: NotificationEvent): boolean => {
-  return !!settingsStore.currentSettings[props.domain]?.[props.entity]?.[event];
+  // Читаем новое состояние события через единый helper, чтобы работать только с полем status.
+  return isRoleNotificationEventEnabled(
+    settingsStore.currentSettings,
+    props.domain,
+    props.entity,
+    event
+  );
 };
 
 /**
  * Обновляет текущее значение переключателя события.
  */
 const updateEventValue = (event: NotificationEvent, value: boolean): void => {
+  // Сохраняем переключение через store, чтобы он выставил createdAt/updatedAt.
   settingsStore.updateLocalSettings(props.domain, props.entity, event, value);
 };
 </script>

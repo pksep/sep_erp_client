@@ -49,14 +49,11 @@
                 is-search
                 is-use-anchor
                 :data-testid="`${dataTestid}-Main-Info-Executer-Filter`"
-                :options="
-                  stateEquipment.optionsByTypeOperationId[
-                    state.typeOperationId
-                  ] || []
-                "
+                :options="getMainEquipmentFilterOptions()"
                 @change="
                   (id: string) => handleChangeExecuter(state.operationPosId, id)
                 "
+                @disabled-click="handleDisabledEquipmentOptionClick"
               >
                 <template #body="slotBodyProps">
                   <div
@@ -680,15 +677,6 @@ const unmountResetExecuter = async (operationPosId: number): Promise<void> => {
     .find(item => item.operationPosId === operationPosId);
 
   if (!task) return;
-
-  // Сбрасываем позицию
-  task.executerEntity = null;
-
-  if (operationPosId === state.operationPosId) {
-    state.executerEntity = null;
-  }
-  // Отправляем запрос на свервер на сброс
-  changeEquipmentInPosition(task.operationPosId, null);
 };
 
 /**
@@ -733,6 +721,77 @@ const unmountUserModal = async (userId: string) => {
   }
 };
 
+/**
+ * Возвращает операции текущей позиции ПЗ.
+ *
+ * @returns Список операций текущей позиции или пустой массив.
+ */
+const getCurrentPtOperations = () => {
+  // Ищем группу операций по id текущего ПЗ из основной операции модалки.
+  const currentPt = stateOperationByPt.items.find(
+    item => item.id === state.operationEnitity.ptId
+  );
+
+  // Если группа еще не загружена, блокировать оборудование нечем.
+  return currentPt?.operations || [];
+};
+
+/**
+ * Проверяет, нужно ли заблокировать оборудование в верхнем фильтре.
+ *
+ * @param equipmentId - Id оборудования из option.
+ * @returns true, если оборудование выбрано в другой операции текущей позиции.
+ */
+const isMainEquipmentOptionDisabled = (equipmentId: number): boolean => {
+  // Для не metall-режима правило блокировки оборудования не применяется.
+  if (props.entityType !== StockOrderType.metall) return false;
+
+  // Текущее оборудование открытой операции должно оставаться доступным.
+  if (state.executerEntity?.id === equipmentId) return false;
+
+  // Блокируем станок, если он уже выбран в другой операции текущей позиции.
+  return getCurrentPtOperations().some(
+    operation =>
+      operation.operationPosId !== state.operationPosId &&
+      operation.equipmentId === equipmentId
+  );
+};
+
+/**
+ * Возвращает options оборудования для верхнего фильтра с disabled-статусом.
+ *
+ * @returns Options оборудования с учетом занятости внутри текущей позиции.
+ */
+const getMainEquipmentFilterOptions = () => {
+  // Берем options по типу текущей операции модалки.
+  const equipmentOptions =
+    stateEquipment.optionsByTypeOperationId[state.typeOperationId] || [];
+
+  // Создаем новый массив, чтобы disabled пересчитывался при изменениях операций.
+  return equipmentOptions.map(option => ({
+    ...option,
+    // Сохраняем внешний disabled и добавляем запрет по занятости оборудования.
+    disabled: option.disabled || isMainEquipmentOptionDisabled(+option.key)
+  }));
+};
+
+/**
+ * Показывает предупреждение при клике по заблокированному оборудованию.
+ *
+ * @param equipmentId - Id оборудования, по которому кликнул пользователь.
+ */
+const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
+  // Находим название оборудования в кеше фильтра или используем общий текст.
+  const equipmentLabel = getEquipmentById(equipmentId)?.name || 'Оборудование';
+
+  // Показываем причину, почему option недоступна для выбора.
+  showMessage(
+    '',
+    `Нельзя выбрать ${equipmentLabel}, т.к. используется в другой операции`,
+    'w'
+  );
+};
+
 const handleChangeExecuter = async (
   operationPosId: number,
   executerId: string
@@ -760,6 +819,7 @@ const handleChangeExecuter = async (
 
     if (!task) return;
 
+    task.equipmentId = +executerId;
     task.executerEntity = {
       id: +executerId,
       label: executer.name
@@ -850,10 +910,12 @@ const changeEquipmentInPosition = async (
   equipmentId: number | null
 ): Promise<void> => {
   try {
-    state.loader = true;
     await fetchSetEquipmentToProductionTaskItem(operationPosId, equipmentId);
-  } finally {
-    state.loader = false;
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
   }
 };
 
@@ -862,13 +924,15 @@ const changeResponsibleInPosition = async (
   responsibleId: number | null
 ): Promise<void> => {
   try {
-    state.loader = true;
     await fetchSetResponsibleToProductionTaskItem({
       productionPosId: operationPosId,
       userId: responsibleId
     });
-  } finally {
-    state.loader = false;
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
   }
 };
 

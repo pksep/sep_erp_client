@@ -221,7 +221,8 @@ export default {
     hourlyRate: 'Стоимость норма-часа',
     settings: 'Сохранение баз данных, настроек, истории действий',
     action: 'История изменений',
-    notifications: 'Настройки уведомлений'
+    notifications: 'Настройки уведомлений',
+    exception: 'Исключения'
   },
   leftMenu: {
     generalPage: 'Главная',
@@ -1034,7 +1035,7 @@ export default {
       status: {
         [EnumOrderSuppliersItemStatus.shipped]: 'Отгружено',
         [EnumOrderSuppliersItemStatus.archive]: 'В архиве',
-        [EnumOrderSuppliersItemStatus.onTheWay]: 'В пути',
+        [EnumOrderSuppliersItemStatus.ordered]: 'В пути',
         [EnumOrderSuppliersItemStatus.overdue]: 'Просрочено'
       }
     }

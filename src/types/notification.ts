@@ -86,13 +86,27 @@ export interface INotification {
 }
 
 /**
+ * Состояние конкретного события уведомления в настройках роли.
+ */
+export interface IRoleNotificationEventState {
+  status: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Набор событий для одной сущности в рамках настроек роли.
+ */
+export interface IRoleNotificationEntitySettings {
+  [event: string]: IRoleNotificationEventState;
+}
+
+/**
  * Матрица настроек уведомлений по доменам, сущностям и событиям.
  */
 export interface IRoleNotificationSettings {
   [domain: string]: {
-    [entity: string]: {
-      [event: string]: boolean;
-    };
+    [entity: string]: IRoleNotificationEntitySettings;
   };
 }
 

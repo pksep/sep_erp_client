@@ -52,7 +52,7 @@
               }"
               :colspan="timeColumnItems.length"
             >
-              Время выполнения ч.
+              Время выполнения ч/мин.
             </YTableTh>
           </template>
         </YHeadTableRow>
@@ -257,9 +257,9 @@
       @unmount-close="unmountCloseModal"
     />
     <ModalDetal
-      v-if="state.openDetal"
       :id="state.selectDetal?.id"
       :data-testid="`OperationTableProduction-ModalDetal${state.selectDetal?.id}`"
+      :open="state.openDetal"
       @unmount-close="unmountCloseModal"
     />
 
@@ -1557,11 +1557,8 @@ const resultRowCells = computed<OperationResultRowCell[]>(() => {
 
 const state = reactive({
   selectCbed: null,
-  cbedModalKey: null,
   selectProduct: null,
-  productModalKey: null,
   selectDetal: null,
-  detalModalKey: null,
   pathCDN: computed(() => PATH_TO_FILE_CDN),
   openPopover: {},
 
@@ -1900,9 +1897,9 @@ const handleSearch = (val: string) => {
 const openModal = item => {
   // Для МО всегда открывается карточка детали.
   if (props.workingType === StockOrderType.metall) {
+    console.log('item', item);
     state.openDetal = true;
     state.selectDetal = item?.entity;
-    state.detalModalKey = random(1, 999);
     return;
   }
 
@@ -1910,13 +1907,11 @@ const openModal = item => {
   if (item?.type_izd === ActionEntityTypes.cbed) {
     state.openCbed = true;
     state.selectCbed = item?.entity;
-    state.cbedModalKey = random(1, 999);
   }
 
   if (item?.type_izd === ActionEntityTypes.product) {
     state.openProduct = true;
     state.selectProduct = item?.entity;
-    state.productModalKey = random(1, 999);
   }
 };
 

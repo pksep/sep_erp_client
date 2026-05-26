@@ -5,6 +5,7 @@ import { ActionEntityTypes } from '@pksep/zod-shared';
 interface ITableSpecification {
   entities: any[];
   title: string;
+  type?: ActionEntityTypes;
 }
 
 export interface ISpecificationProps extends IDataTestidProp {

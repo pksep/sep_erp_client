@@ -490,6 +490,54 @@ const isCollapsedDiffHidden = (): boolean => {
 };
 
 /**
+ * Проверяет, что текст внутри элемента реально обрезан браузером.
+ *
+ * @param element DOM-элемент с `ellipsis` или ограниченной шириной.
+ * @returns `true`, если содержимое не помещается в видимую область элемента.
+ */
+const isElementTextOverflowing = (element: HTMLElement): boolean => {
+  return (
+    Math.ceil(element.scrollWidth) >
+      Math.ceil(element.clientWidth) +
+        COLLAPSED_DESCRIPTION_OVERFLOW_TOLERANCE ||
+    Math.ceil(element.scrollHeight) >
+      Math.ceil(element.clientHeight) + COLLAPSED_DESCRIPTION_OVERFLOW_TOLERANCE
+  );
+};
+
+/**
+ * Проверяет, что collapsed preview diff содержит значения,
+ * которые обрезаны `ellipsis` и требуют раскрытия карточки.
+ *
+ * @returns `true`, если хотя бы одно preview-значение скрыто не полностью.
+ */
+const hasCollapsedDiffPreviewEllipsis = (): boolean => {
+  const collapsedDiffPreviewEl = collapsedDiffPreviewRef.value;
+
+  if (!collapsedDiffPreviewEl) {
+    return false;
+  }
+
+  const previewHeaderLine = collapsedDiffPreviewEl.querySelector<HTMLElement>(
+    ':scope > .modal-notification-diff-preview__line:not(.modal-notification-diff-preview__line--row)'
+  );
+
+  if (previewHeaderLine && isElementTextOverflowing(previewHeaderLine)) {
+    return true;
+  }
+
+  const previewValueElements = Array.from(
+    collapsedDiffPreviewEl.querySelectorAll<HTMLElement>(
+      '.modal-notification-diff-preview__value--before, .modal-notification-diff-preview__value--after'
+    )
+  );
+
+  return previewValueElements.some(element => {
+    return isElementTextOverflowing(element);
+  });
+};
+
+/**
  * Возвращает количество верхнеуровневых строк в collapsed preview diff.
  *
  * @returns Число строк preview, которые реально отображаются в карточке.
@@ -515,7 +563,8 @@ const getCollapsedDiffPreviewLinesCount = (): number => {
 const getCollapsedDiffPreviewLineHeight = (element: HTMLElement): number => {
   const elementStyles = getComputedStyle(element);
   const lineHeight =
-    getPxNumber(elementStyles.lineHeight) || getPxNumber(elementStyles.fontSize);
+    getPxNumber(elementStyles.lineHeight) ||
+    getPxNumber(elementStyles.fontSize);
   const verticalPadding =
     getPxNumber(elementStyles.paddingTop) +
     getPxNumber(elementStyles.paddingBottom);
@@ -620,6 +669,7 @@ const checkOverflow = (): void => {
       const collapsedDiffPreviewHeight = getCollapsedDiffPreviewHeight();
       const collapsedDiffPreviewLinesCount =
         getCollapsedDiffPreviewLinesCount();
+      const hasCollapsedDiffPreviewOverflow = hasCollapsedDiffPreviewEllipsis();
 
       collapsedDescriptionHeight.value = getSafeCollapsedHeight(
         collapsedDiffPreviewHeight,
@@ -629,7 +679,8 @@ const checkOverflow = (): void => {
       isOverflowing.value =
         collapsedDiffPreviewLinesCount > COLLAPSED_DESCRIPTION_LINES_COUNT ||
         collapsedPreviewContainsTable.value ||
-        isCollapsedDiffHidden();
+        isCollapsedDiffHidden() ||
+        hasCollapsedDiffPreviewOverflow;
 
       if (!isOverflowing.value) {
         isExpanded.value = false;
@@ -1063,7 +1114,7 @@ watch(
 .modal-notification-chevron-overlay {
   position: absolute;
   right: 0;
-  bottom: 0;
+  bottom: 2px;
   z-index: 4;
   height: 22px;
   width: 22px;
