@@ -71,5 +71,5 @@ export interface ITableSettingsEmits<T extends string | number> {
 }
 
 export interface ITableThSortEmits {
-  (e: 'unmount-change'): void;
+  (e: 'unmount-change', value: boolean | undefined): void;
 }

@@ -64,13 +64,18 @@
           Заказано на производстве
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.orderedByProduction]
+              .sortDesc
+          "
           class="table-complect__th table-complect__th_ordered-pt"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-OrderedPT`"
+          @unmount-change="handleChangeSort"
         >
           Заказано по ПЗ
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="table-complect__th table-complect__th_date-urgency"
@@ -80,18 +85,28 @@
           Начало работ
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.calculatedCreateTime]
+              .sortDesc
+          "
           class="table-complect__th table-complect__th_required-time"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
+          @unmount-change="handleChangeSort"
         >
           Требуемое время готовности
-        </YTableTh>
+        </TableThSort>
 
         <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.calculateNeedsTime]
+              .sortDesc
+          "
           class="table-complect__th table-complect__th_estimate-date"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
+          @unmount-change="handleChangeSort"
         >
           Расчётная дата изготовления
         </TableThSort>
@@ -721,7 +736,7 @@
           :id="state.selectedId"
           :key="state.keyModal"
           :data-testid="`${props.dataTestid}-ModalShipmentsToIzed${state.keyModal}`"
-          :type="PositionItemType[props.type]"
+          :type="IzdType[PositionItemType[props.type]]"
           @unmount-close="unmountCloseModal"
         />
 
@@ -779,7 +794,8 @@ import {
   ActionEntityTypes,
   IzdType,
   ModelComment,
-  PositionItemType
+  PositionItemType,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -800,6 +816,7 @@ import getStartTimeClass, {
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { Table } from '@pksep/yui';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
@@ -877,6 +894,13 @@ const state = reactive<{
   keyModal: number;
   selectedCommentEntity: any;
   searchValue: string;
+  sortColumns: Record<
+    Exclude<
+      ProductionPlanSortField,
+      ProductionPlanSortField.warehouseReadinessDate
+    >,
+    ITableSortThItem<ProductionPlanSortField>
+  >;
 }>({
   isShowCbed: false,
   isShowProduct: false,
@@ -891,7 +915,23 @@ const state = reactive<{
   selectedId: null,
   keyModal: 0,
   selectedCommentEntity: null,
-  searchValue: props.searchValue
+  searchValue: props.searchValue,
+  sortColumns: {
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined
+    },
+
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: undefined
+    },
+
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined
+    }
+  }
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
@@ -1005,6 +1045,16 @@ const getItemsWithAction = (
   };
 };
 
+const handleChangeSort = (): void => {
+  const sortItems: ITableSortThItem<
+    Exclude<
+      ProductionPlanSortField,
+      ProductionPlanSortField.warehouseReadinessDate
+    >
+  >[] = Object.values(state.sortColumns);
+  emit('unmount-sort', sortItems);
+};
+
 const init = (): void => {
   const oldSelectedIds: number[] = JSON.parse(
     JSON.stringify(selectedIds.value)
@@ -1069,7 +1119,7 @@ th.table-complect__th {
 .table-complect__th_date-shipment,
 .table-complect__th_ordered-pt,
 .table-complect__th_required-time {
-  width: 100px;
+  width: 110px;
 }
 
 .table-complect__th_ordered {

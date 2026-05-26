@@ -1,5 +1,4 @@
-import { ITableItemPopover } from '@/UI/interfaces/interfaces';
-import { IStateEntity } from '@/utils/interface';
+import { ITableItemPopover, ITableItemState } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { StockOrderType, WorkingItemType } from '@pksep/zod-shared';
 import { IRangeForDatePicker } from '@pksep/yui';
@@ -96,7 +95,7 @@ export interface ITableProductionResultWorkProps extends IDataTestidProp {
   range?: IRangeForDatePicker;
 }
 
-export interface IProductionTaskPosition extends IStateEntity {
+export interface IProductionTaskPosition extends ITableItemState {
   id: number;
   idx: number;
   entityId: number;

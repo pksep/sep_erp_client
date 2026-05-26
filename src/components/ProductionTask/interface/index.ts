@@ -4,13 +4,13 @@ import {
   IAttentionState,
   IDiscontinuedState,
   ITableEmit,
+  ITableItemState,
   ITableProps,
   ITableSelectProps,
   ITableSortProps,
   IYModal
 } from '@/UI/interfaces/interfaces';
 import { ProductTypeEnum } from '@/utils/enums';
-import { IStateEntity } from '@/utils/interface';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   IzdType,
@@ -90,7 +90,7 @@ export interface IExecutiveTableItemAbstact {
   label: string;
 }
 
-export interface IExecutiveTableItemNew extends IStateEntity {
+export interface IExecutiveTableItemNew extends ITableItemState {
   id: number;
   idx: number;
   assembleId?: number;

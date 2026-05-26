@@ -4,7 +4,8 @@ import { IDataTestidProp } from '@/utils/types/types';
 import {
   ActionEntityTypes,
   EnumCompanyType,
-  ModelComment
+  ModelComment,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 import { IComment } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { VNodeChild } from 'vue';
@@ -72,6 +73,12 @@ export interface ITableEmit {
   (e: 'unmount-paginate', isCanPaginate: boolean): void;
 }
 
+export interface ITableSortEmit<
+  T extends ProductionPlanSortField = ProductionPlanSortField
+> {
+  (e: 'unmount-sort', list: ITableSortThItem<T>[]): void;
+}
+
 export interface ITableSelectEmit {
   (e: 'unmount-select', ids: number[]): void;
 }
@@ -92,6 +99,13 @@ export interface ITableItemPopover {
 
 export interface ITableItemState extends IAttentionState, IDiscontinuedState {
   isLink?: boolean;
+}
+
+export interface ITableSortThItem<
+  T extends string | number = ProductionPlanSortField
+> {
+  sortField: T;
+  sortDesc: boolean | undefined;
 }
 
 export interface IAttentionState {

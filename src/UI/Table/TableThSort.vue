@@ -6,39 +6,58 @@
       </div>
 
       <template v-if="sortAsc === true">
-        <YIcon
-          class="table-th-sort__icon"
-          height="16"
-          name="asc"
-          width="16"
-          @click="handleClickSort"
-        />
+        <YTooltip
+          class="table-th-sort__tooltip"
+          hint="Сортировка по возрастанию"
+          position="top-center"
+        >
+          <YIcon
+            class="table-th-sort__icon"
+            height="16"
+            name="asc"
+            width="16"
+            @click="handleClickSort"
+          />
+        </YTooltip>
       </template>
 
       <template v-else-if="sortAsc === false">
-        <YIcon
-          class="table-th-sort__icon"
-          height="16"
-          name="desc"
-          width="16"
-          @click="handleClickSort"
-        />
+        <YTooltip
+          class="table-th-sort__tooltip"
+          hint="Сортировка по убыванию"
+          position="top-center"
+        >
+          <YIcon
+            class="table-th-sort__icon"
+            height="16"
+            name="desc"
+            width="16"
+            @click="handleClickSort"
+          />
+        </YTooltip>
       </template>
 
       <template v-else-if="sortAsc === undefined">
-        <YIcon
-          class="table-th-sort__icon"
-          height="16"
-          name="reset"
-          width="16"
-          @click="handleClickSort"
-        />
+        <YTooltip
+          class="table-th-sort__tooltip"
+          hint="Сортировка по умолчанию"
+          position="top-center"
+        >
+          <YIcon
+            class="table-th-sort__icon"
+            height="16"
+            name="reset"
+            width="16"
+            @click="handleClickSort"
+          />
+        </YTooltip>
       </template>
     </div>
   </YTableTh>
 </template>
 
 <script setup lang="ts">
+import { ITableThSortEmits } from '@/UI/Table/interface';
 import { IDataTestidProp } from '@/utils/types/types';
 
 defineOptions({
@@ -46,6 +65,8 @@ defineOptions({
 });
 
 defineProps<IDataTestidProp>();
+
+const emits = defineEmits<ITableThSortEmits>();
 
 const sortAsc = defineModel<boolean | undefined>({
   default: undefined
@@ -59,7 +80,32 @@ const handleClickSort = (): void => {
   } else if (sortAsc.value === false) {
     sortAsc.value = undefined;
   }
+
+  emits('unmount-change', sortAsc.value);
 };
 </script>
 
-<style scoped></style>
+<style scoped>
+table th.table-th-sort {
+  position: relative;
+  padding-right: 18px;
+}
+.table-th-sort__container {
+  display: flex;
+}
+
+.table-th-sort__content {
+}
+
+.table-th-sort__tooltip {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+}
+
+.table-th-sort__icon {
+  color: var(--primary-color);
+
+  cursor: pointer;
+}
+</style>

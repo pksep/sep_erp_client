@@ -57,6 +57,7 @@
               :type="IzdType.product"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
+              @unmount-sort="unmountChangeSortTh"
             />
           </div>
         </div>
@@ -86,7 +87,8 @@ const {
   fetchComplects,
   state: stateTable,
   callPagination,
-  staticSelectOrderIds
+  staticSelectOrderIds,
+  unmountChangeSortTh
 } = useAssembleComplectTable(IzdType.product, {
   decorators: {
     fetch: calle => {
