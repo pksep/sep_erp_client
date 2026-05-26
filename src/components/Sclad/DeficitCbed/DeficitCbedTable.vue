@@ -52,12 +52,18 @@
           Наименование
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortedThColumns[
+              ProductionPlanSortField.warehouseReadinessDate
+            ].sortDesc
+          "
           class="deficit-cbed-table__th deficit-cbed-table__th_date-ready"
           :data-testid="`${dataTestid}-HeadRow-ThDateShipment`"
+          @unmount-change="handleChangeSortTh"
         >
           Дата плановой готовности склада
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="deficit-cbed-table__th deficit-cbed-table__th_date-shipment"
@@ -445,14 +451,20 @@ import {
   IDeficitCbedTableProps
 } from '@/components/Sclad/DeficitCbed/interface/interface';
 import usePopover from '@/extensions/popover/use-popover';
-import { ITableItemPopover } from '@/UI/interfaces/interfaces';
+import {
+  ITableItemPopover,
+  ITableSortThItem
+} from '@/UI/interfaces/interfaces';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 import {
   EntityTypes,
   IzdType,
   ModelStockOrder,
-  ModelStockOrderItem
+  ModelStockOrderItem,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
+import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import {
   computed,
   defineAsyncComponent,
@@ -496,6 +508,10 @@ const state = reactive<{
   isShowOrderModal: boolean;
   isShowBelongModal: boolean;
   description: string;
+  sortedThColumns: Record<
+    TWarehouseReadinessSortField,
+    ITableSortThItem<TWarehouseReadinessSortField>
+  >;
 }>({
   items: [],
   selectedItems: [],
@@ -506,7 +522,13 @@ const state = reactive<{
   isShowDescriptionModal: false,
   isShowOrderModal: false,
   isShowBelongModal: false,
-  description: ''
+  description: '',
+  sortedThColumns: {
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.warehouseReadinessDate
+    }
+  }
 });
 
 const isDisabledAllSelected = computed(() => {
@@ -519,6 +541,14 @@ const unmountSearch = (value: string): void => {
 
 const unmountPaginate = (value: boolean): void => {
   emit('unmount-paginate', value);
+};
+
+/**
+ * Передает выбранные правила сортировки родительскому компоненту.
+ */
+const handleChangeSortTh = (): void => {
+  // Отправляем массив правил в том же формате, который принимает API.
+  emit('unmount-sort', Object.values(state.sortedThColumns));
 };
 
 const unmountDeleteStockOrder = (stockOrder: ModelStockOrder): void => {

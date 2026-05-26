@@ -6,10 +6,14 @@ import {
   ITableItemPopover,
   ITableItemSelected,
   ITableLoadProps,
-  ITableProps
+  ITableProps,
+  ITableSortEmit
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { EntityCommonSpecificationArray } from '@pksep/zod-shared';
+import {
+  EntityCommonSpecificationArray,
+  ProductionPlanSortField
+} from '@pksep/zod-shared';
 
 export interface IDeficitCbedTableProps
   extends ITableProps,
@@ -20,7 +24,13 @@ export interface IDeficitCbedTableProps
 
 export interface IDeficitCbedTableEmit
   extends ITableEmit,
-    IModalStockOrderSubEmit {
+    IModalStockOrderSubEmit,
+    ITableSortEmit<
+      Extract<
+        ProductionPlanSortField,
+        ProductionPlanSortField.warehouseReadinessDate
+      >
+    > {
   (e: 'unmount-select', items: IDeficitCbedTableItem[]): void;
 }
 

@@ -14,8 +14,10 @@ import useFilters from '@/extensions/filters/use-filter';
 import { ISwtichItem } from '@/extensions/interface/interface';
 import { useEdizmStore } from '@/stores/edizm';
 import { useShipmentStore } from '@/stores/shipments';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
+import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import { handleScroll } from '@/utils/pagination';
 import { $tt } from '@/utils/translate';
 import {
@@ -30,6 +32,7 @@ import {
   ModelMaterial,
   ModelShipments,
   OrderTypeEnum,
+  ProductionPlanSortField,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
@@ -135,6 +138,7 @@ const useDeficitMaterialTable = (
     entitySubtypeId: number | undefined;
     loader: boolean;
     isPaginating: boolean;
+    sortedThColumns: ITableSortThItem<TWarehouseReadinessSortField>[];
   }>({
     originItems: [],
     items: [],
@@ -161,6 +165,12 @@ const useDeficitMaterialTable = (
     entityTypeId: options?.filters?.entityTypeId || undefined,
     isPaginating: false,
     loader: false,
+    sortedThColumns: [
+      {
+        sortDesc: undefined,
+        sortField: ProductionPlanSortField.warehouseReadinessDate
+      }
+    ],
     statusWorkings: [
       {
         label: 'Заказано',
@@ -210,7 +220,8 @@ const useDeficitMaterialTable = (
       () => state.shipmentsIds,
       () => state.stockIds,
       () => state.entityTypeId,
-      () => state.entitySubtypeId
+      () => state.entitySubtypeId,
+      () => state.sortedThColumns
     ],
     async () => {
       setPath();
@@ -315,7 +326,8 @@ const useDeficitMaterialTable = (
         typeMaterialIds,
         subTypeMaterialIds,
         searchString: state.searchValue,
-        page: state.page
+        page: state.page,
+        sort: state.sortedThColumns
       });
 
       state.originItems = state.originItems.concat(
@@ -382,7 +394,11 @@ const useDeficitMaterialTable = (
   };
 
   const getTableMaterialDeficitItem = (
-    material: ModelMaterial & { myQuantity?: number; shipment?: ModelShipments }
+    material: ModelMaterial & {
+      myQuantity?: number;
+      shipment?: ModelShipments;
+      warehouseReadinessDate?: string | null;
+    }
   ): IDeficitMaterialItem => {
     const units: IDeficitMaterialUnitItem[] = [];
     const unit = getBaseUnit(material);
@@ -402,6 +418,10 @@ const useDeficitMaterialTable = (
       id: material.id,
       name: material.name,
       attention: material.attention,
+      warehouseReadinessDate: getLocalDate(
+        material.warehouseReadinessDate,
+        '-'
+      ),
       dateShipment: getLocalDate(material?.shipment?.date_shipments, '-'),
       description: material.description,
       primaryUnitId: unit.unitTypeId,
@@ -494,6 +514,17 @@ const useDeficitMaterialTable = (
     state.selectedStatusWorking = value[0];
   };
 
+  /**
+   * Обрабатывает изменение сортировки таблицы.
+   * @param items правила сортировки, выбранные в заголовке таблицы
+   */
+  const unmountChangeSortTh = async (
+    items: ITableSortThItem<TWarehouseReadinessSortField>[]
+  ): Promise<void> => {
+    // Сохраняем выбранные правила, чтобы следующий запрос ушел с актуальной сортировкой.
+    state.sortedThColumns = items;
+  };
+
   /* Получение id выбранных заказов в фильтре заказа
    */
   const unmountSelectOrderFilter = (ids: number[]): void => {
@@ -581,6 +612,7 @@ const useDeficitMaterialTable = (
     unmountChangeEntityType,
     unmountChangeEntitySubType,
     unmountChangeStatusWorking,
+    unmountChangeSortTh,
     unmountSelectOrderFilter,
     unmountChangeTypeOrderFilter,
     unmountSelectEntityType,
