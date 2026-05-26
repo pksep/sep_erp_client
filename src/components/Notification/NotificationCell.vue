@@ -23,6 +23,7 @@
         <YToggle
           type="large"
           :data-testid="`NotificationCell-Event-${event}-Toggle`"
+          :disabled="disabled"
           :model-value="getEventValue(event)"
           @update:model-value="value => updateEventValue(event, value)"
         />
@@ -39,6 +40,7 @@ import { isRoleNotificationEventEnabled } from '@/utils/helpers/notification-set
 interface Props {
   domain: string;
   entity: string;
+  disabled?: boolean;
 }
 
 const props = defineProps<Props>();
@@ -63,6 +65,8 @@ const getEventValue = (event: NotificationEvent): boolean => {
  * Обновляет текущее значение переключателя события.
  */
 const updateEventValue = (event: NotificationEvent, value: boolean): void => {
+  if (props.disabled) return;
+
   // Сохраняем переключение через store, чтобы он выставил createdAt/updatedAt.
   settingsStore.updateLocalSettings(props.domain, props.entity, event, value);
 };

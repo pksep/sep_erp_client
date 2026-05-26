@@ -195,8 +195,16 @@
             <template #default>{{ $tt('settings.action') }}</template>
           </Card>
         </router-link>
-
         <router-link
+          v-if="
+            state.hasRoleAcess('settings', 'read', 'notifications', true) ||
+            state.hasRoleAcess(
+              'settings',
+              'changeEverything',
+              'notifications',
+              true
+            )
+          "
           data-testid="SettingsPage-Link-Notifications"
           data-tour-id="SettingsPage-Link-Notifications"
           :to="{ name: 'notifications' }"
