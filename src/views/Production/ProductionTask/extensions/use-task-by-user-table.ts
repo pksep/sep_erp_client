@@ -1,0 +1,534 @@
+import {
+  IExecutiveBodyTotalProps,
+  IExecutiveContentItem,
+  IExecutiveMark,
+  IShortOperationItem
+} from '@/components/ProductionTask/interface';
+import useProductionTask from '@/api/production-task';
+import useFilters from '@/extensions/filters/use-filter';
+import useCalendar from '@/extensions/use-calendar';
+import { showMessage } from '@/utils';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeMinutes } from '@/utils/date/default-date';
+import { ProductTypeEnum } from '@/utils/enums';
+import { IRangeForDatePicker } from '@/utils/interface';
+import { handleScroll } from '@/utils/pagination';
+import { getTimeFromMinute } from '@/utils/time';
+import {
+  ITaskByUserResponse,
+  ITaskByUserTableOptions,
+  TaskByUserPosition
+} from '@/views/Production/ProductionTask/interfaces/task-by-user-table';
+import { isClientError } from '@pksep/reqi';
+import {
+  IzdType,
+  ModelMarks,
+  ModelOperation,
+  ModelUser,
+  ProductionOperationType,
+  StockOrderType,
+  worksHors
+} from '@pksep/zod-shared';
+import { reactive } from 'vue';
+import { useRoute } from 'vue-router';
+
+/**
+ * Создает пустые итоговые значения таблицы.
+ * @returns Итоговые значения для футера таблицы.
+ */
+const createEmptyTotalInfo = (): IExecutiveBodyTotalProps => {
+  // Возвращаем новый объект, чтобы разные таблицы не делили ссылку.
+  return {
+    deficitTime: 0,
+    remaining: 0,
+    remainingForPt: 0,
+    timeToPrepare: 0
+  };
+};
+
+/**
+ * Возвращает UI-тип сущности по entityType из API.
+ * @param item - Строка производственного задания из API.
+ * @returns Пара типа сущности и текстового обозначения.
+ */
+const getType = (item: TaskByUserPosition): [IzdType, ProductTypeEnum] => {
+  // Деталь отображается как деталь.
+  if (item.entityType === IzdType.detal) {
+    return [IzdType.detal, ProductTypeEnum.detal];
+  }
+
+  // Сборочная единица отображается как СБ.
+  if (item.entityType === IzdType.cbed) {
+    return [IzdType.cbed, ProductTypeEnum.cbed];
+  }
+
+  // Изделие отображается как изделие.
+  if (item.entityType === IzdType.product) {
+    return [IzdType.product, ProductTypeEnum.product];
+  }
+
+  // Неизвестный тип безопасно показываем как деталь.
+  return [IzdType.detal, ProductTypeEnum.detal];
+};
+
+/**
+ * Возвращает первую дату отгрузки сущности.
+ * @param entity - Строка производственного задания из API.
+ * @returns Дата отгрузки или прочерк.
+ */
+const returnFirstDate = (entity: TaskByUserPosition): string => {
+  // В старых ответах дата может лежать в shipment, поэтому читаем поле осторожно.
+  const shipment = entity.shipment;
+
+  // Форматируем дату в локальный формат для таблицы.
+  return getLocalDate(shipment?.date_shipments, '-');
+};
+
+/**
+ * Преобразует операцию API в короткое описание для ячейки таблицы.
+ * @param dataOperation - Операция из API.
+ * @param myQuantity - Количество по производственному заданию.
+ * @param remaining - Остаток по операции.
+ * @param isHasMaterial - Признак наличия материала.
+ * @returns Описание операции для ExecutiveContent.
+ */
+const getOperation = (
+  dataOperation: ModelOperation & {
+    calculateNeedsTime?: string;
+    countCreated?: number;
+    fullName?: string;
+    isCorrectDate?: boolean;
+    startTime?: string;
+  },
+  myQuantity: number,
+  remaining: number,
+  isHasMaterial: boolean
+): IShortOperationItem => {
+  // Собираем только поля, которые нужны таблице.
+  return {
+    id: dataOperation.id,
+    typeOperationId: Number(dataOperation.name),
+    name: String(dataOperation.fullName || dataOperation.name),
+    complited: dataOperation.countCreated || 0,
+    total: myQuantity,
+    dateExecute: dataOperation.calculateNeedsTime,
+    executionTime: worksHors(dataOperation, remaining),
+    mainTime: dataOperation.mainTime,
+    isCorrectDate: !!dataOperation.isCorrectDate,
+    isHasMaterial,
+    startTime: dataOperation.startTime
+  };
+};
+
+/**
+ * Возвращает время изготовления по основной операции.
+ * @param item - Строка производственного задания из API.
+ * @returns Время изготовления в формате ч/мин.
+ */
+const getTimeToProduction = (item: TaskByUserPosition): string => {
+  // Основная операция может отсутствовать в неполных ответах.
+  const operation = item.mainOperation;
+
+  // Без операции показываем нулевое время.
+  if (!operation) return getTimeFromMinute(0);
+
+  // Считаем время по общей формуле из zod-shared.
+  const timeInMinute = worksHors(operation, item.myQuantity);
+
+  // Отдаем уже отформатированное значение.
+  return getTimeFromMinute(timeInMinute);
+};
+
+/**
+ * Преобразует отметку API в формат ExecutiveContent.
+ * @param mark - Отметка о выполнении из API.
+ * @returns Отметка для строки таблицы.
+ */
+const getMark = (mark: ModelMarks): IExecutiveMark => {
+  // Перекладываем поля отметки в формат таблицы.
+  return {
+    id: mark.id,
+    countComplited: mark.kol,
+    dateExecution: getLocalDate(mark.date_build),
+    timeExecution: getTimeMinutes(mark.execution_time)
+  };
+};
+
+/**
+ * Преобразует строку API в строку ExecutiveContent.
+ * @param position - Строка производственного задания из API.
+ * @returns Строка таблицы производственных заданий.
+ */
+const getProductionTaskProps = (
+  position: TaskByUserPosition
+): IExecutiveContentItem => {
+  // Получаем типы для бейджа таблицы.
+  const [type, typeLabel] = getType(position);
+
+  // Маппинг типа позиции в тип производственной операции.
+  const operationTypeAssign = {
+    [StockOrderType.ass]: ProductionOperationType.assembly,
+    [StockOrderType.metall]: ProductionOperationType.metalworking
+  };
+
+  // Возвращаем полную строку для ExecutiveContent.
+  return {
+    id: position.productionItemId,
+    numberTask: `№ ${position.productionTaskId} от ${getLocalDate(position.productionTaskCreatedAt, '-')}`,
+    dateExecution: getLocalDate(position.productionTaskDueData, '-'),
+    fabricationTime: String(
+      position.metalloworkingTime + position.assembleTime
+    ),
+    productionTaskId: position.productionTaskId,
+    idxByCurrentUser: position.idxByCurrentUser,
+    createTimeMax: position.timeToPrepare,
+    productionOperationpositionId: position.productionOperationPositionId,
+    productionTaskDescription: position.productionTaskDescription,
+    operationPositionId: position.operationPositionId || 0,
+    type,
+    typeLabel,
+    entityId: position.entity.id,
+    description: position.entity?.description,
+    shipmentId: position.shipment_id || 0,
+    designation: position.entity?.designation,
+    name: position.entity?.name,
+    attention: position.entity?.attention || false,
+    discontinued: position.entity?.discontinued || false,
+    image: position.entity?.avaPath,
+    dateShipment: returnFirstDate(position),
+    countByProductionTask: position.myQuantity,
+    operation: position.operationQuantity || 0,
+    operationArr:
+      position.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
+    remaining: position.remainingByProductionTask,
+    currentOperation: position.mainOperation
+      ? getOperation(
+          position.mainOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
+      : null,
+    prevOperation: position.prevOperation
+      ? getOperation(
+          position.prevOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
+      : null,
+    nextOperation: position.nextOperation
+      ? getOperation(
+          position.nextOperation,
+          position.myQuantity,
+          position.myQuantity,
+          false
+        )
+      : null,
+    marks: position.mainOperation?.marks?.map(getMark) || [],
+    timeToPrepare: getTimeToProduction(position),
+    operationPosId: position.operationPosId || 0,
+    productionOperationType: operationTypeAssign[position.operationPosType],
+    responsibleUser: position.responsibleUser,
+    startTime: position.startTime
+      ? getLocalDateAndTime(position.startTime, true)
+      : '-',
+    calculatedTime: String(position.planReadyTime || ''),
+    requiredTime: String(position.calculatedCreateTime || ''),
+    deltaTime: String(position.deltaTime)
+  };
+};
+
+/**
+ * Создает независимую модель таблицы заданий по пользователю.
+ * @param options - Настройки фильтра расчета и query-ключей.
+ * @returns State и методы управления таблицей.
+ */
+const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
+  const route = useRoute();
+  const { setQueries } = useFilters();
+  const { fetchGetTaskByUser, fetchSetResponsibleToProductionTaskItem } =
+    useProductionTask();
+
+  // Начальный диапазон приходит из query конкретной таблицы.
+  const defaultRange: IRangeForDatePicker = {
+    start: options.filters.startDate
+      ? new Date(options.filters.startDate)
+      : null,
+    end: options.filters.endDate ? new Date(options.filters.endDate) : null
+  };
+
+  // useCalendar хранит range и нормализует изменения от YCalendar.
+  const { range, handleChange: handleChangeRange } = useCalendar({
+    defaultRange
+  });
+
+  const state = reactive<{
+    data: ITaskByUserResponse;
+    isScrolling: boolean;
+    itemsCount: number;
+    loader: boolean;
+    page: number;
+    positions: IExecutiveContentItem[];
+    searchString: string;
+    totalInfo: IExecutiveBodyTotalProps;
+  }>({
+    data: {
+      positions: [],
+      user: { login: '' } as ModelUser
+    },
+    isScrolling: false,
+    itemsCount: 0,
+    loader: false,
+    page: 0,
+    positions: [],
+    searchString: options.filters.q || '',
+    totalInfo: createEmptyTotalInfo()
+  });
+
+  /**
+   * Возвращает taskId из текущего маршрута.
+   * @returns Id производственного задания или null.
+   */
+  const getTaskId = (): number | null => {
+    // Строка null используется в маршруте как отсутствие фильтра по ПЗ.
+    if (route.params.taskId === 'null') return null;
+
+    // Числовой id передаем в API.
+    return Number(route.params.taskId);
+  };
+
+  /**
+   * Сохраняет фильтры таблицы в query.
+   */
+  const setPath = (): void => {
+    // Пишем только query текущей таблицы, остальные ключи useFilters сохранит.
+    setQueries({
+      [options.filters.queryStartDateKey]: range.value?.start
+        ? range.value.start.toString()
+        : null,
+      [options.filters.queryEndDateKey]: range.value?.end
+        ? range.value.end.toString()
+        : null,
+      [options.filters.querySearchKey]: state.searchString || undefined
+    });
+  };
+
+  /**
+   * Рассчитывает итоговую строку по последнему ответу API.
+   */
+  const setTotalTime = (): void => {
+    // Все значения имеют fallback, чтобы пустой ответ не ломал футер.
+    state.totalInfo = {
+      deficitTime: state.data?.totalData?.totalChildDeficit || 0,
+      remaining: state.data?.totalData?.totalRemaining || 0,
+      remainingForPt: state.data?.totalData?.totalProductionTaskOrdered || 0,
+      timeToPrepare: state.data?.totalData?.totalProductionTime || 0
+    };
+  };
+
+  /**
+   * Загружает страницу данных из API.
+   * @param userId - Id пользователя из маршрута.
+   */
+  const getData = async (userId: number): Promise<void> => {
+    // Без пользователя запрос не имеет смысла.
+    if (!userId) return;
+
+    // Получаем данные строго для фильтра расчета этого accordion.
+    state.data = await fetchGetTaskByUser({
+      userId,
+      taskId: getTaskId(),
+      range: range.value,
+      page: state.page,
+      searchString: state.searchString,
+      workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter
+    });
+
+    // count приходит с API для пагинации.
+    state.itemsCount = state.data.count || 0;
+  };
+
+  /**
+   * Добавляет загруженную страницу к текущим строкам.
+   * @param userId - Id пользователя из маршрута.
+   */
+  const setData = async (userId: number): Promise<void> => {
+    // Сначала обновляем сырой ответ.
+    await getData(userId);
+
+    // Затем добавляем преобразованные строки в таблицу.
+    state.positions = state.positions.concat(
+      state.data.positions?.map(item => getProductionTaskProps(item)) || []
+    );
+
+    // Итоги соответствуют последнему набору фильтров.
+    setTotalTime();
+  };
+
+  /**
+   * Сбрасывает данные пагинации.
+   */
+  const clearPagination = (): void => {
+    // Сбрасываем строки текущей таблицы.
+    state.positions = [];
+
+    // Сбрасываем общее количество строк.
+    state.itemsCount = 0;
+
+    // Возвращаем первую страницу.
+    state.page = 0;
+  };
+
+  /**
+   * Полностью перезагружает таблицу.
+   * @param userId - Id пользователя из маршрута.
+   */
+  const reload = async (userId: number): Promise<void> => {
+    try {
+      // Показываем loader только для этой таблицы.
+      state.loader = true;
+
+      // Новая загрузка всегда начинается с первой страницы.
+      clearPagination();
+
+      // Загружаем первую страницу данных.
+      await setData(userId);
+    } finally {
+      // Снимаем loader при любом исходе запроса.
+      state.loader = false;
+    }
+  };
+
+  /**
+   * Подгружает следующую страницу данных.
+   */
+  const paginationFetch = async (): Promise<void> => {
+    try {
+      // Переходим к следующей странице.
+      state.page += 1;
+
+      // Загружаем следующую страницу текущего пользователя.
+      await setData(Number(route.params.userId));
+    } catch {
+      // При ошибке возвращаем номер страницы назад.
+      state.page -= 1;
+    }
+  };
+
+  /**
+   * Обрабатывает scroll таблицы и запускает пагинацию.
+   * @param event - Scroll event из таблицы.
+   */
+  const callPagination = (event: Event): void => {
+    // Общий helper сам проверяет достижение нижней границы.
+    handleScroll({
+      event,
+      fetchFunction: paginationFetch,
+      itemsCount: state.itemsCount,
+      itemsLength: state.positions.length,
+      state,
+      scrollElement: '.scroll-wrapper__slot'
+    });
+  };
+
+  /**
+   * Обновляет текст поиска и перезагружает таблицу.
+   * @param value - Новое значение поиска.
+   */
+  const handleSearch = async (value: string): Promise<void> => {
+    // Сохраняем новое значение поиска.
+    state.searchString = value;
+
+    // Синхронизируем query текущей таблицы.
+    setPath();
+
+    // Перезагружаем только текущую таблицу.
+    await reload(Number(route.params.userId));
+  };
+
+  /**
+   * Обновляет диапазон дат и перезагружает таблицу.
+   * @param newRange - Новый диапазон из календаря.
+   */
+  const handleRange = async (
+    newRange?: IRangeForDatePicker | null
+  ): Promise<void> => {
+    // Передаем изменение в общий calendar composable.
+    handleChangeRange(newRange);
+
+    // Синхронизируем query текущей таблицы.
+    setPath();
+  };
+
+  /**
+   * Меняет исполнителя операции и перезагружает таблицу.
+   * @param operationPosId - Id позиции операции.
+   * @param userId - Id нового исполнителя.
+   */
+  const changeResponsible = async (
+    operationPosId: number,
+    userId: number
+  ): Promise<void> => {
+    try {
+      // Находим текущую строку в этой таблице.
+      const task = state.positions.find(
+        item => item.operationPositionId === operationPosId
+      );
+
+      // Если строка не принадлежит таблице, ничего не меняем.
+      if (!task) return;
+
+      // Если исполнитель уже выбран, запрос не нужен.
+      if (task.responsibleUser?.id === userId) return;
+
+      // Сохраняем нового исполнителя на сервере.
+      await fetchSetResponsibleToProductionTaskItem({
+        productionPosId: operationPosId,
+        userId
+      });
+
+      // Обновляем текущую таблицу после успешной смены.
+      await reload(Number(route.params.userId));
+    } catch (error) {
+      // Клиентскую ошибку показываем пользователю.
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+        return;
+      }
+
+      // Неизвестную ошибку пробрасываем выше.
+      throw error;
+    }
+  };
+
+  /**
+   * Сбрасывает состояние таблицы.
+   */
+  const reset = (): void => {
+    // Сбрасываем сырой ответ.
+    state.data = {
+      positions: [],
+      user: { login: '' } as ModelUser
+    };
+
+    // Сбрасываем строки и пагинацию.
+    clearPagination();
+
+    // Сбрасываем итоговую строку.
+    state.totalInfo = createEmptyTotalInfo();
+  };
+
+  return {
+    callPagination,
+    changeResponsible,
+    handleRange,
+    handleSearch,
+    range,
+    reload,
+    reset,
+    state
+  };
+};
+
+export default useTaskByUserTable;
