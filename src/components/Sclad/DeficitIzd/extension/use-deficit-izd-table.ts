@@ -4,6 +4,7 @@ import useStockOrder from '@/api/stock-order';
 import useFilters from '@/extensions/filters/use-filter';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -11,6 +12,7 @@ import {
   IResponseRowsPagination,
   ModelProductDeficit,
   OrderTypeEnum,
+  ProductionPlanSortField,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import { nextTick, reactive, watch } from 'vue';
@@ -48,6 +50,12 @@ export const useDeficitIzdTable = (
       warehouseReadinessDate: string | null;
     })[];
     itemsTotalCount: number;
+    sortedThColumns: ITableSortThItem<
+      Extract<
+        ProductionPlanSortField,
+        ProductionPlanSortField.warehouseReadinessDate
+      >
+    >[];
   }>({
     isScrolling: false,
     isCanFetch: true,
@@ -67,7 +75,13 @@ export const useDeficitIzdTable = (
         : [],
     typeEntity: options?.filters?.orderType || OrderTypeEnum.buyer,
     items: [],
-    itemsTotalCount: 0
+    itemsTotalCount: 0,
+    sortedThColumns: [
+      {
+        sortDesc: undefined,
+        sortField: ProductionPlanSortField.warehouseReadinessDate
+      }
+    ]
   });
 
   // используется для первой иницилизации фильтра по заказам, при переходе на страницу с сохраненными query параметрами
@@ -78,7 +92,8 @@ export const useDeficitIzdTable = (
       () => state.searchString,
       () => state.selectEnumStatus,
       () => state.stockIds,
-      () => state.shipmentsIds
+      () => state.shipmentsIds,
+      () => state.sortedThColumns
     ],
     async () => {
       setPath();
@@ -196,7 +211,8 @@ export const useDeficitIzdTable = (
             shipmentIds: shipmentsIds,
             productIds: productIds,
             searchString: state.searchString,
-            page: state.page
+            page: state.page,
+            sort: state.sortedThColumns
           });
 
           const rows = JSON.parse(JSON.stringify(res.rows));
@@ -290,6 +306,17 @@ export const useDeficitIzdTable = (
     });
   };
 
+  const unmountChangeSortTh = (
+    items: ITableSortThItem<
+      Extract<
+        ProductionPlanSortField,
+        ProductionPlanSortField.warehouseReadinessDate
+      >
+    >[]
+  ): void => {
+    state.sortedThColumns = items;
+  };
+
   /**
    * Заменяем дефецит продукта по id
    * @param id
@@ -310,6 +337,7 @@ export const useDeficitIzdTable = (
     callPagination,
     clearPagination,
     resetFilters,
-    setProductById
+    setProductById,
+    unmountChangeSortTh
   };
 };

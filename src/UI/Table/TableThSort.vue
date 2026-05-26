@@ -5,7 +5,7 @@
         <slot></slot>
       </div>
 
-      <template v-if="sortAsc === true">
+      <template v-if="sortDesc === false">
         <YTooltip
           class="table-th-sort__tooltip"
           hint="Сортировка по возрастанию"
@@ -21,7 +21,7 @@
         </YTooltip>
       </template>
 
-      <template v-else-if="sortAsc === false">
+      <template v-else-if="sortDesc === true">
         <YTooltip
           class="table-th-sort__tooltip"
           hint="Сортировка по убыванию"
@@ -37,7 +37,7 @@
         </YTooltip>
       </template>
 
-      <template v-else-if="sortAsc === undefined">
+      <template v-else-if="sortDesc === undefined">
         <YTooltip
           class="table-th-sort__tooltip"
           hint="Сортировка по умолчанию"
@@ -68,20 +68,20 @@ defineProps<IDataTestidProp>();
 
 const emits = defineEmits<ITableThSortEmits>();
 
-const sortAsc = defineModel<boolean | undefined>({
+const sortDesc = defineModel<boolean | undefined>({
   default: undefined
 });
 
 const handleClickSort = (): void => {
-  if (sortAsc.value === undefined) {
-    sortAsc.value = true;
-  } else if (sortAsc.value === true) {
-    sortAsc.value = false;
-  } else if (sortAsc.value === false) {
-    sortAsc.value = undefined;
+  if (sortDesc.value === undefined) {
+    sortDesc.value = true;
+  } else if (sortDesc.value === true) {
+    sortDesc.value = false;
+  } else if (sortDesc.value === false) {
+    sortDesc.value = undefined;
   }
 
-  emits('unmount-change', sortAsc.value);
+  emits('unmount-change', sortDesc.value);
 };
 </script>
 

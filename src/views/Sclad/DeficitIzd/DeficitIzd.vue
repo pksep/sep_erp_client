@@ -40,6 +40,7 @@
             @unmount-scroll="unmountScroll"
             @unmount-search="unmountSearch"
             @unmount-select="unmountSelect"
+            @unmount-sort="unmountChangeSortTh"
           />
         </div>
 
@@ -155,7 +156,8 @@ const {
   state: stateDeficitIzdTable,
   clearPagination,
   setProductById,
-  staticOrderIds
+  staticOrderIds,
+  unmountChangeSortTh
 } = useDeficitIzdTable({
   decorators: {
     fetch: <T extends (...args: any[]) => Promise<any>>(func: T) => {

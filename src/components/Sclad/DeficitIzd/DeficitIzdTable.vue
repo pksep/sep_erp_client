@@ -61,12 +61,18 @@
           {{ $tt('deficit.izd.table.headers.name') }}
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortedThColumns[
+              ProductionPlanSortField.warehouseReadinessDate
+            ].sortDesc
+          "
           class="deficit-izd-table__th deficit-izd-table__th_date-plane-ready"
           :data-testid="`${dataTestid}-HeadRow-datePlaneReady`"
+          @unmount-change="handleChangeSortTh"
         >
           Дата плановой готовности склада
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_date-plane"
@@ -433,14 +439,20 @@ import {
   IProductDeficitWithProps,
   TProductDeficitStatus
 } from '@/components/Sclad/DeficitIzd/interface/interface';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
-import { ModelProductDeficit, statusWorkingsDeficit } from '@pksep/zod-shared';
+import {
+  ModelProductDeficit,
+  ProductionPlanSortField,
+  statusWorkingsDeficit
+} from '@pksep/zod-shared';
 
 import { computed, onMounted, reactive, watch } from 'vue';
 import { getTimeFromHour } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 
 defineOptions({
   name: 'DeficitIzdTable'
@@ -460,11 +472,29 @@ const state = reactive<{
   products: IProductDeficitWithProps[];
   selectedItems: IProductDeficitWithProps[];
   isAllSelected: boolean;
+  sortedThColumns: Record<
+    Extract<
+      ProductionPlanSortField,
+      ProductionPlanSortField.warehouseReadinessDate
+    >,
+    ITableSortThItem<
+      Extract<
+        ProductionPlanSortField,
+        ProductionPlanSortField.warehouseReadinessDate
+      >
+    >
+  >;
 }>({
   seartchString: '',
   products: [],
   selectedItems: [],
-  isAllSelected: false
+  isAllSelected: false,
+  sortedThColumns: {
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.warehouseReadinessDate
+    }
+  }
 });
 
 const isTotalSelectDiable = computed(() => state.products.length === 0);
@@ -502,6 +532,10 @@ watch(
     deep: true
   }
 );
+
+const handleChangeSortTh = (): void => {
+  emit('unmount-sort', Object.values(state.sortedThColumns));
+};
 
 const handleSearch = (value: string): void => {
   emit('unmount-search', value || state.seartchString);
