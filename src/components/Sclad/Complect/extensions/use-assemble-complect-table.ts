@@ -274,9 +274,7 @@ const useAssembleComplectTable = (
       remainingByProductionTask: assemble.deficitByProductionTask,
       name: assemble.cbed?.name.trim(),
       discontinued: assemble?.cbed?.discontinued || false,
-      isOrderedByStockOrder: (
-        assemble?.cbed as { isOrderedByStockOrder?: boolean }
-      )?.isOrderedByStockOrder,
+      isOrderedByStockOrder: assemble?.isOrderedByStockOrder,
       ordred: assemble.cbed?.production_ordered,
       dataShipment: compareShipmentWorkingDate(assemble),
       operations: assemble?.cbed?.techProcesses?.operations?.length || 0,
