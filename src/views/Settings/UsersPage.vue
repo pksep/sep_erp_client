@@ -147,18 +147,18 @@ import {
   TUsersBlockType
 } from '@/components/Users/interfaces/interfaces';
 import getFormData from '@/utils/formData/get-form-data';
-import { useFilesStore } from '@/stores/documents';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import { ModelDocuments, ModelRole } from '@pksep/zod-shared';
 import { v4 } from 'uuid';
 import { useRolesStore } from '@/stores/roles';
 import { OptionsObject } from '@/utils/types/types';
 import useUsers from '@/api/users';
+import useDocuments from '@/api/documents';
 
 const usersStore = useUsersStore();
 const { fetchGetUserById } = useUsers();
 const authStore = useAuthStore();
-const filesStore = useFilesStore();
+const { pushDocuments } = useDocuments();
 const useRoles = useRolesStore();
 
 const hasAccess = computed(() =>
@@ -407,7 +407,7 @@ const showConfirm = (): void => {
 };
 
 const saveFiles = async (formData: FormData): Promise<ModelDocuments[]> => {
-  const res = await filesStore.pushDocuments(formData);
+  const res = await pushDocuments(formData);
   return res;
 };
 

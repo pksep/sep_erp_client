@@ -800,7 +800,8 @@ export default {
         dateCreate: 'Дата создания',
         countDelivery: 'Кол-во материалов на заказ',
         shippedDelivery: 'Оприходавано по заказу',
-        provider: 'Поставщик'
+        provider: 'Поставщик',
+        measurementUnit: 'ЕИ'
       }
     },
     info: {
@@ -824,7 +825,9 @@ export default {
       total: 'Всего',
       totalByOrders: 'Всего по заказам',
       remaining: 'Осталось сделать',
-      onTheWay: 'В пути'
+      onTheWay: 'В пути',
+      totalPieces: 'Всего (шт)',
+      onTheWayPieces: 'В пути (шт)'
     },
 
     empty: {

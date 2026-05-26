@@ -78,6 +78,9 @@ export interface IDeliverieToIzed {
   numberOrder: string;
   dateCreated: string;
   countEntityInDelivery: number;
+  totalQty: number;
+  remainingQty: number;
+  unit: string;
   shippedEntityInDelivery: number;
   company: {
     id: number;

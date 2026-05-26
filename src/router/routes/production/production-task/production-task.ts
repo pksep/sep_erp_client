@@ -43,9 +43,19 @@ const productionTaskChildren: RouteRecordRaw[] = [
       // Пользователь
       userId: route.params.userId,
 
+      automaticStartDate: route.query.automaticStartDate,
+
+      automaticEndDate: route.query.automaticEndDate,
+
+      operationsStartDate: route.query.operationsStartDate,
+
+      operationsEndDate: route.query.operationsEndDate,
+
       q: route.query.q,
 
-      startTimeType: route.query.startTimeType
+      qAutomatic: route.query.qAutomatic,
+
+      qOperations: route.query.qOperations
     }),
     meta: { title: 'Производственное задание для пользователя' }
   },
@@ -68,9 +78,19 @@ const productionTaskChildren: RouteRecordRaw[] = [
       // Оборудование
       equipmentId: route.params.equipmentId,
 
+      automaticStartDate: route.query.automaticStartDate,
+
+      automaticEndDate: route.query.automaticEndDate,
+
+      operationsStartDate: route.query.operationsStartDate,
+
+      operationsEndDate: route.query.operationsEndDate,
+
       q: route.query.q,
 
-      startTimeType: route.query.startTimeType
+      qAutomatic: route.query.qAutomatic,
+
+      qOperations: route.query.qOperations
     }),
     meta: { title: 'Производственное задание для оборудованию' }
   },

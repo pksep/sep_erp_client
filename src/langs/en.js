@@ -525,7 +525,8 @@ export default {
         dateCreate: 'Create date',
         countDelivery: 'Quantity of materials to order',
         shippedDelivery: 'Arrived as per order',
-        provider: 'Provider'
+        provider: 'Provider',
+        measurementUnit: 'Units of measurement'
       }
     },
     info: {
@@ -549,7 +550,9 @@ export default {
       total: 'Total',
       totalByOrders: 'Total by orders',
       remaining: 'Remaining to do',
-      onTheWay: 'On the way'
+      onTheWay: 'On the way',
+      totalPieces: 'Total (p)',
+      onTheWayPieces: 'On the way (p)'
     },
 
     empty: {

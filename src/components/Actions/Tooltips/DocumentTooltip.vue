@@ -27,13 +27,15 @@
   </div>
 </template>
 <script setup lang="ts">
-import { useFilesStore } from '@/stores/documents';
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
+import useDocuments from '@/api/documents';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const documentStore = useFilesStore();
+const { fetchFileById } = useDocuments();
 
 const state = reactive({
   loader: false,
@@ -44,11 +46,15 @@ const getDocumentInfo = async (documentId: number): Promise<void | boolean> => {
   if (!documentId) return false;
   try {
     state.loader = true;
-    state.entity = await documentStore.fetchFileById(documentId);
-
-    state.loader = false;
+    state.entity = await fetchFileById(documentId);
   } catch (e) {
-    console.error(e);
+    if (isClientError(e)) {
+      showMessage('', e.message, 'e');
+      return;
+    }
+    throw e;
+  } finally {
+    state.loader = false;
   }
 };
 
