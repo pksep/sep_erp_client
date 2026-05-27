@@ -4,3 +4,8 @@ export type TWarehouseReadinessSortField = Extract<
   ProductionPlanSortField,
   ProductionPlanSortField.warehouseReadinessDate
 >;
+
+export type TOrderedWarehouseReadinessCalculatedSortField = Exclude<
+  ProductionPlanSortField,
+  ProductionPlanSortField.calculateNeedsTime
+>;
