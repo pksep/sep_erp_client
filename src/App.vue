@@ -115,6 +115,7 @@ import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 import { useNavigationStore } from './stores/navigation';
 import { useGlobalStore } from '@/stores/global';
 import { restoreShowMessages } from '@/utils/helpers/show-message';
+import { setupNotificationSoundUnlock } from '@/utils/notification-sound';
 import {
   VOnboardingStep,
   VOnboardingWrapper,
@@ -133,6 +134,7 @@ const onboardingStore = useOnboardingStore();
 const wrapper = ref(null);
 const tourDialog = ref<HTMLDialogElement | null>(null);
 const { start, finish, goToStep } = useVOnboarding(wrapper);
+let destroyNotificationSoundUnlock: (() => void) | null = null;
 
 const waitForAnimationFrame = () =>
   new Promise(resolve => requestAnimationFrame(resolve));
@@ -302,6 +304,7 @@ const handleTourClick = (event: Event) => {
 };
 
 onMounted(() => {
+  destroyNotificationSoundUnlock = setupNotificationSoundUnlock();
   restoreShowMessages();
   // Фаза захвата, чтобы мы перехватывали до обработчиков компонентов
   document.addEventListener('click', handleTourClick, true);
@@ -310,6 +313,8 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  destroyNotificationSoundUnlock?.();
+  destroyNotificationSoundUnlock = null;
   document.removeEventListener('click', handleTourClick, true);
   document.removeEventListener('mousedown', handleTourClick, true);
   document.removeEventListener('pointerdown', handleTourClick, true);
