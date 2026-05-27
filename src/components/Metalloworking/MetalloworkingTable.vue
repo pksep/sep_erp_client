@@ -35,23 +35,16 @@
           :data-testid="`${props.dataTestid}-HeadRow-Popover`"
         />
 
-        <YTableTh
+        <component
+          :is="
+            headItem.headerLabel({
+              key: headItem.key,
+              selected: props.selectedColumns.has(headItem.key)
+            })
+          "
           v-for="headItem in sortedHeaderItems"
           :key="headItem.key"
-          class="metalloworking-table__th"
-          :class="[
-            headItem.headerClass,
-            {
-              'metalloworking-table__th_selected': props.selectedColumns.has(
-                headItem.key
-              )
-            }
-          ]"
-          :data-testid="headItem.dataTestId"
-          :data-tour-id="headItem.dataTourId"
-        >
-          {{ headItem.headerLabel() }}
-        </YTableTh>
+        />
       </YHeadTableRow>
     </template>
 
@@ -244,10 +237,14 @@ import {
   h,
   onMounted,
   reactive,
+  type VNodeChild,
   watch
 } from 'vue';
-import { CircularProgress, TableTd } from '@pksep/yui';
-import { ITableSortItem } from '@/UI/interfaces/interfaces';
+import { CircularProgress, TableTd, TableTh } from '@pksep/yui';
+import {
+  ITableHeaderRenderData,
+  ITableSortItem
+} from '@/UI/interfaces/interfaces';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -321,6 +318,61 @@ type MetalloworkingTableRenderData = {
   item: IMetalloworkingTableItemWithActions;
   idx: number;
 };
+
+type MetalloworkingColumn = ITableSortItem<tablesEnumConfig>;
+
+const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
+  [tablesEnumConfig.number]: 'metalloworking-table__th_number',
+  [tablesEnumConfig.image]: 'metalloworking-table__th_image',
+  [tablesEnumConfig.designation]: 'metalloworking-table__th_designation',
+  [tablesEnumConfig.name]: 'metalloworking-table__th_name',
+  [tablesEnumConfig.calculatedCreateTime]:
+    'metalloworking-table__th_calculated-create-time',
+  [tablesEnumConfig.calculateNeedsTime]:
+    'metalloworking-table__th_calculate-needs-time',
+  [tablesEnumConfig.orderedByProduction]:
+    'metalloworking-table__th_ordered-by-production',
+  [tablesEnumConfig.ordered]: 'metalloworking-table__th_orderd',
+  [tablesEnumConfig.dateShipment]: 'metalloworking-table__th_data-shipment',
+  [tablesEnumConfig.workpieceParameters]: 'metalloworking-table__th_workpieces',
+  [tablesEnumConfig.material]: 'metalloworking-table__th_material',
+  [tablesEnumConfig.operationsLength]: 'metalloworking-table__th_operation',
+  [tablesEnumConfig.readyInProcent]: 'metalloworking-table__th_readness',
+  [tablesEnumConfig.timeToProduction]: 'metalloworking-table__th_time',
+  [tablesEnumConfig.waste]: 'metalloworking-table__th_waste'
+};
+
+/**
+ * Рендерит th заголовка для конкретной колонки.
+ * @param data - Данные состояния заголовка.
+ * @param label - Текст заголовка.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param dataTourId - Идентификатор для тура.
+ * @returns VNode th заголовка.
+ */
+const renderMetalloworkingHeader = (
+  data: ITableHeaderRenderData<tablesEnumConfig>,
+  label: string,
+  dataTestId: string,
+  dataTourId: string
+): VNodeChild =>
+  h(
+    TableTh,
+    {
+      class: [
+        'metalloworking-table__th',
+        thClassByKey[data.key],
+        {
+          'metalloworking-table__th_selected': data.selected
+        }
+      ],
+      'data-testid': dataTestId,
+      'data-tour-id': dataTourId
+    },
+    {
+      default: () => label
+    }
+  );
 
 /**
  * Останавливает всплытие клика и выполняет переданный обработчик.
@@ -533,8 +585,8 @@ const renderReadinessCell = (data: MetalloworkingTableRenderData) =>
 /**
  * Формирует видимые колонки с метаданными заголовков и рендерами ячеек.
  */
-const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
-  const items: ITableSortItem<tablesEnumConfig>[] = [];
+const visibleItems = computed<MetalloworkingColumn[]>(() => {
+  const items: MetalloworkingColumn[] = [];
 
   for (const item of visibleColumns.value) {
     // Конфиг таблицы задает порядок и состав пользовательских колонок.
@@ -542,8 +594,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.number:
         items.push({
           key: item,
-          headerLabel: () => '№',
-          headerClass: 'metalloworking-table__th_number',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              '№',
+              `${props.dataTestid}-HeadRow-Number`,
+              'MetalloworkingTable-HeadRow-Number'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Number`,
           dataTourId: 'MetalloworkingTable-HeadRow-Number',
           render: (data: MetalloworkingTableRenderData) =>
@@ -558,8 +615,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.image:
         items.push({
           key: item,
-          headerLabel: () => 'Изображение',
-          headerClass: 'metalloworking-table__th_image',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Изображение',
+              `${props.dataTestid}-HeadRow-Image`,
+              'MetalloworkingTable-HeadRow-Image'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Image`,
           dataTourId: 'MetalloworkingTable-HeadRow-Image',
           render: renderImageCell
@@ -569,8 +631,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.designation:
         items.push({
           key: item,
-          headerLabel: () => 'Обозначение',
-          headerClass: 'metalloworking-table__th_designation',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Обозначение',
+              `${props.dataTestid}-HeadRow-Designation`,
+              'MetalloworkingTable-HeadRow-Designation'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Designation`,
           dataTourId: 'MetalloworkingTable-HeadRow-Designation',
           render: (data: MetalloworkingTableRenderData) =>
@@ -585,8 +652,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.name:
         items.push({
           key: item,
-          headerLabel: () => 'Наименование',
-          headerClass: 'metalloworking-table__th_name',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Наименование',
+              `${props.dataTestid}-HeadRow-Name`,
+              'MetalloworkingTable-HeadRow-Name'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Name`,
           dataTourId: 'MetalloworkingTable-HeadRow-Name',
           render: renderNameCell
@@ -596,8 +668,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.calculatedCreateTime:
         items.push({
           key: item,
-          headerLabel: () => 'Требуемое время готовности',
-          headerClass: 'metalloworking-table__th_calculated-create-time',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Требуемое время готовности',
+              `${props.dataTestid}-HeadRow-calculatedCreateTime`,
+              'MetalloworkingTable-HeadRow-calculatedCreateTime'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-calculatedCreateTime`,
           dataTourId: 'MetalloworkingTable-HeadRow-calculatedCreateTime',
           render: renderRequiredTimeCell
@@ -607,8 +684,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.calculateNeedsTime:
         items.push({
           key: item,
-          headerLabel: () => 'Расчётная дата изготовления',
-          headerClass: 'metalloworking-table__th_calculate-needs-time',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Расчётная дата изготовления',
+              `${props.dataTestid}-HeadRow-calculateNeedsTime`,
+              'MetalloworkingTable-HeadRow-calculateNeedsTime'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-calculateNeedsTime`,
           dataTourId: 'MetalloworkingTable-HeadRow-calculateNeedsTime',
           render: renderCalculatedTimeCell
@@ -618,8 +700,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.orderedByProduction:
         items.push({
           key: item,
-          headerLabel: () => 'Заказано по ПЗ',
-          headerClass: 'metalloworking-table__th_ordered-by-production',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Заказано по ПЗ',
+              `${props.dataTestid}-HeadRow-OrderedByProduction`,
+              'MetalloworkingTable-HeadRow-OrderedByProduction'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-OrderedByProduction`,
           dataTourId: 'MetalloworkingTable-HeadRow-OrderedByProduction',
           render: (data: MetalloworkingTableRenderData) =>
@@ -634,8 +721,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.ordered:
         items.push({
           key: item,
-          headerLabel: () => 'Заказано на производстве',
-          headerClass: 'metalloworking-table__th_orderd',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Заказано на производстве',
+              `${props.dataTestid}-HeadRow-Ordered`,
+              'MetalloworkingTable-HeadRow-Ordered'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Ordered`,
           dataTourId: 'MetalloworkingTable-HeadRow-Ordered',
           render: (data: MetalloworkingTableRenderData) =>
@@ -650,8 +742,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.dateShipment:
         items.push({
           key: item,
-          headerLabel: () => 'Дата плановой отгрузки',
-          headerClass: 'metalloworking-table__th_data-shipment',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Дата плановой отгрузки',
+              `${props.dataTestid}-HeadRow-DateShipment`,
+              'MetalloworkingTable-HeadRow-DateShipment'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-DateShipment`,
           dataTourId: 'MetalloworkingTable-HeadRow-DateShipment',
           render: (data: MetalloworkingTableRenderData) =>
@@ -666,8 +763,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.workpieceParameters:
         items.push({
           key: item,
-          headerLabel: () => 'Параметры заготовки',
-          headerClass: 'metalloworking-table__th_workpieces',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Параметры заготовки',
+              `${props.dataTestid}-HeadRow-Workpieces`,
+              'MetalloworkingTable-HeadRow-Workpieces'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Workpieces`,
           dataTourId: 'MetalloworkingTable-HeadRow-Workpieces',
           render: renderWorkpieceParametersCell
@@ -677,8 +779,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.material:
         items.push({
           key: item,
-          headerLabel: () => 'Материал',
-          headerClass: 'metalloworking-table__th_material',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Материал',
+              `${props.dataTestid}-HeadRow-Material`,
+              'MetalloworkingTable-HeadRow-Material'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Material`,
           dataTourId: 'MetalloworkingTable-HeadRow-Material',
           render: (data: MetalloworkingTableRenderData) =>
@@ -693,8 +800,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.operationsLength:
         items.push({
           key: item,
-          headerLabel: () => 'Операции',
-          headerClass: 'metalloworking-table__th_operation',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Операции',
+              `${props.dataTestid}-HeadRow-Operation`,
+              'MetalloworkingTable-HeadRow-Operation'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Operation`,
           dataTourId: 'MetalloworkingTable-HeadRow-Operation',
           render: renderOperationsCell
@@ -704,8 +816,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.readyInProcent:
         items.push({
           key: item,
-          headerLabel: () => 'Готовность в %',
-          headerClass: 'metalloworking-table__th_readness',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Готовность в %',
+              `${props.dataTestid}-HeadRow-Readness`,
+              'MetalloworkingTable-HeadRow-Readiness'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Readness`,
           dataTourId: 'MetalloworkingTable-HeadRow-Readiness',
           render: renderReadinessCell
@@ -715,8 +832,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.timeToProduction:
         items.push({
           key: item,
-          headerLabel: () => 'Время на изготовление, ч/мин',
-          headerClass: 'metalloworking-table__th_time',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Время на изготовление, ч/мин',
+              `${props.dataTestid}-HeadRow-Time`,
+              'MetalloworkingTable-HeadRow-Time'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Time`,
           dataTourId: 'MetalloworkingTable-HeadRow-Time',
           render: (data: MetalloworkingTableRenderData) =>
@@ -731,8 +853,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
       case tablesEnumConfig.waste:
         items.push({
           key: item,
-          headerLabel: () => 'Отходы (стружка), кг',
-          headerClass: 'metalloworking-table__th_waste',
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Отходы (стружка), кг',
+              `${props.dataTestid}-HeadRow-Waste`,
+              'MetalloworkingTable-HeadRow-Waste'
+            ),
           dataTestId: `${props.dataTestid}-HeadRow-Waste`,
           dataTourId: 'MetalloworkingTable-HeadRow-Waste',
           render: (data: MetalloworkingTableRenderData) =>
@@ -765,7 +892,7 @@ const getSortIndex = (key: tablesEnumConfig): number => {
 /**
  * Сортирует колонки по сохраненным позициям, если они переданы в props.
  */
-const sortedColumnItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
+const sortedColumnItems = computed<MetalloworkingColumn[]>(() => {
   if (!props.sortArr?.length) return visibleItems.value;
 
   return [...visibleItems.value].sort(
@@ -777,14 +904,14 @@ const sortedColumnItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
 /**
  * Возвращает элементы заголовка в актуальном порядке.
  */
-const sortedHeaderItems = computed<ITableSortItem<tablesEnumConfig>[]>(
+const sortedHeaderItems = computed<MetalloworkingColumn[]>(
   () => sortedColumnItems.value
 );
 
 /**
  * Возвращает элементы тела таблицы в актуальном порядке.
  */
-const sortedColumnItemsBody = computed<ITableSortItem<tablesEnumConfig>[]>(
+const sortedColumnItemsBody = computed<MetalloworkingColumn[]>(
   () => sortedColumnItems.value
 );
 
