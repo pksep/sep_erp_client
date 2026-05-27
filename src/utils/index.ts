@@ -1,44 +1,12 @@
-import { v4 } from 'uuid';
-import { useNotificationsStore } from '@/stores/notifications';
 import { areDatesEqual } from './date/default-date';
 import { sha256 } from 'js-sha256';
 import type { ModelUser } from '@pksep/zod-shared';
 import type { OptionsObject } from '@pksep/yui';
-
-const showMessage = (
-  title: string,
-  message: string,
-  type = 'i',
-  id = v4()
-): void => {
-  const notificationStore = useNotificationsStore();
-
-  if (message) {
-    let messageType: string;
-    switch (type) {
-      case 'w':
-        messageType = 'Предупреждение';
-        break;
-      case 'e':
-        messageType = 'Ошибка';
-        break;
-      case 's':
-        messageType = 'Успешно';
-        break;
-      case 'i':
-      default:
-        messageType = 'Уведомление';
-        break;
-    }
-
-    notificationStore.addUserActionNotified({
-      title: title || messageType,
-      message,
-      type,
-      id
-    });
-  }
-};
+import {
+  clearPersistedShowMessage,
+  restoreShowMessages,
+  showMessage
+} from './helpers/show-message';
 
 const checkIsArrayExist = (arr: any[]): boolean =>
   arr.map(el => el?.length).reduce((acc, a) => acc + a, 0) > 0;
@@ -111,6 +79,8 @@ const mergeAttributes = (original: any[], updates: any[]): any[] => {
 
 export {
   showMessage,
+  restoreShowMessages,
+  clearPersistedShowMessage,
   checkIsArrayExist,
   unwrapTitle,
   checkNameExistingHandleUtilit,

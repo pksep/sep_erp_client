@@ -48,6 +48,13 @@
         </YTableTh>
 
         <YTableTh
+          class="operation-by-pt-table__th operation-by-pt-table__th_calculated-start-time"
+          :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTime`"
+        >
+          Расчетное начало работ
+        </YTableTh>
+
+        <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_start-time"
           :data-testid="`${dataTestid}-HeadRow-ThStartTime`"
         >
@@ -121,15 +128,12 @@
               is-search
               is-use-anchor
               :data-tesid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter`"
-              :options="
-                stateEquipment.optionsByTypeOperationId[
-                  operation.typeOperationId
-                ] || []
-              "
+              :options="getEquipmentFilterOptions(pt, operation)"
               @change="
                 (id: string) =>
                   handleChangeExecuter(operation.operationPosId, id)
               "
+              @disabled-click="handleDisabledEquipmentOptionClick"
               @unmount-open.once="
                 handleLoadOptionsEquipment(operation.typeOperationId)
               "
@@ -277,6 +281,14 @@
             {{ operation.complited }}
           </YTableTd>
 
+          <!-- Расчетное начало работ -->
+          <YTableTd
+            class="operation-by-pt-table__td center"
+            :data-testid="`${dataTestid}-RowOperation-${pt.id}-CalculateStartTime`"
+          >
+            {{ getLocalDateAndTime(operation.calculateStartTime, true) }}
+          </YTableTd>
+
           <!-- Начало работ по операции -->
           <YTableTd
             class="operation-by-pt-table__td center"
@@ -399,6 +411,7 @@ import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
   IOperationByPtTableEmit,
+  IOperationByPtTableItem,
   IOperationByPtTableProps,
   IOperationTableByPtOperation
 } from '@/components/ProductionTask/interface';
@@ -551,6 +564,74 @@ const handleLoadOptionsUsers = (typeOperationId: number): void => {
 };
 
 /**
+ * Проверяет, нужно ли заблокировать оборудование для строки операции.
+ *
+ * @param pt - Позиция производственного задания с операциями.
+ * @param operation - Текущая операция строки.
+ * @param equipmentId - Id оборудования из option.
+ * @returns true, если оборудование уже выбрано в другой операции этой позиции.
+ */
+const isEquipmentOptionDisabled = (
+  pt: IOperationByPtTableItem,
+  operation: IOperationTableByPtOperation,
+  equipmentId: number
+): boolean => {
+  // Для не metall-режима правило блокировки оборудования не применяется.
+  if (props.type !== StockOrderType.metall) return false;
+
+  // Текущее оборудование этой операции должно оставаться доступным в списке.
+  if (operation.equipmentId === equipmentId) return false;
+
+  // Блокируем станок, если он уже выбран в другой операции этой же позиции.
+  return pt.operations.some(
+    item =>
+      item.operationPosId !== operation.operationPosId &&
+      item.equipmentId === equipmentId
+  );
+};
+
+/**
+ * Возвращает список оборудования с disabled-статусом для строки операции.
+ *
+ * @param pt - Позиция производственного задания с операциями.
+ * @param operation - Текущая операция строки.
+ * @returns Options оборудования с учетом занятости внутри позиции.
+ */
+const getEquipmentFilterOptions = (
+  pt: IOperationByPtTableItem,
+  operation: IOperationTableByPtOperation
+) => {
+  // Берем options по типу текущей операции.
+  const equipmentOptions =
+    stateEquipment.optionsByTypeOperationId[operation.typeOperationId] || [];
+
+  // Создаем новый массив, чтобы disabled пересчитывался отдельно для строки.
+  return equipmentOptions.map(option => ({
+    ...option,
+    // Сохраняем внешний disabled и добавляем запрет по занятости оборудования.
+    disabled:
+      option.disabled || isEquipmentOptionDisabled(pt, operation, +option.key)
+  }));
+};
+
+/**
+ * Показывает предупреждение при клике по заблокированному оборудованию.
+ *
+ * @param equipmentId - Id оборудования, по которому кликнул пользователь.
+ */
+const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
+  // Находим название оборудования в кеше фильтра или используем общий текст.
+  const equipmentLabel = getEquipmentById(equipmentId)?.name || 'Оборудование';
+
+  // Показываем причину, почему option недоступна для выбора.
+  showMessage(
+    '',
+    `Нельзя выбрать ${equipmentLabel}, т.к. используется в другой операции`,
+    'w'
+  );
+};
+
+/**
  * Обрабатывает клик по исполнителю
  *
  * Открывает модально окно исполнителя (пользователя / оборудования)
@@ -614,6 +695,7 @@ th.operation-by-pt-table__th {
 }
 
 .operation-by-pt-table__th_time-per-item,
+.operation-by-pt-table__th_calculated-start-time,
 .operation-by-pt-table__th_start-time {
   width: 105px;
 }

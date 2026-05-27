@@ -12,7 +12,8 @@
           <YSwitch
             class="switch"
             data-tour-id="WorkTable-Switch"
-            :items="['Металлообработка', 'Сборка']"
+            :default-value="labelSwitch"
+            :items="types"
             @change="filterTypeWorkers"
           />
           <div v-show="!state.loader" class="cards">
@@ -41,23 +42,50 @@ import { Card } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { homeTour } from '@/views/WorkTable/home.tour';
+import useSwitch from '@/extensions/use-switch';
+import { StockOrderType } from '@pksep/zod-shared';
+import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import useFilters from '@/extensions/filters/use-filter';
+import { setQueryString } from '@/extensions/filters/query-filter-utils';
 
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const router = useRouter();
 const onboardingStore = useOnboardingStore();
 
+const props = defineProps<{
+  type?: StockOrderType;
+}>();
+
+const { types, handleSwitch, getLabelByValue } = useSwitch([
+  {
+    label: 'Металлообработка',
+    value: StockOrderType.metall
+  },
+  {
+    label: 'Сборка',
+    value: StockOrderType.ass
+  }
+]);
+
+const { setQueries } = useFilters();
+
 const state = reactive({
   srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
   loader: true,
 
-  isWorker: 0, // 0 - metall, 1 - ass
+  isWorker: props.type || StockOrderType.metall,
   getAuth: computed(() => authStore.getAuth),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
+const labelSwitch = computed(() => getLabelByValue(state.isWorker));
+
 const openWorkerByOperation = oper => {
-  const str = state.isWorker === 0 ? 'operation-metall' : 'operation-assemble';
+  const str =
+    state.isWorker === StockOrderType.metall
+      ? 'operation-metall'
+      : 'operation-assemble';
   router.push({
     name: str,
     params: {
@@ -67,12 +95,15 @@ const openWorkerByOperation = oper => {
   });
 };
 
-const filterTypeWorkers = async ({ index }) => {
-  state.isWorker = index;
+const filterTypeWorkers = async (item: ISwitchEmitItem<StockOrderType>) => {
+  state.isWorker = handleSwitch(item);
+  setQueries({
+    type: setQueryString(state.isWorker)
+  });
 
   state.loader = true;
   await operationStore.getAllTypeOperationsStatic({
-    forWorking: state.isWorker === 0 ? 'metall' : 'ass'
+    forWorking: state.isWorker
   });
 
   state.loader = false;

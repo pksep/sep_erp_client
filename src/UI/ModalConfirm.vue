@@ -37,14 +37,17 @@
           class="modal-confirm__button"
           size="small"
           type="secondary"
+          :autofocus="props?.autofocus?.cancel"
           :data-testid="`${props.dataTestid}-Content-Buttons-No`"
           @click="closeModal"
+          @keyup.enter.stop.prevent="closeModal"
         >
           {{ cancelLabel }}
         </YButton>
         <YButton
           class="modal-confirm__button"
           size="small"
+          :autofocus="props?.autofocus?.confirm"
           :data-testid="`${props.dataTestid}-Content-Buttons-Yes`"
           @click="confirm"
         >
@@ -70,7 +73,11 @@ const props = withDefaults(defineProps<IModalConfirm>(), {
   confirmLabel: 'Да',
   animateType: 'fade',
   dataTestid: 'ModalConfirm',
-  position: 'center'
+  position: 'center',
+  autofocus: () => ({
+    cancel: false,
+    confirm: true
+  })
 });
 
 const emit = defineEmits<{

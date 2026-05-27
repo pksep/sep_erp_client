@@ -147,8 +147,10 @@ import { toRaw } from 'vue';
 import getChangedNameFile from '@/utils/file/get-changed-name-file';
 import cacheedDecorator from '@/utils/cache/cached-decorator';
 import BaseImage from '@/UI/Files/BaseImage.vue';
+import useDocuments from '@/api/documents';
 
 const filesStore = useFilesStore();
+const { checkNameUniq } = useDocuments();
 const authStore = useAuthStore();
 
 const emit = defineEmits<IModalAddFileEmit>();
@@ -170,7 +172,7 @@ const state = reactive({
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
-const cachedCheckNameUniq = cacheedDecorator(filesStore.checkNameUniq);
+const cachedCheckNameUniq = cacheedDecorator(checkNameUniq);
 
 const checkUniqueName = debounce(async (index: number): Promise<void> => {
   const currentFile =

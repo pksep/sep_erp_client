@@ -220,7 +220,9 @@ export default {
     positions: 'Должности сотрудников',
     hourlyRate: 'Стоимость норма-часа',
     settings: 'Сохранение баз данных, настроек, истории действий',
-    action: 'История изменений'
+    action: 'История изменений',
+    notifications: 'Настройки уведомлений',
+    exception: 'Исключения'
   },
   leftMenu: {
     generalPage: 'Главная',
@@ -252,6 +254,29 @@ export default {
     basics: 'Основное',
     bases: 'Базы',
     other: 'Остальное'
+  },
+  notifications: {
+    title: 'Настройки уведомлений',
+    domains: {
+      erp: 'ERP'
+    },
+    events: {
+      create: 'Создание',
+      change: 'Обновление',
+      ban: 'Удаление',
+      info: 'Информация'
+    },
+    update: 'Сохранить',
+    success: 'Настройки уведомлений успешно сохранены',
+    error: 'Не удалось сохранить настройки уведомлений',
+    serviceLoadingError:
+      'Не удалось загрузить настройки уведомлений. Проверьте подключение к сервису',
+    role: 'Роль:',
+
+    groups: {
+      base: 'Базы',
+      settings: 'Настройки'
+    }
   },
   production: {
     metalworking: 'Металлообработка',
@@ -775,7 +800,8 @@ export default {
         dateCreate: 'Дата создания',
         countDelivery: 'Кол-во материалов на заказ',
         shippedDelivery: 'Оприходавано по заказу',
-        provider: 'Поставщик'
+        provider: 'Поставщик',
+        measurementUnit: 'ЕИ'
       }
     },
     info: {
@@ -799,7 +825,9 @@ export default {
       total: 'Всего',
       totalByOrders: 'Всего по заказам',
       remaining: 'Осталось сделать',
-      onTheWay: 'В пути'
+      onTheWay: 'В пути',
+      totalPieces: 'Всего (шт)',
+      onTheWayPieces: 'В пути (шт)'
     },
 
     empty: {
@@ -1007,7 +1035,7 @@ export default {
       status: {
         [EnumOrderSuppliersItemStatus.shipped]: 'Отгружено',
         [EnumOrderSuppliersItemStatus.archive]: 'В архиве',
-        [EnumOrderSuppliersItemStatus.onTheWay]: 'В пути',
+        [EnumOrderSuppliersItemStatus.ordered]: 'В пути',
         [EnumOrderSuppliersItemStatus.overdue]: 'Просрочено'
       }
     }

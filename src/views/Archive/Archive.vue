@@ -12,10 +12,10 @@
         />
 
         <ArchiveTable
-          v-if="state.data !== null"
           class="archive__table"
           data-testid="Archive-Content-Table"
           :data="state.data"
+          :search-value="state.searchString"
           @unmount-scroll="callPagination"
           @unmount-search="handleSearch"
         />
@@ -40,10 +40,13 @@ import { useMaterialStore } from '@/stores/material';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { ActionEntityTypes, FileCategory } from '@pksep/zod-shared';
-import { useFilesStore } from '@/stores/documents';
 import { $tt } from '@/utils/translate';
 import { usePagination } from '@/extensions/use-pagination';
 import FilterActionType from '@/UI/Filters/FilterActionType.vue';
+import useFilters from '@/extensions/filters/use-filter';
+import useDocuments from '@/api/documents';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
@@ -53,13 +56,34 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
-const documentStore = useFilesStore();
+const { fetchFilesByParams } = useDocuments();
+
+const { setQueries } = useFilters();
+
+const props = withDefaults(
+  defineProps<{
+    type?: ActionEntityTypes;
+    q?: string;
+  }>(),
+  {
+    type: ActionEntityTypes.product,
+    q: ''
+  }
+);
 
 const state = reactive({
   loader: false,
-  data: null,
+  data: {
+    type: props.type,
+    header: [{ label: 'designation' }, { label: 'articl' }, { label: 'name' }],
+    placeholder: $tt(`archiveTable.placeholders.${props.type}`),
+    body: []
+  },
   parametrs: null,
-  chooseOptions: ActionEntityTypes.product
+  chooseOptions: props.type,
+  searchString: props.q,
+  documentParams: [],
+  documentParamsCount: 0
 });
 
 const includeCategory = computed(() => [
@@ -74,13 +98,15 @@ const includeCategory = computed(() => [
   ActionEntityTypes.document
 ]);
 
-const loadData = async (searchString: string = '') => {
+const loadData = async () => {
   state.loader = true;
 
   try {
     switch (state.chooseOptions) {
       case ActionEntityTypes.product:
-        await productStore.getAllProductArchive({ searchString });
+        await productStore.getAllProductArchive({
+          searchString: state.searchString
+        });
         state.data = {
           type: state.chooseOptions,
           header: [
@@ -93,7 +119,7 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.cbed:
-        await cbedStore.getAllCbedArchive({ searchString });
+        await cbedStore.getAllCbedArchive({ searchString: state.searchString });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'designation' }, { label: 'name' }],
@@ -102,7 +128,9 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.detal:
-        await detalStore.getAllDetalsArchive({ searchString });
+        await detalStore.getAllDetalsArchive({
+          searchString: state.searchString
+        });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'designation' }, { label: 'name' }],
@@ -111,7 +139,9 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.material:
-        await materialStore.fetchGetArchiveMaterials({ searchString });
+        await materialStore.fetchGetArchiveMaterials({
+          searchString: state.searchString
+        });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'type' }, { label: 'name' }],
@@ -120,7 +150,9 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.user:
-        await usersStore.getAllUsersArchive({ searchString });
+        await usersStore.getAllUsersArchive({
+          searchString: state.searchString
+        });
         state.data = {
           type: state.chooseOptions,
           header: [
@@ -135,7 +167,9 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.instrument:
-        await instrumentStore.getAllNameInstrumentArchive({ searchString });
+        await instrumentStore.getAllNameInstrumentArchive({
+          searchString: state.searchString
+        });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'type' }, { label: 'name' }],
@@ -144,7 +178,9 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.equipment:
-        await equipmentStore.fetchAllEquipmentArchive({ searchString });
+        await equipmentStore.fetchAllEquipmentArchive({
+          searchString: state.searchString
+        });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'name' }],
@@ -153,7 +189,9 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.inventary:
-        await inventaryStore.fetchAllNameInventaryArchive({ searchString });
+        await inventaryStore.fetchAllNameInventaryArchive({
+          searchString: state.searchString
+        });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'name' }],
@@ -162,7 +200,7 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.document:
-        await fetchDocuments(searchString);
+        await fetchDocuments(state.searchString);
         break;
       default:
         break;
@@ -185,52 +223,75 @@ const callPagination = (event: Event | null): void => {
 };
 
 const fetchDocuments = async (searchString: string = ''): Promise<void> => {
-  const filesByParams = computed(() => documentStore.filesByParams).value;
-
   state.parametrs = usePagination({
     type: state.chooseOptions,
-    itemsCount: computed(() => documentStore.filesByParamsCount).value,
-    itemsLength: filesByParams.length,
+    itemsCount: state.documentParamsCount,
+    itemsLength: state.documentParams.length,
     paginationFunction: async ({ page }) => {
-      await documentStore._fetchFilesByParams({
-        searchString,
-        page,
-        filterOptions: {
-          category: FileCategory.ban,
-          typeFile: null
+      try {
+        const res = await fetchFilesByParams({
+          searchString,
+          page,
+          filterOptions: {
+            category: FileCategory.ban,
+            typeFile: null
+          }
+        });
+
+        state.documentParams = state.documentParams.concat(res.rows);
+        state.documentParamsCount = res.count;
+
+        state.data = {
+          type: state.chooseOptions,
+          placeholder: $tt(`archiveTable.placeholders.name`),
+          header: [
+            { label: 'type' },
+            { label: 'name' },
+            { label: 'updatedAt' },
+            { label: 'description' }
+          ],
+          body: state.documentParams
+        };
+      } catch (error) {
+        if (isClientError(error)) {
+          showMessage('', error.message, 'e');
+          return;
         }
-      });
-      state.data = {
-        type: state.chooseOptions,
-        placeholder: $tt(`archiveTable.placeholders.name`),
-        header: [
-          { label: 'type' },
-          { label: 'name' },
-          { label: 'updatedAt' },
-          { label: 'description' }
-        ],
-        body: computed(() => documentStore.filesByParams).value
-      };
+      }
     }
   });
   state.loader = true;
-  documentStore.clearAllFiles();
+  clearDocuments();
   await state.parametrs.update();
   state.parametrs.updateItemsCount({
-    count: computed(() => documentStore.filesByParamsCount).value,
-    length: computed(() => documentStore.filesByParams).value.length
+    count: state.documentParamsCount,
+    length: state.documentParams.length
   });
   state.loader = false;
 };
 
+const clearDocuments = (): void => {
+  state.documentParams = [];
+  state.documentParamsCount = 0;
+};
+
 const handleSearch = (searchString: string): void => {
-  loadData(searchString);
+  state.searchString = searchString.trim();
+
+  setQueries({
+    q: state.searchString
+  });
+
+  loadData();
 };
 
 watch(
   () => state.chooseOptions,
   async () => {
     state.data = null;
+    setQueries({
+      type: state.chooseOptions
+    });
     await loadData();
   }
 );

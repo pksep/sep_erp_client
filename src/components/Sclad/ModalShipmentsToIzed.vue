@@ -3,7 +3,7 @@
     class="modal-shipments-to-ized"
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
     data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"
-    width="758px"
+    width="866px"
     :loader="state.loader"
     :open="state.openModal"
     @close="destroyModalF"
@@ -308,6 +308,14 @@
                   >
                     {{ $t('orderList.table.headers.arrivedOnOrder') }}
                   </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_deficit"
+                    data-testid="ModalShipmentsToIzed-TheadSclad-deficit"
+                    data-tour-id="ModalShipmentsToIzed-TheadSclad-deficit"
+                  >
+                    Дефицит на заказ
+                  </YTableTh>
                 </YHeadTableRow>
               </template>
 
@@ -357,6 +365,16 @@
                     data-testid="ModalShipmentsToIzed-TbodySclad-CountCreate"
                   >
                     {{ work.count_create }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodySclad-CountCreate"
+                    :class="{
+                      color_red: work.deficitByStockOrderItem < 0
+                    }"
+                  >
+                    {{ work.deficitByStockOrderItem }}
                   </YTableTd>
                 </YTableRow>
               </template>
@@ -536,6 +554,13 @@
                   </YTableTh>
 
                   <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-quantity"
+                    data-testid="ModalShipmentsToIzed-DeliveryList-Row-Colvo"
+                  >
+                    {{ $t('orderList.table.headers.measurementUnit') }}
+                  </YTableTh>
+
+                  <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-shipped"
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row-Shipped"
                   >
@@ -581,6 +606,13 @@
 
                   <YTableTd
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyDeliveryList-Unit"
+                  >
+                    {{ delivery.unit || '-' }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyDeliveryList-CountShipped"
                   >
                     {{ delivery.shippedEntityInDelivery }}
@@ -602,15 +634,15 @@
                 class="modal-shipments-to-ized__count"
                 data-testid="ModalShipmentsToIzed-TotalLabel"
               >
-                {{ $t('orderList.totals.total') }}: {{ deliveriesCount }}
+                {{ $t('orderList.totals.totalPieces') }}: {{ deliveriesCount }}
               </p>
 
               <p
                 class="modal-shipments-to-ized__count"
                 data-testid="ModalShipmentsToIzed-TotalLabel"
               >
-                {{ $t('orderList.totals.onTheWay') }}:
-                {{ deliveriesCount - deliveriesShippedCount }}
+                {{ $t('orderList.totals.onTheWayPieces') }}:
+                {{ deliveriesRemainingCount }}
               </p>
             </div>
           </template>
@@ -700,7 +732,8 @@ import {
   EntityTypes,
   EnumEntityDeliveryItem,
   IzdType,
-  ModelDeliveries,
+  ModelMaterialShipmentsDelivery,
+  ModelMaterialShipmentsResponse,
   ModelStockOrder,
   ModelStockOrderItem,
   moreMinusNum
@@ -775,15 +808,21 @@ const hasAcess = computed(() =>
   authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
 );
 
+/**
+ * Считает общее количество материала по активным поставкам в штуках.
+ */
 const deliveriesCount = computed(() => {
-  return state.deliveriesList.reduce((acc, item) => {
-    return acc + item.countEntityInDelivery;
+  return state.deliveriesList.reduce((sum, delivery) => {
+    return sum + Number(delivery.totalQty || 0);
   }, 0);
 });
 
-const deliveriesShippedCount = computed(() => {
-  return state.deliveriesList.reduce((acc, item) => {
-    return acc + item.shippedEntityInDelivery;
+/**
+ * Считает остаток материала в пути по активным поставкам в штуках.
+ */
+const deliveriesRemainingCount = computed(() => {
+  return state.deliveriesList.reduce((sum, delivery) => {
+    return sum + Number(delivery.remainingQty || 0);
   }, 0);
 });
 
@@ -881,7 +920,7 @@ const openScladShipments = (work: any): void => {
 };
 
 const getDeliveriesList = (
-  deliveries: ModelDeliveries[],
+  deliveries: ModelMaterialShipmentsDelivery[],
   idEntity: number,
   type: EnumEntityDeliveryItem = EnumEntityDeliveryItem.material
 ): IDeliverieToIzed[] => {
@@ -900,6 +939,9 @@ const getDeliveriesList = (
       countEntityInDelivery: item.quantity,
       dateCreated: delivery.createdAt,
       numberOrder: delivery.number_order,
+      totalQty: Number(delivery.totalQty) || 0,
+      remainingQty: Number(delivery.remainingQty) || 0,
+      unit: item.unit,
       shippedEntityInDelivery: item.shipped
     });
   });
@@ -959,7 +1001,8 @@ const computedShipments = async (): Promise<void> => {
 
       case EntityTypes.material:
         {
-          const material = await fetchShipmentAndOrders(props.id);
+          const material: ModelMaterialShipmentsResponse =
+            await fetchShipmentAndOrders(props.id);
           state.izdels = material;
 
           state.shipmentsList = material.shipments || [];
@@ -1139,6 +1182,10 @@ th.modal-shipments-to-ized__th {
 
 .modal-shipments-to-ized__th_storage:nth-child(1) {
   width: 170px;
+}
+
+.modal-shipments-to-ized__th_deficit {
+  width: 108px;
 }
 
 .modal-shipments-to-ized__th_storage:nth-child(1) {

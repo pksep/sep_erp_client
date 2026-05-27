@@ -1,0 +1,99 @@
+<template>
+  <div class="notification-cell" data-testid="NotificationCell">
+    <div class="notification-cell__title" data-testid="NotificationCell-Title">
+      {{ $tt(`entityNames.${entity}`) || entity }}
+    </div>
+
+    <div
+      class="notification-cell__events"
+      data-testid="NotificationCell-Events"
+    >
+      <div
+        v-for="event in events"
+        :key="event"
+        class="notification-cell__event"
+        :data-testid="`NotificationCell-Event-${event}`"
+      >
+        <div
+          class="notification-cell__event-label"
+          :data-testid="`NotificationCell-Event-${event}-Label`"
+        >
+          {{ $tt(`notifications.events.${event}`) || event }}
+        </div>
+        <YToggle
+          type="large"
+          :data-testid="`NotificationCell-Event-${event}-Toggle`"
+          :model-value="getEventValue(event)"
+          @update:model-value="value => updateEventValue(event, value)"
+        />
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import type { NotificationEvent } from '@/types/notification';
+import { useNotificationSettingsStore } from '@/stores/notification-settings';
+import { isRoleNotificationEventEnabled } from '@/utils/helpers/notification-settings';
+
+interface Props {
+  domain: string;
+  entity: string;
+}
+
+const props = defineProps<Props>();
+const settingsStore = useNotificationSettingsStore();
+
+const events: NotificationEvent[] = ['create', 'change', 'ban', 'info'];
+
+/**
+ * Возвращает текущее значение переключателя события.
+ */
+const getEventValue = (event: NotificationEvent): boolean => {
+  // Читаем новое состояние события через единый helper, чтобы работать только с полем status.
+  return isRoleNotificationEventEnabled(
+    settingsStore.currentSettings,
+    props.domain,
+    props.entity,
+    event
+  );
+};
+
+/**
+ * Обновляет текущее значение переключателя события.
+ */
+const updateEventValue = (event: NotificationEvent, value: boolean): void => {
+  // Сохраняем переключение через store, чтобы он выставил createdAt/updatedAt.
+  settingsStore.updateLocalSettings(props.domain, props.entity, event, value);
+};
+</script>
+
+<style scoped>
+.notification-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.notification-cell__title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.notification-cell__events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px 25px;
+}
+
+.notification-cell__event {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 100px;
+}
+
+.notification-cell__event-label {
+  color: var(--gray-600);
+}
+</style>

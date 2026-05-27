@@ -277,6 +277,7 @@ onMounted(() => {
   gap: 15px;
 }
 .production__accordion {
+  width: 100%;
   --accordion-title-font-weight: 400;
   --accordion-gap: 15px;
 
@@ -305,6 +306,14 @@ onMounted(() => {
 @media (max-width: 1300px) {
   .production__row {
     flex-direction: column;
+  }
+
+  .production__accordions:first-child {
+    width: 100%;
+  }
+
+  .production__accordions:last-child {
+    width: 100%;
   }
 }
 </style>

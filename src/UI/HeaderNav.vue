@@ -10,12 +10,23 @@
       >
         <YIcon name="message" />
       </button>
-      <div
+      <button
         class="header__icon notification"
         data-testid="Header-UserMenu-Notification"
+        @click="openNotificationModal"
       >
         <YIcon name="notification" />
-      </div>
+        <span
+          v-if="notificationStore.getUnreadCount > 0"
+          class="notification__badge"
+        >
+          {{
+            notificationStore.getUnreadCount > 9
+              ? '9+'
+              : notificationStore.getUnreadCount
+          }}
+        </span>
+      </button>
       <YUserMenu
         class="header__profile"
         data-testid="Header-UserMenu-Block"
@@ -26,12 +37,23 @@
       />
     </div>
   </header>
+
+  <NotificationPushMessage
+    :notifications="pushNotifications"
+    :open="isNotificationPushVisible"
+    @read="handleNotificationRead"
+  />
+
   <Teleport to="body">
     <QrAuth
       data-testid="Header-QrAuth"
       :open="state.authQrModalOpen"
       :value="qrChatUrl"
       @unmount-close="() => (state.authQrModalOpen = false)"
+    />
+    <NotificationModal
+      :open="state.notificationModalOpen"
+      @close="closeNotificationModal"
     />
   </Teleport>
 
@@ -44,23 +66,32 @@
   </Teleport>
 </template>
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import { useNotificationStore } from '@/stores/erp-notifications';
 import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
 import { $tt } from '@/utils/translate';
+import NotificationModal from '@/components/Notification/NotificationModal.vue';
+import NotificationPushMessage from '@/components/Notification/NotificationPushMessage.vue';
 import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
 import DownloadChat from './DownloadChat/DownloadChat.vue';
 import { MenuTypeEnum } from '@pksep/yui';
 import { DEFAULT_AVATAR } from '@/utils/path';
 import { showMessage } from '@/utils';
+import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
 
 const router = useRouter();
 const authStore = useAuthStore();
+const notificationStore = useNotificationStore();
 const { getLoadFile } = useFile();
 const CHAT_URL = import.meta.env.VITE_CHAT_URL;
 const CHAT_SERVER_URL = import.meta.env.VITE_CHAT_SERVER_URL;
+const isNotificationPushVisible = ref(false);
+const pushNotifications = computed(
+  () => notificationStore.getPushNotifications
+);
 
 const buildChatUrl = (token?: string): string => {
   if (!CHAT_URL) return '';
@@ -81,6 +112,7 @@ const buildChatUrl = (token?: string): string => {
 const state = reactive({
   authQrModalOpen: false,
   downloadChatModalOpen: false,
+  notificationModalOpen: false,
   getAuth: computed(() => authStore.getAuth),
   avatarUrl: DEFAULT_AVATAR
 });
@@ -185,6 +217,58 @@ const unmountDownloadChat = (): void => {
   state.downloadChatModalOpen = true;
 };
 
+const openNotificationModal = async (): Promise<void> => {
+  state.notificationModalOpen = true;
+  await notificationStore.loadNotifications();
+};
+
+/**
+ * Скрывает push последнего websocket-уведомления
+ */
+const hideNotificationPush = (): void => {
+  isNotificationPushVisible.value = false;
+};
+
+/**
+ * Показывает push последнего websocket-уведомления
+ */
+const showNotificationPush = (): void => {
+  isNotificationPushVisible.value = true;
+};
+
+/**
+ * Отмечает уведомление прочитанным из push-режима
+ */
+const handleNotificationRead = async (
+  notificationUuid: string
+): Promise<void> => {
+  await notificationStore.markRead(notificationUuid);
+
+  // Если в пуле остались системные или более ранние несистемные уведомления, продолжаем показывать стек. Иначе скрываем push полностью.
+  if (pushNotifications.value.length) {
+    showNotificationPush();
+    return;
+  }
+
+  hideNotificationPush();
+};
+
+const closeNotificationModal = (): void => {
+  state.notificationModalOpen = false;
+  notificationStore.resetPagination();
+};
+
+watch(
+  () => notificationStore.getPushNotificationsKey,
+  newKey => {
+    if (!newKey || !pushNotifications.value.length) {
+      return;
+    }
+
+    showNotificationPush();
+  }
+);
+
 watch(
   () => authStore.getAuth?.image,
   async newImage => {
@@ -206,6 +290,70 @@ watch(
   },
   { immediate: true }
 );
+
+watch(
+  () => authStore.getAuth?.token,
+  async newToken => {
+    const hasAuthSession = Boolean(authStore.getAuth);
+
+    // При выключенном сервисе уведомлений дополнительно гарантируем отсутствие сокета.
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) {
+      notificationStore.cleanupWebSockets();
+      notificationStore.clearPushNotifications();
+      hideNotificationPush();
+      return;
+    }
+
+    if (newToken) {
+      // Во время refresh сразу показываем сохраненный push, если он еще актуален локально.
+      if (pushNotifications.value.length) {
+        showNotificationPush();
+      } else {
+        hideNotificationPush();
+      }
+
+      try {
+        await notificationStore.rebuildPushNotificationPool();
+      } catch (error) {
+        console.error('Ошибка пересборки push-уведомлений:', error);
+      }
+
+      notificationStore.setupWebSockets();
+
+      if (pushNotifications.value.length) {
+        showNotificationPush();
+        return;
+      }
+
+      hideNotificationPush();
+    } else {
+      // Если профиль уже есть, но токен еще не восстановился, не считаем это logout
+      // и не очищаем локально сохраненный пул push-уведомлений.
+      if (hasAuthSession) {
+        if (pushNotifications.value.length) {
+          showNotificationPush();
+        }
+
+        return;
+      }
+
+      notificationStore.cleanupWebSockets();
+      notificationStore.clearPushNotifications();
+      hideNotificationPush();
+    }
+  },
+  { immediate: true }
+);
+
+onMounted(() => {
+  notificationStore.initCrossTabSync();
+  notificationStore.loadUnreadCount();
+});
+
+onUnmounted(() => {
+  hideNotificationPush();
+  notificationStore.cleanupWebSockets();
+});
 </script>
 
 <style scoped>
@@ -254,7 +402,26 @@ watch(
   color: var(--text-light-color);
   &.notification {
     margin-right: 5px;
+    position: relative;
   }
+}
+
+.notification__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background-color: var(--link-color);
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 1.5px solid var(--white);
 }
 
 .header__icon:hover,

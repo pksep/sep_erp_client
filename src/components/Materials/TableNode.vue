@@ -166,38 +166,39 @@
       </button>
     </div>
     <ModalDetal
-      v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
-      :key="state.detalModalKey"
       :data-testid="`TableNode-ModalDetal${state.parametrs_detal}`"
+      :open="state.isShowDetalModal"
+      @unmount-close="unmountClose"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
       :data-testid="`TableNode-ModalCbed${state.parametrs_cbed}`"
       :open="state.isShowCbedModal"
+      @unmount-close="unmountClose"
     />
     <ModalProduct
       :id="state.parametrs_product"
       :data-testid="`TableNode-ModalProduct${state.parametrs_product}`"
       :open="state.isShowProductModal"
+      @unmount-close="unmountClose"
     />
   </div>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { eSelectSpan } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 import { defineAsyncComponent } from 'vue';
 import { ITableNodeProps } from '@/components/Materials/interfaces/interfaces';
 
 const ModalDetal = defineAsyncComponent(
-  () => import('@/components/BaseDetal/ModalDetal')
+  () => import('@/components/BaseDetal/ModalDetal.vue')
 );
 const ModalCbed = defineAsyncComponent(
-  () => import('@/components/CbEd/ModalCbed')
+  () => import('@/components/CbEd/ModalCbed.vue')
 );
 const ModalProduct = defineAsyncComponent(
-  () => import('@/components/BaseProduct/ModalProduct')
+  () => import('@/components/BaseProduct/ModalProduct.vue')
 );
 
 const props = withDefaults(defineProps<ITableNodeProps>(), {
@@ -212,9 +213,9 @@ const state = reactive({
   showSB: false,
   showDetal: false,
   tr: null,
-  detalModalKey: random(1, 999),
   parametrs_detal: null,
   isShowCbedModal: false,
+  isShowDetalModal: false,
   parametrs_cbed: null,
   parametrs_product: null,
   isShowProductModal: false
@@ -224,10 +225,16 @@ const setTr = e => {
   state.tr = eSelectSpan(state.tr, e);
 };
 
+const unmountClose = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowDetalModal = false;
+  state.isShowProductModal = false;
+};
+
 const setDetals = (detal, e) => {
   setTr(e);
   state.parametrs_detal = detal.id;
-  state.detalModalKey = random(1, 999);
+  state.isShowDetalModal = true;
 };
 
 const setCbed = (cbed, e) => {

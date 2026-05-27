@@ -4,7 +4,21 @@ const inventaryChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'inventary',
-    component: () => import('@/views/Inventary/BaseInventary.vue')
+    component: () => import('@/views/Inventary/BaseInventary.vue'),
+    props: route => ({
+      // Фильтр по отметке
+      inventaryAttention: route.query.inventaryAttention,
+      // Сортировка по дате
+      inventaryDate: route.query.inventaryDate,
+      // Фильтр "показать мои"
+      inventaryOwn: route.query.inventaryOwn,
+      // Поиск по типам
+      inventaryTypeQ: route.query.inventaryTypeQ,
+      // Поиск по подтипам
+      inventarySubTypeQ: route.query.inventarySubTypeQ,
+      // Поиск по технике и инвентарю
+      inventaryQ: route.query.inventaryQ
+    })
   },
 
   {

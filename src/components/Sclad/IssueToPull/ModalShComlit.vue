@@ -13,7 +13,8 @@
             <span
               class="info-title"
               data-testid="ModalShComlit-Label-OrderNumber"
-              >№ заказа:
+            >
+              № заказа:
             </span>
             <span>{{ toShortText(state.numberOrder || '-', 40) }}</span>
           </div>
@@ -554,7 +555,7 @@
       :id="state.selectedProductId"
       :data-testid="`${props.dataTestid}-ModalProduct`"
       :open="state.isShowProductModal"
-      @unmount="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalOpenFile

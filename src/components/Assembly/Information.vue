@@ -110,6 +110,7 @@
     </div>
 
     <div
+      v-if="state.izd?.documents?.length"
       class="main_img_container"
       data-testid="ModalAddWaybill-MainImgContainer"
     >
@@ -127,7 +128,7 @@
     :id="state.openEntityId"
     data-testid="TableCbed-Modal"
     :open="state.isShowCbedModal"
-    @unmount="unmountCloseModal"
+    @unmount-close="unmountCloseModal"
   />
 
   <ModalDetal
@@ -135,15 +136,14 @@
     :id="state.openEntityId"
     data-testid="TableDetal-Modal"
     :open="state.isShowDetalModal"
-    @unmount="unmountCloseModal"
+    @unmount-close="unmountCloseModal"
   />
 
   <ModalProduct
-    v-if="state.entityType === ActionEntityTypes.product"
     :id="state.openEntityId"
     data-testid="TableProduct-Modal"
     :open="state.isShowProductModal"
-    @unmount="unmountCloseModal"
+    @unmount-close="unmountCloseModal"
   />
 
   <ModalShipments
@@ -170,27 +170,40 @@
   />
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive } from 'vue';
+import { computed, defineAsyncComponent, onMounted, reactive } from 'vue';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
 import { ActionEntityTypes, returnKolvoCreateWorking } from '@pksep/zod-shared';
 import { random } from 'lodash';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import { useTechProcess } from '@/stores/techprocess';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
-import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
 import { useProductionTaskStore } from '@/stores/production-task';
 import useAssemblyOrders from '@/components/Assembly/extenstions/use-assembly-orders';
 import TableAssemblyOrders from '@/components/Assembly/TableAssemblyOrders.vue';
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+const ModalShipments = defineAsyncComponent(
+  () => import('@/components/IssueShipment/ModalShipments.vue')
+);
+const ModalWorker = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalWorker.vue')
+);
+const ModalHistoryAction = defineAsyncComponent(
+  () => import('@/components/Editor/ModalHistoryAction.vue')
+);
 
 const techProcessStore = useTechProcess();
 const metalworkingStore = useMetalworkingStore();

@@ -301,8 +301,8 @@
         :entity-type="props.is"
         :open="state.parametrs.techProcessesModal"
         :tech-process-id="state.entity.techProcesses?.id"
-        @close="state.parametrs.techProcessesModal = false"
-        @unmount="unmountTechProcess"
+        @unmount-close="state.parametrs.techProcessesModal = false"
+        @unmount-save="unmountTechProcess"
       />
       <ModalHistoryAction
         :data-testid="`${props.dataTestid}-ModalHistoryAction`"
@@ -326,10 +326,7 @@ import {
   useCalcParametersCbedProduct,
   useCalcParametersDetals
 } from '@/extensions/use-calc-parameters';
-import {
-  ActionEntityTypes,
-  isThisExclusionDesignation
-} from '@pksep/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
@@ -444,7 +441,14 @@ const state = reactive({
   )
 });
 
-const emits = defineEmits(['save']);
+const emits = defineEmits<{
+  (
+    e: 'save',
+    formData: FormData,
+    callback: () => void,
+    fallback?: () => void
+  ): void;
+}>();
 
 const defaultOptionResponsible = ref(null);
 
@@ -498,10 +502,6 @@ const unmountDraggable = (data: specificationItemsType[]): void => {
 };
 
 const checkDesignationUniq = async () => {
-  if (isThisExclusionDesignation(state.entity.designation)) {
-    state.idWithThisDesignation = 0;
-    return;
-  }
   state.loader = true;
   const result = await props.store.checkDesignationUniq(
     state.entity.designation
@@ -684,21 +684,32 @@ const save = async (): Promise<void> => {
   if (props.action === ActionsEnum.update) {
     state.formData.append('id', route.params.id);
   }
-  emits('save', state.formData, () => {
-    showMessage(
-      '',
-      `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? 'обновлена' : 'создана'}.`,
-      's'
-    );
-    if (props.action === ActionsEnum.update) {
-      {
+
+  const asigneWords: Record<string, [string, string]> = {
+    [ActionEntityTypes.product]: ['обновлен', 'создан'],
+    [ActionEntityTypes.detal]: ['обновлена', 'создана'],
+    [ActionEntityTypes.cbed]: ['обновлена', 'создана']
+  };
+  emits(
+    'save',
+    state.formData,
+    () => {
+      showMessage(
+        '',
+        `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? asigneWords[props.is][0] : asigneWords[props.is][1]}.`,
+        's'
+      );
+      if (props.action === ActionsEnum.update) {
         setTimeout(() => {
           window.location.reload();
           state.loader = false;
         }, 1000);
       }
+    },
+    () => {
+      state.loader = false;
     }
-  });
+  );
 
   state.formData = null;
 };

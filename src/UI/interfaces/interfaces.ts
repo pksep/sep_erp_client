@@ -7,6 +7,7 @@ import {
   ModelComment
 } from '@pksep/zod-shared';
 import { IComment } from '@/components/Sclad/Complect/interfaces/interfaces';
+import { VNodeChild } from 'vue';
 
 type listItem = {
   id: number;
@@ -23,6 +24,8 @@ export interface IYModal extends IDataTestidProp {
   animateType?: string;
   position?: 'center' | 'right';
   onUnmountSupport?: () => void;
+  isResetFocus?: boolean;
+  displayCloseBtn?: boolean;
 }
 
 export interface IYModalEmit {
@@ -31,9 +34,26 @@ export interface IYModalEmit {
   (e: 'unmount-end-animation'): void;
 }
 
-export interface ITableProps<T extends string | number = string> {
-  selectedColumns?: Set<T>;
+export interface ITableProps {
   searchValue?: string;
+}
+
+export interface ITableSelectProps<T extends string | number = string> {
+  selectedColumns?: Set<T>;
+}
+
+export interface ITableSortProps<T extends string | number = string> {
+  sortArr?: T[];
+}
+
+export interface ITableSortItem<T extends string | number = string> {
+  key: T;
+  headerLabel: (data?: any) => VNodeChild;
+  headerClass?: string;
+  width?: number;
+  render: (data?: any) => VNodeChild;
+  dataTestId?: string;
+  dataTourId?: string;
 }
 
 export interface ITableLoadProps {
@@ -86,6 +106,10 @@ export interface IDiscontinuedState {
 export interface IModalConfirm extends IYModal {
   confirmLabel?: string;
   cancelLabel?: string;
+  autofocus?: {
+    confirm?: boolean;
+    cancel?: boolean;
+  };
 }
 
 export interface IBasePaginationTableProps extends IDataTestidProp {
@@ -171,6 +195,7 @@ export interface IPaginationProps extends IDataTestidProp {
 export interface IPaginationTableProps
   extends IDataTestidProp,
     ITableLoadProps {
+  searchString?: string;
   showSearch?: boolean;
   items?: any[];
   type?: string;
@@ -208,6 +233,13 @@ export interface IFilterProps extends IDataTestidProp {
   disableSortByOwn?: boolean;
   label?: string;
   addFilterByDiscontinued?: boolean;
+  isVisibleInboundSupplier?: boolean;
+  initialFilterParams?: {
+    isSortedByAttention?: boolean;
+    isSortedByDate?: boolean;
+    isSortedByOwn?: boolean;
+    isDiscontinued?: boolean;
+  };
 }
 
 export interface IPushNotificationProps {

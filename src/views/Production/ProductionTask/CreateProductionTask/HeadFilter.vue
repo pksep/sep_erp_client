@@ -140,7 +140,7 @@ const state = reactive<IProdTaskState>({
 });
 
 const dateTooltip = computed(() => {
-  return 'По требуемой дате готовности';
+  return 'Дата плановой отгрузки';
 });
 
 watch(

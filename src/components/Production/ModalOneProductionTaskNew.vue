@@ -160,7 +160,10 @@
           <template #title>Удаление позиции</template>
           <template #default
             >Вы точно хотите удалить позицию
-            {{ state.selectedDeletePosition.cbed.name }}?</template
+            {{
+              state.selectedDeletePosition?.cbed?.name ||
+              state.selectedDeletePosition?.detal?.name
+            }}?</template
           >
         </ModalConfirm>
       </Teleport>
@@ -198,6 +201,9 @@ import { isClientError } from '@pksep/reqi';
 import {
   DateMethods,
   ModelAssemble,
+  ModelCbed,
+  ModelDetal,
+  ModelMetaloworking,
   ModelProductionOperationPos,
   ModelProductionTask,
   ModelUser,
@@ -244,7 +250,12 @@ const state = reactive<{
   items: IProductionTaskPosition[];
   users: (ModelUser & { positionLength: number })[];
   selectedDeleteOperation: ModelProductionOperationPos | null;
-  selectedDeletePosition: ModelAssemble | null;
+  selectedDeletePosition:
+    | ((ModelAssemble | ModelMetaloworking) & {
+        cbed?: ModelCbed;
+        detal?: ModelDetal;
+      })
+    | null;
 }>({
   loader: false,
   task: null,
@@ -388,8 +399,13 @@ const unmountDeletePosition = async (id: number): Promise<void> => {
     item => item.id === operation.ass_id
   );
 
-  state.selectedDeletePosition = assemble;
+  const metalloworking = state.task.workingPosition.find(
+    item => item.id === operation.metall_id
+  );
+
+  state.selectedDeletePosition = assemble || metalloworking;
   state.selectedDeleteOperation = operation;
+
   state.isShowConfirmModal = true;
 };
 

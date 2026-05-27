@@ -165,11 +165,13 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { nextTick } from 'process';
+import useFilters from '@/extensions/filters/use-filter';
 
 const scladStore = useScladStore();
 const usersStore = useUsersStore();
 const route = useRoute();
 const props = withDefaults(defineProps<ITableRevisionProps>(), {});
+const { setQueries } = useFilters();
 
 const getRevisionHistoryHeaderTourId = (label: string) => {
   switch (label) {
@@ -191,7 +193,7 @@ const getRevisionHistoryHeaderTourId = (label: string) => {
 const state = reactive({
   page: 0,
   isScrolling: false,
-  searchString: '',
+  searchString: props.initialSearchString || '',
   isFirstLoad: true,
   loader: false,
   isPaginating: false,
@@ -223,7 +225,7 @@ watch(
 watch(
   () => props.entityId,
   async () => {
-    await nextTick(async () => await keySearch(''));
+    await nextTick(async () => await keySearch(state.searchString));
   }
 );
 
@@ -234,12 +236,14 @@ const currentObject = (): RevisionEntityTypes => {
 const clearPaginationData = (): void => {
   scladStore.clearRevision();
   state.page = 0;
-  state.searchString = '';
 };
 
 const keySearch = async (key: string): Promise<void> => {
   clearPaginationData();
   state.searchString = key.trim();
+  setQueries({
+    [props.queryKey || 'historyQ']: state.searchString || undefined
+  });
   state.loader = true;
   await updateData();
 };

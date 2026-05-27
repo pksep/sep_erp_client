@@ -5,6 +5,8 @@ import {
   IDiscontinuedState,
   ITableEmit,
   ITableProps,
+  ITableSelectProps,
+  ITableSortProps,
   IYModal
 } from '@/UI/interfaces/interfaces';
 import { ProductTypeEnum } from '@/utils/enums';
@@ -16,7 +18,8 @@ import {
   ModelProductionTask,
   ModelUser,
   ProductionOperationType,
-  StockOrderType
+  StockOrderType,
+  tablesEnumConfig
 } from '@pksep/zod-shared';
 
 export interface IShortOperationItem {
@@ -78,6 +81,7 @@ export interface IExecutiveTableItem {
   executerType?: ExecutiveTypeEnum;
   executerEntity?: IExecutiveTableItemAbstact | null;
   firstPlanReadyDate?: string | null;
+  usedEquipmentsId?: number[];
 }
 
 // Сущность пользователя или оборудования
@@ -120,15 +124,25 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   positionDescription?: string;
   firstPlanReadyDate?: string | null;
   shipmentId?: number | null | undefined;
+  usedEquipmentsId?: number[];
 }
 
-export interface IExecutiveTableProps extends IDataTestidProp, ITableProps {
+export interface IExecutiveTableProps
+  extends IDataTestidProp,
+    ITableProps,
+    ITableSelectProps,
+    ITableSortProps {
   items: IExecutiveTableItem[];
   isShowExtensionTime?: boolean;
+  isTourEnabled?: boolean;
   totalInfo?: IExecutiveBodyTotalProps;
 }
 
-export interface IExecutiveTableNewProps extends IDataTestidProp, ITableProps {
+export interface IExecutiveTableNewProps
+  extends IDataTestidProp,
+    ITableProps,
+    ITableSelectProps,
+    ITableSortProps {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
   totalInfo?: IExecutiveBodyTotalProps;
@@ -197,7 +211,15 @@ export interface IExecutiveBodyTotalProps {
   timeToPrepare: number;
 }
 
-export interface IExecutiveContentProps extends IDataTestidProp, ITableProps {
+export interface IExecutiveContentProps<
+  T extends tablesEnumConfig = tablesEnumConfig
+> extends IDataTestidProp,
+    ITableProps,
+    ITableSelectProps<T>,
+    ITableSortProps<T> {
+  isTourEnabled?: boolean;
+  printButtonId?: string;
+  printTargetId?: string;
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
 }
@@ -238,6 +260,7 @@ export interface ITablePTByEntityItem
 
 export interface ITablePTByEntityTask {
   id: number;
+  calculateStartTime: string | undefined | null;
   startTime: string;
   dateExecution: string;
   equipmentId: number | null;
@@ -281,6 +304,7 @@ export interface IOperationTableByPtOperation {
   mainTime: number;
   requiredTime: string;
   plannedTime: string | null;
+  calculateStartTime: string | null;
   type: StockOrderType;
   executerEntity: IExecutiveTableItemAbstact | null;
   executerType: ExecutiveTypeEnum;

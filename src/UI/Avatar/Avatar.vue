@@ -12,6 +12,7 @@ import { ref, watch } from 'vue';
 import { IAvatarProps } from './interface';
 import useFile from '@/extensions/file/use-file';
 import { DEFAULT_AVATAR } from '@/utils/path';
+import systemAvatarUrl from '@/assets/img/avatar_system.svg';
 
 const { getLoadFile } = useFile();
 
@@ -27,6 +28,10 @@ watch(
   async () => {
     if (props.editable) {
       image.value = props.src;
+      return;
+    }
+    if (props.src === 'system') {
+      image.value = systemAvatarUrl;
       return;
     }
     if (props.src) {

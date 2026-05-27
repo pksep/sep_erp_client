@@ -1,8 +1,8 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { IListType } from '@/layouts/interfaces/interfaces';
-import { IYModal } from '@/UI/interfaces/interfaces';
+import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { ModelCbed } from '@pksep/zod-shared';
+import { ModelCbed, ModelTechProcess } from '@pksep/zod-shared';
 
 export interface IListCbedType extends IListType {}
 
@@ -14,9 +14,12 @@ export interface IModalBaseCbedProps extends IDataTestidProp, IYModal {
   parentCbeds?: ModelCbed[];
 }
 
-export interface IModalCbedProps extends IDataTestidProp {
+export interface IModalCbedProps extends IYModal, IDataTestidProp {
   id?: number | null;
-  open?: boolean;
+}
+
+export interface IModalCbedEmit extends IYModalEmit {
+  (e: 'unmount-change-techprocess', techProcess: ModelTechProcess): void;
 }
 
 export interface ITableCbedProps extends IDataTestidProp {
@@ -27,6 +30,7 @@ export interface ITableCbedProps extends IDataTestidProp {
   status?: 'active' | 'passive' | null;
   enableDiscontinuedView?: boolean;
   refetchData?: boolean;
+  searchString?: string;
 }
 
 export interface IEditModals extends IDataTestidProp {}

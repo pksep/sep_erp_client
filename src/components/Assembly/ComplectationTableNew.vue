@@ -258,14 +258,14 @@
           v-if="type === IzdType.cbed"
           :id="state.selectedId"
           :open="state.isShowModalCbed"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalDetal
           v-if="type === IzdType.detal"
           :id="state.selectedId"
           :open="state.isShowModalDetal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalMaterialInformation

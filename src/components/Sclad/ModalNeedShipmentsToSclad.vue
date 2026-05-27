@@ -175,7 +175,10 @@
                 </YTableTd>
 
                 <!-- Обозначение -->
-                <YTableTd class="modal-need-shipments-to-sclad__td">
+                <YTableTd
+                  class="modal-need-shipments-to-sclad__td link"
+                  @click="handleClickDesignation(item)"
+                >
                   {{ item?.designation }}
                 </YTableTd>
 
@@ -222,6 +225,27 @@
           :type="state.selectedEntityType"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalDetal
+          :id="state.selectedEntityId"
+          data-testid="ModalNeedShipmentsToSclad-ModalDetal"
+          :open="state.isShowDetalModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalProduct
+          :id="state.selectedEntityId"
+          data-testid="ModalNeedShipmentsToSclad-ModalProduct"
+          :open="state.isShowProductModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalCbed
+          :id="state.selectedEntityId"
+          data-testid="ModalNeedShipmentsToSclad-ModalCbed"
+          :open="state.isShowCbedModal"
+          @unmount-close="unmountCloseModal"
+        />
       </div>
     </template>
   </ModalRight>
@@ -235,11 +259,7 @@
  */
 
 import { showMessage } from '@/utils/';
-// import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-// import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-// import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { computed, reactive, watch } from 'vue';
-import { useScladStore } from '@/stores/sclad';
 import {
   IBelonginItem,
   IModalNeedShipmentsToScladProps
@@ -251,17 +271,20 @@ import {
   EntityTypes,
   ModelDetal
 } from '@pksep/zod-shared';
-// import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import { useProductStore } from '@/stores/product';
+import useSclad from '@/api/sclad';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 
-const scladStore = useScladStore();
 const productStore = useProductStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
+const { fetchNeedsByParents } = useSclad();
 
 const props = withDefaults(defineProps<IModalNeedShipmentsToScladProps>(), {});
 const emit = defineEmits<IYModalEmit>();
@@ -288,6 +311,9 @@ const state = reactive<{
   izd: ModelCbed | ModelProduct | null;
   allNeedsCount: number;
   isShowOrders: boolean;
+  isShowDetalModal: boolean;
+  isShowCbedModal: boolean;
+  isShowProductModal: boolean;
   keyModal: number;
   selectedEntityId: number | null;
   selectedEntityType: EntityTypes;
@@ -297,6 +323,9 @@ const state = reactive<{
   izd: null,
   allNeedsCount: 0,
   isShowOrders: false,
+  isShowCbedModal: false,
+  isShowDetalModal: false,
+  isShowProductModal: false,
   keyModal: 0,
   selectedEntityId: null,
   selectedEntityType: EntityTypes.detal
@@ -308,29 +337,39 @@ const unmountClose = (): void => {
 
 const unmountCloseModal = (): void => {
   state.isShowOrders = false;
+  state.isShowCbedModal = false;
+  state.isShowDetalModal = false;
+  state.isShowProductModal = false;
   state.selectedEntityId = null;
   state.selectedEntityType = EntityTypes.detal;
 };
 
-const getCountForIzd = izd => {
-  if (!izd.childrens?.length) {
-    return 0;
-  }
+const handleClickDesignation = (item: IBelonginItem): void => {
+  state.selectedEntityId = item.id;
 
-  for (const item of izd.childrens) {
-    if (item.id === props.id) {
-      return Number(item.quantity || 1);
-    }
-  }
+  switch (item.type) {
+    case IzdType.cbed:
+      state.isShowCbedModal = true;
+      break;
 
-  return 0;
+    case IzdType.detal:
+      state.isShowDetalModal = true;
+      break;
+
+    case IzdType.product:
+      state.isShowProductModal = true;
+      break;
+
+    default:
+      break;
+  }
 };
 
 const init = async (): Promise<void> => {
   if (!props.id || !props.type) return unmountClose();
   state.loader = true;
 
-  const data = await scladStore.fetchNeedsByParents({
+  const data = await fetchNeedsByParents({
     type: props.type,
     id: props.id
   });
@@ -379,7 +418,6 @@ const getItem = (
   item: ModelProduct | ModelCbed | ModelDetal,
   type: IzdType
 ): IBelonginItem => {
-  const needsForIzd = getCountForIzd(item);
   let typeLabel = 'Д';
 
   switch (type) {
@@ -408,14 +446,14 @@ const getItem = (
     }
   ];
   return {
-    needsForIzd: needsForIzd,
-    needsForIzdSclad: needsForIzd * item.production_ordered,
+    needsForIzd: item.childrenNeeds,
+    needsForIzdSclad: item.childrenNeeds * item.productionOrdered,
     type,
     designation: item.designation,
     id: item.id,
     name: item.name,
-    productionOrdered: item.production_ordered,
-    shipmentsCount: item.shipments_kolvo,
+    productionOrdered: item.productionOrdered,
+    shipmentsCount: item.shipmentsKolvo,
     typeLabel,
     popovers
   };

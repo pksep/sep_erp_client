@@ -1,5 +1,9 @@
 <template>
-  <YModal class="right-menu-modal" :open @close="handleCloseModal">
+  <YModal
+    class="right-menu-modal modal-shipments"
+    :open
+    @close="handleCloseModal"
+  >
     <div
       v-if="state.getOneShipments"
       id="print-content"
@@ -246,7 +250,7 @@
         :id="state.getOneShipments.product?.id"
         :data-testid="`${props.dataTestid}-ModalProduct`"
         :open="state.openModalProduct"
-        @unmount="state.openModalProduct = false"
+        @unmount-close="unmountCloseModal"
       />
 
       <ModalCompany
@@ -254,7 +258,7 @@
         view-only
         :data-testid="`${props.dataTestid}-ModalCompany`"
         :open="state.openModalBuyer"
-        @close="state.openModalBuyer = false"
+        @close="unmountCloseModal"
       />
 
       <ModalOpenFile
@@ -386,6 +390,11 @@ const state = reactive({
     return state.getOneShipments.number_order;
   })
 });
+
+const unmountCloseModal = (): void => {
+  state.openModalProduct = false;
+  state.openModalBuyer = false;
+};
 
 const handleCloseModal = (): void => {
   emit('unmount-close');
@@ -593,7 +602,7 @@ watch(
 </script>
 
 <style scoped>
-.right-menu-modal {
+.modal-shipments {
   width: max-content;
 }
 

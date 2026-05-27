@@ -486,7 +486,7 @@
           :id="state.parametrsDetal"
           :data-testid="`DeficitDetal-ModalDetal${state.parametrsDetal}`"
           :open="state.isShowDetalModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalShipmentsToIzed
@@ -508,7 +508,7 @@
           :entity-type="IzdType.detal"
           :open="state.isShowTechProcessModal"
           :tech-process-id="state.techProcessID"
-          @close="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalNeedShipmentsToSclad

@@ -1329,8 +1329,10 @@
                   <col style="width: 28px" />
                   <col style="width: 227px" />
                   <col style="width: 70px" />
+                  <col style="width: 45px" />
                   <col style="width: 110px" />
                   <col style="width: 120px" />
+                  <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 80px" />
@@ -1370,6 +1372,13 @@
                       Кол-во на ед.
                     </YTableTh>
                     <YTableTh
+                      data-testid="ModalAddWaybill-PurchasedDetailsTable-MeasureNameColumn"
+                      data-tour-id="ModalAddWaybill-PurchasedDetailsMeasureNameColumn"
+                      rowspan="2"
+                    >
+                      ЕИ
+                    </YTableTh>
+                    <YTableTh
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-NeedColumn"
                       data-tour-id="ModalAddWaybill-PurchasedDetailsNeedColumn"
                       rowspan="2"
@@ -1398,7 +1407,7 @@
                       Общий дефицит
                     </YTableTh>
                     <YTableTh
-                      colspan="2"
+                      colspan="3"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-OnScladColumns"
                       data-tour-id="ModalAddWaybill-PurchasedDetailsOnScladColumns"
                     >
@@ -1424,6 +1433,13 @@
                   >
                     <YTableTh
                       class="th-color-blue border-left"
+                      data-testid="ModalAddWaybill-PurchasedDetailsTable-FreeQuantityColumn"
+                      data-tour-id="ModalAddWaybill-PurchasedDetailsFreeQuantityColumn"
+                    >
+                      Свободное кол-во
+                    </YTableTh>
+                    <YTableTh
+                      class="th-color-blue"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-QuantityColumn"
                       data-tour-id="ModalAddWaybill-PurchasedDetailsQuantityColumn"
                     >
@@ -1526,7 +1542,15 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-QuantityPerUnitCell`"
                     >
-                      {{ mat.kolForIzd }}
+                      {{ getMaterialQuantityPerUnitLabel(mat) }}
+                    </YTableTd>
+
+                    <!-- ЕИ -->
+                    <YTableTd
+                      class="center"
+                      :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-MeasureNameCell`"
+                    >
+                      {{ getMaterialMeasureName(mat) }}
                     </YTableTd>
 
                     <!-- Потребность -->
@@ -1534,7 +1558,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NeedCell`"
                     >
-                      {{ mat.kolForIzd * state.myCount }}
+                      {{ getMaterialNeedLabel(mat) }}
                     </YTableTd>
 
                     <!-- Дефицит по комплектации -->
@@ -1542,19 +1566,12 @@
                       class="center"
                       :class="{
                         deficit:
-                          returnDeficit(
-                            mat.kolForIzd * state.myCount,
-                            mat.quantity
-                          ) < 0
+                          getMaterialComplectationDeficitByStockQuantity(mat) <
+                          0
                       }"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-DeficitCell`"
                     >
-                      {{
-                        returnDeficit(
-                          mat.kolForIzd * state.myCount,
-                          mat.quantity
-                        )
-                      }}
+                      {{ getMaterialComplectationDeficit(mat) }}
                     </YTableTd>
 
                     <!-- Потребность по заказам склада -->
@@ -1562,7 +1579,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-ScladNeedCell`"
                     >
-                      {{ mat.shipments_kolvo }}
+                      {{ mat.deficit_by_sclad }}
                     </YTableTd>
 
                     <!-- Общий дефицит -->
@@ -1574,6 +1591,14 @@
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-TotalDeficitCell`"
                     >
                       {{ mat.deficit }}
+                    </YTableTd>
+
+                    <!-- Свободное кол-во -->
+                    <YTableTd
+                      class="center"
+                      :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-FreeQuantityCell`"
+                    >
+                      {{ getMaterialAvailableStockQuantity(mat) }}
                     </YTableTd>
 
                     <!-- Кол-во -->
@@ -1661,8 +1686,10 @@
                   <col style="width: 28px" />
                   <col style="width: 227px" />
                   <col style="width: 70px" />
+                  <col style="width: 45px" />
                   <col style="width: 110px" />
                   <col style="width: 120px" />
+                  <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 80px" />
@@ -1702,6 +1729,13 @@
                       Кол-во на ед.
                     </YTableTh>
                     <YTableTh
+                      data-testid="ModalAddWaybill-MaterialsTable-MeasureNameColumn"
+                      data-tour-id="ModalAddWaybill-MaterialsMeasureNameColumn"
+                      rowspan="2"
+                    >
+                      ЕИ
+                    </YTableTh>
+                    <YTableTh
                       data-testid="ModalAddWaybill-MaterialsTable-NeedColumn"
                       data-tour-id="ModalAddWaybill-MaterialsNeedColumn"
                       rowspan="2"
@@ -1730,7 +1764,7 @@
                       Общий дефицит
                     </YTableTh>
                     <YTableTh
-                      colspan="2"
+                      colspan="3"
                       data-testid="ModalAddWaybill-MaterialsTable-OnScladColumns"
                       data-tour-id="ModalAddWaybill-MaterialsOnScladColumns"
                     >
@@ -1756,6 +1790,13 @@
                   >
                     <YTableTh
                       class="th-color-blue border-left"
+                      data-testid="ModalAddWaybill-MaterialsTable-FreeQuantityColumn"
+                      data-tour-id="ModalAddWaybill-MaterialsFreeQuantityColumn"
+                    >
+                      Свободное кол-во
+                    </YTableTh>
+                    <YTableTh
+                      class="th-color-blue"
                       data-testid="ModalAddWaybill-MaterialsTable-QuantityColumn"
                       data-tour-id="ModalAddWaybill-MaterialsQuantityColumn"
                     >
@@ -1855,7 +1896,15 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-QuantityPerUnitCell`"
                     >
-                      {{ mat.kolForIzd }}
+                      {{ getMaterialQuantityPerUnitLabel(mat) }}
+                    </YTableTd>
+
+                    <!-- ЕИ -->
+                    <YTableTd
+                      class="center"
+                      :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-MeasureNameCell`"
+                    >
+                      {{ getMaterialMeasureName(mat) }}
                     </YTableTd>
 
                     <!-- Потребность -->
@@ -1863,7 +1912,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NeedCell`"
                     >
-                      {{ mat.kolForIzd * state.myCount }}
+                      {{ getMaterialNeedLabel(mat) }}
                     </YTableTd>
 
                     <!-- Дефицит по комплектации -->
@@ -1871,19 +1920,12 @@
                       class="center"
                       :class="{
                         deficit:
-                          returnDeficit(
-                            mat.kolForIzd * state.myCount,
-                            mat.quantity
-                          ) < 0
+                          getMaterialComplectationDeficitByStockQuantity(mat) <
+                          0
                       }"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-DeficitCell`"
                     >
-                      {{
-                        returnDeficit(
-                          mat.kolForIzd * state.myCount,
-                          mat.quantity
-                        )
-                      }}
+                      {{ getMaterialComplectationDeficit(mat) }}
                     </YTableTd>
 
                     <!-- Потребность по заказам покупателя -->
@@ -1891,7 +1933,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-ScladNeedCell`"
                     >
-                      {{ mat.shipments_kolvo }}
+                      {{ mat.deficit_by_sclad }}
                     </YTableTd>
 
                     <!-- Общий дефицит -->
@@ -1905,10 +1947,23 @@
                       {{ mat.deficit }}
                     </YTableTd>
 
-                    <!-- Кол-во -->
+                    <!-- Свободное кол-во -->
                     <YTableTd
                       class="center"
+                      :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-FreeQuantityCell`"
+                    >
+                      {{ getMaterialAvailableStockQuantity(mat) }}
+                    </YTableTd>
+
+                    <!-- Кол-во -->
+                    <YTableTd
+                      class="center link"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-QuantityCell`"
+                      @click="
+                        () => {
+                          openRevisionPage(mat.id, ActionEntityTypes.material);
+                        }
+                      "
                     >
                       {{ mat.quantity }}
                     </YTableTd>
@@ -2083,14 +2138,14 @@
     <ModalDetal
       :id="state.modalDetalId"
       :data-testid="`OstatkPCBD-ModalDetal${state.modalDetalId}`"
-      :open="!!state.modalDetalId"
-      @unmount="state.modalDetalId = null"
+      :open="state.isShowDetalModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalCbed
       :id="state.modalCbedId"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalCbed${state.modalCbedId}`"
-      :open="!!state.modalCbedId"
-      @unmount="state.modalCbedId = null"
+      :open="state.isShowCbedModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalMaterialInformation
       :id="state.modalMaterialId"
@@ -2168,8 +2223,11 @@ import {
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import {
   ActionEntityTypes,
+  calculateByMeasurementRate,
   compareShipmentWorkingDate,
   compressJson,
+  CreateAssembleKitDtoType,
+  EntityCommonSpecificationArray,
   EntityTypes,
   IzdType,
   ModelCbed,
@@ -2180,7 +2238,8 @@ import {
   moreMinusNum,
   Neo4jEntityTypes,
   openInNewTab,
-  PromisePoolService
+  PromisePoolService,
+  returnEzName
 } from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
@@ -2237,8 +2296,6 @@ const state = reactive({
 
   initListDetal: [],
   initListCbed: [],
-  initListMaterial: [],
-  initListPokMaterial: [],
 
   metalProps: null,
   assemblyProps: null,
@@ -2258,17 +2315,19 @@ const state = reactive({
   modalCbedId: null,
   modalDetalId: null,
   modalMaterialId: null,
+  isShowDetalModal: false,
+  isShowCbedModal: false,
   isShowShipmentModal: false,
   isShowAssembleModal: false,
   isShowMetalloworkinOperationModal: false,
-  shipmentsId: null,
   isShowAddWaybillModal: false,
-  selectedAssembleId: null,
   isShowBelongin: false,
   isShowModalComing: false,
+  isShowWorkerModal: false,
+  shipmentsId: null,
+  selectedAssembleId: null,
 
   selectWorkerId: null,
-  isShowWorkerModal: false,
   isCanCompletations: true,
   activeShipmentId: null,
   comingModal: false,
@@ -2357,7 +2416,9 @@ const unmountCloseModal = (): void => {
   state.isShowModalComing = false;
   state.isShowAssembleModal = false;
   state.isShowBelongin = false;
+  state.isShowDetalModal = false;
   state.isShowAddWaybillModal = false;
+  state.isShowCbedModal = false;
 };
 
 const unmountOperationPathMo = () => {
@@ -2402,6 +2463,181 @@ const openNeedsShipmentsToSclad = (izd, type) => {
 
 const returnDeficit = (needs, kolvo) => {
   return -moreMinusNum(needs - kolvo);
+};
+
+/**
+ * Возвращает потребность по спецификации на одну комплектуемую единицу
+ */
+const getMaterialQuantityPerUnit = (item: any): number => {
+  const quantityPerUnit = Number(item.kolForIzd || item.quantityPerUnit || 0);
+
+  return quantityPerUnit;
+};
+
+/**
+ * Возвращает коэффициент пересчета материала в складскую единицу
+ */
+const getMaterialConvertRate = (item: any): number => {
+  const measureId = Number(item.measureId || item.measure_id || 1) || 1;
+
+  const preparedConvertRate = Number(item.convertRate || item.coefficient || 0);
+  if (preparedConvertRate > 0) return preparedConvertRate;
+
+  const calculatedConvertRate = calculateByMeasurementRate(
+    item.units_measurement || [],
+    measureId
+  );
+
+  return calculatedConvertRate || 1;
+};
+
+/**
+ * Возвращает текстовое обозначение единицы измерения материала
+ */
+const getMaterialMeasureName = (item: any): string => {
+  const measureId = Number(item.measureId || item.measure_id || 0) || 0;
+
+  return item.measureName || (measureId ? returnEzName(measureId) : '-') || '-';
+};
+
+/**
+ * Возвращает доступный складской остаток по материалу
+ */
+const getMaterialAvailableStockQuantity = (item: any): number => {
+  return moreMinusNum(Number(item.quantity || 0) - Number(item.in_kit || 0));
+};
+
+/**
+ * Возвращает общую потребность по материалу в единицах спецификации
+ */
+const getMaterialNeedBySpecificationQuantity = (item: any): number => {
+  const quantityPerUnit = getMaterialQuantityPerUnit(item);
+  return quantityPerUnit * Number(state.myCount || 0);
+};
+
+/**
+ * Возвращает потребность по материалу в складской единице
+ */
+const getMaterialNeedByStockQuantity = (item: any): number => {
+  const stockQuantityPerUnit = getMaterialStockQuantityPerUnit(item);
+  return stockQuantityPerUnit * Number(state.myCount || 0);
+};
+
+/**
+ * Возвращает потребность на одну единицу в складских штуках
+ */
+const getMaterialStockQuantityPerUnit = (item: any): number => {
+  const quantityPerUnit = getMaterialQuantityPerUnit(item);
+  const convertRate = getMaterialConvertRate(item);
+
+  return Math.ceil(quantityPerUnit / convertRate);
+};
+
+/**
+ * Возвращает число в компактном виде без лишних нулей
+ */
+const formatMaterialNumber = (value: number): string => {
+  const preparedValue = Number(value || 0);
+
+  return Number.isInteger(preparedValue)
+    ? String(preparedValue)
+    : String(preparedValue);
+};
+
+/**
+ * Возвращает число для колонки "Кол-во на ед."
+ */
+const getMaterialQuantityPerUnitLabel = (item: any): string => {
+  const quantityPerUnit = getMaterialQuantityPerUnit(item);
+
+  return formatMaterialNumber(quantityPerUnit);
+};
+
+/**
+ * Возвращает число для колонки "Потребность"
+ */
+const getMaterialNeedLabel = (item: any): string => {
+  const needBySpecificationQuantity =
+    getMaterialNeedBySpecificationQuantity(item);
+
+  return formatMaterialNumber(needBySpecificationQuantity);
+};
+/**
+ * Возвращает все строки одной и той же сущности из обеих таблиц
+ */
+const getSameMaterialRows = (item: any): any[] => {
+  return state.materialPok
+    .concat(state.material)
+    .filter(row => row.id === item.id);
+};
+
+/**
+ * Возвращает дефицит по комплектации для материала
+ */
+const getMaterialComplectationDeficitData = (item: any) => {
+  const sameMaterialRows = getSameMaterialRows(item);
+  let remainingFreeStockQuantity = getMaterialAvailableStockQuantity(item);
+
+  for (const row of sameMaterialRows) {
+    const rowNeedBySpecificationQuantity =
+      getMaterialNeedBySpecificationQuantity(row);
+    const rowConvertRate = getMaterialConvertRate(row);
+    const rowNeedByStockQuantity = getMaterialNeedByStockQuantity(row);
+    const availableStockQuantityForRow = Math.min(
+      remainingFreeStockQuantity,
+      rowNeedByStockQuantity
+    );
+    const availableSpecificationQuantityForRow =
+      availableStockQuantityForRow * rowConvertRate;
+    const deficitBySpecificationQuantity = moreMinusNum(
+      rowNeedBySpecificationQuantity - availableSpecificationQuantityForRow
+    );
+    const deficitByStockQuantity = moreMinusNum(
+      rowNeedByStockQuantity - availableStockQuantityForRow
+    );
+
+    remainingFreeStockQuantity = moreMinusNum(
+      remainingFreeStockQuantity - availableStockQuantityForRow
+    );
+
+    if (row !== item) continue;
+
+    return {
+      deficitBySpecificationQuantity,
+      deficitByStockQuantity: deficitByStockQuantity
+        ? -deficitByStockQuantity
+        : 0
+    };
+  }
+
+  return {
+    deficitBySpecificationQuantity: 0,
+    deficitByStockQuantity: 0
+  };
+};
+
+/**
+ * Возвращает дефицит по комплектации для материала в складских штуках
+ */
+const getMaterialComplectationDeficitByStockQuantity = (item: any): number => {
+  return getMaterialComplectationDeficitData(item).deficitByStockQuantity;
+};
+
+/**
+ * Возвращает дефицит по комплектации в штуках и единице материала
+ */
+const getMaterialComplectationDeficit = (item: any): string => {
+  const { deficitByStockQuantity, deficitBySpecificationQuantity } =
+    getMaterialComplectationDeficitData(item);
+
+  if (!deficitByStockQuantity) return '0';
+
+  const measureId = Number(item.measureId || item.measure_id || 0) || 0;
+  const measureName = getMaterialMeasureName(item);
+  if (measureId === 1)
+    return `${formatMaterialNumber(deficitByStockQuantity)} шт`;
+
+  return `${formatMaterialNumber(deficitByStockQuantity)} шт / -${formatMaterialNumber(deficitBySpecificationQuantity)} ${measureName}`;
 };
 
 const returnFirstDate = shipments => {
@@ -2457,6 +2693,10 @@ const openOperationPathMetall = (detal: any): void => {
     if (detal.metaloworking?.length) metal = detal.metaloworking[0];
   }
 
+  if (!metal?.id) {
+    return showMessage('', 'Деталь не запущена в производство', 'w');
+  }
+
   if (detal.production_ordered <= 0) {
     return showMessage(
       '',
@@ -2476,6 +2716,8 @@ const openOperationPathMetall = (detal: any): void => {
 
   state.metalProps = metal;
   state.isShowMetalloworkinOperationModal = true;
+
+  console.log(state.metalProps, state.isShowMetalloworkinOperationModal);
 };
 
 const returnShipmentsDateModal = (izd, type = EntityTypes.cbed) => {
@@ -2548,20 +2790,61 @@ const printInit = () => {
   style.remove();
 };
 
+/**
+ * Подготавливает спецификацию перед отправкой на сервер
+ */
+const getCompressedSpecification = (
+  specification?: EntityCommonSpecificationArray
+): string => {
+  return compressJson(JSON.stringify(specification || []));
+};
+
+/**
+ * Приводит строки таблицы к формату спецификации
+ */
+const getSpecificationFromTableItems = (
+  items: any[]
+): EntityCommonSpecificationArray => {
+  return items.map(item => {
+    return {
+      id: item.id,
+      name: item.name || '',
+      designation: item.designation || item.mark || '',
+      discontinued: item.discontinued || false,
+      quantity: Number(item.kolForIzd || item.quantityPerUnit || 0),
+      measureId: Number(item.measureId || item.measure_id) || 1
+    };
+  });
+};
+
+/**
+ * Формирует payload для создания комплекта сборки
+ */
+const getCreateComplectKitPayload = (): CreateAssembleKitDtoType => {
+  const materialList = getSpecificationFromTableItems(state.material);
+  const listPokDet = getSpecificationFromTableItems(state.materialPok);
+
+  return {
+    kolvoCollected: Number(state.myCount),
+    assembleId: state.ass.id,
+    actionSendlerId: 0,
+    shipmentsIds: state.activeShipmentId === -1 ? [] : [state.activeShipmentId],
+    listCbed: getCompressedSpecification(state.initListCbed),
+    listDetal: getCompressedSpecification(state.initListDetal),
+    listPokDet: getCompressedSpecification(listPokDet),
+    materialList: getCompressedSpecification(materialList)
+  };
+};
+
 const createComplectKit = async () => {
   if (!state.activeShipmentId) return showMessage('', 'Выберите заказ', 'w');
 
   if (!props.assemblyId) return showMessage('', 'Сборка не выбрана', 'w');
 
+  const payload = getCreateComplectKitPayload();
+
   state.loader = true;
-  const res = await assembleStore.fetchCreateAssembleKit({
-    kolvoCollected: Number(state.myCount),
-    assembleId: state.ass.id,
-    actionSendlerId: 0,
-    shipmentsIds: state.activeShipmentId === -1 ? [] : [state.activeShipmentId],
-    listCbed: compressJson(JSON.stringify(state.initListCbed)),
-    listDetal: compressJson(JSON.stringify(state.initListDetal))
-  });
+  const res = await assembleStore.fetchCreateAssembleKit(payload);
   state.loader = false;
 
   if (res) showMessage('', 'Собрано!', 's');
@@ -2571,6 +2854,7 @@ const createComplectKit = async () => {
 
 const openDetal = (detal: ModelDetal): void => {
   state.modalDetalId = detal.id;
+  state.isShowDetalModal = true;
 };
 
 const openCbed = (cbed: ModelCbed): void => {
@@ -2578,6 +2862,7 @@ const openCbed = (cbed: ModelCbed): void => {
     return showMessage('', 'Не удалось открыть модальное окно', 'w');
 
   state.modalCbedId = cbed.id;
+  state.isShowCbedModal = true;
 };
 
 const openShipments = _id => {
@@ -2638,24 +2923,48 @@ const watchCountsForComplit = () => {
     if (needs > kolvo - in_kit) state.isCanCompletations = false;
   }
 
+  const materialConsumptionMap = new Map<
+    number,
+    {
+      availableStockQuantity: number;
+      needByStockQuantity: number;
+    }
+  >();
+
   for (const item of state.material.concat(state.materialPok)) {
     if (!item) continue;
 
-    let listMaterialItem = state.initListMaterial.find(i => i.id === item.id);
+    const quantityPerUnit = getMaterialQuantityPerUnit(item);
+    const availableStockQuantity = getMaterialAvailableStockQuantity(item);
+    const needByStockQuantity = getMaterialNeedByStockQuantity(item);
 
-    if (!listMaterialItem)
-      listMaterialItem = state.initListPokMaterial.find(i => i.id === item.id);
+    item.kolForIzd = quantityPerUnit;
+    item.measureId = Number(item.measureId || item.measure_id || 1) || 1;
 
-    if (!listMaterialItem) continue;
+    const currentConsumption = materialConsumptionMap.get(item.id);
 
-    const quantity = listMaterialItem?.quantity || 0;
+    if (!currentConsumption) {
+      materialConsumptionMap.set(item.id, {
+        availableStockQuantity,
+        needByStockQuantity
+      });
+      continue;
+    }
 
-    const { material_kolvo, in_kit } = item;
-    const needs = quantity * state.myCount;
-    item.kolForIzd = quantity;
+    currentConsumption.availableStockQuantity = Math.min(
+      currentConsumption.availableStockQuantity,
+      availableStockQuantity
+    );
+    currentConsumption.needByStockQuantity += needByStockQuantity;
+  }
 
-    // Если по потребности больше чем кол-ва = значит скомплектовать не можем.
-    if (needs > material_kolvo - in_kit) state.isCanCompletations = false;
+  for (const materialConsumption of materialConsumptionMap.values()) {
+    if (
+      materialConsumption.needByStockQuantity >
+      materialConsumption.availableStockQuantity
+    ) {
+      state.isCanCompletations = false;
+    }
   }
 };
 
@@ -2681,10 +2990,7 @@ const addShipments = (id: number) => {
 };
 
 /**
- * Подгружает дочерние cbed
- *
- * Используется для подгрузки для основной cbed
- * @param ids
+ * Подгружает дочерние cbed для основной сущности
  */
 const getCbedByIds = async (ids: number[]): Promise<ModelCbed[]> => {
   const promises = [];
@@ -2710,25 +3016,25 @@ const getCbedByIds = async (ids: number[]): Promise<ModelCbed[]> => {
  * Инициализирует по assemble
  */
 const initByAssembleId = async () => {
-  // подгружаем сборку
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
 
-  // Закрываем если нет информации
   if (!state.ass) {
     state.loader = false;
     closeModal();
     return;
   }
 
-  state.initListCbed = state.ass.cbed.listCbed.slice(0);
-  state.initListDetal = state.ass.cbed.listDetal.slice(0);
+  state.initListCbed = state.ass.cbed?.listCbed?.slice(0) || [];
+  state.initListDetal = state.ass.cbed?.listDetal?.slice(0) || [];
 
   state.shipmentsList = state.ass.assembleShipments;
 
   state.cbed = state.ass.cbeds;
   state.detal = state.ass.detal;
-  state.materialPok = state.ass.materialPok;
-  state.material = state.ass.material;
+  await setMaterials(
+    state.ass.cbed?.materialList || [],
+    state.ass.cbed?.listPokDet || []
+  );
   state.avaPath = state.ass.ava_path;
 };
 
@@ -2739,7 +3045,6 @@ const initByAssembleId = async () => {
 const initByCbedId = async () => {
   try {
     const promise = [
-      // Получаем актульные заказы
       (async () => {
         const include = await fetchIncludesCbed({
           id: props.cbedId,
@@ -2748,7 +3053,6 @@ const initByCbedId = async () => {
         state.documents = include?.documents || [];
       })(),
 
-      // Получаем данные по продукту
       (async () => {
         const cbed = await fetchCbedById({
           id: props.cbedId,
@@ -2760,23 +3064,18 @@ const initByCbedId = async () => {
           isExtension: true
         });
 
-        // Продукт
         state.product = cbed;
 
         state.initListCbed = cbed.listCbed.slice(0);
         state.initListDetal = cbed.listDetal.slice(0);
-        state.initListMaterial = cbed.materialList.slice(0);
-        state.initListPokMaterial = cbed.listPokDet.slice(0);
 
         const cbedIds = cbed.listCbed.map(i => i.id);
         state.cbed = await getCbedByIds(cbedIds);
-        // фильтруем по спецификации
         state.detal = cbed.detals.filter(item =>
           state.initListDetal.find(i => i.id === item.id)
         );
 
-        // Делим материалы на покупные и производимые
-        setMaterials(cbed.materials);
+        await setMaterials(cbed.materialList || [], cbed.listPokDet || []);
 
         state.avaPath = cbed.ava_path;
       })()
@@ -2796,7 +3095,6 @@ const initByCbedId = async () => {
 const initByProductId = async (): Promise<void> => {
   try {
     const promise = [
-      // Получаем актульные заказы
       (async () => {
         const include = await fetchGetProductInclude(props.productId, {
           includes: ['shipments', 'documents']
@@ -2805,7 +3103,6 @@ const initByProductId = async (): Promise<void> => {
         state.documents = include?.documents || [];
       })(),
 
-      // Получаем данные по продукту
       (async () => {
         const product = await fetchProductById({
           id: props.productId,
@@ -2816,15 +3113,11 @@ const initByProductId = async (): Promise<void> => {
           ]
         });
 
-        // Продукт
         state.product = product;
 
         state.initListCbed = product.listCbed.slice(0);
         state.initListDetal = product.listDetal.slice(0);
-        state.initListMaterial = product.materialList.slice(0);
-        state.initListPokMaterial = product.listPokDet.slice(0);
 
-        // фильтруем по спецификации
         state.cbed = product.cbeds.filter(item =>
           state.initListCbed.find(i => i.id === item.id)
         );
@@ -2832,8 +3125,10 @@ const initByProductId = async (): Promise<void> => {
           state.initListDetal.find(i => i.id === item.id)
         );
 
-        // Делим материалы на покупные и производимые
-        setMaterials(product.materials);
+        await setMaterials(
+          product.materialList || [],
+          product.listPokDet || []
+        );
 
         state.avaPath = product.ava_path;
       })()
@@ -2851,36 +3146,84 @@ const initByProductId = async (): Promise<void> => {
 };
 
 /**
- * Устанавливает покупные и производимые метериалы
- *
- * Использовать для cbed и product
- * @param materials
+ * Объединяет складские данные материала со строкой спецификации
  */
-const setMaterials = (materials: ModelMaterial[]): void => {
-  state.material = [];
-  state.materialPok = [];
+const mergeMaterialWithSpecification = (
+  specificationItem: EntityCommonSpecificationArray[number],
+  material?: ModelMaterial | null
+) => {
+  return {
+    ...specificationItem,
+    ...material,
+    id: specificationItem.id,
+    name: specificationItem.name || material?.name || '',
+    designation:
+      specificationItem.designation ||
+      material?.designation ||
+      material?.mark ||
+      '',
+    kolForIzd: Number(specificationItem.quantity || 0),
+    quantityPerUnit: Number(specificationItem.quantity || 0),
+    measureId:
+      Number(specificationItem.measureId || material?.measureId || 1) || 1,
+    quantity: Number(material?.quantity || 0),
+    in_kit: Number(material?.in_kit || 0),
+    deficit: Number(material?.deficit || 0),
+    deficit_by_sclad: Number(material?.deficit_by_sclad || 0),
+    delivery_ordered: Number(material?.delivery_ordered || 0),
+    documents: material?.documents || [],
+    description: material?.description || ''
+  };
+};
 
-  for (const material of materials) {
-    const pokMaterial = state.initListPokMaterial.find(
-      i => i.id === material.id
-    );
+/**
+ * Устанавливает покупные и производимые материалы по спецификации
+ */
+const setMaterials = async (
+  materialList: EntityCommonSpecificationArray = [],
+  listPokDet: EntityCommonSpecificationArray = []
+): Promise<void> => {
+  const allSpecificationItems = listPokDet.concat(materialList);
+  const uniqueMaterialIds = Array.from(
+    new Set(allSpecificationItems.map(item => item.id))
+  );
 
-    if (pokMaterial) state.materialPok.push(material);
-    else {
-      const listMaterial = state.initListMaterial.find(
-        i => i.id === material.id
-      );
-      if (!listMaterial) continue;
-      state.material.push({ ...listMaterial, ...material });
-    }
+  const fetchedMaterials = await Promise.all(
+    uniqueMaterialIds.map(id =>
+      materialStore.fetchGetOneMaterial({
+        id,
+        light: true
+      })
+    )
+  );
+
+  const materialMap = new Map<number, ModelMaterial>();
+
+  for (const material of fetchedMaterials) {
+    if (!material?.id) continue;
+
+    materialMap.set(material.id, material);
   }
+
+  state.materialPok = listPokDet.map(specificationItem =>
+    mergeMaterialWithSpecification(
+      specificationItem,
+      materialMap.get(specificationItem.id)
+    )
+  );
+
+  state.material = materialList.map(specificationItem =>
+    mergeMaterialWithSpecification(
+      specificationItem,
+      materialMap.get(specificationItem.id)
+    )
+  );
 };
 
 /**
  * Инициализирует документы
  */
 const initDocuments = async (): Promise<void> => {
-  // По assemble
   if (props.assemblyId && state.ass) {
     if (ActionEntityTypes.product === state.ass?.type_izd) {
       const res = await productStore.fetchIncludesProduct({
@@ -2928,8 +3271,6 @@ const initFetch = async (isUpdate = false) => {
   }
 
   await initDocuments();
-
-  // Нужно получить все сборки которые только есть у объекта.
 
   let working;
   if (props.assemblyId) {

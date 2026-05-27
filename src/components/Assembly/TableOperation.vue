@@ -648,14 +648,14 @@
       :id="state.parametrsObj"
       :data-testid="`TableOperation-ModalProduct${state.parametrsObj}`"
       :open="state.showProduct"
-      @unmount="state.showProduct = false"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalCbed
       :id="state.parametrsObj"
       :data-testid="`TableOperation-ModalCbed${state.parametrsObj}`"
       :open="state.showCbed"
-      @unmount="state.showCbed = false"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalOperationPath
@@ -776,6 +776,8 @@ const unmountCloseModal = (): void => {
   state.isShowFileModal = false;
   state.isShowMarkModal = false;
   state.isShowMarkUpdateModal = false;
+  state.showProduct = false;
+  state.showCbed = false;
 };
 
 const unmountMarks = (res): void | boolean => {

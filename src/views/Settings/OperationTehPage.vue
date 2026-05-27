@@ -9,7 +9,7 @@
         class="operation-teh-page__content"
         data-testid="OperationTeh-Content"
       >
-        <YTableNew
+        <YTable
           class="operation-teh-page__table"
           data-testid="OperationTeh-Content-Table"
           :is-show-vertical-scroll="true"
@@ -59,6 +59,11 @@
               class="operation-teh-page__col"
               data-testid="OperationTeh-Content-Table-col-9"
             />
+
+            <col
+              class="operation-teh-page__col operation-teh-page__col_method"
+              data-testid="OperationTeh-Content-Table-col-10"
+            />
           </template>
 
           <template #head>
@@ -98,7 +103,7 @@
 
               <YTableTh
                 class="operation-teh-page__th"
-                colspan="4"
+                colspan="5"
                 data-testid="OperationTeh-Content-Table-HeadRow-1-th-4"
               >
                 {{ $tt('technologicalProcessOperations.table.headers.others') }}
@@ -171,11 +176,18 @@
                   )
                 }}
               </YTableTh>
+
+              <YTableTh
+                class="operation-teh-page__th operation-teh-page__th_method"
+                data-testid="OperationTeh-Content-Table-HeadRow-2-th-8"
+              >
+                Метод расчета начала работ
+              </YTableTh>
             </YHeadTableRowNew>
           </template>
 
           <template #body>
-            <YTableRowNew
+            <YTableRow
               v-for="(operation, idx) in computedOptions"
               :key="idx"
               class="operation-teh-page__row"
@@ -324,9 +336,16 @@
                   />
                 </div>
               </YTableTd>
-            </YTableRowNew>
+
+              <YTableTd
+                class="operation-teh-page__td"
+                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-9`"
+              >
+                {{ operation.workStartCalcTypeLabel }}
+              </YTableTd>
+            </YTableRow>
           </template>
-        </YTableNew>
+        </YTable>
 
         <div
           class="operation-teh-page__buttons"
@@ -411,25 +430,34 @@
         @unmount-close="handleClose"
         @unmount-confirm="handleDelete"
       >
-        Вы уверены, что хотите перенести в архив “{{
-          state.currentOperation.name || ''
-        }}”?
-        <br />
-        <br />
-        (Все операции связанные с этим Типом отвяжутся от Технологических
-        процессов)
+        <template #title> Архив </template>
+
+        <template #default>
+          Вы уверены, что хотите перенести в архив “{{
+            state.currentOperation.name || ''
+          }}”?
+          <br />
+          <br />
+          (Все операции связанные с этим Типом отвяжутся от Технологических
+          процессов)
+        </template>
       </ModalConfirm>
       <Loader v-if="state.loader" />
     </template>
   </BasePage>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, toRaw } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  reactive,
+  toRaw
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ModalOperationTeh from '@/components/OperationTeh/ModalOperationTeh.vue';
 import { IUser } from '@/stores/interfaces/users';
 import {
   OperationTehCutType,
@@ -439,6 +467,11 @@ import { IOperationTehOption } from '@/views/Settings/interface';
 import { IModalOperationTehForm } from '@/components/OperationTeh/interface';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
+import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
+
+const ModalOperationTeh = defineAsyncComponent(
+  () => import('@/components/OperationTeh/ModalOperationTeh.vue')
+);
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -488,7 +521,10 @@ const computedOptions = computed((): IOperationTehOption[] =>
       sclad: operation.sclad,
       equipmentIds: operation.equipmentIds || undefined,
       helperTimeMinute: operation.helperTime,
-      preTimeMinute: operation.preTime
+      preTimeMinute: operation.preTime,
+      workStartCalcType: operation.workStartCalcType,
+      workStartCalcTypeLabel:
+        WorkStartCalcTypeLabelEnum[operation.workStartCalcType]
     };
   })
 );
@@ -684,7 +720,7 @@ onMounted(async () => {
 }
 
 .operation-teh-page__col:nth-child(2) {
-  width: 693px;
+  width: 513px;
 }
 
 .operation-teh-page__col:nth-child(3) {
@@ -712,6 +748,10 @@ onMounted(async () => {
 
 .operation-teh-page__col:nth-child(9) {
   width: 220px;
+}
+
+.operation-teh-page__col_method {
+  width: 180px;
 }
 
 .operation-teh-page__row:hover,

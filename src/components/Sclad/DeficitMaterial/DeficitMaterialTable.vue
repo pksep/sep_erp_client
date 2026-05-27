@@ -66,6 +66,13 @@
         </YTableTh>
 
         <YTableTh
+          class="deficit-material-table__th deficit-material-table__th_in-kit"
+          :data-testid="`${dataTestid}-HeadRow-InKitTh`"
+        >
+          В наборах
+        </YTableTh>
+
+        <YTableTh
           class="deficit-material-table__th deficit-material-table__th_measurement"
           data-tour-id="DeficitMaterialTable-Measurement"
           :data-testid="`${dataTestid}-HeadRow-MeasurementTh`"
@@ -102,14 +109,6 @@
           :data-testid="`${dataTestid}-HeadRow-RemainingTh`"
         >
           Остаток
-        </YTableTh>
-
-        <YTableTh
-          class="deficit-material-table__th deficit-material-table__th_taking-account-entity"
-          data-tour-id="DeficitMaterialTable-TakingAccountEntity"
-          :data-testid="`${dataTestid}-HeadRow-TakingAccountEntityTh`"
-        >
-          С учетом прихода Сб,Изд,Д
         </YTableTh>
 
         <YTableTh
@@ -294,6 +293,14 @@
             >
               {{ item.dateShipment }}
             </YTableTd>
+
+            <!-- in_kit -->
+            <YTableTd
+              class="deficit-material-table__td center"
+              :rowspan="item.unitItems?.length + 1"
+            >
+              {{ item.inKit }}
+            </YTableTd>
           </YTableRow>
 
           <YTableRow
@@ -328,11 +335,6 @@
             <!-- Остаток -->
             <YTableTd class="deficit-material-table__td center">
               {{ unit.remaining }}
-            </YTableTd>
-
-            <!-- С учетом прихода сб, изд, д -->
-            <YTableTd class="deficit-material-table__td center">
-              {{ unit.takingAccountEntity }}
             </YTableTd>
 
             <!-- Статус -->
@@ -667,7 +669,7 @@ th.deficit-material-table__th {
 
 .deficit-material-table__th_date-urgency,
 .deficit-material-table__th_date-shipment,
-.deficit-material-table__th_taking-account-entity,
+.deficit-material-table__th_in-kit,
 .deficit-material-table__th_ordered {
   width: 100px;
 }

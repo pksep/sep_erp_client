@@ -25,19 +25,22 @@
           </YTooltip>
         </div>
 
-        <YTooltip
-          v-if="id"
-          class="table-td-operation__tootlip"
-          position="bottom-left"
-          :hint="tootlipCount"
-        >
-          <div
-            class="table-td-operation__count"
-            :data-testid="`${dataTestid}-Wrapper-Count`"
+        <div v-if="id" class="table-td-operation__tootlip_count-wrapper">
+          <YTooltip
+            class="table-td-operation__tootlip table-td-operation__tootlip_count"
+            position="bottom-left"
+            :hint="tootlipCount"
           >
-            {{ finishedCount }}/{{ count }}
-          </div>
-        </YTooltip>
+            <div class="table-td-operation__count-ellipsis-wrapper">
+              <div
+                class="table-td-operation__count"
+                :data-testid="`${dataTestid}-Wrapper-Count`"
+              >
+                {{ finishedCount }}/{{ count }}
+              </div>
+            </div>
+          </YTooltip>
+        </div>
       </div>
 
       <template v-if="!isEmpty">
@@ -185,13 +188,11 @@ const tootlipCount = computed(
   () => `Сделано ${props.finishedCount || 0} из ${props.count || 0}`
 );
 
-const tooltipPlannedTime = computed(
-  () => `Дата планируемой готовности на операцию`
-);
+const tooltipPlannedTime = computed(() => `Оставшееся время в ч/мин`);
 
 const tooltipStorage = computed(() => {
   if (props.isHasMaterial) return 'Материал есть на складе';
-  return 'Материал недостаточно для производства';
+  return 'Материала недостаточно для производства';
 });
 
 const tdClass = computed(() => [
@@ -250,7 +251,7 @@ const handleClickOnOperation = (): void => {
 .table-td-operation__info {
   display: flex;
   justify-content: space-between;
-
+  min-width: 0;
   gap: 5px;
 
   font-size: 12px;
@@ -261,18 +262,40 @@ const handleClickOnOperation = (): void => {
   display: flex;
   align-items: center;
   gap: 5px;
+  min-width: 0;
+  flex-shrink: 0;
 }
 
-.table-td-operation__icon {
+.table-td-operation__tootlip_count-wrapper {
+  display: block;
+  min-width: 0;
+  max-width: 50px;
+  margin-left: auto;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.table-td-operation__time {
+.table-td-operation__tootlip_count {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.table-td-operation__count-ellipsis-wrapper {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .table-td-operation__count {
-}
-
-.table-td-operation__wrapper {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+  max-width: 100%;
 }
 
 .table-td-operation__date {

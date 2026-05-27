@@ -437,9 +437,10 @@
                   <!-- Требуемая дата изготовления -->
                   <YTableTd
                     v-if="type === AssemblyTableTypeEnum.assembly"
-                    class="center link"
+                    class="center"
                     data-testid="OperationTable-tdStartTime"
                     :class="{
+                      link: assemble.prevStartTime,
                       'no-print': !state.checkColumns.has('prevStartTime')
                     }"
                     @click.stop="handleClickOnRequiredTime(assemble)"
@@ -813,13 +814,13 @@
       :id="state.cbedId"
       :data-testid="`${props.dataTestid}-ModalCbed${state.cbedId}`"
       :open="state.modalCbed"
-      @unmount="closeCbed"
+      @unmount-close="closeCbed"
     />
     <ModalProduct
       :id="state.productId"
       :data-testid="`${props.dataTestid}-Modal-Product${state.productId}`"
       :open="state.modalProduct"
-      @unmount="closeProduct"
+      @unmount-close="closeProduct"
     />
     <ModalUsersList
       get-one
@@ -1233,6 +1234,9 @@ const returnShipmentsDateModal = ({
 const handleClickOnRequiredTime = async (
   ass: AssembleTableBodyItem
 ): Promise<void> => {
+  // Блокирует переход, если требуемая дата изготовления отсутствует.
+  if (!ass.prevStartTime) return;
+
   try {
     state.loader = true;
     const response = await fetchGetRelativeDateForEntity(

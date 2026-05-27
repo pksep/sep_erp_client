@@ -17,8 +17,6 @@
       <col class="result-work__table-tr2__col-designation" />
       <col class="result-work__table-tr2__col-name" />
       <col class="result-work__table-tr2__col-count" />
-      <col class="result-work__col_time-mark" />
-      <col class="result-work__table-tr2__col-time-mark" />
       <col class="result-work__table-tr2__col-categories" />
       <col class="result-work__table-tr2__col-time" />
       <col class="result-work__table-tr2__col-other" />
@@ -84,7 +82,7 @@
       </YHeadTableRow>
 
       <YHeadTableRow>
-        <YTableTh class="search" colspan="19">
+        <YTableTh class="search" colspan="18">
           <YSearch
             v-model="stateNew.searchValue"
             class="table-yui-kit__td-search__input"
@@ -105,6 +103,7 @@
         class="result-work__tr"
         data-testid="ResultWork-TbodyRow"
       >
+        <!-- popover -->
         <YTableTd
           class="result-work__table-tbody__td-popover"
           data-testid="ResultWork-TbodyRow-More"
@@ -119,14 +118,17 @@
           />
         </YTableTd>
 
+        <!-- № -->
         <YTableTd class="center" data-testid="ResultWork-TbodyRow-Number">
           <span>{{ idx + 1 }}</span>
         </YTableTd>
 
+        <!-- Табельный номер -->
         <YTableTd data-testid="ResultWork-TbodyRow-Tabel">
           {{ mark?.user?.tabel || '-' }}
         </YTableTd>
 
+        <!-- Сотрудник -->
         <YTableTd
           class="link"
           data-testid="ResultWork-TbodyRow-Login"
@@ -135,14 +137,17 @@
           {{ mark?.user?.login || '-' }}
         </YTableTd>
 
+        <!-- Дата -->
         <YTableTd data-testid="ResultWork-TbodyRow-Date">
           {{ getLocalDate(mark.date_build) }}
         </YTableTd>
 
+        <!-- Операция -->
         <YTableTd data-testid="ResultWork-TbodyRow-actionDescription">
           {{ mark.operation?.full_name }}
         </YTableTd>
 
+        <!-- Изображение -->
         <YTableTd class="center" data-testid="ResultWork-TbodyRow-Image">
           <TableImage
             class="result-work__table-image"
@@ -152,10 +157,12 @@
           />
         </YTableTd>
 
+        <!-- Тип -->
         <YTableTd data-testid="ResultWork-TbodyRow-Type">
           {{ mark.entityType ? $tt(`entityNames.${mark.entityType}`) : '-' }}
         </YTableTd>
 
+        <!-- Обозначение -->
         <YTableTd
           class="link"
           data-testid="ResultWork-TbodyRow-Designation"
@@ -165,6 +172,7 @@
           {{ mark.entity?.designation || mark.entity?.articl }}
         </YTableTd>
 
+        <!-- Наименование -->
         <YTableTd
           class="link"
           data-testid="ResultWork-TbodyRow-Name"
@@ -180,50 +188,56 @@
           </TableNameCell>
         </YTableTd>
 
+        <!-- Кол-во -->
         <YTableTd class="center" data-testid="ResultWork-TbodyRow-NumberOrder">
           {{ mark.kol }}
         </YTableTd>
 
-        <YTableTd class="center" data-testid="ResultWork-TbodyRow-PreTime">
-          {{
-            getTimeFromMinute(
-              getTime(mark.operation_execution_time).count * mark.kol
-            )
-          }}
-        </YTableTd>
-
+        <!-- Подг.вр., н-ч/мин -->
         <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
-          {{ getTimeFromMinute(getTime(mark.operation).preTime) }}
+          {{ getTimeFromMinute(mark.operation_execution_time.preTime) }}
         </YTableTd>
 
+        <!-- Всп.вр., н-ч/мин -->
         <YTableTd class="center" data-testid="ResultWork-TbodyRow-HelperTime">
-          {{ getTimeFromMinute(getTime(mark.operation).helperTime) }}
+          {{ getTimeFromMinute(mark.operation_execution_time.helperTime) }}
         </YTableTd>
 
+        <!-- Маш.вр., н-ч/мин -->
         <YTableTd class="center" data-testid="ResultWork-TbodyRow-MainTime">
-          {{ getTimeFromMinute(getTime(mark.operation).mainTime) }}
+          {{ getTimeFromMinute(mark.operation_execution_time.mainTime) }}
         </YTableTd>
 
+        <!-- Подг.вр., н-ч/мин -->
         <YTableTd
           class="center"
           data-testid="ResultWork-TbodyRow-preparationTime"
         >
-          {{ getTimeFromMinute(getTime(mark.operation).preTime) }}
+          {{ getTimeFromMinute(mark.operation_execution_time.preTime) }}
         </YTableTd>
 
+        <!-- Всп.вр., н-ч/мин -->
         <YTableTd class="center" data-testid="ResultWork-TbodyRow-helperTime">
-          {{ getTimeFromMinute(getTime(mark.operation).helperTime * mark.kol) }}
+          {{
+            getTimeFromMinute(
+              mark.operation_execution_time.helperTime * mark.kol
+            )
+          }}
         </YTableTd>
 
+        <!-- Маш.вр., н-ч/мин -->
         <YTableTd class="center" data-testid="ResultWork-TbodyRow-machineTime">
-          {{ getTimeFromMinute(getTime(mark.operation).mainTime * mark.kol) }}
+          {{
+            getTimeFromMinute(mark.operation_execution_time.mainTime * mark.kol)
+          }}
         </YTableTd>
 
+        <!-- Всего н-ч/ мин -->
         <YTableTd
           class="center result-work__td_all-time"
           data-testid="ResultWork-TbodyRow-allTime"
         >
-          {{ getTimeFromMinute(calculateTotalTimeMinutes(mark)) }}
+          {{ getTimeFromMinute(mark.execution_time) }}
         </YTableTd>
       </YTableRow>
 
@@ -233,7 +247,7 @@
       >
         <YTableTd
           class="result-work__td result-work__td_result"
-          colspan="18"
+          colspan="17"
           data-testid="ResultWork-TbodyRowTotal-Result"
           data-tour-id="ResultWork-TbodyRowTotal-Result"
         >
@@ -261,21 +275,21 @@
           :id="stateNew.selectEntityId"
           :data-testid="`TableDetal-Modal${ActionEntityTypes.product}`"
           :open="stateNew.isShowProductModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalCbed
           :id="stateNew.selectEntityId"
           :data-testid="`TableDetal-Modal${ActionEntityTypes.cbed}`"
           :open="stateNew.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalDetal
-          v-if="stateNew.isShowDetalModal"
           :id="stateNew.selectEntityId"
           :data-testid="`TableDetal-Modal${ActionEntityTypes.detal}`"
-          @unmount="unmountCloseModal"
+          :open="stateNew.isShowDetalModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalUserInfo
@@ -295,11 +309,7 @@ import { $tt } from '@/utils/translate';
 
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
-import {
-  ActionEntityTypes,
-  ModelMarks,
-  OperationTime
-} from '@pksep/zod-shared';
+import { ActionEntityTypes, ModelMarks } from '@pksep/zod-shared';
 import type {
   IResultWorkTableEmit,
   IResultWorkTableProps
@@ -418,27 +428,6 @@ watch(
 const openDescription = (description: string): void => {
   stateNew.isShowDescriptionModal = true;
   stateNew.description = description;
-};
-
-const getTime = (operation: {
-  preTime: number;
-  helperTime: number;
-  mainTime: number;
-}): {
-  preTime: number;
-  helperTime: number;
-  mainTime: number;
-  count: number;
-} => {
-  if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0, count: 0 };
-  const ot = new OperationTime(operation);
-  return ot;
-};
-
-const calculateTotalTimeMinutes = (mark: ModelMarks): number => {
-  const operationTime = new OperationTime(mark.operation, mark.kol);
-
-  return operationTime.count;
 };
 
 const handleSearch = async (newValue: string): Promise<void> => {

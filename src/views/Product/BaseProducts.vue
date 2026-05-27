@@ -18,6 +18,7 @@
           data-tour-id="BaseProducts-Filter"
           add-filter-by-discontinued
           disable-sort-by-own
+          :initial-filter-params="state.filterParams"
           @unmount="unmountFilterParams"
         />
       </div>
@@ -29,8 +30,10 @@
           data-testid="BaseDetals-Table-Product"
           data-tour-id="BaseProducts-Table-Product"
           :filter-params="state.filterParams"
+          :search-string="state.search.product"
           :status="stateSelect.status.product"
           @unmount-dbl-set="handleModalProduct"
+          @unmount-search="search => saveSearchQuery('product', search)"
           @unmount-set="setProduct"
         />
         <TableCbed
@@ -41,8 +44,10 @@
           :refetch-data="
             allowRefetch(stateSelect.oneProductListCbed, stateSelect.selected)
           "
+          :search-string="state.search.cbed"
           :status="stateSelect.status.cbed"
           @unmount-dbl-set="handleModalCbed"
+          @unmount-search="search => saveSearchQuery('cbed', search)"
           @unmount-set="setCbed"
         />
         <TableDetal
@@ -53,8 +58,10 @@
           :refetch-data="
             allowRefetch(stateSelect.oneProductListDetal, stateSelect.selected)
           "
+          :search-string="state.search.detal"
           :status="stateSelect.status.detal"
           @unmount-dbl-set="handleModalDetal"
+          @unmount-search="search => saveSearchQuery('detal', search)"
           @unmount-set="setDetals"
         />
       </section>
@@ -163,19 +170,19 @@
     :id="stateSelect.parametrs.detal"
     data-testid="BaseDetals-Modal-Detal"
     :open="stateSelect.showModal.detal"
-    @unmount="closeModal(EntityTypes.detal)"
+    @unmount-close="closeModal(EntityTypes.detal)"
   />
   <ModalCbed
     :id="stateSelect.parametrs.cbed"
     data-testid="BaseDetals-Modal-Cbed"
     :open="stateSelect.showModal.cbed"
-    @unmount="closeModal(EntityTypes.cbed)"
+    @unmount-close="closeModal(EntityTypes.cbed)"
   />
   <ModalProduct
     :id="stateSelect.parametrs.product"
     data-testid="BaseDetals-Modal-Product"
     :open="stateSelect.showModal.product"
-    @unmount="closeModal(EntityTypes.product)"
+    @unmount-close="closeModal(EntityTypes.product)"
   />
 </template>
 <script setup lang="ts">
@@ -186,7 +193,8 @@ import {
   onMounted,
   defineAsyncComponent
 } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import type { LocationQueryValue } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
@@ -205,6 +213,13 @@ import { useOnboardingStore } from '@/stores/onboarding';
 import { baseProductsTour } from '@/views/Product/baseproducts.tour';
 
 import { allowRefetch } from '@/utils/helpers/base-product.utils';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  getQueryBoolean,
+  getQueryString,
+  setQueryBoolean,
+  setQueryString
+} from '@/extensions/filters/query-filter-utils';
 
 const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
@@ -219,12 +234,26 @@ const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct.vue')
 );
 
+type QueryProp = LocationQueryValue | LocationQueryValue[];
+
+defineProps<{
+  productAttention?: QueryProp;
+  productDate?: QueryProp;
+  productOwn?: QueryProp;
+  productDiscontinued?: QueryProp;
+  productQ?: QueryProp;
+  cbedQ?: QueryProp;
+  detalQ?: QueryProp;
+}>();
+
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const router = useRouter();
+const route = useRoute();
 const onboardingStore = useOnboardingStore();
+const { setQueries } = useFilters();
 
 const {
   state: stateSelect,
@@ -272,10 +301,15 @@ const state = reactive({
   isDisabled: true,
 
   filterParams: {
-    isSortedByAttention: false,
-    isSortedByDate: false,
-    isSortedByOwn: false,
-    isDiscontinued: false
+    isSortedByAttention: getQueryBoolean(route.query.productAttention),
+    isSortedByDate: getQueryBoolean(route.query.productDate),
+    isSortedByOwn: getQueryBoolean(route.query.productOwn),
+    isDiscontinued: getQueryBoolean(route.query.productDiscontinued)
+  },
+  search: {
+    product: getQueryString(route.query.productQ),
+    cbed: getQueryString(route.query.cbedQ),
+    detal: getQueryString(route.query.detalQ)
   },
   selectedItem: {
     id: null,
@@ -288,8 +322,42 @@ const state = reactive({
   )
 });
 
-const unmountFilterParams = async (filter: IStateFilterDetal) =>
-  (state.filterParams = filter);
+/**
+ * Обновляет chip-фильтры базы продукции и сохраняет их в query.
+ * @param filter Новое состояние фильтра по отметке, дате, владельцу и архивности.
+ */
+const unmountFilterParams = async (
+  filter: IStateFilterDetal
+): Promise<void> => {
+  // Передаем новые фильтры в таблицы.
+  state.filterParams = filter;
+
+  // Синхронизируем активные chip-фильтры с адресной строкой.
+  setQueries({
+    productAttention: setQueryBoolean(filter.isSortedByAttention),
+    productDate: setQueryBoolean(filter.isSortedByDate),
+    productOwn: setQueryBoolean(filter.isSortedByOwn),
+    productDiscontinued: setQueryBoolean(filter.isDiscontinued)
+  });
+};
+
+/**
+ * Сохраняет поисковую строку конкретной таблицы базы продукции.
+ * @param type Тип таблицы, для которой изменился поиск.
+ * @param searchString Новая поисковая строка.
+ */
+const saveSearchQuery = (
+  type: keyof typeof state.search,
+  searchString: string
+): void => {
+  // Обновляем локальное состояние, чтобы значение не потерялось при перерисовке.
+  state.search[type] = searchString;
+
+  // Сохраняем только заполненные строки, пустые значения удаляем из query.
+  setQueries({
+    [`${type}Q`]: setQueryString(searchString)
+  });
+};
 
 watch(
   () => state.filterParams,

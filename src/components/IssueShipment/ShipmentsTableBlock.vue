@@ -164,7 +164,8 @@ const unmountSortStatus = async (val: statusShipment[]) => {
       statusShipment.order,
       statusShipment.overbue,
       statusShipment.ban,
-      statusShipment.done
+      statusShipment.done,
+      statusShipment.readyToShip
     ];
   }
 
@@ -212,6 +213,10 @@ const handleSearchUpdate = (value: string): void => {
   emit('unmount-search', value);
 };
 
+const deletePosition = (id: number): void => {
+  shipmentsTableRef.value.deletePosition(id);
+};
+
 onMounted(async () => {
   if (!props.buyerId) return;
 
@@ -230,7 +235,8 @@ onMounted(async () => {
 });
 
 defineExpose({
-  shipmentComplit
+  shipmentComplit,
+  deletePosition
 });
 </script>
 

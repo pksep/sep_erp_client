@@ -1,177 +1,330 @@
 <template>
-  <div class="filters_by_company">
-    <div>
-      <p v-if="props.label">{{ props.label }}</p>
-      <YButton
-        class="filters_by_company__button"
-        data-tour-id="BaseContact-Filter-Company-Btn"
-        size="small"
-        type="outline"
-        pill
-        @click="() => (state.showSelectCompanyModal = true)"
-      >
-        Выбрать
-      </YButton>
-    </div>
-    <YAccordion
-      v-if="state.entity.companies.length"
-      class="filters_by_company__accordion"
-      open
-    >
-      <template v-slot:summary>
-        <p>Компании:</p>
-      </template>
-      <div class="filters_by_company__accordion__content">
-        <div v-for="(item, i) in state.entity.companies" :key="item.id">
-          <YIcon name="exit-small" @click="deleteCompany(i)" />
-          <p>{{ item.name }}</p>
-        </div>
-      </div>
-    </YAccordion>
-  </div>
-  <ModalCompany
-    :id="state.selectedCompanyId"
-    :open="state.showModal"
-    @close="closeModal"
-  />
+  <YSelectList
+    class="filter-by-company"
+    :data-testid="`${props.dataTestid}`"
+    :is-opened="state.isFilterByCompanyOpened"
+    @change="val => (state.isFilterByCompanyOpened = val)"
+  >
+    <template #header>
+      <p v-if="props.label" data-testid="FilterByCompany-Header-Label">
+        {{ props.label }}
+      </p>
 
-  <ModalListCompany
-    :default-companies="state.entity.companies"
-    :open="state.showSelectCompanyModal"
-    @change="unmountCompaniesModal"
-    @unmount="handleUnmount"
-  />
+      <YButton
+        data-testid="FilterByCompany-Button-Choose"
+        size="little"
+        type="primary"
+        @click="() => (state.showDialog = true)"
+      >
+        Выбрать компанию
+      </YButton>
+
+      <YButton
+        data-testid="FilterByCompany-Button-Clear"
+        size="little"
+        type="outline"
+        :disabled="!hasSelectedItems"
+        @click.stop="removeAllItems"
+      >
+        Сбросить
+      </YButton>
+
+      <YIcon
+        v-if="state.isFilterByCompanyOpened"
+        class="parent-filter__close-icon"
+        data-testid="FilterByCompany-Icon-Up"
+        name="chevron-up"
+      />
+
+      <YIcon
+        v-else
+        class="parent-filter__close-icon"
+        data-testid="FilterByCompany-Icon-Down"
+        name="chevron-down"
+      />
+
+      <ModalListCompany
+        :default-companies="state.entity.companies"
+        :open="state.showDialog"
+        @change="setCompany"
+      />
+    </template>
+
+    <template #options>
+      <YTableSimple
+        v-if="state.entity.companies.length"
+        class="parent-filter__table"
+        data-testid="FilterByCompany-Table"
+      >
+        <template #head>
+          <YHeadTableRowNew>
+            <YTableTh data-testid="FilterByCompany-Table-Head-Name">
+              Наименование
+            </YTableTh>
+
+            <YTableTh
+              class="parent-filter__th-remove"
+              data-testid="FilterByCompany-Table-Head-Remove"
+            />
+          </YHeadTableRowNew>
+        </template>
+
+        <template #body>
+          <YTableRowNew
+            v-for="(item, i) in state.entity.companies"
+            :key="item.id"
+            data-testid="FilterByCompany-Table-Row-Item"
+          >
+            <YTableTd class="parent-filter__td">
+              {{ item.name }}
+            </YTableTd>
+
+            <YTableTd class="parent-filter__td">
+              <YButton
+                class="remove-button"
+                data-testid="FilterByCompany-Table-Button-Remove"
+                size="little"
+                type="ghost"
+                @click="deleteCompany(i)"
+              >
+                <YIcon height="24" name="delete-small" width="24" />
+              </YButton>
+            </YTableTd>
+          </YTableRowNew>
+        </template>
+      </YTableSimple>
+
+      <span
+        v-else
+        class="parent-filter__description"
+        data-testid="FilterByCompany-Empty"
+      >
+        <span class="red">*</span>
+        Ничего не выбрано. Нажмите «Выбрать компанию», чтобы добавить.
+      </span>
+    </template>
+  </YSelectList>
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { IFilterProps } from '@/UI/interfaces/interfaces';
-
-const ModalCompany = defineAsyncComponent(
-  () => import('@/components/Company/ModalCompany.vue')
-);
-
-const ModalListCompany = defineAsyncComponent(
-  () => import('@/components/Company/ModalListCompany.vue')
-);
+import ModalListCompany from './ModalListCompany.vue';
+import useCompany from '@/api/company';
+import type { ModelCompany } from '@pksep/zod-shared';
 
 const emits = defineEmits(['unmount']);
+const { fetchOneCompany } = useCompany();
+let syncRequestId = 0;
+
+interface IFilterByCompanyProps extends IFilterProps {
+  initialCompanyIds?: number[];
+}
 
 const state = reactive({
-  selectedCompanyId: null,
+  isFilterByCompanyOpened: false,
+  showDialog: false,
   showModal: false,
-  showSelectCompanyModal: false,
   entity: {
-    companies: []
+    companies: [] as ModelCompany[]
   }
 });
 
-const unmountCompaniesModal = (res): void => {
+/**
+ * Проверяет, выбраны ли компании для фильтра.
+ */
+const hasSelectedItems = computed((): boolean => {
+  // Непустой список компаний означает активный фильтр.
+  return state.entity.companies.length > 0;
+});
+
+/**
+ * Проверяет, совпадает ли текущий выбор с ids из сохраненного фильтра.
+ * @param ids Список ids из query.
+ */
+const isSameCompanyIds = (ids: number[]): boolean => {
+  // Сравниваем отсортированные списки, чтобы порядок выбора не создавал лишние загрузки.
+  const currentIds = state.entity.companies
+    .map(company => company.id)
+    .sort((a, b) => a - b);
+  const savedIds = [...ids].sort((a, b) => a - b);
+
+  // Разная длина означает, что UI нужно синхронизировать.
+  if (currentIds.length !== savedIds.length) return false;
+
+  // Все ids должны совпасть после сортировки.
+  return savedIds.every((id, index) => id === currentIds[index]);
+};
+
+/**
+ * Загружает компании по сохраненным ids.
+ * @param ids Список ids компаний.
+ */
+const loadCompanies = async (ids: number[]): Promise<ModelCompany[]> => {
+  // В query хранятся только ids, поэтому для отображения названий нужны объекты.
+  const companies = await Promise.allSettled(
+    ids.map(id => fetchOneCompany(id))
+  );
+
+  // Удаляем пустые ответы, если часть компаний стала недоступна.
+  return companies.flatMap(res =>
+    res.status === 'fulfilled' && res.value ? [res.value] : []
+  );
+};
+
+/**
+ * Выставляет сохраненные компании в локальное состояние фильтра.
+ */
+const syncInitialCompanyIds = async (): Promise<void> => {
+  // Номер запроса защищает выбранные компании от устаревшего async-ответа.
+  const requestId = ++syncRequestId;
+  const ids = props.initialCompanyIds || [];
+
+  // Если ids уже совпадают с локальным выбором, повторный запрос не нужен.
+  if (isSameCompanyIds(ids)) return;
+
+  // Пустой список из query должен очистить визуальное состояние фильтра.
+  if (!ids.length) {
+    state.entity.companies = [];
+    return;
+  }
+
+  // Загружаем компании, чтобы таблица выбранного показывала названия.
+  const companies = await loadCompanies(ids);
+
+  // Если после старта загрузки пришел новый sync, старый результат игнорируем.
+  if (requestId !== syncRequestId) return;
+
+  // В локальном состоянии нужны объекты компаний, чтобы UI показал названия.
+  state.entity.companies = companies;
+};
+
+/**
+ * Сбрасывает выбранные компании.
+ */
+const removeAllItems = (): void => {
+  // Очищаем локальный список компаний.
+  state.entity.companies = [];
+
+  // Родитель применяет очистку и сохраняет query.
+  emits('unmount', state.entity.companies);
+};
+
+/**
+ * Устанавливает выбранные в модальном окне компании.
+ * @param res Новый список выбранных компаний.
+ */
+const setCompany = (res: ModelCompany[]): void => {
+  // Модальное окно возвращает полноценные объекты компаний.
   state.entity.companies = res;
+
+  // Родитель сохраняет ids выбранных компаний в query.
+  emits('unmount', state.entity.companies);
+
+  // После выбора закрываем модальное окно.
+  state.showDialog = false;
 };
 
+/**
+ * Удаляет одну выбранную компанию из фильтра.
+ * @param index Индекс компании в списке выбранного.
+ */
 const deleteCompany = (index: number): void => {
+  // Удаляем компанию по индексу из локального списка.
   state.entity.companies = state.entity.companies.filter((_, i) => i !== index);
+
+  // Родитель применяет новый список и обновляет query.
   emits('unmount', state.entity.companies);
 };
 
-const closeModal = () => {
-  state.selectedCompanyId = null;
-  state.showModal = false;
-};
+const props = withDefaults(defineProps<IFilterByCompanyProps>(), {
+  initialCompanyIds: () => []
+});
 
-const handleUnmount = () => {
-  emits('unmount', state.entity.companies);
-  state.showSelectCompanyModal = false;
-};
-
-const props = withDefaults(defineProps<IFilterProps>(), {});
+watch(
+  () => props.initialCompanyIds,
+  () => {
+    // При открытии страницы и смене route props восстанавливаем визуальное состояние.
+    syncInitialCompanyIds();
+  },
+  {
+    deep: true,
+    immediate: true
+  }
+);
 </script>
 
 <style scoped>
-p {
-  margin: 0;
+.filter-by-company {
+  width: inherit;
 }
 
-.filters_by_company {
-  & > div {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-  }
+.filter-by-company :deep(.select-list-yui-kit__current) {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-start;
+  padding: 6px 5px;
+}
 
-  & .filters_by_company__button {
-    height: 40px;
-  }
+.filter-by-company :deep(.select-list-yui-kit__current.active-yui-kit) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom: 0;
+}
 
-  & .filters_by_company__accordion {
-    --background: transparent;
-    --padding: 0;
-    margin-top: 10px;
+.parent-filter__close-icon {
+  margin-left: auto;
+  font-size: 16px;
+}
 
-    &:deep(summary.accordion-yui-kit__summary) {
-      display: flex;
-      align-items: center;
-      justify-content: start;
-      flex-direction: row-reverse;
-      gap: 4px;
+.filter-by-company :deep(.select-list-yui-kit__list) {
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  margin-top: -1px;
+  padding: 5px;
+}
 
-      &:hover {
-        background-color: transparent;
+.parent-filter__description {
+  font-size: 12px;
+  cursor: pointer;
+}
 
-        > svg {
-          padding: 4px;
-          color: inherit;
-        }
-      }
+.parent-filter__description .red {
+  color: var(--error-color);
+}
 
-      & p {
-        font-weight: 700;
-      }
+.parent-filter__table {
+  --th-vertical-padding: 7.5px;
+  --th-horizontal-padding: 7px;
+  --td-vertical-padding: 5px;
+  --td-horizontal-padding: 5px;
+  --border-radius: 10px;
+  font-size: 12px;
+}
 
-      & > svg {
-        padding: 4px;
-        color: black;
-      }
-    }
+.parent-filter__th-remove {
+  width: 30px;
+}
 
-    & .filters_by_company__accordion__content {
-      margin-top: 7px;
-      display: grid;
-      gap: 5px;
+.parent-filter__sub-header {
+  --td-vertical-padding: 2.5px;
+  font-size: 12px;
+  color: var(--primary-color);
+  font-weight: bold;
+  text-align: center;
+}
 
-      & > div {
-        border-radius: 3px;
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        padding: 3px;
+.parent-filter__td {
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
 
-        font-size: 14px;
+.remove-button {
+  padding: 1px;
+  margin-left: -7px;
+}
 
-        & svg {
-          color: var(--text-light-color);
-          flex-shrink: 0;
-
-          opacity: 0;
-
-          transition: all 0.2s ease-in-out;
-
-          &:hover {
-            cursor: pointer;
-            color: var(--primary-color);
-          }
-        }
-
-        &:hover {
-          background-color: var(--background-light-color);
-
-          & svg {
-            opacity: 1;
-          }
-        }
-      }
-    }
-  }
+.remove-button :deep(.icon-yui-kit) {
+  color: var(--color, var(--error-color));
 }
 </style>

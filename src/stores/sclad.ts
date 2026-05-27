@@ -71,22 +71,6 @@ export const useScladStore = defineStore('sclad', {
       }
       return result;
     },
-    async putRemains(
-      data: GetRemainsDtoZodType
-    ): Promise<IResponseRowsPagination<ModelRevision> | false> {
-      const res = await Req(`api/sclad/remains`, {
-        method: 'put',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res) return null;
-
-      this.setRevision(res);
-      return res;
-    },
     async fetchHistoryRevision(
       data: GetRevisionHistoryDtoZodType
     ): Promise<IResponseRowsPagination<ModelRevision> | false> {
@@ -106,18 +90,6 @@ export const useScladStore = defineStore('sclad', {
       } else {
         this.addRevisionHistory(res);
       }
-      return res;
-    },
-    /**
-     * Потребность по родителям
-     * @param {*} {
-     *    type: string; cbed | detal
-     *    id: number;
-     * }
-     * @returns
-     */
-    async fetchNeedsByParents({ type, id }) {
-      const res = await Reqi(`api/sclad/needs_by_parents/${type}/${id}`);
       return res;
     },
     /**

@@ -8,13 +8,25 @@ import {
   ModelProductionTask,
   ModelUser,
   ModuleInclude,
-  StockOrderType
+  StockOrderType,
+  tablesEnumConfig
 } from '@pksep/zod-shared';
 import { IRangeForDatePicker } from '@pksep/yui';
 import { ComputedRef } from 'vue';
-import { ITableLoadProps, ITableProps } from '@/UI/interfaces/interfaces';
+import {
+  ITableLoadProps,
+  ITableProps,
+  ITableSelectProps,
+  ITableSortProps
+} from '@/UI/interfaces/interfaces';
+import type { IParentItems } from '@/UI/interfaces/parent-filter';
 
-export interface IOperationTabelProps extends ITableProps, ITableLoadProps {
+export interface IOperationTabelProps<
+  T extends tablesEnumConfig = tablesEnumConfig
+> extends ITableProps,
+    ITableSelectProps<T>,
+    ITableSortProps<T>,
+    ITableLoadProps {
   page: number;
   searchString: string;
   workingType?: StockOrderType;
@@ -63,11 +75,14 @@ export interface IBoardFilterProps {
   workingType?: StockOrderType;
   isDisabled?: boolean;
   tooltipTextDate: string | undefined | null;
+  initialFilters?: Partial<IFilterObject>;
 }
 
 export interface IOperationTableProduction
   extends ITotalTimeForOnlineBoard,
     ITableProps,
+    ITableSelectProps<tablesEnumConfig>,
+    ITableSortProps<tablesEnumConfig>,
     ITableLoadProps {
   items?: any[];
   workingType: StockOrderType;
@@ -91,6 +106,8 @@ export interface IOperationTableProductionEmit {
 export interface IStateBoardFilter {
   defaultOption?: string[];
   defaultSelectedOperations: string[];
+  initialParentIds?: IParentItems[];
+  selectedOrderIds?: number[];
   operationModalKey?: string | null;
   productionTaskModalKey?: null | number;
   keyModalUser: string | null;

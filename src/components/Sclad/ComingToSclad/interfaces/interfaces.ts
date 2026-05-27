@@ -119,7 +119,9 @@ export interface IModalComingProps extends IYModal, IDataTestidProp {
   };
   kolNeed?: { id: number; kolForIzd: number }[];
 }
-export interface IModalComingEmit extends IYModalEmit {}
+export interface IModalComingEmit extends IYModalEmit {
+  (e: 'unmount-create', waybill: ModelWaybill): void;
+}
 
 export interface IModalAddNewWaybillProps extends IYModal, IDataTestidProp {
   type: WaybilTypeComingEnums;
@@ -177,8 +179,12 @@ export interface IComingSelectedTableEmit extends ITableEmit {
 // TODO при разработке бэка поменять на extends ModelProvider
 export interface IProviderItem {
   id: number;
+  deliveryId?: number;
+  deliveryPositionIndex?: number;
+  entityId?: number;
   name: string;
   unitType: UnitsEnum;
+  unitTypeId: number;
   countParish: number;
   sum: number;
   note: string;

@@ -362,7 +362,6 @@
 
 import print from 'print-js';
 import { computed, reactive, ref } from 'vue';
-import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { ActionEntityTypes, FileType, ModelUser } from '@pksep/zod-shared';
@@ -381,11 +380,14 @@ import ModalLoader from '@/UI/ModalLoader.vue';
 import useFile from '@/extensions/file/use-file';
 import ModalRight from '@/UI/ModalRight.vue';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
+import useDocuments from '@/api/documents';
+import { isClientError } from '@pksep/reqi';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const { downloadFile, getLoadFile } = useFile();
-const filesStore = useFilesStore();
+const { checkNameUniq, fetchFileById, updateDataFile } = useDocuments();
+
 const props = withDefaults(defineProps<IModalOpenFileProps>(), {
   editable: false,
   open: true,
@@ -446,7 +448,7 @@ const isCanPrint = computed(
 const fullName = computed(() => state.name + '.' + state.typeFile.name);
 
 const checkUniqueName = debounce(async (): Promise<void> => {
-  const id = Number(await filesStore.checkNameUniq(fullName.value));
+  const id = Number(await checkNameUniq(fullName.value));
 
   state.noUnique = id !== 0 && id !== state.id;
 }, 300);
@@ -552,21 +554,29 @@ const update = async (): Promise<void> => {
     )
   };
 
-  const res = await filesStore.updateDataFile(data);
-  if (res) {
+  try {
+    const res = await updateDataFile(data);
+
     emit('unmount-change', res);
     emit('unmount-status', {
       status: 'OK',
       message: 'Документ успешно обновлен',
       type: 's'
     });
-  } else
-    emit('unmount-status', {
-      message: 'Произошла ошибка при обновлении документа',
-      type: 'e'
-    });
 
-  emit('unmount-close');
+    emit('unmount-close');
+  } catch (error) {
+    if (isClientError(error)) {
+      emit('unmount-status', {
+        message: 'Произошла ошибка при обновлении документа',
+        type: 'e'
+      });
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 const printDocument = (image: string) => {
@@ -583,10 +593,27 @@ const printDocument = (image: string) => {
   }
 };
 
+/**
+ * Возвращает ожидаемый тип файла для безопасной загрузки превью.
+ */
+const getExpectedFileType = (): 'img' | 'pdf' | undefined => {
+  // Для модального просмотра важны только изображения и pdf.
+  if (state.typeFile?.name === 'pdf') {
+    return 'pdf';
+  }
+
+  if (state.typeFile?.get === 'img') {
+    return 'img';
+  }
+
+  return undefined;
+};
+
 const loadFile = async (): Promise<void> => {
   if (!state.requestUrl) return;
 
-  const response = await getLoadFile(state.requestUrl);
+  // Проверяем, что backend вернул ожидаемый контент для превью.
+  const response = await getLoadFile(state.requestUrl, getExpectedFileType());
 
   if (response === null) {
     state.urlImg = '';
@@ -595,48 +622,83 @@ const loadFile = async (): Promise<void> => {
   }
 };
 
-const setState = async () => {
-  if (!props.parametrs || !props.parametrs?.id) {
+/**
+ * Возвращает id документа из пропса `parametrs`.
+ */
+const getDocumentId = (): number | null => {
+  // Уведомления передают в модалку только числовой id документа.
+  if (typeof props.parametrs === 'number') {
+    return props.parametrs;
+  }
+
+  // Остальные сценарии проекта передают полноценную модель файла.
+  if (props.parametrs?.id) {
+    return Number(props.parametrs.id);
+  }
+
+  return null;
+};
+
+/**
+ * Заполняет состояние карточки файла данными документа.
+ */
+const setState = async (): Promise<void> => {
+  const id = getDocumentId();
+
+  if (!id) {
     closeModal();
     return;
   }
 
-  const id = props.parametrs?.id || props.parametrs;
+  try {
+    let file;
 
-  let file;
+    // В режиме редактирования используем уже загруженную модель без повторного запроса.
+    if (props.parametrs.type_open_modal == 'edit') {
+      file = props.parametrs;
+    } else {
+      file = await fetchFileById(id);
+    }
 
-  if (props.parametrs.type_open_modal == 'edit') {
-    file = props.parametrs;
-  } else {
-    file = await filesStore.fetchFileById(id);
+    state.typeDocument = state.fileTypeMap[file.type];
+    state.description = file.description;
+    state.responsibleUserId = file.responsible_user_id;
+    const nameParts = file.name.split('.');
+    if (nameParts.length > 1) {
+      nameParts.pop();
+    }
+    state.name = nameParts.join('.');
+    state.version = file.version;
+    state.id = file.id;
+    state.ava = file.ava;
+
+    state.responsibleName =
+      file.responible_user?.login ||
+      file.responsible_user?.login ||
+      props.parametrs?.responible_user?.login ||
+      '';
+
+    state.accessory = file;
+    await usersStore.getAllUsers({ light: true, checkedCache: false });
+    defaultOptionResponsible.value = state.getUsers.find(
+      val => val.id === state.responsibleUserId
+    )?.login;
+
+    if (!Array.isArray(file)) {
+      showDocs(file);
+    } else {
+      showDocs(file[0]);
+    }
+
+    await loadFile();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
-
-  state.typeDocument = state.fileTypeMap[file.type];
-  state.description = file.description;
-  state.responsibleUserId = file.responsible_user_id;
-  const nameParts = file.name.split('.');
-  if (nameParts.length > 1) {
-    nameParts.pop();
-  }
-  state.name = nameParts.join('.');
-  state.version = file.version;
-  state.id = file.id;
-  state.ava = file.ava;
-  state.responsibleName = props.parametrs.responible_user?.login;
-
-  state.accessory = file;
-  await usersStore.getAllUsers({ light: true, checkedCache: false });
-  defaultOptionResponsible.value = state.getUsers.find(
-    val => val.id === state.responsibleUserId
-  )?.login;
-
-  if (!Array.isArray(file)) {
-    showDocs(file);
-  } else {
-    showDocs(file[0]);
-  }
-
-  await loadFile();
 };
 
 const reset = (): void => {

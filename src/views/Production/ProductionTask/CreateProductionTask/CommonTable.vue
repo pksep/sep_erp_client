@@ -438,7 +438,7 @@
               <YTableTd
                 class="link"
                 data-testid="CommonTable-Row-Name"
-                @click="openInformationModal(item)"
+                @click.stop="openInformationModal(item)"
               >
                 <TableNameCell
                   :attention="item.entity?.attention"
@@ -460,8 +460,11 @@
               <!-- Требуемое время готовности -->
               <YTableTd
                 v-if="typeWorking === StockOrderType.metall"
-                class="center link"
+                class="center"
                 data-testid="CommonTable-Row-requiredTimeToReady"
+                :class="{
+                  link: item.actualStartTime
+                }"
                 @click="handleClickOnRequiredTime(item)"
               >
                 {{
@@ -504,7 +507,7 @@
               <YTableTd
                 class="center link"
                 data-testid="CommonTable-Row-Operations"
-                @click="openOperationPath(item)"
+                @click.stop="openOperationPath(item)"
               >
                 {{ showOperationLength(item.entity) }}
               </YTableTd>
@@ -636,19 +639,22 @@
           :id="state.selectEntityId"
           :data-testid="`CommonTable-ModalCbed${state.selectEntityId}`"
           :open="state.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-change-techprocess="unmountChangeTechprocess"
+          @unmount-close="unmountCloseModal"
         />
         <ModalProduct
           :id="state.selectEntityId"
           :data-testid="`CommonTable-ModalProduct${state.selectEntityId}`"
           :open="state.isShowProductModal"
-          @unmount="unmountCloseModal"
+          @unmount-change-techprocess="unmountChangeTechprocess"
+          @unmount-close="unmountCloseModal"
         />
         <ModalDetal
           :id="state.selectEntityId"
           :data-testid="`CommonTable-ModalDetal${state.selectEntityId}`"
           :open="state.isShowDetalModal"
-          @unmount="unmountCloseModal"
+          @unmount-change-techprocess="unmountChangeTechprocess"
+          @unmount-close="unmountCloseModal"
         />
         <ModalShipmentsToIzed
           :id="state.selectEntityId"
@@ -716,6 +722,7 @@ import {
   ActionEntityTypes,
   EntityTypes,
   IzdType,
+  ModelTechProcess,
   ModuleInclude,
   moreMinusNum,
   movingPositionsInArray,
@@ -858,7 +865,18 @@ const unmountCloseModal = (): void => {
   state.metalloworkingId = null;
 };
 
+const unmountChangeTechprocess = (techProcess: ModelTechProcess): void => {
+  const item = state.items.find(item => item.entity.id);
+
+  if (!item) return;
+
+  item.entity.techProcesses = techProcess;
+};
+
+// Открывает связанный объект для требуемого времени только при наличии даты старта.
 const handleClickOnRequiredTime = async (item: any): Promise<void> => {
+  if (!item.actualStartTime) return;
+
   let type: IzdType = IzdType.detal;
   const entityId = item.cbed_id || item.product_id || item.detal_id;
 

@@ -268,14 +268,15 @@
 
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useFilesStore } from '@/stores/documents';
 import { FileType, photoPreloadUrl } from '@pksep/zod-shared';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
 import type { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
 import BaseImage from '@/UI/Files/BaseImage.vue';
+import useDocuments from '@/api/documents';
+import { isClientError } from '@pksep/reqi';
 
-const filesStore = useFilesStore();
+const { checkNameUniq, pushDocuments } = useDocuments();
 const authStore = useAuthStore();
 
 const emit = defineEmits(['unmount', 'close']);
@@ -346,46 +347,53 @@ const handleLoadPdf = (file: { isLoad?: boolean }): void => {
 };
 
 const checkUniqueName = debounce(async (): Promise<void> => {
-  const fileMap = new Map<string, number[]>();
+  try {
+    const fileMap = new Map<string, number[]>();
 
-  state.arrItemsFile.forEach((file, idx) => {
-    const fileName = file.NameDocument + '.' + file.extension;
+    state.arrItemsFile.forEach((file, idx) => {
+      const fileName = file.NameDocument + '.' + file.extension;
 
-    if (!fileMap.has(fileName)) {
-      fileMap.set(fileName, []);
+      if (!fileMap.has(fileName)) {
+        fileMap.set(fileName, []);
+      }
+      fileMap.get(fileName)!.push(idx);
+    });
+
+    const uniqueNames = Array.from(fileMap.keys());
+    const resultsMap = new Map<string, number | boolean>();
+
+    const pormises = [];
+    for (const fileName of uniqueNames) {
+      const checkFuncPromise = async (): Promise<void> => {
+        const id = Number(await checkNameUniq(fileName));
+        resultsMap.set(fileName, id);
+      };
+
+      pormises.push(checkFuncPromise());
     }
-    fileMap.get(fileName)!.push(idx);
-  });
 
-  const uniqueNames = Array.from(fileMap.keys());
-  const resultsMap = new Map<string, number | boolean>();
+    await Promise.all(pormises);
 
-  const pormises = [];
-  for (const fileName of uniqueNames) {
-    const checkFuncPromise = async (): Promise<void> => {
-      const id = Number(await filesStore.checkNameUniq(fileName));
-      resultsMap.set(fileName, id);
-    };
+    state.arrItemsFile = state.arrItemsFile.map(file => {
+      const fileName = file.NameDocument + '.' + file.extension;
 
-    pormises.push(checkFuncPromise());
+      const indices = fileMap.get(fileName) || [];
+      const hasDuplicates = indices.length > 1;
+      const id = resultsMap.get(fileName);
+
+      return {
+        ...file,
+        isUnique: Boolean(!id) && !hasDuplicates,
+        isLoad: false,
+        isError: false
+      };
+    });
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
   }
-
-  await Promise.all(pormises);
-
-  state.arrItemsFile = state.arrItemsFile.map(file => {
-    const fileName = file.NameDocument + '.' + file.extension;
-
-    const indices = fileMap.get(fileName) || [];
-    const hasDuplicates = indices.length > 1;
-    const id = resultsMap.get(fileName);
-
-    return {
-      ...file,
-      isUnique: Boolean(!id) && !hasDuplicates,
-      isLoad: false,
-      isError: false
-    };
-  });
 }, 300);
 
 const addFiles = async (getFormData = 'pushfile') => {
@@ -419,10 +427,6 @@ const addFiles = async (getFormData = 'pushfile') => {
       newVersion: currentFileItem.newVersion,
       ava: currentFileItem.ava
     });
-
-    if (currentFileItem.newVersion) {
-      filesStore.banOneSelectedFileById(currentFileItem.oldProductId);
-    }
   }
 
   // Проверка на верхнюю границу кол-ва загрузки файла
@@ -442,23 +446,26 @@ const addFiles = async (getFormData = 'pushfile') => {
     return;
   }
 
-  const res = await filesStore.pushDocuments(formData);
+  try {
+    const res = await pushDocuments(formData);
 
-  if (!res) {
-    showMessage('', 'Произошла ошибка при загрузке файлов', 'e');
+    showMessage('', 'Файлы успешно загружены', 's');
+
+    emit('unmount', {
+      files: res,
+      type: 'w',
+      message: 'Файлы переданы на сервер для обработки'
+    });
+
+    closeModal();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+  } finally {
     state.loader = false;
-    return;
   }
-
-  emit('unmount', {
-    files: res,
-    type: 'w',
-    message: 'Файлы переданы на сервер для обработки'
-  });
-
-  filesStore.addFileByParam(res);
-
-  closeModal();
 };
 
 const closeModal = (): void => {
@@ -489,7 +496,7 @@ const mountAddFile = async (): Promise<void> => {
 
     for (const doc of arr) {
       const index = arr.indexOf(doc);
-      const oldProductId = await filesStore.checkNameUniq(doc.name);
+      const oldProductId = await checkNameUniq(doc.name);
       arr[index].isUnique = oldProductId !== 0;
 
       // Оборачиваем в промис, потому что функция photoPreloadUrl использует не callback не отслеживаем

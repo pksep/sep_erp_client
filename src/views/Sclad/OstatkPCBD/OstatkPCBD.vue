@@ -81,19 +81,19 @@
         :id="Number(state.parameters.detal)"
         :data-testid="`OstatkPCBD-ModalDetal${state.parameters.detal}`"
         :open="state.show.detal"
-        @unmount="state.show.detal = false"
+        @unmount-close="unmountCloseModal"
       />
       <ModalCbed
         :id="Number(state.parameters.cbed)"
         :data-testid="`OstatkPCBD-ModalCbed${state.parameters.cbed}`"
         :open="state.show.cbed"
-        @unmount="state.show.cbed = false"
+        @unmount-close="unmountCloseModal"
       />
       <ModalProduct
         :id="Number(state.parameters.product)"
         :data-testid="`OstatkPCBD-ModalProduct${state.parameters.product}`"
         :open="state.show.product"
-        @unmount="state.show.product = false"
+        @unmount-close="unmountCloseModal"
       />
       <Loader v-if="state.loader" data-testid="OstatkPCBD-Loader" />
     </template>
@@ -188,6 +188,12 @@ const state = reactive({
     authStore.hasRoleAccess('sclad', 'changeEverything', 'residuals', true)
   )
 });
+
+const unmountCloseModal = (): void => {
+  state.show.cbed = false;
+  state.show.detal = false;
+  state.show.product = false;
+};
 
 /**
  * Храним независимые поисковые строки по каждой таблице в query,
@@ -354,8 +360,12 @@ const loadDetal = async (data: GetRemainsDetalDtoType) => {
 
 <style scoped>
 .ostatki-pcbd__section {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+
   gap: 10px;
+}
+
+.ostatki-pcbd__section > * {
+  flex: 1 1 0;
 }
 </style>

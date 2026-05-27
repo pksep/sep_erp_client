@@ -20,6 +20,13 @@
         </YTableTh>
 
         <YTableTh
+          class="table-pt-by-entity__th table-pt-by-entity__th_calculated-start-time"
+          :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTime`"
+        >
+          Расчетное начало работ
+        </YTableTh>
+
+        <YTableTh
           class="table-pt-by-entity__th table-pt-by-entity__th_start-time"
           :data-testid="`${dataTestid}-HeadRow-ThStartTime`"
         >
@@ -92,6 +99,15 @@
             :rowspan="task.items.length + 1 || 2"
           >
             {{ task.id }}
+          </YTableTd>
+
+          <!-- Расчетное начало работ -->
+          <YTableTd
+            class="table-pt-by-entity__td center"
+            :data-testid="`${dataTestid}-Row${task.id}-CalculateStartTime`"
+            :rowspan="task.items.length + 1 || 2"
+          >
+            {{ getLocalDateAndTime(task.calculateStartTime, true) }}
           </YTableTd>
 
           <!-- Начало работ -->
@@ -190,14 +206,14 @@
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalCbed`"
           :open="state.isShowCbedModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalProduct
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalProduct`"
           :open="state.isShowProductModal"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>
@@ -264,15 +280,16 @@ const handleClickOnStartTime = (item: ITablePTByEntityTask): void => {
     route = router.resolve({
       name: 'task-by-equipment',
       params: {
-        taskId: 'null',
+        taskId: item.id,
         equipmentId: item.equipmentId
-      }
+      },
+      query: {}
     });
   } else {
     route = router.resolve({
       name: 'task-by-user',
       params: {
-        taskId: 'null',
+        taskId: item.id,
         userId: item.userId
       }
     });
@@ -301,6 +318,7 @@ th.table-pt-by-entity__th {
 
 .table-pt-by-entity__th_pt-number,
 .table-pt-by-entity__th_start-time,
+.table-pt-by-entity__th_calculated-start-time,
 .table-pt-by-entity__th_demand {
   width: 100px;
 }

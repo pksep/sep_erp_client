@@ -10,7 +10,7 @@
     :open-modal="state.openModal"
     :title
     @response="response"
-    @response-add="response"
+    @response-add="responseAdd"
     @setIgnoreIds="setIgnoreIds"
     @unmount="closeModal"
   >
@@ -67,26 +67,55 @@ const state = reactive({
   idsToIgnore: []
 });
 
+/**
+ * Обновляет список скрытых материалов в таблице выбора.
+ */
 const setIgnoreIds = (newIdsToIgnore: number[]): void => {
+  // Оставляем только валидные идентификаторы для фильтра таблицы.
   state.idsToIgnore = [...newIdsToIgnore].filter(id => id);
 };
 
+/**
+ * Запоминает выбранный материал и активирует нужную кнопку действия.
+ */
 const unmountSetMaterial = (
   newMaterial: ModelMaterial,
   type: PaginationTableTypes
 ): void => {
+  // Обрабатываем только выбор строки материала, а не служебные события таблицы.
   if (type === PaginationTableTypes.item) {
+    // Сохраняем материал во внутренней модели BaseModal.
     state.material = newMaterial;
+
+    // Для одиночного выбора сразу разрешаем финальное добавление.
     if (props.getOneMaterial) {
       state.isDisabledAdd = false;
     } else {
+      // Для множественного выбора сначала разрешаем добавить материал в список.
       state.isDisabled = false;
     }
   }
 };
 
+/**
+ * Обрабатывает промежуточное добавление материала во внутренний список модалки.
+ */
+const responseAdd = (): void => {
+  // После добавления текущего выбора запрещаем повторно добавлять ту же строку.
+  state.isDisabled = true;
+
+  // Финальная кнопка сохранения должна стать доступной после изменения списка.
+  state.isDisabledAdd = false;
+};
+
+/**
+ * Сохраняет выбранные материалы только после нажатия финальной кнопки модалки.
+ */
 const response = (list): void => {
+  // Наружу отправляем только подтвержденный пользователем список.
   emits('respons-material', list);
+
+  // Возвращаем состояние кнопок к исходному режиму после сохранения.
   if (props.getOneMaterial) {
     state.isDisabledAdd = true;
   } else {
@@ -94,8 +123,14 @@ const response = (list): void => {
   }
 };
 
+/**
+ * Закрывает модальное окно без сохранения промежуточных изменений.
+ */
 const closeModal = (): void => {
+  // Скрываем модалку локально перед уведомлением родителя.
   state.openModal = false;
+
+  // Сообщаем родителю только о закрытии, без передачи текущего списка.
   emits('unmount');
 };
 

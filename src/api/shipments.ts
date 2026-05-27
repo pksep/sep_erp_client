@@ -90,7 +90,8 @@ const useShipments = () => {
   };
 
   const fetchShipmentsPagination = async (
-    data: ShipmentsPaginateDto, signal?: AbortSignal
+    data: ShipmentsPaginateDto,
+    signal?: AbortSignal
   ): Promise<IPaginationReturnData<ModelShipments>> => {
     const res = await serverApi.post(`/shipments/pagination`, data, {
       parsed: true,
@@ -188,6 +189,30 @@ const useShipments = () => {
     return res;
   };
 
+  /**
+   * Устанавливае дату плановой готовности склада
+   * @param stockOrderItemId
+   * @param date
+   * @returns
+   */
+  const fetchSetWarehouseReadinessDate = async (
+    shipmentId: number,
+    date: Date
+  ): Promise<void> => {
+    const response = await serverApi.put(
+      '/shipments/set/warehouse/date',
+      {
+        shipmentId,
+        date
+      },
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
   return {
     fetchCreateShipments,
     createShComplit,
@@ -207,7 +232,8 @@ const useShipments = () => {
     fetchAttributes,
     fetchAllShipmentsListPagination,
     updateDateUrgency,
-    fetchDocumentsShipments
+    fetchDocumentsShipments,
+    fetchSetWarehouseReadinessDate
   };
 };
 

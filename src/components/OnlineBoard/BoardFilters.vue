@@ -12,6 +12,7 @@
           <YCalendar
             is-range
             :data-testid="`BoardFilters-Calendar`"
+            :range="state.filterObject.range"
             @change="unmountDatepickerRange"
           />
         </YTooltip>
@@ -63,6 +64,8 @@
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
           data-tour-id="BoardFilters-OrderFilter"
+          :selected-ids="state.selectedOrderIds"
+          :type-entity="state.filterObject.byOrder.customer || undefined"
           @unmount-open="unmountOpenOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="typeOrderFiltering"
@@ -72,6 +75,7 @@
           class="board-filters__parent-filter"
           data-tour-id="BoardFilters-Parents"
           multiple
+          :initial-ids="state.initialParentIds"
           :is-show-detal="workingType === StockOrderType.metall ? true : false"
           @unmount-select="unmountParentFilter"
         />
@@ -79,6 +83,7 @@
           id="board-filter-production"
           class="board-filters__production-filter"
           data-testid="BoardFilters-ProductionFilter"
+          :selected-ids="state.filterObject.childrenByProductionTaskIds"
           @unmount-select="selectProductionTask"
         />
 
@@ -143,35 +148,79 @@ const state = reactive<IStateBoardFilter>({
   keyModalUser: null,
   defaultOption: [],
   defaultSelectedOperations: [],
+  initialParentIds: [],
+  selectedOrderIds: [],
   filterObject: {
-    range: { start: null, end: null },
+    range: props.initialFilters?.range || { start: null, end: null },
     productionWorkType: props.workingType,
-    typeOperationIds: [],
-    employeIds: Number(route.query.userIdByProductionTask)
-      ? [Number(route.query.userIdByProductionTask)]
-      : [],
+    typeOperationIds: props.initialFilters?.typeOperationIds || [],
+    employeIds: props.initialFilters?.employeIds || [],
     searchStr: '',
-    byParents: {
+    byParents: props.initialFilters?.byParents || {
       productIds: [],
       cbedIds: [],
       detalIds: []
     },
     byOrder: {
-      customer: null,
-      orderId: null
+      customer: props.initialFilters?.byOrder?.customer || null,
+      orderId: props.initialFilters?.byOrder?.orderId || null
     },
-    isReadnessToComplectation: false,
-    userByProductioinTask: {
+    isReadnessToComplectation:
+      props.initialFilters?.isReadnessToComplectation || false,
+    userByProductioinTask: props.initialFilters?.userByProductioinTask || {
       filterIt: !!route.query.userIdByProductionTask,
       userId: Number(route.query.userIdByProductionTask),
       productionTaskIds: []
     },
-    childrenByProductionTaskIds: []
+    childrenByProductionTaskIds:
+      props.initialFilters?.childrenByProductionTaskIds || []
   },
   selectProductionTasks: [],
   userInformation: null,
   operations: []
 });
+
+/**
+ * Приводит фильтр заказов к массиву id, чтобы компонент OrderFilter
+ * смог восстановить выбранные элементы из query.
+ */
+const getSelectedOrderIds = (): number[] => {
+  const orderId = state.filterObject.byOrder.orderId;
+  if (!orderId) return [];
+  return Array.isArray(orderId) ? orderId : [orderId];
+};
+
+/**
+ * Собирает parent-фильтр в плоский список сущностей для initial-ids.
+ */
+const getInitialParentIds = (): IParentItems[] => [
+  ...state.filterObject.byParents.cbedIds.map(id => ({
+    id,
+    type: EntityTypes.cbed as EntityTypes
+  })),
+  ...state.filterObject.byParents.productIds.map(id => ({
+    id,
+    type: EntityTypes.product as EntityTypes
+  })),
+  ...state.filterObject.byParents.detalIds.map(id => ({
+    id,
+    type: EntityTypes.detal as EntityTypes
+  }))
+];
+
+/**
+ * Восстанавливает отображаемые логины для фильтра сотрудников из query.
+ * Фильтр хранит id пользователей, а UI ожидает массив логинов.
+ */
+const getInitialEmployeeLogins = (): string[] => {
+  if (!state.filterObject.employeIds.length) return [];
+
+  const selectedEmployeeIds = new Set(state.filterObject.employeIds);
+
+  return userStore.getUsers
+    .filter(user => selectedEmployeeIds.has(user.id))
+    .map(user => user.login);
+};
 
 const getUsers = computed(() => userStore.getUsers);
 
@@ -307,9 +356,9 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
 };
 
 onMounted(async () => {
-  state.userInformation = Number(route.query.userIdByProductionTask)
+  state.userInformation = state.filterObject.userByProductioinTask.filterIt
     ? await fetchGetUserById({
-        id: Number(route.query.userIdByProductionTask),
+        id: state.filterObject.userByProductioinTask.userId,
         attributes: ['id', 'tabel', 'login'],
         includes: []
       })
@@ -322,9 +371,19 @@ onMounted(async () => {
     user => user.id === state.userInformation?.id
   );
 
-  if (initialUser) {
+  state.defaultOption = getInitialEmployeeLogins();
+
+  if (!state.defaultOption.length && initialUser) {
     state.defaultOption = [initialUser.login];
   }
+
+  state.defaultSelectedOperations = state.operations
+    .filter(operation =>
+      state.filterObject.typeOperationIds?.includes(operation.id)
+    )
+    .map(operation => operation.key);
+  state.selectedOrderIds = getSelectedOrderIds();
+  state.initialParentIds = getInitialParentIds();
 
   emit('unmount', state.filterObject);
 });

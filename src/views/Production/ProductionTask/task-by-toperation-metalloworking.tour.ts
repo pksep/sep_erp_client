@@ -1,4 +1,5 @@
-import { TourStep } from '@/stores/onboarding';
+import { tablesEnumConfig } from '@pksep/zod-shared';
+import type { TourStep } from '@/stores/onboarding';
 
 /**
  * @title Производственные задания по операции металлообработки
@@ -93,8 +94,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TaskByTOperation-Settings"]' },
     content: {
       title: 'Конфигурация столбцов',
-      description:
-        'Настройка отображения столбцов в таблице. Здесь можно выбрать, какие столбцы отображать, а какие скрывать.'
+      description: 'Настройка видимости и позиций колонок таблицы.'
     }
   },
   // Search
@@ -191,7 +191,8 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
     content: {
       title: 'Начало работ',
-      description: '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию.'
+      description:
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию.'
     }
   },
   {
@@ -231,8 +232,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Remaining"]' },
     content: {
       title: 'Осталось сделать',
-      description:
-        'Оставшееся по текущей операции кол-во отметок'
+      description: 'Оставшееся по текущей операции кол-во отметок'
     }
   },
   {
@@ -321,4 +321,54 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
       description: 'Кнопка для печати списка заданий.'
     }
   }
+];
+
+export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
+  Record<tablesEnumConfig, string>
+> = {
+  [tablesEnumConfig.number]: '[data-tour-id="ExecutiveTable-Th-Number"]',
+  [tablesEnumConfig.productionTaskId]:
+    '[data-tour-id="ExecutiveTable-Th-NumberPT"]',
+  [tablesEnumConfig.responsibleEquipment]:
+    '[data-tour-id="ExecutiveTable-Th-Equipment"]',
+  [tablesEnumConfig.productionTaskDueDate]:
+    '[data-tour-id="ExecutiveTable-Th-DateExecute"]',
+  [tablesEnumConfig.description]:
+    '[data-tour-id="ExecutiveTable-Th-Description"]',
+  [tablesEnumConfig.createMarkLabel]: '[data-tour-id="ExecutiveTable-Th-Mark"]',
+  [tablesEnumConfig.entityType]: '[data-tour-id="ExecutiveTable-Th-Type"]',
+  [tablesEnumConfig.image]: '[data-tour-id="ExecutiveTable-Th-Image"]',
+  [tablesEnumConfig.designation]:
+    '[data-tour-id="ExecutiveTable-Th-Designation"]',
+  [tablesEnumConfig.name]: '[data-tour-id="ExecutiveTable-Th-Name"]',
+  [tablesEnumConfig.startTime]: '[data-tour-id="ExecutiveTable-Th-StartTime"]',
+  [tablesEnumConfig.calculatedCreateTime]:
+    '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
+  [tablesEnumConfig.calculateNeedsTime]:
+    '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
+  [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
+  [tablesEnumConfig.orderedByProduction]:
+    '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]',
+  [tablesEnumConfig.remainingByProductionTask]:
+    '[data-tour-id="ExecutiveTable-Th-Remaining"]',
+  [tablesEnumConfig.timeToProduction]:
+    '[data-tour-id="ExecutiveTable-Th-TimeToPrepare"]',
+  [tablesEnumConfig.operationsLength]:
+    '[data-tour-id="ExecutiveTable-Th-Operation"]',
+  [tablesEnumConfig.prevOperation]:
+    '[data-tour-id="ExecutiveTable-Th-PrevOperation"]',
+  [tablesEnumConfig.currentOperation]:
+    '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]',
+  [tablesEnumConfig.nextOperation]:
+    '[data-tour-id="ExecutiveTable-Th-NextOperation"]',
+  [tablesEnumConfig.totalTimePerItem]:
+    '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]',
+  [tablesEnumConfig.totalTime]:
+    '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]',
+  [tablesEnumConfig.totalRemainingTime]:
+    '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
+};
+
+export const taskByTOperationMetalloworkingFooterTourSelectors = [
+  '[data-tour-id="TaskByTOperation-Print"]'
 ];

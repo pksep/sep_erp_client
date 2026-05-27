@@ -1,4 +1,4 @@
-import { IzdType, ModelOperation } from '@pksep/zod-shared';
+import { IzdType, ModelOperation, ModelTechProcess } from '@pksep/zod-shared';
 import { IListType } from '@/layouts/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
@@ -23,9 +23,11 @@ export interface IModalAddOperationEmit extends IYModalEmit {
   (e: 'unmount-save', operation: ModelOperation): void;
 }
 
-export interface IModalDetalProps extends IDataTestidProp {
+export interface IModalDetalProps extends IYModal, IDataTestidProp {
   id?: number | null;
-  open?: boolean;
+}
+export interface IModalDetalEmits extends IYModalEmit {
+  (e: 'unmount-change-techprocess', techProcess: ModelTechProcess): void;
 }
 
 export interface IModalTechProcessProps extends IDataTestidProp, IYModal {
@@ -33,6 +35,10 @@ export interface IModalTechProcessProps extends IDataTestidProp, IYModal {
   entityId?: number;
   entityType?: IzdType;
   documents?: any[];
+}
+
+export interface IModalTechProcessEmit extends IYModalEmit {
+  (e: 'unmount-save', techProcess: ModelTechProcess): void;
 }
 
 export interface IModalBaseDetalProps extends IDataTestidProp {
@@ -49,6 +55,7 @@ export interface ITableDetalProps extends IDataTestidProp {
   idsToIgnore?: number[];
   enableDiscontinuedView?: boolean;
   refetchData?: boolean;
+  searchString?: string;
 }
 
 export interface IFilterBaseDetal {

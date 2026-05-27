@@ -25,8 +25,7 @@ export const revisionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TableRevisionPagination-Search"]' },
     content: {
       title: 'Поиск',
-      description:
-        'Поиск по наименованию или обозначению.'
+      description: 'Поиск по наименованию или обозначению.'
     }
   },
   {
@@ -36,7 +35,8 @@ export const revisionTour: TourStep[] = [
     },
     content: {
       title: 'Артикул',
-      description: 'Уникальное обозначение Изделия которое используется для внешнего покупателя.'
+      description:
+        'Уникальное обозначение Изделия которое используется для внешнего покупателя.'
     }
   },
   {
@@ -98,8 +98,7 @@ export const revisionTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description:
-        'Обозначение сущности.'
+      description: 'Обозначение сущности.'
     }
   },
   {

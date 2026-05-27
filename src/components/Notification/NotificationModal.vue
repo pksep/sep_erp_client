@@ -1,0 +1,316 @@
+<template>
+  <ModalRight
+    class="notification-modal"
+    data-testid="NotificationModal"
+    display-close-btn
+    :open="props.open"
+    @unmount-close="close"
+  >
+    <template #title>Уведомления</template>
+
+    <div
+      v-if="
+        notificationStore.isLoading &&
+        notificationStore.getNotifications.length === 0
+      "
+      class="notification-modal__loading"
+      data-testid="NotificationModal-Loading"
+    >
+      <YLoader data-testid="NotificationModal-Loading-Loader" />
+    </div>
+
+    <div
+      v-else-if="
+        notificationStore.unreadNotifications.length === 0 &&
+        notificationStore.readNotifications.length === 0
+      "
+      class="notification-modal__empty"
+      data-testid="NotificationModal-Empty"
+    >
+      Уведомлений пока нет
+    </div>
+
+    <div
+      v-else
+      class="notification-modal__content"
+      data-testid="NotificationModal-List"
+    >
+      <TransitionGroup
+        class="notification-modal__list"
+        data-testid="NotificationModal-List"
+        name="list"
+        tag="div"
+      >
+        <NotificationMessage
+          v-for="item in notificationStore.unreadNotifications"
+          :key="`NotificationModal-unread-notification-${item.uuid}`"
+          :data-testid="`NotificationModal-List-Unread-Item-${item.uuid}`"
+          :notification="item"
+          @click="onItemClick(item)"
+          @entity-click="handleEntityClick"
+          @read="notificationStore.markRead(item.uuid)"
+        />
+
+        <NotificationMessage
+          v-for="item in notificationStore.readNotifications"
+          :key="`NotificationModal-read-notification-${item.uuid}`"
+          :data-testid="`NotificationModal-List-Read-Item-${item.uuid}`"
+          :notification="item"
+          @click="onItemClick(item)"
+          @entity-click="handleEntityClick"
+          @read="notificationStore.markRead(item.uuid)"
+        />
+      </TransitionGroup>
+
+      <div
+        ref="loadMoreTrigger"
+        class="notification-modal__load-more-trigger"
+      ></div>
+    </div>
+
+    <template #bottom>
+      <div
+        class="short-information__buttons center_block"
+        data-testid="NotificationModal-Buttons"
+      >
+        <YButton
+          class="short-information__button"
+          data-testid="NotificationModal-Buttons-Close"
+          type="outline"
+          @click="close"
+        >
+          Закрыть
+        </YButton>
+      </div>
+    </template>
+
+    <ModalDetal
+      :id="state.selectedEntityId"
+      data-testid="NotificationModal-ModalDetal"
+      :open="state.isShowDetalModal"
+      @unmount-close="unmountCloseModal"
+    />
+
+    <ModalProduct
+      :id="state.selectedEntityId"
+      data-testid="NotificationModal-ModalProduct"
+      :open="state.isShowProductModal"
+      @unmount-close="unmountCloseModal"
+    />
+
+    <ModalCbed
+      :id="state.selectedEntityId"
+      data-testid="NotificationModal-ModalCbed"
+      :open="state.isShowCbedModal"
+      @unmount-close="unmountCloseModal"
+    />
+
+    <ModalMaterialInformation
+      :id="state.selectedEntityId"
+      data-testid="NotificationModal-ModalMaterialInformation"
+      :open="state.isShowMaterialModal"
+      @unmount-close="unmountCloseModal"
+    />
+
+    <ModalOpenFile
+      data-testid="NotificationModal-ModalOpenFile"
+      :open="state.isShowDocumentModal"
+      :parametrs="state.selectedDocumentId"
+      @unmount-close="unmountCloseModal"
+    />
+  </ModalRight>
+</template>
+
+<script setup lang="ts">
+import {
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  useTemplateRef,
+  watch
+} from 'vue';
+import { useNotificationStore } from '@/stores/erp-notifications';
+import type {
+  INotification,
+  INotificationModalProps,
+  NotificationEntityModalType
+} from '@/types/notification';
+import ModalRight from '@/UI/ModalRight.vue';
+import NotificationMessage from './NotificationMessage.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+
+const notificationStore = useNotificationStore();
+const props = defineProps<INotificationModalProps>();
+const emit = defineEmits(['close']);
+const loadMoreTrigger = useTemplateRef<HTMLElement | null>('loadMoreTrigger');
+
+const observeLoadMoreTrigger = () => {
+  nextTick(() => {
+    if (!loadMoreTrigger.value) {
+      return;
+    }
+
+    intersectionObserver.observe(loadMoreTrigger.value);
+  });
+};
+
+const intersectionObserver = new IntersectionObserver(
+  entries => {
+    entries.forEach(async entry => {
+      if (!entry.isIntersecting) {
+        return;
+      }
+      await notificationStore.loadMore();
+    });
+  },
+  {
+    rootMargin: '0px 0px 50px 0px'
+  }
+);
+
+const state = reactive({
+  selectedEntityId: null as number | null,
+  selectedDocumentId: null as number | null,
+  isShowDetalModal: false,
+  isShowProductModal: false,
+  isShowCbedModal: false,
+  isShowMaterialModal: false,
+  isShowDocumentModal: false
+});
+
+const close = (): void => {
+  emit('close');
+};
+
+const onItemClick = (item: INotification): void => {
+  if (!item.isRead) {
+    notificationStore.markRead(item.uuid);
+  }
+};
+
+/**
+ * Открывает связанную модалку по клику на ссылку из уведомления.
+ *
+ * @param payload Идентификатор и тип сущности уведомления.
+ */
+const handleEntityClick = ({
+  id,
+  type
+}: {
+  id: number;
+  type: NotificationEntityModalType;
+}): void => {
+  state.selectedEntityId = id;
+  switch (type) {
+    case 'detal':
+      state.isShowDetalModal = true;
+      break;
+    case 'product':
+      state.isShowProductModal = true;
+      break;
+    case 'cbed':
+      state.isShowCbedModal = true;
+      break;
+    case 'material':
+      state.isShowMaterialModal = true;
+      break;
+    case 'document':
+      // Сохраняем id документа, чтобы открыть карточку файла по клику.
+      state.selectedDocumentId = id;
+      state.isShowDocumentModal = true;
+      break;
+  }
+};
+
+/**
+ * Сбрасывает состояние всех вложенных модальных окон уведомлений.
+ */
+const unmountCloseModal = (): void => {
+  state.isShowDetalModal = false;
+  state.isShowProductModal = false;
+  state.isShowCbedModal = false;
+  state.isShowMaterialModal = false;
+  state.isShowDocumentModal = false;
+  state.selectedEntityId = null;
+  state.selectedDocumentId = null;
+};
+
+watch(
+  () => [props.open, notificationStore.getNotifications.length],
+  async ([isOpen]) => {
+    intersectionObserver.disconnect();
+
+    if (!isOpen) {
+      return;
+    }
+
+    await observeLoadMoreTrigger();
+  },
+  { immediate: true }
+);
+
+onMounted(async () => {
+  if (props.open) {
+    await observeLoadMoreTrigger();
+  }
+});
+
+onUnmounted(() => {
+  intersectionObserver.disconnect();
+});
+</script>
+
+<style scoped>
+.notification-modal {
+  min-width: 587px;
+}
+
+.notification-modal :deep(.modal-right__content) {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.notification-modal :deep(.modal-right__main) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.notification-modal__content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.notification-modal__list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.notification-modal__load-more-trigger {
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.notification-modal__loading,
+.notification-modal__empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+</style>

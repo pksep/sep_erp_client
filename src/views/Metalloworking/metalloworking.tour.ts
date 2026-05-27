@@ -1,10 +1,11 @@
-import { TourStep } from '@/stores/onboarding';
+import { tablesEnumConfig } from '@pksep/zod-shared';
+import type { TourStep } from '@/stores/onboarding';
 
 /**
  * @title Тур для страницы Металлообработка
  * @type Страница
  */
-export const metalloworkingTour: TourStep[] = [
+export const metalloworkingBaseTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="Metalloworking-Main"]' },
     content: {
@@ -45,10 +46,13 @@ export const metalloworkingTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="Metalloworking-Settings"]' },
     content: {
-      title: 'Настройки таблицы',
-      description: 'Управление отображением данных таблицы.'
+      title: 'Конфигурация таблицы',
+      description: 'Настройка видимости и позиций колонок таблицы.'
     }
-  },
+  }
+];
+
+export const metalloworkingTableFixedTour: TourStep[] = [
   {
     attachTo: {
       element: '[data-tour-id="MetalloworkingTable-HeadRow-TotalCheckbox"]'
@@ -66,8 +70,13 @@ export const metalloworkingTour: TourStep[] = [
       title: 'Действия',
       description: 'Дополнительные операции: заказы, документы, примечания.'
     }
-  },
-  {
+  }
+];
+
+export const metalloworkingColumnTourByField: Partial<
+  Record<tablesEnumConfig, TourStep>
+> = {
+  [tablesEnumConfig.number]: {
     attachTo: {
       element: '[data-tour-id="MetalloworkingTable-HeadRow-Number"]'
     },
@@ -76,14 +85,14 @@ export const metalloworkingTour: TourStep[] = [
       description: 'Порядковый номер в списке.'
     }
   },
-  {
+  [tablesEnumConfig.image]: {
     attachTo: { element: '[data-tour-id="MetalloworkingTable-HeadRow-Image"]' },
     content: {
       title: 'Изображение',
       description: 'Превью детали.'
     }
   },
-  {
+  [tablesEnumConfig.designation]: {
     attachTo: {
       element: '[data-tour-id="MetalloworkingTable-HeadRow-Designation"]'
     },
@@ -92,16 +101,17 @@ export const metalloworkingTour: TourStep[] = [
       description: 'Обозначение детали.'
     }
   },
-  {
+  [tablesEnumConfig.name]: {
     attachTo: { element: '[data-tour-id="MetalloworkingTable-HeadRow-Name"]' },
     content: {
       title: 'Наименование',
       description: 'Наименование детали.'
     }
   },
-  {
+  [tablesEnumConfig.calculatedCreateTime]: {
     attachTo: {
-      element: '[data-tour-id="MetalloworkingTable-HeadRow-calculateNeedsTime"]'
+      element:
+        '[data-tour-id="MetalloworkingTable-HeadRow-calculatedCreateTime"]'
     },
     content: {
       title: 'Требуемая дата готовности',
@@ -109,10 +119,9 @@ export const metalloworkingTour: TourStep[] = [
         'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
     }
   },
-  {
+  [tablesEnumConfig.calculateNeedsTime]: {
     attachTo: {
-      element:
-        '[data-tour-id="MetalloworkingTable-HeadRow-calculatedCreateTime"]'
+      element: '[data-tour-id="MetalloworkingTable-HeadRow-calculateNeedsTime"]'
     },
     content: {
       title: 'Расчётная дата',
@@ -120,7 +129,7 @@ export const metalloworkingTour: TourStep[] = [
         'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
     }
   },
-  {
+  [tablesEnumConfig.orderedByProduction]: {
     attachTo: {
       element:
         '[data-tour-id="MetalloworkingTable-HeadRow-OrderedByProduction"]'
@@ -130,7 +139,7 @@ export const metalloworkingTour: TourStep[] = [
       description: 'Сумма всех "Потребность по ПЗ" на конкретную сущность.'
     }
   },
-  {
+  [tablesEnumConfig.ordered]: {
     attachTo: {
       element: '[data-tour-id="MetalloworkingTable-HeadRow-Ordered"]'
     },
@@ -139,7 +148,7 @@ export const metalloworkingTour: TourStep[] = [
       description: 'Заказанное кол-во на склад у производства.'
     }
   },
-  {
+  [tablesEnumConfig.dateShipment]: {
     attachTo: {
       element: '[data-tour-id="MetalloworkingTable-HeadRow-DateShipment"]'
     },
@@ -148,7 +157,7 @@ export const metalloworkingTour: TourStep[] = [
       description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
     }
   },
-  {
+  [tablesEnumConfig.workpieceParameters]: {
     attachTo: {
       element: '[data-tour-id="MetalloworkingTable-HeadRow-Workpieces"]'
     },
@@ -157,7 +166,7 @@ export const metalloworkingTour: TourStep[] = [
       description: 'Параметры используемой заготовки.'
     }
   },
-  {
+  [tablesEnumConfig.material]: {
     attachTo: {
       element: '[data-tour-id="MetalloworkingTable-HeadRow-Material"]'
     },
@@ -166,7 +175,7 @@ export const metalloworkingTour: TourStep[] = [
       description: 'Материал детали.'
     }
   },
-  {
+  [tablesEnumConfig.operationsLength]: {
     attachTo: {
       element: '[data-tour-id="MetalloworkingTable-HeadRow-Operation"]'
     },
@@ -176,7 +185,7 @@ export const metalloworkingTour: TourStep[] = [
         'Информация о предыдущей, текущей и следующей операции технологического процесса.'
     }
   },
-  {
+  [tablesEnumConfig.readyInProcent]: {
     attachTo: {
       element: '[data-tour-id="MetalloworkingTable-HeadRow-Readiness"]'
     },
@@ -185,20 +194,23 @@ export const metalloworkingTour: TourStep[] = [
       description: 'Процент выполнения задания.'
     }
   },
-  {
+  [tablesEnumConfig.timeToProduction]: {
     attachTo: { element: '[data-tour-id="MetalloworkingTable-HeadRow-Time"]' },
     content: {
       title: 'Время',
       description: 'Нормативное время изготовления.'
     }
   },
-  {
+  [tablesEnumConfig.waste]: {
     attachTo: { element: '[data-tour-id="MetalloworkingTable-HeadRow-Waste"]' },
     content: {
       title: 'Отходы',
       description: 'Расчетный объем отходов.'
     }
-  },
+  }
+};
+
+export const metalloworkingFooterTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="Metalloworking-ColumnButton"]' },
     content: {
@@ -221,3 +233,10 @@ export const metalloworkingTour: TourStep[] = [
     }
   }
 ];
+
+export const metalloworkingTour: TourStep[] = [
+  ...metalloworkingBaseTour,
+  ...metalloworkingTableFixedTour,
+  ...Object.values(metalloworkingColumnTourByField),
+  ...metalloworkingFooterTour
+].filter((step): step is TourStep => Boolean(step));

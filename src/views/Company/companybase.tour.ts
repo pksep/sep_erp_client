@@ -10,10 +10,27 @@ export const companyBaseTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="BaseCompany-Filter-Features-Inbound-Supplier"]'
+    },
+    content: {
+      title: 'Тип компании',
+      description: 'Фильтрация компаний по наличию прихода'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="BaseCompany-Filter-Type"]' },
     content: {
       title: 'Тип компании',
       description: 'Фильтрация компаний по типу: Покупатель, Поставщик, Дилер.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="BaseCompany-Filter-Attachment"]' },
+    content: {
+      title: 'Поставка/Покупка',
+      description:
+        'Фильтр по типу продукции: Материалы, Оборудование, Инструменты, Инвентарь.'
     }
   },
   {
@@ -40,11 +57,10 @@ export const companyBaseTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="BaseCompany-Filter-Attachment-Btn"]' },
+    attachTo: { element: '[data-tour-id="BaseCompany-Table-Search"]' },
     content: {
-      title: 'Поставка/Покупка',
-      description:
-        'Фильтр по типу продукции: Материалы, Оборудование, Инструменты, Инвентарь.'
+      title: 'Поиск',
+      description: 'Поиск компании по ИНН или наименованию.'
     }
   },
   {
@@ -80,13 +96,6 @@ export const companyBaseTour: TourStep[] = [
     content: {
       title: 'Дата создания',
       description: 'Дата добавления компании в базу.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="BaseCompany-Table-Search"]' },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск компании по ИНН или наименованию.'
     }
   },
   {

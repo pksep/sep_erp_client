@@ -655,7 +655,7 @@
             <template #left-icon>
               <YIcon height="16" name="archive" width="16" />
             </template>
-            Archive
+            Архив
           </YButton>
         </div>
       </div>
@@ -749,13 +749,13 @@
       :id="state.cbedId"
       :data-testid="`${'AssemblySclad'}-ModalCbed${state.cbedId}`"
       :open="state.modalCbed"
-      @unmount="closeCbed"
+      @unmount-close="closeCbed"
     />
     <ModalProduct
       :id="state.productId"
       :data-testid="`${'AssemblySclad'}-Modal-Product${state.productId}`"
       :open="state.modalProduct"
-      @unmount="closeProduct"
+      @unmount-close="closeProduct"
     />
     <ModalUsersList
       get-one
@@ -1397,7 +1397,6 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
 };
 
 const updateData = async () => {
-  state.loader = true;
   let orderIds = [];
 
   if (state.filteringType === OrderTypeEnum.buyer) {

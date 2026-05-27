@@ -166,18 +166,19 @@ const ModalCompany = defineAsyncComponent(
 
 const companyStore = useCompanyStore();
 
-const emit = defineEmits(['select']);
+const emit = defineEmits(['select', 'unmount-search']);
 
 const props = withDefaults(defineProps<ITableCompanyProps>(), {
   params: () => ({
     isSortedByAttention: false,
     isSortedByDate: false
-  })
+  }),
+  searchString: ''
 });
 
 const state = reactive({
   currentPage: 0,
-  searchString: '',
+  searchString: props.searchString,
   loader: false,
   isScrolling: false,
   allCompanies: computed(() => companyStore.allCompanies),
@@ -185,7 +186,7 @@ const state = reactive({
   selectedCompanyId: null,
   showModal: false,
   checkedIds: [],
-  params: null,
+  params: JSON.parse(JSON.stringify(props.params)),
   isFirstLoad: true
 });
 
@@ -242,6 +243,7 @@ const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
   state.isFirstLoad = true;
+  emit('unmount-search', key);
   companyStore.clearCompanyPagination();
   await updateData();
 };
@@ -303,6 +305,7 @@ const checkFirstOpenTable = async (): Promise<void> => {
 onMounted(async () => {
   state.loader = true;
   companyStore.clearCompanyPagination();
+  state.searchString = props.searchString;
   await updateData();
   state.loader = false;
   state.params = JSON.parse(JSON.stringify(props.params));
@@ -317,6 +320,9 @@ onMounted(async () => {
 .table-company__wrapper {
   display: flex;
   justify-content: center;
+}
+.table-company__search {
+  width: 590px !important;
 }
 
 .badges {

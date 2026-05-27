@@ -116,7 +116,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Status"
-                width="101"
+                width="110"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
                 Статус
@@ -354,7 +354,8 @@
                           Удалено: 'pink',
                           Отгружено: 'green',
                           Заказано: 'orange',
-                          Просрочено: 'red'
+                          Просрочено: 'red',
+                          'Готово к отгрузке': 'green'
                         }[shipments.status]
                       "
                     />
@@ -370,7 +371,7 @@
                   <div class="center">
                     {{
                       getLocalDateAndTime(
-                        shipments.warehouseReadinessDate,
+                        shipments.warehouse_readiness_date,
                         true
                       )
                     }}
@@ -449,7 +450,7 @@
         :id="state.selectedProductId"
         :data-testid="`${props.dataTestid}-ModalProduct`"
         :open="state.isShowProductModal"
-        @unmount="unmountCloseModal"
+        @unmount-close="unmountCloseModal"
       />
       <ModalCompany
         :id="state.modalBuyerId"
@@ -877,6 +878,12 @@ const checkShipments = (shipment: ModelShipments) => {
   emit('unmount-select', state.selectedShipments);
 };
 
+const deletePosition = (id: number): void => {
+  rawShipments.value = rawShipments.value.filter(
+    shipments => shipments.id !== id
+  );
+};
+
 onMounted(async () => {
   rawShipments.value = props.shipments
     ? props.shipments?.filter(
@@ -906,7 +913,8 @@ onUnmounted(() => {
 
 defineExpose({
   clearAllFilters,
-  updateClearPagination
+  updateClearPagination,
+  deletePosition
 });
 </script>
 

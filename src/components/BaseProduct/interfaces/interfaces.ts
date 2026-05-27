@@ -1,6 +1,7 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
+import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { ActionEntityTypes } from '@pksep/zod-shared';
+import { ActionEntityTypes, ModelTechProcess } from '@pksep/zod-shared';
 
 export interface IModalBaseProductAllProps extends IDataTestidProp {
   selectIsMany?: boolean;
@@ -23,9 +24,12 @@ export interface IModalComplectProps extends IDataTestidProp {
   id: number;
 }
 
-export interface IModalProductProps extends IDataTestidProp {
+export interface IModalProductProps extends IYModal, IDataTestidProp {
   id?: number | null;
-  open?: boolean;
+}
+
+export interface IModalProductEmit extends IYModalEmit {
+  (e: 'unmount-change-techprocess', techProcess: ModelTechProcess): void;
 }
 
 export interface IModalProductListProps extends IDataTestidProp {
@@ -48,6 +52,7 @@ export interface ITableProductNewProps extends IDataTestidProp {
   status?: 'active' | 'passive' | null;
   enableDiscontinuedView?: boolean;
   idsToIgnore?: number[];
+  searchString?: string;
 }
 
 export interface IStateFilterProduct extends IFilterBaseDetal {}

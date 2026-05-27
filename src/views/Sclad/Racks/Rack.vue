@@ -12,6 +12,7 @@
           :is-loading="state.loader"
           :item-id="state.selectedRackId"
           :items="state.allRacks"
+          :search-string="props.q"
           :show-search="false"
           :title="$tt('views.racks.title')"
           @change="clickItem"
@@ -77,9 +78,15 @@ import { reactive, computed, ref } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { useRouter } from 'vue-router';
+import useFilters from '@/extensions/filters/use-filter';
 
 const rackStore = useRackStore();
 const router = useRouter();
+const { setQueries } = useFilters();
+
+const props = defineProps<{
+  q?: string;
+}>();
 
 const state = reactive({
   loader: false,
@@ -91,12 +98,27 @@ const state = reactive({
 });
 const tableRackRef = ref(null);
 
+/**
+ * Сохраняет поисковую строку в query, чтобы состояние страницы
+ * восстанавливалось после перехода по ссылке и обновления.
+ */
+const syncQueries = (searchString?: string): void => {
+  setQueries({
+    q: searchString?.trim() || undefined
+  });
+};
+
 const unmountPaginationFetch = async (data: {
   page: number;
+  searchString?: string;
 }): Promise<void> => {
   try {
     state.loader = true;
-    await rackStore.getAllRacks({ page: data.page });
+    syncQueries(data.searchString);
+    await rackStore.getAllRacks({
+      page: data.page,
+      searchString: data.searchString?.trim() || ''
+    });
   } finally {
     state.loader = false;
   }

@@ -19,7 +19,7 @@
             :disabled="!hasAcess"
             @click="update"
           >
-            Обновить
+            Сохранить
           </YButton>
         </div>
 

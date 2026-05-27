@@ -92,7 +92,7 @@
         :id="state.parametrsProduct"
         :data-testid="`DeficitIzd-ModalProduct${state.parametrsProduct}`"
         :open="state.isShowProductModal"
-        @unmount="() => (state.isShowProductModal = false)"
+        @unmount-close="() => (state.isShowProductModal = false)"
       />
       <ModalStartProduction
         :data-testid="`DeficitIzd-ModalStartProduction`"

@@ -26,7 +26,7 @@
           data-tour-id="WorkloadExecuterTable-Th-Debt"
           :data-testid="`${dataTestid}-HeadRow-ThDebt`"
         >
-          Задолжность
+          Задолженность
         </YTableTh>
 
         <YTableTh
@@ -203,6 +203,7 @@ const handleClickOnExecuter = (id: number): void => {
 
 <style scoped>
 .workload-executer-table {
+  --td-vertical-padding: 5.5px;
 }
 .workload-executer-table__head-row {
 }

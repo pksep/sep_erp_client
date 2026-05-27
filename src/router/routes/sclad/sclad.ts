@@ -369,14 +369,24 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'revision/:entityType/:entityId',
     name: 'revision',
     component: () => import('@/views/Sclad/Revision/Revision.vue'),
-    meta: { title: 'Ревизия' }
+    meta: { title: 'Ревизия' },
+    props: route => ({
+      q: route.query.q,
+      historyQ: route.query.historyQ,
+      typeObject: route.query.typeObject
+    })
   },
 
   {
     path: 'movement-object',
     name: 'movement-object',
     component: () => import('@/views/Sclad/MovementObject/MovementObject.vue'),
-    meta: { parent: '/sclad', title: $tt('views.movement.title') }
+    meta: { title: $tt('views.movement.title') },
+    props: route => ({
+      parentIds: route.query.parentIds,
+      rangeStart: route.query.rangeStart,
+      rangeEnd: route.query.rangeEnd
+    })
   },
 
   {
