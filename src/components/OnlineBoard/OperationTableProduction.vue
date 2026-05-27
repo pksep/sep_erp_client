@@ -337,6 +337,7 @@ import {
   ModelAssemble,
   ModelOperation,
   ModelMarks,
+  ProductionPlanSortField,
   worksHors,
   IzdType,
   tablesEnumConfig,
@@ -372,8 +373,10 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import { Badges, BadgesTypeEnum, TableTd, TableTh } from '@pksep/yui';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 import {
   ITableHeaderRenderData,
+  ITableSortThItem,
   ITableSortItem
 } from '@/UI/interfaces/interfaces';
 
@@ -599,6 +602,46 @@ const renderProductionHeader = (
       'data-tour-id': dataTourId,
       rowspan: isTimeColumn ? undefined : 2,
       style: isTimeColumn ? currentTimeHeaderStyle : 'height: 30px'
+    },
+    {
+      default: () => label
+    }
+  );
+};
+
+/**
+ * Рендерит сортируемый th заголовка для конкретной колонки.
+ * @param data - Данные состояния заголовка.
+ * @param label - Текст заголовка.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param dataTourId - Идентификатор для тура.
+ * @param sortType - Поле сортировки для запроса.
+ * @returns VNode сортируемого th заголовка.
+ */
+const renderProductionSortHeader = (
+  data: ITableHeaderRenderData<tablesEnumConfig>,
+  label: string,
+  dataTestId: string,
+  dataTourId: string,
+  sortType: ProductionPlanSortField
+): VNodeChild => {
+  const headerData = data as OperationProductionHeaderRenderData;
+
+  // Сортируемые колонки находятся в первой строке и сохраняют общий стиль th.
+  return h(
+    TableThSort,
+    {
+      class: ['operation-table__th', { 'selected-th': data.selected }],
+      colspan: headerData.colspan,
+      'data-testid': dataTestId,
+      'data-tour-id': dataTourId,
+      modelValue: state.sortThColumns[sortType].sortDesc,
+      rowspan: 2,
+      style: 'height: 30px',
+      'onUpdate:modelValue': (value: boolean) => {
+        state.sortThColumns[sortType].sortDesc = value;
+      },
+      onUnmountChange: handleChangeThSort
     },
     {
       default: () => label
@@ -1112,11 +1155,12 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderProductionHeader(
+            renderProductionSortHeader(
               data,
               'Требуемое время готовности',
               'OperationTableProduction-calculateNeedsTime',
-              'OperationTableProduction-calculateNeedsTime'
+              'OperationTableProduction-calculateNeedsTime',
+              ProductionPlanSortField.calculatedCreateTime
             ),
           width: 100,
           dataTestId: 'OperationTableProduction-calculateNeedsTime',
@@ -1129,11 +1173,12 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderProductionHeader(
+            renderProductionSortHeader(
               data,
               'Расчётная дата изготовления',
               'OperationTableProduction-calculatedCreateTime',
-              'OperationTableProduction-calculatedCreateTime'
+              'OperationTableProduction-calculatedCreateTime',
+              ProductionPlanSortField.calculateNeedsTime
             ),
           width: 110,
           dataTestId: 'OperationTableProduction-calculatedCreateTime',
@@ -1146,11 +1191,12 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderProductionHeader(
+            renderProductionSortHeader(
               data,
               'Дата плановой готовности склада',
               'OperationTableProduction-thWarehouseReadinessDate',
-              'OperationTableProduction-thWarehouseReadinessDate'
+              'OperationTableProduction-thWarehouseReadinessDate',
+              ProductionPlanSortField.warehouseReadinessDate
             ),
           width: 100,
           dataTestId: 'OperationTableProduction-thWarehouseReadinessDate',
@@ -1195,11 +1241,12 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderProductionHeader(
+            renderProductionSortHeader(
               data,
               'Заказано по ПЗ',
               'OperationTableProduction-thOrdered',
-              'OperationTableProduction-thOrderedByProduction'
+              'OperationTableProduction-thOrderedByProduction',
+              ProductionPlanSortField.orderedByProduction
             ),
           width: 100,
           dataTestId: 'OperationTableProduction-thOrdered',
@@ -1792,7 +1839,30 @@ const state = reactive({
   entityIdForShipment: null,
   workersForIzd: null,
   searchString: props.searchString,
-  getAllCount: computed(() => productionTaskStore.getOnlineBoardProductionCount)
+  getAllCount: computed(
+    () => productionTaskStore.getOnlineBoardProductionCount
+  ),
+  sortThColumns: {
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined
+    },
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: undefined
+    },
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined
+    },
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortField: ProductionPlanSortField.warehouseReadinessDate,
+      sortDesc: undefined
+    }
+  } as Record<
+    ProductionPlanSortField,
+    ITableSortThItem<ProductionPlanSortField>
+  >
 });
 
 /**
@@ -1838,6 +1908,18 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
 
   if (state.assembleId)
     emit('unmount-change-operations', operations, state.assembleId);
+};
+
+/**
+ * Прокидывает наружу актуальное состояние сортируемых заголовков.
+ */
+const handleChangeThSort = (): void => {
+  const sortItems: ITableSortThItem<ProductionPlanSortField>[] = Object.values(
+    state.sortThColumns
+  );
+
+  // Родитель обновит запрос и сбросит пагинацию.
+  emit('unmount-sort', sortItems);
 };
 
 /**

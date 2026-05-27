@@ -14,3 +14,9 @@ export type TOrderedCalculatedCreatedAndNeedTimeSortField = Exclude<
   ProductionPlanSortField,
   ProductionPlanSortField.warehouseReadinessDate
 >;
+
+export type TCalculatedCreatedAndNeedTimeSortField = Extract<
+  ProductionPlanSortField,
+  | ProductionPlanSortField.calculateNeedsTime
+  | ProductionPlanSortField.calculatedCreateTime
+>;

@@ -42,6 +42,7 @@
           @unmount-change-operations="unmountChangeOperations"
           @unmount-pagination="handlePaginate"
           @unmount-search="handleSearch"
+          @unmount-sort="unmountChangeSortTh"
         />
       </div>
 
@@ -87,6 +88,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import {
   metalDeficitByAssembleTableConfig,
   ModelOperation,
+  ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -117,6 +119,8 @@ import {
 } from '@/views/OnlineBoard/query';
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
+import { TCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 
 const productionTaskStore = useProductionTaskStore();
 const { clearOnlineBoardProductionMOItems } = productionTaskStore;
@@ -262,6 +266,7 @@ const state = reactive<{
   totalRemainingTime: number;
   selectedColumns: Set<tablesEnumConfig>;
   exportColumns: ITableSettingsItems<tablesEnumConfig>[];
+  sortThColumns: ITableSortThItem<TCalculatedCreatedAndNeedTimeSortField>[];
 }>({
   page: 0,
   searchString: props.q || '',
@@ -281,7 +286,17 @@ const state = reactive<{
   totalRemainingTime: 0,
   itemsTotalCount: 0,
   selectedColumns: new Set(),
-  exportColumns: cloneDefaultExportColumns()
+  exportColumns: cloneDefaultExportColumns(),
+  sortThColumns: [
+    {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: undefined
+    }
+  ]
 });
 
 /**
@@ -482,7 +497,8 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
       byParents: state.filters.byParents,
       byOrder: state.filters.byOrder,
       childrenByProductionTaskIds:
-        state.filters.childrenByProductionTaskIds || []
+        state.filters.childrenByProductionTaskIds || [],
+      sort: state.sortThColumns.filter(item => item.sortDesc !== undefined)
     };
 
     const res =
@@ -569,6 +585,22 @@ const handleSearch = (q: string) => {
   state.loader = true;
   syncQueries();
   unmountRefreshFilter();
+};
+
+/**
+ * Обновляет сортировку таблицы МО и перезагружает первую страницу данных.
+ * @param items - Активные состояния сортируемых заголовков.
+ */
+const unmountChangeSortTh = async (
+  items: ITableSortThItem<TCalculatedCreatedAndNeedTimeSortField>[]
+): Promise<void> => {
+  // Сохраняем только разрешенные для МО поля сортировки.
+  state.sortThColumns = items;
+
+  // При смене сортировки всегда возвращаем пользователя на первую страницу.
+  state.page = 0;
+  state.loader = true;
+  await unmountRefreshFilter();
 };
 
 const handlePaginate = (event: Event): void => {

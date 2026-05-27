@@ -306,6 +306,7 @@ import {
 } from 'vue';
 import {
   StockOrderType,
+  ProductionPlanSortField,
   ModelOperation,
   ModelMarks,
   IGetDeficitsDetalByProductionTask,
@@ -343,10 +344,13 @@ import { isClientError } from '@pksep/reqi';
 import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import { Table, TableTd, TableTh } from '@pksep/yui';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 import {
   ITableHeaderRenderData,
+  ITableSortThItem,
   ITableSortItem
 } from '@/UI/interfaces/interfaces';
+import { TCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -382,7 +386,8 @@ const ModalShipmentsToIzed = defineAsyncComponent(
 
 const props = defineProps<IOperationTabelProps>();
 
-const emit = defineEmits<IOperationTableEmit>();
+const emit =
+  defineEmits<IOperationTableEmit<TCalculatedCreatedAndNeedTimeSortField>>();
 
 const { fetchGetRelativeDateForEntity } = useProductionTask();
 const productionTaskStore = useProductionTaskStore();
@@ -532,6 +537,46 @@ const renderProductionMoHeader = (
       'data-tour-id': dataTourId,
       rowspan: isTimeColumn ? undefined : 2,
       style: isTimeColumn ? currentTimeHeaderStyle : 'height: 30px'
+    },
+    {
+      default: () => label
+    }
+  );
+};
+
+/**
+ * Рендерит сортируемый th заголовка для конкретной колонки.
+ * @param data - Данные состояния заголовка.
+ * @param label - Текст заголовка.
+ * @param dataTestId - Идентификатор для тестов.
+ * @param dataTourId - Идентификатор для тура.
+ * @param sortType - Поле сортировки для запроса.
+ * @returns VNode сортируемого th заголовка.
+ */
+const renderProductionMoSortHeader = (
+  data: ITableHeaderRenderData<tablesEnumConfig>,
+  label: string,
+  dataTestId: string,
+  dataTourId: string,
+  sortType: TCalculatedCreatedAndNeedTimeSortField
+): VNodeChild => {
+  const headerData = data as OperationHeaderRenderData;
+
+  // Сортируемые колонки находятся в первой строке и сохраняют общий стиль th.
+  return h(
+    TableThSort,
+    {
+      class: ['operation-table__th', { 'selected-th': data.selected }],
+      colspan: headerData.colspan,
+      'data-testid': dataTestId,
+      'data-tour-id': dataTourId,
+      modelValue: state.sortThColumns[sortType].sortDesc,
+      rowspan: 2,
+      style: 'height: 30px',
+      'onUpdate:modelValue': (value: boolean) => {
+        state.sortThColumns[sortType].sortDesc = value;
+      },
+      onUnmountChange: handleChangeThSort
     },
     {
       default: () => label
@@ -954,11 +999,12 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderProductionMoHeader(
+            renderProductionMoSortHeader(
               data,
               'Требуемое время готовности',
               'OperationTable-thUrgencyDate',
-              'OperationTableProductionMO-thUrgencyDate'
+              'OperationTableProductionMO-thUrgencyDate',
+              ProductionPlanSortField.calculatedCreateTime
             ),
           width: 100,
           dataTestId: 'OperationTable-thUrgencyDate',
@@ -971,11 +1017,12 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderProductionMoHeader(
+            renderProductionMoSortHeader(
               data,
               'Расчетная дата изготовления',
               'OperationTable-thPlanDate',
-              'OperationTableProductionMO-thPlanDate'
+              'OperationTableProductionMO-thPlanDate',
+              ProductionPlanSortField.calculateNeedsTime
             ),
           width: 120,
           dataTestId: 'OperationTable-thPlanDate',
@@ -1441,7 +1488,20 @@ const state = reactive({
   isShowOperationByPtModal: false,
   isShowWorkersForIzd: false,
   isShowShipmentsModal: false,
-  workersForIzd: null
+  workersForIzd: null,
+  sortThColumns: {
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined
+    },
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: undefined
+    }
+  } as Record<
+    TCalculatedCreatedAndNeedTimeSortField,
+    ITableSortThItem<TCalculatedCreatedAndNeedTimeSortField>
+  >
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
@@ -1462,6 +1522,17 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
   // Проверяем id, чтобы не отправлять событие после закрытия модального окна.
   if (state.metaloworkingId)
     emit('unmount-change-operations', operations, state.metaloworkingId);
+};
+
+/**
+ * Прокидывает наружу актуальное состояние сортируемых заголовков.
+ */
+const handleChangeThSort = (): void => {
+  const sortItems: ITableSortThItem<TCalculatedCreatedAndNeedTimeSortField>[] =
+    Object.values(state.sortThColumns);
+
+  // Родитель обновит запрос и сбросит пагинацию.
+  emit('unmount-sort', sortItems);
 };
 
 /**

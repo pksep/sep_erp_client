@@ -56,6 +56,7 @@
             @unmount-dbclick="dbClickRows"
             @unmount-pagination="handlePaginate"
             @unmount-search="handleSearch"
+            @unmount-sort="unmountChangeSortTh"
           />
         </div>
 
@@ -108,6 +109,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import {
   ModelOperation,
   onlineBoardProductionTableConfig,
+  ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -142,6 +144,7 @@ import {
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import TableSettings from '@/UI/Table/TableSettings.vue';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 
 const { types, handleSwitch } = useSwitch([
   {
@@ -366,7 +369,25 @@ const state = reactive({
   selectedColumns: new Set() as Set<tablesEnumConfig>,
   exportColumns: cloneDefaultExportColumns(
     props.orderType || StockOrderType.metall
-  )
+  ),
+  sortThColumns: [
+    {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.warehouseReadinessDate,
+      sortDesc: undefined
+    }
+  ] as ITableSortThItem<ProductionPlanSortField>[]
 });
 
 /**
@@ -642,7 +663,8 @@ const unmountRefreshFilter = async (
       childrenByProductionTaskIds:
         state.filters.childrenByProductionTaskIds || [],
       userByProductioinTask: state?.filters?.userByProductioinTask,
-      isComplect: state.filters.isReadnessToComplectation || false
+      isComplect: state.filters.isReadnessToComplectation || false,
+      sort: state.sortThColumns.filter(item => item.sortDesc !== undefined)
     };
 
     if (filters?.byOrder?.orderId) {
@@ -939,6 +961,22 @@ const handleSearch = async (q: string): Promise<void> => {
   state.page = 0;
   state.isLoading = true;
   syncQueries();
+  state.items = await unmountRefreshFilter();
+};
+
+/**
+ * Обновляет сортировку таблицы и перезагружает первую страницу данных.
+ * @param items - Активные состояния сортируемых заголовков.
+ */
+const unmountChangeSortTh = async (
+  items: ITableSortThItem<ProductionPlanSortField>[]
+): Promise<void> => {
+  // Сохраняем порядок и направления сортировки, полученные из таблицы.
+  state.sortThColumns = items;
+
+  // При смене сортировки всегда возвращаем пользователя на первую страницу.
+  state.page = 0;
+  state.isLoading = true;
   state.items = await unmountRefreshFilter();
 };
 
