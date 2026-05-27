@@ -17,6 +17,7 @@ import {
   ITableLoadProps,
   ITableProps,
   ITableSelectProps,
+  ITableSortEmit,
   ITableSortProps
 } from '@/UI/interfaces/interfaces';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
@@ -37,7 +38,7 @@ export interface IOperationTabelProps<
   typeOperationIds?: number[] | null;
 }
 
-export interface IOperationTableEmit {
+export interface IOperationTableEmit extends ITableSortEmit {
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-pagination', event: Event): void;
   (e: 'unmount-ban-mark', mark: ModelMarks, taskId: number): void;

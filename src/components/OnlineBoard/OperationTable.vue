@@ -284,7 +284,8 @@ import {
   ModelMarks,
   IzdType,
   tablesEnumConfig,
-  onlineBoardTableConfig
+  onlineBoardTableConfig,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
@@ -317,8 +318,10 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { Badges, BadgesTypeEnum, TableTd, TableTh } from '@pksep/yui';
 import {
   ITableHeaderRenderData,
-  ITableSortItem
+  ITableSortItem,
+  ITableSortThItem
 } from '@/UI/interfaces/interfaces';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -508,6 +511,57 @@ const renderOperationHeader = (
       'data-tour-id': dataTourId,
       rowspan: isTimeColumn ? undefined : 2,
       style: isTimeColumn ? timeHeaderStyleByKey[data.key] : 'height: 30px'
+    },
+    {
+      default: () => label
+    }
+  );
+};
+
+const renderOperationSortHeader = (
+  data: ITableHeaderRenderData<tablesEnumConfig>,
+  label: string,
+  dataTestId: string,
+  dataTourId: string,
+  sortType: ProductionPlanSortField
+): VNodeChild => {
+  const headerData = data as OperationHeaderRenderData;
+  const timeClassByKey: Partial<Record<tablesEnumConfig, string>> = {
+    [tablesEnumConfig.totalTimePerItem]: 'operation-table__cell_per-item',
+    [tablesEnumConfig.totalTime]: 'operation-table__cell_total',
+    [tablesEnumConfig.totalRemainingTime]: 'operation-table__cell_left'
+  };
+  const timeHeaderStyleByKey: Partial<
+    Record<tablesEnumConfig, string | Record<string, string>>
+  > = {
+    [tablesEnumConfig.totalTimePerItem]:
+      'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-color);',
+    [tablesEnumConfig.totalTime]:
+      'color: var(--primary-color); height: 50px; padding-inline: 22px !important;',
+    [tablesEnumConfig.totalRemainingTime]:
+      'color: var(--primary-color); height: 50px;'
+  };
+  const isTimeColumn = markColumns.has(data.key);
+
+  // Обычные колонки находятся в первой строке, time-колонки - во второй.
+  return h(
+    TableThSort,
+    {
+      class: [
+        'operation-table__th',
+        timeClassByKey[data.key],
+        { 'selected-th': data.selected }
+      ],
+      modelValue: state.sortThColumns[sortType].sortDesc,
+      colspan: headerData.colspan,
+      'data-testid': dataTestId,
+      'data-tour-id': dataTourId,
+      rowspan: isTimeColumn ? undefined : 2,
+      style: isTimeColumn ? timeHeaderStyleByKey[data.key] : 'height: 30px',
+      'onUpdate:modelValue': (value: boolean) => {
+        state.sortThColumns[sortType].sortDesc = value;
+      },
+      onUnmountChange: handleChangeThSort
     },
     {
       default: () => label
@@ -931,11 +985,12 @@ const visibleItems = computed<OperationColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderOperationHeader(
+            renderOperationSortHeader(
               data,
               'Требуемое время готовности',
               'OperationTable-thNeedTime',
-              'OperationTable-thNeedTime'
+              'OperationTable-thNeedTime',
+              ProductionPlanSortField.calculatedCreateTime
             ),
           width: 100,
           dataTestId: 'OperationTable-thNeedTime',
@@ -948,11 +1003,12 @@ const visibleItems = computed<OperationColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderOperationHeader(
+            renderOperationSortHeader(
               data,
               'Расчётная дата изготовления',
               'OperationTable-thEstimateDate',
-              'OperationTable-thEstimateDate'
+              'OperationTable-thEstimateDate',
+              ProductionPlanSortField.calculateNeedsTime
             ),
           width: 120,
           dataTestId: 'OperationTable-thEstimateDate',
@@ -965,11 +1021,12 @@ const visibleItems = computed<OperationColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderOperationHeader(
+            renderOperationSortHeader(
               data,
               'Дата плановой готовности склада',
               'OperationTable-thWarehouseReadinessDate',
-              'OperationTable-thWarehouseReadinessDate'
+              'OperationTable-thWarehouseReadinessDate',
+              ProductionPlanSortField.warehouseReadinessDate
             ),
           width: 100,
           dataTestId: 'OperationTable-thWarehouseReadinessDate',
@@ -1009,11 +1066,12 @@ const visibleItems = computed<OperationColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderOperationHeader(
+            renderOperationSortHeader(
               data,
               'Заказано по ПЗ',
               'OperationTable-thOrdered',
-              'OperationTable-thOrderedByProduction'
+              'OperationTable-thOrderedByProduction',
+              ProductionPlanSortField.orderedByProduction
             ),
           width: 90,
           dataTestId: 'OperationTable-thOrdered',
@@ -1490,7 +1548,25 @@ const state = reactive({
   isShowProductionTaskModal: false,
   isShowShipmentsModal: false,
   isShowWorkersForIzd: false,
-  workersForIzd: null
+  workersForIzd: null,
+  sortThColumns: {
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined
+    },
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: undefined
+    },
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined
+    },
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortField: ProductionPlanSortField.warehouseReadinessDate,
+      sortDesc: undefined
+    }
+  }
 });
 
 /**
@@ -1610,6 +1686,11 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
     // Loader должен закрыться и при успехе, и при ошибке.
     state.loader = false;
   }
+};
+
+const handleChangeThSort = (): void => {
+  const sortItems: ITableSortThItem[] = Object.values(state.sortThColumns);
+  emit('unmount-sort', sortItems);
 };
 
 /**

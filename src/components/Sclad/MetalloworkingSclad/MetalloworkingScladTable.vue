@@ -224,9 +224,8 @@
 
         <TableThSort
           v-model="
-            state.sortThColumns[
-              ProductionPlanSortField.orderedByProduction
-            ].sortDesc
+            state.sortThColumns[ProductionPlanSortField.orderedByProduction]
+              .sortDesc
           "
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_ordered-by-production"
           :class="{
@@ -254,9 +253,8 @@
 
         <TableThSort
           v-model="
-            state.sortThColumns[
-              ProductionPlanSortField.warehouseReadinessDate
-            ].sortDesc
+            state.sortThColumns[ProductionPlanSortField.warehouseReadinessDate]
+              .sortDesc
           "
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-ware-house"
           :class="{
@@ -272,9 +270,8 @@
 
         <TableThSort
           v-model="
-            state.sortThColumns[
-              ProductionPlanSortField.calculatedCreateTime
-            ].sortDesc
+            state.sortThColumns[ProductionPlanSortField.calculatedCreateTime]
+              .sortDesc
           "
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-required"
           :class="{
