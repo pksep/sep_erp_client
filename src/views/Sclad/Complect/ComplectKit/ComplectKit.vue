@@ -416,7 +416,7 @@
                           :description="ass?.cbed?.description"
                           :discontinued="ass.cbed?.discontinued"
                           :is-ordered-by-stock-order="
-                            ass.cbed?.isOrderedByStockOrder
+                            ass?.isOrderedByStockOrder
                           "
                         >
                           {{ ass.cbed?.name }}
