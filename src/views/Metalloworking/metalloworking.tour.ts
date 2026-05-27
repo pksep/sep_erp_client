@@ -18,7 +18,8 @@ export const metalloworkingBaseTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Metalloworking-DetalByOperation"]' },
     content: {
       title: 'Детали по операциям',
-      description: 'Список деталей с разбивкой по операциям и текущему состоянию.'
+      description:
+        'Список деталей с разбивкой по операциям и текущему состоянию.'
     }
   },
   {
