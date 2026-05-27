@@ -218,7 +218,9 @@ export const useDeficitDetalTable = (
               detalIds: detalIds,
               searchString: state.searchString,
               page: state.page,
-              sort: state.sortedThColumns
+              sort: state.sortedThColumns.filter(
+                column => column.sortDesc !== undefined
+              )
             });
 
             state.items = state.items.concat(res.rows.map(getDeficitDetal));

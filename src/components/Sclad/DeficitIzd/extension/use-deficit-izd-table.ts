@@ -212,7 +212,9 @@ export const useDeficitIzdTable = (
             productIds: productIds,
             searchString: state.searchString,
             page: state.page,
-            sort: state.sortedThColumns
+            sort: state.sortedThColumns.filter(
+              column => column.sortDesc !== undefined
+            )
           });
 
           const rows = JSON.parse(JSON.stringify(res.rows));

@@ -189,7 +189,9 @@ const useAssembleComplectTable = (
           searchString: state.searchString,
           byParents: state.byParents,
           byOrder,
-          sort: state.sortThColumns
+          sort: state.sortThColumns.filter(
+            column => column.sortDesc !== undefined
+          )
         });
 
         state.items = state.items.concat(res.rows.map(getTableComplectItem));

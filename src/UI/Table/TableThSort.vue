@@ -95,6 +95,8 @@ table th.table-th-sort {
 }
 
 .table-th-sort__content {
+  text-align: center;
+  flex-grow: 1;
 }
 
 .table-th-sort__tooltip {

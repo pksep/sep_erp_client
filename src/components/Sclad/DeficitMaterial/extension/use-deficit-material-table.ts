@@ -327,7 +327,9 @@ const useDeficitMaterialTable = (
         subTypeMaterialIds,
         searchString: state.searchValue,
         page: state.page,
-        sort: state.sortedThColumns
+        sort: state.sortedThColumns.filter(
+          column => column.sortDesc !== undefined
+        )
       });
 
       state.originItems = state.originItems.concat(
