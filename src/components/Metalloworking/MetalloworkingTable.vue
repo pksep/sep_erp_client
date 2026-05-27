@@ -228,7 +228,8 @@ import {
   EntityTypes,
   ActionEntityTypes,
   tablesEnumConfig,
-  metalloworkingTableConfig
+  metalloworkingTableConfig,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import {
@@ -243,8 +244,11 @@ import {
 import { CircularProgress, TableTd, TableTh } from '@pksep/yui';
 import {
   ITableHeaderRenderData,
-  ITableSortItem
+  ITableSortItem,
+  ITableSortThItem
 } from '@/UI/interfaces/interfaces';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -303,6 +307,83 @@ const authStore = useAuthStore();
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
 const { fetchGetRelativeDateForEntity } = useProductionTask();
 
+const state = reactive<{
+  items: IMetalloworkingTableItemWithActions[];
+  isTotalSelect: boolean;
+  isShowOrders: boolean;
+  isShowDetal: boolean;
+  isShowOperations: boolean;
+  isShowDescription: boolean;
+  isShowBelongin: boolean;
+  isShowDocument: boolean;
+  isShowProductionTaskByParentsModal: boolean;
+  isShowProductionTaskModal: boolean;
+  isShowShipmentModal: boolean;
+  isShowWorkersForIzd: boolean;
+  selectedDetalId: number | null;
+  selectDescription: string;
+  selectProductionTaskId: number | null;
+  selectShipmentId: number | null;
+  selectedDetal: {
+    id: number;
+    name: string;
+    designation?: string;
+  } | null;
+  selectedMetalloworkingId: number | null;
+  selectedDocuments: ModelDocuments[];
+  selectNeedShipmentDetalId: number | null;
+  sortThColumns: Record<
+    TOrderedCalculatedCreatedAndNeedTimeSortField,
+    ITableSortThItem<TOrderedCalculatedCreatedAndNeedTimeSortField>
+  >;
+  loader: boolean;
+  workersForIzd: {
+    id: number;
+    name: string;
+    designation: string;
+    type: IzdType;
+  };
+}>({
+  items: [],
+  isTotalSelect: false,
+  isShowOrders: false,
+  isShowDescription: false,
+  isShowDetal: false,
+  isShowBelongin: false,
+  isShowOperations: false,
+  isShowDocument: false,
+  isShowProductionTaskByParentsModal: false,
+  isShowProductionTaskModal: false,
+  isShowShipmentModal: false,
+  isShowWorkersForIzd: false,
+  selectedDetalId: null,
+  selectedDetal: null,
+  selectProductionTaskId: null,
+  selectShipmentId: null,
+  selectDescription: '',
+  selectedMetalloworkingId: null,
+  selectedDocuments: [],
+  selectNeedShipmentDetalId: null,
+  loader: false,
+  workersForIzd: null,
+  sortThColumns: {
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined
+    },
+
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: undefined
+    },
+
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined
+    }
+  }
+});
+
 const selectedIds = computed(() =>
   state.items.filter(item => item.isSelected).map(item => item.id)
 );
@@ -312,6 +393,43 @@ const visibleColumns = computed<tablesEnumConfig[]>(
     configTables.value?.metalworking
       ?.filter(item => item.isShow)
       ?.map(item => item.columnName) || metalloworkingTableConfig
+);
+
+/**
+ * Сортирует колонки по сохраненным позициям, если они переданы в props.
+ */
+const sortedColumnItems = computed<MetalloworkingColumn[]>(() => {
+  if (!props.sortArr?.length) return visibleItems.value;
+
+  return [...visibleItems.value].sort(
+    (firstColumn, secondColumn) =>
+      getSortIndex(firstColumn.key) - getSortIndex(secondColumn.key)
+  );
+});
+
+/**
+ * Возвращает элементы заголовка в актуальном порядке.
+ */
+const sortedHeaderItems = computed<MetalloworkingColumn[]>(
+  () => sortedColumnItems.value
+);
+
+/**
+ * Возвращает элементы тела таблицы в актуальном порядке.
+ */
+const sortedColumnItemsBody = computed<MetalloworkingColumn[]>(
+  () => sortedColumnItems.value
+);
+
+const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
+
+const hasAcess = computed(() =>
+  authStore.hasRoleAccess(
+    'sclad',
+    'changeEverything',
+    'stockOrderMetalworking',
+    true
+  )
 );
 
 type MetalloworkingTableRenderData = {
@@ -368,6 +486,37 @@ const renderMetalloworkingHeader = (
       ],
       'data-testid': dataTestId,
       'data-tour-id': dataTourId
+    },
+    {
+      default: () => label
+    }
+  );
+
+const renderMetalloworkingSortHeader = (
+  data: ITableHeaderRenderData<tablesEnumConfig>,
+  label: string,
+  dataTestId: string,
+  dataTourId: string,
+  sortType: TOrderedCalculatedCreatedAndNeedTimeSortField
+): VNodeChild =>
+  h(
+    TableThSort,
+
+    {
+      modelValue: state.sortThColumns[sortType].sortDesc,
+      class: [
+        'metalloworking-table__th',
+        thClassByKey[data.key],
+        {
+          'metalloworking-table__th_selected': data.selected
+        }
+      ],
+      'data-testid': dataTestId,
+      'data-tour-id': dataTourId,
+      'onUpdate:modelValue': (value: boolean) => {
+        state.sortThColumns[sortType].sortDesc = value;
+      },
+      onUnmountChange: handleChangeThSort
     },
     {
       default: () => label
@@ -669,11 +818,12 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderMetalloworkingHeader(
+            renderMetalloworkingSortHeader(
               data,
               'Требуемое время готовности',
               `${props.dataTestid}-HeadRow-calculatedCreateTime`,
-              'MetalloworkingTable-HeadRow-calculatedCreateTime'
+              'MetalloworkingTable-HeadRow-calculatedCreateTime',
+              ProductionPlanSortField.calculatedCreateTime
             ),
           dataTestId: `${props.dataTestid}-HeadRow-calculatedCreateTime`,
           dataTourId: 'MetalloworkingTable-HeadRow-calculatedCreateTime',
@@ -685,11 +835,12 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderMetalloworkingHeader(
+            renderMetalloworkingSortHeader(
               data,
               'Расчётная дата изготовления',
               `${props.dataTestid}-HeadRow-calculateNeedsTime`,
-              'MetalloworkingTable-HeadRow-calculateNeedsTime'
+              'MetalloworkingTable-HeadRow-calculateNeedsTime',
+              ProductionPlanSortField.calculateNeedsTime
             ),
           dataTestId: `${props.dataTestid}-HeadRow-calculateNeedsTime`,
           dataTourId: 'MetalloworkingTable-HeadRow-calculateNeedsTime',
@@ -701,11 +852,12 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderMetalloworkingHeader(
+            renderMetalloworkingSortHeader(
               data,
               'Заказано по ПЗ',
               `${props.dataTestid}-HeadRow-OrderedByProduction`,
-              'MetalloworkingTable-HeadRow-OrderedByProduction'
+              'MetalloworkingTable-HeadRow-OrderedByProduction',
+              ProductionPlanSortField.orderedByProduction
             ),
           dataTestId: `${props.dataTestid}-HeadRow-OrderedByProduction`,
           dataTourId: 'MetalloworkingTable-HeadRow-OrderedByProduction',
@@ -889,100 +1041,6 @@ const getSortIndex = (key: tablesEnumConfig): number => {
   return index === -1 ? Number.MAX_SAFE_INTEGER : index;
 };
 
-/**
- * Сортирует колонки по сохраненным позициям, если они переданы в props.
- */
-const sortedColumnItems = computed<MetalloworkingColumn[]>(() => {
-  if (!props.sortArr?.length) return visibleItems.value;
-
-  return [...visibleItems.value].sort(
-    (firstColumn, secondColumn) =>
-      getSortIndex(firstColumn.key) - getSortIndex(secondColumn.key)
-  );
-});
-
-/**
- * Возвращает элементы заголовка в актуальном порядке.
- */
-const sortedHeaderItems = computed<MetalloworkingColumn[]>(
-  () => sortedColumnItems.value
-);
-
-/**
- * Возвращает элементы тела таблицы в актуальном порядке.
- */
-const sortedColumnItemsBody = computed<MetalloworkingColumn[]>(
-  () => sortedColumnItems.value
-);
-
-const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
-
-const hasAcess = computed(() =>
-  authStore.hasRoleAccess(
-    'sclad',
-    'changeEverything',
-    'stockOrderMetalworking',
-    true
-  )
-);
-
-const state = reactive<{
-  items: IMetalloworkingTableItemWithActions[];
-  isTotalSelect: boolean;
-  isShowOrders: boolean;
-  isShowDetal: boolean;
-  isShowOperations: boolean;
-  isShowDescription: boolean;
-  isShowBelongin: boolean;
-  isShowDocument: boolean;
-  isShowProductionTaskByParentsModal: boolean;
-  isShowProductionTaskModal: boolean;
-  isShowShipmentModal: boolean;
-  isShowWorkersForIzd: boolean;
-  selectedDetalId: number | null;
-  selectDescription: string;
-  selectProductionTaskId: number | null;
-  selectShipmentId: number | null;
-  selectedDetal: {
-    id: number;
-    name: string;
-    designation?: string;
-  } | null;
-  selectedMetalloworkingId: number | null;
-  selectedDocuments: ModelDocuments[];
-  selectNeedShipmentDetalId: number | null;
-  loader: boolean;
-  workersForIzd: {
-    id: number;
-    name: string;
-    designation: string;
-    type: IzdType;
-  };
-}>({
-  items: [],
-  isTotalSelect: false,
-  isShowOrders: false,
-  isShowDescription: false,
-  isShowDetal: false,
-  isShowBelongin: false,
-  isShowOperations: false,
-  isShowDocument: false,
-  isShowProductionTaskByParentsModal: false,
-  isShowProductionTaskModal: false,
-  isShowShipmentModal: false,
-  isShowWorkersForIzd: false,
-  selectedDetalId: null,
-  selectedDetal: null,
-  selectProductionTaskId: null,
-  selectShipmentId: null,
-  selectDescription: '',
-  selectedMetalloworkingId: null,
-  selectedDocuments: [],
-  selectNeedShipmentDetalId: null,
-  loader: false,
-  workersForIzd: null
-});
-
 const unmountSearch = (value: string): void => {
   emit('unmount-search', String(value));
 };
@@ -1049,6 +1107,12 @@ const handleSelect = (
   checkAndSetTotalSelect();
 
   emit('unmount-select', selectedIds.value);
+};
+
+const handleChangeThSort = (): void => {
+  const sortItems: ITableSortThItem<TOrderedCalculatedCreatedAndNeedTimeSortField>[] =
+    Object.values(state.sortThColumns);
+  emit('unmount-sort', sortItems);
 };
 
 const handleClickOperation = (

@@ -9,3 +9,8 @@ export type TOrderedWarehouseReadinessCalculatedSortField = Exclude<
   ProductionPlanSortField,
   ProductionPlanSortField.calculateNeedsTime
 >;
+
+export type TOrderedCalculatedCreatedAndNeedTimeSortField = Exclude<
+  ProductionPlanSortField,
+  ProductionPlanSortField.warehouseReadinessDate
+>;

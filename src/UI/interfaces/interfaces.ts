@@ -47,9 +47,14 @@ export interface ITableSortProps<T extends string | number = string> {
   sortArr?: T[];
 }
 
+export interface ITableHeaderRenderData<T extends string | number = string> {
+  key: T;
+  selected: boolean;
+}
+
 export interface ITableSortItem<T extends string | number = string> {
   key: T;
-  headerLabel: (data?: any) => VNodeChild;
+  headerLabel: (data: any) => VNodeChild;
   width?: number;
   render: (data?: any) => VNodeChild;
   dataTestId?: string;
