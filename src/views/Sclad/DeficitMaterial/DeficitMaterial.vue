@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="deficit-material" data-testid="DeficitMaterial">
+  <BasePage
+    class="deficit-material"
+    data-testid="DeficitMaterial"
+    data-tour-id="DeficitMaterial"
+    @unmount-support="startThisTour"
+  >
     <template #title> Дефицит материалов </template>
 
     <template #default>
@@ -14,6 +19,7 @@
           <OrderFilter
             class="deficit-material__order"
             data-testid="DeficitMaterial-Content-Body-OrderFilter"
+            data-tour-id="DeficitMaterial-Filters-OrderFilter"
             :access-type-entity="[OrderTypeEnum.buyer]"
             :selected-ids="staticOrderIds"
             :subtype-entity="[IzdType.material]"
@@ -29,6 +35,7 @@
             <YFilterTag
               class="deficit-material__filter deficit-material__filter_status"
               data-testid="DeficitMaterial-Content-Body-Filters-Status"
+              data-tour-id="DeficitMaterial-Filters-Status"
               :multiply="false"
               :options="stateTable.statusWorkings"
               :selected-values="[stateTable.selectedStatusWorking]"
@@ -55,6 +62,7 @@
               <RecourcesRepresintation
                 class="deficit-material__recources"
                 data-testid="DeficitMaterial-Content-Body-Main-TypeFilter-Recources"
+                data-tour-id="DeficitMaterial-RecourcesRepresintation"
                 type="contrast"
                 :is-show-entity="false"
                 :selected-subtype="subtypeEntityLabel"
@@ -76,6 +84,7 @@
               <DeficitMaterialTable
                 class="deficit-material__table"
                 data-testid="DeficitMaterial-Content-Body-Main-TableWrapper-Table"
+                data-tour-id="DeficitMaterial-DeficitMaterialTable"
                 :is-loading="stateTable.loader"
                 :is-paginating="stateTable.isPaginating"
                 :items="stateTable.items"
@@ -92,6 +101,7 @@
         <YButton
           class="deficit-material__button"
           data-testid="DeficitMaterial-Content-Button-IntoProduction"
+          data-tour-id="DeficitMaterial-StartButton"
           size="small"
           :disabled="isDisabledToCreateOrder"
           @click="handleClickOnCreateOrder"
@@ -143,6 +153,8 @@ import {
 import { IDeficitMaterialItem } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import { TRecourceEntity } from '@/components/Recources/interface/interface';
 import useMaterials from '@/api/materials';
+import { useTour } from '@/extensions/use-tour';
+import { deficitmaterialTour } from './deficit-material.tour';
 import SkeletonResoucesRepresintation from '@/components/Recources/SkeletonResoucesRepresintation.vue';
 
 const ModalAddProviderOrderSupply = defineAsyncComponent(
@@ -161,6 +173,7 @@ defineOptions({
 });
 
 const { fetchMaterialById } = useMaterials();
+const { startThisTour } = useTour('deficit-material-tour', deficitmaterialTour);
 
 const props = defineProps<{
   q?: string;

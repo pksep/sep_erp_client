@@ -46,6 +46,7 @@ export interface IDeficitMaterialItem extends ITableItemState {
   name: string;
   warehouseReadinessDate: string;
   dateShipment: string;
+  inKit: number;
   primaryUnitId: number;
   unitItems: IDeficitMaterialUnitItem[];
   originUnits: IUnitsMeasurement[];

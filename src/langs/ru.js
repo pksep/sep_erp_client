@@ -37,7 +37,7 @@ export default {
       name: 'Наименование',
       dueDate: 'Дата срочности',
       plannedDeliveryDate: 'Дата плановой отгрузки',
-      deficit: 'Дефицит',
+      deficit: 'Общий дефицит',
       searchPlaceholder: 'Поиск по обозначению и наименованию',
       potentialStock: 'Потребность...',
       potentialStockTooltip: 'Потребность по заказам склада',
@@ -800,7 +800,8 @@ export default {
         dateCreate: 'Дата создания',
         countDelivery: 'Кол-во материалов на заказ',
         shippedDelivery: 'Оприходавано по заказу',
-        provider: 'Поставщик'
+        provider: 'Поставщик',
+        measurementUnit: 'ЕИ'
       }
     },
     info: {
@@ -824,7 +825,9 @@ export default {
       total: 'Всего',
       totalByOrders: 'Всего по заказам',
       remaining: 'Осталось сделать',
-      onTheWay: 'В пути'
+      onTheWay: 'В пути',
+      totalPieces: 'Всего (шт)',
+      onTheWayPieces: 'В пути (шт)'
     },
 
     empty: {
@@ -858,7 +861,7 @@ export default {
           designation: 'Обозначение',
           name: 'Наименование',
           datePlane: 'Дата плановой отгрузки',
-          deficit: 'Дефицит',
+          deficit: 'Общий дефицит',
           orderDemand: 'Потребность...',
           balance: 'Кол-во',
           takingIntoAccountCbedAndProduct: 'С учетом прихода Сб и Изд',
@@ -915,7 +918,7 @@ export default {
           article: 'Артикул',
           name: 'Наименование',
           datePlane: 'Дата плановой отгрузки',
-          deficit: 'Дефицит',
+          deficit: 'Общий дефицит',
           orderDemand: 'Потребность...',
           balance: 'Кол-во',
           status: 'Статус',

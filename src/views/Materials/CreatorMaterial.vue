@@ -634,7 +634,7 @@
 
         <template #default>
           Изменение Базовой ЕИ повлечет за собой необратимое изменение во всех
-          спецификациях в которых этот материал был занесен
+          спецификациях, в которых этот материал был занесен
         </template>
       </ModalConfirm>
     </template>
@@ -648,6 +648,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useAuthStore } from '@/stores/auth';
 import { sha256 } from 'js-sha256';
 import { useMaterialStore } from '@/stores/material';
+import useMaterials from '@/api/materials';
 
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
@@ -680,6 +681,7 @@ const { $tt } = useTransate();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {});
 const materialStore = useMaterialStore();
+const { fetchActiveDeliveriesInfo } = useMaterials();
 
 const state = reactive({
   formData: null,
@@ -904,7 +906,34 @@ const unmountCloseConfirmChangeUnitModal = (): void => {
 
 const handleChangeUnit = (id: number): void => {
   if (props.action === ActionsEnum.update) {
-    state.changeEdizmFunction = unmountChangeBaseUnit.bind(null, id);
+    state.changeEdizmFunction = async () => {
+      try {
+        if (state.entity?.id) {
+          const result = await fetchActiveDeliveriesInfo(state.entity.id);
+
+          if (result?.hasActiveDeliveries) {
+            unmountCloseConfirmChangeUnitModal();
+            return showMessage(
+              '',
+              'Нельзя удалять или менять базовую ЕИ материала и ее коэффициент, пока есть активные поставки',
+              'e'
+            );
+          }
+        }
+
+        unmountChangeBaseUnit(id);
+        unmountCloseModal();
+      } catch (error) {
+        unmountCloseConfirmChangeUnitModal();
+        showMessage(
+          '',
+          error instanceof Error
+            ? error.message
+            : 'Не удалось проверить активные поставки материала',
+          'e'
+        );
+      }
+    };
 
     state.modals.confirmChangeUnitModal = true;
   } else {

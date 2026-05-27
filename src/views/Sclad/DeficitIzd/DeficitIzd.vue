@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="deficit-izd" data-testid="DeficitIzd">
+  <BasePage
+    class="deficit-izd"
+    data-testid="DeficitIzd"
+    data-tour-id="DeficitIzd"
+    @unmount-support="startThisTour"
+  >
     <template #title>{{ $t('sclad.deficit') }}</template>
 
     <template #default>
@@ -7,6 +12,7 @@
         <OrderFilter
           class="deficit-izd__order-filter"
           data-testid="DeficitIzd-Main-OrderFilter"
+          data-tour-id="DeficitIzd-Filters-OrderFilter"
           :selected-ids="staticOrderIds"
           :subtype-entity="[IzdType.product]"
           :type-entity="stateDeficitIzdTable.typeEntity"
@@ -18,6 +24,7 @@
           <YFilterTag
             class="deficit-izd__filter-tag"
             data-testid="DeficitIzd-Main-Filters-Status"
+            data-tour-id="DeficitIzd-Filters-Status"
             :multiply="false"
             :options="state.statusWorkings"
             :selected-values="[stateDeficitIzdTable.selectEnumStatus]"
@@ -48,6 +55,7 @@
           <YButton
             class="deficit-izd__button"
             data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
+            data-tour-id="DeficitIzd-StartButton"
             size="small"
             :disabled="isDisabledPutIntoProductin"
             @click="handlePutIntoProduction"
@@ -122,8 +130,10 @@ import {
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import DeficitIzdTable from '@/components/Sclad/DeficitIzd/DeficitIzdTable.vue';
+import { deficitizdTour } from './deficit-izd.tour';
 import { useDeficitIzdTable } from '@/components/Sclad/DeficitIzd/extension/use-deficit-izd-table';
 import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
+import { useTour } from '@/extensions/use-tour';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
@@ -142,6 +152,7 @@ const ModalNormTimeOperation = defineAsyncComponent(
 );
 
 const authStore = useAuthStore();
+const { startThisTour } = useTour('deficit-izd-tour', deficitizdTour);
 
 const props = defineProps<{
   q?: string;

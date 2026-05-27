@@ -20,6 +20,7 @@
             <YCheckbox
               v-model="state.isAllSelected"
               class="deficit-izd-table__checkbox"
+              data-tour-id="DeficitIzd-HeadRow-CheckAllCheckbox"
               size="small"
               :data-testid="`${dataTestid}-HeadRow-TotalCheckbox-Wrapper-Checkbox`"
               :disabled="isTotalSelectDiable"
@@ -30,11 +31,13 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_popover"
+          data-tour-id="DeficitIzd-HeadRow-Popover"
           :data-testid="`${dataTestid}-HeadRow-Actions`"
         />
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_number"
+          data-tour-id="DeficitIzd-HeadRow-Number"
           :data-testid="`${dataTestid}-HeadRow-Number`"
         >
           №
@@ -42,6 +45,7 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_designation"
+          data-tour-id="DeficitIzdTable-Designation"
           :data-testid="`${dataTestid}-HeadRow-Designation`"
         >
           {{ $tt('deficit.izd.table.headers.designation') }}
@@ -49,6 +53,7 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_article"
+          data-tour-id="DeficitIzd-HeadRow-Article"
           :data-testid="`${dataTestid}-HeadRow-Article`"
         >
           {{ $tt('deficit.izd.table.headers.article') }}
@@ -56,6 +61,7 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_name"
+          data-tour-id="DeficitIzdTable-Name"
           :data-testid="`${dataTestid}-HeadRow-Name`"
         >
           {{ $tt('deficit.izd.table.headers.name') }}
@@ -68,6 +74,7 @@
             ].sortDesc
           "
           class="deficit-izd-table__th deficit-izd-table__th_date-plane-ready"
+          data-tour-id="DeficitIzdTable-DateReady"
           :data-testid="`${dataTestid}-HeadRow-datePlaneReady`"
           @unmount-change="handleChangeSortTh"
         >
@@ -76,6 +83,7 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_date-plane"
+          data-tour-id="DeficitIzdTable-DateShipment"
           :data-testid="`${dataTestid}-HeadRow-datePlane`"
         >
           {{ $tt('deficit.izd.table.headers.datePlane') }}
@@ -83,6 +91,7 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_deficit"
+          data-tour-id="DeficitIzdTable-Deficit"
           :data-testid="`${dataTestid}-HeadRow-Deficit`"
         >
           {{ $tt('deficit.izd.table.headers.deficit') }}
@@ -90,6 +99,7 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_order-demand"
+          data-tour-id="DeficitIzdTable-Demand"
           :data-testid="`${dataTestid}-HeadRow-OrderDemand`"
         >
           <YTooltip
@@ -104,6 +114,7 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_balance"
+          data-tour-id="DeficitIzdTable-Remaining"
           :data-testid="`${dataTestid}-HeadRow-Balance`"
         >
           {{ $tt('deficit.izd.table.headers.balance') }}
@@ -111,6 +122,7 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_status"
+          data-tour-id="DeficitIzdTable-Status"
           :data-testid="`${dataTestid}-HeadRow-Status`"
         >
           {{ $tt('deficit.izd.table.headers.status') }}
@@ -118,6 +130,7 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_min-balance"
+          data-tour-id="DeficitIzdTable-MinRemaining"
           :data-testid="`${dataTestid}-HeadRow-MinBalance`"
         >
           <YTooltip
@@ -132,6 +145,7 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_recommended-balance"
+          data-tour-id="DeficitIzdTable-RecommendedRemaining"
           :data-testid="`${dataTestid}-HeadRow-ReccomendendBalance`"
         >
           <YTooltip
@@ -146,6 +160,7 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_standart-time-per-unit"
+          data-tour-id="DeficitIzdTable-TimeNorm"
           :data-testid="`${dataTestid}-HeadRow-StandartTimePerUnit`"
         >
           {{ $tt('deficit.izd.table.headers.standartTimePerUnit') }}
@@ -153,6 +168,7 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_count"
+          data-tour-id="DeficitIzdTable-Quantity"
           :data-testid="`${dataTestid}-HeadRow-Count`"
         >
           <YTooltip
@@ -167,6 +183,7 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_order-from-production"
+          data-tour-id="DeficitIzdTable-OrderByProduction"
           :data-testid="`${dataTestid}-HeadRow-OrderFromProduction`"
         >
           {{ $tt('deficit.izd.table.headers.orderFromProduction') }}
@@ -174,6 +191,7 @@
 
         <YTableTh
           class="deficit-izd-table__th deficit-izd-table__th_real-balance"
+          data-tour-id="DeficitIzdTable-RealRemaining"
           :data-testid="`${dataTestid}-HeadRow-RealBalance`"
         >
           <YTooltip
@@ -192,6 +210,7 @@
       <YSearch
         v-model="state.seartchString"
         class="deficit-izd-table__search"
+        data-tour-id="DeficitIzd-Search"
         show-history
         :data-testid="`${dataTestid}-Search`"
         :placeholder="$tt('deficit.izd.table.search.placeholder')"
