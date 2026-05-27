@@ -1585,7 +1585,8 @@ watch(
     () => state.sortTypeValue,
     () => state.userIds,
     () => state.sortReadiness,
-    () => state.byParents
+    () => state.byParents,
+    () => state.sortedThColumns
   ],
   async () => {
     state.loader = true;
@@ -1648,13 +1649,16 @@ const updateData = async () => {
     };
   }
 
+  const sortThItems = Object.values(state.sortedThColumns);
+
   await assembleStore.fetchAssembleScladPagination({
     page: state.currentPage,
     byParents: state.byParents,
     byOrder,
     type: state.sortTypeValue,
     responsibleUserId: state.userIds,
-    searchString: state.searchString
+    searchString: state.searchString,
+    sort: sortThItems.filter(item => item.sortDesc !== undefined)
   });
 
   state.assemblyBodyItems = updateAssemblyItems();
