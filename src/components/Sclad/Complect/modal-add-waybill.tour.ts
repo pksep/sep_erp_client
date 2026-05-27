@@ -1,4 +1,5 @@
 import { TourStep } from '@/stores/onboarding';
+import { DOCUMENTATION_URL } from '@/utils/constants/env';
 
 /**
  * @title Тур для модального окна добавления накладной
@@ -37,8 +38,7 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Дата плановой отгрузки',
-      description:
-        'Ближайшая <a class="link" href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.'
+      description: `Ближайшая <a class="link" href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.`
     }
   },
   {
@@ -113,8 +113,7 @@ export const modalAddWaybillTour: TourStep[] = [
     },
     content: {
       title: 'Плановая отгрузка',
-      description:
-        'Ближайшая <a class="link" href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.'
+      description: `Ближайшая <a class="link" href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.`
     }
   },
   {
