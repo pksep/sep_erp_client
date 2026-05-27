@@ -99,7 +99,7 @@ table th.table-th-sort {
   flex-grow: 1;
 }
 
-.table-th-sort__tooltip {
+.table-th-sort .table-th-sort__tooltip {
   position: absolute;
   bottom: 1px;
   right: 1px;
