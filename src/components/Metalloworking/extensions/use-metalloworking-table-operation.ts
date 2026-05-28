@@ -443,7 +443,8 @@ const useMetalloworkingTableOperation = (
       tOperationId: operation.tOperationId,
       name: operation.full_name,
       total,
-      complited
+      complited,
+      mainTime: operation.mainTime
     };
   };
 

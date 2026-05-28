@@ -778,8 +778,9 @@
           </YTableTd>
 
           <!-- Следущая операция -->
-          <YTableTd
+          <TableTdOperationExtension
             v-if="item.nextOperation"
+            :id="item.nextOperation.id"
             class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_next-operation"
             :class="{
               'table-operation-new__td-operation_in-work':
@@ -788,29 +789,14 @@
                 item?.nextOperation?.complited >= item.nextOperation.total,
               'no-print': !selectedColumns.has('nextOperation')
             }"
+            :count="item.nextOperation.total"
             :data-testid="`${props.dataTestid}-TdNextOperation-${item.id}`"
+            :finished-count="item.nextOperation.complited"
+            :main-time="item.nextOperation.mainTime"
             @click.stop="handleClickNewOperation(item.nextOperation)"
           >
-            <div
-              class="table-operation-new__operation"
-              :data-testid="`${props.dataTestid}-NextOperation-Element-Modifier`"
-            >
-              <div
-                class="table-operation-new__label link"
-                :data-testid="`${props.dataTestid}-NextOperationLabel-Element-Modifier`"
-              >
-                {{ item.nextOperation.name }}
-              </div>
-
-              <div
-                class="table-operation-new__operation-count"
-                :data-testid="`${props.dataTestid}-NextOperationCount-Element-Modifier`"
-              >
-                {{ item.nextOperation.complited }} /
-                {{ item.nextOperation.total }}
-              </div>
-            </div>
-          </YTableTd>
+            {{ item.nextOperation.name }}
+          </TableTdOperationExtension>
 
           <YTableTd
             v-else
@@ -905,13 +891,14 @@ import {
   IMetalloworkingTableOperationItemExtenasion,
   IMetalloworkingTableOperationItemWithAction,
   IMetalloworkinTableOperationEmit,
-  IMetalloworkinTableOperationProps,
-  IShortOperationItem
+  IMetalloworkinTableOperationProps
 } from '@/components/Metalloworking/interfaces/interfaces';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
+import { IShortOperationItem } from '@/components/ProductionTask/interface';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import {
   EntityTypes,
