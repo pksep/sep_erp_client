@@ -112,6 +112,12 @@ export interface ITableSortThItem<
   sortDesc: boolean | undefined;
 }
 
+export interface ITableSortThItemWithNumber<
+  T extends string | number = ProductionPlanSortField
+> extends ITableSortThItem<T> {
+  number: number;
+}
+
 export interface IAttentionState {
   attention?: boolean;
   description?: string;
