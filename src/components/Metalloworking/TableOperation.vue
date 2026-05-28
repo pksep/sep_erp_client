@@ -71,15 +71,6 @@
         :data-testid="`${props.dataTestid}-Table-ColumnCount`"
       />
 
-      <!-- Дата плановой отгрузки -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !selectedColumns.has('dateShipment')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnDateShipment`"
-      />
-
       <!-- Параметры заготовки -->
       <col
         style="width: 270px"
@@ -276,18 +267,6 @@
           :data-testid="`${props.dataTestid}-ThCount-Element-Modifier`"
         >
           Заказано на производстве
-        </YTableTh>
-
-        <YTableTh
-          class="table-operation-new__th table-operation-new__th_date-shipment"
-          :class="{
-            'table-operation-new__th_selected':
-              selectedColumns.has('dateShipment'),
-            'no-print': !selectedColumns.has('dateShipment')
-          }"
-          :data-testid="`${props.dataTestid}-ThDateShipment-Element-Modifier`"
-        >
-          Дата плановой отгрузки
         </YTableTh>
 
         <YTableTh
@@ -600,17 +579,6 @@
             {{ item.count }}
           </YTableTd>
 
-          <!-- Дата плановой отгрузки -->
-          <YTableTd
-            class="table-operation-new__td"
-            :class="{
-              'no-print': !selectedColumns.has('dateShipment')
-            }"
-            :data-testid="`${props.dataTestid}-TdDateShipment-${item.id}`"
-          >
-            {{ item.dateShipment }}
-          </YTableTd>
-
           <!-- Параметры заготовки -->
           <YTableTd
             class="table-operation-new__td table-operation-new__td_parametrs"
@@ -782,6 +750,7 @@
             v-if="item.nextOperation"
             :id="item.nextOperation.id"
             class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_next-operation"
+            position-tooltip="bottom-right"
             :class="{
               'table-operation-new__td-operation_in-work':
                 item?.nextOperation?.complited,
@@ -791,6 +760,7 @@
             }"
             :count="item.nextOperation.total"
             :data-testid="`${props.dataTestid}-TdNextOperation-${item.id}`"
+            :execution-time="item.nextOperation.executionTime"
             :finished-count="item.nextOperation.complited"
             :main-time="item.nextOperation.mainTime"
             @click.stop="handleClickNewOperation(item.nextOperation)"

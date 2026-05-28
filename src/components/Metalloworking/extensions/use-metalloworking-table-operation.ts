@@ -1,7 +1,6 @@
 import {
   IMetalloworkingTableOperationItem,
-  IMetalloworkingTableOperationItemExtenasion,
-  IShortOperationItem
+  IMetalloworkingTableOperationItemExtenasion
 } from '@/components/Metalloworking/interfaces/interfaces';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
@@ -23,7 +22,8 @@ import {
   ModelOperation,
   moreMinusNum,
   OrderTypeEnum,
-  workingForMarks
+  workingForMarks,
+  worksHors
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import useFilters from '@/extensions/filters/use-filter';
@@ -36,6 +36,7 @@ import {
   toValue,
   watch
 } from 'vue';
+import { IShortOperationItem } from '@/components/ProductionTask/interface';
 
 const useMetalloworkingTableOperation = (
   typeOperationId: () => number,
@@ -440,11 +441,12 @@ const useMetalloworkingTableOperation = (
 
     return {
       id: operation.id,
-      tOperationId: operation.tOperationId,
+      typeOperationId: operation.tOperationId,
       name: operation.full_name,
       total,
       complited,
-      mainTime: operation.mainTime
+      mainTime: operation.mainTime,
+      executionTime: worksHors(operation, total - complited)
     };
   };
 
