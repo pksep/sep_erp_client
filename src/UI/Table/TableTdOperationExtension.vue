@@ -75,14 +75,15 @@
               <TableTimeAttentionIcon
                 v-if="isTimeAttention"
                 class="table-td-operation__tooltip"
+                :position-tooltip="positionTooltip"
               />
             </div>
 
             <YTooltip
               v-if="isShowMaterialInfo"
               class="table-td-operation__tootlip"
-              position="bottom-left"
               :hint="tooltipStorage"
+              :position="positionTooltip"
             >
               <div class="table-td-operation__icon-wrapper">
                 <YIcon
@@ -114,6 +115,7 @@
               <TableIsNotExistTimeIcon
                 v-if="isNotExistTime"
                 class="table-td-operation__tooltip"
+                :position-tooltip
               />
             </div>
           </template>

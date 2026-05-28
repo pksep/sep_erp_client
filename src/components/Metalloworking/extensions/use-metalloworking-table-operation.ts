@@ -446,7 +446,10 @@ const useMetalloworkingTableOperation = (
       total,
       complited,
       mainTime: operation.mainTime,
-      executionTime: worksHors(operation, total - complited)
+      executionTime: worksHors(operation, total - complited),
+      isCorrectDate: operation.isCorrectDate,
+      dateExecute: operation.calculateNeedsTime,
+      startTime: operation.startTime
     };
   };
 

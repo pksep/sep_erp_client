@@ -100,7 +100,7 @@
 
       <!-- Предыдущая операция -->
       <col
-        style="width: 115px"
+        style="width: 180px"
         :class="{
           'no-print': !selectedColumns.has('prevOperation')
         }"
@@ -172,7 +172,7 @@
 
       <!-- Следущая операция -->
       <col
-        style="width: 150px"
+        style="width: 180px"
         :class="{
           'no-print': !selectedColumns.has('nextOperation')
         }"
@@ -429,7 +429,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 10" :key="l" class="table-operation-new__row">
-          <YTableTd v-for="i in 8" :key="i" class="table-operation-new__td">
+          <YTableTd v-for="i in 7" :key="i" class="table-operation-new__td">
             <YSkeleton class="table-operation-new__skeleton" />
           </YTableTd>
 
@@ -617,8 +617,9 @@
           </YTableTd>
 
           <!-- Предыдущая операция -->
-          <YTableTd
+          <TableTdOperationExtension
             v-if="item.prevOperation"
+            :id="item.prevOperation.id"
             class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_prev-operation"
             :class="{
               'table-operation-new__td-operation_in-work':
@@ -627,29 +628,16 @@
                 item?.prevOperation?.complited >= item.prevOperation.total,
               'no-print': !selectedColumns.has('prevOperation')
             }"
-            :data-testid="`${props.dataTestid}-TdPrevOperation-${item.id}`"
+            :count="item.prevOperation.total"
+            :data-testid="`${props.dataTestid}-TdprevOperation-${item.id}`"
+            :date-execute="item.prevOperation.dateExecute"
+            :execution-time="item.prevOperation.executionTime"
+            :finished-count="item.prevOperation.complited"
+            :main-time="item.prevOperation.mainTime"
             @click.stop="handleClickNewOperation(item.prevOperation)"
           >
-            <div
-              class="table-operation-new__operation"
-              :data-testid="`${props.dataTestid}-PrevOperation-Element-Modifier`"
-            >
-              <div
-                class="table-operation-new__label link"
-                :data-testid="`${props.dataTestid}-PrevOperationLabel-Element-Modifier`"
-              >
-                {{ item.prevOperation.name }}
-              </div>
-
-              <div
-                class="table-operation-new__operation-count"
-                :data-testid="`${props.dataTestid}-PrevOperationCount-Element-Modifier`"
-              >
-                {{ item.prevOperation.complited }} /
-                {{ item.prevOperation.total }}
-              </div>
-            </div>
-          </YTableTd>
+            {{ item.prevOperation.name }}
+          </TableTdOperationExtension>
 
           <YTableTd
             v-else
@@ -760,6 +748,7 @@
             }"
             :count="item.nextOperation.total"
             :data-testid="`${props.dataTestid}-TdNextOperation-${item.id}`"
+            :date-execute="item.nextOperation.dateExecute"
             :execution-time="item.nextOperation.executionTime"
             :finished-count="item.nextOperation.complited"
             :main-time="item.nextOperation.mainTime"
