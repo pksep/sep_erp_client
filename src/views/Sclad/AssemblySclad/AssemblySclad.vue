@@ -362,6 +362,11 @@
                     }
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-Orderedbypz`"
+                  @unmount-change="
+                    handleChangeSortTh(
+                      ProductionPlanSortField.orderedByProduction
+                    )
+                  "
                 >
                   {{ $tt(`assembleTable.orderedByPz`) }}
                 </TableThSort>
@@ -401,6 +406,11 @@
                     }
                   ]"
                   :data-testid="`${'AssemblySclad'}-TableHead-Warehousereadydate`"
+                  @unmount-change="
+                    handleChangeSortTh(
+                      ProductionPlanSortField.warehouseReadinessDate
+                    )
+                  "
                 >
                   {{ $tt(`assembleTable.warehouseReadyDate`) }}
                 </TableThSort>
@@ -1046,6 +1056,10 @@ import getInitialByParents from '@/utils/filters/get-initial-by-parents';
 import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
 import useUsers from '@/api/users';
 import TableThSort from '@/UI/Table/TableThSort.vue';
+import {
+  ITableSortThItem,
+  ITableSortThItemWithNumber
+} from '@/UI/interfaces/interfaces';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1096,6 +1110,11 @@ const { assemblyTableBodyItem, assemblyTableHeaderItems } =
 
 const { startThisTour } = useTour('Assembly-Tour', assemblyTour);
 const { fetchGetUserById } = useUsers();
+
+type AssemblyScladSortField = Exclude<
+  ProductionPlanSortField,
+  ProductionPlanSortField.calculateNeedsTime
+>;
 
 const props = withDefaults(
   defineProps<{
@@ -1217,17 +1236,23 @@ const state = reactive({
   sortedThColumns: {
     [ProductionPlanSortField.calculatedCreateTime]: {
       sortDesc: undefined,
-      sortField: ProductionPlanSortField.calculatedCreateTime
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      number: 0
     },
     [ProductionPlanSortField.orderedByProduction]: {
       sortDesc: undefined,
-      sortField: ProductionPlanSortField.orderedByProduction
+      sortField: ProductionPlanSortField.orderedByProduction,
+      number: 0
     },
     [ProductionPlanSortField.warehouseReadinessDate]: {
       sortDesc: undefined,
-      sortField: ProductionPlanSortField.warehouseReadinessDate
+      sortField: ProductionPlanSortField.warehouseReadinessDate,
+      number: 0
     }
-  }
+  } as Record<
+    AssemblyScladSortField,
+    ITableSortThItemWithNumber<AssemblyScladSortField>
+  >
 });
 
 const tableHeadersFiled = computed(() => {
@@ -1580,6 +1605,104 @@ const clearBaseFilter = (value: []): void => {
   }
 };
 
+/**
+ * Проверяет, что значение сортировки активно.
+ * @param value - Текущее направление сортировки.
+ * @returns Флаг активной сортировки.
+ */
+const isSortDescActive = (value: boolean | undefined): value is boolean => {
+  // У активной сортировки значение всегда boolean.
+  return value === true || value === false;
+};
+
+/**
+ * Возвращает активные колонки сортировки с внутренним приоритетом.
+ * @returns Активные колонки сортировки.
+ */
+const getActiveSortColumns =
+  (): ITableSortThItemWithNumber<AssemblyScladSortField>[] => {
+    // Приоритет нужен только активным сортировкам.
+    return Object.values(state.sortedThColumns).filter(item =>
+      isSortDescActive(item.sortDesc)
+    );
+  };
+
+/**
+ * Возвращает следующий номер приоритета сортировки.
+ * @returns Следующий номер приоритета.
+ */
+const getNextSortNumber = (): number => {
+  // Максимальный номер среди активных колонок становится базой для следующей.
+  const maxNumber = Math.max(
+    0,
+    ...getActiveSortColumns().map(item => item.number)
+  );
+
+  // Новый приоритет всегда идет после уже активных сортировок.
+  return maxNumber + 1;
+};
+
+/**
+ * Сжимает номера активных сортировок без пропусков.
+ */
+const normalizeSortNumbers = (): void => {
+  const activeSortColumns = getActiveSortColumns().sort(
+    (firstItem, secondItem) => {
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const firstNumber =
+        firstItem.number === 0 ? Number.MAX_SAFE_INTEGER : firstItem.number;
+
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const secondNumber =
+        secondItem.number === 0 ? Number.MAX_SAFE_INTEGER : secondItem.number;
+
+      // Сортируем по текущему внутреннему приоритету.
+      return firstNumber - secondNumber;
+    }
+  );
+
+  activeSortColumns.forEach((item, index) => {
+    // После нормализации приоритеты идут подряд с единицы.
+    item.number = index + 1;
+  });
+};
+
+/**
+ * Возвращает активные сортировки для запроса без внутреннего number.
+ * @returns Отсортированные данные сортировки для запроса.
+ */
+const getSortItemsForRequest =
+  (): ITableSortThItem<AssemblyScladSortField>[] => {
+    // Внешний контракт не должен получать внутренний number.
+    return getActiveSortColumns()
+      .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+      .map(item => ({
+        sortField: item.sortField,
+        sortDesc: item.sortDesc
+      }));
+  };
+
+/**
+ * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
+ * @param sortType - Поле сортировки.
+ */
+const handleChangeSortTh = (sortType: AssemblyScladSortField): void => {
+  const sortColumn = state.sortedThColumns[sortType];
+
+  if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
+    // Новая активная сортировка получает следующий приоритет.
+    sortColumn.number = getNextSortNumber();
+  }
+
+  if (!isSortDescActive(sortColumn.sortDesc)) {
+    // Сброшенная сортировка больше не участвует в приоритетах.
+    sortColumn.number = 0;
+  }
+
+  // Убираем пропуски в номерах после возможного сброса.
+  normalizeSortNumbers();
+};
+
 watch(
   [
     () => state.sortTypeValue,
@@ -1649,8 +1772,6 @@ const updateData = async () => {
     };
   }
 
-  const sortThItems = Object.values(state.sortedThColumns);
-
   await assembleStore.fetchAssembleScladPagination({
     page: state.currentPage,
     byParents: state.byParents,
@@ -1658,7 +1779,7 @@ const updateData = async () => {
     type: state.sortTypeValue,
     responsibleUserId: state.userIds,
     searchString: state.searchString,
-    sort: sortThItems.filter(item => item.sortDesc !== undefined)
+    sort: getSortItemsForRequest()
   });
 
   state.assemblyBodyItems = updateAssemblyItems();
