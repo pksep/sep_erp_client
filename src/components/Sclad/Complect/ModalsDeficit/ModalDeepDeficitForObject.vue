@@ -52,8 +52,8 @@
           <Accordion
             class="modal-deep-deficit-for-object__accordion"
             title="Комплектация"
-            type="minor"
             open
+            :type="AccordionTypeEnum.minor"
           >
             <DeficitComplectationTable
               ref="tableComplectation"
@@ -143,6 +143,7 @@ import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
 import printJS from 'print-js';
 import { computed, reactive, useTemplateRef, watch } from 'vue';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 defineOptions({
   name: 'ModalDeepDeficitForObject'
@@ -348,6 +349,7 @@ const setIzd = (): void => {
     id: cbed.id,
     name: cbed.name,
     image: cbed.ava_path,
+    isOrderedByStockOrder: !assembly.shipment,
     ordered: moreMinusNum(assembly.kolvo_shipments - assembly.kolvo_create),
     requiredKits: moreMinusNum(
       state.assembly?.kolvo_shipments -

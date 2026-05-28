@@ -339,6 +339,7 @@ export const useDeficitDetalTable = (
       techProcess: originDetal.techProcesses,
       attention: originDetal.attention,
       discontinued: originDetal.discontinued,
+      isOrderedByStockOrder: originDetal.isOrderedByStockOrder,
       shipmentsCount: originDetal.shipments_kolvo || 0,
       warehouseReadinessDate: getLocalDate(
         originDetal.warehouseReadinessDate,

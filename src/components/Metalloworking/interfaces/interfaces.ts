@@ -13,6 +13,7 @@ import {
   ITableEmit,
   ITableItemPopover,
   ITableItemSelected,
+  ITableItemState,
   ITableLoadProps,
   ITableProps,
   ITableSelectEmit,
@@ -104,6 +105,7 @@ export interface IMetalloworkingTableOperationItemExtenasion
   descriptions: string;
   attention: boolean;
   discontinued: boolean;
+  isOrderedByStockOrder?: boolean;
   documents: ModelDocuments[];
   statusBadgesType: 'blue' | 'orange' | 'green';
 }
@@ -155,10 +157,10 @@ export interface IMetalloworkingTableItem {
 }
 
 export interface IMetalloworkingExtensionTableItem
-  extends Omit<IMetalloworkingTableItem, 'number'> {
+  extends Omit<IMetalloworkingTableItem, 'number'>,
+    ITableItemState {
   id: number;
-  attention: boolean;
-  discontinued: boolean;
+  isOrderedByStockOrder?: boolean;
   entityId: number;
   description: string;
   documents: ModelDocuments[];

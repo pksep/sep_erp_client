@@ -350,6 +350,7 @@
                   :attention="item.attention"
                   :description="item?.description"
                   :discontinued="item.discontinued"
+                  :is-ordered-by-stock-order="item.isOrderedByStockOrder"
                 >
                   {{ item.name }}
                 </TableNameCell>

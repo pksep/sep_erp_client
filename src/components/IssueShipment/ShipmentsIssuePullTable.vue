@@ -306,6 +306,9 @@
                     :data-testid="`${props.dataTestid}-TableNameCell`"
                     :description="shipments.product?.description"
                     :discontinued="shipments.product?.discontinued"
+                    :is-ordered-by-stock-order="
+                      shipments.product?.isOrderedByStockOrder
+                    "
                   >
                     {{
                       shipments.product ? shipments.product.name : 'Нет Изделия'
