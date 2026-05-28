@@ -470,9 +470,12 @@ th.complectation-table__th {
   width: 480px;
 }
 .complectation-table__th_calc-date-supply,
-.complectation-table__th_calc-date-prepare,
 .complectation-table__th_percent {
   width: 125px;
+}
+
+.complectation-table__th_calc-date-prepare {
+  width: 150px;
 }
 
 .complectation-table__th_measure {

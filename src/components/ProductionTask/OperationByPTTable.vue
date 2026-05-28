@@ -746,14 +746,14 @@ th.operation-by-pt-table__th {
   width: 240px;
 }
 
-.operation-by-pt-table__th_complited,
-.operation-by-pt-table__th_ordered-by-pt {
+.operation-by-pt-table__th_complited {
   width: 80px;
 }
 
 .operation-by-pt-table__th_time-per-item,
 .operation-by-pt-table__th_calculated-start-time,
-.operation-by-pt-table__th_start-time {
+.operation-by-pt-table__th_start-time,
+.operation-by-pt-table__th_ordered-by-pt {
   width: 105px;
 }
 

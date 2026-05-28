@@ -1220,17 +1220,16 @@ th.table-complect__th {
 .table-complect__th_ordered,
 .table-complect__th_date-urgency,
 .table-complect__th_date-shipment,
-.table-complect__th_ordered-pt,
-.table-complect__th_required-time {
+.table-complect__th_ordered-pt {
   width: 110px;
 }
 
 .table-complect__th_ordered {
   width: 120px;
 }
-
+.table-complect__th_required-time,
 .table-complect__th_estimate-date {
-  width: 120px;
+  width: 140px;
 }
 
 .table-complect__th_operation,
