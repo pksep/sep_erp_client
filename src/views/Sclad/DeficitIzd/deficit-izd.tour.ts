@@ -69,7 +69,8 @@ export const deficitizdTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="DeficitIzd-HeadRow-Article"]' },
     content: {
       title: 'Артикул',
-      description: 'Уникальное обозначение изделия, предназначенное для использования внешним покупателем'
+      description:
+        'Уникальное обозначение изделия, предназначенное для использования внешним покупателем'
     }
   },
   {

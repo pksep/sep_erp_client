@@ -66,8 +66,8 @@
           "
           class="deficit-detal-table__th deficit-detal-table__th_plane-ready"
           data-testid="DeficitIzdTable-HeadRow-datePlane"
-          @unmount-change="handleChangeSortTh"
           data-tour-id="DeficitDetalTable-DatePlaneReady"
+          @unmount-change="handleChangeSortTh"
         >
           Дата плановой готовности склада
         </TableThSort>
