@@ -377,7 +377,8 @@ import TableThSort from '@/UI/Table/TableThSort.vue';
 import {
   ITableHeaderRenderData,
   ITableSortThItem,
-  ITableSortItem
+  ITableSortItem,
+  ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 
 const ModalCbed = defineAsyncComponent(
@@ -638,10 +639,11 @@ const renderProductionSortHeader = (
       modelValue: state.sortThColumns[sortType].sortDesc,
       rowspan: 2,
       style: 'height: 30px',
-      'onUpdate:modelValue': (value: boolean) => {
+      'onUpdate:modelValue': (value: boolean | undefined) => {
+        // Синхронизируем направление сортировки с v-model TableThSort.
         state.sortThColumns[sortType].sortDesc = value;
       },
-      onUnmountChange: handleChangeThSort
+      onUnmountChange: () => handleChangeThSort(sortType)
     },
     {
       default: () => label
@@ -1845,23 +1847,27 @@ const state = reactive({
   sortThColumns: {
     [ProductionPlanSortField.calculateNeedsTime]: {
       sortField: ProductionPlanSortField.calculateNeedsTime,
-      sortDesc: undefined
+      sortDesc: undefined,
+      number: 0
     },
     [ProductionPlanSortField.calculatedCreateTime]: {
       sortField: ProductionPlanSortField.calculatedCreateTime,
-      sortDesc: undefined
+      sortDesc: undefined,
+      number: 0
     },
     [ProductionPlanSortField.orderedByProduction]: {
       sortField: ProductionPlanSortField.orderedByProduction,
-      sortDesc: undefined
+      sortDesc: undefined,
+      number: 0
     },
     [ProductionPlanSortField.warehouseReadinessDate]: {
       sortField: ProductionPlanSortField.warehouseReadinessDate,
-      sortDesc: undefined
+      sortDesc: undefined,
+      number: 0
     }
   } as Record<
     ProductionPlanSortField,
-    ITableSortThItem<ProductionPlanSortField>
+    ITableSortThItemWithNumber<ProductionPlanSortField>
   >
 });
 
@@ -1911,15 +1917,103 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
 };
 
 /**
- * Прокидывает наружу актуальное состояние сортируемых заголовков.
+ * Проверяет, что значение сортировки активно.
+ * @param value - Текущее направление сортировки.
+ * @returns Флаг активной сортировки.
  */
-const handleChangeThSort = (): void => {
-  const sortItems: ITableSortThItem<ProductionPlanSortField>[] = Object.values(
-    state.sortThColumns
+const isSortDescActive = (value: boolean | undefined): value is boolean => {
+  // У активной сортировки значение всегда boolean.
+  return value === true || value === false;
+};
+
+/**
+ * Возвращает активные колонки сортировки с внутренним приоритетом.
+ * @returns Активные колонки сортировки.
+ */
+const getActiveSortColumns =
+  (): ITableSortThItemWithNumber<ProductionPlanSortField>[] => {
+    // Приоритет нужен только активным сортировкам.
+    return Object.values(state.sortThColumns).filter(item =>
+      isSortDescActive(item.sortDesc)
+    );
+  };
+
+/**
+ * Возвращает следующий номер приоритета сортировки.
+ * @returns Следующий номер приоритета.
+ */
+const getNextSortNumber = (): number => {
+  // Максимальный номер среди активных колонок становится базой для следующей.
+  const maxNumber = Math.max(
+    0,
+    ...getActiveSortColumns().map(item => item.number)
   );
 
-  // Родитель обновит запрос и сбросит пагинацию.
-  emit('unmount-sort', sortItems);
+  // Новый приоритет всегда идет после уже активных сортировок.
+  return maxNumber + 1;
+};
+
+/**
+ * Сжимает номера активных сортировок без пропусков.
+ */
+const normalizeSortNumbers = (): void => {
+  const activeSortColumns = getActiveSortColumns().sort(
+    (firstItem, secondItem) => {
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const firstNumber =
+        firstItem.number === 0 ? Number.MAX_SAFE_INTEGER : firstItem.number;
+
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const secondNumber =
+        secondItem.number === 0 ? Number.MAX_SAFE_INTEGER : secondItem.number;
+
+      // Сортируем по текущему внутреннему приоритету.
+      return firstNumber - secondNumber;
+    }
+  );
+
+  activeSortColumns.forEach((item, index) => {
+    // После нормализации приоритеты идут подряд с единицы.
+    item.number = index + 1;
+  });
+};
+
+/**
+ * Возвращает активные сортировки для внешнего события без внутреннего number.
+ * @returns Отсортированные данные сортировки для emit.
+ */
+const getSortItemsForEmit = (): ITableSortThItem<ProductionPlanSortField>[] => {
+  // Внешний контракт не должен получать внутренний number.
+  return getActiveSortColumns()
+    .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+    .map(item => ({
+      sortField: item.sortField,
+      sortDesc: item.sortDesc
+    }));
+};
+
+/**
+ * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
+ * @param sortType - Поле сортировки.
+ */
+const handleChangeThSort = (sortType: ProductionPlanSortField): void => {
+  const sortColumn = state.sortThColumns[sortType];
+
+  if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
+    // Новая активная сортировка получает следующий приоритет.
+    sortColumn.number = getNextSortNumber();
+  }
+
+  if (!isSortDescActive(sortColumn.sortDesc)) {
+    // Сброшенная сортировка больше не участвует в приоритетах.
+    sortColumn.number = 0;
+  }
+
+  // Убираем пропуски в номерах после возможного сброса.
+  normalizeSortNumbers();
+
+  // Наружу отправляем только активные сортировки в порядке приоритета.
+  emit('unmount-sort', getSortItemsForEmit());
 };
 
 /**
