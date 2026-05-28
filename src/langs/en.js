@@ -96,6 +96,13 @@ export default {
     }
   },
   sclad: {
+    menuDeficits: 'Deficits',
+    menuOrdersAndIncoming: 'Orders / Incoming',
+    menuComplectation: 'Complectation',
+    menuShipmentsAndConsumption: 'Shipments / Consumption',
+    menuOnlineBoard: 'Online board',
+    menuAnalysis: 'Analysis',
+    actions: 'Actions',
     deficit: 'Product deficit',
     assemblies: 'Assembly deficit',
     partsDeficit: 'Part deficit',

@@ -1,4 +1,5 @@
 import serverApi from '@/utils/api/server-api';
+import type { IScladFlagsResponse } from '@/stores/interfaces/sclad';
 import {
   GetRemainsDtoZodType,
   IResponseRowsPagination,
@@ -43,10 +44,22 @@ const useSclad = () => {
     return res;
   };
 
+  /**
+   * Возвращает индикаторы меню склада
+   */
+  const fetchMenuIndicators = async (): Promise<IScladFlagsResponse | null> => {
+    const res = await serverApi.get(`/sclad/flags`, {
+      parsed: true
+    });
+
+    return res || null;
+  };
+
   // Экспортируем методы склада единым объектом по паттерну остальных API-модулей.
   return {
     putRemains,
-    fetchNeedsByParents
+    fetchNeedsByParents,
+    fetchMenuIndicators
   };
 };
 

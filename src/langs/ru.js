@@ -168,6 +168,13 @@ export default {
     }
   },
   sclad: {
+    menuDeficits: 'Дефициты',
+    menuOrdersAndIncoming: 'Заказы/Приходы',
+    menuComplectation: 'Комплектация',
+    menuShipmentsAndConsumption: 'Отгрузки/Расходы',
+    menuOnlineBoard: 'Онлайн табло',
+    menuAnalysis: 'Анализ',
+    actions: 'История действий',
     deficit: 'Дефицит продукции',
     assemblies: 'Дефицит сборочных единиц',
     partsDeficit: 'Дефицит деталей',
@@ -177,7 +184,7 @@ export default {
     materialdeficit: 'Дефицит материалов',
     balancesInStock: 'Остатки материалов на складе',
     suppliers: 'Заказаны у поставщиков',
-    transit: 'Заказано/в пути',
+    transit: 'Заказано/ В пути',
     shipped: 'Отгруженные заказы',
     metalworking: 'Заказ склада на металлообработку',
     stockOrder: 'Заказ склада на сборку',
