@@ -88,7 +88,7 @@ const handleClickSort = (): void => {
 <style scoped>
 table th.table-th-sort {
   position: relative;
-  padding-right: 18px;
+  --th-horizontal-padding: 18px;
 }
 .table-th-sort__container {
   display: flex;

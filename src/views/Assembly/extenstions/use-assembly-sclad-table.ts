@@ -31,8 +31,9 @@ export const useAssembleScladTable = (): {
     { label: 'orderedByPz' },
     { label: 'ordered' },
     { label: 'startTime' },
-    { label: 'warehouseReadyDate' },
     { label: 'datePlanOrdered' },
+    { label: 'warehouseReadyDate' },
+    { label: 'calculatedCreateTime' },
     {
       label: 'orderDemand',
       labelTooltip: 'orderDemandTooltip'

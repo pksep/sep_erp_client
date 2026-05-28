@@ -176,6 +176,15 @@
                 }"
               />
 
+              <!-- Требуемое время готовности -->
+              <col
+                class="assembly__table-calculatedCreateTime"
+                style="width: 120px"
+                :class="{
+                  'no-print': !state.checkColumns.has('calculatedCreateTime')
+                }"
+              />
+
               <!-- Дата плановой отгрузки -->
               <col
                 class="assembly__table-datePlanOrdered"
@@ -413,6 +422,36 @@
                   "
                 >
                   {{ $tt(`assembleTable.warehouseReadyDate`) }}
+                </TableThSort>
+
+                <TableThSort
+                  id="assembly-table-calculatedCreateTime"
+                  v-model="
+                    state.sortedThColumns[
+                      ProductionPlanSortField.calculatedCreateTime
+                    ].sortDesc
+                  "
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"
+                  :class="[
+                    'assembly__table-calculatedCreateTime',
+                    {
+                      'assembly__table-checked': state.checkColumns.has(
+                        'calculatedCreateTime'
+                      ),
+                      'no-print': !state.checkColumns.has(
+                        'calculatedCreateTime'
+                      )
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Warehousereadydate`"
+                  @unmount-change="
+                    handleChangeSortTh(
+                      ProductionPlanSortField.calculatedCreateTime
+                    )
+                  "
+                >
+                  Требуемое время готовности
                 </TableThSort>
 
                 <YTableTh
@@ -713,6 +752,21 @@
                   >
                     {{
                       getLocalDateAndTime(assemble.warehouseReadinessDate, true)
+                    }}
+                  </YTableTd>
+
+                  <!-- Требуемое время готовности -->
+                  <YTableTd
+                    class="center"
+                    data-testid="OperationTable-tdcalculatedCreateTime"
+                    :class="{
+                      'no-print': !state.checkColumns.has(
+                        'calculatedCreateTime'
+                      )
+                    }"
+                  >
+                    {{
+                      getLocalDateAndTime(assemble.calculatedCreateTime, true)
                     }}
                   </YTableTd>
 
@@ -1061,6 +1115,7 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import { TOrderedWarehouseReadinessCalculatedSortField } from '@/utils/interface/sorting';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1111,11 +1166,6 @@ const { assemblyTableBodyItem, assemblyTableHeaderItems } =
 
 const { startThisTour } = useTour('Assembly-Tour', assemblyTour);
 const { fetchGetUserById } = useUsers();
-
-type AssemblyScladSortField = Exclude<
-  ProductionPlanSortField,
-  ProductionPlanSortField.calculateNeedsTime
->;
 
 const props = withDefaults(
   defineProps<{
@@ -1251,8 +1301,8 @@ const state = reactive({
       number: 0
     }
   } as Record<
-    AssemblyScladSortField,
-    ITableSortThItemWithNumber<AssemblyScladSortField>
+    TOrderedWarehouseReadinessCalculatedSortField,
+    ITableSortThItemWithNumber<TOrderedWarehouseReadinessCalculatedSortField>
   >
 });
 
@@ -1611,7 +1661,7 @@ const clearBaseFilter = (value: []): void => {
  * @returns Активные колонки сортировки.
  */
 const getActiveSortColumns =
-  (): ITableSortThItemWithNumber<AssemblyScladSortField>[] => {
+  (): ITableSortThItemWithNumber<TOrderedWarehouseReadinessCalculatedSortField>[] => {
     // Приоритет нужен только активным сортировкам.
     return Object.values(state.sortedThColumns).filter(item =>
       isSortDescActive(item.sortDesc)
@@ -1663,7 +1713,7 @@ const normalizeSortNumbers = (): void => {
  * @returns Отсортированные данные сортировки для запроса.
  */
 const getSortItemsForRequest =
-  (): ITableSortThItem<AssemblyScladSortField>[] => {
+  (): ITableSortThItem<TOrderedWarehouseReadinessCalculatedSortField>[] => {
     // Внешний контракт не должен получать внутренний number.
     return getActiveSortColumns()
       .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
@@ -1677,7 +1727,9 @@ const getSortItemsForRequest =
  * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
  * @param sortType - Поле сортировки.
  */
-const handleChangeSortTh = (sortType: AssemblyScladSortField): void => {
+const handleChangeSortTh = (
+  sortType: TOrderedWarehouseReadinessCalculatedSortField
+): void => {
   const sortColumn = state.sortedThColumns[sortType];
 
   if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
