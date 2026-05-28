@@ -364,11 +364,13 @@ const useMetalloworkingTableOperation = (
   ): IMetalloworkingTableOperationItemExtenasion => {
     const [status, statusBadgesType] = getStatus(item);
     const count = moreMinusNum(item.kolvo_shipments - item.kolvo_create);
+
     return {
       id: item.id,
       shipmentId: item.shipment_id,
       attention: item.entity.attention,
       discontinued: item.entity.discontinued,
+      isOrderedByStockOrder: item?.isOrderedByStockOrder,
       complited: item.current.countCreated,
       count: count,
       dataExecution: getDateExecuter(item),

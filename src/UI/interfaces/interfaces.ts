@@ -90,7 +90,10 @@ export interface ITableItemPopover {
   popover: ITableItemPopoverOption[];
 }
 
-export interface ITableItemState extends IAttentionState, IDiscontinuedState {
+export interface ITableItemState
+  extends IAttentionState,
+    IDiscontinuedState,
+    IStorageState {
   isLink?: boolean;
 }
 
@@ -101,6 +104,10 @@ export interface IAttentionState {
 
 export interface IDiscontinuedState {
   discontinued?: boolean;
+}
+
+export interface IStorageState {
+  isOrderedByStockOrder?: boolean;
 }
 
 export interface IModalConfirm extends IYModal {

@@ -583,6 +583,7 @@
               class="table-operation-new__name"
               :attention="item.attention"
               :discontinued="item.discontinued"
+              :is-ordered-by-stock-order="item.isOrderedByStockOrder"
             >
               {{ item.name }}
             </TableNameCell>
