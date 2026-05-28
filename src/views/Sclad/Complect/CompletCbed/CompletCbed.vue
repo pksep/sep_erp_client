@@ -93,7 +93,6 @@ const props = defineProps<{
 }>();
 
 const initialParentIds = parseInitialParentIds(props.parentIds);
-console.log(initialParentIds, props.parentIds);
 
 const {
   fetchComplects,

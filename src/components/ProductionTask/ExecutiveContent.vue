@@ -625,6 +625,7 @@ function renderNameCell(data: {
             attention: data.position.attention,
             description: data.position.description,
             discontinued: data.position.discontinued,
+            isOrderedByStockOrder: data.position.isOrderedByStockOrder,
             dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdName-TableNameCell`
           },
           {

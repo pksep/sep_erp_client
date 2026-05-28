@@ -404,6 +404,7 @@
               :attention="assemble.attention"
               :description="assemble.description"
               :discontinued="assemble.discontinued"
+              :is-ordered-by-stock-order="assemble.isOrderedByStockOrder"
             >
               {{ assemble.name }}
             </TableNameCell>
