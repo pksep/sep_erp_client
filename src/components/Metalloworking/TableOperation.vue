@@ -1039,7 +1039,7 @@ const handleClickNewOperation = (operation: IShortOperationItem): void => {
   const route = router.resolve({
     name: 'operation-metall',
     params: {
-      operationId: operation.tOperationId,
+      operationId: operation.typeOperationId,
       operationName: operation.name
     }
   });
