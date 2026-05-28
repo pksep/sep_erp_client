@@ -112,6 +112,7 @@
               :type="ExecutiveTypeEnum.user"
               @unmount-change-executer="unmountChangeExecuter"
               @unmount-change-idx="unmountChangePosition"
+              @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
             />
           </div>
@@ -192,6 +193,7 @@ import useCalendar from '@/extensions/use-calendar';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import Loader from '@/UI/Loader.vue';
 import { IRangeForDatePicker } from '@/utils/interface';
+import { handleScroll } from '@/utils/pagination';
 import useFilters from '@/extensions/filters/use-filter';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
@@ -374,6 +376,9 @@ const state = reactive<{
   data: any;
   positions: IExecutiveTableItemNew[];
   currentEndTime: Date | null;
+  isScrolling: boolean;
+  itemsCount: number;
+  page: number;
   totalInfo: IExecutiveBodyTotalProps;
   searchString: string;
   selectedColumns: Set<tablesEnumConfig>;
@@ -386,6 +391,9 @@ const state = reactive<{
   },
   positions: [],
   currentEndTime: null,
+  isScrolling: false,
+  itemsCount: 0,
+  page: 0,
   totalInfo: {
     deficitTime: 0,
     remaining: 0,
@@ -822,25 +830,115 @@ const handlePrint = (): void => {
   });
 };
 
-const loadOperation = async (): Promise<void> => {
-  state.loader = true;
+/**
+ * Загружает текущую страницу производственных заданий по операции.
+ */
+const getData = async (): Promise<void> => {
+  // Id типа операции берется из входных параметров страницы.
   const tOperationId = Number(props.tOperationId);
+
+  // Тип производства остается фильтром текущей страницы.
   const productionOperationType = props.productionOperationType;
+
+  // Id ПЗ приходит строкой из маршрута, поэтому приводим к числу.
   const porudciontTaskId = +props.productionTaskIds;
+
+  // Запрашиваем текущую страницу данных с актуальными фильтрами.
   state.data = await fetchProductionTaskByTOperation({
     operationTypeId: tOperationId,
     taskId: porudciontTaskId,
     productionOperationType,
     equipmentIds: stateEquipments.equipmentIds.map(Number),
     range: range.value,
-    searchString: state.searchString
+    searchString: state.searchString,
+    page: state.page
   });
 
-  state.positions =
+  // Общее количество строк нужно для остановки бесконечной пагинации.
+  state.itemsCount = state.data.count || 0;
+};
+
+/**
+ * Добавляет текущую страницу данных в таблицу.
+ */
+const setData = async (): Promise<void> => {
+  // Сначала обновляем сырой ответ API.
+  await getData();
+
+  // Преобразуем позиции API в формат таблицы.
+  const positions =
     state.data.positions?.map(item => getTaskByEquipmentItem(item)) || [];
 
+  // Новая страница добавляется к уже отображенным строкам.
+  state.positions = state.positions.concat(positions);
+
+  // Итоги пересчитываются по последнему ответу API.
   setTotalTime();
-  state.loader = false;
+};
+
+/**
+ * Сбрасывает состояние пагинации таблицы.
+ */
+const clearPagination = (): void => {
+  // Очищаем текущие строки перед новой первой страницей.
+  state.positions = [];
+
+  // Сбрасываем общее количество строк.
+  state.itemsCount = 0;
+
+  // Возвращаем загрузку к первой странице.
+  state.page = 0;
+};
+
+/**
+ * Полностью перезагружает таблицу с первой страницы.
+ */
+const reloadOperation = async (): Promise<void> => {
+  try {
+    // Основной loader показывается только при полной перезагрузке таблицы.
+    state.loader = true;
+
+    // Фильтры всегда начинают загрузку с первой страницы.
+    clearPagination();
+
+    // Загружаем первую страницу текущего набора фильтров.
+    await setData();
+  } finally {
+    // Loader снимается и при успехе, и при ошибке запроса.
+    state.loader = false;
+  }
+};
+
+/**
+ * Загружает следующую страницу таблицы.
+ */
+const paginationFetch = async (): Promise<void> => {
+  try {
+    // Перед запросом переходим к следующей странице.
+    state.page += 1;
+
+    // Добавляем следующую страницу к текущему списку.
+    await setData();
+  } catch {
+    // При ошибке возвращаем номер страницы назад.
+    state.page -= 1;
+  }
+};
+
+/**
+ * Обрабатывает scroll таблицы и запускает дозагрузку следующей страницы.
+ * @param event - Scroll event из таблицы.
+ */
+const callPagination = (event: Event): void => {
+  // Общий helper проверяет достижение нижней границы и блокирует повторы.
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.itemsCount,
+    itemsLength: state.positions.length,
+    state,
+    scrollElement: '.scroll-wrapper__slot'
+  });
 };
 
 /**
@@ -855,7 +953,7 @@ const setPath = (): void => {
 };
 
 watch([() => range.value.start, () => range.value.end], () => {
-  loadOperation();
+  reloadOperation();
   setPath();
 });
 
@@ -878,7 +976,7 @@ watch(
 
 watch(
   [() => stateEquipments.equipmentIds, () => state.searchString],
-  () => loadOperation(),
+  () => reloadOperation(),
   {
     deep: true
   }
@@ -893,7 +991,7 @@ const init = async (): Promise<void> => {
 
   await Promise.all([
     loadEquipmentForFilter(),
-    loadOperation(),
+    reloadOperation(),
     fetchWorkload(StockOrderType.ass, {
       typeOperationId: tOperationId
     })
