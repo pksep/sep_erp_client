@@ -1,0 +1,1 @@
+export const DOCUMENTATION_URL = import.meta.env.VITE_PATH_TO_DOCUMENTATION;

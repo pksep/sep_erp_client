@@ -382,7 +382,10 @@ const useDeficitMaterialTable = (
   };
 
   const getTableMaterialDeficitItem = (
-    material: ModelMaterial & { myQuantity?: number; shipment?: ModelShipments }
+    material: ModelMaterial & {
+      myQuantity?: number;
+      shipment?: ModelShipments;
+    }
   ): IDeficitMaterialItem => {
     const units: IDeficitMaterialUnitItem[] = [];
     const unit = getBaseUnit(material);
@@ -403,6 +406,7 @@ const useDeficitMaterialTable = (
       name: material.name,
       attention: material.attention,
       dateShipment: getLocalDate(material?.shipment?.date_shipments, '-'),
+      inKit: material.in_kit,
       description: material.description,
       primaryUnitId: unit.unitTypeId,
       unitItems: units,

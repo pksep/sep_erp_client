@@ -298,7 +298,7 @@
                     data-testid="ModalShipmentsToIzed-TheadSclad-Colvo"
                     data-tour-id="ModalShipmentsToIzed-TheadSclad-Colvo"
                   >
-                    {{ $t('orderList.table.headers.countProduct') }}
+                    Кол-во сущностей на заказ
                   </YTableTh>
 
                   <YTableTh
@@ -554,6 +554,13 @@
                   </YTableTh>
 
                   <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-quantity"
+                    data-testid="ModalShipmentsToIzed-DeliveryList-Row-Colvo"
+                  >
+                    {{ $t('orderList.table.headers.measurementUnit') }}
+                  </YTableTh>
+
+                  <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_delivery-shipped"
                     data-testid="ModalShipmentsToIzed-DeliveryList-Row-Shipped"
                   >
@@ -599,6 +606,13 @@
 
                   <YTableTd
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyDeliveryList-Unit"
+                  >
+                    {{ delivery.unit || '-' }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyDeliveryList-CountShipped"
                   >
                     {{ delivery.shippedEntityInDelivery }}
@@ -620,15 +634,15 @@
                 class="modal-shipments-to-ized__count"
                 data-testid="ModalShipmentsToIzed-TotalLabel"
               >
-                {{ $t('orderList.totals.total') }}: {{ deliveriesCount }}
+                {{ $t('orderList.totals.totalPieces') }}: {{ deliveriesCount }}
               </p>
 
               <p
                 class="modal-shipments-to-ized__count"
                 data-testid="ModalShipmentsToIzed-TotalLabel"
               >
-                {{ $t('orderList.totals.onTheWay') }}:
-                {{ deliveriesCount - deliveriesShippedCount }}
+                {{ $t('orderList.totals.onTheWayPieces') }}:
+                {{ deliveriesRemainingCount }}
               </p>
             </div>
           </template>
@@ -718,7 +732,8 @@ import {
   EntityTypes,
   EnumEntityDeliveryItem,
   IzdType,
-  ModelDeliveries,
+  ModelMaterialShipmentsDelivery,
+  ModelMaterialShipmentsResponse,
   ModelStockOrder,
   ModelStockOrderItem,
   moreMinusNum
@@ -793,15 +808,21 @@ const hasAcess = computed(() =>
   authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
 );
 
+/**
+ * Считает общее количество материала по активным поставкам в штуках.
+ */
 const deliveriesCount = computed(() => {
-  return state.deliveriesList.reduce((acc, item) => {
-    return acc + item.countEntityInDelivery;
+  return state.deliveriesList.reduce((sum, delivery) => {
+    return sum + Number(delivery.totalQty || 0);
   }, 0);
 });
 
-const deliveriesShippedCount = computed(() => {
-  return state.deliveriesList.reduce((acc, item) => {
-    return acc + item.shippedEntityInDelivery;
+/**
+ * Считает остаток материала в пути по активным поставкам в штуках.
+ */
+const deliveriesRemainingCount = computed(() => {
+  return state.deliveriesList.reduce((sum, delivery) => {
+    return sum + Number(delivery.remainingQty || 0);
   }, 0);
 });
 
@@ -899,7 +920,7 @@ const openScladShipments = (work: any): void => {
 };
 
 const getDeliveriesList = (
-  deliveries: ModelDeliveries[],
+  deliveries: ModelMaterialShipmentsDelivery[],
   idEntity: number,
   type: EnumEntityDeliveryItem = EnumEntityDeliveryItem.material
 ): IDeliverieToIzed[] => {
@@ -918,6 +939,9 @@ const getDeliveriesList = (
       countEntityInDelivery: item.quantity,
       dateCreated: delivery.createdAt,
       numberOrder: delivery.number_order,
+      totalQty: Number(delivery.totalQty) || 0,
+      remainingQty: Number(delivery.remainingQty) || 0,
+      unit: item.unit,
       shippedEntityInDelivery: item.shipped
     });
   });
@@ -977,7 +1001,8 @@ const computedShipments = async (): Promise<void> => {
 
       case EntityTypes.material:
         {
-          const material = await fetchShipmentAndOrders(props.id);
+          const material: ModelMaterialShipmentsResponse =
+            await fetchShipmentAndOrders(props.id);
           state.izdels = material;
 
           state.shipmentsList = material.shipments || [];

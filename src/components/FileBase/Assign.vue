@@ -102,7 +102,6 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 
 import { useAuthStore } from '@/stores/auth';
-import { useFilesStore } from '@/stores/documents';
 import { useAssignButtons } from '@/extensions/items/use-assign';
 
 import {
@@ -119,6 +118,8 @@ import {
   ModuleIncludeForDocumentEnum
 } from '@pksep/zod-shared';
 import type { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
+import useDocuments from '@/api/documents';
+import { isClientError } from '@pksep/reqi';
 
 const ModalBaseDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalBaseDetal.vue')
@@ -148,7 +149,7 @@ const ModalListCompany = defineAsyncComponent(
   () => import('@/components/Company/ModalListCompany.vue')
 );
 
-const filesStore = useFilesStore();
+const { attachFileByIdToEntity } = useDocuments();
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IAssignProps>(), {});
@@ -162,7 +163,6 @@ const state = reactive({
   show: {},
   key: {},
   files: [],
-  getOneSelectedFile: computed(() => filesStore.getOneSelectedFile),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
@@ -187,48 +187,85 @@ const isEqualItem = (arr1: any[], findItem): boolean => {
   return false;
 };
 
-const responsDetal = (detals: ModelDetal[]): void => {
+const responsDetal = async (detals: ModelDetal[]): Promise<void> => {
   if (!detals || !files.value?.id) return;
   if (isEqualItems(detals, files.value.detals)) {
     showMessage('', 'Документ уже прикреплен к детали(-ям)', 'i');
     exitModal();
     return;
   }
+
+  const promises = [];
+
   for (const entity of detals) {
-    files.value.detals.push(entity);
-    filesStore
-      .attachFileByIdToEntity({
-        idEntity: entity.id,
-        idDocument: files.value?.id,
-        typeEntity: ModuleIncludeForDocumentEnum.detal
-      })
-      .then(() => showMessage('', messageTest, 's'));
+    const func = async (): Promise<void> => {
+      files.value.detals.push(entity);
+      try {
+        await attachFileByIdToEntity({
+          idEntity: entity.id,
+          idDocument: files.value?.id,
+          typeEntity: ModuleIncludeForDocumentEnum.detal
+        });
+
+        showMessage('', messageTest, 's');
+      } catch (error) {
+        if (isClientError(error)) {
+          showMessage('', error.message, 'e');
+          return;
+        }
+
+        throw error;
+      }
+    };
+
+    promises.push(func());
   }
+
+  await Promise.all(promises);
   exitModal();
 };
 
-const responsCbed = (cbeds: ModelCbed[]): void => {
+const responsCbed = async (cbeds: ModelCbed[]): Promise<void> => {
   if (!cbeds || !files.value?.id) return;
   if (isEqualItems(cbeds, files.value.cbeds)) {
     showMessage('', 'Документ уже прикреплен к сборке(-ам)', 'i');
     exitModal();
     return;
   }
+
+  const promises = [];
+
   for (const entity of cbeds) {
+    const promiseFuncGetUnit = async (): Promise<void> => {
+      try {
+        await attachFileByIdToEntity({
+          idEntity: entity.id,
+          idDocument: files.value?.id,
+          typeEntity: ModuleIncludeForDocumentEnum.cbed
+        });
+
+        showMessage('', messageTest, 's');
+      } catch (error) {
+        if (isClientError(error)) {
+          showMessage('', error.message, 'e');
+          return;
+        }
+
+        throw error;
+      }
+    };
+
+    promises.push(promiseFuncGetUnit());
+
     files.value.cbeds.push(entity);
-    filesStore
-      .attachFileByIdToEntity({
-        idEntity: entity.id,
-        idDocument: files.value?.id,
-        typeEntity: ModuleIncludeForDocumentEnum.cbed
-      })
-      .then(() => showMessage('', messageTest, 's'));
   }
+
+  await Promise.all(promises);
   state.show[''] = false;
   exitModal();
 };
 
-const responsProduct = (product: ModelProduct): void => {
+const responsProduct = async (product: ModelProduct): Promise<void> => {
   state.show['addingFileToProduct'] = false;
   if (!product || !files.value?.id) return;
   if (isEqualItem(files.value.products, product)) {
@@ -237,17 +274,27 @@ const responsProduct = (product: ModelProduct): void => {
     return;
   }
   files.value.products.push(product);
-  filesStore
-    .attachFileByIdToEntity({
+
+  try {
+    await attachFileByIdToEntity({
       idEntity: product.id,
       idDocument: files.value?.id,
       typeEntity: ModuleIncludeForDocumentEnum.product
-    })
-    .then(() => showMessage('', messageTest, 's'));
+    });
+
+    showMessage('', messageTest, 's');
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+    throw error;
+  }
+
   exitModal();
 };
 
-const responsEquipment = (eq: ModelEquipment[]): void => {
+const responsEquipment = async (eq: ModelEquipment[]): Promise<void> => {
   if (!eq || !files.value?.id) return;
   if (isEqualItem(files.value.equipments, eq[0])) {
     showMessage('', 'Документ уже прикреплен к оборудованию(-ям)', 'i');
@@ -255,13 +302,24 @@ const responsEquipment = (eq: ModelEquipment[]): void => {
     return;
   }
   files.value.equipments.push(eq[0]);
-  filesStore
-    .attachFileByIdToEntity({
+
+  try {
+    await attachFileByIdToEntity({
       idDocument: files.value?.id,
       idEntity: eq[0].id,
       typeEntity: ModuleIncludeForDocumentEnum.equipment
-    })
-    .then(() => showMessage('', messageTest, 's'));
+    });
+
+    showMessage('', messageTest, 's');
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+
   exitModal();
 };
 
@@ -272,38 +330,66 @@ const responsTools = async (instruments: ModelInstrument[]): Promise<void> => {
     exitModal();
     return;
   }
-  const documentInsturment = await filesStore.attachFileByIdToEntity({
-    idDocument: files.value?.id,
-    idEntity: instruments[0].id,
-    typeEntity: ModuleIncludeForDocumentEnum.instrument
-  });
-  if (documentInsturment.length && documentInsturment[0]?.id) {
-    filesStore.setOneSelectedFile(documentInsturment[0]);
-    files.value.instrument = [
-      { ...documentInsturment[0].instrument, name: instruments[0].name }
-    ];
 
-    showMessage('', messageTest, 's');
+  try {
+    const documentInsturment = await attachFileByIdToEntity({
+      idDocument: files.value?.id,
+      idEntity: instruments[0].id,
+      typeEntity: ModuleIncludeForDocumentEnum.instrument
+    });
+    if (documentInsturment.length && documentInsturment[0]?.id) {
+      files.value.instrument = [
+        { ...documentInsturment[0].instrument, name: instruments[0].name }
+      ];
+
+      showMessage('', messageTest, 's');
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
   }
   exitModal();
 };
 
-const responsMaterials = (materials: ModelMaterial[]): void => {
+const responsMaterials = async (materials: ModelMaterial[]): Promise<void> => {
   if (!materials || !files.value?.id) return;
   if (isEqualItems(materials, files.value.materials)) {
     exitModal();
     return;
   }
+
+  const promises = [];
+
   for (const entity of materials) {
     files.value.materials.push(entity);
-    filesStore
-      .attachFileByIdToEntity({
-        idDocument: files.value?.id,
-        idEntity: entity.id,
-        typeEntity: ModuleIncludeForDocumentEnum.material
-      })
-      .then(() => showMessage('', messageTest, 's'));
+
+    const func = async (): Promise<void> => {
+      try {
+        await attachFileByIdToEntity({
+          idDocument: files.value?.id,
+          idEntity: entity.id,
+          typeEntity: ModuleIncludeForDocumentEnum.material
+        });
+        showMessage('', messageTest, 's');
+      } catch (error) {
+        if (isClientError(error)) {
+          showMessage('', error.message, 'e');
+          return;
+        }
+
+        throw error;
+      }
+    };
+
+    promises.push(func());
   }
+
+  Promise.all(promises);
+
   exitModal();
 };
 
@@ -314,20 +400,29 @@ const responsCompany = async (companies: ModelCompany[]): Promise<void> => {
     exitModal();
     return;
   }
+
+  const promises = [];
+
   for (const entity of companies) {
     files.value.companies.push(entity);
-    const fileFromCompany = await filesStore.attachFileByIdToEntity({
-      idDocument: files.value?.id,
-      idEntity: entity.id,
-      typeEntity: ModuleIncludeForDocumentEnum.company
-    });
-    if (fileFromCompany[0]) filesStore.setOneSelectedFile(fileFromCompany[0]);
+    const func = async (): Promise<void> => {
+      await attachFileByIdToEntity({
+        idDocument: files.value?.id,
+        idEntity: entity.id,
+        typeEntity: ModuleIncludeForDocumentEnum.company
+      });
+
+      showMessage('', messageTest, 's');
+    };
+
+    promises.push(func());
   }
-  showMessage('', messageTest, 's');
+
+  await Promise.all(promises);
   exitModal();
 };
 
-const responsInventary = (inventary: ModelInventary[]): void => {
+const responsInventary = async (inventary: ModelInventary[]): Promise<void> => {
   if (!inventary || !files.value?.id) return;
   if (isEqualItem(files.value.inventary, inventary[0])) {
     showMessage('', 'Документ уже прикреплен к инвентарю(-ям)', 'i');
@@ -335,13 +430,22 @@ const responsInventary = (inventary: ModelInventary[]): void => {
     return;
   }
   files.value.inventary.push(inventary[0]);
-  filesStore
-    .attachFileByIdToEntity({
+  try {
+    await attachFileByIdToEntity({
       idEntity: inventary[0].id,
       idDocument: files.value?.id,
       typeEntity: ModuleIncludeForDocumentEnum.inventary
-    })
-    .then(() => showMessage('', messageTest, 's'));
+    });
+
+    showMessage('', messageTest, 's');
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
   exitModal();
 };
 
@@ -352,16 +456,35 @@ const responsUser = (users: ModelUser[]): void => {
     exitModal();
     return;
   }
+
+  const promises = [];
+
   for (const entity of users) {
     files.value.users.push(entity);
-    filesStore
-      .attachFileByIdToEntity({
-        idEntity: entity.id,
-        idDocument: files.value?.id,
-        typeEntity: ModuleIncludeForDocumentEnum.user
-      })
-      .then(() => showMessage('', messageTest, 's'));
+
+    const func = async (): Promise<void> => {
+      try {
+        await attachFileByIdToEntity({
+          idEntity: entity.id,
+          idDocument: files.value?.id,
+          typeEntity: ModuleIncludeForDocumentEnum.user
+        });
+
+        showMessage('', messageTest, 's');
+      } catch (error) {
+        if (isClientError(error)) {
+          showMessage('', error.message, 'e');
+          return;
+        }
+
+        throw error;
+      }
+    };
+
+    promises.push(func());
   }
+
+  Promise.all(promises);
   exitModal();
 };
 

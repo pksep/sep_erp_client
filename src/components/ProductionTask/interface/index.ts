@@ -136,6 +136,7 @@ export interface IExecutiveTableProps
     ITableSortProps {
   items: IExecutiveTableItem[];
   isShowExtensionTime?: boolean;
+  isTourEnabled?: boolean;
   totalInfo?: IExecutiveBodyTotalProps;
 }
 
@@ -219,6 +220,9 @@ export interface IExecutiveContentProps<
     ITableProps,
     ITableSelectProps<T>,
     ITableSortProps<T> {
+  isTourEnabled?: boolean;
+  printButtonId?: string;
+  printTargetId?: string;
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
 }

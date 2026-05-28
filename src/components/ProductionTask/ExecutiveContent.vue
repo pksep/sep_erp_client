@@ -289,10 +289,10 @@
     />
 
     <ModalDetal
-      v-if="state.isShowDetalModal"
       :id="state.selectedId"
       :key="state.keyModal"
       :data-testid="`${dataTestid}-ModalDetal`"
+      :open="state.isShowDetalModal"
       @unmount-close="unmountCloseModal"
     />
 

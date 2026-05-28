@@ -160,12 +160,15 @@
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
 import { computed, onMounted, reactive } from 'vue';
-import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 import { IModalBaseFilesProps } from '@/components/FileBase/interfaces/interfaces';
+import useDocuments from '@/api/documents';
+import { ModelDocuments } from '@pksep/zod-shared';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
 const authStore = useAuthStore();
-const filesStore = useFilesStore();
+const { fetchFileById } = useDocuments();
 const props = withDefaults(defineProps<IModalBaseFilesProps>(), {
   dataTestid: 'ModalBaseFiles'
 });
@@ -207,11 +210,20 @@ const deleteFile = id => {
   state.modalArrFiles = state.modalArrFiles.filter(file => file.id != id);
 };
 
-const dbPushFile = file => {
-  filesStore.fetchFileById(file.id).then(res => {
+const dbPushFile = async (file: ModelDocuments): Promise<void> => {
+  try {
+    const res = await fetchFileById(file.id);
+
     state.itemFile = res;
     state.WhenModalGenerateFileOpenShow = true;
-  });
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 const closeModal = (): void => {
