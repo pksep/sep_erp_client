@@ -804,7 +804,8 @@ const renderNameCell = (data: { position: IExecutiveTableItemNew }) => {
           {
             attention: data.position.attention,
             description: data.position.description,
-            discontinued: data.position.discontinued
+            discontinued: data.position.discontinued,
+            isOrderedByStockOrder: data.position.isOrderedByStockOrder
           },
           { default: () => data.position.nameEntity }
         )

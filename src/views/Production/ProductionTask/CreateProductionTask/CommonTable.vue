@@ -444,6 +444,7 @@
                   :attention="item.entity?.attention"
                   :description="item.entity?.description"
                   :discontinued="item.entity?.discontinued"
+                  :is-ordered-by-stock-order="item?.isOrderedByStockOrder"
                 >
                   {{ item.entity?.name }}
                 </TableNameCell>

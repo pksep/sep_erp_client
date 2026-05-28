@@ -264,6 +264,14 @@ const handleGlobalKeydown = (event: KeyboardEvent) => {
         nextBtn.click();
       }
     }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+
+      onFinish();
+    }
   }
 
   if (event.key === 'ArrowLeft') {
@@ -300,44 +308,6 @@ const handleTourClick = (event: Event) => {
     event.preventDefault();
   }
 };
-
-onMounted(() => {
-  restoreShowMessages();
-  // Фаза захвата, чтобы мы перехватывали до обработчиков компонентов
-  document.addEventListener('click', handleTourClick, true);
-  document.addEventListener('mousedown', handleTourClick, true);
-  document.addEventListener('pointerdown', handleTourClick, true);
-});
-
-onUnmounted(() => {
-  document.removeEventListener('click', handleTourClick, true);
-  document.removeEventListener('mousedown', handleTourClick, true);
-  document.removeEventListener('pointerdown', handleTourClick, true);
-});
-
-watch(
-  () => onboardingStore.isTourRunning,
-  async val => {
-    if (val) {
-      window.addEventListener('keydown', handleGlobalKeydown, true);
-      await nextTick();
-      // Открываем туровый диалог в верхнем слое, чтобы он отображался поверх всех других диалогов
-      if (tourDialog.value && !tourDialog.value.open) {
-        tourDialog.value.showModal();
-      }
-      start();
-      onboardingStore.currentStep = 0;
-      await setVisibleTourStep(0, 1);
-    } else {
-      window.removeEventListener('keydown', handleGlobalKeydown, true);
-      finish();
-      // Закрываем туровый диалог при завершении тура, чтобы разблокировать интерфейс
-      if (tourDialog.value?.open) {
-        tourDialog.value.close();
-      }
-    }
-  }
-);
 
 const onFinish = () => {
   onboardingStore.stopTour();
@@ -387,6 +357,44 @@ const routesSelect = item => {
 };
 
 const unAuth = () => authStore.logout();
+
+watch(
+  () => onboardingStore.isTourRunning,
+  async val => {
+    if (val) {
+      window.addEventListener('keydown', handleGlobalKeydown, true);
+      await nextTick();
+      // Открываем туровый диалог в верхнем слое, чтобы он отображался поверх всех других диалогов
+      if (tourDialog.value && !tourDialog.value.open) {
+        tourDialog.value.showModal();
+      }
+      start();
+      onboardingStore.currentStep = 0;
+      await setVisibleTourStep(0, 1);
+    } else {
+      window.removeEventListener('keydown', handleGlobalKeydown, true);
+      finish();
+      // Закрываем туровый диалог при завершении тура, чтобы разблокировать интерфейс
+      if (tourDialog.value?.open) {
+        tourDialog.value.close();
+      }
+    }
+  }
+);
+
+onMounted(() => {
+  restoreShowMessages();
+  // Фаза захвата, чтобы мы перехватывали до обработчиков компонентов
+  document.addEventListener('click', handleTourClick, true);
+  document.addEventListener('mousedown', handleTourClick, true);
+  document.addEventListener('pointerdown', handleTourClick, true);
+});
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleTourClick, true);
+  document.removeEventListener('mousedown', handleTourClick, true);
+  document.removeEventListener('pointerdown', handleTourClick, true);
+});
 </script>
 
 <style src="@vueform/multiselect/themes/default.css"></style>

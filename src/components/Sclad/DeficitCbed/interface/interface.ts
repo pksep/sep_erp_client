@@ -1,10 +1,9 @@
 import { IModalStockOrderSubEmit } from '@/components/Sclad/interfaces/interfaces';
 import {
-  IAttentionState,
-  IDiscontinuedState,
   ITableEmit,
   ITableItemPopover,
   ITableItemSelected,
+  ITableItemState,
   ITableLoadProps,
   ITableProps
 } from '@/UI/interfaces/interfaces';
@@ -24,7 +23,7 @@ export interface IDeficitCbedTableEmit
   (e: 'unmount-select', items: IDeficitCbedTableItem[]): void;
 }
 
-export interface IDeficitCbedItem extends IAttentionState, IDiscontinuedState {
+export interface IDeficitCbedItem extends ITableItemState {
   id: number;
   designation: string;
   name: string;

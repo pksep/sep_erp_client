@@ -1,9 +1,11 @@
 import { TourStep } from '@/stores/onboarding';
+import { DOCUMENTATION_URL } from '@/utils/constants/env';
 
 /**
  * @title Список заказов
  * @type Modal
  */
+
 export const modalShipmentsToIzedTour: TourStep[] = [
   // 1. Модалка целиком
   {
@@ -53,8 +55,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     },
     content: {
       title: 'Количество на складе',
-      description:
-        'Количество  на складе. Нажмите на значение, чтобы открыть страницу ревизии в новой вкладке.'
+      description: 'Количество  на складе.'
     }
   },
   // 6. В наборах
@@ -95,7 +96,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: '№ Заказа',
       description:
-        'Номер заказа покупателя. Формат: «№ ГГ-НННН /Р от ДД.ММ.ГГГГ», где ГГ — год, НННН — порядковый номер, Р — ревизия. Например: «№ 26-4397 /0 от 22.01.2026».'
+        'Номер заказа покупателя. Формат: «№ ГГ-НННН /П от ДД.ММ.ГГГГ», где ГГ — год, НННН — порядковый номер, П — позиция заказа. Например: «№ 26-4397 /0 от 22.01.2026».'
     }
   },
   // 10. Столбец «Дата заказа»
@@ -117,8 +118,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     },
     content: {
       title: 'Дата плановой отгрузки',
-      description:
-        'Ближайшая <a class="link" href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.'
+      description: `Ближайшая <a class="link" href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.`
     }
   },
   // 12. Столбец «Кол-во на заказ»
@@ -213,9 +213,20 @@ export const modalShipmentsToIzedTour: TourStep[] = [
       element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-Capitalized"]'
     },
     content: {
-      title: 'Оприходовано по заказу',
+      title: 'Дефицит на заказ',
       description:
         'Сколько единиц уже изготовлено и принято на склад по данному заказу.'
+    }
+  },
+
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-deficit"]'
+    },
+    content: {
+      title: 'Оприходовано по заказу',
+      description:
+        'Разница между необходимым и доступным количеством. 0 — дефицита нет. Отрицательное значение (красным) — столько единиц не хватает для выполнения заказа.'
     }
   },
   // 21. Всего по заказам

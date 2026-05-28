@@ -390,7 +390,8 @@ const renderNameCell = (data: MetalloworkingTableRenderData) =>
           {
             attention: data.item.attention,
             description: data.item.description,
-            discontinued: data.item.discontinued
+            discontinued: data.item.discontinued,
+            isOrderedByStockOrder: data.item.isOrderedByStockOrder
           },
           {
             default: () => data.item.name
