@@ -352,6 +352,7 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import { TCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -1526,16 +1527,6 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
   // Проверяем id, чтобы не отправлять событие после закрытия модального окна.
   if (state.metaloworkingId)
     emit('unmount-change-operations', operations, state.metaloworkingId);
-};
-
-/**
- * Проверяет, что значение сортировки активно.
- * @param value - Текущее направление сортировки.
- * @returns Флаг активной сортировки.
- */
-const isSortDescActive = (value: boolean | undefined): value is boolean => {
-  // У активной сортировки значение всегда boolean.
-  return value === true || value === false;
 };
 
 /**

@@ -1060,6 +1060,7 @@ import {
   ITableSortThItem,
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1603,16 +1604,6 @@ const clearBaseFilter = (value: []): void => {
     state.userInitials = [];
     state.userIds = null;
   }
-};
-
-/**
- * Проверяет, что значение сортировки активно.
- * @param value - Текущее направление сортировки.
- * @returns Флаг активной сортировки.
- */
-const isSortDescActive = (value: boolean | undefined): value is boolean => {
-  // У активной сортировки значение всегда boolean.
-  return value === true || value === false;
 };
 
 /**

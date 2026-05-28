@@ -323,6 +323,7 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import TableThSort from '@/UI/Table/TableThSort.vue';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -1695,16 +1696,6 @@ const handleClickOnRequiredTime = async (item: any): Promise<void> => {
     // Loader должен закрыться и при успехе, и при ошибке.
     state.loader = false;
   }
-};
-
-/**
- * Проверяет, что значение сортировки активно.
- * @param value - Текущее направление сортировки.
- * @returns Флаг активной сортировки.
- */
-const isSortDescActive = (value: boolean | undefined): value is boolean => {
-  // У активной сортировки значение всегда boolean.
-  return value === true || value === false;
 };
 
 /**

@@ -380,6 +380,7 @@ import {
   ITableSortItem,
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -1914,16 +1915,6 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
 
   if (state.assembleId)
     emit('unmount-change-operations', operations, state.assembleId);
-};
-
-/**
- * Проверяет, что значение сортировки активно.
- * @param value - Текущее направление сортировки.
- * @returns Флаг активной сортировки.
- */
-const isSortDescActive = (value: boolean | undefined): value is boolean => {
-  // У активной сортировки значение всегда boolean.
-  return value === true || value === false;
 };
 
 /**

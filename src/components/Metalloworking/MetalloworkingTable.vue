@@ -250,6 +250,7 @@ import {
 } from '@/UI/interfaces/interfaces';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -1121,16 +1122,6 @@ const handleSelect = (
   checkAndSetTotalSelect();
 
   emit('unmount-select', selectedIds.value);
-};
-
-/**
- * Проверяет, что значение сортировки активно.
- * @param value - Текущее направление сортировки.
- * @returns Флаг активной сортировки.
- */
-const isSortDescActive = (value: boolean | undefined): value is boolean => {
-  // У активной сортировки значение всегда boolean.
-  return value === true || value === false;
 };
 
 /**

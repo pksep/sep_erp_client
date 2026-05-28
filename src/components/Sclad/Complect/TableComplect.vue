@@ -829,6 +829,7 @@ import {
 import { Table } from '@pksep/yui';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1066,16 +1067,6 @@ type TableComplectSortField = Exclude<
   ProductionPlanSortField,
   ProductionPlanSortField.warehouseReadinessDate
 >;
-
-/**
- * Проверяет, что значение сортировки активно.
- * @param value - Текущее направление сортировки.
- * @returns Флаг активной сортировки.
- */
-const isSortDescActive = (value: boolean | undefined): value is boolean => {
-  // У активной сортировки значение всегда boolean.
-  return value === true || value === false;
-};
 
 /**
  * Возвращает активные колонки сортировки с внутренним приоритетом.

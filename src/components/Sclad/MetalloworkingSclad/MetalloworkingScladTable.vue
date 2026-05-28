@@ -750,6 +750,7 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import { TOrderedWarehouseReadinessCalculatedSortField } from '@/utils/interface/sorting';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import {
   IzdType,
   EntityTypes,
@@ -867,16 +868,6 @@ const unmountSearch = (value: string): void => {
 
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
-};
-
-/**
- * Проверяет, что значение сортировки активно.
- * @param value - Текущее направление сортировки.
- * @returns Флаг активной сортировки.
- */
-const isSortDescActive = (value: boolean | undefined): value is boolean => {
-  // У активной сортировки значение всегда boolean.
-  return value === true || value === false;
 };
 
 /**
