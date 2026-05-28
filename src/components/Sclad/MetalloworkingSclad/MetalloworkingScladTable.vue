@@ -84,7 +84,7 @@
 
       <!-- Требуемое время готовности -->
       <col
-        style="width: 100px"
+        style="width: 110px"
         :class="{
           'no-print': !props.selectedColumns.has('requiredDate')
         }"
@@ -1130,6 +1130,7 @@ th.metalloworking-sclad-table__th_selected {
 
 .metalloworking-sclad-table .metalloworking-sclad-table__tooltip {
   width: initial;
+  hyphens: auto;
 }
 
 .metalloworking-sclad-table__search {

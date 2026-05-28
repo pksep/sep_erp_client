@@ -873,7 +873,7 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_plane-ready {
-  width: 130px;
+  width: 140px;
 }
 
 .deficit-detal-table__th_deficit {

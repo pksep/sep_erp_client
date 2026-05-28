@@ -1399,9 +1399,12 @@ th.metalloworking-table__th {
 .metalloworking-table__th_ordered-by-production,
 .metalloworking-table__th_data-urgency,
 .metalloworking-table__th_data-shipment,
-.metalloworking-table__th_operation,
-.metalloworking-table__th_calculate-needs-time {
+.metalloworking-table__th_operation {
   width: 100px;
+}
+
+.metalloworking-table__th_calculate-needs-time {
+  width: 120px;
 }
 
 .metalloworking-table__th_workpieces {

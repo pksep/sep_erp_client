@@ -995,7 +995,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thNeedTime',
               ProductionPlanSortField.calculatedCreateTime
             ),
-          width: 100,
+          width: 120,
           dataTestId: 'OperationTable-thNeedTime',
           dataTourId: 'OperationTable-thNeedTime',
           render: renderRequiredTimeCell
@@ -1013,7 +1013,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thEstimateDate',
               ProductionPlanSortField.calculateNeedsTime
             ),
-          width: 120,
+          width: 140,
           dataTestId: 'OperationTable-thEstimateDate',
           dataTourId: 'OperationTable-thEstimateDate',
           render: renderCalculateNeedsTimeCell
@@ -1031,7 +1031,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thWarehouseReadinessDate',
               ProductionPlanSortField.warehouseReadinessDate
             ),
-          width: 100,
+          width: 120,
           dataTestId: 'OperationTable-thWarehouseReadinessDate',
           dataTourId: 'OperationTable-thWarehouseReadinessDate',
           render: (data: OperationRenderData) =>
