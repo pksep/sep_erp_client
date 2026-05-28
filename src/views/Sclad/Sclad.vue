@@ -321,6 +321,7 @@ onMounted(async () => {
 .sclad-page__menu-item_alert {
   background: var(--ban-color);
   border-color: var(--error-color);
+  color: var(--color-text);
 
   &:hover {
     background: var(--ban-color);
