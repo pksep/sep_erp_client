@@ -267,7 +267,27 @@
             :data-testid="`${props.dataTestid}-CompanyOrders`"
             :deliveries="state.entity.deliveries || []"
             :type="state.entity.type"
+            @unmount-select-delivery="unmountSelectDelivery"
           />
+
+          <div
+            v-if="!state.isEdit"
+            class="company-modal-content__orders__buttons no-print"
+            :data-testid="`${props.dataTestid}-CompanyOrders-Buttons`"
+          >
+            <YButton
+              size="small"
+              type="primary"
+              :data-testid="`${props.dataTestid}-Buttons-ArchiveDelivery`"
+              :disabled="isDisabledArchiveDelivery"
+              @click="state.deliveryBanDialogOpen = true"
+            >
+              <template #left-icon>
+                <YIcon height="16" name="archive" width="16" />
+              </template>
+              Архив
+            </YButton>
+          </div>
         </div>
 
         <div
@@ -348,6 +368,18 @@
     </div>
 
     <ModalConfirm
+      :open="state.deliveryBanDialogOpen"
+      @unmount-close="state.deliveryBanDialogOpen = false"
+      @unmount-confirm="banDelivery"
+    >
+      <template #title>Архив</template>
+
+      <template #default>
+        Вы уверены, что хотите перенести выбранную поставку в архив?
+      </template>
+    </ModalConfirm>
+
+    <ModalConfirm
       :open="state.banDialogOpen"
       @unmount-close="state.banDialogOpen = false"
       @unmount-confirm="banCompany"
@@ -386,6 +418,7 @@ import SelectAttachment from '@/components/Company/SelectAttachment.vue';
 import {
   EnumCompanyType,
   ModelDocuments,
+  ModelDeliveries,
   CreateCompanyDtoZodType,
   UpdateCompanyDtoZodType
 } from '@pksep/zod-shared';
@@ -394,6 +427,8 @@ import { ActionEntityTypes } from '@pksep/zod-shared';
 import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import printJS from 'print-js';
+import useDelivery from '@/api/delivery';
+import { showMessage } from '@/utils';
 
 const props = withDefaults(defineProps<IModalCompany>(), {
   viewOnly: false,
@@ -401,16 +436,23 @@ const props = withDefaults(defineProps<IModalCompany>(), {
 });
 
 const companyStore = useCompanyStore();
+const { fetchBannedDelivery } = useDelivery();
 
 const state = reactive({
   company: computed(() => companyStore.getOneCompany),
   entity: null,
   banDialogOpen: false,
+  deliveryBanDialogOpen: false,
   isEdit: false,
   action: ActionsEnum.update,
   historyModal: false,
-  historyActionName: computed(() => [])
+  historyActionName: computed(() => []),
+  selectedDelivery: null as ModelDeliveries | null
 });
+
+const isDisabledArchiveDelivery = computed<boolean>(
+  () => !state.selectedDelivery?.id || Boolean(state.selectedDelivery?.ban)
+);
 
 watch(
   () => props.open,
@@ -431,6 +473,7 @@ watch(
       ]);
 
       state.entity = JSON.parse(JSON.stringify(state.company));
+      state.selectedDelivery = null;
     } else {
       state.action = ActionsEnum.create;
       state.isEdit = true;
@@ -480,6 +523,7 @@ watch(
         instruments: [],
         inventary: []
       };
+      state.selectedDelivery = null;
     }
   }
 );
@@ -491,6 +535,9 @@ const closeModal = () => {
   if (state.isEdit) {
     cancelEdit();
   }
+
+  state.selectedDelivery = null;
+  state.deliveryBanDialogOpen = false;
 };
 
 const unmountAttachment = async (entity: IAttachmentList): Promise<void> => {
@@ -542,6 +589,49 @@ const saveCompany = async (): Promise<void> => {
   if (isOk) {
     cancelEdit();
     closeModal();
+  }
+};
+
+/**
+ * Обрабатывает выбор поставки в таблице компании.
+ * @param delivery
+ */
+const unmountSelectDelivery = (delivery: ModelDeliveries | null): void => {
+  // Сохраняем выбранную поставку для управления кнопкой Архив.
+  state.selectedDelivery = delivery;
+};
+
+/**
+ * Архивирует выбранную поставку поставщика.
+ */
+const banDelivery = async (): Promise<void> => {
+  // Если поставка не выбрана, просто закрываем confirm.
+  if (!state.selectedDelivery?.id || !state.entity?.deliveries) {
+    state.deliveryBanDialogOpen = false;
+    return;
+  }
+
+  const deliveryId = state.selectedDelivery.id;
+  try {
+    const result = await fetchBannedDelivery(deliveryId);
+
+    if (!result) {
+      showMessage('', 'Произошла ошибка при архивировании поставки', 'e');
+      return;
+    }
+
+    // Убираем архивированную поставку из текущего списка в модалке.
+    state.entity.deliveries = state.entity.deliveries.filter(
+      delivery => delivery.id !== deliveryId
+    );
+    state.selectedDelivery = null;
+
+    showMessage('Успешно', 'Поставка успешно отправлена в архив', 's');
+  } catch {
+    showMessage('', 'Произошла ошибка при архивировании поставки', 'e');
+  } finally {
+    // Закрываем модальное подтверждение после завершения запроса.
+    state.deliveryBanDialogOpen = false;
   }
 };
 
@@ -694,6 +784,12 @@ h4 {
 
       & .company-modal-content__orders {
         margin-top: 20px;
+
+        & .company-modal-content__orders__buttons {
+          margin-top: 15px;
+          display: flex;
+          justify-content: flex-end;
+        }
       }
     }
 
