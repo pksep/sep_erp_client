@@ -12,12 +12,13 @@
           № ПЗ
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="state.sortDescOrdered"
           class="operation-by-pt-table__th operation-by-pt-table__th_ordered-by-pt"
           :data-testid="`${dataTestid}-HeadRow-ThOrderedByPT`"
         >
           Заказано по ПЗ
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_name"
@@ -78,7 +79,7 @@
     </template>
 
     <template #body>
-      <template v-for="pt in items" :key="pt.id">
+      <template v-for="pt in sortedItems" :key="pt.id">
         <YTableRow
           class="operation-by-pt-table__row"
           :data-testid="`${dataTestid}-Row-${pt.id}`"
@@ -419,6 +420,7 @@ import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import useUsersFilter from '@/extensions/users/use-users-filter';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
@@ -462,11 +464,13 @@ const state = reactive<{
   selectedOperation: IOperationTableByPtOperation | null;
   isShowEquipmentModal: boolean;
   isShowUserModal: boolean;
+  sortDescOrdered: boolean | undefined;
 }>({
   selectedId: null,
   selectedOperation: null,
   isShowEquipmentModal: false,
-  isShowUserModal: false
+  isShowUserModal: false,
+  sortDescOrdered: undefined
 });
 
 const labelExecutiveType = computed<string>(() => {
@@ -477,6 +481,59 @@ const labelExecutiveType = computed<string>(() => {
       return 'Оборудование';
     default:
       return '';
+  }
+});
+
+const sortedItems = computed(() => {
+  const copyArr: IOperationByPtTableItem[] = JSON.parse(
+    JSON.stringify(props.items)
+  );
+
+  switch (state.sortDescOrdered) {
+    case true: {
+      return copyArr.sort((a, b) => {
+        if (b.orderedByPt && a.orderedByPt) {
+          return (
+            new Date(b.orderedByPt).getTime() -
+            new Date(a.orderedByPt).getTime()
+          );
+        }
+
+        if (b.orderedByPt && !a.orderedByPt) {
+          return 1;
+        }
+
+        if (!b.orderedByPt && a.orderedByPt) {
+          return -1;
+        }
+
+        return 0;
+      });
+    }
+
+    case false: {
+      return copyArr.sort((a, b) => {
+        if (b.orderedByPt && a.orderedByPt) {
+          return (
+            new Date(a.orderedByPt).getTime() -
+            new Date(b.orderedByPt).getTime()
+          );
+        }
+
+        if (b.orderedByPt && !a.orderedByPt) {
+          return -1;
+        }
+
+        if (!b.orderedByPt && a.orderedByPt) {
+          return 1;
+        }
+
+        return 0;
+      });
+    }
+
+    default:
+      return props.items;
   }
 });
 
@@ -689,14 +746,14 @@ th.operation-by-pt-table__th {
   width: 240px;
 }
 
-.operation-by-pt-table__th_complited,
-.operation-by-pt-table__th_ordered-by-pt {
+.operation-by-pt-table__th_complited {
   width: 80px;
 }
 
 .operation-by-pt-table__th_time-per-item,
 .operation-by-pt-table__th_calculated-start-time,
-.operation-by-pt-table__th_start-time {
+.operation-by-pt-table__th_start-time,
+.operation-by-pt-table__th_ordered-by-pt {
   width: 105px;
 }
 

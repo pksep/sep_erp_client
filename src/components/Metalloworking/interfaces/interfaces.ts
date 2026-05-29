@@ -18,10 +18,12 @@ import {
   ITableProps,
   ITableSelectEmit,
   ITableSelectProps,
+  ITableSortEmit,
   ITableSortProps,
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
+import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import { IShortOperationItem } from '@/components/ProductionTask/interface';
 
 export interface IModalOperationPathMetaloworkingProps
@@ -173,7 +175,9 @@ export interface IMetalloworkingTableProps
   items: IMetalloworkingExtensionTableItem[];
 }
 
-export interface IMetalloworkingTableEmit extends ITableEmit {
+export interface IMetalloworkingTableEmit
+  extends ITableEmit,
+    ITableSortEmit<TOrderedCalculatedCreatedAndNeedTimeSortField> {
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-update', detalId: number): void;
 }

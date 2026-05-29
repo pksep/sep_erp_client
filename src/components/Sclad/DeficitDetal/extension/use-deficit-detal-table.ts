@@ -8,9 +8,11 @@ import {
 import useFilters from '@/extensions/filters/use-filter';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
+import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import { handleScroll } from '@/utils/pagination';
 import { getTimeFromHour } from '@/utils/time';
 import { isClientError } from '@pksep/reqi';
@@ -23,6 +25,7 @@ import {
   ModelStockOrderItem,
   moreMinusNum,
   OrderTypeEnum,
+  ProductionPlanSortField,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import { nextTick } from 'process';
@@ -59,6 +62,7 @@ export const useDeficitDetalTable = (
     countTotalItems: number;
     loader: boolean;
     isPaginating: boolean;
+    sortedThColumns: ITableSortThItem<TWarehouseReadinessSortField>[];
   }>({
     isScrolling: false,
     page: 0,
@@ -78,7 +82,13 @@ export const useDeficitDetalTable = (
     typeEntity: options?.filters?.orderType || OrderTypeEnum.buyer,
     isCanFetch: true,
     items: [],
-    countTotalItems: 0
+    countTotalItems: 0,
+    sortedThColumns: [
+      {
+        sortDesc: undefined,
+        sortField: ProductionPlanSortField.warehouseReadinessDate
+      }
+    ]
   });
 
   // используется для первой иницилизации фильтра по заказам, при переходе на страницу с сохраненными query параметрами
@@ -89,7 +99,8 @@ export const useDeficitDetalTable = (
       () => state.searchString,
       () => state.selectEnumStatus,
       () => state.stockIds,
-      () => state.shipmentsIds
+      () => state.shipmentsIds,
+      () => state.sortedThColumns
     ],
     async () => {
       setPath();
@@ -203,11 +214,13 @@ export const useDeficitDetalTable = (
           try {
             const res = await fetchDetalDeficit({
               statusWorking: state.selectEnumStatus,
-              statusDeficit: enumDeficit.all,
               shipmentIds: shipmentsIds,
               detalIds: detalIds,
               searchString: state.searchString,
-              page: state.page
+              page: state.page,
+              sort: state.sortedThColumns.filter(
+                column => column.sortDesc !== undefined
+              )
             });
 
             state.items = state.items.concat(res.rows.map(getDeficitDetal));
@@ -399,6 +412,17 @@ export const useDeficitDetalTable = (
     });
   };
 
+  /**
+   * Обрабатывает изменение сортировки таблицы.
+   * @param items правила сортировки, выбранные в заголовке таблицы
+   */
+  const unmountChangeSortTh = async (
+    items: ITableSortThItem<TWarehouseReadinessSortField>[]
+  ): Promise<void> => {
+    // Сохраняем выбранные правила, чтобы следующий запрос ушел с актуальной сортировкой.
+    state.sortedThColumns = items;
+  };
+
   // Получение id выбранных заказов в фильтре заказа
   const unmountSelectOrderFilter = (ids: number[]): void => {
     switch (state.typeEntity) {
@@ -511,6 +535,7 @@ export const useDeficitDetalTable = (
     unmountSelectOrderFilter,
     unmountChangeTypeOrderFilter,
     unmountSelectFilter,
+    unmountChangeSortTh,
     changeMyQuantity,
     unmountChangeStockOrderItem,
     unmountDeleteStockOrderItem,

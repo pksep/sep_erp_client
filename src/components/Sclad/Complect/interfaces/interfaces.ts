@@ -1,10 +1,16 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IzdType, ModelComment, ModelOperation } from '@pksep/zod-shared';
+import {
+  IzdType,
+  ModelComment,
+  ModelOperation,
+  ProductionPlanSortField
+} from '@pksep/zod-shared';
 import {
   ITableEmit,
   ITableLoadProps,
   ITableProps,
+  ITableSortEmit,
   IYModal
 } from '@/UI/interfaces/interfaces';
 
@@ -105,7 +111,14 @@ export interface ITableComplectNewProps
   type: IzdType.product | IzdType.cbed;
 }
 
-export interface ITableComplectEmit extends ITableEmit {}
+export interface ITableComplectEmit
+  extends ITableEmit,
+    ITableSortEmit<
+      Exclude<
+        ProductionPlanSortField,
+        ProductionPlanSortField.warehouseReadinessDate
+      >
+    > {}
 
 export interface ITableComplectProps extends IDataTestidProp {
   type?: IzdType.product | IzdType.cbed;

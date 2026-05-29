@@ -4,7 +4,8 @@ import { IDataTestidProp } from '@/utils/types/types';
 import {
   ActionEntityTypes,
   EnumCompanyType,
-  ModelComment
+  ModelComment,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 import { IComment } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { VNodeChild } from 'vue';
@@ -46,10 +47,14 @@ export interface ITableSortProps<T extends string | number = string> {
   sortArr?: T[];
 }
 
+export interface ITableHeaderRenderData<T extends string | number = string> {
+  key: T;
+  selected: boolean;
+}
+
 export interface ITableSortItem<T extends string | number = string> {
   key: T;
-  headerLabel: (data?: any) => VNodeChild;
-  headerClass?: string;
+  headerLabel: (data: any) => VNodeChild;
   width?: number;
   render: (data?: any) => VNodeChild;
   dataTestId?: string;
@@ -70,6 +75,12 @@ export interface ITableEmit {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-paginate', isCanPaginate: boolean): void;
+}
+
+export interface ITableSortEmit<
+  T extends ProductionPlanSortField = ProductionPlanSortField
+> {
+  (e: 'unmount-sort', list: ITableSortThItem<T>[]): void;
 }
 
 export interface ITableSelectEmit {
@@ -95,6 +106,19 @@ export interface ITableItemState
     IDiscontinuedState,
     IStorageState {
   isLink?: boolean;
+}
+
+export interface ITableSortThItem<
+  T extends string | number = ProductionPlanSortField
+> {
+  sortField: T;
+  sortDesc: boolean | undefined;
+}
+
+export interface ITableSortThItemWithNumber<
+  T extends string | number = ProductionPlanSortField
+> extends ITableSortThItem<T> {
+  number: number;
 }
 
 export interface IAttentionState {

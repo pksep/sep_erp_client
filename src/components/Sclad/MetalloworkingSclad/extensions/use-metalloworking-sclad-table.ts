@@ -8,6 +8,8 @@ import { IParentItems } from '@/UI/interfaces/parent-filter';
 import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { showMessage } from '@/utils';
 import { IExtensionDecorators } from '@/utils/extensions/interface';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
+import { TOrderedWarehouseReadinessCalculatedSortField } from '@/utils/interface/sorting';
 import { handleScroll } from '@/utils/pagination';
 import numword from '@/utils/word/numword';
 import {
@@ -19,6 +21,7 @@ import {
   ModelTechProcess,
   moreMinusNum,
   OrderTypeEnum,
+  ProductionPlanSortField,
   precentWorksAsOperation,
   returnDificit
 } from '@pksep/zod-shared';
@@ -63,6 +66,7 @@ const useMetalloworkinScladTable = (options?: {
     byParents: IFiltersByParents;
     loader: boolean;
     isPaginating: boolean;
+    sortedThColumns: ITableSortThItem<TOrderedWarehouseReadinessCalculatedSortField>[];
   }>({
     isScrolling: false,
     items: [],
@@ -151,7 +155,21 @@ const useMetalloworkinScladTable = (options?: {
       detalIds: []
     },
     loader: false,
-    isPaginating: false
+    isPaginating: false,
+    sortedThColumns: [
+      {
+        sortField: ProductionPlanSortField.warehouseReadinessDate,
+        sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.orderedByProduction,
+        sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.calculatedCreateTime,
+        sortDesc: undefined
+      }
+    ]
   });
 
   const unmountUpdateByDetalId = async (detalId: number): Promise<void> => {
@@ -179,7 +197,8 @@ const useMetalloworkinScladTable = (options?: {
       () => state.stockIds,
       () => state.shipmentsIds,
       () => state.usersId,
-      () => state.byParents
+      () => state.byParents,
+      () => state.sortedThColumns
     ],
     async () => {
       if (!state.isCanWatch) return;
@@ -235,8 +254,10 @@ const useMetalloworkinScladTable = (options?: {
           byOrder,
           searchString: state.searchString,
           byParents: state.byParents,
-
-          responsibleUserId: userId
+          responsibleUserId: userId,
+          sort: state.sortedThColumns.filter(
+            column => column.sortDesc !== undefined
+          )
         });
 
         state.items = getMetalloworkingScladExtensionTableItems(
@@ -375,6 +396,17 @@ const useMetalloworkinScladTable = (options?: {
 
   const unmountSearch = (value: string): void => {
     state.searchString = value;
+  };
+
+  /**
+   * Обновляет правила сортировки таблицы.
+   * @param columns Список сортируемых колонок из компонента таблицы.
+   */
+  const unmountSort = (
+    columns: ITableSortThItem<TOrderedWarehouseReadinessCalculatedSortField>[]
+  ): void => {
+    // Сохраняем полный список, чтобы watcher сбросил пагинацию и запросил данные заново.
+    state.sortedThColumns = columns;
   };
 
   const unmountCloseSelectTablePrint = (): void => {
@@ -524,6 +556,7 @@ const useMetalloworkinScladTable = (options?: {
     unmountSelectColumn,
     unmountCloseSelectTablePrint,
     unmountSearch,
+    unmountSort,
     unmountUpdateByDetalId,
     handleOpenSelectTablePrint,
     unmountChangePrantData,
