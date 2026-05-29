@@ -1,6 +1,7 @@
 <template>
   <YTooltip
     class="not-exist-warehouse-date"
+    hint-class="not-exist-warehouse-date__hint"
     :hint="tooltip"
     :position="positionTooltip"
   >
@@ -34,4 +35,8 @@ const tooltip = computed(
 );
 </script>
 
-<style scoped></style>
+<style scoped>
+:global(.not-exist-warehouse-date__hint) {
+  text-align: center;
+}
+</style>
