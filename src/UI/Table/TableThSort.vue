@@ -14,7 +14,7 @@
           <YIcon
             class="table-th-sort__icon"
             height="16"
-            name="desc"
+            name="asc"
             width="16"
             @click="handleClickSort"
           />
@@ -30,7 +30,7 @@
           <YIcon
             class="table-th-sort__icon"
             height="16"
-            name="asc"
+            name="desc"
             width="16"
             @click="handleClickSort"
           />
