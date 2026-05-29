@@ -813,6 +813,60 @@ const emits = defineEmits(['save']);
 
 const entity = defineModel<any>();
 
+/**
+ * Проверяет ограничения на изменение коэффициентов ЕИ
+ */
+const checkMeasurementCoefficientRestrictions = async (): Promise<boolean> => {
+  if (props.action !== ActionsEnum.update || !state.entity?.id) {
+    return true;
+  }
+
+  try {
+    await fetchMeasurementCoefficientRestrictionsInfo(state.entity.id);
+
+    return true;
+  } catch (error) {
+    showMessage(
+      '',
+      error instanceof Error
+        ? error.message
+        : 'Не удалось проверить ограничения на изменение коэффициентов ЕИ',
+      'e'
+    );
+
+    return false;
+  }
+};
+
+/**
+ * Возвращает нормализованный состав ЕИ для сравнения
+ * @param units
+ */
+const getComparableUnitsMeasurement = (units: IUnitsMeasurement[]): string => {
+  return JSON.stringify(
+    units
+      .map(unit => ({
+        unitTypeId: Number(unit.unitTypeId),
+        convertRate: Number(unit.convertRate),
+        isBase: Boolean(unit.isBase)
+      }))
+      .sort(
+        (firstUnit, secondUnit) => firstUnit.unitTypeId - secondUnit.unitTypeId
+      )
+  );
+};
+
+/**
+ * Проверяет, менялись ли единицы измерения в форме
+ * @param units
+ */
+const isUnitsMeasurementChanged = (units: IUnitsMeasurement[]): boolean => {
+  return (
+    getComparableUnitsMeasurement(state.entity.unitsMeasurement || []) !==
+    getComparableUnitsMeasurement(units)
+  );
+};
+
 const unmountCloseModal = (): void => {
   state.modals.confirmChangeUnitModal = false;
   state.modals.fileModal = false;
@@ -949,24 +1003,8 @@ const handleChangeUnit = (id: number): void => {
  *
  * Добавляет поле единицы измерения
  */
-const handleAddUnit = (): void => {
-  if (props.action === ActionsEnum.update && state.entity?.id) {
-    fetchMeasurementCoefficientRestrictionsInfo(state.entity.id)
-      .then(() => {
-        addUnit();
-      })
-      .catch(error => {
-        showMessage(
-          '',
-          error instanceof Error
-            ? error.message
-            : 'Не удалось проверить ограничения на изменение коэффициентов ЕИ',
-          'e'
-        );
-      });
-
-    return;
-  }
+const handleAddUnit = async (): Promise<void> => {
+  if (!(await checkMeasurementCoefficientRestrictions())) return;
 
   addUnit();
 };
@@ -1155,6 +1193,12 @@ const save = async (): Promise<void> => {
   const units = getUnitsForRequest();
 
   if (!isUnitCheck()) return;
+  if (
+    props.action === ActionsEnum.update &&
+    isUnitsMeasurementChanged(units) &&
+    !(await checkMeasurementCoefficientRestrictions())
+  )
+    return;
 
   state.formData.append('units_measurement', JSON.stringify(units));
   state.formData.append(
