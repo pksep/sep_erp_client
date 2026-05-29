@@ -73,7 +73,8 @@ export const useAssembleScladTable = (): {
       operationsArr: item?.cbed?.techProcesses?.operations,
       completionPercent: Number(item?.precentCreated) || 0,
       quantityToComplect: Number(item?.quantityToComplect) || 0,
-      warehouseReadinessDate: item?.warehouseReadinessDate
+      warehouseReadinessDate: item?.warehouseReadinessDate,
+      isHasEmptyStockOrder: item?.isHasEmptyStockOrder
     };
 
     const getNeeds =

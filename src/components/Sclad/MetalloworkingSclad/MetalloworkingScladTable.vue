@@ -542,7 +542,14 @@
             :data-testid="`${props.dataTestid}-Row${idx}-warehouseReadinessDate`"
             @click.stop="handleOpenEdit(item)"
           >
-            {{ item.warehouseReadinessDate }}
+            <div>
+              {{ getLocalDate(item.warehouseReadinessDate, '-') }}
+            </div>
+
+            <NotExistWarehouseDateIcon
+              v-if="item.isHasEmptyStockOrder && !item.warehouseReadinessDate"
+              class="metalloworking-sclad-table__icon metalloworking-sclad-table__icon_not-exist-warehouse"
+            />
           </YTableTd>
 
           <!-- Требуемое время готовности -->
@@ -735,6 +742,8 @@ import {
 } from 'vue';
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import NotExistWarehouseDateIcon from '@/UI/Icons/NotExistWarehouseDateIcon.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1011,6 +1020,7 @@ th.metalloworking-sclad-table__th_selected {
 }
 
 .metalloworking-sclad-table__td {
+  position: relative;
   --td-vertical-padding: 2px;
   hyphens: auto;
   overflow-wrap: anywhere;
@@ -1046,5 +1056,11 @@ th.metalloworking-sclad-table__th_selected {
   min-height: 76px;
   width: 85px;
   margin: 0 auto;
+}
+
+.metalloworking-sclad-table__icon_not-exist-warehouse {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
 }
 </style>

@@ -498,6 +498,10 @@
                     </div>
 
                     <NotExistWarehouseDateIcon
+                      v-if="
+                        assemble.isHasEmptyStockOrder &&
+                        !assemble.warehouseReadinessDate
+                      "
                       class="assemble-sclad__icon assemble-sclad__icon_not-exist-warehouse"
                     />
                   </YTableTd>
