@@ -799,6 +799,7 @@ export default {
         number: '№ Заказа',
         dateOrder: 'Дата заказа',
         datePlane: 'Дата плановой отгрузки',
+        warehouseReadinessDate: 'Дата плановой готовности склада',
         countProduct: 'Кол-во изделий на заказ',
         countTask: 'Кол-во на заказ',
         deficit: 'Дефицит на заказ',
@@ -825,6 +826,7 @@ export default {
     blockTitle: {
       customerOrder: 'Заказы покупателей',
       storageOrder: 'Заказы склада',
+      parentStorageOrder: 'Заказы склада родителей',
       productionTasks: 'Производственные задания',
       deliveries: 'Поставки'
     },

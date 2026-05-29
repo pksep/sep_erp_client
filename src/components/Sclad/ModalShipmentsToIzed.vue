@@ -162,6 +162,14 @@
 
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
+                    data-testid="ModalShipmentsToIzed-Thead-WarehouseReadinessDate"
+                    data-tour-id="ModalShipmentsToIzed-Thead-WarehouseReadinessDate"
+                  >
+                    {{ $t('orderList.table.headers.warehouseReadinessDate') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-ColvoOrder"
                     data-tour-id="ModalShipmentsToIzed-Thead-ColvoOrder"
                   >
@@ -213,6 +221,13 @@
 
                   <YTableTd
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-Tbody-WarehouseReadinessDate"
+                  >
+                    {{ getLocalDate(shipment?.warehouse_readiness_date, '-') }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-CountPerShipment"
                   >
                     {{ shipment?.countPerShipment }}
@@ -251,7 +266,168 @@
         </div>
 
         <div
-          v-if="!props.onlyByerOrder && type !== EntityTypes.material"
+          class="modal-shipments-to-ized__block"
+          data-testid="ModalShipmentsToIzed-ParentScladOrders"
+        >
+          <p
+            class="modal-shipments-to-ized__block-title"
+            data-testid="ModalShipmentsToIzed-TitleParentSclad-Orders"
+            data-tour-id="ModalShipmentsToIzed-TitleParentSclad-Orders"
+          >
+            {{ $t('orderList.blockTitle.parentStorageOrder') }}
+          </p>
+
+          <template v-if="state.parentsStockOrders.length">
+            <YTable data-testid="ModalShipmentsToIzed-Table-ParentSclad">
+              <template #head>
+                <YHeadTableRow
+                  data-testid="ModalShipmentsToIzed-Thead-RowParentSclad"
+                >
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-Number"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Number"
+                  >
+                    {{ $t('orderList.table.headers.number') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-Date"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Date"
+                  >
+                    {{ $t('orderList.table.headers.dateOrder') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-Warehouse"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Warehouse"
+                  >
+                    {{ $t('orderList.table.headers.warehouseReadinessDate') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-Colvo"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Colvo"
+                  >
+                    {{ $t('orderList.table.headers.countTask') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-Capitalized"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Capitalized"
+                  >
+                    {{ $t('orderList.table.headers.arrivedOnOrder') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_deficit"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-Deficit"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Deficit"
+                  >
+                    {{ $t('orderList.table.headers.deficit') }}
+                  </YTableTh>
+                </YHeadTableRow>
+              </template>
+
+              <template #body>
+                <YTableRow
+                  v-for="work of state.parentsStockOrders"
+                  :key="work.id"
+                  class="modal-shipments-to-ized__row"
+                  :data-testid="`ModalShipmentsToIzed-TbodyParentSclad-StockOrder${work.id}`"
+                  @click="openScladShipments(work)"
+                >
+                  <YTableTd
+                    class="modal-shipments-to-ized__td"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-Number"
+                  >
+                    {{ work?.stock_order?.number_order }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-DateOrder"
+                  >
+                    {{
+                      work?.stock_order?.date_order
+                        ? getLocalDate(work?.stock_order?.date_order)
+                        : '-'
+                    }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center link"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-Warehouse"
+                    @click.stop="handleClickWarehouseReadinessDate(work)"
+                  >
+                    {{ getLocalDate(work?.warehouse_readiness_date, '-') }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-CountShipments"
+                  >
+                    {{ work.count_shipments }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-CountCreate"
+                  >
+                    {{ work.count_create }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-Deficit"
+                    :class="{
+                      color_red: work.deficitByStockOrderItem < 0
+                    }"
+                  >
+                    {{ work.deficitByStockOrderItem }}
+                  </YTableTd>
+                </YTableRow>
+              </template>
+            </YTable>
+
+            <div
+              class="modal-shipments-to-ized__counts"
+              data-testid="ModalShipmentsToIzed-ParentScladTotal"
+            >
+              <p
+                class="modal-shipments-to-ized__count"
+                data-testid="ModalShipmentsToIzed-ParentScladTotalLabel1"
+                data-tour-id="ModalShipmentsToIzed-ParentScladTotalLabel1"
+              >
+                {{ $t('orderList.totals.totalByOrders') }}:
+                {{ state.allKolvoParentSclad }}
+              </p>
+
+              <p
+                class="modal-shipments-to-ized__count"
+                data-testid="ModalShipmentsToIzed-ParentScladTotal-Label2"
+                data-tour-id="ModalShipmentsToIzed-ParentScladTotal-Label2"
+              >
+                {{ $t('orderList.totals.remaining') }}:
+                {{ state.allKolvoLeftToDoParentSclad }}
+              </p>
+            </div>
+          </template>
+
+          <span
+            v-else
+            class="modal-shipments-to-ized__empty"
+            data-testid="ModalShipmentsToIzed-noOrdersParentSclad"
+          >
+            {{ $t('orderList.empty.order') }}
+          </span>
+        </div>
+
+        <div
           class="modal-shipments-to-ized__block"
           data-testid="ModalShipmentsToIzed-ScladOrders"
         >
@@ -415,7 +591,6 @@
         </div>
 
         <div
-          v-if="!props.onlyByerOrder && type !== EntityTypes.material"
           class="modal-shipments-to-ized__block"
           data-testid="ModalShipmentsToIzed-ProductionTask"
         >
@@ -726,6 +901,8 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import {
   IDeliverieToIzed,
+  IParentStockOrderItem,
+  IShipmentsAndOrdersResponse,
   IModalShipmentsToIzedEmit,
   IModalShipmentsToIzedProps
 } from '@/components/Sclad/interfaces/interfaces';
@@ -756,8 +933,6 @@ import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersFor
 import { $tt } from '@/utils/translate';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 
-useTour('modal-shipments-to-ized', modalShipmentsToIzedTour);
-
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -776,11 +951,14 @@ const productionTaskStore = useProductionTaskStore();
 const state = reactive({
   shipmentsId: null,
   stockOrders: [],
+  parentsStockOrders: [] as IParentStockOrderItem[],
   shipmentsList: [],
   allKolvo: 0,
   allKolvoSclad: 0,
+  allKolvoParentSclad: 0,
   openModal: false,
   allKolvoLeftToDo: 0,
+  allKolvoLeftToDoParentSclad: 0,
 
   selectScladOrderId: null,
   selectCompanyId: null,
@@ -811,6 +989,8 @@ const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
 const hasAcess = computed(() =>
   authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
 );
+
+useTour('modal-shipments-to-ized', modalShipmentsToIzedTour);
 
 /**
  * Считает общее количество материала по активным поставкам в штуках.
@@ -1003,6 +1183,59 @@ const getDeliveriesList = (
   return result;
 };
 
+/**
+ * Возвращает список заказов склада родителей для текущей сущности.
+ */
+const getParentsStockOrdersItems = (
+  response: IShipmentsAndOrdersResponse | null
+): IParentStockOrderItem[] => {
+  // Если массив не пришел, возвращаем пустой список для корректного рендера таблицы.
+  if (!response?.parents_stock_orders_items?.length) return [];
+
+  return response.parents_stock_orders_items.filter(item => {
+    // Подстраховываемся от архивных строк и битых связей, чтобы не показывать мусор в таблице.
+    return !item?.ban && !item?.stock_order?.ban;
+  });
+};
+
+/**
+ * Пересчитывает итоги по заказам склада родителей.
+ */
+const recalculateParentScladOrders = (
+  response: IShipmentsAndOrdersResponse | null
+): void => {
+  const stockOrders = getParentsStockOrdersItems(response);
+
+  state.allKolvoParentSclad = 0;
+  state.allKolvoLeftToDoParentSclad = 0;
+  state.parentsStockOrders = [];
+
+  for (const stockOrder of stockOrders) {
+    if (stockOrder?.stock_order?.ban || stockOrder?.ban) continue;
+
+    state.parentsStockOrders.push(stockOrder);
+    state.allKolvoParentSclad += Number(stockOrder.count_shipments);
+
+    const countLeftToDo = moreMinusNum(
+      stockOrder.count_shipments - stockOrder.count_create
+    );
+
+    if (countLeftToDo) {
+      state.allKolvoLeftToDoParentSclad += countLeftToDo;
+    }
+  }
+
+  state.parentsStockOrders = state.parentsStockOrders.sort((a, b) => {
+    if (!a?.stock_order?.date_order) return 0;
+    if (!b?.stock_order?.date_order) return Infinity;
+
+    return (
+      new Date(a.stock_order.date_order).getTime() -
+      new Date(b.stock_order.date_order).getTime()
+    );
+  });
+};
+
 const startTour = () => {
   onboardingStore.runTour('modal-shipments-to-ized');
 };
@@ -1019,10 +1252,13 @@ const computedShipments = async (): Promise<void> => {
             id: props.id,
             modelsInclude: []
           });
-          const { shipments, stock_orders_items } =
-            await detalStore.fetchGetShipmentsAndOrders(props.id);
-          WI = stock_orders_items || [];
-          state.shipmentsList = shipments || [];
+          const result = (await detalStore.fetchGetShipmentsAndOrders(
+            props.id
+          )) as IShipmentsAndOrdersResponse | null;
+
+          WI = result?.stock_orders_items || [];
+          state.shipmentsList = result?.shipments || [];
+          recalculateParentScladOrders(result);
         }
         break;
       case EntityTypes.cbed:
@@ -1031,10 +1267,13 @@ const computedShipments = async (): Promise<void> => {
             id: props.id,
             modelsInclude: []
           });
-          const { shipments, stock_orders_items } =
-            await cbedStore.fetchGetShipmentsAndOrders(props.id);
-          WI = stock_orders_items || [];
-          state.shipmentsList = shipments || [];
+          const result = (await cbedStore.fetchGetShipmentsAndOrders(
+            props.id
+          )) as IShipmentsAndOrdersResponse | null;
+
+          WI = result?.stock_orders_items || [];
+          state.shipmentsList = result?.shipments || [];
+          recalculateParentScladOrders(result);
         }
         break;
       case EntityTypes.product:
@@ -1050,6 +1289,7 @@ const computedShipments = async (): Promise<void> => {
             });
           WI = stock_orders_items || [];
           state.shipmentsList = shipments || [];
+          recalculateParentScladOrders(null);
         }
         break;
 
@@ -1060,6 +1300,7 @@ const computedShipments = async (): Promise<void> => {
           state.izdels = material;
 
           state.shipmentsList = material.shipments || [];
+          recalculateParentScladOrders(null);
           state.deliveriesList = getDeliveriesList(
             material.deliveries || [],
             material.id,
@@ -1101,6 +1342,9 @@ const reset = (): void => {
   state.shipmentsList = [];
   state.productionTasks = [];
   state.stockOrders = [];
+  state.allKolvoParentSclad = 0;
+  state.allKolvoLeftToDoParentSclad = 0;
+  state.parentsStockOrders = [];
   state.izdels = null;
 };
 

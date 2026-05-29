@@ -88,6 +88,19 @@ export interface IDeliverieToIzed {
   };
 }
 
+export interface IParentStockOrderItem extends ModelStockOrderItem {
+  countPerStockOrderItem: number;
+  deficitByStockOrderItem: number;
+  relativeId: number;
+  relativeType: IzdType;
+}
+
+export interface IShipmentsAndOrdersResponse {
+  shipments?: any[];
+  stock_orders_items?: ModelStockOrderItem[];
+  parents_stock_orders_items?: IParentStockOrderItem[];
+}
+
 export interface IModalShComplitList extends IDataTestidProp, IYModal {
   shipmentId?: number;
   dataTestid?: string;

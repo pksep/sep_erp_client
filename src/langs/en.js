@@ -524,6 +524,7 @@ export default {
         number: '№ Order',
         dateOrder: 'Order date',
         datePlane: 'Scheduled shipment date',
+        warehouseReadinessDate: 'Scheduled warehouse readiness date',
         countProduct: 'Number of items per order',
         countTask: 'Number per order',
         deficit: 'Deficit per order',
@@ -550,6 +551,7 @@ export default {
     blockTitle: {
       customerOrder: 'Customer order',
       storageOrder: 'Storage order',
+      parentStorageOrder: 'Parent storage orders',
       productionTasks: 'Production tasks',
       deliveries: 'Deliveries'
     },
