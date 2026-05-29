@@ -620,11 +620,14 @@ const banDelivery = async (): Promise<void> => {
       return;
     }
 
-    // Убираем архивированную поставку из текущего списка в модалке.
-    state.entity.deliveries = state.entity.deliveries.filter(
-      delivery => delivery.id !== deliveryId
+    // Обновляем архивированную поставку в текущем списке,
+    // чтобы строка осталась в таблице с новым статусом.
+    state.entity.deliveries = state.entity.deliveries.map(delivery =>
+      delivery.id === deliveryId ? { ...delivery, ...result } : delivery
     );
-    state.selectedDelivery = null;
+    state.selectedDelivery =
+      state.entity.deliveries.find(delivery => delivery.id === deliveryId) ||
+      null;
 
     showMessage('Успешно', 'Поставка успешно отправлена в архив', 's');
   } catch {
