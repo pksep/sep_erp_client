@@ -1191,7 +1191,7 @@
     ],
 
     "@pksep/yui": [
-      "@pksep/yui@0.1.262",
+      "@pksep/yui@0.1.265",
       "",
       {
         "dependencies": {
@@ -1216,7 +1216,7 @@
           "vue3-perfect-scrollbar": "^2.0.0"
         }
       },
-      "sha512-nU+vUVwe4jkmG0+od6Zzk8Kc4SpPJeR4BINR3g5VthCO8xkriM2unRpXblyRLhF3P9m2Z/08Ja7GerIoPmLjzA=="
+      "sha512-ayY45bfLxl6AyyJx/axLnk4PYyVW1z1EKpTI9ItnwlZB+ZaQnGXcrkqDGdP2/eEWPidKDJYR2Whs9sS5FEsa/A=="
     ],
 
     "@pksep/zod-shared": [
@@ -2204,61 +2204,61 @@
     ],
 
     "@vue/compiler-core": [
-      "@vue/compiler-core@3.5.34",
+      "@vue/compiler-core@3.5.35",
       "",
       {
         "dependencies": {
           "@babel/parser": "^7.29.3",
-          "@vue/shared": "3.5.34",
+          "@vue/shared": "3.5.35",
           "entities": "^7.0.1",
           "estree-walker": "^2.0.2",
           "source-map-js": "^1.2.1"
         }
       },
-      "sha512-s9cLyK5mLcvZ4Agva5QgRsQyLKvts9WbU9DB6NqiZkkGEdwmcEiylj5Jbwkp680drF/NNCV8OlAJSe+yMLxaJw=="
+      "sha512-BUmHaR1J+O+CKZ9uJucdVTEr1LHsdyvv7vG3eNRhK3CczEHeMd/LtsHAuD7PbrxvI2envCY2v7HI1vC1aBRzKw=="
     ],
 
     "@vue/compiler-dom": [
-      "@vue/compiler-dom@3.5.34",
+      "@vue/compiler-dom@3.5.35",
       "",
       {
         "dependencies": {
-          "@vue/compiler-core": "3.5.34",
-          "@vue/shared": "3.5.34"
+          "@vue/compiler-core": "3.5.35",
+          "@vue/shared": "3.5.35"
         }
       },
-      "sha512-EbF/T++k0e2MMZlJsBhzK8Sgwt0HcIPOhzn1CTB/lv6sQcyk+OWf8YeiLxZp3ro7MbbLcAfAJ6sEvjFWuNgUCw=="
+      "sha512-k+bprkXxuqhVajgTx5mUHuir7TwQzUKOWR40ng1ncAqQRPnrLngGGgqVEEhOnTMlc8btHYVKmrP8s5Qyg0hvYA=="
     ],
 
     "@vue/compiler-sfc": [
-      "@vue/compiler-sfc@3.5.34",
+      "@vue/compiler-sfc@3.5.35",
       "",
       {
         "dependencies": {
           "@babel/parser": "^7.29.3",
-          "@vue/compiler-core": "3.5.34",
-          "@vue/compiler-dom": "3.5.34",
-          "@vue/compiler-ssr": "3.5.34",
-          "@vue/shared": "3.5.34",
+          "@vue/compiler-core": "3.5.35",
+          "@vue/compiler-dom": "3.5.35",
+          "@vue/compiler-ssr": "3.5.35",
+          "@vue/shared": "3.5.35",
           "estree-walker": "^2.0.2",
           "magic-string": "^0.30.21",
-          "postcss": "^8.5.14",
+          "postcss": "^8.5.15",
           "source-map-js": "^1.2.1"
         }
       },
-      "sha512-D/ihr6uZeIt6r+pVZf46RWT1fAsLFMbUP7k8G1VkiiWexriED9GrX3echHd4Abbt17zjlfiFJ8z7a3BxZOPNjg=="
+      "sha512-G5VPMcXTSywXBgtFOZOnHKBxKSrwXUcvY1iaF5/hRcy7t0J6CH/d8ha9F4nzi00Fax1eLV0QHM7v4mQu68jydw=="
     ],
 
     "@vue/compiler-ssr": [
-      "@vue/compiler-ssr@3.5.34",
+      "@vue/compiler-ssr@3.5.35",
       "",
       {
         "dependencies": {
-          "@vue/compiler-dom": "3.5.34",
-          "@vue/shared": "3.5.34"
+          "@vue/compiler-dom": "3.5.35",
+          "@vue/shared": "3.5.35"
         }
       },
-      "sha512-cDtTHKibkThKGHH1SP+WdccquNRYQDFH6rRjQCqT9G2ltFAfoR5pUftpab/z+aM5mW9HLLVQW7hfKKQe/1GBeQ=="
+      "sha512-rGhAeXgdM7/ffTJGXT69rCCdTmjDewnFuUZfBQQHTdcEBeWdT5HCGY60y2ytLJr9/Dsu7IntUi5z/w0h6Rjnzw=="
     ],
 
     "@vue/compiler-vue2": [
@@ -2318,53 +2318,53 @@
     ],
 
     "@vue/reactivity": [
-      "@vue/reactivity@3.5.34",
+      "@vue/reactivity@3.5.35",
       "",
-      { "dependencies": { "@vue/shared": "3.5.34" } },
-      "sha512-y9XDjCEuBp+98k+UL5dbYkh57AHU4o6cxZedOPXw3bmrZZYLQsVHguGurq7hVrPCSrQtrnz1f9dssyFr+dMXfQ=="
+      { "dependencies": { "@vue/shared": "3.5.35" } },
+      "sha512-tVc+SsHConvh/Lz64qq1pP3rYArBmK42xonovEcxY74SQtvctZodG/zhq54P5dr38cVuw25d27cPNRdlMidpGQ=="
     ],
 
     "@vue/runtime-core": [
-      "@vue/runtime-core@3.5.34",
+      "@vue/runtime-core@3.5.35",
       "",
       {
-        "dependencies": { "@vue/reactivity": "3.5.34", "@vue/shared": "3.5.34" }
+        "dependencies": { "@vue/reactivity": "3.5.35", "@vue/shared": "3.5.35" }
       },
-      "sha512-mKeBYvu8tcMSLhypAHBmriUFfWXKTCF/23Z4jiCoYK3UtWepkliViNLuR90V9XOyD62mUxs9p1jsrpK3CCGIzw=="
+      "sha512-A/xFNX9loIcWDygeQuNCfKuh0CoYBzxhqEMNah5TSFg9Z53DrFYEN2qi5CU9necjM1OWYegYREUTHmXTmhfXtg=="
     ],
 
     "@vue/runtime-dom": [
-      "@vue/runtime-dom@3.5.34",
+      "@vue/runtime-dom@3.5.35",
       "",
       {
         "dependencies": {
-          "@vue/reactivity": "3.5.34",
-          "@vue/runtime-core": "3.5.34",
-          "@vue/shared": "3.5.34",
+          "@vue/reactivity": "3.5.35",
+          "@vue/runtime-core": "3.5.35",
+          "@vue/shared": "3.5.35",
           "csstype": "^3.2.3"
         }
       },
-      "sha512-e8kZzERmCwUnBRVsgSQlAfrfU2rGoy0FFKPBXSlfEjc/O3KfA7QP0t1/2ZylrbchjmIKB4dPTd07A6WPr0eOrg=="
+      "sha512-odrJ1C391dbGnyDRh8U+rnP7J2amIEzfmRk5vXy7xi3aZhEXofTvpi0T4HJb6jlNqQZTNPR5MPHSB3RHNkIORA=="
     ],
 
     "@vue/server-renderer": [
-      "@vue/server-renderer@3.5.34",
+      "@vue/server-renderer@3.5.35",
       "",
       {
         "dependencies": {
-          "@vue/compiler-ssr": "3.5.34",
-          "@vue/shared": "3.5.34"
+          "@vue/compiler-ssr": "3.5.35",
+          "@vue/shared": "3.5.35"
         },
-        "peerDependencies": { "vue": "3.5.34" }
+        "peerDependencies": { "vue": "3.5.35" }
       },
-      "sha512-nHxmJoTrKsmrkbILRhkC9gY1G3moZbJTqCzDd7DOOzG5KH9oeJ0Unqrff5f9v0pW//jES05ZkJcNtfE8JjOIew=="
+      "sha512-NkebSOYdB97wi8OQcO3HqzZSlymJi/aWsN/7h74OSVhRTm6qGs3Jp3e0rCXynmWwSlKeRrnlIug+ilYoHBmQDA=="
     ],
 
     "@vue/shared": [
-      "@vue/shared@3.5.34",
+      "@vue/shared@3.5.35",
       "",
       {},
-      "sha512-24uqU4OIiX29ryC3MeWid/Xf2fa2EFRUVLb77nRhk+UrTVrh/XiGtFAFmJBAtBRbjwNdsPRP+jj/OL27Eg1NDA=="
+      "sha512-zSbjL7gRXwks2ZQLRGCajBtBXEOXW9Ddhn/HvSdrGkE2dqGnumzW8XtusRrxrE9LvqtiqDXQ+A60Hp6mvdYxfA=="
     ],
 
     "@vueform/multiselect": [
@@ -9142,20 +9142,20 @@
     ],
 
     "vue": [
-      "vue@3.5.34",
+      "vue@3.5.35",
       "",
       {
         "dependencies": {
-          "@vue/compiler-dom": "3.5.34",
-          "@vue/compiler-sfc": "3.5.34",
-          "@vue/runtime-dom": "3.5.34",
-          "@vue/server-renderer": "3.5.34",
-          "@vue/shared": "3.5.34"
+          "@vue/compiler-dom": "3.5.35",
+          "@vue/compiler-sfc": "3.5.35",
+          "@vue/runtime-dom": "3.5.35",
+          "@vue/server-renderer": "3.5.35",
+          "@vue/shared": "3.5.35"
         },
         "peerDependencies": { "typescript": "*" },
         "optionalPeers": ["typescript"]
       },
-      "sha512-WdLBG9gm02OgJIG9axd5Hpx0TFLdzVgfG2evFFu8Rur5O/IoGc5cMjnjh3tPL6GnRGsYvUhBSKVPYVcxRKpMCA=="
+      "sha512-cx89fnr+0kVGHiNFG6y6s0bdjypJRFNZn6x3WPstNdQR1bi1mbB7h4v5IBGTsPJU3nK1+0Iqj3Zf+hZWMieR4Q=="
     ],
 
     "vue-analytics": [
@@ -9918,17 +9918,37 @@
       "sha512-guoy26JQktXPcz+0n3GukWIy/JDNKti9v6VEMu6kV2sYBsWuGiTU8OWdg+ADfUbHg3/3DlqySDe7JmdHrktiww=="
     ],
 
+    "@vue/compiler-core/@babel/parser": [
+      "@babel/parser@7.29.7",
+      "",
+      {
+        "dependencies": { "@babel/types": "^7.29.7" },
+        "bin": "./bin/babel-parser.js"
+      },
+      "sha512-hnORnjP/1P/zFEndoeX+n+t1RwWRJiJpM/jO7FW32Kn9r5+sJB2JWOdYo4L6k78j15eCwY3Gm/7364B1EMwtNg=="
+    ],
+
+    "@vue/compiler-sfc/@babel/parser": [
+      "@babel/parser@7.29.7",
+      "",
+      {
+        "dependencies": { "@babel/types": "^7.29.7" },
+        "bin": "./bin/babel-parser.js"
+      },
+      "sha512-hnORnjP/1P/zFEndoeX+n+t1RwWRJiJpM/jO7FW32Kn9r5+sJB2JWOdYo4L6k78j15eCwY3Gm/7364B1EMwtNg=="
+    ],
+
     "@vue/compiler-sfc/postcss": [
-      "postcss@8.5.14",
+      "postcss@8.5.15",
       "",
       {
         "dependencies": {
-          "nanoid": "^3.3.11",
+          "nanoid": "^3.3.12",
           "picocolors": "^1.1.1",
           "source-map-js": "^1.2.1"
         }
       },
-      "sha512-SoSL4+OSEtR99LHFZQiJLkT59C5B1amGO1NzTwj7TT1qCUgUO6hxOvzkOYxD+vMrXBM3XJIKzokoERdqQq/Zmg=="
+      "sha512-FfR8sjd4em2T6fb3I2MwAJU7HWVMr9zba+enmQeeWFfCbm+UOC/0X4DS8XtpUTMwWMGbjKYP7xjfNekzyGmB3A=="
     ],
 
     "@vue/language-core/@vue/compiler-dom": [
@@ -12272,6 +12292,23 @@
       "sha512-iD3898SR7sWVRHbiQv+sHUtHnMvC1o3nW5rAcqnq3uOn07DSAppZYUkIGslDz6gXC7HfunPe7YVBgoEJASPcHA=="
     ],
 
+    "v-onboarding/vue": [
+      "vue@3.5.34",
+      "",
+      {
+        "dependencies": {
+          "@vue/compiler-dom": "3.5.34",
+          "@vue/compiler-sfc": "3.5.34",
+          "@vue/runtime-dom": "3.5.34",
+          "@vue/server-renderer": "3.5.34",
+          "@vue/shared": "3.5.34"
+        },
+        "peerDependencies": { "typescript": "*" },
+        "optionalPeers": ["typescript"]
+      },
+      "sha512-WdLBG9gm02OgJIG9axd5Hpx0TFLdzVgfG2evFFu8Rur5O/IoGc5cMjnjh3tPL6GnRGsYvUhBSKVPYVcxRKpMCA=="
+    ],
+
     "verror/core-util-is": [
       "core-util-is@1.0.2",
       "",
@@ -12776,6 +12813,30 @@
       "sha512-LHpC8711VFZlDaYUXEBbFBCQ7GS3dVU9mjOhhMhXP6txTV4EhYQg/KGnQuvt/sPAtoUKq7VVUnL6mVtFoL42sA=="
     ],
 
+    "@vue/compiler-core/@babel/parser/@babel/types": [
+      "@babel/types@7.29.7",
+      "",
+      {
+        "dependencies": {
+          "@babel/helper-string-parser": "^7.29.7",
+          "@babel/helper-validator-identifier": "^7.29.7"
+        }
+      },
+      "sha512-4zBIxpPzowiZpusoFkyGVwakdRJUyuH5PxQ/PrqghfdFWWasvnCdPfQXHrenDai+gyLARulZjZowCOj6fjT4pA=="
+    ],
+
+    "@vue/compiler-sfc/@babel/parser/@babel/types": [
+      "@babel/types@7.29.7",
+      "",
+      {
+        "dependencies": {
+          "@babel/helper-string-parser": "^7.29.7",
+          "@babel/helper-validator-identifier": "^7.29.7"
+        }
+      },
+      "sha512-4zBIxpPzowiZpusoFkyGVwakdRJUyuH5PxQ/PrqghfdFWWasvnCdPfQXHrenDai+gyLARulZjZowCOj6fjT4pA=="
+    ],
+
     "@vue/language-core/@vue/compiler-dom/@vue/compiler-core": [
       "@vue/compiler-core@3.5.33",
       "",
@@ -13194,6 +13255,71 @@
       "sha512-Ofn/CTFzRGTTxwpNEs9PP93gXShHcTq255nzRYSKe8AkVpZY7e1fpmTfOyoIvjP5HG7Z2ZM7VS9PPhQGW2pOpw=="
     ],
 
+    "v-onboarding/vue/@vue/compiler-dom": [
+      "@vue/compiler-dom@3.5.34",
+      "",
+      {
+        "dependencies": {
+          "@vue/compiler-core": "3.5.34",
+          "@vue/shared": "3.5.34"
+        }
+      },
+      "sha512-EbF/T++k0e2MMZlJsBhzK8Sgwt0HcIPOhzn1CTB/lv6sQcyk+OWf8YeiLxZp3ro7MbbLcAfAJ6sEvjFWuNgUCw=="
+    ],
+
+    "v-onboarding/vue/@vue/compiler-sfc": [
+      "@vue/compiler-sfc@3.5.34",
+      "",
+      {
+        "dependencies": {
+          "@babel/parser": "^7.29.3",
+          "@vue/compiler-core": "3.5.34",
+          "@vue/compiler-dom": "3.5.34",
+          "@vue/compiler-ssr": "3.5.34",
+          "@vue/shared": "3.5.34",
+          "estree-walker": "^2.0.2",
+          "magic-string": "^0.30.21",
+          "postcss": "^8.5.14",
+          "source-map-js": "^1.2.1"
+        }
+      },
+      "sha512-D/ihr6uZeIt6r+pVZf46RWT1fAsLFMbUP7k8G1VkiiWexriED9GrX3echHd4Abbt17zjlfiFJ8z7a3BxZOPNjg=="
+    ],
+
+    "v-onboarding/vue/@vue/runtime-dom": [
+      "@vue/runtime-dom@3.5.34",
+      "",
+      {
+        "dependencies": {
+          "@vue/reactivity": "3.5.34",
+          "@vue/runtime-core": "3.5.34",
+          "@vue/shared": "3.5.34",
+          "csstype": "^3.2.3"
+        }
+      },
+      "sha512-e8kZzERmCwUnBRVsgSQlAfrfU2rGoy0FFKPBXSlfEjc/O3KfA7QP0t1/2ZylrbchjmIKB4dPTd07A6WPr0eOrg=="
+    ],
+
+    "v-onboarding/vue/@vue/server-renderer": [
+      "@vue/server-renderer@3.5.34",
+      "",
+      {
+        "dependencies": {
+          "@vue/compiler-ssr": "3.5.34",
+          "@vue/shared": "3.5.34"
+        },
+        "peerDependencies": { "vue": "3.5.34" }
+      },
+      "sha512-nHxmJoTrKsmrkbILRhkC9gY1G3moZbJTqCzDd7DOOzG5KH9oeJ0Unqrff5f9v0pW//jES05ZkJcNtfE8JjOIew=="
+    ],
+
+    "v-onboarding/vue/@vue/shared": [
+      "@vue/shared@3.5.34",
+      "",
+      {},
+      "sha512-24uqU4OIiX29ryC3MeWid/Xf2fa2EFRUVLb77nRhk+UrTVrh/XiGtFAFmJBAtBRbjwNdsPRP+jj/OL27Eg1NDA=="
+    ],
+
     "vue-unicons/vue/@vue/compiler-sfc": [
       "@vue/compiler-sfc@2.7.16",
       "",
@@ -13411,6 +13537,34 @@
       "sha512-lRfVq8fE8gz6QMBuDM6a+LO3IAzTi05H6gCVaUpir2E1Rwpo4ZUog45KpNXKC/Mn3Yb9UDuHumeFTo9iV/D9FQ=="
     ],
 
+    "@vue/compiler-core/@babel/parser/@babel/types/@babel/helper-string-parser": [
+      "@babel/helper-string-parser@7.29.7",
+      "",
+      {},
+      "sha512-Pb5ijPrZ89GDH8223L4UP8i6QApWxs04RbPQJTeWDV0/keR2E36MeKnyr6LYmUUvqRRI+Iv87SuF1W6ErINzYw=="
+    ],
+
+    "@vue/compiler-core/@babel/parser/@babel/types/@babel/helper-validator-identifier": [
+      "@babel/helper-validator-identifier@7.29.7",
+      "",
+      {},
+      "sha512-qehxGkRj55h/ff8EMaJ+cYhyaKlHIxqYDn682wQD7RNp9UujOQsHog2uS0r2vzr4pW+sXf90NeeayjcNaX3fFg=="
+    ],
+
+    "@vue/compiler-sfc/@babel/parser/@babel/types/@babel/helper-string-parser": [
+      "@babel/helper-string-parser@7.29.7",
+      "",
+      {},
+      "sha512-Pb5ijPrZ89GDH8223L4UP8i6QApWxs04RbPQJTeWDV0/keR2E36MeKnyr6LYmUUvqRRI+Iv87SuF1W6ErINzYw=="
+    ],
+
+    "@vue/compiler-sfc/@babel/parser/@babel/types/@babel/helper-validator-identifier": [
+      "@babel/helper-validator-identifier@7.29.7",
+      "",
+      {},
+      "sha512-qehxGkRj55h/ff8EMaJ+cYhyaKlHIxqYDn682wQD7RNp9UujOQsHog2uS0r2vzr4pW+sXf90NeeayjcNaX3fFg=="
+    ],
+
     "cacache/glob/minimatch/brace-expansion": [
       "brace-expansion@2.1.0",
       "",
@@ -13590,6 +13744,89 @@
       "",
       {},
       "sha512-p92if5Nz619I0w+akJrLZH0MX0Pb5DX39XOwQTtXSdQQOaYH03S1uIQp4mhOZtAXrxq4ViO67YTiLBo2638o9A=="
+    ],
+
+    "v-onboarding/vue/@vue/compiler-dom/@vue/compiler-core": [
+      "@vue/compiler-core@3.5.34",
+      "",
+      {
+        "dependencies": {
+          "@babel/parser": "^7.29.3",
+          "@vue/shared": "3.5.34",
+          "entities": "^7.0.1",
+          "estree-walker": "^2.0.2",
+          "source-map-js": "^1.2.1"
+        }
+      },
+      "sha512-s9cLyK5mLcvZ4Agva5QgRsQyLKvts9WbU9DB6NqiZkkGEdwmcEiylj5Jbwkp680drF/NNCV8OlAJSe+yMLxaJw=="
+    ],
+
+    "v-onboarding/vue/@vue/compiler-sfc/@vue/compiler-core": [
+      "@vue/compiler-core@3.5.34",
+      "",
+      {
+        "dependencies": {
+          "@babel/parser": "^7.29.3",
+          "@vue/shared": "3.5.34",
+          "entities": "^7.0.1",
+          "estree-walker": "^2.0.2",
+          "source-map-js": "^1.2.1"
+        }
+      },
+      "sha512-s9cLyK5mLcvZ4Agva5QgRsQyLKvts9WbU9DB6NqiZkkGEdwmcEiylj5Jbwkp680drF/NNCV8OlAJSe+yMLxaJw=="
+    ],
+
+    "v-onboarding/vue/@vue/compiler-sfc/@vue/compiler-ssr": [
+      "@vue/compiler-ssr@3.5.34",
+      "",
+      {
+        "dependencies": {
+          "@vue/compiler-dom": "3.5.34",
+          "@vue/shared": "3.5.34"
+        }
+      },
+      "sha512-cDtTHKibkThKGHH1SP+WdccquNRYQDFH6rRjQCqT9G2ltFAfoR5pUftpab/z+aM5mW9HLLVQW7hfKKQe/1GBeQ=="
+    ],
+
+    "v-onboarding/vue/@vue/compiler-sfc/postcss": [
+      "postcss@8.5.14",
+      "",
+      {
+        "dependencies": {
+          "nanoid": "^3.3.11",
+          "picocolors": "^1.1.1",
+          "source-map-js": "^1.2.1"
+        }
+      },
+      "sha512-SoSL4+OSEtR99LHFZQiJLkT59C5B1amGO1NzTwj7TT1qCUgUO6hxOvzkOYxD+vMrXBM3XJIKzokoERdqQq/Zmg=="
+    ],
+
+    "v-onboarding/vue/@vue/runtime-dom/@vue/reactivity": [
+      "@vue/reactivity@3.5.34",
+      "",
+      { "dependencies": { "@vue/shared": "3.5.34" } },
+      "sha512-y9XDjCEuBp+98k+UL5dbYkh57AHU4o6cxZedOPXw3bmrZZYLQsVHguGurq7hVrPCSrQtrnz1f9dssyFr+dMXfQ=="
+    ],
+
+    "v-onboarding/vue/@vue/runtime-dom/@vue/runtime-core": [
+      "@vue/runtime-core@3.5.34",
+      "",
+      {
+        "dependencies": { "@vue/reactivity": "3.5.34", "@vue/shared": "3.5.34" }
+      },
+      "sha512-mKeBYvu8tcMSLhypAHBmriUFfWXKTCF/23Z4jiCoYK3UtWepkliViNLuR90V9XOyD62mUxs9p1jsrpK3CCGIzw=="
+    ],
+
+    "v-onboarding/vue/@vue/server-renderer/@vue/compiler-ssr": [
+      "@vue/compiler-ssr@3.5.34",
+      "",
+      {
+        "dependencies": {
+          "@vue/compiler-dom": "3.5.34",
+          "@vue/shared": "3.5.34"
+        }
+      },
+      "sha512-cDtTHKibkThKGHH1SP+WdccquNRYQDFH6rRjQCqT9G2ltFAfoR5pUftpab/z+aM5mW9HLLVQW7hfKKQe/1GBeQ=="
     ],
 
     "vue-unicons/vue/@vue/compiler-sfc/prettier": [
