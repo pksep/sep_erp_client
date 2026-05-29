@@ -31,9 +31,9 @@ const mapScladFlagsToMenuIndicators = (
       deficitMaterials: flags.materialDeficit
     },
     orders: {
-      suppliers: false,
+      suppliers: flags.deliveries,
       transit: false,
-      warehouseReceipts: flags.deliveries,
+      warehouseReceipts: false,
       stockOrderMetalworking: flags.metaloworking,
       stockOrderAssembly: flags.assembleSclad
     },
