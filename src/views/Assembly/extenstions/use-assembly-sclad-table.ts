@@ -83,7 +83,7 @@ export const useAssembleScladTable = (): {
 
     return {
       ...defaultObject,
-      orderedByPz: item?.cbed?.orderedByPz || 0,
+      orderedByPz: item?.actualCountByProduction || 0,
       orderDemand: getNeeds,
       deficit: item?.cbed?.deficit,
       countOfSclad: item?.cbed?.quantity,
