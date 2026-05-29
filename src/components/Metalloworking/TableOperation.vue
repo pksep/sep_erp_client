@@ -633,6 +633,9 @@
             :date-execute="item.prevOperation.dateExecute"
             :execution-time="item.prevOperation.executionTime"
             :finished-count="item.prevOperation.complited"
+            :is-correct-date="item.nextOperation.isCorrectDate"
+            :is-has-material="item.nextOperation.isHasMaterial"
+            :is-show-material-info="Boolean(item.prevOperation)"
             :main-time="item.prevOperation.mainTime"
             @click.stop="handleClickNewOperation(item.prevOperation)"
           >
@@ -751,6 +754,9 @@
             :date-execute="item.nextOperation.dateExecute"
             :execution-time="item.nextOperation.executionTime"
             :finished-count="item.nextOperation.complited"
+            :is-correct-date="item.nextOperation.isCorrectDate"
+            :is-has-material="item.nextOperation.isHasMaterial"
+            :is-show-material-info="!item.prevOperation"
             :main-time="item.nextOperation.mainTime"
             @click.stop="handleClickNewOperation(item.nextOperation)"
           >

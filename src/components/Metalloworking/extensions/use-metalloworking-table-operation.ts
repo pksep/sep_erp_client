@@ -439,6 +439,13 @@ const useMetalloworkingTableOperation = (
       }
     }
 
+    let isCorrectDate = true;
+    if (operation.planReadyDate && operation.calculateNeedsTime) {
+      isCorrectDate =
+        new Date(operation.planReadyDate).getTime() >
+        new Date(operation.calculateNeedsTime).getTime();
+    }
+
     return {
       id: operation.id,
       typeOperationId: operation.tOperationId,
@@ -447,9 +454,10 @@ const useMetalloworkingTableOperation = (
       complited,
       mainTime: operation.mainTime,
       executionTime: worksHors(operation, total - complited),
-      isCorrectDate: operation.isCorrectDate,
+      isCorrectDate: isCorrectDate,
       dateExecute: operation.calculateNeedsTime,
-      startTime: operation.startTime
+      isCorrectDate: new Date(operation.planReadyDate),
+      isHasMaterial: item.isHasMaterial
     };
   };
 
