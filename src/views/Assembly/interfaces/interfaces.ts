@@ -6,6 +6,8 @@ export interface AssembleTableBodyItem {
   id?: number;
   cbedId?: number;
   discontinued?: boolean;
+  attention?: boolean;
+  isOrderedByStockOrder?: boolean;
   image: string;
   type?: IzdType;
   designation: string;

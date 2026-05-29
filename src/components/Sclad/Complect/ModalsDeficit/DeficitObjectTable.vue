@@ -107,6 +107,7 @@
             :data-testid="`${dataTestid}-Row-Name-NameCell`"
             :description="item.description"
             :discontinued="item.discontinued"
+            :is-ordered-by-stock-order="item.isOrderedByStockOrder"
           >
             {{ item.name }}
           </TableNameCell>

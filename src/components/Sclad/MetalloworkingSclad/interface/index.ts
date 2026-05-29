@@ -32,6 +32,7 @@ export interface IMetalloworkingScladExtensionTableItem
   description: string;
   attention: boolean;
   discontinued: boolean;
+  isOrderedByStockOrder?: boolean;
 }
 
 export interface IMetalloworkinScladTableItemWithActions

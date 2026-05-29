@@ -429,7 +429,8 @@ const useDeficitMaterialTable = (
       description: material.description,
       primaryUnitId: unit.unitTypeId,
       unitItems: units,
-      originUnits: material.units_measurement
+      originUnits: material.units_measurement,
+      isOrderedByStockOrder: material.isOrderedByStockOrder
     };
   };
 

@@ -637,7 +637,8 @@ const renderNameCell = (data: OperationRenderData): VNodeChild =>
           {
             attention: data.item?.entity?.attention,
             description: data.item?.entity?.description,
-            discontinued: data.item.entity?.discontinued
+            discontinued: data.item.entity?.discontinued,
+            isOrderedByStockOrder: data.item?.isOrderedByStockOrder
           },
           {
             default: () => data.item.entity?.name

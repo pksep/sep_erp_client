@@ -701,19 +701,23 @@
                     @click.stop="openIzd(assemble)"
                     @mousedown.stop
                   >
-                    <button
-                      class="none link"
-                      :data-testid="`${'AssemblySclad'}-TableBody-Name`"
-                      @click.stop="openIzd(assemble)"
-                      @keyup.enter="openIzd(assemble)"
+                    <TableNameCell
+                      :attention="assemble.attention"
+                      :description="assemble.description"
+                      :discontinued="assemble.discontinued"
+                      :is-ordered-by-stock-order="
+                        assemble.isOrderedByStockOrder
+                      "
                     >
-                      {{ assemble.name }}
-                    </button>
-                    <AlertTriangle
-                      v-if="assemble.attention"
-                      :text="assemble.description"
-                    />
-                    <DiscontinuedIcon v-if="assemble.discontinued" />
+                      <button
+                        class="none link"
+                        :data-testid="`${'AssemblySclad'}-TableBody-Name`"
+                        @click.stop="openIzd(assemble)"
+                        @keyup.enter="openIzd(assemble)"
+                      >
+                        {{ assemble.name }}
+                      </button>
+                    </TableNameCell>
                   </YTableTd>
 
                   <!-- Заказано по ПЗ -->
@@ -1077,12 +1081,11 @@ import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import TableImage from '@/UI/TableImage.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 import {
   AssembleIzdEnum,

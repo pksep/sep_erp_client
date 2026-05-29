@@ -285,7 +285,6 @@
 
     <ModalDetal
       :id="state.selectedId"
-      :key="state.keyModal"
       :data-testid="`${dataTestid}-ModalDetal`"
       :open="state.isShowDetalModal"
       @unmount-close="unmountCloseModal"
@@ -486,7 +485,6 @@ const state = reactive({
   isShowOrdersModal: false,
   isShowMarkModal: false,
   isShowOperationByPtModal: false,
-  keyModal: 0,
   searchValue: props.searchValue
 });
 
@@ -663,6 +661,7 @@ function renderNameCell(data: {
             attention: data.position.attention,
             description: data.position.description,
             discontinued: data.position.discontinued,
+            isOrderedByStockOrder: data.position.isOrderedByStockOrder,
             dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdName-TableNameCell`
           },
           {
@@ -1905,14 +1904,12 @@ const handleClickName = (item: IExecutiveContentItem) => {
       state.isShowDetalModal = true;
       break;
   }
-  state.keyModal++;
 };
 
 const handleClickOperation = (item: IExecutiveContentItem) => {
   state.selectedId = item.id;
   if (item.productionOperationType === ProductionOperationType.metalworking) {
     state.isShowMetalloworkingOperationModal = true;
-    state.keyModal++;
   }
   if (item.productionOperationType === ProductionOperationType.assembly) {
     state.isShowAssembleOperationModal = true;
@@ -1955,7 +1952,6 @@ const handleClickCreateMark = (item: IExecutiveContentItem) => {
 
   state.selectedMarkItem = item;
   state.isShowMarkModal = true;
-  state.keyModal++;
 };
 
 const handleClickMark = (item: IExecutiveContentItem, mark: IExecutiveMark) => {

@@ -299,7 +299,7 @@
                     data-testid="ModalShipmentsToIzed-TheadSclad-Colvo"
                     data-tour-id="ModalShipmentsToIzed-TheadSclad-Colvo"
                   >
-                    {{ $tt('orderList.table.headers.countProduct') }}
+                    Кол-во сущностей на заказ
                   </YTableTh>
 
                   <YTableTh

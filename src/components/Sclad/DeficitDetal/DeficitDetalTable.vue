@@ -318,6 +318,7 @@
               :attention="detal.attention"
               :description="detal.description"
               :discontinued="detal.discontinued"
+              :is-ordered-by-stock-order="detal.isOrderedByStockOrder"
             >
               {{ detal.name }}
             </TableNameCell>

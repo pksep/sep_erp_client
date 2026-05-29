@@ -509,6 +509,7 @@ const useMetalloworkinTable = (options?: {
       waste,
       attention: item.detal?.attention || false,
       discontinued: item?.detal?.discontinued || false,
+      isOrderedByStockOrder: item?.isOrderedByStockOrder,
       workpieceParameters: workpieceParameters,
       operations: item?.tech_process?.operations?.length || 0,
       dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),

@@ -347,6 +347,7 @@ const useMetalloworkinScladTable = (options?: {
     }
   ): IMetalloworkingScladExtensionTableItem => {
     let productionOperationPos: ModelProductionOperationPos[] = [];
+
     if (item.production_task) {
       const tasks = item.production_task?.[0].production_operation_pos.filter(
         pos => pos.metall_id === item.id
@@ -367,6 +368,7 @@ const useMetalloworkinScladTable = (options?: {
       dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       discontinued: item?.detal?.discontinued || false,
       attention: item?.detal?.attention || false,
+      isOrderedByStockOrder: item?.isOrderedByStockOrder,
       description: item?.detal?.description || '',
       demand: item?.detal?.deficit_by_sclad || 0,
       designation: item?.detal?.designation || '-',

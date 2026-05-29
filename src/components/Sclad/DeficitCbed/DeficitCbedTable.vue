@@ -294,6 +294,7 @@
               :data-testid="`${dataTestid}-Row${cbed.id}-TdName-TableNameCell`"
               :description="cbed.description"
               :discontinued="cbed.discontinued"
+              :is-ordered-by-stock-order="cbed.isOrderedByStockOrder"
             >
               {{ cbed.name }}
             </TableNameCell>

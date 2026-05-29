@@ -13,6 +13,7 @@ import {
   ITableEmit,
   ITableItemPopover,
   ITableItemSelected,
+  ITableItemState,
   ITableLoadProps,
   ITableProps,
   ITableSelectEmit,
@@ -23,6 +24,7 @@ import {
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
+import { IShortOperationItem } from '@/components/ProductionTask/interface';
 
 export interface IModalOperationPathMetaloworkingProps
   extends IYModal,
@@ -67,14 +69,6 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
   setResponsibleUsers?: boolean;
 }
 
-export interface IShortOperationItem {
-  id: number;
-  tOperationId: number;
-  name: string;
-  total?: number;
-  complited?: number;
-}
-
 export interface IMetalloworkingTableOperationItem {
   number: number;
   image: string;
@@ -106,6 +100,7 @@ export interface IMetalloworkingTableOperationItemExtenasion
   descriptions: string;
   attention: boolean;
   discontinued: boolean;
+  isOrderedByStockOrder?: boolean;
   documents: ModelDocuments[];
   statusBadgesType: 'blue' | 'orange' | 'green';
 }
@@ -157,10 +152,10 @@ export interface IMetalloworkingTableItem {
 }
 
 export interface IMetalloworkingExtensionTableItem
-  extends Omit<IMetalloworkingTableItem, 'number'> {
+  extends Omit<IMetalloworkingTableItem, 'number'>,
+    ITableItemState {
   id: number;
-  attention: boolean;
-  discontinued: boolean;
+  isOrderedByStockOrder?: boolean;
   entityId: number;
   description: string;
   documents: ModelDocuments[];

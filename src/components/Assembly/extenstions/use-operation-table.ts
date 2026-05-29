@@ -185,6 +185,7 @@ export const useOperationTable = () => {
         executor: getUserById(mark?.user_id ?? mark?.user?.id, users),
         description: mark?.description
       })),
+      isOrderedByStockOrder: item?.isOrderedByStockOrder,
       description: item?.entity?.description,
       current: {
         id: item?.current?.id,

@@ -316,16 +316,15 @@ import {
   tablesEnumConfig,
   metalDeficitByAssembleTableConfig
 } from '@pksep/zod-shared';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import {
   IOperationTabelProps,
   IOperationTableEmit
 } from '@/components/OnlineBoard/interfaces/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { showMessage } from '@/utils';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
@@ -654,15 +653,19 @@ const renderNameCell = (data: OperationTableRenderData): VNodeChild =>
       onClick: () => openModal(data.item.detalId)
     },
     {
-      default: () => [
-        data.item.detalName,
-        data.item?.entity?.attention
-          ? h(AlertTriangle, {
-              text: data.item?.entity?.description
-            })
-          : '',
-        data.item.entity?.discontinued ? h(DiscontinuedIcon) : ''
-      ]
+      default: () =>
+        h(
+          TableNameCell,
+          {
+            attention: data.item?.entity?.attention,
+            description: data.item?.entity?.description,
+            discontinued: data.item.entity?.discontinued,
+            isOrderedByStockOrder: data.item?.isOrderedByStockOrder
+          },
+          {
+            default: () => data.item.detalName
+          }
+        )
     }
   );
 
