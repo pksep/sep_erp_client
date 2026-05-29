@@ -1,5 +1,5 @@
 <template>
-  <Tooltip
+  <YTooltip
     class="not-exist-warehouse-date"
     :hint="tooltip"
     :position="positionTooltip"
@@ -10,7 +10,7 @@
       name="error-alert"
       width="14"
     />
-  </Tooltip>
+  </YTooltip>
 </template>
 
 <script setup lang="ts">
