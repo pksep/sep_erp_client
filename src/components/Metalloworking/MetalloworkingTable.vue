@@ -648,7 +648,7 @@ const renderCalculatedTimeCell = (data: MetalloworkingTableRenderData) =>
     TableTd,
     {
       class: [
-        'metalloworking-table__td center',
+        'metalloworking-table__td  center',
         getAlertDateClass(
           data.item.calculateNeedsTime,
           data.item.calculatedCreateTime
@@ -1404,7 +1404,7 @@ th.metalloworking-table__th {
 }
 
 .metalloworking-table__th_calculate-needs-time {
-  width: 120px;
+  width: 140px;
 }
 
 .metalloworking-table__th_workpieces {
