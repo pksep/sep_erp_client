@@ -22,6 +22,7 @@ import {
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
+import { IShortOperationItem } from '@/components/ProductionTask/interface';
 
 export interface IModalOperationPathMetaloworkingProps
   extends IYModal,
@@ -64,14 +65,6 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
   name_operaiton?: string;
   filterByIds?: number[];
   setResponsibleUsers?: boolean;
-}
-
-export interface IShortOperationItem {
-  id: number;
-  tOperationId: number;
-  name: string;
-  total?: number;
-  complited?: number;
 }
 
 export interface IMetalloworkingTableOperationItem {

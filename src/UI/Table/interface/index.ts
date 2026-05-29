@@ -30,6 +30,7 @@ export interface ITableTdOperationExtensionProps
   isCorrectDate?: boolean;
   isShowMaterialInfo?: boolean;
   isHasMaterial?: boolean;
+  positionTooltip?: string;
 }
 
 export interface ITableTdOperationEmit {
