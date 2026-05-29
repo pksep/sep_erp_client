@@ -19,6 +19,7 @@ export interface ITaskByEquipmentTableOptions {
 }
 
 export interface ITaskByEquipmentResponse {
+  count?: number;
   equipment?: ModelEquipment;
   positions?: TaskByEquipmentPosition[];
   totalData?: ITotalTimeData;

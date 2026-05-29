@@ -12,6 +12,7 @@ import { showMessage } from '@/utils';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { IRangeForDatePicker } from '@/utils/interface';
+import { handleScroll } from '@/utils/pagination';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import { isClientError } from '@pksep/reqi';
 import {
@@ -53,6 +54,7 @@ const createEmptyTotalInfo = (): IExecutiveBodyTotalProps => {
 const createEmptyResponse = (): ITaskByEquipmentResponse => {
   // equipment.name нужен для заголовка страницы до первой загрузки.
   return {
+    count: 0,
     equipment: { name: '' } as ModelEquipment,
     positions: [],
     totalData: {
@@ -239,13 +241,19 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
 
   const state = reactive<{
     data: ITaskByEquipmentResponse;
+    isScrolling: boolean;
+    itemsCount: number;
     loader: boolean;
+    page: number;
     searchString: string;
     tasks: IExecutiveTableItem[];
     totalInfo: IExecutiveBodyTotalProps;
   }>({
     data: createEmptyResponse(),
+    isScrolling: false,
+    itemsCount: 0,
     loader: false,
+    page: 0,
     searchString: options.filters.q || '',
     tasks: [],
     totalInfo: createEmptyTotalInfo()
@@ -300,32 +308,54 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     // Без оборудования запрос не имеет смысла.
     if (!equipmentId) return;
 
-    // Получаем данные только для фильтра расчета текущего accordion.
-    state.data = await fetchGetTaskByEquipment({
+    // Локальная переменная позволяет передать page без расширения shared DTO-типа.
+    const requestData = {
       equipmentId,
       taskId: getTaskId(),
       range: range.value,
+      page: state.page,
       searchString: state.searchString,
       workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter
-    });
+    };
+
+    // Получаем данные только для фильтра расчета текущего accordion.
+    state.data = await fetchGetTaskByEquipment(requestData);
+
+    // count приходит с API для остановки бесконечной прокрутки.
+    state.itemsCount = state.data.count || 0;
   };
 
   /**
-   * Заполняет строки таблицы по последнему ответу API.
+   * Добавляет строки таблицы по последнему ответу API.
    * @param equipmentId - Id оборудования из маршрута.
    */
   const setData = async (equipmentId: number): Promise<void> => {
     // Сначала обновляем сырой ответ.
     await getData(equipmentId);
 
-    // Затем маппим позиции в формат таблицы.
-    state.tasks =
+    // Затем добавляем преобразованные позиции к уже загруженным строкам.
+    state.tasks = state.tasks.concat(
       state.data.positions?.map(item =>
         getTaskByEquipmentItem(item, state.data.equipment as ModelEquipment)
-      ) || [];
+      ) || []
+    );
 
     // Итоги соответствуют текущему набору фильтров.
     setTotalTime();
+  };
+
+  /**
+   * Сбрасывает данные пагинации.
+   */
+  const clearPagination = (): void => {
+    // Очищаем строки текущей таблицы.
+    state.tasks = [];
+
+    // Сбрасываем общее количество строк.
+    state.itemsCount = 0;
+
+    // Возвращаем загрузку к первой странице.
+    state.page = 0;
   };
 
   /**
@@ -337,12 +367,47 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       // Loader включается только для этой таблицы.
       state.loader = true;
 
-      // Загружаем свежие данные.
+      // Новая загрузка всегда начинается с первой страницы.
+      clearPagination();
+
+      // Загружаем первую страницу свежих данных.
       await setData(equipmentId);
     } finally {
       // Снимаем loader при любом результате запроса.
       state.loader = false;
     }
+  };
+
+  /**
+   * Подгружает следующую страницу данных.
+   */
+  const paginationFetch = async (): Promise<void> => {
+    try {
+      // Переходим к следующей странице.
+      state.page += 1;
+
+      // Загружаем следующую страницу текущего оборудования.
+      await setData(Number(route.params.equipmentId));
+    } catch {
+      // При ошибке возвращаем номер страницы назад.
+      state.page -= 1;
+    }
+  };
+
+  /**
+   * Обрабатывает scroll таблицы и запускает пагинацию.
+   * @param event - Scroll event из таблицы.
+   */
+  const callPagination = (event: Event): void => {
+    // Общий helper сам проверяет достижение нижней границы.
+    handleScroll({
+      event,
+      fetchFunction: paginationFetch,
+      itemsCount: state.itemsCount,
+      itemsLength: state.tasks.length,
+      state,
+      scrollElement: '.scroll-wrapper__slot'
+    });
   };
 
   /**
@@ -422,14 +487,15 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     // Возвращаем сырой ответ к начальному состоянию.
     state.data = createEmptyResponse();
 
-    // Очищаем строки таблицы.
-    state.tasks = [];
+    // Сбрасываем строки и пагинацию.
+    clearPagination();
 
     // Сбрасываем итоги футера.
     state.totalInfo = createEmptyTotalInfo();
   };
 
   return {
+    callPagination,
     changeEquipment,
     handleRange,
     handleSearch,

@@ -4,6 +4,7 @@
     class="executive-table"
     :column-count="dynamicCountColumn"
     :data-testid
+    @unmount-scroll="$emit('unmount-scroll', $event)"
   >
     <template #colspan>
       <!-- drag -->

@@ -129,6 +129,7 @@
                   "
                   @unmount-change-idx="unmountChangeIndex"
                   @unmount-search="automaticTable.handleSearch"
+                  @unmount-scroll="automaticTable.callPagination"
                 />
 
                 <YButton
@@ -203,6 +204,7 @@
                   "
                   @unmount-change-idx="unmountChangeIndex"
                   @unmount-search="operationTable.handleSearch"
+                  @unmount-scroll="operationTable.callPagination"
                 />
 
                 <YButton
