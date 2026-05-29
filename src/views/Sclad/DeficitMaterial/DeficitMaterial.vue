@@ -92,6 +92,7 @@
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
                 @unmount-select="unmountSelectItems"
+                @unmount-sort="unmountChangeSortTh"
               />
             </div>
           </div>
@@ -195,6 +196,7 @@ const {
   typeEntityLabel,
   getTableMaterialDeficitItem,
   unmountChangeStatusWorking,
+  unmountChangeSortTh,
   unmountChangeEntityType,
   unmountChangeEntitySubType,
   unmountSelectOrderFilter,

@@ -49,13 +49,19 @@
           Наименование
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortedThColumns[
+              ProductionPlanSortField.warehouseReadinessDate
+            ].sortDesc
+          "
           class="deficit-material-table__th deficit-material-table__th_date-warehouse"
           data-tour-id="DeficitMaterialTable-DateReady"
           :data-testid="`${dataTestid}-HeadRow-DateWarehouseTh`"
+          @unmount-change="handleChangeSortTh"
         >
           Дата плановой готовности склада
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="deficit-material-table__th deficit-material-table__th_date-shipment"
@@ -284,7 +290,7 @@
               class="deficit-material-table__td center"
               :rowspan="item.unitItems?.length + 1"
             >
-              -
+              {{ item.warehouseReadinessDate }}
             </YTableTd>
 
             <!-- Дата плановой отгрузки -->
@@ -443,8 +449,15 @@ import {
   IDeficitMaterialUnitItem
 } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
+import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import { EntityTypes, IzdType } from '@pksep/zod-shared';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import {
+  EntityTypes,
+  IzdType,
+  ProductionPlanSortField
+} from '@pksep/zod-shared';
 import {
   computed,
   defineAsyncComponent,
@@ -488,6 +501,10 @@ const state = reactive<{
   isShowDescriptionModal: boolean;
   searchValue: string;
   description: string;
+  sortedThColumns: Record<
+    TWarehouseReadinessSortField,
+    ITableSortThItem<TWarehouseReadinessSortField>
+  >;
 }>({
   items: [],
   isAllSelected: false,
@@ -498,7 +515,13 @@ const state = reactive<{
   isShowOrderModal: false,
   isShowDescriptionModal: false,
   searchValue: props.searchValue || '',
-  description: ''
+  description: '',
+  sortedThColumns: {
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.warehouseReadinessDate
+    }
+  }
 });
 
 const isAllSelectDiabled = computed(() => {
@@ -526,6 +549,14 @@ const unmountCloseModal = (): void => {
 
 const unmountSearch = (value: string): void => {
   emits('unmount-search', value);
+};
+
+/**
+ * Передает выбранные правила сортировки родительскому компоненту.
+ */
+const handleChangeSortTh = (): void => {
+  // Отправляем массив правил в том же формате, который принимает API.
+  emits('unmount-sort', Object.values(state.sortedThColumns));
 };
 
 const handleClickOnName = (material: IDeficitMaterialItemWithActions): void => {

@@ -54,6 +54,7 @@
             @unmount-scroll="callPagination"
             @unmount-search="unmountSearch"
             @unmount-select="unmountSelectCbeds"
+            @unmount-sort="unmountChangeSortTh"
           />
         </section>
 
@@ -134,6 +135,7 @@ const {
   unmountDeleteStockOrder,
   unmountDeleteStockOrderItem,
   unmountChangeStatusWorking,
+  unmountChangeSortTh,
   unmountChangeTypeOrderFilter,
   unmountSelectOrderFilter
 } = useDeficitCbedTable({
