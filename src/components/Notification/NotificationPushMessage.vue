@@ -159,9 +159,8 @@ const unmountCloseModal = (): void => {
   top: calc(60px + 14px);
   left: calc(100vw - 548px);
   display: flex;
-  z-index: 10;
+  z-index: 20;
   width: 527px;
-  z-index: 8;
   flex-direction: column;
   gap: 10px;
 }

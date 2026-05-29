@@ -6,8 +6,10 @@ import { IDeficitCbedItem } from '@/components/Sclad/DeficitCbed/interface/inter
 import useFilters from '@/extensions/filters/use-filter';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
+import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import { handleScroll } from '@/utils/pagination';
 import { getTimeFromHour } from '@/utils/time';
 import {
@@ -18,6 +20,7 @@ import {
   ModelStockOrderItem,
   moreMinusNum,
   OrderTypeEnum,
+  ProductionPlanSortField,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import { nextTick, reactive, watch } from 'vue';
@@ -54,6 +57,7 @@ const useDeficitCbedTable = (
     isCanFetch: boolean;
     isPaginating: boolean;
     loader: boolean;
+    sortedThColumns: ITableSortThItem<TWarehouseReadinessSortField>[];
   }>({
     searchValue: options?.filters?.searchValue || '',
     page: 0,
@@ -72,6 +76,12 @@ const useDeficitCbedTable = (
     isCanFetch: false,
     isPaginating: false,
     loader: false,
+    sortedThColumns: [
+      {
+        sortDesc: undefined,
+        sortField: ProductionPlanSortField.warehouseReadinessDate
+      }
+    ],
     optionsWorking: [
       {
         label: 'Заказано',
@@ -106,7 +116,8 @@ const useDeficitCbedTable = (
       () => state.searchValue,
       () => state.statusWorking,
       () => state.stockIds,
-      () => state.shipmentsIds
+      () => state.shipmentsIds,
+      () => state.sortedThColumns
     ],
     async () => {
       setPath();
@@ -147,6 +158,17 @@ const useDeficitCbedTable = (
 
   const unmountChangeStatusWorking = (value: statusWorkingsDeficit[]): void => {
     state.statusWorking = value[0] || statusWorkingsDeficit.all;
+  };
+
+  /**
+   * Обрабатывает изменение сортировки таблицы.
+   * @param items правила сортировки, выбранные в заголовке таблицы
+   */
+  const unmountChangeSortTh = async (
+    items: ITableSortThItem<TWarehouseReadinessSortField>[]
+  ): Promise<void> => {
+    // Сохраняем выбранные правила, чтобы следующий запрос ушел с актуальной сортировкой.
+    state.sortedThColumns = items;
   };
 
   const fetchCbedDeficit = async (): Promise<
@@ -236,11 +258,13 @@ const useDeficitCbedTable = (
     const func = async (): Promise<IResponseRowsPagination<ModelCbed>> => {
       const res = await fetchPaginateDeficit({
         statusWorking: state.statusWorking,
-        statusDeficit: enumDeficit.all,
         cbedIds: cbedIds || [],
         shipmentIds: shipmentsIds || [],
         searchString: state.searchValue,
-        page: state.page
+        page: state.page,
+        sort: state.sortedThColumns.filter(
+          column => column.sortDesc !== undefined
+        )
       });
 
       state.items = state.items.concat(res.rows.map(getDeficiCbedItem));
@@ -494,6 +518,7 @@ const useDeficitCbedTable = (
     unmountDeleteStockOrderItem,
     unmountDeleteStockOrder,
     unmountChangeStatusWorking,
+    unmountChangeSortTh,
     unmountSelectOrderFilter,
     unmountChangeTypeOrderFilter
   };

@@ -56,9 +56,23 @@ const useDelivery = () => {
     return res || [];
   };
 
+  /**
+   * Переносит поставку в архив
+   * @param id
+   * @returns
+   */
+  const fetchBannedDelivery = async (id: number): Promise<ModelDeliveries> => {
+    const res = await serverApi.delete(`/deliveries/banned/${id}`, {
+      parsed: true
+    });
+
+    return res;
+  };
+
   return {
     fetchNewDeliveries,
-    fetchDeliveriesByCompany
+    fetchDeliveriesByCompany,
+    fetchBannedDelivery
   };
 };
 

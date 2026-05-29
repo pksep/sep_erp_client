@@ -81,6 +81,11 @@
       <template v-for="(task, idx) of tasks" :key="task.id">
         <YTableRow
           class="table-pt-by-entity__row table-pt-by-entity__row_pt"
+          :class="{
+            'table-pt-by-entity__row_not-deficit': task.items.every(
+              item => item.deficit === 0
+            )
+          }"
           :data-testid="`${dataTestid}-Row${task.id}`"
         >
           <!-- № -->
@@ -134,6 +139,9 @@
           v-for="item in task.items"
           :key="`${task.id}-${item.id}`"
           class="table-pt-by-entity__row table-pt-by-entity__row_entity"
+          :class="{
+            'table-pt-by-entity__row_not-deficit': item.deficit === 0
+          }"
           :data-testid="`${dataTestid}-Row${task.id}+${item.id}`"
         >
           <!-- Тип -->
@@ -365,5 +373,9 @@ th.table-pt-by-entity__th {
 .table-pt-by-entity__wrapper {
   display: flex;
   justify-content: center;
+}
+
+.table-pt-by-entity__row_not-deficit {
+  background-color: var(--button-neutral-color);
 }
 </style>

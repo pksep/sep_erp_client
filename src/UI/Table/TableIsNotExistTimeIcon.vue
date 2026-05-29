@@ -1,8 +1,8 @@
 <template>
   <YTooltip
     class="table-is-not-exist-time-icon__tooltip"
-    position="bottom-left"
     :hint="tooltipNotExistTime"
+    :position="positionTooltip"
   >
     <YIcon
       class="table-is-not-exist-time-icon__icon"
@@ -19,6 +19,15 @@ import { computed } from 'vue';
 defineOptions({
   name: 'TableIsNotExistTimeIcon'
 });
+
+withDefaults(
+  defineProps<{
+    positionTooltip?: string;
+  }>(),
+  {
+    positionTooltip: 'bottom-left'
+  }
+);
 
 const tooltipNotExistTime = computed(
   () => `В операции отсутствует основное время`

@@ -12,17 +12,6 @@ export type TResource =
   | ModelEquipment
   | ModelInstrument;
 
-export interface IAttentionEntity {
-  attention?: boolean;
-  description?: string;
-}
-
-export interface IDiscontinuedEntity {
-  discontinued?: boolean;
-}
-
-export interface IStateEntity extends IAttentionEntity, IDiscontinuedEntity {}
-
 export type TEntityTypeName = ItemTypeEnum | ProductTypeEnum;
 
 export interface IRangeForDatePicker {

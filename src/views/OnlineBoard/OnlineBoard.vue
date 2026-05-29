@@ -53,6 +53,7 @@
           @unmount-change-operations="unmountChangeOperations"
           @unmount-pagination="handlePaginate"
           @unmount-search="handleSearch"
+          @unmount-sort="unmountChangeSortTh"
         />
       </div>
 
@@ -106,6 +107,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import {
   ModelOperation,
   onlineBoardTableConfig,
+  ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -137,6 +139,7 @@ import { ITableSettingsItems } from '@/UI/Table/interface';
 import TableSettings from '@/UI/Table/TableSettings.vue';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 
 const productionTaskStore = useProductionTaskStore();
 const tableStore = useTablesStore();
@@ -341,6 +344,7 @@ const state = reactive<{
   selectedColumns: Set<tablesEnumConfig>;
   exportColumns: ITableSettingsItems<tablesEnumConfig>[];
   itemsTotalCount: number;
+  sortThColumns: ITableSortThItem[];
 }>({
   page: 0,
   searchString: props.q || '',
@@ -363,7 +367,25 @@ const state = reactive<{
   selectedColumns: new Set(),
   exportColumns: cloneDefaultExportColumns(
     props.orderType || StockOrderType.metall
-  )
+  ),
+  sortThColumns: [
+    {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.warehouseReadinessDate,
+      sortDesc: undefined
+    }
+  ]
 });
 
 /**
@@ -610,7 +632,8 @@ const unmountRefreshFilter = async (
       childrenByProductionTaskIds:
         state.filters.childrenByProductionTaskIds || [],
       userByProductioinTask: state.filters.userByProductioinTask,
-      isComplect: false
+      isComplect: false,
+      sort: state.sortThColumns.filter(item => item.sortDesc !== undefined)
     };
 
     if (state.workingType === StockOrderType.ass) {
@@ -659,6 +682,16 @@ const unmountRefreshFilter = async (
     state.isLoading = false;
     state.isPaginating = false;
   }
+};
+
+const unmountChangeSortTh = async (
+  items: ITableSortThItem[]
+): Promise<void> => {
+  state.sortThColumns = items;
+
+  state.page = 0;
+  state.isLoading = true;
+  state.items = await unmountRefreshFilter();
 };
 
 const unmountChangeOperations = (
