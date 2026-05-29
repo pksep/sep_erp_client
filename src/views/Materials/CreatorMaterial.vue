@@ -681,7 +681,10 @@ const { $tt } = useTransate();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {});
 const materialStore = useMaterialStore();
-const { fetchActiveDeliveriesInfo } = useMaterials();
+const {
+  fetchActiveDeliveriesInfo,
+  fetchMeasurementCoefficientRestrictionsInfo
+} = useMaterials();
 
 const state = reactive({
   formData: null,
@@ -947,6 +950,24 @@ const handleChangeUnit = (id: number): void => {
  * Добавляет поле единицы измерения
  */
 const handleAddUnit = (): void => {
+  if (props.action === ActionsEnum.update && state.entity?.id) {
+    fetchMeasurementCoefficientRestrictionsInfo(state.entity.id)
+      .then(() => {
+        addUnit();
+      })
+      .catch(error => {
+        showMessage(
+          '',
+          error instanceof Error
+            ? error.message
+            : 'Не удалось проверить ограничения на изменение коэффициентов ЕИ',
+          'e'
+        );
+      });
+
+    return;
+  }
+
   addUnit();
 };
 
