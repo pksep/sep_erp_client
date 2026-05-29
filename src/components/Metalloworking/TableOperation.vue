@@ -633,9 +633,9 @@
             :date-execute="item.prevOperation.dateExecute"
             :execution-time="item.prevOperation.executionTime"
             :finished-count="item.prevOperation.complited"
-            :is-correct-date="item.nextOperation.isCorrectDate"
-            :is-has-material="item.nextOperation.isHasMaterial"
-            :is-show-material-info="Boolean(item.prevOperation)"
+            :is-correct-date="item.prevOperation.isCorrectDate"
+            :is-has-material="item.prevOperation.isHasMaterial"
+            :is-show-material-info="item.prevOperation.idx === 1"
             :main-time="item.prevOperation.mainTime"
             @click.stop="handleClickNewOperation(item.prevOperation)"
           >
@@ -756,7 +756,7 @@
             :finished-count="item.nextOperation.complited"
             :is-correct-date="item.nextOperation.isCorrectDate"
             :is-has-material="item.nextOperation.isHasMaterial"
-            :is-show-material-info="!item.prevOperation"
+            :is-show-material-info="item.nextOperation.idx === 1"
             :main-time="item.nextOperation.mainTime"
             @click.stop="handleClickNewOperation(item.nextOperation)"
           >
@@ -1216,6 +1216,7 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__td {
+  height: 125px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }

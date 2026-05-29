@@ -452,11 +452,11 @@ const useMetalloworkingTableOperation = (
       name: operation.full_name,
       total,
       complited,
+      idx: operation.idx,
       mainTime: operation.mainTime,
       executionTime: worksHors(operation, total - complited),
       isCorrectDate: isCorrectDate,
       dateExecute: operation.calculateNeedsTime,
-      isCorrectDate: new Date(operation.planReadyDate),
       isHasMaterial: item.isHasMaterial
     };
   };
