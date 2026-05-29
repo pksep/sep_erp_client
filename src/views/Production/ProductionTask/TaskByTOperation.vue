@@ -966,7 +966,7 @@ onMounted(async () => {
 .task-by-operation__accordion {
   width: 100%;
   min-width: 755px;
-  max-width: 755px;
+  max-width: 1020px;
 }
 
 .task-by-operation__row-table,

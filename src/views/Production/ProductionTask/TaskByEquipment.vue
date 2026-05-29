@@ -1200,7 +1200,7 @@ onUnmounted(() => {
 .task-by-equipment__accordion {
   width: 100%;
   min-width: 755px;
-  max-width: 755px;
+  max-width: 1020px;
 }
 
 .task-by-equipment__accordion-table {
