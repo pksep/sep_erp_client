@@ -360,8 +360,9 @@
                   </YTableTd>
 
                   <YTableTd
-                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center link"
                     data-testid="ModalShipmentsToIzed-TbodyParentSclad-Warehouse"
+                    @click.stop="handleClickWarehouseReadinessDate(work)"
                   >
                     {{ getLocalDate(work?.warehouse_readiness_date, '-') }}
                   </YTableTd>
