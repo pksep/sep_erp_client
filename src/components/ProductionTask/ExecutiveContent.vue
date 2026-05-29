@@ -290,7 +290,6 @@
 
     <ModalDetal
       :id="state.selectedId"
-      :key="state.keyModal"
       :data-testid="`${dataTestid}-ModalDetal`"
       :open="state.isShowDetalModal"
       @unmount-close="unmountCloseModal"
@@ -480,7 +479,6 @@ const state = reactive({
   isShowOrdersModal: false,
   isShowMarkModal: false,
   isShowOperationByPtModal: false,
-  keyModal: 0,
   searchValue: props.searchValue
 });
 
@@ -1751,14 +1749,12 @@ const handleClickName = (item: IExecutiveContentItem) => {
       state.isShowDetalModal = true;
       break;
   }
-  state.keyModal++;
 };
 
 const handleClickOperation = (item: IExecutiveContentItem) => {
   state.selectedId = item.id;
   if (item.productionOperationType === ProductionOperationType.metalworking) {
     state.isShowMetalloworkingOperationModal = true;
-    state.keyModal++;
   }
   if (item.productionOperationType === ProductionOperationType.assembly) {
     state.isShowAssembleOperationModal = true;
@@ -1801,7 +1797,6 @@ const handleClickCreateMark = (item: IExecutiveContentItem) => {
 
   state.selectedMarkItem = item;
   state.isShowMarkModal = true;
-  state.keyModal++;
 };
 
 const handleClickMark = (item: IExecutiveContentItem, mark: IExecutiveMark) => {
