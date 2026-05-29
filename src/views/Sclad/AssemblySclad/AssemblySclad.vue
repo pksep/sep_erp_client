@@ -480,7 +480,7 @@
 
                   <!-- Дата плановой готовности склада -->
                   <YTableTd
-                    class="center link"
+                    class="center link assemble-sclad__td"
                     data-testid="OperationTable-tdWearhouseReadyDate"
                     :class="{
                       'no-print': !state.checkColumns.has('warehouseReadyDate')
@@ -488,9 +488,22 @@
                     @click.stop="openWorkers(assemble)"
                     @mousedown.stop
                   >
-                    {{
-                      getLocalDateAndTime(assemble.warehouseReadinessDate, true)
-                    }}
+                    <div>
+                      {{
+                        getLocalDateAndTime(
+                          assemble.warehouseReadinessDate,
+                          true
+                        )
+                      }}
+                    </div>
+
+                    <NotExistWarehouseDateIcon
+                      v-if="
+                        assemble.isHasEmptyStockOrder &&
+                        !assemble.warehouseReadinessDate
+                      "
+                      class="assemble-sclad__icon assemble-sclad__icon_not-exist-warehouse"
+                    />
                   </YTableTd>
 
                   <!-- Плановая дата изготовления -->
@@ -830,6 +843,7 @@ import useFilters from '@/extensions/filters/use-filter';
 import getInitialByParents from '@/utils/filters/get-initial-by-parents';
 import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
 import useUsers from '@/api/users';
+import NotExistWarehouseDateIcon from '@/UI/Icons/NotExistWarehouseDateIcon.vue';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1848,5 +1862,15 @@ button.assembly__button {
   min-height: 76px;
   width: 85px;
   margin: 0 auto;
+}
+
+.assemble-sclad__td {
+  position: relative;
+}
+
+.assemble-sclad__icon_not-exist-warehouse {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
 }
 </style>
