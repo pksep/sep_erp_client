@@ -111,6 +111,8 @@
 
                   <Chip
                     v-model="stateAutomatic.isShowCbed"
+                    data-testid="TaskByEquipment-Content-Automatic-IsShowCbed"
+                    data-tour-id="TaskByEquipment-Filter-Automatic-IsShowCbed"
                     name="isShowCbedAutomatic"
                     :value="true"
                   >
@@ -192,6 +194,8 @@
 
                   <Chip
                     v-model="stateOperation.isShowCbed"
+                    data-testid="TaskByEquipment-Content-Operations-IsShowCbed"
+                    data-tour-id="TaskByEquipment-Filter-Operations-IsShowCbed"
                     name="isShowCbedOperation"
                     :value="true"
                   >
@@ -341,6 +345,8 @@ const props = withDefaults(
     automaticStartDate?: string | null;
     endDate?: string | null;
     equipmentId: string | null;
+    isShowCbedAutomatic?: string | null;
+    isShowCbedOperation?: string | null;
     operationsEndDate?: string | null;
     operationsStartDate?: string | null;
     q?: string;
@@ -354,6 +360,8 @@ const props = withDefaults(
     automaticStartDate: null,
     endDate: null,
     equipmentId: null,
+    isShowCbedAutomatic: null,
+    isShowCbedOperation: null,
     operationsEndDate: null,
     operationsStartDate: null,
     q: '',
@@ -375,8 +383,10 @@ const {
 } = useTaskByEquipmentTable({
   filters: {
     endDate: props.automaticEndDate ?? props.endDate,
+    isShowCbed: props.isShowCbedAutomatic,
     q: props.qAutomatic || props.q,
     queryEndDateKey: 'automaticEndDate',
+    queryIsShowCbedKey: 'isShowCbedAutomatic',
     querySearchKey: 'qAutomatic',
     queryStartDateKey: 'automaticStartDate',
     startDate: props.automaticStartDate ?? props.startDate,
@@ -395,8 +405,10 @@ const {
 } = useTaskByEquipmentTable({
   filters: {
     endDate: props.operationsEndDate ?? props.endDate,
+    isShowCbed: props.isShowCbedOperation,
     q: props.qOperations,
     queryEndDateKey: 'operationsEndDate',
+    queryIsShowCbedKey: 'isShowCbedOperation',
     querySearchKey: 'qOperations',
     queryStartDateKey: 'operationsStartDate',
     startDate: props.operationsStartDate ?? props.startDate,

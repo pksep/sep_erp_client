@@ -88,6 +88,15 @@ export const taskByEquipmentTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Automatic-IsShowCbed"]'
+    },
+    content: {
+      title: 'Показать сборку',
+      description: 'Показывает в таблице позиции сборок и изделий .'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
     content: {
       title: 'Конфигурация таблиц',

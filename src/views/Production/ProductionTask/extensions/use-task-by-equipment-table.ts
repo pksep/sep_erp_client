@@ -33,6 +33,10 @@ import {
 } from '@/views/Production/ProductionTask/interfaces/task-by-equipment-table';
 import { ProductTypeEnum } from '@/utils/enums';
 import { watch } from 'vue';
+import {
+  getQueryBoolean,
+  setQueryBoolean
+} from '@/extensions/filters/query-filter-utils';
 
 /**
  * Создает независимую модель таблицы заданий по оборудованию.
@@ -103,12 +107,16 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     searchString: options.filters.q || '',
     tasks: [],
     totalInfo: createEmptyTotalInfo(),
-    isShowCbed: false
+    isShowCbed: getQueryBoolean(options.filters.isShowCbed)
   });
 
   watch(
     () => state.isShowCbed,
     () => {
+      // Сохраняем состояние chip-фильтра для восстановления после перезагрузки страницы.
+      setPath();
+
+      // Обновляем только таблицу, которой принадлежит измененный фильтр.
       reload(Number(route.params.equipmentId));
     }
   );
@@ -137,6 +145,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       [options.filters.queryEndDateKey]: range.value?.end
         ? range.value.end.toString()
         : null,
+      [options.filters.queryIsShowCbedKey]: setQueryBoolean(state.isShowCbed),
       [options.filters.querySearchKey]: state.searchString || undefined
     });
   };
