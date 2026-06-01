@@ -103,6 +103,8 @@
               class="task-by-operation__table"
               data-testid="TaskByOperation-Content-RowTable-List-Table"
               :executer-options="stateEquipments.options"
+              :is-loading="state.isLoading"
+              :is-paginating="state.isPaginating"
               :items="state.positions"
               :product-type="StockOrderType.ass"
               :search-value="state.searchString"
@@ -373,6 +375,8 @@ const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 
 const state = reactive<{
   loader: boolean;
+  isLoading: boolean;
+  isPaginating: boolean;
   data: any;
   positions: IExecutiveTableItemNew[];
   currentEndTime: Date | null;
@@ -385,6 +389,8 @@ const state = reactive<{
   exportColumns: ITableSettingsItems<tablesEnumConfig>[];
 }>({
   loader: false,
+  isLoading: false,
+  isPaginating: false,
   data: {
     positions: [],
     equipment: { name: '' }
@@ -895,8 +901,8 @@ const clearPagination = (): void => {
  */
 const reloadOperation = async (): Promise<void> => {
   try {
-    // Основной loader показывается только при полной перезагрузке таблицы.
-    state.loader = true;
+    // Скелетон заменяет строки таблицы при полной перезагрузке данных.
+    state.isLoading = true;
 
     // Фильтры всегда начинают загрузку с первой страницы.
     clearPagination();
@@ -904,8 +910,8 @@ const reloadOperation = async (): Promise<void> => {
     // Загружаем первую страницу текущего набора фильтров.
     await setData();
   } finally {
-    // Loader снимается и при успехе, и при ошибке запроса.
-    state.loader = false;
+    // Скелетон снимается и при успехе, и при ошибке запроса.
+    state.isLoading = false;
   }
 };
 
@@ -914,6 +920,9 @@ const reloadOperation = async (): Promise<void> => {
  */
 const paginationFetch = async (): Promise<void> => {
   try {
+    // Строка скелетона показывает загрузку следующей страницы.
+    state.isPaginating = true;
+
     // Перед запросом переходим к следующей странице.
     state.page += 1;
 
@@ -922,6 +931,9 @@ const paginationFetch = async (): Promise<void> => {
   } catch {
     // При ошибке возвращаем номер страницы назад.
     state.page -= 1;
+  } finally {
+    // Строка скелетона скрывается после завершения запроса.
+    state.isPaginating = false;
   }
 };
 

@@ -4,6 +4,7 @@ import {
   IAttentionState,
   IDiscontinuedState,
   ITableEmit,
+  ITableLoadProps,
   ITableProps,
   ITableSelectProps,
   ITableSortProps,
@@ -142,7 +143,8 @@ export interface IExecutiveTableNewProps
   extends IDataTestidProp,
     ITableProps,
     ITableSelectProps,
-    ITableSortProps {
+    ITableSortProps,
+    ITableLoadProps {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
   totalInfo?: IExecutiveBodyTotalProps;
