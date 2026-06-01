@@ -18,6 +18,7 @@ import getMultyRoute from '@/router/utils/getMultyRoute';
 import taskByToperationRoute from '@/router/routes/multy-use/task-by-toperation';
 import operationMetallRoute from '@/router/routes/multy-use/operation-metall';
 import operationAssemblyRoute from '@/router/routes/multy-use/operation-assembly';
+import Health from '@/views/UI/Health.vue';
 
 /**
  * Объект со всеми роутами
@@ -222,11 +223,20 @@ export const routes: RouteRecordRaw[] = [
       title: 'Страница не найдена'
     }
   },
+
   {
     path: '/:catchAll(.*)',
     component: NotFound,
     meta: {
       title: 'Страница не найдена'
+    }
+  },
+
+  {
+    path: '/health',
+    component: Health,
+    meta: {
+      title: 'Проверка сервиса'
     }
   }
 ];
