@@ -769,7 +769,7 @@ th.movement-object-table__th {
   }
 
   & th.movement-object-table__th_base {
-    width: 400px;
+    width: 220px;
   }
 }
 
