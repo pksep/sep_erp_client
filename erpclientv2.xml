@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<fb version="0.19.6" size="1373413">
+<fb version="0.19.6" size="1380902">
   <f>
     <added t="I">8</added>
     <cycles t="I">1</cycles>
     <deleted t="I">8</deleted>
     <inserted t="I">8</inserted>
-    <seconds t="F">83.938307607</seconds>
+    <seconds t="F">98.523003088</seconds>
     <version t="S">0.60.0</version>
     <what t="S">judges-summary</what>
-    <when t="T">2026-06-01T05:30:56Z</when>
+    <when t="T">2026-06-01T10:59:35Z</when>
   </f>
   <f>
     <_id t="I">1</_id>
@@ -78140,16 +78140,6 @@
     <who t="I">49451722</who>
   </f>
   <f>
-    <_id t="I">3771</_id>
-    <_job t="I">71153</_job>
-    <_time t="T">2026-05-07T18:16:40Z</_time>
-    <_version t="S">0.19.10/0.60.3/0.17.11!0.17.17</_version>
-    <analyzers t="I">18</analyzers>
-    <text t="S">The average monthly turnover (3.0 developers) is increasing (R=0.69).</text>
-    <what t="S">assessment</what>
-    <when t="T">2026-05-07T18:16:41Z</when>
-  </f>
-  <f>
     <_id t="I">3773</_id>
     <_job t="I">25519156728</_job>
     <_time t="T">2026-05-07T20:06:32Z</_time>
@@ -87052,21 +87042,6 @@
     <when t="T">2026-05-08T18:57:38Z</when>
   </f>
   <f>
-    <_id t="I">4207</_id>
-    <_job t="I">26736943694</_job>
-    <_time t="T">2026-06-01T05:29:45Z</_time>
-    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
-    <earliest_issue_was_found t="I">1</earliest_issue_was_found>
-    <events_were_scanned t="I">10057403276</events_were_scanned>
-    <latest_issue_was_found t="I">1799</latest_issue_was_found>
-    <merges_were_scanned t="I">1423</merges_were_scanned>
-    <min_issue_was_found t="I">961</min_issue_was_found>
-    <min_pull_was_found t="I">2022</min_pull_was_found>
-    <repository t="I">399541192</repository>
-    <what t="S">iterate</what>
-    <where t="S">github</where>
-  </f>
-  <f>
     <_id t="I">4208</_id>
     <_job t="I">26736943694</_job>
     <_time t="T">2026-06-01T05:29:58Z</_time>
@@ -87085,6 +87060,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">1986</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -87111,6 +87087,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">2009</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -87137,6 +87114,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">2012</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -87163,6 +87141,7 @@
     <is_human t="I">1</is_human>
     <issue t="I">2022</issue>
     <repository t="I">399541192</repository>
+    <review_comments t="I">0</review_comments>
     <succeeded_builds t="I">0</succeeded_builds>
     <suggestions t="I">0</suggestions>
     <what t="S">pull-was-merged</what>
@@ -87187,5 +87166,429 @@
     <total_stars t="I">0</total_stars>
     <what t="S">dimensions-of-terrain</what>
     <when t="T">2026-06-01T05:30:14Z</when>
+  </f>
+  <f>
+    <_id t="I">4213</_id>
+    <_job t="I">74867</_job>
+    <_time t="T">2026-06-01T05:31:24Z</_time>
+    <_version t="S">0.19.10/0.60.3/0.17.11!0.17.17</_version>
+    <analyzers t="I">18</analyzers>
+    <text t="S">The average monthly turnover (3.0 developers) is increasing (R=0.60).</text>
+    <what t="S">assessment</what>
+    <when t="T">2026-06-01T05:31:24Z</when>
+  </f>
+  <f>
+    <_id t="I">4214</_id>
+    <_job t="I">74867</_job>
+    <_time t="T">2026-06-01T05:31:55Z</_time>
+    <_version t="S">0.19.10/0.60.3/0.17.11!0.17.17</_version>
+    <ac t="I">0</ac>
+    <cost_of_qod t="F">3.6479392426844504</cost_of_qod>
+    <ev t="I">0</ev>
+    <pv t="I">6801</pv>
+    <qod t="I">0</qod>
+    <qod_per_day t="F">18.13402373959668</qod_per_day>
+    <qod_per_sec t="F">0.0</qod_per_sec>
+    <start t="T">2026-02-18T09:46:31Z</start>
+    <what t="S">earned-value</what>
+    <when t="T">2026-06-01T05:31:55Z</when>
+  </f>
+  <f>
+    <_id t="I">4215</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:01Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3916</branch>
+    <details t="S">The pull request pksep/sep_erp_client#2093 has been opened by @sherkios.</details>
+    <event_id t="I">10124016135</event_id>
+    <event_type t="S">PullRequestEvent</event_type>
+    <is_human t="I">1</is_human>
+    <issue t="I">2093</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-06-01T09:57:22Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4216</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:02Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary</branch>
+    <details t="S">The pull request pksep/sep_erp_client#2092 has been opened by @sertimberrners-lee.</details>
+    <event_id t="I">10122422355</event_id>
+    <event_type t="S">PullRequestEvent</event_type>
+    <is_human t="I">1</is_human>
+    <issue t="I">2092</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-06-01T09:17:22Z</when>
+    <where t="S">github</where>
+    <who t="I">49451722</who>
+  </f>
+  <f>
+    <_id t="I">4217</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:02Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-4001</branch>
+    <details t="S">The pull request pksep/sep_erp_client#2091 has been opened by @sherkios.</details>
+    <event_id t="I">10122159645</event_id>
+    <event_type t="S">PullRequestEvent</event_type>
+    <is_human t="I">1</is_human>
+    <issue t="I">2091</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-06-01T09:10:35Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4218</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:02Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3964</branch>
+    <details t="S">The pull request pksep/sep_erp_client#2090 has been opened by @git-narrenturm.</details>
+    <event_id t="I">10121381523</event_id>
+    <event_type t="S">PullRequestEvent</event_type>
+    <is_human t="I">1</is_human>
+    <issue t="I">2090</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-06-01T08:50:30Z</when>
+    <where t="S">github</where>
+    <who t="I">59166028</who>
+  </f>
+  <f>
+    <_id t="I">4219</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:03Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3891</branch>
+    <details t="S">The pull request pksep/sep_erp_client#2089 has been opened by @git-narrenturm.</details>
+    <event_id t="I">10117492723</event_id>
+    <event_type t="S">PullRequestEvent</event_type>
+    <is_human t="I">1</is_human>
+    <issue t="I">2089</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-06-01T07:04:25Z</when>
+    <where t="S">github</where>
+    <who t="I">59166028</who>
+  </f>
+  <f>
+    <_id t="I">4220</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:03Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3969</branch>
+    <details t="S">The pull request pksep/sep_erp_client#2088 has been opened by @sherkios.</details>
+    <event_id t="I">10116342726</event_id>
+    <event_type t="S">PullRequestEvent</event_type>
+    <is_human t="I">1</is_human>
+    <issue t="I">2088</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-06-01T06:26:21Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4222</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:33Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary</branch>
+    <comments t="I">1</comments>
+    <comments_appreciated t="I">0</comments_appreciated>
+    <comments_by_author t="I">0</comments_by_author>
+    <comments_by_reviewers t="I">1</comments_by_reviewers>
+    <comments_resolved t="I">0</comments_resolved>
+    <comments_to_code t="I">0</comments_to_code>
+    <details t="S">Apparently, pksep/sep_erp_client#2092 has been "pull-was-merged".</details>
+    <failed_builds t="I">0</failed_builds>
+    <files t="I">3</files>
+    <hoc t="I">108</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">2092</issue>
+    <repository t="I">399541192</repository>
+    <succeeded_builds t="I">0</succeeded_builds>
+    <suggestions t="I">0</suggestions>
+    <what t="S">pull-was-merged</what>
+    <when t="T">2026-06-01T09:17:32Z</when>
+    <where t="S">github</where>
+    <who t="I">49451722</who>
+  </f>
+  <f>
+    <_id t="I">4223</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:41Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <earliest_issue_was_found t="I">1</earliest_issue_was_found>
+    <events_were_scanned t="I">12227079352</events_were_scanned>
+    <latest_issue_was_found t="I">1799</latest_issue_was_found>
+    <merges_were_scanned t="I">1423</merges_were_scanned>
+    <min_issue_was_found t="I">961</min_issue_was_found>
+    <min_pull_was_found t="I">2088</min_pull_was_found>
+    <repository t="I">399541192</repository>
+    <what t="S">iterate</what>
+    <where t="S">github</where>
+  </f>
+  <f>
+    <_id t="I">4224</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:47Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3827</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2023 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2023</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-12T10:19:25Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4225</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:48Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3486</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2024 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2024</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-12T10:22:11Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4226</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:49Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3835</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2025 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2025</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-12T10:39:20Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4227</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:49Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3801</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2026 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2026</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-13T05:24:35Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4228</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:50Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3764</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2027 has been opened by @git-narrenturm.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2027</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-13T06:39:48Z</when>
+    <where t="S">github</where>
+    <who t="I">59166028</who>
+  </f>
+  <f>
+    <_id t="I">4229</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:51Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3797</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2028 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2028</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-13T10:29:50Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4230</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:52Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3805</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2029 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2029</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-14T06:17:01Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4231</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:52Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3850</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2030 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2030</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-14T09:46:33Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4232</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:53Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3862</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2031 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2031</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-14T10:11:46Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4233</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:54Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3808</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2032 has been opened by @git-narrenturm.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2032</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-14T11:09:23Z</when>
+    <where t="S">github</where>
+    <who t="I">59166028</who>
+  </f>
+  <f>
+    <_id t="I">4234</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:54Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3859</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2033 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2033</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-14T12:12:00Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4235</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:55Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3796</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2034 has been opened by @git-narrenturm.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2034</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-14T12:47:01Z</when>
+    <where t="S">github</where>
+    <who t="I">59166028</who>
+  </f>
+  <f>
+    <_id t="I">4236</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:56Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3830</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2035 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2035</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-15T06:46:34Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4237</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:57Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3861</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2036 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2036</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-15T06:47:10Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4238</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:58Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3830</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2037 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2037</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-15T06:50:02Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
+  </f>
+  <f>
+    <_id t="I">4239</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:58Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">canary</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2038 has been opened by @sertimberrners-lee.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2038</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-15T10:20:49Z</when>
+    <where t="S">github</where>
+    <who t="I">49451722</who>
+  </f>
+  <f>
+    <_id t="I">4240</_id>
+    <_job t="I">26750667250</_job>
+    <_time t="T">2026-06-01T10:58:59Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <branch t="S">erp-3880</branch>
+    <details t="S">The missing pull pksep/sep_erp_client#2039 has been opened by @sherkios.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">2039</issue>
+    <repository t="I">399541192</repository>
+    <what t="S">pull-was-opened</what>
+    <when t="T">2026-05-18T09:06:10Z</when>
+    <where t="S">github</where>
+    <who t="I">54083024</who>
   </f>
 </fb>
