@@ -506,17 +506,6 @@
                   </YTableTd>
 
                   <YTableTd
-                    id="th7"
-                    class="center"
-                    :class="{
-                      'no-print': !state.checkColumns.has('datePlanOrdered')
-                    }"
-                    :data-testid="`${props.dataTestid}-TableBody-TdFirstDate`"
-                  >
-                    {{ assemble.datePlanOrdered }}
-                  </YTableTd>
-
-                  <YTableTd
                     v-if="assemble.orderDemand !== undefined"
                     id="th8"
                     class="center"
@@ -1065,7 +1054,7 @@ const tableHeadersFiled = computed(() => {
 });
 
 const countColumn = computed(() =>
-  props.type === AssemblyTableTypeEnum.assemblySclad ? 16 : 17
+  props.type === AssemblyTableTypeEnum.assemblySclad ? 15 : 16
 );
 
 const isDiabledFilter = computed(() => state.loader || state.isPaginating);
@@ -1901,7 +1890,6 @@ th.assembly__table-calculateNeedsTime {
   width: 120px;
 }
 
-th.assembly__table-datePlanOrdered,
 th.assembly__table-startTime {
   width: 100px;
 }

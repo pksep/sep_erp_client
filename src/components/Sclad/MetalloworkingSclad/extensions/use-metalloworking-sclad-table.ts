@@ -117,11 +117,6 @@ const useMetalloworkinScladTable = (options?: {
       },
 
       {
-        label: 'dateShipment',
-        field: 'dateShipment'
-      },
-
-      {
         label: 'demand',
         field: 'demand'
       },
@@ -365,7 +360,6 @@ const useMetalloworkinScladTable = (options?: {
 
     return {
       countOnWarehouse: item?.detal?.quantity || 0,
-      dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       discontinued: item?.detal?.discontinued || false,
       attention: item?.detal?.attention || false,
       isOrderedByStockOrder: item?.isOrderedByStockOrder,

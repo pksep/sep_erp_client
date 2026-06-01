@@ -21,6 +21,13 @@ export const taskByEquipmentTour: TourStep[] = [
       description: 'Оборудование, для которого открыт список операций.'
     }
   },
+  {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
+    content: {
+      title: 'Конфигурация таблиц',
+      description: 'Настройка видимости и позиций колонок таблицы.'
+    }
+  },
   // Workload Accordion
   {
     attachTo: {
@@ -70,28 +77,6 @@ export const taskByEquipmentTour: TourStep[] = [
     content: {
       title: 'Следующие дни',
       description: 'Загрузка ресурса на следующую дату планирования.'
-    }
-  },
-  // Filters
-  {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Date"]' },
-    content: {
-      title: 'Дата',
-      description: 'Дата начала планирования для выбранного оборудования.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Range"]' },
-    content: {
-      title: 'Фильтр диапазона дат',
-      description: 'Фильтр работ по выбранному диапазону дат для начала работ.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
-    content: {
-      title: 'Конфигурация таблиц',
-      description: 'Настройка видимости и позиций колонок таблицы.'
     }
   },
   // Search
@@ -311,7 +296,20 @@ export const taskByEquipmentTour: TourStep[] = [
       description: 'Количество, закрытое этой отметкой.'
     }
   },
-  // Button
+  {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Date"]' },
+    content: {
+      title: 'Дата',
+      description: 'Дата начала планирования для выбранного оборудования.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Range"]' },
+    content: {
+      title: 'Фильтр диапазона дат',
+      description: 'Фильтр работ по выбранному диапазону дат для начала работ.'
+    }
+  },
   {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Print"]' },
     content: {
@@ -370,5 +368,7 @@ export const taskByEquipmentColumnTourSelectors: Partial<
 };
 
 export const taskByEquipmentFooterTourSelectors = [
+  '[data-tour-id="TaskByEquipment-Filter-Date"]',
+  '[data-tour-id="TaskByEquipment-Filter-Range"]',
   '[data-tour-id="TaskByEquipment-Print"]'
 ];

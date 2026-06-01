@@ -185,15 +185,6 @@
                 }"
               />
 
-              <!-- Дата плановой отгрузки -->
-              <col
-                class="assembly__table-datePlanOrdered"
-                style="width: 100px"
-                :class="{
-                  'no-print': !state.checkColumns.has('datePlanOrdered')
-                }"
-              />
-
               <!-- Потребность... -->
               <col
                 class="assembly__table-orderDemand"
@@ -453,23 +444,6 @@
                 >
                   Требуемое время готовности
                 </TableThSort>
-
-                <YTableTh
-                  id="assembly-table-datePlanOrdered"
-                  class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-datePlanOrdered"
-                  :class="[
-                    'assembly__table-datePlanOrdered',
-                    {
-                      'assembly__table-checked':
-                        state.checkColumns.has('datePlanOrdered'),
-                      'no-print': !state.checkColumns.has('datePlanOrdered')
-                    }
-                  ]"
-                  :data-testid="`${'AssemblySclad'}-TableHead-Dateplanordered`"
-                >
-                  {{ $tt(`assembleTable.datePlanOrdered`) }}
-                </YTableTh>
 
                 <YTableTh
                   id="assembly-table-orderDemand"
@@ -772,18 +746,6 @@
                     {{
                       getLocalDateAndTime(assemble.calculatedCreateTime, true)
                     }}
-                  </YTableTd>
-
-                  <!-- Плановая дата изготовления -->
-                  <YTableTd
-                    id="th7"
-                    class="center"
-                    :class="{
-                      'no-print': !state.checkColumns.has('datePlanOrdered')
-                    }"
-                    :data-testid="`${'AssemblySclad'}-TableBody-TdFirstDate`"
-                  >
-                    {{ assemble.datePlanOrdered }}
                   </YTableTd>
 
                   <!-- Заказано на складе -->
@@ -2159,10 +2121,6 @@ td.assembly__td-type {
 
 .assembly__table-name {
   width: 200px;
-}
-
-.assembly__table-datePlanOrdered {
-  width: 100px;
 }
 
 .assembly__table-ordered {

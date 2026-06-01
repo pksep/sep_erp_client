@@ -75,6 +75,79 @@
           >
             <Accordion
               class="task-by-equipment__accordion-table"
+              title="Остальные типы расчета"
+              :open="accordionOpenState.operations"
+              :type="AccordionTypeEnum.white"
+              @unmount-toggle="handleOperationsAccordionToggle"
+            >
+              <div
+                id="task-by-equipment-operations-print-content"
+                class="task-by-equipment__print-content"
+              >
+                <div class="task-by-equipment__table-filter">
+                  <YTooltip
+                    hint="Начало работ по операции"
+                    position="top-center"
+                    :data-testid="`TaskByEquipment-Content-Operations-RangeTooltip`"
+                  >
+                    <YCalendar
+                      data-testid="TaskByEquipment-Content-Operations-Range"
+                      is-range
+                      :range="operationsRange"
+                      @change="operationTable.handleRange"
+                    />
+                  </YTooltip>
+                </div>
+
+                <ExecutiveEquipment
+                  ref="operationExecutiveEquipment"
+                  class="task-by-equipment__table"
+                  data-testid="TaskByEquipment-Content-List-OperationsExecutiveEquipment"
+                  :is-tour-enabled="false"
+                  :items="operationTable.state.tasks"
+                  :search-value="operationTable.state.searchString"
+                  :selected-columns="settingsState.selectedColumns"
+                  :sort-arr="visibleColumns"
+                  :total-info="operationTable.state.totalInfo"
+                  @unmount-change-executer="
+                    (operationPosId, equipmentId) =>
+                      handleChangeEquipment(
+                        operationTable,
+                        operationPosId,
+                        equipmentId
+                      )
+                  "
+                  @unmount-change-idx="unmountChangeIndex"
+                  @unmount-search="operationTable.handleSearch"
+                />
+
+                <YButton
+                  id="task-by-equipment-print-operations"
+                  class="task-by-equipment__button"
+                  data-testid="TaskByEquipment-Content-Operations-ButtonPrint"
+                  size="small"
+                  :disabled="isSending"
+                  @click="
+                    handlePrint('task-by-equipment-operations-print-content')
+                  "
+                >
+                  <template #left-icon>
+                    <YIcon
+                      class="task-by-equipment__icon"
+                      data-testid="TaskByEquipment-Content-Operations-ButtonPrint-Icon"
+                      height="16"
+                      name="printer"
+                      width="16"
+                    />
+                  </template>
+
+                  <template #default> Печать </template>
+                </YButton>
+              </div>
+            </Accordion>
+
+            <Accordion
+              class="task-by-equipment__accordion-table"
               title="Типа расчета “Автоматически”"
               :open="accordionOpenState.automatic"
               :type="AccordionTypeEnum.white"
@@ -146,79 +219,6 @@
                     <YIcon
                       class="task-by-equipment__icon"
                       data-testid="TaskByEquipment-Content-Automatic-ButtonPrint-Icon"
-                      height="16"
-                      name="printer"
-                      width="16"
-                    />
-                  </template>
-
-                  <template #default> Печать </template>
-                </YButton>
-              </div>
-            </Accordion>
-
-            <Accordion
-              class="task-by-equipment__accordion-table"
-              title="Остальные типы расчета"
-              :open="accordionOpenState.operations"
-              :type="AccordionTypeEnum.white"
-              @unmount-toggle="handleOperationsAccordionToggle"
-            >
-              <div
-                id="task-by-equipment-operations-print-content"
-                class="task-by-equipment__print-content"
-              >
-                <div class="task-by-equipment__table-filter">
-                  <YTooltip
-                    hint="Начало работ по операции"
-                    position="top-center"
-                    :data-testid="`TaskByEquipment-Content-Operations-RangeTooltip`"
-                  >
-                    <YCalendar
-                      data-testid="TaskByEquipment-Content-Operations-Range"
-                      is-range
-                      :range="operationsRange"
-                      @change="operationTable.handleRange"
-                    />
-                  </YTooltip>
-                </div>
-
-                <ExecutiveEquipment
-                  ref="operationExecutiveEquipment"
-                  class="task-by-equipment__table"
-                  data-testid="TaskByEquipment-Content-List-OperationsExecutiveEquipment"
-                  :is-tour-enabled="false"
-                  :items="operationTable.state.tasks"
-                  :search-value="operationTable.state.searchString"
-                  :selected-columns="settingsState.selectedColumns"
-                  :sort-arr="visibleColumns"
-                  :total-info="operationTable.state.totalInfo"
-                  @unmount-change-executer="
-                    (operationPosId, equipmentId) =>
-                      handleChangeEquipment(
-                        operationTable,
-                        operationPosId,
-                        equipmentId
-                      )
-                  "
-                  @unmount-change-idx="unmountChangeIndex"
-                  @unmount-search="operationTable.handleSearch"
-                />
-
-                <YButton
-                  id="task-by-equipment-print-operations"
-                  class="task-by-equipment__button"
-                  data-testid="TaskByEquipment-Content-Operations-ButtonPrint"
-                  size="small"
-                  :disabled="isSending"
-                  @click="
-                    handlePrint('task-by-equipment-operations-print-content')
-                  "
-                >
-                  <template #left-icon>
-                    <YIcon
-                      class="task-by-equipment__icon"
-                      data-testid="TaskByEquipment-Content-Operations-ButtonPrint-Icon"
                       height="16"
                       name="printer"
                       width="16"
@@ -312,8 +312,8 @@ const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 const accordionOpenState = reactive({
-  automatic: false,
-  operations: false
+  automatic: true,
+  operations: true
 });
 
 const { date, handleChange } = useCalendar({

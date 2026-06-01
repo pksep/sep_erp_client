@@ -15,7 +15,6 @@ export interface IMetalloworkingScladTableItem {
   name: string;
   orderedByProduction: number;
   ordered: number;
-  dateShipment: string;
   demand: number;
   minRemainingDeficit: number;
   countOnWarehouse: number;
