@@ -90,7 +90,11 @@ const productionTaskChildren: RouteRecordRaw[] = [
 
       qAutomatic: route.query.qAutomatic,
 
-      qOperations: route.query.qOperations
+      qOperations: route.query.qOperations,
+
+      isShowCbedAutomatic: route.query.isShowCbedAutomatic,
+
+      isShowCbedOperation: route.query.isShowCbedOperation
     }),
     meta: { title: 'Производственное задание для оборудованию' }
   },
