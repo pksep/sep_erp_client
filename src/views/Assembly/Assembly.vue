@@ -337,23 +337,6 @@
                 </TableThSort>
 
                 <YTableTh
-                  id="assembly-table-datePlanOrdered"
-                  class="assembly__table-th"
-                  data-tour-id="AssemblyTable-HeadRow-datePlanOrdered"
-                  :class="[
-                    'assembly__table-datePlanOrdered',
-                    {
-                      'assembly__table-checked':
-                        state.checkColumns.has('datePlanOrdered'),
-                      'no-print': !state.checkColumns.has('datePlanOrdered')
-                    }
-                  ]"
-                  :data-testid="`Assembly-TableHead-Dateplanordered`"
-                >
-                  {{ $tt(`assembleTable.datePlanOrdered`) }}
-                </YTableTh>
-
-                <YTableTh
                   id="assembly-table-operations"
                   class="assembly__table-th"
                   data-tour-id="AssemblyTable-HeadRow-operations"
@@ -736,17 +719,6 @@
                       v-if="getAlertIsNotExistMainTime(assemble?.operationsArr)"
                       class="assembly-template__icon assembly-template__icon_not-exist"
                     />
-                  </YTableTd>
-
-                  <YTableTd
-                    id="th7"
-                    class="center"
-                    :class="{
-                      'no-print': !state.checkColumns.has('datePlanOrdered')
-                    }"
-                    :data-testid="`Assembly-TableBody-TdFirstDate`"
-                  >
-                    {{ assemble.datePlanOrdered }}
                   </YTableTd>
 
                   <YTableTd
@@ -1365,7 +1337,7 @@ const tableHeadersFiled = computed(() => {
   }));
 });
 
-const countColumn = computed(() => 17);
+const countColumn = computed(() => 16);
 
 const isDiabledFilter = computed(() => state.loader || state.isPaginating);
 
@@ -2250,7 +2222,6 @@ th.assembly__table-calculateNeedsTime {
   width: 120px;
 }
 
-th.assembly__table-datePlanOrdered,
 th.assembly__table-startTime {
   width: 100px;
 }

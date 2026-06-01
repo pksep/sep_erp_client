@@ -4,6 +4,7 @@
     class="executive-table"
     :column-count="dynamicCountColumn"
     :data-testid
+    @unmount-scroll="$emit('unmount-scroll', $event)"
   >
     <template #colspan>
       <!-- drag -->
@@ -127,9 +128,6 @@
               <!-- drag -->
               <YTableTd
                 class="executive-table__td drag-handle no-print"
-                :class="{
-                  'drag-handle_active': item.type === IzdType.detal
-                }"
                 :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag`"
               >
                 <div

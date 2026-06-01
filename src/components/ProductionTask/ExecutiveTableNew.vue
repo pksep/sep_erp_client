@@ -3,6 +3,7 @@
     ref="table"
     class="executive-table"
     :column-count="dynamicCountColumn"
+    @unmount-scroll="$emit('unmount-scroll', $event)"
   >
     <template #colspan>
       <!-- popover -->
@@ -78,55 +79,8 @@
     </template>
 
     <template #body>
-      <YTableRow
-        v-for="(position, pIdx) in state.positons"
-        :key="`${position.id}-${position.entityId}`"
-        class="executive-table__row"
-        is-observed
-        :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
-      >
-        <template #default>
-          <!-- Popopover -->
-          <YTableTd
-            class="executive-table__td center"
-            :data-testid="`${dataTestid}-Row${position.id}-Popover`"
-            @click.stop="togglePopover(position.operationPosId, $event)"
-          >
-            <div
-              class="executive-table__wrapper"
-              :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
-            >
-              <YPopover
-                class="executive-table__popover"
-                :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
-                :is-show="statePopover.popoverOpen[position.operationPosId]"
-                :options="[
-                  {
-                    value: 'Список заказов',
-                    function: () => {
-                      openShipmentsModal(position);
-                    }
-                  },
-
-                  {
-                    value: 'ПЗ по родителям',
-                    function: () => {
-                      openModalPTByParents(position);
-                    }
-                  }
-                ]"
-                @click.stop="togglePopover(position.operationPosId, $event)"
-                @close="closePopover"
-              />
-            </div>
-          </YTableTd>
-
-          <template v-for="column in sortedColumnItemsBody" :key="column.key">
-            <component :is="column.render({ position, pIdx })" />
-          </template>
-        </template>
-
-        <template #skeleton>
+      <template v-if="isLoading">
+        <YTableRow v-for="row in 20" :key="row" class="executive-table__row">
           <!-- popover -->
           <YTableTd class="executive-table__td no-print">
             <YSkeleton class="executive-table__skeleton" />
@@ -151,23 +105,128 @@
               }"
             />
           </YTableTd>
-        </template>
-      </YTableRow>
+        </YTableRow>
+      </template>
 
-      <YTableRow
-        v-if="items.length"
-        class="executive-table__row executive-table__row_result no-print"
-      >
-        <YTableTd
-          v-for="cell in resultRowCells"
-          :key="cell.key"
-          class="executive-table__td"
-          :class="cell.classes"
-          :colspan="cell.colspan"
+      <template v-else>
+        <YTableRow
+          v-for="(position, pIdx) in state.positons"
+          :key="`${position.id}-${position.entityId}`"
+          class="executive-table__row"
+          is-observed
+          :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
         >
-          {{ cell.value }}
-        </YTableTd>
-      </YTableRow>
+          <template #default>
+            <!-- Popopover -->
+            <YTableTd
+              class="executive-table__td center"
+              :data-testid="`${dataTestid}-Row${position.id}-Popover`"
+              @click.stop="togglePopover(position.operationPosId, $event)"
+            >
+              <div
+                class="executive-table__wrapper"
+                :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+              >
+                <YPopover
+                  class="executive-table__popover"
+                  :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+                  :is-show="statePopover.popoverOpen[position.operationPosId]"
+                  :options="[
+                    {
+                      value: 'Список заказов',
+                      function: () => {
+                        openShipmentsModal(position);
+                      }
+                    },
+
+                    {
+                      value: 'ПЗ по родителям',
+                      function: () => {
+                        openModalPTByParents(position);
+                      }
+                    }
+                  ]"
+                  @click.stop="togglePopover(position.operationPosId, $event)"
+                  @close="closePopover"
+                />
+              </div>
+            </YTableTd>
+
+            <template v-for="column in sortedColumnItemsBody" :key="column.key">
+              <component :is="column.render({ position, pIdx })" />
+            </template>
+          </template>
+
+          <template #skeleton>
+            <!-- popover -->
+            <YTableTd class="executive-table__td no-print">
+              <YSkeleton class="executive-table__skeleton" />
+            </YTableTd>
+
+            <YTableTd
+              v-for="column in sortedColgroupItems"
+              :key="column.key"
+              class="executive-table__td no-print"
+              :class="{
+                'executive-table__td_operation': isOperationColumn(column.key)
+              }"
+            >
+              <YSkeleton
+                class="executive-table__skeleton"
+                :class="{
+                  'executive-table__skeleton_image':
+                    column.key === tablesEnumConfig.image,
+                  'executive-table__skeleton_operation': isOperationColumn(
+                    column.key
+                  )
+                }"
+              />
+            </YTableTd>
+          </template>
+        </YTableRow>
+
+        <YTableRow v-if="isPaginating" class="executive-table__row">
+          <!-- popover -->
+          <YTableTd class="executive-table__td no-print">
+            <YSkeleton class="executive-table__skeleton" />
+          </YTableTd>
+
+          <YTableTd
+            v-for="column in sortedColgroupItems"
+            :key="column.key"
+            class="executive-table__td no-print"
+            :class="{
+              'executive-table__td_operation': isOperationColumn(column.key)
+            }"
+          >
+            <YSkeleton
+              class="executive-table__skeleton"
+              :class="{
+                'executive-table__skeleton_image':
+                  column.key === tablesEnumConfig.image,
+                'executive-table__skeleton_operation': isOperationColumn(
+                  column.key
+                )
+              }"
+            />
+          </YTableTd>
+        </YTableRow>
+
+        <YTableRow
+          v-if="items.length"
+          class="executive-table__row executive-table__row_result no-print"
+        >
+          <YTableTd
+            v-for="cell in resultRowCells"
+            :key="cell.key"
+            class="executive-table__td"
+            :class="cell.classes"
+            :colspan="cell.colspan"
+          >
+            {{ cell.value }}
+          </YTableTd>
+        </YTableRow>
+      </template>
 
       <Teleport to="body">
         <ModalProduct
