@@ -3,67 +3,78 @@
     <template #title>{{ $tt('leftMenu.warehouse') }}</template>
 
     <div class="sclad-page__content" data-testid="Sclad-Content">
-      <div class="sclad-page__menu" data-testid="Sclad-Menu">
-        <button
-          v-for="group in visibleMenuGroups"
-          :key="group.key"
-          type="button"
-          :class="[
-            'sclad-page__menu-item',
-            {
-              'sclad-page__menu-item_alert': isMenuGroupHighlighted(group),
-              'sclad-page__menu-item_active': isMenuGroupActive(group.key)
-            }
-          ]"
-          :data-testid="group.dataTestid"
-          @click="selectMenuGroup(group.key)"
-        >
-          <YIcon
-            height="30"
-            width="30"
-            :color="getMenuGroupIconColor(group)"
-            :name="group.iconName"
-          />
+      <div class="sclad-page__menu-scroll">
+        <div class="sclad-page__menu" data-testid="Sclad-Menu">
+          <div
+            v-for="(group, index) in visibleMenuGroups"
+            :key="group.key"
+            class="sclad-page__menu-group"
+          >
+            <button
+              type="button"
+              :class="[
+                'sclad-page__menu-item',
+                {
+                  'sclad-page__menu-item_alert': isMenuGroupHighlighted(group),
+                  'sclad-page__menu-item_active': isMenuGroupActive(group.key)
+                }
+              ]"
+              :data-testid="group.dataTestid"
+              @click="selectMenuGroup(group.key)"
+            >
+              <YIcon
+                height="30"
+                width="30"
+                :color="getMenuGroupIconColor(group)"
+                :name="group.iconName"
+              />
 
-          <span class="sclad-page__menu-title">{{ $tt(group.labelKey) }}</span>
-        </button>
-      </div>
+              <span class="sclad-page__menu-title">{{
+                $tt(group.labelKey)
+              }}</span>
+            </button>
 
-      <div
-        v-if="activeMenuGroup"
-        class="sclad-page__submenu"
-        data-testid="Sclad-Submenu"
-      >
-        <router-link
-          v-for="item in activeMenuGroup.items"
-          :key="item.key"
-          :class="[
-            'sclad-page__submenu-item',
-            {
-              'sclad-page__submenu-item_alert': isMenuItemHighlighted(
-                activeMenuGroup,
-                item
-              )
-            }
-          ]"
-          :data-testid="item.dataTestid"
-          :to="item.to"
-        >
-          <span class="sclad-page__submenu-item-label">
-            <span class="sclad-page__submenu-title">{{
-              $tt(item.labelKey)
-            }}</span>
+            <div
+              v-if="isMenuGroupActive(group.key)"
+              :class="[
+                'sclad-page__submenu',
+                getMenuGroupSubmenuClass(index)
+              ]"
+              data-testid="Sclad-Submenu"
+            >
+              <router-link
+                v-for="item in group.items"
+                :key="item.key"
+                :class="[
+                  'sclad-page__submenu-item',
+                  {
+                    'sclad-page__submenu-item_alert': isMenuItemHighlighted(
+                      group,
+                      item
+                    )
+                  }
+                ]"
+                :data-testid="item.dataTestid"
+                :to="item.to"
+              >
+                <span class="sclad-page__submenu-item-label">
+                  <span class="sclad-page__submenu-title">{{
+                    $tt(item.labelKey)
+                  }}</span>
 
-            <YIcon
-              v-if="isMenuItemHighlighted(activeMenuGroup, item)"
-              class="sclad-page__submenu-item-warning"
-              color="var(--error-color)"
-              height="20"
-              name="warning"
-              width="20"
-            />
-          </span>
-        </router-link>
+                  <YIcon
+                    v-if="isMenuItemHighlighted(group, item)"
+                    class="sclad-page__submenu-item-warning"
+                    color="var(--error-color)"
+                    height="20"
+                    name="warning"
+                    width="20"
+                  />
+                </span>
+              </router-link>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </BasePage>
@@ -165,18 +176,6 @@ const selectedMenuGroupKey = computed<string | null>({
   }
 });
 
-const activeMenuGroup = computed<IScladMenuGroup | null>(() => {
-  if (!selectedMenuGroupKey.value) {
-    return null;
-  }
-
-  return (
-    visibleMenuGroups.value.find(
-      group => group.key === selectedMenuGroupKey.value
-    ) ?? null
-  );
-});
-
 /** Проверяет, нужно ли подсветить подпункт меню. */
 const isMenuItemHighlighted = (
   group: IScladMenuGroup,
@@ -220,6 +219,23 @@ const isMenuGroupActive = (groupKey: string): boolean => {
   return selectedMenuGroupKey.value === groupKey;
 };
 
+/** Возвращает класс позиционирования подменю относительно карточки меню. */
+const getMenuGroupSubmenuClass = (index: number): string => {
+  if (visibleMenuGroups.value.length === 1) {
+    return 'sclad-page__submenu_center';
+  }
+
+  if (index === 0) {
+    return 'sclad-page__submenu_start';
+  }
+
+  if (index === visibleMenuGroups.value.length - 1) {
+    return 'sclad-page__submenu_end';
+  }
+
+  return 'sclad-page__submenu_center';
+};
+
 /** Синхронизирует восстановленный пункт меню с адресной строкой. */
 const syncStoredMenuGroupWithQuery = async (): Promise<void> => {
   const routeMenuGroupKey =
@@ -261,13 +277,26 @@ onMounted(async () => {
   gap: 15px;
 }
 
-.sclad-page__menu {
+.sclad-page__menu-scroll {
   width: 100%;
-  display: flex;
-  align-items: stretch;
   overflow-x: auto;
-  overflow-y: hidden;
+  overflow-y: visible;
   scrollbar-width: thin;
+}
+
+.sclad-page__menu {
+  width: max-content;
+  min-width: 100%;
+  display: flex;
+  align-items: flex-start;
+}
+
+.sclad-page__menu-group {
+  flex: 0 0 270px;
+  width: 270px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .sclad-page__menu-title,
@@ -276,8 +305,7 @@ onMounted(async () => {
 }
 
 .sclad-page__menu-item {
-  flex: 0 0 270px;
-  width: 270px;
+  width: 100%;
   height: 102px;
   padding: 20px;
   background: var(--white);
@@ -302,12 +330,12 @@ onMounted(async () => {
   }
 }
 
-.sclad-page__menu-item:first-child {
+.sclad-page__menu-group:first-child .sclad-page__menu-item {
   border-top-left-radius: 15px;
   border-bottom-left-radius: 15px;
 }
 
-.sclad-page__menu-item:last-child {
+.sclad-page__menu-group:last-child .sclad-page__menu-item {
   border-top-right-radius: 15px;
   border-bottom-right-radius: 15px;
 }
@@ -330,7 +358,7 @@ onMounted(async () => {
 }
 
 .sclad-page__submenu {
-  width: min(100%, 500px);
+  width: min(500px, calc(100vw - 32px));
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -338,6 +366,18 @@ onMounted(async () => {
   border-radius: 18px;
   background: var(--white);
   box-shadow: inset 0 0 0 1px var(--border-color, #e7ebf3);
+}
+
+.sclad-page__submenu_start {
+  align-self: flex-start;
+}
+
+.sclad-page__submenu_center {
+  align-self: center;
+}
+
+.sclad-page__submenu_end {
+  align-self: flex-end;
 }
 
 .sclad-page__submenu-item {
@@ -382,23 +422,22 @@ onMounted(async () => {
 }
 
 @media (max-width: 1280px) {
-  .sclad-page__menu-item {
-    flex-basis: 240px;
+  .sclad-page__menu-group {
     width: 240px;
+    flex-basis: 240px;
   }
 }
 
 @media (max-width: 768px) {
-  .sclad-page__menu-item {
-    flex-basis: 220px;
+  .sclad-page__menu-group {
     width: 220px;
+    flex-basis: 220px;
+  }
+
+  .sclad-page__menu-item {
     height: 96px;
     padding-inline: 16px;
     font-size: 14px;
-  }
-
-  .sclad-page__submenu {
-    width: 100%;
   }
 }
 </style>
