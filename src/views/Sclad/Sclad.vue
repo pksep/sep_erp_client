@@ -36,11 +36,8 @@
 
             <div
               v-if="isMenuGroupActive(group.key)"
-              :class="[
-                'sclad-page__submenu',
-                getMenuGroupSubmenuClass(index)
-              ]"
               data-testid="Sclad-Submenu"
+              :class="['sclad-page__submenu', getMenuGroupSubmenuClass(index)]"
             >
               <router-link
                 v-for="item in group.items"
