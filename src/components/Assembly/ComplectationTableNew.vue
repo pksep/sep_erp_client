@@ -76,7 +76,7 @@
 
         <YTableTh
           v-if="type === IzdType.cbed || type === IzdType.detal"
-          class="complectation-table__th complectation-table__th_calc-date-prepare"
+          class="complectation-table__th complectation-table__th_calc-date-required"
           :data-testid="`${dataTestid}-HeadRow-ThCalcDatePrepare`"
         >
           Требуемое дата изготовления
@@ -458,46 +458,49 @@ th.complectation-table__th {
 
   --th-horizontal-padding: 5px;
 }
-.complectation-table__th_image {
-  width: 140px;
-}
 
 .complectation-table__th_designation {
-  width: 170px;
+  width: 150px;
 }
 
 .complectation-table__th_name {
-  width: 480px;
+  width: 260px;
 }
-.complectation-table__th_calc-date-supply,
-.complectation-table__th_percent {
+
+.complectation-table__th_calc-date-supply {
   width: 125px;
 }
 
 .complectation-table__th_calc-date-prepare {
-  width: 150px;
+  width: 140px;
 }
 
 .complectation-table__th_measure {
   width: 90px;
 }
 
-.complectation-table__th_total-deficit,
-.complectation-table__th_free-count,
-.complectation-table__th_operation {
+.complectation-table__th_demand-by-shipment,
+.complectation-table__th_demand-by-sclad,
+.complectation-table__th_demand-by-pt,
+.complectation-table__th_percent {
   width: 100px;
 }
 
-.complectation-table__th_demand-by-shipment,
-.complectation-table__th_demand-by-sclad,
-.complectation-table__th_deficit-by-pt,
-.complectation-table__th_demand-by-pt,
-.complectation-table__th_calc-date-complect {
+.complectation-table__th_image,
+.complectation-table__th_calc-date-complect,
+.complectation-table__th_calc-date-required {
   width: 120px;
 }
 
-.complectation-table__th_count-per-sb {
-  width: 130px;
+.complectation-table__th_operation,
+.complectation-table__th_count-per-sb,
+.complectation-table__th_free-count,
+.complectation-table__th_deficit-by-pt {
+  width: 90px;
+}
+
+.complectation-table__th_total-deficit {
+  width: 85px;
 }
 
 .complectation-table__row {

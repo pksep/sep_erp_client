@@ -31,11 +31,11 @@
 
       <YTable
         data-testid="ModalAddWaybill-WaybillDetails-AssemblyTable"
-        style="width: 515px; margin-bottom: 15px"
+        style="width: 705px; margin-bottom: 15px"
       >
         <template #colspan>
-          <col style="width: 110px" />
-          <col style="width: 170px" />
+          <col style="width: 130px" />
+          <col style="width: 330px" />
           <col style="width: 120px" />
           <col />
         </template>
@@ -398,7 +398,7 @@ h3 {
 }
 
 .information__orders-table {
-  width: 520px;
+  width: 480px;
   --table-assembly-orders-th-customer-width: 168px;
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <ModalRight
-    width="1663px"
+    width="1683px"
     :data-testid="props.dataTestid"
     :open="props.open"
     @close="closeModal"

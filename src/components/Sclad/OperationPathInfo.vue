@@ -7,13 +7,13 @@
     <YTable v-else data-testid="OperationPathInfo-Table" style="width: auto">
       <template #colspan>
         <!-- № -->
-        <col style="width: 66px" />
+        <col style="width: 40px" />
 
         <!-- Операции -->
-        <col style="width: 415px" />
+        <col style="width: 290px" />
 
         <!-- Начало работ по операции -->
-        <col style="width: 110px" />
+        <col style="width: 100px" />
 
         <!-- Дата требуемой готовности на операцию -->
         <col style="width: 135px" />
@@ -22,31 +22,31 @@
         <col style="width: 150px" />
 
         <!-- Норма вр., на 1 шт, ч/мин -->
-        <col style="width: 95px" />
+        <col style="width: 90px" />
 
         <!-- Норма вр., Итого ч/мин -->
         <col style="width: 95px" />
 
         <!-- Осталось в номро ч/мин -->
-        <col style="width: 100px" />
+        <col style="width: 85px" />
 
         <!-- Готовность в % -->
-        <col style="width: 105px" />
+        <col style="width: 100px" />
 
         <!-- Сделано, шт -->
-        <col style="width: 95px" />
+        <col style="width: 85px" />
 
         <!-- Осталось сделать, шт -->
-        <col style="width: 95px" />
+        <col style="width: 85px" />
 
         <!-- popover -->
-        <col style="width: 28px" />
+        <col style="width: 25px" />
 
         <!-- Дата исполнения -->
-        <col style="width: 100px" />
+        <col style="width: 90px" />
 
         <!-- Кол-во сделано, шт -->
-        <col style="width: 100px" />
+        <col style="width: 90px" />
 
         <!-- Исполнтиель -->
         <col style="width: 160px" />

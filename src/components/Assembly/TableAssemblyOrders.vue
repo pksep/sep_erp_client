@@ -261,12 +261,12 @@ th.table-assembly-orders__th {
   line-height: 100%;
 }
 .table-assembly-orders__th_number-order {
-  width: 100px;
+  width: 120px;
 }
 
 .table-assembly-orders__th_urgency-date,
 .table-assembly-orders__th_planned-shipment-date {
-  width: 90px;
+  width: 100px;
 }
 
 .table-assembly-orders__th_customer {
@@ -274,7 +274,7 @@ th.table-assembly-orders__th {
 }
 
 .table-assembly-orders__th_quantity {
-  width: 70px;
+  width: 60px;
 }
 
 :is(
