@@ -60,6 +60,13 @@
                 </YTableTh>
 
                 <YTableTh
+                  class="movement-object-table__th movement-object-table__th_responseble"
+                  :data-testid="`DeficitCbed-TableHeader-Responseble`"
+                >
+                  Ответственный
+                </YTableTh>
+
+                <YTableTh
                   class="movement-object-table__th movement-object-table__th_type"
                   :data-testid="`DeficitCbed-TableHeader-Type`"
                 >
@@ -144,6 +151,15 @@
                       hist?.cbed?.name ||
                       hist?.detal?.name
                     }}
+                  </YTableTd>
+
+                  <!-- Ответственный -->
+                  <YTableTd
+                    class="link"
+                    :data-testid="`MovementObject-MovementObject-TableCell-Responseble${hist.id}`"
+                    @click="handleClickOnUser(hist?.user?.id)"
+                  >
+                    {{ hist?.user?.login || '' }}
                   </YTableTd>
 
                   <!-- Тип -->
@@ -330,6 +346,12 @@
         :open="state.isShowProductModal"
         @unmount-close="unmountCloseModal"
       />
+
+      <ModalUserInfo
+        :id="state.selectedId"
+        :open="state.isShowUserModal"
+        @unmount-close="unmountCloseModal"
+      />
     </template>
   </BasePage>
 </template>
@@ -369,6 +391,9 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 import useFilters from '@/extensions/filters/use-filter';
 import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
 
+const ModalUserInfo = defineAsyncComponent(
+  () => import('@/components/Users/ModalUserInfo.vue')
+);
 const ModalUpComing = defineAsyncComponent(
   () => import('@/components/Sclad/ComingToSclad/ModalUpComing.vue')
 );
@@ -420,6 +445,7 @@ const state = reactive({
   isShowDetalModal: false,
   isShowProductModal: false,
   isShowCbedModal: false,
+  isShowUserModal: false,
   selectedId: null,
   shComplitId: null,
   isPaginating: false,
@@ -482,6 +508,7 @@ const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   state.isShowDetalModal = false;
   state.isShowProductModal = false;
+  state.isShowUserModal = false;
   state.selectedId = null;
 };
 
@@ -508,6 +535,13 @@ const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
   state.loader = true;
   syncQueries();
   await fetchHistory();
+};
+
+const handleClickOnUser = (id?: number): void => {
+  if (!id) return;
+
+  state.selectedId = id;
+  state.isShowUserModal = true;
 };
 
 /**
@@ -715,6 +749,10 @@ th.movement-object-table__th {
 
   & th.movement-object-table__th_name {
     width: 400px;
+  }
+
+  & th.movement-object-table__th_responseble {
+    width: 180px;
   }
 
   & th.movement-object-table__th_type {
