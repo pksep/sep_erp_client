@@ -18,6 +18,7 @@
           <YButton
             class="notifications-settings-page__button"
             size="small"
+            :disabled="!canChangeNotificationsSettings || !state.selectedRoleId"
             @click="saveSettings"
           >
             {{ $tt('notifications.update') }}
@@ -31,10 +32,12 @@
           class="notifications-settings-page__accordions"
         >
           <NotificationAccordion
+            :disabled="!canChangeNotificationsSettings"
             :entities="['product', 'cbed', 'detal', 'material']"
             :title="$tt('notifications.groups.base')"
           />
           <NotificationAccordion
+            :disabled="!canChangeNotificationsSettings"
             :entities="['user']"
             :title="$tt('notifications.groups.settings')"
           />
@@ -48,6 +51,7 @@
 
 <script setup lang="ts">
 import { reactive, computed, onMounted } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';
 import { useNotificationSettingsStore } from '@/stores/notification-settings';
 import { showMessage } from '@/utils';
@@ -55,6 +59,7 @@ import { $tt } from '@/utils/translate';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import NotificationAccordion from '@/components/Notification/NotificationAccordion.vue';
 
+const authStore = useAuthStore();
 const rolesStore = useRolesStore();
 const settingsStore = useNotificationSettingsStore();
 
@@ -69,6 +74,23 @@ const roleOptions = computed(() => {
   }));
 });
 
+/**
+ * Проверяет, может ли пользователь изменять настройки уведомлений.
+ */
+const canChangeNotificationsSettings = computed(() =>
+  Boolean(
+    authStore.hasRoleAccess(
+      'settings',
+      'changeEverything',
+      'notifications',
+      true
+    )
+  )
+);
+
+/**
+ * Обрабатывает смену выбранной роли.
+ */
 const handleRoleChange = async (): Promise<void> => {
   if (state.selectedRoleId) {
     await settingsStore.fetchSettings(Number(state.selectedRoleId));
@@ -78,8 +100,11 @@ const handleRoleChange = async (): Promise<void> => {
   }
 };
 
+/**
+ * Сохраняет настройки уведомлений.
+ */
 const saveSettings = async (): Promise<void> => {
-  if (!state.selectedRoleId) return;
+  if (!canChangeNotificationsSettings.value || !state.selectedRoleId) return;
 
   const success = await settingsStore.saveSettings(
     Number(state.selectedRoleId)

@@ -16,8 +16,8 @@
           <YTooltip
             class="table-td-operation__tootlip table-td-operation__tootlip"
             hint-class="table-td-operation__hint_planed"
-            position="bottom-left"
             :hint="tooltipPlannedTime"
+            :position="positionTooltip"
           >
             <div class="table-td-operation__time">
               {{ getTimeFromMinute(executionTime || 0) }}
@@ -28,8 +28,8 @@
         <div v-if="id" class="table-td-operation__tootlip_count-wrapper">
           <YTooltip
             class="table-td-operation__tootlip table-td-operation__tootlip_count"
-            position="bottom-left"
             :hint="tootlipCount"
+            :position="positionTooltip"
           >
             <div class="table-td-operation__count-ellipsis-wrapper">
               <div
@@ -75,14 +75,15 @@
               <TableTimeAttentionIcon
                 v-if="isTimeAttention"
                 class="table-td-operation__tooltip"
+                :position-tooltip="positionTooltip"
               />
             </div>
 
             <YTooltip
               v-if="isShowMaterialInfo"
               class="table-td-operation__tootlip"
-              position="bottom-left"
               :hint="tooltipStorage"
+              :position="positionTooltip"
             >
               <div class="table-td-operation__icon-wrapper">
                 <YIcon
@@ -114,6 +115,7 @@
               <TableIsNotExistTimeIcon
                 v-if="isNotExistTime"
                 class="table-td-operation__tooltip"
+                :position-tooltip
               />
             </div>
           </template>
@@ -143,7 +145,8 @@ const props = withDefaults(defineProps<ITableTdOperationExtensionProps>(), {
   dataTestid: 'TableTdOperation',
   isShowMaterialInfo: false,
   dateExecute: undefined,
-  isHasMaterial: false
+  isHasMaterial: false,
+  positionTooltip: 'bottom-left'
 });
 
 const emit = defineEmits<ITableTdOperationEmit>();

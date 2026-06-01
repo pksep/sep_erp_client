@@ -20,7 +20,8 @@ import {
   EntityTypes,
   ModelDetal,
   tablesEnumConfig,
-  metalloworkingTableConfig
+  metalloworkingTableConfig,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, reactive, watch } from 'vue';
@@ -28,10 +29,11 @@ import printJS from 'print-js';
 import { $tt } from '@/utils/translate';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
-import { getLocalDate } from '@/utils/date/date-to-locale';
 import useTablesStore from '@/stores/tables';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import { ITableSettingsItems } from '@/UI/Table/interface';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
+import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -106,41 +108,36 @@ const useMetalloworkinTable = (options?: {
       position: 7
     },
     {
-      label: 'Дата плановой отгрузки',
-      field: tablesEnumConfig.dateShipment,
-      position: 8
-    },
-    {
       label: 'Параметры заготовки',
       field: tablesEnumConfig.workpieceParameters,
-      position: 9
+      position: 8
     },
     {
       label: 'Материал',
       field: tablesEnumConfig.material,
-      position: 10
+      position: 9
     },
 
     {
       label: 'Операции',
       field: tablesEnumConfig.operationsLength,
-      position: 11
+      position: 10
     },
     {
       label: 'Готовность в %',
       field: tablesEnumConfig.readyInProcent,
-      position: 12
+      position: 11
     },
 
     {
       label: 'Время на изготовление, ч/мин',
       field: tablesEnumConfig.timeToProduction,
-      position: 13
+      position: 12
     },
     {
       label: 'Отходы (стружка), кг',
       field: tablesEnumConfig.waste,
-      position: 14
+      position: 13
     }
   ];
 
@@ -169,6 +166,7 @@ const useMetalloworkinTable = (options?: {
     usersOptions: IOptionWithHint[];
     usersId: string[];
     byParents: IFiltersByParents;
+    sortThColumns: ITableSortThItem<TOrderedCalculatedCreatedAndNeedTimeSortField>[];
   }>({
     isScrolling: false,
     items: [],
@@ -187,7 +185,22 @@ const useMetalloworkinTable = (options?: {
       productIds: [],
       cbedIds: [],
       detalIds: []
-    }
+    },
+    sortThColumns: [
+      {
+        sortField: ProductionPlanSortField.calculateNeedsTime,
+        sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.calculatedCreateTime,
+        sortDesc: undefined
+      },
+
+      {
+        sortField: ProductionPlanSortField.orderedByProduction,
+        sortDesc: undefined
+      }
+    ]
   });
 
   /**
@@ -345,7 +358,8 @@ const useMetalloworkinTable = (options?: {
       () => state.stockIds,
       () => state.shipmentsIds,
       () => state.usersId,
-      () => state.byParents
+      () => state.byParents,
+      () => state.sortThColumns
     ],
     async () => {
       if (!state.isCanWatch) return;
@@ -397,7 +411,8 @@ const useMetalloworkinTable = (options?: {
         byOrder,
         searchString: String(state.searchString),
 
-        responsibleUserId: userId
+        responsibleUserId: userId,
+        sort: state.sortThColumns.filter(item => item.sortDesc !== undefined)
       });
 
       state.items = getMetalloworkingExtensionTableItems(
@@ -488,9 +503,9 @@ const useMetalloworkinTable = (options?: {
       waste,
       attention: item.detal?.attention || false,
       discontinued: item?.detal?.discontinued || false,
+      isOrderedByStockOrder: item?.isOrderedByStockOrder,
       workpieceParameters: workpieceParameters,
       operations: item?.tech_process?.operations?.length || 0,
-      dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       designation: item?.detal?.designation || '-',
       name: item?.detal?.name || '-',
       entityId: item?.detal_id,
@@ -523,6 +538,12 @@ const useMetalloworkinTable = (options?: {
   const unmountCloseSelectTableVisible = (): void => {
     state.selectColumns.clear();
     handleCloseSelectTableVisible();
+  };
+
+  const unmountChangeSortTh = (
+    items: ITableSortThItem<TOrderedCalculatedCreatedAndNeedTimeSortField>[]
+  ): void => {
+    state.sortThColumns = items;
   };
 
   const unmountOpenSelectTableVisible = (): void => {
@@ -701,7 +722,8 @@ const useMetalloworkinTable = (options?: {
     handleSaveConfig,
     printedOptionsColumn,
     visibleColumns,
-    isSending
+    isSending,
+    unmountChangeSortTh
   };
 };
 

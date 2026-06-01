@@ -15,6 +15,7 @@
         v-if="!!state.fetchedAssemble?.cbed"
         data-testid="ModalOperationPath-InformationCbed"
         style="margin-bottom: 100px"
+        :assemble="state.fetchedAssemble"
         :entity="state.fetchedAssemble.cbed"
         :entity-type="state.typeIzd"
         :tech-process-id="state.fetchedAssembleTechProcess?.id"

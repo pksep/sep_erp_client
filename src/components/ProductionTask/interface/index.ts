@@ -5,13 +5,13 @@ import {
   IDiscontinuedState,
   ITableEmit,
   ITableLoadProps,
+  ITableItemState,
   ITableProps,
   ITableSelectProps,
   ITableSortProps,
   IYModal
 } from '@/UI/interfaces/interfaces';
 import { ProductTypeEnum } from '@/utils/enums';
-import { IStateEntity } from '@/utils/interface';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   IzdType,
@@ -51,6 +51,7 @@ export interface IExecutiveTableItem {
   entityId: number;
   productionOperationType: ProductionOperationType;
   attention: boolean;
+  isOrderedByStockOrder?: boolean;
   positionDescription?: string;
   description?: string;
   discontinued: boolean;
@@ -91,7 +92,7 @@ export interface IExecutiveTableItemAbstact {
   label: string;
 }
 
-export interface IExecutiveTableItemNew extends IStateEntity {
+export interface IExecutiveTableItemNew extends ITableItemState {
   id: number;
   idx: number;
   assembleId?: number;
@@ -101,6 +102,7 @@ export interface IExecutiveTableItemNew extends IStateEntity {
   operationPosId: number;
   typeLabel: ProductTypeEnum;
   entityId: number;
+  isOrderedByStockOrder?: boolean;
   dateExecution: string;
   imageUrl?: string;
   imageName?: string;
@@ -176,6 +178,7 @@ export interface IExecutiveContentItem
   entityId: number;
   productionOperationType: ProductionOperationType;
   shipmentId: number;
+  isOrderedByStockOrder?: boolean;
   typeLabel: ProductTypeEnum;
   idxByCurrentUser: number;
   image?: string;

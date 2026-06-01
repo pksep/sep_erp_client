@@ -65,6 +65,7 @@
             :type="IzdType.cbed"
             @unmount-scroll="callPagination"
             @unmount-search="unmountSearch"
+            @unmount-sort="unmountChangeSortTh"
           />
         </div>
       </div>
@@ -93,14 +94,14 @@ const props = defineProps<{
 }>();
 
 const initialParentIds = parseInitialParentIds(props.parentIds);
-console.log(initialParentIds, props.parentIds);
 
 const {
   fetchComplects,
   state: stateTable,
   callPagination,
   unmountParent,
-  staticSelectOrderIds
+  staticSelectOrderIds,
+  unmountChangeSortTh
 } = useAssembleComplectTable(IzdType.cbed, {
   decorators: {
     fetch: calle => {

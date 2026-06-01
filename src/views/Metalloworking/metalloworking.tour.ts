@@ -149,15 +149,6 @@ export const metalloworkingColumnTourByField: Partial<
       description: 'Заказанное кол-во на склад у производства.'
     }
   },
-  [tablesEnumConfig.dateShipment]: {
-    attachTo: {
-      element: '[data-tour-id="MetalloworkingTable-HeadRow-DateShipment"]'
-    },
-    content: {
-      title: 'Плановая отгрузка',
-      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
-    }
-  },
   [tablesEnumConfig.workpieceParameters]: {
     attachTo: {
       element: '[data-tour-id="MetalloworkingTable-HeadRow-Workpieces"]'

@@ -1,4 +1,5 @@
 import serverApi from '@/utils/api/server-api';
+import type { IMaterialMeasurementCoefficientRestrictionsInfo } from '@/api/interface/interface';
 import {
   CreateMaterialDtoZodType,
   IResponseRowsPagination,
@@ -145,9 +146,30 @@ const useMaterials = () => {
     materialId: number;
     hasActiveDeliveries: boolean;
   }> => {
-    const result = await serverApi.get(`/material/active-deliveries/${id}`, {
-      parsed: true
-    });
+    const result = await serverApi.get(
+      `/material/restrictions/measurement-unit/${id}`,
+      {
+        parsed: true
+      }
+    );
+
+    return result;
+  };
+
+  /**
+   * Проверяет ограничения на изменение коэффициентов ЕИ материала
+   * @param id
+   * @returns
+   */
+  const fetchMeasurementCoefficientRestrictionsInfo = async (
+    id: number
+  ): Promise<IMaterialMeasurementCoefficientRestrictionsInfo> => {
+    const result = await serverApi.get(
+      `/material/restrictions/measurement-coefficient/${id}`,
+      {
+        parsed: true
+      }
+    );
 
     return result;
   };
@@ -160,7 +182,8 @@ const useMaterials = () => {
     fetchAllTypeMaterialPagination,
     fetchUpdatedSubtypeMaterial,
     fetchCreateOrUpdateMaterial,
-    fetchActiveDeliveriesInfo
+    fetchActiveDeliveriesInfo,
+    fetchMeasurementCoefficientRestrictionsInfo
   };
 };
 

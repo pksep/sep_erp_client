@@ -667,6 +667,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       : '-',
     planReadyTime: item.planReadyTime,
     attention: item.entity.attention,
+    isOrderedByStockOrder: item?.isOrderedByStockOrder,
     description: item.entity.description,
     discontinued: item.entity.discontinued,
     id: item.productionTaskId,

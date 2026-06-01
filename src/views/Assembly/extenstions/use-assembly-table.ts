@@ -1,8 +1,4 @@
-import {
-  compareShipmentWorkingDate,
-  ModelAssemble,
-  moreMinusNum
-} from '@pksep/zod-shared';
+import { ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
 import {
   type AssembleTableBodyItem,
   type TableHeaderItems
@@ -38,7 +34,6 @@ export const useAssembleTable = (): {
     { label: 'startTime' },
     { label: 'calculateNeedsTime' },
     { label: 'calculatedCreateTime' },
-    { label: 'datePlanOrdered' },
     { label: 'operations' },
     { label: 'completionPercent' },
     { label: 'readinessToComplectation' },
@@ -62,6 +57,7 @@ export const useAssembleTable = (): {
       cbedId: item?.cbed?.id,
       discontinued: item?.cbed?.discontinued,
       attention: item?.cbed?.attention,
+      isOrderedByStockOrder: item?.isOrderedByStockOrder,
       image: item?.cbed?.ava_path || '',
       type: item?.type_izd,
       designation: item?.cbed?.designation || '-',
@@ -73,7 +69,6 @@ export const useAssembleTable = (): {
       firstPlanReadyDate: item.firstPlanReadyDate,
       shipmentId: item?.shipment_id,
       estimateDate: new Date(),
-      datePlanOrdered: compareShipmentWorkingDate(item),
       operations: item?.cbed?.techProcesses?.operations?.length || 0,
       operationsArr: item?.cbed?.techProcesses?.operations,
       completionPercent: Number(item?.precentCreated) || 0,

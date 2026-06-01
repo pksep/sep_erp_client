@@ -56,6 +56,7 @@
             @unmount-dbclick="dbClickRows"
             @unmount-pagination="handlePaginate"
             @unmount-search="handleSearch"
+            @unmount-sort="unmountChangeSortTh"
           />
         </div>
 
@@ -108,6 +109,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import {
   ModelOperation,
   onlineBoardProductionTableConfig,
+  ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -142,6 +144,7 @@ import {
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import TableSettings from '@/UI/Table/TableSettings.vue';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 
 const { types, handleSwitch } = useSwitch([
   {
@@ -250,45 +253,39 @@ const createDefaultExportColumns = (
     },
 
     {
-      label: 'Дата плановой отгрузки',
-      field: tablesEnumConfig.dateShipment,
-      position: 11
-    },
-
-    {
       label: 'Заказано по ПЗ',
       field: tablesEnumConfig.deficitByCurrentProductionTask,
-      position: 12
+      position: 11
     },
 
     {
       label: 'Заказано по всем ПЗ',
       field: tablesEnumConfig.deficitByProductionTask,
-      position: 13
+      position: 12
     },
 
     {
       label: 'Заказано на производстве',
       field: tablesEnumConfig.ordered,
-      position: 14
+      position: 13
     },
 
     {
       label: 'Операции (кол-во)',
       field: tablesEnumConfig.operationsLength,
-      position: 16
+      position: 15
     },
 
     {
       label: 'Операции',
       field: tablesEnumConfig.operationList,
-      position: 17
+      position: 16
     },
 
     {
       label: '1 шт',
       field: tablesEnumConfig.totalTimePerItem,
-      position: 18,
+      position: 17,
       rowspan: 3,
       disabled: true
     },
@@ -296,14 +293,14 @@ const createDefaultExportColumns = (
     {
       label: 'Все',
       field: tablesEnumConfig.totalTime,
-      position: 19,
+      position: 18,
       disabled: true
     },
 
     {
       label: 'Оставшиеся',
       field: tablesEnumConfig.totalRemainingTime,
-      position: 20,
+      position: 19,
       disabled: true
     }
   ];
@@ -322,10 +319,10 @@ const createDefaultExportColumns = (
       position: 7
     });
 
-    items.splice(13, 0, {
+    items.splice(12, 0, {
       label: 'Готово к комплектации',
       field: tablesEnumConfig.readyToComplect,
-      position: 15
+      position: 14
     });
   }
 
@@ -366,7 +363,25 @@ const state = reactive({
   selectedColumns: new Set() as Set<tablesEnumConfig>,
   exportColumns: cloneDefaultExportColumns(
     props.orderType || StockOrderType.metall
-  )
+  ),
+  sortThColumns: [
+    {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.warehouseReadinessDate,
+      sortDesc: undefined
+    }
+  ] as ITableSortThItem<ProductionPlanSortField>[]
 });
 
 /**
@@ -642,7 +657,8 @@ const unmountRefreshFilter = async (
       childrenByProductionTaskIds:
         state.filters.childrenByProductionTaskIds || [],
       userByProductioinTask: state?.filters?.userByProductioinTask,
-      isComplect: state.filters.isReadnessToComplectation || false
+      isComplect: state.filters.isReadnessToComplectation || false,
+      sort: state.sortThColumns.filter(item => item.sortDesc !== undefined)
     };
 
     if (filters?.byOrder?.orderId) {
@@ -939,6 +955,22 @@ const handleSearch = async (q: string): Promise<void> => {
   state.page = 0;
   state.isLoading = true;
   syncQueries();
+  state.items = await unmountRefreshFilter();
+};
+
+/**
+ * Обновляет сортировку таблицы и перезагружает первую страницу данных.
+ * @param items - Активные состояния сортируемых заголовков.
+ */
+const unmountChangeSortTh = async (
+  items: ITableSortThItem<ProductionPlanSortField>[]
+): Promise<void> => {
+  // Сохраняем порядок и направления сортировки, полученные из таблицы.
+  state.sortThColumns = items;
+
+  // При смене сортировки всегда возвращаем пользователя на первую страницу.
+  state.page = 0;
+  state.isLoading = true;
   state.items = await unmountRefreshFilter();
 };
 

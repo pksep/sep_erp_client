@@ -179,6 +179,8 @@ export const accessesFunction = (name: string, accesses: any) => {
       return accesses.settings.childrens.timeTracking.read;
     case 'rolesuser':
       return accesses.settings.childrens.roles.read;
+    case 'notifications':
+      return accesses.settings.childrens.notifications.read;
     case 'dolznuser':
       return accesses.settings.childrens.positionEmployees.read;
     case 'pricehors':

@@ -80,6 +80,7 @@
               @unmount-scroll="unmountScroll"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectMetalloworking"
+              @unmount-sort="unmountSort"
               @unmount-update="unmountUpdateByDetalId"
             />
           </div>
@@ -246,6 +247,7 @@ const {
   unmountCloseSelectTablePrint,
   unmountSelectColumn,
   unmountSearch,
+  unmountSort,
   unmountUpdateByDetalId,
   unmountChangePrantData,
   unmountArchive,

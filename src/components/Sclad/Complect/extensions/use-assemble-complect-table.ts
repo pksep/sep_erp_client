@@ -6,6 +6,7 @@ import {
   ITableCompletKit
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import useFilters from '@/extensions/filters/use-filter';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
@@ -19,7 +20,8 @@ import {
   ModelAssembleKit,
   ModelUser,
   moreMinusNum,
-  OrderTypeEnum
+  OrderTypeEnum,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 import {
   nextTick,
@@ -63,6 +65,12 @@ const useAssembleComplectTable = (
     isFetch: boolean;
     isPaginating: boolean;
     loader: boolean;
+    sortThColumns: ITableSortThItem<
+      Exclude<
+        ProductionPlanSortField,
+        ProductionPlanSortField.warehouseReadinessDate
+      >
+    >[];
   }>({
     items: [],
     users: [],
@@ -89,7 +97,21 @@ const useAssembleComplectTable = (
       cbedIds: [],
       detalIds: []
     },
-    isFetch: true
+    isFetch: true,
+    sortThColumns: [
+      {
+        sortField: ProductionPlanSortField.calculateNeedsTime,
+        sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.calculatedCreateTime,
+        sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.orderedByProduction,
+        sortDesc: undefined
+      }
+    ]
   });
 
   const staticSelectOrderIds =
@@ -103,7 +125,8 @@ const useAssembleComplectTable = (
       () => state.isShowDeactivate,
       () => state.stockIds,
       () => state.shipmentsIds,
-      () => state.byParents
+      () => state.byParents,
+      () => state.sortThColumns
     ],
     async () => {
       if (!state.isFetch) return;
@@ -165,7 +188,10 @@ const useAssembleComplectTable = (
           page: state.page,
           searchString: state.searchString,
           byParents: state.byParents,
-          byOrder
+          byOrder,
+          sort: state.sortThColumns.filter(
+            column => column.sortDesc !== undefined
+          )
         });
 
         state.items = state.items.concat(res.rows.map(getTableComplectItem));
@@ -274,6 +300,7 @@ const useAssembleComplectTable = (
       remainingByProductionTask: assemble.deficitByProductionTask,
       name: assemble.cbed?.name.trim(),
       discontinued: assemble?.cbed?.discontinued || false,
+      isOrderedByStockOrder: assemble?.isOrderedByStockOrder,
       ordred: assemble.cbed?.production_ordered,
       dataShipment: compareShipmentWorkingDate(assemble),
       operations: assemble?.cbed?.techProcesses?.operations?.length || 0,
@@ -340,6 +367,17 @@ const useAssembleComplectTable = (
     } else {
       addToFilter(value);
     }
+  };
+
+  const unmountChangeSortTh = (
+    items: ITableSortThItem<
+      Exclude<
+        ProductionPlanSortField,
+        ProductionPlanSortField.warehouseReadinessDate
+      >
+    >[]
+  ): void => {
+    state.sortThColumns = items;
   };
 
   const setPath = (): void => {
@@ -411,7 +449,8 @@ const useAssembleComplectTable = (
     resetTable,
     unmountParent,
     setPath,
-    staticSelectOrderIds
+    staticSelectOrderIds,
+    unmountChangeSortTh
   };
 };
 
