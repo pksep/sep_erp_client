@@ -416,19 +416,19 @@
 
                 <!-- Дата плановой готовности склада -->
                 <YTableTd
-                  class="table-yui-kit__td"
+                  class="table-yui-kit__td center"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
                   @click.stop
                 >
-                  <div class="shipments-content__wrapper">
-                    <YCalendar
-                      is-select-time
-                      :set-date="shipments.warehouse_readiness_date"
-                      @change="
-                        value => handleChangeWarehouseDate(value, shipments)
-                      "
-                    />
-                  </div>
+                  <span
+                    :class="{
+                      link: !!shipments.productId
+                    }"
+                    :data-testid="`${props.dataTestid}-Tbody-WarehouseReadinessDateLink${shipments.id}`"
+                    @click.stop="handleClickWarehouseReadinessDate(shipments)"
+                  >
+                    {{ getLocalDate(shipments.warehouse_readiness_date, '-') }}
+                  </span>
                 </YTableTd>
 
                 <!-- Дата плановой отгрузки -->
@@ -613,6 +613,14 @@
         :open="state.isShowOperationPathModal"
         @unmount-close="unmountCloseModal"
       />
+      <ModalWorkersForIzd
+        :data-testid="`${props.dataTestid}-ModalWorkersForIzd`"
+        :izd="state.workersForIzd"
+        :open="state.isShowWorkersForIzd"
+        :type="state.workersForIzd?.type"
+        @unmount-close="unmountCloseModal"
+        @unmount-update="handleUpdateWorkersForIzd"
+      />
     </div>
   </div>
 </template>
@@ -687,10 +695,12 @@ const ModalCompany = defineAsyncComponent(
 const ModalComments = defineAsyncComponent(
   () => import('@/UI/ModalComments.vue')
 );
+const ModalWorkersForIzd = defineAsyncComponent(
+  () => import('@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue')
+);
 
 const shipmentsStore = useShipmentStore();
-const { fetchShipmentsPagination, fetchSetWarehouseReadinessDate } =
-  useShipments();
+const { fetchShipmentsPagination } = useShipments();
 const assembleStore = useAssembleStore();
 const { fetchAssembleByIzdId } = useAssemble();
 
@@ -718,8 +728,10 @@ const state = reactive({
   isShowCommentModal: false,
   isShowFileModal: false,
   isShowOperationPathModal: false,
+  isShowWorkersForIzd: false,
   description: '',
   selectedAssembleId: null,
+  workersForIzd: null,
 
   itemFiles: null,
   // Важно инициализировать фильтры сразу из props, чтобы первый запрос
@@ -770,8 +782,10 @@ const unmountCloseModal = (): void => {
   state.isShowCommentModal = false;
   state.selectedShipment = null;
   state.isShowOperationPathModal = false;
+  state.isShowWorkersForIzd = false;
   state.selectedProductId = null;
   state.selectedAssembleId = null;
+  state.workersForIzd = null;
 };
 
 const isDisabledStatus = (status: string) =>
@@ -871,6 +885,24 @@ const handleClickName = (id?: number): void => {
 const handleClickComment = (shipment: ModelShipments): void => {
   state.selectedShipment = shipment;
   state.isShowCommentModal = true;
+};
+
+/**
+ * Открывает модальное окно редактирования заказа из колонки плановой готовности склада
+ */
+const handleClickWarehouseReadinessDate = (shipment: ModelShipments): void => {
+  if (!shipment.productId) {
+    showMessage('', 'У заказа не найдено изделие', 'w');
+    return;
+  }
+
+  state.workersForIzd = {
+    id: shipment.productId,
+    type: IzdType.product,
+    name: shipment.product?.name || 'Нет Изделия',
+    designation: shipment.product?.designation || shipment.product?.articl || ''
+  };
+  state.isShowWorkersForIzd = true;
 };
 
 const handleUpdateComment = (comment: ModelComment): void => {
@@ -1121,6 +1153,17 @@ const handleClickOpenOperationPath = async (
   state.isShowOperationPathModal = true;
 };
 
+/**
+ * Обновляет таблицу после сохранения заказа в модальном окне.
+ */
+const handleUpdateWorkersForIzd = async (): Promise<void> => {
+  unmountCloseModal();
+  clearShipments();
+  state.currentPage = 0;
+  state.loader = true;
+  await updateData();
+};
+
 const isChecked = (id: number) =>
   state.selectedShipments.some(p => p.id === id);
 
@@ -1143,24 +1186,6 @@ const checkShipments = (shipment: ModelShipments) => {
   }
 
   emit('unmount-select', state.selectedShipments);
-};
-
-const handleChangeWarehouseDate = async (
-  value: Date | null,
-  shipment: ModelShipments
-): Promise<void> => {
-  try {
-    const res = await fetchSetWarehouseReadinessDate(shipment.id, value);
-
-    shipment.warehouse_readiness_date = res.warehouse_readiness_date;
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    throw error;
-  }
 };
 
 onMounted(async () => {
@@ -1253,7 +1278,7 @@ div.shipments-content {
 }
 
 .shipments-content__th_warehouse-readiness-date-storage {
-  width: 310px;
+  width: 130px;
 }
 
 .shipments-table__search {
