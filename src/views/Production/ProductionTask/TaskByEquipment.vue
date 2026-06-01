@@ -128,6 +128,7 @@
                       )
                   "
                   @unmount-change-idx="unmountChangeIndex"
+                  @unmount-scroll="callPaginationOperation"
                   @unmount-search="handleSearchOperation"
                 />
 
@@ -221,6 +222,7 @@
                       )
                   "
                   @unmount-change-idx="unmountChangeIndex"
+                  @unmount-scroll="callPaginationAutomatic"
                   @unmount-search="handleSearchAutomatic"
                 />
 
@@ -379,7 +381,8 @@ const {
   state: stateAutomatic,
   reload: reloadAutomatic,
   handleSearch: handleSearchAutomatic,
-  changeEquipment: changeEquipmentAutomatic
+  changeEquipment: changeEquipmentAutomatic,
+  callPagination: callPaginationAutomatic
 } = useTaskByEquipmentTable({
   filters: {
     endDate: props.automaticEndDate ?? props.endDate,
@@ -401,7 +404,8 @@ const {
   range: rangeOperations,
   reset: resetOperation,
   reload: reloadOperation,
-  state: stateOperation
+  state: stateOperation,
+  callPagination: callPaginationOperation
 } = useTaskByEquipmentTable({
   filters: {
     endDate: props.operationsEndDate ?? props.endDate,
