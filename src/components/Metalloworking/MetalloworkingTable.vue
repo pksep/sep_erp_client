@@ -456,7 +456,6 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.orderedByProduction]:
     'metalloworking-table__th_ordered-by-production',
   [tablesEnumConfig.ordered]: 'metalloworking-table__th_orderd',
-  [tablesEnumConfig.dateShipment]: 'metalloworking-table__th_data-shipment',
   [tablesEnumConfig.workpieceParameters]: 'metalloworking-table__th_workpieces',
   [tablesEnumConfig.material]: 'metalloworking-table__th_material',
   [tablesEnumConfig.operationsLength]: 'metalloworking-table__th_operation',
@@ -903,27 +902,6 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               'metalloworking-table__td center',
               `${props.dataTestid}-Row${data.idx}-Ordered`,
               data.item.ordered
-            )
-        });
-        break;
-
-      case tablesEnumConfig.dateShipment:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderMetalloworkingHeader(
-              data,
-              'Дата плановой отгрузки',
-              `${props.dataTestid}-HeadRow-DateShipment`,
-              'MetalloworkingTable-HeadRow-DateShipment'
-            ),
-          dataTestId: `${props.dataTestid}-HeadRow-DateShipment`,
-          dataTourId: 'MetalloworkingTable-HeadRow-DateShipment',
-          render: (data: MetalloworkingTableRenderData) =>
-            renderSimpleCell(
-              'metalloworking-table__td',
-              `${props.dataTestid}-Row${data.idx}-DateShipment`,
-              data.item.dateShipment
             )
         });
         break;
@@ -1399,7 +1377,6 @@ th.metalloworking-table__th {
 
 .metalloworking-table__th_ordered-by-production,
 .metalloworking-table__th_data-urgency,
-.metalloworking-table__th_data-shipment,
 .metalloworking-table__th_operation {
   width: 100px;
 }

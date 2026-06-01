@@ -42,9 +42,6 @@
         style="width: 100px"
       />
 
-      <!-- Дата плановой отгрузки -->
-      <col style="width: 100px" />
-
       <!-- Заказано на производстве  -->
       <col style="width: 120px" />
 
@@ -174,13 +171,6 @@
           data-testid="CommonTable-Header-RequiredTimeToReady"
         >
           Требуемое время готовности
-        </YTableTh>
-
-        <YTableTh
-          class="common-table__th"
-          data-testid="CommonTable-Header-PlannedShipmentDate"
-        >
-          Дата плановой отгрузки
         </YTableTh>
 
         <YTableTh
@@ -475,14 +465,6 @@
                 }}
               </YTableTd>
 
-              <!-- Дата плановой отгрузки -->
-              <YTableTd
-                class="center"
-                data-testid="CommonTable-Row-PlannedShipmentDate"
-              >
-                {{ getLocalDate(item?.shipment?.date_shipments, '-') }}
-              </YTableTd>
-
               <!-- Заказано -->
               <YTableTd class="center" data-testid="CommonTable-Row-Ordered">
                 {{ moreMinNull(item.kolvo_shipments - item.kolvo_create) }}
@@ -741,7 +723,7 @@ import Draggable from 'vuedraggable';
 import ResetButton from '@/UI/ResetButton.vue';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';

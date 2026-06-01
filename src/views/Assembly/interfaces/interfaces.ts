@@ -14,7 +14,6 @@ export interface AssembleTableBodyItem {
   description?: string;
   name?: string;
   ordered?: number;
-  datePlanOrdered: string;
   operations: number;
   completionPercent: number;
   collected?: number;
