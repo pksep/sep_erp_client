@@ -84,20 +84,11 @@
 
       <!-- Требуемое время готовности -->
       <col
-        style="width: 100px"
+        style="width: 110px"
         :class="{
           'no-print': !props.selectedColumns.has('requiredDate')
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnRequiredDate`"
-      />
-
-      <!-- Дата плановой отгрузки -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !props.selectedColumns.has('dateShipment')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnDateShipment`"
       />
 
       <!-- Потребность по заказам склада -->
@@ -222,7 +213,11 @@
           Наименование
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.orderedByProduction]
+              .sortDesc
+          "
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_ordered-by-production"
           :class="{
             'metalloworking-sclad-table__th_selected':
@@ -230,9 +225,12 @@
             'no-print': !props.selectedColumns.has('orderedByProduction')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-OrderedByProduction`"
+          @unmount-change="
+            handleChangeSortTh(ProductionPlanSortField.orderedByProduction)
+          "
         >
           Заказано по ПЗ
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_orderd"
@@ -246,7 +244,11 @@
           Заказано
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.warehouseReadinessDate]
+              .sortDesc
+          "
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-ware-house"
           :class="{
             'metalloworking-sclad-table__th_selected':
@@ -254,11 +256,18 @@
             'no-print': !props.selectedColumns.has('warehouseReadinessDate')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
+          @unmount-change="
+            handleChangeSortTh(ProductionPlanSortField.warehouseReadinessDate)
+          "
         >
           Дата плановой готовности склада
-        </YTableTh>
+        </TableThSort>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.calculatedCreateTime]
+              .sortDesc
+          "
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-required"
           :class="{
             'metalloworking-sclad-table__th_selected':
@@ -266,21 +275,12 @@
             'no-print': !props.selectedColumns.has('requiredDate')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
+          @unmount-change="
+            handleChangeSortTh(ProductionPlanSortField.calculatedCreateTime)
+          "
         >
           Требуемое время готовности
-        </YTableTh>
-
-        <YTableTh
-          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_data-shipment"
-          :class="{
-            'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('dateShipment'),
-            'no-print': !props.selectedColumns.has('dateShipment')
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
-        >
-          Дата плановой отгрузки
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_demand"
@@ -376,7 +376,7 @@
           class="metalloworking-sclad-table__row"
         >
           <YTableTd
-            v-for="i in 16"
+            v-for="i in 15"
             :key="i"
             class="metalloworking-sclad-table__td"
           >
@@ -558,19 +558,6 @@
             {{ item.requiredDate }}
           </YTableTd>
 
-          <!-- Дата плановой отгрузки -->
-          <YTableTd
-            class="metalloworking-sclad-table__td center"
-            :class="{
-              'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('dateShipment'),
-              'no-print': !props.selectedColumns.has('dateShipment')
-            }"
-            :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
-          >
-            {{ item.dateShipment }}
-          </YTableTd>
-
           <!-- Потребность по заказам склада -->
           <YTableTd
             class="metalloworking-sclad-table__td center link"
@@ -658,7 +645,7 @@
 
       <YTableRow v-if="isPaginating" class="metalloworking-sclad-table__row">
         <YTableTd
-          v-for="i in 16"
+          v-for="i in 15"
           :key="i"
           class="metalloworking-sclad-table__td"
         >
@@ -725,7 +712,17 @@ import {
 import TableImage from '@/UI/TableImage.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
-import { IzdType, EntityTypes } from '@pksep/zod-shared';
+import {
+  ITableSortThItem,
+  ITableSortThItemWithNumber
+} from '@/UI/interfaces/interfaces';
+import { TOrderedWarehouseReadinessCalculatedSortField } from '@/utils/interface/sorting';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import {
+  IzdType,
+  EntityTypes,
+  ProductionPlanSortField
+} from '@pksep/zod-shared';
 import {
   computed,
   defineAsyncComponent,
@@ -735,6 +732,7 @@ import {
 } from 'vue';
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -797,6 +795,10 @@ const state = reactive<{
     designation?: string;
   } | null;
   selectedMetalloworkingId: number | null;
+  sortThColumns: Record<
+    TOrderedWarehouseReadinessCalculatedSortField,
+    ITableSortThItemWithNumber<TOrderedWarehouseReadinessCalculatedSortField>
+  >;
 }>({
   items: [],
   isTotalSelect: false,
@@ -807,7 +809,24 @@ const state = reactive<{
   isShowOperations: false,
   selectedDetalId: null,
   selectedDetal: null,
-  selectedMetalloworkingId: null
+  selectedMetalloworkingId: null,
+  sortThColumns: {
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortField: ProductionPlanSortField.warehouseReadinessDate,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: undefined,
+      number: 0
+    }
+  }
 });
 
 const unmountSearch = (value: string): void => {
@@ -816,6 +835,99 @@ const unmountSearch = (value: string): void => {
 
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
+};
+
+/**
+ * Возвращает активные колонки сортировки с внутренним приоритетом.
+ * @returns Активные колонки сортировки.
+ */
+const getActiveSortColumns =
+  (): ITableSortThItemWithNumber<TOrderedWarehouseReadinessCalculatedSortField>[] => {
+    // Приоритет нужен только активным сортировкам.
+    return Object.values(state.sortThColumns).filter(item =>
+      isSortDescActive(item.sortDesc)
+    );
+  };
+
+/**
+ * Возвращает следующий номер приоритета сортировки.
+ * @returns Следующий номер приоритета.
+ */
+const getNextSortNumber = (): number => {
+  // Максимальный номер среди активных колонок становится базой для следующей.
+  const maxNumber = Math.max(
+    0,
+    ...getActiveSortColumns().map(item => item.number)
+  );
+
+  // Новый приоритет всегда идет после уже активных сортировок.
+  return maxNumber + 1;
+};
+
+/**
+ * Сжимает номера активных сортировок без пропусков.
+ */
+const normalizeSortNumbers = (): void => {
+  const activeSortColumns = getActiveSortColumns().sort(
+    (firstItem, secondItem) => {
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const firstNumber =
+        firstItem.number === 0 ? Number.MAX_SAFE_INTEGER : firstItem.number;
+
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const secondNumber =
+        secondItem.number === 0 ? Number.MAX_SAFE_INTEGER : secondItem.number;
+
+      // Сортируем по текущему внутреннему приоритету.
+      return firstNumber - secondNumber;
+    }
+  );
+
+  activeSortColumns.forEach((item, index) => {
+    // После нормализации приоритеты идут подряд с единицы.
+    item.number = index + 1;
+  });
+};
+
+/**
+ * Возвращает активные сортировки для внешнего события без внутреннего number.
+ * @returns Отсортированные данные сортировки для emit.
+ */
+const getSortItemsForEmit =
+  (): ITableSortThItem<TOrderedWarehouseReadinessCalculatedSortField>[] => {
+    // Внешний контракт не должен получать внутренний number.
+    return getActiveSortColumns()
+      .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+      .map(item => ({
+        sortField: item.sortField,
+        sortDesc: item.sortDesc
+      }));
+  };
+
+/**
+ * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
+ * @param sortType - Поле сортировки.
+ */
+const handleChangeSortTh = (
+  sortType: TOrderedWarehouseReadinessCalculatedSortField
+): void => {
+  const sortColumn = state.sortThColumns[sortType];
+
+  if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
+    // Новая активная сортировка получает следующий приоритет.
+    sortColumn.number = getNextSortNumber();
+  }
+
+  if (!isSortDescActive(sortColumn.sortDesc)) {
+    // Сброшенная сортировка больше не участвует в приоритетах.
+    sortColumn.number = 0;
+  }
+
+  // Убираем пропуски в номерах после возможного сброса.
+  normalizeSortNumbers();
+
+  // Наружу отправляем только активные сортировки в порядке приоритета.
+  emit('unmount-sort', getSortItemsForEmit());
 };
 
 const unmountCloseModal = (): void => {
@@ -973,25 +1085,6 @@ th.metalloworking-sclad-table__th {
   height: 66px;
   line-height: 100%;
 }
-.metalloworking-sclad-table__th_checkbox,
-.metalloworking-sclad-table__th_popover,
-.metalloworking-sclad-table__th_number,
-.metalloworking-sclad-table__th_image,
-.metalloworking-sclad-table__th_designation,
-.metalloworking-sclad-table__td_designation,
-.metalloworking-sclad-table__th_name,
-.metalloworking-sclad-table__th_date-ware-house,
-.metalloworking-sclad-table__th_date-required,
-.metalloworking-sclad-table__th_ordered-by-production,
-.metalloworking-sclad-table__th_orderd,
-.metalloworking-sclad-table__th_data-urgency,
-.metalloworking-sclad-table__th_data-shipment,
-.metalloworking-sclad-table__th_count-on-warehouse,
-.metalloworking-sclad-table__th_demand,
-.metalloworking-sclad-table__th_remaining-deficit,
-.metalloworking-sclad-table__th_operations,
-.metalloworking-sclad-table__th_readness {
-}
 
 th.metalloworking-sclad-table__th_selected {
   background-color: var(--primary-hover-light-color);
@@ -1004,6 +1097,7 @@ th.metalloworking-sclad-table__th_selected {
 
 .metalloworking-sclad-table .metalloworking-sclad-table__tooltip {
   width: initial;
+  hyphens: auto;
 }
 
 .metalloworking-sclad-table__search {

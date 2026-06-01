@@ -49,6 +49,7 @@
           @unmount-scroll="unmountScroll"
           @unmount-search="unmountSearch"
           @unmount-select="unmountSelect"
+          @unmount-sort="unmountChangeSortTh"
         />
 
         <div class="deficit-detal__footer" data-testid="DeficitIzd-Main-Footer">
@@ -126,6 +127,7 @@ const {
   unmountChangeTypeOrderFilter,
   unmountSelectFilter,
   unmountSelectOrderFilter,
+  unmountChangeSortTh,
   changeMyQuantity,
   unmountChangeStockOrderItem,
   unmountDeleteStockOrder,

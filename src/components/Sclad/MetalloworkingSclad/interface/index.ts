@@ -2,8 +2,10 @@ import {
   ITableEmit,
   ITableLoadProps,
   ITableProps,
-  ITableSelectProps
+  ITableSelectProps,
+  ITableSortEmit
 } from '@/UI/interfaces/interfaces';
+import { TOrderedWarehouseReadinessCalculatedSortField } from '@/utils/interface/sorting';
 import { IDataTestidProp } from '@/utils/types/types';
 
 export interface IMetalloworkingScladTableItem {
@@ -13,7 +15,6 @@ export interface IMetalloworkingScladTableItem {
   name: string;
   orderedByProduction: number;
   ordered: number;
-  dateShipment: string;
   demand: number;
   minRemainingDeficit: number;
   countOnWarehouse: number;
@@ -47,7 +48,9 @@ export interface IMetalloworkingScladTableProps
   items: IMetalloworkingScladExtensionTableItem[];
 }
 
-export interface IMetalloworkingScladTableEmit extends ITableEmit {
+export interface IMetalloworkingScladTableEmit
+  extends ITableEmit,
+    ITableSortEmit<TOrderedWarehouseReadinessCalculatedSortField> {
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-update', detalId: number): void;
   (e: 'unmount-delete-all', metalloworkingId: number): void;

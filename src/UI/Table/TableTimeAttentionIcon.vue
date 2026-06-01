@@ -2,8 +2,8 @@
   <YTooltip
     class="table-time-attention-icon"
     hint-class="table-time-attention-icon__hint_late"
-    position="bottom-left"
     :hint="tooltip"
+    :position="positionTooltip"
   >
     <YIcon
       class="table-time-attention-icon__icon"
@@ -24,9 +24,11 @@ defineOptions({
 withDefaults(
   defineProps<{
     tooltip?: string;
+    positionTooltip?: string;
   }>(),
   {
-    tooltip: DateAlertMessage.lateNextOperation
+    tooltip: DateAlertMessage.lateNextOperation,
+    positionTooltip: 'bottom-left'
   }
 );
 </script>

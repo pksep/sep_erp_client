@@ -21,3 +21,11 @@ export interface IResponseTaskByOperation {
     login: string;
   };
 }
+
+export interface IMaterialMeasurementCoefficientRestrictionsInfo {
+  materialId: number;
+  hasRemains: boolean;
+  hasOrders: boolean;
+  hasParentsInProduction: boolean;
+  canChangeMeasurementCoefficient: boolean;
+}

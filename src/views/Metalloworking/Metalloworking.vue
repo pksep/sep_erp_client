@@ -85,6 +85,7 @@
               @unmount-scroll="unmountScroll"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectMetalloworking"
+              @unmount-sort="unmountChangeSortTh"
               @unmount-update="unmountUpdateByDetalId"
             />
           </div>
@@ -289,7 +290,8 @@ const {
   handleSaveConfig,
   printedOptionsColumn,
   visibleColumns,
-  isSending
+  isSending,
+  unmountChangeSortTh
 } = useMetalloworkinTable({
   decorators: {
     fetch: calle => {

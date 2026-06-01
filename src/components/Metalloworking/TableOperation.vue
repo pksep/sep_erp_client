@@ -71,15 +71,6 @@
         :data-testid="`${props.dataTestid}-Table-ColumnCount`"
       />
 
-      <!-- Дата плановой отгрузки -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !selectedColumns.has('dateShipment')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnDateShipment`"
-      />
-
       <!-- Параметры заготовки -->
       <col
         style="width: 270px"
@@ -109,7 +100,7 @@
 
       <!-- Предыдущая операция -->
       <col
-        style="width: 115px"
+        style="width: 180px"
         :class="{
           'no-print': !selectedColumns.has('prevOperation')
         }"
@@ -181,7 +172,7 @@
 
       <!-- Следущая операция -->
       <col
-        style="width: 150px"
+        style="width: 180px"
         :class="{
           'no-print': !selectedColumns.has('nextOperation')
         }"
@@ -276,18 +267,6 @@
           :data-testid="`${props.dataTestid}-ThCount-Element-Modifier`"
         >
           Заказано на производстве
-        </YTableTh>
-
-        <YTableTh
-          class="table-operation-new__th table-operation-new__th_date-shipment"
-          :class="{
-            'table-operation-new__th_selected':
-              selectedColumns.has('dateShipment'),
-            'no-print': !selectedColumns.has('dateShipment')
-          }"
-          :data-testid="`${props.dataTestid}-ThDateShipment-Element-Modifier`"
-        >
-          Дата плановой отгрузки
         </YTableTh>
 
         <YTableTh
@@ -450,7 +429,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 10" :key="l" class="table-operation-new__row">
-          <YTableTd v-for="i in 8" :key="i" class="table-operation-new__td">
+          <YTableTd v-for="i in 7" :key="i" class="table-operation-new__td">
             <YSkeleton class="table-operation-new__skeleton" />
           </YTableTd>
 
@@ -600,17 +579,6 @@
             {{ item.count }}
           </YTableTd>
 
-          <!-- Дата плановой отгрузки -->
-          <YTableTd
-            class="table-operation-new__td"
-            :class="{
-              'no-print': !selectedColumns.has('dateShipment')
-            }"
-            :data-testid="`${props.dataTestid}-TdDateShipment-${item.id}`"
-          >
-            {{ item.dateShipment }}
-          </YTableTd>
-
           <!-- Параметры заготовки -->
           <YTableTd
             class="table-operation-new__td table-operation-new__td_parametrs"
@@ -649,8 +617,9 @@
           </YTableTd>
 
           <!-- Предыдущая операция -->
-          <YTableTd
+          <TableTdOperationExtension
             v-if="item.prevOperation"
+            :id="item.prevOperation.id"
             class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_prev-operation"
             :class="{
               'table-operation-new__td-operation_in-work':
@@ -659,29 +628,19 @@
                 item?.prevOperation?.complited >= item.prevOperation.total,
               'no-print': !selectedColumns.has('prevOperation')
             }"
-            :data-testid="`${props.dataTestid}-TdPrevOperation-${item.id}`"
+            :count="item.prevOperation.total"
+            :data-testid="`${props.dataTestid}-TdprevOperation-${item.id}`"
+            :date-execute="item.prevOperation.dateExecute"
+            :execution-time="item.prevOperation.executionTime"
+            :finished-count="item.prevOperation.complited"
+            :is-correct-date="item.prevOperation.isCorrectDate"
+            :is-has-material="item.prevOperation.isHasMaterial"
+            :is-show-material-info="item.prevOperation.idx === 1"
+            :main-time="item.prevOperation.mainTime"
             @click.stop="handleClickNewOperation(item.prevOperation)"
           >
-            <div
-              class="table-operation-new__operation"
-              :data-testid="`${props.dataTestid}-PrevOperation-Element-Modifier`"
-            >
-              <div
-                class="table-operation-new__label link"
-                :data-testid="`${props.dataTestid}-PrevOperationLabel-Element-Modifier`"
-              >
-                {{ item.prevOperation.name }}
-              </div>
-
-              <div
-                class="table-operation-new__operation-count"
-                :data-testid="`${props.dataTestid}-PrevOperationCount-Element-Modifier`"
-              >
-                {{ item.prevOperation.complited }} /
-                {{ item.prevOperation.total }}
-              </div>
-            </div>
-          </YTableTd>
+            {{ item.prevOperation.name }}
+          </TableTdOperationExtension>
 
           <YTableTd
             v-else
@@ -778,9 +737,11 @@
           </YTableTd>
 
           <!-- Следущая операция -->
-          <YTableTd
+          <TableTdOperationExtension
             v-if="item.nextOperation"
+            :id="item.nextOperation.id"
             class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_next-operation"
+            position-tooltip="bottom-right"
             :class="{
               'table-operation-new__td-operation_in-work':
                 item?.nextOperation?.complited,
@@ -788,29 +749,19 @@
                 item?.nextOperation?.complited >= item.nextOperation.total,
               'no-print': !selectedColumns.has('nextOperation')
             }"
+            :count="item.nextOperation.total"
             :data-testid="`${props.dataTestid}-TdNextOperation-${item.id}`"
+            :date-execute="item.nextOperation.dateExecute"
+            :execution-time="item.nextOperation.executionTime"
+            :finished-count="item.nextOperation.complited"
+            :is-correct-date="item.nextOperation.isCorrectDate"
+            :is-has-material="item.nextOperation.isHasMaterial"
+            :is-show-material-info="item.nextOperation.idx === 1"
+            :main-time="item.nextOperation.mainTime"
             @click.stop="handleClickNewOperation(item.nextOperation)"
           >
-            <div
-              class="table-operation-new__operation"
-              :data-testid="`${props.dataTestid}-NextOperation-Element-Modifier`"
-            >
-              <div
-                class="table-operation-new__label link"
-                :data-testid="`${props.dataTestid}-NextOperationLabel-Element-Modifier`"
-              >
-                {{ item.nextOperation.name }}
-              </div>
-
-              <div
-                class="table-operation-new__operation-count"
-                :data-testid="`${props.dataTestid}-NextOperationCount-Element-Modifier`"
-              >
-                {{ item.nextOperation.complited }} /
-                {{ item.nextOperation.total }}
-              </div>
-            </div>
-          </YTableTd>
+            {{ item.nextOperation.name }}
+          </TableTdOperationExtension>
 
           <YTableTd
             v-else
@@ -905,13 +856,14 @@ import {
   IMetalloworkingTableOperationItemExtenasion,
   IMetalloworkingTableOperationItemWithAction,
   IMetalloworkinTableOperationEmit,
-  IMetalloworkinTableOperationProps,
-  IShortOperationItem
+  IMetalloworkinTableOperationProps
 } from '@/components/Metalloworking/interfaces/interfaces';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
+import { IShortOperationItem } from '@/components/ProductionTask/interface';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import {
   EntityTypes,
@@ -1093,7 +1045,7 @@ const handleClickNewOperation = (operation: IShortOperationItem): void => {
   const route = router.resolve({
     name: 'operation-metall',
     params: {
-      operationId: operation.tOperationId,
+      operationId: operation.typeOperationId,
       operationName: operation.name
     }
   });
@@ -1264,6 +1216,7 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__td {
+  height: 125px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }

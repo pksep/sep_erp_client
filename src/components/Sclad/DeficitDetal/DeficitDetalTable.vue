@@ -58,13 +58,19 @@
           {{ $t('deficit.detal.table.headers.name') }}
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortedThColumns[
+              ProductionPlanSortField.warehouseReadinessDate
+            ].sortDesc
+          "
           class="deficit-detal-table__th deficit-detal-table__th_plane-ready"
           data-testid="DeficitIzdTable-HeadRow-datePlane"
           data-tour-id="DeficitDetalTable-DatePlaneReady"
+          @unmount-change="handleChangeSortTh"
         >
           Дата плановой готовности склада
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="deficit-detal-table__th deficit-detal-table__th_plane"
@@ -542,7 +548,8 @@ import {
   ModelDetalDeficit,
   ModelDocuments,
   ModelStockOrder,
-  ModelStockOrderItem
+  ModelStockOrderItem,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 
 import {
@@ -553,8 +560,13 @@ import {
   reactive,
   watch
 } from 'vue';
-import { ITableItemPopoverOption } from '@/UI/interfaces/interfaces';
+import {
+  ITableItemPopoverOption,
+  ITableSortThItem
+} from '@/UI/interfaces/interfaces';
+import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
@@ -607,6 +619,10 @@ const state = reactive<{
   techProcessID: number | null;
   selectIzd: IDeficitDetalTableItem | null;
   detalDocuments: ModelDocuments[];
+  sortedThColumns: Record<
+    TWarehouseReadinessSortField,
+    ITableSortThItem<TWarehouseReadinessSortField>
+  >;
 }>({
   seartchString: props.searchValue || '',
   detals: [],
@@ -623,7 +639,13 @@ const state = reactive<{
   detalDocuments: [],
   isShowShipmentOrderModal: false,
   isShowDetalModal: false,
-  isShowTechProcessModal: false
+  isShowTechProcessModal: false,
+  sortedThColumns: {
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.warehouseReadinessDate
+    }
+  }
 });
 
 const selectedIds = computed(() =>
@@ -681,6 +703,14 @@ watch(
 
 const handleSearch = (value: string) => {
   emit('unmount-search', value);
+};
+
+/**
+ * Передает выбранные правила сортировки родительскому компоненту.
+ */
+const handleChangeSortTh = (): void => {
+  // Отправляем массив правил в том же формате, который принимает API.
+  emit('unmount-sort', Object.values(state.sortedThColumns));
 };
 
 const handleChangeSelectProduct = (
@@ -844,7 +874,7 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_plane-ready {
-  width: 130px;
+  width: 140px;
 }
 
 .deficit-detal-table__th_deficit {
