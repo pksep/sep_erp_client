@@ -669,6 +669,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     quantityByPt: item.myQuantity,
     timeToPrepareDeficit: getTimeFromMinute(timeToPrepareDeficit),
     assembleId: item.assembleId,
+    material: item?.entity?.mat_za_obj,
     executerEntity: item.mainEquipment
       ? {
           id: item.mainEquipment.id,
