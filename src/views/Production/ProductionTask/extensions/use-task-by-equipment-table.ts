@@ -32,188 +32,12 @@ import {
   TaskByEquipmentOperation,
   TaskByEquipmentPosition
 } from '@/views/Production/ProductionTask/interfaces/task-by-equipment-table';
-
-/**
- * Создает пустые итоги для таблицы.
- * @returns Итоговые значения футера.
- */
-const createEmptyTotalInfo = (): IExecutiveBodyTotalProps => {
-  // Новый объект не дает двум таблицам разделить одну ссылку.
-  return {
-    deficitTime: 0,
-    remaining: 0,
-    remainingForPt: 0,
-    timeToPrepare: 0
-  };
-};
-
-/**
- * Создает пустой ответ таблицы оборудования.
- * @returns Структура ответа с безопасными fallback-значениями.
- */
-const createEmptyResponse = (): ITaskByEquipmentResponse => {
-  // equipment.name нужен для заголовка страницы до первой загрузки.
-  return {
-    count: 0,
-    equipment: { name: '' } as ModelEquipment,
-    positions: [],
-    totalData: {
-      calculatedProductionTime: 0,
-      totalProductionTaskOrdered: 0,
-      totalProductionTime: 0,
-      totalRemaining: 0
-    }
-  };
-};
-
-/**
- * Возвращает UI-тип сущности по entityType из API.
- * @param item - Строка производственного задания из API.
- * @returns Пара типа сущности и текстового обозначения.
- */
-const getType = (item: TaskByEquipmentPosition): [IzdType, string] => {
-  // Деталь отображается короткой меткой Д.
-  if (item.entityType === IzdType.detal) return [IzdType.detal, 'Д'];
-
-  // Изделие отображается короткой меткой ИЗД.
-  if (item.entityType === IzdType.product) return [IzdType.product, 'ИЗД'];
-
-  // Сборочная единица отображается короткой меткой СБ.
-  if (item.entityType === IzdType.cbed) return [IzdType.cbed, 'СБ'];
-
-  // Для неизвестного значения оставляем прежний безопасный fallback.
-  return [IzdType.detal, 'Д'];
-};
-
-/**
- * Преобразует операцию API в короткое описание для таблицы.
- * @param dataOperation - Операция из API.
- * @param myQuantity - Заказанное количество по ПЗ.
- * @param remaining - Остаток по операции.
- * @param isHasMaterial - Признак наличия материала.
- * @returns Описание операции для ExecutiveEquipment.
- */
-const getOperation = (
-  dataOperation: TaskByEquipmentOperation,
-  myQuantity: number,
-  remaining: number,
-  isHasMaterial: boolean
-): IShortOperationItem => {
-  // Собираем только поля, которые реально читает таблица.
-  return {
-    id: dataOperation.id,
-    typeOperationId: Number(dataOperation.name),
-    name: String(dataOperation.fullName || dataOperation.name),
-    complited: dataOperation.countCreated || 0,
-    total: myQuantity,
-    dateExecute: dataOperation.calculateNeedsTime,
-    executionTime: worksHors(dataOperation as ModelOperation, remaining),
-    mainTime: dataOperation.mainTime,
-    isCorrectDate: !!dataOperation.isCorrectDate,
-    isHasMaterial,
-    startTime: dataOperation.startTime
-  };
-};
-
-/**
- * Преобразует отметку API в формат таблицы.
- * @param mark - Отметка о выполнении.
- * @returns Отметка для строки ExecutiveEquipment.
- */
-const getMark = (mark: ModelMarks): IExecutiveMark => {
-  // Поля отметки форматируются сразу для UI.
-  return {
-    id: mark.id,
-    countComplited: mark.kol,
-    dateExecution: getLocalDate(mark.date_build, '-'),
-    timeExecution: getTimeFromHour(mark.execution_time)
-  };
-};
-
-/**
- * Преобразует позицию API в строку таблицы задач по оборудованию.
- * @param item - Позиция производственного задания из API.
- * @param equipment - Текущее оборудование страницы.
- * @returns Строка для компонента ExecutiveEquipment.
- */
-const getTaskByEquipmentItem = (
-  item: TaskByEquipmentPosition,
-  equipment: ModelEquipment
-): IExecutiveTableItem => {
-  // Получаем тип и короткую метку для бейджа.
-  const [type, typeLabel] = getType(item);
-
-  // Связываем тип позиции API с типом производственной операции в UI.
-  const operationTypeAssign = {
-    [StockOrderType.ass]: ProductionOperationType.assembly,
-    [StockOrderType.metall]: ProductionOperationType.metalworking
-  };
-
-  // Возвращаем полную модель строки таблицы.
-  return {
-    type,
-    typeLabel,
-    id: item.productionEntityId || item.mainEntity.id,
-    entityId: item.mainEntity.id,
-    description: item.mainEntity?.description,
-    positionDescription: item.productionTaskDescription,
-    shipmentId: item.mainShipment?.id || 0,
-    designation: item.mainEntity?.designation,
-    name: item.mainEntity?.name,
-    attention: item.mainEntity?.attention || false,
-    discontinued: item.mainEntity?.discontinued || false,
-    image: item.mainEntity?.avaPath,
-    operationPosId: item.operationPostionsId || 0,
-    idxByCurrentEquipment: item.detalIdx,
-    executerType: ExecutiveTypeEnum.equipment,
-    executerEntity: {
-      id: equipment.id,
-      label: equipment.name
-    },
-    dateShipment: item.timeToPrepare
-      ? getTimeFromMinute(item.timeToPrepare)
-      : '-',
-    dateExecution: getLocalDate(item.productionTaskDueData, '-'),
-    countByProductionTask: item.orderedByCurrentTask,
-    operation: item.operationQuantity || 0,
-    operationArr:
-      item.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
-    remaining: item.remainingByProductionTask,
-    currentOperation: item.mainOperation
-      ? getOperation(
-          item.mainOperation,
-          item.orderedByCurrentTask,
-          item.remainingByProductionTask,
-          !!item.isHasMaterial
-        )
-      : null,
-    prevOperation: item.prevOperation
-      ? getOperation(
-          item.prevOperation,
-          item.orderedByCurrentTask,
-          item.remainingByProductionTask,
-          !!item.isHasMaterial
-        )
-      : null,
-    nextOperation: item.nextOperation
-      ? getOperation(
-          item.nextOperation,
-          item.orderedByCurrentTask,
-          item.remainingByProductionTask,
-          !!item.isHasMaterial
-        )
-      : null,
-    marks: item.mainOperation?.marks?.map(getMark) || [],
-    timeToPrepare: getTimeFromMinute(item.timeToPrepare),
-    productionTaskId: item.productionTaskId,
-    productionOperationType: operationTypeAssign[item.operationPosType],
-    requiredTime: item.planReadyTime?.toString() || '',
-    calculatedTime: item.calculatedCreateTime?.toString() || '',
-    startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
-    deltaTime: getTimeHoursFromMinutes(item.deltaTime || 0),
-    usedEquipmentsId: item.equipmentIds || []
-  };
-};
+import { ProductTypeEnum } from '@/utils/enums';
+import { watch } from 'vue';
+import {
+  getQueryBoolean,
+  setQueryBoolean
+} from '@/extensions/filters/query-filter-utils';
 
 /**
  * Создает независимую модель таблицы заданий по оборудованию.
@@ -239,6 +63,38 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     defaultRange
   });
 
+  /**
+   * Создает пустой ответ таблицы оборудования.
+   * @returns Структура ответа с безопасными fallback-значениями.
+   */
+  const createEmptyResponse = (): ITaskByEquipmentResponse => {
+    // equipment.name нужен для заголовка страницы до первой загрузки.
+    return {
+      equipment: { name: '' } as ModelEquipment,
+      positions: [],
+      totalData: {
+        calculatedProductionTime: 0,
+        totalProductionTaskOrdered: 0,
+        totalProductionTime: 0,
+        totalRemaining: 0
+      }
+    };
+  };
+
+  /**
+   * Создает пустые итоги для таблицы.
+   * @returns Итоговые значения футера.
+   */
+  const createEmptyTotalInfo = (): IExecutiveBodyTotalProps => {
+    // Новый объект не дает двум таблицам разделить одну ссылку.
+    return {
+      deficitTime: 0,
+      remaining: 0,
+      remainingForPt: 0,
+      timeToPrepare: 0
+    };
+  };
+
   const state = reactive<{
     data: ITaskByEquipmentResponse;
     isScrolling: boolean;
@@ -248,6 +104,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     searchString: string;
     tasks: IExecutiveTableItem[];
     totalInfo: IExecutiveBodyTotalProps;
+    isShowCbed: boolean;
   }>({
     data: createEmptyResponse(),
     isScrolling: false,
@@ -256,8 +113,20 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     page: 0,
     searchString: options.filters.q || '',
     tasks: [],
-    totalInfo: createEmptyTotalInfo()
+    totalInfo: createEmptyTotalInfo(),
+    isShowCbed: getQueryBoolean(options.filters.isShowCbed)
   });
+
+  watch(
+    () => state.isShowCbed,
+    () => {
+      // Сохраняем состояние chip-фильтра для восстановления после перезагрузки страницы.
+      setPath();
+
+      // Обновляем только таблицу, которой принадлежит измененный фильтр.
+      reload(Number(route.params.equipmentId));
+    }
+  );
 
   /**
    * Возвращает taskId из текущего маршрута.
@@ -283,6 +152,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       [options.filters.queryEndDateKey]: range.value?.end
         ? range.value.end.toString()
         : null,
+      [options.filters.queryIsShowCbedKey]: setQueryBoolean(state.isShowCbed),
       [options.filters.querySearchKey]: state.searchString || undefined
     });
   };
@@ -315,7 +185,8 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       range: range.value,
       page: state.page,
       searchString: state.searchString,
-      workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter
+      workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter,
+      isShowCbed: state.isShowCbed
     };
 
     // Получаем данные только для фильтра расчета текущего accordion.
@@ -356,6 +227,160 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
 
     // Возвращаем загрузку к первой странице.
     state.page = 0;
+  };
+
+  /**
+   * Возвращает UI-тип сущности по entityType из API.
+   * @param item - Строка производственного задания из API.
+   * @returns Пара типа сущности и текстового обозначения.
+   */
+  const getType = (item: TaskByEquipmentPosition): [IzdType, string] => {
+    // Деталь отображается короткой меткой Д.
+    if (item.entityType === IzdType.detal)
+      return [IzdType.detal, ProductTypeEnum.detal];
+
+    // Изделие отображается короткой меткой ИЗД.
+    if (item.entityType === IzdType.product)
+      return [IzdType.product, ProductTypeEnum.product];
+
+    // Сборочная единица отображается короткой меткой СБ.
+    if (item.entityType === IzdType.cbed)
+      return [IzdType.cbed, ProductTypeEnum.cbed];
+
+    // Для неизвестного значения оставляем прежний безопасный fallback.
+    return [IzdType.detal, ProductTypeEnum.detal];
+  };
+
+  /**
+   * Преобразует операцию API в короткое описание для таблицы.
+   * @param dataOperation - Операция из API.
+   * @param myQuantity - Заказанное количество по ПЗ.
+   * @param remaining - Остаток по операции.
+   * @param isHasMaterial - Признак наличия материала.
+   * @returns Описание операции для ExecutiveEquipment.
+   */
+  const getOperation = (
+    dataOperation: TaskByEquipmentOperation,
+    myQuantity: number,
+    remaining: number,
+    isHasMaterial: boolean
+  ): IShortOperationItem => {
+    // Собираем только поля, которые реально читает таблица.
+    return {
+      id: dataOperation.id,
+      typeOperationId: Number(dataOperation.name),
+      name: String(dataOperation.fullName || dataOperation.name),
+      complited: dataOperation.countCreated || 0,
+      total: myQuantity,
+      dateExecute: dataOperation.calculateNeedsTime,
+      executionTime: worksHors(dataOperation as ModelOperation, remaining),
+      mainTime: dataOperation.mainTime,
+      isCorrectDate: !!dataOperation.isCorrectDate,
+      isHasMaterial,
+      startTime: dataOperation.startTime
+    };
+  };
+
+  /**
+   * Преобразует отметку API в формат таблицы.
+   * @param mark - Отметка о выполнении.
+   * @returns Отметка для строки ExecutiveEquipment.
+   */
+  const getMark = (mark: ModelMarks): IExecutiveMark => {
+    // Поля отметки форматируются сразу для UI.
+    return {
+      id: mark.id,
+      countComplited: mark.kol,
+      dateExecution: getLocalDate(mark.date_build, '-'),
+      timeExecution: getTimeFromHour(mark.execution_time)
+    };
+  };
+
+  /**
+   * Преобразует позицию API в строку таблицы задач по оборудованию.
+   * @param item - Позиция производственного задания из API.
+   * @param equipment - Текущее оборудование страницы.
+   * @returns Строка для компонента ExecutiveEquipment.
+   */
+  const getTaskByEquipmentItem = (
+    item: TaskByEquipmentPosition,
+    equipment: ModelEquipment
+  ): IExecutiveTableItem => {
+    // Получаем тип и короткую метку для бейджа.
+    const [type, typeLabel] = getType(item);
+
+    // Связываем тип позиции API с типом производственной операции в UI.
+    const operationTypeAssign = {
+      [StockOrderType.ass]: ProductionOperationType.assembly,
+      [StockOrderType.metall]: ProductionOperationType.metalworking
+    };
+
+    // Возвращаем полную модель строки таблицы.
+    return {
+      type,
+      typeLabel,
+      id: item.productionEntityId || item.mainEntity.id,
+      entityId: item.mainEntity.id,
+      description: item.mainEntity?.description,
+      positionDescription: item.productionTaskDescription,
+      shipmentId: item.mainShipment?.id || 0,
+      designation: item.mainEntity?.designation,
+      name: item.mainEntity?.name,
+      attention: item.mainEntity?.attention || false,
+      discontinued: item.mainEntity?.discontinued || false,
+      image: item.mainEntity?.avaPath,
+      operationPosId: item.operationPostionsId || 0,
+      idxByCurrentEquipment: item.detalIdx,
+      executerType: ExecutiveTypeEnum.equipment,
+      executerEntity: {
+        id: equipment.id,
+        label: equipment.name
+      },
+      dateShipment: item.timeToPrepare
+        ? getTimeFromMinute(item.timeToPrepare)
+        : '-',
+      dateExecution: getLocalDate(item.productionTaskDueData, '-'),
+      countByProductionTask: item.orderedByCurrentTask,
+      operation: item.operationQuantity || 0,
+      operationArr:
+        item.techProcess?.operations?.sort((a, b) => a.idx - b.idx) || [],
+      remaining: item.remainingByProductionTask,
+      currentOperation: item.mainOperation
+        ? getOperation(
+            item.mainOperation,
+            item.orderedByCurrentTask,
+            item.remainingByProductionTask,
+            !!item.isHasMaterial
+          )
+        : null,
+      prevOperation: item.prevOperation
+        ? getOperation(
+            item.prevOperation,
+            item.orderedByCurrentTask,
+            item.remainingByProductionTask,
+            !!item.isHasMaterial
+          )
+        : null,
+      nextOperation: item.nextOperation
+        ? getOperation(
+            item.nextOperation,
+            item.orderedByCurrentTask,
+            item.remainingByProductionTask,
+            !!item.isHasMaterial
+          )
+        : null,
+      marks: item.mainOperation?.marks?.map(getMark) || [],
+      timeToPrepare: getTimeFromMinute(item.timeToPrepare),
+      productionTaskId: item.productionTaskId,
+      productionOperationType: operationTypeAssign[item.operationPosType],
+      requiredTime: item.planReadyTime?.toString() || '',
+      calculatedTime: item.calculatedCreateTime?.toString() || '',
+      startTime: item.startTime
+        ? getLocalDateAndTime(item.startTime, true)
+        : '-',
+      deltaTime: getTimeHoursFromMinutes(item.deltaTime || 0),
+      usedEquipmentsId: item.equipmentIds || []
+    };
   };
 
   /**

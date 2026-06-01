@@ -79,6 +79,16 @@ export const taskByEquipmentTour: TourStep[] = [
       description: 'Загрузка ресурса на следующую дату планирования.'
     }
   },
+
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Automatic-IsShowCbed"]'
+    },
+    content: {
+      title: 'Показать сборку',
+      description: 'Показывает в таблице позиции сборок и изделий .'
+    }
+  },
   // Search
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Search"]' },
