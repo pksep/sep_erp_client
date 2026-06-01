@@ -7,15 +7,15 @@
   >
     <template #colspan>
       <col v-if="props.inModal" style="width: 50px" />
-      <col v-if="props.inModal" style="width: 65px" />
+      <col v-if="props.inModal" style="width: 60px" />
       <col :style="{ width: props.inModal ? '75px' : '70px' }" />
       <col :style="{ width: props.inModal ? '90px' : '100px' }" />
       <col :style="{ width: props.inModal ? '70px' : '80px' }" />
-      <col :style="{ width: props.inModal ? '110px' : '182px' }" />
-      <col :style="{ width: props.inModal ? '350px' : '150px' }" />
+      <col :style="{ width: props.inModal ? '100px' : '182px' }" />
+      <col :style="{ width: props.inModal ? '250px' : '150px' }" />
       <col
         v-if="props.showStatus"
-        :style="{ width: props.inModal ? '128px' : '154px' }"
+        :style="{ width: props.inModal ? '118px' : '154px' }"
       />
     </template>
     <template #head>
@@ -43,7 +43,7 @@
           data-testid="TaskTable-Th-TypePZ"
           data-tour-id="ProductionTaskTable-thType"
           style="padding-inline: 10px"
-          >ПЗ на Сборку/МО</YTableTh
+          >ПЗ на Сборку /МО</YTableTh
         >
 
         <YTableTh
