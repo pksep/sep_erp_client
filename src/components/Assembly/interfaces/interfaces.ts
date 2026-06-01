@@ -99,7 +99,6 @@ export interface IAssemblyTableOperationBodyItem extends ITableItemState {
   name?: string;
   articl?: string;
   count?: number;
-  datePlanOrdered?: string;
   operations?: number;
   status: AssembleStatus;
   statusBadgesType: 'orange' | 'blue' | 'green';
