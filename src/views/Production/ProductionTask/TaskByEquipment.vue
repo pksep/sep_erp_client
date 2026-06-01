@@ -104,31 +104,39 @@
                       data-testid="TaskByEquipment-Content-Automatic-Range"
                       data-tour-id="TaskByEquipment-Filter-Range"
                       is-range
-                      :range="automaticRange"
-                      @change="automaticTable.handleRange"
+                      :range="rangeAutomatic"
+                      @change="handleRangeAutomatic"
                     />
                   </YTooltip>
+
+                  <Chip
+                    v-model="stateAutomatic.isShowCbed"
+                    name="isShowCbedAutomatic"
+                    :value="true"
+                  >
+                    Показать сборку
+                  </Chip>
                 </div>
 
                 <ExecutiveEquipment
                   ref="automaticExecutiveEquipment"
                   class="task-by-equipment__table"
                   data-testid="TaskByEquipment-Content-List-AutomaticExecutiveEquipment"
-                  :items="automaticTable.state.tasks"
-                  :search-value="automaticTable.state.searchString"
+                  :items="stateAutomatic.tasks"
+                  :search-value="stateAutomatic.searchString"
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
-                  :total-info="automaticTable.state.totalInfo"
+                  :total-info="stateAutomatic.totalInfo"
                   @unmount-change-executer="
                     (operationPosId, equipmentId) =>
                       handleChangeEquipment(
-                        automaticTable,
+                        changeEquipmentAutomatic,
                         operationPosId,
                         equipmentId
                       )
                   "
                   @unmount-change-idx="unmountChangeIndex"
-                  @unmount-search="automaticTable.handleSearch"
+                  @unmount-search="handleSearchAutomatic"
                 />
 
                 <YButton
@@ -177,10 +185,18 @@
                     <YCalendar
                       data-testid="TaskByEquipment-Content-Operations-Range"
                       is-range
-                      :range="operationsRange"
-                      @change="operationTable.handleRange"
+                      :range="rangeOperations"
+                      @change="handleRangeOperation"
                     />
                   </YTooltip>
+
+                  <Chip
+                    v-model="stateOperation.isShowCbed"
+                    name="isShowCbedOperation"
+                    :value="true"
+                  >
+                    Показать сборку
+                  </Chip>
                 </div>
 
                 <ExecutiveEquipment
@@ -188,21 +204,21 @@
                   class="task-by-equipment__table"
                   data-testid="TaskByEquipment-Content-List-OperationsExecutiveEquipment"
                   :is-tour-enabled="false"
-                  :items="operationTable.state.tasks"
-                  :search-value="operationTable.state.searchString"
+                  :items="stateOperation.tasks"
+                  :search-value="stateOperation.searchString"
                   :selected-columns="settingsState.selectedColumns"
                   :sort-arr="visibleColumns"
-                  :total-info="operationTable.state.totalInfo"
+                  :total-info="stateOperation.totalInfo"
                   @unmount-change-executer="
                     (operationPosId, equipmentId) =>
                       handleChangeEquipment(
-                        operationTable,
+                        changeEquipmentOperation,
                         operationPosId,
                         equipmentId
                       )
                   "
                   @unmount-change-idx="unmountChangeIndex"
-                  @unmount-search="operationTable.handleSearch"
+                  @unmount-search="handleSearchOperation"
                 />
 
                 <YButton
@@ -298,8 +314,7 @@ import Loader from '@/UI/Loader.vue';
 import useTaskByEquipmentTable from '@/views/Production/ProductionTask/extensions/use-task-by-equipment-table';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
-
-type TaskByEquipmentTable = ReturnType<typeof useTaskByEquipmentTable>;
+import Chip from '@/UI/Chips/Chip.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -349,7 +364,15 @@ const props = withDefaults(
   }
 );
 
-const automaticTable = useTaskByEquipmentTable({
+const {
+  range: rangeAutomatic,
+  handleRange: handleRangeAutomatic,
+  reset: resetAutomatic,
+  state: stateAutomatic,
+  reload: reloadAutomatic,
+  handleSearch: handleSearchAutomatic,
+  changeEquipment: changeEquipmentAutomatic
+} = useTaskByEquipmentTable({
   filters: {
     endDate: props.automaticEndDate ?? props.endDate,
     q: props.qAutomatic || props.q,
@@ -361,7 +384,15 @@ const automaticTable = useTaskByEquipmentTable({
   }
 });
 
-const operationTable = useTaskByEquipmentTable({
+const {
+  changeEquipment: changeEquipmentOperation,
+  handleRange: handleRangeOperation,
+  handleSearch: handleSearchOperation,
+  range: rangeOperations,
+  reset: resetOperation,
+  reload: reloadOperation,
+  state: stateOperation
+} = useTaskByEquipmentTable({
   filters: {
     endDate: props.operationsEndDate ?? props.endDate,
     q: props.qOperations,
@@ -375,9 +406,6 @@ const operationTable = useTaskByEquipmentTable({
     ]
   }
 });
-
-const automaticRange = automaticTable.range;
-const operationsRange = operationTable.range;
 
 const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: '№', field: tablesEnumConfig.number, position: 0 },
@@ -503,14 +531,14 @@ const { startThisTour: startTour } = useTour(
 
 const isPageLoading = computed<boolean>(() => {
   // Общий loader виден, если грузится хотя бы одна таблица.
-  return automaticTable.state.loader || operationTable.state.loader;
+  return stateAutomatic.loader || stateOperation.loader;
 });
 
 const equipmentName = computed<string>(() => {
   // Название оборудования одинаковое для обеих таблиц, но первая может загрузиться раньше.
   return (
-    automaticTable.state.data.equipment?.name ||
-    operationTable.state.data.equipment?.name ||
+    stateAutomatic.data.equipment?.name ||
+    stateOperation.data.equipment?.name ||
     ''
   );
 });
@@ -657,12 +685,15 @@ const unmountChangeIndex = async (): Promise<void> => {
  * @param equipmentId - Id нового оборудования.
  */
 const handleChangeEquipment = async (
-  table: TaskByEquipmentTable,
+  changeCallback: (
+    operationPosId: number,
+    equipmentId: number
+  ) => Promise<void>,
   operationPosId: number,
   equipmentId: number
 ): Promise<void> => {
   // Сохраняем оборудование через таблицу-источник.
-  await table.changeEquipment(operationPosId, equipmentId);
+  await changeCallback(operationPosId, equipmentId);
 
   // После смены оборудования обновляем обе таблицы страницы.
   await reloadTables(Number(route.params.equipmentId));
@@ -820,8 +851,8 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
 
   // Обе таблицы загружаются сразу при входе на страницу, независимо от accordion.
   await Promise.all([
-    automaticTable.reload(equipmentId),
-    operationTable.reload(equipmentId)
+    reloadAutomatic(equipmentId),
+    reloadOperation(equipmentId)
   ]);
 };
 
@@ -953,7 +984,7 @@ const reloadTablesByChangedDates = async (
       'automaticEndDate'
     )
   ) {
-    reloadPromises.push(automaticTable.reload(equipmentId));
+    reloadPromises.push(reloadAutomatic(equipmentId));
   }
 
   // Таблицу остальных типов обновляем только при изменении ее дат.
@@ -965,7 +996,7 @@ const reloadTablesByChangedDates = async (
       'operationsEndDate'
     )
   ) {
-    reloadPromises.push(operationTable.reload(equipmentId));
+    reloadPromises.push(reloadOperation(equipmentId));
   }
 
   // Если даты не менялись, запросы таблиц не нужны.
@@ -1058,10 +1089,10 @@ const reset = (): void => {
   operationExecutiveEquipment.value?.unmountCloseModal();
 
   // Сбрасываем данные первой таблицы.
-  automaticTable.reset();
+  resetAutomatic();
 
   // Сбрасываем данные второй таблицы.
-  operationTable.reset();
+  resetOperation();
 };
 
 watch(
