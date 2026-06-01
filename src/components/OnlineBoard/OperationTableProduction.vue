@@ -1218,29 +1218,6 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
         });
         break;
 
-      case tablesEnumConfig.dateShipment:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderProductionHeader(
-              data,
-              'Дата плановой отгрузки',
-              'OperationTableProduction-thPlanDate',
-              'OperationTableProduction-thPlanDate'
-            ),
-          width: 100,
-          dataTestId: 'OperationTableProduction-thPlanDate',
-          dataTourId: 'OperationTableProduction-thPlanDate',
-          render: (data: OperationProductionRenderData) =>
-            renderTextCell(
-              'center',
-              'OperationTableProduction-tdPlanDate',
-              returnFirstDate(data.productionItem),
-              data.rowspan
-            )
-        });
-        break;
-
       case tablesEnumConfig.deficitByCurrentProductionTask:
         items.push({
           key: item,
@@ -2148,22 +2125,6 @@ const closeOperationModal = () => {
  */
 const dbClick = (item: any): void => {
   emit('unmount-dbclick', item);
-};
-
-/**
- * Возвращает первую дату отгрузки по строке.
- * @param productionEntity - Строка таблицы.
- * @returns Форматированная дата или дефис.
- */
-const returnFirstDate = productionEntity => {
-  // Дата берется только из фактической отгрузки, если она есть.
-  return productionEntity?.entity?.actual_shipment?.id
-    ? dateToFormat(
-        convertUTCToLocal(
-          productionEntity.entity.actual_shipment.date_shipments
-        )
-      )
-    : '-';
 };
 
 /**

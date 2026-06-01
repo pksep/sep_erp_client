@@ -174,16 +174,6 @@ export const assemblyTour: TourStep[] = [
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-datePlanOrdered"]'
-    },
-    content: {
-      title: 'Дата плановой отгрузки',
-      description:
-        'Ближайшая <a class="link" href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-operations"]' },
     content: {
       title: 'Операции',
