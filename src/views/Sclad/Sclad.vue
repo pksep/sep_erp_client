@@ -358,8 +358,8 @@ onMounted(async () => {
   width: min(500px, calc(100vw - 32px));
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 12px;
+  gap: 20px;
+  padding: 20px;
   border-radius: 18px;
   background: var(--white);
   box-shadow: inset 0 0 0 1px var(--border-color, #e7ebf3);
