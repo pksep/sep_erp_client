@@ -1,5 +1,28 @@
 <template>
   <YTable class="deficit-complectation-table" :data-testid>
+    <template #colspan>
+      <col v-if="isSelect" style="width: 50px" />
+      <col style="width: 28px" />
+      <col v-if="isFull" style="width: 135px" />
+      <col v-if="isFull" style="width: 150px" />
+      <col style="width: 160px" />
+      <col style="width: 250px" />
+      <col style="width: 50px" />
+      <col style="width: 70px" />
+      <col style="width: 100px" />
+      <col style="width: 120px" />
+      <col v-if="isFull" style="width: 110px" />
+      <col style="width: 110px" />
+      <col style="width: 80px" />
+      <col style="width: 90px" />
+      <col style="width: 70px" />
+      <col style="width: 80px" />
+      <col style="width: 70px" />
+      <col style="width: 105px" />
+      <col style="width: 110px" />
+      <col style="width: 90px" />
+    </template>
+
     <template #head>
       <YHeadTableRow
         class="deficit-complectation-table__head-row"
@@ -186,7 +209,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_free-count"
+          class="deficit-complectation-table__th"
           :data-testid="`${dataTestid}-HeadRowSub-FreeCount`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationFreeCountColumn`"
         >
@@ -194,7 +217,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_count"
+          class="deficit-complectation-table__th"
           :data-testid="`${dataTestid}-HeadRowSub-Count`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationCountColumn`"
         >
@@ -202,7 +225,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_in-kits"
+          class="deficit-complectation-table__th"
           :data-testid="`${dataTestid}-HeadRowSub-InKits`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationInKitsColumn`"
         >
@@ -210,7 +233,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_pleace"
+          class="deficit-complectation-table__th"
           :data-testid="`${dataTestid}-HeadRowSub-Pleace`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationPlaceColumn`"
         >
@@ -943,25 +966,31 @@ th.deficit-complectation-table__th {
 }
 
 .deficit-complectation-table__th_designation {
-  width: 170px;
+  width: 160px;
 }
 
 .deficit-complectation-table__th_name {
   width: 250px;
 }
 
-.deficit-complectation-table__th_ei,
+.deficit-complectation-table__th_ei {
+  width: 50px;
+}
+
 .deficit-complectation-table__th_count-per-unit {
   width: 70px;
 }
 
 .deficit-complectation-table__th_demand {
+  width: 100px;
+}
+
+.deficit-complectation-table__th_deficit-by-complectation {
   width: 120px;
 }
 
-.deficit-complectation-table__th_deficit-by-complectation,
 .deficit-complectation-table__th_order-on-production {
-  width: 125px;
+  width: 110px;
 }
 
 .deficit-complectation-table__th_total-demand {
@@ -969,11 +998,11 @@ th.deficit-complectation-table__th {
 }
 
 .deficit-complectation-table__th_total-deficit {
-  width: 90px;
+  width: 80px;
 }
 
 th.deficit-complectation-table__th_on-storage {
-  width: 340px;
+  width: 310px;
   border-bottom: 0.5px solid transparent;
 }
 
@@ -999,17 +1028,7 @@ th.deficit-complectation-table__th_belongin {
 }
 
 .deficit-complectation-table__th_readness {
-  width: 115px;
-}
-
-.deficit-complectation-table__th_free-count,
-.deficit-complectation-table__th_in-kits {
   width: 90px;
-}
-
-.deficit-complectation-table__th_count,
-.deficit-complectation-table__th_pleace {
-  width: 80px;
 }
 
 .deficit-complectation-table__td {
