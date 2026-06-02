@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     data-tour-id="ModalAddWaybill-Main"
-    width="1880px"
+    width="1701px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
     @unmount-support="startThisTour"
@@ -210,14 +210,14 @@
             <h3></h3>
             <YTable
               data-testid="ModalAddWaybill-ShipmentDetailsTable-Table"
-              style="width: 602px"
+              style="width: 580px"
             >
               <template #colspan>
-                <col style="width: 52px" />
+                <col style="width: 35px" />
                 <col style="width: 100px" />
                 <col style="width: 100px" />
-                <col style="width: 170px" />
-                <col style="width: 60px" />
+                <col style="width: 270px" />
+                <col style="width: 50px" />
               </template>
               <template #head>
                 <YHeadTableRow
@@ -462,23 +462,23 @@
               >
                 <template #colspan>
                   <col style="width: 28px" />
-                  <col style="width: 28px" />
-                  <col style="width: 170px" />
+                  <col style="width: 30px" />
+                  <col style="width: 120px" />
                   <col style="width: 140px" />
                   <col style="width: 205px" />
                   <col style="width: 70px" />
+                  <col style="width: 100px" />
                   <col style="width: 110px" />
-                  <col style="width: 155px" />
-                  <col style="width: 115px" />
-                  <col style="width: 115px" />
+                  <col style="width: 110px" />
+                  <col style="width: 100px" />
+                  <col style="width: 70px" />
                   <col style="width: 90px" />
+                  <col style="width: 50px" />
+                  <col style="width: 60px" />
+                  <col style="width: 50px" />
                   <col style="width: 100px" />
-                  <col style="width: 40px" />
                   <col style="width: 80px" />
-                  <col style="width: 62px" />
-                  <col style="width: 115px" />
                   <col style="width: 100px" />
-                  <col style="width: 125px" />
                 </template>
                 <template #head>
                   <YHeadTableRow
@@ -536,7 +536,7 @@
                       data-tour-id="ModalAddWaybill-CbedCollectedSetsColumn"
                       rowspan="2"
                     >
-                      Скомплектованные наборы
+                      Скомплекто <br /> -ванные <br /> наборы
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-CbedTable-DeficitColumn"
@@ -624,7 +624,7 @@
                       data-testid="ModalAddWaybill-CbedTable-CompletionPercentageColumn"
                       data-tour-id="ModalAddWaybill-CbedCompletionPercentageColumn"
                     >
-                      Готовность в %
+                      Готовность<br />в %
                     </YTableTh>
                   </YHeadTableRow>
                 </template>
@@ -892,24 +892,24 @@
               >
                 <template #colspan>
                   <col style="width: 28px" />
-                  <col style="width: 28px" />
-                  <col style="width: 170px" />
+                  <col style="width: 30px" />
+                  <col style="width: 120px" />
                   <col style="width: 140px" />
                   <col style="width: 205px" />
                   <col style="width: 70px" />
                   <col style="width: 200px" />
                   <col style="width: 125px" />
+                  <col style="width: 100px" />
                   <col style="width: 110px" />
-                  <col style="width: 115px" />
-                  <col style="width: 115px" />
+                  <col style="width: 100px" />
+                  <col style="width: 70px" />
                   <col style="width: 90px" />
+                  <col style="width: 50px" />
+                  <col style="width: 60px" />
+                  <col style="width: 50px" />
                   <col style="width: 100px" />
-                  <col style="width: 40px" />
                   <col style="width: 80px" />
-                  <col style="width: 62px" />
-                  <col style="width: 115px" />
                   <col style="width: 100px" />
-                  <col style="width: 125px" />
                 </template>
 
                 <template #head>
@@ -1063,7 +1063,7 @@
                       data-testid="ModalAddWaybill-DetailsTable-CompletionPercentageColumn"
                       data-tour-id="ModalAddWaybill-DetailsCompletionPercentageColumn"
                     >
-                      Готовность в %
+                      Готовность<br />в %
                     </YTableTh>
                   </YHeadTableRow>
                 </template>
@@ -1327,19 +1327,19 @@
               >
                 <template #colspan>
                   <col style="width: 28px" />
-                  <col style="width: 28px" />
+                  <col style="width: 30px" />
                   <col style="width: 227px" />
                   <col style="width: 70px" />
                   <col style="width: 45px" />
+                  <col style="width: 100px" />
                   <col style="width: 110px" />
-                  <col style="width: 120px" />
-                  <col style="width: 115px" />
-                  <col style="width: 115px" />
-                  <col style="width: 115px" />
-                  <col style="width: 80px" />
-                  <col style="width: 62px" />
-                  <col style="width: 115px" />
+                  <col style="width: 100px" />
+                  <col style="width: 70px" />
                   <col style="width: 90px" />
+                  <col style="width: 50px" />
+                  <col style="width: 50px" />
+                  <col style="width: 100px" />
+                  <col style="width: 80px" />
                   <col style="width: 160px" />
                   <col style="width: 115px" />
                 </template>
@@ -1684,19 +1684,19 @@
               >
                 <template #colspan>
                   <col style="width: 28px" />
-                  <col style="width: 28px" />
+                  <col style="width: 30px" />
                   <col style="width: 227px" />
                   <col style="width: 70px" />
                   <col style="width: 45px" />
+                  <col style="width: 100px" />
                   <col style="width: 110px" />
-                  <col style="width: 120px" />
-                  <col style="width: 115px" />
-                  <col style="width: 115px" />
-                  <col style="width: 115px" />
-                  <col style="width: 80px" />
-                  <col style="width: 62px" />
-                  <col style="width: 115px" />
+                  <col style="width: 100px" />
+                  <col style="width: 70px" />
                   <col style="width: 90px" />
+                  <col style="width: 50px" />
+                  <col style="width: 50px" />
+                  <col style="width: 100px" />
+                  <col style="width: 80px" />
                   <col style="width: 160px" />
                   <col style="width: 115px" />
                 </template>
