@@ -35,25 +35,17 @@
           Отгружено по этой отгрузке
         </YTableTh>
 
-        <YTableTh class="shipped-goods-table__th">
-          Отгружено всего
-        </YTableTh>
+        <YTableTh class="shipped-goods-table__th"> Отгружено всего </YTableTh>
 
-        <YTableTh class="shipped-goods-table__th">
-          Оставшееся кол-во
-        </YTableTh>
+        <YTableTh class="shipped-goods-table__th"> Оставшееся кол-во </YTableTh>
 
         <YTableTh class="shipped-goods-table__th">
           Дата фактической отгрузки
         </YTableTh>
 
-        <YTableTh class="shipped-goods-table__th">
-          ФИО сборщика
-        </YTableTh>
+        <YTableTh class="shipped-goods-table__th"> ФИО сборщика </YTableTh>
 
-        <YTableTh class="shipped-goods-table__th">
-          ФИО контроль
-        </YTableTh>
+        <YTableTh class="shipped-goods-table__th"> ФИО контроль </YTableTh>
       </YHeadTableRow>
     </template>
 

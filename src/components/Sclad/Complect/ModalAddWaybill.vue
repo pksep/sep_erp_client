@@ -536,7 +536,9 @@
                       data-tour-id="ModalAddWaybill-CbedCollectedSetsColumn"
                       rowspan="2"
                     >
-                      Скомплекто <br /> -ванные <br /> наборы
+                      Скомплекто <br />
+                      -ванные <br />
+                      наборы
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-CbedTable-DeficitColumn"
