@@ -65,6 +65,7 @@ export const useAssembleTable = (): {
       name: item?.cbed?.name,
       ordered: item?.cbed?.production_ordered,
       startTime: item.startTime,
+      productionDelay: item.productionDelay,
       prevStartTime: item.calculatedCreateTime,
       firstPlanReadyDate: item.firstPlanReadyDate,
       shipmentId: item?.shipment_id,

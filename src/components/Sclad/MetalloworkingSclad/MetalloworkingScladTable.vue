@@ -73,7 +73,7 @@
         :data-testid="`${props.dataTestid}-Table-ColumnOrdered`"
       />
 
-      <!-- Планируемая дата готовности -->
+      <!-- Расчётная дата изготовления -->
       <col
         style="width: 150px"
         :class="{
@@ -278,7 +278,7 @@
             handleChangeSortTh(ProductionPlanSortField.calculateNeedsTime)
           "
         >
-          Планируемая дата готовности
+          Расчётная дата изготовления
         </TableThSort>
 
         <TableThSort
@@ -587,7 +587,7 @@
             {{ item.ordered }}
           </YTableTd>
 
-          <!-- Планируемая дата готовности -->
+          <!-- Расчётная дата изготовления -->
           <YTableTd
             class="metalloworking-sclad-table__td center"
             :class="{
@@ -639,7 +639,7 @@
             }"
             :data-testid="`${props.dataTestid}-Row${idx}-DelayProduction`"
           >
-            {{ item.delayProduction }}
+            {{ getTimeHoursFromMinutes(item.delayProduction) }}
           </YTableTd>
 
           <!-- Потребность по заказам склада -->
@@ -817,6 +817,7 @@ import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')

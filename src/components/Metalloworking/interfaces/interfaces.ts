@@ -144,6 +144,7 @@ export interface IMetalloworkingTableItem {
   readness: number;
   operations: number;
   timeToProduction: string;
+  productionDelay: number;
   waste: number;
   calculateNeedsTime: string;
   calculatedCreateTime: string;

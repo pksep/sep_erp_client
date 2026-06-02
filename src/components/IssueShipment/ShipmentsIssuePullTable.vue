@@ -143,7 +143,7 @@
                 :data-testid="`${props.dataTestid}-Thead-PlanReadiness`"
                 @unmount-change="handleChangeSortTh"
               >
-                Планируемая дата готовности
+                Расчётная дата изготовления
               </TableThSort>
 
               <TableThSort
@@ -470,7 +470,7 @@
                   {{ getLocalDateAndTime(shipments.start_time, true) }}
                 </YTableTd>
 
-                <!-- Планируемая дата готовности -->
+                <!-- Расчётная дата изготовления -->
                 <YTableTd
                   class="table-yui-kit__td center"
                   :data-testid="`${props.dataTestid}-Tbody-DatePlanReadiness${shipments.id}`"
@@ -540,7 +540,7 @@
                   :data-testid="`${props.dataTestid}-Tbody-DateExpirationMake${shipments.id}`"
                   @click.stop
                 >
-                  {{ shipments.productionDelay }}
+                  {{ getTimeHoursFromMinutes(shipments.productionDelay) }}
                 </YTableTd>
 
                 <!-- Комментарии -->
@@ -733,7 +733,10 @@ import {
 import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
-import { getTimeForRequest } from '@/utils/date/default-date';
+import {
+  getTimeForRequest,
+  getTimeHoursFromMinutes
+} from '@/utils/date/default-date';
 import { getTimeFromMinute } from '@/utils/time';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';

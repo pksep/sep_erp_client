@@ -167,7 +167,7 @@
                 }"
               />
 
-              <!-- Планируемая дата готовности -->
+              <!-- Расчётная дата изготовления -->
               <col
                 class="assembly__table-ordered"
                 style="width: 150px"
@@ -430,7 +430,7 @@
                     )
                   "
                 >
-                  Планируемая дата готовности
+                  Расчётная дата изготовления
                 </TableThSort>
 
                 <TableThSort
@@ -788,7 +788,7 @@
                     {{ assemble.ordered }}
                   </YTableTd>
 
-                  <!-- Планируемая дата готовности -->
+                  <!-- Расчётная дата изготовления -->
                   <YTableTd
                     id="th6"
                     class="center"
@@ -841,7 +841,7 @@
                     }"
                     :data-testid="`${'AssemblySclad'}-TableBody-TdProductionDelay`"
                   >
-                    {{ assemble.productionDelay }}
+                    {{ getTimeHoursFromMinutes(assemble.productionDelay) }}
                   </YTableTd>
 
                   <!-- Потребность ... -->
@@ -1176,6 +1176,7 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')

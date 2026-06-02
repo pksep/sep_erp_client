@@ -251,6 +251,7 @@ import {
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -902,6 +903,26 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               'metalloworking-table__td center',
               `${props.dataTestid}-Row${data.idx}-Ordered`,
               data.item.ordered
+            )
+        });
+        break;
+
+      case tablesEnumConfig.productionDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderMetalloworkingSortHeader(
+              data,
+              'Просрочка изготовления, ч',
+              `${props.dataTestid}-HeadRow-ProductionDelay`,
+              'MetalloworkingTable-HeadRow-ProductionDelay',
+              ProductionPlanSortField.productionDelay
+            ),
+          render: (data: MetalloworkingTableRenderData) =>
+            renderSimpleCell(
+              'metalloworking-table__td center',
+              `${props.dataTestid}-Row${data.idx}-ProductionDelay`,
+              getTimeHoursFromMinutes(data.item.ordered)
             )
         });
         break;

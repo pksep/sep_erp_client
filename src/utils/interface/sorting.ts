@@ -16,6 +16,13 @@ export type TCalculatedCreatedAndNeedTimeSortField = Extract<
   | ProductionPlanSortField.calculatedCreateTime
 >;
 
+export type TCalculatedCreatedAndNeedTimeProductionDelaySortField = Extract<
+  ProductionPlanSortField,
+  | ProductionPlanSortField.calculateNeedsTime
+  | ProductionPlanSortField.calculatedCreateTime
+  | ProductionPlanSortField.productionDelay
+>;
+
 export type TCalculatedNeedTimeWarehouseReadinessDelaySortField = Extract<
   ProductionPlanSortField,
   | ProductionPlanSortField.warehouseReadinessDate

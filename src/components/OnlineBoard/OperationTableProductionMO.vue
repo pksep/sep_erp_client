@@ -350,8 +350,9 @@ import {
   ITableSortItem,
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
-import { TCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
+import { TCalculatedCreatedAndNeedTimeProductionDelaySortField } from '@/utils/interface/sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -388,7 +389,9 @@ const ModalShipmentsToIzed = defineAsyncComponent(
 const props = defineProps<IOperationTabelProps>();
 
 const emit =
-  defineEmits<IOperationTableEmit<TCalculatedCreatedAndNeedTimeSortField>>();
+  defineEmits<
+    IOperationTableEmit<TCalculatedCreatedAndNeedTimeProductionDelaySortField>
+  >();
 
 const { fetchGetRelativeDateForEntity } = useProductionTask();
 const productionTaskStore = useProductionTaskStore();
@@ -559,7 +562,7 @@ const renderProductionMoSortHeader = (
   label: string,
   dataTestId: string,
   dataTourId: string,
-  sortType: TCalculatedCreatedAndNeedTimeSortField
+  sortType: TCalculatedCreatedAndNeedTimeProductionDelaySortField
 ): VNodeChild => {
   const headerData = data as OperationHeaderRenderData;
 
@@ -1037,6 +1040,32 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
         });
         break;
 
+      case tablesEnumConfig.productionDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderProductionMoSortHeader(
+              data,
+              'Просрочка изготовления, ч',
+              'OperationTable-thProductionDelay',
+              'OperationTableProductionMO-thProductionDelay',
+              ProductionPlanSortField.productionDelay
+            ),
+          width: 130,
+          dataTestId: 'OperationTable-thPlanDate',
+          dataTourId: 'OperationTableProductionMO-thPlanDate',
+          render: data =>
+            renderSimpleCell(
+              [
+                'center',
+                data.item.productionDelay < 0 ? 'color_red' : 'color_green'
+              ],
+              'OperationTable-tdProductionDelay',
+              getTimeHoursFromMinutes(data.item.productionDelay)
+            )
+        });
+        break;
+
       case tablesEnumConfig.deficitByProductionTask:
         items.push({
           key: item,
@@ -1505,10 +1534,15 @@ const state = reactive({
       sortField: ProductionPlanSortField.calculatedCreateTime,
       sortDesc: undefined,
       number: 0
+    },
+    [ProductionPlanSortField.productionDelay]: {
+      sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined,
+      number: 0
     }
   } as Record<
-    TCalculatedCreatedAndNeedTimeSortField,
-    ITableSortThItemWithNumber<TCalculatedCreatedAndNeedTimeSortField>
+    TCalculatedCreatedAndNeedTimeProductionDelaySortField,
+    ITableSortThItemWithNumber<TCalculatedCreatedAndNeedTimeProductionDelaySortField>
   >
 });
 
@@ -1537,7 +1571,7 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
  * @returns Активные колонки сортировки.
  */
 const getActiveSortColumns =
-  (): ITableSortThItemWithNumber<TCalculatedCreatedAndNeedTimeSortField>[] => {
+  (): ITableSortThItemWithNumber<TCalculatedCreatedAndNeedTimeProductionDelaySortField>[] => {
     // Приоритет нужен только активным сортировкам.
     return Object.values(state.sortThColumns).filter(item =>
       isSortDescActive(item.sortDesc)
@@ -1589,7 +1623,7 @@ const normalizeSortNumbers = (): void => {
  * @returns Отсортированные данные сортировки для emit.
  */
 const getSortItemsForEmit =
-  (): ITableSortThItem<TCalculatedCreatedAndNeedTimeSortField>[] => {
+  (): ITableSortThItem<TCalculatedCreatedAndNeedTimeProductionDelaySortField>[] => {
     // Внешний контракт не должен получать внутренний number.
     return getActiveSortColumns()
       .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
@@ -1604,7 +1638,7 @@ const getSortItemsForEmit =
  * @param sortType - Поле сортировки.
  */
 const handleChangeThSort = (
-  sortType: TCalculatedCreatedAndNeedTimeSortField
+  sortType: TCalculatedCreatedAndNeedTimeProductionDelaySortField
 ): void => {
   const sortColumn = state.sortThColumns[sortType];
 

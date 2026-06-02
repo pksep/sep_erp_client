@@ -243,27 +243,33 @@ const createDefaultExportColumns = (
     },
 
     {
-      label: 'Заказано',
+      label: 'Заказано на производстве',
       field: tablesEnumConfig.ordered,
       position: 10
     },
 
     {
+      label: 'Просрочка изготовления, ч',
+      field: tablesEnumConfig.productionDelay,
+      position: 11
+    },
+
+    {
       label: 'Операции (кол-во)',
       field: tablesEnumConfig.operationsLength,
-      position: 12
+      position: 13
     },
 
     {
       label: 'Операции',
       field: tablesEnumConfig.operationList,
-      position: 13
+      position: 14
     },
 
     {
       label: '1 шт',
       field: tablesEnumConfig.totalTimePerItem,
-      position: 14,
+      position: 15,
       rowspan: 3,
       disabled: true
     },
@@ -271,14 +277,14 @@ const createDefaultExportColumns = (
     {
       label: 'Все',
       field: tablesEnumConfig.totalTime,
-      position: 15,
+      position: 16,
       disabled: true
     },
 
     {
       label: 'Оставшиеся',
       field: tablesEnumConfig.totalRemainingTime,
-      position: 16,
+      position: 17,
       disabled: true
     }
   ];
@@ -297,10 +303,10 @@ const createDefaultExportColumns = (
       position: 6
     });
 
-    items.splice(10, 0, {
+    items.splice(11, 0, {
       label: 'Готово к комплектации',
       field: tablesEnumConfig.readyToComplect,
-      position: 11
+      position: 12
     });
   }
 
