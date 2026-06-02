@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<fb version="0.19.6" size="1422908">
+<fb version="0.19.6" size="1422906">
   <f>
     <added t="I">8</added>
     <cycles t="I">1</cycles>
     <deleted t="I">8</deleted>
     <inserted t="I">8</inserted>
-    <seconds t="F">72.153150389</seconds>
+    <seconds t="F">31.595769416</seconds>
     <version t="S">0.60.0</version>
     <what t="S">judges-summary</what>
-    <when t="T">2026-06-02T20:31:07Z</when>
+    <when t="T">2026-06-02T22:39:14Z</when>
   </f>
   <f>
     <_id t="I">1</_id>
@@ -90882,11 +90882,11 @@
   </f>
   <f>
     <_id t="I">4369</_id>
-    <_job t="I">26846101336</_job>
-    <_time t="T">2026-06-02T20:30:09Z</_time>
+    <_job t="I">26852154745</_job>
+    <_time t="T">2026-06-02T22:38:45Z</_time>
     <_version t="S">0.19.6/0.60.0/0.17.11</_version>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
-    <events_were_scanned t="I">12723541413</events_were_scanned>
+    <events_were_scanned t="I">12731397786</events_were_scanned>
     <latest_issue_was_found t="I">1799</latest_issue_was_found>
     <merges_were_scanned t="I">1423</merges_were_scanned>
     <min_issue_was_found t="I">961</min_issue_was_found>
