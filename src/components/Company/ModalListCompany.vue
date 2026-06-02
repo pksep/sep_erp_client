@@ -1,7 +1,7 @@
 <template>
   <ModalRight
     class="modal-companies right-menu-modal"
-    width="1150px"
+    width="834px"
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @unmount-close="closeModal"
