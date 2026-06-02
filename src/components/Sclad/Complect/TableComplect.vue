@@ -935,13 +935,13 @@ const state = reactive<{
   sortColumns: {
     [ProductionPlanSortField.calculateNeedsTime]: {
       sortField: ProductionPlanSortField.calculateNeedsTime,
-      sortDesc: undefined,
-      number: 0
+      sortDesc: false,
+      number: 1
     },
 
     [ProductionPlanSortField.calculatedCreateTime]: {
       sortField: ProductionPlanSortField.calculatedCreateTime,
-      sortDesc: undefined,
+      sortDesc: false,
       number: 0
     },
 
