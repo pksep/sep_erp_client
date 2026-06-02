@@ -5,17 +5,19 @@ import {
   ITableSelectProps,
   ITableSortEmit
 } from '@/UI/interfaces/interfaces';
-import { TOrderedWarehouseReadinessCalculatedSortField } from '@/utils/interface/sorting';
 import { IDataTestidProp } from '@/utils/types/types';
+import { ProductionPlanSortField } from '@pksep/zod-shared';
 
 export interface IMetalloworkingScladTableItem {
   number: number;
   image: string;
   designation: string;
   name: string;
+  calculatedNeedTime: string;
   orderedByProduction: number;
   ordered: number;
   demand: number;
+  delayProduction: number;
   minRemainingDeficit: number;
   countOnWarehouse: number;
   operations: number;
@@ -50,7 +52,7 @@ export interface IMetalloworkingScladTableProps
 
 export interface IMetalloworkingScladTableEmit
   extends ITableEmit,
-    ITableSortEmit<TOrderedWarehouseReadinessCalculatedSortField> {
+    ITableSortEmit<ProductionPlanSortField> {
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-update', detalId: number): void;
   (e: 'unmount-delete-all', metalloworkingId: number): void;

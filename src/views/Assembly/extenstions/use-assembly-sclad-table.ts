@@ -29,9 +29,10 @@ export const useAssembleScladTable = (): {
     { label: 'name' },
     { label: 'orderedByPz' },
     { label: 'ordered' },
-    { label: 'startTime' },
+    { label: 'calculateNeedsTime' },
     { label: 'warehouseReadyDate' },
     { label: 'calculatedCreateTime' },
+    { label: 'productionDelay' },
     {
       label: 'orderDemand',
       labelTooltip: 'orderDemandTooltip'
@@ -62,7 +63,8 @@ export const useAssembleScladTable = (): {
       description: item?.cbed?.description,
       name: item?.cbed?.name,
       ordered: item?.cbed?.production_ordered,
-      startTime: item.startTime,
+      calculateNeedsTime: item?.calculateNeedsTime,
+      productionDelay: item?.productionDelay,
       prevStartTime: item.calculatedCreateTime,
       firstPlanReadyDate: item.firstPlanReadyDate,
       shipmentId: item?.shipment_id,

@@ -9,7 +9,6 @@ import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { showMessage } from '@/utils';
 import { IExtensionDecorators } from '@/utils/extensions/interface';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
-import { TOrderedWarehouseReadinessCalculatedSortField } from '@/utils/interface/sorting';
 import { handleScroll } from '@/utils/pagination';
 import numword from '@/utils/word/numword';
 import {
@@ -66,7 +65,7 @@ const useMetalloworkinScladTable = (options?: {
     byParents: IFiltersByParents;
     loader: boolean;
     isPaginating: boolean;
-    sortedThColumns: ITableSortThItem<TOrderedWarehouseReadinessCalculatedSortField>[];
+    sortedThColumns: ITableSortThItem<ProductionPlanSortField>[];
   }>({
     isScrolling: false,
     items: [],
@@ -332,6 +331,10 @@ const useMetalloworkinScladTable = (options?: {
       tech_process?: ModelTechProcess;
       precentCreated: string;
       calculatedCreateTime: string;
+      calculateNeedsTime: string;
+      isOrderedByStockOrder: boolean;
+      warehouseReadinessDate: string;
+      productionDelay: number;
       production_operation_pos?: ModelProductionOperationPos[];
 
       production_task?: [
@@ -378,6 +381,8 @@ const useMetalloworkinScladTable = (options?: {
       orderedByProduction,
       readness: Number(item?.precentCreated),
       requiredDate: getLocalDate(item?.calculatedCreateTime, '-'),
+      calculatedNeedTime: item.calculateNeedsTime,
+      delayProduction: item.productionDelay,
       warehouseReadinessDate: getLocalDate(item?.warehouseReadinessDate, '-')
     };
   };
@@ -397,7 +402,7 @@ const useMetalloworkinScladTable = (options?: {
    * @param columns Список сортируемых колонок из компонента таблицы.
    */
   const unmountSort = (
-    columns: ITableSortThItem<TOrderedWarehouseReadinessCalculatedSortField>[]
+    columns: ITableSortThItem<ProductionPlanSortField>[]
   ): void => {
     // Сохраняем полный список, чтобы watcher сбросил пагинацию и запросил данные заново.
     state.sortedThColumns = columns;
