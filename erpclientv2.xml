@@ -5,10 +5,10 @@
     <cycles t="I">1</cycles>
     <deleted t="I">8</deleted>
     <inserted t="I">8</inserted>
-    <seconds t="F">83.988669468</seconds>
+    <seconds t="F">72.153150389</seconds>
     <version t="S">0.60.0</version>
     <what t="S">judges-summary</what>
-    <when t="T">2026-06-02T17:08:34Z</when>
+    <when t="T">2026-06-02T20:31:07Z</when>
   </f>
   <f>
     <_id t="I">1</_id>
@@ -87032,16 +87032,6 @@
     <when t="T">2026-05-08T18:56:51Z</when>
   </f>
   <f>
-    <_id t="I">4206</_id>
-    <_job t="I">71332</_job>
-    <_time t="T">2026-05-08T18:57:38Z</_time>
-    <_version t="S">0.19.10/0.60.3/0.17.11!0.17.17</_version>
-    <analyzers t="I">18</analyzers>
-    <text t="S">The average monthly turnover (2.0 developers) is increasing (R=0.69).</text>
-    <what t="S">assessment</what>
-    <when t="T">2026-05-08T18:57:38Z</when>
-  </f>
-  <f>
     <_id t="I">4208</_id>
     <_job t="I">26736943694</_job>
     <_time t="T">2026-06-01T05:29:58Z</_time>
@@ -90863,21 +90853,6 @@
     <when t="T">2026-06-02T02:03:58Z</when>
   </f>
   <f>
-    <_id t="I">4366</_id>
-    <_job t="I">26835490028</_job>
-    <_time t="T">2026-06-02T17:07:49Z</_time>
-    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
-    <earliest_issue_was_found t="I">1</earliest_issue_was_found>
-    <events_were_scanned t="I">10183009680</events_were_scanned>
-    <latest_issue_was_found t="I">1799</latest_issue_was_found>
-    <merges_were_scanned t="I">1423</merges_were_scanned>
-    <min_issue_was_found t="I">961</min_issue_was_found>
-    <min_pull_was_found t="I">2093</min_pull_was_found>
-    <repository t="I">399541192</repository>
-    <what t="S">iterate</what>
-    <where t="S">github</where>
-  </f>
-  <f>
     <_id t="I">4367</_id>
     <_job t="I">26835490028</_job>
     <_time t="T">2026-06-02T17:07:53Z</_time>
@@ -90894,5 +90869,30 @@
     <total_stars t="I">0</total_stars>
     <what t="S">dimensions-of-terrain</what>
     <when t="T">2026-06-02T17:07:53Z</when>
+  </f>
+  <f>
+    <_id t="I">4368</_id>
+    <_job t="I">75286</_job>
+    <_time t="T">2026-06-02T19:36:46Z</_time>
+    <_version t="S">0.19.10/0.60.3/0.17.11!0.17.17</_version>
+    <analyzers t="I">18</analyzers>
+    <text t="S">The average monthly turnover (3.0 developers) is increasing (R=0.59).</text>
+    <what t="S">assessment</what>
+    <when t="T">2026-06-02T19:36:46Z</when>
+  </f>
+  <f>
+    <_id t="I">4369</_id>
+    <_job t="I">26846101336</_job>
+    <_time t="T">2026-06-02T20:30:09Z</_time>
+    <_version t="S">0.19.6/0.60.0/0.17.11</_version>
+    <earliest_issue_was_found t="I">1</earliest_issue_was_found>
+    <events_were_scanned t="I">12723541413</events_were_scanned>
+    <latest_issue_was_found t="I">1799</latest_issue_was_found>
+    <merges_were_scanned t="I">1423</merges_were_scanned>
+    <min_issue_was_found t="I">961</min_issue_was_found>
+    <min_pull_was_found t="I">2093</min_pull_was_found>
+    <repository t="I">399541192</repository>
+    <what t="S">iterate</what>
+    <where t="S">github</where>
   </f>
 </fb>
