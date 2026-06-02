@@ -3,7 +3,7 @@
     v-bind="props"
     class="modal-deep-deficit-for-object"
     data-tour-id="ModalDeepDeficitForObject-Main"
-    width="1723px"
+    width="1545px"
     :loader="state.loader"
     @unmount-close="$emit('unmount-close')"
     @unmount-end-animation="$emit('unmount-end-animation')"
