@@ -357,11 +357,11 @@ const sortedItems = computed(() => {
         }
 
         if (b.calculatedTimePreapare && !a.calculatedTimePreapare) {
-          return 1;
+          return -1;
         }
 
         if (!b.calculatedTimePreapare && a.calculatedTimePreapare) {
-          return -1;
+          return 1;
         }
 
         return 0;
@@ -378,11 +378,11 @@ const sortedItems = computed(() => {
         }
 
         if (b.calculatedTimePreapare && !a.calculatedTimePreapare) {
-          return -1;
+          return 1;
         }
 
         if (!b.calculatedTimePreapare && a.calculatedTimePreapare) {
-          return 1;
+          return -1;
         }
 
         return 0;
