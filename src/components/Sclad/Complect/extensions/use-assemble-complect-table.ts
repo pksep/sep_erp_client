@@ -301,6 +301,8 @@ const useAssembleComplectTable = (
       name: assemble.cbed?.name.trim(),
       discontinued: assemble?.cbed?.discontinued || false,
       isOrderedByStockOrder: assemble?.isOrderedByStockOrder,
+      productionDelay: assemble?.productionDelay,
+      readinessToComplectDate: assemble?.childrenCalculateNeedsTime,
       ordred: assemble.cbed?.production_ordered,
       dataShipment: compareShipmentWorkingDate(assemble),
       operations: assemble?.cbed?.techProcesses?.operations?.length || 0,

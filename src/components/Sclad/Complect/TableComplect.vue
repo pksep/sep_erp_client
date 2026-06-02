@@ -126,6 +126,28 @@
         </YTableTh>
 
         <YTableTh
+          class="table-complect__th table-complect__th_readiness-to-complectation"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-ReadinessToComplectation`"
+        >
+          Готовность к комплектации
+        </YTableTh>
+
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.productionDelay].sortDesc
+          "
+          class="table-complect__th table-complect__th_production-delay"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-ProductionDelay`"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.productionDelay)
+          "
+        >
+          Просрочка комплектации,ч
+        </TableThSort>
+
+        <YTableTh
           class="table-complect__th table-complect__th_operation"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Operation`"
@@ -486,6 +508,28 @@
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
                 {{ item.dataShipment }}
+              </YTableTd>
+
+              <!-- Готовность к комплектации -->
+              <YTableTd
+                class="table-complect__td center"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-ReadinessToComplectation`"
+                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              >
+                {{ getLocalDateAndTime(item.readinessToComplectDate, true) }}
+              </YTableTd>
+
+              <!-- Просрочка комплектации,ч -->
+              <YTableTd
+                class="table-complect__td center"
+                :class="{
+                  color_red: item.productionDelay < 0,
+                  color_green: item.productionDelay >= 0
+                }"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-ProductionDelay`"
+                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              >
+                {{ item.productionDelay }}
               </YTableTd>
 
               <!-- Операции -->
@@ -949,6 +993,12 @@ const state = reactive<{
       sortField: ProductionPlanSortField.orderedByProduction,
       sortDesc: undefined,
       number: 0
+    },
+
+    [ProductionPlanSortField.productionDelay]: {
+      sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined,
+      number: 0
     }
   }
 });
@@ -1274,6 +1324,11 @@ th.table-complect__th {
 
 .table-complect__th_kits {
   width: 340px;
+}
+
+.table-complect__th_readiness-to-complectation,
+.table-complect__th_production-delay {
+  width: 150px;
 }
 
 .table-complect__wrapper {

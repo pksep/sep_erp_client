@@ -71,6 +71,8 @@ export interface ITableComplectItem extends IComment {
   designation: string;
   name: string;
   ordred: number;
+  readinessToComplectDate: string;
+  productionDelay: number;
   dataShipment: string;
   operations: number;
   operationsArr: ModelOperation[];
