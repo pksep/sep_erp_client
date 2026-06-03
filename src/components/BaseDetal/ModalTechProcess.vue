@@ -1,6 +1,7 @@
 <template>
   <ModalRight
     class="modal-tech-process"
+    width="1330px"
     :data-tesid="props.dataTestid"
     :loader="state.loader"
     :open="props.open"
@@ -32,54 +33,54 @@
             >
               <th
                 class="table-yui-kit__th colored"
-                width="5%"
+                width="30"
                 :data-testid="`${props.dataTestid}-Thead-DragAndDrop`"
               ></th>
               <th
                 class="table-yui-kit__th colored"
-                width="5%"
+                width="50"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
               >
                 №
               </th>
               <th
                 class="table-yui-kit__th colored"
-                width="20%"
+                width="250"
                 :data-testid="`${props.dataTestid}-Thead-NameOperation`"
               >
                 Наименование операции
               </th>
               <th
-                class="table-yui-kit__th colored"
-                width="15%"
+                class="table-yui-kit__th colored modal-tech-process__th_time"
+                width="140"
                 :data-testid="`${props.dataTestid}-Thead-PreTime`"
               >
                 Подготовительное время, н.м.
               </th>
               <th
-                class="table-yui-kit__th colored"
-                width="15%"
+                class="table-yui-kit__th colored modal-tech-process__th_time"
+                width="140"
                 :data-testid="`${props.dataTestid}-Thead-HelperTime`"
               >
                 Вспомогательное время, н.м.
               </th>
               <th
-                class="table-yui-kit__th colored"
-                width="15%"
+                class="table-yui-kit__th colored modal-tech-process__th_time"
+                width="100"
                 :data-testid="`${props.dataTestid}-Thead-MainTime`"
               >
                 Основное время, н.м.
               </th>
               <th
                 class="table-yui-kit__th colored"
-                width="15%"
+                width="150"
                 :data-testid="`${props.dataTestid}-Thead-RequiredEquipment`"
               >
                 Требуемое оборудование
               </th>
               <th
                 class="table-yui-kit__th colored"
-                width="15%"
+                width="150"
                 :data-testid="`${props.dataTestid}-Thead-RequiredInstrument`"
               >
                 Требуемый инструмент
@@ -93,7 +94,7 @@
               </th>
               <th
                 class="table-yui-kit__th colored"
-                width="15%"
+                width="150"
                 :data-testid="`${props.dataTestid}-Thead-InstrumentMer`"
               >
                 Мерительный инструмент
@@ -851,11 +852,24 @@ th.table-yui-kit__th {
   padding: 15.5px 15px !important;
 }
 
+th.modal-tech-process__th_time {
+  padding: 0px !important;
+}
+
 .modal-tech-process {
   min-height: 100vh;
   display: grid;
-  width: 80%;
+  width: 1330px;
+  min-width: 1330px;
+  max-width: 1330px;
   overflow-x: hidden;
+}
+
+.modal-tech-process :deep(.modal-yui-kit__modal-content) {
+  width: 1330px !important;
+  min-width: 1330px;
+  max-width: 1330px;
+  box-sizing: border-box;
 }
 
 .modal-tech-process__textarea {
