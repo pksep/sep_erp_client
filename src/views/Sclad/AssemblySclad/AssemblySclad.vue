@@ -149,6 +149,15 @@
                 }"
               />
 
+              <!-- Начало
+работ -->
+              <col
+                style="width: 100px"
+                :class="{
+                  'no-print': !state.checkColumns.has('startTime')
+                }"
+              />
+
               <!-- Заказано по ПЗ -->
               <col
                 class="assembly__table-orderedByPz"
@@ -360,6 +369,23 @@
                   :data-testid="`${'AssemblySclad'}-TableHead-Name`"
                 >
                   {{ $tt(`assembleTable.name`) }}
+                </YTableTh>
+
+                <YTableTh
+                  id="assembly-table-startTime"
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-startTime"
+                  :class="[
+                    'assembly__table-startTime',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('startTime'),
+                      'no-print': !state.checkColumns.has('startTime')
+                    }
+                  ]"
+                  :data-testid="`${'AssemblySclad'}-TableHead-Starttime`"
+                >
+                  {{ $tt(`assembleTable.startTime`) }}
                 </YTableTh>
 
                 <TableThSort
@@ -764,6 +790,48 @@
                     </TableNameCell>
                   </YTableTd>
 
+                  <!-- Начало работ -->
+                  <YTableTd
+                    class="center assembly-sclad__td_start-time"
+                    :class="[
+                      {
+                        'no-print': !state.checkColumns.has('startTime')
+                      },
+                      getStartTimeClass(
+                        assemble.startTime,
+                        assemble.firstPlanReadyDate
+                      )
+                    ]"
+                    :data-testid="`${'AssemblySclad'}-TableBody-TdStartTime`"
+                  >
+                    {{ getLocalDateAndTime(assemble.startTime, true) || '-' }}
+
+                    <TableTimeAttentionIcon
+                      v-if="
+                        getStartTimeClass(
+                          assemble.startTime,
+                          assemble.firstPlanReadyDate
+                        )
+                      "
+                      class="assembly-sclad__icon_time"
+                      :tooltip="
+                        getDateTooltip([
+                          [
+                            getCheckLateStartTime(assemble.startTime),
+                            DateAlertMessage.earlyStartTime
+                          ],
+                          [
+                            getCheckOverlayStartTime(
+                              assemble.startTime,
+                              assemble.firstPlanReadyDate
+                            ),
+                            DateAlertMessage.earlyStartTimeOperation
+                          ]
+                        ])
+                      "
+                    />
+                  </YTableTd>
+
                   <!-- Заказано по ПЗ -->
                   <YTableTd
                     id="th7"
@@ -1165,6 +1233,13 @@ import { type AssembleTableBodyItem } from '@/views/Assembly/interfaces/interfac
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import printJS from 'print-js';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getStartTimeClass, {
+  getCheckLateStartTime,
+  getCheckOverlayStartTime
+} from '@/utils/date/get-start-time-class';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import { DateAlertMessage } from '@/utils/enums';
 
 import useFilters from '@/extensions/filters/use-filter';
 import getInitialByParents from '@/utils/filters/get-initial-by-parents';
@@ -1384,7 +1459,7 @@ const tableHeadersFiled = computed(() => {
   }));
 });
 
-const countColumn = computed(() => 18);
+const countColumn = computed(() => 19);
 
 const unmountUser = (user: TCroppedUser): void => {
   state.userInitials = [
@@ -2227,6 +2302,10 @@ td.assembly__td-type {
   width: 200px;
 }
 
+.assembly__table-startTime {
+  width: 100px;
+}
+
 .assembly__table-ordered {
   width: 120px;
 }
@@ -2270,6 +2349,16 @@ th.assembly__table-th {
 td.assembly__td-name {
   overflow: hidden;
   word-wrap: break-word;
+}
+
+.assembly-sclad__td_start-time {
+  position: relative;
+}
+
+.assembly-sclad__icon_time {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
 }
 
 td.td-popover {

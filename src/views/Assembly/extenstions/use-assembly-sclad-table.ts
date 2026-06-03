@@ -27,6 +27,7 @@ export const useAssembleScladTable = (): {
     { label: 'type' },
     { label: 'designation' },
     { label: 'name' },
+    { label: 'startTime' },
     { label: 'orderedByPz' },
     { label: 'ordered' },
     { label: 'calculateNeedsTime' },
@@ -63,6 +64,9 @@ export const useAssembleScladTable = (): {
       description: item?.cbed?.description,
       name: item?.cbed?.name,
       ordered: item?.cbed?.production_ordered,
+      // Нормализуем серверное поле start_time в camelCase для строки таблицы.
+      startTime: (item as ModifiedAssemble & { start_time?: string | Date })
+        .start_time,
       calculateNeedsTime: item?.calculateNeedsTime,
       productionDelay: item?.productionDelay,
       prevStartTime: item.calculatedCreateTime,
