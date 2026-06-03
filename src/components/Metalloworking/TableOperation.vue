@@ -134,6 +134,33 @@
         :data-testid="`${props.dataTestid}-Table-ColumnRemaining`"
       />
 
+      <!-- Готовность к комплектации -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !selectedColumns.has('currentPlanReadyDate')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnCurrentPlanReadyDate`"
+      />
+
+      <!-- Просрочка начала работ,ч -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !selectedColumns.has('startTimeDelay')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnStartTimeDelay`"
+      />
+
+      <!-- Просрочка комплектации,ч -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !selectedColumns.has('complectationDelay')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnComplectationDelay`"
+      />
+
       <!-- Норма времени -->
       <col
         style="width: 100px"
@@ -353,6 +380,42 @@
         </YTableTh>
 
         <YTableTh
+          class="table-operation-new__th table-operation-new__th_current-plan-ready-date"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('currentPlanReadyDate'),
+            'no-print': !selectedColumns.has('currentPlanReadyDate')
+          }"
+          :data-testid="`${props.dataTestid}-ThCurrentPlanReadyDate-Element-Modifier`"
+        >
+          Готовность к комплектации
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_start-time-delay"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('startTimeDelay'),
+            'no-print': !selectedColumns.has('startTimeDelay')
+          }"
+          :data-testid="`${props.dataTestid}-ThStartTimeDelay-Element-Modifier`"
+        >
+          Просрочка начала работ,ч
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_complectation-delay"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('complectationDelay'),
+            'no-print': !selectedColumns.has('complectationDelay')
+          }"
+          :data-testid="`${props.dataTestid}-ThComplectationDelay-Element-Modifier`"
+        >
+          Просрочка комплектации,ч
+        </YTableTh>
+
+        <YTableTh
           class="table-operation-new__th table-operation-new__th_standart-time"
           :class="{
             'table-operation-new__th_selected':
@@ -437,7 +500,7 @@
             <TableZag is-loading :characteristics="{}" />
           </YTableTd>
 
-          <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
+          <YTableTd v-for="i in 14" :key="i" class="table-operation-new__td">
             <YSkeleton class="table-operation-new__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -692,6 +755,59 @@
             {{ item.remaining }}
           </YTableTd>
 
+          <!-- Готовность к комплектации -->
+          <YTableTd
+            class="table-operation-new__td center"
+            :class="{
+              'no-print': !selectedColumns.has('currentPlanReadyDate')
+            }"
+            :data-testid="`${props.dataTestid}-TdCurrentPlanReadyDate-${item.id}`"
+          >
+            {{ getLocalDateAndTime(item.currentPlanReadyDate, true) || '-' }}
+          </YTableTd>
+
+          <!-- Просрочка начала работ,ч -->
+          <YTableTd
+            class="table-operation-new__td center"
+            :class="{
+              'no-print': !selectedColumns.has('startTimeDelay'),
+              color_red:
+                typeof item.startTimeDelay === 'number' &&
+                item.startTimeDelay < 0,
+              color_green:
+                typeof item.startTimeDelay === 'number' &&
+                item.startTimeDelay >= 0
+            }"
+            :data-testid="`${props.dataTestid}-TdStartTimeDelay-${item.id}`"
+          >
+            {{
+              typeof item.startTimeDelay === 'number'
+                ? getTimeHoursFromMinutes(item.startTimeDelay)
+                : '-'
+            }}
+          </YTableTd>
+
+          <!-- Просрочка комплектации,ч -->
+          <YTableTd
+            class="table-operation-new__td center"
+            :class="{
+              'no-print': !selectedColumns.has('complectationDelay'),
+              color_red:
+                typeof item.complectationDelay === 'number' &&
+                item.complectationDelay < 0,
+              color_green:
+                typeof item.complectationDelay === 'number' &&
+                item.complectationDelay >= 0
+            }"
+            :data-testid="`${props.dataTestid}-TdComplectationDelay-${item.id}`"
+          >
+            {{
+              typeof item.complectationDelay === 'number'
+                ? getTimeHoursFromMinutes(item.complectationDelay)
+                : '-'
+            }}
+          </YTableTd>
+
           <!-- Норма времени -->
           <YTableTd
             class="table-operation-new__td center"
@@ -785,7 +901,7 @@
           <TableZag is-loading :characteristics="{}" />
         </YTableTd>
 
-        <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
+        <YTableTd v-for="i in 14" :key="i" class="table-operation-new__td">
           <YSkeleton class="table-operation-new__skeleton" />
         </YTableTd>
       </YTableRow>
@@ -880,6 +996,8 @@ import {
   watch
 } from 'vue';
 import { useRouter } from 'vue-router';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -1173,6 +1291,12 @@ th.table-operation-new__th {
 .table-operation-new__th_remaining,
 .table-operation-new__th_standart-time {
   width: 100px;
+}
+
+.table-operation-new__th_current-plan-ready-date,
+.table-operation-new__th_start-time-delay,
+.table-operation-new__th_complectation-delay {
+  width: 150px;
 }
 
 .table-operation-new__th_count {

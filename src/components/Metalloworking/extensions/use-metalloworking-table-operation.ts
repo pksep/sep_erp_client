@@ -37,6 +37,7 @@ import {
   watch
 } from 'vue';
 import { IShortOperationItem } from '@/components/ProductionTask/interface';
+import useMetalloworking from '@/api/metalloworking';
 
 const useMetalloworkingTableOperation = (
   typeOperationId: () => number,
@@ -51,6 +52,7 @@ const useMetalloworkingTableOperation = (
   }
 ) => {
   const metalloworkinStore = useMetalworkingStore();
+  const { fetchMetalloworkingComplectation } = useMetalloworking();
   const { setQueries } = useFilters();
 
   const { getMetaloworkings, getMetaloworkingsCount } =
@@ -198,6 +200,18 @@ const useMetalloworkingTableOperation = (
         field: 'remaining'
       },
       {
+        label: 'Готовность к комплектации',
+        field: 'currentPlanReadyDate'
+      },
+      {
+        label: 'Просрочка начала работ,ч',
+        field: 'startTimeDelay'
+      },
+      {
+        label: 'Просрочка комплектации,ч',
+        field: 'complectationDelay'
+      },
+      {
         label: 'Норма времени',
         field: 'standartTime'
       },
@@ -284,15 +298,15 @@ const useMetalloworkingTableOperation = (
 
     // функция запроса данных
     const func = async (): Promise<any | null> => {
-      const res =
-        await metalloworkinStore.fetchAllMetalloworkingOperationPagination({
-          page: state.page,
-          byParents: state.byParents,
-          byOrder,
-          searchString: state.searchString,
-          operationId: toValue(typeOperationId),
-          status: state.status[0] || MetalloworkingStatus.all
-        });
+      const res = await fetchMetalloworkingComplectation({
+        page: state.page,
+        byParents: state.byParents,
+        byOrder,
+        searchString: state.searchString,
+        operationId: toValue(typeOperationId),
+        status: state.status[0] || MetalloworkingStatus.all,
+        sort: []
+      });
 
       state.loader = false;
 
@@ -372,7 +386,7 @@ const useMetalloworkingTableOperation = (
       attention: item.entity.attention,
       discontinued: item.entity.discontinued,
       isOrderedByStockOrder: item?.isOrderedByStockOrder,
-      complited: item.current.countCreated,
+      complited: item.current.countCreated || 0,
       count: count,
       dataExecution: getDateExecuter(item),
       currentId: item.current.id,
@@ -387,6 +401,10 @@ const useMetalloworkingTableOperation = (
       operations: item?.entity?.techProcesses?.operations?.length || 0,
       parametrs: item.entity.workpiece_characterization,
       remaining: leftToDoByMarks(item.current, item),
+      // Передаем плановую готовность и задержки без форматирования для таблицы.
+      currentPlanReadyDate: item.currentPlanReadyDate,
+      startTimeDelay: item.startTimeDelay,
+      complectationDelay: item.complectationDelay,
       standartTime: getStandartTime(item),
       status,
       detalId: item.detal_id,
