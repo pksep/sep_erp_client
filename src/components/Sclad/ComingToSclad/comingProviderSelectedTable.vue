@@ -204,7 +204,7 @@ th.coming-provider-selected-table__th {
 }
 
 .coming-provider-selected-table__th_note {
-  width: 405px;
+  width: 308px;
 }
 
 .coming-provider-selected-table__th_delete {

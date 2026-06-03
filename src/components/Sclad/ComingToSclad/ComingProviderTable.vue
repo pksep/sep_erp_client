@@ -403,6 +403,10 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.coming-provider-table {
+  width: 1070px;
+}
+
 th.coming-provider-table__th {
   line-height: 100%;
   height: 66px;
@@ -443,17 +447,20 @@ th.coming-provider-table__th {
 }
 
 .coming-provider-table__th_image {
-  width: 140px;
+  width: 120px;
 }
 
 .coming-provider-table__th_count,
-.coming-provider-table__th_sum,
-.coming-provider-table__th_unit {
+.coming-provider-table__th_sum {
   width: 100px;
 }
 
+.coming-provider-table__th_unit {
+  width: 70px;
+}
+
 .coming-provider-table__th_note {
-  width: 299px;
+  width: 264px;
 }
 
 .coming-provider-table__image {
