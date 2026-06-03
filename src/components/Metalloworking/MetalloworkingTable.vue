@@ -386,6 +386,11 @@ const state = reactive<{
       sortField: ProductionPlanSortField.orderedByProduction,
       sortDesc: undefined,
       number: 0
+    },
+    [ProductionPlanSortField.productionDelay]: {
+      sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined,
+      number: 0
     }
   }
 });
@@ -450,6 +455,8 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.image]: 'metalloworking-table__th_image',
   [tablesEnumConfig.designation]: 'metalloworking-table__th_designation',
   [tablesEnumConfig.name]: 'metalloworking-table__th_name',
+  [tablesEnumConfig.productionDelay]:
+    'metalloworking-table__th_production-delay',
   [tablesEnumConfig.calculatedCreateTime]:
     'metalloworking-table__th_calculated-create-time',
   [tablesEnumConfig.calculateNeedsTime]:
@@ -920,7 +927,7 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
             ),
           render: (data: MetalloworkingTableRenderData) =>
             renderSimpleCell(
-              'metalloworking-table__td center',
+              'metalloworking-table__td  center',
               `${props.dataTestid}-Row${data.idx}-ProductionDelay`,
               getTimeHoursFromMinutes(data.item.ordered)
             )
@@ -1402,7 +1409,8 @@ th.metalloworking-table__th {
   width: 100px;
 }
 
-.metalloworking-table__th_calculate-needs-time {
+.metalloworking-table__th_calculate-needs-time,
+.metalloworking-table__th_production-delay {
   width: 140px;
 }
 
