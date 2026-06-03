@@ -361,6 +361,7 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
 
 .up-coming-table__td_center {
   text-align: center;
+  justify-items: center;
 }
 
 .up-coming-table__th_designation {
@@ -368,39 +369,38 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
 }
 
 .up-coming-table__th_name {
-  width: 308px;
+  width: 270px;
 }
 
 .up-coming-table__th_name-assemble {
-  width: 843px;
+  width: 718px;
 }
 
 .up-coming-table__th_name-metalloworking {
-  width: 910px;
+  width: 788px;
 }
 
 .up-coming-table__th_ez {
-  width: 110px;
+  width: 70px;
 }
 .up-coming-table__th_sum {
-  width: 90px;
+  width: 80px;
 }
 
 .up-coming-table__th_type {
   width: 70px;
-  max-width: 115px;
 }
 
 .up-coming-table__th_type-wide {
-  width: 115px;
-}
-
-.up-coming-table__th_count {
   width: 110px;
 }
 
+.up-coming-table__th_count {
+  width: 80px;
+}
+
 .up-coming-table__th_note {
-  width: 290px;
+  width: 250px;
 }
 
 .up-coming-table__name-wrapper {

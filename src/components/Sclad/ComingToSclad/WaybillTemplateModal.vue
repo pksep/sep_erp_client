@@ -2,6 +2,7 @@
   <ModalRight
     v-bind="props"
     class="waybill-template-modal"
+    width="1100px"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-unmounted="unmountUnmounted"
