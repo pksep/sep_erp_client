@@ -133,13 +133,19 @@
           Готовность к комплектации
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.startTimeDelay].sortDesc
+          "
           class="table-complect__th table-complect__th_start-time-delay"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.startTimeDelay)
+          "
         >
           Просрочка начала работ,ч
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="table-complect__th table-complect__th_production-delay"
@@ -970,14 +976,12 @@ const state = reactive<{
       ProductionPlanSortField,
       | ProductionPlanSortField.warehouseReadinessDate
       | ProductionPlanSortField.productionDelay
-      | ProductionPlanSortField.startTimeDelay
     >,
     ITableSortThItemWithNumber<
       Exclude<
         ProductionPlanSortField,
         | ProductionPlanSortField.warehouseReadinessDate
         | ProductionPlanSortField.productionDelay
-        | ProductionPlanSortField.startTimeDelay
       >
     >
   >;
@@ -1011,6 +1015,12 @@ const state = reactive<{
 
     [ProductionPlanSortField.orderedByProduction]: {
       sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined,
+      number: 0
+    },
+
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortField: ProductionPlanSortField.startTimeDelay,
       sortDesc: undefined,
       number: 0
     }
