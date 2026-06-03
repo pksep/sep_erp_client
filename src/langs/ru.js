@@ -798,6 +798,7 @@ export default {
       headers: {
         number: '№ Заказа',
         dateOrder: 'Дата заказа',
+        requiredTime: 'Требуемое время готовности',
         datePlane: 'Дата плановой отгрузки',
         warehouseReadinessDate: 'Дата плановой готовности склада',
         countProduct: 'Кол-во изделий на заказ',

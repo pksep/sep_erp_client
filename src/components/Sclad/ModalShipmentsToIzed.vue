@@ -3,7 +3,7 @@
     class="modal-shipments-to-ized"
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
     data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"
-    width="866px"
+    width="954px"
     :loader="state.loader"
     :open="state.openModal"
     @close="destroyModalF"
@@ -301,6 +301,14 @@
 
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-RequiredTime"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-RequiredTime"
+                  >
+                    {{ $t('orderList.table.headers.requiredTime') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
                     data-testid="ModalShipmentsToIzed-TheadParentSclad-Warehouse"
                     data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Warehouse"
                   >
@@ -357,6 +365,13 @@
                         ? getLocalDate(work?.stock_order?.date_order)
                         : '-'
                     }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-RequiredTime"
+                  >
+                    {{ getRequiredReadinessTime(work) }}
                   </YTableTd>
 
                   <YTableTd
@@ -461,6 +476,14 @@
                     {{ $tt('orderList.table.headers.dateOrder') }}
                   </YTableTh>
 
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
+                    data-testid="ModalShipmentsToIzed-TheadSclad-RequiredTime"
+                    data-tour-id="ModalShipmentsToIzed-TheadSclad-RequiredTime"
+                  >
+                    {{ $tt('orderList.table.headers.requiredTime') }}
+                  </YTableTh>
+
                   <TableThSort
                     v-model="state.sortDescStock"
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
@@ -520,6 +543,13 @@
                         ? getLocalDate(work?.stock_order?.date_order)
                         : '-'
                     }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodySclad-RequiredTime"
+                  >
+                    {{ getRequiredReadinessTime(work) }}
                   </YTableTd>
 
                   <YTableTd
@@ -924,7 +954,7 @@ import useMaterials from '@/api/materials';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalShipmentsToIzedTour } from './modal-shipments-to-ized.tour';
@@ -1136,6 +1166,17 @@ const handleClickWarehouseReadinessDate = (
   };
 
   state.isShowWorkersForIzd = true;
+};
+
+/**
+ * Возвращает требуемое время готовности для строки заказа склада.
+ * @param stockOrderItem строка заказа склада
+ */
+const getRequiredReadinessTime = (stockOrderItem: any): string => {
+  // Для колонки "Требуемое время готовности" используем только calculatedCreateTime.
+  if (!stockOrderItem?.calculatedCreateTime) return '-';
+
+  return getLocalDateAndTime(stockOrderItem.calculatedCreateTime, true);
 };
 
 const openNeedsShipmentsToSclad = (): void => {
@@ -1495,7 +1536,7 @@ th.modal-shipments-to-ized__th {
 }
 
 .modal-shipments-to-ized__th_storage:nth-child(1) {
-  width: 205px;
+  width: 188px;
 }
 
 .modal-shipments-to-ized__th_task:nth-child(1) {
