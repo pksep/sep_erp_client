@@ -133,19 +133,21 @@
           Готовность к комплектации
         </YTableTh>
 
-        <TableThSort
-          v-model="
-            state.sortColumns[ProductionPlanSortField.productionDelay].sortDesc
-          "
+        <YTableTh
+          class="table-complect__th table-complect__th_start-time-delay"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
+        >
+          Просрочка начала работ,ч
+        </YTableTh>
+
+        <YTableTh
           class="table-complect__th table-complect__th_production-delay"
           rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-ProductionDelay`"
-          @unmount-change="
-            handleChangeSort(ProductionPlanSortField.productionDelay)
-          "
+          :data-testid="`${props.dataTestid}-Thead-ComplectationDelay`"
         >
           Просрочка комплектации,ч
-        </TableThSort>
+        </YTableTh>
 
         <YTableTh
           class="table-complect__th table-complect__th_operation"
@@ -519,17 +521,30 @@
                 {{ getLocalDateAndTime(item.readinessToComplectDate, true) }}
               </YTableTd>
 
+              <!-- Просрочка начала работ,ч -->
+              <YTableTd
+                class="table-complect__td center"
+                :class="{
+                  color_red: item.startTimeDelay < 0,
+                  color_green: item.startTimeDelay >= 0
+                }"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-StartTimeDelay`"
+                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              >
+                {{ getTimeHoursFromMinutes(item.startTimeDelay) }}
+              </YTableTd>
+
               <!-- Просрочка комплектации,ч -->
               <YTableTd
                 class="table-complect__td center"
                 :class="{
-                  color_red: item.productionDelay < 0,
-                  color_green: item.productionDelay >= 0
+                  color_red: item.complectationDelay < 0,
+                  color_green: item.complectationDelay >= 0
                 }"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-ProductionDelay`"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-ComplectationDelay`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
-                {{ item.productionDelay }}
+                {{ getTimeHoursFromMinutes(item.complectationDelay) }}
               </YTableTd>
 
               <!-- Операции -->
@@ -875,6 +890,7 @@ import { Table } from '@pksep/yui';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -930,7 +946,7 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
-const countCol = computed(() => (props.type === IzdType.cbed ? 25 : 24));
+const countCol = computed(() => (props.type === IzdType.cbed ? 26 : 25));
 
 const mainCountCol = computed(() => countCol.value - 4);
 
@@ -952,12 +968,16 @@ const state = reactive<{
   sortColumns: Record<
     Exclude<
       ProductionPlanSortField,
-      ProductionPlanSortField.warehouseReadinessDate
+      | ProductionPlanSortField.warehouseReadinessDate
+      | ProductionPlanSortField.productionDelay
+      | ProductionPlanSortField.startTimeDelay
     >,
     ITableSortThItemWithNumber<
       Exclude<
         ProductionPlanSortField,
-        ProductionPlanSortField.warehouseReadinessDate
+        | ProductionPlanSortField.warehouseReadinessDate
+        | ProductionPlanSortField.productionDelay
+        | ProductionPlanSortField.startTimeDelay
       >
     >
   >;
@@ -991,12 +1011,6 @@ const state = reactive<{
 
     [ProductionPlanSortField.orderedByProduction]: {
       sortField: ProductionPlanSortField.orderedByProduction,
-      sortDesc: undefined,
-      number: 0
-    },
-
-    [ProductionPlanSortField.productionDelay]: {
-      sortField: ProductionPlanSortField.productionDelay,
       sortDesc: undefined,
       number: 0
     }
@@ -1327,6 +1341,7 @@ th.table-complect__th {
 }
 
 .table-complect__th_readiness-to-complectation,
+.table-complect__th_start-time-delay,
 .table-complect__th_production-delay {
   width: 150px;
 }
