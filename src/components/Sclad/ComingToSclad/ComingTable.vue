@@ -1,5 +1,13 @@
 <template>
-  <YTableNew class="coming-table" :data-testid @unmount-scroll="unmountScroll">
+  <YTableNew
+    class="coming-table"
+    :class="{
+      'coming-table_metal': isMetalloworking,
+      'coming-table_assembly': isCbed
+    }"
+    :data-testid
+    @unmount-scroll="unmountScroll"
+  >
     <template #head>
       <YHeadTableRowNew
         class="coming-table__head-row"
@@ -623,43 +631,65 @@ th.coming-table__th {
 
   --th-horizontal-padding: 4px;
 }
-.coming-table__th_checkbox {
-  width: 52px;
-}
-
 .coming-table__th_popover {
   width: 28px;
 }
 
-.coming-table__th_designation,
-.coming-table__th_counts,
-.coming-table__th_plane {
+.coming-table__th_designation {
   width: 120px;
-}
-
-.coming-table__th_image {
-  width: 140px;
-}
-
-.coming-table__th_name {
-  width: 265px;
 }
 
 .coming-table__th_type {
   width: 70px;
 }
 
-.coming-table:has(.coming-table__th_type) .coming-table__th_name {
-  width: 190px;
-}
-
-.coming-table__th_count-parish {
-  width: 115px;
-}
-
 .coming-table__th_max,
 .coming-table__th_procent {
   width: 100px;
+}
+
+.coming-table_metal .coming-table__th_checkbox,
+.coming-table_assembly .coming-table__th_checkbox {
+  width: 40px;
+}
+
+.coming-table_metal .coming-table__th_image,
+.coming-table_assembly .coming-table__th_image {
+  width: 120px;
+}
+
+.coming-table_metal .coming-table__th_counts,
+.coming-table_assembly .coming-table__th_counts {
+  width: 90px;
+}
+
+.coming-table_metal .coming-table__th_plane,
+.coming-table_assembly .coming-table__th_plane {
+  width: 110px;
+}
+
+.coming-table_metal .coming-table__th_name {
+  width: 250px;
+}
+
+.coming-table_metal .coming-table__th_count-parish {
+  width: 110px;
+}
+
+.coming-table_assembly .coming-table__th_name {
+  width: 200px;
+}
+
+.coming-table_assembly .coming-table__th_count-parish {
+  width: 90px;
+}
+
+.coming-table_assembly .coming-table__th_max {
+  width: 110px;
+}
+
+.coming-table_assembly .coming-table__th_procent {
+  width: 90px;
 }
 
 .coming-table__wrapper {
