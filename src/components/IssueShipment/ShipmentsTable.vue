@@ -44,7 +44,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Number"
-                width="64"
+                width="50"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
               >
                 №
@@ -89,7 +89,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-QuanityDays"
-                width="69"
+                width="60"
                 :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
               >
                 Кол-во дней
@@ -98,7 +98,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-RemainDays"
-                width="84"
+                width="75"
                 :data-testid="`${props.dataTestid}-Thead-RemainDays`"
               >
                 Осталось дней
@@ -125,7 +125,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-LevelComplectation"
-                width="122"
+                width="110"
                 :data-testid="`${props.dataTestid}-Thead-LevelComplectation`"
               >
                 Уровень комплектации
@@ -134,7 +134,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-Status"
-                width="110"
+                width="95"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
                 Статус
@@ -152,7 +152,7 @@
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DatePlannedLoad"
                 style="padding-inline: 10px"
-                width="119"
+                width="110"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
               >
                 Дата плановой отгрузки
@@ -161,7 +161,7 @@
               <YTableTh
                 class="table-yui-kit__th colored"
                 data-tour-id="IssueShipment-Table-DateFactShipments"
-                width="119"
+                width="110"
                 :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
               >
                 Дата фактической отгрузки
@@ -266,7 +266,7 @@
                 <!-- Номер -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="64"
+                  width="50"
                   :data-testid="`${props.dataTestid}-Tbody-Number${shipments.id}`"
                 >
                   {{ index + 1 }}
@@ -315,7 +315,7 @@
                 <!-- Количество шт -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="69"
+                  width="110"
                   :data-testid="`${props.dataTestid}-Product-Kol${shipments.id}`"
                 >
                   {{ shipments.kol }}
@@ -324,7 +324,7 @@
                 <!-- кол-во дней -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="69"
+                  width="60"
                   :data-testid="`${props.dataTestid}-Product-DateOrder${shipments.id}`"
                 >
                   {{
@@ -338,7 +338,7 @@
                 <!-- Осталось дней -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="84"
+                  width="75"
                   :class="{ color_red: daysToGo(shipments.date_shipments) < 0 }"
                   :data-testid="`${props.dataTestid}-Product-ReaminingDays${shipments.id}`"
                 >
@@ -380,7 +380,7 @@
                 <!-- Статус -->
                 <YTableTd
                   class="table-yui-kit__td left"
-                  width="100"
+                  width="95"
                   :data-testid="`${props.dataTestid}-Tbody-Status${shipments.id}`"
                 >
                   <div class="shipments-table__wrapper">
@@ -423,7 +423,7 @@
                 <!-- Дата плановой отгрузки -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="119"
+                  width="110"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
                 >
                   {{ getLocalDate(shipments.date_shipments) }}
@@ -432,7 +432,7 @@
                 <!-- Дата фактической отгрузки -->
                 <YTableTd
                   class="table-yui-kit__td center"
-                  width="119"
+                  width="110"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
                 >
                   {{
@@ -967,7 +967,7 @@ defineExpose({
 }
 
 .shipments-content__th_warehouse-readiness-date {
-  width: 120px;
+  width: 110px;
 }
 
 .shipments-content__th_warehouse-readiness-date-storage {
