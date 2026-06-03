@@ -378,7 +378,7 @@ const state = reactive<{
 
     [ProductionPlanSortField.calculatedCreateTime]: {
       sortField: ProductionPlanSortField.calculatedCreateTime,
-      sortDesc: undefined,
+      sortDesc: false,
       number: 0
     },
 

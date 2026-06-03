@@ -100,12 +100,12 @@ const useAssembleComplectTable = (
     isFetch: true,
     sortThColumns: [
       {
-        sortField: ProductionPlanSortField.calculateNeedsTime,
-        sortDesc: undefined
+        sortField: ProductionPlanSortField.calculatedCreateTime,
+        sortDesc: false
       },
       {
-        sortField: ProductionPlanSortField.calculatedCreateTime,
-        sortDesc: undefined
+        sortField: ProductionPlanSortField.calculateNeedsTime,
+        sortDesc: false
       },
       {
         sortField: ProductionPlanSortField.orderedByProduction,
