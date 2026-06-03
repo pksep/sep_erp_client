@@ -614,7 +614,6 @@ th.production-task-position-table__th {
 }
 
 .production-task-position-table__th_data-urgency,
-.production-task-position-table__th_date-shipment,
 .production-task-position-table__th_ordered,
 .production-task-position-table__th_operations,
 .production-task-position-table__th_deficit {
@@ -627,12 +626,6 @@ th.production-task-position-table__th {
 
 .production-task-position-table__th_access-count {
   width: 120px;
-}
-
-.production-task-position-table__th_ordered,
-.production-task-position-table__th_operations,
-.production-task-position-table__th_deficit {
-  width: 80px;
 }
 
 .production-task-position-table__th_date-shipment {
