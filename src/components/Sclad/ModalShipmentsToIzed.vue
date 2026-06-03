@@ -932,6 +932,7 @@ import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import {
   IDeliverieToIzed,
   IParentStockOrderItem,
+  IStockOrderItemWithCalculatedCreateTime,
   IShipmentsAndOrdersResponse,
   IModalShipmentsToIzedEmit,
   IModalShipmentsToIzedProps
@@ -980,7 +981,7 @@ const productionTaskStore = useProductionTaskStore();
 
 const state = reactive({
   shipmentsId: null,
-  stockOrders: [],
+  stockOrders: [] as IStockOrderItemWithCalculatedCreateTime[],
   parentsStockOrders: [] as IParentStockOrderItem[],
   shipmentsList: [],
   allKolvo: 0,
@@ -1172,11 +1173,16 @@ const handleClickWarehouseReadinessDate = (
  * Возвращает требуемое время готовности для строки заказа склада.
  * @param stockOrderItem строка заказа склада
  */
-const getRequiredReadinessTime = (stockOrderItem: any): string => {
-  // Для колонки "Требуемое время готовности" используем только calculatedCreateTime.
-  if (!stockOrderItem?.calculatedCreateTime) return '-';
+const getRequiredReadinessTime = (
+  stockOrderItem:
+    | IStockOrderItemWithCalculatedCreateTime
+    | IParentStockOrderItem
+    | null
+): string => {
+  // Для колонки "Требуемое время готовности" используем подготовленное сервером поле.
+  if (!stockOrderItem?.requiredReadinessTime) return '-';
 
-  return getLocalDateAndTime(stockOrderItem.calculatedCreateTime, true);
+  return getLocalDateAndTime(stockOrderItem.requiredReadinessTime, true);
 };
 
 const openNeedsShipmentsToSclad = (): void => {
@@ -1323,13 +1329,12 @@ const computedShipments = async (): Promise<void> => {
             id: props.id,
             modelsInclude: []
           });
-          const { shipments, stock_orders_items } =
-            await productStore.fetchIncludesProduct({
-              id: state.izdels?.id,
-              includes: ['shipments', 'stock_orders_items']
-            });
-          WI = stock_orders_items || [];
-          state.shipmentsList = shipments || [];
+          const result = await productStore.fetchGetShipmentsAndOrders(
+            props.id
+          );
+
+          WI = result?.stock_orders_items || [];
+          state.shipmentsList = result?.shipments || [];
           recalculateParentScladOrders(null);
         }
         break;
