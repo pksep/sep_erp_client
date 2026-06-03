@@ -275,7 +275,6 @@ import {
   type VNodeChild
 } from 'vue';
 import {
-  dateToFormat,
   StockOrderType,
   ActionEntityTypes,
   ModelAssemble,
@@ -296,7 +295,6 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { showMessage } from '@/utils';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
-import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
@@ -1044,28 +1042,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
         });
         break;
 
-      case tablesEnumConfig.dateShipment:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderOperationHeader(
-              data,
-              'Дата плановой отгрузки',
-              'OperationTable-thPlanDate',
-              'OperationTable-thPlanDate'
-            ),
-          width: 100,
-          dataTestId: 'OperationTable-thPlanDate',
-          dataTourId: 'OperationTable-thPlanDate',
-          render: (data: OperationRenderData) =>
-            renderTextCell(
-              'center',
-              'OperationTable-tdPlanDate',
-              returnFirstDate(data.item)
-            )
-        });
-        break;
-
       case tablesEnumConfig.deficitByProductionTask:
         items.push({
           key: item,
@@ -1561,7 +1537,7 @@ const state = reactive({
     },
     [ProductionPlanSortField.calculatedCreateTime]: {
       sortField: ProductionPlanSortField.calculatedCreateTime,
-      sortDesc: undefined,
+      sortDesc: false,
       number: 0
     },
     [ProductionPlanSortField.orderedByProduction]: {
@@ -1892,18 +1868,6 @@ const drawOperations = ({ entity }) => {
   }
 
   return operations;
-};
-
-/**
- * Возвращает первую дату отгрузки по строке.
- * @param productionEntity - Строка таблицы.
- * @returns Форматированная дата или дефис.
- */
-const returnFirstDate = productionEntity => {
-  // Дата берется только из связанной отгрузки.
-  return productionEntity?.shipment
-    ? dateToFormat(convertUTCToLocal(productionEntity?.shipment.date_shipments))
-    : '-';
 };
 
 /**

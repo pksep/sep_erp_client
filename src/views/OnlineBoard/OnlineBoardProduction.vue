@@ -253,45 +253,39 @@ const createDefaultExportColumns = (
     },
 
     {
-      label: 'Дата плановой отгрузки',
-      field: tablesEnumConfig.dateShipment,
-      position: 11
-    },
-
-    {
       label: 'Заказано по ПЗ',
       field: tablesEnumConfig.deficitByCurrentProductionTask,
-      position: 12
+      position: 11
     },
 
     {
       label: 'Заказано по всем ПЗ',
       field: tablesEnumConfig.deficitByProductionTask,
-      position: 13
+      position: 12
     },
 
     {
       label: 'Заказано на производстве',
       field: tablesEnumConfig.ordered,
-      position: 14
+      position: 13
     },
 
     {
       label: 'Операции (кол-во)',
       field: tablesEnumConfig.operationsLength,
-      position: 16
+      position: 15
     },
 
     {
       label: 'Операции',
       field: tablesEnumConfig.operationList,
-      position: 17
+      position: 16
     },
 
     {
       label: '1 шт',
       field: tablesEnumConfig.totalTimePerItem,
-      position: 18,
+      position: 17,
       rowspan: 3,
       disabled: true
     },
@@ -299,14 +293,14 @@ const createDefaultExportColumns = (
     {
       label: 'Все',
       field: tablesEnumConfig.totalTime,
-      position: 19,
+      position: 18,
       disabled: true
     },
 
     {
       label: 'Оставшиеся',
       field: tablesEnumConfig.totalRemainingTime,
-      position: 20,
+      position: 19,
       disabled: true
     }
   ];
@@ -325,10 +319,10 @@ const createDefaultExportColumns = (
       position: 7
     });
 
-    items.splice(13, 0, {
+    items.splice(12, 0, {
       label: 'Готово к комплектации',
       field: tablesEnumConfig.readyToComplect,
-      position: 15
+      position: 14
     });
   }
 
@@ -377,7 +371,7 @@ const state = reactive({
     },
     {
       sortField: ProductionPlanSortField.calculatedCreateTime,
-      sortDesc: undefined
+      sortDesc: false
     },
     {
       sortField: ProductionPlanSortField.orderedByProduction,

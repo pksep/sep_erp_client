@@ -18,6 +18,7 @@ import getMultyRoute from '@/router/utils/getMultyRoute';
 import taskByToperationRoute from '@/router/routes/multy-use/task-by-toperation';
 import operationMetallRoute from '@/router/routes/multy-use/operation-metall';
 import operationAssemblyRoute from '@/router/routes/multy-use/operation-assembly';
+import Health from '@/views/UI/Health.vue';
 
 /**
  * Объект со всеми роутами
@@ -25,6 +26,7 @@ import operationAssemblyRoute from '@/router/routes/multy-use/operation-assembly
  */
 export const routes: RouteRecordRaw[] = [
   {
+    component: () => import('@/layouts/MainLayout.vue'),
     path: '/',
     children: [
       {
@@ -37,160 +39,182 @@ export const routes: RouteRecordRaw[] = [
         })
       },
 
-      getMultyRoute(taskByToperationRoute, 'task-by-toperation'),
-      getMultyRoute(operationMetallRoute, 'operation-metall'),
-      getMultyRoute(operationAssemblyRoute, 'operation-assemble')
-    ]
-  },
-
-  {
-    path: '/projects',
-    meta: { title: 'Проекты' },
-    component: RouterView,
-    children: [
       {
-        path: '',
-        name: 'projects',
-        component: () => import('@/views/TaskBoard/ProjectsPage.vue')
+        path: '/archive',
+        name: 'archive',
+        component: () => import('@/views/Archive/Archive.vue'),
+        meta: { title: 'Архив' },
+        props: route => ({
+          // Фильтр старта даты
+          type: route.query.type,
+
+          q: route.query.q
+        })
+      },
+
+      {
+        path: '/projects',
+        meta: { title: 'Проекты' },
+        component: RouterView,
+        children: [
+          {
+            path: '',
+            name: 'projects',
+            component: () => import('@/views/TaskBoard/ProjectsPage.vue')
+          },
+          {
+            path: ':id',
+            name: 'project',
+            component: () => import('@/views/TaskBoard/ProjectPage.vue'),
+            meta: { title: 'Проект' }
+          }
+        ]
+      },
+
+      {
+        path: '/testImg',
+        name: 'testImg',
+        component: () => import('@/views/TestPages/TestImg.vue'),
+        meta: {
+          title: 'Тестовая страница изображения'
+        }
+      },
+
+      {
+        path: '/resultworks',
+        name: 'resultwork',
+        component: () => import('@/views/ResultWork/ResultWork.vue'),
+        props: route => ({
+          // Фильтр старта даты
+          startDate: route.query.startDate,
+
+          // Фильтр окончания даты
+          endDate: route.query.endDate,
+
+          // Фильтр ответственных пользователей по id
+          responsibleUserIds: route.query.responsibleUserIds,
+
+          // Фильтр типа операции (id)
+          typeOperation: route.query.typeOperation,
+
+          // Поисковая строка
+          q: route.query.q
+        }),
+        meta: { title: 'Результаты работы' }
+      },
+
+      {
+        path: '/filebase',
+        name: 'filebase',
+        component: () => import('@/views/File/BaseFile.vue'),
+        props: route => ({
+          // Категория файлов
+          fileCategory: route.query.fileCategory,
+          // Тип файла
+          fileType: route.query.fileType,
+          // Поисковая строка
+          fileQ: route.query.fileQ
+        }),
+        meta: { title: 'База Файлов' }
       },
       {
-        path: ':id',
-        name: 'project',
-        component: () => import('@/views/TaskBoard/ProjectPage.vue'),
-        meta: { title: 'Проект' }
-      }
+        path: '/contactbase',
+        name: 'contactbase',
+        component: () => import('@/views/Contact/BaseContacts.vue'),
+        props: route => ({
+          // Поисковая строка
+          contactQ: route.query.contactQ,
+          // Фильтр по отметке
+          contactAttention: route.query.contactAttention,
+          // Сортировка по дате
+          contactDate: route.query.contactDate,
+          // Фильтр "показать мои"
+          contactOwn: route.query.contactOwn,
+          // Фильтр по входящему поставщику
+          contactInboundSupplier: route.query.contactInboundSupplier,
+          // Выбранные типы компаний контакта
+          contactTypes: route.query.contactTypes,
+          // Выбранные компании
+          contactCompanyIds: route.query.contactCompanyIds
+        }),
+        meta: { title: 'База контактов' }
+      },
+      {
+        path: '/companybase',
+        name: 'companybase',
+        component: () => import('@/views/Company/BaseCompany.vue'),
+        props: route => ({
+          // Поисковая строка
+          companyQ: route.query.companyQ,
+          // Фильтр по отметке
+          companyAttention: route.query.companyAttention,
+          // Сортировка по дате
+          companyDate: route.query.companyDate,
+          // Фильтр "показать мои"
+          companyOwn: route.query.companyOwn,
+          // Выбранные типы компаний
+          companyTypes: route.query.companyTypes,
+          // Выбранное оборудование
+          companyEquipmentIds: route.query.companyEquipmentIds,
+          // Выбранные инструменты
+          companyInstrumentIds: route.query.companyInstrumentIds,
+          // Выбранная техника и инвентарь
+          companyInventaryIds: route.query.companyInventaryIds,
+          // Выбранные материалы
+          companyMaterialIds: route.query.companyMaterialIds
+        }),
+        meta: { title: 'База компаний' }
+      },
+
+      {
+        path: '/actions',
+        name: 'actions',
+        component: () => import('@/views/Settings/Actions.vue'),
+        meta: {
+          title: 'История действий'
+        },
+        props: route => ({
+          // Начальная дата фильтра
+          startDate: route.query.startDate,
+
+          // Конечная дата фильтра
+          endDate: route.query.endDate,
+
+          // id пользователя в фильтре
+          responsibleUserIds: route.query.responsibleUserIds,
+
+          // тип сущности в фильтре
+          typeEntity: route.query.typeEntity
+        })
+      },
+
+      getMultyRoute(taskByToperationRoute, 'task-by-toperation'),
+      getMultyRoute(operationMetallRoute, 'operation-metall'),
+      getMultyRoute(operationAssemblyRoute, 'operation-assemble'),
+
+      // Настройки
+      settingsRoute,
+      // Профиль
+      profileRoute,
+      // Производство
+      productionRoute,
+      // Задачи на отгрузку
+      issueshipmentRoute,
+      // Склад
+      scladRoute,
+      // База продукции
+      baseProductRoute,
+      // База оборудования
+      equipmentRoute,
+      // База инструмента и оснастки
+      instrumentRoute,
+      // База техники и инвентаря
+      inventaryRoute,
+      // База материалов
+      materialRoute
     ]
   },
 
-  {
-    path: '/archive',
-    name: 'archive',
-    component: () => import('@/views/Archive/Archive.vue'),
-    meta: { title: 'Архив' },
-    props: route => ({
-      // Фильтр старта даты
-      type: route.query.type,
-
-      q: route.query.q
-    })
-  },
-
-  {
-    path: '/testImg',
-    name: 'testImg',
-    component: () => import('@/views/TestPages/TestImg.vue'),
-    meta: {
-      title: 'Тестовая страница изображения'
-    }
-  },
-
-  {
-    path: '/resultworks',
-    name: 'resultwork',
-    component: () => import('@/views/ResultWork/ResultWork.vue'),
-    props: route => ({
-      // Фильтр старта даты
-      startDate: route.query.startDate,
-
-      // Фильтр окончания даты
-      endDate: route.query.endDate,
-
-      // Фильтр ответственных пользователей по id
-      responsibleUserIds: route.query.responsibleUserIds,
-
-      // Фильтр типа операции (id)
-      typeOperation: route.query.typeOperation,
-
-      // Поисковая строка
-      q: route.query.q
-    }),
-    meta: { title: 'Результаты работы' }
-  },
-
-  {
-    path: '/filebase',
-    name: 'filebase',
-    component: () => import('@/views/File/BaseFile.vue'),
-    props: route => ({
-      // Категория файлов
-      fileCategory: route.query.fileCategory,
-      // Тип файла
-      fileType: route.query.fileType,
-      // Поисковая строка
-      fileQ: route.query.fileQ
-    }),
-    meta: { title: 'База Файлов' }
-  },
-  {
-    path: '/contactbase',
-    name: 'contactbase',
-    component: () => import('@/views/Contact/BaseContacts.vue'),
-    props: route => ({
-      // Поисковая строка
-      contactQ: route.query.contactQ,
-      // Фильтр по отметке
-      contactAttention: route.query.contactAttention,
-      // Сортировка по дате
-      contactDate: route.query.contactDate,
-      // Фильтр "показать мои"
-      contactOwn: route.query.contactOwn,
-      // Фильтр по входящему поставщику
-      contactInboundSupplier: route.query.contactInboundSupplier,
-      // Выбранные типы компаний контакта
-      contactTypes: route.query.contactTypes,
-      // Выбранные компании
-      contactCompanyIds: route.query.contactCompanyIds
-    }),
-    meta: { title: 'База контактов' }
-  },
-  {
-    path: '/companybase',
-    name: 'companybase',
-    component: () => import('@/views/Company/BaseCompany.vue'),
-    props: route => ({
-      // Поисковая строка
-      companyQ: route.query.companyQ,
-      // Фильтр по отметке
-      companyAttention: route.query.companyAttention,
-      // Сортировка по дате
-      companyDate: route.query.companyDate,
-      // Фильтр "показать мои"
-      companyOwn: route.query.companyOwn,
-      // Выбранные типы компаний
-      companyTypes: route.query.companyTypes,
-      // Выбранное оборудование
-      companyEquipmentIds: route.query.companyEquipmentIds,
-      // Выбранные инструменты
-      companyInstrumentIds: route.query.companyInstrumentIds,
-      // Выбранная техника и инвентарь
-      companyInventaryIds: route.query.companyInventaryIds,
-      // Выбранные материалы
-      companyMaterialIds: route.query.companyMaterialIds
-    }),
-    meta: { title: 'База компаний' }
-  },
-
-  {
-    path: '/actions',
-    name: 'actions',
-    component: () => import('@/views/Settings/Actions.vue'),
-    meta: {
-      title: 'История действий'
-    },
-    props: route => ({
-      // Начальная дата фильтра
-      startDate: route.query.startDate,
-
-      // Конечная дата фильтра
-      endDate: route.query.endDate,
-
-      // id пользователя в фильтре
-      responsibleUserIds: route.query.responsibleUserIds,
-
-      // тип сущности в фильтре
-      typeEntity: route.query.typeEntity
-    })
-  },
   {
     path: '/404',
     name: 'not-found',
@@ -199,6 +223,7 @@ export const routes: RouteRecordRaw[] = [
       title: 'Страница не найдена'
     }
   },
+
   {
     path: '/:catchAll(.*)',
     component: NotFound,
@@ -207,24 +232,11 @@ export const routes: RouteRecordRaw[] = [
     }
   },
 
-  // Настройки
-  settingsRoute,
-  // Профиль
-  profileRoute,
-  // Производство
-  productionRoute,
-  // Задачи на отгрузку
-  issueshipmentRoute,
-  // Склад
-  scladRoute,
-  // База продукции
-  baseProductRoute,
-  // База оборудования
-  equipmentRoute,
-  // База инструмента и оснастки
-  instrumentRoute,
-  // База техники и инвентаря
-  inventaryRoute,
-  // База материалов
-  materialRoute
+  {
+    path: '/health',
+    component: Health,
+    meta: {
+      title: 'Проверка сервиса'
+    }
+  }
 ];

@@ -91,15 +91,6 @@
         :data-testid="`${props.dataTestid}-Table-ColumnRequiredDate`"
       />
 
-      <!-- Дата плановой отгрузки -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !props.selectedColumns.has('dateShipment')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnDateShipment`"
-      />
-
       <!-- Потребность по заказам склада -->
       <col
         style="width: 88px"
@@ -292,18 +283,6 @@
         </TableThSort>
 
         <YTableTh
-          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_data-shipment"
-          :class="{
-            'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('dateShipment'),
-            'no-print': !props.selectedColumns.has('dateShipment')
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
-        >
-          Дата плановой отгрузки
-        </YTableTh>
-
-        <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_demand"
           :class="{
             'metalloworking-sclad-table__th_selected':
@@ -397,7 +376,7 @@
           class="metalloworking-sclad-table__row"
         >
           <YTableTd
-            v-for="i in 16"
+            v-for="i in 15"
             :key="i"
             class="metalloworking-sclad-table__td"
           >
@@ -579,19 +558,6 @@
             {{ item.requiredDate }}
           </YTableTd>
 
-          <!-- Дата плановой отгрузки -->
-          <YTableTd
-            class="metalloworking-sclad-table__td center"
-            :class="{
-              'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('dateShipment'),
-              'no-print': !props.selectedColumns.has('dateShipment')
-            }"
-            :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
-          >
-            {{ item.dateShipment }}
-          </YTableTd>
-
           <!-- Потребность по заказам склада -->
           <YTableTd
             class="metalloworking-sclad-table__td center link"
@@ -679,7 +645,7 @@
 
       <YTableRow v-if="isPaginating" class="metalloworking-sclad-table__row">
         <YTableTd
-          v-for="i in 16"
+          v-for="i in 15"
           :key="i"
           class="metalloworking-sclad-table__td"
         >
@@ -847,8 +813,8 @@ const state = reactive<{
   sortThColumns: {
     [ProductionPlanSortField.warehouseReadinessDate]: {
       sortField: ProductionPlanSortField.warehouseReadinessDate,
-      sortDesc: undefined,
-      number: 0
+      sortDesc: false,
+      number: 1
     },
     [ProductionPlanSortField.orderedByProduction]: {
       sortField: ProductionPlanSortField.orderedByProduction,
@@ -857,7 +823,7 @@ const state = reactive<{
     },
     [ProductionPlanSortField.calculatedCreateTime]: {
       sortField: ProductionPlanSortField.calculatedCreateTime,
-      sortDesc: undefined,
+      sortDesc: false,
       number: 0
     }
   }

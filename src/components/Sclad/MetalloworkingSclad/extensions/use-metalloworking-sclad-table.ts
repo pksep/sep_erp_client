@@ -117,11 +117,6 @@ const useMetalloworkinScladTable = (options?: {
       },
 
       {
-        label: 'dateShipment',
-        field: 'dateShipment'
-      },
-
-      {
         label: 'demand',
         field: 'demand'
       },
@@ -158,15 +153,15 @@ const useMetalloworkinScladTable = (options?: {
     isPaginating: false,
     sortedThColumns: [
       {
+        sortField: ProductionPlanSortField.calculatedCreateTime,
+        sortDesc: false
+      },
+      {
         sortField: ProductionPlanSortField.warehouseReadinessDate,
-        sortDesc: undefined
+        sortDesc: false
       },
       {
         sortField: ProductionPlanSortField.orderedByProduction,
-        sortDesc: undefined
-      },
-      {
-        sortField: ProductionPlanSortField.calculatedCreateTime,
         sortDesc: undefined
       }
     ]
@@ -365,7 +360,6 @@ const useMetalloworkinScladTable = (options?: {
 
     return {
       countOnWarehouse: item?.detal?.quantity || 0,
-      dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       discontinued: item?.detal?.discontinued || false,
       attention: item?.detal?.attention || false,
       isOrderedByStockOrder: item?.isOrderedByStockOrder,

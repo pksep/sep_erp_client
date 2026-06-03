@@ -9,8 +9,10 @@ import {
 export interface ITaskByEquipmentTableOptions {
   filters: {
     endDate?: string | null;
+    isShowCbed?: string | null;
     q?: string;
     queryEndDateKey: string;
+    queryIsShowCbedKey: string;
     querySearchKey: string;
     queryStartDateKey: string;
     startDate?: string | null;
@@ -19,6 +21,7 @@ export interface ITaskByEquipmentTableOptions {
 }
 
 export interface ITaskByEquipmentResponse {
+  count?: number;
   equipment?: ModelEquipment;
   positions?: TaskByEquipmentPosition[];
   totalData?: ITotalTimeData;

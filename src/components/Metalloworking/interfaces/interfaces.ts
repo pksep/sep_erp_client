@@ -139,7 +139,6 @@ export interface IMetalloworkingTableItem {
   image: string;
   orderedByProduction: number;
   ordered: number;
-  dateShipment: string;
   workpieceParameters: DetalWorkpieceCharacteristics;
   material: string;
   readness: number;

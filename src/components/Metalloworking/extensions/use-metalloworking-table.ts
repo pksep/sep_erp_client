@@ -29,7 +29,6 @@ import printJS from 'print-js';
 import { $tt } from '@/utils/translate';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
-import { getLocalDate } from '@/utils/date/date-to-locale';
 import useTablesStore from '@/stores/tables';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import { ITableSettingsItems } from '@/UI/Table/interface';
@@ -109,41 +108,36 @@ const useMetalloworkinTable = (options?: {
       position: 7
     },
     {
-      label: 'Дата плановой отгрузки',
-      field: tablesEnumConfig.dateShipment,
-      position: 8
-    },
-    {
       label: 'Параметры заготовки',
       field: tablesEnumConfig.workpieceParameters,
-      position: 9
+      position: 8
     },
     {
       label: 'Материал',
       field: tablesEnumConfig.material,
-      position: 10
+      position: 9
     },
 
     {
       label: 'Операции',
       field: tablesEnumConfig.operationsLength,
-      position: 11
+      position: 10
     },
     {
       label: 'Готовность в %',
       field: tablesEnumConfig.readyInProcent,
-      position: 12
+      position: 11
     },
 
     {
       label: 'Время на изготовление, ч/мин',
       field: tablesEnumConfig.timeToProduction,
-      position: 13
+      position: 12
     },
     {
       label: 'Отходы (стружка), кг',
       field: tablesEnumConfig.waste,
-      position: 14
+      position: 13
     }
   ];
 
@@ -199,7 +193,7 @@ const useMetalloworkinTable = (options?: {
       },
       {
         sortField: ProductionPlanSortField.calculatedCreateTime,
-        sortDesc: undefined
+        sortDesc: false
       },
 
       {
@@ -512,7 +506,6 @@ const useMetalloworkinTable = (options?: {
       isOrderedByStockOrder: item?.isOrderedByStockOrder,
       workpieceParameters: workpieceParameters,
       operations: item?.tech_process?.operations?.length || 0,
-      dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       designation: item?.detal?.designation || '-',
       name: item?.detal?.name || '-',
       entityId: item?.detal_id,
