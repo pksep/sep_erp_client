@@ -115,8 +115,7 @@ const useProduct = () => {
   };
 
   /**
-   * Возвращает список отгрузок и заказов изделия для модалки "Список заказов".
-   * Сервер дополнительно обогащает строки заказов склада полем calculatedCreateTime.
+   * Возвращает список отгрузок и заказов изделия для модалки "Список заказов"
    */
   const fetchShipmentsAndOrders = async (id: number): Promise<ModelProduct> => {
     const res = await serverApi.get(`/product/shipments/${id}`, {
