@@ -26,6 +26,16 @@ export const deficitСbedTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="DeficitCbed-Filters-Discontinued"]'
+    },
+    content: {
+      title: 'Снято с производства',
+      description:
+        'Переключатель сохраняет в адресной строке признак отображения позиций, снятых с производства.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="DeficitCbed-Search"]' },
     content: {
       title: 'Поиск',
