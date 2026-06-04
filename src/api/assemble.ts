@@ -108,10 +108,14 @@ const useAssemble = () => {
   };
 
   const fetchAssemblePlan = async (
-    data: AssemblyPaginateDtoZodType
+    data: AssemblyPaginateDtoZodType,
+    signal?: AbortSignal
   ): Promise<IPaginationReturnData<ModelAssemble>> => {
     const res = await serverApi.post(`/assemble/asstoplan`, data, {
-      parsed: true
+      parsed: true,
+      requset: {
+        signal
+      }
     });
     return res;
   };

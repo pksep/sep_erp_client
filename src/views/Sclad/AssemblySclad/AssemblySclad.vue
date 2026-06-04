@@ -1853,9 +1853,7 @@ const updateData = async () => {
 
     // Первую страницу заменяем, следующие страницы добавляем к списку.
     state.getAssembles =
-      state.currentPage === 0
-        ? res.rows
-        : state.getAssembles.concat(res.rows);
+      state.currentPage === 0 ? res.rows : state.getAssembles.concat(res.rows);
     state.getAssemblesCount = res.rows.length ? res.count : 0;
 
     // Пересчитываем строки таблицы после обновления локального списка.
