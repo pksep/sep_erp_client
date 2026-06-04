@@ -441,6 +441,7 @@ const useMetalloworkingTableOperation = (
       orderedByProduction: item.orderedByProduction,
       calculatedCreateTime: item.calculatedCreateTime,
       calculateNeedsTime: item.calculateNeedsTime,
+      childrenCalculateNeedsTime: item.childrenCalculateNeedsTime,
       dataExecution: getDateExecuter(item),
       currentId: item.current.id,
       currentTypeId: item.current.tOperationId,

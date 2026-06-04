@@ -926,7 +926,9 @@
             }"
             :data-testid="`${props.dataTestid}-TdCurrentPlanReadyDate-${item.id}`"
           >
-            {{ getLocalDateAndTime(item.currentPlanReadyDate, true) || '-' }}
+            {{
+              getLocalDateAndTime(item.childrenCalculateNeedsTime, true) || '-'
+            }}
           </YTableTd>
 
           <!-- Просрочка начала работ,ч -->

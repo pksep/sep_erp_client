@@ -87,6 +87,7 @@ export interface IMetalloworkingTableOperationItem {
   orderedByProduction: number;
   calculatedCreateTime?: string | Date | null;
   calculateNeedsTime?: string | Date | null;
+  childrenCalculateNeedsTime?: string | Date | null;
   dateShipment: string;
   parametrs: DetalWorkpieceCharacteristics;
   workpiece: string;
