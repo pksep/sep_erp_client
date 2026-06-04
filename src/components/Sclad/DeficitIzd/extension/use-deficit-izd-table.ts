@@ -1,6 +1,10 @@
 import useProduct from '@/api/product';
 import useShipments from '@/api/shipments';
 import useStockOrder from '@/api/stock-order';
+import {
+  getQueryBoolean,
+  setQueryBoolean
+} from '@/extensions/filters/query-filter-utils';
 import useFilters from '@/extensions/filters/use-filter';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
@@ -16,6 +20,7 @@ import {
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import { nextTick, reactive, watch } from 'vue';
+import { LocationQueryValue } from 'vue-router';
 
 export const useDeficitIzdTable = (
   options?: IExtenstionOptions & {
@@ -24,6 +29,7 @@ export const useDeficitIzdTable = (
       selectEnumStatus?: statusWorkingsDeficit;
       ordersIds?: number[];
       orderType?: OrderTypeEnum;
+      discontinued?: LocationQueryValue;
     };
   }
 ) => {
@@ -46,6 +52,7 @@ export const useDeficitIzdTable = (
     isPaginating: boolean;
     loader: boolean;
     typeEntity: OrderTypeEnum;
+    discontinued?: boolean;
     items: (ModelProductDeficit & {
       warehouseReadinessDate: string | null;
     })[];
@@ -61,6 +68,9 @@ export const useDeficitIzdTable = (
     isCanFetch: true,
     isPaginating: false,
     loader: false,
+    discontinued: options?.filters?.discontinued
+      ? getQueryBoolean(options?.filters?.discontinued)
+      : false,
     page: 0,
     searchString: options?.filters?.searchString || '',
     selectEnumStatus:
@@ -93,7 +103,8 @@ export const useDeficitIzdTable = (
       () => state.selectEnumStatus,
       () => state.stockIds,
       () => state.shipmentsIds,
-      () => state.sortedThColumns
+      () => state.sortedThColumns,
+      () => state.discontinued
     ],
     async () => {
       setPath();
@@ -304,7 +315,8 @@ export const useDeficitIzdTable = (
       q: state.searchString,
       statusWorking: state.selectEnumStatus,
       ordersIds: ordersIds.map(order => order.toString()),
-      orderType: state.typeEntity
+      orderType: state.typeEntity,
+      discontinued: setQueryBoolean(state.discontinued)
     });
   };
 
