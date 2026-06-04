@@ -19,4 +19,5 @@ export type TCalculatedCreatedAndNeedTimeSortField = Extract<
   ProductionPlanSortField,
   | ProductionPlanSortField.calculateNeedsTime
   | ProductionPlanSortField.calculatedCreateTime
+  | ProductionPlanSortField.orderedByProduction
 >;

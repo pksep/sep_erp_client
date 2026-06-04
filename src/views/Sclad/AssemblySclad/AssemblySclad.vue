@@ -1251,7 +1251,7 @@ const state = reactive({
 
   sortedThColumns: {
     [ProductionPlanSortField.calculatedCreateTime]: {
-      sortDesc: undefined,
+      sortDesc: false,
       sortField: ProductionPlanSortField.calculatedCreateTime,
       number: 0
     },
@@ -1261,9 +1261,9 @@ const state = reactive({
       number: 0
     },
     [ProductionPlanSortField.warehouseReadinessDate]: {
-      sortDesc: undefined,
+      sortDesc: false,
       sortField: ProductionPlanSortField.warehouseReadinessDate,
-      number: 0
+      number: 1
     }
   } as Record<
     TOrderedWarehouseReadinessCalculatedSortField,
