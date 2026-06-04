@@ -927,9 +927,12 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
             ),
           render: (data: MetalloworkingTableRenderData) =>
             renderSimpleCell(
-              'metalloworking-table__td  center',
+              [
+                'metalloworking-table__td  center',
+                data?.item?.productionDelay < 0 ? 'color_red' : 'color_green'
+              ],
               `${props.dataTestid}-Row${data.idx}-ProductionDelay`,
-              getTimeHoursFromMinutes(data.item.ordered)
+              getTimeHoursFromMinutes(data.item.productionDelay)
             )
         });
         break;
