@@ -960,22 +960,22 @@ const renderStartTimeCell = (data: { position: IExecutiveTableItemNew }) => {
 /**
  * Рендерит ячейку параметров заготовки.
  */
-const renderWorkpieceParametersCell = (data: IExecutiveTableItemNew) =>
-  h(
-    TableTd,
-    {
-      class: 'metalloworking-table__td center',
-      'data-testid': `${props.dataTestid}-Row${data.idx}-WorkpieceParameters`
-    },
-    {
-      default: () =>
-        data.material
-          ? h(TableZag, {
-              characteristics: data.material
-            })
-          : h('div', '-')
-    }
-  );
+// const renderWorkpieceParametersCell = (data: IExecutiveTableItemNew) =>
+//   h(
+//     TableTd,
+//     {
+//       class: 'metalloworking-table__td center',
+//       'data-testid': `${props.dataTestid}-Row${data.idx}-WorkpieceParameters`
+//     },
+//     {
+//       default: () =>
+//         data.material
+//           ? h(TableZag, {
+//               characteristics: data.material
+//             })
+//           : h('div', '-')
+//     }
+//   );
 
 /**
  * Рендерит ячейку планируемой готовности.
