@@ -68,10 +68,19 @@ const useAssemble = () => {
   };
 
   const fetchAssemblePagination = async (
-    data: GetAssemblePaginationDtoZodType
-  ): Promise<IPaginationReturnData<ModelAssemble>> => {
+    data: GetAssemblePaginationDtoZodType,
+    signal: AbortSignal
+  ): Promise<
+    IPaginationReturnData<ModelAssemble> & {
+      notOrderedAssembleCount: number;
+      complect: number[];
+    }
+  > => {
     const res = await serverApi.post(`/assemble/pagination`, data, {
-      parsed: true
+      parsed: true,
+      requset: {
+        signal
+      }
     });
     return res;
   };

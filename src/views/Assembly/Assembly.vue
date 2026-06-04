@@ -1127,6 +1127,8 @@ import { Table } from '@pksep/yui';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import useAssemble from '@/api/assemble';
+import useSignal from '@/extensions/use-signal';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1192,9 +1194,11 @@ const cbedStore = useCbedStore();
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
+const { fetchAssemblePagination } = useAssemble();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 const { fetchGetRelativeDateForEntity } = useProductionTask();
+const { signal, createUpdateDataSignal } = useSignal();
 
 const { assemblyTableBodyItem, assemblyTableHeaderItems } = useAssembleTable();
 
@@ -1300,8 +1304,8 @@ const state = reactive({
   },
   notOrderedAssembleCount: 0,
 
-  getAssembles: computed(() => assembleStore.getAssembles),
-  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
+  getAssembles: [],
+  getAssemblesCount: 0,
   getComplectIds: computed(() => assembleStore.getComplectIds),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('assembly', 'changeEverything')
@@ -1893,42 +1897,61 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
 };
 
 const updateData = async () => {
-  let orderIds = [];
+  signal.value = createUpdateDataSignal();
+  try {
+    let orderIds = [];
 
-  if (state.filteringType === OrderTypeEnum.buyer) {
-    orderIds = state.shipmentIds;
-  } else if (state.filteringType === OrderTypeEnum.sclad) {
-    orderIds = state.stockIds;
+    if (state.filteringType === OrderTypeEnum.buyer) {
+      orderIds = state.shipmentIds;
+    } else if (state.filteringType === OrderTypeEnum.sclad) {
+      orderIds = state.stockIds;
+    }
+
+    let byOrder: IFiltersByByOrder | undefined = undefined;
+
+    if (orderIds && orderIds.length) {
+      byOrder = {
+        orderId: orderIds,
+        customer: state.filteringType
+      };
+    }
+
+    const res = await fetchAssemblePagination(
+      {
+        page: state.currentPage,
+        isBan: state.isArchive,
+        searchString: state.searchString,
+        type: state.sortTypeValue,
+        byParents: state.byParents,
+        byOrder,
+        sortReadines: state.sortReadiness,
+        responsibleUserId: state.userIds,
+        onlyCanComplect: state.isReadnessToComplectation,
+        notOrderedByProductionTask: state.notOrderedByProductionTask,
+        sort: getSortItemsForRequest()
+      },
+      signal.value
+    );
+
+    if (signal.value?.aborted) return;
+
+    state.getAssembles = state.getAssembles.concat(res.rows);
+    state.getAssemblesCount = res.count;
+
+    state.notOrderedAssembleCount = res.notOrderedAssembleCount;
+
+    state.assemblyBodyItems = updateAssemblyItems();
+  } catch (error) {
+    if (signal.value?.aborted) return;
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    if (!signal.value?.aborted) state.loader = false;
   }
-
-  let byOrder: IFiltersByByOrder | undefined = undefined;
-
-  if (orderIds && orderIds.length) {
-    byOrder = {
-      orderId: orderIds,
-      customer: state.filteringType
-    };
-  }
-
-  const res = await assembleStore.fetchAssemblePagination({
-    page: state.currentPage,
-    isBan: state.isArchive,
-    searchString: state.searchString,
-    type: state.sortTypeValue,
-    byParents: state.byParents,
-    byOrder,
-    sortReadines: state.sortReadiness,
-    responsibleUserId: state.userIds,
-    onlyCanComplect: state.isReadnessToComplectation,
-    notOrderedByProductionTask: state.notOrderedByProductionTask,
-    sort: getSortItemsForRequest()
-  });
-
-  state.notOrderedAssembleCount = res.notOrderedAssembleCount;
-
-  state.assemblyBodyItems = updateAssemblyItems();
-
-  state.loader = false;
 };
 
 const clearPaginationData = () => {
@@ -1936,6 +1959,8 @@ const clearPaginationData = () => {
   state.currentPage = 0;
   state.isArchive = false;
   state.checkAss.clear();
+  state.getAssembles = [];
+  state.getAssemblesCount = 0;
   state.assemblyBodyItems = [];
 };
 
