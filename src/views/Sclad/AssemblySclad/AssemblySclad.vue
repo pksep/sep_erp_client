@@ -1057,6 +1057,7 @@ import {
   IzdType,
   ProductionOperationType,
   precentWorksAsOperation,
+  returnKolvoCreateWorking,
   ModelAssemble,
   IFiltersByByOrder,
   ActionEntityTypes,
@@ -1081,6 +1082,9 @@ import {
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { TOrderedWarehouseReadinessCalculatedSortField } from '@/utils/interface/sorting';
+import { isClientError } from '@pksep/reqi';
+import useAssemble from '@/api/assemble';
+import useSignal from '@/extensions/use-signal';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1123,6 +1127,8 @@ const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
+const { fetchAssembleScladPagination } = useAssemble();
+const { signal, createUpdateDataSignal } = useSignal();
 
 const { setQueries } = useFilters();
 
@@ -1240,9 +1246,9 @@ const state = reactive({
         detalIds: []
       },
 
-  getAssembles: computed(() => assembleStore.getAssembles),
-  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
-  getComplectIds: computed(() => assembleStore.getComplectIds),
+  getAssembles: [] as ModelAssemble[],
+  getAssemblesCount: 0,
+  getComplectIds: [] as number[],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('assembly', 'changeEverything')
   ),
@@ -1299,11 +1305,48 @@ const unmountCloseModal = (): void => {
   state.selecteEntityType = null;
 };
 
-const unmountOperationPath = async (
-  assemble: AssembleTableBodyItem
-): Promise<void> => {
+/**
+ * Обновляет локальную сборку после изменения производственного пути в модальном окне.
+ * @param assemble - Обновленная модель сборки.
+ */
+const unmountOperationPath = async (assemble: ModelAssemble): Promise<void> => {
+  // Без id нельзя найти строку в локальном списке.
   if (assemble?.id) {
-    assembleStore.updateProcessAssemble(assemble);
+    const assembly = state.getAssembles.find(
+      entity => entity.id === assemble.id
+    );
+    if (!assembly) return;
+
+    // Сохраняем комплекты, потому что ответ по техпроцессу может прийти без них.
+    const kits = assembly?.assembly_kits?.slice(0);
+    Object.assign(assembly, assemble);
+    assembly.precentCreated = precentWorksAsOperation(assemble);
+
+    // Возвращаем комплекты в обновленную локальную модель.
+    assembly.assembly_kits = kits;
+
+    if (assembly?.current) {
+      // Находим обновленную текущую операцию по id.
+      const updatedOperations = assemble.tech_process.operations.find(
+        operation => assembly.current.id === operation.id
+      );
+
+      if (!updatedOperations) return;
+
+      // Пересчитываем количество созданных отметок для текущей операции.
+      assembly.current = {
+        ...updatedOperations,
+        countCreated: returnKolvoCreateWorking(updatedOperations.marks, false)
+      };
+    }
+
+    // Обновляем уже отображаемую строку без сброса текущей пагинации.
+    const tableItem = state.assemblyBodyItems.find(
+      item => item.id === assemble.id
+    );
+    if (!tableItem) return;
+
+    Object.assign(tableItem, assemblyTableBodyItem(assembly));
   }
 };
 
@@ -1360,7 +1403,6 @@ const handleSearch = async (str: string): Promise<void> => {
   state.searchString = str;
   setPath();
   await updateData();
-  state.loader = false;
 };
 
 const typeOrderFiltering = (filter: OrderTypeEnum): void => {
@@ -1392,7 +1434,6 @@ const handleBan = async (): Promise<void> => {
   clearPaginationData();
   await updateData();
 
-  state.loader = false;
   return showMessage('', 'Статус Сборки изменен', 's');
 };
 
@@ -1476,7 +1517,6 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
   clearPaginationData();
   setPath();
   await updateData();
-  state.loader = false;
 };
 
 const getOptionsPopover = computed(() => {
@@ -1724,14 +1764,18 @@ watch(
     clearPaginationData();
     setPath();
     await updateData();
-    state.loader = false;
   },
   {
     deep: true
   }
 );
 
+/**
+ * Формирует строки таблицы из локального списка сборок.
+ * @returns Строки таблицы без дублей и с актуальной нумерацией.
+ */
 const updateAssemblyItems = (): AssembleTableBodyItem[] => {
+  // Запоминаем уже отрисованные id при догрузке следующей страницы.
   const existingIds = new Set();
   if (state.currentPage !== 0) {
     for (const item of state.assemblyBodyItems) {
@@ -1739,6 +1783,7 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
     }
   }
 
+  // Преобразуем модели сборок в формат строки таблицы.
   const newItems = [];
   for (const assembly of state.getAssembles) {
     const newItem = assemblyTableBodyItem(assembly);
@@ -1754,6 +1799,7 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
       ? newItems
       : state.assemblyBodyItems.concat(newItems);
 
+  // Обновляем порядковые номера после фильтрации и пагинации.
   for (let i = 0; i < updatedList.length; i++) {
     updatedList[i].number = i + 1;
     updatedList[i].inx = i;
@@ -1762,41 +1808,83 @@ const updateAssemblyItems = (): AssembleTableBodyItem[] => {
   return updatedList;
 };
 
+/**
+ * Загружает страницу складской сборки и отменяет предыдущий незавершенный запрос.
+ */
 const updateData = async () => {
-  let orderIds = [];
+  // Каждый новый запуск отменяет прошлую загрузку таблицы.
+  const currentSignal = createUpdateDataSignal();
+  signal.value = currentSignal;
 
-  if (state.filteringType === OrderTypeEnum.buyer) {
-    orderIds = state.shipmentIds;
-  } else if (state.filteringType === OrderTypeEnum.sclad) {
-    orderIds = state.stockIds;
+  try {
+    let orderIds = [];
+
+    if (state.filteringType === OrderTypeEnum.buyer) {
+      orderIds = state.shipmentIds;
+    } else if (state.filteringType === OrderTypeEnum.sclad) {
+      orderIds = state.stockIds;
+    }
+
+    let byOrder: IFiltersByByOrder | undefined = undefined;
+
+    if (orderIds && orderIds.length) {
+      byOrder = {
+        orderId: orderIds,
+        customer: state.filteringType
+      };
+    }
+
+    // Запрашиваем данные напрямую через API composable, не используя store.
+    const res = await fetchAssembleScladPagination(
+      {
+        page: state.currentPage,
+        byParents: state.byParents,
+        byOrder,
+        type: state.sortTypeValue,
+        responsibleUserId: state.userIds,
+        searchString: state.searchString,
+        sort: getSortItemsForRequest()
+      },
+      currentSignal
+    );
+
+    // Если запрос отменен новым запуском, старый результат не применяем.
+    if (currentSignal.aborted) return;
+
+    // Первую страницу заменяем, следующие страницы добавляем к списку.
+    state.getAssembles =
+      state.currentPage === 0
+        ? res.rows
+        : state.getAssembles.concat(res.rows);
+    state.getAssemblesCount = res.rows.length ? res.count : 0;
+
+    // Пересчитываем строки таблицы после обновления локального списка.
+    state.assemblyBodyItems = updateAssemblyItems();
+
+    state.loader = false;
+  } catch (error) {
+    // Отмененный запрос не считается ошибкой для пользователя.
+    if (currentSignal.aborted) return;
+
+    if (isClientError(error)) {
+      // Показываем серверную ошибку и снимаем loader.
+      showMessage('', error.message, 'e');
+      state.loader = false;
+      return;
+    }
+
+    throw error;
   }
-
-  let byOrder: IFiltersByByOrder | undefined = undefined;
-
-  if (orderIds && orderIds.length) {
-    byOrder = {
-      orderId: orderIds,
-      customer: state.filteringType
-    };
-  }
-
-  await assembleStore.fetchAssembleScladPagination({
-    page: state.currentPage,
-    byParents: state.byParents,
-    byOrder,
-    type: state.sortTypeValue,
-    responsibleUserId: state.userIds,
-    searchString: state.searchString,
-    sort: getSortItemsForRequest()
-  });
-
-  state.assemblyBodyItems = updateAssemblyItems();
-
-  state.loader = false;
 };
 
+/**
+ * Сбрасывает локальное состояние пагинации складской сборки.
+ */
 const clearPaginationData = () => {
-  assembleStore.clearAssemble();
+  // Очищаем локальный список, не затрагивая общий store сборки.
+  state.getAssembles = [];
+  state.getAssemblesCount = 0;
+  state.getComplectIds = [];
   state.currentPage = 0;
   state.isArchive = false;
   state.checkAss.clear();
@@ -1963,7 +2051,6 @@ onMounted(async () => {
   clearPaginationData();
   await initUser();
   await updateData();
-  state.loader = false;
 });
 
 onBeforeUnmount(async () => {

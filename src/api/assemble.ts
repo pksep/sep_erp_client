@@ -85,11 +85,24 @@ const useAssemble = () => {
     return res;
   };
 
+  /**
+   * Получает страницу сборок для склада.
+   * @param data - Параметры пагинации и фильтрации.
+   * @param signal - Сигнал отмены активного запроса.
+   * @returns Страница складских сборок.
+   */
   const fetchAssembleScladPagination = async (
-    data: GetAssembleScladPaginationDtoZodType
+    data: GetAssembleScladPaginationDtoZodType,
+    signal?: AbortSignal
   ): Promise<IPaginationReturnData<ModelAssemble>> => {
+    // Передаем signal только для вызовов, которым нужна отмена запроса.
     const res = await serverApi.post(`/assemble/sclad/pagination`, data, {
-      parsed: true
+      parsed: true,
+      requset: signal
+        ? {
+            signal
+          }
+        : undefined
     });
     return res;
   };
