@@ -164,13 +164,6 @@ export const onlineBoardTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTable-thPlanDate"]' },
-    content: {
-      title: 'Дата плановой отгрузки',
-      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
-    }
-  },
-  {
     attachTo: {
       element: '[data-tour-id="OperationTable-thOrderedByProduction"]'
     },
@@ -259,7 +252,6 @@ export const onlineBoardColumnTourSelectors: Partial<
     '[data-tour-id="OperationTable-thEstimateDate"]',
   [tablesEnumConfig.warehouseReadinessDate]:
     '[data-tour-id="OperationTable-thWarehouseReadinessDate"]',
-  [tablesEnumConfig.dateShipment]: '[data-tour-id="OperationTable-thPlanDate"]',
   [tablesEnumConfig.deficitByProductionTask]:
     '[data-tour-id="OperationTable-thOrderedByProduction"]',
   [tablesEnumConfig.ordered]: '[data-tour-id="OperationTable-thOrdered"]',
