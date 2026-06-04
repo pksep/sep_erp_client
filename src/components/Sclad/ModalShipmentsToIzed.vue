@@ -1054,11 +1054,11 @@ const sortedStockOrders = computed(() => {
         }
 
         if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
-          return 1;
+          return -1;
         }
 
         if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
-          return -1;
+          return 1;
         }
 
         return 0;
@@ -1075,11 +1075,11 @@ const sortedStockOrders = computed(() => {
         }
 
         if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
-          return -1;
+          return 1;
         }
 
         if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
-          return 1;
+          return -1;
         }
 
         return 0;

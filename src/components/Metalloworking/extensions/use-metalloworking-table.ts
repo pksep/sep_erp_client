@@ -193,7 +193,7 @@ const useMetalloworkinTable = (options?: {
       },
       {
         sortField: ProductionPlanSortField.calculatedCreateTime,
-        sortDesc: undefined
+        sortDesc: false
       },
 
       {

@@ -153,15 +153,15 @@ const useMetalloworkinScladTable = (options?: {
     isPaginating: false,
     sortedThColumns: [
       {
+        sortField: ProductionPlanSortField.calculatedCreateTime,
+        sortDesc: false
+      },
+      {
         sortField: ProductionPlanSortField.warehouseReadinessDate,
-        sortDesc: undefined
+        sortDesc: false
       },
       {
         sortField: ProductionPlanSortField.orderedByProduction,
-        sortDesc: undefined
-      },
-      {
-        sortField: ProductionPlanSortField.calculatedCreateTime,
         sortDesc: undefined
       }
     ]

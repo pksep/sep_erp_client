@@ -813,8 +813,8 @@ const state = reactive<{
   sortThColumns: {
     [ProductionPlanSortField.warehouseReadinessDate]: {
       sortField: ProductionPlanSortField.warehouseReadinessDate,
-      sortDesc: undefined,
-      number: 0
+      sortDesc: false,
+      number: 1
     },
     [ProductionPlanSortField.orderedByProduction]: {
       sortField: ProductionPlanSortField.orderedByProduction,
@@ -823,7 +823,7 @@ const state = reactive<{
     },
     [ProductionPlanSortField.calculatedCreateTime]: {
       sortField: ProductionPlanSortField.calculatedCreateTime,
-      sortDesc: undefined,
+      sortDesc: false,
       number: 0
     }
   }
