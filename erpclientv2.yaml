@@ -3,10 +3,10 @@
   cycles: 1
   deleted: 8
   inserted: 8
-  seconds: 74.630479664
+  seconds: 37.886545724
   version: 0.60.0
   what: judges-summary
-  when: 2026-06-04 18:40:58.790694260 Z
+  when: 2026-06-04 20:39:16.178959941 Z
 - _id: 1
   _job: 22134392999
   _time: 2026-02-18 09:40:14.372892980 Z
@@ -82712,19 +82712,6 @@
   when: 2026-06-04 09:08:47.000000000 Z
   where: github
   who: 54083024
-- _id: 4391
-  _job: 26971971421
-  _time: 2026-06-04 18:39:53.958487885 Z
-  _version: 0.19.6/0.60.0/0.17.11
-  earliest_issue_was_found: 1
-  events_were_scanned: 12826810614
-  latest_issue_was_found: 1799
-  merges_were_scanned: 1423
-  min_issue_was_found: 961
-  min_pull_was_found: 2106
-  repository: 399541192
-  what: iterate
-  where: github
 - _id: 4392
   _job: 26971971421
   _time: 2026-06-04 18:40:12.639706309 Z
@@ -82743,6 +82730,7 @@
   is_human: 1
   issue: 2094
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -82767,6 +82755,7 @@
   is_human: 1
   issue: 2095
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -82791,6 +82780,7 @@
   is_human: 1
   issue: 2096
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -82815,6 +82805,7 @@
   is_human: 1
   issue: 2098
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -82839,6 +82830,7 @@
   is_human: 1
   issue: 2099
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -82863,6 +82855,7 @@
   is_human: 1
   issue: 2100
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -82887,6 +82880,7 @@
   is_human: 1
   issue: 2101
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -82911,6 +82905,7 @@
   is_human: 1
   issue: 2102
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -82935,6 +82930,7 @@
   is_human: 1
   issue: 2104
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
@@ -82959,9 +82955,23 @@
   is_human: 1
   issue: 2105
   repository: 399541192
+  review_comments: 0
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
   when: 2026-06-04 12:05:34.000000000 Z
   where: github
   who: 49451722
+- _id: 4402
+  _job: 26978099774
+  _time: 2026-06-04 20:38:42.748239890 Z
+  _version: 0.19.6/0.60.0/0.17.11
+  earliest_issue_was_found: 1
+  events_were_scanned: 12838152364
+  latest_issue_was_found: 1799
+  merges_were_scanned: 1423
+  min_issue_was_found: 961
+  min_pull_was_found: 2106
+  repository: 399541192
+  what: iterate
+  where: github
