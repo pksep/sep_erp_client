@@ -120,7 +120,7 @@ import {
 import { ITableSettingsItems } from '@/UI/Table/interface';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
-import { TCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
+import { TCalculatedCreatedAndNeedTimeProductionDelaySortField } from '@/utils/interface/sorting';
 
 const productionTaskStore = useProductionTaskStore();
 const { clearOnlineBoardProductionMOItems } = productionTaskStore;
@@ -266,7 +266,7 @@ const state = reactive<{
   totalRemainingTime: number;
   selectedColumns: Set<tablesEnumConfig>;
   exportColumns: ITableSettingsItems<tablesEnumConfig>[];
-  sortThColumns: ITableSortThItem<TCalculatedCreatedAndNeedTimeSortField>[];
+  sortThColumns: ITableSortThItem<TCalculatedCreatedAndNeedTimeProductionDelaySortField>[];
 }>({
   page: 0,
   searchString: props.q || '',
@@ -295,6 +295,10 @@ const state = reactive<{
     {
       sortField: ProductionPlanSortField.calculatedCreateTime,
       sortDesc: false
+    },
+    {
+      sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined
     }
   ]
 });
@@ -592,7 +596,7 @@ const handleSearch = (q: string) => {
  * @param items - Активные состояния сортируемых заголовков.
  */
 const unmountChangeSortTh = async (
-  items: ITableSortThItem<TCalculatedCreatedAndNeedTimeSortField>[]
+  items: ITableSortThItem<TCalculatedCreatedAndNeedTimeProductionDelaySortField>[]
 ): Promise<void> => {
   // Сохраняем только разрешенные для МО поля сортировки.
   state.sortThColumns = items;

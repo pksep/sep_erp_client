@@ -55,6 +55,7 @@
           :selected-columns="stateOperations.selectedColumns"
           @unmount-scroll="callPagination"
           @unmount-search="unmountSearch"
+          @unmount-sort="unmountChangeSortTh"
         />
       </div>
 
@@ -153,6 +154,7 @@ const {
   unmountChangeTypeOrderFilter,
   unmountSelectOrderFilter,
   unmountSelectColumns,
+  unmountChangeSortTh,
   unmountPrint,
   unmountSearch,
   setPath

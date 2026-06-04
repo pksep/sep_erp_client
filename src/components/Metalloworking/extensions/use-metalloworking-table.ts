@@ -107,37 +107,44 @@ const useMetalloworkinTable = (options?: {
       field: tablesEnumConfig.ordered,
       position: 7
     },
+
+    {
+      label: 'Просрочка изготовления, ч',
+      field: tablesEnumConfig.productionDelay,
+      position: 8
+    },
+
     {
       label: 'Параметры заготовки',
       field: tablesEnumConfig.workpieceParameters,
-      position: 8
+      position: 9
     },
     {
       label: 'Материал',
       field: tablesEnumConfig.material,
-      position: 9
+      position: 10
     },
 
     {
       label: 'Операции',
       field: tablesEnumConfig.operationsLength,
-      position: 10
+      position: 11
     },
     {
       label: 'Готовность в %',
       field: tablesEnumConfig.readyInProcent,
-      position: 11
+      position: 12
     },
 
     {
       label: 'Время на изготовление, ч/мин',
       field: tablesEnumConfig.timeToProduction,
-      position: 12
+      position: 13
     },
     {
       label: 'Отходы (стружка), кг',
       field: tablesEnumConfig.waste,
-      position: 13
+      position: 14
     }
   ];
 
@@ -505,6 +512,7 @@ const useMetalloworkinTable = (options?: {
       discontinued: item?.detal?.discontinued || false,
       isOrderedByStockOrder: item?.isOrderedByStockOrder,
       workpieceParameters: workpieceParameters,
+      productionDelay: item?.productionDelay || 0,
       operations: item?.tech_process?.operations?.length || 0,
       designation: item?.detal?.designation || '-',
       name: item?.detal?.name || '-',
