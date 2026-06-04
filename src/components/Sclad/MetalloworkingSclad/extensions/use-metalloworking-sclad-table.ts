@@ -12,6 +12,11 @@ import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { handleScroll } from '@/utils/pagination';
 import numword from '@/utils/word/numword';
 import {
+  getQueryBoolean,
+  setQueryBoolean
+} from '@/extensions/filters/query-filter-utils';
+import useFilters from '@/extensions/filters/use-filter';
+import {
   EntityTypes,
   IFiltersByByOrder,
   IFiltersByParents,
@@ -29,13 +34,18 @@ import { reactive, watch } from 'vue';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import printJS from 'print-js';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import type { LocationQueryValue } from 'vue-router';
 
 const useMetalloworkinScladTable = (options?: {
-  decorators: IExtensionDecorators & {
+  decorators?: IExtensionDecorators & {
     archive?: <T extends () => any>(calle: T) => () => Promise<void>;
+  };
+  filters?: {
+    isDiscontinued?: LocationQueryValue;
   };
 }) => {
   const metalWorkingStore = useMetalworkingStore();
+  const { setQueries } = useFilters();
 
   const {
     isOpen: isOpenSelectTablePrint,
@@ -66,6 +76,7 @@ const useMetalloworkinScladTable = (options?: {
     loader: boolean;
     isPaginating: boolean;
     sortedThColumns: ITableSortThItem<ProductionPlanSortField>[];
+    isDiscontinued: boolean;
   }>({
     isScrolling: false,
     items: [],
@@ -150,6 +161,9 @@ const useMetalloworkinScladTable = (options?: {
     },
     loader: false,
     isPaginating: false,
+    isDiscontinued: options?.filters?.isDiscontinued
+      ? getQueryBoolean(options.filters.isDiscontinued)
+      : false,
     sortedThColumns: [
       {
         sortField: ProductionPlanSortField.calculatedCreateTime,
@@ -192,11 +206,13 @@ const useMetalloworkinScladTable = (options?: {
       () => state.shipmentsIds,
       () => state.usersId,
       () => state.byParents,
-      () => state.sortedThColumns
+      () => state.sortedThColumns,
+      () => state.isDiscontinued
     ],
     async () => {
       if (!state.isCanWatch) return;
 
+      setPath();
       clearPagination();
       state.loader = true;
       await fetchOrderPagination();
@@ -215,10 +231,21 @@ const useMetalloworkinScladTable = (options?: {
       state.stockIds = [];
       state.loader = true;
 
+      setPath();
       await fetchOrderPagination();
       state.isCanWatch = true;
     }
   );
+
+  /**
+   * Сохраняет фильтр снятых с производства позиций в query-параметры.
+   */
+  const setPath = (): void => {
+    // Неактивный фильтр удаляется из адресной строки.
+    setQueries({
+      isDiscontinued: setQueryBoolean(state.isDiscontinued)
+    });
+  };
 
   const fetchOrderPagination = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
@@ -251,7 +278,8 @@ const useMetalloworkinScladTable = (options?: {
           responsibleUserId: userId,
           sort: state.sortedThColumns.filter(
             column => column.sortDesc !== undefined
-          )
+          ),
+          isDiscontinued: state.isDiscontinued
         });
 
         state.items = getMetalloworkingScladExtensionTableItems(

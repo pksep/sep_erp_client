@@ -5,6 +5,10 @@ import {
   IDeficitDetalTableItem,
   TDetalDeficitStatus
 } from '@/components/Sclad/DeficitDetal/interface/interface';
+import {
+  getQueryBoolean,
+  setQueryBoolean
+} from '@/extensions/filters/query-filter-utils';
 import useFilters from '@/extensions/filters/use-filter';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
@@ -30,6 +34,7 @@ import {
 } from '@pksep/zod-shared';
 import { nextTick } from 'process';
 import { reactive, watch } from 'vue';
+import type { LocationQueryValue } from 'vue-router';
 
 export const useDeficitDetalTable = (
   options?: IExtenstionOptions & {
@@ -38,6 +43,7 @@ export const useDeficitDetalTable = (
       statusWorking?: statusWorkingsDeficit;
       ordersIds?: number[];
       orderType?: OrderTypeEnum;
+      isDiscontinued?: LocationQueryValue;
     };
   }
 ) => {
@@ -62,6 +68,7 @@ export const useDeficitDetalTable = (
     countTotalItems: number;
     loader: boolean;
     isPaginating: boolean;
+    isDiscontinued: boolean;
     sortedThColumns: ITableSortThItem<TWarehouseReadinessSortField>[];
   }>({
     isScrolling: false,
@@ -83,6 +90,9 @@ export const useDeficitDetalTable = (
     isCanFetch: true,
     items: [],
     countTotalItems: 0,
+    isDiscontinued: options?.filters?.isDiscontinued
+      ? getQueryBoolean(options.filters.isDiscontinued)
+      : false,
     sortedThColumns: [
       {
         sortDesc: undefined,
@@ -100,7 +110,8 @@ export const useDeficitDetalTable = (
       () => state.selectEnumStatus,
       () => state.stockIds,
       () => state.shipmentsIds,
-      () => state.sortedThColumns
+      () => state.sortedThColumns,
+      () => state.isDiscontinued
     ],
     async () => {
       setPath();
@@ -220,7 +231,8 @@ export const useDeficitDetalTable = (
               page: state.page,
               sort: state.sortedThColumns.filter(
                 column => column.sortDesc !== undefined
-              )
+              ),
+              isDiscontinued: state.isDiscontinued
             });
 
             state.items = state.items.concat(res.rows.map(getDeficitDetal));
@@ -408,7 +420,8 @@ export const useDeficitDetalTable = (
       q: state.searchString,
       statusWorking: state.selectEnumStatus,
       ordersIds: ordersIds.map(order => order.toString()),
-      orderType: state.typeEntity
+      orderType: state.typeEntity,
+      isDiscontinued: setQueryBoolean(state.isDiscontinued)
     });
   };
 

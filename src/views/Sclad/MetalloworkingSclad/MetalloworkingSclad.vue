@@ -62,6 +62,17 @@
               :options="stateMetalloworkinTable.usersOptions"
               @click="unmountClickExecuterFilter"
             />
+
+            <Chip
+              v-model="stateMetalloworkinTable.isDiscontinued"
+              class="metalloworking-sclad__discontinued"
+              data-testid="MetalloworkingSclad-Content-WithFilters-Filters-Discontinued"
+              data-tour-id="MetalloworkingSclad-DiscontinuedFilter"
+              name="isDiscontinued"
+              :value="true"
+            >
+              Снято с производства
+            </Chip>
           </div>
 
           <div
@@ -225,6 +236,8 @@ import { TCroppedUser } from '@/stores/interfaces/users';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { showMessage } from '@/utils';
+import Chip from '@/UI/Chips/Chip.vue';
+import type { LocationQueryValue } from 'vue-router';
 
 const ModalUsersList = defineAsyncComponent(
   () => import('@/components/Users/ModalListUser.vue')
@@ -239,6 +252,10 @@ const ModalConfirm = defineAsyncComponent(
 );
 
 const authStore = useAuthStore();
+
+const props = defineProps<{
+  isDiscontinued?: LocationQueryValue;
+}>();
 
 const {
   handleOpenSelectTablePrint,
@@ -256,6 +273,9 @@ const {
   clearPagination,
   handlePrint
 } = useMetalloworkinScladTable({
+  filters: {
+    isDiscontinued: props.isDiscontinued
+  },
   decorators: {
     fetch: calle => {
       return async () => {
@@ -463,12 +483,16 @@ onUnmounted(() => {
 }
 
 .metalloworking-sclad__executor {
-  --width: 200px;
+  --width: max-content;
   --filter-padding: 10.5px 10px;
 }
 
 .metalloworking-sclad__executor :deep(.filter__options) {
   display: none;
+}
+
+.metalloworking-sclad__discontinued {
+  align-self: center;
 }
 
 .metalloworking-sclad__table-wrapper {

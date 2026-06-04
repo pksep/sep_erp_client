@@ -127,6 +127,7 @@ export interface IAttentionState {
 }
 
 export interface IDiscontinuedState {
+  isDiscontinued?: boolean;
   discontinued?: boolean;
 }
 
