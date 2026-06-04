@@ -64,11 +64,11 @@
             />
 
             <Chip
-              v-model="stateMetalloworkinTable.discontinued"
+              v-model="stateMetalloworkinTable.isDiscontinued"
               class="metalloworking-sclad__discontinued"
               data-testid="MetalloworkingSclad-Content-WithFilters-Filters-Discontinued"
               data-tour-id="MetalloworkingSclad-DiscontinuedFilter"
-              name="discontinued"
+              name="isDiscontinued"
               :value="true"
             >
               Снято с производства
@@ -254,7 +254,7 @@ const ModalConfirm = defineAsyncComponent(
 const authStore = useAuthStore();
 
 const props = defineProps<{
-  discontinued?: LocationQueryValue;
+  isDiscontinued?: LocationQueryValue;
 }>();
 
 const {
@@ -274,7 +274,7 @@ const {
   handlePrint
 } = useMetalloworkinScladTable({
   filters: {
-    discontinued: props.discontinued
+    isDiscontinued: props.isDiscontinued
   },
   decorators: {
     fetch: calle => {

@@ -42,7 +42,7 @@ const useMetalloworkinScladTable = (options?: {
     archive?: <T extends () => any>(calle: T) => () => Promise<void>;
   };
   filters?: {
-    discontinued?: LocationQueryValue;
+    isDiscontinued?: LocationQueryValue;
   };
 }) => {
   const metalWorkingStore = useMetalworkingStore();
@@ -76,7 +76,7 @@ const useMetalloworkinScladTable = (options?: {
     byParents: IFiltersByParents;
     loader: boolean;
     isPaginating: boolean;
-    discontinued: boolean;
+    isDiscontinued: boolean;
     sortedThColumns: ITableSortThItem<TOrderedWarehouseReadinessCalculatedSortField>[];
   }>({
     isScrolling: false,
@@ -162,8 +162,8 @@ const useMetalloworkinScladTable = (options?: {
     },
     loader: false,
     isPaginating: false,
-    discontinued: options?.filters?.discontinued
-      ? getQueryBoolean(options.filters.discontinued)
+    isDiscontinued: options?.filters?.isDiscontinued
+      ? getQueryBoolean(options.filters.isDiscontinued)
       : false,
     sortedThColumns: [
       {
@@ -208,7 +208,7 @@ const useMetalloworkinScladTable = (options?: {
       () => state.usersId,
       () => state.byParents,
       () => state.sortedThColumns,
-      () => state.discontinued
+      () => state.isDiscontinued
     ],
     async () => {
       if (!state.isCanWatch) return;
@@ -244,7 +244,7 @@ const useMetalloworkinScladTable = (options?: {
   const setPath = (): void => {
     // Неактивный фильтр удаляется из адресной строки.
     setQueries({
-      discontinued: setQueryBoolean(state.discontinued)
+      isDiscontinued: setQueryBoolean(state.isDiscontinued)
     });
   };
 

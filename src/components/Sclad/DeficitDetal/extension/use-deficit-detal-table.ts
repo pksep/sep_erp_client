@@ -43,7 +43,7 @@ export const useDeficitDetalTable = (
       statusWorking?: statusWorkingsDeficit;
       ordersIds?: number[];
       orderType?: OrderTypeEnum;
-      discontinued?: LocationQueryValue;
+      isDiscontinued?: LocationQueryValue;
     };
   }
 ) => {
@@ -68,7 +68,7 @@ export const useDeficitDetalTable = (
     countTotalItems: number;
     loader: boolean;
     isPaginating: boolean;
-    discontinued: boolean;
+    isDiscontinued: boolean;
     sortedThColumns: ITableSortThItem<TWarehouseReadinessSortField>[];
   }>({
     isScrolling: false,
@@ -90,8 +90,8 @@ export const useDeficitDetalTable = (
     isCanFetch: true,
     items: [],
     countTotalItems: 0,
-    discontinued: options?.filters?.discontinued
-      ? getQueryBoolean(options.filters.discontinued)
+    isDiscontinued: options?.filters?.isDiscontinued
+      ? getQueryBoolean(options.filters.isDiscontinued)
       : false,
     sortedThColumns: [
       {
@@ -111,7 +111,7 @@ export const useDeficitDetalTable = (
       () => state.stockIds,
       () => state.shipmentsIds,
       () => state.sortedThColumns,
-      () => state.discontinued
+      () => state.isDiscontinued
     ],
     async () => {
       setPath();
@@ -420,7 +420,7 @@ export const useDeficitDetalTable = (
       statusWorking: state.selectEnumStatus,
       ordersIds: ordersIds.map(order => order.toString()),
       orderType: state.typeEntity,
-      discontinued: setQueryBoolean(state.discontinued)
+      isDiscontinued: setQueryBoolean(state.isDiscontinued)
     });
   };
 

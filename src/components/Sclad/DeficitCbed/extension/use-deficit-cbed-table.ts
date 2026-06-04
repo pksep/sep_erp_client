@@ -37,7 +37,7 @@ const useDeficitCbedTable = (
       statusWorking?: statusWorkingsDeficit;
       ordersIds?: number[];
       orderType?: OrderTypeEnum;
-      discontinued?: LocationQueryValue;
+      isDiscontinued?: LocationQueryValue;
     };
   }
 ) => {
@@ -63,7 +63,7 @@ const useDeficitCbedTable = (
     isCanFetch: boolean;
     isPaginating: boolean;
     loader: boolean;
-    discontinued: boolean;
+    isDiscontinued: boolean;
     sortedThColumns: ITableSortThItem<TWarehouseReadinessSortField>[];
   }>({
     searchValue: options?.filters?.searchValue || '',
@@ -83,8 +83,8 @@ const useDeficitCbedTable = (
     isCanFetch: false,
     isPaginating: false,
     loader: false,
-    discontinued: options?.filters?.discontinued
-      ? getQueryBoolean(options.filters.discontinued)
+    isDiscontinued: options?.filters?.isDiscontinued
+      ? getQueryBoolean(options.filters.isDiscontinued)
       : false,
     sortedThColumns: [
       {
@@ -128,7 +128,7 @@ const useDeficitCbedTable = (
       () => state.stockIds,
       () => state.shipmentsIds,
       () => state.sortedThColumns,
-      () => state.discontinued
+      () => state.isDiscontinued
     ],
     async () => {
       setPath();
@@ -513,7 +513,7 @@ const useDeficitCbedTable = (
       statusWorking: state.statusWorking,
       ordersIds: ordersIds.map(order => order.toString()),
       orderType: state.typeEntity,
-      discontinued: setQueryBoolean(state.discontinued)
+      isDiscontinued: setQueryBoolean(state.isDiscontinued)
     });
   };
 

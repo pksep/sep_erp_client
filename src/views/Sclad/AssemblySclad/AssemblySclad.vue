@@ -80,11 +80,11 @@
           />
 
           <Chip
-            v-model="state.discontinued"
+            v-model="state.isDiscontinued"
             class="assembly__filter-discontinued"
             data-testid="AssemblySclad-Filters-Discontinued"
             data-tour-id="Assembly-DiscontinuedFilter"
-            name="discontinued"
+            name="isDiscontinued"
             :value="true"
           >
             Снято с производства
@@ -1157,7 +1157,7 @@ const props = withDefaults(
     orderType?: OrderTypeEnum;
     sortType?: AssembleIzdEnum;
     userId?: string;
-    discontinued?: LocationQueryValue;
+    isDiscontinued?: LocationQueryValue;
   }>(),
   {
     sortType: AssembleIzdEnum.all,
@@ -1214,7 +1214,7 @@ const state = reactive({
   productIds: [],
 
   sortReadiness: SortReadinesEnum.any,
-  discontinued: getQueryBoolean(props.discontinued),
+  isDiscontinued: getQueryBoolean(props.isDiscontinued),
 
   userInitials: [],
   choosenUsers: [],
@@ -1737,7 +1737,7 @@ watch(
     () => state.sortReadiness,
     () => state.byParents,
     () => state.sortedThColumns,
-    () => state.discontinued
+    () => state.isDiscontinued
   ],
   async () => {
     state.loader = true;
@@ -1900,7 +1900,7 @@ const setPath = (): void => {
         : undefined,
     sortType: state.sortTypeValue,
     userId: state.choosenUsers?.length ? state.choosenUsers[0] : undefined,
-    discontinued: setQueryBoolean(state.discontinued)
+    isDiscontinued: setQueryBoolean(state.isDiscontinued)
   };
   setQueries(query);
 };

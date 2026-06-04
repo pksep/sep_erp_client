@@ -36,11 +36,11 @@
           />
 
           <Chip
-            v-model="stateDeficitDetalTable.discontinued"
+            v-model="stateDeficitDetalTable.isDiscontinued"
             class="deficit-detal__filter-discontinued"
             data-testid="DeficitDetal-Filters-Discontinued"
             data-tour-id="DeficitDetal-Filters-Discontinued"
-            name="discontinued"
+            name="isDiscontinued"
             :value="true"
           >
             Снято с производства
@@ -128,7 +128,7 @@ const props = defineProps<{
   statusWorking?: statusWorkingsDeficit;
   ordersIds?: string | string[];
   orderType?: OrderTypeEnum;
-  discontinued?: LocationQueryValue;
+  isDiscontinued?: LocationQueryValue;
 }>();
 
 const {
@@ -174,7 +174,7 @@ const {
         : [Number(props.ordersIds)]
       : undefined,
     orderType: props.orderType,
-    discontinued: props.discontinued
+    isDiscontinued: props.isDiscontinued
   }
 });
 

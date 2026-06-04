@@ -29,7 +29,7 @@ export const useDeficitIzdTable = (
       selectEnumStatus?: statusWorkingsDeficit;
       ordersIds?: number[];
       orderType?: OrderTypeEnum;
-      discontinued?: LocationQueryValue;
+      isDiscontinued?: LocationQueryValue;
     };
   }
 ) => {
@@ -52,7 +52,7 @@ export const useDeficitIzdTable = (
     isPaginating: boolean;
     loader: boolean;
     typeEntity: OrderTypeEnum;
-    discontinued?: boolean;
+    isDiscontinued?: boolean;
     items: (ModelProductDeficit & {
       warehouseReadinessDate: string | null;
     })[];
@@ -68,8 +68,8 @@ export const useDeficitIzdTable = (
     isCanFetch: true,
     isPaginating: false,
     loader: false,
-    discontinued: options?.filters?.discontinued
-      ? getQueryBoolean(options?.filters?.discontinued)
+    isDiscontinued: options?.filters?.isDiscontinued
+      ? getQueryBoolean(options?.filters?.isDiscontinued)
       : false,
     page: 0,
     searchString: options?.filters?.searchString || '',
@@ -104,7 +104,7 @@ export const useDeficitIzdTable = (
       () => state.stockIds,
       () => state.shipmentsIds,
       () => state.sortedThColumns,
-      () => state.discontinued
+      () => state.isDiscontinued
     ],
     async () => {
       setPath();
@@ -316,7 +316,7 @@ export const useDeficitIzdTable = (
       statusWorking: state.selectEnumStatus,
       ordersIds: ordersIds.map(order => order.toString()),
       orderType: state.typeEntity,
-      discontinued: setQueryBoolean(state.discontinued)
+      discontinued: setQueryBoolean(state.isDiscontinued)
     });
   };
 

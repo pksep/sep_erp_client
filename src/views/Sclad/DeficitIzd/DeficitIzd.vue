@@ -33,10 +33,10 @@
           />
 
           <Chip
-            v-model="stateDeficitIzdTable.discontinued"
+            v-model="stateDeficitIzdTable.isDiscontinued"
             class="deficit-izd__filter-discontinued"
             data-testid="DeficitIzd-Main-Filters-Discontinued"
-            name="discontinud"
+            name="isDiscontinued"
             :value="true"
           >
             Снято с производства
@@ -171,7 +171,7 @@ const props = defineProps<{
   statusWorking?: statusWorkingsDeficit;
   ordersIds?: string[];
   orderType?: OrderTypeEnum;
-  discontinued?: LocationQueryValue;
+  isDiscontinued?: LocationQueryValue;
 }>();
 const {
   fetchProductDeficit,
@@ -210,7 +210,7 @@ const {
     orderType: props.orderType,
     selectEnumStatus: props.statusWorking,
     searchString: props.q,
-    discontinued: props.discontinued
+    isDiscontinued: props.isDiscontinued
   }
 });
 

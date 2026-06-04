@@ -15,7 +15,7 @@ const assemblescladChildren: RouteRecordRaw[] = [
       orderType: route.query.orderType,
       sortType: route.query.sortType,
       userId: route.query.userId,
-      discontinued: route.query.discontinued
+      isDiscontinued: route.query.isDiscontinued
     })
   },
 

@@ -273,7 +273,7 @@ const scaldChildren: RouteRecordRaw[] = [
       orderType: route.query.orderType,
 
       // Снято с производства
-      discontinued: route.query.discontinued
+      isDiscontinued: route.query.isDiscontinued
     })
   },
 
@@ -297,7 +297,7 @@ const scaldChildren: RouteRecordRaw[] = [
       orderType: route.query.orderType,
 
       // Снято с производства
-      discontinued: route.query.discontinued
+      isDiscontinued: route.query.isDiscontinued
     })
   },
 
@@ -355,7 +355,7 @@ const scaldChildren: RouteRecordRaw[] = [
       orderType: route.query.orderType,
 
       // Снято с производства
-      discontinued: route.query.discontinued
+      isDiscontinued: route.query.isDiscontinued
     })
   },
 
