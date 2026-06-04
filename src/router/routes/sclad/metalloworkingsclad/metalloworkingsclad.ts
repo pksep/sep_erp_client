@@ -7,7 +7,10 @@ const metalloworkinscladChildren: RouteRecordRaw[] = [
     path: '',
     name: 'metalloworkingsclad',
     component: () =>
-      import('@/views/Sclad/MetalloworkingSclad/MetalloworkingSclad.vue')
+      import('@/views/Sclad/MetalloworkingSclad/MetalloworkingSclad.vue'),
+    props: route => ({
+      discontinued: route.query.discontinued
+    })
   },
 
   getMultyRoute(operationMetallRoute, 'metalloworkingsclad-operation-metall')

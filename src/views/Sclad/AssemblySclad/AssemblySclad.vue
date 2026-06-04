@@ -78,6 +78,17 @@
             @change="clearBaseFilter"
             @click="selectUser"
           />
+
+          <Chip
+            v-model="state.discontinued"
+            class="assembly__filter-discontinued"
+            data-testid="AssemblySclad-Filters-Discontinued"
+            data-tour-id="Assembly-DiscontinuedFilter"
+            name="discontinued"
+            :value="true"
+          >
+            Снято с производства
+          </Chip>
         </div>
 
         <section
@@ -1048,6 +1059,7 @@ import TableImage from '@/UI/TableImage.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import Chip from '@/UI/Chips/Chip.vue';
 
 import {
   AssembleIzdEnum,
@@ -1071,6 +1083,10 @@ import printJS from 'print-js';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 import useFilters from '@/extensions/filters/use-filter';
+import {
+  getQueryBoolean,
+  setQueryBoolean
+} from '@/extensions/filters/query-filter-utils';
 import getInitialByParents from '@/utils/filters/get-initial-by-parents';
 import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
 import useUsers from '@/api/users';
@@ -1081,6 +1097,7 @@ import {
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { TOrderedWarehouseReadinessCalculatedSortField } from '@/utils/interface/sorting';
+import type { LocationQueryValue } from 'vue-router';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1140,6 +1157,7 @@ const props = withDefaults(
     orderType?: OrderTypeEnum;
     sortType?: AssembleIzdEnum;
     userId?: string;
+    discontinued?: LocationQueryValue;
   }>(),
   {
     sortType: AssembleIzdEnum.all,
@@ -1196,6 +1214,7 @@ const state = reactive({
   productIds: [],
 
   sortReadiness: SortReadinesEnum.any,
+  discontinued: getQueryBoolean(props.discontinued),
 
   userInitials: [],
   choosenUsers: [],
@@ -1717,7 +1736,8 @@ watch(
     () => state.userIds,
     () => state.sortReadiness,
     () => state.byParents,
-    () => state.sortedThColumns
+    () => state.sortedThColumns,
+    () => state.discontinued
   ],
   async () => {
     state.loader = true;
@@ -1879,7 +1899,8 @@ const setPath = (): void => {
         ? state.filteringType
         : undefined,
     sortType: state.sortTypeValue,
-    userId: state.choosenUsers?.length ? state.choosenUsers[0] : undefined
+    userId: state.choosenUsers?.length ? state.choosenUsers[0] : undefined,
+    discontinued: setQueryBoolean(state.discontinued)
   };
   setQueries(query);
 };
@@ -2028,6 +2049,10 @@ onBeforeUnmount(async () => {
 
 .assembly__select {
   --filter-padding: 11px 10px;
+}
+
+.assembly__filter-discontinued {
+  align-self: center;
 }
 
 td.assembly__td-type {
