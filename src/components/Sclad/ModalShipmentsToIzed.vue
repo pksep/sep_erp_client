@@ -932,7 +932,7 @@ import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import {
   IDeliverieToIzed,
   IParentStockOrderItem,
-  IStockOrderItemWithCalculatedCreateTime,
+  IStockOrderItemWithRequiredReadinessTime,
   IShipmentsAndOrdersResponse,
   IModalShipmentsToIzedEmit,
   IModalShipmentsToIzedProps
@@ -981,7 +981,7 @@ const productionTaskStore = useProductionTaskStore();
 
 const state = reactive({
   shipmentsId: null,
-  stockOrders: [] as IStockOrderItemWithCalculatedCreateTime[],
+  stockOrders: [] as IStockOrderItemWithRequiredReadinessTime[],
   parentsStockOrders: [] as IParentStockOrderItem[],
   shipmentsList: [],
   allKolvo: 0,
@@ -1175,7 +1175,7 @@ const handleClickWarehouseReadinessDate = (
  */
 const getRequiredReadinessTime = (
   stockOrderItem:
-    | IStockOrderItemWithCalculatedCreateTime
+    | IStockOrderItemWithRequiredReadinessTime
     | IParentStockOrderItem
     | null
 ): string => {
