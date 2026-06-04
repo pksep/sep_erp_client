@@ -1268,7 +1268,6 @@ import {
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
-import { TOrderedWarehouseReadinessCalculatedSortField } from '@/utils/interface/sorting';
 import type { LocationQueryValue } from 'vue-router';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
