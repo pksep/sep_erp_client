@@ -278,6 +278,12 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalMaterialInformation
+          :id="state.selectedId"
+          :open="state.isShowMaterialModal"
+          @unmount-close="unmountCloseModal"
+        />
+
         <ModalMark
           :id="
             state.selectedMarkItem?.metalloworkinId ||
@@ -314,12 +320,6 @@
 </template>
 
 <script setup lang="ts">
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalInformation from '@/components/Equipment/ModalInformation.vue';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import type { IOption } from '@/components/interface';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
@@ -328,8 +328,6 @@ import {
   IExecutiveTableItemNew,
   IExecutiveTableNewProps
 } from '@/components/ProductionTask/interface';
-import ModalMark from '@/components/Sclad/ModalMark.vue';
-import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import useUsersFilter from '@/extensions/users/use-users-filter';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
@@ -345,6 +343,7 @@ import {
 } from '@pksep/zod-shared';
 import {
   computed,
+  defineAsyncComponent,
   h,
   onMounted,
   reactive,
@@ -359,12 +358,9 @@ import getStartTimeClass, {
   getCheckOverlayStartTime
 } from '@/utils/date/get-start-time-class';
 import usePopover from '@/extensions/popover/use-popover';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
-import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
-import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
@@ -389,6 +385,58 @@ import {
   TableTh
 } from '@pksep/yui';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
+
+const ModalMark = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalMark.vue')
+);
+
+const ModalOperationByPt = defineAsyncComponent(
+  () => import('@/components/ProductionTask/ModalOperationByPt.vue')
+);
+
+const ModalProductionTaskByParents = defineAsyncComponent(
+  () =>
+    import(
+      '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue'
+    )
+);
+
+const ModalMaterialInformation = defineAsyncComponent(
+  () => import('@/components/Materials/ModalMaterialInformation.vue')
+);
+
+const ModalOperationPathMetaloworking = defineAsyncComponent(
+  () =>
+    import('@/components/Metalloworking/ModalOperationPathMetaloworking.vue')
+);
+
+const ModalOperationPath = defineAsyncComponent(
+  () => import('@/components/Assembly/ModalOperationPath.vue')
+);
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+
+const ModalInformation = defineAsyncComponent(
+  () => import('@/components/Equipment/ModalInformation.vue')
+);
+
+const ModalUserInfo = defineAsyncComponent(
+  () => import('@/components/Users/ModalUserInfo.vue')
+);
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -438,6 +486,7 @@ const state = reactive<{
   isShowUserModal: boolean;
   isShowOrdersModal: boolean;
   isShowOperationByPtModal: boolean;
+  isShowMaterialModal: boolean;
   selectedId: null | number;
   selectedType: IzdType | null;
   selecteEntityType: StockOrderType | null;
@@ -451,6 +500,7 @@ const state = reactive<{
   isShowCbedModal: false,
   isShowProductModal: false,
   isShowDetalModal: false,
+  isShowMaterialModal: false,
   isShowOperationPathModal: false,
   isShowOperationMetalloworkingModal: false,
   isShowOrdersModal: false,
@@ -526,6 +576,7 @@ const unmountCloseModal = (): void => {
   state.isShowUserModal = false;
   state.isShowMarkModal = false;
   state.isShowOrdersModal = false;
+  state.isShowMaterialModal = false;
   state.selectedId = null;
   state.selectedType = null;
 };
@@ -540,6 +591,13 @@ const visibleColumns = computed<tablesEnumConfig[]>(
 const isParentFilterOptionsExist = computed(
   () => props.executerOptions !== undefined && props.executerOptions !== null
 );
+
+const handleClickOnMaterial = (item: IExecutiveTableItemNew): void => {
+  if (item.material && item.material.id) {
+    state.selectedId = item.material.id;
+    state.isShowMaterialModal = true;
+  }
+};
 
 /**
  * Проверяет, относится ли колонка к группе отметок о выполнении.
@@ -1334,7 +1392,13 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
               TableTd,
-              { class: 'executive-table__td center' },
+              {
+                class: [
+                  'executive-table__td center',
+                  data.position.material ? 'link' : ''
+                ],
+                onClick: () => handleClickOnMaterial(data.position)
+              },
               () => data.position?.material?.name || '-'
             )
         });
