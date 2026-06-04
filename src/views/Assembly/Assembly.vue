@@ -459,7 +459,7 @@
 
               <template v-else>
                 <YTableRow
-                  v-for="assemble of state.assemblyBodyItems"
+                  v-for="(assemble, idx) of state.assemblyBodyItems"
                   :key="assemble.id"
                   :data-testid="`Assembly-TableBody-Tr${assemble.id}`"
                   @mousedown="getCheck(assemble)"
@@ -508,7 +508,7 @@
                     }"
                     :data-testid="`Assembly-TableBody-Index`"
                   >
-                    {{ assemble.number }}
+                    {{ idx + 1 }}
                   </YTableTd>
 
                   <!-- Изображение -->
@@ -1073,7 +1073,6 @@ import { useAssembleTable } from './extenstions/use-assembly-table';
 import { useTour } from '@/extensions/use-tour';
 import { assemblyTour } from './assembly.tour';
 
-import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { useProductStore } from '@/stores/product';
@@ -1097,7 +1096,9 @@ import {
   ProductionOperationType,
   IFiltersByByOrder,
   ProductionPlanSortField,
-  ModelAssemble
+  ModelAssemble,
+  precentWorksAsOperation,
+  returnKolvoCreateWorking
 } from '@pksep/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
@@ -1193,8 +1194,7 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 
 const authStore = useAuthStore();
-const assembleStore = useAssembleStore();
-const { fetchAssemblePagination } = useAssemble();
+const { fetchAssemblePagination, deleteAssemble } = useAssemble();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 const { fetchGetRelativeDateForEntity } = useProductionTask();
@@ -1306,7 +1306,7 @@ const state = reactive({
 
   getAssembles: [],
   getAssemblesCount: 0,
-  getComplectIds: computed(() => assembleStore.getComplectIds),
+  getComplectIds: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('assembly', 'changeEverything')
   ),
@@ -1376,7 +1376,26 @@ const unmountCloseModal = (): void => {
 const unmountOperationPath = async (assemble: ModelAssemble): Promise<void> => {
   // Без id нельзя найти и обновить запись в сторе.
   if (assemble?.id) {
-    assembleStore.updateProcessAssemble(assemble);
+    const assembly = state.getAssembles.find(
+      entity => entity.id === assemble.id
+    );
+    if (!assembly) return;
+    const kits = assembly?.assembly_kits?.slice(0);
+    Object.assign(assembly, assemble);
+    assembly.precentCreated = precentWorksAsOperation(assemble);
+
+    assembly.assembly_kits = kits;
+
+    if (assembly?.current) {
+      const updatedOperations = assemble.tech_process.operations.find(
+        operation => assembly.current.id === operation.id
+      );
+
+      assembly.current = {
+        ...updatedOperations,
+        countCreated: returnKolvoCreateWorking(updatedOperations.marks, false)
+      };
+    }
   }
 };
 
@@ -1433,7 +1452,6 @@ const handleSearch = async (str: string): Promise<void> => {
   clearPaginationData();
   state.searchString = str;
   await updateData();
-  state.loader = false;
 };
 
 const typeOrderFiltering = (filter: OrderTypeEnum): void => {
@@ -1512,15 +1530,38 @@ const handleBan = async (): Promise<void> => {
     return showMessage('', 'Выберите объект для удаления', 'w');
 
   state.loader = true;
+
+  const promises = [];
   for (const assembleId of Array.from(state.checkAss)) {
-    await assembleStore.fetchAssemblyDelete(assembleId);
+    try {
+      const func = async (): Promise<void> => {
+        await deleteAssemble(assembleId);
+
+        state.checkAss.delete(assembleId);
+        state.assemblyBodyItems = state.assemblyBodyItems.filter(
+          item => item.id !== assembleId
+        );
+        state.getAssembles = state.getAssembles.filter(
+          item => item.id !== assembleId
+        );
+        state.getAssemblesCount -= 1;
+      };
+
+      promises.push(func());
+    } catch (error) {
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+        return;
+      }
+
+      throw error;
+    }
   }
 
-  state.checkAss.clear();
-  clearPaginationData();
-  await updateData();
+  await Promise.all(promises);
 
   state.loader = false;
+
   return showMessage('', 'Статус Сборки изменен', 's');
 };
 
@@ -1582,7 +1623,6 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
   }
   clearPaginationData();
   await updateData();
-  state.loader = false;
 };
 
 const getOptionsPopover = computed(() => {
@@ -1858,7 +1898,6 @@ watch(
     state.loader = true;
     clearPaginationData();
     await updateData();
-    state.loader = false;
   },
   {
     deep: true
@@ -1937,25 +1976,25 @@ const updateData = async () => {
 
     state.getAssembles = state.getAssembles.concat(res.rows);
     state.getAssemblesCount = res.count;
+    state.getComplectIds = res.complect;
 
     state.notOrderedAssembleCount = res.notOrderedAssembleCount;
 
     state.assemblyBodyItems = updateAssemblyItems();
+    state.loader = false;
   } catch (error) {
     if (signal.value?.aborted) return;
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
+      state.loader = false;
       return;
     }
 
     throw error;
-  } finally {
-    if (!signal.value?.aborted) state.loader = false;
   }
 };
 
 const clearPaginationData = () => {
-  assembleStore.clearAssemble();
   state.currentPage = 0;
   state.isArchive = false;
   state.checkAss.clear();
@@ -2061,14 +2100,11 @@ onMounted(async () => {
   state.searchString = '';
   clearPaginationData();
   await updateData();
-  state.loader = false;
 });
 
 onBeforeUnmount(async () => {
-  state.loader = true;
   state.searchString = '';
   clearPaginationData();
-  state.loader = false;
 });
 </script>
 
