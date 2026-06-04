@@ -216,6 +216,8 @@ export const useDeficitIzdTable = (
       // функция запроса данных
       const func =
         async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
+          console.log('state.isDiscontinued', state.isDiscontinued);
+
           const res = await fetchDeficit({
             statusWorking: state.selectEnumStatus,
             statusDeficit: enumDeficit.all,
@@ -225,7 +227,8 @@ export const useDeficitIzdTable = (
             page: state.page,
             sort: state.sortedThColumns.filter(
               column => column.sortDesc !== undefined
-            )
+            ),
+            isDiscontinued: state.isDiscontinued
           });
 
           const rows = JSON.parse(JSON.stringify(res.rows));

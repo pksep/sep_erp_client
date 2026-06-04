@@ -279,7 +279,8 @@ const useMetalloworkinScladTable = (options?: {
           responsibleUserId: userId,
           sort: state.sortedThColumns.filter(
             column => column.sortDesc !== undefined
-          )
+          ),
+          isDiscontinued: state.isDiscontinued
         });
 
         state.items = getMetalloworkingScladExtensionTableItems(

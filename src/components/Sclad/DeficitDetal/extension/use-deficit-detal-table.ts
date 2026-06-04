@@ -231,7 +231,8 @@ export const useDeficitDetalTable = (
               page: state.page,
               sort: state.sortedThColumns.filter(
                 column => column.sortDesc !== undefined
-              )
+              ),
+              isDiscontinued: state.isDiscontinued
             });
 
             state.items = state.items.concat(res.rows.map(getDeficitDetal));

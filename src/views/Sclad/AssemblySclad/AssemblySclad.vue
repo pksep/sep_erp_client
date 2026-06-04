@@ -1807,7 +1807,8 @@ const updateData = async () => {
     type: state.sortTypeValue,
     responsibleUserId: state.userIds,
     searchString: state.searchString,
-    sort: getSortItemsForRequest()
+    sort: getSortItemsForRequest(),
+    isDiscontinued: state.isDiscontinued
   });
 
   state.assemblyBodyItems = updateAssemblyItems();
