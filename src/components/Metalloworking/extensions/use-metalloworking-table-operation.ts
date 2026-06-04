@@ -465,7 +465,7 @@ const useMetalloworkingTableOperation = (
       isOrderedByStockOrder: item?.isOrderedByStockOrder,
       complited: item.current.countCreated || 0,
       count: count,
-      orderedByProduction: getOrderedByProduction(item),
+      orderedByProduction: item.orderedByProduction,
       calculatedCreateTime: item.calculatedCreateTime,
       calculateNeedsTime: item.calculateNeedsTime,
       dataExecution: getDateExecuter(item),
