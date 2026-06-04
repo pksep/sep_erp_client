@@ -699,7 +699,6 @@ watch(
   flex-shrink: 0;
   padding-left: 6px;
   padding-right: 9px;
-  width: 20px;
   height: 20px;
 }
 

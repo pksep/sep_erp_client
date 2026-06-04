@@ -1092,13 +1092,14 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
         items.push({
           key: item,
           headerLabel: data =>
-            renderProductionMoHeader(
+            renderProductionMoSortHeader(
               data,
               'Заказано по ПЗ МО',
               'OperationTable-thOrderedProductionTaskMO',
-              'OperationTableProductionMO-thOrderedProductionTaskMO'
+              'OperationTableProductionMO-thOrderedProductionTaskMO',
+              ProductionPlanSortField.orderedByProduction
             ),
-          width: 90,
+          width: 130,
           dataTestId: 'OperationTable-thOrderedProductionTaskMO',
           dataTourId: 'OperationTableProductionMO-thOrderedProductionTaskMO',
           render: (data: OperationTableRenderData) =>
@@ -1537,6 +1538,11 @@ const state = reactive({
     },
     [ProductionPlanSortField.productionDelay]: {
       sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortField: ProductionPlanSortField.orderedByProduction,
       sortDesc: undefined,
       number: 0
     }
