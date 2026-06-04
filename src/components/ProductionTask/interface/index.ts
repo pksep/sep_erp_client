@@ -61,6 +61,11 @@ export interface IExecutiveTableItem {
   image?: string;
   designation: string;
   name: string;
+  material?: {
+    name: string;
+    id: number;
+    characteristics: DetalWorkpieceCharacteristics;
+  };
   dateShipment: string;
   dateExecution: string;
   countByProductionTask: number;

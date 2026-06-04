@@ -328,6 +328,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import TableZag from '@/components/Metalloworking/TableZag.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
   IExecutiveEquipmentEmit,
@@ -485,6 +486,9 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.image]: 'executive-table__th_image',
   [tablesEnumConfig.designation]: 'executive-table__th_designation',
   [tablesEnumConfig.name]: 'executive-table__th_name',
+  [tablesEnumConfig.material]: 'executive-table__th_material',
+  [tablesEnumConfig.workpieceParameters]:
+    'executive-table__th_workpiece-parameters',
   [tablesEnumConfig.startTime]: 'executive-table__th_startTime',
   [tablesEnumConfig.calculatedCreateTime]: 'executive-table__th_required-time',
   [tablesEnumConfig.calculateNeedsTime]: 'executive-table__th_calculated-date',
@@ -872,6 +876,28 @@ const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
         },
         () => data.item.name
       )
+  );
+};
+
+/**
+ * Рендерит ячейку параметров заготовки.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки параметров заготовки.
+ */
+const renderWorkpieceParametersCell = (data: ExecutiveEquipmentRenderData) => {
+  return h(
+    TableTd,
+    {
+      class: 'executive-table__td center',
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-WorkpieceParameters`
+    },
+    () =>
+      data.item.material
+        ? h(TableZag, {
+            // TableZag выводит только существующие параметры заготовки.
+            characteristics: data.item.material.characteristics
+          })
+        : h('div', '-')
   );
 };
 
@@ -1283,6 +1309,41 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           width: 200,
           dataTestId: 'ExecutiveTable-Th-Name',
           render: renderNameCell
+        });
+        break;
+
+      case tablesEnumConfig.material:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderEquipmentHeader(
+              data,
+              'Заготовка',
+              'ExecutiveTable-Th-Material'
+            ),
+          width: 150,
+          dataTestId: 'ExecutiveTable-Th-Material',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            renderSimpleCell(
+              'executive-table__td center',
+              `${props.dataTestid}-Row${data.item.id}-Material`,
+              data.item.material?.name || '-'
+            )
+        });
+        break;
+
+      case tablesEnumConfig.workpieceParameters:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderEquipmentHeader(
+              data,
+              'Параметры заготовки',
+              'ExecutiveTable-Th-WorkpieceParameters'
+            ),
+          width: 270,
+          dataTestId: 'ExecutiveTable-Th-WorkpieceParameters',
+          render: renderWorkpieceParametersCell
         });
         break;
 
