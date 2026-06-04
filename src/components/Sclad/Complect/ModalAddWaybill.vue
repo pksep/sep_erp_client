@@ -3344,7 +3344,6 @@ const closeModal = () => {
 }
 .img_preload {
   --width: 120px;
-  --height: 120px;
 }
 th {
   font-weight: 700;
