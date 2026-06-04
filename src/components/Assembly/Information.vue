@@ -399,6 +399,8 @@ h3 {
 
 .information__orders-table {
   width: 480px;
+  --table-assembly-orders-th-number-order-width: 120px;
+  --table-assembly-orders-th-quantity-width: 60px;
   --table-assembly-orders-th-customer-width: 168px;
 }
 </style>

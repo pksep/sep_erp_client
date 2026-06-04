@@ -8,7 +8,7 @@
     <template #colspan>
       <col v-if="props.inModal" style="width: 50px" />
       <col v-if="props.inModal" style="width: 60px" />
-      <col :style="{ width: props.inModal ? '75px' : '70px' }" />
+      <col :style="{ width: props.inModal ? '70px' : '70px' }" />
       <col :style="{ width: props.inModal ? '90px' : '100px' }" />
       <col :style="{ width: props.inModal ? '70px' : '80px' }" />
       <col :style="{ width: props.inModal ? '100px' : '182px' }" />

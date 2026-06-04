@@ -261,7 +261,7 @@ th.table-assembly-orders__th {
   line-height: 100%;
 }
 .table-assembly-orders__th_number-order {
-  width: 200px;
+  width: var(--table-assembly-orders-th-number-order-width, 200px);
 }
 
 .table-assembly-orders__th_urgency-date,
@@ -274,7 +274,7 @@ th.table-assembly-orders__th {
 }
 
 .table-assembly-orders__th_quantity {
-  width: 60px;
+  width: var(--table-assembly-orders-th-quantity-width, 60px);
 }
 
 :is(

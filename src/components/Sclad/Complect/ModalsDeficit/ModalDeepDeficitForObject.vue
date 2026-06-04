@@ -428,6 +428,8 @@ watch(
 }
 
 .modal-deep-deficit-for-object__info {
+  --table-assembly-orders-th-number-order-width: 200px;
+  --table-assembly-orders-th-quantity-width: 60px;
   width: 640px;
 }
 
