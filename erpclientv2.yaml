@@ -3,10 +3,10 @@
   cycles: 1
   deleted: 8
   inserted: 8
-  seconds: 37.886545724
+  seconds: 44.343067004
   version: 0.60.0
   what: judges-summary
-  when: 2026-06-04 20:39:16.178959941 Z
+  when: 2026-06-04 22:12:11.977491722 Z
 - _id: 1
   _job: 22134392999
   _time: 2026-02-18 09:40:14.372892980 Z
@@ -82963,11 +82963,11 @@
   where: github
   who: 49451722
 - _id: 4402
-  _job: 26978099774
-  _time: 2026-06-04 20:38:42.748239890 Z
+  _job: 26982589917
+  _time: 2026-06-04 22:11:32.976682987 Z
   _version: 0.19.6/0.60.0/0.17.11
   earliest_issue_was_found: 1
-  events_were_scanned: 12838152364
+  events_were_scanned: 12842912214
   latest_issue_was_found: 1799
   merges_were_scanned: 1423
   min_issue_was_found: 961
