@@ -388,7 +388,7 @@ import {
   TableTd,
   TableTh
 } from '@pksep/yui';
-import TableZag from '@/components/Metalloworking/TableZag.vue';
+// import TableZag from '@/components/Metalloworking/TableZag.vue';
 
 defineOptions({
   name: 'ExecutiveTable'
