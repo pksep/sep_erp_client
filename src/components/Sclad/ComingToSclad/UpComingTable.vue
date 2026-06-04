@@ -365,7 +365,7 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
 }
 
 .up-coming-table__th_designation {
-  width: 170px;
+  width: 168px;
 }
 
 .up-coming-table__th_name {
@@ -377,7 +377,7 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
 }
 
 .up-coming-table__th_name-metalloworking {
-  width: 788px;
+  width: 790px;
 }
 
 .up-coming-table__th_ez {

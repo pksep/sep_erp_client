@@ -261,12 +261,12 @@ th.table-assembly-orders__th {
   line-height: 100%;
 }
 .table-assembly-orders__th_number-order {
-  width: 120px;
+  width: 200px;
 }
 
 .table-assembly-orders__th_urgency-date,
 .table-assembly-orders__th_planned-shipment-date {
-  width: 100px;
+  width: 90px;
 }
 
 .table-assembly-orders__th_customer {

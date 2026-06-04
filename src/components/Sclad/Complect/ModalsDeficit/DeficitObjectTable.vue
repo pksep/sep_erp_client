@@ -34,7 +34,7 @@
           :data-testid="`${dataTestid}-HeadRow-DateShipment`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectDateShipmentColumn`"
         >
-          Дата плановой отргузки
+          Дата плановой отгрузки
         </YTableTh>
 
         <YTableTh
@@ -279,7 +279,7 @@ th.deficit-object-table__th {
 }
 
 .deficit-object-table__th_date-shipment {
-  width: 100px;
+  width: 90px;
 }
 
 .deficit-object-table__th_ordered,
