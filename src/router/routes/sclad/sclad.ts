@@ -270,7 +270,10 @@ const scaldChildren: RouteRecordRaw[] = [
       ordersIds: route.query.ordersIds,
 
       // Тип заказов
-      orderType: route.query.orderType
+      orderType: route.query.orderType,
+
+      // Снято с производства
+      discontinued: route.query.discontinued
     })
   },
 
@@ -349,7 +352,10 @@ const scaldChildren: RouteRecordRaw[] = [
       ordersIds: route.query.ordersIds,
 
       // Тип заказов
-      orderType: route.query.orderType
+      orderType: route.query.orderType,
+
+      // Снято с производства
+      discontinued: route.query.discontinued
     })
   },
 

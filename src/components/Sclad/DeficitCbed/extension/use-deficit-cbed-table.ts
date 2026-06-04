@@ -3,6 +3,10 @@ import useShipments from '@/api/shipments';
 import useStockOrder from '@/api/stock-order';
 import { ITagOption } from '@/components/interface';
 import { IDeficitCbedItem } from '@/components/Sclad/DeficitCbed/interface/interface';
+import {
+  getQueryBoolean,
+  setQueryBoolean
+} from '@/extensions/filters/query-filter-utils';
 import useFilters from '@/extensions/filters/use-filter';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
@@ -24,6 +28,7 @@ import {
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import { nextTick, reactive, watch } from 'vue';
+import type { LocationQueryValue } from 'vue-router';
 
 const useDeficitCbedTable = (
   options?: IExtenstionOptions & {
@@ -32,6 +37,7 @@ const useDeficitCbedTable = (
       statusWorking?: statusWorkingsDeficit;
       ordersIds?: number[];
       orderType?: OrderTypeEnum;
+      discontinued?: LocationQueryValue;
     };
   }
 ) => {
@@ -57,6 +63,7 @@ const useDeficitCbedTable = (
     isCanFetch: boolean;
     isPaginating: boolean;
     loader: boolean;
+    discontinued: boolean;
     sortedThColumns: ITableSortThItem<TWarehouseReadinessSortField>[];
   }>({
     searchValue: options?.filters?.searchValue || '',
@@ -76,6 +83,9 @@ const useDeficitCbedTable = (
     isCanFetch: false,
     isPaginating: false,
     loader: false,
+    discontinued: options?.filters?.discontinued
+      ? getQueryBoolean(options.filters.discontinued)
+      : false,
     sortedThColumns: [
       {
         sortDesc: undefined,
@@ -117,7 +127,8 @@ const useDeficitCbedTable = (
       () => state.statusWorking,
       () => state.stockIds,
       () => state.shipmentsIds,
-      () => state.sortedThColumns
+      () => state.sortedThColumns,
+      () => state.discontinued
     ],
     async () => {
       setPath();
@@ -501,7 +512,8 @@ const useDeficitCbedTable = (
       q: state.searchValue,
       statusWorking: state.statusWorking,
       ordersIds: ordersIds.map(order => order.toString()),
-      orderType: state.typeEntity
+      orderType: state.typeEntity,
+      discontinued: setQueryBoolean(state.discontinued)
     });
   };
 

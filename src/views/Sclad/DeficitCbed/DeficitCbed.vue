@@ -33,6 +33,17 @@
             :selected-values="[stateTable.statusWorking]"
             @change="unmountChangeStatusWorking"
           />
+
+          <Chip
+            v-model="stateTable.discontinued"
+            class="deficit-cbed__filter-discontinued"
+            data-testid="DeficitCbed-Filters-Discontinued"
+            data-tour-id="DeficitCbed-Filters-Discontinued"
+            name="discontinued"
+            :value="true"
+          >
+            Снято с производства
+          </Chip>
         </div>
         <section
           class="deficit-cbed__section"
@@ -106,6 +117,8 @@ import useDeficitCbedTable from '@/components/Sclad/DeficitCbed/extension/use-de
 import { IDeficitCbedTableItem } from '@/components/Sclad/DeficitCbed/interface/interface';
 import { useTour } from '@/extensions/use-tour';
 import { deficitСbedTour } from './deficit-cbed.tour';
+import Chip from '@/UI/Chips/Chip.vue';
+import type { LocationQueryValue } from 'vue-router';
 
 const ModalStartProduction = defineAsyncComponent(
   () => import('@/components/Sclad/ModalStartProduction.vue')
@@ -120,6 +133,7 @@ const props = defineProps<{
   statusWorking?: statusWorkingsDeficit;
   ordersIds?: string | string[];
   orderType?: OrderTypeEnum;
+  discontinued?: LocationQueryValue;
 }>();
 
 const {
@@ -147,7 +161,8 @@ const {
         ? props.ordersIds.map(order => Number(order))
         : [Number(props.ordersIds)]
       : undefined,
-    orderType: props.orderType
+    orderType: props.orderType,
+    discontinued: props.discontinued
   },
   decorators: {
     fetch: calle => {
@@ -272,6 +287,10 @@ onBeforeUnmount(() => {
   grid-auto-flow: column;
   justify-content: start;
   gap: 10px;
+}
+
+.deficit-cbed__filter-discontinued {
+  align-self: center;
 }
 
 .deficit-cbed__section {
