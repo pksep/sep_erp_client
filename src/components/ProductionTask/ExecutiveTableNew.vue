@@ -388,7 +388,7 @@ import {
   TableTd,
   TableTh
 } from '@pksep/yui';
-// import TableZag from '@/components/Metalloworking/TableZag.vue';
+import TableZag from '@/components/Metalloworking/TableZag.vue';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -960,22 +960,22 @@ const renderStartTimeCell = (data: { position: IExecutiveTableItemNew }) => {
 /**
  * Рендерит ячейку параметров заготовки.
  */
-// const renderWorkpieceParametersCell = (data: IExecutiveTableItemNew) =>
-//   h(
-//     TableTd,
-//     {
-//       class: 'metalloworking-table__td center',
-//       'data-testid': `${props.dataTestid}-Row${data.idx}-WorkpieceParameters`
-//     },
-//     {
-//       default: () =>
-//         data.material
-//           ? h(TableZag, {
-//               characteristics: data.material
-//             })
-//           : h('div', '-')
-//     }
-//   );
+const renderWorkpieceParametersCell = (data: IExecutiveTableItemNew) =>
+  h(
+    TableTd,
+    {
+      class: 'metalloworking-table__td center',
+      'data-testid': `${props.dataTestid}-Row${data.idx}-WorkpieceParameters`
+    },
+    {
+      default: () =>
+        data.material
+          ? h(TableZag, {
+              characteristics: data.material.characteristics
+            })
+          : h('div', '-')
+    }
+  );
 
 /**
  * Рендерит ячейку планируемой готовности.
@@ -1317,6 +1317,42 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           width: 200,
           dataTestId: 'ExecutiveTable-Th-Name',
           render: renderNameCell
+        });
+        break;
+
+      case tablesEnumConfig.material:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Заготовка',
+              'ExecutiveTable-Th-Material'
+            ),
+          width: 150,
+          dataTestId: 'ExecutiveTable-Th-Material',
+          render: (data: { position: IExecutiveTableItemNew }) =>
+            h(
+              TableTd,
+              { class: 'executive-table__td center' },
+              () => data.position?.material?.name || '-'
+            )
+        });
+        break;
+
+      case tablesEnumConfig.workpieceParameters:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Параметры заготовки',
+              'ExecutiveTable-Th-WorkpieceParameters'
+            ),
+          width: 270,
+          dataTestId: 'ExecutiveTable-Th-WorkpieceParameters',
+          render: (data: { position: IExecutiveTableItemNew }) =>
+            renderWorkpieceParametersCell(data.position)
         });
         break;
 

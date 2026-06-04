@@ -653,6 +653,19 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
 
   const timeToPrepareDeficit = item.metalloworkingTime + item.assembleTime;
 
+  const material = item?.entity?.mat_za_obj;
+
+  if (material && material.characteristics) {
+    const characteristics = {};
+    for (const [key, value] of Object.entries(material.characteristics)) {
+      if (material.characteristics[key].used) {
+        characteristics[key] = value.znach;
+      }
+    }
+
+    material.characteristics = characteristics;
+  }
+
   return {
     typeLabel,
     designation: item.entity.designation,
