@@ -160,13 +160,14 @@
                     {{ $tt('orderList.table.headers.datePlane') }}
                   </YTableTh>
 
-                  <YTableTh
+                  <TableThSort
+                    v-model="state.sortDescShipment"
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-WarehouseReadinessDate"
                     data-tour-id="ModalShipmentsToIzed-Thead-WarehouseReadinessDate"
                   >
                     {{ $t('orderList.table.headers.warehouseReadinessDate') }}
-                  </YTableTh>
+                  </TableThSort>
 
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
@@ -188,7 +189,7 @@
 
               <template #body>
                 <YTableRow
-                  v-for="shipment of state.shipmentsList"
+                  v-for="shipment of sortedShipmentsList"
                   :key="shipment?.id"
                   class="modal-shipments-to-ized__row"
                   :class="{
@@ -1011,7 +1012,8 @@ const state = reactive({
     designation: ''
   },
   deliveriesList: [] as IDeliverieToIzed[],
-  sortDescStock: undefined
+  sortDescStock: undefined,
+  sortDescShipment: undefined
 });
 
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
@@ -1088,6 +1090,57 @@ const sortedStockOrders = computed(() => {
 
     default:
       return state.stockOrders;
+  }
+});
+
+const sortedShipmentsList = computed(() => {
+  const copyArr = JSON.parse(JSON.stringify(state.shipmentsList));
+
+  switch (state.sortDescShipment) {
+    case true: {
+      return copyArr.sort((a, b) => {
+        if (b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return (
+            new Date(b.warehouse_readiness_date).getTime() -
+            new Date(a.warehouse_readiness_date).getTime()
+          );
+        }
+
+        if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
+          return -1;
+        }
+
+        if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return 1;
+        }
+
+        return 0;
+      });
+    }
+
+    case false: {
+      return copyArr.sort((a, b) => {
+        if (b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return (
+            new Date(a.warehouse_readiness_date).getTime() -
+            new Date(b.warehouse_readiness_date).getTime()
+          );
+        }
+
+        if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
+          return 1;
+        }
+
+        if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return -1;
+        }
+
+        return 0;
+      });
+    }
+
+    default:
+      return state.shipmentsList;
   }
 });
 
