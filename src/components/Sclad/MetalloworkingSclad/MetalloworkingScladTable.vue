@@ -73,6 +73,15 @@
         :data-testid="`${props.dataTestid}-Table-ColumnOrdered`"
       />
 
+      <!-- Расчётная дата изготовления -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !props.selectedColumns.has('calculatedNeedTime')
+        }"
+        :data-testid="`${props.dataTestid}-Table-calculatedNeedTime`"
+      />
+
       <!-- Дата плановой готовности склада -->
       <col
         style="width: 130px"
@@ -89,6 +98,15 @@
           'no-print': !props.selectedColumns.has('requiredDate')
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnRequiredDate`"
+      />
+
+      <!-- Просрочка изготовления, ч  -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !props.selectedColumns.has('delayProduction')
+        }"
+        :data-testid="`${props.dataTestid}-Table-delayProduction`"
       />
 
       <!-- Потребность по заказам склада -->
@@ -246,6 +264,25 @@
 
         <TableThSort
           v-model="
+            state.sortThColumns[ProductionPlanSortField.calculateNeedsTime]
+              .sortDesc
+          "
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_calculated-need-time"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.has('calculatedNeedTime'),
+            'no-print': !props.selectedColumns.has('calculatedNeedTime')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-calculatedNeedTime`"
+          @unmount-change="
+            handleChangeSortTh(ProductionPlanSortField.calculateNeedsTime)
+          "
+        >
+          Расчётная дата изготовления
+        </TableThSort>
+
+        <TableThSort
+          v-model="
             state.sortThColumns[ProductionPlanSortField.warehouseReadinessDate]
               .sortDesc
           "
@@ -280,6 +317,25 @@
           "
         >
           Требуемое время готовности
+        </TableThSort>
+
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.productionDelay]
+              .sortDesc
+          "
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_delay-roduction"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.has('delayProduction'),
+            'no-print': !props.selectedColumns.has('delayProduction')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-delayProduction`"
+          @unmount-change="
+            handleChangeSortTh(ProductionPlanSortField.productionDelay)
+          "
+        >
+          Просрочка изготовления, ч
         </TableThSort>
 
         <YTableTh
@@ -376,7 +432,7 @@
           class="metalloworking-sclad-table__row"
         >
           <YTableTd
-            v-for="i in 15"
+            v-for="i in 17"
             :key="i"
             class="metalloworking-sclad-table__td"
           >
@@ -531,6 +587,19 @@
             {{ item.ordered }}
           </YTableTd>
 
+          <!-- Расчётная дата изготовления -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('calculatedNeedTime'),
+              'no-print': !props.selectedColumns.has('calculatedNeedTime')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-CalculatedNeedTime`"
+          >
+            {{ getLocalDateAndTime(item.calculatedNeedTime, true) }}
+          </YTableTd>
+
           <!-- Дата плановой готовности склада -->
           <YTableTd
             class="metalloworking-sclad-table__td link center"
@@ -556,6 +625,21 @@
             :data-testid="`${props.dataTestid}-Row${idx}-RequiredDate`"
           >
             {{ item.requiredDate }}
+          </YTableTd>
+
+          <!-- Просрочка изготовления, ч  -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('delayProduction'),
+              'no-print': !props.selectedColumns.has('delayProduction'),
+              color_red: item.delayProduction < 0,
+              color_green: item.delayProduction >= 0
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-DelayProduction`"
+          >
+            {{ getTimeHoursFromMinutes(item.delayProduction) }}
           </YTableTd>
 
           <!-- Потребность по заказам склада -->
@@ -716,7 +800,6 @@ import {
   ITableSortThItem,
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
-import { TOrderedWarehouseReadinessCalculatedSortField } from '@/utils/interface/sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import {
   IzdType,
@@ -733,6 +816,8 @@ import {
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -796,8 +881,8 @@ const state = reactive<{
   } | null;
   selectedMetalloworkingId: number | null;
   sortThColumns: Record<
-    TOrderedWarehouseReadinessCalculatedSortField,
-    ITableSortThItemWithNumber<TOrderedWarehouseReadinessCalculatedSortField>
+    ProductionPlanSortField,
+    ITableSortThItemWithNumber<ProductionPlanSortField>
   >;
 }>({
   items: [],
@@ -825,6 +910,16 @@ const state = reactive<{
       sortField: ProductionPlanSortField.calculatedCreateTime,
       sortDesc: false,
       number: 0
+    },
+    [ProductionPlanSortField.productionDelay]: {
+      sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined,
+      number: 0
     }
   }
 });
@@ -842,7 +937,7 @@ const unmountScroll = (event: Event): void => {
  * @returns Активные колонки сортировки.
  */
 const getActiveSortColumns =
-  (): ITableSortThItemWithNumber<TOrderedWarehouseReadinessCalculatedSortField>[] => {
+  (): ITableSortThItemWithNumber<ProductionPlanSortField>[] => {
     // Приоритет нужен только активным сортировкам.
     return Object.values(state.sortThColumns).filter(item =>
       isSortDescActive(item.sortDesc)
@@ -893,24 +988,21 @@ const normalizeSortNumbers = (): void => {
  * Возвращает активные сортировки для внешнего события без внутреннего number.
  * @returns Отсортированные данные сортировки для emit.
  */
-const getSortItemsForEmit =
-  (): ITableSortThItem<TOrderedWarehouseReadinessCalculatedSortField>[] => {
-    // Внешний контракт не должен получать внутренний number.
-    return getActiveSortColumns()
-      .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
-      .map(item => ({
-        sortField: item.sortField,
-        sortDesc: item.sortDesc
-      }));
-  };
+const getSortItemsForEmit = (): ITableSortThItem<ProductionPlanSortField>[] => {
+  // Внешний контракт не должен получать внутренний number.
+  return getActiveSortColumns()
+    .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+    .map(item => ({
+      sortField: item.sortField,
+      sortDesc: item.sortDesc
+    }));
+};
 
 /**
  * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
  * @param sortType - Поле сортировки.
  */
-const handleChangeSortTh = (
-  sortType: TOrderedWarehouseReadinessCalculatedSortField
-): void => {
+const handleChangeSortTh = (sortType: ProductionPlanSortField): void => {
   const sortColumn = state.sortThColumns[sortType];
 
   if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
