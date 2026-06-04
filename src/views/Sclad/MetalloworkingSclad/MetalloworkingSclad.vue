@@ -483,7 +483,7 @@ onUnmounted(() => {
 }
 
 .metalloworking-sclad__executor {
-  --width: 200px;
+  --width: max-content;
   --filter-padding: 10.5px 10px;
 }
 
