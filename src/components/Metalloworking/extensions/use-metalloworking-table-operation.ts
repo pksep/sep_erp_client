@@ -424,33 +424,6 @@ const useMetalloworkingTableOperation = (
     state.isCanWatch = true;
   };
 
-  /**
-   * Возвращает количество деталей, заказанных по производственному заданию.
-   * @param item - Строка металлообработки с данными производственного задания.
-   * @returns Количество, заказанное по ПЗ.
-   */
-  const getOrderedByProduction = (
-    item: MetalloworkingByOperationProductionData
-  ): number => {
-    // Берем позиции из связанного ПЗ, если сервер вернул их в production_task.
-    const taskPositions =
-      item.production_task?.[0]?.production_operation_pos?.filter(
-        position => position.metall_id === item.id
-      ) || [];
-
-    // При отсутствии production_task используем прямую связь operation_pos.
-    const positions = taskPositions.length
-      ? taskPositions
-      : item.production_operation_pos || [];
-
-    // Суммируем количество по всем найденным позициям ПЗ.
-    return positions.reduce(
-      (sum: number, position: ModelProductionOperationPos) =>
-        sum + position.quantity,
-      0
-    );
-  };
-
   const getOperationItems = (
     item: MetalloworkingByOperationProductionData
   ): IMetalloworkingTableOperationItemExtenasion => {
