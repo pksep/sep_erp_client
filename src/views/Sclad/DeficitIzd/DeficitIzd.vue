@@ -185,12 +185,8 @@ const {
   decorators: {
     fetch: <T extends (...args: any[]) => Promise<any>>(func: T) => {
       return async (...args: Parameters<T>): Promise<ReturnType<T>> => {
-        try {
-          const res = await func(...args);
-          return res;
-        } finally {
-          stateDeficitIzdTable.loader = false;
-        }
+        const res = await func(...args);
+        return res;
       };
     },
     clearPagination: <T extends () => void>(func: T) => {
