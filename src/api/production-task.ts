@@ -23,7 +23,11 @@ import {
   IzdType,
   ActionEntityTypes,
   WorkloadByEntityDtoZodType,
-  IWorkloadByEntityResponse
+  IWorkloadByEntityResponse,
+  ModelMetaloworking,
+  ModelAssemble,
+  ITotalTimeForOnlineBoard,
+  OnlineBoardWorkingDtoZodType
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -407,6 +411,25 @@ const useProductionTask = () => {
     return result;
   };
 
+  const fetchOnlineBoard = async (
+    dto: OnlineBoardWorkingDtoZodType,
+    signal: AbortSignal
+  ): Promise<
+    IPaginationReturnData<ModelMetaloworking | ModelAssemble> & {
+      complect: number[];
+      resultTime: ITotalTimeForOnlineBoard;
+    }
+  > => {
+    const res = await serverApi.post(`/online-board/list`, dto, {
+      parsed: true,
+      requset: {
+        signal
+      }
+    });
+
+    return res;
+  };
+
   return {
     fetchProductionTaskById,
     fetchGetProductionTaskPagination,
@@ -426,7 +449,8 @@ const useProductionTask = () => {
     fetchAddingProductionTaskPosition,
     fetchGetRelativeDateForEntity,
     fetchWorkloadByEntity,
-    fetchUpdateProductionTaskPositions
+    fetchUpdateProductionTaskPositions,
+    fetchOnlineBoard
   };
 };
 
