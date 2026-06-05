@@ -122,10 +122,14 @@ const useDetal = () => {
    * @returns
    */
   const fetchDetalDeficit = async (
-    data: GetDetalDeficitDtoType
+    data: GetDetalDeficitDtoType,
+    signal?: AbortSignal
   ): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> => {
     const res = await serverApi.post(`/detal/deficits`, data, {
-      parsed: true
+      parsed: true,
+      requset: {
+        signal
+      }
     });
 
     return res;

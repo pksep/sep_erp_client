@@ -183,12 +183,6 @@ const {
   unmountChangeSortTh
 } = useDeficitIzdTable({
   decorators: {
-    fetch: <T extends (...args: any[]) => Promise<any>>(func: T) => {
-      return async (...args: Parameters<T>): Promise<ReturnType<T>> => {
-        const res = await func(...args);
-        return res;
-      };
-    },
     clearPagination: <T extends () => void>(func: T) => {
       return () => {
         func();

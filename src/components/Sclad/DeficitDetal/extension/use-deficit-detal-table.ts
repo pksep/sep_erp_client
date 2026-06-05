@@ -10,6 +10,7 @@ import {
   setQueryBoolean
 } from '@/extensions/filters/query-filter-utils';
 import useFilters from '@/extensions/filters/use-filter';
+import useSignal from '@/extensions/use-signal';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
@@ -32,8 +33,7 @@ import {
   ProductionPlanSortField,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
-import { nextTick } from 'process';
-import { reactive, watch } from 'vue';
+import { nextTick, reactive, watch } from 'vue';
 import type { LocationQueryValue } from 'vue-router';
 
 export const useDeficitDetalTable = (
@@ -54,6 +54,7 @@ export const useDeficitDetalTable = (
   const { fetchOneStockOrder } = useStockOrder();
 
   const { setQueries } = useFilters();
+  const { createUpdateDataSignal, signal } = useSignal();
 
   const state = reactive<{
     isScrolling: boolean;
@@ -223,25 +224,34 @@ export const useDeficitDetalTable = (
       const func =
         async (): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> => {
           try {
-            const res = await fetchDetalDeficit({
-              statusWorking: state.selectEnumStatus,
-              shipmentIds: shipmentsIds,
-              detalIds: detalIds,
-              searchString: state.searchString,
-              page: state.page,
-              sort: state.sortedThColumns.filter(
-                column => column.sortDesc !== undefined
-              ),
-              isDiscontinued: state.isDiscontinued
-            });
+            signal.value = createUpdateDataSignal();
+
+            const res = await fetchDetalDeficit(
+              {
+                statusWorking: state.selectEnumStatus,
+                shipmentIds: shipmentsIds,
+                detalIds: detalIds,
+                searchString: state.searchString,
+                page: state.page,
+                sort: state.sortedThColumns.filter(
+                  column => column.sortDesc !== undefined
+                ),
+                isDiscontinued: state.isDiscontinued
+              },
+              signal.value
+            );
+
+            if (signal.value.aborted) return;
 
             state.items = state.items.concat(res.rows.map(getDeficitDetal));
             state.countTotalItems = res.count;
 
+            state.loader = false;
             return res;
           } catch (error) {
             if (isClientError(error)) {
               showMessage('', error.message, 'e');
+              state.loader = false;
               return;
             }
 

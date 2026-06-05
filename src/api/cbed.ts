@@ -16,10 +16,14 @@ import {
 
 const useCbed = () => {
   const fetchPaginateDeficit = async (
-    data: GetDeficitDtoZodType
+    data: GetDeficitDtoZodType,
+    signal?: AbortSignal
   ): Promise<IResponseRowsPagination<ModelCbed>> => {
     const result = await serverApi.post(`/cbed/deficits`, data, {
-      parsed: true
+      parsed: true,
+      requset: {
+        signal
+      }
     });
 
     return result;
