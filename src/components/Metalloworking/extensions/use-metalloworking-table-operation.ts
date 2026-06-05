@@ -1,10 +1,12 @@
 import {
   IMetalloworkingTableOperationItem,
-  IMetalloworkingTableOperationItemExtenasion
+  IMetalloworkingTableOperationItemExtenasion,
+  TMetalloworkingTableOperationSortField
 } from '@/components/Metalloworking/interfaces/interfaces';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { IFilterTypeOption } from '@/UI/Filters/interface';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { handleCalculateTime } from '@/utils/date/operation-time';
@@ -20,8 +22,10 @@ import {
   ModelMarks,
   ModelMetaloworkingByOperation,
   ModelOperation,
+  ModelProductionOperationPos,
   moreMinusNum,
   OrderTypeEnum,
+  ProductionPlanSortField,
   workingForMarks,
   worksHors
 } from '@pksep/zod-shared';
@@ -37,6 +41,20 @@ import {
   watch
 } from 'vue';
 import { IShortOperationItem } from '@/components/ProductionTask/interface';
+import useMetalloworking from '@/api/metalloworking';
+
+type MetalloworkingByOperationProductionData = ModelMetaloworkingByOperation & {
+  isOrderedByStockOrder?: boolean;
+  currentPlanReadyDate?: string | Date | null;
+  startTimeDelay?: number | null;
+  complectationDelay?: number | null;
+  calculatedCreateTime?: string | Date | null;
+  calculateNeedsTime?: string | Date | null;
+  production_operation_pos?: ModelProductionOperationPos[];
+  production_task?: {
+    production_operation_pos?: ModelProductionOperationPos[];
+  }[];
+};
 
 const useMetalloworkingTableOperation = (
   typeOperationId: () => number,
@@ -51,6 +69,7 @@ const useMetalloworkingTableOperation = (
   }
 ) => {
   const metalloworkinStore = useMetalworkingStore();
+  const { fetchMetalloworkingComplectation } = useMetalloworking();
   const { setQueries } = useFilters();
 
   const { getMetaloworkings, getMetaloworkingsCount } =
@@ -107,6 +126,7 @@ const useMetalloworkingTableOperation = (
       keyof IMetalloworkingTableOperationItem
     >[];
     selectedColumns: Set<keyof IMetalloworkingTableOperationItem>;
+    sortThColumns: ITableSortThItem<TMetalloworkingTableOperationSortField>[];
     loader: boolean;
     isPaginating: boolean;
   }>({
@@ -143,6 +163,24 @@ const useMetalloworkingTableOperation = (
         value: MetalloworkingStatus.processing
       }
     ],
+    sortThColumns: [
+      {
+        sortField: ProductionPlanSortField.calculateNeedsTime,
+        sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.calculatedCreateTime,
+        sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.orderedByProduction,
+        sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.startTimeDelay,
+        sortDesc: undefined
+      }
+    ],
     selectedColumns: new Set(),
     optionsSelectedColumns: [
       {
@@ -164,6 +202,18 @@ const useMetalloworkingTableOperation = (
       {
         label: 'Кол-во, шт',
         field: 'count'
+      },
+      {
+        label: 'Заказано по ПЗ',
+        field: 'orderedByProduction'
+      },
+      {
+        label: 'Требуемое время готовности',
+        field: 'calculatedCreateTime'
+      },
+      {
+        label: 'Расчётная дата изготовления',
+        field: 'calculateNeedsTime'
       },
       {
         label: 'Дата плановой отгрузки',
@@ -196,6 +246,18 @@ const useMetalloworkingTableOperation = (
       {
         label: 'Осталось, шт',
         field: 'remaining'
+      },
+      {
+        label: 'Готовность к комплектации',
+        field: 'currentPlanReadyDate'
+      },
+      {
+        label: 'Просрочка начала работ,ч',
+        field: 'startTimeDelay'
+      },
+      {
+        label: 'Просрочка комплектации,ч',
+        field: 'complectationDelay'
       },
       {
         label: 'Норма времени',
@@ -238,7 +300,7 @@ const useMetalloworkingTableOperation = (
   );
 
   watch(
-    [() => state.byParents, () => state.status],
+    [() => state.byParents, () => state.status, () => state.sortThColumns],
     async () => {
       if (state.isCanWatch) {
         clearPagination();
@@ -284,15 +346,17 @@ const useMetalloworkingTableOperation = (
 
     // функция запроса данных
     const func = async (): Promise<any | null> => {
-      const res =
-        await metalloworkinStore.fetchAllMetalloworkingOperationPagination({
-          page: state.page,
-          byParents: state.byParents,
-          byOrder,
-          searchString: state.searchString,
-          operationId: toValue(typeOperationId),
-          status: state.status[0] || MetalloworkingStatus.all
-        });
+      const res = await fetchMetalloworkingComplectation({
+        page: state.page,
+        byParents: state.byParents,
+        byOrder,
+        searchString: state.searchString,
+        operationId: toValue(typeOperationId),
+        status: state.status[0] || MetalloworkingStatus.all,
+        sort: state.sortThColumns.filter(
+          sortColumn => sortColumn.sortDesc !== undefined
+        )
+      });
 
       state.loader = false;
 
@@ -361,7 +425,7 @@ const useMetalloworkingTableOperation = (
   };
 
   const getOperationItems = (
-    item: ModelMetaloworkingByOperation
+    item: MetalloworkingByOperationProductionData
   ): IMetalloworkingTableOperationItemExtenasion => {
     const [status, statusBadgesType] = getStatus(item);
     const count = moreMinusNum(item.kolvo_shipments - item.kolvo_create);
@@ -372,8 +436,12 @@ const useMetalloworkingTableOperation = (
       attention: item.entity.attention,
       discontinued: item.entity.discontinued,
       isOrderedByStockOrder: item?.isOrderedByStockOrder,
-      complited: item.current.countCreated,
+      complited: item.current.countCreated || 0,
       count: count,
+      orderedByProduction: item.orderedByProduction,
+      calculatedCreateTime: item.calculatedCreateTime,
+      calculateNeedsTime: item.calculateNeedsTime,
+      childrenCalculateNeedsTime: item.childrenCalculateNeedsTime,
       dataExecution: getDateExecuter(item),
       currentId: item.current.id,
       currentTypeId: item.current.tOperationId,
@@ -385,8 +453,13 @@ const useMetalloworkingTableOperation = (
       name: item.entity.name,
       descriptions: item.entity.description,
       operations: item?.entity?.techProcesses?.operations?.length || 0,
+      operationsArr: item?.entity?.techProcesses?.operations || [],
       parametrs: item.entity.workpiece_characterization,
       remaining: leftToDoByMarks(item.current, item),
+      // Передаем плановую готовность и задержки без форматирования для таблицы.
+      currentPlanReadyDate: item.currentPlanReadyDate,
+      startTimeDelay: item.startTimeDelay,
+      complectationDelay: item.complectationDelay,
       standartTime: getStandartTime(item),
       status,
       detalId: item.detal_id,
@@ -546,6 +619,17 @@ const useMetalloworkingTableOperation = (
     state.selectedColumns = columns;
   };
 
+  /**
+   * Обновляет активные сортировки таблицы операций.
+   * @param items - Список активных сортировок в порядке приоритета.
+   */
+  const unmountChangeSortTh = (
+    items: ITableSortThItem<TMetalloworkingTableOperationSortField>[]
+  ): void => {
+    // Сохраняем сортировки в state, чтобы watcher перезагрузил первую страницу.
+    state.sortThColumns = items;
+  };
+
   const unmountPrint = (): void => {
     // Получаем все исппользуемые стили
     const styles = Array.from(
@@ -656,6 +740,7 @@ const useMetalloworkingTableOperation = (
     unmountChangeTypeOrderFilter,
     unmountSelectOrderFilter,
     unmountSelectColumns,
+    unmountChangeSortTh,
     unmountPrint,
     unmountSearch,
     setPath

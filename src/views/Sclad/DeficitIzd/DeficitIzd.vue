@@ -31,6 +31,16 @@
             :title="`${$t('deficit.izd.filters.titles.status')}:`"
             @change="value => unmountSelectFilter('selectEnumStatus', value)"
           />
+
+          <Chip
+            v-model="stateDeficitIzdTable.isDiscontinued"
+            class="deficit-izd__filter-discontinued"
+            data-testid="DeficitIzd-Main-Filters-Discontinued"
+            name="isDiscontinued"
+            :value="true"
+          >
+            Снято с производства
+          </Chip>
         </div>
 
         <div class="deficit-izd__table-wrapper">
@@ -134,6 +144,8 @@ import { deficitizdTour } from './deficit-izd.tour';
 import { useDeficitIzdTable } from '@/components/Sclad/DeficitIzd/extension/use-deficit-izd-table';
 import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
 import { useTour } from '@/extensions/use-tour';
+import Chip from '@/UI/Chips/Chip.vue';
+import { LocationQueryValue } from 'vue-router';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
@@ -159,8 +171,8 @@ const props = defineProps<{
   statusWorking?: statusWorkingsDeficit;
   ordersIds?: string[];
   orderType?: OrderTypeEnum;
+  isDiscontinued?: LocationQueryValue;
 }>();
-
 const {
   fetchProductDeficit,
   callPagination,
@@ -197,7 +209,8 @@ const {
       : undefined,
     orderType: props.orderType,
     selectEnumStatus: props.statusWorking,
-    searchString: props.q
+    searchString: props.q,
+    isDiscontinued: props.isDiscontinued
   }
 });
 
@@ -438,6 +451,10 @@ onBeforeUnmount(() => {
 .deficit-izd__filters {
   display: flex;
   gap: 10px;
+}
+
+.deficit-izd__filter-discontinued {
+  align-self: center;
 }
 
 .deficit-izd__filter-tag {

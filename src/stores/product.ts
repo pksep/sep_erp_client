@@ -109,6 +109,13 @@ export const useProductStore = defineStore('product', {
       return await useProductApi().fetchById(data);
     },
 
+    async fetchGetShipmentsAndOrders(id: number): Promise<ModelProduct | null> {
+      const res = await useProductApi().fetchShipmentsAndOrders(id);
+      if (!res) return null;
+
+      return res;
+    },
+
     /**
      *  Получаем тех процесс и отсортированные операции
      * @param {*} id

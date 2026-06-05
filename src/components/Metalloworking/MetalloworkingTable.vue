@@ -251,6 +251,7 @@ import {
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -385,6 +386,11 @@ const state = reactive<{
       sortField: ProductionPlanSortField.orderedByProduction,
       sortDesc: undefined,
       number: 0
+    },
+    [ProductionPlanSortField.productionDelay]: {
+      sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined,
+      number: 0
     }
   }
 });
@@ -449,6 +455,8 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.image]: 'metalloworking-table__th_image',
   [tablesEnumConfig.designation]: 'metalloworking-table__th_designation',
   [tablesEnumConfig.name]: 'metalloworking-table__th_name',
+  [tablesEnumConfig.productionDelay]:
+    'metalloworking-table__th_production-delay',
   [tablesEnumConfig.calculatedCreateTime]:
     'metalloworking-table__th_calculated-create-time',
   [tablesEnumConfig.calculateNeedsTime]:
@@ -902,6 +910,29 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
               'metalloworking-table__td center',
               `${props.dataTestid}-Row${data.idx}-Ordered`,
               data.item.ordered
+            )
+        });
+        break;
+
+      case tablesEnumConfig.productionDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderMetalloworkingSortHeader(
+              data,
+              'Просрочка изготовления, ч',
+              `${props.dataTestid}-HeadRow-ProductionDelay`,
+              'MetalloworkingTable-HeadRow-ProductionDelay',
+              ProductionPlanSortField.productionDelay
+            ),
+          render: (data: MetalloworkingTableRenderData) =>
+            renderSimpleCell(
+              [
+                'metalloworking-table__td  center',
+                data?.item?.productionDelay < 0 ? 'color_red' : 'color_green'
+              ],
+              `${props.dataTestid}-Row${data.idx}-ProductionDelay`,
+              getTimeHoursFromMinutes(data.item.productionDelay)
             )
         });
         break;
@@ -1381,7 +1412,8 @@ th.metalloworking-table__th {
   width: 100px;
 }
 
-.metalloworking-table__th_calculate-needs-time {
+.metalloworking-table__th_calculate-needs-time,
+.metalloworking-table__th_production-delay {
   width: 140px;
 }
 
