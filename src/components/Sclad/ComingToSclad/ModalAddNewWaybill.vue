@@ -2,7 +2,7 @@
   <WaybillTemplateModal
     v-bind="props"
     height="auto"
-    width="1255px"
+    width="1158px"
     is-edit
     :description="state.description"
     :documents="state.documents"

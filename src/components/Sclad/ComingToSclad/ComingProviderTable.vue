@@ -443,7 +443,7 @@ th.coming-provider-table__th {
 }
 
 .coming-provider-table__th_name {
-  width: 374px;
+  width: 355px;
 }
 
 .coming-provider-table__th_image {
