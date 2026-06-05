@@ -1,4 +1,23 @@
-import { IzdType } from '@pksep/zod-shared';
+import {
+  IPaginationReturnData,
+  ITotalTimeForOnlineBoard,
+  IzdType,
+  ModelAssemble,
+  ModelMetaloworking
+} from '@pksep/zod-shared';
+import { GetProductionTaskByOperationDtoZodType } from '@pksep/zod-shared/dist/production-tasks/dto/get-production-task-by-operation.dto';
+
+export type IOnlineBoardResponse = IPaginationReturnData<
+  ModelMetaloworking | ModelAssemble
+> & {
+  complect: number[];
+  resultTime: ITotalTimeForOnlineBoard;
+};
+
+export type IGetProductionTaskByOperationPayload =
+  GetProductionTaskByOperationDtoZodType & {
+    page?: number;
+  };
 
 export interface IResponseTaskByOperation {
   createTime: number;
