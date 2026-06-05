@@ -103,12 +103,13 @@ const useMetalloworking = () => {
   };
 
   const fetchMetalloworkingComplectation = async (
-    data: GetMetaloworkingByOperationPaginationDtoZodType
+    data: GetMetaloworkingByOperationPaginationDtoZodType,
+    signal?: AbortSignal
   ): Promise<IPaginationReturnData<ModelMetaloworking>> => {
     const res = await serverApi.post(
       `/metaloworking/pagination/operations/complectation`,
       data,
-      { parsed: true }
+      { parsed: true, requset: { signal } }
     );
 
     return res;
