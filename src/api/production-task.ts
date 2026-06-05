@@ -22,12 +22,14 @@ import {
   ActionEntityTypes,
   WorkloadByEntityDtoZodType,
   IWorkloadByEntityResponse,
-  OnlineBoardWorkingDtoZodType
+  OnlineBoardWorkingDtoZodType,
+  GetDeficitsDetalByProductionTaskDtoZodType
 } from '@pksep/zod-shared';
 import serverApi from '@/utils/api/server-api';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import {
   IGetProductionTaskByOperationPayload,
+  IOnlineBoardProductionMOResponse,
   IOnlineBoardResponse
 } from '@/api/interface/interface';
 import { IRangeForDatePicker } from '@pksep/yui';
@@ -454,6 +456,27 @@ const useProductionTask = () => {
     return res;
   };
 
+  /**
+   * Возвращает дефицит деталей МО по ПЗ сборки для онлайн-доски.
+   * @param dto - Параметры фильтрации, сортировки и пагинации.
+   * @param signal - Сигнал отмены устаревшего запроса.
+   * @returns Страница данных МО по ПЗ сборки с итоговыми значениями.
+   */
+  const fetchOnlineBoardProductionMO = async (
+    dto: GetDeficitsDetalByProductionTaskDtoZodType,
+    signal?: AbortSignal
+  ): Promise<IOnlineBoardProductionMOResponse> => {
+    // Передаем signal в Reqi, чтобы компонент мог отменять устаревшие запросы.
+    const res = await serverApi.post(`/production-task/detal/deficit`, dto, {
+      parsed: true,
+      requset: {
+        signal
+      }
+    });
+
+    return res;
+  };
+
   return {
     fetchProductionTaskById,
     fetchGetProductionTaskPagination,
@@ -475,7 +498,8 @@ const useProductionTask = () => {
     fetchWorkloadByEntity,
     fetchUpdateProductionTaskPositions,
     fetchOnlineBoard,
-    fetchOnlineBoardProduction
+    fetchOnlineBoardProduction,
+    fetchOnlineBoardProductionMO
   };
 };
 

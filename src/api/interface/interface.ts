@@ -1,6 +1,7 @@
 import {
   IPaginationReturnData,
   ITotalTimeForOnlineBoard,
+  IGetDeficitsDetalByProductionTask,
   IzdType,
   ModelAssemble,
   ModelMetaloworking
@@ -13,6 +14,12 @@ export type IOnlineBoardResponse = IPaginationReturnData<
   complect: number[];
   resultTime: ITotalTimeForOnlineBoard;
 };
+
+export type IOnlineBoardProductionMOResponse =
+  IPaginationReturnData<IGetDeficitsDetalByProductionTask> & {
+    complect: number[];
+    time: ITotalTimeForOnlineBoard;
+  };
 
 export type IGetProductionTaskByOperationPayload =
   GetProductionTaskByOperationDtoZodType & {
