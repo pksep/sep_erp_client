@@ -28,7 +28,7 @@
             <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-TableRow`">
               <YTableTh
                 class="table-yui-kit__th modal-companies__th colored"
-                width="760"
+                width="740"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
               >
                 Наименование
