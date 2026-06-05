@@ -71,6 +71,33 @@
         :data-testid="`${props.dataTestid}-Table-ColumnCount`"
       />
 
+      <!-- Заказано по ПЗ -->
+      <col
+        style="width: 120px"
+        :class="{
+          'no-print': !selectedColumns.has('orderedByProduction')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnOrderedByProduction`"
+      />
+
+      <!-- Требуемое время готовности -->
+      <col
+        style="width: 160px"
+        :class="{
+          'no-print': !selectedColumns.has('calculatedCreateTime')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnCalculatedCreateTime`"
+      />
+
+      <!-- Расчётная дата изготовления -->
+      <col
+        style="width: 160px"
+        :class="{
+          'no-print': !selectedColumns.has('calculateNeedsTime')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnCalculateNeedsTime`"
+      />
+
       <!-- Параметры заготовки -->
       <col
         style="width: 270px"
@@ -132,6 +159,33 @@
           'no-print': !selectedColumns.has('remaining')
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnRemaining`"
+      />
+
+      <!-- Готовность к комплектации -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !selectedColumns.has('currentPlanReadyDate')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnCurrentPlanReadyDate`"
+      />
+
+      <!-- Просрочка начала работ,ч -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !selectedColumns.has('startTimeDelay')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnStartTimeDelay`"
+      />
+
+      <!-- Просрочка комплектации,ч -->
+      <col
+        style="width: 150px"
+        :class="{
+          'no-print': !selectedColumns.has('complectationDelay')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnComplectationDelay`"
       />
 
       <!-- Норма времени -->
@@ -269,6 +323,68 @@
           Заказано на производстве
         </YTableTh>
 
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.orderedByProduction]
+              .sortDesc
+          "
+          class="table-operation-new__th table-operation-new__th_ordered-by-production"
+          data-tour-id="TableOperation-ThOrderedByProduction"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has(
+              'orderedByProduction'
+            ),
+            'no-print': !selectedColumns.has('orderedByProduction')
+          }"
+          :data-testid="`${props.dataTestid}-ThOrderedByProduction-Element-Modifier`"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.orderedByProduction)
+          "
+        >
+          Заказано по ПЗ
+        </TableThSort>
+
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.calculatedCreateTime]
+              .sortDesc
+          "
+          class="table-operation-new__th table-operation-new__th_calculated-create-time"
+          data-tour-id="TableOperation-ThCalculatedCreateTime"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has(
+              'calculatedCreateTime'
+            ),
+            'no-print': !selectedColumns.has('calculatedCreateTime')
+          }"
+          :data-testid="`${props.dataTestid}-ThCalculatedCreateTime-Element-Modifier`"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.calculatedCreateTime)
+          "
+        >
+          Требуемое время готовности
+        </TableThSort>
+
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.calculateNeedsTime]
+              .sortDesc
+          "
+          class="table-operation-new__th table-operation-new__th_calculate-needs-time"
+          data-tour-id="TableOperation-ThCalculateNeedsTime"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('calculateNeedsTime'),
+            'no-print': !selectedColumns.has('calculateNeedsTime')
+          }"
+          :data-testid="`${props.dataTestid}-ThCalculateNeedsTime-Element-Modifier`"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.calculateNeedsTime)
+          "
+        >
+          Расчётная дата изготовления
+        </TableThSort>
+
         <YTableTh
           class="table-operation-new__th table-operation-new__th_patametrs"
           :class="{
@@ -353,6 +469,50 @@
         </YTableTh>
 
         <YTableTh
+          class="table-operation-new__th table-operation-new__th_current-plan-ready-date"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has(
+              'currentPlanReadyDate'
+            ),
+            'no-print': !selectedColumns.has('currentPlanReadyDate')
+          }"
+          :data-testid="`${props.dataTestid}-ThCurrentPlanReadyDate-Element-Modifier`"
+        >
+          Готовность к комплектации
+        </YTableTh>
+
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.startTimeDelay].sortDesc
+          "
+          class="table-operation-new__th table-operation-new__th_start-time-delay"
+          data-tour-id="TableOperation-ThStartTimeDelay"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('startTimeDelay'),
+            'no-print': !selectedColumns.has('startTimeDelay')
+          }"
+          :data-testid="`${props.dataTestid}-ThStartTimeDelay-Element-Modifier`"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.startTimeDelay)
+          "
+        >
+          Просрочка начала работ,ч
+        </TableThSort>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_complectation-delay"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('complectationDelay'),
+            'no-print': !selectedColumns.has('complectationDelay')
+          }"
+          :data-testid="`${props.dataTestid}-ThComplectationDelay-Element-Modifier`"
+        >
+          Просрочка комплектации,ч
+        </YTableTh>
+
+        <YTableTh
           class="table-operation-new__th table-operation-new__th_standart-time"
           :class="{
             'table-operation-new__th_selected':
@@ -429,7 +589,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 10" :key="l" class="table-operation-new__row">
-          <YTableTd v-for="i in 7" :key="i" class="table-operation-new__td">
+          <YTableTd v-for="i in 10" :key="i" class="table-operation-new__td">
             <YSkeleton class="table-operation-new__skeleton" />
           </YTableTd>
 
@@ -437,7 +597,7 @@
             <TableZag is-loading :characteristics="{}" />
           </YTableTd>
 
-          <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
+          <YTableTd v-for="i in 14" :key="i" class="table-operation-new__td">
             <YSkeleton class="table-operation-new__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -579,6 +739,72 @@
             {{ item.count }}
           </YTableTd>
 
+          <!-- Заказано по ПЗ -->
+          <YTableTd
+            class="table-operation-new__td center"
+            :class="{
+              'no-print': !selectedColumns.has('orderedByProduction')
+            }"
+            :data-testid="`${props.dataTestid}-TdOrderedByProduction-${item.id}`"
+          >
+            {{ item.orderedByProduction }}
+          </YTableTd>
+
+          <!-- Требуемое время готовности -->
+          <YTableTd
+            class="table-operation-new__td center"
+            :class="{
+              'no-print': !selectedColumns.has('calculatedCreateTime')
+            }"
+            :data-testid="`${props.dataTestid}-TdCalculatedCreateTime-${item.id}`"
+          >
+            {{ getLocalDateAndTime(item.calculatedCreateTime, true) || '-' }}
+          </YTableTd>
+
+          <!-- Расчётная дата изготовления -->
+          <YTableTd
+            class="table-operation-new__td center"
+            :class="[
+              getAlertDateClass(
+                item.calculateNeedsTime,
+                item.calculatedCreateTime
+              ),
+              {
+                'no-print': !selectedColumns.has('calculateNeedsTime'),
+                color_red: getAlertIsNotExistMainTime(item.operationsArr)
+              }
+            ]"
+            :data-testid="`${props.dataTestid}-TdCalculateNeedsTime-${item.id}`"
+          >
+            {{ getLocalDateAndTime(item.calculateNeedsTime, true) || '-' }}
+
+            <TableTimeAttentionIcon
+              v-if="
+                getAlertDateClass(
+                  item.calculateNeedsTime,
+                  item.calculatedCreateTime
+                )
+              "
+              class="table-operation-new__icon_time"
+              :tooltip="
+                getDateTooltip([
+                  [
+                    getAlertDateClass(
+                      item.calculateNeedsTime,
+                      item.calculatedCreateTime
+                    ),
+                    DateAlertMessage.latePlaned
+                  ]
+                ])
+              "
+            />
+
+            <TableIsNotExistTimeIcon
+              v-if="getAlertIsNotExistMainTime(item.operationsArr)"
+              class="table-operation-new__icon table-operation-new__icon_not-exist"
+            />
+          </YTableTd>
+
           <!-- Параметры заготовки -->
           <YTableTd
             class="table-operation-new__td table-operation-new__td_parametrs"
@@ -692,6 +918,61 @@
             {{ item.remaining }}
           </YTableTd>
 
+          <!-- Готовность к комплектации -->
+          <YTableTd
+            class="table-operation-new__td center"
+            :class="{
+              'no-print': !selectedColumns.has('currentPlanReadyDate')
+            }"
+            :data-testid="`${props.dataTestid}-TdCurrentPlanReadyDate-${item.id}`"
+          >
+            {{
+              getLocalDateAndTime(item.childrenCalculateNeedsTime, true) || '-'
+            }}
+          </YTableTd>
+
+          <!-- Просрочка начала работ,ч -->
+          <YTableTd
+            class="table-operation-new__td center"
+            :class="{
+              'no-print': !selectedColumns.has('startTimeDelay'),
+              color_red:
+                typeof item.startTimeDelay === 'number' &&
+                item.startTimeDelay < 0,
+              color_green:
+                typeof item.startTimeDelay === 'number' &&
+                item.startTimeDelay >= 0
+            }"
+            :data-testid="`${props.dataTestid}-TdStartTimeDelay-${item.id}`"
+          >
+            {{
+              typeof item.startTimeDelay === 'number'
+                ? getTimeHoursFromMinutes(item.startTimeDelay)
+                : '-'
+            }}
+          </YTableTd>
+
+          <!-- Просрочка комплектации,ч -->
+          <YTableTd
+            class="table-operation-new__td center"
+            :class="{
+              'no-print': !selectedColumns.has('complectationDelay'),
+              color_red:
+                typeof item.complectationDelay === 'number' &&
+                item.complectationDelay < 0,
+              color_green:
+                typeof item.complectationDelay === 'number' &&
+                item.complectationDelay >= 0
+            }"
+            :data-testid="`${props.dataTestid}-TdComplectationDelay-${item.id}`"
+          >
+            {{
+              typeof item.complectationDelay === 'number'
+                ? getTimeHoursFromMinutes(item.complectationDelay)
+                : '-'
+            }}
+          </YTableTd>
+
           <!-- Норма времени -->
           <YTableTd
             class="table-operation-new__td center"
@@ -777,7 +1058,7 @@
       </template>
 
       <YTableRow v-if="isPaginating" class="table-operation-new__row">
-        <YTableTd v-for="i in 8" :key="i" class="table-operation-new__td">
+        <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
           <YSkeleton class="table-operation-new__skeleton" />
         </YTableTd>
 
@@ -785,7 +1066,7 @@
           <TableZag is-loading :characteristics="{}" />
         </YTableTd>
 
-        <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
+        <YTableTd v-for="i in 14" :key="i" class="table-operation-new__td">
           <YSkeleton class="table-operation-new__skeleton" />
         </YTableTd>
       </YTableRow>
@@ -856,7 +1137,8 @@ import {
   IMetalloworkingTableOperationItemExtenasion,
   IMetalloworkingTableOperationItemWithAction,
   IMetalloworkinTableOperationEmit,
-  IMetalloworkinTableOperationProps
+  IMetalloworkinTableOperationProps,
+  TMetalloworkingTableOperationSortField
 } from '@/components/Metalloworking/interfaces/interfaces';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
 import { IShortOperationItem } from '@/components/ProductionTask/interface';
@@ -870,6 +1152,7 @@ import {
   IzdType,
   ModelDocuments,
   openInNewTab,
+  ProductionPlanSortField,
   ProductionOperationType
 } from '@pksep/zod-shared';
 import {
@@ -880,6 +1163,20 @@ import {
   watch
 } from 'vue';
 import { useRouter } from 'vue-router';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
+import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import getDateTooltip from '@/utils/date/get-date-tooltip';
+import { DateAlertMessage } from '@/utils/enums';
+import {
+  ITableSortThItem,
+  ITableSortThItemWithNumber
+} from '@/UI/interfaces/interfaces';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -951,6 +1248,10 @@ const state = reactive<{
   selecteOperationId: number | null;
   selecteTypeOperationId: number | null;
   searchValue: string;
+  sortThColumns: Record<
+    TMetalloworkingTableOperationSortField,
+    ITableSortThItemWithNumber<TMetalloworkingTableOperationSortField>
+  >;
 }>({
   isShowDetalModal: false,
   isShowOperationPathModal: false,
@@ -969,7 +1270,32 @@ const state = reactive<{
   selectedDescription: '',
   selecteOperationId: null,
   selecteTypeOperationId: null,
-  searchValue: props.searchValue || ''
+  searchValue: props.searchValue || '',
+  sortThColumns: {
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined,
+      number: 0
+    },
+
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: undefined,
+      number: 0
+    },
+
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined,
+      number: 0
+    },
+
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortField: ProductionPlanSortField.startTimeDelay,
+      sortDesc: undefined,
+      number: 0
+    }
+  }
 });
 
 const unmountSelect = (): void => emit('unmount-select', selectedIds.value);
@@ -1068,6 +1394,99 @@ const checkAndSetTotalCheckbox = (): void => {
   if (isSelected) isSelected = state.items.every(item => item.isSelected);
 
   state.isTotalSelect = isSelected;
+};
+
+/**
+ * Возвращает активные колонки сортировки с внутренним приоритетом.
+ * @returns Активные колонки сортировки.
+ */
+const getActiveSortColumns =
+  (): ITableSortThItemWithNumber<TMetalloworkingTableOperationSortField>[] => {
+    // В приоритете участвуют только колонки с выбранным направлением.
+    return Object.values(state.sortThColumns).filter(item =>
+      isSortDescActive(item.sortDesc)
+    );
+  };
+
+/**
+ * Возвращает следующий номер приоритета сортировки.
+ * @returns Следующий номер приоритета.
+ */
+const getNextSortNumber = (): number => {
+  // Максимальный активный номер становится базой для новой сортировки.
+  const maxNumber = Math.max(
+    0,
+    ...getActiveSortColumns().map(item => item.number)
+  );
+
+  // Новая сортировка должна идти после уже включенных.
+  return maxNumber + 1;
+};
+
+/**
+ * Сжимает номера активных сортировок без пропусков.
+ */
+const normalizeSortNumbers = (): void => {
+  const activeSortColumns = getActiveSortColumns().sort(
+    (firstItem, secondItem) => {
+      // Нулевой номер считаем отсутствующим приоритетом.
+      const firstNumber =
+        firstItem.number === 0 ? Number.MAX_SAFE_INTEGER : firstItem.number;
+
+      // Нулевой номер считаем отсутствующим приоритетом.
+      const secondNumber =
+        secondItem.number === 0 ? Number.MAX_SAFE_INTEGER : secondItem.number;
+
+      // Сортируем по текущему внутреннему приоритету.
+      return firstNumber - secondNumber;
+    }
+  );
+
+  activeSortColumns.forEach((item, index) => {
+    // После нормализации номера идут подряд с единицы.
+    item.number = index + 1;
+  });
+};
+
+/**
+ * Возвращает активные сортировки для внешнего события.
+ * @returns Сортировки без внутреннего номера приоритета.
+ */
+const getSortItemsForEmit =
+  (): ITableSortThItem<TMetalloworkingTableOperationSortField>[] => {
+    // Внешний контракт получает только поле и направление сортировки.
+    return getActiveSortColumns()
+      .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+      .map(item => ({
+        sortField: item.sortField,
+        sortDesc: item.sortDesc
+      }));
+  };
+
+/**
+ * Обрабатывает изменение сортировки в заголовке таблицы.
+ * @param sortType - Поле сортировки.
+ */
+const handleChangeSort = (
+  sortType: TMetalloworkingTableOperationSortField
+): void => {
+  const sortColumn = state.sortThColumns[sortType];
+
+  if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
+    // Новая активная колонка получает следующий приоритет.
+    sortColumn.number = getNextSortNumber();
+  }
+
+  if (!isSortDescActive(sortColumn.sortDesc)) {
+    // Сброшенная колонка больше не участвует в сортировке.
+    sortColumn.number = 0;
+  }
+
+  // Убираем пропуски в приоритетах после включения или сброса.
+  normalizeSortNumbers();
+
+  // Передаем наверх только активные сортировки в порядке приоритета.
+  emit('unmount-sort', getSortItemsForEmit());
 };
 
 const getItemWithAction = (
@@ -1175,8 +1594,20 @@ th.table-operation-new__th {
   width: 100px;
 }
 
-.table-operation-new__th_count {
+.table-operation-new__th_current-plan-ready-date,
+.table-operation-new__th_start-time-delay,
+.table-operation-new__th_complectation-delay {
+  width: 150px;
+}
+
+.table-operation-new__th_count,
+.table-operation-new__th_ordered-by-production {
   width: 120px;
+}
+
+.table-operation-new__th_calculated-create-time,
+.table-operation-new__th_calculate-needs-time {
+  width: 160px;
 }
 
 .table-operation-new__th_patametrs {
@@ -1216,6 +1647,7 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__td {
+  position: relative;
   height: 125px;
   hyphens: auto;
   overflow-wrap: anywhere;
@@ -1288,6 +1720,20 @@ button.table-operation-new__button {
 
 .table-operation-new__icon {
   color: var(--primary-color);
+}
+
+.table-operation-new__icon_not-exist {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+
+  color: var(--text-color);
+}
+
+.table-operation-new__icon_time {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
 }
 
 .table-operation-new__skeleton {

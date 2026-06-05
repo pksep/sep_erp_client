@@ -1,6 +1,10 @@
 import useProduct from '@/api/product';
 import useShipments from '@/api/shipments';
 import useStockOrder from '@/api/stock-order';
+import {
+  getQueryBoolean,
+  setQueryBoolean
+} from '@/extensions/filters/query-filter-utils';
 import useFilters from '@/extensions/filters/use-filter';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
@@ -16,6 +20,7 @@ import {
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import { nextTick, reactive, watch } from 'vue';
+import { LocationQueryValue } from 'vue-router';
 
 export const useDeficitIzdTable = (
   options?: IExtenstionOptions & {
@@ -24,6 +29,7 @@ export const useDeficitIzdTable = (
       selectEnumStatus?: statusWorkingsDeficit;
       ordersIds?: number[];
       orderType?: OrderTypeEnum;
+      isDiscontinued?: LocationQueryValue;
     };
   }
 ) => {
@@ -46,6 +52,7 @@ export const useDeficitIzdTable = (
     isPaginating: boolean;
     loader: boolean;
     typeEntity: OrderTypeEnum;
+    isDiscontinued?: boolean;
     items: (ModelProductDeficit & {
       warehouseReadinessDate: string | null;
     })[];
@@ -61,6 +68,9 @@ export const useDeficitIzdTable = (
     isCanFetch: true,
     isPaginating: false,
     loader: false,
+    isDiscontinued: options?.filters?.isDiscontinued
+      ? getQueryBoolean(options?.filters?.isDiscontinued)
+      : false,
     page: 0,
     searchString: options?.filters?.searchString || '',
     selectEnumStatus:
@@ -93,7 +103,8 @@ export const useDeficitIzdTable = (
       () => state.selectEnumStatus,
       () => state.stockIds,
       () => state.shipmentsIds,
-      () => state.sortedThColumns
+      () => state.sortedThColumns,
+      () => state.isDiscontinued
     ],
     async () => {
       setPath();
@@ -205,6 +216,8 @@ export const useDeficitIzdTable = (
       // функция запроса данных
       const func =
         async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
+          console.log('state.isDiscontinued', state.isDiscontinued);
+
           const res = await fetchDeficit({
             statusWorking: state.selectEnumStatus,
             statusDeficit: enumDeficit.all,
@@ -214,7 +227,8 @@ export const useDeficitIzdTable = (
             page: state.page,
             sort: state.sortedThColumns.filter(
               column => column.sortDesc !== undefined
-            )
+            ),
+            isDiscontinued: state.isDiscontinued
           });
 
           const rows = JSON.parse(JSON.stringify(res.rows));
@@ -304,7 +318,8 @@ export const useDeficitIzdTable = (
       q: state.searchString,
       statusWorking: state.selectEnumStatus,
       ordersIds: ordersIds.map(order => order.toString()),
-      orderType: state.typeEntity
+      orderType: state.typeEntity,
+      discontinued: setQueryBoolean(state.isDiscontinued)
     });
   };
 

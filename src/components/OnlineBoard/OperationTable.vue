@@ -322,6 +322,7 @@ import {
 } from '@/UI/interfaces/interfaces';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -376,6 +377,71 @@ const markColumns = new Set<tablesEnumConfig>([
   tablesEnumConfig.totalTime,
   tablesEnumConfig.totalRemainingTime
 ]);
+const state = reactive({
+  searchString: props.searchString,
+  selectCbed: null,
+  selectProduct: null,
+  selectDetal: null,
+  loader: false,
+
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+
+  selectedId: null,
+  selecteEntityType: null,
+  selectedEntityId: null,
+  selectProductionTaskId: null,
+  isShowOperationByPtModal: false,
+
+  tdSelect: null,
+  openProduct: false,
+  openDetal: false,
+  openCbed: false,
+  shipmentKey: null,
+  entityTypeForShipment: null,
+  openPopover: {},
+  entityIdForShipment: null,
+  getAllCount: computed(() => productionTaskStore.getOnlineBoardCount),
+  metaloworkingId: null,
+  assembleId: null,
+  keyOperationPathModal: random(1, 999),
+  showOperationPathModal: false,
+  showAssembleOperationPathModal: false,
+  isShowProductionTaskByParentsModal: false,
+  isShowProductionTaskModal: false,
+  isShowShipmentsModal: false,
+  isShowWorkersForIzd: false,
+  workersForIzd: null,
+  sortThColumns: {
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: false,
+      number: 0
+    },
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortField: ProductionPlanSortField.warehouseReadinessDate,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.productionDelay]: {
+      sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined,
+      number: 0
+    }
+  } as Record<
+    ProductionPlanSortField,
+    ITableSortThItemWithNumber<ProductionPlanSortField>
+  >
+});
 
 /**
  * Возвращает максимальное количество операций в строках таблицы.
@@ -870,6 +936,8 @@ const renderOperationListCell = (data: OperationRenderData): VNodeChild =>
 const visibleItems = computed<OperationColumn[]>(() => {
   const items: OperationColumn[] = [];
 
+  console.log(visibleColumns.value);
+
   for (const item of visibleColumns.value) {
     // switch задает ширину, заголовок и render для каждой поддержанной колонки.
     switch (item) {
@@ -902,8 +970,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thImage'
             ),
           width: 145,
-          dataTestId: 'OperationTable-thImage',
-          dataTourId: 'OperationTable-thImage',
           render: renderImageCell
         });
         break;
@@ -919,8 +985,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thDesignation'
             ),
           width: 110,
-          dataTestId: 'OperationTable-thDesignation',
-          dataTourId: 'OperationTable-thDesignation',
           render: (data: OperationRenderData) =>
             renderTextCell(
               '',
@@ -941,8 +1005,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thName'
             ),
           width: 185,
-          dataTestId: 'OperationTable-thName',
-          dataTourId: 'OperationTable-thName',
           render: renderNameCell
         });
         break;
@@ -959,8 +1021,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thType'
             ),
           width: 50,
-          dataTestId: 'OperationTable-thType',
-          dataTourId: 'OperationTable-thType',
           render: renderEntityTypeCell
         });
         break;
@@ -977,8 +1037,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thStartTime'
             ),
           width: 100,
-          dataTestId: 'OperationTable-thStartTime',
-          dataTourId: 'OperationTable-thStartTime',
           render: renderStartTimeCell
         });
         break;
@@ -995,8 +1053,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               ProductionPlanSortField.calculatedCreateTime
             ),
           width: 120,
-          dataTestId: 'OperationTable-thNeedTime',
-          dataTourId: 'OperationTable-thNeedTime',
           render: renderRequiredTimeCell
         });
         break;
@@ -1013,8 +1069,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               ProductionPlanSortField.calculateNeedsTime
             ),
           width: 140,
-          dataTestId: 'OperationTable-thEstimateDate',
-          dataTourId: 'OperationTable-thEstimateDate',
           render: renderCalculateNeedsTimeCell
         });
         break;
@@ -1031,8 +1085,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               ProductionPlanSortField.warehouseReadinessDate
             ),
           width: 120,
-          dataTestId: 'OperationTable-thWarehouseReadinessDate',
-          dataTourId: 'OperationTable-thWarehouseReadinessDate',
           render: (data: OperationRenderData) =>
             renderTextCell(
               'center',
@@ -1054,8 +1106,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               ProductionPlanSortField.orderedByProduction
             ),
           width: 90,
-          dataTestId: 'OperationTable-thOrdered',
-          dataTourId: 'OperationTable-thOrderedByProduction',
           render: (data: OperationRenderData) =>
             renderTextCell(
               'center',
@@ -1076,13 +1126,35 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thOrdered'
             ),
           width: 120,
-          dataTestId: 'OperationTable-thOrdered',
-          dataTourId: 'OperationTable-thOrdered',
           render: (data: OperationRenderData) =>
             renderTextCell(
               'center',
               'OperationTable-tdOrdered-2',
               data.item.actualCount
+            )
+        });
+        break;
+
+      case tablesEnumConfig.productionDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderOperationSortHeader(
+              data,
+              'Просрочка изготовления, ч',
+              'OperationTable-thProductionDelay',
+              'OperationTable-thProductionDelay',
+              ProductionPlanSortField.productionDelay
+            ),
+          width: 150,
+          render: (data: OperationRenderData) =>
+            renderTextCell(
+              [
+                'center',
+                data.item.productionDelay < 0 ? 'color_red' : 'color_green'
+              ],
+              'OperationTable-tdProductionDelay-2',
+              getTimeHoursFromMinutes(data.item.productionDelay)
             )
         });
         break;
@@ -1099,8 +1171,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thRendessToComplectation'
             ),
           width: 135,
-          dataTestId: 'OperationTable-thRendessToComplectation',
-          dataTourId: 'OperationTable-thRendessToComplectation',
           render: (data: OperationRenderData) =>
             renderTextCell(
               'center',
@@ -1121,8 +1191,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thOperations-count'
             ),
           width: 90,
-          dataTestId: 'OperationTable-thOperations-count',
-          dataTourId: 'OperationTable-thOperations-count',
           render: renderOperationsLengthCell
         });
         break;
@@ -1138,8 +1206,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thOperations'
             ),
           width: 135,
-          dataTestId: 'OperationTable-thOperations',
-          dataTourId: 'OperationTable-thOperations',
           render: renderOperationListCell
         });
         break;
@@ -1155,8 +1221,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thItemTime'
             ),
           width: 90,
-          dataTestId: 'OperationTable-thItemTime',
-          dataTourId: 'OperationTable-thItemTime',
           timeClass: 'operation-table__cell_per-item',
           timeHeaderStyle:
             'color: var(--primary-color); height: 50px; border-left: 1px solid var(--border-color);',
@@ -1180,8 +1244,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thAllTime'
             ),
           width: 90,
-          dataTestId: 'OperationTable-thAllTime',
-          dataTourId: 'OperationTable-thAllTime',
           timeClass: 'operation-table__cell_total',
           timeHeaderStyle:
             'color: var(--primary-color); height: 50px; padding-inline: 22px !important;',
@@ -1205,8 +1267,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thLeftTime'
             ),
           width: 105,
-          dataTestId: 'OperationTable-thLeftTime',
-          dataTourId: 'OperationTable-thLeftTime',
           timeClass: 'operation-table__cell_left',
           timeHeaderStyle: 'color: var(--primary-color); height: 50px;',
           render: (data: OperationRenderData) =>
@@ -1493,67 +1553,6 @@ const resultRowCells = computed<OperationResultRowCell[]>(() => {
   }
 
   return cells;
-});
-
-const state = reactive({
-  searchString: props.searchString,
-  selectCbed: null,
-  selectProduct: null,
-  selectDetal: null,
-  loader: false,
-
-  pathCDN: computed(() => PATH_TO_FILE_CDN),
-
-  selectedId: null,
-  selecteEntityType: null,
-  selectedEntityId: null,
-  selectProductionTaskId: null,
-  isShowOperationByPtModal: false,
-
-  tdSelect: null,
-  openProduct: false,
-  openDetal: false,
-  openCbed: false,
-  shipmentKey: null,
-  entityTypeForShipment: null,
-  openPopover: {},
-  entityIdForShipment: null,
-  getAllCount: computed(() => productionTaskStore.getOnlineBoardCount),
-  metaloworkingId: null,
-  assembleId: null,
-  keyOperationPathModal: random(1, 999),
-  showOperationPathModal: false,
-  showAssembleOperationPathModal: false,
-  isShowProductionTaskByParentsModal: false,
-  isShowProductionTaskModal: false,
-  isShowShipmentsModal: false,
-  isShowWorkersForIzd: false,
-  workersForIzd: null,
-  sortThColumns: {
-    [ProductionPlanSortField.calculateNeedsTime]: {
-      sortField: ProductionPlanSortField.calculateNeedsTime,
-      sortDesc: undefined,
-      number: 0
-    },
-    [ProductionPlanSortField.calculatedCreateTime]: {
-      sortField: ProductionPlanSortField.calculatedCreateTime,
-      sortDesc: false,
-      number: 0
-    },
-    [ProductionPlanSortField.orderedByProduction]: {
-      sortField: ProductionPlanSortField.orderedByProduction,
-      sortDesc: undefined,
-      number: 0
-    },
-    [ProductionPlanSortField.warehouseReadinessDate]: {
-      sortField: ProductionPlanSortField.warehouseReadinessDate,
-      sortDesc: undefined,
-      number: 0
-    }
-  } as Record<
-    ProductionPlanSortField,
-    ITableSortThItemWithNumber<ProductionPlanSortField>
-  >
 });
 
 /**

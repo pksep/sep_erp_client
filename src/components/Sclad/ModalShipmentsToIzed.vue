@@ -3,7 +3,7 @@
     class="modal-shipments-to-ized"
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
     data-tour-id="ModalShipmentsToIzed-RightMenu-Modal"
-    width="866px"
+    width="954px"
     :loader="state.loader"
     :open="state.openModal"
     @close="destroyModalF"
@@ -160,13 +160,14 @@
                     {{ $tt('orderList.table.headers.datePlane') }}
                   </YTableTh>
 
-                  <YTableTh
+                  <TableThSort
+                    v-model="state.sortDescShipment"
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-WarehouseReadinessDate"
                     data-tour-id="ModalShipmentsToIzed-Thead-WarehouseReadinessDate"
                   >
                     {{ $t('orderList.table.headers.warehouseReadinessDate') }}
-                  </YTableTh>
+                  </TableThSort>
 
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
@@ -188,7 +189,7 @@
 
               <template #body>
                 <YTableRow
-                  v-for="shipment of state.shipmentsList"
+                  v-for="shipment of sortedShipmentsList"
                   :key="shipment?.id"
                   class="modal-shipments-to-ized__row"
                   :class="{
@@ -301,6 +302,14 @@
 
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
+                    data-testid="ModalShipmentsToIzed-TheadParentSclad-RequiredTime"
+                    data-tour-id="ModalShipmentsToIzed-TheadParentSclad-RequiredTime"
+                  >
+                    {{ $t('orderList.table.headers.requiredTime') }}
+                  </YTableTh>
+
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
                     data-testid="ModalShipmentsToIzed-TheadParentSclad-Warehouse"
                     data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Warehouse"
                   >
@@ -357,6 +366,13 @@
                         ? getLocalDate(work?.stock_order?.date_order)
                         : '-'
                     }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodyParentSclad-RequiredTime"
+                  >
+                    {{ getRequiredReadinessTime(work) }}
                   </YTableTd>
 
                   <YTableTd
@@ -461,6 +477,14 @@
                     {{ $tt('orderList.table.headers.dateOrder') }}
                   </YTableTh>
 
+                  <YTableTh
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
+                    data-testid="ModalShipmentsToIzed-TheadSclad-RequiredTime"
+                    data-tour-id="ModalShipmentsToIzed-TheadSclad-RequiredTime"
+                  >
+                    {{ $tt('orderList.table.headers.requiredTime') }}
+                  </YTableTh>
+
                   <TableThSort
                     v-model="state.sortDescStock"
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_warehouse"
@@ -520,6 +544,13 @@
                         ? getLocalDate(work?.stock_order?.date_order)
                         : '-'
                     }}
+                  </YTableTd>
+
+                  <YTableTd
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
+                    data-testid="ModalShipmentsToIzed-TbodySclad-RequiredTime"
+                  >
+                    {{ getRequiredReadinessTime(work) }}
                   </YTableTd>
 
                   <YTableTd
@@ -902,6 +933,7 @@ import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import {
   IDeliverieToIzed,
   IParentStockOrderItem,
+  IStockOrderItemWithRequiredReadinessTime,
   IShipmentsAndOrdersResponse,
   IModalShipmentsToIzedEmit,
   IModalShipmentsToIzedProps
@@ -924,7 +956,7 @@ import useMaterials from '@/api/materials';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalShipmentsToIzedTour } from './modal-shipments-to-ized.tour';
@@ -950,7 +982,7 @@ const productionTaskStore = useProductionTaskStore();
 
 const state = reactive({
   shipmentsId: null,
-  stockOrders: [],
+  stockOrders: [] as IStockOrderItemWithRequiredReadinessTime[],
   parentsStockOrders: [] as IParentStockOrderItem[],
   shipmentsList: [],
   allKolvo: 0,
@@ -980,7 +1012,8 @@ const state = reactive({
     designation: ''
   },
   deliveriesList: [] as IDeliverieToIzed[],
-  sortDescStock: undefined
+  sortDescStock: undefined,
+  sortDescShipment: undefined
 });
 
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
@@ -1060,6 +1093,57 @@ const sortedStockOrders = computed(() => {
   }
 });
 
+const sortedShipmentsList = computed(() => {
+  const copyArr = JSON.parse(JSON.stringify(state.shipmentsList));
+
+  switch (state.sortDescShipment) {
+    case true: {
+      return copyArr.sort((a, b) => {
+        if (b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return (
+            new Date(b.warehouse_readiness_date).getTime() -
+            new Date(a.warehouse_readiness_date).getTime()
+          );
+        }
+
+        if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
+          return -1;
+        }
+
+        if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return 1;
+        }
+
+        return 0;
+      });
+    }
+
+    case false: {
+      return copyArr.sort((a, b) => {
+        if (b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return (
+            new Date(a.warehouse_readiness_date).getTime() -
+            new Date(b.warehouse_readiness_date).getTime()
+          );
+        }
+
+        if (b.warehouse_readiness_date && !a.warehouse_readiness_date) {
+          return 1;
+        }
+
+        if (!b.warehouse_readiness_date && a.warehouse_readiness_date) {
+          return -1;
+        }
+
+        return 0;
+      });
+    }
+
+    default:
+      return state.shipmentsList;
+  }
+});
+
 const destroyModalF = (): void => {
   state.openModal = false;
   emit('unmount-close');
@@ -1136,6 +1220,22 @@ const handleClickWarehouseReadinessDate = (
   };
 
   state.isShowWorkersForIzd = true;
+};
+
+/**
+ * Возвращает требуемое время готовности для строки заказа склада.
+ * @param stockOrderItem строка заказа склада
+ */
+const getRequiredReadinessTime = (
+  stockOrderItem:
+    | IStockOrderItemWithRequiredReadinessTime
+    | IParentStockOrderItem
+    | null
+): string => {
+  // Для колонки "Требуемое время готовности" используем подготовленное сервером поле.
+  if (!stockOrderItem?.requiredReadinessTime) return '-';
+
+  return getLocalDateAndTime(stockOrderItem.requiredReadinessTime, true);
 };
 
 const openNeedsShipmentsToSclad = (): void => {
@@ -1282,13 +1382,12 @@ const computedShipments = async (): Promise<void> => {
             id: props.id,
             modelsInclude: []
           });
-          const { shipments, stock_orders_items } =
-            await productStore.fetchIncludesProduct({
-              id: state.izdels?.id,
-              includes: ['shipments', 'stock_orders_items']
-            });
-          WI = stock_orders_items || [];
-          state.shipmentsList = shipments || [];
+          const result = await productStore.fetchGetShipmentsAndOrders(
+            props.id
+          );
+
+          WI = result?.stock_orders_items || [];
+          state.shipmentsList = result?.shipments || [];
           recalculateParentScladOrders(null);
         }
         break;
@@ -1495,7 +1594,7 @@ th.modal-shipments-to-ized__th {
 }
 
 .modal-shipments-to-ized__th_storage:nth-child(1) {
-  width: 205px;
+  width: 188px;
 }
 
 .modal-shipments-to-ized__th_task:nth-child(1) {
