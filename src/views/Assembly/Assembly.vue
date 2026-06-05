@@ -336,6 +336,31 @@
                   {{ $tt(`assembleTable.calculatedCreateTime`) }}
                 </TableThSort>
 
+                <TableThSort
+                  id="assembly-table-productionDelay"
+                  v-model="
+                    state.sortedThColumns[
+                      ProductionPlanSortField.productionDelay
+                    ].sortDesc
+                  "
+                  class="assembly__table-th"
+                  data-tour-id="AssemblyTable-HeadRow-productionDelay"
+                  :class="[
+                    'assembly__table-productionDelay',
+                    {
+                      'assembly__table-checked':
+                        state.checkColumns.has('productionDelay'),
+                      'no-print': !state.checkColumns.has('productionDelay')
+                    }
+                  ]"
+                  :data-testid="`Assembly-TableHead-productionDelay`"
+                  @unmount-change="
+                    handleChangeSortTh(ProductionPlanSortField.productionDelay)
+                  "
+                >
+                  Просрочка изготовления, ч
+                </TableThSort>
+
                 <YTableTh
                   id="assembly-table-operations"
                   class="assembly__table-th"
@@ -775,6 +800,18 @@
                   </YTableTd>
 
                   <YTableTd
+                    class="center"
+                    :class="{
+                      'no-print': !state.checkColumns.has('productionDelay'),
+                      color_red: assemble.productionDelay < 0,
+                      color_green: assemble.productionDelay >= 0
+                    }"
+                    :data-testid="`Assembly-TableBody-TdProductionDelay`"
+                  >
+                    {{ getTimeHoursFromMinutes(assemble.productionDelay) }}
+                  </YTableTd>
+
+                  <YTableTd
                     id="th9"
                     class="center"
                     :class="{
@@ -1130,6 +1167,7 @@ import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import useAssemble from '@/api/assemble';
 import useSignal from '@/extensions/use-signal';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1326,6 +1364,11 @@ const state = reactive({
     [ProductionPlanSortField.orderedByProduction]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.orderedByProduction,
+      number: 0
+    },
+    [ProductionPlanSortField.productionDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.productionDelay,
       number: 0
     }
   } as Record<
@@ -2288,7 +2331,8 @@ th.assembly__table-startTime {
 }
 th.assembly__table-ordered,
 th.assembly__table-estimateDate,
-th.assembly__table-calculatedCreateTime {
+th.assembly__table-calculatedCreateTime,
+th.assembly__table-productionDelay {
   width: 130px;
 }
 

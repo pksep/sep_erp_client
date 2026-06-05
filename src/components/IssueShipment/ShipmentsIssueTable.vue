@@ -1014,7 +1014,7 @@ div.shipments-content {
 }
 
 .shipments-content__th_warehouse-readiness-date-storage {
-  width: 310px;
+  width: 130px;
 }
 
 .shipments-table__search {

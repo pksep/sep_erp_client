@@ -6,6 +6,7 @@ import {
   ModelMarks,
   ModelOperation,
   OrderTypeEnum,
+  ProductionPlanSortField,
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
@@ -25,6 +26,14 @@ import {
 } from '@/UI/interfaces/interfaces';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import { IShortOperationItem } from '@/components/ProductionTask/interface';
+
+export type TMetalloworkingTableOperationSortField = Extract<
+  ProductionPlanSortField,
+  | ProductionPlanSortField.calculateNeedsTime
+  | ProductionPlanSortField.calculatedCreateTime
+  | ProductionPlanSortField.orderedByProduction
+  | ProductionPlanSortField.startTimeDelay
+>;
 
 export interface IModalOperationPathMetaloworkingProps
   extends IYModal,
@@ -75,14 +84,22 @@ export interface IMetalloworkingTableOperationItem {
   designation: string;
   name: string;
   count: number;
+  orderedByProduction: number;
+  calculatedCreateTime?: string | Date | null;
+  calculateNeedsTime?: string | Date | null;
+  childrenCalculateNeedsTime?: string | Date | null;
   dateShipment: string;
   parametrs: DetalWorkpieceCharacteristics;
   workpiece: string;
   operations: number;
+  operationsArr: ModelOperation[];
   prevOperation?: IShortOperationItem | null;
   status: string;
   complited: number;
   remaining: number;
+  currentPlanReadyDate?: string | Date | null;
+  startTimeDelay?: number | null;
+  complectationDelay?: number | null;
   standartTime: string;
   dataExecution: string;
   executer: string;
@@ -131,7 +148,8 @@ export interface IMetalloworkinTableOperationProps
 
 export interface IMetalloworkinTableOperationEmit
   extends ITableEmit,
-    ITableSelectEmit {}
+    ITableSelectEmit,
+    ITableSortEmit<TMetalloworkingTableOperationSortField> {}
 
 export interface IMetalloworkingTableItem {
   designation: string;
@@ -144,6 +162,7 @@ export interface IMetalloworkingTableItem {
   readness: number;
   operations: number;
   timeToProduction: string;
+  productionDelay: number;
   waste: number;
   calculateNeedsTime: string;
   calculatedCreateTime: string;

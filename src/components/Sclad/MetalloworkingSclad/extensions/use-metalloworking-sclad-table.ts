@@ -8,9 +8,13 @@ import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { showMessage } from '@/utils';
 import { IExtensionDecorators } from '@/utils/extensions/interface';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
-import { TOrderedWarehouseReadinessCalculatedSortField } from '@/utils/interface/sorting';
 import { handleScroll } from '@/utils/pagination';
 import numword from '@/utils/word/numword';
+import {
+  getQueryBoolean,
+  setQueryBoolean
+} from '@/extensions/filters/query-filter-utils';
+import useFilters from '@/extensions/filters/use-filter';
 import {
   EntityTypes,
   IFiltersByByOrder,
@@ -30,10 +34,14 @@ import printJS from 'print-js';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import useSignal from '@/extensions/use-signal';
 import useMetalloworking from '@/api/metalloworking';
+import type { LocationQueryValue } from 'vue-router';
 
 const useMetalloworkinScladTable = (options?: {
-  decorators: IExtensionDecorators & {
+  decorators?: IExtensionDecorators & {
     archive?: <T extends () => any>(calle: T) => () => Promise<void>;
+  };
+  filters?: {
+    isDiscontinued?: LocationQueryValue;
   };
 }) => {
   const {
@@ -41,6 +49,7 @@ const useMetalloworkinScladTable = (options?: {
     deleteMetalloworking,
     fetchMetalloworkingByDetalIdLight
   } = useMetalloworking();
+  const { setQueries } = useFilters();
 
   const {
     isOpen: isOpenSelectTablePrint,
@@ -70,7 +79,8 @@ const useMetalloworkinScladTable = (options?: {
     byParents: IFiltersByParents;
     loader: boolean;
     isPaginating: boolean;
-    sortedThColumns: ITableSortThItem<TOrderedWarehouseReadinessCalculatedSortField>[];
+    sortedThColumns: ITableSortThItem<ProductionPlanSortField>[];
+    isDiscontinued: boolean;
   }>({
     isScrolling: false,
     items: [],
@@ -156,6 +166,9 @@ const useMetalloworkinScladTable = (options?: {
     },
     loader: false,
     isPaginating: false,
+    isDiscontinued: options?.filters?.isDiscontinued
+      ? getQueryBoolean(options.filters.isDiscontinued)
+      : false,
     sortedThColumns: [
       {
         sortField: ProductionPlanSortField.calculatedCreateTime,
@@ -197,11 +210,13 @@ const useMetalloworkinScladTable = (options?: {
       () => state.shipmentsIds,
       () => state.usersId,
       () => state.byParents,
-      () => state.sortedThColumns
+      () => state.sortedThColumns,
+      () => state.isDiscontinued
     ],
     async () => {
       if (!state.isCanWatch) return;
 
+      setPath();
       clearPagination();
       state.loader = true;
       await fetchOrderPagination();
@@ -220,10 +235,21 @@ const useMetalloworkinScladTable = (options?: {
       state.stockIds = [];
       state.loader = true;
 
+      setPath();
       await fetchOrderPagination();
       state.isCanWatch = true;
     }
   );
+
+  /**
+   * Сохраняет фильтр снятых с производства позиций в query-параметры.
+   */
+  const setPath = (): void => {
+    // Неактивный фильтр удаляется из адресной строки.
+    setQueries({
+      isDiscontinued: setQueryBoolean(state.isDiscontinued)
+    });
+  };
 
   const fetchOrderPagination = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
@@ -258,7 +284,8 @@ const useMetalloworkinScladTable = (options?: {
             responsibleUserId: userId,
             sort: state.sortedThColumns.filter(
               column => column.sortDesc !== undefined
-            )
+            ),
+            isDiscontinued: state.isDiscontinued
           },
           signal.value
         );
@@ -344,6 +371,10 @@ const useMetalloworkinScladTable = (options?: {
       tech_process?: ModelTechProcess;
       precentCreated: string;
       calculatedCreateTime: string;
+      calculateNeedsTime: string;
+      isOrderedByStockOrder: boolean;
+      warehouseReadinessDate: string;
+      productionDelay: number;
       production_operation_pos?: ModelProductionOperationPos[];
 
       production_task?: [
@@ -390,6 +421,8 @@ const useMetalloworkinScladTable = (options?: {
       orderedByProduction,
       readness: Number(item?.precentCreated),
       requiredDate: getLocalDate(item?.calculatedCreateTime, '-'),
+      calculatedNeedTime: item.calculateNeedsTime,
+      delayProduction: item.productionDelay,
       warehouseReadinessDate: getLocalDate(item?.warehouseReadinessDate, '-')
     };
   };
@@ -409,7 +442,7 @@ const useMetalloworkinScladTable = (options?: {
    * @param columns Список сортируемых колонок из компонента таблицы.
    */
   const unmountSort = (
-    columns: ITableSortThItem<TOrderedWarehouseReadinessCalculatedSortField>[]
+    columns: ITableSortThItem<ProductionPlanSortField>[]
   ): void => {
     // Сохраняем полный список, чтобы watcher сбросил пагинацию и запросил данные заново.
     state.sortedThColumns = columns;

@@ -381,6 +381,7 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 
 const ModalCbed = defineAsyncComponent(
   () => import('@/components/CbEd/ModalCbed.vue')
@@ -432,6 +433,73 @@ const props = withDefaults(defineProps<IOperationTableProduction>(), {
 });
 
 const emit = defineEmits<IOperationTableProductionEmit>();
+
+const state = reactive({
+  selectCbed: null,
+  selectProduct: null,
+  selectDetal: null,
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+  openPopover: {},
+
+  metaloworkingId: null,
+  keyOperationPathModal: random(1, 999),
+  showOperationPathModal: false,
+  isShowAssembleOperationModal: false,
+  assembleId: null,
+  selectedId: null,
+  selecteEntityType: null,
+  selectedEntityId: null,
+  selectProductionTaskId: null,
+  isShowOperationByPtModal: false,
+  isShowProductionTaskByParentsModal: false,
+  isShowProductionTaskModal: false,
+  isShowWorkersForIzd: false,
+  isShowShipmentsModal: false,
+  loader: false,
+
+  tdSelect: null,
+  openProduct: false,
+  openDetal: false,
+  openCbed: false,
+  shipmentKey: null,
+  entityTypeForShipment: null,
+  entityIdForShipment: null,
+  workersForIzd: null,
+  searchString: props.searchString,
+  getAllCount: computed(
+    () => productionTaskStore.getOnlineBoardProductionCount
+  ),
+  sortThColumns: {
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortField: ProductionPlanSortField.calculateNeedsTime,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.calculatedCreateTime]: {
+      sortField: ProductionPlanSortField.calculatedCreateTime,
+      sortDesc: false,
+      number: 0
+    },
+    [ProductionPlanSortField.orderedByProduction]: {
+      sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortField: ProductionPlanSortField.warehouseReadinessDate,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.productionDelay]: {
+      sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined,
+      number: 0
+    }
+  } as Record<
+    ProductionPlanSortField,
+    ITableSortThItemWithNumber<ProductionPlanSortField>
+  >
+});
 
 const markColumns = new Set<tablesEnumConfig>([
   tablesEnumConfig.totalTimePerItem,
@@ -1312,6 +1380,38 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
         });
         break;
 
+      case tablesEnumConfig.productionDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderProductionSortHeader(
+              data,
+              'Просрочка изготовления, ч',
+              'OperationTableProduction-thProductionDelay',
+              'OperationTableProduction-thProductionDelay',
+              ProductionPlanSortField.productionDelay
+            ),
+          width: 150,
+          dataTestId: 'OperationTableProduction-thProductionDelay',
+          dataTourId: 'OperationTableProduction-thProductionDelay',
+          render: (data: OperationProductionRenderData) => {
+            console.log(data);
+
+            return renderTextCell(
+              [
+                'center',
+                data.productionItem.productionDelay < 0
+                  ? 'color_red'
+                  : 'color_green'
+              ],
+              'OperationTableProduction-tdProductionDelay',
+              getTimeHoursFromMinutes(data.productionItem.productionDelay),
+              data.rowspan
+            );
+          }
+        });
+        break;
+
       case tablesEnumConfig.operationsLength:
         items.push({
           key: item,
@@ -1786,68 +1886,6 @@ const resultRowCells = computed<OperationResultRowCell[]>(() => {
   }
 
   return cells;
-});
-
-const state = reactive({
-  selectCbed: null,
-  selectProduct: null,
-  selectDetal: null,
-  pathCDN: computed(() => PATH_TO_FILE_CDN),
-  openPopover: {},
-
-  metaloworkingId: null,
-  keyOperationPathModal: random(1, 999),
-  showOperationPathModal: false,
-  isShowAssembleOperationModal: false,
-  assembleId: null,
-  selectedId: null,
-  selecteEntityType: null,
-  selectedEntityId: null,
-  selectProductionTaskId: null,
-  isShowOperationByPtModal: false,
-  isShowProductionTaskByParentsModal: false,
-  isShowProductionTaskModal: false,
-  isShowWorkersForIzd: false,
-  isShowShipmentsModal: false,
-  loader: false,
-
-  tdSelect: null,
-  openProduct: false,
-  openDetal: false,
-  openCbed: false,
-  shipmentKey: null,
-  entityTypeForShipment: null,
-  entityIdForShipment: null,
-  workersForIzd: null,
-  searchString: props.searchString,
-  getAllCount: computed(
-    () => productionTaskStore.getOnlineBoardProductionCount
-  ),
-  sortThColumns: {
-    [ProductionPlanSortField.calculateNeedsTime]: {
-      sortField: ProductionPlanSortField.calculateNeedsTime,
-      sortDesc: undefined,
-      number: 0
-    },
-    [ProductionPlanSortField.calculatedCreateTime]: {
-      sortField: ProductionPlanSortField.calculatedCreateTime,
-      sortDesc: false,
-      number: 0
-    },
-    [ProductionPlanSortField.orderedByProduction]: {
-      sortField: ProductionPlanSortField.orderedByProduction,
-      sortDesc: undefined,
-      number: 0
-    },
-    [ProductionPlanSortField.warehouseReadinessDate]: {
-      sortField: ProductionPlanSortField.warehouseReadinessDate,
-      sortDesc: undefined,
-      number: 0
-    }
-  } as Record<
-    ProductionPlanSortField,
-    ITableSortThItemWithNumber<ProductionPlanSortField>
-  >
 });
 
 /**

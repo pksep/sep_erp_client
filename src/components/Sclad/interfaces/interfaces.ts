@@ -88,7 +88,13 @@ export interface IDeliverieToIzed {
   };
 }
 
-export interface IParentStockOrderItem extends ModelStockOrderItem {
+export interface IStockOrderItemWithRequiredReadinessTime
+  extends ModelStockOrderItem {
+  requiredReadinessTime?: string | null;
+}
+
+export interface IParentStockOrderItem
+  extends IStockOrderItemWithRequiredReadinessTime {
   countPerStockOrderItem: number;
   deficitByStockOrderItem: number;
   relativeId: number;
@@ -97,7 +103,7 @@ export interface IParentStockOrderItem extends ModelStockOrderItem {
 
 export interface IShipmentsAndOrdersResponse {
   shipments?: any[];
-  stock_orders_items?: ModelStockOrderItem[];
+  stock_orders_items?: IStockOrderItemWithRequiredReadinessTime[];
   parents_stock_orders_items?: IParentStockOrderItem[];
 }
 

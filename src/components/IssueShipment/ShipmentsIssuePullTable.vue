@@ -122,6 +122,30 @@
                 Статус
               </YTableTh>
 
+              <YTableTh
+                class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-StartTime"
+                width="105"
+                :data-testid="`${props.dataTestid}-Thead-StartTime`"
+              >
+                Начало работ
+              </YTableTh>
+
+              <TableThSort
+                v-model="
+                  state.sortedThColumns[
+                    ProductionPlanSortField.calculateNeedsTime
+                  ].sortDesc
+                "
+                class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-PlanReadiness"
+                width="150"
+                :data-testid="`${props.dataTestid}-Thead-PlanReadiness`"
+                @unmount-change="handleChangeSortTh"
+              >
+                Расчётная дата изготовления
+              </TableThSort>
+
               <TableThSort
                 v-model="
                   state.sortedThColumns[
@@ -155,11 +179,25 @@
                 Дата фактической отгрузки
               </YTableTh>
 
+              <TableThSort
+                v-model="
+                  state.sortedThColumns[ProductionPlanSortField.productionDelay]
+                    .sortDesc
+                "
+                class="table-yui-kit__th colored"
+                data-tour-id="IssueShipment-Table-ExpirationMake"
+                width="150"
+                :data-testid="`${props.dataTestid}-Thead-ExpirationMake`"
+                @unmount-change="handleChangeSortTh"
+              >
+                Просрочка изготовления, ч
+              </TableThSort>
+
               <YTableTh
                 class="table-yui-kit__th colored"
-                data-tour-id="IssueShipment-Table-DateFactShipments"
+                data-tour-id="IssueShipment-Table-Comment"
                 width="130"
-                :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
+                :data-testid="`${props.dataTestid}-Thead-Comment`"
               >
                 Комментарии
               </YTableTh>
@@ -208,7 +246,7 @@
           <template #body>
             <template v-if="state.loader">
               <YTableRow v-for="l in 25" :key="l" class="shipments-table__row">
-                <YTableTd v-for="i in 19" :key="i" class="shipments-table__td">
+                <YTableTd v-for="i in 22" :key="i" class="shipments-table__td">
                   <YSkeleton class="shipments-table__skeleton" />
                 </YTableTd>
               </YTableRow>
@@ -414,6 +452,24 @@
                   </div>
                 </YTableTd>
 
+                <!-- Начало работ -->
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  :data-testid="`${props.dataTestid}-Tbody-StartTime${shipments.id}`"
+                  @click.stop
+                >
+                  {{ getLocalDateAndTime(shipments.start_time, true) }}
+                </YTableTd>
+
+                <!-- Расчётная дата изготовления -->
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  :data-testid="`${props.dataTestid}-Tbody-DatePlanReadiness${shipments.id}`"
+                  @click.stop
+                >
+                  {{ getLocalDateAndTime(shipments.calculateNeedsTime, true) }}
+                </YTableTd>
+
                 <!-- Дата плановой готовности склада -->
                 <YTableTd
                   class="table-yui-kit__td"
@@ -454,6 +510,19 @@
                         )
                       : '-'
                   }}
+                </YTableTd>
+
+                <!-- Просрочка изготовления, ч   -->
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  :class="{
+                    color_red: shipments?.productionDelay < 0,
+                    color_green: shipments?.productionDelay >= 0
+                  }"
+                  :data-testid="`${props.dataTestid}-Tbody-DateExpirationMake${shipments.id}`"
+                  @click.stop
+                >
+                  {{ getTimeHoursFromMinutes(shipments.productionDelay) }}
                 </YTableTd>
 
                 <!-- Комментарии -->
@@ -509,7 +578,7 @@
             </template>
 
             <YTableRow v-if="state.isPaginating" class="shipments-table__row">
-              <YTableTd v-for="i in 19" :key="i" class="shipments-table__td">
+              <YTableTd v-for="i in 22" :key="i" class="shipments-table__td">
                 <YSkeleton class="shipments-table__skeleton" />
               </YTableTd>
             </YTableRow>
@@ -521,7 +590,7 @@
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                :colspan="16"
+                :colspan="19"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
@@ -646,9 +715,12 @@ import {
 import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
-import { getTimeForRequest } from '@/utils/date/default-date';
+import {
+  getTimeForRequest,
+  getTimeHoursFromMinutes
+} from '@/utils/date/default-date';
 import { getTimeFromMinute } from '@/utils/time';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import { isClientError } from '@pksep/reqi';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
@@ -657,7 +729,7 @@ import useShipments from '@/api/shipments';
 import useSignal from '@/extensions/use-signal';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import type { ITableSortThItem } from '@/UI/interfaces/interfaces';
-import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
+import type { TCalculatedNeedTimeWarehouseReadinessDelaySortField } from '@/utils/interface/sorting';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -755,10 +827,20 @@ const state = reactive({
     [ProductionPlanSortField.warehouseReadinessDate]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.warehouseReadinessDate
+    },
+
+    [ProductionPlanSortField.calculateNeedsTime]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.calculateNeedsTime
+    },
+
+    [ProductionPlanSortField.productionDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.productionDelay
     }
   } as Record<
-    TWarehouseReadinessSortField,
-    ITableSortThItem<TWarehouseReadinessSortField>
+    TCalculatedNeedTimeWarehouseReadinessDelaySortField,
+    ITableSortThItem<TCalculatedNeedTimeWarehouseReadinessDelaySortField>
   >
 });
 

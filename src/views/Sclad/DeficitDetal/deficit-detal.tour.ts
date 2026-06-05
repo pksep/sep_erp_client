@@ -26,6 +26,16 @@ export const deficitdetalTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="DeficitDetal-Filters-Discontinued"]'
+    },
+    content: {
+      title: 'Снято с производства',
+      description:
+        'Переключатель сохраняет в адресной строке признак отображения деталей, снятых с производства.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="DeficitDetal-Search"]' },
     content: {
       title: 'Поиск',

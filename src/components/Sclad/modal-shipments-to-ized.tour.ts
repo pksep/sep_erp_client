@@ -197,6 +197,17 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-RequiredTime"]'
+    },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Warehouse"]'
     },
     content: {
@@ -289,6 +300,16 @@ export const modalShipmentsToIzedTour: TourStep[] = [
     content: {
       title: 'Дата заказа',
       description: 'Дата создания заказа на склад.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-RequiredTime"]'
+    },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
     }
   },
   // 18. Столбец «Дата плановой готовности склада»
