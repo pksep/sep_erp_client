@@ -466,7 +466,7 @@ const useMetalloworkingTableOperation = (
       worked: getTimeFromMinute(
         workingForMarks(item.current, item.current.marks)
       ),
-      workpiece: item.entity?.mat_za_obj?.name || 'Нет заготовки',
+      material: item.entity?.mat_za_obj,
       prevOperation: item.before ? getShortOperation(item, item.before) : null,
       nextOperation: item.after ? getShortOperation(item, item.after) : null,
       statusBadgesType
