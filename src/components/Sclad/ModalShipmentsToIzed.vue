@@ -946,6 +946,7 @@ import {
   ModelMaterialShipmentsResponse,
   ModelStockOrder,
   ModelStockOrderItem,
+  ModuleInclude,
   moreMinusNum
 } from '@pksep/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
@@ -1380,14 +1381,14 @@ const computedShipments = async (): Promise<void> => {
         {
           state.izdels = await productStore.getAllProductById({
             id: props.id,
-            modelsInclude: []
+            modelsInclude: [ModuleInclude.shipments]
           });
           const result = await productStore.fetchGetShipmentsAndOrders(
             props.id
           );
 
           WI = result?.stock_orders_items || [];
-          state.shipmentsList = result?.shipments || [];
+          state.shipmentsList = state.izdels?.shipments || [];
           recalculateParentScladOrders(null);
         }
         break;
