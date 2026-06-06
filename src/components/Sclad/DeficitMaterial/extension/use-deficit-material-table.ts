@@ -12,14 +12,17 @@ import {
 } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import useFilters from '@/extensions/filters/use-filter';
 import { ISwtichItem } from '@/extensions/interface/interface';
+import useSignal from '@/extensions/use-signal';
 import { useEdizmStore } from '@/stores/edizm';
 import { useShipmentStore } from '@/stores/shipments';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
+import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import type { TWarehouseReadinessSortField } from '@/utils/interface/sorting';
 import { handleScroll } from '@/utils/pagination';
 import { $tt } from '@/utils/translate';
+import { isClientError } from '@pksep/reqi';
 import {
   enumDeficit,
   EnumEntityDeliveryItem,
@@ -60,6 +63,7 @@ const useDeficitMaterialTable = (
   const { setQueries } = useFilters();
   const shipmentStore = useShipmentStore();
   const { fetchAllShipmentsById } = useShipments();
+  const { createUpdateDataSignal, signal } = useSignal();
 
   const { allEdizm } = storeToRefs(storeMeasurements);
 
@@ -270,91 +274,115 @@ const useDeficitMaterialTable = (
   const fetchMaterials = async (): Promise<
     IResponseRowsPagination<ModelMaterial>
   > => {
-    let materialIds = [];
-    let shipmentIds = null;
+    try {
+      let materialIds = [];
+      let shipmentIds = null;
 
-    if (state.selectedTypeOrder === OrderTypeEnum.buyer) {
-      const shipmentsList = shipmentStore.getShipments;
+      if (state.selectedTypeOrder === OrderTypeEnum.buyer) {
+        const shipmentsList = shipmentStore.getShipments;
 
-      // Если данные не подгружены, но фильтры переданы, то подгружаем значения для фильтров отдельно
-      // Для ситуаций с сохраненными фильтрами
-      if (!shipmentsList.length && state.shipmentsIds.length) {
-        const promises = [];
+        // Если данные не подгружены, но фильтры переданы, то подгружаем значения для фильтров отдельно
+        // Для ситуаций с сохраненными фильтрами
+        if (!shipmentsList.length && state.shipmentsIds.length) {
+          const promises = [];
 
-        state.shipmentsIds.forEach(id => {
-          promises.push(
-            (async () => {
-              const shipments = await fetchAllShipmentsById(id);
+          state.shipmentsIds.forEach(id => {
+            promises.push(
+              (async () => {
+                const shipments = await fetchAllShipmentsById(id);
 
-              if (shipments) {
-                shipmentsList.push(shipments);
-              }
-            })()
-          );
-        });
+                if (shipments) {
+                  shipmentsList.push(shipments);
+                }
+              })()
+            );
+          });
 
-        await Promise.all(promises);
+          await Promise.all(promises);
+        }
+
+        materialIds = shipmentsList
+          .filter(
+            shipment =>
+              state.shipmentsIds.includes(shipment.id) && shipment.materials
+          )
+          .flatMap(shipment => shipment.materials)
+          .map(material => material.id);
+
+        shipmentIds = state.shipmentsIds;
+
+        if (state.shipmentsIds.length && !materialIds.length) {
+          clearPagination();
+          return null;
+        }
       }
 
-      materialIds = shipmentsList
-        .filter(
-          shipment =>
-            state.shipmentsIds.includes(shipment.id) && shipment.materials
-        )
-        .flatMap(shipment => shipment.materials)
-        .map(material => material.id);
+      const fetch = async (): Promise<
+        IResponseRowsPagination<ModelMaterial>
+      > => {
+        const typeMaterialIds = state.entityTypeId ? [state.entityTypeId] : [];
+        const subTypeMaterialIds = state.entitySubtypeId
+          ? [state.entitySubtypeId]
+          : [];
 
-      shipmentIds = state.shipmentsIds;
+        signal.value = createUpdateDataSignal();
 
-      if (state.shipmentsIds.length && !materialIds.length) {
-        clearPagination();
-        return null;
+        const result = await fetchDeficitMaterial(
+          {
+            statusWorking: state.selectedStatusWorking,
+            statusDeficit: enumDeficit.all,
+            shipmentIds,
+            materialIds,
+            typeMaterialIds,
+            subTypeMaterialIds,
+            searchString: state.searchValue,
+            page: state.page,
+            sort: state.sortedThColumns.filter(
+              column => column.sortDesc !== undefined
+            )
+          },
+          signal.value
+        );
+
+        if (signal.value.aborted) return;
+
+        await loadMeasurements();
+
+        if (signal.value.aborted) return;
+
+        state.originItems = state.originItems.concat(
+          JSON.parse(JSON.stringify(result.rows))
+        );
+
+        state.items = state.items.concat(
+          result.rows.map(getTableMaterialDeficitItem)
+        );
+        state.itemsTotalCount = result.count;
+
+        state.loader = false;
+
+        return result;
+      };
+
+      let res: IResponseRowsPagination<ModelMaterial>;
+
+      if (options?.decorators?.fetch) {
+        res = await options.decorators.fetch(fetch)();
+      } else {
+        res = await fetch();
       }
+
+      return res;
+    } catch (error) {
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+        state.loader = false;
+
+        return;
+      }
+
+      throw error;
     }
-
-    const fetch = async (): Promise<IResponseRowsPagination<ModelMaterial>> => {
-      const typeMaterialIds = state.entityTypeId ? [state.entityTypeId] : [];
-      const subTypeMaterialIds = state.entitySubtypeId
-        ? [state.entitySubtypeId]
-        : [];
-
-      const result = await fetchDeficitMaterial({
-        statusWorking: state.selectedStatusWorking,
-        statusDeficit: enumDeficit.all,
-        shipmentIds,
-        materialIds,
-        typeMaterialIds,
-        subTypeMaterialIds,
-        searchString: state.searchValue,
-        page: state.page,
-        sort: state.sortedThColumns.filter(
-          column => column.sortDesc !== undefined
-        )
-      });
-
-      state.originItems = state.originItems.concat(
-        JSON.parse(JSON.stringify(result.rows))
-      );
-
-      await loadMeasurements();
-
-      state.items = state.items.concat(
-        result.rows.map(getTableMaterialDeficitItem)
-      );
-      state.itemsTotalCount = result.count;
-
-      return result;
-    };
-
-    let res: IResponseRowsPagination<ModelMaterial>;
-
-    if (options?.decorators?.fetch) {
-      res = await options.decorators.fetch(fetch)();
-    } else {
-      res = await fetch();
-    }
-
-    return res;
   };
 
   const paginationFetch = async (): Promise<void> => {

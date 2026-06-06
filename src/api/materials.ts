@@ -19,10 +19,14 @@ const useMaterials = () => {
    * @returns
    */
   const fetchDeficitMaterial = async (
-    dto: GetMaterialDeficitDto
+    dto: GetMaterialDeficitDto,
+    signal?: AbortSignal
   ): Promise<IResponseRowsPagination<ModelMaterial>> => {
     const result = await serverApi.post('/material/deficits', dto, {
-      parsed: true
+      parsed: true,
+      requset: {
+        signal
+      }
     });
 
     return result;

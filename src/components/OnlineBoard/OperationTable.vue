@@ -936,8 +936,6 @@ const renderOperationListCell = (data: OperationRenderData): VNodeChild =>
 const visibleItems = computed<OperationColumn[]>(() => {
   const items: OperationColumn[] = [];
 
-  console.log(visibleColumns.value);
-
   for (const item of visibleColumns.value) {
     // switch задает ширину, заголовок и render для каждой поддержанной колонки.
     switch (item) {
