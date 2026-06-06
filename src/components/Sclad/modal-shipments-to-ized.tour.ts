@@ -177,6 +177,26 @@ export const modalShipmentsToIzedTour: TourStep[] = [
   },
   {
     attachTo: {
+      element:
+        '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-ParentDesignation"]'
+    },
+    content: {
+      title: 'Обозначение',
+      description: 'Обозначение сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-ParentName"]'
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование сущности.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Number"]'
     },
     content: {

@@ -98,6 +98,8 @@ export interface IParentStockOrderItem
   countPerStockOrderItem: number;
   deficitByStockOrderItem: number;
   relativeId: number;
+  relativeDesignation?: string | null;
+  relativeName?: string | null;
   relativeType: IzdType;
 }
 

@@ -14,6 +14,7 @@ import {
 import { ProductTypeEnum } from '@/utils/enums';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
+  DetalWorkpieceCharacteristics,
   IzdType,
   ModelOperation,
   ModelProductionTask,
@@ -60,6 +61,11 @@ export interface IExecutiveTableItem {
   image?: string;
   designation: string;
   name: string;
+  material?: {
+    name: string;
+    id: number;
+    characteristics: DetalWorkpieceCharacteristics;
+  };
   dateShipment: string;
   dateExecution: string;
   countByProductionTask: number;
@@ -116,6 +122,11 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   deltaTime: string;
   operations: number;
   calculateNeedsTime?: string;
+  material?: {
+    name: string;
+    id: number;
+    characteristics: DetalWorkpieceCharacteristics;
+  };
   calculatedCreateTime?: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
