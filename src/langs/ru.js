@@ -801,7 +801,7 @@ export default {
         requiredTime: 'Требуемое время готовности',
         datePlane: 'Дата плановой отгрузки',
         warehouseReadinessDate: 'Дата плановой готовности склада',
-        countProduct: 'Кол-во изделий на заказ',
+        countProduct: 'Кол-во на заказ',
         countTask: 'Кол-во на заказ',
         deficit: 'Дефицит на заказ',
         arrivedOnOrder: 'Оприходавано по заказу',
@@ -810,7 +810,9 @@ export default {
         countDelivery: 'Кол-во материалов на заказ',
         shippedDelivery: 'Оприходавано по заказу',
         provider: 'Поставщик',
-        measurementUnit: 'ЕИ'
+        measurementUnit: 'ЕИ',
+        parentName: 'Наименование',
+        parentDesignation: 'Обозначение'
       }
     },
     info: {
