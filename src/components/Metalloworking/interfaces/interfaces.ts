@@ -4,6 +4,7 @@ import {
   ModelDetal,
   ModelDocuments,
   ModelMarks,
+  ModelMaterial,
   ModelOperation,
   OrderTypeEnum,
   ProductionPlanSortField,
@@ -90,7 +91,7 @@ export interface IMetalloworkingTableOperationItem {
   childrenCalculateNeedsTime?: string | Date | null;
   dateShipment: string;
   parametrs: DetalWorkpieceCharacteristics;
-  workpiece: string;
+  material?: ModelMaterial;
   operations: number;
   operationsArr: ModelOperation[];
   prevOperation?: IShortOperationItem | null;

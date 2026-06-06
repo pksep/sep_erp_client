@@ -111,9 +111,9 @@
       <col
         style="width: 150px"
         :class="{
-          'no-print': !selectedColumns.has('workpiece')
+          'no-print': !selectedColumns.has('material')
         }"
-        :data-testid="`${props.dataTestid}-Table-ColumnWorkpiece`"
+        :data-testid="`${props.dataTestid}-Table-Columnmaterial`"
       />
 
       <!-- Операции -->
@@ -400,9 +400,8 @@
         <YTableTh
           class="table-operation-new__th table-operation-new__th_workpiece"
           :class="{
-            'table-operation-new__th_selected':
-              selectedColumns.has('workpiece'),
-            'no-print': !selectedColumns.has('workpiece')
+            'table-operation-new__th_selected': selectedColumns.has('material'),
+            'no-print': !selectedColumns.has('material')
           }"
           :data-testid="`${props.dataTestid}-ThWorkpiece-Element-Modifier`"
         >
@@ -823,11 +822,13 @@
           <YTableTd
             class="table-operation-new__td"
             :class="{
-              'no-print': !selectedColumns.has('workpiece')
+              'no-print': !selectedColumns.has('material'),
+              link: item.material
             }"
             :data-testid="`${props.dataTestid}-TdWorkpiece-${item.id}`"
+            @click="handleClickMaterial(item)"
           >
-            {{ item.workpiece }}
+            {{ item.material?.name }}
           </YTableTd>
 
           <!-- Операции -->
@@ -1118,6 +1119,12 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalMaterialInformation
+          :id="state.selectedId"
+          :open="state.isShowMaterialModal"
+          @unmount-close="unmountCloseModal"
+        />
+
         <ModalMark
           :id="state?.selectedMetalloworkingId"
           :data-testid="`${props.dataTestid}-ModalMark-Element-Modifier`"
@@ -1177,6 +1184,7 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -1237,6 +1245,7 @@ const state = reactive<{
   isShowOrderModal: boolean;
   isShowDescription: boolean;
   isShowMarkModal: boolean;
+  isShowMaterialModal: boolean;
   isTotalSelect: boolean;
   items: IMetalloworkingTableOperationItemWithAction[];
   keyModal: number;
@@ -1246,6 +1255,7 @@ const state = reactive<{
   selectedDocuments: ModelDocuments[];
   selectedShipmentId: number | null;
   selecteOperationId: number | null;
+  selectedId: number | null;
   selecteTypeOperationId: number | null;
   searchValue: string;
   sortThColumns: Record<
@@ -1260,10 +1270,12 @@ const state = reactive<{
   isShowOrderModal: false,
   isShowDescription: false,
   isShowMarkModal: false,
+  isShowMaterialModal: false,
   isTotalSelect: false,
   items: [],
   keyModal: 0,
   selectedDetalId: null,
+  selectedId: null,
   selectedShipmentId: null,
   selectedDocuments: [],
   selectedMetalloworkingId: null,
@@ -1312,7 +1324,9 @@ const unmountCloseModal = (): void => {
   state.isShowOrderModal = false;
   state.isShowDescription = false;
   state.isShowMarkModal = false;
+  state.isShowMaterialModal = false;
   state.selectedDetalId = null;
+  state.selectedId = null;
   state.selectedMetalloworkingId = null;
   state.selectedShipmentId = null;
   state.selectedDocuments = [];
@@ -1340,6 +1354,14 @@ const handleTotalSelect = (isSelected: boolean): void => {
   });
 
   unmountSelect();
+};
+
+const handleClickMaterial = (
+  item: IMetalloworkingTableOperationItemWithAction
+): void => {
+  if (!item.material && !item.material.id) return;
+  state.selectedId = item.material.id;
+  state.isShowMaterialModal = true;
 };
 
 const handleSelect = (

@@ -272,6 +272,13 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalMaterialInformation
+          :id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalMaterialInformation`"
+          :open="state.isShowMaterialModal"
+          @unmount-close="unmountCloseModal"
+        />
+
         <ModalOperationPathMetaloworking
           :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
           :metaloworking-id="state.selectedId"
@@ -322,12 +329,7 @@
 </template>
 
 <script setup lang="ts">
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalInformation from '@/components/Equipment/ModalInformation.vue';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import TableZag from '@/components/Metalloworking/TableZag.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
   IExecutiveEquipmentEmit,
@@ -335,9 +337,6 @@ import {
   IExecutiveTableItem,
   IExecutiveTableProps
 } from '@/components/ProductionTask/interface';
-import ModalOperationByPt from '@/components/ProductionTask/ModalOperationByPt.vue';
-import ModalMark from '@/components/Sclad/ModalMark.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import usePopover from '@/extensions/popover/use-popover';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
@@ -362,6 +361,7 @@ import {
 } from '@pksep/zod-shared';
 import {
   computed,
+  defineAsyncComponent,
   h,
   reactive,
   useTemplateRef,
@@ -369,7 +369,6 @@ import {
   watch
 } from 'vue';
 import draggableComponent from 'vuedraggable';
-import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
@@ -392,6 +391,54 @@ import {
   ITableHeaderRenderData,
   ITableSortItem
 } from '@/UI/interfaces/interfaces';
+
+const ModalOperationPath = defineAsyncComponent(
+  () => import('@/components/Assembly/ModalOperationPath.vue')
+);
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
+
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+
+const ModalInformation = defineAsyncComponent(
+  () => import('@/components/Equipment/ModalInformation.vue')
+);
+
+const ModalOperationPathMetaloworking = defineAsyncComponent(
+  () =>
+    import('@/components/Metalloworking/ModalOperationPathMetaloworking.vue')
+);
+
+const ModalOperationByPt = defineAsyncComponent(
+  () => import('@/components/ProductionTask/ModalOperationByPt.vue')
+);
+
+const ModalMark = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalMark.vue')
+);
+
+const ModalShipmentsToIzed = defineAsyncComponent(
+  () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
+);
+
+const ModalProductionTaskByParents = defineAsyncComponent(
+  () =>
+    import(
+      '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue'
+    )
+);
+
+const ModalMaterialInformation = defineAsyncComponent(
+  () => import('@/components/Materials/ModalMaterialInformation.vue')
+);
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -433,6 +480,7 @@ const state = reactive<{
   isShowPTByParentModal: boolean;
   isShowOrdersModal: boolean;
   isShowEquipmentModal: boolean;
+  isShowMaterialModal: boolean;
   isShowMarkModal: boolean;
   isShowOperationByPtModal: boolean;
   oldPositions: IExecutiveTableItem[];
@@ -450,6 +498,7 @@ const state = reactive<{
   isShowPTByParentModal: false,
   isShowOrdersModal: false,
   isShowEquipmentModal: false,
+  isShowMaterialModal: false,
   isShowMarkModal: false,
   isShowOperationByPtModal: false,
   selectedMarkItem: null,
@@ -485,6 +534,9 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.image]: 'executive-table__th_image',
   [tablesEnumConfig.designation]: 'executive-table__th_designation',
   [tablesEnumConfig.name]: 'executive-table__th_name',
+  [tablesEnumConfig.material]: 'executive-table__th_material',
+  [tablesEnumConfig.workpieceParameters]:
+    'executive-table__th_workpiece-parameters',
   [tablesEnumConfig.startTime]: 'executive-table__th_startTime',
   [tablesEnumConfig.calculatedCreateTime]: 'executive-table__th_required-time',
   [tablesEnumConfig.calculateNeedsTime]: 'executive-table__th_calculated-date',
@@ -872,6 +924,28 @@ const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
         },
         () => data.item.name
       )
+  );
+};
+
+/**
+ * Рендерит ячейку параметров заготовки.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки параметров заготовки.
+ */
+const renderWorkpieceParametersCell = (data: ExecutiveEquipmentRenderData) => {
+  return h(
+    TableTd,
+    {
+      class: 'executive-table__td center',
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-WorkpieceParameters`
+    },
+    () =>
+      data.item.material
+        ? h(TableZag, {
+            // TableZag выводит только существующие параметры заготовки.
+            characteristics: data.item.material.characteristics
+          })
+        : h('div', '-')
   );
 };
 
@@ -1283,6 +1357,48 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           width: 200,
           dataTestId: 'ExecutiveTable-Th-Name',
           render: renderNameCell
+        });
+        break;
+
+      case tablesEnumConfig.material:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderEquipmentHeader(
+              data,
+              'Заготовка',
+              'ExecutiveTable-Th-Material'
+            ),
+          width: 150,
+          dataTestId: 'ExecutiveTable-Th-Material',
+          render: (data: ExecutiveEquipmentRenderData) =>
+            h(
+              TableTd,
+              {
+                class: [
+                  'executive-table__td center',
+                  { link: Boolean(data.item.material?.id) }
+                ],
+                'data-testid': `${props.dataTestid}-Row${data.item.id}-Material`,
+                onClick: () => handleClickOnMaterial(data.item)
+              },
+              () => data.item.material?.name || '-'
+            )
+        });
+        break;
+
+      case tablesEnumConfig.workpieceParameters:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderEquipmentHeader(
+              data,
+              'Параметры заготовки',
+              'ExecutiveTable-Th-WorkpieceParameters'
+            ),
+          width: 270,
+          dataTestId: 'ExecutiveTable-Th-WorkpieceParameters',
+          render: renderWorkpieceParametersCell
         });
         break;
 
@@ -1834,6 +1950,7 @@ const unmountCloseModal = (): void => {
   state.isShowAssembleOperationModal = false;
   state.isShowOrdersModal = false;
   state.isShowEquipmentModal = false;
+  state.isShowMaterialModal = false;
   state.isShowMarkModal = false;
   state.isShowOperationByPtModal = false;
   state.isShowPTByParentModal = false;
@@ -1844,6 +1961,21 @@ const unmountCloseModal = (): void => {
   state.selectedEntityId = null;
   state.selecteEntityType = null;
   state.selectProductionTaskId = null;
+};
+
+/**
+ * Обрабатывает клик по заготовке.
+ * @param item - Строка производственного задания.
+ */
+const handleClickOnMaterial = (item: IExecutiveTableItem): void => {
+  // Без id материала модальное окно открыть нельзя.
+  if (!item.material?.id) return;
+
+  // Сохраняем id материала для модального окна.
+  state.selectedId = item.material.id;
+
+  // Открываем модальное окно материала.
+  state.isShowMaterialModal = true;
 };
 
 const handleClickName = (item: IExecutiveTableItem): void => {
