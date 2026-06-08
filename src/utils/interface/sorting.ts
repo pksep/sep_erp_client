@@ -30,4 +30,5 @@ export type TCalculatedNeedTimeWarehouseReadinessDelaySortField = Extract<
   | ProductionPlanSortField.warehouseReadinessDate
   | ProductionPlanSortField.calculateNeedsTime
   | ProductionPlanSortField.productionDelay
+  | ProductionPlanSortField.startTimeDelay
 >;

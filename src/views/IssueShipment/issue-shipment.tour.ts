@@ -148,6 +148,26 @@ export const issueShipmentTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-ComplectataionReadiness"]'
+    },
+    content: {
+      title: 'Готовность к комплектации',
+      description:
+        'Дата готовности комплектующих для передачи заказа на комплектацию.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-StartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ',
+      description:
+        'Отклонение времени начала работ от требуемого срока, отображается в часах.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="IssueShipment-Table-DatePlannedLoad"]'
     },
     content: {
