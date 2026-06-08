@@ -530,10 +530,7 @@ watch(
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
       ],
-      [
-        tablesEnumConfig.startTimeDelay,
-        ProductionPlanSortField.startTimeDelay
-      ],
+      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay],
       [
         tablesEnumConfig.orderedByProduction,
         ProductionPlanSortField.orderedByProduction

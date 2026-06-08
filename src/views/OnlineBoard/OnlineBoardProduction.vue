@@ -621,10 +621,7 @@ watch(
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
       ],
-      [
-        tablesEnumConfig.startTimeDelay,
-        ProductionPlanSortField.startTimeDelay
-      ]
+      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
     ];
 
     // Если активная сортировка не изменилась, повторный запрос не нужен.
