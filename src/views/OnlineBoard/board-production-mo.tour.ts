@@ -177,6 +177,16 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description:
+        'Требуемая дата готовности – Расчётная дата изготовления.'
+    }
+  },
+  {
+    attachTo: {
       element:
         '[data-tour-id="OperationTableProductionMO-thEditProductionTaskMO"]'
     },
@@ -302,6 +312,8 @@ export const boardProductionMOColumnTourSelectors: Partial<
     '[data-tour-id="OperationTableProductionMO-thUrgencyDate"]',
   [tablesEnumConfig.calculateNeedsTime]:
     '[data-tour-id="OperationTableProductionMO-thPlanDate"]',
+  [tablesEnumConfig.productionDelay]:
+    '[data-tour-id="OperationTableProductionMO-thProductionDelay"]',
   [tablesEnumConfig.deficitByProductionTask]:
     '[data-tour-id="OperationTableProductionMO-thNeedDeficitCount"]',
   [tablesEnumConfig.orderedByProduction]:
