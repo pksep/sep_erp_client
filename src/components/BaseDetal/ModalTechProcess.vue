@@ -128,7 +128,9 @@
                   }"
                   :data-testid="`${props.dataTestid}-Tbody-DragAndDrop${operation.id}`"
                 >
-                  <YIcon color="var(--text-light-color)" name="move" />
+                  <div class="drag-handle__content">
+                    <YIcon color="var(--text-light-color)" name="move" />
+                  </div>
                 </td>
                 <td
                   class="table-yui-kit__td table-yui-kit__td-center"
@@ -975,6 +977,21 @@ table.table-yui-kit .table-yui-kit__td_no-eclipse {
 .drag-handle {
   color: var(--border-color);
   cursor: default;
+  padding: 0 !important;
+  position: relative;
+  vertical-align: middle;
+}
+
+.drag-handle__content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drag-handle__content :deep(svg) {
+  flex-shrink: 0;
 }
 
 .drag-handle_active {
