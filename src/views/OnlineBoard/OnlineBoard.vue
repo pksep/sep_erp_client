@@ -533,6 +533,81 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
   });
 });
 
+/**
+ * Сбрасывает активную сортировку у скрытых колонок.
+ * @param checkedColumns - Связки видимой колонки и поля сортировки.
+ * @returns true, если хотя бы одна сортировка была сброшена.
+ */
+const resetHiddenColumnsSort = (
+  checkedColumns: [tablesEnumConfig, ProductionPlanSortField][]
+): boolean => {
+  // Флаг нужен, чтобы не перезагружать таблицу без изменения сортировки.
+  let hasChanges = false;
+
+  checkedColumns.forEach(([column, sortField]) => {
+    // Если колонка видима, ее сортировку оставляем без изменений.
+    if (visibleColumns.value.includes(column)) return;
+
+    const sortItem = state.sortThColumns.find(item => {
+      // Ищем состояние сортировки, связанное со скрытой колонкой.
+      return item.sortField === sortField;
+    });
+
+    // Неактивная сортировка не влияет на запрос и не требует перезагрузки.
+    if (!sortItem || sortItem.sortDesc === undefined) return;
+
+    // Скрытая колонка не должна оставаться активным sortField в запросе.
+    sortItem.sortDesc = undefined;
+
+    // Отмечаем, что после сброса нужен новый запрос первой страницы.
+    hasChanges = true;
+  });
+
+  return hasChanges;
+};
+
+watch(
+  visibleColumns,
+  async () => {
+    const checkedColumns: [tablesEnumConfig, ProductionPlanSortField][] = [
+      [
+        tablesEnumConfig.calculateNeedsTime,
+        ProductionPlanSortField.calculateNeedsTime
+      ],
+      [
+        tablesEnumConfig.calculatedCreateTime,
+        ProductionPlanSortField.calculatedCreateTime
+      ],
+      [
+        tablesEnumConfig.orderedByProduction,
+        ProductionPlanSortField.orderedByProduction
+      ],
+      [
+        tablesEnumConfig.warehouseReadinessDate,
+        ProductionPlanSortField.warehouseReadinessDate
+      ]
+    ];
+
+    // Если активная сортировка не изменилась, повторный запрос не нужен.
+    if (!resetHiddenColumnsSort(checkedColumns)) return;
+
+    // После сброса сортировки всегда возвращаемся на первую страницу.
+    state.page = 0;
+
+    // До первичной инициализации фильтров запрос выполнять нельзя.
+    if (!state.filters) return;
+
+    // Показываем loader на время повторной загрузки таблицы.
+    state.isLoading = true;
+
+    // Обновляем данные без скрытого sortField в параметрах запроса.
+    state.items = await unmountRefreshFilter();
+  },
+  {
+    deep: true
+  }
+);
+
 const orderedOnlineBoardTour = computed(() =>
   createOrderedTour({
     columnSelectors: onlineBoardColumnTourSelectors,

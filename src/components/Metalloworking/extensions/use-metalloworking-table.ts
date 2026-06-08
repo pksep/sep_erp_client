@@ -206,6 +206,11 @@ const useMetalloworkinTable = (options?: {
       {
         sortField: ProductionPlanSortField.orderedByProduction,
         sortDesc: undefined
+      },
+
+      {
+        sortField: ProductionPlanSortField.productionDelay,
+        sortDesc: undefined
       }
     ]
   });
@@ -321,6 +326,56 @@ const useMetalloworkinTable = (options?: {
       .filter(item => item.isShow)
       .map(item => item.columnName);
   });
+
+  watch(
+    visibleColumns,
+    async () => {
+      const checkedColumns: [tablesEnumConfig, ProductionPlanSortField][] = [
+        [
+          tablesEnumConfig.calculateNeedsTime,
+          ProductionPlanSortField.calculateNeedsTime
+        ],
+        [
+          tablesEnumConfig.calculatedCreateTime,
+          ProductionPlanSortField.calculatedCreateTime
+        ],
+        [
+          tablesEnumConfig.orderedByProduction,
+          ProductionPlanSortField.orderedByProduction
+        ],
+        [
+          tablesEnumConfig.productionDelay,
+          ProductionPlanSortField.productionDelay
+        ]
+      ];
+
+      let changes = 0;
+      for (const [column, sortType] of checkedColumns) {
+        if (!visibleColumns.value.includes(column)) {
+          const sortItem = state.sortThColumns.find(
+            item => item.sortField === sortType
+          );
+
+          if (sortItem && sortItem.sortDesc !== undefined) {
+            sortItem.sortDesc = undefined;
+            changes += 1;
+          }
+        }
+      }
+
+      if (changes === 0) return;
+
+      clearPagination();
+      state.isCanWatch = false;
+      state.shipmentsIds = [];
+      state.stockIds = [];
+      await fetchOrderPagination();
+      state.isCanWatch = true;
+    },
+    {
+      deep: true
+    }
+  );
 
   watch(
     () => configTables.value?.metalworking,
