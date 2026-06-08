@@ -148,16 +148,6 @@ const {
   unmountDeleteStockOrderItem
 } = useDeficitDetalTable({
   decorators: {
-    fetch: <T extends (...args: any[]) => Promise<any>>(calle: T) => {
-      return async (...args: Parameters<T>): Promise<ReturnType<T>> => {
-        try {
-          return await calle(...args);
-        } finally {
-          stateDeficitDetalTable.loader = false;
-        }
-      };
-    },
-
     clearPagination: <T extends () => void>(func: T) => {
       return () => {
         func();

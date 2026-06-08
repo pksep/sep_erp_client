@@ -30,7 +30,7 @@
           data-testid="OnlineBoard-operationTable"
           :is-loading="state.loader"
           :is-paginating="state.isPaginating"
-          :items="state.getOnlineBoardItems"
+          :items="state.items"
           :page="state.page"
           :search-string="state.searchString"
           :selected-columns="state.selectedColumns"
@@ -84,7 +84,6 @@
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, onUnmounted, reactive, watch } from 'vue';
-import { useProductionTaskStore } from '@/stores/production-task';
 import {
   metalDeficitByAssembleTableConfig,
   ModelOperation,
@@ -121,13 +120,15 @@ import { ITableSettingsItems } from '@/UI/Table/interface';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { TCalculatedCreatedAndNeedTimeProductionDelaySortField } from '@/utils/interface/sorting';
+import useProductionTask from '@/api/production-task';
+import useSignal from '@/extensions/use-signal';
 
-const productionTaskStore = useProductionTaskStore();
-const { clearOnlineBoardProductionMOItems } = productionTaskStore;
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 const { setQueries } = useFilters();
+const { fetchOnlineBoardProductionMO } = useProductionTask();
+const { signal, createUpdateDataSignal } = useSignal();
 
 const props = defineProps<{
   q?: string;
@@ -208,32 +209,37 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 11
   },
   {
+    label: 'Просрочка изготовления, ч',
+    field: tablesEnumConfig.productionDelay,
+    position: 12
+  },
+  {
     label: 'Операции (кол-во)',
     field: tablesEnumConfig.operationsLength,
-    position: 12
+    position: 13
   },
   {
     label: 'Операции',
     field: tablesEnumConfig.operationList,
-    position: 13
+    position: 14
   },
   {
     label: '1 шт',
     field: tablesEnumConfig.totalTimePerItem,
-    position: 14,
+    position: 15,
     rowspan: 3,
     disabled: true
   },
   {
     label: 'Все',
     field: tablesEnumConfig.totalTime,
-    position: 15,
+    position: 16,
     disabled: true
   },
   {
     label: 'Оставшиеся',
     field: tablesEnumConfig.totalRemainingTime,
-    position: 16,
+    position: 17,
     disabled: true
   }
 ];
@@ -253,7 +259,7 @@ const state = reactive<{
   searchString: string;
   filters: IFilterObject | null;
   keyOperationTable: string;
-  getOnlineBoardItems: any;
+  items: any[];
   itemReadyToComplectationIds: number[];
   itemsTotalCount: number;
   switchDefaulValue: string;
@@ -272,9 +278,7 @@ const state = reactive<{
   searchString: props.q || '',
   filters: null,
   keyOperationTable: uuidv4(),
-  getOnlineBoardItems: computed(
-    () => productionTaskStore.getOnlineBoardProductionMOItems
-  ),
+  items: [],
   itemReadyToComplectationIds: [],
   historySearch: null,
   loader: true,
@@ -298,6 +302,10 @@ const state = reactive<{
     },
     {
       sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.orderedByProduction,
       sortDesc: undefined
     }
   ]
@@ -430,6 +438,81 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     .map(item => item.columnName);
 });
 
+/**
+ * Сбрасывает активную сортировку у скрытых колонок.
+ * @param checkedColumns - Связки видимой колонки и поля сортировки.
+ * @returns true, если хотя бы одна сортировка была сброшена.
+ */
+const resetHiddenColumnsSort = (
+  checkedColumns: [tablesEnumConfig, ProductionPlanSortField][]
+): boolean => {
+  // Флаг нужен, чтобы не перезагружать таблицу без изменения сортировки.
+  let hasChanges = false;
+
+  checkedColumns.forEach(([column, sortField]) => {
+    // Если колонка видима, ее сортировку оставляем без изменений.
+    if (visibleColumns.value.includes(column)) return;
+
+    const sortItem = state.sortThColumns.find(item => {
+      // Ищем состояние сортировки, связанное со скрытой колонкой.
+      return item.sortField === sortField;
+    });
+
+    // Неактивная сортировка не влияет на запрос и не требует перезагрузки.
+    if (!sortItem || sortItem.sortDesc === undefined) return;
+
+    // Скрытая колонка не должна оставаться активным sortField в запросе.
+    sortItem.sortDesc = undefined;
+
+    // Отмечаем, что после сброса нужен новый запрос первой страницы.
+    hasChanges = true;
+  });
+
+  return hasChanges;
+};
+
+watch(
+  visibleColumns,
+  async () => {
+    const checkedColumns: [tablesEnumConfig, ProductionPlanSortField][] = [
+      [
+        tablesEnumConfig.calculateNeedsTime,
+        ProductionPlanSortField.calculateNeedsTime
+      ],
+      [
+        tablesEnumConfig.calculatedCreateTime,
+        ProductionPlanSortField.calculatedCreateTime
+      ],
+      [
+        tablesEnumConfig.productionDelay,
+        ProductionPlanSortField.productionDelay
+      ],
+      [
+        tablesEnumConfig.orderedByProduction,
+        ProductionPlanSortField.orderedByProduction
+      ]
+    ];
+
+    // Если активная сортировка не изменилась, повторный запрос не нужен.
+    if (!resetHiddenColumnsSort(checkedColumns)) return;
+
+    // После сброса сортировки всегда возвращаемся на первую страницу.
+    state.page = 0;
+
+    // До первичной инициализации фильтров запрос выполнять нельзя.
+    if (!state.filters) return;
+
+    // Показываем loader на время повторной загрузки таблицы.
+    state.loader = true;
+
+    // Компонент MO берет строки из store/computed, поэтому отдельно state.items не обновляем.
+    await unmountRefreshFilter();
+  },
+  {
+    deep: true
+  }
+);
+
 const orderedBoardProductionMOTour = computed(() =>
   createOrderedTour({
     columnSelectors: boardProductionMOColumnTourSelectors,
@@ -468,13 +551,28 @@ const unmountOpenOrderFilter = (open: boolean): void => {
   state.openOrderFilter = open;
 };
 
-const unmountRefreshFilter = async (filters?: IFilterObject) => {
+/**
+ * Загружает данные онлайн-доски МО по ПЗ сборки по текущим фильтрам.
+ * @param filters - Новые фильтры, если загрузка вызвана изменением фильтра.
+ * @returns Строки актуального запроса или null, если запрос был отменен.
+ */
+const unmountRefreshFilter = async (
+  filters?: IFilterObject
+): Promise<any[] | null> => {
   try {
+    const currentSignal = createUpdateDataSignal();
+
+    // Сохраняем signal, чтобы следующий запрос отменил текущий.
+    signal.value = currentSignal;
+
     if (filters) {
       state.filters = filters;
       state.keyOperationTable = uuidv4();
       state.page = 0;
     }
+
+    if (!state.filters) return [];
+
     state.historySearch = null;
 
     if (filters?.byOrder?.orderId) {
@@ -505,8 +603,9 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
       sort: state.sortThColumns.filter(item => item.sortDesc !== undefined)
     };
 
-    const res =
-      await productionTaskStore.fetchOnlineBoardProductionMOItems(parametrs);
+    const res = await fetchOnlineBoardProductionMO(parametrs, currentSignal);
+
+    if (currentSignal.aborted) return null;
 
     if (res) {
       state.itemsTotalCount = res.count;
@@ -515,8 +614,11 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
       state.totalTime = res.time?.totalTime;
       state.totalRemainingTime = res.time?.totalRemainingTime;
     }
+
+    return res?.rows || [];
   } finally {
     state.loader = false;
+    state.isPaginating = false;
   }
 };
 
@@ -526,14 +628,72 @@ const handleFilters = async (filters?: IFilterObject): Promise<void> => {
     state.filters = filters;
     syncQueries();
   }
-  await unmountRefreshFilter(filters);
+  const rows = await unmountRefreshFilter(filters);
+
+  if (rows) {
+    // Актуальный ответ первой страницы полностью заменяет строки таблицы.
+    state.items = rows;
+  }
 };
 
+/**
+ * Обновляет операции в локальных строках онлайн-доски МО.
+ * @param newOperations - Актуальные операции после изменения отметок.
+ * @param taskId - Id строки МО, пришедший из таблицы.
+ */
+const updateOnlineBoardMOItemOperation = (
+  newOperations: ModelOperation[],
+  taskId: number
+): void => {
+  // Без taskId невозможно найти строку для локального обновления.
+  if (!taskId) return;
+
+  const task = state.items.find(el => el.metalloworkingDetalId === taskId);
+
+  if (!task) return;
+
+  task.detalTechProcess.operations = task.detalTechProcess.operations.map(
+    operation => {
+      // Ищем обновленную операцию по id текущей операции.
+      const newOperation = newOperations.find(el => el.id === operation.id);
+
+      if (!newOperation) {
+        // Операции без изменений возвращаем новой ссылкой.
+        return {
+          ...operation
+        };
+      }
+
+      // marks используются таблицей для отображения выполненного количества.
+      operation.marks = newOperation.marks;
+
+      const markCreated = newOperation.marks.reduce((acc, mark) => {
+        // Забаненные отметки не участвуют в расчете выполнения.
+        if (!mark.ban) return (acc += mark.kol);
+
+        return acc;
+      }, 0);
+
+      return {
+        ...operation,
+        markCreated:
+          markCreated >= task.actualCount ? task.actualCount : markCreated
+      };
+    }
+  );
+};
+
+/**
+ * Обрабатывает событие изменения операций из таблицы МО.
+ * @param newOperations - Актуальные операции после изменения отметок.
+ * @param taskId - Id строки МО.
+ */
 const unmountChangeOperations = (
   newOperations: ModelOperation[],
   taskId: number
 ): void => {
-  productionTaskStore.updateOnlineBoardItemOperation(newOperations, taskId);
+  // Обновляем локальный state без обращения к Pinia-store.
+  updateOnlineBoardMOItemOperation(newOperations, taskId);
 };
 
 const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
@@ -583,12 +743,21 @@ const handleOpenSelectedVisible = (): void => {
   handleOpen();
 };
 
-const handleSearch = (q: string) => {
+/**
+ * Обновляет поисковую строку и перезагружает первую страницу.
+ * @param q - Строка поиска из таблицы.
+ */
+const handleSearch = async (q: string): Promise<void> => {
   state.searchString = q.trim();
   state.page = 0;
   state.loader = true;
   syncQueries();
-  unmountRefreshFilter();
+  const rows = await unmountRefreshFilter();
+
+  if (rows) {
+    // Поиск всегда загружает первую страницу заново.
+    state.items = rows;
+  }
 };
 
 /**
@@ -604,17 +773,30 @@ const unmountChangeSortTh = async (
   // При смене сортировки всегда возвращаем пользователя на первую страницу.
   state.page = 0;
   state.loader = true;
-  await unmountRefreshFilter();
+  const rows = await unmountRefreshFilter();
+
+  if (rows) {
+    // Новая сортировка полностью заменяет текущий список.
+    state.items = rows;
+  }
 };
 
+/**
+ * Загружает следующую страницу при скролле таблицы.
+ * @param event - Событие скролла из таблицы.
+ */
 const handlePaginate = (event: Event): void => {
   const paginationFetch = async () => {
     try {
       state.isPaginating = true;
       state.page++;
-      console.log(state.itemsTotalCount, state.getOnlineBoardItems);
 
-      await unmountRefreshFilter();
+      const rows = await unmountRefreshFilter();
+
+      if (rows) {
+        // Следующая страница добавляется к уже загруженным строкам.
+        state.items = state.items.concat(rows);
+      }
     } finally {
       state.isPaginating = false;
     }
@@ -624,7 +806,7 @@ const handlePaginate = (event: Event): void => {
     event,
     fetchFunction: paginationFetch,
     itemsCount: state.itemsTotalCount,
-    itemsLength: state.getOnlineBoardItems?.length || 0,
+    itemsLength: state.items?.length || 0,
     state: state,
     scrollElement: '.scroll-wrapper__slot'
   });
@@ -668,7 +850,7 @@ const printPage = () => {
 };
 
 onUnmounted(() => {
-  clearOnlineBoardProductionMOItems();
+  state.items = [];
 });
 </script>
 

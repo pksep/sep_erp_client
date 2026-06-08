@@ -55,7 +55,7 @@
         <YTableTh
           class="production-task-position-table__th production-task-position-table__th_planned-by-production-task"
         >
-          Запланировано по ПЗ
+          Запланиро-<br />вано по ПЗ
         </YTableTh>
 
         <YTableTh
@@ -594,17 +594,19 @@ th.production-task-position-table__th {
 }
 
 .production-task-position-table__th_number {
-  width: 70px;
+  width: 50px;
 }
 
-.production-task-position-table__th_image,
-.production-task-position-table__th_designation,
-.production-task-position-table__th_access-count {
+.production-task-position-table__th_image {
+  width: 120px;
+}
+
+.production-task-position-table__th_designation {
   width: 140px;
 }
 
 .production-task-position-table__th_name {
-  width: 230px;
+  width: 250px;
 }
 
 .production-task-position-table__th_number-order {
@@ -612,21 +614,34 @@ th.production-task-position-table__th {
 }
 
 .production-task-position-table__th_data-urgency,
-.production-task-position-table__th_date-shipment,
 .production-task-position-table__th_ordered,
 .production-task-position-table__th_operations,
-.production-task-position-table__th_deficit,
+.production-task-position-table__th_deficit {
+  width: 80px;
+}
+
 .production-task-position-table__th_my-quantity {
+  width: 90px;
+}
+
+.production-task-position-table__th_access-count {
+  width: 120px;
+}
+
+.production-task-position-table__th_date-shipment {
   width: 100px;
 }
 
 .production-task-position-table__th_planned-by-production-task {
-  width: 130px;
+  width: 100px;
 }
 
-.production-task-position-table__th_readness,
+.production-task-position-table__th_readness {
+  width: 100px;
+}
+
 .production-task-position-table__th_time-to-production {
-  width: 120px;
+  width: 110px;
 }
 
 .production-task-position-table__row {

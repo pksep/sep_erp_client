@@ -6,13 +6,15 @@ import {
   setQueryBoolean
 } from '@/extensions/filters/query-filter-utils';
 import useFilters from '@/extensions/filters/use-filter';
+import useSignal from '@/extensions/use-signal';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
+import { showMessage } from '@/utils';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
+import { isClientError } from '@pksep/reqi';
 import {
-  enumDeficit,
   IResponseRowsPagination,
   ModelProductDeficit,
   OrderTypeEnum,
@@ -38,6 +40,7 @@ export const useDeficitIzdTable = (
   const { fetchAllShipmentsById } = useShipments();
   const stockStore = useStockOrderStore();
   const { fetchOneStockOrder } = useStockOrder();
+  const { createUpdateDataSignal, signal } = useSignal();
 
   const { setQueries } = useFilters();
 
@@ -134,122 +137,137 @@ export const useDeficitIzdTable = (
 
   const fetchProductDeficit =
     async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
-      let productIds = [];
-      let shipmentsIds = null;
+      try {
+        let productIds = [];
+        let shipmentsIds = null;
 
-      if (state.typeEntity === OrderTypeEnum.buyer) {
-        const shipmentsList = shipmentStore.getShipments;
+        if (state.typeEntity === OrderTypeEnum.buyer) {
+          const shipmentsList = shipmentStore.getShipments;
 
-        // Если данные не подгружены, но фильтры переданы, то подгружаем значения для фильтров отдельно
-        // Для ситуаций с сохраненными фильтрами
-        if (!shipmentsList.length && state.shipmentsIds.length) {
-          const promises = [];
+          // Если данные не подгружены, но фильтры переданы, то подгружаем значения для фильтров отдельно
+          // Для ситуаций с сохраненными фильтрами
+          if (!shipmentsList.length && state.shipmentsIds.length) {
+            const promises = [];
 
-          state.shipmentsIds.forEach(id => {
-            promises.push(
-              (async () => {
-                const shipments = await fetchAllShipmentsById(id);
+            state.shipmentsIds.forEach(id => {
+              promises.push(
+                (async () => {
+                  const shipments = await fetchAllShipmentsById(id);
 
-                if (shipments) {
-                  shipmentsList.push(shipments);
-                }
-              })()
+                  if (shipments) {
+                    shipmentsList.push(shipments);
+                  }
+                })()
+              );
+            });
+
+            await Promise.all(promises);
+          }
+
+          productIds = shipmentsList
+            .filter(
+              shipment =>
+                state.shipmentsIds.includes(shipment.id) && shipment.product
+            )
+            .map(shipment => shipment.product.id);
+
+          shipmentsIds = state.shipmentsIds;
+
+          if (state.shipmentsIds.length && !productIds.length) {
+            clearPagination();
+            return null;
+          }
+        } else if (state.typeEntity === OrderTypeEnum.sclad) {
+          const stockOrderList = stockStore.getStockOrders;
+          // Если данные не подгружены, но фильтры переданы, то подгружаем значения для фильтров отдельно
+          // Для ситуаций с сохраненными фильтрами
+          if (!stockOrderList.length && state.stockIds.length) {
+            const promises = [];
+
+            state.stockIds.forEach(id => {
+              promises.push(
+                (async () => {
+                  const stockOrder = await fetchOneStockOrder({
+                    id,
+                    light: true
+                  });
+
+                  if (stockOrder) {
+                    stockOrderList.push(stockOrder);
+                  }
+                })()
+              );
+            });
+
+            await Promise.all(promises);
+          }
+
+          productIds = stockOrderList
+            .filter(
+              stock =>
+                state.stockIds.includes(stock.id) &&
+                stock.items.some(item => item.product_id)
+            )
+            .flatMap(stock => stock.items.map(item => item.product_id));
+
+          productIds = productIds.flat();
+
+          if (state.stockIds.length && !productIds.length) {
+            clearPagination();
+            return null;
+          }
+        }
+        // функция запроса данных
+        const func =
+          async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
+            signal.value = createUpdateDataSignal();
+
+            const res = await fetchDeficit(
+              {
+                statusWorking: state.selectEnumStatus,
+                shipmentIds: shipmentsIds,
+                productIds: productIds,
+                searchString: state.searchString,
+                page: state.page,
+                sort: state.sortedThColumns.filter(
+                  column => column.sortDesc !== undefined
+                ),
+                isDiscontinued: state.isDiscontinued
+              },
+              signal.value
             );
-          });
 
-          await Promise.all(promises);
-        }
+            if (signal.value.aborted) return;
 
-        productIds = shipmentsList
-          .filter(
-            shipment =>
-              state.shipmentsIds.includes(shipment.id) && shipment.product
-          )
-          .map(shipment => shipment.product.id);
+            const rows = JSON.parse(JSON.stringify(res.rows));
 
-        shipmentsIds = state.shipmentsIds;
+            state.items = state.items.concat(rows);
+            state.itemsTotalCount = res.count;
+            state.loader = false;
 
-        if (state.shipmentsIds.length && !productIds.length) {
-          clearPagination();
-          return null;
-        }
-      } else if (state.typeEntity === OrderTypeEnum.sclad) {
-        const stockOrderList = stockStore.getStockOrders;
-        // Если данные не подгружены, но фильтры переданы, то подгружаем значения для фильтров отдельно
-        // Для ситуаций с сохраненными фильтрами
-        if (!stockOrderList.length && state.stockIds.length) {
-          const promises = [];
+            return res;
+          };
 
-          state.stockIds.forEach(id => {
-            promises.push(
-              (async () => {
-                const stockOrder = await fetchOneStockOrder({
-                  id,
-                  light: true
-                });
-
-                if (stockOrder) {
-                  stockOrderList.push(stockOrder);
-                }
-              })()
-            );
-          });
-
-          await Promise.all(promises);
-        }
-
-        productIds = stockOrderList
-          .filter(
-            stock =>
-              state.stockIds.includes(stock.id) &&
-              stock.items.some(item => item.product_id)
-          )
-          .flatMap(stock => stock.items.map(item => item.product_id));
-
-        productIds = productIds.flat();
-
-        if (state.stockIds.length && !productIds.length) {
-          clearPagination();
-          return null;
-        }
-      }
-      // функция запроса данных
-      const func =
-        async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
-          console.log('state.isDiscontinued', state.isDiscontinued);
-
-          const res = await fetchDeficit({
-            statusWorking: state.selectEnumStatus,
-            statusDeficit: enumDeficit.all,
-            shipmentIds: shipmentsIds,
-            productIds: productIds,
-            searchString: state.searchString,
-            page: state.page,
-            sort: state.sortedThColumns.filter(
-              column => column.sortDesc !== undefined
-            ),
-            isDiscontinued: state.isDiscontinued
-          });
-
-          const rows = JSON.parse(JSON.stringify(res.rows));
-
-          state.items = state.items.concat(rows);
-          state.itemsTotalCount = res.count;
+        // если передан декоратор, то оборачиваем функию запрос в нее
+        // в основном для loader
+        if (options?.decorators?.fetch) {
+          const res = await options.decorators.fetch(func)();
 
           return res;
-        };
+        }
 
-      // если передан декоратор, то оборачиваем функию запрос в нее
-      // в основном для loader
-      if (options?.decorators?.fetch) {
-        const res = await options.decorators.fetch(func)();
+        const res = await func();
 
         return res;
+      } catch (error) {
+        if (isClientError(error)) {
+          showMessage('', error.message, 'e');
+          state.loader = false;
+          return;
+        }
+
+        throw error;
       }
-
-      const res = await func();
-
-      return res;
     };
 
   const paginationFetch = async (): Promise<void> => {

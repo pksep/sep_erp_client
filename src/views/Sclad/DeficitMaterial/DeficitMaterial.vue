@@ -204,17 +204,6 @@ const {
   unmountSelectEntitySubtype,
   unmountSelectEntityType
 } = useDeficitMaterialTable({
-  decorators: {
-    fetch: calle => {
-      return async (...args) => {
-        try {
-          return await calle(...args);
-        } finally {
-          stateTable.loader = false;
-        }
-      };
-    }
-  },
   filters: {
     searchValue: props.q,
     selectedEntityType: props.sTypeEntity,
