@@ -7,7 +7,8 @@ export type TWarehouseReadinessSortField = Extract<
 
 export type TOrderedCalculatedCreatedAndNeedTimeSortField = Exclude<
   ProductionPlanSortField,
-  ProductionPlanSortField.warehouseReadinessDate
+  | ProductionPlanSortField.warehouseReadinessDate
+  | ProductionPlanSortField.startTimeDelay
 >;
 
 export type TCalculatedCreatedAndNeedTimeSortField = Extract<
