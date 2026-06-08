@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     class="modal-sh-complit-list"
-    width="1536px"
+    width="1538px"
     @close="closeModal"
   >
     <template #title>Отгрузка</template>
