@@ -178,6 +178,27 @@ export const boardProductionMOTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="OperationTableProductionMO-thChildrenCalculateNeedsTime"]'
+    },
+    content: {
+      title: 'Готовность к комплектации',
+      description:
+        'Дата готовности дочерних компонентов для передачи позиции на комплектацию.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ',
+      description:
+        'Отклонение времени начала работ от требуемого срока, отображается в часах.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="OperationTableProductionMO-thEditProductionTaskMO"]'
     },
     content: {
@@ -302,6 +323,10 @@ export const boardProductionMOColumnTourSelectors: Partial<
     '[data-tour-id="OperationTableProductionMO-thUrgencyDate"]',
   [tablesEnumConfig.calculateNeedsTime]:
     '[data-tour-id="OperationTableProductionMO-thPlanDate"]',
+  [tablesEnumConfig.childrenCalculateNeedsTime]:
+    '[data-tour-id="OperationTableProductionMO-thChildrenCalculateNeedsTime"]',
+  [tablesEnumConfig.startTimeDelay]:
+    '[data-tour-id="OperationTableProductionMO-thStartTimeDelay"]',
   [tablesEnumConfig.deficitByProductionTask]:
     '[data-tour-id="OperationTableProductionMO-thNeedDeficitCount"]',
   [tablesEnumConfig.orderedByProduction]:

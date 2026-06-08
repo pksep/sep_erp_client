@@ -194,52 +194,62 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 8
   },
   {
+    label: 'Готовность к комплектации',
+    field: tablesEnumConfig.childrenCalculateNeedsTime,
+    position: 9
+  },
+  {
     label: 'Дефицит по ПЗ',
     field: tablesEnumConfig.deficitByProductionTask,
-    position: 9
+    position: 10
   },
   {
     label: 'Заказано по ПЗ МО',
     field: tablesEnumConfig.orderedByProduction,
-    position: 10
+    position: 11
   },
   {
     label: 'Заказано',
     field: tablesEnumConfig.ordered,
-    position: 11
+    position: 12
   },
   {
     label: 'Просрочка изготовления, ч',
     field: tablesEnumConfig.productionDelay,
-    position: 12
+    position: 13
+  },
+  {
+    label: 'Просрочка начала работ, ч',
+    field: tablesEnumConfig.startTimeDelay,
+    position: 14
   },
   {
     label: 'Операции (кол-во)',
     field: tablesEnumConfig.operationsLength,
-    position: 13
+    position: 15
   },
   {
     label: 'Операции',
     field: tablesEnumConfig.operationList,
-    position: 14
+    position: 16
   },
   {
     label: '1 шт',
     field: tablesEnumConfig.totalTimePerItem,
-    position: 15,
+    position: 17,
     rowspan: 3,
     disabled: true
   },
   {
     label: 'Все',
     field: tablesEnumConfig.totalTime,
-    position: 16,
+    position: 18,
     disabled: true
   },
   {
     label: 'Оставшиеся',
     field: tablesEnumConfig.totalRemainingTime,
-    position: 17,
+    position: 19,
     disabled: true
   }
 ];
@@ -302,6 +312,10 @@ const state = reactive<{
     },
     {
       sortField: ProductionPlanSortField.productionDelay,
+      sortDesc: undefined
+    },
+    {
+      sortField: ProductionPlanSortField.startTimeDelay,
       sortDesc: undefined
     },
     {
@@ -427,15 +441,44 @@ const sortedColumns = computed<ITableConfigItem[]>(() => {
   return sortTableConfigByPosition(getProductionMOConfig());
 });
 
+/**
+ * Проверяет видимость колонки МО с учетом сохраненного конфига.
+ * @param field - Поле колонки таблицы.
+ * @returns true, если колонка должна отображаться.
+ */
+const getProductionMOColumnVisibleState = (
+  field: tablesEnumConfig
+): boolean => {
+  const configItem = getProductionMOConfig().find(item => {
+    // Ищем настройку конкретного поля в сохраненном configTables.
+    return item.columnName === field;
+  });
+
+  if (configItem) {
+    // Сохраненное значение пользователя имеет приоритет над дефолтом.
+    return (
+      configItem.isShow ?? metalDeficitByAssembleTableConfig.includes(field)
+    );
+  }
+
+  // Новые поля без сохраненной настройки показываем по дефолтному конфигу.
+  return metalDeficitByAssembleTableConfig.includes(field);
+};
+
 const visibleColumns = computed<tablesEnumConfig[]>(() => {
   // Пока конфиг не загружен, используем дефолтный набор колонок.
   if (sortedColumns.value.length === 0)
     return metalDeficitByAssembleTableConfig;
 
-  // Отображаем только включенные пользователем колонки.
-  return sortedColumns.value
-    .filter(item => item.isShow)
-    .map(item => item.columnName);
+  // В таблицу передаются колонки в том же порядке, что и в TableSettings.
+  return state.exportColumns.flatMap(column => {
+    if (column.field === undefined) return [];
+
+    // Скрытые пользователем колонки исключаются из sort-arr и таблицы.
+    if (!getProductionMOColumnVisibleState(column.field)) return [];
+
+    return [column.field];
+  });
 });
 
 /**
@@ -486,6 +529,10 @@ watch(
       [
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
+      ],
+      [
+        tablesEnumConfig.startTimeDelay,
+        ProductionPlanSortField.startTimeDelay
       ],
       [
         tablesEnumConfig.orderedByProduction,

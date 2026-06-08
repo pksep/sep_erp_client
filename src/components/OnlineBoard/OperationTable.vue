@@ -437,6 +437,11 @@ const state = reactive({
       sortField: ProductionPlanSortField.productionDelay,
       sortDesc: undefined,
       number: 0
+    },
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortField: ProductionPlanSortField.startTimeDelay,
+      sortDesc: undefined,
+      number: 0
     }
   } as Record<
     ProductionPlanSortField,
@@ -497,7 +502,8 @@ watch(
       [
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
-      ]
+      ],
+      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay]
     ];
 
     for (const [column, sortType] of checkedColumns) {
@@ -909,6 +915,41 @@ const renderCalculateNeedsTimeCell = (data: OperationRenderData): VNodeChild =>
   );
 
 /**
+ * Рендерит дату готовности к комплектации.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки готовности к комплектации.
+ */
+const renderChildrenCalculateNeedsTimeCell = (
+  data: OperationRenderData
+): VNodeChild =>
+  renderTextCell(
+    'center',
+    'OperationTable-tdChildrenCalculateNeedsTime',
+    getLocalDateAndTime(data.item.childrenCalculateNeedsTime, true) || '-'
+  );
+
+/**
+ * Рендерит просрочку начала работ.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки просрочки начала работ.
+ */
+const renderStartTimeDelayCell = (data: OperationRenderData): VNodeChild => {
+  const startTimeDelay = data.item.startTimeDelay;
+  const isNumberDelay = typeof startTimeDelay === 'number';
+
+  // Цвет применяем только для фактически полученного числового значения.
+  return renderTextCell(
+    [
+      'center',
+      isNumberDelay && startTimeDelay < 0 ? 'color_red' : '',
+      isNumberDelay && startTimeDelay >= 0 ? 'color_green' : ''
+    ],
+    'OperationTable-tdStartTimeDelay',
+    isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-'
+  );
+};
+
+/**
  * Рендерит количество операций и открывает маршрут.
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки количества операций.
@@ -1197,6 +1238,37 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-tdProductionDelay-2',
               getTimeHoursFromMinutes(data.item.productionDelay)
             )
+        });
+        break;
+
+      case tablesEnumConfig.startTimeDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderOperationSortHeader(
+              data,
+              'Просрочка начала работ, ч',
+              'OperationTable-thStartTimeDelay',
+              'OperationTable-thStartTimeDelay',
+              ProductionPlanSortField.startTimeDelay
+            ),
+          width: 150,
+          render: renderStartTimeDelayCell
+        });
+        break;
+
+      case tablesEnumConfig.childrenCalculateNeedsTime:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderOperationHeader(
+              data,
+              'Готовность к комплектации',
+              'OperationTable-thChildrenCalculateNeedsTime',
+              'OperationTable-thChildrenCalculateNeedsTime'
+            ),
+          width: 150,
+          render: renderChildrenCalculateNeedsTimeCell
         });
         break;
 
