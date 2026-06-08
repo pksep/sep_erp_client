@@ -562,7 +562,7 @@ th.modal-need-shipments-to-sclad__th {
 }
 
 .modal-need-shipments-to-sclad__th_result {
-  width: 110px;
+  width: 100px;
 }
 
 .modal-need-shipments-to-sclad__th_zp,
