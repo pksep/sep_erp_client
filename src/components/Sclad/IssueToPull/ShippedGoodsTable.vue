@@ -1,66 +1,51 @@
 <template>
   <YTable class="shipped-goods-table">
+    <template #colspan>
+      <col style="width: 150px" />
+      <col style="width: 150px" />
+      <col style="width: 150px" />
+      <col style="width: 200px" />
+      <col style="width: 100px" />
+      <col style="width: 90px" />
+      <col style="width: 100px" />
+      <col style="width: 110px" />
+      <col style="width: 200px" />
+      <col style="width: 200px" />
+    </template>
+
     <template #head>
       <YHeadTableRow class="shipped-goods-table__head-row">
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_number"
-        >
+        <YTableTh class="shipped-goods-table__th">
           № Заказа / подзаказа
         </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_articule"
-        >
+        <YTableTh class="shipped-goods-table__th">
           Артикул заказа / подзаказа
         </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_name-order"
-        >
+        <YTableTh class="shipped-goods-table__th">
           Наименование заказа / подзаказа
         </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_name-product"
-        >
+        <YTableTh class="shipped-goods-table__th">
           Наименование изделия
         </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_shipped"
-        >
+        <YTableTh class="shipped-goods-table__th">
           Отгружено по этой отгрузке
         </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_shipped-total"
-        >
-          Отгружено всего
-        </YTableTh>
+        <YTableTh class="shipped-goods-table__th"> Отгружено всего </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_remaining"
-        >
-          Оставшееся кол-во
-        </YTableTh>
+        <YTableTh class="shipped-goods-table__th"> Оставшееся кол-во </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_shipped-date"
-        >
+        <YTableTh class="shipped-goods-table__th">
           Дата фактической отгрузки
         </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_name-collector"
-        >
-          ФИО сборщика
-        </YTableTh>
+        <YTableTh class="shipped-goods-table__th"> ФИО сборщика </YTableTh>
 
-        <YTableTh
-          class="shipped-goods-table__th shipped-goods-table__th_name-controller"
-        >
-          ФИО контроль
-        </YTableTh>
+        <YTableTh class="shipped-goods-table__th"> ФИО контроль </YTableTh>
       </YHeadTableRow>
     </template>
 
@@ -285,33 +270,6 @@ const showUserChoseModal = (): void => {
 th.shipped-goods-table__th {
   height: 66px;
   line-height: 100%;
-}
-.shipped-goods-table__th_number,
-.shipped-goods-table__th_articule {
-  width: 150px;
-}
-
-.shipped-goods-table__th_name-order,
-.shipped-goods-table__th_name-product {
-  width: 200px;
-}
-
-.shipped-goods-table__th_shipped {
-  width: 130px;
-}
-
-.shipped-goods-table__th_shipped-total {
-  width: 100px;
-}
-
-.shipped-goods-table__th_remaining,
-.shipped-goods-table__th_shipped-date {
-  width: 120px;
-}
-
-.shipped-goods-table__th_name-collector,
-.shipped-goods-table__th_name-controller {
-  width: 214px;
 }
 
 .shipped-goods-table__row {

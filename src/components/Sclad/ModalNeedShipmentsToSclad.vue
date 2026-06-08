@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     class="modal-need-shipments-to-sclad"
-    width="1255px"
+    width="998px"
     :loader="state.loader"
     @unmount-close="unmountClose"
   >
@@ -538,9 +538,11 @@ th.modal-need-shipments-to-sclad__th {
   height: 30px;
   line-height: 100%;
 }
-.modal-need-shipments-to-sclad__th_number,
+.modal-need-shipments-to-sclad__th_number {
+  width: 50px;
+}
 .modal-need-shipments-to-sclad__th_type {
-  width: 70px;
+  width: 60px;
 }
 
 .modal-need-shipments-to-sclad__th_popover {
@@ -548,24 +550,24 @@ th.modal-need-shipments-to-sclad__th {
 }
 
 .modal-need-shipments-to-sclad__th_designation {
-  width: 190px;
+  width: 150px;
 }
 
 .modal-need-shipments-to-sclad__th_name {
-  width: 430px;
+  width: 300px;
 }
 
 .modal-need-shipments-to-sclad__th_demand {
-  width: 110px;
+  width: 100px;
 }
 
 .modal-need-shipments-to-sclad__th_result {
-  width: 130px;
+  width: 100px;
 }
 
 .modal-need-shipments-to-sclad__th_zp,
 .modal-need-shipments-to-sclad__th_zs {
-  width: 80px;
+  width: 70px;
 }
 
 .modal-need-shipments-to-sclad th.modal-need-shipments-to-sclad__th_zp {

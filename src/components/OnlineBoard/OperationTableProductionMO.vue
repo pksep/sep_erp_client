@@ -302,7 +302,8 @@ import {
   h,
   reactive,
   useTemplateRef,
-  type VNodeChild
+  type VNodeChild,
+  watch
 } from 'vue';
 import {
   StockOrderType,
@@ -1553,6 +1554,47 @@ const state = reactive({
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
+
+watch(
+  visibleColumns,
+  () => {
+    const checkedColumns: [
+      tablesEnumConfig,
+      TCalculatedCreatedAndNeedTimeProductionDelaySortField
+    ][] = [
+      [
+        tablesEnumConfig.calculateNeedsTime,
+        ProductionPlanSortField.calculateNeedsTime
+      ],
+      [
+        tablesEnumConfig.calculatedCreateTime,
+        ProductionPlanSortField.calculatedCreateTime
+      ],
+      [
+        tablesEnumConfig.orderedByProduction,
+        ProductionPlanSortField.orderedByProduction
+      ],
+      [
+        tablesEnumConfig.productionDelay,
+        ProductionPlanSortField.productionDelay
+      ]
+    ];
+
+    for (const [column, sortType] of checkedColumns) {
+      if (!visibleColumns.value.includes(column)) {
+        const sortItem = state.sortThColumns[sortType];
+
+        if (sortItem && sortItem.sortDesc !== undefined) {
+          // Скрытая колонка не должна оставаться визуально отсортированной.
+          sortItem.sortDesc = undefined;
+        }
+      }
+    }
+  },
+  {
+    deep: true
+  }
+);
 
 /**
  * Прокидывает событие блокировки отметки наружу с текущим id МО.

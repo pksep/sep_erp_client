@@ -262,11 +262,11 @@ th.stock-choosed-order-supply-table__th {
 }
 
 .stock-choosed-order-supply-table__th_count-by-ordere-company {
-  width: 180px;
+  width: 110px;
 }
 
 .stock-choosed-order-supply-table__th_recommendation {
-  width: 160px;
+  width: 120px;
 }
 
 .stock-choosed-order-supply-table__th_quantity {
