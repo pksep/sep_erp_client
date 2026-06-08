@@ -1395,8 +1395,6 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           dataTestId: 'OperationTableProduction-thProductionDelay',
           dataTourId: 'OperationTableProduction-thProductionDelay',
           render: (data: OperationProductionRenderData) => {
-            console.log(data);
-
             return renderTextCell(
               [
                 'center',
@@ -2269,7 +2267,6 @@ const handleSearch = (val: string) => {
 const openModal = item => {
   // Для МО всегда открывается карточка детали.
   if (props.workingType === StockOrderType.metall) {
-    console.log('item', item);
     state.openDetal = true;
     state.selectDetal = item?.entity;
     return;
