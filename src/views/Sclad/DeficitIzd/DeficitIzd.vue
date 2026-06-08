@@ -36,6 +36,7 @@
             v-model="stateDeficitIzdTable.isDiscontinued"
             class="deficit-izd__filter-discontinued"
             data-testid="DeficitIzd-Main-Filters-Discontinued"
+            data-tour-id="DeficitIzd-Filters-Discontinued"
             name="isDiscontinued"
             :value="true"
           >

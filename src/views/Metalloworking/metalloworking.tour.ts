@@ -136,8 +136,7 @@ export const metalloworkingColumnTourByField: Partial<
     },
     content: {
       title: 'Просрочка изготовления, ч',
-      description:
-        'Требуемая дата готовности – Расчётная дата изготовления.'
+      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
     }
   },
   [tablesEnumConfig.orderedByProduction]: {

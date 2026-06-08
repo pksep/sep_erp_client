@@ -141,8 +141,7 @@ export const assemblyTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
     content: {
       title: 'Заказано на производстве',
-      description:
-        '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
+      description: 'Кол-во: заказано на производстве.'
     }
   },
   {
@@ -179,8 +178,7 @@ export const assemblyTour: TourStep[] = [
     },
     content: {
       title: 'Просрочка изготовления, ч',
-      description:
-        'Требуемая дата готовности – Расчётная дата изготовления.'
+      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
     }
   },
   {

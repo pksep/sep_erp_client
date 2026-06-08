@@ -196,8 +196,7 @@ export const onlineBoardProductionTour: TourStep[] = [
     },
     content: {
       title: 'Просрочка изготовления, ч',
-      description:
-        'Требуемая дата готовности – Расчётная дата изготовления.'
+      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
     }
   },
   {

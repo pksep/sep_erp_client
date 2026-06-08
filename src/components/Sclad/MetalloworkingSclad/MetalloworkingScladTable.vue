@@ -293,6 +293,7 @@
             'no-print': !props.selectedColumns.has('warehouseReadinessDate')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
+          data-tour-id="MetalloworkingSclad-HeadRow-WarehouseReadinessDate"
           @unmount-change="
             handleChangeSortTh(ProductionPlanSortField.warehouseReadinessDate)
           "
