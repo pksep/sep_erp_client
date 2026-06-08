@@ -130,6 +130,15 @@ export const metalloworkingColumnTourByField: Partial<
         'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
     }
   },
+  [tablesEnumConfig.productionDelay]: {
+    attachTo: {
+      element: '[data-tour-id="MetalloworkingTable-HeadRow-ProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
+    }
+  },
   [tablesEnumConfig.orderedByProduction]: {
     attachTo: {
       element:
