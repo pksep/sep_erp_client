@@ -49,7 +49,6 @@ type MetalloworkingByOperationProductionData = ModelMetaloworkingByOperation & {
   isOrderedByStockOrder?: boolean;
   currentPlanReadyDate?: string | Date | null;
   startTimeDelay?: number | null;
-  complectationDelay?: number | null;
   calculatedCreateTime?: string | Date | null;
   calculateNeedsTime?: string | Date | null;
   production_operation_pos?: ModelProductionOperationPos[];
@@ -256,10 +255,6 @@ const useMetalloworkingTableOperation = (
       {
         label: 'Просрочка начала работ,ч',
         field: 'startTimeDelay'
-      },
-      {
-        label: 'Просрочка комплектации,ч',
-        field: 'complectationDelay'
       },
       {
         label: 'Норма времени',
@@ -479,7 +474,6 @@ const useMetalloworkingTableOperation = (
       // Передаем плановую готовность и задержки без форматирования для таблицы.
       currentPlanReadyDate: item.currentPlanReadyDate,
       startTimeDelay: item.startTimeDelay,
-      complectationDelay: item.complectationDelay,
       standartTime: getStandartTime(item),
       status,
       detalId: item.detal_id,
