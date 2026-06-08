@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import Req, { IReqOptions, Reqi } from '@/utils/req';
 import useMaterials from '@/api/materials';
+import type { IMaterialAlias } from '@/api/interface/interface';
 import {
   CreateMaterialDtoZodType,
   CreateSubtypeMaterialDtoZodType,
@@ -37,6 +38,7 @@ export const useMaterialStore = defineStore('material', {
     _subtypeMaterialsCount: 0,
     _materialTypesCount: 0,
     _oneMaterial: null,
+    _materialAliases: [] as IMaterialAlias[],
     _linkId: 0,
 
     _stateMaterialTime: [],
@@ -63,6 +65,7 @@ export const useMaterialStore = defineStore('material', {
     getMaterialTypesCount: state => state._materialTypesCount,
     getSubtypeMaterialsCount: state => state._subtypeMaterialsCount,
     getOneMaterial: state => state._oneMaterial,
+    getMaterialAliases: state => state._materialAliases,
     getLinkId: state => state._linkId
   },
   actions: {
@@ -316,7 +319,7 @@ export const useMaterialStore = defineStore('material', {
       return result;
     },
     async createNewMaterial(
-      data: CreateMaterialDtoZodType
+      data: CreateMaterialDtoZodType | FormData
     ): Promise<ModelMaterial> {
       const { fetchCreateOrUpdateMaterial } = useMaterials();
       return await fetchCreateOrUpdateMaterial(data);
@@ -354,6 +357,76 @@ export const useMaterialStore = defineStore('material', {
 
       this.addOneMaterial(result);
       return result;
+    },
+    async fetchMaterialAliases(materialId: number): Promise<IMaterialAlias[]> {
+      const { fetchMaterialAliases } = useMaterials();
+      const result = await fetchMaterialAliases(materialId);
+
+      this.setMaterialAliases(result || []);
+
+      return result;
+    },
+    async syncMaterialAliases(materialId: number): Promise<void> {
+      const { createMaterialAlias, updateMaterialAlias } = useMaterials();
+      const aliasesForSync = [...this._materialAliases]
+        .map(materialAlias => ({
+          ...materialAlias,
+          material_id: materialId,
+          alias: materialAlias.alias.trim()
+        }))
+        .sort((a, b) => Number(b.default) - Number(a.default));
+
+      for (const materialAlias of aliasesForSync) {
+        if (materialAlias.id < 0) {
+          await createMaterialAlias({
+            material_id: materialId,
+            alias: materialAlias.alias,
+            default: materialAlias.default
+          });
+          continue;
+        }
+
+        await updateMaterialAlias({
+          id: materialAlias.id,
+          alias: materialAlias.alias,
+          default: materialAlias.default
+        });
+      }
+
+      await this.fetchMaterialAliases(materialId);
+    },
+    async removeMaterialAlias(
+      aliasId: number,
+      materialId: number
+    ): Promise<void> {
+      if (aliasId < 0) {
+        this._materialAliases = this._materialAliases.filter(
+          materialAlias => materialAlias.id !== aliasId
+        );
+        return;
+      }
+
+      const { deleteMaterialAlias } = useMaterials();
+
+      await deleteMaterialAlias(aliasId);
+      await this.fetchMaterialAliases(materialId);
+    },
+    addMaterialAliasLocal(materialId: number): void {
+      this._materialAliases = [
+        ...this._materialAliases,
+        {
+          id: -Date.now(),
+          material_id: materialId,
+          alias: '',
+          default: false
+        }
+      ];
+    },
+    setDefaultMaterialAliasLocal(aliasId: number): void {
+      this._materialAliases = this._materialAliases.map(materialAlias => ({
+        ...materialAlias,
+        default: materialAlias.id === aliasId
+      }));
     },
 
     /**
@@ -709,6 +782,9 @@ export const useMaterialStore = defineStore('material', {
     addOneMaterial(material) {
       this._oneMaterial = material;
     },
+    setMaterialAliases(materialAliases: IMaterialAlias[]) {
+      this._materialAliases = materialAliases;
+    },
     filterBannedMaterial(id) {
       this._materials = this._materials.filter(material => material.id != id);
     },
@@ -747,6 +823,7 @@ export const useMaterialStore = defineStore('material', {
       this._materials = [];
       this._stateMaterialTime = [];
       this._oneMaterial = null;
+      this._materialAliases = [];
     },
     /**
      *

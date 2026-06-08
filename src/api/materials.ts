@@ -1,5 +1,8 @@
 import serverApi from '@/utils/api/server-api';
-import type { IMaterialMeasurementCoefficientRestrictionsInfo } from '@/api/interface/interface';
+import type {
+  IMaterialAlias,
+  IMaterialMeasurementCoefficientRestrictionsInfo
+} from '@/api/interface/interface';
 import {
   CreateMaterialDtoZodType,
   IResponseRowsPagination,
@@ -63,6 +66,65 @@ const useMaterials = () => {
       }
     );
     return result;
+  };
+
+  /**
+   * Возвращает список алиасов материала
+   * @param id id материала
+   * @returns
+   */
+  const fetchMaterialAliases = async (
+    id: number
+  ): Promise<IMaterialAlias[]> => {
+    const result = await serverApi.get(`/material/aliases/${id}`, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /**
+   * Создает алиас материала
+   * @param data
+   * @returns
+   */
+  const createMaterialAlias = async (data: {
+    material_id: number;
+    alias: string;
+    default?: boolean;
+  }): Promise<IMaterialAlias> => {
+    const result = await serverApi.post(`/material/aliases`, data, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /**
+   * Обновляет алиас материала
+   * @param data
+   * @returns
+   */
+  const updateMaterialAlias = async (data: {
+    id: number;
+    alias: string;
+    default?: boolean;
+  }): Promise<IMaterialAlias> => {
+    const result = await serverApi.post(`/material/aliases/update`, data, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /**
+   * Удаляет алиас материала
+   * @param id id алиаса
+   */
+  const deleteMaterialAlias = async (id: number): Promise<void> => {
+    await serverApi.delete(`/material/aliases/${id}`, {
+      parsed: true
+    });
   };
 
   /**
@@ -130,7 +192,7 @@ const useMaterials = () => {
    * @returns
    */
   const fetchCreateOrUpdateMaterial = async (
-    data: CreateMaterialDtoZodType
+    data: CreateMaterialDtoZodType | FormData
   ): Promise<ModelMaterial> => {
     const result = await serverApi.post(`/material/material/`, data, {
       parsed: true
@@ -182,6 +244,10 @@ const useMaterials = () => {
     fetchDeficitMaterial,
     fetchShipmentAndOrders,
     fetchMaterialById,
+    fetchMaterialAliases,
+    createMaterialAlias,
+    updateMaterialAlias,
+    deleteMaterialAlias,
     fetchGetRelativesProductionTask,
     fetchAllTypeMaterialPagination,
     fetchUpdatedSubtypeMaterial,
