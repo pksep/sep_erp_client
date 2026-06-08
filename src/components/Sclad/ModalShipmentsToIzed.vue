@@ -1396,7 +1396,8 @@ const computedShipments = async (): Promise<void> => {
         {
           state.izdels = await cbedStore.getOneCbEdById({
             id: props.id,
-            modelsInclude: []
+            modelsInclude: [],
+            isExtension: false
           });
           const result = (await cbedStore.fetchGetShipmentsAndOrders(
             props.id
@@ -1411,13 +1412,10 @@ const computedShipments = async (): Promise<void> => {
         {
           state.izdels = await productStore.getAllProductById({
             id: props.id,
-            modelsInclude: [ModuleInclude.shipments]
+            modelsInclude: [ModuleInclude.shipments, ModuleInclude.stock_order]
           });
-          const result = await productStore.fetchGetShipmentsAndOrders(
-            props.id
-          );
 
-          WI = result?.stock_orders_items || [];
+          WI = state.izdels?.stock_orders_items || [];
           state.shipmentsList = state.izdels?.shipments || [];
           recalculateParentScladOrders(null);
         }
