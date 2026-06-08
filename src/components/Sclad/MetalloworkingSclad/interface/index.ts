@@ -8,12 +8,22 @@ import {
 import { IDataTestidProp } from '@/utils/types/types';
 import { ProductionPlanSortField } from '@pksep/zod-shared';
 
+export type TMetalloworkingScladSortField = Extract<
+  ProductionPlanSortField,
+  | ProductionPlanSortField.warehouseReadinessDate
+  | ProductionPlanSortField.orderedByProduction
+  | ProductionPlanSortField.calculatedCreateTime
+  | ProductionPlanSortField.productionDelay
+  | ProductionPlanSortField.calculateNeedsTime
+>;
+
 export interface IMetalloworkingScladTableItem {
   number: number;
   image: string;
   designation: string;
   name: string;
   calculatedNeedTime: string;
+  complectataionReadiness: string;
   orderedByProduction: number;
   ordered: number;
   demand: number;
